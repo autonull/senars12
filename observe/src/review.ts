@@ -41,29 +41,20 @@ export async function reviewBundle(
   checks: CheckResult[]
 ): Promise<Verdict> {
   const data = await readBundle(bundleDir);
-  const manifest = data.manifest!;
-  const events = data.events;
-  const marks = data.marks;
-  const frameHashes = data.frames;
+  const { manifest, events, marks, frames } = data;
+  const runId = manifest!.runId;
 
-  const input = buildReviewInput(program, events, marks, frameHashes, checks);
+  const input = buildReviewInput(program, events, marks, frames, checks);
   const findings = await callJudgeBatch(input, program.observe.reviewerPrompt ?? DEFAULT_REVIEWER_PROMPT);
 
   const checkFindings = checks
     .filter((c) => !c.passed)
-    .map((c) => findingFromCheckFailure(c, { bundleDir, program, events, marks, frameHashes, scenarioResult: {} } as CheckContext));
+    .map((c) => findingFromCheckFailure(c, { bundleDir, program, events, marks, frameHashes: frames, scenarioResult: {} } as CheckContext));
 
   const allFindings = [...findings, ...checkFindings.filter(Boolean)] as Finding[];
-
   const overall = computeOverall(allFindings);
 
-  return {
-    runId: manifest.runId,
-    programId: program.name,
-    overall,
-    perception: 'text',
-    findings: allFindings,
-  };
+  return { runId, programId: program.name, overall, perception: 'text', findings: allFindings };
 }
 
 function buildReviewInput(
@@ -73,52 +64,32 @@ function buildReviewInput(
   frameHashes: any[],
   checks: CheckResult[]
 ): ReviewInput {
-  const narrative = buildNarrative(events, marks);
-  const rubricClaims = buildRubricClaims(program);
-  const transcript = buildTranscript(events);
-  const eventSummary = buildEventSummary(events);
-  const keyframes = frameHashes.slice(0, 12).map((f) => f.hash);
-
-  return { narrative, rubricClaims, transcript, eventSummary, keyframes };
+  return {
+    narrative: buildNarrative(events, marks),
+    rubricClaims: buildRubricClaims(program),
+    transcript: buildTranscript(events),
+    eventSummary: buildEventSummary(events),
+    keyframes: frameHashes.slice(0, 12).map((f) => f.hash),
+  };
 }
 
 function buildNarrative(events: any[], marks: any[]): string {
-  const lines = ['Run narrative:'];
-  for (const mark of marks) {
-    lines.push(`  [${mark.t}] ${mark.label} (${mark.id})`);
-  }
   const eventTypes = new Map<string, number>();
-  for (const entry of events) {
-    const type = entry.event?.type ?? 'unknown';
-    eventTypes.set(type, (eventTypes.get(type) ?? 0) + 1);
-  }
-  lines.push('\nEvent counts:');
-  for (const [type, count] of eventTypes) {
-    lines.push(`  ${type}: ${count}`);
-  }
-  return lines.join('\n');
+  for (const entry of events) eventTypes.set(entry.event?.type ?? 'unknown', (eventTypes.get(entry.event?.type ?? 'unknown') ?? 0) + 1);
+  return ['Run narrative:', ...marks.map((m) => `  [${m.t}] ${m.label} (${m.id})`), '\nEvent counts:', ...[...eventTypes.entries()].map(([type, count]) => `  ${type}: ${count}`)].join('\n');
 }
 
+const rubricClaimMap: Record<string, (value: any) => string> = {
+  contradiction_detected_within: (v) => `A contradiction is detected within ${v} steps`,
+  response_latency_p95: (v) => `Response latency p95 is under ${v}ms`,
+  min_derivations: (v) => `At least ${v} derivations are produced`,
+  specific_belief_derived: (v) => `The belief "${v}" is derived`,
+};
+
 function buildRubricClaims(program: ObserveProgram): string[] {
-  const claims = ['The run completes without crashing'];
-  for (const [key, value] of Object.entries(program.success_criteria)) {
-    if (value === undefined || value === null) continue;
-    switch (key) {
-      case 'contradiction_detected_within':
-        claims.push(`A contradiction is detected within ${value} steps`);
-        break;
-      case 'response_latency_p95':
-        claims.push(`Response latency p95 is under ${value}ms`);
-        break;
-      case 'min_derivations':
-        claims.push(`At least ${value} derivations are produced`);
-        break;
-      case 'specific_belief_derived':
-        claims.push(`The belief "${value}" is derived`);
-        break;
-    }
-  }
-  return claims;
+  return ['The run completes without crashing', ...Object.entries(program.success_criteria)
+    .filter(([, value]) => value != null)
+    .map(([key, value]) => rubricClaimMap[key]?.(value) ?? `Unknown criterion: ${key}`)];
 }
 
 function buildTranscript(events: any[]): string {
@@ -126,29 +97,14 @@ function buildTranscript(events: any[]): string {
 }
 
 function buildEventSummary(events: any[]): string {
-  const gateDecisions = events.filter((e) => e.event?.type?.includes('Gate')).length;
-  const derivations = events.filter((e) => e.event?.type === 'DerivationAcceptedEvent').length;
-  const toolExecutions = events.filter((e) => e.event?.type === 'ToolExecutedEvent').length;
-  const budgetEvents = events.filter((e) => e.event?.type === 'BudgetExhaustedEvent').length;
-  const contradictions = events.filter((e) => e.event?.type === 'ConflictDetectedEvent' || e.event?.type === 'BeliefRevisedEvent').length;
-
-  return `Gate decisions: ${gateDecisions}, Derivations: ${derivations}, Tool executions: ${toolExecutions}, Budget exhausted: ${budgetEvents}, Contradictions: ${contradictions}`;
+  const count = (type: string) => events.filter((e) => e.event?.type?.includes(type) ?? e.event?.type === type).length;
+  return `Gate decisions: ${count('Gate')}, Derivations: ${count('DerivationAcceptedEvent')}, Tool executions: ${count('ToolExecutedEvent')}, Budget exhausted: ${count('BudgetExhaustedEvent')}, Contradictions: ${count('ConflictDetectedEvent') + count('BeliefRevisedEvent')}`;
 }
 
 async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Finding[]> {
   try {
     const manifold = await getSystemOneManifold();
-    if (!manifold) {
-      logger.warn('SystemOneManifold unavailable, returning uncertain');
-      return [{
-        id: `finding_${Date.now()}`,
-        signature: 'uncertain:reviewer_unavailable',
-        kind: 'unmet-expectation',
-        severity: 'uncertain',
-        claim: 'LM reviewer unavailable',
-        evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: 'SystemOneManifold not initialized' }],
-      }];
-    }
+    if (!manifold) return uncertain('reviewer_unavailable', 'LM reviewer unavailable', 'SystemOneManifold not initialized');
 
     const rubric: RubricId = 'groundedness';
     const query: JudgmentQuery = {
@@ -165,47 +121,24 @@ async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Findi
     );
 
     const result = results[0];
-    if (!result) {
-      return [{
-        id: `finding_${Date.now()}`,
-        signature: 'uncertain:reviewer_empty',
-        kind: 'unmet-expectation',
-        severity: 'uncertain',
-        claim: 'Reviewer returned no result',
-        evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: 'Empty results array' }],
-      }];
-    }
-    if (result.abstained) {
-      return [{
-        id: `finding_${Date.now()}`,
-        signature: 'uncertain:reviewer_abstained',
-        kind: 'unmet-expectation',
-        severity: 'uncertain',
-        claim: 'Reviewer abstained',
-        evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: result.abstainReason ?? 'unknown' }],
-      }];
-    }
+    if (!result) return uncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array');
+    if (result.abstained) return uncertain('reviewer_abstained', 'Reviewer abstained', result.abstainReason ?? 'unknown');
 
     return parseFindingsFromResult(result);
   } catch (error) {
     logger.error('judgeBatch call failed', error instanceof Error ? error : new Error(String(error)));
-    return [{
-      id: `finding_${Date.now()}`,
-      signature: 'uncertain:reviewer_error',
-      kind: 'unmet-expectation',
-      severity: 'uncertain',
-      claim: `Reviewer error: ${error instanceof Error ? error.message : String(error)}`,
-      evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: String(error) }],
-    }];
+    return uncertain('reviewer_error', `Reviewer error: ${error instanceof Error ? error.message : String(error)}`, String(error));
   }
+}
+
+function uncertain(sig: string, claim: string, desc: string): Finding[] {
+  return [{ id: `finding_${Date.now()}`, signature: `uncertain:${sig}`, kind: 'unmet-expectation', severity: 'uncertain', claim, evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: desc }] }];
 }
 
 function parseFindingsFromResult(result: any): Finding[] {
   try {
-    const text = result.legend ?? result.score?.toString() ?? '{}';
-    const parsed = JSON.parse(text);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.map((f, i) => ({
+    const parsed = JSON.parse(result.legend ?? result.score?.toString() ?? '{}');
+    return Array.isArray(parsed) ? parsed.map((f, i) => ({
       id: `finding_${Date.now()}_${i}`,
       signature: createFindingSignature(f.kind, f.expectationId, f.markId),
       kind: f.kind,
@@ -215,7 +148,7 @@ function parseFindingsFromResult(result: any): Finding[] {
       markId: f.markId,
       expectationId: f.expectationId,
       repairHint: f.repairHint,
-    }));
+    })) : [];
   } catch {
     return [];
   }

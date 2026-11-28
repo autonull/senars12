@@ -10,8 +10,9 @@ import type { RepairTask, Manifest, Verdict, Finding, CheckResult } from './sche
 import { runChecks } from './checks.js';
 import { reviewBundle } from './review.js';
 import type { ObserveProgram } from './programs.js';
-import { findBundle, readBundle, findFirstDivergentMark, writeBundle, hashContent } from './bundle.js';
+import { findBundle, readBundle, findFirstDivergentMark, writeBundle } from './bundle.js';
 import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
+import { makeRiskPatch } from './task.js';
 
 const logger = getLogger('ObserveVerify');
 
@@ -32,8 +33,7 @@ export interface VerifyResult {
 
 export async function verifyTask(taskPath: string, worktreePath: string): Promise<VerifyResult> {
   const startTime = Date.now();
-
-  const task = await readJSON<RepairTask>(taskPath);
+  const task = JSON.parse(await fs.readFile(taskPath, 'utf-8')) as RepairTask;
   logger.info('Starting verification', { taskId: task.taskId, worktreePath });
 
   const graderGuard = await checkGraderGuard(task, worktreePath);
@@ -85,7 +85,6 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   };
 
   await fs.writeFile(join(newBundleDir, 'verification.json'), JSON.stringify(result, null, 2));
-
   logger.info('Verification completed', { accepted, taskId: task.taskId, newRunId, duration });
   return result;
 }
@@ -95,7 +94,7 @@ async function checkGraderGuard(task: RepairTask, worktreePath: string): Promise
     const diffOutput = execSync(`git diff ${task.baselineGitSha} -- ${task.doNotEdit.join(' ')}`, { cwd: worktreePath, encoding: 'utf-8' }).trim();
     if (diffOutput) return { passed: false, reason: `Grader files modified: ${task.doNotEdit.join(', ')}` };
 
-    const assessment = new PatchRiskClassifier().classify(makeRiskPatch(task.doNotEdit));
+    const assessment = new PatchRiskClassifier().classify(makeRiskPatch(task.doNotEdit, 'observe-verify'));
     if (assessment.risk === 'HIGH') {
       return { passed: false, reason: `PatchRiskClassifier: HIGH risk on grader files (${assessment.factors.map((f: { factor: string }) => f.factor).join(', ')})` };
     }
@@ -103,24 +102,6 @@ async function checkGraderGuard(task: RepairTask, worktreePath: string): Promise
   } catch (error) {
     return { passed: false, reason: `Grader guard check failed: ${error instanceof Error ? error.message : String(error)}` };
   }
-}
-
-function makeRiskPatch(affectedFiles: string[]): PatchProposal {
-  return {
-    proposalId: `risk-check-${Date.now()}`,
-    patchRef: '',
-    baseCommit: '',
-    patchDiff: '',
-    ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
-    riskSelfAssessment: 'LOW' as RiskLevel,
-    affectedComponents: [],
-    affectedFiles,
-    linesAdded: 0,
-    linesRemoved: 0,
-    rationale: 'Grader guard risk classification',
-    timestamp: Date.now(),
-    agentSignature: 'observe-verify',
-  };
 }
 
 async function replayEvents(logDir: string, fromSeq: number, toSeq: number): Promise<CognitiveEvent[]> {
@@ -151,10 +132,8 @@ function evaluateAcceptance(task: RepairTask, verdict: Verdict, checks: CheckRes
 }
 
 function buildDetails(criteria: VerifyResult['criteria'], task: RepairTask, verdict: Verdict): string[] {
-  const details: string[] = [];
-  for (const [sig, resolved] of Object.entries(criteria.resolve)) {
-    details.push(`${resolved ? '✅' : '❌'} Resolve ${sig}: ${resolved ? 'cleared' : 'still present'}`);
-  }
+  const details = Object.entries(criteria.resolve).map(([sig, resolved]) =>
+    `${resolved ? '✅' : '❌'} Resolve ${sig}: ${resolved ? 'cleared' : 'still present'}`);
   details.push(`${criteria.noNewFindings ? '✅' : '❌'} No new findings ≥ warn: ${criteria.noNewFindings}`);
   details.push(`${criteria.checksPass ? '✅' : '❌'} All checks pass: ${criteria.checksPass}`);
   details.push(`${criteria.durationOk ? '✅' : '❌'} Duration within cap: ${criteria.durationOk}`);
@@ -171,8 +150,4 @@ function buildDetails(criteria: VerifyResult['criteria'], task: RepairTask, verd
 
 function rejected(reason: string): VerifyResult {
   return { accepted: false, runId: '', criteria: { resolve: {}, noNewFindings: false, checksPass: false, durationOk: true }, details: [reason] };
-}
-
-async function readJSON<T>(path: string): Promise<T> {
-  return JSON.parse(await fs.readFile(path, 'utf-8'));
 }

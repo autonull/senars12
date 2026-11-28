@@ -70,15 +70,12 @@ export async function emitTask(
 
   const taskPath = join(bundleDir, 'repair-task.json');
   await fs.writeFile(taskPath, JSON.stringify(task, null, 2));
-
   await registerGovernanceArtifact(task);
 
   logger.info('Repair task emitted', { taskId, taskPath, riskTier, signatures: signatures.length, checkIds: checkIds.length });
-
   return taskPath;
 }
 
-// Self-improvement tasks use a custom kind not in the standard registry; cast is intentional.
 const SELF_IMPROVEMENT_TASK_KIND = 'self-improvement-task' as const;
 
 function findExistingTask(signatures: string[], checkIds: string[]): RepairTask | null {
@@ -86,64 +83,45 @@ function findExistingTask(signatures: string[], checkIds: string[]): RepairTask 
   for (const artifact of artifacts) {
     const task = artifact.content as RepairTask;
     const taskSignatures = task.acceptance.resolve;
-    const overlap = signatures.some((s) => taskSignatures.includes(s)) ||
-      checkIds.some((c) => taskSignatures.includes(c));
-    if (overlap) return task;
+    if (signatures.some((s) => taskSignatures.includes(s)) || checkIds.some((c) => taskSignatures.includes(c))) return task;
   }
   return null;
 }
 
 function deriveDoNotEdit(program: ObserveProgram): string[] {
   const files = [...GUARDRAIL_FILES];
-  if (program.metadata.profile !== 'auto') {
-    files.push(`observe/programs/${program.metadata.profile}.observe.ts`);
-  }
+  if (program.metadata.profile !== 'auto') files.push(`observe/programs/${program.metadata.profile}.observe.ts`);
   return [...new Set(files)];
 }
 
 function classifyRisk(doNotEdit: string[]): 'low' | 'medium' | 'high' {
-  const classifier = new PatchRiskClassifier();
-  const patch: PatchProposal = {
-    proposalId: `risk-check-${Date.now()}`,
-    patchRef: '',
-    baseCommit: '',
-    patchDiff: '',
-    ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
-    riskSelfAssessment: 'LOW' as RiskLevel,
-    affectedComponents: [],
-    affectedFiles: doNotEdit,
-    linesAdded: 0,
-    linesRemoved: 0,
-    rationale: 'Grader guard risk classification',
-    timestamp: Date.now(),
-    agentSignature: 'observe-runner',
-  };
-  const assessment = classifier.classify(patch);
+  const assessment = new PatchRiskClassifier().classify(makeRiskPatch(doNotEdit, 'observe-runner'));
   return assessment.risk.toLowerCase() as 'low' | 'medium' | 'high';
 }
 
+export function makeRiskPatch(affectedFiles: string[], agentSignature: string): PatchProposal {
+  return {
+    proposalId: `risk-check-${Date.now()}`,
+    patchRef: '', baseCommit: '', patchDiff: '',
+    ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
+    riskSelfAssessment: 'LOW' as RiskLevel,
+    affectedComponents: [], affectedFiles,
+    linesAdded: 0, linesRemoved: 0,
+    rationale: 'Grader guard risk classification',
+    timestamp: Date.now(), agentSignature,
+  };
+}
+
 function buildEvidenceIndex(findings: Finding[]): Record<string, EvidenceRef[]> {
-  const index: Record<string, EvidenceRef[]> = {};
-  for (const finding of findings) {
-    index[finding.signature] = finding.evidence;
-  }
-  return index;
+  return Object.fromEntries(findings.map((f) => [f.signature, f.evidence]));
 }
 
 async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
   const artifact = {
-    artifactId: task.taskId,
-    kind: SELF_IMPROVEMENT_TASK_KIND,
-    content: task,
-    version: 1,
-    createdAt: Date.now(),
-    createdBy: 'observe-runner' as const,
-    immutableByAgent: true,
-    contentHash: '',
-    derivationChain: [],
+    artifactId: task.taskId, kind: SELF_IMPROVEMENT_TASK_KIND, content: task, version: 1,
+    createdAt: Date.now(), createdBy: 'observe-runner' as const, immutableByAgent: true,
+    contentHash: '', derivationChain: [],
   };
-
   artifact.contentHash = hashContent(JSON.stringify(task));
-
   governanceArtifactRegistry.register(artifact as any);
 }
