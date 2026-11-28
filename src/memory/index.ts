@@ -35,7 +35,7 @@ export { Layer } from './links/Layer';
 export { LinkManager } from './links/LinkManager';
 export { AssociativeRegistry, LinkLayerMemory, type AssociativeMemory } from './associative';
 export { EpisodeConsolidator, symbolicSummary, episodeSalience, causalConnections } from './episode-consolidator';
-export type { EpisodeConsolidatorOptions } from './episode-consolidator';
+export type { EpisodeConsolidatorOptions, ConsolidationResult } from './episode-consolidator';
 export { consolidateEpisodes } from './retrieval-verified';
 export * from './fold-views';
 export type { ConceptStats, SerializedConcept, SerializedMemory } from './state/index';
