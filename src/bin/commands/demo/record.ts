@@ -64,6 +64,7 @@ export interface RecordOptions {
   headless?: boolean;
   noVideo?: boolean;
   noTrace?: boolean;
+  baseUrl?: string;
 }
 
 async function getGitSha(): Promise<string> {
@@ -137,6 +138,7 @@ async function recordSingleTour(
       screenshots: true,
       snapshots: true,
     },
+    baseUrl: options.baseUrl,
   };
 
   // Skip UI recording if both video and trace are disabled
@@ -310,6 +312,7 @@ const sections: HelpSection[] = [
       '--headless           Run browser headless (default: true)',
       '--no-video           Skip video recording',
       '--no-trace           Skip trace recording',
+      '--base-url <url>     Base URL for UI (e.g., http://localhost:3000)',
     ],
   },
   standardSections.examples([
@@ -334,6 +337,7 @@ export const demoRecordModule: CommandModule = {
       headless: !has('--no-headless'),
       noVideo: has('--no-video'),
       noTrace: has('--no-trace'),
+      baseUrl: str('--base-url'),
     };
 
     if (options.baseline) {

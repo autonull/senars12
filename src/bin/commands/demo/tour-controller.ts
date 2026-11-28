@@ -12,6 +12,7 @@ export interface BrowserControllerOptions {
   viewport?: { width: number; height: number };
   recordVideo?: { dir: string; size: { width: number; height: number } };
   recordTrace?: { path: string; screenshots: boolean; snapshots: boolean };
+  baseUrl?: string;
 }
 
 export interface TourExecutionResult {
@@ -81,7 +82,10 @@ export class TourController {
 
   async navigate(url: string): Promise<void> {
     if (!this.page) throw new Error('Browser not launched');
-    await this.page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
+    const fullUrl = this.options.baseUrl
+      ? new URL(url, this.options.baseUrl).toString()
+      : url;
+    await this.page.goto(fullUrl, { waitUntil: 'networkidle', timeout: 60000 });
   }
 
   async executeStep(step: import('./tours').TourStep): Promise<void> {
