@@ -22,6 +22,16 @@ function makeCheck(kind: CheckResult['kind'], expectationId: string, passed: boo
   return { checkId: createCheckId(kind, expectationId), kind, passed, score, details, expectationId };
 }
 
+type CheckFn = (context: CheckContext) => CheckResult[];
+
+const checks: CheckFn[] = [
+  runValidatorChecks,
+  runLiteralChecks,
+  runStallChecks,
+  runUIChecks,
+  runBudgetChecks,
+];
+
 export async function runChecks(bundleDir: string, program: ObserveProgram): Promise<CheckResult[]> {
   const data = await readBundle(bundleDir);
   const context: CheckContext = {
@@ -33,13 +43,7 @@ export async function runChecks(bundleDir: string, program: ObserveProgram): Pro
     scenarioResult: data.manifest?.scenarioResult,
   };
 
-  const results: CheckResult[] = [
-    ...runValidatorChecks(context),
-    ...runLiteralChecks(context),
-    ...runStallChecks(context),
-    ...runUIChecks(context),
-    ...runBudgetChecks(context),
-  ];
+  const results = checks.flatMap((fn) => fn(context));
 
   logger.info('Checks completed', { bundleDir, passed: results.filter((r) => r.passed).length, total: results.length });
   return results;
@@ -92,11 +96,10 @@ function runValidatorChecks(context: CheckContext): CheckResult[] {
 
 function runLiteralChecks(context: CheckContext): CheckResult[] {
   const problematicLiterals = ['NaN', 'undefined', '[object Object]'] as const;
-  const found = problematicLiterals.some((l) => context.events.some((e) => JSON.stringify(e.event).includes(l)));
-  const details = found
-    ? problematicLiterals.filter((l) => context.events.some((e) => JSON.stringify(e.event).includes(l))).join(', ')
-    : 'No problematic literals found';
-  return [makeCheck('literal', 'problematic_literals', !found, found ? 0 : 1, details)];
+  const found = problematicLiterals.filter((l) => context.events.some((e) => JSON.stringify(e.event).includes(l)));
+  const passed = found.length === 0;
+  return [makeCheck('literal', 'problematic_literals', passed, passed ? 1 : 0,
+    passed ? 'No problematic literals found' : `Found: ${found.join(', ')}`)];
 }
 
 function runStallChecks(context: CheckContext): CheckResult[] {

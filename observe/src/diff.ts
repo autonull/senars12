@@ -202,7 +202,7 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
 async function runProgramInCommit(programId: string, sha: string): Promise<{ eventDigest: string; baselineDigest: string }> {
   execSync(`git checkout ${sha}`, { cwd: process.cwd(), stdio: 'pipe' });
 
-  const program = getObserveProgram(programId as ScenarioProfile, 'bisect-seed');
+  const program = await getObserveProgram(programId as ScenarioProfile, 'bisect-seed');
   const result = await observeRun({ program, deps: { nar: null }, runReview: false });
 
   return { eventDigest: result.eventDigest, baselineDigest: '' };
