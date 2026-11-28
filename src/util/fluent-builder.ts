@@ -41,7 +41,7 @@ export interface FluentBuilder<Config, Step = never> {
  */
 export function FluentBuilderMixin<Config, Step = never>() {
   return class implements FluentBuilder<Config, Step> {
-    protected steps: Array<{ step: string; present: boolean; detail?: Record<string, unknown> }> = [];
+    steps: Array<{ step: string; present: boolean; detail?: Record<string, unknown> }> = [];
 
     recordStep(step: string, present: boolean, detail?: Record<string, unknown>): this {
       this.steps.push({ step, present, detail });

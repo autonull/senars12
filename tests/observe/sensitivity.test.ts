@@ -19,7 +19,7 @@ describe('observe sensitivity (test 2)', () => {
   let program: ObserveProgram;
 
   beforeEach(async () => {
-    program = getObserveProgram('contradictory_sensors', 'test-seed');
+    program = await getObserveProgram('contradictory_sensors', 'test-seed');
     testDir = await fs.mkdtemp(join(tmpdir(), 'test-bundle-'));
   });
 

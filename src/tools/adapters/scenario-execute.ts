@@ -280,6 +280,13 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
         specific_belief_derived: 'nar_fact <-> metta_atom',
       },
     },
+    regression: {
+      name: 'regression',
+      description: 'Regression test fixture',
+      duration_steps: 100,
+      inject: [],
+      success_criteria: { no_crash: true },
+    },
   };
 
   const profileSpec =

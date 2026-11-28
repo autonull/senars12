@@ -95,4 +95,6 @@ export interface MemoryClock {
   consolidate(opts?: { cycleCount?: number }): void;
 }
 
+export type { MemoryHealth } from '../health';
+
 
