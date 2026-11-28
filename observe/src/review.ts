@@ -2,8 +2,8 @@ import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
 import type { Manifest, Verdict, Finding, CheckResult } from './schema.js';
 export type { Verdict } from './schema.js';
-import { createFindingSignature, FindingKind, FindingSeverity } from './schema.js';
-import { SystemOneManifold, type JudgmentManifold, type JudgmentQuery, type EmbeddingPointer } from '@senars/lm/system-one/manifold';
+import { createFindingSignature } from './schema.js';
+import type { JudgmentManifold, JudgmentQuery, EmbeddingPointer } from '@senars/lm/system-one/manifold';
 import type { RubricId } from '@senars/decision/types';
 import { readBundle } from './bundle.js';
 import { findingFromCheckFailure } from './checks.js';
@@ -26,12 +26,12 @@ Report findings with:
 
 Return JSON array of findings. Empty array if none. Uncertain is allowed.`;
 
-const rubricClaimMap: Record<string, (value: any) => string> = {
-  contradiction_detected_within: (v) => `A contradiction is detected within ${v} steps`,
-  response_latency_p95: (v) => `Response latency p95 is under ${v}ms`,
-  min_derivations: (v) => `At least ${v} derivations are produced`,
-  specific_belief_derived: (v) => `The belief "${v}" is derived`,
-};
+const rubricClaimMap = {
+  contradiction_detected_within: (v: number) => `A contradiction is detected within ${v} steps`,
+  response_latency_p95: (v: number) => `Response latency p95 is under ${v}ms`,
+  min_derivations: (v: number) => `At least ${v} derivations are produced`,
+  specific_belief_derived: (v: string) => `The belief "${v}" is derived`,
+} as const;
 
 interface ReviewInput {
   narrative: string;
@@ -46,18 +46,16 @@ export async function reviewBundle(
   program: ObserveProgram,
   checks: CheckResult[]
 ): Promise<Verdict> {
-  const data = await readBundle(bundleDir);
-  const { manifest, events, marks, frames } = data;
+  const { manifest, events, marks, frames } = await readBundle(bundleDir);
   const runId = manifest!.runId;
 
   const input = buildReviewInput(program, events, marks, frames, checks);
   const findings = await callJudgeBatch(input, program.observe.reviewerPrompt ?? DEFAULT_REVIEWER_PROMPT);
 
-  const checkFindings = checks
-    .filter((c) => !c.passed)
-    .map((c) => findingFromCheckFailure(c, { bundleDir, program, events, marks, frameHashes: frames, scenarioResult: {} } as CheckContext));
+  const ctx: CheckContext = { bundleDir, program, events, marks, frameHashes: frames, scenarioResult: {} };
+  const checkFindings = checks.filter((c) => !c.passed).map((c) => findingFromCheckFailure(c, ctx)).filter(Boolean) as Finding[];
 
-  const allFindings = [...findings, ...checkFindings.filter(Boolean)] as Finding[];
+  const allFindings = [...findings, ...checkFindings];
   const overall = computeOverall(allFindings);
 
   return { runId, programId: program.name, overall, perception: 'text', findings: allFindings };
@@ -68,7 +66,7 @@ function buildReviewInput(
   events: any[],
   marks: any[],
   frameHashes: any[],
-  checks: CheckResult[]
+  _checks: CheckResult[]
 ): ReviewInput {
   return {
     narrative: buildNarrative(events, marks),
@@ -81,17 +79,14 @@ function buildReviewInput(
 
 function buildNarrative(events: any[], marks: any[]): string {
   const eventTypes = new Map<string, number>();
-  for (const entry of events) {
-    const type = entry.event?.type ?? 'unknown';
-    eventTypes.set(type, (eventTypes.get(type) ?? 0) + 1);
-  }
-  return ['Run narrative:', ...marks.map((m) => `  [${m.t}] ${m.label} (${m.id})`), '\nEvent counts:', ...[...eventTypes.entries()].map(([type, count]) => `  ${type}: ${count}`)].join('\n');
+  for (const entry of events) eventTypes.set(entry.event?.type ?? 'unknown', (eventTypes.get(entry.event?.type ?? 'unknown') ?? 0) + 1);
+  return ['Run narrative:', ...marks.map((m) => `  [${m.t}] ${m.label} (${m.id})`), '\nEvent counts:', ...[...eventTypes.entries()].map(([t, c]) => `  ${t}: ${c}`)].join('\n');
 }
 
 function buildRubricClaims(program: ObserveProgram): string[] {
   return ['The run completes without crashing', ...Object.entries(program.success_criteria)
-    .filter(([, value]) => value != null)
-    .map(([key, value]) => rubricClaimMap[key]?.(value) ?? `Unknown criterion: ${key}`)];
+    .filter(([, v]) => v != null)
+    .map(([k, v]) => (rubricClaimMap as any)[k]?.(v) ?? `Unknown criterion: ${k}`)];
 }
 
 function buildTranscript(events: any[]): string {
@@ -99,7 +94,7 @@ function buildTranscript(events: any[]): string {
 }
 
 function buildEventSummary(events: any[]): string {
-  const count = (type: string) => events.filter((e) => e.event?.type?.includes(type) ?? e.event?.type === type).length;
+  const count = (type: string) => events.filter((e) => e.event?.type?.includes(type)).length;
   return `Gate decisions: ${count('Gate')}, Derivations: ${count('DerivationAcceptedEvent')}, Tool executions: ${count('ToolExecutedEvent')}, Budget exhausted: ${count('BudgetExhaustedEvent')}, Contradictions: ${count('ConflictDetectedEvent') + count('BeliefRevisedEvent')}`;
 }
 
@@ -108,19 +103,14 @@ async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Findi
     const manifold = await getSystemOneManifold();
     if (!manifold) return [makeUncertain('reviewer_unavailable', 'LM reviewer unavailable', 'SystemOneManifold not initialized')];
 
-    const rubric: RubricId = 'groundedness';
     const query: JudgmentQuery = {
       kind: 'evaluate',
       instruction: `Review this cognitive run:\n\n${prompt}\n\nNARRATIVE:\n${input.narrative}\n\nRUBRIC CLAIMS:\n${input.rubricClaims.join('\n')}\n\nTRANSCRIPT:\n${input.transcript}\n\nEVENT SUMMARY:\n${input.eventSummary}\n\nKEYFRAMES: ${input.keyframes.join(', ')}`,
-      rubric,
+      rubric: 'groundedness' as RubricId,
       axis: 'epistemic',
     };
 
-    const results = await manifold.judgeBatch(
-      0 as EmbeddingPointer,
-      [query],
-      { maxCycles: 1, maxDepth: 1, maxMemoryOps: 0, maxLMCalls: 1, consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 } }
-    );
+    const results = await manifold.judgeBatch(0 as EmbeddingPointer, [query], { maxCycles: 1, maxDepth: 1, maxMemoryOps: 0, maxLMCalls: 1, consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 } });
 
     const result = results[0];
     if (!result) return [makeUncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array')];

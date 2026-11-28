@@ -1,7 +1,11 @@
 import { promises as fs } from 'node:fs';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { ScenarioSpec, ScenarioProfile } from '@senars/tools/adapters/scenario-execute';
 import { SCENARIO_PROFILES } from '@senars/tools/adapters/scenario-profiles';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const CONFIG_PATH = join(__dirname, '..', 'programs.json');
 
 export type ObserveProgram = ScenarioSpec & {
   observe: {
@@ -34,8 +38,7 @@ let configCache: ProgramConfig | null = null;
 
 async function loadConfig(): Promise<ProgramConfig> {
   if (configCache) return configCache;
-  const configPath = join(process.cwd(), 'observe', 'programs.json');
-  const content = await fs.readFile(configPath, 'utf-8');
+  const content = await fs.readFile(CONFIG_PATH, 'utf-8');
   configCache = JSON.parse(content);
   return configCache!;
 }

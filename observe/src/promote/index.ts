@@ -2,14 +2,11 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { getLogger } from '../logger.js';
 import { generateId } from '../schema.js';
-import { Paths } from '../bundle.js';
-import type { Manifest, Verdict } from '../schema.js';
+import { Paths, hashContent } from '../bundle.js';
+import type { Manifest, Verdict, Finding } from '../schema.js';
 import type { ObserveProgram } from '../programs.js';
 import { findBundle, readBundle } from '../bundle.js';
-import { findFixedVerdict } from './fixed-verdict.js';
-import { findClearedSignatures } from './cleared-signatures.js';
-import { generateHardeningSuggestion } from './hardening-suggestion.js';
-import { registerRegressionFixture } from './fixture-registration.js';
+import { governanceArtifactRegistry } from '@senars/governance/artifacts';
 
 const logger = getLogger('ObservePromote');
 
@@ -27,6 +24,117 @@ export interface BatchPromoteOptions {
 export interface BatchPromoteResult {
   results: PromoteResult[];
   summary: { total: number; succeeded: number; failed: number; totalClearedSignatures: number };
+}
+
+async function findFixedVerdict(originalRunId: string): Promise<Verdict | null> {
+  const observationsDir = Paths.cacheObservations;
+  try {
+    const entries = await fs.readdir(observationsDir);
+    for (const entry of entries) {
+      if (!entry.startsWith('verify_')) continue;
+      const verifyDir = join(observationsDir, entry);
+      const verificationPath = join(verifyDir, 'verification.json');
+      try {
+        const verification = JSON.parse(await fs.readFile(verificationPath, 'utf-8'));
+        if (verification.criteria?.resolve) {
+          const baselineRunId = Object.keys(verification.criteria.resolve).find((k) => k.includes(originalRunId));
+          if (baselineRunId) {
+            return JSON.parse(await fs.readFile(join(verifyDir, 'verdict.json'), 'utf-8'));
+          }
+        }
+      } catch {
+        continue;
+      }
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function findClearedSignatures(originalVerdict: Verdict, fixedVerdict: Verdict | null): string[] {
+  if (!fixedVerdict) return [];
+  const originalSigs = new Set(originalVerdict.findings.map((f) => f.signature));
+  const fixedSigs = new Set(fixedVerdict.findings.map((f) => f.signature));
+  return [...originalSigs].filter((sig) => !fixedSigs.has(sig));
+}
+
+const hardeningSuggestionMap: Record<string, string[]> = {
+  loop: [
+    'Add a stall check in `checks.ts` that detects repeated event patterns:',
+    '```typescript',
+    '// In runStallChecks:',
+    'const loopDetected = detectEventLoop(events, {',
+    '  maxRepetitions: 3,',
+    '  windowSize: 50,',
+    '});',
+    '```',
+  ],
+  'broken-ui': [
+    'Add a frozen UI check in `checks.ts` (already exists as runUIChecks):',
+    '```typescript',
+    '// In runUIChecks:',
+    'const frozen = maxIdenticalConsecutiveFrames >= 6;',
+    '```',
+  ],
+  'narration-divergence': [
+    'Add a narrative consistency check comparing event log to narrator output:',
+    '```typescript',
+    '// In runChecks:',
+    'const narrationDivergence = compareNarrativeToEvents(narrative, events);',
+    '```',
+  ],
+  'wrong-output': [
+    'Add a literal check for specific problematic outputs:',
+    '```typescript',
+    '// In runLiteralChecks:',
+    'const hasProblematicOutput = events.some(e =>',
+    '  JSON.stringify(e).includes("specific_pattern")',
+    ');',
+    '```',
+  ],
+};
+
+function generateHardeningSuggestion(verdict: Verdict, program: ObserveProgram): string | undefined {
+  const lmFindings = verdict.findings.filter((f) => f.severity !== 'info' && !f.expectationId);
+  if (lmFindings.length === 0) return undefined;
+
+  const lines: string[] = [
+    '# Hardening Suggestion',
+    '',
+    'The following findings were detected by LM review and could be hardened into deterministic checks:',
+    '',
+  ];
+
+  for (const finding of lmFindings) {
+    lines.push(`## ${finding.kind} (${finding.severity})`, '');
+    lines.push(`**Claim:** ${finding.claim}`, '');
+    lines.push(`**Signature:** \`${finding.signature}\``, '');
+    if (finding.repairHint) lines.push(`**Repair Hint:** ${finding.repairHint}`, '');
+    lines.push('### Suggested Check', '', ...(hardeningSuggestionMap[finding.kind] ?? ['Add a custom validator in `checks.ts` that checks for this specific condition.']), '');
+  }
+
+  lines.push('---', 'Apply as a separate human-reviewed change per Rule 5 (grader immutability).');
+
+  return lines.join('\n');
+}
+
+async function registerRegressionFixture(profileName: string, fixtureManifest: any): Promise<void> {
+  const artifact = {
+    artifactId: `regression-fixture-${profileName}`,
+    kind: 'regression-fixture' as const,
+    content: { profileName, fixtureManifest, registeredAt: new Date().toISOString() },
+    version: 1,
+    createdAt: Date.now(),
+    createdBy: 'observe-promote' as const,
+    immutableByAgent: true,
+    contentHash: '',
+    derivationChain: [],
+  };
+
+  artifact.contentHash = hashContent(JSON.stringify(artifact.content));
+  governanceArtifactRegistry.register(artifact as any);
+  logger.info('Regression fixture registered', { profileName });
 }
 
 export async function promoteRun(runId: string): Promise<PromoteResult> {
@@ -104,8 +212,3 @@ export async function promoteRunBatch(options: BatchPromoteOptions): Promise<Bat
 
   return { results, summary: { total: runIds.length, succeeded, failed, totalClearedSignatures } };
 }
-
-export * from './fixed-verdict.js';
-export * from './cleared-signatures.js';
-export * from './hardening-suggestion.js';
-export * from './fixture-registration.js';
