@@ -6,7 +6,6 @@ import { replay } from '@senars/log/replay';
 import { LogStore } from '@senars/log/store';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { findBundle, readBundle, findFirstDivergentMark } from './bundle.js';
-import { bisect, BisectResult } from './bisect.js';
 
 const logger = getLogger('ObserveDiff');
 
@@ -27,9 +26,6 @@ export interface DiffResult {
   eventCountDelta: number;
   markCountDelta: number;
 }
-
-export type { BisectResult } from './bisect.js';
-export { bisect } from './bisect.js';
 
 export async function diffRuns(runA: string, runB: string): Promise<DiffResult> {
   const bundleA = findBundle(runA);
