@@ -28,7 +28,7 @@ import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@s
 import { createGifFromFrames } from '@senars/observe/export.js';
 import { replayCast } from '@senars/observe/replay.js';
 import { runDriftGate } from '@senars/observe/drift.js';
-import { promoteRun } from '@senars/observe/promote.js';
+import { promoteRun, promoteRunBatch } from '@senars/observe/promote.js';
 import { findBundle, Paths } from '@senars/observe/bundle.js';
 import { parseFlags } from '@senars/util/cli';
 
@@ -176,7 +176,7 @@ async function main() {
   }
 
   // Promote first run to fixture (if it has findings that were resolved)
-  await processPromotion(runIds[0], options);
+  await processPromotion(runIds, options);
 
   // Record a custom command (if specified)
   if (options.recordCommand && options.recordName) {
@@ -269,14 +269,30 @@ async function processDriftChecks(runIds: string[], options: DemoOptions) {
   console.log('');
 }
 
-async function processPromotion(runId: string, options: DemoOptions) {
+async function processPromotion(runIds: string[], options: DemoOptions) {
   log('━━━ Promotion ━━━');
   try {
-    const promoteResult = await promoteRun(runId);
-    log(`✅ Promoted ${runId} to fixture: ${promoteResult.profileName}`);
-    log(`   Path: ${promoteResult.fixturePath}`);
-    if (promoteResult.hardeningSuggestion) {
-      log(`   Hardening suggestion generated`);
+    if (runIds.length === 1) {
+      const promoteResult = await promoteRun(runIds[0]);
+      log(`✅ Promoted ${runIds[0]} to fixture: ${promoteResult.profileName}`);
+      log(`   Path: ${promoteResult.fixturePath}`);
+      if (promoteResult.hardeningSuggestion) {
+        log(`   Hardening suggestion generated`);
+      }
+    } else {
+      log(`Batch promoting ${runIds.length} runs...`);
+      const batchResult = await promoteRunBatch({
+        runIds,
+        onProgress: (completed, total, result) => {
+          log(`  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`);
+        },
+      });
+      log('');
+      log('Promote Batch Summary:');
+      log(`  Total: ${batchResult.summary.total}`);
+      log(`  Succeeded: ${batchResult.summary.succeeded}`);
+      log(`  Failed: ${batchResult.summary.failed}`);
+      log(`  Total Hardening Suggestions: ${batchResult.summary.totalClearedSignatures}`);
     }
   } catch (error) {
     log(`   (Promotion skipped: ${error instanceof Error ? error.message : String(error)})`);
@@ -315,15 +331,18 @@ function showMCPToolsInfo() {
   log('━━━ MCP Tools Available ━━━');
   log('The following MCP tools are available via `senars serve mcp`:');
   const tools = [
-    'observe_run      — Run observe program',
-    'observe_task     — Get repair task',
-    'observe_verify   — Verify repair task',
-    'observe_diff     — Compare two runs',
-    'observe_promote  — Promote to fixture',
-    'observe_drift    — Check for drift',
-    'observe_tour     — Generate narrative tour',
-    'observe_export   — Export bundle (gif/webm/cast/report)',
-    'observe_replay   — Replay cast or serve video',
+    'observe_run         — Run single observe program',
+    'observe_run_batch   — Run multiple programs with aggregated results',
+    'observe_list_programs — List all available programs with configs',
+    'observe_task        — Get repair task',
+    'observe_verify      — Verify repair task',
+    'observe_diff        — Compare two runs',
+    'observe_promote     — Promote single run to fixture',
+    'observe_promote_batch — Promote multiple runs to fixtures',
+    'observe_drift       — Check for drift',
+    'observe_tour        — Generate narrative tour',
+    'observe_export      — Export bundle (gif/webm/cast/report)',
+    'observe_replay      — Replay cast or serve video',
   ];
   for (const tool of tools) log(`  • ${tool}`);
   console.log('');
