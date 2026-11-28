@@ -105,6 +105,9 @@ export const ManifestSchema = z.object({
   eventDigest: z.string(),
   fromSeq: z.number(),
   toSeq: z.number(),
+  scenarioResult: z.any().optional(),
+  fixedRunId: z.string().optional(),
+  originalRunId: z.string().optional(),
 });
 export type Manifest = z.infer<typeof ManifestSchema>;
 
@@ -117,14 +120,17 @@ export const MarkSchema = z.object({
 });
 export type Mark = z.infer<typeof MarkSchema>;
 
+/** Create a stable finding signature: ${kind}:${expectationId ?? markId}. */
 export function createFindingSignature(kind: FindingKind, expectationId?: string, markId?: string): string {
   return `${kind}:${expectationId ?? markId ?? 'unknown'}`;
 }
 
+/** Create a stable check ID: ${kind}:${expectationId}. */
 export function createCheckId(kind: CheckKind, expectationId: string): string {
   return `${kind}:${expectationId}`;
 }
 
+/** Generate a unique ULID. */
 export function generateId(): string {
   return ulid();
 }

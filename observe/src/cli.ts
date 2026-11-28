@@ -21,42 +21,112 @@ export interface ObserveCLIOptions {
   deps: ScenarioRunnerDeps;
 }
 
+interface Command {
+  name: string;
+  description: string;
+  usage: string;
+  execute: (flags: Flags, options: ObserveCLIOptions) => Promise<number>;
+}
+
+const commands: Command[] = [
+  {
+    name: 'list',
+    description: 'List available observe programs',
+    usage: 'senars observe list',
+    execute: cmdList,
+  },
+  {
+    name: 'run',
+    description: 'Run a program with observation',
+    usage: 'senars observe run --program <id> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish]',
+    execute: cmdRun,
+  },
+  {
+    name: 'record',
+    description: 'Record any command (debugging/education)',
+    usage: 'senars observe record --command <cmd> --name <name> [--surfaces console,ui] [--ui-url <url>] [--live]',
+    execute: cmdRecord,
+  },
+  {
+    name: 'review',
+    description: 'Review a run bundle',
+    usage: 'senars observe review <runId>',
+    execute: cmdReview,
+  },
+  {
+    name: 'verify',
+    description: 'Verify a repair task in shadow worktree',
+    usage: 'senars observe verify --task <file> --worktree <path>',
+    execute: cmdVerify,
+  },
+  {
+    name: 'diff',
+    description: 'Compare two runs',
+    usage: 'senars observe diff <runA> <runB>',
+    execute: cmdDiff,
+  },
+  {
+    name: 'bisect',
+    description: 'Bisect regression',
+    usage: 'senars observe bisect --program <id> --good <sha> --bad <sha>',
+    execute: cmdBisect,
+  },
+  {
+    name: 'promote',
+    description: 'Promote verified fix to regression fixture',
+    usage: 'senars observe promote <runId>',
+    execute: cmdPromote,
+  },
+  {
+    name: 'export',
+    description: 'Export bundle to GIF/webm/cast/report',
+    usage: 'senars observe export <runId> --format <gif|webm|cast|report> [--output <path>]',
+    execute: cmdExport,
+  },
+  {
+    name: 'replay',
+    description: 'Replay console cast or serve video',
+    usage: 'senars observe replay <runId> [--speed 1x|2x|4x] [--serve] [--port <n>]',
+    execute: cmdReplay,
+  },
+  {
+    name: 'drift',
+    description: 'Check for drift against baseline',
+    usage: 'senars observe drift <runId>',
+    execute: cmdDrift,
+  },
+  {
+    name: 'tour',
+    description: 'Generate narrative tour from run',
+    usage: 'senars observe tour <runId> [--format json|markdown] [--output <path>]',
+    execute: cmdTour,
+  },
+];
+
 export async function observeCLI(argv: string[], options: ObserveCLIOptions): Promise<number> {
   const flags = parseFlags(argv);
   const subcommand = flags.positional.shift() as string | undefined;
 
-  switch (subcommand) {
-    case 'list':
-      return await cmdList();
-    case 'run':
-      return await cmdRun(flags, options.deps);
-    case 'record':
-      return await cmdRecord(flags);
-    case 'review':
-      return await cmdReview(flags);
-    case 'verify':
-      return await cmdVerify(flags);
-    case 'diff':
-      return await cmdDiff(flags);
-    case 'bisect':
-      return await cmdBisect(flags);
-    case 'promote':
-      return await cmdPromote(flags);
-    case 'export':
-      return await cmdExport(flags);
-    case 'replay':
-      return await cmdReplay(flags);
-    case 'drift':
-      return await cmdDrift(flags);
-    case 'tour':
-      return await cmdTour(flags);
-    default:
-      console.log(observeHelp());
-      return 0;
+  if (!subcommand || subcommand === 'help') {
+    return showHelp(0);
   }
+
+  const cmd = commands.find((c) => c.name === subcommand);
+  if (!cmd) {
+    console.error(`Unknown command: ${subcommand}`);
+    return showHelp(1);
+  }
+
+  return cmd.execute(flags, options);
+}
+
+function showHelp(exitCode: number): number {
+  console.log(observeHelp());
+  return exitCode;
 }
 
 function observeHelp(): string {
+  const cmdLines = commands.map((c) => `  ${c.name.padEnd(10)} ${c.description}`);
   return `
 senars observe — Self-observation & repair loop
 
@@ -64,18 +134,7 @@ USAGE:
   senars observe <command> [options]
 
 COMMANDS:
-  list                    List available observe programs
-  run --program <id>      Run a program with observation
-  record --command <cmd>  Record any command (debugging/education)
-  review <runId>          Review a run bundle
-  verify --task <file>    Verify a repair task in shadow worktree
-  diff <runA> <runB>      Compare two runs
-  bisect --program <id>   Bisect regression
-  promote <runId>         Promote verified fix to regression fixture
-  export <runId>          Export bundle to GIF/webm/cast/report
-  replay <runId>          Replay console cast or serve video
-  drift <runId>           Check for drift against baseline
-  tour <runId>            Generate narrative tour from run
+${cmdLines.join('\n')}
 
 OPTIONS:
   --program, -p       Program ID (for run)
@@ -111,33 +170,27 @@ async function cmdList(): Promise<number> {
   const programs = listObservePrograms();
   console.log('\nAvailable observe programs:');
   for (const program of programs) {
+    const criteria = Object.keys(program.success_criteria).filter((k) => program.success_criteria[k as keyof typeof program.success_criteria]);
     console.log(`  ${program.name.padEnd(25)} ${program.description}`);
-    console.log(`    Success criteria: ${Object.keys(program.success_criteria).filter((k) => program.success_criteria[k as keyof typeof program.success_criteria]).join(', ')}`);
+    console.log(`    Success criteria: ${criteria.join(', ')}`);
     console.log(`    Keyframe marks: ${program.observe.keyframeMarks.join(', ')}`);
     console.log('');
   }
   return 0;
 }
 
-async function cmdRun(flags: Flags, deps: ScenarioRunnerDeps): Promise<number> {
+async function cmdRun(flags: Flags, { deps }: ObserveCLIOptions): Promise<number> {
   const programId = flags.str('program', '') || flags.str('p', '');
-  if (!programId) {
-    console.error('Error: --program required');
-    return 1;
-  }
+  if (!programId) return fail('Error: --program required');
 
-  const live = flags.has('live');
-  const publish = flags.has('publish');
-  const surfaces = (flags.str('surfaces', '') || flags.str('s', '') || 'console').split(',') as ('console' | 'ui')[];
-  const uiUrl = flags.str('ui-url', '') || flags.str('u', '');
   const program = getObserveProgram(programId as ScenarioProfile, `cli-${Date.now()}`);
-  program.observe.lane = live ? 'live' : 'hermetic';
-  program.observe.surfaces = surfaces;
-  if (uiUrl) program.observe.uiUrl = uiUrl;
+  program.observe.lane = flags.has('live') ? 'live' : 'hermetic';
+  program.observe.surfaces = (flags.str('surfaces', '') || flags.str('s', '') || 'console').split(',') as ('console' | 'ui')[];
+  if (flags.str('ui-url', '') || flags.str('u', '')) program.observe.uiUrl = flags.str('ui-url', '') || flags.str('u', '');
 
   console.log(`Running observe program: ${program.name} (${program.observe.lane})`);
-  if (surfaces.includes('ui')) {
-    console.log(`  UI recording enabled${uiUrl ? ` -> ${uiUrl}` : ''}`);
+  if (program.observe.surfaces.includes('ui')) {
+    console.log(`  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`);
   }
 
   const result = await observeRun({ program, deps, runReview: true });
@@ -154,9 +207,7 @@ async function cmdRun(flags: Flags, deps: ScenarioRunnerDeps): Promise<number> {
     console.log(`  senars observe verify --task ${result.taskPath} --worktree <shadow-worktree-path>`);
   }
 
-  if (publish) {
-    await publishRun(result);
-  }
+  if (flags.has('publish')) await publishRun(result);
 
   return result.verdict.overall === 'pass' ? 0 : 1;
 }
@@ -164,21 +215,16 @@ async function cmdRun(flags: Flags, deps: ScenarioRunnerDeps): Promise<number> {
 async function cmdRecord(flags: Flags): Promise<number> {
   const command = flags.str('command', '') || flags.str('c', '');
   const name = flags.str('name', '') || flags.str('n', '');
+  if (!command || !name) return fail('Error: --command and --name required');
+
   const surfaces = (flags.str('surfaces', '') || flags.str('s', '') || 'console').split(',') as ('console' | 'ui')[];
-  const live = flags.has('live');
+  const lane = flags.has('live') ? 'live' : 'hermetic';
   const uiUrl = flags.str('ui-url', '') || flags.str('u', '');
 
-  if (!command || !name) {
-    console.error('Error: --command and --name required');
-    return 1;
-  }
-
   console.log(`Recording: ${command} (as ${name})`);
-  if (surfaces.includes('ui')) {
-    console.log(`  UI recording enabled${uiUrl ? ` -> ${uiUrl}` : ''}`);
-  }
+  if (surfaces.includes('ui')) console.log(`  UI recording enabled${uiUrl ? ` -> ${uiUrl}` : ''}`);
 
-  const result = await observeRecord(command, name, surfaces, live ? 'live' : 'hermetic', uiUrl || undefined);
+  const result = await observeRecord(command, name, surfaces, lane, uiUrl || undefined);
 
   console.log(`\nRecording completed: ${result.runId}`);
   console.log(`Bundle: ${result.bundleDir}`);
@@ -188,16 +234,10 @@ async function cmdRecord(flags: Flags): Promise<number> {
 
 async function cmdReview(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   const bundleDir = findBundle(runId);
-  if (!bundleDir) {
-    console.error(`Error: Bundle not found: ${runId}`);
-    return 1;
-  }
+  if (!bundleDir) return fail(`Error: Bundle not found: ${runId}`);
 
   console.log(`Reviewing run: ${runId}`);
 
@@ -221,11 +261,7 @@ async function cmdReview(flags: Flags): Promise<number> {
 async function cmdVerify(flags: Flags): Promise<number> {
   const taskPath = flags.str('task', '') || flags.str('t', '');
   const worktreePath = flags.str('worktree', '') || flags.str('w', '');
-
-  if (!taskPath || !worktreePath) {
-    console.error('Error: --task and --worktree required');
-    return 1;
-  }
+  if (!taskPath || !worktreePath) return fail('Error: --task and --worktree required');
 
   console.log(`Verifying task: ${taskPath}`);
   console.log(`Worktree: ${worktreePath}`);
@@ -235,9 +271,7 @@ async function cmdVerify(flags: Flags): Promise<number> {
   console.log(`\nVerification: ${result.accepted ? 'ACCEPTED' : 'REJECTED'}`);
   console.log(`New run: ${result.runId}`);
 
-  for (const detail of result.details) {
-    console.log(`  ${detail}`);
-  }
+  for (const detail of result.details) console.log(`  ${detail}`);
 
   if (result.accepted) {
     console.log('\nFix accepted. To promote:');
@@ -250,11 +284,7 @@ async function cmdVerify(flags: Flags): Promise<number> {
 async function cmdDiff(flags: Flags): Promise<number> {
   const runA = flags.positional.shift();
   const runB = flags.positional.shift();
-
-  if (!runA || !runB) {
-    console.error('Error: Two run IDs required');
-    return 1;
-  }
+  if (!runA || !runB) return fail('Error: Two run IDs required');
 
   console.log(`Diffing: ${runA} vs ${runB}`);
 
@@ -275,30 +305,22 @@ async function cmdBisect(flags: Flags): Promise<number> {
   const programId = flags.str('program', '') || flags.str('p', '');
   const goodSha = flags.str('good', '');
   const badSha = flags.str('bad', '');
-
-  if (!programId || !goodSha || !badSha) {
-    console.error('Error: --program, --good, and --bad required');
-    return 1;
-  }
+  if (!programId || !goodSha || !badSha) return fail('Error: --program, --good, and --bad required');
 
   console.log(`Bisecting ${programId}: ${goodSha} (good) -> ${badSha} (bad)`);
 
   try {
-    const badCommit = await bisect(programId, goodSha, badSha);
-    console.log(`\nRegression introduced in: ${badCommit}`);
+    const result = await bisect(programId, goodSha, badSha);
+    console.log(`\nRegression introduced in: ${result.badCommit}`);
     return 0;
   } catch (error) {
-    console.error(`Bisect failed: ${error instanceof Error ? error.message : String(error)}`);
-    return 1;
+    return fail(`Bisect failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
 async function cmdPromote(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   console.log(`Promoting run: ${runId}`);
 
@@ -322,18 +344,12 @@ async function cmdExport(flags: Flags): Promise<number> {
   const format = flags.str('format', '') || flags.str('f', '') || 'report';
   const output = flags.str('output', '') || flags.str('o', '');
 
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   console.log(`Exporting ${runId} as ${format}...`);
 
   const bundleDir = findBundle(runId);
-  if (!bundleDir) {
-    console.error(`Error: Bundle not found: ${runId}`);
-    return 1;
-  }
+  if (!bundleDir) return fail(`Error: Bundle not found: ${runId}`);
 
   const outPath = output || join(Paths.generatedObservations, `${runId}.${format}`);
 
@@ -341,35 +357,20 @@ async function cmdExport(flags: Flags): Promise<number> {
     case 'report': {
       const { renderReport } = await import('./report.js');
       const data = await readBundle(bundleDir);
-      const report = renderReport(data.manifest!, data.verdict!, data.checks);
-      await fs.writeFile(outPath, report);
+      await fs.writeFile(outPath, renderReport(data.manifest!, data.verdict!, data.checks));
       break;
     }
-    case 'cast': {
-      const castPath = join(bundleDir, 'console.cast');
-      await fs.cp(castPath, outPath);
-      break;
-    }
-    case 'webm': {
-      const webmPath = join(bundleDir, 'ui.webm');
-      await fs.cp(webmPath, outPath);
-      break;
-    }
+    case 'cast': await fs.cp(join(bundleDir, 'console.cast'), outPath); break;
+    case 'webm': await fs.cp(join(bundleDir, 'ui.webm'), outPath); break;
     case 'gif': {
       try {
-        execSync(`ffmpeg -y -i ${join(bundleDir, 'ui.webm')} -vf "fps=10,scale=640:-1:flags=lanczos" -loop 0 ${outPath}`, {
-          stdio: 'pipe',
-        });
-      } catch (error) {
-        console.error('GIF export failed. Is ffmpeg installed?');
-        console.log(`  Manual: ffmpeg -i ${join(bundleDir, 'ui.webm')} -vf "fps=10,scale=640:-1:flags=lanczos" -loop 0 ${outPath}`);
-        return 1;
+        execSync(`ffmpeg -y -i ${join(bundleDir, 'ui.webm')} -vf "fps=10,scale=640:-1:flags=lanczos" -loop 0 ${outPath}`, { stdio: 'pipe' });
+      } catch {
+        return fail('GIF export failed. Is ffmpeg installed?');
       }
       break;
     }
-    default:
-      console.error(`Unknown format: ${format}`);
-      return 1;
+    default: return fail(`Unknown format: ${format}`);
   }
 
   console.log(`Exported to: ${outPath}`);
@@ -382,18 +383,12 @@ async function cmdReplay(flags: Flags): Promise<number> {
   const serve = flags.has('serve');
   const port = parseInt(flags.str('port', '3000'), 10);
 
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   console.log(`Replaying ${runId} at ${speed}...`);
 
   const bundleDir = findBundle(runId);
-  if (!bundleDir) {
-    console.error(`Error: Bundle not found: ${runId}`);
-    return 1;
-  }
+  if (!bundleDir) return fail(`Error: Bundle not found: ${runId}`);
 
   const castPath = join(bundleDir, 'console.cast');
   console.log(`\nTo replay console cast:`);
@@ -430,28 +425,17 @@ async function serveBundle(bundleDir: string, port: number): Promise<void> {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
     let filePath = join(bundleDir, url.pathname.slice(1));
-    
-    // Security: prevent directory traversal
-    if (!filePath.startsWith(bundleDir)) {
-      res.writeHead(403);
-      res.end('Forbidden');
-      return;
-    }
+    if (!filePath.startsWith(bundleDir)) { res.writeHead(403); res.end('Forbidden'); return; }
 
     try {
       const stat = statSync(filePath);
-      if (stat.isDirectory()) {
-        filePath = join(filePath, 'index.html');
-      }
+      if (stat.isDirectory()) filePath = join(filePath, 'index.html');
     } catch {
-      res.writeHead(404);
-      res.end('Not found');
-      return;
+      res.writeHead(404); res.end('Not found'); return;
     }
 
     const ext = extname(filePath);
     const contentType = mimeTypes[ext] || 'application/octet-stream';
-    
     res.writeHead(200, { 'Content-Type': contentType });
     createReadStream(filePath).pipe(res);
   });
@@ -465,18 +449,13 @@ async function serveBundle(bundleDir: string, port: number): Promise<void> {
   });
 
   await new Promise<void>((resolve) => {
-    process.on('SIGINT', () => {
-      server.close(() => resolve());
-    });
+    process.on('SIGINT', () => server.close(() => resolve()));
   });
 }
 
 async function cmdDrift(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   console.log(`Checking drift for run: ${runId}`);
 
@@ -491,9 +470,7 @@ async function cmdDrift(flags: Flags): Promise<number> {
 
   if (result.details.length > 0) {
     console.log('\nDetails:');
-    for (const detail of result.details) {
-      console.log(`  ${detail}`);
-    }
+    for (const detail of result.details) console.log(`  ${detail}`);
   }
 
   return result.passed ? 0 : 1;
@@ -504,15 +481,11 @@ async function cmdTour(flags: Flags): Promise<number> {
   const format = flags.str('format', '') || flags.str('f', '') || 'markdown';
   const output = flags.str('output', '') || flags.str('o', '');
 
-  if (!runId) {
-    console.error('Error: runId required');
-    return 1;
-  }
+  if (!runId) return fail('Error: runId required');
 
   console.log(`Generating tour for run: ${runId}`);
 
-  const { generateTour, renderTourMarkdown, saveTour } = await import('./tour.js');
-
+  const { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } = await import('./tour.js');
   const tour = await generateTour(runId);
 
   if (format === 'json') {
@@ -535,9 +508,12 @@ async function cmdTour(flags: Flags): Promise<number> {
 async function publishRun(result: ObserveRunResult): Promise<void> {
   const generatedDir = join(Paths.generatedObservations, result.runId);
   await fs.mkdir(generatedDir, { recursive: true });
-
   await fs.cp(result.reportPath, join(generatedDir, 'report.md'));
   await fs.cp(join(result.bundleDir, 'console.cast'), join(generatedDir, 'console.cast'));
-
   console.log(`Published to: ${generatedDir}`);
+}
+
+function fail(msg: string): number {
+  console.error(msg);
+  return 1;
 }

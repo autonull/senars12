@@ -21,7 +21,7 @@ export interface RecorderOptions {
 interface FrameHash {
   hash: string;
   timestamp: number;
-  markId?: string;
+  markId: string;
 }
 
 export class Recorder {
@@ -141,14 +141,14 @@ export class Recorder {
   }
 
   #subscribeToEvents(): void {
-    this.#eventUnsubscribe = this.#options.eventBus.on('*', (event: CognitiveEvent) => {
-      this.#writeEvent(event);
+    this.#eventUnsubscribe = this.#options.eventBus.on('*', (event: unknown) => {
+      this.#writeEvent(event as CognitiveEvent);
     });
   }
 
   #subscribeToMarks(): void {
-    this.#markUnsubscribe = this.#options.eventBus.on('mark', (mark: { id: string; label: string }) => {
-      this.#recordMark(mark.id, mark.label);
+    this.#markUnsubscribe = this.#options.eventBus.on('mark', (mark: unknown) => {
+      this.#recordMark((mark as { id: string; label: string }).id, (mark as { id: string; label: string }).label);
     });
   }
 

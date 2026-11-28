@@ -11,6 +11,16 @@ import { findBundle, readBundle } from './bundle.js';
 
 const logger = getLogger('ObservePromote');
 
+function matchLength(line: string, regex: RegExp): number {
+  const matches = line.match(regex);
+  return matches ? matches.length : 0;
+}
+
+function leadingWhitespace(line: string): string {
+  const match = line.match(/^\s*/);
+  return match ? match[0] : '';
+}
+
 export interface PromoteResult {
   fixturePath: string;
   profileName: string;
@@ -105,8 +115,8 @@ async function autoRegisterScenarioProfile(profileName: string): Promise<boolean
     let bracketCount = 0;
     let insertIndex = -1;
     for (let i = exportLineIndex; i < lines.length; i++) {
-      bracketCount += (lines[i].match(/\[/g) || []).length;
-      bracketCount -= (lines[i].match(/\]/g) || []).length;
+      bracketCount += matchLength(lines[i], /\[/g);
+      bracketCount -= matchLength(lines[i], /\]/g);
       if (bracketCount === 0 && i > exportLineIndex) {
         insertIndex = i;
         break;
@@ -119,7 +129,7 @@ async function autoRegisterScenarioProfile(profileName: string): Promise<boolean
     }
     
     // Insert the new profile before the closing bracket
-    const indent = lines[insertIndex].match(/^\s*/)?.[0] ?? '  ';
+    const indent = leadingWhitespace(lines[insertIndex]);
     lines.splice(insertIndex, 0, `${indent}  '${profileName}',`);
     
     await fs.writeFile(profilesPath, lines.join('\n'));
@@ -235,10 +245,13 @@ function generateHardeningSuggestion(verdict: Verdict, program: ObserveProgram):
   return lines.join('\n');
 }
 
+// Regression fixtures use a custom kind not in the standard registry; cast is intentional.
+const REGRESSION_FIXTURE_KIND = 'regression-fixture' as const;
+
 async function registerRegressionFixture(profileName: string, fixtureManifest: any): Promise<void> {
   const artifact = {
     artifactId: `regression-fixture-${profileName}`,
-    kind: 'regression-fixture' as const,
+    kind: REGRESSION_FIXTURE_KIND,
     content: {
       profileName,
       fixtureManifest,
@@ -254,7 +267,7 @@ async function registerRegressionFixture(profileName: string, fixtureManifest: a
 
   artifact.contentHash = hashContent(JSON.stringify(artifact.content));
 
-  governanceArtifactRegistry.register(artifact);
+  governanceArtifactRegistry.register(artifact as any);
 
   logger.info('Regression fixture registered', { profileName });
 }

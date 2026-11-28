@@ -6,6 +6,7 @@ import type { Manifest, Verdict, Finding, EvidenceRef, CheckResult } from './sch
 export type { Verdict } from './schema.js';
 import { createFindingSignature, FindingKind, FindingSeverity } from './schema.js';
 import { SystemOneManifold, type JudgmentManifold, type JudgmentQuery, type EmbeddingPointer } from '@senars/lm/system-one/manifold';
+import type { RubricId } from '@senars/decision/types';
 import { readBundle } from './bundle.js';
 import { findingFromCheckFailure, type CheckContext } from './checks.js';
 
@@ -149,19 +150,31 @@ async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Findi
       }];
     }
 
+    const rubric: RubricId = 'groundedness';
     const query: JudgmentQuery = {
       kind: 'evaluate',
-      rubric: 'observe_review',
-      proposition: `Review this cognitive run:\n\n${prompt}\n\nNARRATIVE:\n${input.narrative}\n\nRUBRIC CLAIMS:\n${input.rubricClaims.join('\n')}\n\nTRANSCRIPT:\n${input.transcript}\n\nEVENT SUMMARY:\n${input.eventSummary}\n\nKEYFRAMES: ${input.keyframes.join(', ')}`,
+      instruction: `Review this cognitive run:\n\n${prompt}\n\nNARRATIVE:\n${input.narrative}\n\nRUBRIC CLAIMS:\n${input.rubricClaims.join('\n')}\n\nTRANSCRIPT:\n${input.transcript}\n\nEVENT SUMMARY:\n${input.eventSummary}\n\nKEYFRAMES: ${input.keyframes.join(', ')}`,
+      rubric,
+      axis: 'epistemic',
     };
 
     const results = await manifold.judgeBatch(
-      'observe_review_context' as EmbeddingPointer,
+      0 as EmbeddingPointer,
       [query],
-      { tokens: 10000, steps: 1, wallTimeMs: 30000 }
+      { maxCycles: 1, maxDepth: 1, maxMemoryOps: 0, maxLMCalls: 1, consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 } }
     );
 
     const result = results[0];
+    if (!result) {
+      return [{
+        id: `finding_${Date.now()}`,
+        signature: 'uncertain:reviewer_empty',
+        kind: 'unmet-expectation',
+        severity: 'uncertain',
+        claim: 'Reviewer returned no result',
+        evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: 'Empty results array' }],
+      }];
+    }
     if (result.abstained) {
       return [{
         id: `finding_${Date.now()}`,
@@ -219,7 +232,7 @@ async function getSystemOneManifold(): Promise<JudgmentManifold | null> {
   try {
     const { createOpenSystemOneManifold } = await import('@senars/lm/system-one/open-systemone-manifold');
     const { systemOneDefaults } = await import('@senars/config');
-    return createOpenSystemOneManifold(systemOneDefaults);
+    return createOpenSystemOneManifold(systemOneDefaults as any);
   } catch {
     return null;
   }

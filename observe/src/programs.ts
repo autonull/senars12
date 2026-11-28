@@ -22,7 +22,7 @@ interface ProgramSpec {
 }
 
 const baseObserve = {
-  surfaces: ['console'] as const,
+  surfaces: ['console'] as ('console' | 'ui')[],
   maxFrames: 12,
   lane: 'hermetic' as const,
 };
@@ -35,10 +35,7 @@ function createProgram(spec: ProgramSpec): ObserveProgram {
     inject: spec.inject,
     success_criteria: spec.success_criteria,
     metadata: { seed: '', generated_at: '', profile: spec.name },
-    observe: {
-      ...baseObserve,
-      keyframeMarks: spec.keyframeMarks,
-    },
+    observe: { ...baseObserve, keyframeMarks: spec.keyframeMarks },
   };
 }
 
@@ -149,10 +146,7 @@ const seedPrograms: Record<ScenarioProfile, ObserveProgram> = Object.fromEntries
 
 export function getObserveProgram(profile: ScenarioProfile, seed: string): ObserveProgram {
   const base = seedPrograms[profile] ?? seedPrograms.contradictory_sensors;
-  return {
-    ...base,
-    metadata: { ...base.metadata, seed, generated_at: new Date().toISOString() },
-  };
+  return { ...base, metadata: { ...base.metadata, seed, generated_at: new Date().toISOString() } };
 }
 
 export function listObservePrograms(): ObserveProgram[] {

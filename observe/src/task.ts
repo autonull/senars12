@@ -9,6 +9,7 @@ import type { Manifest, Verdict, Finding, CheckResult, RepairTask, EvidenceRef }
 import type { ObserveProgram } from './programs.js';
 import { createFindingSignature } from './schema.js';
 import { findFirstDivergentMark } from './bundle.js';
+import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
 
 const logger = getLogger('ObserveTask');
 
@@ -77,8 +78,7 @@ export async function emitTask(
   return taskPath;
 }
 
-// Self-improvement tasks are stored in the governance artifact registry
-// but are not a standard GovernanceArtifactKind. This cast is intentional.
+// Self-improvement tasks use a custom kind not in the standard registry; cast is intentional.
 const SELF_IMPROVEMENT_TASK_KIND = 'self-improvement-task' as const;
 
 function findExistingTask(signatures: string[], checkIds: string[]): RepairTask | null {
@@ -101,20 +101,22 @@ function deriveDoNotEdit(program: ObserveProgram): string[] {
   return [...new Set(files)];
 }
 
-interface RiskPatch {
-  affectedFiles: string[];
-  affectedComponents: string[];
-  linesAdded: number;
-  linesRemoved: number;
-}
-
 function classifyRisk(doNotEdit: string[]): 'low' | 'medium' | 'high' {
   const classifier = new PatchRiskClassifier();
-  const patch: RiskPatch = {
-    affectedFiles: doNotEdit,
+  const patch: PatchProposal = {
+    proposalId: `risk-check-${Date.now()}`,
+    patchRef: '',
+    baseCommit: '',
+    patchDiff: '',
+    ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
+    riskSelfAssessment: 'LOW' as RiskLevel,
     affectedComponents: [],
+    affectedFiles: doNotEdit,
     linesAdded: 0,
     linesRemoved: 0,
+    rationale: 'Grader guard risk classification',
+    timestamp: Date.now(),
+    agentSignature: 'observe-runner',
   };
   const assessment = classifier.classify(patch);
   return assessment.risk.toLowerCase() as 'low' | 'medium' | 'high';
@@ -131,7 +133,7 @@ function buildEvidenceIndex(findings: Finding[]): Record<string, EvidenceRef[]> 
 async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
   const artifact = {
     artifactId: task.taskId,
-    kind: 'self-improvement-task' as const,
+    kind: SELF_IMPROVEMENT_TASK_KIND,
     content: task,
     version: 1,
     createdAt: Date.now(),
@@ -143,5 +145,5 @@ async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
 
   artifact.contentHash = hashContent(JSON.stringify(task));
 
-  governanceArtifactRegistry.register(artifact);
+  governanceArtifactRegistry.register(artifact as any);
 }

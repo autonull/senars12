@@ -11,6 +11,7 @@ import { runChecks } from './checks.js';
 import { reviewBundle } from './review.js'
 import type { ObserveProgram } from './programs.js';
 import { findBundle, readBundle, findFirstDivergentMark, writeBundle } from './bundle.js';
+import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
 
 const logger = getLogger('ObserveVerify');
 
@@ -137,19 +138,21 @@ async function checkGraderGuard(task: RepairTask, worktreePath: string): Promise
       return { passed: false, reason: `Grader files modified: ${task.doNotEdit.join(', ')}` };
     }
 
-    interface RiskPatch {
-    affectedFiles: string[];
-    affectedComponents: string[];
-    linesAdded: number;
-    linesRemoved: number;
-  }
-
     const classifier = new PatchRiskClassifier();
-    const patch: RiskPatch = {
-      affectedFiles: task.doNotEdit,
+    const patch: PatchProposal = {
+      proposalId: `risk-check-${Date.now()}`,
+      patchRef: '',
+      baseCommit: '',
+      patchDiff: '',
+      ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
+      riskSelfAssessment: 'LOW' as RiskLevel,
       affectedComponents: [],
+      affectedFiles: task.doNotEdit,
       linesAdded: 0,
       linesRemoved: 0,
+      rationale: 'Grader guard risk classification',
+      timestamp: Date.now(),
+      agentSignature: 'observe-verify',
     };
     const assessment = classifier.classify(patch);
 
