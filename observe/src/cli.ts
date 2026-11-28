@@ -1,6 +1,6 @@
 import { parseFlags } from '@senars/util/cli';
 import type { Flags } from '@senars/util/cli';
-import { getCommands, observeHelp } from './commands.js';
+import { getCommands, observeHelp } from './commands/index.js';
 
 export interface ObserveCLIOptions {
   deps: any;

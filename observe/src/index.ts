@@ -15,7 +15,7 @@ export * from './promote.js';
 export { promoteRunBatch } from './promote.js';
 export type { BatchPromoteOptions, BatchPromoteResult } from './promote.js';
 export * from './cli.js';
-export * from './commands.js';
+export * from './commands/index.js';
 export * from './hooks.js';
 export * from './drift.js';
 export * from './tour.js';

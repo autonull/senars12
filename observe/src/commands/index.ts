@@ -1,0 +1,51 @@
+import type { Flags } from '@senars/util/cli';
+import { observeHelp as generateHelp } from './help.js';
+import { listCommand } from './list.js';
+import { runCommand } from './run.js';
+import { batchCommand } from './batch.js';
+import { promoteBatchCommand } from './promote-batch.js';
+import { recordCommand } from './record.js';
+import { reviewCommand } from './review.js';
+import { verifyCommand } from './verify.js';
+import { diffCommand } from './diff.js';
+import { bisectCommand } from './bisect.js';
+import { promoteCommand } from './promote.js';
+import { exportCommand } from './export.js';
+import { replayCommand } from './replay.js';
+import { driftCommand } from './drift.js';
+import { tourCommand } from './tour.js';
+
+export interface CommandHandler {
+  execute: (flags: Flags, options: { deps: any }) => Promise<number>;
+  usage: string;
+  description: string;
+}
+
+const commands = new Map<string, CommandHandler>();
+
+function registerCommand(cmd: { name: string; description: string; usage: string; execute: (flags: Flags, options: { deps: any }) => Promise<number> }): void {
+  commands.set(cmd.name, { execute: cmd.execute, description: cmd.description, usage: cmd.usage });
+}
+
+registerCommand(listCommand);
+registerCommand(runCommand);
+registerCommand(batchCommand);
+registerCommand(promoteBatchCommand);
+registerCommand(recordCommand);
+registerCommand(reviewCommand);
+registerCommand(verifyCommand);
+registerCommand(diffCommand);
+registerCommand(bisectCommand);
+registerCommand(promoteCommand);
+registerCommand(exportCommand);
+registerCommand(replayCommand);
+registerCommand(driftCommand);
+registerCommand(tourCommand);
+
+export function getCommands(): Map<string, CommandHandler> {
+  return commands;
+}
+
+export function observeHelp(): string {
+  return generateHelp(commands);
+}
