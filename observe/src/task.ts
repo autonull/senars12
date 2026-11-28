@@ -2,24 +2,15 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { getLogger } from './logger.js';
 import { governanceArtifactRegistry } from '@senars/governance/artifacts';
-import { PatchRiskClassifier } from '@senars/governance/pipeline';
 import { hashContent } from './bundle.js';
 import { generateId } from './schema.js';
 import type { Manifest, Verdict, Finding, CheckResult, RepairTask, EvidenceRef } from './schema.js';
 import type { ObserveProgram } from './programs.js';
-import { createFindingSignature } from './schema.js';
 import { findFirstDivergentMark } from './bundle.js';
-import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
+import { deriveDoNotEdit, classifyRisk, makeRiskPatch, GUARDRAIL_FILES } from './task-guardrails.js';
 
 const logger = getLogger('ObserveTask');
-
-const GUARDRAIL_FILES = [
-  'observe/src/schema.ts',
-  'observe/src/checks.ts',
-  'observe/src/review.ts',
-  'observe/src/programs.ts',
-  'src/tools/adapters/scenario-profiles.ts',
-];
+const SELF_IMPROVEMENT_TASK_KIND = 'self-improvement-task' as const;
 
 export async function emitTask(
   bundleDir: string,
@@ -76,8 +67,6 @@ export async function emitTask(
   return taskPath;
 }
 
-const SELF_IMPROVEMENT_TASK_KIND = 'self-improvement-task' as const;
-
 function findExistingTask(signatures: string[], checkIds: string[]): RepairTask | null {
   const artifacts = governanceArtifactRegistry.getByKind(SELF_IMPROVEMENT_TASK_KIND as any);
   for (const artifact of artifacts) {
@@ -86,30 +75,6 @@ function findExistingTask(signatures: string[], checkIds: string[]): RepairTask 
     if (signatures.some((s) => taskSignatures.includes(s)) || checkIds.some((c) => taskSignatures.includes(c))) return task;
   }
   return null;
-}
-
-function deriveDoNotEdit(program: ObserveProgram): string[] {
-  const files = [...GUARDRAIL_FILES];
-  if (program.metadata.profile !== 'auto') files.push(`observe/programs/${program.metadata.profile}.observe.ts`);
-  return [...new Set(files)];
-}
-
-function classifyRisk(doNotEdit: string[]): 'low' | 'medium' | 'high' {
-  const assessment = new PatchRiskClassifier().classify(makeRiskPatch(doNotEdit, 'observe-runner'));
-  return assessment.risk.toLowerCase() as 'low' | 'medium' | 'high';
-}
-
-export function makeRiskPatch(affectedFiles: string[], agentSignature: string): PatchProposal {
-  return {
-    proposalId: `risk-check-${Date.now()}`,
-    patchRef: '', baseCommit: '', patchDiff: '',
-    ciResults: { test: true, typecheck: true, lint: true, durationMs: 0 },
-    riskSelfAssessment: 'LOW' as RiskLevel,
-    affectedComponents: [], affectedFiles,
-    linesAdded: 0, linesRemoved: 0,
-    rationale: 'Grader guard risk classification',
-    timestamp: Date.now(), agentSignature,
-  };
 }
 
 function buildEvidenceIndex(findings: Finding[]): Record<string, EvidenceRef[]> {
@@ -125,3 +90,5 @@ async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
   artifact.contentHash = hashContent(JSON.stringify(task));
   governanceArtifactRegistry.register(artifact as any);
 }
+
+export { GUARDRAIL_FILES, deriveDoNotEdit, classifyRisk, makeRiskPatch } from './task-guardrails.js';

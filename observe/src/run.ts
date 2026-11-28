@@ -14,6 +14,7 @@ import { emitTask } from './task.js';
 import { runFailureHooks, createFailureBundle, hasActionableFindings } from './hooks.js';
 import type { ObserveProgram } from './programs.js';
 import type { Manifest } from './schema.js';
+import { writeBundleFiles, writeAdHocManifest } from './bundle-writer.js';
 
 const logger = getLogger('ObserveRun');
 
@@ -63,14 +64,7 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
   const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);
 
   const report = renderReport(manifest, verdict, checks);
-  const reportPath = join(bundleDir, 'report.md');
-
-  await Promise.all([
-    fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2)),
-    fs.writeFile(join(bundleDir, 'checks.json'), JSON.stringify(checks, null, 2)),
-    fs.writeFile(join(bundleDir, 'verdict.json'), JSON.stringify(verdict, null, 2)),
-    fs.writeFile(reportPath, report),
-  ]);
+  const reportPath = await writeBundleFiles({ bundleDir, manifest, verdict, checks, report });
 
   let taskPath: string | undefined;
   if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') taskPath = await emitTask(bundleDir, manifest, verdict, checks);
@@ -115,7 +109,7 @@ export async function observeRecord(command: string, name: string, surfaces: ('c
   manifest.fromSeq = 1;
   manifest.toSeq = recorder.getEventSeq();
 
-  await fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  await writeAdHocManifest(bundleDir, manifest);
   logger.info('Ad-hoc recording completed', { runId: name });
   return { runId: name, bundleDir, manifest };
 }
@@ -125,3 +119,4 @@ async function runCommand(command: string): Promise<void> {
   const child = spawn(command, { shell: true, stdio: 'inherit' });
   await new Promise<void>((resolve, reject) => { child.on('exit', (code) => code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))); child.on('error', reject); });
 }
+
