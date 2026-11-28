@@ -28,16 +28,10 @@ export async function generateTour(runId: string): Promise<GeneratedTour> {
   const bundleDir = findBundle(runId);
   if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
 
-  const data = await readBundle(bundleDir);
-  const manifest = data.manifest!;
-  const verdict = data.verdict!;
-  const checks = data.checks;
-  const marks = data.marks;
-  const frames = data.frames;
-
-  const program = manifest.program as ObserveProgram;
-  const steps = buildTourSteps(marks, verdict, checks, frames, program);
-  const summary = buildTourSummary(verdict, checks, steps.length);
+  const { manifest, verdict, checks, marks, frames } = await readBundle(bundleDir);
+  const program = manifest!.program as ObserveProgram;
+  const steps = buildTourSteps(marks, verdict!, checks, frames, program);
+  const summary = buildTourSummary(verdict!, checks, steps.length);
 
   return { runId, programName: program.name, generatedAt: new Date().toISOString(), steps, summary };
 }
@@ -65,32 +59,27 @@ export function buildTourSteps(
 ): TourStep[] {
   const frameMap = new Map(frames.map((f) => [f.markId, f.hash]));
 
-  return marks.map((mark) => {
-    const findingsAtMark = verdict.findings.filter((f) => f.markId === mark.id);
-    const checksAtMark = checks.filter((c) => c.expectationId === mark.id);
-    const narrative = buildNarrative(mark, findingsAtMark, checksAtMark, program);
-    const evidence = findingsAtMark.flatMap((f) => f.evidence.map((e) => e.description ?? e.id));
-
-    return { markId: mark.id, label: mark.label, timestamp: mark.t, narrative, evidence, frameHash: frameMap.get(mark.id) };
-  });
+  return marks.map((mark) => ({
+    markId: mark.id,
+    label: mark.label,
+    timestamp: mark.t,
+    narrative: buildNarrative(mark, verdict.findings.filter((f) => f.markId === mark.id), checks.filter((c) => c.expectationId === mark.id), program),
+    evidence: verdict.findings.filter((f) => f.markId === mark.id).flatMap((f) => f.evidence.map((e) => e.description ?? e.id)),
+    frameHash: frameMap.get(mark.id),
+  }));
 }
 
 function buildNarrative(mark: Mark, findings: Finding[], checks: CheckResult[], program: ObserveProgram): string {
   const lines: string[] = [`At ${mark.label} (${mark.id}):`];
 
-  if (findings.length > 0) {
-    for (const finding of findings) {
-      lines.push(`  ⚠ ${finding.kind} (${finding.severity}): ${finding.claim}`);
-      if (finding.repairHint) lines.push(`     → Repair hint: ${finding.repairHint}`);
-    }
+  for (const finding of findings) {
+    lines.push(`  ⚠ ${finding.kind} (${finding.severity}): ${finding.claim}`);
+    if (finding.repairHint) lines.push(`     → Repair hint: ${finding.repairHint}`);
   }
 
-  const failedChecks = checks.filter((c) => !c.passed);
-  if (failedChecks.length > 0) {
-    for (const check of failedChecks) lines.push(`  ❌ Check failed: ${check.details}`);
-  }
+  for (const check of checks.filter((c) => !c.passed)) lines.push(`  ❌ Check failed: ${check.details}`);
 
-  if (findings.length === 0 && failedChecks.length === 0) {
+  if (findings.length === 0 && checks.every((c) => c.passed)) {
     const criterion = program.success_criteria[mark.id as keyof typeof program.success_criteria];
     lines.push(criterion ? `  ✅ Success criterion met: ${mark.id}` : `  ✅ No issues detected`);
   }
@@ -100,10 +89,7 @@ function buildNarrative(mark: Mark, findings: Finding[], checks: CheckResult[], 
 
 export function buildTourSummary(verdict: Verdict, checks: CheckResult[], stepCount: number): string {
   const passedChecks = checks.filter((c) => c.passed).length;
-  const findingsBySeverity = verdict.findings.reduce((acc, f) => {
-    acc[f.severity] = (acc[f.severity] ?? 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
+  const findingsBySeverity = verdict.findings.reduce((acc, f) => { acc[f.severity] = (acc[f.severity] ?? 0) + 1; return acc; }, {} as Record<string, number>);
 
   return `Tour for ${verdict.runId} (${verdict.overall}):
 - ${stepCount} marks captured
@@ -124,25 +110,15 @@ export function renderTourMarkdown(tour: GeneratedTour): string {
   ];
 
   for (const step of tour.steps) {
-    lines.push(`## ${step.label} (\`${step.markId}\`)`);
-    lines.push(`*Timestamp: ${step.timestamp}*`);
-    lines.push('');
-    lines.push(step.narrative);
-    lines.push('');
+    lines.push(`## ${step.label} (\`${step.markId}\`)`, `*Timestamp: ${step.timestamp}*`, '', step.narrative, '');
 
     if (step.evidence.length > 0) {
-      lines.push('**Evidence:**');
-      for (const ev of step.evidence) lines.push(`- ${ev}`);
-      lines.push('');
+      lines.push('**Evidence:**', ...step.evidence.map((ev) => `- ${ev}`), '');
     }
 
-    if (step.frameHash) {
-      lines.push(`*Frame: \`${step.frameHash}\`*`);
-      lines.push('');
-    }
+    if (step.frameHash) lines.push(`*Frame: \`${step.frameHash}\`*`, '');
 
-    lines.push('---');
-    lines.push('');
+    lines.push('---', '');
   }
 
   return lines.join('\n');

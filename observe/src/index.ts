@@ -23,3 +23,5 @@ export * from './logger.js';
 export * from './export.js';
 export * from './replay.js';
 export * from './recorders.js';
+export * from './console-recorder.js';
+export * from './ui-recorder.js';

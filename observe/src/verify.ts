@@ -1,6 +1,5 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { execSync } from 'node:child_process';
 import { getLogger } from './logger.js';
 import { replay } from '@senars/log/replay';
 import { LogStore } from '@senars/log/store';
@@ -10,19 +9,14 @@ import type { ObserveProgram } from './programs.js';
 import { runChecks } from './checks.js';
 import { reviewBundle } from './review.js';
 import { findBundle, readBundle, findFirstDivergentMark, writeBundle } from './bundle.js';
-import { checkGraderGuard, makeRiskPatch } from './task-guardrails.js';
+import { checkGraderGuard } from './task-guardrails.js';
 
 const logger = getLogger('ObserveVerify');
 
 export interface VerifyResult {
   accepted: boolean;
   runId: string;
-  criteria: {
-    resolve: Record<string, boolean>;
-    noNewFindings: boolean;
-    checksPass: boolean;
-    durationOk: boolean;
-  };
+  criteria: { resolve: Record<string, boolean>; noNewFindings: boolean; checksPass: boolean; durationOk: boolean };
   details: string[];
   newVerdict?: Verdict;
   newChecks?: CheckResult[];
@@ -40,23 +34,14 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   const baselineBundleDir = findBundle(task.baselineRunId);
   if (!baselineBundleDir) return rejected('Baseline bundle not found');
 
-  const data = await readBundle(baselineBundleDir);
-  const manifest = data.manifest!;
-  const { fromSeq, toSeq } = manifest;
-
-  const events = await replayEvents(join(worktreePath, 'data', 'log'), fromSeq, toSeq);
+  const { manifest, marks, frames } = await readBundle(baselineBundleDir);
+  const events = await replayEvents(join(worktreePath, 'data', 'log'), manifest!.fromSeq, manifest!.toSeq);
 
   const newRunId = `verify_${Date.now()}`;
   const newBundleDir = join(worktreePath, '.cache', 'observations', newRunId);
   await fs.mkdir(newBundleDir, { recursive: true });
 
-  await writeBundle({
-    bundleDir: newBundleDir,
-    manifest: { ...manifest, runId: newRunId, fromSeq, toSeq },
-    marks: data.marks,
-    frames: data.frames,
-    events: events.map((e, i) => ({ seq: fromSeq + i, ts: Date.now(), event: e })),
-  });
+  await writeBundle({ bundleDir: newBundleDir, manifest: { ...manifest!, runId: newRunId }, marks, frames, events: events.map((e, i) => ({ seq: manifest!.fromSeq + i, ts: Date.now(), event: e })) });
 
   const program = task.program as ObserveProgram;
   const newChecks = await runChecks(newBundleDir, program);
@@ -65,23 +50,14 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   await writeBundle({ bundleDir: newBundleDir, verdict, checks: newChecks });
 
   const criteria = evaluateAcceptance(task, verdict, newChecks);
-  const duration = Date.now() - startTime;
-  criteria.durationOk = duration <= task.acceptance.maxDurationMs;
+  criteria.durationOk = Date.now() - startTime <= task.acceptance.maxDurationMs;
 
   const accepted = Object.values(criteria.resolve).every((v) => v) && criteria.noNewFindings && criteria.checksPass && criteria.durationOk;
 
-  const result: VerifyResult = {
-    accepted,
-    runId: newRunId,
-    criteria,
-    details: buildDetails(criteria, task, verdict),
-    newVerdict: verdict,
-    newChecks,
-    firstDivergentMark: findFirstDivergentMark(verdict.findings, manifest.marks),
-  };
+  const result: VerifyResult = { accepted, runId: newRunId, criteria, details: buildDetails(criteria, task, verdict), newVerdict: verdict, newChecks, firstDivergentMark: findFirstDivergentMark(verdict.findings, manifest!.marks) };
 
   await fs.writeFile(join(newBundleDir, 'verification.json'), JSON.stringify(result, null, 2));
-  logger.info('Verification completed', { accepted, taskId: task.taskId, newRunId, duration });
+  logger.info('Verification completed', { accepted, taskId: task.taskId, newRunId, duration: Date.now() - startTime });
   return result;
 }
 
@@ -99,32 +75,26 @@ async function replayEvents(logDir: string, fromSeq: number, toSeq: number): Pro
 }
 
 function evaluateAcceptance(task: RepairTask, verdict: Verdict, checks: CheckResult[]): VerifyResult['criteria'] {
-  const baselineSignatures = new Set(task.acceptance.resolve);
-  const newFindingSignatures = new Set(verdict.findings.map((f) => f.signature));
-  const newCheckIds = new Set(checks.filter((c) => !c.passed).map((c) => c.checkId));
+  const baseline = new Set(task.acceptance.resolve);
+  const newFindings = new Set(verdict.findings.map((f) => f.signature));
+  const newChecks = new Set(checks.filter((c) => !c.passed).map((c) => c.checkId));
 
   const resolve: Record<string, boolean> = {};
-  for (const sig of baselineSignatures) resolve[sig] = !newFindingSignatures.has(sig) && !newCheckIds.has(sig);
+  for (const sig of baseline) resolve[sig] = !newFindings.has(sig) && !newChecks.has(sig);
 
-  const noNewFindings = !verdict.findings.some((f) => f.severity === 'warn' || f.severity === 'fail') &&
-    !(newFindingSignatures.size > baselineSignatures.size);
+  const noNewFindings = !verdict.findings.some((f) => f.severity === 'warn' || f.severity === 'fail') && newFindings.size <= baseline.size;
 
   return { resolve, noNewFindings, checksPass: checks.every((c) => c.passed), durationOk: true };
 }
 
 function buildDetails(criteria: VerifyResult['criteria'], task: RepairTask, verdict: Verdict): string[] {
-  const details = Object.entries(criteria.resolve).map(([sig, resolved]) =>
-    `${resolved ? '✅' : '❌'} Resolve ${sig}: ${resolved ? 'cleared' : 'still present'}`);
+  const details = Object.entries(criteria.resolve).map(([sig, resolved]) => `${resolved ? '✅' : '❌'} Resolve ${sig}: ${resolved ? 'cleared' : 'still present'}`);
   details.push(`${criteria.noNewFindings ? '✅' : '❌'} No new findings ≥ warn: ${criteria.noNewFindings}`);
   details.push(`${criteria.checksPass ? '✅' : '❌'} All checks pass: ${criteria.checksPass}`);
   details.push(`${criteria.durationOk ? '✅' : '❌'} Duration within cap: ${criteria.durationOk}`);
 
   if (!criteria.noNewFindings) {
-    for (const finding of verdict.findings) {
-      if ((finding.severity === 'warn' || finding.severity === 'fail') && !task.acceptance.resolve.includes(finding.signature)) {
-        details.push(`  New finding: ${finding.signature} (${finding.severity}) - ${finding.claim}`);
-      }
-    }
+    for (const finding of verdict.findings) if ((finding.severity === 'warn' || finding.severity === 'fail') && !task.acceptance.resolve.includes(finding.signature)) details.push(`  New finding: ${finding.signature} (${finding.severity}) - ${finding.claim}`);
   }
   return details;
 }

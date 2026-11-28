@@ -5,6 +5,8 @@ import { EventBus } from '@senars/events/event-bus';
 import { getLogger } from './logger.js';
 import { writeBundle, hashContent, hashShort } from './bundle.js';
 import type { Manifest, Mark, FrameHash } from './schema.js';
+import { ConsoleRecorder } from './console-recorder.js';
+import { UIRecorder } from './ui-recorder.js';
 
 const logger = getLogger('Recorder');
 
@@ -20,99 +22,48 @@ export interface RecorderOptions {
 
 export class Recorder {
   #options: RecorderOptions;
-  #castFile: string;
   #eventsFile: string;
   #marksFile: string;
-  #framesDir: string;
+
+  #consoleRecorder: ConsoleRecorder | null = null;
+  #uiRecorder: UIRecorder | null = null;
+
   #castStartTime: number;
   #videoStartTime: number;
-
-  #pty: any = null;
-  #context: any = null;
-  #page: any = null;
-  #videoPath = '';
-  #tracePath = '';
-  #frameCaptureInterval: NodeJS.Timeout | null = null;
-  #frameCounter = 0;
-  #lastFrameHash = '';
-  #identicalFrameCount = 0;
 
   #eventSeq = 0;
   #unsubscribeEvents: (() => void) | null = null;
   #unsubscribeMarks: (() => void) | null = null;
 
   #marks: Mark[] = [];
-  #frameHashes: FrameHash[] = [];
 
   constructor(options: RecorderOptions) {
     this.#options = options;
-    this.#castFile = join(options.bundleDir, 'console.cast');
     this.#eventsFile = join(options.bundleDir, 'events.jsonl');
     this.#marksFile = join(options.bundleDir, 'marks.jsonl');
-    this.#framesDir = join(options.bundleDir, 'frames');
     this.#castStartTime = Date.now();
     this.#videoStartTime = Date.now();
   }
 
   async start(): Promise<void> {
-    await fs.mkdir(this.#framesDir, { recursive: true });
+    const { surfaces, keyframeMarks, maxFrames, lane, uiUrl, eventBus, bundleDir } = this.#options;
 
-    await Promise.all([
-      this.#options.surfaces.includes('console') ? this.#startConsole() : Promise.resolve(),
-      this.#options.surfaces.includes('ui') ? this.#startUI() : Promise.resolve(),
-    ]);
+    if (surfaces.includes('console')) {
+      this.#consoleRecorder = new ConsoleRecorder({ bundleDir, castStartTime: this.#castStartTime });
+      await this.#consoleRecorder.start();
+    }
 
-    this.#startEventRecording();
+    if (surfaces.includes('ui')) {
+      this.#uiRecorder = new UIRecorder({ bundleDir, videoStartTime: this.#videoStartTime, keyframeMarks, maxFrames, uiUrl });
+      await this.#uiRecorder.start();
+    }
+
+    this.#startEventRecording(eventBus);
     this.#startMarkRecording();
   }
 
-  async #startConsole(): Promise<void> {
-    try {
-      const { spawn } = await import('node-pty');
-      this.#pty = spawn('bash', [], {
-        name: 'xterm-color',
-        cols: 120,
-        rows: 32,
-        cwd: process.cwd(),
-        env: { ...process.env, TERM: 'xterm-color' },
-      });
-      this.#pty.onData((data: string) => this.#writeCast((Date.now() - this.#castStartTime) / 1000, 'o', data));
-      this.#pty.onExit(() => logger.debug('Console PTY exited'));
-    } catch (e) {
-      logger.warn('Failed to start console recording', { error: e });
-    }
-  }
-
-  async #startUI(): Promise<void> {
-    try {
-      const { chromium } = await import('playwright-core');
-      const browser = await chromium.launch({ headless: true });
-      this.#context = await browser.newContext({
-        recordVideo: { dir: this.#options.bundleDir, size: { width: 1280, height: 720 } },
-        viewport: { width: 1280, height: 720 },
-      });
-      await this.#context.tracing.start({ screenshots: true, snapshots: true });
-      this.#page = await this.#context.newPage();
-      this.#page.on('websocket', () => logger.debug('WebSocket opened'));
-      this.#page.on('framenavigated', () => this.#captureKeyframe('navigation'));
-      this.#frameCaptureInterval = setInterval(() => this.#captureKeyframe('periodic'), 5000);
-      if (this.#options.uiUrl) {
-        try {
-          await this.#page.goto(this.#options.uiUrl, { waitUntil: 'networkidle', timeout: 30000 });
-          logger.info('Navigated to UI URL', { url: this.#options.uiUrl });
-        } catch (e) {
-          logger.warn('Failed to navigate to UI URL', { url: this.#options.uiUrl, error: e });
-        }
-      }
-      this.#videoPath = join(this.#options.bundleDir, 'ui.webm');
-      this.#tracePath = join(this.#options.bundleDir, 'ui-trace.zip');
-    } catch (e) {
-      logger.warn('Failed to start UI recording', { error: e });
-    }
-  }
-
-  #startEventRecording(): void {
-    this.#unsubscribeEvents = this.#options.eventBus.on('*', (e: any) => {
+  #startEventRecording(eventBus: EventBus): void {
+    this.#unsubscribeEvents = eventBus.on('*', (e: any) => {
       this.#eventSeq++;
       fs.appendFile(this.#eventsFile, JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n')
         .catch((err: unknown) => logger.warn('Event write failed', { err }));
@@ -130,49 +81,13 @@ export class Recorder {
       };
       this.#marks.push(mark);
       fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err: unknown) => logger.warn('Mark write failed', { err }));
-      if (this.#options.keyframeMarks.includes(mark.id)) this.#captureKeyframe(mark.id);
+      this.#uiRecorder?.captureKeyframe(mark.id);
     });
   }
 
-  #writeCast(time: number, type: 'o' | 'i', data: string): void {
-    fs.appendFile(this.#castFile, JSON.stringify([time, type, data]) + '\n')
-      .catch((err: unknown) => logger.warn('Cast write failed', { err }));
-  }
-
-  async #captureKeyframe(markId: string): Promise<void> {
-    if (this.#frameCounter >= this.#options.maxFrames || !this.#page) return;
-    try {
-      const hash = hashShort(await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 }));
-      if (hash === this.#lastFrameHash) {
-        this.#identicalFrameCount++;
-        if (this.#identicalFrameCount >= 6) logger.debug('Frozen UI', { markId, identicalFrames: this.#identicalFrameCount });
-        return;
-      }
-      this.#identicalFrameCount = 0;
-      this.#lastFrameHash = hash;
-      await fs.writeFile(join(this.#framesDir, `frame_${this.#frameCounter.toString().padStart(4, '0')}_${markId}.jpg`), Buffer.from(hash, 'hex'));
-      this.#frameHashes.push({ hash, timestamp: Date.now(), markId });
-      this.#frameCounter++;
-    } catch (e) {
-      logger.warn('Keyframe capture failed', { markId, error: e });
-    }
-  }
-
   async stop(): Promise<{ manifest: Manifest; eventDigest: string }> {
-    if (this.#pty) {
-      this.#pty.kill();
-      this.#pty = null;
-    }
-
-    this.#frameCaptureInterval && clearInterval(this.#frameCaptureInterval);
-    this.#frameCaptureInterval = null;
-
-    if (this.#context) {
-      await this.#context.tracing.stop({ path: this.#tracePath }).catch(() => {});
-      await this.#context.close().catch(() => {});
-      this.#context = null;
-      this.#page = null;
-    }
+    await this.#consoleRecorder?.stop();
+    const uiState = await this.#uiRecorder?.stop();
 
     this.#unsubscribeEvents?.();
     this.#unsubscribeEvents = null;
@@ -180,14 +95,15 @@ export class Recorder {
     this.#unsubscribeMarks = null;
 
     const { events, eventDigest } = await this.#readEvents();
+    const frameHashes = uiState?.frameHashes ?? [];
 
-    const manifest = await this.#buildManifest(this.#marks, this.#frameHashes, eventDigest, this.#eventSeq);
+    const manifest = await this.#buildManifest(this.#marks, frameHashes, eventDigest, this.#eventSeq);
 
     await writeBundle({
       bundleDir: this.#options.bundleDir,
       manifest,
       marks: this.#marks,
-      frames: this.#frameHashes,
+      frames: frameHashes,
       events,
     });
 
@@ -208,9 +124,9 @@ export class Recorder {
     eventSeq: number
   ): Promise<Manifest> {
     const artifactHashes = {
-      'console.cast': await this.#hashFile(this.#castFile),
-      'ui.webm': await this.#hashFile(this.#videoPath),
-      'ui-trace.zip': await this.#hashFile(this.#tracePath),
+      'console.cast': await this.#hashFile(join(this.#options.bundleDir, 'console.cast')),
+      'ui.webm': await this.#hashFile(join(this.#options.bundleDir, 'ui.webm')),
+      'ui-trace.zip': await this.#hashFile(join(this.#options.bundleDir, 'ui-trace.zip')),
       'events.jsonl': eventDigest,
       frames: hashContent(JSON.stringify(frameHashes)),
     };

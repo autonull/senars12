@@ -20,18 +20,16 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
   try {
     execSync(`git bisect start ${badSha} ${goodSha}`, { cwd: process.cwd(), stdio: 'pipe' });
 
-    const baselineResult = await runProgramInCommit(programId, goodSha);
-    const baselineDigest = baselineResult.eventDigest;
+    const baselineDigest = (await runProgramInCommit(programId, goodSha)).eventDigest;
 
     while (true) {
       const currentSha = execSync('git rev-parse HEAD', { cwd: process.cwd(), encoding: 'utf-8' }).trim();
       logger.info('Bisect testing', { sha: currentSha });
 
-      const runResult = await runProgramInCommit(programId, currentSha);
-      const match = runResult.eventDigest === baselineDigest;
+      const { eventDigest } = await runProgramInCommit(programId, currentSha);
+      const match = eventDigest === baselineDigest;
 
-      testedCommits.push({ sha: currentSha, eventDigest: runResult.eventDigest, match });
-
+      testedCommits.push({ sha: currentSha, eventDigest, match });
       execSync(match ? 'git bisect good' : 'git bisect bad', { cwd: process.cwd(), stdio: 'pipe' });
 
       const log = execSync('git bisect log', { cwd: process.cwd(), encoding: 'utf-8' });
@@ -41,10 +39,7 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
         return { badCommit, testedCommits };
       }
 
-      if (testedCommits.length > 50) {
-        logger.warn('Bisect max iterations reached');
-        break;
-      }
+      if (testedCommits.length > 50) { logger.warn('Bisect max iterations reached'); break; }
     }
 
     return { badCommit: '', testedCommits };
@@ -52,20 +47,13 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
     logger.error('Bisect failed', error instanceof Error ? error : new Error(String(error)));
     throw error;
   } finally {
-    try {
-      execSync('git bisect reset', { cwd: process.cwd(), stdio: 'pipe' });
-      execSync(`git checkout ${originalSha}`, { cwd: process.cwd(), stdio: 'pipe' });
-    } catch {
-      // Ignore cleanup errors
-    }
+    try { execSync('git bisect reset', { cwd: process.cwd(), stdio: 'pipe' }); execSync(`git checkout ${originalSha}`, { cwd: process.cwd(), stdio: 'pipe' }); } catch {}
   }
 }
 
-async function runProgramInCommit(programId: string, sha: string): Promise<{ eventDigest: string; baselineDigest: string }> {
+async function runProgramInCommit(programId: string, sha: string): Promise<{ eventDigest: string }> {
   execSync(`git checkout ${sha}`, { cwd: process.cwd(), stdio: 'pipe' });
-
   const program = await getObserveProgram(programId as ScenarioProfile, 'bisect-seed');
   const result = await observeRun({ program, deps: { nar: null }, runReview: false });
-
-  return { eventDigest: result.eventDigest, baselineDigest: '' };
+  return { eventDigest: result.eventDigest };
 }
