@@ -440,6 +440,7 @@
     "memory:ports": "tsx --tsconfig tsconfig.root.json scripts/memory-ports.ts",
     "attention:write-surface": "tsx --tsconfig tsconfig.root.json scripts/attention-write-surface.ts",
     "proposal:protocol": "tsx --tsconfig tsconfig.root.json scripts/proposal-protocol.ts",
+    "demo:montage": "NODE_NO_WARNINGS=1 tsx --tsconfig tsconfig.root.json scripts/demo-montage.ts",
     "dispatch:no-wildcard": "tsx --tsconfig tsconfig.root.json scripts/dispatch-no-wildcard.ts",
     "rules:loaded-data": "tsx --tsconfig tsconfig.root.json scripts/rules-loaded-data.ts",
     "control-budgets": "tsx --tsconfig tsconfig.root.json scripts/control-budgets.ts",
