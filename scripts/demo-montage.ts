@@ -22,14 +22,14 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { createAgentFromEnv } from '../src/bin/lib/lifecycle';
-import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES } from '@senars/observe/programs.js';
-import { observeRun, observeRecord, observeRunBatch, renderBatchSummaryReport } from '@senars/observe/run.js';
-import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour.js';
-import { createGifFromFrames } from '@senars/observe/export.js';
-import { replayCast } from '@senars/observe/replay.js';
-import { runDriftGate } from '@senars/observe/drift.js';
-import { promoteRun, promoteRunBatch } from '@senars/observe/promote.js';
-import { findBundle, Paths } from '@senars/observe/bundle.js';
+import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES } from '@senars/observe/programs';
+import { observeRun, observeRecord, observeRunBatch, renderBatchSummaryReport } from '@senars/observe/run';
+import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour';
+import { createGifFromFrames } from '@senars/observe/export';
+import { replayCast } from '@senars/observe/replay';
+import { runDriftGate } from '@senars/observe/drift';
+import { promoteRun, promoteRunBatch } from '@senars/observe/promote';
+import { findBundle, Paths } from '@senars/observe/bundle';
 import { parseFlags } from '@senars/util/cli';
 
 interface DemoOptions {
