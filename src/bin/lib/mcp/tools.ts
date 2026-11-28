@@ -1217,4 +1217,59 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       }
     }
   );
+
+  server.registerTool(
+    'observe_promote_batch',
+    {
+      title: 'Observe Promote Batch',
+      description: 'Promote multiple runs to regression fixtures',
+      inputSchema: {
+        runIds: z.array(z.string()).describe('Array of run IDs to promote'),
+      },
+      outputSchema: {
+        total: z.number(),
+        succeeded: z.number(),
+        failed: z.number(),
+        totalHardeningSuggestions: z.number(),
+        results: z.array(z.object({
+          runId: z.string(),
+          profileName: z.string(),
+          fixturePath: z.string(),
+          hasHardeningSuggestion: z.boolean(),
+        })),
+      },
+      annotations: ANNOTATIONS.write,
+    },
+    async ({ runIds }) => {
+      try {
+        const { promoteRunBatch } = await import('@senars/observe/promote.js');
+        
+        const result = await promoteRunBatch({ runIds });
+        
+        return createMCPResponse(
+          `Batch promote completed: ${result.summary.succeeded}/${result.summary.total} succeeded`,
+          {
+            total: result.summary.total,
+            succeeded: result.summary.succeeded,
+            failed: result.summary.failed,
+            totalHardeningSuggestions: result.summary.totalClearedSignatures,
+            results: result.results.map((r, i) => ({
+              runId: runIds[i],
+              profileName: r.profileName,
+              fixturePath: r.fixturePath,
+              hasHardeningSuggestion: !!r.hardeningSuggestion,
+            })),
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Batch promote failed: ${error instanceof Error ? error.message : String(error)}`, {
+          total: 0,
+          succeeded: 0,
+          failed: 0,
+          totalHardeningSuggestions: 0,
+          results: [],
+        });
+      }
+    }
+  );
 }

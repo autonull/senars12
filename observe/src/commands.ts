@@ -114,6 +114,31 @@ class ObserveCommands {
     return batchResult.summary.failed > 0 ? 1 : 0;
   }
 
+  @command('promote-batch', 'Promote multiple runs to regression fixtures', 'senars observe promote-batch --runs <id1,id2,...>')
+  async cmdPromoteBatch(flags: Flags): Promise<number> {
+    const runsStr = flags.str('runs', '') || flags.str('r', '');
+    if (!runsStr) return fail('Error: --runs required (comma-separated)');
+
+    const runIds = runsStr.split(',').map(s => s.trim());
+    console.log(`Promoting ${runIds.length} run(s)...`);
+
+    const { promoteRunBatch } = await import('./promote.js');
+    const batchResult = await promoteRunBatch({
+      runIds,
+      onProgress: (completed, total, result) => {
+        console.log(`  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`);
+      },
+    });
+
+    console.log('\nPromote Batch Summary:');
+    console.log(`  Total: ${batchResult.summary.total}`);
+    console.log(`  Succeeded: ${batchResult.summary.succeeded}`);
+    console.log(`  Failed: ${batchResult.summary.failed}`);
+    console.log(`  Total Hardening Suggestions: ${batchResult.summary.totalClearedSignatures}`);
+
+    return batchResult.summary.failed > 0 ? 1 : 0;
+  }
+
   @command('record', 'Record any command (debugging/education)', 'senars observe record --command <cmd> --name <name> [--surfaces console,ui] [--ui-url <url>] [--live]')
   async cmdRecord(flags: Flags): Promise<number> {
     const command = flags.str('command', '') || flags.str('c', '');

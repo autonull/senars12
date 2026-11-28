@@ -17,6 +17,21 @@ export interface PromoteResult {
   hardeningSuggestion?: string;
 }
 
+export interface BatchPromoteOptions {
+  runIds: string[];
+  onProgress?: (completed: number, total: number, result: PromoteResult) => void;
+}
+
+export interface BatchPromoteResult {
+  results: PromoteResult[];
+  summary: {
+    total: number;
+    succeeded: number;
+    failed: number;
+    totalClearedSignatures: number;
+  };
+}
+
 export async function promoteRun(runId: string): Promise<PromoteResult> {
   const bundleDir = findBundle(runId);
   if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
@@ -65,6 +80,34 @@ export async function promoteRun(runId: string): Promise<PromoteResult> {
   logger.info('Run promoted to fixture', { runId, profileName, fixtureDir, clearedSignatures: clearedSignatures.length });
 
   return { fixturePath: fixtureDir, profileName, hardeningSuggestion };
+}
+
+export async function promoteRunBatch(options: BatchPromoteOptions): Promise<BatchPromoteResult> {
+  const { runIds, onProgress } = options;
+  const results: PromoteResult[] = [];
+  let succeeded = 0;
+  let failed = 0;
+  let totalClearedSignatures = 0;
+
+  for (let i = 0; i < runIds.length; i++) {
+    const runId = runIds[i];
+    try {
+      const result = await promoteRun(runId);
+      results.push(result);
+      succeeded++;
+      totalClearedSignatures += result.hardeningSuggestion ? 1 : 0;
+    } catch (error) {
+      logger.error(`Failed to promote ${runId}`, error instanceof Error ? error : new Error(String(error)));
+      failed++;
+      results.push({ fixturePath: '', profileName: '', hardeningSuggestion: String(error) });
+    }
+    onProgress?.(i + 1, runIds.length, results[i]);
+  }
+
+  return {
+    results,
+    summary: { total: runIds.length, succeeded, failed, totalClearedSignatures },
+  };
 }
 
 async function findFixedVerdict(originalRunId: string): Promise<Verdict | null> {

@@ -11,6 +11,8 @@ export * from './verify.js';
 export * from './diff.js';
 export * from './bisect.js';
 export * from './promote.js';
+export { promoteRunBatch } from './promote.js';
+export type { BatchPromoteOptions, BatchPromoteResult } from './promote.js';
 export * from './cli.js';
 export * from './commands.js';
 export * from './hooks.js';
