@@ -12,9 +12,9 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../../..');
+const ROOT = resolve(__dirname, '../../../..');
 
-interface Manifest {
+export interface Manifest {
   tourId: string;
   runId: string;
   recordedAt: string;
@@ -50,7 +50,7 @@ interface Manifest {
   }>;
 }
 
-interface DiffReport {
+export interface DiffReport {
   tourId: string;
   baseline: string;
   current: string;
@@ -71,7 +71,7 @@ interface DiffReport {
   gitShaCurrent: string;
 }
 
-function findManifest(dir: string): string | null {
+export function findManifest(dir: string): string | null {
   const entries = readdirSync(dir, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = join(dir, entry.name);
@@ -85,13 +85,13 @@ function findManifest(dir: string): string | null {
   return null;
 }
 
-function loadManifest(dir: string): Manifest | null {
+export function loadManifest(dir: string): Manifest | null {
   const manifestPath = findManifest(dir);
   if (!manifestPath || !existsSync(manifestPath)) return null;
   return JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
 }
 
-function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
+export function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
   const assertionMap = new Map(baseline.assertions.map(a => [a.id, a]));
   const currentAssertionMap = new Map(current.assertions.map(a => [a.id, a]));
 

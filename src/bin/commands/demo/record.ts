@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../../..');
+const ROOT = resolve(__dirname, '../../../..');
 
 export interface Manifest {
   tourId: string;
@@ -244,7 +244,7 @@ async function recordSingleTour(
 }
 
 async function recordAllTours(options: RecordOptions): Promise<Manifest[]> {
-  const tourIds = getAllTourIds();
+  const tourIds = options.tour === 'all' ? getAllTourIds() : [options.tour];
   const manifests: Manifest[] = [];
 
   const baseOutputDir = options.outputDir ? resolve(options.outputDir) : join(ROOT, '.reports', 'demo-runs', `all-${Date.now()}`);

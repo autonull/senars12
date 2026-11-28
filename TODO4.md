@@ -183,6 +183,14 @@ const TOUR_ASSERTIONS = {
 - ✅ `scripts/validate-demo-artifacts.ts` - validates manifests, hashes, assertions
 - ✅ Base URL support for UI recording
 - ✅ Draft/final mode with resolution control
+- ✅ `senars demo replay --run <name> [--cli-only]` - replays CLI recordings
+- ✅ `senars demo list [--runs --baselines --tours]` - lists tours and recordings
+- ✅ `scripts/generate-demo-gallery.ts` - generates HTML gallery with asciinema-player
+- ✅ `pnpm demo:gallery` script
+- ✅ `pnpm demo:validate` script
+- ✅ `pnpm demo:record`, `demo:record:all`, `demo:record:baseline`, `demo:record:compare` scripts
+- ✅ `pnpm demo:diff`, `demo:replay`, `demo:list` scripts
+- ✅ `tests/demo/baseline.test.ts` - baseline/diff unit tests
 
 **Remaining (UI recording needs running server):**
 - [ ] Full UI recording: `ui.webm` + `ui.mp4` + `trace.zip` (requires running server)
@@ -322,8 +330,10 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 | 2 | B | 4 tours + assertions | 2 | A done | ✅ Core |
 | 2 | C | Integration tests + assertions | 2 | A done | 🔄 (needs server) |
 | 3 | A | Baseline + diff reports | 1 | Sprint 2 | ✅ Core Done |
+| 3 | A | Replay + List commands | 0.5 | Sprint 2 | ✅ |
+| 3 | C | Gallery generation | 0.5 | Sprint 2 | ✅ |
 | 3 | B | Self-improve integration | 1 | Sprint 2 | ⏳ |
-| 3 | C | Build/test + CI + gallery | 1 | Sprint 2 | ⏳ |
+| 3 | C | Build/test + CI | 1 | Sprint 2 | ⏳ |
 
 **Total**: 3 weeks (15 working days)
 
@@ -347,10 +357,12 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 - [x] Baseline recording: `pnpm demo record --tour all --baseline <name>`
 - [x] Diff reports: `pnpm demo diff --baseline <name> --current <name>`
 - [x] Assertion comparison with regression detection
+- [x] Gallery auto-generates from recordings: `pnpm demo:gallery`
+- [x] Replay command: `pnpm senars demo replay`
+- [x] List command: `pnpm senars demo list`
 - [ ] Self-improvement cycle integrates with demo diff
 - [ ] Bug fix verification via demo comparison works
 - [ ] CI integration: regression detection on demo diffs
-- [ ] Gallery auto-generates from recordings
 
 ---
 
