@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { runDriftGate } from '../diff.js';
+import { runDriftGate } from '../drift.js';
 import { fail } from './helpers.js';
 
 export async function cmdDrift(flags: Flags): Promise<number> {
