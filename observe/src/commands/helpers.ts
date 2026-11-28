@@ -5,7 +5,7 @@ import { join, extname } from 'node:path';
 import { statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { findBundle, Paths } from '../bundle.js';
-import { observeRun, type ObserveRunResult } from '../run.js';
+import { observeRun, type ObserveRunResult } from '../run/index.js';
 import { getLogger } from '../logger.js';
 
 const logger = getLogger('CommandHelpers');

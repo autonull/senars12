@@ -1,6 +1,6 @@
 import type { Flags } from '@senars/util/cli';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';
-import { observeRunBatch, renderBatchSummaryReport, type ObserveRunResult } from '../run.js';
+import { observeRunBatch, renderBatchSummaryReport, type ObserveRunResult } from '../run/index.js';
 import { fail, applySurfaceOptions } from './helpers.js';
 
 export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> {

@@ -1,8 +1,6 @@
 export * from './schema.js';
 export * from './programs.js';
-export * from './run.js';
-export { observeRunBatch, renderBatchSummaryReport } from './run.js';
-export type { BatchRunOptions, BatchRunResult, BatchSummary } from './run.js';
+export * from './run/index.js';
 export * from './checks.js';
 export * from './review.js';
 export * from './report.js';

@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { getLogger } from './logger.js';
-import { observeRun } from './run.js';
+import { observeRun } from './run/index.js';
 import { getObserveProgram } from './programs.js';
 import type { ScenarioProfile } from './programs.js';
 

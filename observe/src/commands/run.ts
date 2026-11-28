@@ -1,6 +1,6 @@
 import type { Flags } from '@senars/util/cli';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';
-import { observeRun, type ObserveRunResult } from '../run.js';
+import { observeRun, type ObserveRunResult } from '../run/index.js';
 import { Paths } from '../bundle.js';
 import { fail, applySurfaceOptions, publishRun } from './helpers.js';
 

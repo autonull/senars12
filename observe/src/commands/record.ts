@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { observeRecord } from '../run.js';
+import { observeRecord } from '../run/index.js';
 import { fail } from './helpers.js';
 
 export async function cmdRecord(flags: Flags): Promise<number> {

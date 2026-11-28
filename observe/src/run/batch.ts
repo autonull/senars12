@@ -1,0 +1,78 @@
+import { observeRun, type ObserveRunResult } from './index.js';
+import type { ObserveProgram } from '../programs.js';
+import type { ScenarioRunnerDeps } from '@senars/tools/adapters/scenario-execute';
+import { join } from 'node:path';
+
+export interface BatchRunOptions {
+  programs: ObserveProgram[];
+  deps: ScenarioRunnerDeps;
+  baseBundleDir?: string;
+  runReview?: boolean;
+  onProgress?: (completed: number, total: number, result: ObserveRunResult) => void;
+}
+
+export interface BatchRunResult {
+  results: ObserveRunResult[];
+  summary: BatchSummary;
+}
+
+export interface BatchSummary {
+  total: number;
+  passed: number;
+  warned: number;
+  failed: number;
+  uncertain: number;
+  totalFindings: number;
+  totalDurationMs: number;
+}
+
+export async function observeRunBatch(options: BatchRunOptions): Promise<BatchRunResult> {
+  const startTime = Date.now();
+  const results: ObserveRunResult[] = [];
+  const { programs, deps, baseBundleDir, runReview = true, onProgress } = options;
+
+  for (let i = 0; i < programs.length; i++) {
+    const program = programs[i]!;
+    const bundleDir = baseBundleDir ? join(baseBundleDir, program.name) : undefined;
+
+    const result = await observeRun({ program, deps, bundleDir, runReview });
+    results.push(result);
+
+    onProgress?.(i + 1, programs.length, result);
+  }
+
+  return { results, summary: computeBatchSummary(results, Date.now() - startTime) };
+}
+
+function computeBatchSummary(results: ObserveRunResult[], totalDurationMs: number): BatchSummary {
+  const verdictCounts = results.reduce((acc, r) => { acc[r.verdict.overall] = (acc[r.verdict.overall] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+  return { total: results.length, passed: verdictCounts.pass ?? 0, warned: verdictCounts.warn ?? 0, failed: verdictCounts.fail ?? 0, uncertain: verdictCounts.uncertain ?? 0, totalFindings: results.reduce((sum, r) => sum + r.verdict.findings.length, 0), totalDurationMs };
+}
+
+export function renderBatchSummaryReport(summary: BatchSummary, results: ObserveRunResult[]): string {
+  const lines: string[] = [
+    '# Observe Batch Run Summary',
+    '',
+    `**Total Runs:** ${summary.total}`,
+    `**Duration:** ${(summary.totalDurationMs / 1000).toFixed(1)}s`,
+    '',
+    '## Verdict Distribution',
+    '',
+    `- ✅ Passed: ${summary.passed}`,
+    `- ⚠️ Warned: ${summary.warned}`,
+    `- ❌ Failed: ${summary.failed}`,
+    `- ❓ Uncertain: ${summary.uncertain}`,
+    '',
+    `**Total Findings:** ${summary.totalFindings}`,
+    '',
+    '## Run Details',
+    '',
+  ];
+
+  for (const result of results) {
+    const status = result.verdict.overall === 'pass' ? '✅' : result.verdict.overall === 'warn' ? '⚠️' : result.verdict.overall === 'fail' ? '❌' : '❓';
+    lines.push(`### ${status} ${result.manifest.program?.name ?? 'unknown'} (\`${result.runId}\`)`, `- **Verdict:** ${result.verdict.overall.toUpperCase()}`, `- **Findings:** ${result.verdict.findings.length}`, `- **Checks:** ${result.checks.filter(c => c.passed).length}/${result.checks.length} passed`, `- **Bundle:** ${result.bundleDir}`, `- **Report:** ${result.reportPath}`, '');
+  }
+
+  return lines.join('\n');
+}
