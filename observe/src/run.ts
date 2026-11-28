@@ -54,27 +54,13 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
     uiUrl: options.program.observe.uiUrl,
   });
 
-  const scenarioSpec: ScenarioSpec = {
-    name: options.program.name,
-    description: options.program.description,
-    duration_steps: options.program.duration_steps,
-    inject: options.program.inject,
-    success_criteria: options.program.success_criteria,
-    metadata: options.program.metadata,
-  };
-
-  const scenarioResult = await runScenario(options.deps.nar, scenarioSpec);
+  const scenarioResult = await runScenario(options.deps.nar, toScenarioSpec(options.program));
 
   const { manifest, eventDigest } = await recorder.stop();
-
-  manifest.runId = runId;
-  manifest.program = options.program;
-  manifest.seed = options.program.metadata.seed;
-  manifest.fromSeq = 1;
-  manifest.toSeq = recorder.getEventSeq();
+  updateManifest(manifest, runId, options.program, recorder.getEventSeq());
 
   const checks = await runChecks(bundleDir, options.program);
-  const verdict = await createVerdict(bundleDir, options.program, checks, runId, runReviewEnabled(options));
+  const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);
 
   const report = renderReport(manifest, verdict, checks);
   const reportPath = join(bundleDir, 'report.md');
@@ -87,85 +73,55 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
   ]);
 
   let taskPath: string | undefined;
-  if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') {
-    taskPath = await emitTask(bundleDir, manifest, verdict, checks);
-  }
+  if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') taskPath = await emitTask(bundleDir, manifest, verdict, checks);
 
-  if (hasActionableFindings(verdict, checks)) {
-    const failureBundle = createFailureBundle(runId, options.program, manifest, verdict, checks);
-    await runFailureHooks(failureBundle);
-  }
+  if (hasActionableFindings(verdict, checks)) await runFailureHooks(createFailureBundle(runId, options.program, manifest, verdict, checks));
 
   logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath });
-
   return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath };
 }
 
-function runReviewEnabled(options: ObserveRunOptions): boolean {
-  return options.runReview !== false;
+function toScenarioSpec(program: ObserveProgram): ScenarioSpec {
+  return { name: program.name, description: program.description, duration_steps: program.duration_steps, inject: program.inject, success_criteria: program.success_criteria, metadata: program.metadata };
 }
 
-async function createVerdict(
-  bundleDir: string,
-  program: ObserveProgram,
-  checks: CheckResult[],
-  runId: string,
-  runReview: boolean
-): Promise<Verdict> {
-  if (runReview) {
-    return reviewBundle(bundleDir, program, checks);
-  }
-  return {
-    runId,
-    programId: program.name,
-    overall: checks.some((c) => !c.passed) ? 'fail' : 'pass',
-    perception: 'text',
-    findings: [],
-  };
+function updateManifest(manifest: Manifest, runId: string, program: ObserveProgram, eventSeq: number): void {
+  manifest.runId = runId;
+  manifest.program = program;
+  manifest.seed = program.metadata.seed;
+  manifest.fromSeq = 1;
+  manifest.toSeq = eventSeq;
 }
 
-export async function observeRecord(
-  command: string,
-  name: string,
-  surfaces: ('console' | 'ui')[] = ['console'],
-  lane: 'hermetic' | 'live' = 'hermetic',
-  uiUrl?: string
-): Promise<{ runId: string; bundleDir: string; manifest: Manifest }> {
-  const runId = name;
-  const bundleDir = join(Paths.cacheObservations, runId);
+async function createVerdict(bundleDir: string, program: ObserveProgram, checks: CheckResult[], runId: string, runReview: boolean): Promise<Verdict> {
+  return runReview ? reviewBundle(bundleDir, program, checks) : { runId, programId: program.name, overall: checks.some((c) => !c.passed) ? 'fail' : 'pass', perception: 'text', findings: [] };
+}
+
+export async function observeRecord(command: string, name: string, surfaces: ('console' | 'ui')[] = ['console'], lane: 'hermetic' | 'live' = 'hermetic', uiUrl?: string): Promise<{ runId: string; bundleDir: string; manifest: Manifest }> {
+  const bundleDir = join(Paths.cacheObservations, name);
   await fs.mkdir(bundleDir, { recursive: true });
 
-  logger.info('Starting ad-hoc recording', { runId, command });
+  logger.info('Starting ad-hoc recording', { runId: name, command });
 
   const eventBus = new EventBus();
-  const recorder = await createRecorder({
-    bundleDir,
-    surfaces,
-    keyframeMarks: [],
-    maxFrames: 100,
-    lane,
-    eventBus,
-    uiUrl,
-  });
+  const recorder = await createRecorder({ bundleDir, surfaces, keyframeMarks: [], maxFrames: 100, lane, eventBus, uiUrl });
 
-  const { spawn } = await import('node:child_process');
-  const child = spawn(command, { shell: true, stdio: 'inherit' });
-
-  await new Promise<void>((resolve, reject) => {
-    child.on('exit', (code: number | null) => (code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))));
-    child.on('error', reject);
-  });
+  await runCommand(command);
 
   const { manifest, eventDigest } = await recorder.stop();
-  manifest.runId = runId;
+  manifest.runId = name;
   manifest.program = { name: 'ad-hoc', observe: { surfaces, keyframeMarks: [], maxFrames: 100, lane } };
   manifest.seed = 'ad-hoc';
   manifest.fromSeq = 1;
   manifest.toSeq = recorder.getEventSeq();
 
   await fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+  logger.info('Ad-hoc recording completed', { runId: name });
+  return { runId: name, bundleDir, manifest };
+}
 
-  logger.info('Ad-hoc recording completed', { runId });
-
-  return { runId, bundleDir, manifest };
+async function runCommand(command: string): Promise<void> {
+  const { spawn } = await import('node:child_process');
+  const child = spawn(command, { shell: true, stdio: 'inherit' });
+  await new Promise<void>((resolve, reject) => { child.on('exit', (code) => code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))); child.on('error', reject); });
 }
