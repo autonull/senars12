@@ -60,13 +60,10 @@ export class Recorder {
   async start(): Promise<void> {
     await fs.mkdir(this.#framesDir, { recursive: true });
 
-    if (this.#options.surfaces.includes('console')) {
-      await this.#startConsoleRecording();
-    }
-
-    if (this.#options.surfaces.includes('ui')) {
-      await this.#startUIRecording();
-    }
+    await Promise.all([
+      this.#options.surfaces.includes('console') ? this.#startConsoleRecording() : Promise.resolve(),
+      this.#options.surfaces.includes('ui') ? this.#startUIRecording() : Promise.resolve(),
+    ]);
 
     this.#subscribeToEvents();
     this.#subscribeToMarks();
@@ -88,9 +85,7 @@ export class Recorder {
         this.#writeCastFrame(t, 'o', data);
       });
 
-      this.#consolePty.onExit(() => {
-        logger.debug('Console PTY exited');
-      });
+      this.#consolePty.onExit(() => logger.debug('Console PTY exited'));
     } catch (error) {
       logger.warn('Failed to start console recording', { error });
     }
@@ -110,20 +105,11 @@ export class Recorder {
       this.#playwrightContext = context;
       this.#page = await context.newPage();
 
-      this.#page.on('websocket', (ws: any) => {
-        logger.debug('WebSocket connection opened');
-      });
+      this.#page.on('websocket', () => logger.debug('WebSocket connection opened'));
+      this.#page.on('framenavigated', () => this.#captureKeyframe('navigation'));
 
-      this.#page.on('framenavigated', () => {
-        this.#captureKeyframe('navigation');
-      });
+      this.#frameCaptureInterval = setInterval(() => this.#captureKeyframe('periodic'), 5000);
 
-      // Periodic frame capture for better coverage (every 5 seconds)
-      this.#frameCaptureInterval = setInterval(() => {
-        this.#captureKeyframe('periodic');
-      }, 5000);
-
-      // Navigate to UI URL if provided
       if (this.#options.uiUrl) {
         try {
           await this.#page.goto(this.#options.uiUrl, { waitUntil: 'networkidle', timeout: 30000 });
@@ -148,25 +134,20 @@ export class Recorder {
 
   #subscribeToMarks(): void {
     this.#markUnsubscribe = this.#options.eventBus.on('mark', (mark: unknown) => {
-      this.#recordMark((mark as { id: string; label: string }).id, (mark as { id: string; label: string }).label);
+      const m = mark as { id: string; label: string };
+      this.#recordMark(m.id, m.label);
     });
   }
 
   #writeCastFrame(time: number, type: 'o' | 'i', data: string): void {
-    const frame = [time, type, data];
-    const line = JSON.stringify(frame) + '\n';
-    fs.appendFile(this.#castFile, line).catch((err) => logger.warn('Failed to write cast frame', { err }));
+    fs.appendFile(this.#castFile, JSON.stringify([time, type, data]) + '\n')
+      .catch((err) => logger.warn('Failed to write cast frame', { err }));
   }
 
   #writeEvent(event: CognitiveEvent): void {
     this.#eventSeq++;
-    const entry = {
-      seq: this.#eventSeq,
-      ts: Date.now(),
-      event,
-    };
-    const line = JSON.stringify(entry) + '\n';
-    fs.appendFile(this.#eventsFile, line).catch((err) => logger.warn('Failed to write event', { err }));
+    fs.appendFile(this.#eventsFile, JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event }) + '\n')
+      .catch((err) => logger.warn('Failed to write event', { err }));
   }
 
   #recordMark(id: string, label: string): void {
@@ -175,26 +156,17 @@ export class Recorder {
     const mark: Mark = { id, label, t: Date.now(), castT, videoT };
     this.#marks.push(mark);
 
-    const line = JSON.stringify(mark) + '\n';
-    fs.appendFile(this.#marksFile, line).catch((err) => logger.warn('Failed to write mark', { err }));
+    fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n')
+      .catch((err) => logger.warn('Failed to write mark', { err }));
 
-    if (this.#options.keyframeMarks.includes(id)) {
-      this.#captureKeyframe(id);
-    }
+    if (this.#options.keyframeMarks.includes(id)) this.#captureKeyframe(id);
   }
 
   async #captureKeyframe(markId: string): Promise<void> {
-    if (this.#frameCounter >= this.#options.maxFrames) return;
+    if (this.#frameCounter >= this.#options.maxFrames || !this.#page) return;
 
     try {
-      let screenshot: Buffer;
-
-      if (this.#page) {
-        screenshot = await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 });
-      } else {
-        return;
-      }
-
+      const screenshot = await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 });
       const hash = hashShort(screenshot);
 
       if (hash === this.#lastFrameHash) {
@@ -209,14 +181,9 @@ export class Recorder {
       this.#lastFrameHash = hash;
 
       const frameName = `frame_${this.#frameCounter.toString().padStart(4, '0')}_${markId}.jpg`;
-      const framePath = join(this.#framesDir, frameName);
-      await fs.writeFile(framePath, screenshot);
+      await fs.writeFile(join(this.#framesDir, frameName), screenshot);
 
-      this.#frameHashes.push({
-        hash,
-        timestamp: Date.now(),
-        markId,
-      });
+      this.#frameHashes.push({ hash, timestamp: Date.now(), markId });
       this.#frameCounter++;
     } catch (error) {
       logger.warn('Failed to capture keyframe', { markId, error });
@@ -224,41 +191,59 @@ export class Recorder {
   }
 
   async stop(): Promise<{ manifest: Manifest; eventDigest: string }> {
-    if (this.#consolePty) {
-      this.#consolePty.kill();
-      this.#consolePty = null;
-    }
+    this.#cleanup();
 
-    if (this.#frameCaptureInterval) {
-      clearInterval(this.#frameCaptureInterval);
-      this.#frameCaptureInterval = null;
-    }
+    const marks = await this.#readMarks();
+    const { events, eventDigest } = await this.#readEvents();
 
-    if (this.#eventUnsubscribe) {
-      this.#eventUnsubscribe();
-      this.#eventUnsubscribe = null;
-    }
+    const manifest = await this.#buildManifest(marks, eventDigest);
 
-    if (this.#markUnsubscribe) {
-      this.#markUnsubscribe();
-      this.#markUnsubscribe = null;
-    }
+    await writeBundle({
+      bundleDir: this.#options.bundleDir,
+      manifest,
+      marks,
+      frames: this.#frameHashes,
+      events,
+    });
+
+    return { manifest, eventDigest };
+  }
+
+  #cleanup(): void {
+    this.#consolePty?.kill();
+    this.#consolePty = null;
+
+    this.#frameCaptureInterval && clearInterval(this.#frameCaptureInterval);
+    this.#frameCaptureInterval = null;
+
+    this.#eventUnsubscribe?.();
+    this.#eventUnsubscribe = null;
+
+    this.#markUnsubscribe?.();
+    this.#markUnsubscribe = null;
 
     if (this.#playwrightContext) {
-      await this.#playwrightContext.tracing.stop({ path: this.#tracePath });
-      await this.#playwrightContext.close();
+      this.#playwrightContext.tracing.stop({ path: this.#tracePath }).catch(() => {});
+      this.#playwrightContext.close().catch(() => {});
       this.#playwrightContext = null;
       this.#page = null;
     }
+  }
 
-    const marksContent = await fs.readFile(this.#marksFile, 'utf-8').catch(() => '');
-    const marks = marksContent.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  async #readMarks(): Promise<Mark[]> {
+    const content = await fs.readFile(this.#marksFile, 'utf-8').catch(() => '');
+    return content.trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  }
 
-    const eventsContent = await fs.readFile(this.#eventsFile, 'utf-8').catch(() => '');
-    const eventLines = eventsContent.trim().split('\n').filter(Boolean);
-    const eventDigest = hashContent(eventsContent);
+  async #readEvents(): Promise<{ events: Array<{ seq: number; ts: number; event: any }>; eventDigest: string }> {
+    const content = await fs.readFile(this.#eventsFile, 'utf-8').catch(() => '');
+    const eventLines = content.trim().split('\n').filter(Boolean);
+    const events = eventLines.map((line, i) => JSON.parse(line)).map((e, i) => ({ seq: i + 1, ts: Date.now(), event: e }));
+    return { events, eventDigest: hashContent(content) };
+  }
 
-    const manifest: Manifest = {
+  async #buildManifest(marks: Mark[], eventDigest: string): Promise<Manifest> {
+    return {
       runId: this.#options.bundleDir.split('/').pop() ?? 'unknown',
       program: {},
       gitSha: await this.#getGitSha(),
@@ -276,16 +261,6 @@ export class Recorder {
       fromSeq: 1,
       toSeq: this.#eventSeq,
     };
-
-    await writeBundle({
-      bundleDir: this.#options.bundleDir,
-      manifest,
-      marks,
-      frames: this.#frameHashes,
-      events: eventLines.map((line, i) => JSON.parse(line)).map((e, i) => ({ seq: i + 1, ts: Date.now(), event: e })),
-    });
-
-    return { manifest, eventDigest };
   }
 
   async #getGitSha(): Promise<string> {

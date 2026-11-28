@@ -115,8 +115,10 @@ async function autoRegisterScenarioProfile(profileName: string): Promise<boolean
     let bracketCount = 0;
     let insertIndex = -1;
     for (let i = exportLineIndex; i < lines.length; i++) {
-      bracketCount += matchLength(lines[i], /\[/g);
-      bracketCount -= matchLength(lines[i], /\]/g);
+      const line = lines[i];
+      if (!line) continue;
+      bracketCount += matchLength(line, /\[/g);
+      bracketCount -= matchLength(line, /\]/g);
       if (bracketCount === 0 && i > exportLineIndex) {
         insertIndex = i;
         break;
@@ -129,7 +131,8 @@ async function autoRegisterScenarioProfile(profileName: string): Promise<boolean
     }
     
     // Insert the new profile before the closing bracket
-    const indent = leadingWhitespace(lines[insertIndex]);
+    const indentLine = lines[insertIndex];
+    const indent = indentLine ? leadingWhitespace(indentLine) : '  ';
     lines.splice(insertIndex, 0, `${indent}  '${profileName}',`);
     
     await fs.writeFile(profilesPath, lines.join('\n'));

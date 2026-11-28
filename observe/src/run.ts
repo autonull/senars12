@@ -13,7 +13,7 @@ import { renderReport } from './report.js';
 import { emitTask } from './task.js';
 import { runFailureHooks, createFailureBundle, hasActionableFindings } from './hooks.js';
 import type { ObserveProgram } from './programs.js';
-import type { Manifest, Finding, CheckResult as CheckResultType } from './schema.js';
+import type { Manifest } from './schema.js';
 
 const logger = getLogger('ObserveRun');
 
@@ -73,28 +73,18 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
   manifest.fromSeq = 1;
   manifest.toSeq = recorder.getEventSeq();
 
-  await fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
-
   const checks = await runChecks(bundleDir, options.program);
-  await fs.writeFile(join(bundleDir, 'checks.json'), JSON.stringify(checks, null, 2));
-
-  let verdict: Verdict;
-  if (options.runReview !== false) {
-    verdict = await reviewBundle(bundleDir, options.program, checks);
-  } else {
-    verdict = {
-      runId,
-      programId: options.program.name,
-      overall: checks.some((c) => !c.passed) ? 'fail' : 'pass',
-      perception: 'text',
-      findings: [],
-    };
-  }
-  await fs.writeFile(join(bundleDir, 'verdict.json'), JSON.stringify(verdict, null, 2));
+  const verdict = await createVerdict(bundleDir, options.program, checks, runId, runReviewEnabled(options));
 
   const report = renderReport(manifest, verdict, checks);
   const reportPath = join(bundleDir, 'report.md');
-  await fs.writeFile(reportPath, report);
+
+  await Promise.all([
+    fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2)),
+    fs.writeFile(join(bundleDir, 'checks.json'), JSON.stringify(checks, null, 2)),
+    fs.writeFile(join(bundleDir, 'verdict.json'), JSON.stringify(verdict, null, 2)),
+    fs.writeFile(reportPath, report),
+  ]);
 
   let taskPath: string | undefined;
   if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') {
@@ -108,16 +98,29 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
 
   logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath });
 
+  return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath };
+}
+
+function runReviewEnabled(options: ObserveRunOptions): boolean {
+  return options.runReview !== false;
+}
+
+async function createVerdict(
+  bundleDir: string,
+  program: ObserveProgram,
+  checks: CheckResult[],
+  runId: string,
+  runReview: boolean
+): Promise<Verdict> {
+  if (runReview) {
+    return reviewBundle(bundleDir, program, checks);
+  }
   return {
     runId,
-    bundleDir,
-    manifest,
-    eventDigest,
-    scenarioResult,
-    checks,
-    verdict,
-    reportPath,
-    taskPath,
+    programId: program.name,
+    overall: checks.some((c) => !c.passed) ? 'fail' : 'pass',
+    perception: 'text',
+    findings: [],
   };
 }
 
@@ -149,10 +152,7 @@ export async function observeRecord(
   const child = spawn(command, { shell: true, stdio: 'inherit' });
 
   await new Promise<void>((resolve, reject) => {
-    child.on('exit', (code: number | null) => {
-      if (code === 0) resolve();
-      else reject(new Error(`Command exited with code ${code}`));
-    });
+    child.on('exit', (code: number | null) => (code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))));
     child.on('error', reject);
   });
 

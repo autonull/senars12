@@ -1,11 +1,14 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { execSync } from 'node:child_process';
 import { getLogger } from './logger.js';
-import type { Manifest, Finding } from './schema.js';
+import type { Manifest, Finding, ScenarioProfile } from './schema.js';
 import { replay } from '@senars/log/replay';
 import { LogStore } from '@senars/log/store';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { findBundle, readBundle, findFirstDivergentMark } from './bundle.js';
+import { observeRun } from './run.js';
+import { getObserveProgram } from './programs.js';
 
 const logger = getLogger('ObserveDiff');
 
@@ -104,19 +107,11 @@ export async function diffRuns(runA: string, runB: string): Promise<DiffResult> 
 
   let gateSnapshotDeltas = 0;
   try {
-    const storeA = new LogStore({ dir: join(bundleA, '..', '..', 'data', 'log') });
-    await storeA.open();
-    const stateA = await replayCognitiveStateFromStore(storeA, manifestA.fromSeq, manifestA.toSeq);
-    await storeA.close();
-
-    const storeB = new LogStore({ dir: join(bundleB, '..', '..', 'data', 'log') });
-    await storeB.open();
-    const stateB = await replayCognitiveStateFromStore(storeB, manifestB.fromSeq, manifestB.toSeq);
-    await storeB.close();
-
-    if (JSON.stringify(stateA) !== JSON.stringify(stateB)) {
-      gateSnapshotDeltas = 1;
-    }
+    const [stateA, stateB] = await Promise.all([
+      replayCognitiveState(bundleA, manifestA.fromSeq, manifestA.toSeq),
+      replayCognitiveState(bundleB, manifestB.fromSeq, manifestB.toSeq),
+    ]);
+    if (JSON.stringify(stateA) !== JSON.stringify(stateB)) gateSnapshotDeltas = 1;
   } catch (error) {
     logger.warn('Could not compare gate snapshots', { error });
     gateSnapshotDeltas = -1;
@@ -127,13 +122,7 @@ export async function diffRuns(runA: string, runB: string): Promise<DiffResult> 
     runB,
     eventDigestMatch,
     firstDivergentMark,
-    verdictDelta: {
-      overallA: verdictA.overall,
-      overallB: verdictB.overall,
-      findingsAdded,
-      findingsRemoved,
-      findingsChanged,
-    },
+    verdictDelta: { overallA: verdictA.overall, overallB: verdictB.overall, findingsAdded, findingsRemoved, findingsChanged },
     frameHashDeltas,
     gateSnapshotDeltas,
     eventCountDelta: eventsB.length - eventsA.length,
@@ -141,24 +130,28 @@ export async function diffRuns(runA: string, runB: string): Promise<DiffResult> 
   };
 }
 
-async function replayCognitiveStateFromStore(store: LogStore, fromSeq: number, toSeq: number): Promise<any> {
-  const initialState = { gates: [], beliefs: [], concepts: [] };
-  const reducer = (state: any, event: CognitiveEvent) => {
-    if (event.type?.startsWith('gate.')) state.gates.push({ type: event.type, payload: event.payload });
-    if (event.type === 'belief.revised' || event.type === 'belief.added') state.beliefs.push(event.payload);
-    if (event.type === 'concept.activated') state.concepts.push(event.payload);
-    return state;
-  };
-  const result = await replay(store, { initialState, reducer, fromSeq, toSeq });
-  return result.state;
+async function replayCognitiveState(bundleDir: string, fromSeq: number, toSeq: number): Promise<any> {
+  const store = new LogStore({ dir: join(bundleDir, '..', '..', 'data', 'log') });
+  await store.open();
+  try {
+    const initialState = { gates: [], beliefs: [], concepts: [] };
+    const reducer = (state: any, event: CognitiveEvent) => {
+      if (event.type?.startsWith('gate.')) state.gates.push({ type: event.type, payload: event.payload });
+      if (event.type === 'belief.revised' || event.type === 'belief.added') state.beliefs.push(event.payload);
+      if (event.type === 'concept.activated') state.concepts.push(event.payload);
+      return state;
+    };
+    const result = await replay(store, { initialState, reducer, fromSeq, toSeq });
+    return result.state;
+  } finally {
+    await store.close();
+  }
 }
 
 export async function bisect(programId: string, goodSha: string, badSha: string): Promise<BisectResult> {
   logger.info('Starting bisect', { programId, goodSha, badSha });
 
-  const { execSync } = await import('node:child_process');
   const originalSha = execSync('git rev-parse HEAD', { cwd: process.cwd(), encoding: 'utf-8' }).trim();
-
   const testedCommits: BisectResult['testedCommits'] = [];
 
   try {
@@ -176,11 +169,7 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
 
       testedCommits.push({ sha: currentSha, eventDigest: runResult.eventDigest, match });
 
-      if (match) {
-        execSync('git bisect good', { cwd: process.cwd(), stdio: 'pipe' });
-      } else {
-        execSync('git bisect bad', { cwd: process.cwd(), stdio: 'pipe' });
-      }
+      execSync(match ? 'git bisect good' : 'git bisect bad', { cwd: process.cwd(), stdio: 'pipe' });
 
       const log = execSync('git bisect log', { cwd: process.cwd(), encoding: 'utf-8' });
       if (log.includes('first bad commit')) {
@@ -209,16 +198,10 @@ export async function bisect(programId: string, goodSha: string, badSha: string)
   }
 }
 
-import type { ScenarioProfile } from './programs.js';
-
 async function runProgramInCommit(programId: string, sha: string): Promise<{ eventDigest: string; baselineDigest: string }> {
-  const { execSync } = await import('node:child_process');
   execSync(`git checkout ${sha}`, { cwd: process.cwd(), stdio: 'pipe' });
 
-  const { observeRun } = await import('./run.js');
-  const { getObserveProgram } = await import('./programs.js');
   const program = getObserveProgram(programId as ScenarioProfile, 'bisect-seed');
-
   const result = await observeRun({ program, deps: { nar: null }, runReview: false });
 
   return { eventDigest: result.eventDigest, baselineDigest: '' };
