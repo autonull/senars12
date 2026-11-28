@@ -769,4 +769,325 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       }
     }
   );
+
+  server.registerTool(
+    'observe_diff',
+    {
+      title: 'Observe Diff',
+      description: 'Compare two observation runs',
+      inputSchema: {
+        runA: z.string().describe('First run ID'),
+        runB: z.string().describe('Second run ID'),
+      },
+      outputSchema: {
+        eventDigestMatch: z.boolean(),
+        firstDivergentMark: z.string().optional(),
+        verdictDelta: z.object({
+          overallA: z.string(),
+          overallB: z.string(),
+          findingsAdded: z.number(),
+          findingsRemoved: z.number(),
+          findingsChanged: z.number(),
+        }),
+        frameHashDeltas: z.number(),
+        gateSnapshotDeltas: z.number(),
+      },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ runA, runB }) => {
+      try {
+        const { diffRuns } = await import('@senars/observe/diff.js');
+        const diff = await diffRuns(runA, runB);
+        
+        return createMCPResponse(
+          `Diff ${runA} vs ${runB}: eventDigestMatch=${diff.eventDigestMatch}, verdict ${diff.verdictDelta.overallA}->${diff.verdictDelta.overallB}`,
+          {
+            eventDigestMatch: diff.eventDigestMatch,
+            firstDivergentMark: diff.firstDivergentMark,
+            verdictDelta: {
+              overallA: diff.verdictDelta.overallA,
+              overallB: diff.verdictDelta.overallB,
+              findingsAdded: diff.verdictDelta.findingsAdded.length,
+              findingsRemoved: diff.verdictDelta.findingsRemoved.length,
+              findingsChanged: diff.verdictDelta.findingsChanged.length,
+            },
+            frameHashDeltas: diff.frameHashDeltas.length,
+            gateSnapshotDeltas: diff.gateSnapshotDeltas,
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Diff failed: ${error instanceof Error ? error.message : String(error)}`, {
+          eventDigestMatch: false,
+          verdictDelta: { overallA: '', overallB: '', findingsAdded: 0, findingsRemoved: 0, findingsChanged: 0 },
+          frameHashDeltas: 0,
+          gateSnapshotDeltas: -1,
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_promote',
+    {
+      title: 'Observe Promote',
+      description: 'Promote a verified fix to a regression fixture',
+      inputSchema: {
+        runId: z.string().describe('Verified run ID to promote'),
+      },
+      outputSchema: {
+        fixturePath: z.string(),
+        profileName: z.string(),
+        hardeningSuggestion: z.string().optional(),
+      },
+      annotations: ANNOTATIONS.write,
+    },
+    async ({ runId }) => {
+      try {
+        const { promoteRun } = await import('@senars/observe/promote.js');
+        const result = await promoteRun(runId);
+        
+        return createMCPResponse(
+          `Promoted ${runId} to fixture: ${result.profileName}`,
+          {
+            fixturePath: result.fixturePath,
+            profileName: result.profileName,
+            hardeningSuggestion: result.hardeningSuggestion,
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Promote failed: ${error instanceof Error ? error.message : String(error)}`, {
+          fixturePath: '',
+          profileName: '',
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_drift',
+    {
+      title: 'Observe Drift',
+      description: 'Check for drift against baseline',
+      inputSchema: {
+        runId: z.string().describe('Run ID to check for drift'),
+      },
+      outputSchema: {
+        passed: z.boolean(),
+        baselineRunId: z.string(),
+        currentRunId: z.string(),
+        eventDigestMatch: z.boolean(),
+        frameSimilarity: z.number(),
+        gateStateMatch: z.boolean(),
+        details: z.array(z.string()),
+      },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ runId }) => {
+      try {
+        const { runDriftGate } = await import('@senars/observe/drift.js');
+        const result = await runDriftGate(runId);
+        
+        return createMCPResponse(
+          `Drift check for ${runId}: ${result.passed ? 'PASSED' : 'FAILED'} (similarity: ${(result.frameSimilarity * 100).toFixed(1)}%)`,
+          {
+            passed: result.passed,
+            baselineRunId: result.baselineRunId,
+            currentRunId: result.currentRunId,
+            eventDigestMatch: result.eventDigestMatch,
+            frameSimilarity: result.frameSimilarity,
+            gateStateMatch: result.gateStateMatch,
+            details: result.details,
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Drift check failed: ${error instanceof Error ? error.message : String(error)}`, {
+          passed: false,
+          baselineRunId: '',
+          currentRunId: '',
+          eventDigestMatch: false,
+          frameSimilarity: 0,
+          gateStateMatch: false,
+          details: [String(error)],
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_tour',
+    {
+      title: 'Observe Tour',
+      description: 'Generate a narrative tour from an observation run',
+      inputSchema: {
+        runId: z.string().describe('Run ID to generate tour for'),
+        format: z.enum(['json', 'markdown']).optional().describe('Output format (default: markdown)'),
+      },
+      outputSchema: {
+        runId: z.string(),
+        programName: z.string(),
+        steps: z.number(),
+        summary: z.string(),
+        outputPath: z.string().optional(),
+      },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ runId, format }) => {
+      try {
+        const { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } = await import('@senars/observe/tour.js');
+        const { Paths } = await import('@senars/observe/bundle.js');
+        
+        const tour = await generateTour(runId);
+        const outputFormat = format ?? 'markdown';
+        let outputPath: string | undefined;
+        
+        if (outputFormat === 'json') {
+          outputPath = await saveTour(tour);
+        } else {
+          const markdown = await renderTourMarkdown(tour);
+          outputPath = await saveTourMarkdown(markdown, tour.runId);
+        }
+        
+        return createMCPResponse(
+          `Tour generated for ${runId}: ${tour.steps.length} steps, ${outputPath}`,
+          {
+            runId: tour.runId,
+            programName: tour.programName,
+            steps: tour.steps.length,
+            summary: tour.summary,
+            outputPath,
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Tour generation failed: ${error instanceof Error ? error.message : String(error)}`, {
+          runId: '',
+          programName: '',
+          steps: 0,
+          summary: '',
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_export',
+    {
+      title: 'Observe Export',
+      description: 'Export an observation bundle to GIF/webm/cast/report',
+      inputSchema: {
+        runId: z.string().describe('Run ID to export'),
+        format: z.enum(['gif', 'webm', 'cast', 'report']).describe('Export format'),
+        output: z.string().optional().describe('Output path (optional)'),
+      },
+      outputSchema: {
+        outputPath: z.string(),
+      },
+      annotations: ANNOTATIONS.read,
+    },
+    async ({ runId, format, output }) => {
+      try {
+        const { promises: fs } = await import('node:fs');
+        const { join } = await import('node:path');
+        const { findBundle, Paths } = await import('@senars/observe/bundle.js');
+        
+        const bundleDir = findBundle(runId);
+        if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
+        
+        const outputPath = output || join(Paths.generatedObservations, `${runId}.${format}`);
+        
+        if (format === 'gif') {
+          const { createGifFromFrames } = await import('@senars/observe/export.js');
+          await createGifFromFrames(bundleDir, outputPath);
+        } else if (format === 'webm') {
+          await fs.cp(join(bundleDir, 'ui.webm'), outputPath);
+        } else if (format === 'cast') {
+          await fs.cp(join(bundleDir, 'console.cast'), outputPath);
+        } else if (format === 'report') {
+          await fs.cp(join(bundleDir, 'report.md'), outputPath);
+        }
+        
+        return createMCPResponse(
+          `Exported ${runId} as ${format} to ${outputPath}`,
+          { outputPath }
+        );
+      } catch (error) {
+        return createMCPResponse(`Export failed: ${error instanceof Error ? error.message : String(error)}`, {
+          outputPath: '',
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_replay',
+    {
+      title: 'Observe Replay',
+      description: 'Replay a console cast or serve video',
+      inputSchema: {
+        runId: z.string().describe('Run ID to replay'),
+        speed: z.string().optional().describe('Replay speed (1x, 2x, 4x)'),
+        serve: z.boolean().optional().describe('Serve as HTTP server'),
+        port: z.number().optional().describe('Port for server (default: 8080)'),
+      },
+      outputSchema: {
+        message: z.string(),
+      },
+      annotations: ANNOTATIONS.run,
+    },
+    async ({ runId, speed, serve, port }) => {
+      try {
+        const { findBundle } = await import('@senars/observe/bundle.js');
+        const bundleDir = findBundle(runId);
+        if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
+        
+        if (serve) {
+          const { createServer } = await import('node:http');
+          const { createReadStream, statSync } = await import('node:fs');
+          const { join, extname } = await import('node:path');
+          
+          const servePort = port ?? 8080;
+          const mimeTypes: Record<string, string> = {
+            '.webm': 'video/webm',
+            '.cast': 'application/octet-stream',
+            '.json': 'application/json',
+            '.md': 'text/markdown',
+            '.jpg': 'image/jpeg',
+            '.jsonl': 'application/json',
+          };
+          
+          const server = createServer(async (req, res) => {
+            const url = new URL(req.url ?? '/', `http://localhost:${servePort}`);
+            let filePath = join(bundleDir, url.pathname.slice(1));
+            if (!filePath.startsWith(bundleDir)) { res.writeHead(403); res.end('Forbidden'); return; }
+            try {
+              const stat = statSync(filePath);
+              if (stat.isDirectory()) filePath = join(filePath, 'index.html');
+            } catch {
+              res.writeHead(404); res.end('Not found'); return;
+            }
+            const ext = extname(filePath);
+            const contentType = mimeTypes[ext] || 'application/octet-stream';
+            res.writeHead(200, { 'Content-Type': contentType });
+            createReadStream(filePath).pipe(res);
+          });
+          
+          server.listen(servePort);
+          return createMCPResponse(
+            `Serving ${runId} at http://localhost:${servePort} (UI video, console cast, report)`,
+            { message: `http://localhost:${servePort}` }
+          );
+        } else {
+          const { replayCast } = await import('@senars/observe/replay.js');
+          await replayCast(join(bundleDir, 'console.cast'), speed ?? '1x');
+          return createMCPResponse(
+            `Replayed ${runId} cast at ${speed ?? '1x'} speed`,
+            { message: 'Replay complete' }
+          );
+        }
+      } catch (error) {
+        return createMCPResponse(`Replay failed: ${error instanceof Error ? error.message : String(error)}`, {
+          message: String(error),
+        });
+      }
+    }
+  );
 }

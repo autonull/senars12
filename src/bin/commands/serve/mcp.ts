@@ -26,6 +26,7 @@ import {
   JobManager,
   registerNARTools,
   registerDialogueTools,
+  registerObserveTools,
   registerMCPResources,
   registerMCPPrompts,
 } from '../../lib/mcp';
@@ -90,6 +91,7 @@ export async function main(flags: CommonFlags): Promise<void> {
   registerNARTools(server, nar, agent, { jobs, approval: appConfig.connections?.mcp?.approval });
   registerMCPResources(server, { nar, agent, jobs, sessions: sessionManager });
   registerMCPPrompts(server);
+  registerObserveTools(server, { deps: { nar, episodicMemory, rlfpLearner: agent.rlfpLearner, lmService: agent.lmService } });
 
   // Dialogue Flywheel tools when enabled.
   if (appConfig.dialogue?.enabled) {

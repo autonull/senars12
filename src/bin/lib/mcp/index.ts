@@ -17,12 +17,14 @@ export {
 } from './core';
 export type { MCPStructuredContent } from './core';
 
-// Tools: all tool registrations (NAR + Dialogue)
+// Tools: all tool registrations (NAR + Dialogue + Observe)
 export {
   registerNARTools,
   registerDialogueTools,
+  registerObserveTools,
   type NARToolsOptions,
   type DialogueToolsOptions,
+  type ObserveToolsOptions,
 } from './tools';
 
 // Resources & Prompts
