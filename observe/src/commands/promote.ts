@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { promoteRun } from '../promote.js';
+import { promoteRun } from '../promote/index.js';
 import { fail } from './helpers.js';
 
 export async function cmdPromote(flags: Flags): Promise<number> {

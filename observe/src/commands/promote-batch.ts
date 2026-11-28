@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { promoteRunBatch } from '../promote.js';
+import { promoteRunBatch } from '../promote/index.js';
 import { fail } from './helpers.js';
 
 export async function cmdPromoteBatch(flags: Flags): Promise<number> {
