@@ -7,6 +7,7 @@ export * from './checks.js';
 export * from './review.js';
 export * from './report.js';
 export * from './task.js';
+export * from './task-guardrails.js';
 export * from './verify.js';
 export * from './diff.js';
 export * from './bisect.js';

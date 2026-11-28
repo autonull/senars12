@@ -14,7 +14,7 @@ export async function createGifFromFrames(bundleDir: string, outputPath: string)
     const { createCanvas, loadImage } = await import('canvas');
     const framesDir = join(bundleDir, 'frames');
     const frameFiles = (await fs.readdir(framesDir))
-      .filter((f) => f.endsWith('.jpg') || f.endsWith('.png'))
+      .filter((f: string) => f.endsWith('.jpg') || f.endsWith('.png'))
       .sort();
 
     if (frameFiles.length === 0) throw new Error('No frames found');

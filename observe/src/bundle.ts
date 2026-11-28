@@ -55,7 +55,7 @@ async function readJSON<T>(bundleDir: string, filename: string): Promise<T | nul
 }
 
 async function readJSONL<T>(bundleDir: string, filename: string): Promise<T[]> {
-  try { return (await fs.readFile(join(bundleDir, filename), 'utf-8')).trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; }
+  try { return (await fs.readFile(join(bundleDir, filename), 'utf-8')).trim().split('\n').filter(Boolean).map((l: string) => JSON.parse(l)); } catch { return []; }
 }
 
 export interface BundleData {

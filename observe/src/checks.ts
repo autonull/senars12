@@ -1,51 +1,43 @@
 import { promises as fs } from 'node:fs';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import type { CheckResult, Finding, Mark } from './schema.js';
+import type { CheckResult, Finding, Mark, CheckContext } from './schema.js';
 export type { CheckResult } from './schema.js';
-import { createCheckId, FindingKind } from './schema.js';
+import { createCheckId, FindingKind, CheckKind } from './schema.js';
 import { readBundle } from './bundle.js';
 
 const logger = getLogger('ObserveChecks');
 
-export interface CheckContext {
-  bundleDir: string;
-  program: ObserveProgram;
-  events: any[];
-  marks: Mark[];
-  frameHashes: any[];
-  scenarioResult: any;
+interface CheckDefinition {
+  kind: CheckKind;
+  expectationId: string;
+  run: (ctx: CheckContext) => { passed: boolean; score: number; details: string };
 }
 
-function makeCheck(kind: CheckResult['kind'], expectationId: string, passed: boolean, score: number, details: string): CheckResult {
-  return { checkId: createCheckId(kind, expectationId), kind, passed, score, details, expectationId };
+function makeCheck(def: CheckDefinition, ctx: CheckContext): CheckResult {
+  const { passed, score, details } = def.run(ctx);
+  return { checkId: createCheckId(def.kind, def.expectationId), kind: def.kind, passed, score, details, expectationId: def.expectationId };
 }
 
-type CheckFn = (context: CheckContext) => CheckResult[];
+const checkKindToFindingKind: Record<CheckKind, FindingKind> = {
+  validator: 'unmet-expectation',
+  literal: 'wrong-output',
+  stall: 'stalled',
+  ui: 'broken-ui',
+  budget: 'wrong-output',
+};
 
-const checks: CheckFn[] = [
-  runValidatorChecks,
-  runLiteralChecks,
-  runStallChecks,
-  runUIChecks,
-  runBudgetChecks,
-];
-
-export async function runChecks(bundleDir: string, program: ObserveProgram): Promise<CheckResult[]> {
-  const data = await readBundle(bundleDir);
-  const context: CheckContext = {
-    bundleDir,
-    program,
-    events: data.events,
-    marks: data.marks,
-    frameHashes: data.frames,
-    scenarioResult: data.manifest?.scenarioResult,
+function createFindingFromCheck(check: CheckResult, ctx: CheckContext): Finding | null {
+  if (check.passed) return null;
+  return {
+    id: `finding_${Date.now()}`,
+    signature: `${checkKindToFindingKind[check.kind]}:${check.checkId}`,
+    kind: checkKindToFindingKind[check.kind],
+    severity: 'warn',
+    claim: check.details,
+    evidence: [{ type: 'event', id: check.expectationId ?? 'unknown', timestamp: Date.now(), description: check.details }],
+    expectationId: check.expectationId,
   };
-
-  const results = checks.flatMap((fn) => fn(context));
-
-  logger.info('Checks completed', { bundleDir, passed: results.filter((r) => r.passed).length, total: results.length });
-  return results;
 }
 
 const validatorChecks: Record<string, (sr: any, value: any) => { passed: boolean; score: number; details: string }> = {
@@ -56,20 +48,12 @@ const validatorChecks: Record<string, (sr: any, value: any) => { passed: boolean
   }),
   contradiction_detected_within: (sr, value) => {
     const passed = (sr?.contradictions_detected ?? 0) > 0 && (sr?.steps_executed ?? 0) <= value;
-    return {
-      passed,
-      score: passed ? 1 : 0.5,
-      details: passed ? `Contradiction detected at step ${sr?.steps_executed}` : `No contradiction within ${value} steps`,
-    };
+    return { passed, score: passed ? 1 : 0.5, details: passed ? `Contradiction detected at step ${sr?.steps_executed}` : `No contradiction within ${value} steps` };
   },
   response_latency_p95: (sr, value) => {
     const avgLatency = sr?.duration_ms ? sr.duration_ms / (sr.steps_executed || 1) : 0;
     const passed = avgLatency <= value;
-    return {
-      passed,
-      score: passed ? 1 : Math.max(0, 1 - avgLatency / (value * 2)),
-      details: `Avg latency ${avgLatency.toFixed(1)}ms (threshold: ${value}ms)`,
-    };
+    return { passed, score: passed ? 1 : Math.max(0, 1 - avgLatency / (value * 2)), details: `Avg latency ${avgLatency.toFixed(1)}ms (threshold: ${value}ms)` };
   },
   min_derivations: (sr, value) => {
     const count = sr?.derived_beliefs?.length ?? 0;
@@ -82,68 +66,103 @@ const validatorChecks: Record<string, (sr: any, value: any) => { passed: boolean
   },
 };
 
-function runValidatorChecks(context: CheckContext): CheckResult[] {
-  const { program, scenarioResult } = context;
+function getValidatorDefinitions(program: ObserveProgram): CheckDefinition[] {
   return Object.entries(program.success_criteria)
     .filter(([, value]) => value != null)
-    .map(([key, value]) => {
-      const check = validatorChecks[key] ?? (() => ({ passed: true, score: 1, details: `Unknown criterion: ${key}` }));
-      const { passed, score, details } = check(scenarioResult, value);
-      return makeCheck('validator', key, passed, score, details);
-    });
+    .map(([key, value]) => ({
+      kind: 'validator' as CheckKind,
+      expectationId: key,
+      run: (ctx) => {
+        const check = validatorChecks[key] ?? (() => ({ passed: true, score: 1, details: `Unknown criterion: ${key}` }));
+        return check(ctx.scenarioResult, value);
+      },
+    }));
 }
 
-function runLiteralChecks(context: CheckContext): CheckResult[] {
+function getLiteralDefinitions(): CheckDefinition[] {
   const problematicLiterals = ['NaN', 'undefined', '[object Object]'] as const;
-  const found = problematicLiterals.filter((l) => context.events.some((e) => JSON.stringify(e.event).includes(l)));
-  const passed = found.length === 0;
-  return [makeCheck('literal', 'problematic_literals', passed, passed ? 1 : 0,
-    passed ? 'No problematic literals found' : `Found: ${found.join(', ')}`)];
+  return [{
+    kind: 'literal' as CheckKind,
+    expectationId: 'problematic_literals',
+    run: (ctx) => {
+      const found = problematicLiterals.filter((l) => ctx.events.some((e: any) => JSON.stringify(e.event).includes(l)));
+      const passed = found.length === 0;
+      return { passed, score: passed ? 1 : 0, details: passed ? 'No problematic literals found' : `Found: ${found.join(', ')}` };
+    },
+  }];
 }
 
-function runStallChecks(context: CheckContext): CheckResult[] {
-  const { events } = context;
-  const maxGap = Math.max(0, ...events.map((e, i) => i === 0 ? 0 : e.seq - events[i - 1].seq));
-  const stalled = maxGap > 50;
-  return [makeCheck('stall', 'event_gap', !stalled, stalled ? 0 : 1,
-    stalled ? `Event gap of ${maxGap} steps (max allowed: 50)` : `Max event gap: ${maxGap} steps`)];
+function getStallDefinitions(): CheckDefinition[] {
+  return [{
+    kind: 'stall' as CheckKind,
+    expectationId: 'event_gap',
+    run: (ctx) => {
+      const maxGap = Math.max(0, ...ctx.events.map((e: any, i: number) => i === 0 ? 0 : e.seq - ctx.events[i - 1].seq));
+      const stalled = maxGap > 50;
+      return { passed: !stalled, score: stalled ? 0 : 1, details: stalled ? `Event gap of ${maxGap} steps (max allowed: 50)` : `Max event gap: ${maxGap} steps` };
+    },
+  }];
 }
 
-function runUIChecks(context: CheckContext): CheckResult[] {
-  const { frameHashes } = context;
-  if (frameHashes.length < 6) return [makeCheck('ui', 'frozen_frames', true, 1, 'Insufficient frames for frozen UI check')];
-
-  let maxIdentical = 1, currentIdentical = 1, lastHash = frameHashes[0]?.hash;
-  for (let i = 1; i < frameHashes.length; i++) {
-    if (frameHashes[i].hash === lastHash) maxIdentical = Math.max(maxIdentical, ++currentIdentical);
-    else { currentIdentical = 1; lastHash = frameHashes[i].hash; }
-  }
-  const frozen = maxIdentical >= 6;
-  return [makeCheck('ui', 'frozen_frames', !frozen, frozen ? 0 : 1,
-    frozen ? `${maxIdentical} identical consecutive frames (frozen UI)` : `Max identical consecutive frames: ${maxIdentical}`)];
+function getUIDefinitions(): CheckDefinition[] {
+  return [{
+    kind: 'ui' as CheckKind,
+    expectationId: 'frozen_frames',
+    run: (ctx) => {
+      if (ctx.frameHashes.length < 6) return { passed: true, score: 1, details: 'Insufficient frames for frozen UI check' };
+      let maxIdentical = 1, currentIdentical = 1;
+      let lastHash = ctx.frameHashes[0]!.hash;
+      for (let i = 1; i < ctx.frameHashes.length; i++) {
+        const currentHash = ctx.frameHashes[i]!.hash;
+        if (currentHash === lastHash) maxIdentical = Math.max(maxIdentical, ++currentIdentical);
+        else { currentIdentical = 1; lastHash = currentHash; }
+      }
+      const frozen = maxIdentical >= 6;
+      return { passed: !frozen, score: frozen ? 0 : 1, details: frozen ? `${maxIdentical} identical consecutive frames (frozen UI)` : `Max identical consecutive frames: ${maxIdentical}` };
+    },
+  }];
 }
 
-function runBudgetChecks(context: CheckContext): CheckResult[] {
-  const budgetExhaustedCount = context.events.filter((e) => e.event?.type === 'BudgetExhaustedEvent').length;
-  const storm = budgetExhaustedCount > 3;
-  return [makeCheck('budget', 'budget_storm', !storm, storm ? 0 : 1,
-    storm ? `${budgetExhaustedCount} BudgetExhaustedEvents (storm threshold: 3)` : `${budgetExhaustedCount} BudgetExhaustedEvents`)];
+function getBudgetDefinitions(): CheckDefinition[] {
+  return [{
+    kind: 'budget' as CheckKind,
+    expectationId: 'budget_storm',
+    run: (ctx) => {
+      const budgetExhaustedCount = ctx.events.filter((e: any) => e.event?.type === 'BudgetExhaustedEvent').length;
+      const storm = budgetExhaustedCount > 3;
+      return { passed: !storm, score: storm ? 0 : 1, details: storm ? `${budgetExhaustedCount} BudgetExhaustedEvents (storm threshold: 3)` : `${budgetExhaustedCount} BudgetExhaustedEvents` };
+    },
+  }];
 }
 
-const checkKindToFindingKind: Record<CheckResult['kind'], FindingKind> = {
-  validator: 'unmet-expectation', literal: 'wrong-output', stall: 'stalled', ui: 'broken-ui', budget: 'wrong-output',
-};
+function getAllCheckDefinitions(program: ObserveProgram): CheckDefinition[] {
+  return [
+    ...getValidatorDefinitions(program),
+    ...getLiteralDefinitions(),
+    ...getStallDefinitions(),
+    ...getUIDefinitions(),
+    ...getBudgetDefinitions(),
+  ];
+}
 
-export function findingFromCheckFailure(check: CheckResult, _context: CheckContext): Finding | null {
-  if (check.passed) return null;
-
-  return {
-    id: `finding_${Date.now()}`,
-    signature: `${checkKindToFindingKind[check.kind]}:${check.checkId}`,
-    kind: checkKindToFindingKind[check.kind],
-    severity: 'warn',
-    claim: check.details,
-    evidence: [{ type: 'event', id: check.expectationId ?? 'unknown', timestamp: Date.now(), description: check.details }],
-    expectationId: check.expectationId,
+export async function runChecks(bundleDir: string, program: ObserveProgram): Promise<CheckResult[]> {
+  const data = await readBundle(bundleDir);
+  const context: CheckContext = {
+    bundleDir,
+    program,
+    events: data.events,
+    marks: data.marks,
+    frameHashes: data.frames,
+    scenarioResult: data.manifest?.scenarioResult,
   };
+
+  const definitions = getAllCheckDefinitions(program);
+  const results = definitions.map((def) => makeCheck(def, context));
+
+  logger.info('Checks completed', { bundleDir, passed: results.filter((r) => r.passed).length, total: results.length });
+  return results;
+}
+
+export function findingFromCheckFailure(check: CheckResult, ctx: CheckContext): Finding | null {
+  return createFindingFromCheck(check, ctx);
 }

@@ -4,15 +4,13 @@ import { execSync } from 'node:child_process';
 import { getLogger } from './logger.js';
 import { replay } from '@senars/log/replay';
 import { LogStore } from '@senars/log/store';
-import type { CognitiveEvent } from '@senars/log/events';
-import { PatchRiskClassifier } from '@senars/governance/pipeline';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { RepairTask, Manifest, Verdict, Finding, CheckResult } from './schema.js';
-import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
+import type { ObserveProgram } from './programs.js';
 import { runChecks } from './checks.js';
 import { reviewBundle } from './review.js';
-import type { ObserveProgram } from './programs.js';
 import { findBundle, readBundle, findFirstDivergentMark, writeBundle } from './bundle.js';
-import { makeRiskPatch } from './task-guardrails.js';
+import { checkGraderGuard, makeRiskPatch } from './task-guardrails.js';
 
 const logger = getLogger('ObserveVerify');
 
@@ -36,7 +34,7 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   const task = JSON.parse(await fs.readFile(taskPath, 'utf-8')) as RepairTask;
   logger.info('Starting verification', { taskId: task.taskId, worktreePath });
 
-  const graderGuard = await checkGraderGuard(task, worktreePath);
+  const graderGuard = await checkGraderGuard(task.doNotEdit, worktreePath, 'observe-verify');
   if (!graderGuard.passed) return rejected(graderGuard.reason);
 
   const baselineBundleDir = findBundle(task.baselineRunId);
@@ -61,14 +59,12 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   });
 
   const program = task.program as ObserveProgram;
-  const [checks, verdict] = await Promise.all([
-    runChecks(newBundleDir, program),
-    reviewBundle(newBundleDir, program, await runChecks(newBundleDir, program)),
-  ]);
+  const newChecks = await runChecks(newBundleDir, program);
+  const verdict = await reviewBundle(newBundleDir, program, newChecks);
 
-  await writeBundle({ bundleDir: newBundleDir, verdict, checks });
+  await writeBundle({ bundleDir: newBundleDir, verdict, checks: newChecks });
 
-  const criteria = evaluateAcceptance(task, verdict, checks);
+  const criteria = evaluateAcceptance(task, verdict, newChecks);
   const duration = Date.now() - startTime;
   criteria.durationOk = duration <= task.acceptance.maxDurationMs;
 
@@ -80,7 +76,7 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
     criteria,
     details: buildDetails(criteria, task, verdict),
     newVerdict: verdict,
-    newChecks: checks,
+    newChecks,
     firstDivergentMark: findFirstDivergentMark(verdict.findings, manifest.marks),
   };
 
@@ -99,21 +95,6 @@ async function replayEvents(logDir: string, fromSeq: number, toSeq: number): Pro
     return result.state.events;
   } finally {
     await logStore.close();
-  }
-}
-
-async function checkGraderGuard(task: RepairTask, worktreePath: string): Promise<{ passed: boolean; reason: string }> {
-  try {
-    const diffOutput = execSync(`git diff ${task.baselineGitSha} -- ${task.doNotEdit.join(' ')}`, { cwd: worktreePath, encoding: 'utf-8' }).trim();
-    if (diffOutput) return { passed: false, reason: `Grader files modified: ${task.doNotEdit.join(', ')}` };
-
-    const assessment = new PatchRiskClassifier().classify(makeRiskPatch(task.doNotEdit, 'observe-verify'));
-    if (assessment.risk === 'HIGH') {
-      return { passed: false, reason: `PatchRiskClassifier: HIGH risk on grader files (${assessment.factors.map((f: { factor: string }) => f.factor).join(', ')})` };
-    }
-    return { passed: true, reason: 'Grader guard passed' };
-  } catch (error) {
-    return { passed: false, reason: `Grader guard check failed: ${error instanceof Error ? error.message : String(error)}` };
   }
 }
 

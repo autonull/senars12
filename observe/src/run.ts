@@ -67,14 +67,13 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
 
   logger.info('Starting observe run', { runId, program: options.program.name });
 
-  const eventBus = new EventBus();
   const recorder = await createRecorder({
     bundleDir,
     surfaces: options.program.observe.surfaces,
     keyframeMarks: options.program.observe.keyframeMarks,
     maxFrames: options.program.observe.maxFrames,
     lane: options.program.observe.lane,
-    eventBus,
+    eventBus: new EventBus(),
     uiUrl: options.program.observe.uiUrl,
   });
 
@@ -120,8 +119,7 @@ export async function observeRecord(command: string, name: string, surfaces: ('c
 
   logger.info('Starting ad-hoc recording', { runId: name, command });
 
-  const eventBus = new EventBus();
-  const recorder = await createRecorder({ bundleDir, surfaces, keyframeMarks: [], maxFrames: 100, lane, eventBus, uiUrl });
+  const recorder = await createRecorder({ bundleDir, surfaces, keyframeMarks: [], maxFrames: 100, lane, eventBus: new EventBus(), uiUrl });
 
   await runCommand(command);
 
@@ -143,14 +141,13 @@ async function runCommand(command: string): Promise<void> {
   await new Promise<void>((resolve, reject) => { child.on('exit', (code: number | null) => code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))); child.on('error', reject); });
 }
 
-/** Run multiple observe programs in sequence with aggregated results. */
 export async function observeRunBatch(options: BatchRunOptions): Promise<BatchRunResult> {
   const startTime = Date.now();
   const results: ObserveRunResult[] = [];
   const { programs, deps, baseBundleDir, runReview = true, onProgress } = options;
 
   for (let i = 0; i < programs.length; i++) {
-    const program = programs[i];
+    const program = programs[i]!;
     const bundleDir = baseBundleDir ? join(baseBundleDir, program.name) : undefined;
 
     const result = await observeRun({ program, deps, bundleDir, runReview });
@@ -159,28 +156,14 @@ export async function observeRunBatch(options: BatchRunOptions): Promise<BatchRu
     onProgress?.(i + 1, programs.length, result);
   }
 
-  const summary = computeBatchSummary(results, Date.now() - startTime);
-  return { results, summary };
+  return { results, summary: computeBatchSummary(results, Date.now() - startTime) };
 }
 
 function computeBatchSummary(results: ObserveRunResult[], totalDurationMs: number): BatchSummary {
-  const verdictCounts = results.reduce((acc, r) => {
-    acc[r.verdict.overall] = (acc[r.verdict.overall] ?? 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-  return {
-    total: results.length,
-    passed: verdictCounts.pass ?? 0,
-    warned: verdictCounts.warn ?? 0,
-    failed: verdictCounts.fail ?? 0,
-    uncertain: verdictCounts.uncertain ?? 0,
-    totalFindings: results.reduce((sum, r) => sum + r.verdict.findings.length, 0),
-    totalDurationMs,
-  };
+  const verdictCounts = results.reduce((acc, r) => { acc[r.verdict.overall] = (acc[r.verdict.overall] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+  return { total: results.length, passed: verdictCounts.pass ?? 0, warned: verdictCounts.warn ?? 0, failed: verdictCounts.fail ?? 0, uncertain: verdictCounts.uncertain ?? 0, totalFindings: results.reduce((sum, r) => sum + r.verdict.findings.length, 0), totalDurationMs };
 }
 
-/** Generate a summary report across multiple runs. */
 export function renderBatchSummaryReport(summary: BatchSummary, results: ObserveRunResult[]): string {
   const lines: string[] = [
     '# Observe Batch Run Summary',
@@ -202,19 +185,9 @@ export function renderBatchSummaryReport(summary: BatchSummary, results: Observe
   ];
 
   for (const result of results) {
-    const status = result.verdict.overall === 'pass' ? '✅' :
-      result.verdict.overall === 'warn' ? '⚠️' :
-      result.verdict.overall === 'fail' ? '❌' : '❓';
-
-    lines.push(`### ${status} ${result.manifest.program?.name ?? 'unknown'} (\`${result.runId}\`)`);
-    lines.push(`- **Verdict:** ${result.verdict.overall.toUpperCase()}`);
-    lines.push(`- **Findings:** ${result.verdict.findings.length}`);
-    lines.push(`- **Checks:** ${result.checks.filter(c => c.passed).length}/${result.checks.length} passed`);
-    lines.push(`- **Bundle:** ${result.bundleDir}`);
-    lines.push(`- **Report:** ${result.reportPath}`);
-    lines.push('');
+    const status = result.verdict.overall === 'pass' ? '✅' : result.verdict.overall === 'warn' ? '⚠️' : result.verdict.overall === 'fail' ? '❌' : '❓';
+    lines.push(`### ${status} ${result.manifest.program?.name ?? 'unknown'} (\`${result.runId}\`)`, `- **Verdict:** ${result.verdict.overall.toUpperCase()}`, `- **Findings:** ${result.verdict.findings.length}`, `- **Checks:** ${result.checks.filter(c => c.passed).length}/${result.checks.length} passed`, `- **Bundle:** ${result.bundleDir}`, `- **Report:** ${result.reportPath}`, '');
   }
 
   return lines.join('\n');
 }
-

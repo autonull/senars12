@@ -73,10 +73,7 @@ export const RepairTaskSchema = z.object({
   checks: z.array(CheckResultSchema),
   evidenceIndex: z.record(z.string(), z.array(EvidenceRefSchema)),
   firstDivergentMark: z.string().optional(),
-  hint: z.object({
-    owner: z.string().optional(),
-    hypothesis: z.string().optional(),
-  }),
+  hint: z.object({ owner: z.string().optional(), hypothesis: z.string().optional() }),
   acceptance: z.object({
     resolve: z.array(z.string()),
     noNewFindingsAtOrAbove: z.literal('warn'),
@@ -94,13 +91,7 @@ export const ManifestSchema = z.object({
   gitSha: z.string(),
   seed: z.string(),
   lane: z.enum(['hermetic', 'live']),
-  marks: z.array(z.object({
-    id: z.string(),
-    label: z.string(),
-    t: z.number(),
-    castT: z.number().optional(),
-    videoT: z.number().optional(),
-  })),
+  marks: z.array(z.object({ id: z.string(), label: z.string(), t: z.number(), castT: z.number().optional(), videoT: z.number().optional() })),
   artifactHashes: z.record(z.string(), z.string()),
   eventDigest: z.string(),
   fromSeq: z.number(),
@@ -111,26 +102,29 @@ export const ManifestSchema = z.object({
 });
 export type Manifest = z.infer<typeof ManifestSchema>;
 
-export const MarkSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  t: z.number(),
-  castT: z.number().optional(),
-  videoT: z.number().optional(),
-});
+export const MarkSchema = z.object({ id: z.string(), label: z.string(), t: z.number(), castT: z.number().optional(), videoT: z.number().optional() });
 export type Mark = z.infer<typeof MarkSchema>;
 
-/** Create a stable finding signature: ${kind}:${expectationId ?? markId}. */
+export const FrameHashSchema = z.object({ hash: z.string(), timestamp: z.number(), markId: z.string() });
+export type FrameHash = z.infer<typeof FrameHashSchema>;
+
+export interface CheckContext {
+  bundleDir: string;
+  program: any;
+  events: any[];
+  marks: any[];
+  frameHashes: FrameHash[];
+  scenarioResult: any;
+}
+
 export function createFindingSignature(kind: FindingKind, expectationId?: string, markId?: string): string {
   return `${kind}:${expectationId ?? markId ?? 'unknown'}`;
 }
 
-/** Create a stable check ID: ${kind}:${expectationId}. */
 export function createCheckId(kind: CheckKind, expectationId: string): string {
   return `${kind}:${expectationId}`;
 }
 
-/** Generate a unique ULID. */
 export function generateId(): string {
   return ulid();
 }

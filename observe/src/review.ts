@@ -6,7 +6,8 @@ import { createFindingSignature, FindingKind, FindingSeverity } from './schema.j
 import { SystemOneManifold, type JudgmentManifold, type JudgmentQuery, type EmbeddingPointer } from '@senars/lm/system-one/manifold';
 import type { RubricId } from '@senars/decision/types';
 import { readBundle } from './bundle.js';
-import { findingFromCheckFailure, type CheckContext } from './checks.js';
+import { findingFromCheckFailure } from './checks.js';
+import type { CheckContext } from './schema.js';
 
 const logger = getLogger('ObserveReview');
 
@@ -105,7 +106,7 @@ function buildEventSummary(events: any[]): string {
 async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Finding[]> {
   try {
     const manifold = await getSystemOneManifold();
-    if (!manifold) return uncertain('reviewer_unavailable', 'LM reviewer unavailable', 'SystemOneManifold not initialized');
+    if (!manifold) return [makeUncertain('reviewer_unavailable', 'LM reviewer unavailable', 'SystemOneManifold not initialized')];
 
     const rubric: RubricId = 'groundedness';
     const query: JudgmentQuery = {
@@ -122,18 +123,18 @@ async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Findi
     );
 
     const result = results[0];
-    if (!result) return uncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array');
-    if (result.abstained) return uncertain('reviewer_abstained', 'Reviewer abstained', result.abstainReason ?? 'unknown');
+    if (!result) return [makeUncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array')];
+    if (result.abstained) return [makeUncertain('reviewer_abstained', 'Reviewer abstained', result.abstainReason ?? 'unknown')];
 
     return parseFindingsFromResult(result);
   } catch (error) {
     logger.error('judgeBatch call failed', error instanceof Error ? error : new Error(String(error)));
-    return uncertain('reviewer_error', `Reviewer error: ${error instanceof Error ? error.message : String(error)}`, String(error));
+    return [makeUncertain('reviewer_error', `Reviewer error: ${error instanceof Error ? error.message : String(error)}`, String(error))];
   }
 }
 
-function uncertain(sig: string, claim: string, desc: string): Finding[] {
-  return [{ id: `finding_${Date.now()}`, signature: `uncertain:${sig}`, kind: 'unmet-expectation', severity: 'uncertain', claim, evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: desc }] }];
+function makeUncertain(sig: string, claim: string, desc: string): Finding {
+  return { id: `finding_${Date.now()}`, signature: `uncertain:${sig}`, kind: 'unmet-expectation', severity: 'uncertain', claim, evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: desc }] };
 }
 
 function parseFindingsFromResult(result: any): Finding[] {

@@ -51,7 +51,7 @@ export async function promoteRun(runId: string): Promise<PromoteResult> {
 
   const fixtureProgram: ObserveProgram = {
     ...program,
-    metadata: { ...program.metadata, profile: 'regression' },
+    metadata: { ...(program.metadata ?? { seed: '', generated_at: '', profile: 'regression' }), profile: 'regression' },
   };
 
   const fixtureManifest = {
@@ -90,18 +90,19 @@ export async function promoteRunBatch(options: BatchPromoteOptions): Promise<Bat
   let totalClearedSignatures = 0;
 
   for (let i = 0; i < runIds.length; i++) {
-    const runId = runIds[i];
+    const runId = runIds[i]!;
+    let result: PromoteResult;
     try {
-      const result = await promoteRun(runId);
-      results.push(result);
+      result = await promoteRun(runId);
       succeeded++;
       totalClearedSignatures += result.hardeningSuggestion ? 1 : 0;
     } catch (error) {
       logger.error(`Failed to promote ${runId}`, error instanceof Error ? error : new Error(String(error)));
       failed++;
-      results.push({ fixturePath: '', profileName: '', hardeningSuggestion: String(error) });
+      result = { fixturePath: '', profileName: '', hardeningSuggestion: String(error) };
     }
-    onProgress?.(i + 1, runIds.length, results[i]);
+    results.push(result);
+    onProgress?.(i + 1, runIds.length, result);
   }
 
   return {

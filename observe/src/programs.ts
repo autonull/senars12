@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { ScenarioSpec, ScenarioProfile } from '@senars/tools/adapters/scenario-execute';
 import { SCENARIO_PROFILES } from '@senars/tools/adapters/scenario-profiles';
 
-export interface ObserveProgram extends ScenarioSpec {
+export type ObserveProgram = ScenarioSpec & {
   observe: {
     surfaces: ('console' | 'ui')[];
     keyframeMarks: string[];
@@ -12,7 +12,7 @@ export interface ObserveProgram extends ScenarioSpec {
     lane: 'hermetic' | 'live';
     uiUrl?: string;
   };
-}
+};
 
 interface ProgramConfig {
   baseObserve: {
@@ -71,7 +71,7 @@ export async function getObserveProgram(profile: ScenarioProfile, seed: string):
 
 export async function listObservePrograms(): Promise<ObserveProgram[]> {
   const programs = await initPrograms();
-  return Promise.all(SCENARIO_PROFILES.map((p) => getObserveProgram(p, 'default-seed')));
+  return Promise.all(SCENARIO_PROFILES.map((p: ScenarioProfile) => getObserveProgram(p, 'default-seed')));
 }
 
 export { SCENARIO_PROFILES };

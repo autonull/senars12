@@ -2,9 +2,9 @@ import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'crypto';
 import { EventBus } from '@senars/events/event-bus';
-import { getLogger } from '../logger.js';
-import { writeBundle, hashContent, hashShort } from '../bundle.js';
-import type { Manifest, Mark, FrameHash } from '../schema.js';
+import { getLogger } from './logger.js';
+import { writeBundle, hashContent, hashShort } from './bundle.js';
+import type { Manifest, Mark, FrameHash } from './schema.js';
 
 const logger = getLogger('Recorder');
 
@@ -115,7 +115,7 @@ export class Recorder {
     this.#unsubscribeEvents = this.#options.eventBus.on('*', (e: any) => {
       this.#eventSeq++;
       fs.appendFile(this.#eventsFile, JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n')
-        .catch((err) => logger.warn('Event write failed', { err }));
+        .catch((err: unknown) => logger.warn('Event write failed', { err }));
     });
   }
 
@@ -129,14 +129,14 @@ export class Recorder {
         videoT: (Date.now() - this.#videoStartTime) / 1000,
       };
       this.#marks.push(mark);
-      fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err) => logger.warn('Mark write failed', { err }));
+      fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err: unknown) => logger.warn('Mark write failed', { err }));
       if (this.#options.keyframeMarks.includes(mark.id)) this.#captureKeyframe(mark.id);
     });
   }
 
   #writeCast(time: number, type: 'o' | 'i', data: string): void {
     fs.appendFile(this.#castFile, JSON.stringify([time, type, data]) + '\n')
-      .catch((err) => logger.warn('Cast write failed', { err }));
+      .catch((err: unknown) => logger.warn('Cast write failed', { err }));
   }
 
   async #captureKeyframe(markId: string): Promise<void> {
@@ -197,7 +197,7 @@ export class Recorder {
   async #readEvents(): Promise<{ events: Array<{ seq: number; ts: number; event: any }>; eventDigest: string }> {
     const content = await fs.readFile(this.#eventsFile, 'utf-8').catch(() => '');
     const lines = content.trim().split('\n').filter(Boolean);
-    const events = lines.map((l, i) => JSON.parse(l)).map((e, i) => ({ seq: i + 1, ts: Date.now(), event: e }));
+    const events = lines.map((l: string, i: number) => JSON.parse(l)).map((e: any, i: number) => ({ seq: i + 1, ts: Date.now(), event: e }));
     return { events, eventDigest: hashContent(content) };
   }
 
@@ -259,4 +259,4 @@ export async function createRecorder(options: RecorderOptions): Promise<Recorder
   return recorder;
 }
 
-export { FrameHash } from '../schema.js';
+export type { FrameHash } from './schema.js';
