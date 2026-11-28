@@ -12,7 +12,6 @@ export * from './bisect.js';
 export * from './promote/index.js';
 export * from './cli.js';
 export * from './commands/index.js';
-export * from './drift.js';
 export * from './tour.js';
 export * from './logger.js';
 export * from './recorders.js';
