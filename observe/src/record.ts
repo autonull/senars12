@@ -1,2 +1,1 @@
-export { Recorder, createRecorder } from './recorders/index.js';
-export type { RecorderOptions } from './recorders/index.js';
+export { Recorder, createRecorder, type RecorderOptions } from './recorders.js';

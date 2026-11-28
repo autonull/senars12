@@ -1,10 +1,9 @@
 import { promises as fs } from 'node:fs';
-import { join } from 'node:path';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import type { CheckResult, Finding, EvidenceRef, Mark } from './schema.js';
+import type { CheckResult, Finding, Mark } from './schema.js';
 export type { CheckResult } from './schema.js';
-import { createCheckId, FindingKind, FindingSeverity } from './schema.js';
+import { createCheckId, FindingKind } from './schema.js';
 import { readBundle } from './bundle.js';
 
 const logger = getLogger('ObserveChecks');
@@ -131,17 +130,17 @@ function runBudgetChecks(context: CheckContext): CheckResult[] {
     storm ? `${budgetExhaustedCount} BudgetExhaustedEvents (storm threshold: 3)` : `${budgetExhaustedCount} BudgetExhaustedEvents`)];
 }
 
+const checkKindToFindingKind: Record<CheckResult['kind'], FindingKind> = {
+  validator: 'unmet-expectation', literal: 'wrong-output', stall: 'stalled', ui: 'broken-ui', budget: 'wrong-output',
+};
+
 export function findingFromCheckFailure(check: CheckResult, _context: CheckContext): Finding | null {
   if (check.passed) return null;
 
-  const kindMap: Record<CheckResult['kind'], FindingKind> = {
-    validator: 'unmet-expectation', literal: 'wrong-output', stall: 'stalled', ui: 'broken-ui', budget: 'wrong-output',
-  };
-
   return {
     id: `finding_${Date.now()}`,
-    signature: `${kindMap[check.kind]}:${check.checkId}`,
-    kind: kindMap[check.kind],
+    signature: `${checkKindToFindingKind[check.kind]}:${check.checkId}`,
+    kind: checkKindToFindingKind[check.kind],
     severity: 'warn',
     claim: check.details,
     evidence: [{ type: 'event', id: check.expectationId ?? 'unknown', timestamp: Date.now(), description: check.details }],

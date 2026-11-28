@@ -6,7 +6,7 @@ import { Paths } from './bundle.js';
 import type { ScenarioSpec } from '@senars/tools/adapters/scenario-execute';
 import { runScenario, type ScenarioRunnerDeps, type ScenarioResult } from '@senars/tools/adapters/scenario-execute';
 import { EventBus } from '@senars/events/event-bus';
-import { Recorder, createRecorder } from './record.js';
+import { Recorder, createRecorder } from './recorders.js';
 import { runChecks, type CheckResult } from './checks.js';
 import { reviewBundle, type Verdict } from './review.js';
 import { renderReport } from './report.js';
@@ -14,7 +14,7 @@ import { emitTask } from './task.js';
 import { runFailureHooks, createFailureBundle, hasActionableFindings } from './hooks.js';
 import type { ObserveProgram } from './programs.js';
 import type { Manifest } from './schema.js';
-import { writeBundleFiles, writeAdHocManifest } from './bundle-writer.js';
+import { writeBundleFiles, writeAdHocManifest } from './bundle.js';
 
 const logger = getLogger('ObserveRun');
 
@@ -117,6 +117,6 @@ export async function observeRecord(command: string, name: string, surfaces: ('c
 async function runCommand(command: string): Promise<void> {
   const { spawn } = await import('node:child_process');
   const child = spawn(command, { shell: true, stdio: 'inherit' });
-  await new Promise<void>((resolve, reject) => { child.on('exit', (code) => code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))); child.on('error', reject); });
+  await new Promise<void>((resolve, reject) => { child.on('exit', (code: number | null) => code === 0 ? resolve() : reject(new Error(`Command exited with code ${code}`))); child.on('error', reject); });
 }
 

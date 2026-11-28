@@ -110,3 +110,31 @@ export function findFirstDivergentMark(findings: Finding[], _marks: Mark[]): str
   for (const finding of findings) if (finding.markId) return finding.markId;
   return undefined;
 }
+
+export interface WriteBundleFilesOptions {
+  bundleDir: string;
+  manifest: Manifest;
+  verdict: Verdict;
+  checks: CheckResult[];
+  report?: string;
+}
+
+/** Write bundle files including report. Returns report path. */
+export async function writeBundleFiles(options: WriteBundleFilesOptions): Promise<string> {
+  const { bundleDir, manifest, verdict, checks, report } = options;
+  const reportPath = join(bundleDir, 'report.md');
+
+  await Promise.all([
+    fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2)),
+    fs.writeFile(join(bundleDir, 'checks.json'), JSON.stringify(checks, null, 2)),
+    fs.writeFile(join(bundleDir, 'verdict.json'), JSON.stringify(verdict, null, 2)),
+    fs.writeFile(reportPath, report ?? ''),
+  ]);
+
+  return reportPath;
+}
+
+/** Write just the manifest for ad-hoc recordings. */
+export async function writeAdHocManifest(bundleDir: string, manifest: Manifest): Promise<void> {
+  await fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+}

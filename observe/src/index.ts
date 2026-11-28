@@ -23,5 +23,4 @@ export * from './tour-builders.js';
 export * from './logger.js';
 export * from './export.js';
 export * from './replay.js';
-export * from './recorders/index.js';
-export * from './bundle-writer.js';
+export * from './recorders.js';
