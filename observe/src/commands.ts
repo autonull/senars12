@@ -70,6 +70,50 @@ class ObserveCommands {
     return result.verdict.overall === 'pass' ? 0 : 1;
   }
 
+  @command('batch', 'Run multiple programs in batch', 'senars observe batch --programs <id1,id2,...> [--live] [--surfaces console,ui] [--ui-url <url>] [--json]')
+  async cmdBatch(flags: Flags, { deps }: ObserveCLIOptions): Promise<number> {
+    const programsStr = flags.str('programs', '') || flags.str('p', '');
+    if (!programsStr) return fail('Error: --programs required (comma-separated)');
+
+    const programIds = programsStr.split(',').map(s => s.trim()) as ScenarioProfile[];
+    const programs = await Promise.all(programIds.map(id => getObserveProgram(id, `cli-${Date.now()}-${id}`)));
+    
+    for (const program of programs) {
+      program.observe.lane = flags.has('live') ? 'live' : 'hermetic';
+      program.observe.surfaces = (flags.str('surfaces', '') || flags.str('s', '') || 'console').split(',') as ('console' | 'ui')[];
+      if (flags.str('ui-url', '') || flags.str('u', '')) program.observe.uiUrl = flags.str('ui-url', '') || flags.str('u', '');
+    }
+
+    console.log(`Running batch: ${programIds.join(', ')}`);
+    const { observeRunBatch, renderBatchSummaryReport } = await import('./run.js');
+    
+    const batchResult = await observeRunBatch({
+      programs,
+      deps,
+      runReview: true,
+      onProgress: (completed, total, result) => {
+        console.log(`  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+      },
+    });
+
+    console.log('\nBatch Summary:');
+    console.log(`  Total: ${batchResult.summary.total}`);
+    console.log(`  Passed: ${batchResult.summary.passed}, Warned: ${batchResult.summary.warned}, Failed: ${batchResult.summary.failed}, Uncertain: ${batchResult.summary.uncertain}`);
+    console.log(`  Total Findings: ${batchResult.summary.totalFindings}`);
+    console.log(`  Duration: ${(batchResult.summary.totalDurationMs / 1000).toFixed(1)}s`);
+
+    if (flags.has('json')) {
+      const json = JSON.stringify(batchResult, null, 2);
+      console.log('\n--- JSON Output ---');
+      console.log(json);
+    } else {
+      console.log('\n--- Summary Report ---');
+      console.log(renderBatchSummaryReport(batchResult.summary, batchResult.results));
+    }
+
+    return batchResult.summary.failed > 0 ? 1 : 0;
+  }
+
   @command('record', 'Record any command (debugging/education)', 'senars observe record --command <cmd> --name <name> [--surfaces console,ui] [--ui-url <url>] [--live]')
   async cmdRecord(flags: Flags): Promise<number> {
     const command = flags.str('command', '') || flags.str('c', '');

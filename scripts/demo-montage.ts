@@ -4,23 +4,26 @@
  * 
  * This script demonstrates:
  * 1. Running observe programs (contradictory_sensors, temporal_reasoning, etc.)
- * 2. Recording sessions with console/UI capture
- * 3. Generating narrative tours from runs
- * 4. Exporting artifacts (GIF, WebM, cast, report)
- * 5. Drift detection between runs
- * 6. Promoting verified fixes to regression fixtures
- * 7. MCP tools for programmatic access
+ * 2. Batch runs with aggregated summary
+ * 3. Recording sessions with console/UI capture
+ * 4. Generating narrative tours from runs
+ * 5. Exporting artifacts (GIF, WebM, cast, report)
+ * 6. Drift detection between runs
+ * 7. Promoting verified fixes to regression fixtures
+ * 8. MCP tools for programmatic access
  * 
  * Usage:
- *   pnpm tsx scripts/demo-montage.ts
- *   pnpm tsx scripts/demo-montage.ts --program contradictory_sensors --output ./demo-output
+ *   pnpm demo:montage
+ *   pnpm demo:montage --program contradictory_sensors --output ./demo-output
+ *   pnpm demo:montage --all-programs --output ./demo-output --batch
+ *   pnpm demo:montage --record-command "pnpm senars run --profile logic" --record-name logic-session
  */
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { createAgentFromEnv } from '../src/bin/lib/lifecycle';
-import { getObserveProgram } from '@senars/observe/programs.js';
-import { observeRun, observeRecord } from '@senars/observe/run.js';
+import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES } from '@senars/observe/programs.js';
+import { observeRun, observeRecord, observeRunBatch, renderBatchSummaryReport } from '@senars/observe/run.js';
 import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour.js';
 import { createGifFromFrames } from '@senars/observe/export.js';
 import { replayCast } from '@senars/observe/replay.js';
@@ -31,12 +34,20 @@ import { parseFlags } from '@senars/util/cli';
 
 interface DemoOptions {
   program: string;
+  allPrograms: boolean;
+  batch: boolean;
   outputDir: string;
   surfaces: ('console' | 'ui')[];
   uiUrl?: string;
   live: boolean;
   recordCommand?: string;
   recordName?: string;
+  jsonOutput: boolean;
+  quiet: boolean;
+}
+
+function log(msg: string, quiet = false) {
+  if (!quiet) console.log(msg);
 }
 
 async function main() {
@@ -45,23 +56,24 @@ async function main() {
   
   const options: DemoOptions = {
     program: flags.str('program', 'contradictory_sensors'),
+    allPrograms: flags.has('all-programs') || flags.has('all'),
+    batch: flags.has('batch'),
     outputDir: flags.str('output', './demo-output'),
     surfaces: (flags.str('surfaces', '') || 'console').split(',') as ('console' | 'ui')[],
     uiUrl: flags.str('ui-url', '') || undefined,
     live: flags.has('live'),
     recordCommand: flags.str('record-command', ''),
     recordName: flags.str('record-name', ''),
+    jsonOutput: flags.has('json'),
+    quiet: flags.has('quiet'),
   };
 
-  console.log('╔══════════════════════════════════════════════════════════════╗');
-  console.log('║       SeNARS Demo Montage — Self-Observation Loop          ║');
-  console.log('╚══════════════════════════════════════════════════════════════╝');
-  console.log('');
-  console.log(`Program: ${options.program}`);
-  console.log(`Output:  ${options.outputDir}`);
-  console.log(`Surfaces: ${options.surfaces.join(', ')}`);
-  console.log(`Live mode: ${options.live ? 'yes' : 'no'}`);
-  console.log('');
+  if (!options.quiet) {
+    console.log('╔══════════════════════════════════════════════════════════════╗');
+    console.log('║       SeNARS Demo Montage — Self-Observation Loop          ║');
+    console.log('╚══════════════════════════════════════════════════════════════╝');
+    console.log('');
+  }
 
   await fs.mkdir(options.outputDir, { recursive: true });
 
@@ -75,64 +87,153 @@ async function main() {
   };
 
   const runIds: string[] = [];
+  const runResults: Awaited<ReturnType<typeof observeRun>>[] = [];
 
-  // 1. Run observe program
-  console.log('━━━ Step 1: Run Observe Program ━━━');
-  const program = await getObserveProgram(options.program as any, `demo-${Date.now()}`);
-  program.observe.lane = options.live ? 'live' : 'hermetic';
-  program.observe.surfaces = options.surfaces;
-  program.observe.uiUrl = options.uiUrl;
+  // Determine which programs to run
+  const programsToRun: Awaited<ReturnType<typeof getObserveProgram>>[] = [];
 
-  console.log(`Running ${program.name} (${program.observe.lane})...`);
-  const result = await observeRun({ program, deps, runReview: true });
-  runIds.push(result.runId);
+  if (options.allPrograms) {
+    log('Loading all observe programs...');
+    for (const profile of SCENARIO_PROFILES) {
+      if (profile === 'auto' || profile === 'regression') continue; // Skip meta programs
+      const program = await getObserveProgram(profile, `demo-${Date.now()}-${profile}`);
+      program.observe.lane = options.live ? 'live' : 'hermetic';
+      program.observe.surfaces = options.surfaces;
+      program.observe.uiUrl = options.uiUrl;
+      programsToRun.push(program);
+    }
+  } else {
+    log(`Loading program: ${options.program}...`);
+    const program = await getObserveProgram(options.program as any, `demo-${Date.now()}`);
+    program.observe.lane = options.live ? 'live' : 'hermetic';
+    program.observe.surfaces = options.surfaces;
+    program.observe.uiUrl = options.uiUrl;
+    programsToRun.push(program);
+  }
 
-  console.log(`✅ Run completed: ${result.runId}`);
-  console.log(`   Verdict: ${result.verdict.overall.toUpperCase()}`);
-  console.log(`   Findings: ${result.verdict.findings.length}`);
-  console.log(`   Bundle: ${result.bundleDir}`);
-  console.log(`   Report: ${result.reportPath}`);
+  log(`Running ${programsToRun.length} program(s)...`);
   console.log('');
 
-  // 2. Generate narrative tour
-  console.log('━━━ Step 2: Generate Narrative Tour ━━━');
-  const tour = await generateTour(result.runId);
-  console.log(`✅ Tour generated: ${tour.steps.length} steps`);
-  console.log(`   Summary: ${tour.summary.split('\n')[0]}`);
+  // Run programs
+  if (options.batch && programsToRun.length > 1) {
+    log('━━━ Batch Run ━━━');
+    const batchResult = await observeRunBatch({
+      programs: programsToRun,
+      deps,
+      baseBundleDir: join(options.outputDir, 'batches'),
+      runReview: true,
+      onProgress: (completed, total, result) => {
+        log(`  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+      },
+    });
+
+    runResults.push(...batchResult.results);
+    for (const r of batchResult.results) runIds.push(r.runId);
+
+    log('');
+    log('Batch Summary:');
+    log(`  Total: ${batchResult.summary.total}`);
+    log(`  Passed: ${batchResult.summary.passed}, Warned: ${batchResult.summary.warned}, Failed: ${batchResult.summary.failed}, Uncertain: ${batchResult.summary.uncertain}`);
+    log(`  Total Findings: ${batchResult.summary.totalFindings}`);
+    log(`  Duration: ${(batchResult.summary.totalDurationMs / 1000).toFixed(1)}s`);
+    console.log('');
+
+    // Generate batch summary report
+    const batchReport = renderBatchSummaryReport(batchResult.summary, batchResult.results);
+    const batchReportPath = join(options.outputDir, 'batch-summary.md');
+    await fs.writeFile(batchReportPath, batchReport);
+    log(`Batch report: ${batchReportPath}`);
+    console.log('');
+
+    if (options.jsonOutput) {
+      const jsonPath = join(options.outputDir, 'batch-results.json');
+      await fs.writeFile(jsonPath, JSON.stringify(batchResult, null, 2));
+      log(`JSON results: ${jsonPath}`);
+    }
+  } else {
+    // Run sequentially
+    for (const program of programsToRun) {
+      log(`━━━ Running: ${program.name} ━━━`);
+      const result = await observeRun({ program, deps, runReview: true });
+      runResults.push(result);
+      runIds.push(result.runId);
+
+      log(`✅ ${program.name}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+      log(`   Bundle: ${result.bundleDir}`);
+      log(`   Report: ${result.reportPath}`);
+      console.log('');
+    }
+  }
+
+  // Process each run for tours, exports, etc.
+  for (const result of runResults) {
+    await processRun(result, options);
+  }
+
+  // Drift detection (if we have multiple runs)
+  if (runIds.length >= 2) {
+    await processDriftChecks(runIds, options);
+  }
+
+  // Promote first run to fixture (if it has findings that were resolved)
+  await processPromotion(runIds[0], options);
+
+  // Record a custom command (if specified)
+  if (options.recordCommand && options.recordName) {
+    await processCustomRecording(options, deps);
+  }
+
+  // Show MCP tools availability
+  if (!options.quiet) {
+    showMCPToolsInfo();
+  }
+
+  // Final summary
+  if (!options.quiet) {
+    printFinalSummary(runIds, options.outputDir);
+  }
+}
+
+async function processRun(result: Awaited<ReturnType<typeof observeRun>>, options: DemoOptions) {
+  const { runId, bundleDir, manifest, verdict } = result;
+
+  // Generate narrative tour
+  log(`━━━ Tour: ${runId} ━━━`);
+  const tour = await generateTour(runId);
+  log(`✅ Tour generated: ${tour.steps.length} steps`);
 
   const tourJsonPath = join(options.outputDir, `${tour.runId}-tour.json`);
   await saveTour(tour, tourJsonPath);
-  console.log(`   JSON: ${tourJsonPath}`);
+  log(`   JSON: ${tourJsonPath}`);
 
   const markdown = await renderTourMarkdown(tour);
   const tourMdPath = join(options.outputDir, `${tour.runId}-tour.md`);
   await saveTourMarkdown(markdown, tour.runId, tourMdPath);
-  console.log(`   Markdown: ${tourMdPath}`);
+  log(`   Markdown: ${tourMdPath}`);
   console.log('');
 
-  // 3. Export artifacts
-  console.log('━━━ Step 3: Export Artifacts ━━━');
-  const bundleDir = result.bundleDir;
+  // Export artifacts
+  log(`━━━ Export: ${runId} ━━━`);
 
   // Export report
-  const reportOut = join(options.outputDir, `${result.runId}-report.md`);
+  const reportOut = join(options.outputDir, `${runId}-report.md`);
   await fs.cp(result.reportPath, reportOut);
-  console.log(`✅ Report: ${reportOut}`);
+  log(`✅ Report: ${reportOut}`);
 
   // Export console cast
-  const castOut = join(options.outputDir, `${result.runId}.cast`);
+  const castOut = join(options.outputDir, `${runId}.cast`);
   await fs.cp(join(bundleDir, 'console.cast'), castOut);
-  console.log(`✅ Cast: ${castOut}`);
+  log(`✅ Cast: ${castOut}`);
 
   // Export UI video if available
   const videoPath = join(bundleDir, 'ui.webm');
   try {
     await fs.access(videoPath);
-    const videoOut = join(options.outputDir, `${result.runId}.webm`);
+    const videoOut = join(options.outputDir, `${runId}.webm`);
     await fs.cp(videoPath, videoOut);
-    console.log(`✅ Video: ${videoOut}`);
+    log(`✅ Video: ${videoOut}`);
   } catch {
-    console.log('   (No UI video captured)');
+    log('   (No UI video captured)');
   }
 
   // Export GIF from frames
@@ -140,95 +241,112 @@ async function main() {
   try {
     const frameFiles = (await fs.readdir(framesDir)).filter(f => f.endsWith('.jpg') || f.endsWith('.png'));
     if (frameFiles.length > 0) {
-      const gifOut = join(options.outputDir, `${result.runId}.gif`);
+      const gifOut = join(options.outputDir, `${runId}.gif`);
       await createGifFromFrames(bundleDir, gifOut);
-      console.log(`✅ GIF: ${gifOut}`);
+      log(`✅ GIF: ${gifOut}`);
     } else {
-      console.log('   (No frames for GIF)');
+      log('   (No frames for GIF)');
     }
   } catch {
-    console.log('   (Frames directory not found)');
+    log('   (Frames directory not found)');
   }
   console.log('');
+}
 
-  // 4. Record a custom command (if specified)
-  if (options.recordCommand && options.recordName) {
-    console.log('━━━ Step 4: Record Custom Command ━━━');
-    console.log(`Recording: ${options.recordCommand}`);
-    const recordResult = await observeRecord(
-      options.recordCommand,
-      options.recordName,
-      options.surfaces,
-      options.live ? 'live' : 'hermetic',
-      options.uiUrl
-    );
-    runIds.push(recordResult.runId);
-    console.log(`✅ Recording completed: ${recordResult.runId}`);
-    console.log('');
-  }
-
-  // 5. Drift detection (if we have multiple runs)
-  if (runIds.length >= 2) {
-    console.log('━━━ Step 5: Drift Detection ━━━');
-    for (let i = 1; i < runIds.length; i++) {
-      const drift = await runDriftGate(runIds[i]);
-      console.log(`Drift check ${runIds[i]} vs baseline ${drift.baselineRunId}:`);
-      console.log(`  Passed: ${drift.passed ? '✅ YES' : '❌ NO'}`);
-      console.log(`  Event digest match: ${drift.eventDigestMatch ? '✅' : '❌'}`);
-      console.log(`  Frame similarity: ${(drift.frameSimilarity * 100).toFixed(1)}%`);
-      console.log(`  Gate state match: ${drift.gateStateMatch ? '✅' : '❌'}`);
-      if (drift.details.length > 0) {
-        for (const detail of drift.details) console.log(`  ${detail}`);
-      }
+async function processDriftChecks(runIds: string[], options: DemoOptions) {
+  log('━━━ Drift Detection ━━━');
+  for (let i = 1; i < runIds.length; i++) {
+    const drift = await runDriftGate(runIds[i]);
+    log(`Drift check ${runIds[i]} vs baseline ${drift.baselineRunId}:`);
+    log(`  Passed: ${drift.passed ? '✅ YES' : '❌ NO'}`);
+    log(`  Event digest match: ${drift.eventDigestMatch ? '✅' : '❌'}`);
+    log(`  Frame similarity: ${(drift.frameSimilarity * 100).toFixed(1)}%`);
+    log(`  Gate state match: ${drift.gateStateMatch ? '✅' : '❌'}`);
+    if (drift.details.length > 0) {
+      for (const detail of drift.details) log(`  ${detail}`);
     }
-    console.log('');
   }
+  console.log('');
+}
 
-  // 6. Promote first run to fixture (if it has findings that were resolved)
-  console.log('━━━ Step 6: Promote to Regression Fixture ━━━');
+async function processPromotion(runId: string, options: DemoOptions) {
+  log('━━━ Promotion ━━━');
   try {
-    const promoteResult = await promoteRun(runIds[0]);
-    console.log(`✅ Promoted ${runIds[0]} to fixture: ${promoteResult.profileName}`);
-    console.log(`   Path: ${promoteResult.fixturePath}`);
+    const promoteResult = await promoteRun(runId);
+    log(`✅ Promoted ${runId} to fixture: ${promoteResult.profileName}`);
+    log(`   Path: ${promoteResult.fixturePath}`);
     if (promoteResult.hardeningSuggestion) {
-      console.log(`   Hardening suggestion generated`);
+      log(`   Hardening suggestion generated`);
     }
   } catch (error) {
-    console.log(`   (Promotion skipped: ${error instanceof Error ? error.message : String(error)})`);
+    log(`   (Promotion skipped: ${error instanceof Error ? error.message : String(error)})`);
   }
   console.log('');
+}
 
-  // 7. Show MCP tools availability
-  console.log('━━━ Step 7: MCP Tools Available ━━━');
-  console.log('The following MCP tools are now available via `senars serve mcp`:');
-  console.log('  • observe_run      — Run observe program');
-  console.log('  • observe_task     — Get repair task');
-  console.log('  • observe_verify   — Verify repair task');
-  console.log('  • observe_diff     — Compare two runs');
-  console.log('  • observe_promote  — Promote to fixture');
-  console.log('  • observe_drift    — Check for drift');
-  console.log('  • observe_tour     — Generate narrative tour');
-  console.log('  • observe_export   — Export bundle (gif/webm/cast/report)');
-  console.log('  • observe_replay   — Replay cast or serve video');
+async function processCustomRecording(options: DemoOptions, deps: any) {
+  log('━━━ Custom Recording ━━━');
+  log(`Recording: ${options.recordCommand}`);
+  const recordResult = await observeRecord(
+    options.recordCommand!,
+    options.recordName!,
+    options.surfaces,
+    options.live ? 'live' : 'hermetic',
+    options.uiUrl
+  );
+  log(`✅ Recording completed: ${recordResult.runId}`);
   console.log('');
 
-  // Summary
-  console.log('╔══════════════════════════════════════════════════════════════╗');
-  console.log('║                    DEMO COMPLETE                             ║');
-  console.log('╚══════════════════════════════════════════════════════════════╝');
+  // Process the recording too
+  await processRun({
+    runId: recordResult.runId,
+    bundleDir: recordResult.bundleDir,
+    manifest: recordResult.manifest,
+    verdict: { runId: recordResult.runId, programId: 'ad-hoc', overall: 'pass', perception: 'text', findings: [] },
+    reportPath: '',
+    taskPath: undefined,
+    checks: [],
+    scenarioResult: null as any,
+    eventDigest: '',
+  } as any, options);
+}
+
+function showMCPToolsInfo() {
+  log('━━━ MCP Tools Available ━━━');
+  log('The following MCP tools are available via `senars serve mcp`:');
+  const tools = [
+    'observe_run      — Run observe program',
+    'observe_task     — Get repair task',
+    'observe_verify   — Verify repair task',
+    'observe_diff     — Compare two runs',
+    'observe_promote  — Promote to fixture',
+    'observe_drift    — Check for drift',
+    'observe_tour     — Generate narrative tour',
+    'observe_export   — Export bundle (gif/webm/cast/report)',
+    'observe_replay   — Replay cast or serve video',
+  ];
+  for (const tool of tools) log(`  • ${tool}`);
   console.log('');
-  console.log(`Output directory: ${options.outputDir}`);
-  console.log(`Runs executed: ${runIds.length}`);
+}
+
+function printFinalSummary(runIds: string[], outputDir: string) {
+  log('╔══════════════════════════════════════════════════════════════╗');
+  log('║                    DEMO COMPLETE                             ║');
+  log('╚══════════════════════════════════════════════════════════════╝');
+  log('');
+  log(`Output directory: ${outputDir}`);
+  log(`Runs executed: ${runIds.length}`);
   for (const runId of runIds) {
-    console.log(`  • ${runId}`);
+    log(`  • ${runId}`);
   }
-  console.log('');
-  console.log('Next steps:');
-  console.log('  • View tour: cat demo-output/*-tour.md');
-  console.log('  • View report: cat demo-output/*-report.md');
-  console.log('  • Replay cast: pnpm tsx -e "import {replayCast} from \'@senars/observe/replay.js\'; await replayCast(\'demo-output/*.cast\')"');
-  console.log('  • Serve video: senars observe replay <runId> --serve --port 8080');
-  console.log('  • MCP server: senars serve mcp --transport http --port 8766');
+  log('');
+  log('Next steps:');
+  log('  • View tour: cat demo-output/*-tour.md');
+  log('  • View report: cat demo-output/*-report.md');
+  log('  • View batch summary: cat demo-output/batch-summary.md');
+  log('  • Replay cast: pnpm tsx -e "import {replayCast} from \'@senars/observe/replay.js\'; await replayCast(\'demo-output/*.cast\')"');
+  log('  • Serve video: senars observe replay <runId> --serve --port 8080');
+  log('  • MCP server: senars serve mcp --transport http --port 8766');
 }
 
 main().catch((error) => {

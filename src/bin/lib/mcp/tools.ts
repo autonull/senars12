@@ -1090,4 +1090,131 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       }
     }
   );
+
+  server.registerTool(
+    'observe_run_batch',
+    {
+      title: 'Observe Run Batch',
+      description: 'Run multiple observe programs in batch and return aggregated results',
+      inputSchema: {
+        programs: z.array(z.string()).describe('Array of program IDs (e.g., ["contradictory_sensors", "temporal_reasoning"])'),
+        live: z.boolean().optional().describe('Use live lane (non-deterministic)'),
+        surfaces: z.array(z.enum(['console', 'ui'])).optional().describe('Surfaces to record'),
+      },
+      outputSchema: {
+        total: z.number(),
+        passed: z.number(),
+        warned: z.number(),
+        failed: z.number(),
+        uncertain: z.number(),
+        totalFindings: z.number(),
+        totalDurationMs: z.number(),
+        results: z.array(z.object({
+          runId: z.string(),
+          program: z.string(),
+          verdict: z.string(),
+          findings: z.number(),
+          bundleDir: z.string(),
+        })),
+      },
+      annotations: ANNOTATIONS.run,
+    },
+    async ({ programs, live, surfaces }) => {
+      try {
+        const { getObserveProgram, listObservePrograms } = await import('@senars/observe/programs.js');
+        const { observeRunBatch } = await import('@senars/observe/run.js');
+        
+        const allPrograms = await listObservePrograms();
+        const programMap = new Map(allPrograms.map(p => [p.name, p]));
+        
+        const observePrograms = programs.map(name => {
+          const base = programMap.get(name) ?? allPrograms[0];
+          const p = { ...base, observe: { ...base.observe, lane: live ? 'live' : 'hermetic' as const } };
+          if (surfaces) p.observe.surfaces = surfaces;
+          return p;
+        });
+        
+        const result = await observeRunBatch({ programs: observePrograms, deps, runReview: true });
+        
+        return createMCPResponse(
+          `Batch run completed: ${result.summary.passed}/${result.summary.total} passed`,
+          {
+            total: result.summary.total,
+            passed: result.summary.passed,
+            warned: result.summary.warned,
+            failed: result.summary.failed,
+            uncertain: result.summary.uncertain,
+            totalFindings: result.summary.totalFindings,
+            totalDurationMs: result.summary.totalDurationMs,
+            results: result.results.map(r => ({
+              runId: r.runId,
+              program: r.manifest.program?.name ?? 'unknown',
+              verdict: r.verdict.overall,
+              findings: r.verdict.findings.length,
+              bundleDir: r.bundleDir,
+            })),
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Batch run failed: ${error instanceof Error ? error.message : String(error)}`, {
+          total: 0,
+          passed: 0,
+          warned: 0,
+          failed: 0,
+          uncertain: 0,
+          totalFindings: 0,
+          totalDurationMs: 0,
+          results: [],
+        });
+      }
+    }
+  );
+
+  server.registerTool(
+    'observe_list_programs',
+    {
+      title: 'Observe List Programs',
+      description: 'List all available observe programs with their configurations',
+      inputSchema: {},
+      outputSchema: {
+        programs: z.array(z.object({
+          name: z.string(),
+          description: z.string(),
+          durationSteps: z.number(),
+          successCriteria: z.record(z.unknown()),
+          keyframeMarks: z.array(z.string()),
+          surfaces: z.array(z.string()),
+          maxFrames: z.number(),
+          lane: z.string(),
+        })),
+      },
+      annotations: ANNOTATIONS.read,
+    },
+    async () => {
+      try {
+        const { listObservePrograms } = await import('@senars/observe/programs.js');
+        const programs = await listObservePrograms();
+        
+        return createMCPResponse(
+          `Found ${programs.length} observe programs`,
+          {
+            programs: programs.map(p => ({
+              name: p.name,
+              description: p.description,
+              durationSteps: p.duration_steps,
+              successCriteria: p.success_criteria,
+              keyframeMarks: p.observe.keyframeMarks,
+              surfaces: p.observe.surfaces,
+              maxFrames: p.observe.maxFrames,
+              lane: p.observe.lane,
+            })),
+          }
+        );
+      } catch (error) {
+        return createMCPResponse(`Failed to list programs: ${error instanceof Error ? error.message : String(error)}`, {
+          programs: [],
+        });
+      }
+    }
+  );
 }
