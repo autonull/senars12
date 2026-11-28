@@ -332,8 +332,10 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 | 3 | A | Baseline + diff reports | 1 | Sprint 2 | ✅ Core Done |
 | 3 | A | Replay + List commands | 0.5 | Sprint 2 | ✅ |
 | 3 | C | Gallery generation | 0.5 | Sprint 2 | ✅ |
-| 3 | B | Self-improve integration | 1 | Sprint 2 | ⏳ |
-| 3 | C | Build/test + CI | 1 | Sprint 2 | ⏳ |
+| 3 | B | Self-improve integration | 1 | Sprint 2 | ✅ |
+| 3 | B | Bug fix verification | 0.5 | Sprint 2 | ✅ |
+| 3 | C | CI regression detection | 0.5 | Sprint 2 | ✅ |
+| 3 | C | Build/test | 1 | Sprint 2 | ⏳ |
 
 **Total**: 3 weeks (15 working days)
 
@@ -360,9 +362,9 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 - [x] Gallery auto-generates from recordings: `pnpm demo:gallery`
 - [x] Replay command: `pnpm senars demo replay`
 - [x] List command: `pnpm senars demo list`
-- [ ] Self-improvement cycle integrates with demo diff
-- [ ] Bug fix verification via demo comparison works
-- [ ] CI integration: regression detection on demo diffs
+- [x] Self-improvement cycle integrates with demo diff: `pnpm demo:self-improve`
+- [x] Bug fix verification via demo comparison: `pnpm demo:bugfix`
+- [x] CI integration: regression detection on demo diffs: `pnpm demo:ci`
 
 ---
 
@@ -372,6 +374,10 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 |------|---------|
 | `scripts/generate-exports.ts` | Auto-generate package.json exports ✅ |
 | `scripts/validate-demo-artifacts.ts` | Validate recordings |
+| `scripts/generate-demo-gallery.ts` | Generate HTML gallery |
+| `scripts/demo-ci-regression.ts` | CI regression detection |
+| `scripts/demo-bugfix-verify.ts` | Bug fix verification |
+| `scripts/self-improve-with-demo.ts` | Self-improvement cycle integration |
 | `src/bin/commands/demo/record.ts` | Main CLI command ✅ |
 | `src/bin/commands/demo/diff.ts` | Diff command |
 | `src/bin/commands/demo/replay.ts` | Replay command |

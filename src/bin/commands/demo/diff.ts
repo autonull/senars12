@@ -239,7 +239,8 @@ export const demoDiffModule: CommandModule = {
         generatedAt: new Date().toISOString(),
         reports,
       };
-      require('node:fs').writeFileSync(outputFile, JSON.stringify(output, null, 2));
+      const { writeFileSync } = await import('node:fs');
+      writeFileSync(outputFile, JSON.stringify(output, null, 2));
       console.log(`\nDiff report written to: ${outputFile}`);
     }
 

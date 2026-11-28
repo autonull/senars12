@@ -295,7 +295,19 @@ async function compareWithBaseline(tourId: TourId | 'all', baselineName: string,
   const currentDir = join(ROOT, '.reports', 'demo-runs', currentName);
 
   console.log(`Comparing ${baselineName} vs ${currentName}...`);
-  // TODO: Implement diff logic
+
+  const { demoDiffModule } = await import('./diff');
+  const { runCLI } = await import('../../lib/cli-utils');
+
+  // Run the diff command programmatically
+  process.argv = [
+    'senars', 'demo', 'diff',
+    '--baseline', baselineName,
+    '--current', currentName,
+    ...(tourId !== 'all' ? ['--tour', tourId] : []),
+  ];
+
+  await runCLI(demoDiffModule.main, { sections: demoDiffModule.sections, version: '0.0.0' });
 }
 
 const sections: HelpSection[] = [

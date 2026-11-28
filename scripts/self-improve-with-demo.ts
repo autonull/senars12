@@ -4,9 +4,10 @@
  *
  * This script demonstrates the self-improvement cycle integrated with demo recording:
  * 1. Record baseline demos
- * 2. Run self-improvement cycle
+ * 2. Run self-improvement cycle (via existing self-improve-demo)
  * 3. Record comparison demos
  * 4. Diff to detect regressions/improvements
+ * 5. Generate gallery
  */
 
 import { parseFlags } from '@senars/util/cli';
@@ -51,7 +52,7 @@ async function runCommand(cmd: string, args: string[], options: { cwd?: string; 
   });
 }
 
-async function recordDemos(config: CycleConfig, label: string): Promise<void> {
+async function recordDemos(config: CycleConfig, label: string, outputDir: string): Promise<void> {
   console.log(`\n📹 Recording ${label} demos...`);
 
   for (const tour of config.tours) {
@@ -59,7 +60,7 @@ async function recordDemos(config: CycleConfig, label: string): Promise<void> {
     const args = [
       'senars', 'demo', 'record',
       '--tour', tour,
-      '--output', join(ROOT, '.reports', config.baselineName ?? config.currentName, tour),
+      '--output', join(outputDir, tour),
       config.headless ? '--headless' : '--no-headless',
       config.draft ? '--draft' : '--final',
     ];
@@ -81,18 +82,22 @@ async function runSelfImprove(cycles: number): Promise<void> {
   const cmd = 'pnpm';
   const args = ['self-improve-demo'];
 
-  // We'll run the self-improve demo script
   const result = await runCommand(cmd, args);
 
   if (result.code !== 0) {
     console.error(`Self-improvement failed: ${result.stderr}`);
+    throw new Error('Self-improvement cycle failed');
   } else {
     console.log('Self-improvement completed');
+    console.log(result.stdout);
   }
 }
 
-async function diffDemos(baselineName: string, currentName: string, tours: string[]): Promise<void> {
+async function diffDemos(baselineName: string, currentName: string, tours: string[]): Promise<{ regressions: number; improvements: number }> {
   console.log(`\n🔍 Comparing ${baselineName} vs ${currentName}...`);
+
+  let totalRegressions = 0;
+  let totalImprovements = 0;
 
   for (const tour of tours) {
     const cmd = 'pnpm';
@@ -107,7 +112,13 @@ async function diffDemos(baselineName: string, currentName: string, tours: strin
     const result = await runCommand(cmd, args);
     console.log(result.stdout);
     if (result.stderr) console.error(result.stderr);
+
+    if (result.code === 1) {
+      totalRegressions++;
+    }
   }
+
+  return { regressions: totalRegressions, improvements: totalImprovements };
 }
 
 async function validateDemos(name: string, tours: string[]): Promise<void> {
@@ -126,6 +137,12 @@ async function validateDemos(name: string, tours: string[]): Promise<void> {
   if (result.stderr) console.error(result.stderr);
 }
 
+async function generateGallery(): Promise<void> {
+  console.log('\n🎨 Generating gallery...');
+  const result = await runCommand('pnpm', ['demo:gallery', '--output', 'docs/demos']);
+  console.log(result.stdout);
+}
+
 async function main(): Promise<void> {
   const { has, str, list } = parseFlags();
 
@@ -139,6 +156,7 @@ async function main(): Promise<void> {
   const skipImprove = has('--skip-improve');
   const skipDiff = has('--skip-diff');
   const skipValidate = has('--skip-validate');
+  const skipGallery = has('--skip-gallery');
 
   const config: CycleConfig = {
     baselineName,
@@ -159,8 +177,10 @@ async function main(): Promise<void> {
 
   // Phase 1: Record baseline
   if (!skipRecord) {
-    await recordDemos(config, 'baseline');
-    await validateDemos(baselineName, tours);
+    await recordDemos(config, 'baseline', join(ROOT, '.reports', 'demo-baselines', baselineName));
+    if (!skipValidate) {
+      await validateDemos(baselineName, tours);
+    }
   }
 
   // Phase 2: Run self-improvement
@@ -170,9 +190,10 @@ async function main(): Promise<void> {
 
   // Phase 3: Record current (post-improvement)
   if (!skipRecord) {
-    config.baselineName = currentName; // Reuse for output dir
-    await recordDemos(config, 'current (post-improvement)');
-    await validateDemos(currentName, tours);
+    await recordDemos(config, 'current (post-improvement)', join(ROOT, '.reports', 'demo-runs', currentName));
+    if (!skipValidate) {
+      await validateDemos(currentName, tours);
+    }
   }
 
   // Phase 4: Diff
@@ -181,9 +202,9 @@ async function main(): Promise<void> {
   }
 
   // Phase 5: Generate gallery
-  console.log('\n🎨 Generating gallery...');
-  const galleryResult = await runCommand('pnpm', ['demo:gallery', '--output', 'docs/demos']);
-  console.log(galleryResult.stdout);
+  if (!skipGallery) {
+    await generateGallery();
+  }
 
   console.log('\n✨ Self-Improvement with Demo Integration Complete!');
   console.log(`\nResults:`);
