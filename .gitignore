@@ -64,3 +64,4 @@ clean.sh
 
 # Shadow worktrees (self-improvement path)
 .shadow/
+/observe/dist
