@@ -150,13 +150,17 @@ async function main(): Promise<void> {
   const tour = str('--tour', '');
   const outputDir = str('--output', '');
 
+  // Reports are stored in ~/.reports (home directory), not project directory
+  const homeDir = process.env.HOME ?? process.env.USERPROFILE ?? '';
+  const reportsBase = join(homeDir, '.reports');
+
   let searchDirs: string[];
   if (outputDir) {
     searchDirs = [outputDir];
   } else if (baseline) {
-    searchDirs = [join(ROOT, '.reports', 'demo-baselines', baseline)];
+    searchDirs = [join(reportsBase, 'demo-baselines', baseline)];
   } else {
-    searchDirs = [join(ROOT, '.reports', 'demo-runs')];
+    searchDirs = [join(reportsBase, 'demo-runs')];
   }
 
   let allValid = true;
