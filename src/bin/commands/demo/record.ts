@@ -52,6 +52,22 @@ export interface Manifest {
     details: string;
     severity: string;
   }>;
+  metrics?: Record<string, number>;
+}
+
+export interface RecordOptions {
+  tour: TourId | 'all';
+  baseline?: string;
+  compare?: string;
+  outputDir?: string;
+  draft?: boolean;
+  final?: boolean;
+  headless?: boolean;
+  noVideo?: boolean;
+  noTrace?: boolean;
+  baseUrl?: string;
+  metrics?: boolean;
+  metricsFilter?: string;
 }
 
 export interface RecordOptions {
@@ -83,6 +99,63 @@ function generateRunId(tourId: string): string {
 function hashFile(filePath: string): string {
   const content = readFileSync(filePath);
   return createHash('sha256').update(content).digest('hex').substring(0, 16);
+}
+
+async function collectMetrics(
+  tour: import('./tours').TourDefinition,
+  uiResult: import('./tour-controller').TourExecutionResult | null,
+  filter?: string
+): Promise<Record<string, number>> {
+  const metrics: Record<string, number> = {};
+
+  // Duration metrics
+  if (uiResult?.marks.length) {
+    const startMark = uiResult.marks[0];
+    const endMark = uiResult.marks[uiResult.marks.length - 1];
+    metrics.duration_ms = endMark.timestamp - startMark.timestamp;
+    metrics.duration_sec = metrics.duration_ms / 1000;
+  }
+
+  // Video metrics
+  if (uiResult?.videoPath) {
+    try {
+      const { execSync } = await import('node:child_process');
+      const probe = execSync(`ffprobe -v error -show_entries format=duration,bit_rate -of csv=p=0 "${uiResult.videoPath}"`, { encoding: 'utf-8' }).trim();
+      const [duration, bitrate] = probe.split(',');
+      metrics.video_duration_sec = parseFloat(duration) || 0;
+      metrics.video_bitrate_kbps = parseInt(bitrate, 10) / 1000 || 0;
+    } catch {
+      // ffprobe not available
+    }
+  }
+
+  // Assertion metrics
+  if (uiResult?.assertionResults) {
+    const results = Object.values(uiResult.assertionResults);
+    metrics.assertions_total = results.length;
+    metrics.assertions_passed = results.filter(r => r.pass).length;
+    metrics.assertions_failed = results.filter(r => !r.pass).length;
+    metrics.assertion_pass_rate = results.length > 0 ? results.filter(r => r.pass).length / results.length : 0;
+  }
+
+  // Console/JS error metrics
+  metrics.console_errors = uiResult?.consoleErrors.length ?? 0;
+  metrics.js_errors = uiResult?.jsErrors.length ?? 0;
+
+  // CLI recording metrics
+  // Note: cliResult not available here, would need to be passed in
+
+  // Filter metrics if requested
+  if (filter) {
+    const filterKeys = filter.split(',').map(k => k.trim());
+    const filtered: Record<string, number> = {};
+    for (const key of filterKeys) {
+      if (key in metrics) filtered[key] = metrics[key];
+    }
+    return filtered;
+  }
+
+  return metrics;
 }
 
 async function recordSingleTour(
@@ -206,6 +279,11 @@ async function recordSingleTour(
     }
   }
 
+  // Collect performance metrics
+  if (options.metrics) {
+    manifest.metrics = await collectMetrics(tour, uiResult, options.metricsFilter);
+  }
+
   // Write manifest
   const manifestPath = join(outputDir, 'manifest.json');
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
@@ -325,6 +403,8 @@ const sections: HelpSection[] = [
       '--no-video           Skip video recording',
       '--no-trace           Skip trace recording',
       '--base-url <url>     Base URL for UI (e.g., http://localhost:3000)',
+      '--metrics            Collect performance metrics',
+      '--metrics-filter <csv>  Comma-separated metric keys to include',
     ],
   },
   standardSections.examples([
@@ -350,6 +430,8 @@ export const demoRecordModule: CommandModule = {
       noVideo: has('--no-video'),
       noTrace: has('--no-trace'),
       baseUrl: str('--base-url'),
+      metrics: has('--metrics'),
+      metricsFilter: str('--metrics-filter'),
     };
 
     if (options.baseline) {

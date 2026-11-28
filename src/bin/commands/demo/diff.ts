@@ -66,6 +66,13 @@ export interface DiffReport {
     current: string | undefined;
     changed: boolean;
   }>;
+  metrics: Array<{
+    name: string;
+    baseline: number | undefined;
+    current: number | undefined;
+    delta: number;
+    changed: boolean;
+  }>;
   durationDeltaMs: number;
   gitShaBaseline: string;
   gitShaCurrent: string;
@@ -115,12 +122,29 @@ export function compareManifests(baseline: Manifest, current: Manifest): DiffRep
     changed: baseline.artifacts[name] !== current.artifacts[name],
   }));
 
+  // Compare metrics
+  const baselineMetrics = baseline.metrics ?? {};
+  const currentMetrics = current.metrics ?? {};
+  const allMetricKeys = new Set([...Object.keys(baselineMetrics), ...Object.keys(currentMetrics)]);
+  const metrics = Array.from(allMetricKeys).map(name => {
+    const b = baselineMetrics[name];
+    const c = currentMetrics[name];
+    return {
+      name,
+      baseline: b,
+      current: c,
+      delta: (c ?? 0) - (b ?? 0),
+      changed: b !== c,
+    };
+  });
+
   return {
     tourId: current.tourId,
     baseline: baseline.runId,
     current: current.runId,
     assertions,
     artifacts,
+    metrics,
     durationDeltaMs: current.durationMs - baseline.durationMs,
     gitShaBaseline: baseline.gitSha,
     gitShaCurrent: current.gitSha,
@@ -136,6 +160,7 @@ const sections: HelpSection[] = [
       '--current <name>     Current run name (directory in .reports/demo-runs/)',
       '--tour <id>          Filter by tour: arcade | repl | observe | dashboard | all',
       '--assert-only        Only compare assertions',
+      '--metrics            Compare metrics',
       '--output <file>      Output diff report as JSON',
     ],
   },
@@ -219,6 +244,17 @@ export const demoDiffModule: CommandModule = {
         const currentStr = a.current ? 'PASS' : 'FAIL';
         console.log(`  ${a.id}: ${status} (baseline: ${baselineStr}, current: ${currentStr})`);
       }
+
+      if (report.metrics.length > 0) {
+        console.log('\nMetrics:');
+        for (const m of report.metrics) {
+          const status = m.changed ? 'CHANGED' : 'same';
+          const baselineStr = m.baseline !== undefined ? m.baseline.toFixed(3) : 'N/A';
+          const currentStr = m.current !== undefined ? m.current.toFixed(3) : 'N/A';
+          const deltaStr = m.delta !== 0 ? (m.delta > 0 ? `+${m.delta.toFixed(3)}` : m.delta.toFixed(3)) : '0';
+          console.log(`  ${m.name}: ${status} (baseline: ${baselineStr}, current: ${currentStr}, Δ: ${deltaStr})`);
+        }
+      }
     }
 
     // Summary
@@ -226,11 +262,14 @@ export const demoDiffModule: CommandModule = {
     const changedAssertions = reports.flatMap(r => r.assertions).filter(a => a.changed).length;
     const totalArtifacts = reports.flatMap(r => r.artifacts).length;
     const changedArtifacts = reports.flatMap(r => r.artifacts).filter(a => a.changed).length;
+    const totalMetrics = reports.flatMap(r => r.metrics).length;
+    const changedMetrics = reports.flatMap(r => r.metrics).filter(m => m.changed).length;
 
     console.log('\n=== Summary ===');
     console.log(`Tours compared: ${reports.length}`);
     console.log(`Assertions: ${changedAssertions}/${totalAssertions} changed`);
     console.log(`Artifacts: ${changedArtifacts}/${totalArtifacts} changed`);
+    console.log(`Metrics: ${changedMetrics}/${totalMetrics} changed`);
 
     if (outputFile) {
       const output = {
