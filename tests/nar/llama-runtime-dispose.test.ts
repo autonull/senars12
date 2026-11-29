@@ -1,8 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dispose, isLoaded } from '@senars/lm/runtime/llama-runtime';
 
 describe('llama-runtime.dispose', () => {
+  beforeEach(async () => {
+    // Ensure clean state before each test
+    await dispose();
+  });
+
   it('is a no-op when nothing was loaded (arcade runs without the lm arm)', async () => {
     expect(isLoaded()).toBe(false);
     await dispose();

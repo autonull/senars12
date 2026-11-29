@@ -435,6 +435,8 @@ function createServerWithProjection(
   server: ReturnType<typeof createServer>;
   projection?: UnifiedGraphProjection;
   wss: WebSocketServer;
+  cognitiveWss: WebSocketServer;
+  cognitiveClients: Set<WebSocket>;
 } {
   const projection = agent ? new UnifiedGraphProjection() : undefined;
   const currentNarConfig = { ...DEFAULT_CONFIG };
@@ -893,7 +895,7 @@ function broadcastConfigSchema(): void {
     clearInterval(telemetryTimer);
   });
 
-  return { server: httpServer, projection, wss, cognitiveWss };
+  return { server: httpServer, projection, wss, cognitiveWss, cognitiveClients };
 }
 
 export interface StartUIOptions {
@@ -911,7 +913,7 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
   const port = opts.port ?? DEFAULT_PORT;
   const dev = await createDevClient();
   return new Promise((resolve) => {
-    const { server, projection, wss } = createServerWithProjection(agent, dev?.middleware);
+    const { server, projection, wss, cognitiveWss, cognitiveClients } = createServerWithProjection(agent, dev?.middleware);
     const host = envBool('CI') ? '0.0.0.0' : 'localhost';
     server.listen({ port, host, reusePort: true }, () => {
       const addr = server.address();

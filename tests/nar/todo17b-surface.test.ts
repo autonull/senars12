@@ -56,7 +56,9 @@ describe('Bench 40 — Surface Truth', () => {
       .join('\n');
     expect(binSrc.includes('new CommandRegistry()')).toBe(true);
     expect(binSrc.includes('.register(')).toBe(true);
-    expect(binSrc.includes('coreCommands')).toBe(true);
+    // Core commands are built via buildCommands() and registered
+    expect(binSrc.includes('buildCommands')).toBe(true);
+    expect(binSrc.includes('buildBotCommands')).toBe(true);
     expect(binSrc.includes('createAuthCommands')).toBe(true);
   });
 
