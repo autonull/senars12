@@ -1,189 +1,404 @@
-# TODO6.md — Observation System Fixes & System Hardening
+# TODO6.md — Self-Improvement Architecture & Observation System
 
-## Context
-
-The observation system **runs** but produces **meaningless results** because:
-1. Scenario execution injects all at once (ignores `interval`)
-2. Event type mapping is wrong (`conflict:detected`/`belief.revised` don't exist)
-3. No NAL-level contradiction detection exists
-4. "Crashed: unknown" false positive
-
-The observation system itself discovered these issues — we must **keep using it** to find more.
+> **Vision**: A fully autonomous cognitive system that observes its own behavior, detects failures, generates repair hypotheses, validates them in shadow, and promotes fixes — all while being ergonomic for developers to extend, debug, and reason about.
 
 ---
 
-## 🎯 Priority 1: Observation System Core Fixes (Blocking for Valid Results)
+## 🎯 System Self-Improvement Loop (The Architecture)
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         SELF-IMPROVEMENT LOOP                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────┐    ┌──────────────┐    ┌─────────────┐    ┌───────────────┐  │
+│  │ OBSERVE  │───▶│   ANALYZE    │───▶│  HYPOTHESIZE│───▶│   REPAIR      │  │
+│  │          │    │              │    │             │    │               │  │
+│  │ Programs │    │ Checks +     │    │ Root-cause  │    │ Shadow worktree│  │
+│  │ inject   │    │ Verdicts     │    │ signatures  │    │ + auto-apply  │  │
+│  │ beliefs  │    │ Findings     │    │ Repair tasks│    │ Validate      │  │
+│  │ run NAR  │    │ Risk tiers   │    │ Risk tiers  │    │ Promote       │  │
+│  └──────────┘    └──────────────┘    └─────────────┘    └───────────────┘  │
+│       │               │                   │                   │             │
+│       ▼               ▼                   ▼                   ▼             │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │                    PERSISTENCE & LEARNING                             │   │
+│  │  • Bundles (events, checks, verdicts, manifests)                     │   │
+│  │  • Repair tasks (git-tracked, reproducible)                          │   │
+│  │  • Parameter ledger (RLFP optimization)                              │   │
+│  │  • Source reputation (trust calibration)                             │   │
+│  │  • Episode memory (episodic retrieval)                               │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Core Invariants
+
+| Invariant | Enforcement |
+|-----------|-------------|
+| **Deterministic replay** | Same seed → byte-identical events + verdict |
+| **No silent failures** | Every check failure → finding → repair task |
+| **Shadow-first** | All repairs validated in isolated worktree before promotion |
+| **Risk-tiered** | Low/medium/high risk → different automation levels |
+| **Human-in-the-loop** | High-risk repairs require approval; low-risk auto-promote |
+
+---
+
+## 🎯 Priority 1: Observation System — Core Completeness
 
 | Task | Description | Files | Effort | Acceptance |
 |------|-------------|-------|--------|------------|
-| **O1** | Implement interval-based belief/question injection in `runScenario` | `src/tools/adapters/scenario-execute.ts` | M | Beliefs injected at specified intervals during run |
-| **O2** | Fix event type mapping: use actual NAR events (`derivation:record`, `nar:derivation`, `contradiction`, `cycle:state`) | `src/tools/adapters/scenario-execute.ts`, `observe/src/checks.ts` | M | Cognitive events & contradictions captured correctly |
-| **O3** | Implement NAL contradiction detection (emit `conflict:detected` or similar when NAL detects contradiction) | `src/rules/impls/processor.ts`, `src/memory/concept.ts`, `src/types/events.ts` | L | Contradictions detected within NAL, not just cross-engine |
-| **O4** | Fix "Crashed: unknown" — show actual error or "No crash" | `observe/src/checks.ts` line 22, `src/tools/adapters/scenario-execute.ts` validator | S | Clear crash/no-crash reporting |
-| **O5** | Add `belief.revised` / `belief.added` events to NAR event bus | `src/memory/memory.ts`, `src/memory/concept.ts`, `src/types/events.ts` | M | Scenario validator can track derivations |
+| **O1** | ✅ Interval-based injection in `runScenario` | `scenario-execute.ts` | M | Beliefs/questions injected at specified intervals |
+| **O2** | ✅ EventBus wildcard `*` listener for all NAR events | `event-bus.ts`, `scenario-execute.ts` | M | `derivation:accepted`, `rule:applied`, `concept:created`, `cycle:state` captured |
+| **O3** | **Implement NAL contradiction detection** | `processor.ts`, `concept.ts`, `events.ts` | L | Emit `conflict:detected` when NAL derives `(A & --A)` or revises to contradiction |
+| **O4** | ✅ Fix "Crashed: unknown" → show actual error | `checks.ts:22` | S | Clear crash/no-crash reporting |
+| **O5** | **Emit `belief.added` / `belief.revised` events** | `memory.ts`, `concept.ts`, `events.ts` | M | Scenario validators track derivations via real events |
+| **O6** | **Emit `derivation:record` with full provenance** | `processor.ts` | M | Each derivation carries premises, conclusion, truth, cycle, ruleId |
+| **O7** | **Fix `contradiction_detected_within` validator** | `checks.ts` | S | Use real `conflict:detected` events, not derivation count |
+| **O8** | **Add `cycle:state` derivation/contradiction counters** | `core.ts`, `events.ts` | S | Real-time checks without bundle replay |
 
-**Dependencies:** O1 → O2 → O3, O4 independent, O5 enables O2
+### Event Map Extensions (O3, O5, O6)
+
+```typescript
+// src/types/events.ts — extend NAREventMap
+export interface NAREventMap {
+  // ...existing...
+  'conflict:detected': {
+    term: Term;           // The contradictory term
+    type: 'explicit' | 'derived';  // Direct (A & --A) or revision-induced
+    cycle: number;
+    sourceBeliefs: Term[]; // Beliefs involved
+  };
+  'belief:added': {
+    term: Term;
+    truth: Truth;
+    cycle: number;
+    source: 'input' | 'derivation';
+    derivationId?: string;
+  };
+  'belief:revised': {
+    term: Term;
+    oldTruth: Truth;
+    newTruth: Truth;
+    cycle: number;
+    cause: 'revision' | 'conflict_resolution';
+  };
+  'cycle:state': {
+    // ...existing...
+    derivationsThisCycle: number;
+    conflictsThisCycle: number;
+  };
+}
+```
 
 ---
 
-## 🎯 Priority 2: Observation Program Improvements
+## 🎯 Priority 2: Repair & Autonomy System
+
+| Task | Description | Files | Effort | Acceptance |
+|------|-------------|-------|--------|------------|
+| **R1** | **Shadow worktree repair execution** | `task.ts`, `verify.ts` | L | `observe verify --task <id>` clones repo, applies patch, runs program, compares verdicts |
+| **R2** | **Auto-generate repair patches from signatures** | `repair-gen.ts` (new) | L | Finding signature → minimal code change (e.g., "increase interval" → patch config) |
+| **R3** | **Risk-tiered promotion policy** | `promote.ts`, `schema.ts` | M | Low: auto-promote; Medium: require review; High: require approval + tests |
+| **R4** | **Repair task replay & bisect** | `bisect.ts`, `replay.ts` | M | `observe bisect --program X` finds regression commit via repair tasks |
+| **R5** | **Parameter ledger integration** | `parameter-ledger.ts`, `RLFPLearner` | M | Failed checks → parameter gradients → RLFP optimization |
+| **R6** | **Source reputation for belief trust** | `reputation.ts`, `SelfMetaGame` | L | Unreliable sources downweighted; self-repair learns which sensors to trust |
+| **R7** | **Autonomous mode gate** | `autonomy/ports.ts`, `MetaFocus` | M | `nar run --auto` enables full loop; safety boundary enforced |
+
+### Repair Task Schema (R1-R3)
+
+```typescript
+// observe/src/schema.ts
+export interface RepairTask {
+  taskId: ULID;
+  baselineRunId: ULID;
+  baselineGitSha: string;
+  program: ObserveProgram;
+  seed: string;
+  lane: 'hermetic' | 'live';
+  findings: Finding[];           // Actionable findings from checks
+  signature: string;             // e.g., "unmet-expectation:validator:contradiction_detected_within"
+  riskTier: 'low' | 'medium' | 'high';
+  hypothesis: string;            // Human-readable: "Increase injection interval for sensor_A"
+  suggestedPatches: Patch[];     // Auto-generated code/config changes
+  acceptance: AcceptanceCriteria;
+  status: 'pending' | 'running' | 'validated' | 'promoted' | 'rejected';
+  shadowWorktreePath?: string;
+  promotedCommit?: string;
+}
+```
+
+---
+
+## 🎯 Priority 3: Observation Programs — Comprehensive Coverage
 
 | Task | Description | Files | Effort |
 |------|-------------|-------|--------|
-| **P1** | Add `auto` program that generates scenarios via `scenario-gen` tool | `observe/programs.json`, `observe/src/programs.ts` | S |
-| **P2** | Add `multi_engine` program testing NAL + System One + MeTTa interaction | `observe/programs.json`, `observe/src/programs.ts` | M |
-| **P3** | Add `long_run` program (1000+ steps) for stability/regression | `observe/programs.json` | S |
-| **P4** | Make `keyframeMarks` emit actual marks during injection/check points | `observe/src/run/record.ts`, `observe/src/recorders.ts` | M |
+| **P1** | **`auto` program** — generates scenarios via `scenario-gen` tool | `programs.ts`, `scenario-gen.ts` | M |
+| **P2** | **`multi_engine`** — NAL + System One + MeTTa coordination | `programs.json`, `cross_engine_sync` | M |
+| **P3** | **`long_run`** — 1000+ steps for stability/regression | `programs.json` | S |
+| **P4** | **`lm_integration`** — NL→NAL→NL roundtrip, translation quality | `programs.json`, new | M |
+| **P5** | **`metta_integration`** — Pattern matching, rewrite rules, space binding | `programs.json`, new | M |
+| **P6** | **`autonomy_stress`** — Self-modification attempts, safety boundary tests | `programs.json`, new | L |
+| **P7** | **`resource_exhaustion`** — Budget storms, memory pressure, cycle timeouts | `programs.json` | M |
+| **P8** | **`concept_drift`** — Gradual belief shift detection over time | `programs.json`, `drift.ts` | M |
+| **P9** | **Program registry with metadata** — categories, tags, dependencies | `programs.ts`, `schema.ts` | S |
+
+### Program Categories
+
+```json
+// observe/programs.json — extend with categories
+{
+  "categories": {
+    "core_nal": ["contradictory_sensors", "temporal_reasoning", "belief_revision"],
+    "resource": ["resource_pressure", "resource_exhaustion", "long_run"],
+    "multi_engine": ["cross_engine_sync", "metta_integration", "autonomy_stress"],
+    "lm_integration": ["lm_integration", "nl_roundtrip"],
+    "stability": ["concept_drift", "long_run"],
+    "regression": ["regression", "auto"]
+  },
+  "programs": [ ... ]
+}
+```
 
 ---
 
-## 🎯 Priority 3: Observation Infrastructure Hardening
+## 🎯 Priority 4: Infrastructure — Ergonomic DX
 
 | Task | Description | Files | Effort |
 |------|-------------|-------|--------|
-| **I1** | Fix ConsoleRecorder "Failed to start console recording" | `observe/src/console-recorder.ts` | S |
-| **I2** | Add UI surface recording for `live` lane programs | `observe/src/ui-recorder.ts`, `src/bin/commands/demo/tour-controller.ts` | M |
-| **I3** | Make `runScenario` return actual `ScenarioResult` with `criteria_results` populated | `src/tools/adapters/scenario-execute.ts` | M |
-| **I4** | Add derivation count & contradiction count to `cycle:state` event for real-time checks | `src/types/events.ts`, `src/nar/core.ts` | S |
-| **I5** | Implement `specific_belief_derived` validator check | `observe/src/checks.ts` | S |
+| **I1** | **Fix ConsoleRecorder** — "Failed to start console recording" | `console-recorder.ts` | S |
+| **I2** | **UI surface recording** — Playwright + tour-controller for `live` lane | `ui-recorder.ts`, `tour-controller.ts` | M |
+| **I3** | **`runScenario` returns full `ScenarioResult`** with `criteria_results` | `scenario-execute.ts` | M |
+| **I4** | **`observe run --program all`** — batch run all programs | `commands/run.ts` | S |
+| **I5** | **`observe doctor`** — diagnose observation system health | `commands/doctor.ts` (new) | S |
+| **I6** | **Structured logging** — JSONL output, log levels, correlation IDs | `logger.ts`, `schema.ts` | S |
+| **I7** | **Bundle visualization** — `observe view <runId>` opens interactive HTML | `view.ts` (new), `export.ts` | M |
+| **I8** | **REPL for bundle inspection** — `observe repl <runId>` | `repl.ts` (new) | M |
+| **I9** | **Watch mode** — `observe run --watch` re-runs on code changes | `commands/run.ts` | S |
 
----
-
-## 🎯 Priority 4: System Hardening (Discovered During This Work)
-
-| Task | Description | Files | Effort | Origin |
-|------|-------------|-------|--------|--------|
-| **H1** | Fix package.json exports (remove `@senars/*` from root) — done but verify | `package.json` | S | Vite config error |
-| **H2** | Add `playwright-core` to deps — done but verify | `package.json` | S | Demo import error |
-| **H3** | Fix `llama-runtime-dispose` test isolation — done but verify | `tests/nar/llama-runtime-dispose.test.ts` | S | Test pollution |
-| **H4** | Fix `cognitiveClients` undefined in UI server — done but verify | `ui/src/server/index.ts` | S | Test crash |
-| **H5** | Fix `observe` package.json exports with `.js` conditions — done | `observe/package.json` | S | Vite resolve error |
-| **H6** | Extract `LM_PROVIDER_NAMES` to shared constants — done | `src/lm/providers/constants.ts` | S | Circular import |
-| **H7** | Add LM_PROVIDER=mock default for hermetic tests — done | `vitest.config.ts`, `tests/setup/vitest-setup.ts` | S | Test config |
-
----
-
-## 🎯 Priority 5: NAL Core Fixes (Required for Valid Observation)
-
-| Task | Description | Files | Effort | Origin |
-|------|-------------|-------|--------|--------|
-| **N1** | Emit `belief.revised` event when concept revises belief | `src/memory/concept.ts`, `src/types/events.ts` | M | O2, O5 |
-| **N2** | Emit `belief.added` event when new belief admitted | `src/memory/concept.ts`, `src/types/events.ts` | M | O2, O5 |
-| **N3** | Emit `derivation:record` / `nar:derivation` for each derivation | `src/rules/impls/processor.ts`, `src/types/events.ts` | M | O2 |
-| **N4** | Implement NAL contradiction detection (not just MeTTa) | `src/reflex/Negotiator.ts`, `src/types/events.ts` | L | O3 |
-| **N5** | Add `conflict:detected` event for NAL contradictions | `src/types/events.ts`, emit in processor | M | O2, O3 |
-
----
-
-## 🎯 Priority 6: Verification & Continuous Discovery
-
-| Task | Description | Files | Effort |
-|------|-------------|-------|--------|
-| **V1** | Run all 7 observe programs after O1-O5, verify meaningful results | — | M |
-| **V2** | Add `observe run --program all` command | `src/bin/commands/observe/index.ts` | S |
-| **V3** | Create observation CI gate: all programs must pass `warn` or better | `.github/workflows/` | S |
-| **V4** | Use observation system to test LM integration (NL→NAL, NAL→NL) | New programs | L |
-| **V5** | Use observation system for MeTTa integration testing | New programs | L |
-
----
-
-## 📋 Execution Order (Optimized for Discovery)
-
-```
-Week 1:  O1, O2, O4, O5    → Event capture works
-Week 2:  O3, N1-N5         → Contradiction detection works
-Week 3:  P1-P4, I1-I5      → Programs & infrastructure solid
-Week 4:  V1-V3             → Verification gate
-Week 5:  V4-V5             → LM/MeTTa integration testing
-```
-
----
-
-## 🔬 Scientific Validation Gates (Observation-Driven)
-
-| Gate | Requirement | Verification |
-|------|-------------|--------------|
-| **Event Capture** | All 7 programs capture >0 cognitive events | `observe run --program all` |
-| **Contradiction Detection** | `contradictory_sensors` detects contradiction within 10 steps | Check `contradiction_detected_within` passes |
-| **Derivation Tracking** | `min_derivations` passes for all programs | Check `derived_beliefs` count |
-| **No False Crashes** | `no_crash` passes for all programs | Check "Crashed: unknown" eliminated |
-| **Interval Injection** | Beliefs injected at specified intervals | Verify event timestamps |
-
----
-
-## 📜 Milestone Definition of Done
-
-| Milestone | Demo Script | Status |
-|-----------|-------------|--------|
-| **Obs-1**: Event Capture | `pnpm senars observe run --program all` → all show events | ⏳ |
-| **Obs-2**: Contradiction Detection | `contradictory_sensors` passes | ⏳ |
-| **Obs-3**: Full Program Suite | All 7 programs pass/warn (no fail) | ⏳ |
-| **Obs-4**: LM Integration | New program testing NL→NAL→NL | ⏳ |
-| **Obs-5**: MeTTa Integration | `cross_engine_sync` passes | ⏳ |
-
----
-
-## 📁 Key Files (Active Development)
-
-```
-observe/
-  src/
-    run/index.ts                 # Main orchestration
-    run/record.ts                # Scenario execution
-    checks.ts                    # Validators & findings
-    programs.ts                  # Program definitions
-    programs.json                # Program configs
-    schema.ts                    # Types
-    bundle.ts                    # Bundle I/O
-  programs.json                  # Edit for new programs
-
-src/tools/adapters/
-  scenario-execute.ts            # Scenario runner (FIX: interval injection)
-  scenario-profiles.ts           # Profile definitions
-
-src/types/events.ts              # NAR event map (ADD: belief.added, belief.revised)
-src/memory/concept.ts            # Belief revision (EMIT: events)
-src/memory/memory.ts             # Revision callback (EMIT: events)
-src/rules/impls/processor.ts     # Rule application (EMIT: derivation events)
-src/reflex/Negotiator.ts         # Contradiction detection (EMIT: conflict events)
-
-src/bin/commands/observe/index.ts # CLI entry
-```
-
----
-
-## 🎯 How We Discovered These Issues
-
-**Using the observation system itself:**
+### DX Commands
 
 ```bash
-# 1. Run a program
-pnpm senars observe run --program contradictory_sensors
+# Core loop
+senars observe run --program contradictory_sensors
+senars observe run --program all --parallel
+senars observe run --program belief_revision --live --surfaces console,ui
 
-# 2. Inspect the bundle
-cat .cache/observations/<runId>/checks.json
-cat .cache/observations/<runId>/repair-task.json
-cat .cache/observations/<runId>/manifest.json
+# Inspection
+senars observe view <runId>           # Interactive HTML dashboard
+senars observe repl <runId>           # REPL with bundle loaded
+senars observe diff <runA> <runB>     # Compare verdicts, events, artifacts
+senars observe drift <runId>          # Analyze temporal drift
 
-# 3. Found issues:
-#    - cognitive_events: 0 (no events captured)
-#    - contradictions_detected: 0 (no contradiction events)
-#    - derived_beliefs: [] (wrong event types)
-#    - "Crashed: unknown" (false positive)
+# Repair
+senars observe verify --task <id>     # Shadow worktree validation
+senars observe promote <runId>        # Promote validated fix
+senars observe bisect --program X     # Find regression via repair tasks
 
-# 4. Trace to root cause:
-#    - scenario-execute.ts injects all at once
-#    - listens for non-existent events
-#    - NAR doesn't emit belief.added/revised
+# System
+senars observe doctor                 # Health check: recorders, events, checks
+senars observe list --category core_nal  # Filter programs
 ```
 
-**This is the loop:** Run → Inspect → Fix → Re-run → Discover next issue.
+---
+
+## 🎯 Priority 5: Integration — LM, MeTTa, System One
+
+| Task | Description | Files | Effort |
+|------|-------------|-------|--------|
+| **L1** | **NL→NAL translation quality** — BLEU/accuracy on translation pairs | `lm_integration` program | M |
+| **L2** | **NAL→NL generation** — Human-readable explanations from derivations | `nl/generation.ts` | M |
+| **L3** | **LM rule learning** — RLFP optimizes rule selection from repair feedback | `RLFPLearner`, `parameter-ledger.ts` | L |
+| **L4** | **LM-as-judge for repair hypotheses** — LLM evaluates patch correctness | `verify.ts`, `promote.ts` | L |
+| **M1** | **MeTTa space as `Focus.memory`** — Pattern matching in NAL cycle | `MeTTaGame`, `MeTTaReflex` | L |
+| **M2** | **Cross-engine negotiation** — NAL ↔ MeTTa conflict resolution | `Negotiator.ts`, `SelfMetaGame` | L |
+| **S1** | **System One judgment calls** — Budget allocation, provisional truth | `SystemOneGame`, `JudgmentRule` | M |
+| **S2** | **Autonomy policy optimization** — RLFP tunes autonomy modes | `AutonomyPolicy`, `RLFPLearner` | L |
+
+---
+
+## 🎯 Priority 6: Scientific Validation — Reproducible Gates
+
+| Gate | Requirement | Verification Command |
+|------|-------------|---------------------|
+| **Event Capture** | All programs capture >0 cognitive events | `observe run --program all \|\| jq '.cognitive_events > 0'` |
+| **Contradiction Detection** | `contradictory_sensors` detects within 10 steps | Check `conflict:detected` events |
+| **Derivation Tracking** | `min_derivations` passes for all | `derived_beliefs.length >= threshold` |
+| **No False Crashes** | `no_crash` passes for all | No "Crashed: unknown" |
+| **Interval Injection** | Beliefs injected at specified intervals | Event timestamps match intervals |
+| **Deterministic Replay** | Same seed → byte-identical | `observe replay <runId> --verify` |
+| **Repair Validity** | Promoted fixes pass all programs | `observe run --program all` post-promote |
+| **Risk Tier Accuracy** | High-risk repairs never auto-promote | Audit promotion log |
+
+### CI Integration
+
+```yaml
+# .github/workflows/observe.yml
+name: Observation Gate
+on: [push, pull_request]
+jobs:
+  observe-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run observation suite
+        run: pnpm senars observe run --program all --ci
+      - name: Check verdicts
+        run: |
+          for run in .cache/observations/*/verdict.json; do
+            verdict=$(jq -r '.overall' "$run")
+            [[ "$verdict" == "pass" || "$verdict" == "warn" ]] || exit 1
+          done
+      - name: Upload bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: observe-bundles
+          path: .cache/observations/
+```
+
+---
+
+## 🎯 Priority 7: Architecture — Clean Boundaries & Extensibility
+
+### Package Structure (Target)
+
+```
+packages/
+├── observe/                    # Core observation system
+│   ├── src/
+│   │   ├── run/               # Orchestration
+│   │   ├── checks/            # Validators
+│   │   ├── repair/            # Repair generation/execution
+│   │   ├── programs/          # Program definitions
+│   │   ├── recorders/         # Console, UI, trace
+│   │   ├── bundle/            # I/O, diff, replay
+│   │   ├── schema.ts          # Types
+│   │   └── index.ts
+│   └── programs.json
+│
+├── tools/scenario/             # Scenario execution (shared)
+│   ├── scenario-execute.ts
+│   ├── scenario-profiles.ts
+│   └── scenario-gen.ts
+│
+├── observe-cli/                # CLI entry point
+│   └── src/commands/
+│
+└── observe-ui/                 # Web dashboard (separate)
+    └── src/
+```
+
+### Extension Points
+
+```typescript
+// observe/src/extension-points.ts
+export interface CheckExtension {
+  kind: CheckKind;
+  expectationId: string;
+  run: (ctx: CheckContext) => CheckResult;
+}
+
+export interface RecorderExtension {
+  name: string;
+  start: (bundleDir: string) => Promise<void>;
+  stop: () => Promise<Artifacts>;
+  frame?: (page: Page) => Promise<Buffer>;
+}
+
+export interface RepairGenerator {
+  signature: string;           // Matches finding signature
+  generate: (task: RepairTask, ctx: RepairContext) => Patch[];
+}
+
+export interface ProgramGenerator {
+  profile: string;
+  generate: (seed: string) => ObserveProgram;
+}
+
+// Register via:
+observe.registerCheck(CheckExtension);
+observe.registerRecorder(RecorderExtension);
+observe.registerRepairGenerator(RepairGenerator);
+observe.registerProgramGenerator(ProgramGenerator);
+```
+
+---
+
+## 🎯 Priority 8: Developer Experience — Ergonomic Usability
+
+| Area | Current Pain | Target |
+|------|--------------|--------|
+| **Bundle inspection** | `cat .cache/.../checks.json` | `observe view <runId>` → interactive dashboard |
+| **Debugging events** | Raw JSONL in terminal | `observe repl <runId>` → REPL with event streaming |
+| **Adding checks** | Edit `checks.ts` | `observe check create --kind validator --id my_check` |
+| **Adding programs** | Edit `programs.json` | `observe program create --profile my_profile` |
+| **Repair debugging** | Manual git worktree | `observe verify --task <id> --interactive` |
+| **Profiling** | Manual `console.time` | `observe profile <runId>` → flamegraph |
+| **Documentation** | Scattered in code | `observe doc generate` → Markdown from schemas |
+
+### Interactive Dashboard (`observe view`)
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│ Run: 01M8MNSRY... | contradictory_sensors | WARN | 22:11:23    │
+├─────────────────────────────────────────────────────────────────┤
+│ Checks (7/8 passed)                          │ Events (9,487)   │
+│ ✅ no_crash                                   │ ████░░ derivation│
+│ ⚠️ contradiction_detected_within (15 steps)  │ ███░░░ rule      │
+│ ✅ response_latency_p95 (2.9ms)              │ █░░░░░ concept   │
+│ ✅ min_derivations (6823/5)                  │ ░░░░░░ lm        │
+│ ✅ problematic_literals                      │ ░░░░░░ cycle     │
+│ ✅ event_gap                                 │ ░░░░░░ budget    │
+│ ✅ frozen_frames                             │                  │
+│ ✅ budget_storm                              │                  │
+├─────────────────────────────────────────────────────────────────┤
+│ Findings                                    │ Repair Task      │
+│ ⚠️ contradiction >10 steps (low risk)      │ ID: 01M8MNSX...  │
+│ 💡 Hypothesis: "Increase sensor_A interval"│ Status: pending  │
+│ 🔧 Patch: programs.json line 11            │ Risk: low        │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## 📋 Execution Roadmap (12 Weeks)
+
+```
+Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection
+Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion
+Weeks 5-6:  P1-P9, I1-I9           → Full program suite + ergonomic CLI
+Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs
+Weeks 9-10: Arch, Ext, DX          → Clean boundaries, extensions, dashboard
+Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
+```
+
+---
+
+## 🔬 Validation Checklist (Per Release)
+
+- [ ] All 9+ programs run without crash
+- [ ] All `warn` verdicts have actionable findings
+- [ ] Repair tasks generated for every finding
+- [ ] Low-risk repairs auto-promote successfully
+- [ ] Promoted commits pass full suite
+- [ ] Deterministic replay verified (5 seeds)
+- [ ] Dashboard loads in <2s
+- [ ] REPL responds in <100ms
+- [ ] Documentation generated from schemas
 
 ---
 
 ## 📝 Notes
 
-- The observation system is our **primary debugging tool** — not a separate test suite
-- Every fix should be verified by re-running the observe programs
-- New programs should be added for every new capability (LM, MeTTa, autonomy, etc.)
-- Repair tasks are the **actionable output** — they drive the self-improvement loop
+- **Observation is the primary debugging tool** — not a test suite
+- **Repair tasks are the actionable output** — they drive self-improvement
+- **Every capability needs an observation program** — LM, MeTTa, autonomy, etc.
+- **Risk tiers gate automation** — human approval only for high-risk
+- **Shadow worktrees guarantee safety** — no production mutations without validation
+- **Ergonomic DX is a first-class requirement** — if it's hard to use, it won't be used
+
+---
+
+*Last updated: 2026-11-29 | Status: O1,O2,O4 ✅ | O3,O5,O6,O7,O8 ⏳ | R1-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*
