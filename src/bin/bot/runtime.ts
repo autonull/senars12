@@ -4,8 +4,9 @@
 
 import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
 import type { ParameterLedger } from '@senars/config';
-import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
+import { DialogueCapture, type RetrospectiveAdapter } from '@senars/dialogue';
 import type { EmbeddingCache, JudgmentDataset, TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one';
+import { SourceReputation, DEFAULT_REPUTATION_PATH } from '@senars/kernel';
 import type { MemoryQuery } from '@senars/query';
 import type { ReadOnlyLookup } from '@senars/util/collections';
 import type { ChatTier } from '@senars/cli';

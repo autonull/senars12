@@ -1,6 +1,6 @@
 /** Drive stimulation: .drive stimulate <name> [intensity] */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub } from '../args';
 import { finiteOr } from '@senars/util/numeric';
 import type { SelfMetaView } from './types';
@@ -30,7 +30,7 @@ const stimulateDrive = (
     : `Drive ${name} rejected: ${check.rejectionReason}`;
 };
 
-export const driveCommand = cmd(
+export const driveCommand = cmdFactory(
   'drive',
   'Drive stimulation: .drive stimulate <name> [intensity]',
   (rt: BotRuntime) => (args = '') => {

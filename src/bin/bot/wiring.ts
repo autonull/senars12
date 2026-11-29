@@ -23,7 +23,7 @@ import { resolveLMSettings, providerKey } from '@senars/lm';
 import { SourceReputation, DEFAULT_REPUTATION_PATH } from '@senars/kernel';
 import { DEFAULT_MACRO_PIPELINE, createBudget, createCapturePhase } from '@senars/budget';
 import { DEFAULT_LEDGER_PATH } from '@senars/config/parameter-ledger';
-import { runSessionRetrospective } from '../commands/dialogue';
+import { runSessionRetrospective } from '../commands/dialogue/retrospective';
 import { gpuSummary } from '../commands/lm';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
 import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
@@ -37,17 +37,10 @@ export const serveHttpRoutes = async (req: import('node:http').IncomingMessage, 
   (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
 
 /** Build the command registry for remote connections. */
-export function createRemoteRegistry(auth: AuthManager): CommandRegistry {
-  const { CommandRegistry, connectionCommands, createAuthCommands, coreCommands, narCommands, memoryCommands, episodesCommands, lmCommands, rlfpCommands, selfCommands } = require('@senars/io');
+export async function createRemoteRegistry(auth: AuthManager): Promise<CommandRegistry> {
+  const { CommandRegistry, connectionCommands, createAuthCommands } = await import('@senars/io');
   const registry = new CommandRegistry();
   for (const command of [
-    ...coreCommands,
-    ...narCommands,
-    ...memoryCommands,
-    ...episodesCommands,
-    ...lmCommands,
-    ...rlfpCommands,
-    ...selfCommands,
     ...connectionCommands,
     ...createAuthCommands(auth),
   ]) {
@@ -57,7 +50,7 @@ export function createRemoteRegistry(auth: AuthManager): CommandRegistry {
 }
 
 /** Build the groundedness, trace, and dialogue capture state. */
-export function buildRuntimeState(wired: AgentFromEnvResult): {
+export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   ground: GroundednessState;
   trace: TraceState;
   enrich: ((input: { utterance: string; at?: number }) => Promise<unknown>) | undefined;
@@ -67,7 +60,7 @@ export function buildRuntimeState(wired: AgentFromEnvResult): {
   strategyAdapter: RetrospectiveAdapter | undefined;
   parameterLedger: ParameterLedger;
   sourceReputation: SourceReputation;
-} {
+}> {
   const { nar, episodicMemory, appConfig, lmService } = wired;
 
   // Groundedness gate
@@ -89,7 +82,8 @@ export function buildRuntimeState(wired: AgentFromEnvResult): {
 
   // Memory query
   const embeddingCache = nar.getSystemOneEmbeddingCache?.();
-  const memoryQuery = new (require('@senars/query').MemoryQuery)({
+  const { MemoryQuery } = await import('@senars/query');
+  const memoryQuery = new MemoryQuery({
     memory: nar.memory,
     episodic: episodicMemory,
     embed: embeddingCache
@@ -101,11 +95,13 @@ export function buildRuntimeState(wired: AgentFromEnvResult): {
   });
 
   // Parameter ledger and strategy adapter
-  const parameterLedger = new (require('@senars/config/parameter-ledger').ParameterLedger)({ path: DEFAULT_LEDGER_PATH });
+  const { ParameterLedger } = await import('@senars/config/parameter-ledger');
+  const parameterLedger = new ParameterLedger({ path: DEFAULT_LEDGER_PATH });
   nar.setParameterLedger(parameterLedger);
   const narController = nar.getController?.();
+  const { RetrospectiveAdapter } = await import('@senars/dialogue');
   const strategyAdapter = narController
-    ? new (require('@senars/dialogue').RetrospectiveAdapter)(narController as never, { ledger: parameterLedger })
+    ? new RetrospectiveAdapter(narController as never, { ledger: parameterLedger })
     : undefined;
 
   return { ground, trace, enrich, dialogue, conversationGame, memoryQuery, strategyAdapter, parameterLedger, sourceReputation };
@@ -265,7 +261,7 @@ export function setupShutdown(
 }
 
 /** Print startup banner. */
-export function printBanner(rt: BotRuntime, lmConfig: ReturnType<typeof resolveLMSettings>): void {
+export async function printBanner(rt: BotRuntime, lmConfig: ReturnType<typeof resolveLMSettings>): Promise<void> {
   console.log(`\n${rt.profile.name} — CLI-first bot. Type .help for commands, or just chat!`);
   console.log(
     `LM: ${lmConfig.provider} ${lmConfig.model}${
@@ -274,7 +270,7 @@ export function printBanner(rt: BotRuntime, lmConfig: ReturnType<typeof resolveL
         : ''
     }`
   );
-  const { createConnectionConfigsFromEnv: createConfigs } = require('@senars/io');
+  const { createConnectionConfigsFromEnv: createConfigs } = await import('@senars/io');
   const autoConns = createConfigs({ irc: rt.appConfig.connections?.irc });
   createLogger({ scope: 'bot' }).info(`Bot ready: ${autoConns.length} auto-connection(s)`);
 }

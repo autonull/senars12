@@ -3,11 +3,11 @@
 import { asRubricId } from '@senars/decision';
 import { DEFAULT_DECIDE_RUBRICS } from './constants';
 import { createSystemOneBudget, evaluateQuery } from '@senars/lm/system-one';
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import { flagsOf } from '../args';
 import type { BotRuntime } from '../context';
 
-export const decideCommand = cmd(
+export const decideCommand = cmdFactory(
   'decide',
   'Unified decision (heads + contrastive + router): .decide <input> [--rubrics a,b,c]',
   (rt: BotRuntime) => async (args = '') => {

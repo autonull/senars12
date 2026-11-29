@@ -7,11 +7,11 @@
  */
 
 import type { CLICommand } from '@senars/io';
-import { configCommandsFor } from './config';
+import { configCommandsFor } from './config-legacy';
 import { connectionCommandsFor } from './connection';
 import type { BotRuntime } from './context';
 import { diagnosticCommandsFor } from './diagnostics';
-import { dialogueCommandsFor } from './dialogue';
+import { dialogueCommandsFor } from './dialogue/commands';
 import { lmCommandsFor } from './lm';
 import { memoryCommandsFor } from './memory';
 import { profileCommandsFor } from './profile';
@@ -26,7 +26,7 @@ export type {
   TraceState,
 } from './context';
 export { systemOneOf } from './context';
-export { runSessionRetrospective } from './dialogue';
+export { runSessionRetrospective } from './dialogue/retrospective';
 export { gpuSummary } from './lm';
 
 /** Every local-connection command, grouped by subsystem. */

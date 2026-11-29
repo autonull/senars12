@@ -257,6 +257,8 @@ import { existsSync, statSync } from 'node:fs';
 /**
  * Check if a file exists and get its size.
  */
+export { formatBytes };
+
 export function fileInfo(path: string): { exists: boolean; bytes: number } {
   if (!existsSync(path)) return { exists: false, bytes: 0 };
   return { exists: true, bytes: statSync(path).size };

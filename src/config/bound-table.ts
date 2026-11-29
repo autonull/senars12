@@ -251,6 +251,7 @@ export const boundTables = {
     cpuThrottleMs: { min: 0, max: 100, default: 10, step: 1 },
     maxDerivationDepth: { min: 1, max: 100, default: 10, step: 1 },
     maxDerivationsPerStep: { min: 10, max: 10000, default: 1000, step: 10 },
+    cyclesPerStep: { min: 1, max: 100, default: 10, step: 1 },
     sampleSize: { min: 1, max: 1000, default: 100, step: 1 },
   } as const,
 

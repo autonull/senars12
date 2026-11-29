@@ -1,10 +1,10 @@
 /** Groundedness gate: .ground on|off|status|threshold <0-1> */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, onOff, ratioArg } from '../args';
 import type { BotRuntime } from '../context';
 
-export const groundCommand = cmd(
+export const groundCommand = cmdFactory(
   'ground',
   'Groundedness gate: .ground on|off|status|threshold <0-1>',
   (rt: BotRuntime) => (args = '') => {

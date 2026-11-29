@@ -1,9 +1,9 @@
 /** Show lessons extracted from retrospectives + formalized corrections */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import type { BotRuntime } from '../context';
 
-export const lessonsCommand = cmd(
+export const lessonsCommand = cmdFactory(
   'lessons',
   'Show lessons extracted from retrospectives + formalized corrections',
   (rt: BotRuntime) => async () => {

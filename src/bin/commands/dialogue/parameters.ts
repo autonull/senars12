@@ -1,11 +1,11 @@
 /** Show the parameter change ledger */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { OutcomeLinker } from '@senars/config';
 import { episodeQualitySurface } from '@senars/query';
 import type { BotRuntime } from '../context';
 
-export const parametersCommand = cmd(
+export const parametersCommand = cmdFactory(
   'parameters',
   'Show the parameter change ledger: [improved]',
   (rt: BotRuntime) => async (args = '') => {

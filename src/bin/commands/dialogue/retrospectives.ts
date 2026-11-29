@@ -1,10 +1,10 @@
 /** List past retrospectives */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { finiteOr } from '@senars/util/numeric';
 import type { BotRuntime } from '../context';
 
-export const retrospectivesCommand = cmd(
+export const retrospectivesCommand = cmdFactory(
   'retrospectives',
   'List past retrospectives: [n]',
   (rt: BotRuntime) => async (args = '') => {

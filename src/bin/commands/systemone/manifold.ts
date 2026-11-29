@@ -1,9 +1,9 @@
 /** Manifold health */
 
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import type { BotRuntime } from '../context';
 
-export const manifoldCommand = cmd(
+export const manifoldCommand = cmdFactory(
   'manifold',
   'Manifold health',
   (rt: BotRuntime) => async () => {

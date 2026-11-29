@@ -1,11 +1,11 @@
 /** Calibration lock status: .calibrate [refresh|refit] */
 
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import { datasetPathOf } from './constants';
 import type { BotRuntime } from '../context';
 import { fileInfo, formatBytes } from '@senars/bin/lib/diagnostics';
 
-export const calibrateCommand = cmd(
+export const calibrateCommand = cmdFactory(
   'calibrate',
   'Calibration lock status: .calibrate [refresh|refit]',
   (rt: BotRuntime) => async (args = '') => {

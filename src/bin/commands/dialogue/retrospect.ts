@@ -1,11 +1,11 @@
 /** Run a retrospective */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { unique } from '@senars/util/collections';
 import { runSessionRetrospective } from './retrospective';
 import type { BotRuntime } from '../context';
 
-export const retrospectCommand = cmd(
+export const retrospectCommand = cmdFactory(
   'retrospect',
   'Run a retrospective: [session-id]',
   (rt: BotRuntime) => async (args = '') => {

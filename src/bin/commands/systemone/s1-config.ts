@@ -1,13 +1,13 @@
 /** System One config: .s1-config show|set <path> <value>|save|reload */
 
 import { envStrOr } from '@senars/config';
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, coerce, setPath } from '../args';
-import { reloadAppConfig } from '../config';
+import { reloadAppConfig } from '../config-legacy';
 import { writeJsonFile } from '@senars/util/fs';
 import type { BotRuntime } from '../context';
 
-export const s1ConfigCommand = cmd(
+export const s1ConfigCommand = cmdFactory(
   's1-config',
   'System One config: .s1-config show|set <path> <value>|save|reload',
   (rt: BotRuntime) => async (args = '') => {

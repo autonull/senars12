@@ -1,11 +1,11 @@
 /** Ingest retrospective lessons as self-beliefs */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { SenarsError } from '@senars/errors';
 import { errMsg } from '@senars/util/error';
 import type { BotRuntime } from '../context';
 
-export const reconsolidateCommand = cmd(
+export const reconsolidateCommand = cmdFactory(
   'reconsolidate',
   'Ingest retrospective lessons as self-beliefs (one-shot per digest, survives restarts)',
   (rt: BotRuntime) => async () => {

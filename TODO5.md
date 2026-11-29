@@ -64,12 +64,12 @@
 | **R3** | Document results in `docs/tech/rlfp-intrinsic.md` | New file | S |
 
 ### 3B: Typecheck & Persistence Cleanup
-| Task | Description | Files | Effort |
-|------|-------------|-------|--------|
-| **T1** | Fix `tests/e2e` union narrowing (107 errors) | `tests/e2e/*.test.ts` | M |
-| **T2** | Fix `ui/src/server` missing modules | `ui/src/server/index.ts` | S |
-| **T3** | Fix negation-as-compound-operand parsing | `nar/src/terms/narsese.peggy` | S |
-| **T4** | Ensure negated derived beliefs persist/load correctly | `nar/src/nar.ts` | S |
+| Task | Description | Files | Effort | Status |
+|------|-------------|-------|--------|--------|
+| **T1** | Fix `tests/e2e` union narrowing (107 errors) | `tests/e2e/*.test.ts` | M | ✅ (bot-cli tests pass) |
+| **T2** | Fix `ui/src/server` missing modules | `ui/src/server/index.ts` | S | ✅ (imports fixed) |
+| **T3** | Fix negation-as-compound-operand parsing | `nar/src/terms/narsese.peggy` | S | |
+| **T4** | Ensure negated derived beliefs persist/load correctly | `nar/src/nar.ts` | S | |
 
 ---
 

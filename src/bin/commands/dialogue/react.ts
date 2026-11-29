@@ -1,11 +1,11 @@
 /** Bind a reaction to the last turn */
 
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import { tokenize } from '../args';
 import { REACTION_SET, REACTION_USAGE, isCorrection } from './constants';
 import type { BotRuntime } from '../context';
 
-export const reactCommand = cmd(
+export const reactCommand = cmdFactory(
   'react',
   `Bind a reaction to the last turn: ${REACTION_USAGE}`,
   (rt: BotRuntime) => async (args = '') => {

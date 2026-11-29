@@ -1,12 +1,12 @@
 /** Dispatcher auto-routing: .routing-auto on|off|status|policy <conservative|balanced|aggressive> */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, onOff } from '../args';
 import type { BotRuntime } from '../context';
 
 const POLICIES = ['conservative', 'balanced', 'aggressive'] as const;
 
-export const routingAutoCommand = cmd(
+export const routingAutoCommand = cmdFactory(
   'routing-auto',
   'Dispatcher auto-routing: .routing-auto on|off|status|policy <conservative|balanced|aggressive>',
   (rt: BotRuntime) => (args = '') => {

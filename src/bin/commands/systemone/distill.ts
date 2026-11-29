@@ -1,11 +1,11 @@
 /** Distillation dataset status */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { datasetPathOf } from './constants';
 import type { BotRuntime } from '../context';
 import { fileInfo, formatBytes } from '@senars/bin/lib/diagnostics';
 
-export const distillCommand = cmd(
+export const distillCommand = cmdFactory(
   'distill',
   'Distillation dataset status',
   (rt: BotRuntime) => () => {

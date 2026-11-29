@@ -83,13 +83,15 @@ async function main(): Promise<void> {
   await ensureDir('.cache/sessions').catch(() => undefined);
   const wired = await createAgentFromEnv();
   const { agent, sessionManager, profile } = wired;
-  const lmConfig = require('@senars/lm').resolveLMConfig();
-  const settings = require('@senars/lm').resolveLMSettings();
+  const { resolveLMConfig, resolveLMSettings } = await import('@senars/lm');
+  const lmConfig = resolveLMConfig();
+  const settings = resolveLMSettings();
   const { nar, lmService, episodicMemory } = wired;
 
   // Set httpKernel for reasoning route
   const httpKernel = nar as unknown as import('@senars/metrics').ReasoningHttpEngine;
-  (await import('@senars/metrics')).createReasoningRoute(() => httpKernel);
+  const { createReasoningRoute } = await import('@senars/metrics');
+  createReasoningRoute(() => httpKernel);
 
   const auth = new AuthManager();
   const authCfg = readAuthConfig();
@@ -103,13 +105,13 @@ async function main(): Promise<void> {
   let tier: import('@senars/cli').ChatTier = profile.narrateTier;
 
   // Build runtime state (groundedness, trace, enrich, dialogue, memory, strategy)
-  const runtimeState = buildRuntimeState(wired);
+  const runtimeState = await buildRuntimeState(wired);
 
   // Attach conversation game and rebuild enrich/dialogue
   const { conversationGame, enrich, dialogue } = await attachGameAndRebuild(wired, runtimeState);
 
   // Rebuild runtime state with actual conversationGame
-  const runtimeStateWithGame = buildRuntimeState(wired);
+  const runtimeStateWithGame = await buildRuntimeState(wired);
   runtimeStateWithGame.conversationGame = conversationGame;
   const { enrich: enrichWithGame, dialogue: dialogueWithGame } = await attachGameAndRebuild(wired, runtimeStateWithGame);
 
@@ -129,7 +131,7 @@ async function main(): Promise<void> {
   }
 
   // Create command registry and bind function
-  const registry = createRemoteRegistry(auth);
+  const registry = await createRemoteRegistry(auth);
   const secretIds = new Set<string>();
   const bindTo = createBindTo(agent, auth, registry, sessionManager, episodicMemory, cm);
 
@@ -166,7 +168,7 @@ async function main(): Promise<void> {
   setupShutdown(rt, currentSession, logger);
 
   // Print banner
-  printBanner(rt, settings);
+  await printBanner(rt, settings);
 }
 
 export { main };

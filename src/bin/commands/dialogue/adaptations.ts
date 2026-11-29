@@ -1,9 +1,9 @@
 /** Show retrospective-driven strategy adaptations */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import type { BotRuntime } from '../context';
 
-export const adaptationsCommand = cmd(
+export const adaptationsCommand = cmdFactory(
   'adaptations',
   'Show retrospective-driven strategy adaptations: [.restore]',
   (rt: BotRuntime) => async (args = '') => {

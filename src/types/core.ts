@@ -48,6 +48,7 @@ export interface CoreConfig {
   readonly cpuThrottleMs: number;
   readonly maxDerivationDepth: number;
   readonly maxDerivationsPerStep: number;
+  readonly cyclesPerStep: number;
   readonly sampleSize: number;
 }
 

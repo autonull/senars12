@@ -2,11 +2,11 @@
 
 import { asRubricId } from '@senars/decision';
 import { createSystemOneBudget, evaluateQuery } from '@senars/lm/system-one';
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import { flagsOf } from '../args';
 import type { BotRuntime } from '../context';
 
-export const judgeCommand = cmd(
+export const judgeCommand = cmdFactory(
   'judge',
   'Run manifold heads on a proposition: .judge <proposition> [--head <rubric>] [--explain]',
   (rt: BotRuntime) => async (args = '') => {

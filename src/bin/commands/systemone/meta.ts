@@ -1,11 +1,11 @@
 /** Self-meta-game: .meta status|drives|proposals|propose <type> [args...] */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub } from '../args';
 import type { SelfMetaView } from './types';
 import type { BotRuntime } from '../context';
 
-export const metaCommand = cmd(
+export const metaCommand = cmdFactory(
   'meta',
   'Self-meta-game: .meta status|drives|proposals|propose <type> [args...]',
   (rt: BotRuntime) => (args = '') => {

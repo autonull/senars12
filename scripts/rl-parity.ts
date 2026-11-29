@@ -93,6 +93,7 @@ const narConfig = {
   consolidationInterval: 1000,
   cpuThrottleMs: 0,
   sampleSize: 100,
+  cyclesPerStep: 10,
 };
 
 const narConfigGridWorld = {

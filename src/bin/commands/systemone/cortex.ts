@@ -1,10 +1,10 @@
 /** Cortex control: .cortex on|off|status|model <id>|grammar <narsese|json> */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, flagsOf } from '../args';
 import type { BotRuntime } from '../context';
 
-export const cortexCommand = cmd(
+export const cortexCommand = cmdFactory(
   'cortex',
   'Cortex control: .cortex on|off|status|model <id>|grammar <narsese|json>',
   (rt: BotRuntime) => async (args = '') => {

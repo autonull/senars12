@@ -1,10 +1,10 @@
 /** Provisional cache: .provisional status|flush */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub } from '../args';
 import type { BotRuntime } from '../context';
 
-export const provisionalCommand = cmd(
+export const provisionalCommand = cmdFactory(
   'provisional',
   'Provisional cache: .provisional status|flush',
   (rt: BotRuntime) => (args = '') =>

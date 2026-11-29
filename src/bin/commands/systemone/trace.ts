@@ -1,12 +1,12 @@
 /** Trace grader: .trace on|off|status|sample <0-1>|dataset */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, onOff, ratioArg } from '../args';
 import { incrementCount } from '@senars/util/collections';
 import { systemOneOf } from '../context';
 import type { BotRuntime } from '../context';
 
-export const traceCommand = cmd(
+export const traceCommand = cmdFactory(
   'trace',
   'Trace grader: .trace on|off|status|sample <0-1>|dataset',
   (rt: BotRuntime) => (args = '') => {

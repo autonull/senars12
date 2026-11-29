@@ -1,12 +1,12 @@
 /** Reflex control: .reflex list|manifold on|off|lm on|off|budget <cycles>|arms <n> */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { dispatchSub, positiveArg } from '../args';
 import { reflexesOf, type ReflexView } from '@senars/cli/conversation-game';
 import { makeToggleReflex, type ToggleReflexSpec } from './types';
 import type { BotRuntime } from '../context';
 
-export const reflexCommand = cmd(
+export const reflexCommand = cmdFactory(
   'reflex',
   'Reflex control: .reflex list|manifold on|off|lm on|off|budget <cycles>|arms <n>',
   (rt: BotRuntime) => (args = '') => {

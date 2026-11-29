@@ -6,6 +6,7 @@ import { degrade, errMsg } from '@senars/util/error';
 import { splitWords, truncate } from '@senars/util/text';
 import type { ConversationSession, SessionManager } from '@senars/types/memory';
 import { type Flags, parseFlags } from '@senars/util/cli';
+import type { BotRuntime } from '../bin/commands/context';
 
 export type { CLICommand } from '../io/index';
 export { QUIT_SENTINEL } from '../io/index';
@@ -24,6 +25,17 @@ export const cmd = (
   description: string,
   execute: (args?: string) => string | Promise<string>
 ): CLICommand => ({ name, description, execute });
+
+/** CLI command factory — for commands that need access to BotRuntime at registration time. */
+export const cmdFactory = (
+  name: string,
+  description: string,
+  factory: (rt: BotRuntime) => (args?: string) => string | Promise<string>
+) => (rt: BotRuntime): CLICommand => ({
+  name,
+  description,
+  execute: factory(rt)
+});
 
 /**
  * A command whose failure is a line of output rather than a crash.

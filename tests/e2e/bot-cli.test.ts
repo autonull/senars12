@@ -7,7 +7,7 @@ const run = process.env.VITEST_E2E === '1' ? it : it.skip;
 
 const drive = (input: string, env: Record<string, string> = {}): Promise<string> =>
   new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'src/bin/bot.ts'], {
+    const child = spawn(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'src/bin/bot/index.ts'], {
       cwd: root,
       timeout: 180_000,
       killSignal: 'SIGKILL',

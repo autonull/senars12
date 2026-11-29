@@ -1,6 +1,6 @@
 /** System One status / subcommands: heads|dispatcher|cortex|reflexes|eval-set */
 
-import { attempted, cmd } from '@senars/cli';
+import { attempted, cmdFactory } from '@senars/cli';
 import type { SubHandler } from '../args';
 import { dispatchSub } from '../args';
 import type { BotRuntime } from '../context';
@@ -55,7 +55,7 @@ const statusHandlers: Record<string, SubHandler> = {
   },
 };
 
-export const systemoneCommand = cmd(
+export const systemoneCommand = cmdFactory(
   'systemone',
   'System One status / subcommands: heads|dispatcher|cortex|reflexes|eval-set',
   (rt: BotRuntime) => {

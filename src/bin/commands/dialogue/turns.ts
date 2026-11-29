@@ -1,12 +1,12 @@
 /** Show captured dialogue turns */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { tokenize } from '../args';
 import { finiteOr } from '@senars/util/numeric';
 import { unique } from '@senars/util/collections';
 import type { BotRuntime } from '../context';
 
-export const turnsCommand = cmd(
+export const turnsCommand = cmdFactory(
   'turns',
   'Show captured dialogue turns: [session-id] [n]',
   (rt: BotRuntime) => async (args = '') => {

@@ -1,11 +1,11 @@
 /** Induce schemas from captured derivation chains (LM-backed) */
 
-import { cmd } from '@senars/cli';
+import { cmdFactory } from '@senars/cli';
 import { SenarsError } from '@senars/errors';
 import { errMsg } from '@senars/util/error';
 import type { BotRuntime } from '../context';
 
-export const schemasInduceCommand = cmd(
+export const schemasInduceCommand = cmdFactory(
   'schemas-induce',
   'Induce schemas from captured derivation chains (LM-backed)',
   (rt: BotRuntime) => async () => {
