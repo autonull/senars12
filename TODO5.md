@@ -167,10 +167,10 @@ tests/nar/rl/contract/no-bypass.test.ts       # No-bypass verification
 
 ## 🎯 Quick Wins (Can Start Immediately)
 
-1. **V1** `--headed` flag — 1 hour, unblocks headed video
-2. **V6** `videoStatus` in manifest — 30 min, improves observability
-3. **T2** Fix UI server imports — 1 hour, unblocks local dev
-4. **S4** Safety docs — 2 hours, enables security review
+1. **V1** `--headed` flag — ✅ COMPLETE (already implemented in `record.ts`)
+2. **V6** `videoStatus` in manifest — ✅ COMPLETE (already implemented in `types.ts`, `record.ts`, `manifest.ts`)
+3. **T2** Fix UI server imports — ✅ COMPLETE (fixed `@senars/nar/metrics` → `@senars/metrics`, `@senars/nar/lm` → `@senars/lm`)
+4. **S4** Safety docs — ✅ COMPLETE (already exists at `docs/tech/self-meta-safety.md`)
 
 ---
 

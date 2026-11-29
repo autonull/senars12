@@ -8,7 +8,7 @@ import { makeId, splitLines } from '@senars/util';
 import { WebSocket } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';
 import { spendTerminations, type SpendSummary, mergeSpendSummaries } from './spend-terminations';
-import { LM_PROVIDER_NAMES } from '@senars/nar/lm';
+import { LM_PROVIDER_NAMES } from '@senars/lm';
 
 export { applyConfigField, LM_PROVIDER_NAMES, spendTerminations, mergeSpendSummaries };
 

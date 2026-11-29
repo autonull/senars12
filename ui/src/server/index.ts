@@ -13,8 +13,8 @@ import type {
 } from '@senars/core';
 import { IncomingFromClient as IncomingFromClientSchema } from '@senars/core';
 import { DEFAULT_CONFIG, termParser } from '@senars/nar';
-import { LM_PROVIDER_NAMES } from '@senars/nar/lm';
-import { handleMetricsRequest } from '@senars/nar/metrics';
+import { LM_PROVIDER_NAMES } from '@senars/lm';
+import { handleMetricsRequest } from '@senars/metrics';
 import { asBeliefTruth, envBool, envPositive, makeId, splitLines } from '@senars/util';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';
