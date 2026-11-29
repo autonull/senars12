@@ -76,20 +76,21 @@ async function listRuns(baseDir: string, label: string): Promise<void> {
     const runDir = join(baseDir, entry.name);
     const stat = statSync(runDir);
 
-    const tours = ['arcade', 'repl', 'observe', 'dashboard'];
+    const tourDirs = readdirSync(runDir, { withFileTypes: true })
+      .filter(e => e.isDirectory())
+      .map(e => e.name);
+
     const tourInfos: string[] = [];
 
-    for (const tourId of tours) {
+    for (const tourId of tourDirs) {
       const tourDir = join(runDir, tourId);
-      if (existsSync(tourDir)) {
-        const manifest = await loadManifest(tourDir);
-        if (manifest) {
-          const status = manifest.assertions.every(a => a.pass) ? '✓' : '✗';
-          const artifactCount = Object.values(manifest.artifacts).filter(v => v).length;
-          tourInfos.push(`${tourId}:${status}(${artifactCount}/4)`);
-        } else {
-          tourInfos.push(`${tourId}:?`);
-        }
+      const manifest = await loadManifest(tourDir);
+      if (manifest) {
+        const status = manifest.assertions.every(a => a.pass) ? '✓' : '✗';
+        const artifactCount = Object.values(manifest.artifacts).filter(v => v).length;
+        tourInfos.push(`${tourId}:${status}(${artifactCount}/4)`);
+      } else {
+        tourInfos.push(`${tourId}:?`);
       }
     }
 
@@ -107,10 +108,11 @@ function listTours(): void {
   console.log('─'.repeat(80));
 
   const tours = [
-    { id: 'arcade', name: 'Arcade Tournament', description: 'Cognitive games tournament with multiple arms', hasCli: true },
-    { id: 'repl', name: 'REPL Playground', description: 'Interactive REPL with logic profile and visualization', hasCli: true },
-    { id: 'observe', name: 'Observe Program Run', description: 'Observe derivation correctness with UI and console recording', hasCli: true },
-    { id: 'dashboard', name: 'Dashboard Overview', description: 'System dashboard with live widgets', hasCli: false },
+    { id: 'imagine', name: 'Cognitive Treadmill', description: 'Cognitive stress test scenarios via imagination engine', hasCli: true },
+    { id: 'induction', name: 'Induction Reasoning', description: 'Test inductive reasoning chains', hasCli: true },
+    { id: 'contradiction', name: 'Contradiction Storm', description: 'Stress test with contradictory beliefs', hasCli: true },
+    { id: 'drift', name: 'Concept Drift', description: 'Test concept drift over time', hasCli: true },
+    { id: 'observe', name: 'Observe Program Run', description: 'Observe derivation correctness with console recording', hasCli: true },
   ];
 
   for (const tour of tours) {

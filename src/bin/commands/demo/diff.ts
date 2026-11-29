@@ -6,7 +6,7 @@ import { runEntrypoint } from '../../lib/fatal-error';
 import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { findManifest, loadManifest, type Manifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRunsDir } from './lib/paths';
@@ -102,16 +102,16 @@ const sections: HelpSection[] = [
     lines: [
       '--baseline <name>    Baseline name (directory in .reports/demo-baselines/)',
       '--current <name>     Current run name (directory in .reports/demo-runs/)',
-      '--tour <id>          Filter by tour: arcade | repl | observe | dashboard | all',
+      '--tour <id>          Filter by tour: imagine | induction | contradiction | drift | observe | all',
       '--assert-only        Only compare assertions',
       '--metrics            Compare metrics',
       '--output <file>      Output diff report as JSON',
     ],
   },
   standardSections.examples([
-    'senars demo diff --baseline v1.0 --current v1.1',
-    'senars demo diff --baseline v1.0 --current v1.1 --tour arcade',
-    'senars demo diff --baseline v1.0 --current v1.1 --assert-only',
+    'senars demo diff --baseline v2.0 --current all-1795926489180',
+    'senars demo diff --baseline v2.0 --current all-1795926489180 --tour imagine',
+    'senars demo diff --baseline v2.0 --current all-1795926489180 --assert-only',
   ]),
 ];
 
@@ -142,9 +142,20 @@ export const demoDiffModule: CommandModule = {
       process.exit(1);
     }
 
-    const tours = tourFilter && tourFilter !== 'all'
-      ? [tourFilter]
-      : ['arcade', 'repl', 'observe', 'dashboard'];
+    // Dynamically discover tour directories
+    const baselineTourDirs = readdirSync(baselineDir, { withFileTypes: true })
+      .filter(e => e.isDirectory())
+      .map(e => e.name);
+    const currentTourDirs = readdirSync(currentDir, { withFileTypes: true })
+      .filter(e => e.isDirectory())
+      .map(e => e.name);
+
+    // Find common tours
+    let tours = baselineTourDirs.filter(t => currentTourDirs.includes(t));
+
+    if (tourFilter && tourFilter !== 'all') {
+      tours = tours.filter(t => t === tourFilter);
+    }
 
     const reports: DiffReport[] = [];
 

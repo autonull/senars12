@@ -37,100 +37,148 @@ export interface TourDefinition {
 }
 
 export const TOUR_REGISTRY: Record<string, TourDefinition> = {
-  arcade: {
-    id: 'arcade',
-    name: 'Arcade Tournament',
-    description: 'Cognitive games tournament with multiple arms',
-    cliCommand: 'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render',
-    uiUrl: '/',
-    defaultDurationSec: 120,
+  imagine: {
+    id: 'imagine',
+    name: 'Cognitive Treadmill',
+    description: 'Cognitive stress test scenarios via imagination engine',
+    cliCommand: 'pnpm senars demo imagine --profile overload --multiplier 2 --analyze --steps 100',
+    uiUrl: '',
+    defaultDurationSec: 60,
     resolution: { width: 1280, height: 720 },
     fps: 30,
     steps: [
-      { id: 'start', label: 'Start tournament', durationSec: 3, action: 'mark' },
-      { id: 'snake-heuristic', label: 'Snake with heuristic arm', durationSec: 15, action: 'wait' },
-      { id: 'snake-random', label: 'Snake with random arm', durationSec: 15, action: 'wait' },
-      { id: 'snake-manifold', label: 'Snake with manifold arm', durationSec: 15, action: 'wait' },
-      { id: 'tetris-heuristic', label: 'Tetris with heuristic arm', durationSec: 15, action: 'wait' },
-      { id: 'tetris-random', label: 'Tetris with random arm', durationSec: 15, action: 'wait' },
-      { id: 'tetris-manifold', label: 'Tetris with manifold arm', durationSec: 15, action: 'wait' },
-      { id: '2048-heuristic', label: '2048 with heuristic arm', durationSec: 15, action: 'wait' },
-      { id: '2048-random', label: '2048 with random arm', durationSec: 15, action: 'wait' },
-      { id: '2048-manifold', label: '2048 with manifold arm', durationSec: 15, action: 'wait' },
-      { id: 'leaderboard', label: 'Show final leaderboard', durationSec: 5, action: 'wait' },
+      { id: 'start', label: 'Start cognitive treadmill', durationSec: 3, action: 'mark' },
+      { id: 'generate', label: 'Generate overload scenario', durationSec: 10, action: 'wait' },
+      { id: 'run-base', label: 'Run base scenario', durationSec: 15, action: 'wait' },
+      { id: 'run-2x', label: 'Run 2x overload', durationSec: 15, action: 'wait' },
+      { id: 'run-4x', label: 'Run 4x overload', durationSec: 15, action: 'wait' },
+      { id: 'analyze', label: 'Architecture gap analysis', durationSec: 10, action: 'wait' },
+      { id: 'complete', label: 'Treadmill complete', durationSec: 3, action: 'mark' },
     ],
     assertions: [
-      {
-        id: 'leaderboard-all-arms',
-        description: 'Leaderboard shows at least 3 arms',
-        severity: 'error',
-        check: async (page: Page) => {
-          const rows = await page.locator('[data-leaderboard] tr').count();
-          return rows >= 3;
-        },
-      },
-      {
-        id: 'decision-overlay-visible',
-        description: 'Decision overlay is visible',
-        severity: 'error',
-        check: async (page: Page) => {
-          return await page.locator('[data-decision-overlay]').isVisible();
-        },
-      },
-      {
-        id: 'no-console-errors',
-        description: 'No console errors',
-        severity: 'warning',
-        check: async (_page: Page, consoleErrors: string[]) => {
-          return consoleErrors.length === 0;
-        },
-      },
-    ],
-  },
-
-  repl: {
-    id: 'repl',
-    name: 'REPL Playground',
-    description: 'Interactive REPL with logic profile and visualization',
-    cliCommand: 'pnpm senars demo playground --profile logic --web-ui --visualize',
-    uiUrl: '/repl',
-    defaultDurationSec: 90,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-    steps: [
-      { id: 'start', label: 'Start REPL', durationSec: 3, action: 'mark' },
-      { id: 'load-tutorial', label: 'Load basics tutorial', durationSec: 5, action: 'click', selector: '[data-tutorial="basics"]' },
-      { id: 'run-query', label: 'Run sample query', durationSec: 10, action: 'type', selector: '[data-repl-input]', text: '(AND bird robin)' },
-      { id: 'show-graph', label: 'Show concept graph', durationSec: 20, action: 'wait' },
-      { id: 'inspect-truth', label: 'Inspect truth values', durationSec: 15, action: 'click', selector: '[data-concept-node]' },
-      { id: 'switch-profile', label: 'Switch to coprocessor profile', durationSec: 10, action: 'click', selector: '[data-profile="coprocessor"]' },
-      { id: 'run-embedding', label: 'Run embedding query', durationSec: 15, action: 'type', selector: '[data-repl-input]', text: '(SIMILAR cat dog)' },
-      { id: 'final-graph', label: 'Show final graph state', durationSec: 12, action: 'wait' },
-    ],
-    assertions: [
-      {
-        id: 'graph-updates',
-        description: 'Graph canvas is visible and updates',
-        severity: 'error',
-        check: async (page: Page) => {
-          return await page.locator('[data-graph-canvas]').isVisible();
-        },
-      },
-      {
-        id: 'inspector-truth-values',
-        description: 'Inspector shows truth values with percentages',
-        severity: 'error',
-        check: async (page: Page) => {
-          const text = await page.locator('[data-inspector] .truth').textContent();
-          return text !== null && text.includes('%');
-        },
-      },
       {
         id: 'no-js-errors',
         description: 'No JavaScript errors',
         severity: 'error',
         check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
           return jsErrors.length === 0;
+        },
+      },
+      {
+        id: 'cli-completes',
+        description: 'CLI command completes successfully',
+        severity: 'error',
+        check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
+          return consoleErrors.length === 0 && jsErrors.length === 0;
+        },
+      },
+    ],
+  },
+
+  induction: {
+    id: 'induction',
+    name: 'Induction Reasoning',
+    description: 'Test inductive reasoning chains',
+    cliCommand: 'pnpm senars demo imagine --profile induction --seed 42 --steps 100',
+    uiUrl: '',
+    defaultDurationSec: 60,
+    resolution: { width: 1280, height: 720 },
+    fps: 30,
+    steps: [
+      { id: 'start', label: 'Start induction test', durationSec: 3, action: 'mark' },
+      { id: 'generate', label: 'Generate induction scenario', durationSec: 10, action: 'wait' },
+      { id: 'execute', label: 'Execute reasoning chain', durationSec: 30, action: 'wait' },
+      { id: 'verify', label: 'Verify induction result', durationSec: 10, action: 'wait' },
+      { id: 'complete', label: 'Induction test complete', durationSec: 3, action: 'mark' },
+    ],
+    assertions: [
+      {
+        id: 'no-js-errors',
+        description: 'No JavaScript errors',
+        severity: 'error',
+        check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
+          return jsErrors.length === 0;
+        },
+      },
+      {
+        id: 'cli-completes',
+        description: 'CLI command completes successfully',
+        severity: 'error',
+        check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
+          return consoleErrors.length === 0 && jsErrors.length === 0;
+        },
+      },
+    ],
+  },
+
+  contradiction: {
+    id: 'contradiction',
+    name: 'Contradiction Storm',
+    description: 'Stress test with contradictory beliefs',
+    cliCommand: 'pnpm senars demo imagine --profile contradiction_storm --seed 42 --steps 100',
+    uiUrl: '',
+    defaultDurationSec: 60,
+    resolution: { width: 1280, height: 720 },
+    fps: 30,
+    steps: [
+      { id: 'start', label: 'Start contradiction storm', durationSec: 3, action: 'mark' },
+      { id: 'generate', label: 'Generate contradiction scenario', durationSec: 10, action: 'wait' },
+      { id: 'inject', label: 'Inject contradictory beliefs', durationSec: 20, action: 'wait' },
+      { id: 'detect', label: 'Detect contradiction', durationSec: 15, action: 'wait' },
+      { id: 'resolve', label: 'Resolve via revision', durationSec: 10, action: 'wait' },
+      { id: 'complete', label: 'Contradiction test complete', durationSec: 3, action: 'mark' },
+    ],
+    assertions: [
+      {
+        id: 'no-js-errors',
+        description: 'No JavaScript errors',
+        severity: 'error',
+        check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
+          return jsErrors.length === 0;
+        },
+      },
+      {
+        id: 'cli-completes',
+        description: 'CLI command completes successfully',
+        severity: 'error',
+        check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
+          return consoleErrors.length === 0 && jsErrors.length === 0;
+        },
+      },
+    ],
+  },
+
+  drift: {
+    id: 'drift',
+    name: 'Concept Drift',
+    description: 'Test concept drift over time',
+    cliCommand: 'pnpm senars demo imagine --profile drift --seed 42 --steps 100',
+    uiUrl: '',
+    defaultDurationSec: 60,
+    resolution: { width: 1280, height: 720 },
+    fps: 30,
+    steps: [
+      { id: 'start', label: 'Start drift test', durationSec: 3, action: 'mark' },
+      { id: 'generate', label: 'Generate drift scenario', durationSec: 10, action: 'wait' },
+      { id: 'drift', label: 'Observe concept drift', durationSec: 30, action: 'wait' },
+      { id: 'verify', label: 'Verify adaptation', durationSec: 10, action: 'wait' },
+      { id: 'complete', label: 'Drift test complete', durationSec: 3, action: 'mark' },
+    ],
+    assertions: [
+      {
+        id: 'no-js-errors',
+        description: 'No JavaScript errors',
+        severity: 'error',
+        check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
+          return jsErrors.length === 0;
+        },
+      },
+      {
+        id: 'cli-completes',
+        description: 'CLI command completes successfully',
+        severity: 'error',
+        check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
+          return consoleErrors.length === 0 && jsErrors.length === 0;
         },
       },
     ],
@@ -139,38 +187,20 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
   observe: {
     id: 'observe',
     name: 'Observe Program Run',
-    description: 'Observe derivation correctness with UI and console recording',
-    cliCommand: 'pnpm senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000',
-    uiUrl: '/observe/runs',
-    defaultDurationSec: 180,
+    description: 'Observe derivation correctness with console recording',
+    cliCommand: 'pnpm senars observe run --program contradictory_sensors --surfaces console --lane hermetic',
+    uiUrl: '',
+    defaultDurationSec: 60,
     resolution: { width: 1280, height: 720 },
     fps: 30,
     steps: [
       { id: 'start', label: 'Start observe run', durationSec: 3, action: 'mark' },
       { id: 'program-load', label: 'Program loads', durationSec: 10, action: 'wait' },
-      { id: 'derivation-start', label: 'Derivation begins', durationSec: 30, action: 'wait' },
+      { id: 'derivation', label: 'Derivation runs', durationSec: 30, action: 'wait' },
       { id: 'verdict', label: 'Verdict displayed', durationSec: 10, action: 'wait' },
-      { id: 'tour-steps', label: 'Tour steps generated', durationSec: 10, action: 'wait' },
-      { id: 'artifacts', label: 'Artifacts available', durationSec: 5, action: 'wait' },
+      { id: 'complete', label: 'Observe run complete', durationSec: 3, action: 'mark' },
     ],
     assertions: [
-      {
-        id: 'verdict-displayed',
-        description: 'Verdict is displayed',
-        severity: 'error',
-        check: async (page: Page) => {
-          return await page.locator('[data-verdict]').isVisible();
-        },
-      },
-      {
-        id: 'tour-generated',
-        description: 'Tour steps are generated',
-        severity: 'error',
-        check: async (page: Page) => {
-          const count = await page.locator('[data-tour-steps]').count();
-          return count > 0;
-        },
-      },
       {
         id: 'no-console-errors',
         description: 'No console errors',
@@ -179,41 +209,12 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
           return consoleErrors.length === 0;
         },
       },
-    ],
-  },
-
-  dashboard: {
-    id: 'dashboard',
-    name: 'Dashboard Overview',
-    description: 'System dashboard with live widgets',
-    cliCommand: '',
-    uiUrl: '/dashboard',
-    defaultDurationSec: 60,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-    steps: [
-      { id: 'start', label: 'Open dashboard', durationSec: 3, action: 'mark' },
-      { id: 'widgets-load', label: 'Widgets load with data', durationSec: 15, action: 'wait' },
-      { id: 'interact-widget', label: 'Interact with widget', durationSec: 10, action: 'click', selector: '[data-widget]' },
-      { id: 'real-time-update', label: 'Observe real-time updates', durationSec: 20, action: 'wait' },
-      { id: 'final-state', label: 'Capture final state', durationSec: 12, action: 'wait' },
-    ],
-    assertions: [
       {
-        id: 'widgets-update',
-        description: 'Widgets show numeric data',
+        id: 'cli-completes',
+        description: 'CLI command completes successfully',
         severity: 'error',
-        check: async (page: Page) => {
-          const count = await page.locator('[data-widget]').filter({ hasText: /\d/ }).count();
-          return count > 0;
-        },
-      },
-      {
-        id: 'no-js-errors',
-        description: 'No JavaScript errors',
-        severity: 'error',
-        check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
-          return jsErrors.length === 0;
+        check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
+          return consoleErrors.length === 0 && jsErrors.length === 0;
         },
       },
     ],

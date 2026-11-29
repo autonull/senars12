@@ -94,7 +94,7 @@ async function main(): Promise<void> {
 
   const baseline = str('--baseline');
   const current = str('--current');
-  const tours = (str('--tours') ?? 'arcade,repl,observe,dashboard').split(',');
+  const tours = (str('--tours') ?? 'imagine,induction,contradiction,drift,observe').split(',');
   const recordNew = has('--record-new');
   const recordBaseline = has('--record-baseline');
   const compare = has('--compare') || has('--compare-new');
