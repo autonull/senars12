@@ -1,5 +1,5 @@
 /** The one edge identity between two term keys. */
-const edgeKey = (source: string, target: string): string => `${source}->${target}`;
+export const edgeKey = (source: string, target: string): string => `${source}->${target}`;
 
 /**
  * Composite keys: the join and the split, so a key that is written in two places

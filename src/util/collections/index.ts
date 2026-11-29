@@ -83,6 +83,7 @@ export {
   selectTopN,
   selectByPriority,
   keyedRank,
+  edgeKey,
 } from './iteration';
 
 // Statistics

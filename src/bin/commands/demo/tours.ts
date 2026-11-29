@@ -189,7 +189,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
     name: 'Observe Program Run',
     description: 'Observe derivation correctness with console recording',
     cliCommand: 'pnpm senars observe run --program contradictory_sensors --surfaces console --lane hermetic',
-    uiUrl: '',
+    uiUrl: '/',
     defaultDurationSec: 60,
     resolution: { width: 1280, height: 720 },
     fps: 30,

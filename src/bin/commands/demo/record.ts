@@ -139,34 +139,40 @@ async function recordSingleTour(
     }
   }
 
-  // Record UI (video + trace)
+  // Record UI (video + trace) - only for tours with uiUrl or auto-start capability
   let uiResult: TourExecutionResult | null = null;
-  const controllerOptions: TourControllerOptions = {
-    headless: options.headless ?? true,
-    viewport: resolution,
-    recordVideo: options.noVideo ? undefined : {
-      dir: outputDir,
-      size: resolution,
-    },
-    recordTrace: options.noTrace ? undefined : {
-      path: getTracePath(outputDir),
-      screenshots: true,
-      snapshots: true,
-    },
-    baseUrl: options.baseUrl,
-  };
+  const hasUIUrl = tour.uiUrl && tour.uiUrl.length > 0;
+  const shouldRecordUI = hasUIUrl && (!options.noVideo || !options.noTrace);
 
-  // Skip UI recording if both video and trace are disabled
-  if (!options.noVideo || !options.noTrace) {
+  if (shouldRecordUI) {
     console.log('Recording UI...');
+    const controllerOptions: TourControllerOptions = {
+      headless: options.headless ?? true,
+      viewport: resolution,
+      recordVideo: options.noVideo ? undefined : {
+        dir: outputDir,
+        size: resolution,
+      },
+      recordTrace: options.noTrace ? undefined : {
+        path: getTracePath(outputDir),
+        screenshots: true,
+        snapshots: true,
+      },
+      baseUrl: options.baseUrl,
+      // Auto-start UI server if no baseUrl provided and tour has uiUrl
+      autoStartUI: !options.baseUrl && hasUIUrl,
+      uiPort: 0, // Use random available port
+    };
     try {
       uiResult = await runTour(tour, controllerOptions);
       console.log(`UI recording done`);
     } catch (error) {
       console.error(`UI recording failed: ${error}`);
     }
-  } else {
+  } else if (hasUIUrl && (options.noVideo && options.noTrace)) {
     console.log('Skipping UI recording (--no-video --no-trace)');
+  } else {
+    console.log('Skipping UI recording (no uiUrl defined for this tour)');
   }
 
   // Generate manifest

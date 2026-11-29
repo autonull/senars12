@@ -13,6 +13,15 @@ export interface BrowserControllerOptions {
   recordVideo?: { dir: string; size: { width: number; height: number } };
   recordTrace?: { path: string; screenshots: boolean; snapshots: boolean };
   baseUrl?: string;
+  /** Auto-start UI server if baseUrl is 'auto' or not provided with UI recording enabled */
+  autoStartUI?: boolean;
+  /** Port for auto-started UI server (default: 0 for random available port) */
+  uiPort?: number;
+}
+
+export interface UIServerHandle {
+  address: () => { port: number };
+  close: () => Promise<void>;
 }
 
 export interface TourExecutionResult {
@@ -42,10 +51,16 @@ export class TourController {
   private startTime: number = 0;
   private videoPath?: string;
   private tracePath?: string;
+  private uiServerHandle: UIServerHandle | null = null;
 
   constructor(private options: BrowserControllerOptions = {}) {}
 
   async launch(): Promise<void> {
+    // Auto-start UI server if requested
+    if (this.options.autoStartUI && !this.options.baseUrl) {
+      await this.startUIServer();
+    }
+
     this.browser = await chromium.launch({
       headless: this.options.headless ?? true,
     });
@@ -78,6 +93,32 @@ export class TourController {
     });
 
     this.startTime = Date.now();
+  }
+
+  private async startUIServer(): Promise<void> {
+    try {
+      // Import from the UI package at workspace root
+      const { startUI } = await import('../../../../ui/src/server/index');
+      this.uiServerHandle = await startUI(undefined, { port: this.options.uiPort ?? 0 });
+      const port = this.uiServerHandle.address().port;
+      this.options.baseUrl = `http://localhost:${port}`;
+      console.log(`[TourController] Auto-started UI server at ${this.options.baseUrl}`);
+    } catch (error) {
+      console.error('[TourController] Failed to auto-start UI server:', error);
+      throw new Error(`UI server auto-start failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+
+  private async stopUIServer(): Promise<void> {
+    if (this.uiServerHandle) {
+      try {
+        await this.uiServerHandle.close();
+        console.log('[TourController] UI server stopped');
+      } catch (error) {
+        console.error('[TourController] Error stopping UI server:', error);
+      }
+      this.uiServerHandle = null;
+    }
   }
 
   async navigate(url: string): Promise<void> {
@@ -163,16 +204,32 @@ export class TourController {
       this.tracePath = this.options.recordTrace.path;
     }
 
-    // Get video path
+    let videoPath: string | undefined;
     if (this.options.recordVideo && this.page) {
       const video = this.page.video();
       if (video) {
-        this.videoPath = await video.path();
+        // Close page first to ensure video is saved
+        await this.page.close();
+        try {
+          videoPath = await video.path();
+          // Verify file exists
+          const fs = await import('node:fs');
+          if (!fs.existsSync(videoPath)) {
+            console.warn('[TourController] Video file not found at path:', videoPath);
+            videoPath = undefined;
+          }
+        } catch (error) {
+          console.warn('[TourController] Failed to get video path:', error);
+          videoPath = undefined;
+        }
       }
     }
 
     await this.context.close();
     await this.browser.close();
+
+    // Stop UI server if we started it
+    await this.stopUIServer();
 
     this.browser = null;
     this.context = null;
@@ -181,7 +238,7 @@ export class TourController {
     return {
       consoleErrors: this.consoleErrors,
       jsErrors: this.jsErrors,
-      videoPath: this.videoPath,
+      videoPath,
       tracePath: this.tracePath,
       assertionResults: {},
       marks: this.marks,
