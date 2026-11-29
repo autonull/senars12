@@ -35,6 +35,28 @@ export interface TourDefinition {
 
 export type TourId = string;
 
+export type VideoMode = 'on' | 'off' | 'retain-on-failure';
+export type VideoOnFailure = 'error' | 'warn' | 'ignore';
+export type VideoStatus = 'recorded' | 'failed' | 'skipped' | 'unsupported';
+
+export interface TourExecutionResult {
+  consoleErrors: string[];
+  jsErrors: string[];
+  videoPath?: string;
+  tracePath?: string;
+  assertionResults: Record<string, { pass: boolean; details: string }>;
+  marks: TourMark[];
+  videoStatus?: VideoStatus;
+}
+
+export interface TourMark {
+  id: string;
+  label: string;
+  timestamp: number;
+  castTime?: number;
+  videoTime?: number;
+}
+
 export interface Manifest {
   tourId: string;
   runId: string;
@@ -70,6 +92,8 @@ export interface Manifest {
     severity: string;
   }>;
   metrics?: Record<string, number>;
+  videoStatus?: VideoStatus;
+  videoMode?: VideoMode;
 }
 
 export interface DiffReport {

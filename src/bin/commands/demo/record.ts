@@ -7,7 +7,7 @@ import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
 import { recordCli, type CliRecordOptions, type CliRecordResult } from './cli-record';
-import { runTour, type TourExecutionResult, type TourControllerOptions } from './tour-controller';
+import { runTour, type TourExecutionResult, type TourControllerOptions, type VideoMode, type VideoOnFailure } from './tour-controller';
 import { TOUR_REGISTRY, getTour, getAllTourIds, type TourDefinition, type TourId } from './tours';
 import { writeFileSync, mkdirSync, existsSync, readFileSync, copyFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -32,6 +32,10 @@ export interface RecordOptions {
   baseUrl?: string;
   metrics?: boolean;
   metricsFilter?: string;
+  videoMode?: VideoMode;
+  videoOnFailure?: VideoOnFailure;
+  waitForCanvas?: boolean;
+  reuseExistingServer?: boolean;
 }
 
 async function getGitSha(): Promise<string> {
@@ -98,6 +102,10 @@ async function recordUi(
     baseUrl: options.baseUrl,
     autoStartUI: !options.baseUrl && hasUIUrl,
     uiPort: 0,
+    videoMode: options.videoMode,
+    videoOnFailure: options.videoOnFailure,
+    waitForCanvas: options.waitForCanvas,
+    reuseExistingServer: options.reuseExistingServer,
   };
 
   try {
@@ -120,6 +128,18 @@ function buildManifest(
   gitSha: string,
   resolution: { width: number; height: number }
 ): Manifest {
+  const hasUIUrl = tour.uiUrl && tour.uiUrl.length > 0;
+  const shouldRecordUI = hasUIUrl && (!options.noVideo || !options.noTrace);
+  
+  let videoStatus: VideoStatus | undefined;
+  if (!shouldRecordUI) {
+    videoStatus = 'skipped';
+  } else if (!uiResult) {
+    videoStatus = 'failed';
+  } else {
+    videoStatus = uiResult.videoStatus;
+  }
+
   const manifest: Manifest = {
     tourId: tour.id,
     runId,
@@ -144,6 +164,8 @@ function buildManifest(
       action: s.action,
     })),
     assertions: [],
+    videoStatus,
+    videoMode: options.videoMode,
   };
 
   return manifest;
@@ -360,6 +382,11 @@ const sections: HelpSection[] = [
       '--base-url <url>     Base URL for UI (e.g., http://localhost:3000)',
       '--metrics            Collect performance metrics',
       '--metrics-filter <csv>  Comma-separated metric keys to include',
+      '--headed             Run browser in headed mode (shows UI)',
+      '--video-mode <mode>  Video mode: on | off | retain-on-failure (default: on)',
+      '--video-on-failure <behavior>  On video failure: error | warn | ignore (default: warn)',
+      '--wait-for-canvas    Wait for WebGL canvas before recording (default: true)',
+      '--reuse-server       Reuse existing UI server on port 5173',
     ],
   },
   standardSections.examples([
@@ -367,6 +394,8 @@ const sections: HelpSection[] = [
     'senars demo record --tour all --baseline v1.0',
     'senars demo record --tour all --compare v1.0',
     'senars demo record --tour observe --final --output ./my-recordings',
+    'senars demo record --tour observe --headed --video-mode on',
+    'senars demo record --tour observe --video-on-failure error --wait-for-canvas',
   ]),
 ];
 
@@ -381,12 +410,16 @@ export const demoRecordModule: CommandModule = {
       outputDir: str('--output'),
       draft: has('--draft'),
       final: has('--final'),
-      headless: !has('--no-headless'),
+      headless: !has('--headed'),
       noVideo: has('--no-video'),
       noTrace: has('--no-trace'),
       baseUrl: str('--base-url'),
       metrics: has('--metrics'),
       metricsFilter: str('--metrics-filter'),
+      videoMode: (str('--video-mode') as VideoMode) ?? 'on',
+      videoOnFailure: (str('--video-on-failure') as VideoOnFailure) ?? 'warn',
+      waitForCanvas: !has('--no-wait-for-canvas'),
+      reuseExistingServer: has('--reuse-server'),
     };
 
     if (options.baseline) {

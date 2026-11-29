@@ -25,15 +25,15 @@
 
 **Solution:** Implement spacegraphjs7 patterns: webServer with reuse, Chrome GL flags, canvas-ready waits, explicit `--headed` mode.
 
-| Task | Description | Files | Effort | Acceptance |
-|------|-------------|-------|--------|------------|
-| **V1** | Add `--headed` / `--headless` CLI flags | `src/bin/commands/demo/record.ts` | S | `pnpm senars demo record --tour observe --headed` produces `ui.webm` |
-| **V2** | Add `video.mode` option: `'on' \| 'off' \| 'retain-on-failure'` | `tour-controller.ts`, `lib/types.ts` | S | Configurable per-tour |
-| **V3** | Headless video: launch Chromium with `--use-gl=angle --use-gl=swiftshader` | `tour-controller.ts` | S | Headless produces video or documents limitation |
-| **V4** | Auto-start UI server with port reuse (`reuseExistingServer`) | `tour-controller.ts` | M | Reuses existing server on 5173; starts if needed |
-| **V5** | Canvas-ready detection before recording | `tour-controller.ts` | M | Waits for WebGL canvas + graph init (spacegraphjs7 pattern) |
-| **V6** | Add `videoStatus` to manifest: `'recorded' \| 'failed' \| 'skipped' \| 'unsupported'` | `lib/types.ts`, `manifest.ts` | S | Manifest reflects video outcome |
-| **V7** | Add `video.onFailure` option: `'error' \| 'warn' \| 'ignore'` | `lib/types.ts`, `record.ts` | S | Configurable failure behavior |
+| Task | Description | Files | Effort | Acceptance | Status |
+|------|-------------|-------|--------|------------|--------|
+| **V1** | Add `--headed` / `--headless` CLI flags | `src/bin/commands/demo/record.ts` | S | `pnpm senars demo record --tour observe --headed` produces `ui.webm` | ✅ |
+| **V2** | Add `video.mode` option: `'on' \| 'off' \| 'retain-on-failure'` | `tour-controller.ts`, `lib/types.ts` | S | Configurable per-tour | ✅ |
+| **V3** | Headless video: launch Chromium with `--use-gl=angle --use-gl=swiftshader` | `tour-controller.ts` | S | Headless produces video or documents limitation | ✅ |
+| **V4** | Auto-start UI server with port reuse (`reuseExistingServer`) | `tour-controller.ts` | M | Reuses existing server on 5173; starts if needed | ✅ |
+| **V5** | Canvas-ready detection before recording | `tour-controller.ts` | M | Waits for WebGL canvas + graph init (spacegraphjs7 pattern) | ✅ |
+| **V6** | Add `videoStatus` to manifest: `'recorded' \| 'failed' \| 'skipped' \| 'unsupported'` | `lib/types.ts`, `manifest.ts` | S | Manifest reflects video outcome | ✅ |
+| **V7** | Add `video.onFailure` option: `'error' \| 'warn' \| 'ignore'` | `lib/types.ts`, `record.ts` | S | Configurable failure behavior | ✅ |
 
 **Dependencies:** V1 → V3, V4 → V5, V2/V6/V7 independent
 

@@ -6,7 +6,7 @@
  */
 
 import { chromium, type Browser, type BrowserContext, type Page, type ConsoleMessage } from 'playwright-core';
-import type { TourStep, TourAssertion, TourDefinition, TourExecutionResult, TourMark } from './lib/types';
+import type { TourStep, TourAssertion, TourDefinition, TourExecutionResult, TourMark, VideoMode, VideoOnFailure } from './lib/types';
 
 export interface BrowserControllerOptions {
   headless?: boolean;
@@ -18,6 +18,14 @@ export interface BrowserControllerOptions {
   autoStartUI?: boolean;
   /** Port for auto-started UI server (default: 0 for random available port) */
   uiPort?: number;
+  /** Reuse existing UI server if running on the port (spacegraphjs7 pattern) */
+  reuseExistingServer?: boolean;
+  /** Video recording mode */
+  videoMode?: VideoMode;
+  /** Behavior on video recording failure */
+  videoOnFailure?: VideoOnFailure;
+  /** Wait for canvas/WebGL to be ready before recording */
+  waitForCanvas?: boolean;
 }
 
 export interface UIServerHandle {
@@ -45,8 +53,17 @@ export class TourController {
       await this.startUIServer();
     }
 
+    const isHeadless = this.options.headless ?? true;
+    const launchArgs: string[] = [];
+
+    // Add GL flags for headless video recording (spacegraphjs7 pattern)
+    if (isHeadless) {
+      launchArgs.push('--use-gl=angle', '--use-gl=swiftshader', '--disable-gpu-sandbox');
+    }
+
     this.browser = await chromium.launch({
-      headless: this.options.headless ?? true,
+      headless: isHeadless,
+      args: launchArgs.length > 0 ? launchArgs : undefined,
     });
 
     this.context = await this.browser.newContext({
@@ -64,6 +81,11 @@ export class TourController {
 
     this.page = await this.context.newPage();
 
+    // Wait for canvas/WebGL to be ready before recording (spacegraphjs7 pattern)
+    if (this.options.waitForCanvas && this.page) {
+      await this.waitForCanvasReady();
+    }
+
     // Capture console errors
     this.page.on('console', (msg: ConsoleMessage) => {
       if (msg.type() === 'error') {
@@ -79,7 +101,36 @@ export class TourController {
     this.startTime = Date.now();
   }
 
+  private async waitForCanvasReady(): Promise<void> {
+    if (!this.page) return;
+
+    try {
+      // Wait for WebGL canvas to be present and have a valid context
+      await this.page.waitForFunction(() => {
+        const canvas = document.querySelector('canvas');
+        if (!canvas) return false;
+        const gl = canvas.getContext('webgl') || canvas.getContext('webgl2');
+        return gl !== null;
+      }, { timeout: 30000 });
+      console.log('[TourController] Canvas/WebGL ready');
+    } catch (error) {
+      console.warn('[TourController] Canvas ready wait timed out:', error instanceof Error ? error.message : String(error));
+    }
+  }
+
   private async startUIServer(): Promise<void> {
+    const targetPort = this.options.uiPort ?? 5173;
+
+    // Check if server is already running on the target port (reuseExistingServer pattern)
+    if (this.options.reuseExistingServer) {
+      const isPortInUse = await this.checkPortInUse(targetPort);
+      if (isPortInUse) {
+        this.options.baseUrl = `http://localhost:${targetPort}`;
+        console.log(`[TourController] Reusing existing UI server at ${this.options.baseUrl}`);
+        return;
+      }
+    }
+
     try {
       // Import from the UI package at workspace root
       const { startUI } = await import('../../../../ui/src/server/index');
@@ -91,6 +142,18 @@ export class TourController {
       console.error('[TourController] Failed to auto-start UI server:', error);
       throw new Error(`UI server auto-start failed: ${error instanceof Error ? error.message : String(error)}`);
     }
+  }
+
+  private async checkPortInUse(port: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      const net = require('node:net');
+      const tester = net.createServer()
+        .once('error', () => resolve(true))
+        .once('listening', () => {
+          tester.once('close', () => resolve(false)).close();
+        })
+        .listen(port);
+    });
   }
 
   private async stopUIServer(): Promise<void> {
@@ -177,11 +240,17 @@ export class TourController {
     return results;
   }
 
-  private async saveVideo(): Promise<string | undefined> {
-    if (!this.options.recordVideo || !this.page) return undefined;
+  private async saveVideo(): Promise<{ path: string | undefined; status: VideoStatus }> {
+    const videoMode = this.options.videoMode ?? 'on';
+
+    if (videoMode === 'off' || !this.options.recordVideo || !this.page) {
+      return { path: undefined, status: 'skipped' };
+    }
 
     const video = this.page.video();
-    if (!video) return undefined;
+    if (!video) {
+      return { path: undefined, status: 'unsupported' };
+    }
 
     console.log('[TourController] Video object exists, attempting to save...');
     try {
@@ -194,34 +263,66 @@ export class TourController {
       const fs = await import('node:fs');
       if (!fs.existsSync(videoPath)) {
         console.warn('[TourController] Video file not found at path:', videoPath);
-        return undefined;
+        return { path: undefined, status: 'failed' };
       }
       console.log('[TourController] Video file found, size:', fs.statSync(videoPath).size);
-      return videoPath;
+      return { path: videoPath, status: 'recorded' };
     } catch (error) {
-      console.warn('[TourController] Failed to get video path (known headless limitation):', error instanceof Error ? error.message : String(error));
-      return undefined;
+      const errorMsg = error instanceof Error ? error.message : String(error);
+      console.warn('[TourController] Failed to get video path (known headless limitation):', errorMsg);
+
+      // Handle videoOnFailure option
+      const onFailure = this.options.videoOnFailure ?? 'warn';
+      if (onFailure === 'error') {
+        throw new Error(`Video recording failed: ${errorMsg}`);
+      } else if (onFailure === 'warn') {
+        console.warn('[TourController] Video recording failed, continuing without video');
+      }
+      // 'ignore' silently continues
+
+      return { path: undefined, status: 'failed' };
     }
   }
 
-  async stop(): Promise<TourExecutionResult> {
+  async stop(): Promise<TourExecutionResult & { videoStatus: VideoStatus }> {
     if (!this.context || !this.browser) {
-      throw new Error('Browser not launched');
+      return {
+        consoleErrors: this.consoleErrors,
+        jsErrors: this.jsErrors,
+        videoPath: undefined,
+        tracePath: this.tracePath,
+        assertionResults: {},
+        marks: this.marks,
+        videoStatus: 'unsupported' as VideoStatus,
+      };
     }
+
+    let videoResult = { path: undefined, status: 'unsupported' as VideoStatus };
 
     // Stop tracing
     if (this.options.recordTrace && this.options.recordTrace.path) {
-      await this.context.tracing.stop({ path: this.options.recordTrace.path });
-      this.tracePath = this.options.recordTrace.path;
+      try {
+        await this.context.tracing.stop({ path: this.options.recordTrace.path });
+        this.tracePath = this.options.recordTrace.path;
+      } catch (error) {
+        console.warn('[TourController] Failed to stop tracing:', error instanceof Error ? error.message : String(error));
+      }
     }
 
     // Save video before closing
-    this.videoPath = await this.saveVideo();
+    videoResult = await this.saveVideo();
+    this.videoPath = videoResult.path;
 
     // Close resources
-    await this.context.close();
-    await this.browser.close();
-    await this.stopUIServer();
+    try {
+      await this.context.close();
+    } catch {}
+    try {
+      await this.browser.close();
+    } catch {}
+    try {
+      await this.stopUIServer();
+    } catch {}
 
     this.browser = null;
     this.context = null;
