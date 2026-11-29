@@ -28,10 +28,12 @@ interface CycleConfig {
 async function runSelfImprove(cycles: number): Promise<void> {
   console.log(`\n🔄 Running self-improvement for ${cycles} cycles...`);
 
-  const cmd = 'pnpm';
-  const args = ['self-improve-demo'];
+  // Run self-improve-demo directly with tsx to avoid nested pnpm issues
+  const tsxPath = join(ROOT, 'node_modules', '.bin', 'tsx');
+  const cmd = tsxPath;
+  const args = ['--tsconfig', 'tsconfig.root.json', 'scripts/self-improve-demo.ts'];
 
-  const result = await runCommand(cmd, args, { cwd: ROOT });
+  const result = await runCommand(cmd, args, { cwd: ROOT, timeout: 600000 });
 
   if (result.code !== 0) {
     console.error(`Self-improvement failed: ${result.stderr}`);

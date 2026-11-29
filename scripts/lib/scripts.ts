@@ -42,25 +42,37 @@ export async function runCommand(
   options: { cwd?: string; env?: Record<string, string>; timeout?: number } = {}
 ): Promise<RunCommandResult> {
   const root = options.cwd ?? process.cwd();
-  const { execFileSync } = await import('node:child_process');
+  const { spawn } = await import('node:child_process');
 
-  try {
-    const stdout = execFileSync(cmd, args, {
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, {
       cwd: root,
       env: { ...process.env, ...options.env, NODE_NO_WARNINGS: '1' },
-      encoding: 'utf-8',
-      timeout: options.timeout ?? 120000,
-      maxBuffer: 10 * 1024 * 1024,
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
-    return { stdout, stderr: '', code: 0 };
-  } catch (error: any) {
-    return {
-      stdout: error.stdout ?? '',
-      stderr: error.stderr ?? error.message ?? String(error),
-      code: error.status ?? error.code ?? 1,
-      error: error.message,
-    };
-  }
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout?.on('data', (data) => { stdout += data.toString(); });
+    child.stderr?.on('data', (data) => { stderr += data.toString(); });
+
+    const timeout = options.timeout ?? 300000;
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve({ stdout, stderr: stderr + '\nTimeout after ' + timeout + 'ms', code: 124, error: 'Timeout' });
+    }, timeout);
+
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, code: code ?? 0 });
+    });
+
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, code: 1, error: err.message });
+    });
+  });
 }
 
 export function sleep(ms: number): Promise<void> {
