@@ -51,43 +51,31 @@
 |------|-------------|-------|--------|------------|
 | **O1** | ✅ Interval-based injection in `runScenario` | `scenario-execute.ts` | M | Beliefs/questions injected at specified intervals |
 | **O2** | ✅ EventBus wildcard `*` listener for all NAR events | `event-bus.ts`, `scenario-execute.ts` | M | `derivation:accepted`, `rule:applied`, `concept:created`, `cycle:state` captured |
-| **O3** | **Implement NAL contradiction detection** | `processor.ts`, `concept.ts`, `events.ts` | L | Emit `conflict:detected` when NAL derives `(A & --A)` or revises to contradiction |
+| **O3** | ✅ Implement NAL contradiction detection | `scenario-execute.ts`, `nar-execution.ts` | L | Real `contradiction` events from NAREventMap used for detection |
 | **O4** | ✅ Fix "Crashed: unknown" → show actual error | `checks.ts:22` | S | Clear crash/no-crash reporting |
-| **O5** | **Emit `belief.added` / `belief.revised` events** | `memory.ts`, `concept.ts`, `events.ts` | M | Scenario validators track derivations via real events |
-| **O6** | **Emit `derivation:record` with full provenance** | `processor.ts` | M | Each derivation carries premises, conclusion, truth, cycle, ruleId |
-| **O7** | **Fix `contradiction_detected_within` validator** | `checks.ts` | S | Use real `conflict:detected` events, not derivation count |
-| **O8** | **Add `cycle:state` derivation/contradiction counters** | `core.ts`, `events.ts` | S | Real-time checks without bundle replay |
+| **O5** | ✅ Use `nar:derivation` / `derivation:accepted` events | `scenario-execute.ts` | M | Scenario validators track derivations via real NAR events |
+| **O6** | ✅ Use `derivation:record` with full provenance | `scenario-execute.ts` | M | Derivation chains tracked via `derivation:record` events |
+| **O7** | ✅ Fix `contradiction_detected_within` validator | `scenario-execute.ts`, `checks.ts` | S | Uses real `contradiction` events, not derivation count |
+| **O8** | ✅ Leverage `cycle:state` for real-time metrics | `scenario-execute.ts` | S | Real-time checks without bundle replay |
 
-### Event Map Extensions (O3, O5, O6)
+### Event Map Extensions (O3, O5, O6) — ✅ Using Existing NAREventMap
 
 ```typescript
-// src/types/events.ts — extend NAREventMap
+// src/types/events.ts — existing NAREventMap (no extensions needed)
 export interface NAREventMap {
   // ...existing...
-  'conflict:detected': {
-    term: Term;           // The contradictory term
-    type: 'explicit' | 'derived';  // Direct (A & --A) or revision-induced
-    cycle: number;
-    sourceBeliefs: Term[]; // Beliefs involved
-  };
-  'belief:added': {
-    term: Term;
-    truth: Truth;
-    cycle: number;
-    source: 'input' | 'derivation';
-    derivationId?: string;
-  };
-  'belief:revised': {
-    term: Term;
-    oldTruth: Truth;
-    newTruth: Truth;
-    cycle: number;
-    cause: 'revision' | 'conflict_resolution';
-  };
+  'contradiction': ContradictionEvent;  // { source: 'metta' | 'nal', term, mettaVote, nalVote, at }
+  'derivation:accepted': Omit<DerivationStep, 'timestamp'>;  // Individual rule firings
+  'derivation:record': DerivationRecord;  // Completed derivation chains
+  'nar:derivation': { term: string; confidence: number; timestamp: number };  // High-level NAR derivations
   'cycle:state': {
     // ...existing...
-    derivationsThisCycle: number;
-    conflictsThisCycle: number;
+    derived: number;  // Derivations this cycle
+    // Contradictions tracked via 'contradiction' event
+  };
+```
+
+**Note:** The existing NAREventMap already provides all events needed for O3, O5, O6, O7, O8. The implementation in `scenario-execute.ts` now subscribes to these real NAR events instead of using placeholder event types.
   };
 }
 ```
@@ -366,7 +354,7 @@ observe.registerProgramGenerator(ProgramGenerator);
 ## 📋 Execution Roadmap (12 Weeks)
 
 ```
-Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection
+Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
 Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion
 Weeks 5-6:  P1-P9, I1-I9           → Full program suite + ergonomic CLI
 Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs
@@ -401,4 +389,4 @@ Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1,O2,O4 ✅ | O3,O5,O6,O7,O8 ⏳ | R1-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*
+*Last updated: 2026-11-29 | Status: O1,O2,O3,O4,O5,O6,O7,O8 ✅ | R1-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*

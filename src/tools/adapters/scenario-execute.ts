@@ -8,6 +8,7 @@ import { NLUnderstandingService } from '../../nl/understanding';
 import type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
 export type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
 import type { TermTruth } from '../../types/truth';
+import type { NAREventMap, ContradictionEvent } from '../../types/events';
 
 // --- generate_scenarios ---
 
@@ -308,32 +309,77 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
   let contradictionsDetected = 0;
   const derivedBeliefs: string[] = [];
 
-  const eventHandler = (wrapped: any) => {
-    const eventType = wrapped?.event;
-    const payload = wrapped?.payload;
+  const eventHandler = (eventType: string, payload: any) => {
     cognitiveEvents++;
-    
-    // Track NAR derivation events (actual event types from NAREventMap)
-    if (eventType === 'derivation:accepted' || eventType === 'derivation:record' || eventType === 'nar:derivation') {
-      contradictionsDetected++; // For now, count all derivations; real contradiction detection comes later
-      if (payload?.conclusion) {
-        derivedBeliefs.push(payload.conclusion.toString());
-      } else if (payload?.term) {
-        derivedBeliefs.push(payload.term.toString());
+
+    // Track contradiction events (real NAL contradiction detection)
+    if (eventType === 'contradiction') {
+      const contradiction = payload as ContradictionEvent;
+      contradictionsDetected++;
+      if (contradiction.term) {
+        derivedBeliefs.push(contradiction.term.toString());
       }
     }
+
+    // Track derivation:accepted events (individual rule firings)
+    if (eventType === 'derivation:accepted') {
+      const derivation = payload as NAREventMap['derivation:accepted'];
+      if (derivation.conclusion) {
+        derivedBeliefs.push(derivation.conclusion.toString());
+      }
+    }
+
+    // Track derivation:record events (completed derivation chains)
+    if (eventType === 'derivation:record') {
+      const record = payload as NAREventMap['derivation:record'];
+      if (record.steps) {
+        for (const step of record.steps) {
+          if (step.conclusion) {
+            derivedBeliefs.push(step.conclusion.toString());
+          }
+        }
+      }
+    }
+
+    // Track nar:derivation events (high-level NAR derivations)
+    if (eventType === 'nar:derivation') {
+      const derivation = payload as NAREventMap['nar:derivation'];
+      if (derivation.term) {
+        derivedBeliefs.push(derivation.term);
+      }
+    }
+
     // Track rule applications
     if (eventType === 'rule:applied' && payload?.conclusion) {
       derivedBeliefs.push(payload.conclusion.toString());
     }
-    // Track concept creation (often indicates new derived concepts)
+
+    // Track concept creation
     if (eventType === 'concept:created' && payload?.term) {
       derivedBeliefs.push(payload.term.toString());
     }
   };
 
   if (nar.getSystemEventBus) {
-    nar.getSystemEventBus().on('*', eventHandler);
+    const bus = nar.getSystemEventBus();
+    // Subscribe to specific NAR event types for better performance and type safety
+    const handlers = {
+      contradiction: (payload: any) => eventHandler('contradiction', payload),
+      'derivation:accepted': (payload: any) => eventHandler('derivation:accepted', payload),
+      'derivation:record': (payload: any) => eventHandler('derivation:record', payload),
+      'nar:derivation': (payload: any) => eventHandler('nar:derivation', payload),
+      'rule:applied': (payload: any) => eventHandler('rule:applied', payload),
+      'concept:created': (payload: any) => eventHandler('concept:created', payload),
+    };
+    bus.on('contradiction', handlers.contradiction);
+    bus.on('derivation:accepted', handlers['derivation:accepted']);
+    bus.on('derivation:record', handlers['derivation:record']);
+    bus.on('nar:derivation', handlers['nar:derivation']);
+    bus.on('rule:applied', handlers['rule:applied']);
+    bus.on('concept:created', handlers['concept:created']);
+
+    // Store handlers for cleanup
+    (bus as any).__scenarioHandlers = handlers;
   }
 
   try {
@@ -425,7 +471,17 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
     };
   } finally {
     if (nar.getSystemEventBus) {
-      nar.getSystemEventBus().off('*', eventHandler);
+      const bus = nar.getSystemEventBus();
+      const handlers = (bus as any).__scenarioHandlers;
+      if (handlers) {
+        bus.off('contradiction', handlers.contradiction);
+        bus.off('derivation:accepted', handlers['derivation:accepted']);
+        bus.off('derivation:record', handlers['derivation:record']);
+        bus.off('nar:derivation', handlers['nar:derivation']);
+        bus.off('rule:applied', handlers['rule:applied']);
+        bus.off('concept:created', handlers['concept:created']);
+        delete (bus as any).__scenarioHandlers;
+      }
     }
   }
 }
