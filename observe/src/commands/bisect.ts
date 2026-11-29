@@ -4,9 +4,9 @@ import type { ScenarioProfile } from '../programs.js';
 import { fail } from './helpers.js';
 
 export async function cmdBisect(flags: Flags): Promise<number> {
-  const programId = flags.str('program', '');
-  const goodSha = flags.str('good', '');
-  const badSha = flags.str('bad', '');
+  const programId = flags.str('--program', '');
+  const goodSha = flags.str('--good', '');
+  const badSha = flags.str('--bad', '');
   if (!programId || !goodSha || !badSha) return fail('Error: --program, --good, --bad required');
 
   try {

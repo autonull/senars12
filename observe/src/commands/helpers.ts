@@ -22,9 +22,9 @@ export function requireBundle(runId: string, _flags: Flags): string {
 }
 
 export function applySurfaceOptions(program: any, flags: Flags): void {
-  program.observe.lane = flags.has('live') ? 'live' : 'hermetic';
-  program.observe.surfaces = (flags.str('surfaces', '') || flags.str('s', '') || 'console').split(',') as ('console' | 'ui')[];
-  if (flags.str('ui-url', '') || flags.str('u', '')) program.observe.uiUrl = flags.str('ui-url', '') || flags.str('u', '');
+  program.observe.lane = flags.has('--live') ? 'live' : 'hermetic';
+  program.observe.surfaces = (flags.str('--surfaces', '') || flags.str('-s', '') || 'console').split(',') as ('console' | 'ui')[];
+  if (flags.str('--ui-url', '') || flags.str('-u', '')) program.observe.uiUrl = flags.str('--ui-url', '') || flags.str('-u', '');
 }
 
 export async function publishRun(result: ObserveRunResult): Promise<void> {

@@ -7,8 +7,8 @@ import { join } from 'node:path';
 
 export async function cmdExport(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
-  const format = flags.str('format', '') || flags.str('f', '');
-  const output = flags.str('output', '') || flags.str('o', '');
+  const format = flags.str('--format', '') || flags.str('-f', '');
+  const output = flags.str('--output', '') || flags.str('-o', '');
   if (!runId || !format) return fail('Error: runId and --format required');
 
   try {

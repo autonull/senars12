@@ -4,7 +4,7 @@ import { observeRunBatch, renderBatchSummaryReport, type ObserveRunResult } from
 import { fail, applySurfaceOptions } from './helpers.js';
 
 export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> {
-  const programsStr = flags.str('programs', '') || flags.str('p', '');
+  const programsStr = flags.str('--programs', '') || flags.str('-p', '');
   if (!programsStr) return fail('Error: --programs required (comma-separated)');
 
   const programIds = programsStr.split(',').map((s: string) => s.trim()) as ScenarioProfile[];
@@ -23,7 +23,7 @@ export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<n
   console.log(`  Total Findings: ${batchResult.summary.totalFindings}`);
   console.log(`  Duration: ${(batchResult.summary.totalDurationMs / 1000).toFixed(1)}s`);
 
-  if (flags.has('json')) console.log('\n--- JSON Output ---\n' + JSON.stringify(batchResult, null, 2));
+  if (flags.has('--json')) console.log('\n--- JSON Output ---\n' + JSON.stringify(batchResult, null, 2));
   else console.log('\n--- Summary Report ---\n' + renderBatchSummaryReport(batchResult.summary, batchResult.results));
 
   return batchResult.summary.failed > 0 ? 1 : 0;

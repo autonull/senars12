@@ -5,7 +5,7 @@ import { Paths } from '../bundle.js';
 import { fail, applySurfaceOptions, publishRun } from './helpers.js';
 
 export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<number> {
-  const programId = flags.str('program', '') || flags.str('p', '');
+  const programId = flags.str('--program', '') || flags.str('-p', '');
   if (!programId) return fail('Error: --program required');
 
   const program = await getObserveProgram(programId as ScenarioProfile, `cli-${Date.now()}`);
@@ -20,7 +20,7 @@ export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<num
   console.log(`Verdict: ${result.verdict.overall.toUpperCase()}`);
   console.log(`Findings: ${result.verdict.findings.length}`);
 
-  if (flags.has('publish')) await publishRun(result);
+  if (flags.has('--publish')) await publishRun(result);
   return result.verdict.overall === 'pass' ? 0 : 1;
 }
 

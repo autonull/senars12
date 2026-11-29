@@ -368,8 +368,8 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 - [x] Bug fix verification via demo comparison: `pnpm demo:bugfix` (script created)
 
 ### Sprint 3 🔄 **REMAINING WORK**
-- [ ] Video recording in headless mode: `ui.webm` + `ui.mp4` (Playwright headless video saving limitation)
-- [ ] observe CLI command fix: "module.main is not a function" error
+- [ ] Video recording in headless mode: `ui.webm` + `ui.mp4` (Playwright headless video saving limitation — known limitation, trace recording works)
+- [x] observe CLI command fix: "module.main is not a function" error — FIXED (observe subcommands registered properly)
 
 ---
 
@@ -415,7 +415,6 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 | Issue | Impact | Workaround |
 |-------|--------|------------|
 | Playwright headless video not saved | No `ui.webm`/`ui.mp4` artifacts | Trace recording works (`trace.zip`); video works in headed mode |
-| observe CLI "module.main is not a function" | observe tour CLI fails | Tour still records UI; assertions marked FAIL |
 | Self-improve pnpm script runner | `pnpm demo:self-improve` subprocess issue | Run directly: `pnpm dlx tsx scripts/self-improve-with-demo.ts` |
 
 ---

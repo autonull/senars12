@@ -6,9 +6,9 @@ import { join } from 'node:path';
 
 export async function cmdReplay(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
-  const speed = flags.str('speed', '') || '1x';
-  const serve = flags.has('serve');
-  const port = parseInt(flags.str('port', '') || '8080', 10);
+  const speed = flags.str('--speed', '') || '1x';
+  const serve = flags.has('--serve');
+  const port = parseInt(flags.str('--port', '') || '8080', 10);
   if (!runId) return fail('Error: runId required');
 
   try {
