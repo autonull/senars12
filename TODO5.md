@@ -80,7 +80,7 @@
 | **O1** | Prometheus metrics endpoint (`GET /metrics`) | `src/metrics/prometheus.ts`, `src/nar/core.ts`, `ui/src/server/index.ts` | M | `/metrics` exposes cognitive state | ✅ |
 | **O2** | WebSocket cognitive stream (`WS /cognitive-stream`) | `ui/src/server/index.ts` | M | Real-time belief/goal/drive stream | ✅ |
 | **O3** | Grafana dashboard JSON | `grafana/senars-dashboard.json` | S | Importable dashboard | ✅ |
-| **O4** | Real-time UI integration | `@senars/ui` | L | Live cognitive visualization | ⏳ |
+| **O4** | Real-time UI integration | `ui/src/client/core/cognitive-stream.ts`, `ui/src/client/components/cognitive-monitor.ts` | L | Live cognitive visualization | ✅ (core infrastructure) |
 
 **Dependencies:** O1 → O2 → O4, O1 → O3
 

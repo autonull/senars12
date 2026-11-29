@@ -360,6 +360,17 @@ export { addAgentMessage, addUserMessage, applyServerMessage } from './store-bin
 
 export { connect, disconnect, send } from './ws-client';
 export {
+  connectCognitiveStream,
+  disconnectCognitiveStream,
+  reconnectCognitiveStream,
+  subscribeCognitiveStream,
+  getCognitiveStreamState,
+  $cognitiveStreamStatus,
+  $cognitiveStreamLastEvent,
+  $cognitiveStreamEventCount,
+  $cognitiveStreamEventsByType,
+} from './cognitive-stream';
+export {
   defineSurface,
   SurfaceComponent,
   type SurfaceDescriptor,
