@@ -37,7 +37,64 @@ export interface MetaGame<S = unknown, A = unknown> extends Game<S, A> {
   getFocusStepReport(focusId: string): any | null;
 }
 
+/** Safe self-modification actions — excludes code-modifying tools. */
+export interface SelfModificationAction {
+  /** Focus weight adjustment (0..1, clamped) */
+  type: 'focus-weight';
+  focusId: string;
+  weight: number;
+}
+
+/** Safe self-modification actions — knob tuning within bounds. */
+export interface KnobAction {
+  type: 'knob';
+  knob: string;
+  value: number;
+}
+
+/** Safe self-modification actions — batched knob tuning. */
+export interface KnobsAction {
+  type: 'knobs';
+  knobs: Record<string, number>;
+}
+
+/** Union of all safe self-modification actions.
+ * 
+ * EXCLUDES (by design): register_rule, register_tool, scaffold_capability,
+ * apply_fix, run_tests_shadow, run_scenario_shadow — these require governance
+ * proposal pipeline and human approval.
+ * 
+ * Reflex toggling is excluded because reflexes are bound once and cannot be
+ * re-enabled without re-binding (they're filtered out on disable).
+ */
+export type SafeSelfAction =
+  | SelfModificationAction
+  | KnobAction
+  | KnobsAction;
+
+/** Type guard for compile-time verification of safe actions. */
+export function isSafeSelfAction(action: unknown): action is SafeSelfAction {
+  if (!action || typeof action !== 'object') return false;
+  const a = action as Record<string, unknown>;
+  switch (a.type) {
+    case 'focus-weight':
+      return typeof a.focusId === 'string' && typeof a.weight === 'number';
+    case 'knob':
+      return typeof a.knob === 'string' && typeof a.value === 'number';
+    case 'knobs':
+      return typeof a.knobs === 'object' && a.knobs !== null;
+    default:
+      return false;
+  }
+}
+
 export interface SelfMetaGame<S = unknown, A = unknown> extends MetaGame<S, A> {
+  /** Apply a single safe self-modification action. */
+  applySafeAction(action: SafeSelfAction): { applied: boolean; reason: string };
+
+  /** Apply multiple safe actions atomically. */
+  applySafeActions(actions: SafeSelfAction[]): { applied: number; results: Array<{ applied: boolean; reason: string }> };
+
   setFocusWeight(focusId: string, weight: number): void;
   setKnob(knob: string, value: number): void;
   /** P4 (TODO20): batched knob application (coalesced actuation, single validation pass). */

@@ -1,9 +1,37 @@
 import { PriorityBag } from '@senars/bag';
 import { META_FOCUS_DEFAULTS } from '../constants';
 import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
+import type { SafeSelfAction } from '../game/Game';
 import { atom } from '../terms';
 import { Focus, type FocusOptions, type FocusStepReport } from './Focus';
 import { focusTask } from './task';
+import { SenarsError } from '../errors/senars-error';
+
+/** Unauthorized tool categories that MetaFocus must reject. */
+const UNAUTHORIZED_TOOL_CATEGORIES = [
+  'codemod',
+  'shadow',
+  'code-modification',
+  'file-system',
+  'process',
+  'network',
+] as const;
+
+/** Tool names that are explicitly forbidden for MetaFocus. */
+const FORBIDDEN_TOOL_NAMES = new Set([
+  'apply_fix',
+  'run_tests_shadow',
+  'run_scenario_shadow',
+  'scaffold_capability',
+  'register_rule',
+  'register_tool',
+]);
+
+/** Allowed tool names for MetaFocus (safe self-modification only). */
+const ALLOWED_TOOL_NAMES = new Set([
+  'tune_knob',
+  'switch_strategy',
+]);
 
 export interface MetaFocusOptions extends FocusOptions {
   selfMetaGame: SelfMetaGameImpl;
@@ -60,6 +88,42 @@ export class MetaFocus extends Focus {
   /** Governance human-review queue depth (TODO17b D20 follow-up). */
   getGovernanceQueues(): { validation: number; approval: number } {
     return this.selfMetaGame.getGovernanceQueues();
+  }
+
+  /**
+   * Runtime guard: reject any attempt to execute unauthorized tools.
+   * Only safe self-modification tools (tune_knob, switch_strategy) are allowed.
+   */
+  assertToolAllowed(toolName: string): void {
+    if (FORBIDDEN_TOOL_NAMES.has(toolName)) {
+      throw new SenarsError(
+        `MetaFocus: tool '${toolName}' is forbidden (requires governance proposal)`,
+        'GATE_DENIED',
+        { toolName, allowed: Array.from(ALLOWED_TOOL_NAMES) }
+      );
+    }
+    if (!ALLOWED_TOOL_NAMES.has(toolName)) {
+      // Unknown tool - deny by default
+      throw new SenarsError(
+        `MetaFocus: tool '${toolName}' is not in allowlist`,
+        'GATE_DENIED',
+        { toolName, allowed: Array.from(ALLOWED_TOOL_NAMES) }
+      );
+    }
+  }
+
+  /** Execute a safe self-modification action through the SelfMetaGame. */
+  async executeSafeAction(action: {
+    type: 'focus-weight' | 'knob' | 'knobs';
+    focusId?: string;
+    weight?: number;
+    knob?: string;
+    value?: number;
+    knobs?: Record<string, number>;
+  }): Promise<{ applied: boolean; reason: string }> {
+    // TypeScript union narrowing requires explicit check; we trust the caller
+    // since this is internal and only called with validated actions.
+    return this.selfMetaGame.applySafeAction(action as SafeSelfAction);
   }
 }
 

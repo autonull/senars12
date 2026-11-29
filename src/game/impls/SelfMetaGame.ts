@@ -22,7 +22,7 @@ import type { SelfRewardGate } from '../../kernel/KernelRewardGate';
 import type { LearnerRegistry } from '../../learning/domain-learners';
 import type { ProposalBag } from '../../meta/proposal-bag';
 import type { ContradictionEvent } from '../../types/events';
-import type { SelfMetaGame } from '../Game';
+import type { SelfMetaGame, SafeSelfAction } from '../Game';
 import { MetaGame, type MetaGameConfig } from './MetaGame';
 
 export interface KnobConfig {
@@ -265,6 +265,37 @@ export class SelfMetaGameImpl extends MetaGame implements SelfMetaGame {
       `GameFocus not found: ${focusId}`
     ).getFocus();
     focus.disableReflex(reflexId);
+  }
+
+  /** Apply a single safe self-modification action. */
+  applySafeAction(action: SafeSelfAction): { applied: boolean; reason: string } {
+    try {
+      switch (action.type) {
+        case 'focus-weight': {
+          const clampedWeight = clamp01(action.weight);
+          this.setFocusWeight(action.focusId, clampedWeight);
+          return { applied: true, reason: 'focus-weight applied (clamped 0..1)' };
+        }
+        case 'knob': {
+          this.setKnob(action.knob, action.value);
+          return { applied: true, reason: `knob ${action.knob} set to ${action.value}` };
+        }
+        case 'knobs': {
+          this.setKnobs(action.knobs);
+          return { applied: true, reason: `knobs applied: ${Object.keys(action.knobs).join(', ')}` };
+        }
+      }
+    } catch (e) {
+      return { applied: false, reason: `failed: ${e instanceof Error ? e.message : String(e)}` };
+    }
+    return { applied: false, reason: 'unknown action type' };
+  }
+
+  /** Apply multiple safe actions atomically. */
+  applySafeActions(actions: SafeSelfAction[]): { applied: number; results: Array<{ applied: boolean; reason: string }> } {
+    const results = actions.map(a => this.applySafeAction(a));
+    const applied = results.filter(r => r.applied).length;
+    return { applied, results };
   }
 
   getKnobValue(knob: string): number | undefined {

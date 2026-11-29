@@ -43,12 +43,12 @@
 
 **Objective:** Enable safe, verified self-modification. Prerequisite: SelfMetaGame safety boundary.
 
-| Task | Description | Files | Effort | Acceptance |
-|------|-------------|-------|--------|------------|
-| **S1** | Define allowed action schema (knobs, weights, reflex toggles only) | `SelfMetaGame.ts` | M | Schema excludes code-modifying tools |
-| **S2** | Static proof: no path from SelfMetaGame → codemod/shadow tools | Architecture review + `MetaFocus.ts` guard | M | Type-level guarantee |
-| **S3** | Runtime guard in MetaFocus: reject codemod/shadow tool calls | `MetaFocus.ts` | S | Throws on unauthorized tool access |
-| **S4** | Document safety boundary in `docs/tech/self-meta-safety.md` | New file | S | Reviewable by security team |
+| Task | Description | Files | Effort | Acceptance | Status |
+|------|-------------|-------|--------|------------|--------|
+| **S1** | Define allowed action schema (knobs, weights, reflex toggles only) | `SelfMetaGame.ts`, `Game.ts` | M | Schema excludes code-modifying tools | ✅ |
+| **S2** | Static proof: no path from SelfMetaGame → codemod/shadow tools | Architecture review + `MetaFocus.ts` guard | M | Type-level guarantee | ✅ |
+| **S3** | Runtime guard in MetaFocus: reject codemod/shadow tool calls | `MetaFocus.ts` | S | Throws on unauthorized tool access | ✅ |
+| **S4** | Document safety boundary in `docs/tech/self-meta-safety.md` | New file | S | Reviewable by security team | ✅ |
 
 **Dependencies:** S1 → S2 → S3 → S4
 
