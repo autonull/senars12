@@ -32,90 +32,8 @@ const createMockPage = (overrides: Partial<{
 describe('Assertion Evaluation', () => {
   const mockPage = createMockPage();
 
-  describe('arcade assertions', () => {
-    const tour = TOUR_REGISTRY.arcade;
-
-    it('leaderboard-all-arms should pass when 3+ rows', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'leaderboard-all-arms');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('leaderboard-all-arms should fail when < 3 rows', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'leaderboard-all-arms');
-      const page = createMockPage({
-        locator: () => ({ count: vi.fn().mockResolvedValue(2) }),
-      });
-
-      const result = await assertion!.check(page as any, [], []);
-      expect(result).toBe(false);
-    });
-
-    it('decision-overlay-visible should pass when visible', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'decision-overlay-visible');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('decision-overlay-visible should fail when not visible', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'decision-overlay-visible');
-      const page = createMockPage({
-        locator: () => ({ isVisible: vi.fn().mockResolvedValue(false) }),
-      });
-
-      const result = await assertion!.check(page as any, [], []);
-      expect(result).toBe(false);
-    });
-
-    it('no-console-errors should pass when no errors', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'no-console-errors');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('no-console-errors should fail when errors exist', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'no-console-errors');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, ['Error: something'], []);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('repl assertions', () => {
-    const tour = TOUR_REGISTRY.repl;
-
-    it('graph-updates should pass when canvas visible', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'graph-updates');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('inspector-truth-values should pass when percentage in text', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'inspector-truth-values');
-      expect(assertion).toBeDefined();
-
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('inspector-truth-values should fail when no percentage', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'inspector-truth-values');
-      const page = createMockPage({
-        locator: () => ({ textContent: vi.fn().mockResolvedValue('no percentage here') }),
-      });
-
-      const result = await assertion!.check(page as any, [], []);
-      expect(result).toBe(false);
-    });
+  describe('imagine assertions', () => {
+    const tour = TOUR_REGISTRY.imagine;
 
     it('no-js-errors should pass when no JS errors', async () => {
       const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
@@ -132,56 +50,124 @@ describe('Assertion Evaluation', () => {
       const result = await assertion!.check(mockPage as any, [], ['TypeError: cannot read property']);
       expect(result).toBe(false);
     });
+
+    it('cli-completes should pass when no console or JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+
+    it('cli-completes should fail when console errors exist', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, ['Error: something'], []);
+      expect(result).toBe(false);
+    });
+
+    it('cli-completes should fail when JS errors exist', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], ['TypeError: cannot read property']);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('induction assertions', () => {
+    const tour = TOUR_REGISTRY.induction;
+
+    it('no-js-errors should pass when no JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+
+    it('cli-completes should pass when no console or JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('contradiction assertions', () => {
+    const tour = TOUR_REGISTRY.contradiction;
+
+    it('no-js-errors should pass when no JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+
+    it('cli-completes should pass when no console or JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+  });
+
+  describe('drift assertions', () => {
+    const tour = TOUR_REGISTRY.drift;
+
+    it('no-js-errors should pass when no JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
+
+    it('cli-completes should pass when no console or JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
+
+      const result = await assertion!.check(mockPage as any, [], []);
+      expect(result).toBe(true);
+    });
   });
 
   describe('observe assertions', () => {
     const tour = TOUR_REGISTRY.observe;
 
-    it('verdict-displayed should pass when visible', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'verdict-displayed');
+    it('no-console-errors should pass when no errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'no-console-errors');
       expect(assertion).toBeDefined();
 
       const result = await assertion!.check(mockPage as any, [], []);
       expect(result).toBe(true);
     });
 
-    it('tour-generated should pass when steps > 0', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'tour-generated');
+    it('no-console-errors should fail when errors exist', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'no-console-errors');
       expect(assertion).toBeDefined();
 
-      const result = await assertion!.check(mockPage as any, [], []);
-      expect(result).toBe(true);
-    });
-
-    it('tour-generated should fail when no steps', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'tour-generated');
-      const page = createMockPage({
-        locator: () => ({ count: vi.fn().mockResolvedValue(0) }),
-      });
-
-      const result = await assertion!.check(page as any, [], []);
+      const result = await assertion!.check(mockPage as any, ['Error: something'], []);
       expect(result).toBe(false);
     });
-  });
 
-  describe('dashboard assertions', () => {
-    const tour = TOUR_REGISTRY.dashboard;
-
-    it('widgets-update should pass when widgets have numbers', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'widgets-update');
+    it('cli-completes should pass when no console or JS errors', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
       expect(assertion).toBeDefined();
 
       const result = await assertion!.check(mockPage as any, [], []);
       expect(result).toBe(true);
     });
 
-    it('widgets-update should fail when no numeric widgets', async () => {
-      const assertion = tour.assertions.find(a => a.id === 'widgets-update');
-      const page = createMockPage({
-        locator: () => ({ filter: () => ({ count: vi.fn().mockResolvedValue(0) }) }),
-      });
+    it('cli-completes should fail when console errors exist', async () => {
+      const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+      expect(assertion).toBeDefined();
 
-      const result = await assertion!.check(page as any, [], []);
+      const result = await assertion!.check(mockPage as any, ['Error: something'], []);
       expect(result).toBe(false);
     });
   });
