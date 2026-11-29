@@ -6,74 +6,15 @@ import { runEntrypoint } from '../../lib/fatal-error';
 import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { findManifest, loadManifest, type Manifest } from './lib/manifest';
+import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
+import { getDemoRoot } from './lib/paths';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../..');
-
-interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
-}
-
-function findManifest(dir: string): string | null {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const found = findManifest(fullPath);
-      if (found) return found;
-    } else if (entry.name === 'manifest.json') {
-      return fullPath;
-    }
-  }
-  return null;
-}
-
-function loadManifest(dir: string): Manifest | null {
-  const manifestPath = findManifest(dir);
-  if (!manifestPath || !existsSync(manifestPath)) return null;
-  return JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
-}
+const ROOT = getDemoRoot(import.meta.url);
 
 async function replayCli(castPath: string): Promise<void> {
-  const { spawn } = await import('node:child_process');
-  const { existsSync } = await import('node:fs');
-
   if (!existsSync(castPath)) {
     console.error(`Cast file not found: ${castPath}`);
     process.exit(1);
@@ -82,8 +23,6 @@ async function replayCli(castPath: string): Promise<void> {
   console.log(`Replaying CLI recording: ${castPath}`);
   console.log('Press Ctrl+C to stop\n');
 
-  // Use asciinema-player or cat the cast file for terminal replay
-  // For now, just show the events
   const content = readFileSync(castPath, 'utf-8');
   const lines = content.trim().split('\n');
 
@@ -161,8 +100,8 @@ export const demoReplayModule: CommandModule = {
     }
 
     const baseDir = runName
-      ? join(ROOT, '.reports', 'demo-runs', runName)
-      : join(ROOT, '.reports', 'demo-baselines', baselineName);
+      ? join(getDemoRunsDir(ROOT), runName)
+      : join(getDemoBaselinesDir(ROOT), baselineName);
 
     if (!existsSync(baseDir)) {
       console.error(`Directory not found: ${baseDir}`);
@@ -181,7 +120,7 @@ export const demoReplayModule: CommandModule = {
         continue;
       }
 
-      const manifest = loadManifest(tourDir);
+      const manifest = await loadManifest(tourDir);
       if (!manifest) {
         console.warn(`Manifest not found for ${tourId}`);
         continue;
@@ -191,7 +130,7 @@ export const demoReplayModule: CommandModule = {
       await showTourInfo(manifest);
 
       if (cliOnly && manifest.artifacts.cast) {
-        const castPath = findManifest(tourDir);
+        const castPath = await findManifest(tourDir);
         if (castPath) {
           const castDir = join(castPath, '..');
           const castFile = join(castDir, 'cli.cast');

@@ -11,141 +11,20 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import { getDemoRoot } from './lib/paths';
+import {
+  TourConfig,
+  TourStep,
+  TourAssertion,
+  TOUR_TEMPLATES,
+  ASSERTION_TEMPLATES,
+  getTourTemplate,
+  getAssertionTemplate,
+  getAllTourTemplateIds,
+  getAllAssertionTemplateIds,
+} from './lib/templates';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../..');
-
-export interface TourConfig {
-  id: string;
-  name: string;
-  description: string;
-  cliCommand: string;
-  uiUrl: string;
-  steps: TourStep[];
-  assertions: TourAssertion[];
-  defaultDurationSec: number;
-  resolution: { width: number; height: number };
-  fps: number;
-}
-
-export interface TourStep {
-  id: string;
-  label: string;
-  durationSec: number;
-  action: 'mark' | 'click' | 'type' | 'wait' | 'navigate';
-  selector?: string;
-  text?: string;
-  url?: string;
-}
-
-export interface TourAssertion {
-  id: string;
-  description: string;
-  severity: 'error' | 'warning';
-  // Stored as stringified function for portability
-  check: string;
-}
-
-const TOUR_TEMPLATES = {
-  arcade: {
-    id: 'arcade',
-    name: 'Arcade Tournament',
-    description: 'Cognitive games tournament with multiple arms',
-    cliCommand: 'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render',
-    uiUrl: '/',
-    defaultDurationSec: 120,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-  },
-  repl: {
-    id: 'repl',
-    name: 'REPL Playground',
-    description: 'Interactive REPL with logic profile and visualization',
-    cliCommand: 'pnpm senars demo playground --profile logic --web-ui --visualize',
-    uiUrl: '/repl',
-    defaultDurationSec: 90,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-  },
-  observe: {
-    id: 'observe',
-    name: 'Observe Program Run',
-    description: 'Observe derivation correctness with UI and console recording',
-    cliCommand: 'pnpm senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000',
-    uiUrl: '/observe/runs',
-    defaultDurationSec: 180,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-  },
-  dashboard: {
-    id: 'dashboard',
-    name: 'Dashboard Overview',
-    description: 'System dashboard with live widgets',
-    cliCommand: '',
-    uiUrl: '/dashboard',
-    defaultDurationSec: 60,
-    resolution: { width: 1280, height: 720 },
-    fps: 30,
-  },
-};
-
-const ASSERTION_TEMPLATES = {
-  'leaderboard-all-arms': {
-    id: 'leaderboard-all-arms',
-    description: 'Leaderboard shows at least 3 arms',
-    severity: 'error' as const,
-    check: `async (page) => { const rows = await page.locator('[data-leaderboard] tr').count(); return rows >= 3; }`,
-  },
-  'decision-overlay-visible': {
-    id: 'decision-overlay-visible',
-    description: 'Decision overlay is visible',
-    severity: 'error' as const,
-    check: `async (page) => { return await page.locator('[data-decision-overlay]').isVisible(); }`,
-  },
-  'no-console-errors': {
-    id: 'no-console-errors',
-    description: 'No console errors',
-    severity: 'warning' as const,
-    check: `async (_page, consoleErrors) => { return consoleErrors.length === 0; }`,
-  },
-  'graph-updates': {
-    id: 'graph-updates',
-    description: 'Graph canvas is visible and updates',
-    severity: 'error' as const,
-    check: `async (page) => { return await page.locator('[data-graph-canvas]').isVisible(); }`,
-  },
-  'inspector-truth-values': {
-    id: 'inspector-truth-values',
-    description: 'Inspector shows truth values with percentages',
-    severity: 'error' as const,
-    check: `async (page) => { const text = await page.locator('[data-inspector] .truth').textContent(); return text !== null && text.includes('%'); }`,
-  },
-  'no-js-errors': {
-    id: 'no-js-errors',
-    description: 'No JavaScript errors',
-    severity: 'error' as const,
-    check: `async (_page, _consoleErrors, jsErrors) => { return jsErrors.length === 0; }`,
-  },
-  'verdict-displayed': {
-    id: 'verdict-displayed',
-    description: 'Verdict is displayed',
-    severity: 'error' as const,
-    check: `async (page) => { return await page.locator('[data-verdict]').isVisible(); }`,
-  },
-  'tour-generated': {
-    id: 'tour-generated',
-    description: 'Tour steps are generated',
-    severity: 'error' as const,
-    check: `async (page) => { const count = await page.locator('[data-tour-steps]').count(); return count > 0; }`,
-  },
-  'widgets-update': {
-    id: 'widgets-update',
-    description: 'Widgets show numeric data',
-    severity: 'error' as const,
-    check: `async (page) => { const count = await page.locator('[data-widget]').filter({ hasText: /\\d/ }).count(); return count > 0; }`,
-  },
-};
+const ROOT = getDemoRoot(import.meta.url);
 
 async function prompt(rl: ReturnType<typeof createInterface>, question: string, defaultValue?: string): Promise<string> {
   const suffix = defaultValue ? ` [${defaultValue}]` : '';
@@ -186,8 +65,8 @@ async function interactiveCreate(): Promise<TourConfig> {
   let config: Partial<TourConfig> = { id, name, description };
 
   if (useTemplate) {
-    const templateName = await promptSelect(rl, '\nSelect template:', Object.keys(TOUR_TEMPLATES), 0);
-    config = { ...config, ...TOUR_TEMPLATES[templateName as keyof typeof TOUR_TEMPLATES] };
+    const templateName = await promptSelect(rl, '\nSelect template:', getAllTourTemplateIds(), 0);
+    config = { ...config, ...getTourTemplate(templateName)! };
     console.log(`\nUsing template: ${templateName}`);
   }
 
@@ -257,8 +136,8 @@ async function interactiveCreate(): Promise<TourConfig> {
     const useBuiltin = await promptConfirm(rl, 'Use built-in assertion?', true);
 
     if (useBuiltin) {
-      const builtinId = await promptSelect(rl, 'Select built-in:', Object.keys(ASSERTION_TEMPLATES), 0);
-      const builtin = ASSERTION_TEMPLATES[builtinId as keyof typeof ASSERTION_TEMPLATES];
+      const builtinId = await promptSelect(rl, 'Select built-in:', getAllAssertionTemplateIds(), 0);
+      const builtin = getAssertionTemplate(builtinId)!;
       assertions.push(builtin);
       console.log(`Added: ${builtin.id}`);
     } else {

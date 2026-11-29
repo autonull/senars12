@@ -6,49 +6,13 @@ import { runEntrypoint } from '../../lib/fatal-error';
 import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { findManifest, loadManifest, type Manifest } from './lib/manifest';
+import { getDemoBaselinesDir, getDemoRunsDir } from './lib/paths';
+import { getDemoRoot } from './lib/paths';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../..');
-
-export interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
-}
+const ROOT = getDemoRoot(import.meta.url);
 
 export interface DiffReport {
   tourId: string;
@@ -76,26 +40,6 @@ export interface DiffReport {
   durationDeltaMs: number;
   gitShaBaseline: string;
   gitShaCurrent: string;
-}
-
-export function findManifest(dir: string): string | null {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const found = findManifest(fullPath);
-      if (found) return found;
-    } else if (entry.name === 'manifest.json') {
-      return fullPath;
-    }
-  }
-  return null;
-}
-
-export function loadManifest(dir: string): Manifest | null {
-  const manifestPath = findManifest(dir);
-  if (!manifestPath || !existsSync(manifestPath)) return null;
-  return JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
 }
 
 export function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
@@ -186,8 +130,8 @@ export const demoDiffModule: CommandModule = {
       process.exit(1);
     }
 
-    const baselineDir = join(ROOT, '.reports', 'demo-baselines', baselineName);
-    const currentDir = join(ROOT, '.reports', 'demo-runs', currentName);
+    const baselineDir = join(getDemoBaselinesDir(ROOT), baselineName);
+    const currentDir = join(getDemoRunsDir(ROOT), currentName);
 
     if (!existsSync(baselineDir)) {
       console.error(`Baseline directory not found: ${baselineDir}`);
@@ -213,8 +157,8 @@ export const demoDiffModule: CommandModule = {
         continue;
       }
 
-      const baseline = loadManifest(baselineTourDir);
-      const current = loadManifest(currentTourDir);
+      const baseline = await loadManifest(baselineTourDir);
+      const current = await loadManifest(currentTourDir);
 
       if (!baseline || !current) {
         console.warn(`Skipping ${tourId}: missing manifest`);

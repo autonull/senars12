@@ -7,12 +7,12 @@ import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { loadManifest } from './lib/manifest';
+import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
+import { getDemoRoot } from './lib/paths';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '../../../..');
+const ROOT = getDemoRoot(import.meta.url);
 
 interface Manifest {
   tourId: string;
@@ -50,27 +50,7 @@ interface Manifest {
   }>;
 }
 
-function findManifest(dir: string): string | null {
-  const entries = readdirSync(dir, { withFileTypes: true });
-  for (const entry of entries) {
-    const fullPath = join(dir, entry.name);
-    if (entry.isDirectory()) {
-      const found = findManifest(fullPath);
-      if (found) return found;
-    } else if (entry.name === 'manifest.json') {
-      return fullPath;
-    }
-  }
-  return null;
-}
-
-function loadManifest(dir: string): Manifest | null {
-  const manifestPath = findManifest(dir);
-  if (!manifestPath || !existsSync(manifestPath)) return null;
-  return JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
-}
-
-function listRuns(baseDir: string, label: string): void {
+async function listRuns(baseDir: string, label: string): Promise<void> {
   console.log(`\n${label}:`);
   console.log('─'.repeat(80));
 
@@ -102,7 +82,7 @@ function listRuns(baseDir: string, label: string): void {
     for (const tourId of tours) {
       const tourDir = join(runDir, tourId);
       if (existsSync(tourDir)) {
-        const manifest = loadManifest(tourDir);
+        const manifest = await loadManifest(tourDir);
         if (manifest) {
           const status = manifest.assertions.every(a => a.pass) ? '✓' : '✗';
           const artifactCount = Object.values(manifest.artifacts).filter(v => v).length;
@@ -172,11 +152,11 @@ export const demoListModule: CommandModule = {
     }
 
     if (showRuns) {
-      listRuns(join(ROOT, '.reports', 'demo-runs'), 'Recorded Runs (.reports/demo-runs)');
+      await listRuns(getDemoRunsDir(ROOT), 'Recorded Runs (.reports/demo-runs)');
     }
 
     if (showBaselines) {
-      listRuns(join(ROOT, '.reports', 'demo-baselines'), 'Baselines (.reports/demo-baselines)');
+      await listRuns(getDemoBaselinesDir(ROOT), 'Baselines (.reports/demo-baselines)');
     }
   },
   sections,

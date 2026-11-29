@@ -6,7 +6,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { compareManifests, loadManifest } from '../../src/bin/commands/demo/diff';
+import { compareManifests } from '../../src/bin/commands/demo/diff';
+import { loadManifest } from '../../src/bin/commands/demo/lib/manifest';
 
 const TEST_DIR = join(tmpdir(), 'senars-baseline-test');
 
@@ -186,24 +187,24 @@ describe('Baseline Diff', () => {
 });
 
 describe('loadManifest', () => {
-  it('should load manifest from directory', () => {
+  it('should load manifest from directory', async () => {
     const manifestDir = join(TEST_DIR, 'test-run', 'arcade');
     mkdirSync(manifestDir, { recursive: true });
 
     const manifest = createManifest({ runId: 'test-run' });
     writeFileSync(join(manifestDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
 
-    const loaded = loadManifest(manifestDir);
+    const loaded = await loadManifest(manifestDir);
     expect(loaded).not.toBeNull();
     expect(loaded?.runId).toBe('test-run');
     expect(loaded?.tourId).toBe('arcade');
   });
 
-  it('should return null for missing manifest', () => {
+  it('should return null for missing manifest', async () => {
     const missingDir = join(TEST_DIR, 'missing');
     mkdirSync(missingDir, { recursive: true });
 
-    const loaded = loadManifest(missingDir);
+    const loaded = await loadManifest(missingDir);
     expect(loaded).toBeNull();
   });
 });
