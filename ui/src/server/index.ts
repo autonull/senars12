@@ -480,6 +480,16 @@ function createServerWithProjection(
   const pingSentAt = new Map<WebSocket, number>();
   const latency = new Map<WebSocket, number>();
 
+  // Cognitive stream WebSocket server (O2: WS /cognitive-stream)
+  const cognitiveWss = new WebSocketServer({ noServer: true });
+  const cognitiveClients = new Set<WebSocket>();
+
+  cognitiveWss.on('connection', (ws: WebSocket) => {
+    cognitiveClients.add(ws);
+    ws.on('close', () => cognitiveClients.delete(ws));
+    ws.on('error', () => cognitiveClients.delete(ws));
+  });
+
   function clearTestState(): void {
     testState.concepts = [];
     testState.chatHistory = [];
@@ -544,7 +554,14 @@ function createServerWithProjection(
 
   function broadcastCognitiveEvent(event: CognitiveEvent): void {
     const msg = JSON.stringify({ type: 'cognitive.events', events: [event] });
+    // Broadcast to main WebSocket clients (full protocol)
     for (const client of wss.clients) {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(msg);
+      }
+    }
+    // Broadcast to cognitive stream clients (dedicated streaming endpoint)
+    for (const client of cognitiveClients) {
       if (client.readyState === WebSocket.OPEN) {
         client.send(msg);
       }
@@ -860,7 +877,12 @@ function broadcastConfigSchema(): void {
   // no longer drains the recorder to mint one.
 
   httpServer.on('upgrade', (request, socket, head) => {
-    if (request.url?.startsWith('/ws') || request.url === '/') {
+    const url = request.url ?? '';
+    if (url === '/cognitive-stream') {
+      cognitiveWss.handleUpgrade(request, socket, head, (ws) =>
+        cognitiveWss.emit('connection', ws, request)
+      );
+    } else if (url.startsWith('/ws') || url === '/') {
       wss.handleUpgrade(request, socket, head, (ws) => wss.emit('connection', ws, request));
     } else {
       socket.destroy();
@@ -871,7 +893,7 @@ function broadcastConfigSchema(): void {
     clearInterval(telemetryTimer);
   });
 
-  return { server: httpServer, projection, wss };
+  return { server: httpServer, projection, wss, cognitiveWss };
 }
 
 export interface StartUIOptions {
@@ -903,6 +925,8 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
           }
           for (const client of wss.clients) client.terminate();
           wss.close();
+          for (const client of cognitiveClients) client.terminate();
+          cognitiveWss.close();
           await new Promise<void>((r) => server.close(() => r()));
           await dev?.close();
         },
