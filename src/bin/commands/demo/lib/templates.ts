@@ -1,6 +1,10 @@
 /**
- * Tour templates and shared types for demo commands.
+ * Tour templates for interactive tour creation wizard.
+ *
+ * Uses stringified check functions for portability (can be serialized to JSON).
  */
+
+import type { TourStep, TourAssertion } from './types';
 
 export interface TourConfig {
   id: string;
@@ -15,21 +19,11 @@ export interface TourConfig {
   fps: number;
 }
 
-export interface TourStep {
-  id: string;
-  label: string;
-  durationSec: number;
-  action: 'mark' | 'click' | 'type' | 'wait' | 'navigate';
-  selector?: string;
-  text?: string;
-  url?: string;
-}
-
-export interface TourAssertion {
+// Stringified assertion check functions for serialization
+export interface SerializableTourAssertion {
   id: string;
   description: string;
   severity: 'error' | 'warning';
-  // Stored as stringified function for portability
   check: string;
 }
 
@@ -76,7 +70,7 @@ export const TOUR_TEMPLATES: Record<string, Omit<TourConfig, 'steps' | 'assertio
   },
 };
 
-export const ASSERTION_TEMPLATES: Record<string, TourAssertion> = {
+export const ASSERTION_TEMPLATES: Record<string, SerializableTourAssertion> = {
   'leaderboard-all-arms': {
     id: 'leaderboard-all-arms',
     description: 'Leaderboard shows at least 3 arms',
@@ -137,7 +131,7 @@ export function getTourTemplate(id: string): typeof TOUR_TEMPLATES[string] | und
   return TOUR_TEMPLATES[id];
 }
 
-export function getAssertionTemplate(id: string): TourAssertion | undefined {
+export function getAssertionTemplate(id: string): SerializableTourAssertion | undefined {
   return ASSERTION_TEMPLATES[id];
 }
 

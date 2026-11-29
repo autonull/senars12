@@ -6,6 +6,7 @@
  */
 
 import { chromium, type Browser, type BrowserContext, type Page, type ConsoleMessage } from 'playwright-core';
+import type { TourStep, TourAssertion, TourDefinition, TourExecutionResult, TourMark } from './lib/types';
 
 export interface BrowserControllerOptions {
   headless?: boolean;
@@ -22,23 +23,6 @@ export interface BrowserControllerOptions {
 export interface UIServerHandle {
   address: () => { port: number };
   close: () => Promise<void>;
-}
-
-export interface TourExecutionResult {
-  consoleErrors: string[];
-  jsErrors: string[];
-  videoPath?: string;
-  tracePath?: string;
-  assertionResults: Record<string, { pass: boolean; details: string }>;
-  marks: TourMark[];
-}
-
-export interface TourMark {
-  id: string;
-  label: string;
-  timestamp: number; // epoch ms
-  castTime?: number; // seconds in asciicast
-  videoTime?: number; // seconds in video
 }
 
 export class TourController {
@@ -129,7 +113,7 @@ export class TourController {
     await this.page.goto(fullUrl, { waitUntil: 'networkidle', timeout: 60000 });
   }
 
-  async executeStep(step: import('./tours').TourStep): Promise<void> {
+  async executeStep(step: TourStep): Promise<void> {
     if (!this.page) throw new Error('Browser not launched');
 
     const markTime = Date.now();
@@ -170,7 +154,7 @@ export class TourController {
     }
   }
 
-  async evaluateAssertions(assertions: import('./tours').TourAssertion[]): Promise<Record<string, { pass: boolean; details: string }>> {
+  async evaluateAssertions(assertions: TourAssertion[]): Promise<Record<string, { pass: boolean; details: string }>> {
     if (!this.page) throw new Error('Browser not launched');
 
     const results: Record<string, { pass: boolean; details: string }> = {};
@@ -204,34 +188,30 @@ export class TourController {
       this.tracePath = this.options.recordTrace.path;
     }
 
-    let videoPath: string | undefined;
+    // Handle video recording
     if (this.options.recordVideo && this.page) {
       const video = this.page.video();
       if (video) {
         console.log('[TourController] Video object exists, attempting to save...');
-        // Close page first to trigger video saving
         await this.page.close();
-        // Close context to finalize video saving
         await this.context.close();
-        // Get video path after context is closed (with timeout)
         try {
           const videoPathPromise = video.path();
-          const timeoutPromise = new Promise<string>((_, reject) => 
+          const timeoutPromise = new Promise<string>((_, reject) =>
             setTimeout(() => reject(new Error('video.path() timeout')), 10000)
           );
-          videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
-          console.log('[TourController] Video path from video.path():', videoPath);
-          // Verify file exists
+          this.videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
+          console.log('[TourController] Video path from video.path():', this.videoPath);
           const fs = await import('node:fs');
-          if (!fs.existsSync(videoPath)) {
-            console.warn('[TourController] Video file not found at path:', videoPath);
-            videoPath = undefined;
+          if (!fs.existsSync(this.videoPath)) {
+            console.warn('[TourController] Video file not found at path:', this.videoPath);
+            this.videoPath = undefined;
           } else {
-            console.log('[TourController] Video file found, size:', fs.statSync(videoPath).size);
+            console.log('[TourController] Video file found, size:', fs.statSync(this.videoPath).size);
           }
         } catch (error) {
           console.warn('[TourController] Failed to get video path (known headless limitation):', error instanceof Error ? error.message : String(error));
-          videoPath = undefined;
+          this.videoPath = undefined;
         }
       } else {
         console.log('[TourController] No video object on page');
@@ -243,8 +223,6 @@ export class TourController {
     }
 
     await this.browser.close();
-
-    // Stop UI server if we started it
     await this.stopUIServer();
 
     this.browser = null;
@@ -254,7 +232,7 @@ export class TourController {
     return {
       consoleErrors: this.consoleErrors,
       jsErrors: this.jsErrors,
-      videoPath,
+      videoPath: this.videoPath,
       tracePath: this.tracePath,
       assertionResults: {},
       marks: this.marks,
@@ -279,7 +257,7 @@ export class TourController {
 }
 
 export async function runTour(
-  tour: import('./tours').TourDefinition,
+  tour: TourDefinition,
   options: BrowserControllerOptions = {}
 ): Promise<TourExecutionResult> {
   const controller = new TourController(options);
