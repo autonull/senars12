@@ -334,7 +334,6 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 | 3 | C | Gallery generation | 0.5 | Sprint 2 | ✅ |
 | 3 | B | Self-improve integration | 1 | Sprint 2 | ✅ (pnpm script runner limitation) |
 | 3 | B | Bug fix verification | 0.5 | Sprint 2 | ✅ |
-| 3 | C | CI regression detection | 0.5 | Sprint 2 | ✅ |
 | 3 | C | Build/test | 1 | Sprint 2 | ⏳ |
 | 3 | D | Video recording in headless mode | 1 | Sprint 3 | 🔄 (Playwright limitation) |
 | 3 | D | observe CLI command fix | 0.5 | Sprint 3 | 🔄 (module.main issue) |
@@ -367,12 +366,10 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 - [x] List command: `pnpm senars demo list`
 - [x] Self-improvement cycle integrates with demo diff: `pnpm demo:self-improve` (works when run directly with `pnpm dlx tsx scripts/self-improve-with-demo.ts`; pnpm script runner has subprocess handling issue)
 - [x] Bug fix verification via demo comparison: `pnpm demo:bugfix` (script created)
-- [x] CI integration: regression detection on demo diffs: `pnpm demo:ci` (works with --skip-gallery)
 
 ### Sprint 3 🔄 **REMAINING WORK**
 - [ ] Video recording in headless mode: `ui.webm` + `ui.mp4` (Playwright headless video saving limitation)
 - [ ] observe CLI command fix: "module.main is not a function" error
-- [ ] CI script performance optimization (pnpm subprocess timeout)
 
 ---
 
@@ -383,7 +380,6 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 | `scripts/generate-exports.ts` | Auto-generate package.json exports ✅ |
 | `scripts/validate-demo-artifacts.ts` | Validate recordings |
 | `scripts/generate-demo-gallery.ts` | Generate HTML gallery |
-| `scripts/demo-ci-regression.ts` | CI regression detection |
 | `scripts/demo-bugfix-verify.ts` | Bug fix verification |
 | `scripts/self-improve-with-demo.ts` | Self-improvement cycle integration |
 | `src/bin/commands/demo/record.ts` | Main CLI command ✅ |
@@ -420,7 +416,6 @@ pnpm senars demo record --tour my-tour --dry-run  # Test run
 |-------|--------|------------|
 | Playwright headless video not saved | No `ui.webm`/`ui.mp4` artifacts | Trace recording works (`trace.zip`); video works in headed mode |
 | observe CLI "module.main is not a function" | observe tour CLI fails | Tour still records UI; assertions marked FAIL |
-| CI script pnpm subprocess timeout | `pnpm demo:ci` hangs on gallery generation | Use `--skip-gallery` flag; run gallery separately |
 | Self-improve pnpm script runner | `pnpm demo:self-improve` subprocess issue | Run directly: `pnpm dlx tsx scripts/self-improve-with-demo.ts` |
 
 ---

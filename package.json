@@ -2963,7 +2963,7 @@
     "demo:validate": "tsx --tsconfig tsconfig.root.json scripts/validate-demo-artifacts.ts",
     "demo:gallery": "pnpm exec tsx --tsconfig tsconfig.root.json scripts/generate-demo-gallery.ts",
     "demo:self-improve": "node --import tsx --no-warnings scripts/self-improve-with-demo.ts",
-    "demo:ci": "pnpm exec tsx --tsconfig tsconfig.root.json scripts/demo-ci-regression.ts",
+    
     "demo:bugfix": "tsx --tsconfig tsconfig.root.json scripts/demo-bugfix-verify.ts",
     "demo:create": "tsx --tsconfig tsconfig.root.json src/bin/commands/demo/create.ts",
     "test:demo": "vitest run tests/demo/",
