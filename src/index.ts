@@ -185,7 +185,7 @@ export * from './drives/index';
 
 // Protocol types (for UI compatibility with @senars/core)
 export * from './protocol/index';
-export type { Agent } from './agent/index';
+export { Agent } from './agent/index';
 export type { CognitiveEvent } from './schemas/cognitive-events';
 
 // Utility re-exports
