@@ -6,50 +6,17 @@
  * and video elements for UI recordings.
  */
 
-import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from '@senars/util/cli';
+import { loadManifest } from '../src/bin/commands/demo/lib/manifest';
+import { getAllTourIds } from '../src/bin/commands/demo/tours';
+import type { Manifest } from '../src/bin/commands/demo/lib/types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const ROOT = resolve(__dirname, '..');
-
-interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
-}
 
 function findManifest(dir: string): string | null {
   const entries = readdirSync(dir, { withFileTypes: true });
@@ -65,12 +32,6 @@ function findManifest(dir: string): string | null {
   return null;
 }
 
-function loadManifest(dir: string): Manifest | null {
-  const manifestPath = findManifest(dir);
-  if (!manifestPath || !existsSync(manifestPath)) return null;
-  return JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
-}
-
 interface GalleryRun {
   name: string;
   path: string;
@@ -78,7 +39,7 @@ interface GalleryRun {
   tours: Record<string, Manifest>;
 }
 
-function collectRuns(baseDir: string, label: string): GalleryRun[] {
+async function collectRuns(baseDir: string, label: string): Promise<GalleryRun[]> {
   const runs: GalleryRun[] = [];
 
   if (!existsSync(baseDir)) return runs;
@@ -96,10 +57,11 @@ function collectRuns(baseDir: string, label: string): GalleryRun[] {
     const stat = statSync(runDir);
 
     const tours: Record<string, Manifest> = {};
-    for (const tourId of ['arcade', 'repl', 'observe', 'dashboard']) {
+    // Dynamically discover tours from registry
+    for (const tourId of getAllTourIds()) {
       const tourDir = join(runDir, tourId);
       if (existsSync(tourDir)) {
-        const manifest = loadManifest(tourDir);
+        const manifest = await loadManifest(tourDir);
         if (manifest) {
           tours[tourId] = manifest;
         }
@@ -119,9 +81,9 @@ function collectRuns(baseDir: string, label: string): GalleryRun[] {
   return runs;
 }
 
-function generateGallery(runsDir: string, baselinesDir: string, outputDir: string): void {
-  const runs = collectRuns(runsDir, 'runs');
-  const baselines = collectRuns(baselinesDir, 'baselines');
+async function generateGallery(runsDir: string, baselinesDir: string, outputDir: string): Promise<void> {
+  const runs = await collectRuns(runsDir, 'runs');
+  const baselines = await collectRuns(baselinesDir, 'baselines');
 
   const allRuns = [
     ...runs.map(r => ({ ...r, type: 'run' as const })),
@@ -283,7 +245,7 @@ async function main(): Promise<void> {
   console.log(`Baselines dir: ${baselinesDir}`);
   console.log(`Output dir: ${outputDir}`);
 
-  generateGallery(runsDir, baselinesDir, outputDir);
+  await generateGallery(runsDir, baselinesDir, outputDir);
 
   console.log('\nDone! Open the generated index.html in a browser to view the gallery.');
 }

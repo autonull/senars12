@@ -8,39 +8,12 @@ import type { CommandModule } from '../../lib/cli';
 import { parseFlags } from '@senars/util/cli';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { findManifest, loadManifest, type Manifest } from './lib/manifest';
+import { loadManifest, type Manifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRunsDir } from './lib/paths';
 import { getDemoRoot } from './lib/paths';
+import type { DiffReport } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
-
-export interface DiffReport {
-  tourId: string;
-  baseline: string;
-  current: string;
-  assertions: Array<{
-    id: string;
-    baseline: boolean;
-    current: boolean;
-    changed: boolean;
-  }>;
-  artifacts: Array<{
-    name: string;
-    baseline: string | undefined;
-    current: string | undefined;
-    changed: boolean;
-  }>;
-  metrics: Array<{
-    name: string;
-    baseline: number | undefined;
-    current: number | undefined;
-    delta: number;
-    changed: boolean;
-  }>;
-  durationDeltaMs: number;
-  gitShaBaseline: string;
-  gitShaCurrent: string;
-}
 
 export function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
   const assertionMap = new Map(baseline.assertions.map(a => [a.id, a]));

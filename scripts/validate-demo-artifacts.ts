@@ -4,46 +4,15 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, getDemoRunsDir, getDemoBaselinesDir } from './lib/scripts';
+import { getScriptRoot, getDemoRunsDirScript, getDemoBaselinesDirScript } from './lib/scripts';
 import { loadManifest, hashFile } from '../src/bin/commands/demo/lib/manifest';
 
 const ROOT = getScriptRoot(import.meta.url);
 
-interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
-}
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import type { Manifest } from '../src/bin/commands/demo/lib/types';
 
 async function validateManifest(manifestPath: string): Promise<{ valid: boolean; errors: string[] }> {
   const errors: string[] = [];
@@ -209,10 +178,5 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 }
-
-import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
 
 main().catch(console.error);

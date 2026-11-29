@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { findManifest, loadManifest, type Manifest } from './lib/manifest';
 import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
 import { getDemoRoot } from './lib/paths';
+import { getAllTourIds } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -74,7 +75,7 @@ const sections: HelpSection[] = [
     lines: [
       '--run <name>         Run name (directory in .reports/demo-runs/)',
       '--baseline <name>    Baseline name (directory in .reports/demo-baselines/)',
-      '--tour <id>          Filter by tour: arcade | repl | observe | dashboard',
+      '--tour <id>          Filter by tour (default: all discovered tours)',
       '--cli-only           Replay only CLI recording (asciicast)',
     ],
   },
@@ -108,9 +109,11 @@ export const demoReplayModule: CommandModule = {
       process.exit(1);
     }
 
+    // Dynamically discover tour directories
+    const allTours = getAllTourIds();
     const tours = tourFilter && tourFilter !== 'all'
       ? [tourFilter]
-      : ['arcade', 'repl', 'observe', 'dashboard'];
+      : allTours;
 
     for (const tourId of tours) {
       const tourDir = join(baseDir, tourId);

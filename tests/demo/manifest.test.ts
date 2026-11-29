@@ -7,6 +7,7 @@ import { writeFileSync, unlinkSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
+import type { Manifest } from '../../src/bin/commands/demo/lib/types';
 
 const TEST_OUTPUT_DIR = join(tmpdir(), 'senars-manifest-test');
 
@@ -21,42 +22,6 @@ afterEach(() => {
 function hashFile(filePath: string): string {
   const content = require('node:fs').readFileSync(filePath);
   return createHash('sha256').update(content).digest('hex').substring(0, 16);
-}
-
-interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
 }
 
 describe('Manifest Generation', () => {

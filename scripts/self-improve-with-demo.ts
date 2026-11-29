@@ -50,7 +50,8 @@ async function main(): Promise<void> {
   const baselineName = str('--baseline', 'pre-improve');
   const currentName = str('--current', 'post-improve');
   const cycles = parseInt(str('--cycles', '1'), 10);
-  const tours = (str('--tours', 'arcade,repl,observe,dashboard')).split(',');
+  // Use tour names from TOUR_REGISTRY: imagine, induction, contradiction, drift, observe
+  const tours = (str('--tours', 'imagine,induction,contradiction,drift,observe')).split(',');
   const headless = !has('--no-headless');
   const draft = has('--draft');
   const skipRecord = has('--skip-record');

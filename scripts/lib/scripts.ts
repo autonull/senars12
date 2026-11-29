@@ -6,6 +6,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from '@senars/util/cli';
 import { spawn } from 'node:child_process';
+import { getDemoRoot, getDemoRunsDir, getDemoBaselinesDir } from '../../src/bin/commands/demo/lib/paths';
 
 export function getScriptRoot(importMetaUrl: string): string {
   const __filename = fileURLToPath(importMetaUrl);
@@ -17,12 +18,12 @@ export function getReportsDir(root: string): string {
   return join(root, '.reports');
 }
 
-export function getDemoRunsDir(root: string): string {
-  return join(root, '.reports', 'demo-runs');
+export function getDemoRunsDirScript(root: string): string {
+  return getDemoRunsDir(root);
 }
 
-export function getDemoBaselinesDir(root: string): string {
-  return join(root, '.reports', 'demo-baselines');
+export function getDemoBaselinesDirScript(root: string): string {
+  return getDemoBaselinesDir(root);
 }
 
 export function parseScriptFlags(): ReturnType<typeof parseFlags> {

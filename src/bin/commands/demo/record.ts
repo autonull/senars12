@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import { getDemoRoot } from './lib/paths';
 import { getDemoRunsDir, getDemoBaselinesDir, getTourRunDir, getTourBaselineDir, getManifestPath, getCastPath, getTracePath, getBaselineMetaPath, getBaselineIndexPath } from './lib/paths';
 import { type Manifest, hashFile, writeManifest, copyTraceIfExists, collectArtifactHashes, convertToMp4 } from './lib/manifest';
+import type { TourControllerOptions as TourControllerOptionsType } from './tour-controller';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -146,7 +147,7 @@ async function recordSingleTour(
 
   if (shouldRecordUI) {
     console.log('Recording UI...');
-    const controllerOptions: TourControllerOptions = {
+    const controllerOptions: TourControllerOptionsType = {
       headless: options.headless ?? true,
       viewport: resolution,
       recordVideo: options.noVideo ? undefined : {
@@ -319,7 +320,7 @@ const sections: HelpSection[] = [
   {
     title: 'Options',
     lines: [
-      '--tour <id>          Tour to record: arcade | repl | observe | dashboard | all (default: all)',
+      '--tour <id>          Tour to record: imagine | induction | contradiction | drift | observe | all (default: all)',
       '--baseline <name>    Save as baseline with given name',
       '--compare <name>     Compare with baseline',
       '--output <dir>       Output directory (default: .reports/demo-runs/<runId>)',
@@ -334,10 +335,10 @@ const sections: HelpSection[] = [
     ],
   },
   standardSections.examples([
-    'senars demo record --tour arcade',
+    'senars demo record --tour imagine',
     'senars demo record --tour all --baseline v1.0',
     'senars demo record --tour all --compare v1.0',
-    'senars demo record --tour repl --final --output ./my-recordings',
+    'senars demo record --tour observe --final --output ./my-recordings',
   ]),
 ];
 

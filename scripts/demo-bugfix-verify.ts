@@ -11,6 +11,7 @@
 
 import { parseFlags } from '@senars/util/cli';
 import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours } from './lib/scripts';
+import { join } from 'node:path';
 
 const ROOT = getScriptRoot(import.meta.url);
 
@@ -108,6 +109,7 @@ async function main(): Promise<void> {
   const { has, str, list } = parseFlags();
 
   const bugName = str('--bug');
+  // Default to 'observe' tour which has UI recording
   const tour = str('--tour', 'observe');
   const headless = !has('--no-headless');
   const draft = has('--draft');
@@ -118,6 +120,7 @@ async function main(): Promise<void> {
   if (!bugName) {
     console.error('Error: --bug <name> is required');
     console.error('Usage: pnpm tsx scripts/demo-bugfix-verify.ts --bug <bug-name> [--tour <tour>]');
+    console.error('Available tours: imagine, induction, contradiction, drift, observe');
     process.exit(1);
   }
 
@@ -177,8 +180,6 @@ async function main(): Promise<void> {
     }
   }
 }
-
-import { join } from 'node:path';
 
 main().catch((err) => {
   console.error('Fatal error:', err);

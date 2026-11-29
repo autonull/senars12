@@ -11,44 +11,10 @@ import { join } from 'node:path';
 import { loadManifest } from './lib/manifest';
 import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
 import { getDemoRoot } from './lib/paths';
+import { TOUR_REGISTRY, getAllTourIds } from './tours';
+import type { Manifest } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
-
-interface Manifest {
-  tourId: string;
-  runId: string;
-  recordedAt: string;
-  durationMs: number;
-  resolution: { width: number; height: number };
-  fps: number;
-  draftMode: boolean;
-  gitSha: string;
-  artifacts: {
-    webm?: string;
-    mp4?: string;
-    cast?: string;
-    trace?: string;
-  };
-  marks: Array<{
-    id: string;
-    label: string;
-    t: number;
-    castT?: number;
-    videoT?: number;
-  }>;
-  steps: Array<{
-    id: string;
-    label: string;
-    durationSec: number;
-    action: string;
-  }>;
-  assertions: Array<{
-    id: string;
-    pass: boolean;
-    details: string;
-    severity: string;
-  }>;
-}
 
 async function listRuns(baseDir: string, label: string): Promise<void> {
   console.log(`\n${label}:`);
@@ -107,19 +73,12 @@ function listTours(): void {
   console.log('\nAvailable Tours:');
   console.log('─'.repeat(80));
 
-  const tours = [
-    { id: 'imagine', name: 'Cognitive Treadmill', description: 'Cognitive stress test scenarios via imagination engine', hasCli: true },
-    { id: 'induction', name: 'Induction Reasoning', description: 'Test inductive reasoning chains', hasCli: true },
-    { id: 'contradiction', name: 'Contradiction Storm', description: 'Stress test with contradictory beliefs', hasCli: true },
-    { id: 'drift', name: 'Concept Drift', description: 'Test concept drift over time', hasCli: true },
-    { id: 'observe', name: 'Observe Program Run', description: 'Observe derivation correctness with console recording', hasCli: true },
-  ];
-
-  for (const tour of tours) {
+  for (const tourId of getAllTourIds()) {
+    const tour = TOUR_REGISTRY[tourId];
     console.log(`  ${tour.id}`);
     console.log(`    Name: ${tour.name}`);
     console.log(`    Description: ${tour.description}`);
-    console.log(`    CLI: ${tour.hasCli ? 'yes' : 'no (UI only)'}`);
+    console.log(`    CLI: ${tour.cliCommand ? 'yes' : 'no (UI only)'}`);
   }
 }
 
