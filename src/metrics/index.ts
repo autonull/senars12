@@ -91,4 +91,5 @@ export {
   recordDerivation,
   recordLmProbe,
   recordLmSpend,
+  updateCognitiveStateMetrics,
 } from './prometheus';

@@ -84,7 +84,7 @@ import { Memory } from '../memory';
 import type { EmbeddingGenerator } from '../memory/embedding';
 import type { EpisodeConsolidator } from '../memory/episode-consolidator';
 import type { ProofMettaProposer } from '../meta/index';
-import { MetricsCollector } from '../metrics';
+import { MetricsCollector, updateCognitiveStateMetrics } from '../metrics';
 import { NARExecution } from '../nar-execution';
 import { NARIO } from '../nar-io';
 import { NARLM } from '../nar-lm';
@@ -392,6 +392,36 @@ export class NAR extends BaseComponent {
           await this.flushLogs();
         }
         this.#rewind.maybeCapture(cycleCount);
+
+        // Update cognitive state metrics for Prometheus /metrics endpoint (O1)
+        try {
+          const beliefCount = this.getBeliefs().length;
+          const goalCount = this.getGoals().length;
+          const driveStates = this.driveManager?.getAllStates() ?? [];
+          const drives: Record<string, number> = {};
+          for (const ds of driveStates) {
+            drives[ds.spec.id] = ds.currentIntensity;
+          }
+          const focusBag = this.games.getFocusBag();
+          const focusWeights: Record<string, number> = {};
+          for (const [focusId, weight] of focusBag.getFocusWeights()) {
+            focusWeights[focusId] = weight;
+          }
+          const activeTasks: Record<string, number> = {};
+          for (const focus of focusBag.all()) {
+            activeTasks[focus.id] = focus.tasks.size;
+          }
+          updateCognitiveStateMetrics({
+            beliefCount,
+            goalCount,
+            drives,
+            focusWeights,
+            activeCycles: cycleCount,
+            activeTasks,
+          });
+        } catch {
+          // Silent failure for metrics - never throw from observability
+        }
       },
     });
     this.#rewind = createKernelRewind(

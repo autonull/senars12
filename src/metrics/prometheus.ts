@@ -190,6 +190,67 @@ export function recordStrategyMemoSize(strategy: string, size: number): void {
   strategyMemoSize.set({ strategy }, size);
 }
 
+// ─── Cognitive State (O1: Prometheus /metrics exposes cognitive state) ───────
+
+const beliefCount = gauge({
+  name: 'senars_cognitive_beliefs_total',
+  help: 'Total number of beliefs in working memory',
+  labelNames: [] as const,
+});
+
+const goalCount = gauge({
+  name: 'senars_cognitive_goals_total',
+  help: 'Total number of active goals',
+  labelNames: [] as const,
+});
+
+const driveLevel = gauge({
+  name: 'senars_cognitive_drive_level',
+  help: 'Current drive intensity (0..1)',
+  labelNames: ['drive'] as const,
+});
+
+const focusWeight = gauge({
+  name: 'senars_cognitive_focus_weight',
+  help: 'Current focus weight allocation (0..1)',
+  labelNames: ['focus_id'] as const,
+});
+
+const activeCycles = gauge({
+  name: 'senars_cognitive_cycles_active',
+  help: 'Number of active reasoning cycles',
+  labelNames: [] as const,
+});
+
+const activeTasks = gauge({
+  name: 'senars_cognitive_tasks_active',
+  help: 'Number of active tasks in focus',
+  labelNames: ['focus_id'] as const,
+});
+
+/** Update cognitive state metrics. Call periodically from the main loop. */
+export function updateCognitiveStateMetrics(state: {
+  beliefCount: number;
+  goalCount: number;
+  drives: Record<string, number>; // e.g., { competence: 0.7, coherence: 0.5, ... }
+  focusWeights: Record<string, number>; // focusId -> weight
+  activeCycles: number;
+  activeTasks: Record<string, number>; // focusId -> count
+}): void {
+  beliefCount.set({} as any, state.beliefCount);
+  goalCount.set({} as any, state.goalCount);
+  for (const [drive, level] of Object.entries(state.drives)) {
+    driveLevel.set({ drive }, Math.max(0, Math.min(1, level)));
+  }
+  for (const [focusId, weight] of Object.entries(state.focusWeights)) {
+    focusWeight.set({ focus_id: focusId }, Math.max(0, Math.min(1, weight)));
+  }
+  activeCycles.set({} as any, state.activeCycles);
+  for (const [focusId, count] of Object.entries(state.activeTasks)) {
+    activeTasks.set({ focus_id: focusId }, count);
+  }
+}
+
 // Export metrics in Prometheus format
 export async function getMetricsAsText(): Promise<string> {
   return prometheusRegistry.metrics();

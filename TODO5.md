@@ -75,12 +75,12 @@
 
 ## 🎯 Priority 4: Observability (Production Ops)
 
-| Task | Description | Files | Effort | Acceptance |
-|------|-------------|-------|--------|------------|
-| **O1** | Prometheus metrics endpoint (`GET /metrics`) | `StatsManager.ts`, HTTP route | M | `/metrics` exposes cognitive state |
-| **O2** | WebSocket cognitive stream (`WS /cognitive-stream`) | `protocol.ts`, `WebSocketAdapter.ts` | M | Real-time belief/goal/drive stream |
-| **O3** | Grafana dashboard JSON | `grafana/senars-dashboard.json` | S | Importable dashboard |
-| **O4** | Real-time UI integration | `@senars/ui` | L | Live cognitive visualization |
+| Task | Description | Files | Effort | Acceptance | Status |
+|------|-------------|-------|--------|------------|--------|
+| **O1** | Prometheus metrics endpoint (`GET /metrics`) | `src/metrics/prometheus.ts`, `src/nar/core.ts`, `ui/src/server/index.ts` | M | `/metrics` exposes cognitive state | ✅ |
+| **O2** | WebSocket cognitive stream (`WS /cognitive-stream`) | `protocol.ts`, `WebSocketAdapter.ts` | M | Real-time belief/goal/drive stream | ⏳ |
+| **O3** | Grafana dashboard JSON | `grafana/senars-dashboard.json` | S | Importable dashboard | ⏳ |
+| **O4** | Real-time UI integration | `@senars/ui` | L | Live cognitive visualization | ⏳ |
 
 **Dependencies:** O1 → O2 → O4, O1 → O3
 
