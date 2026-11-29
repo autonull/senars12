@@ -14,6 +14,7 @@ import { exportCommand } from './export.js';
 import { replayCommand } from './replay.js';
 import { driftCommand } from './drift.js';
 import { tourCommand } from './tour.js';
+import { repairCommand } from './repair.js';
 
 export interface CommandHandler {
   execute: (flags: Flags, options: { deps: any }) => Promise<number>;
@@ -41,6 +42,7 @@ registerCommand(exportCommand);
 registerCommand(replayCommand);
 registerCommand(driftCommand);
 registerCommand(tourCommand);
+registerCommand(repairCommand);
 
 export function getCommands(): Map<string, CommandHandler> {
   return commands;

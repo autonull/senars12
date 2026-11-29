@@ -86,9 +86,9 @@ export interface NAREventMap {
 
 | Task | Description | Files | Effort | Acceptance |
 |------|-------------|-------|--------|------------|
-| **R1** | **Shadow worktree repair execution** | `task.ts`, `verify.ts` | L | `observe verify --task <id>` clones repo, applies patch, runs program, compares verdicts |
-| **R2** | **Auto-generate repair patches from signatures** | `repair-gen.ts` (new) | L | Finding signature → minimal code change (e.g., "increase interval" → patch config) |
-| **R3** | **Risk-tiered promotion policy** | `promote.ts`, `schema.ts` | M | Low: auto-promote; Medium: require review; High: require approval + tests |
+| **R1** | ✅ Shadow worktree repair execution | `task.ts`, `verify.ts`, `repair.ts`, `shadow-worktree.ts` | L | `observe verify --task <id>` clones repo, applies patch, runs program, compares verdicts; `observe repair --task <file>` executes full pipeline |
+| **R2** | ✅ Auto-generate repair patches from signatures | `repair-gen.ts` (new) | L | Finding signature → minimal code change (e.g., "increase interval" → patch programs.json) |
+| **R3** | ✅ Risk-tiered promotion policy | `promote.ts`, `schema.ts`, `promote.ts` (cmd) | M | Low: auto-promote; Medium: require --force review; High: require --force + approval |
 | **R4** | **Repair task replay & bisect** | `bisect.ts`, `replay.ts` | M | `observe bisect --program X` finds regression commit via repair tasks |
 | **R5** | **Parameter ledger integration** | `parameter-ledger.ts`, `RLFPLearner` | M | Failed checks → parameter gradients → RLFP optimization |
 | **R6** | **Source reputation for belief trust** | `reputation.ts`, `SelfMetaGame` | L | Unreliable sources downweighted; self-repair learns which sensors to trust |
@@ -355,7 +355,7 @@ observe.registerProgramGenerator(ProgramGenerator);
 
 ```
 Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
-Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion
+Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
 Weeks 5-6:  P1-P9, I1-I9           → Full program suite + ergonomic CLI
 Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs
 Weeks 9-10: Arch, Ext, DX          → Clean boundaries, extensions, dashboard
@@ -389,4 +389,4 @@ Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1,O2,O3,O4,O5,O6,O7,O8 ✅ | R1-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*
+*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | R4-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*

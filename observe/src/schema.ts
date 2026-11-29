@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ulid } from 'ulid';
+import type { PatchProposal } from '@senars/schemas/governance';
 
 export const EvidenceRefSchema = z.object({
   type: z.enum(['frame', 'cast', 'event', 'mark']),
@@ -61,6 +62,30 @@ export const CheckResultSchema = z.object({
 });
 export type CheckResult = z.infer<typeof CheckResultSchema>;
 
+export const PatchProposalSchema = z.object({
+  proposalId: z.string(),
+  patchRef: z.string(),
+  baseCommit: z.string(),
+  patchDiff: z.string(),
+  ciResults: z.object({
+    test: z.boolean(),
+    typecheck: z.boolean(),
+    lint: z.boolean(),
+    durationMs: z.number(),
+  }),
+  riskSelfAssessment: z.enum(['LOW', 'MEDIUM', 'HIGH']),
+  affectedComponents: z.array(z.enum(['approval-logic', 'sandbox-config', 'reward-functions', 'autonomy-mode', 'kernel-gates', 'cognitive-params', 'tools', 'rules', 'memory', 'other'])),
+  affectedFiles: z.array(z.string()),
+  linesAdded: z.number().nonnegative(),
+  linesRemoved: z.number().nonnegative(),
+  coverageDelta: z.number().optional(),
+  rationale: z.string(),
+  timestamp: z.number(),
+  agentSignature: z.string(),
+  correlationId: z.string().optional(),
+});
+export type PatchProposal = z.infer<typeof PatchProposalSchema>;
+
 export const RepairTaskSchema = z.object({
   taskId: z.string(),
   baselineRunId: z.string(),
@@ -82,6 +107,7 @@ export const RepairTaskSchema = z.object({
   }),
   doNotEdit: z.array(z.string()),
   riskTier: z.enum(['low', 'medium', 'high']),
+  suggestedPatches: z.array(PatchProposalSchema).optional(),
 });
 export type RepairTask = z.infer<typeof RepairTaskSchema>;
 

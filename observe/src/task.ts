@@ -8,6 +8,7 @@ import type { Manifest, Verdict, Finding, CheckResult, RepairTask, EvidenceRef }
 import type { ObserveProgram } from './programs.js';
 import { findFirstDivergentMark } from './bundle.js';
 import { deriveDoNotEdit, classifyRisk, makeRiskPatch } from './task-guardrails.js';
+import { generateRepairPatches } from './repair-gen.js';
 
 const logger = getLogger('ObserveTask');
 const SELF_IMPROVEMENT_TASK_KIND_CONST = 'self-improvement-task' as const;
@@ -58,6 +59,13 @@ export async function emitTask(
     doNotEdit,
     riskTier,
   };
+
+  // Generate repair patches immediately
+  const patches = await generateRepairPatches(task);
+  if (patches.length > 0) {
+    task.suggestedPatches = patches;
+    logger.info('Generated repair patches with task', { taskId, patchCount: patches.length });
+  }
 
   const taskPath = join(bundleDir, 'repair-task.json');
   await fs.writeFile(taskPath, JSON.stringify(task, null, 2));
