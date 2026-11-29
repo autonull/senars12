@@ -3008,6 +3008,7 @@
     "typecheck:bin": "tsc --noEmit -p tsconfig.bin.json",
     "typecheck:packages": "tsx --tsconfig tsconfig.root.json scripts/typecheck-packages.ts",
     "self-tune-demo": "tsx --tsconfig tsconfig.root.json scripts/self-tune-demo.ts",
+    "self-improve-demo": "tsx --tsconfig tsconfig.root.json scripts/self-improve-demo.ts",
     "fuzz": "tsx --tsconfig tsconfig.root.json scripts/fuzz-narsese.ts",
     "fuzz:ci": "tsx --tsconfig tsconfig.root.json scripts/fuzz-narsese.ts 10000",
     "web": "pnpm --dir ui dev",

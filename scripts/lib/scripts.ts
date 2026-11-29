@@ -39,30 +39,28 @@ export interface RunCommandResult {
 export async function runCommand(
   cmd: string,
   args: string[],
-  options: { cwd?: string; env?: Record<string, string> } = {}
+  options: { cwd?: string; env?: Record<string, string>; timeout?: number } = {}
 ): Promise<RunCommandResult> {
   const root = options.cwd ?? process.cwd();
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, {
+  const { execFileSync } = await import('node:child_process');
+
+  try {
+    const stdout = execFileSync(cmd, args, {
       cwd: root,
       env: { ...process.env, ...options.env, NODE_NO_WARNINGS: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
+      encoding: 'utf-8',
+      timeout: options.timeout ?? 120000,
+      maxBuffer: 10 * 1024 * 1024,
     });
-
-    let stdout = '';
-    let stderr = '';
-
-    child.stdout?.on('data', (data) => { stdout += data.toString(); });
-    child.stderr?.on('data', (data) => { stderr += data.toString(); });
-
-    child.on('close', (code) => {
-      resolve({ stdout, stderr, code: code ?? 0 });
-    });
-
-    child.on('error', (err) => {
-      resolve({ stdout, stderr, code: 1, error: err.message });
-    });
-  });
+    return { stdout, stderr: '', code: 0 };
+  } catch (error: any) {
+    return {
+      stdout: error.stdout ?? '',
+      stderr: error.stderr ?? error.message ?? String(error),
+      code: error.status ?? error.code ?? 1,
+      error: error.message,
+    };
+  }
 }
 
 export function sleep(ms: number): Promise<void> {

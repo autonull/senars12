@@ -64,7 +64,9 @@ async function recordFixedDemo(config: BugFixConfig, baselineName: string): Prom
 async function verifyFix(baselineName: string, currentName: string, tour: string): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
   console.log(`\n🔍 Verifying fix: ${baselineName} vs ${currentName}...`);
 
-  const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, `/tmp/bugfix-diff-${Date.now()}.json`);
+  const timestamp = Date.now();
+  const outputFile = `/tmp/bugfix-diff-${timestamp}.json`;
+  const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, outputFile);
   console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);
 
@@ -73,7 +75,7 @@ async function verifyFix(baselineName: string, currentName: string, tour: string
   let improvements = 0;
 
   try {
-    const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(`/tmp/bugfix-diff-${Date.now()}.json`, 'utf-8'));
+    const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(outputFile, 'utf-8'));
     const diff = JSON.parse(diffOutput);
 
     for (const report of diff.reports) {

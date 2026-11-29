@@ -61,12 +61,14 @@ async function runDiff(baselineName: string, currentName: string, tours: string[
 
   for (const tour of tours) {
     console.log(`\n  Diffing ${tour}...`);
-    const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, `/tmp/diff-${tour}-${Date.now()}.json`);
+    const timestamp = Date.now();
+    const outputFile = `/tmp/diff-${tour}-${timestamp}.json`;
+    const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, outputFile);
     console.log(result.stdout);
     if (result.stderr) console.error(result.stderr);
 
     try {
-      const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(`/tmp/diff-${tour}-${Date.now()}.json`, 'utf-8'));
+      const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(outputFile, 'utf-8'));
       const diff = JSON.parse(diffOutput);
       const tourRegressions = diff.reports.flatMap((r: any) => r.assertions)
         .filter((a: any) => a.baseline && !a.current && a.changed).length;
