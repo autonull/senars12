@@ -11,7 +11,7 @@ import { emitTask } from '../task.js';
 import { runFailureHooks, createFailureBundle, hasActionableFindings } from '../hooks.js';
 import type { ObserveProgram } from '../programs.js';
 import type { Manifest } from '../schema.js';
-import { writeBundleFiles, writeAdHocManifest } from '../bundle.js';
+import { writeBundleFiles, writeAdHocManifest, writeBundle } from '../bundle.js';
 import { toScenarioSpec } from './spec.js';
 import { updateManifest } from './manifest-update.js';
 import { createVerdict } from './verdict.js';
@@ -63,7 +63,10 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
   const scenarioResult = await runScenario(options.deps.nar, toScenarioSpec(options.program));
 
   const { manifest, eventDigest } = await recorder.stop();
-  updateManifest(manifest, runId, options.program, recorder.getEventSeq());
+  updateManifest(manifest, runId, options.program, recorder.getEventSeq(), scenarioResult);
+
+  // Write updated manifest to disk before running checks
+  await writeBundle({ bundleDir, manifest });
 
   const checks = await runChecks(bundleDir, options.program);
   const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);

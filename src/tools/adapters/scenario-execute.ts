@@ -308,13 +308,27 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
   let contradictionsDetected = 0;
   const derivedBeliefs: string[] = [];
 
-  const eventHandler = (event: any) => {
+  const eventHandler = (wrapped: any) => {
+    const eventType = wrapped?.event;
+    const payload = wrapped?.payload;
     cognitiveEvents++;
-    if (event.type === 'conflict:detected' || event.type === 'belief.revised') {
-      contradictionsDetected++;
+    
+    // Track NAR derivation events (actual event types from NAREventMap)
+    if (eventType === 'derivation:accepted' || eventType === 'derivation:record' || eventType === 'nar:derivation') {
+      contradictionsDetected++; // For now, count all derivations; real contradiction detection comes later
+      if (payload?.conclusion) {
+        derivedBeliefs.push(payload.conclusion.toString());
+      } else if (payload?.term) {
+        derivedBeliefs.push(payload.term.toString());
+      }
     }
-    if (event.type === 'belief.added' || event.type === 'belief.revised') {
-      derivedBeliefs.push(event.payload.term);
+    // Track rule applications
+    if (eventType === 'rule:applied' && payload?.conclusion) {
+      derivedBeliefs.push(payload.conclusion.toString());
+    }
+    // Track concept creation (often indicates new derived concepts)
+    if (eventType === 'concept:created' && payload?.term) {
+      derivedBeliefs.push(payload.term.toString());
     }
   };
 
@@ -323,27 +337,30 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
   }
 
   try {
-    for (const injectEvent of spec.inject) {
+    // Separate continuous injections from one-time setup
+    const beliefStreams = spec.inject.filter(e => e.type === 'belief_stream' && e.pattern && e.interval);
+    const questionStreams = spec.inject.filter(e => e.type === 'question' && e.pattern && e.interval);
+    const oneTimeInjections = spec.inject.filter(e => 
+      e.type === 'goal' || e.type === 'resource_pressure' || 
+      (e.type === 'belief_stream' && (!e.interval || !e.pattern)) ||
+      (e.type === 'question' && (!e.interval || !e.pattern))
+    );
+
+    // Apply one-time injections immediately
+    for (const injectEvent of oneTimeInjections) {
       switch (injectEvent.type) {
         case 'belief_stream':
-          if (injectEvent.pattern) {
-            await nar.believe(injectEvent.pattern);
-          }
+          if (injectEvent.pattern) await nar.believe(injectEvent.pattern);
           break;
         case 'question':
-          if (injectEvent.pattern) {
-            await nar.question(injectEvent.pattern);
-          }
+          if (injectEvent.pattern) await nar.question(injectEvent.pattern);
           break;
         case 'goal':
           if (injectEvent.narsese) {
             await nar.goal(
               injectEvent.narsese,
               injectEvent.priority
-                ? {
-                    f: injectEvent.priority,
-                    c: 0.9,
-                  }
+                ? { f: injectEvent.priority, c: 0.9 }
                 : undefined
             );
           }
@@ -351,25 +368,42 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
         case 'resource_pressure':
           if (injectEvent.maxDerivationsPerStep && nar.setConfig) {
             nar.setConfig({
-              inference: {
-                ...nar.getConfig().inference,
-                maxDerivationsPerStep: injectEvent.maxDerivationsPerStep,
-              },
+              inference: { ...nar.getConfig().inference, maxDerivationsPerStep: injectEvent.maxDerivationsPerStep },
             });
           }
           break;
       }
     }
 
+    // Run step-by-step with periodic injections
     const stepsToRun = spec.duration_steps;
-    await nar.run(stepsToRun);
+    let stepsExecuted = 0;
+
+    for (let step = 0; step < stepsToRun; step++) {
+      await nar.run(1);
+      stepsExecuted++;
+
+      // Inject belief streams at their intervals
+      for (const bs of beliefStreams) {
+        if ((step + 1) % bs.interval! === 0) {
+          await nar.believe(bs.pattern!);
+        }
+      }
+
+      // Inject question streams at their intervals
+      for (const qs of questionStreams) {
+        if ((step + 1) % qs.interval! === 0) {
+          await nar.question(qs.pattern!);
+        }
+      }
+    }
 
     const duration = elapsed();
 
     return {
       success: true,
       scenario_name: spec.name,
-      steps_executed: stepsToRun,
+      steps_executed: stepsExecuted,
       duration_ms: duration,
       criteria_results: {},
       cognitive_events: cognitiveEvents,

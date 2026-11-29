@@ -5,6 +5,7 @@ import type { EventReceiver, EventUnsubscribe } from './types';
 
 /**
  * A named-event fan-out: one listener bag per event name, dropped when empty.
+ * Supports wildcard '*' listener that receives all events.
  *
  * `T` is constrained to `object` rather than to `Record<string, unknown>` because
  * an event-map *interface* has no index signature, and the index signature a
@@ -49,9 +50,14 @@ export class EventBus<T extends object = Record<string, unknown>> {
     ...args: void extends T[K] ? [params?: T[K]] : [params: T[K]]
   ): void {
     const bag = this.bags.get(eventName as string);
-    if (!bag) return;
-    bag.emit(args[0]);
-    if (bag.size === 0) this.bags.delete(eventName as string);
+    if (bag) bag.emit(args[0]);
+    
+    // Also emit to wildcard listeners
+    const wildcardBag = this.bags.get('*');
+    if (wildcardBag) wildcardBag.emit({ event: eventName, payload: args[0] });
+    
+    if (bag && bag.size === 0) this.bags.delete(eventName as string);
+    if (wildcardBag && wildcardBag.size === 0) this.bags.delete('*');
   }
 
   clear(): void {
