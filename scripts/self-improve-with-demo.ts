@@ -12,7 +12,7 @@
 
 import { parseFlags } from '@senars/util/cli';
 import { spawn } from 'node:child_process';
-import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery } from './lib/scripts';
+import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery, recordDemos, runDiff } from './lib/demo-utils';
 import { join } from 'node:path';
 
 const ROOT = getScriptRoot(import.meta.url);
@@ -79,23 +79,7 @@ async function main(): Promise<void> {
 
   // Phase 1: Record baseline
   if (!skipRecord) {
-    console.log('\n📹 Recording baseline demos...');
-    for (const tour of config.tours) {
-      console.log(`  Recording ${tour}...`);
-      const result = await recordDemoTour(ROOT, {
-        tour,
-        headless: config.headless,
-        draft: config.draft,
-        baseline: config.baselineName,
-      });
-
-      if (result.code !== 0) {
-        console.error(`  ✗ Failed to record ${tour}: ${result.stderr}`);
-      } else {
-        console.log(`  ✓ ${tour} recorded`);
-      }
-    }
-
+    await recordDemos(ROOT, { headless, draft, baseline: baselineName }, tours, 'baseline');
     if (!skipValidate) {
       await validateDemoArtifacts(ROOT, { baseline: baselineName, checkManifests: true, checkAssertions: true });
     }
@@ -108,23 +92,7 @@ async function main(): Promise<void> {
 
   // Phase 3: Record current (post-improvement)
   if (!skipRecord) {
-    console.log('\n📹 Recording current (post-improvement) demos...');
-    for (const tour of config.tours) {
-      console.log(`  Recording ${tour}...`);
-      const result = await recordDemoTour(ROOT, {
-        tour,
-        headless: config.headless,
-        draft: config.draft,
-        outputDir: join(ROOT, '.reports', 'demo-runs', currentName, tour),
-      });
-
-      if (result.code !== 0) {
-        console.error(`  ✗ Failed to record ${tour}: ${result.stderr}`);
-      } else {
-        console.log(`  ✓ ${tour} recorded`);
-      }
-    }
-
+    await recordDemos(ROOT, { headless, draft, outputDir: join(ROOT, '.reports', 'demo-runs', currentName) }, tours, 'current (post-improvement)');
     if (!skipValidate) {
       await validateDemoArtifacts(ROOT, { baseline: currentName, checkManifests: true, checkAssertions: true });
     }
@@ -133,12 +101,7 @@ async function main(): Promise<void> {
   // Phase 4: Diff
   if (!skipDiff) {
     console.log(`\n🔍 Comparing ${baselineName} vs ${currentName}...`);
-    for (const tour of tours) {
-      console.log(`\n  Diffing ${tour}...`);
-      const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true);
-      console.log(result.stdout);
-      if (result.stderr) console.error(result.stderr);
-    }
+    await runDiff(ROOT, baselineName, currentName, tours);
   }
 
   // Phase 5: Generate gallery

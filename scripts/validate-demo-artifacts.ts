@@ -4,101 +4,11 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { fileURLToPath } from 'node:url';
-import { dirname, resolve, join } from 'node:path';
-import { loadManifest, hashFile } from '../src/bin/commands/demo/lib/manifest';
+import { getScriptRoot, validateManifestFile, findManifests } from './lib/demo-utils';
+import { join } from 'node:path';
 import { getDemoRunsDir, getDemoBaselinesDir } from '../src/bin/commands/demo/lib/paths';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import type { Manifest } from '../src/bin/commands/demo/lib/types';
-
-async function validateManifest(manifestPath: string): Promise<{ valid: boolean; errors: string[] }> {
-  const errors: string[] = [];
-
-  if (!existsSync(manifestPath)) {
-    return { valid: false, errors: ['Manifest file does not exist'] };
-  }
-
-  let manifest: Manifest;
-  try {
-    manifest = JSON.parse(readFileSync(manifestPath, 'utf-8'));
-  } catch (e) {
-    return { valid: false, errors: [`Invalid JSON: ${e}`] };
-  }
-
-  // Required fields
-  const requiredFields = [
-    'tourId', 'runId', 'recordedAt', 'durationMs',
-    'resolution', 'fps', 'draftMode', 'gitSha',
-    'artifacts', 'marks', 'steps', 'assertions'
-  ];
-
-  for (const field of requiredFields) {
-    if (!(field in manifest)) {
-      errors.push(`Missing required field: ${field}`);
-    }
-  }
-
-  // Validate artifacts
-  if (manifest.artifacts) {
-    for (const [key, hash] of Object.entries(manifest.artifacts)) {
-      if (hash) {
-        const artifactDir = join(manifestPath, '..');
-        const possibleNames = [
-          key === 'cast' ? 'cli.cast' : key === 'webm' ? 'ui.webm' : key === 'mp4' ? 'ui.mp4' : 'trace.zip'
-        ];
-        let found = false;
-        for (const name of possibleNames) {
-          const filePath = join(artifactDir, name);
-          if (existsSync(filePath)) {
-            const actualHash = hashFile(filePath);
-            if (actualHash !== hash) {
-              errors.push(`Hash mismatch for ${key}: expected ${hash}, got ${actualHash}`);
-            }
-            found = true;
-            break;
-          }
-        }
-        if (!found) {
-          errors.push(`Artifact file not found for ${key} (hash: ${hash})`);
-        }
-      }
-    }
-  }
-
-  // Validate assertions
-  if (manifest.assertions) {
-    for (const assertion of manifest.assertions) {
-      if (!assertion.id) errors.push('Assertion missing id');
-      if (typeof assertion.pass !== 'boolean') errors.push(`Assertion ${assertion.id}: pass must be boolean`);
-      if (!assertion.details) errors.push(`Assertion ${assertion.id}: missing details`);
-      if (!['error', 'warning'].includes(assertion.severity)) {
-        errors.push(`Assertion ${assertion.id}: invalid severity ${assertion.severity}`);
-      }
-    }
-  }
-
-  return { valid: errors.length === 0, errors };
-}
-
-function findManifests(baseDir: string): string[] {
-  const manifests: string[] = [];
-  const entries = readdirSync(baseDir, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const fullPath = join(baseDir, entry.name);
-    if (entry.isDirectory()) {
-      manifests.push(...findManifests(fullPath));
-    } else if (entry.name === 'manifest.json') {
-      manifests.push(fullPath);
-    }
-  }
-
-  return manifests;
-}
+const ROOT = getScriptRoot(import.meta.url);
 
 async function main(): Promise<void> {
   const { has, str, list } = parseFlags();
@@ -140,7 +50,7 @@ async function main(): Promise<void> {
       console.log(`\nValidating: ${manifestPath}`);
 
       if (checkManifests || (!checkManifests && !checkAssertions)) {
-        const result = await validateManifest(manifestPath);
+        const result = await validateManifestFile(manifestPath);
         if (result.valid) {
           console.log('  ✓ Manifest valid');
         } else {
@@ -179,5 +89,9 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 }
+
+// Import at bottom to avoid circular dependency
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { Manifest } from '../src/bin/commands/demo/lib/types';
 
 main().catch(console.error);

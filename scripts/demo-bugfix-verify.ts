@@ -10,7 +10,7 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours } from './lib/scripts';
+import { getScriptRoot, recordDemoTour, diffDemoTours } from './lib/demo-utils';
 import { join } from 'node:path';
 
 const ROOT = getScriptRoot(import.meta.url);
@@ -18,8 +18,6 @@ const ROOT = getScriptRoot(import.meta.url);
 interface BugFixConfig {
   bugName: string;
   tour: string;
-  buggyCommand: string;
-  fixedCommand: string;
   headless: boolean;
   draft: boolean;
 }
@@ -43,7 +41,7 @@ async function recordBuggyDemo(config: BugFixConfig): Promise<string> {
   return baselineName;
 }
 
-async function recordFixedDemo(config: BugFixConfig, baselineName: string): Promise<string> {
+async function recordFixedDemo(config: BugFixConfig, _baselineName: string): Promise<string> {
   const currentName = `${config.bugName}-fixed`;
   console.log(`\n✅ Recording fixed demo for "${config.bugName}"...`);
 
@@ -62,12 +60,12 @@ async function recordFixedDemo(config: BugFixConfig, baselineName: string): Prom
   return currentName;
 }
 
-async function verifyFix(baselineName: string, currentName: string, tour: string): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
+async function verifyFix(root: string, baselineName: string, currentName: string, tour: string): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
   console.log(`\n🔍 Verifying fix: ${baselineName} vs ${currentName}...`);
 
   const timestamp = Date.now();
   const outputFile = `/tmp/bugfix-diff-${timestamp}.json`;
-  const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, outputFile);
+  const result = await diffDemoTours(root, baselineName, currentName, tour, false, true, outputFile);
   console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);
 
@@ -127,8 +125,6 @@ async function main(): Promise<void> {
   const config: BugFixConfig = {
     bugName,
     tour,
-    buggyCommand: '',
-    fixedCommand: '',
     headless,
     draft,
   };
@@ -162,7 +158,7 @@ async function main(): Promise<void> {
 
   // Phase 4: Compare and verify
   if (!skipDiff) {
-    const { fixed, regressions, improvements } = await verifyFix(baselineName, currentName, tour);
+    const { fixed, regressions, improvements } = await verifyFix(ROOT, baselineName, currentName, tour);
 
     console.log('\n📊 Verification Result:');
     console.log(`  Improvements (fail→pass): ${improvements}`);

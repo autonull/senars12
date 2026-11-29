@@ -11,7 +11,7 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery } from './lib/scripts';
+import { getScriptRoot, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery, recordDemos, runDiff } from './lib/demo-utils';
 import { join } from 'node:path';
 
 const ROOT = getScriptRoot(import.meta.url);
@@ -29,64 +29,6 @@ interface CIConfig {
   outputDir?: string;
   skipValidate: boolean;
   skipGallery: boolean;
-}
-
-async function recordDemos(config: CIConfig, label: string, outputDir: string, isBaseline: boolean = false): Promise<void> {
-  console.log(`\n📹 Recording ${label} demos...`);
-
-  for (const tour of config.tours) {
-    console.log(`  Recording ${tour}...`);
-    const result = await recordDemoTour(ROOT, {
-      tour,
-      headless: config.headless,
-      draft: config.draft,
-      outputDir: isBaseline ? undefined : outputDir,
-      baseline: isBaseline ? outputDir : undefined,
-    });
-
-    if (result.code !== 0) {
-      console.error(`  ✗ Failed to record ${tour}: ${result.stderr}`);
-      throw new Error(`Recording failed for ${tour}`);
-    } else {
-      console.log(`  ✓ ${tour} recorded`);
-    }
-  }
-}
-
-async function runDiff(baselineName: string, currentName: string, tours: string[], failOnWarning: boolean): Promise<{ regressions: number; warnings: number }> {
-  console.log(`\n🔍 Comparing ${baselineName} vs ${currentName}...`);
-
-  let totalRegressions = 0;
-  let totalWarnings = 0;
-
-  for (const tour of tours) {
-    console.log(`\n  Diffing ${tour}...`);
-    const timestamp = Date.now();
-    const outputFile = `/tmp/diff-${tour}-${timestamp}.json`;
-    const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, outputFile);
-    console.log(result.stdout);
-    if (result.stderr) console.error(result.stderr);
-
-    try {
-      const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(outputFile, 'utf-8'));
-      const diff = JSON.parse(diffOutput);
-      const tourRegressions = diff.reports.flatMap((r: any) => r.assertions)
-        .filter((a: any) => a.baseline && !a.current && a.changed).length;
-      const tourWarnings = diff.reports.flatMap((r: any) => r.assertions)
-        .filter((a: any) => a.baseline !== a.current && a.changed && a.severity === 'warning').length;
-
-      totalRegressions += tourRegressions;
-      totalWarnings += tourWarnings;
-      console.log(`  ${tour}: ${tourRegressions} regression(s), ${tourWarnings} warning(s)`);
-    } catch {
-      if (result.code === 1) {
-        console.log(`  ${tour}: regressions detected (exit code 1)`);
-        totalRegressions++;
-      }
-    }
-  }
-
-  return { regressions: totalRegressions, warnings: totalWarnings };
 }
 
 async function main(): Promise<void> {
@@ -140,7 +82,7 @@ async function main(): Promise<void> {
   try {
     // Phase 0: Record baseline if requested
     if (recordBaseline) {
-      await recordDemos(config, 'baseline', baseline, true);
+      await recordDemos(ROOT, { headless, draft, baseline }, tours, 'baseline');
       if (!skipValidate) {
         await validateDemoArtifacts(ROOT, { baseline, checkManifests: true, checkAssertions: true });
       }
@@ -151,7 +93,7 @@ async function main(): Promise<void> {
       if (!currentName) {
         currentName = `ci-${Date.now()}`;
       }
-      await recordDemos(config, 'current', join(ROOT, '.reports', 'demo-runs', currentName));
+      await recordDemos(ROOT, { headless, draft, outputDir: join(ROOT, '.reports', 'demo-runs', currentName) }, tours, 'current');
       if (!skipValidate) {
         await validateDemoArtifacts(ROOT, { baseline: currentName, checkManifests: true, checkAssertions: true });
       }
@@ -159,7 +101,7 @@ async function main(): Promise<void> {
 
     // Phase 2: Compare with baseline
     if (compare && currentName) {
-      const { regressions, warnings } = await runDiff(baseline, currentName, tours, failOnWarning);
+      const { regressions, warnings, improvements } = await runDiff(ROOT, baseline, currentName, tours, failOnWarning);
 
       if (regressions > 0) {
         console.error(`\n❌ ${regressions} regression(s) detected!`);
@@ -171,6 +113,10 @@ async function main(): Promise<void> {
         if (failOnWarning) {
           hasRegressions = true;
         }
+      }
+
+      if (improvements > 0) {
+        console.log(`\n🎉 ${improvements} improvement(s) detected!`);
       }
 
       if (!hasRegressions) {
