@@ -15,6 +15,22 @@ import type { DiffReport } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
 
+const ARTIFACT_NAMES = ['cast', 'webm', 'mp4', 'trace'] as const;
+
+function mapToDiff<T>(baselineMap: Map<string, T>, currentMap: Map<string, T>): Array<{ name: string; baseline: T | undefined; current: T | undefined; changed: boolean }> {
+  const allKeys = new Set([...baselineMap.keys(), ...currentMap.keys()]);
+  return Array.from(allKeys).map(name => {
+    const b = baselineMap.get(name);
+    const c = currentMap.get(name);
+    return {
+      name,
+      baseline: b,
+      current: c,
+      changed: b !== c,
+    };
+  });
+}
+
 export function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
   const assertionMap = new Map(baseline.assertions.map(a => [a.id, a]));
   const currentAssertionMap = new Map(current.assertions.map(a => [a.id, a]));
@@ -31,8 +47,7 @@ export function compareManifests(baseline: Manifest, current: Manifest): DiffRep
     };
   });
 
-  const artifactNames = ['cast', 'webm', 'mp4', 'trace'] as const;
-  const artifacts = artifactNames.map(name => ({
+  const artifacts = ARTIFACT_NAMES.map(name => ({
     name,
     baseline: baseline.artifacts[name],
     current: current.artifacts[name],
@@ -151,53 +166,10 @@ export const demoDiffModule: CommandModule = {
 
       const report = compareManifests(baseline, current);
       reports.push(report);
-
-      console.log(`\n=== ${tourId} ===`);
-      console.log(`Baseline: ${baseline.runId} (${baseline.gitSha.substring(0, 8)})`);
-      console.log(`Current:  ${current.runId} (${current.gitSha.substring(0, 8)})`);
-      console.log(`Duration Δ: ${report.durationDeltaMs}ms`);
-
-      if (!assertOnly) {
-        console.log('\nArtifacts:');
-        for (const a of report.artifacts) {
-          const status = a.changed ? 'CHANGED' : 'same';
-          console.log(`  ${a.name}: ${status} (baseline: ${a.baseline ?? 'none'}, current: ${a.current ?? 'none'})`);
-        }
-      }
-
-      console.log('\nAssertions:');
-      for (const a of report.assertions) {
-        const status = a.changed ? 'CHANGED' : 'same';
-        const baselineStr = a.baseline ? 'PASS' : 'FAIL';
-        const currentStr = a.current ? 'PASS' : 'FAIL';
-        console.log(`  ${a.id}: ${status} (baseline: ${baselineStr}, current: ${currentStr})`);
-      }
-
-      if (report.metrics.length > 0) {
-        console.log('\nMetrics:');
-        for (const m of report.metrics) {
-          const status = m.changed ? 'CHANGED' : 'same';
-          const baselineStr = m.baseline !== undefined ? m.baseline.toFixed(3) : 'N/A';
-          const currentStr = m.current !== undefined ? m.current.toFixed(3) : 'N/A';
-          const deltaStr = m.delta !== 0 ? (m.delta > 0 ? `+${m.delta.toFixed(3)}` : m.delta.toFixed(3)) : '0';
-          console.log(`  ${m.name}: ${status} (baseline: ${baselineStr}, current: ${currentStr}, Δ: ${deltaStr})`);
-        }
-      }
+      printTourReport(tourId, baseline, current, report, assertOnly);
     }
 
-    // Summary
-    const totalAssertions = reports.flatMap(r => r.assertions).length;
-    const changedAssertions = reports.flatMap(r => r.assertions).filter(a => a.changed).length;
-    const totalArtifacts = reports.flatMap(r => r.artifacts).length;
-    const changedArtifacts = reports.flatMap(r => r.artifacts).filter(a => a.changed).length;
-    const totalMetrics = reports.flatMap(r => r.metrics).length;
-    const changedMetrics = reports.flatMap(r => r.metrics).filter(m => m.changed).length;
-
-    console.log('\n=== Summary ===');
-    console.log(`Tours compared: ${reports.length}`);
-    console.log(`Assertions: ${changedAssertions}/${totalAssertions} changed`);
-    console.log(`Artifacts: ${changedArtifacts}/${totalArtifacts} changed`);
-    console.log(`Metrics: ${changedMetrics}/${totalMetrics} changed`);
+    printSummary(reports);
 
     if (outputFile) {
       const output = {
@@ -222,6 +194,55 @@ export const demoDiffModule: CommandModule = {
   sections,
   subcommands: new Map(),
 };
+
+function printTourReport(tourId: string, baseline: Manifest, current: Manifest, report: DiffReport, assertOnly: boolean): void {
+  console.log(`\n=== ${tourId} ===`);
+  console.log(`Baseline: ${baseline.runId} (${baseline.gitSha.substring(0, 8)})`);
+  console.log(`Current:  ${current.runId} (${current.gitSha.substring(0, 8)})`);
+  console.log(`Duration Δ: ${report.durationDeltaMs}ms`);
+
+  if (!assertOnly) {
+    console.log('\nArtifacts:');
+    for (const a of report.artifacts) {
+      const status = a.changed ? 'CHANGED' : 'same';
+      console.log(`  ${a.name}: ${status} (baseline: ${a.baseline ?? 'none'}, current: ${a.current ?? 'none'})`);
+    }
+  }
+
+  console.log('\nAssertions:');
+  for (const a of report.assertions) {
+    const status = a.changed ? 'CHANGED' : 'same';
+    const baselineStr = a.baseline ? 'PASS' : 'FAIL';
+    const currentStr = a.current ? 'PASS' : 'FAIL';
+    console.log(`  ${a.id}: ${status} (baseline: ${baselineStr}, current: ${currentStr})`);
+  }
+
+  if (report.metrics.length > 0) {
+    console.log('\nMetrics:');
+    for (const m of report.metrics) {
+      const status = m.changed ? 'CHANGED' : 'same';
+      const baselineStr = m.baseline !== undefined ? m.baseline.toFixed(3) : 'N/A';
+      const currentStr = m.current !== undefined ? m.current.toFixed(3) : 'N/A';
+      const deltaStr = m.delta !== 0 ? (m.delta > 0 ? `+${m.delta.toFixed(3)}` : m.delta.toFixed(3)) : '0';
+      console.log(`  ${m.name}: ${status} (baseline: ${baselineStr}, current: ${currentStr}, Δ: ${deltaStr})`);
+    }
+  }
+}
+
+function printSummary(reports: DiffReport[]): void {
+  const totalAssertions = reports.flatMap(r => r.assertions).length;
+  const changedAssertions = reports.flatMap(r => r.assertions).filter(a => a.changed).length;
+  const totalArtifacts = reports.flatMap(r => r.artifacts).length;
+  const changedArtifacts = reports.flatMap(r => r.artifacts).filter(a => a.changed).length;
+  const totalMetrics = reports.flatMap(r => r.metrics).length;
+  const changedMetrics = reports.flatMap(r => r.metrics).filter(m => m.changed).length;
+
+  console.log('\n=== Summary ===');
+  console.log(`Tours compared: ${reports.length}`);
+  console.log(`Assertions: ${changedAssertions}/${totalAssertions} changed`);
+  console.log(`Artifacts: ${changedArtifacts}/${totalArtifacts} changed`);
+  console.log(`Metrics: ${changedMetrics}/${totalMetrics} changed`);
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { runCLI } = await import('../../lib/cli-utils');

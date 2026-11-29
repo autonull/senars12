@@ -10,24 +10,7 @@ import { getDemoRoot, getDemoRunsDir, getDemoBaselinesDir } from '../../src/bin/
 
 export function getScriptRoot(importMetaUrl: string): string {
   const __filename = fileURLToPath(importMetaUrl);
-  const __dirname = dirname(__filename);
-  return resolve(__dirname, '..');
-}
-
-export function getReportsDir(root: string): string {
-  return join(root, '.reports');
-}
-
-export function getDemoRunsDirScript(root: string): string {
-  return getDemoRunsDir(root);
-}
-
-export function getDemoBaselinesDirScript(root: string): string {
-  return getDemoBaselinesDir(root);
-}
-
-export function parseScriptFlags(): ReturnType<typeof parseFlags> {
-  return parseFlags();
+  return resolve(dirname(__filename), '..');
 }
 
 export interface RunCommandResult {
@@ -43,7 +26,6 @@ export async function runCommand(
   options: { cwd?: string; env?: Record<string, string>; timeout?: number } = {}
 ): Promise<RunCommandResult> {
   const root = options.cwd ?? process.cwd();
-  const { spawn } = await import('node:child_process');
 
   return new Promise((resolve) => {
     const child = spawn(cmd, args, {
@@ -91,15 +73,8 @@ export interface DemoTourConfig {
   baseline?: string;
 }
 
-export async function recordDemoTour(
-  root: string,
-  config: DemoTourConfig
-): Promise<RunCommandResult> {
-  const args = [
-    'senars', 'demo', 'record',
-    '--tour', config.tour,
-  ];
-
+function buildDemoArgs(baseArgs: string[], config: Partial<DemoTourConfig>): string[] {
+  const args = [...baseArgs];
   if (config.headless !== undefined) args.push(config.headless ? '--headless' : '--no-headless');
   if (config.draft) args.push('--draft');
   if (config.baseUrl) args.push('--base-url', config.baseUrl);
@@ -107,7 +82,14 @@ export async function recordDemoTour(
   if (config.metricsFilter) args.push('--metrics-filter', config.metricsFilter);
   if (config.outputDir) args.push('--output', config.outputDir);
   if (config.baseline) args.push('--baseline', config.baseline);
+  return args;
+}
 
+export async function recordDemoTour(
+  root: string,
+  config: DemoTourConfig
+): Promise<RunCommandResult> {
+  const args = buildDemoArgs(['senars', 'demo', 'record', '--tour', config.tour], config);
   return runCommand('pnpm', args, { cwd: root });
 }
 
@@ -120,17 +102,11 @@ export async function diffDemoTours(
   metrics?: boolean,
   outputFile?: string
 ): Promise<RunCommandResult> {
-  const args = [
-    'senars', 'demo', 'diff',
-    '--baseline', baseline,
-    '--current', current,
-  ];
-
+  const args = ['senars', 'demo', 'diff', '--baseline', baseline, '--current', current];
   if (tour) args.push('--tour', tour);
   if (assertOnly) args.push('--assert-only');
   if (metrics) args.push('--metrics');
   if (outputFile) args.push('--output', outputFile);
-
   return runCommand('pnpm', args, { cwd: root });
 }
 
@@ -139,12 +115,10 @@ export async function validateDemoArtifacts(
   options: { baseline?: string; tour?: string; checkManifests?: boolean; checkAssertions?: boolean } = {}
 ): Promise<RunCommandResult> {
   const args = ['demo:validate'];
-
   if (options.baseline) args.push('--baseline', options.baseline);
   if (options.tour) args.push('--tour', options.tour);
   if (options.checkManifests) args.push('--check-manifests');
   if (options.checkAssertions) args.push('--check-assertions');
-
   return runCommand('pnpm', args, { cwd: root });
 }
 

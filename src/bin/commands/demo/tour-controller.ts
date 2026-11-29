@@ -177,6 +177,33 @@ export class TourController {
     return results;
   }
 
+  private async saveVideo(): Promise<string | undefined> {
+    if (!this.options.recordVideo || !this.page) return undefined;
+
+    const video = this.page.video();
+    if (!video) return undefined;
+
+    console.log('[TourController] Video object exists, attempting to save...');
+    try {
+      const videoPathPromise = video.path();
+      const timeoutPromise = new Promise<string>((_, reject) =>
+        setTimeout(() => reject(new Error('video.path() timeout')), 10000)
+      );
+      const videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
+      console.log('[TourController] Video path from video.path():', videoPath);
+      const fs = await import('node:fs');
+      if (!fs.existsSync(videoPath)) {
+        console.warn('[TourController] Video file not found at path:', videoPath);
+        return undefined;
+      }
+      console.log('[TourController] Video file found, size:', fs.statSync(videoPath).size);
+      return videoPath;
+    } catch (error) {
+      console.warn('[TourController] Failed to get video path (known headless limitation):', error instanceof Error ? error.message : String(error));
+      return undefined;
+    }
+  }
+
   async stop(): Promise<TourExecutionResult> {
     if (!this.context || !this.browser) {
       throw new Error('Browser not launched');
@@ -188,40 +215,11 @@ export class TourController {
       this.tracePath = this.options.recordTrace.path;
     }
 
-    // Handle video recording
-    if (this.options.recordVideo && this.page) {
-      const video = this.page.video();
-      if (video) {
-        console.log('[TourController] Video object exists, attempting to save...');
-        await this.page.close();
-        await this.context.close();
-        try {
-          const videoPathPromise = video.path();
-          const timeoutPromise = new Promise<string>((_, reject) =>
-            setTimeout(() => reject(new Error('video.path() timeout')), 10000)
-          );
-          this.videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
-          console.log('[TourController] Video path from video.path():', this.videoPath);
-          const fs = await import('node:fs');
-          if (!fs.existsSync(this.videoPath)) {
-            console.warn('[TourController] Video file not found at path:', this.videoPath);
-            this.videoPath = undefined;
-          } else {
-            console.log('[TourController] Video file found, size:', fs.statSync(this.videoPath).size);
-          }
-        } catch (error) {
-          console.warn('[TourController] Failed to get video path (known headless limitation):', error instanceof Error ? error.message : String(error));
-          this.videoPath = undefined;
-        }
-      } else {
-        console.log('[TourController] No video object on page');
-        await this.context.close();
-      }
-    } else {
-      console.log('[TourController] No recordVideo option or no page');
-      await this.context.close();
-    }
+    // Save video before closing
+    this.videoPath = await this.saveVideo();
 
+    // Close resources
+    await this.context.close();
     await this.browser.close();
     await this.stopUIServer();
 

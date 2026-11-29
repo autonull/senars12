@@ -7,60 +7,29 @@
 import type { Page } from 'playwright-core';
 import { type TourDefinition, type TourId, type TourStep, type TourAssertion } from './lib/types';
 
-function createBaseAssertions(): TourAssertion[] {
-  return [
-    {
-      id: 'no-js-errors',
-      description: 'No JavaScript errors',
-      severity: 'error',
-      check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => {
-        return jsErrors.length === 0;
-      },
-    },
-    {
-      id: 'cli-completes',
-      description: 'CLI command completes successfully',
-      severity: 'error',
-      check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
-        return consoleErrors.length === 0 && jsErrors.length === 0;
-      },
-    },
-  ];
-}
+const createAssertion = {
+  noJsErrors: (): TourAssertion => ({
+    id: 'no-js-errors',
+    description: 'No JavaScript errors',
+    severity: 'error' as const,
+    check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => jsErrors.length === 0,
+  }),
+  noConsoleErrors: (): TourAssertion => ({
+    id: 'no-console-errors',
+    description: 'No console errors',
+    severity: 'warning' as const,
+    check: async (_page: Page, consoleErrors: string[]) => consoleErrors.length === 0,
+  }),
+  cliCompletes: (): TourAssertion => ({
+    id: 'cli-completes',
+    description: 'CLI command completes successfully',
+    severity: 'error' as const,
+    check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => consoleErrors.length === 0 && jsErrors.length === 0,
+  }),
+};
 
-function createImagineAssertions(): TourAssertion[] {
-  return [
-    ...createBaseAssertions(),
-    {
-      id: 'no-console-errors',
-      description: 'No console errors',
-      severity: 'warning',
-      check: async (_page: Page, consoleErrors: string[]) => {
-        return consoleErrors.length === 0;
-      },
-    },
-  ];
-}
-
-function createObserveAssertions(): TourAssertion[] {
-  return [
-    {
-      id: 'no-console-errors',
-      description: 'No console errors',
-      severity: 'warning',
-      check: async (_page: Page, consoleErrors: string[]) => {
-        return consoleErrors.length === 0;
-      },
-    },
-    {
-      id: 'cli-completes',
-      description: 'CLI command completes successfully',
-      severity: 'error',
-      check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => {
-        return consoleErrors.length === 0 && jsErrors.length === 0;
-      },
-    },
-  ];
+function createAssertions(...keys: Array<keyof typeof createAssertion>): TourAssertion[] {
+  return keys.map(k => createAssertion[k]());
 }
 
 function createCommonSteps(baseSteps: Omit<TourStep, 'id' | 'label' | 'durationSec' | 'action'>[]): TourStep[] {
@@ -98,7 +67,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       { id: 'analyze', label: 'Architecture gap analysis', durationSec: 10, action: 'wait' },
       { id: 'complete', label: 'Treadmill complete', durationSec: 3, action: 'mark' },
     ],
-    assertions: createImagineAssertions(),
+    assertions: createAssertions('noJsErrors', 'cliCompletes', 'noConsoleErrors'),
   },
 
   induction: {
@@ -117,7 +86,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       { id: 'verify', label: 'Verify induction result', durationSec: 10, action: 'wait' },
       { id: 'complete', label: 'Induction test complete', durationSec: 3, action: 'mark' },
     ],
-    assertions: createBaseAssertions(),
+    assertions: createAssertions('noJsErrors', 'cliCompletes'),
   },
 
   contradiction: {
@@ -137,7 +106,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       { id: 'resolve', label: 'Resolve via revision', durationSec: 10, action: 'wait' },
       { id: 'complete', label: 'Contradiction test complete', durationSec: 3, action: 'mark' },
     ],
-    assertions: createBaseAssertions(),
+    assertions: createAssertions('noJsErrors', 'cliCompletes'),
   },
 
   drift: {
@@ -156,7 +125,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       { id: 'verify', label: 'Verify adaptation', durationSec: 10, action: 'wait' },
       { id: 'complete', label: 'Drift test complete', durationSec: 3, action: 'mark' },
     ],
-    assertions: createBaseAssertions(),
+    assertions: createAssertions('noJsErrors', 'cliCompletes'),
   },
 
   observe: {
@@ -175,7 +144,7 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
       { id: 'verdict', label: 'Verdict displayed', durationSec: 10, action: 'wait' },
       { id: 'complete', label: 'Observe run complete', durationSec: 3, action: 'mark' },
     ],
-    assertions: createObserveAssertions(),
+    assertions: createAssertions('noConsoleErrors', 'cliCompletes'),
   },
 };
 

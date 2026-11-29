@@ -4,13 +4,14 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, getDemoRunsDirScript, getDemoBaselinesDirScript } from './lib/scripts';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve, join } from 'node:path';
 import { loadManifest, hashFile } from '../src/bin/commands/demo/lib/manifest';
+import { getDemoRunsDir, getDemoBaselinesDir } from '../src/bin/commands/demo/lib/paths';
 
-const ROOT = getScriptRoot(import.meta.url);
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import type { Manifest } from '../src/bin/commands/demo/lib/types';
 
@@ -114,9 +115,9 @@ async function main(): Promise<void> {
   if (outputDir) {
     searchDirs = [outputDir];
   } else if (baseline) {
-    searchDirs = [join(reportsBase, 'demo-baselines', baseline)];
+    searchDirs = [join(getDemoBaselinesDir(ROOT), baseline)];
   } else {
-    searchDirs = [join(reportsBase, 'demo-runs')];
+    searchDirs = [getDemoRunsDir(ROOT)];
   }
 
   let allValid = true;
