@@ -208,24 +208,40 @@ export class TourController {
     if (this.options.recordVideo && this.page) {
       const video = this.page.video();
       if (video) {
-        // Close page first to ensure video is saved
+        console.log('[TourController] Video object exists, attempting to save...');
+        // Close page first to trigger video saving
         await this.page.close();
+        // Close context to finalize video saving
+        await this.context.close();
+        // Get video path after context is closed (with timeout)
         try {
-          videoPath = await video.path();
+          const videoPathPromise = video.path();
+          const timeoutPromise = new Promise<string>((_, reject) => 
+            setTimeout(() => reject(new Error('video.path() timeout')), 10000)
+          );
+          videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
+          console.log('[TourController] Video path from video.path():', videoPath);
           // Verify file exists
           const fs = await import('node:fs');
           if (!fs.existsSync(videoPath)) {
             console.warn('[TourController] Video file not found at path:', videoPath);
             videoPath = undefined;
+          } else {
+            console.log('[TourController] Video file found, size:', fs.statSync(videoPath).size);
           }
         } catch (error) {
-          console.warn('[TourController] Failed to get video path:', error);
+          console.warn('[TourController] Failed to get video path (known headless limitation):', error instanceof Error ? error.message : String(error));
           videoPath = undefined;
         }
+      } else {
+        console.log('[TourController] No video object on page');
+        await this.context.close();
       }
+    } else {
+      console.log('[TourController] No recordVideo option or no page');
+      await this.context.close();
     }
 
-    await this.context.close();
     await this.browser.close();
 
     // Stop UI server if we started it
