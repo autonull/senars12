@@ -1,25 +1,14 @@
 import { existsSync } from 'node:fs';
-import { envFirst, envNumOr, envSet, envStr, isTruthy } from '@senars/config';
+import { envFirst, envNumOr, envSet, envStr, isTruthy } from '@senars/config/env';
 import type { CircuitBreakerSettings, CircuitState } from '@senars/util/circuit-breaker';
 import { endpointPath } from './providers/probe';
 import { type GpuSetting, gpuSettingFrom } from './runtime/llama-runtime';
 import { SenarsError } from '../errors/senars-error';
+import { LM_PROVIDER_NAMES, type LMProviderName } from './providers/constants';
 
 
-export type { CircuitState };
-
-export const LM_PROVIDER_NAMES = [
-  'transformers',
-  'llamacpp',
-  'llamacpp-embedded',
-  'anthropic',
-  'openai',
-  'openai-compatible',
-  'webllm',
-  'mock',
-] as const;
-
-export type LMProviderName = (typeof LM_PROVIDER_NAMES)[number];
+export type { CircuitState, LMProviderName };
+export { LM_PROVIDER_NAMES };
 
 export type ResolvedProvider = LMProviderName;
 

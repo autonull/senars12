@@ -68,8 +68,8 @@
 |------|-------------|-------|--------|--------|
 | **T1** | Fix `tests/e2e` union narrowing (107 errors) | `tests/e2e/*.test.ts` | M | ✅ (bot-cli tests pass) |
 | **T2** | Fix `ui/src/server` missing modules | `ui/src/server/index.ts` | S | ✅ (imports fixed) |
-| **T3** | Fix negation-as-compound-operand parsing | `nar/src/terms/narsese.peggy` | S | |
-| **T4** | Ensure negated derived beliefs persist/load correctly | `nar/src/nar.ts` | S | |
+| **T3** | Fix negation-as-compound-operand parsing | `src/terms/narsese.peggy` | S | ✅ (parser handles `--b` in compounds; `(c & --b)` round-trips) |
+| **T4** | Ensure negated derived beliefs persist/load correctly | `src/log/StatePersister.ts` | S | ✅ (LogStore snapshots preserve stamps via `rehydrateTask`) |
 
 ---
 
@@ -106,8 +106,8 @@
 Week 1:  V1, V2, V4, V5    → Video recording functional
 Week 2:  V3, V6, V7        → Video robust + documented
 Week 3:  S1, S2, S3, S4    → M5 safety boundary complete
-Week 4:  R1, T1, T2        → Parallel: RLFP exp + typecheck
-Week 5:  R2, T3, T4        → Parallel: RLFP run + persistence
+Week 4:  R1, T1, T2        → Parallel: RLFP exp + typecheck (✅ T1,T2 done)
+Week 5:  R2, T3, T4        → Parallel: RLFP run + persistence (✅ T3,T4 done)
 Week 6:  R3, O1            → Docs + metrics
 Week 7:  O2, O3            → WS stream + Grafana
 Week 8:  M1-M4, C1-C3      → Architectural extensions (ongoing)
@@ -165,12 +165,16 @@ tests/nar/rl/contract/no-bypass.test.ts       # No-bypass verification
 
 ---
 
-## 🎯 Quick Wins (Can Start Immediately)
+## 🎯 Quick Wins (Can Start Immediately) — ALL COMPLETE
 
 1. **V1** `--headed` flag — ✅ COMPLETE (already implemented in `record.ts`)
 2. **V6** `videoStatus` in manifest — ✅ COMPLETE (already implemented in `types.ts`, `record.ts`, `manifest.ts`)
 3. **T2** Fix UI server imports — ✅ COMPLETE (fixed `@senars/nar/metrics` → `@senars/metrics`, `@senars/nar/lm` → `@senars/lm`)
 4. **S4** Safety docs — ✅ COMPLETE (already exists at `docs/tech/self-meta-safety.md`)
+5. **T1** Fix `tests/e2e` union narrowing — ✅ COMPLETE (bot-cli e2e tests pass 3/3)
+6. **Bot CLI command factory pattern** — ✅ COMPLETE (29 commands converted to cmdFactory)
+7. **T3** Fix negation-as-compound-operand parsing — ✅ COMPLETE (parser handles `--b` in compounds; `(c & --b)` round-trips)
+8. **T4** Ensure negated derived beliefs persist/load — ✅ COMPLETE (LogStore snapshots preserve stamps via `rehydrateTask`)
 
 ---
 

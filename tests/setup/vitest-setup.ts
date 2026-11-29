@@ -2,6 +2,8 @@
 
 // Suppress AI SDK deprecation warnings in tests
 process.env.AI_SDK_LOG_WARNINGS = 'false';
+// Default to mock LM provider for hermetic tests
+if (!process.env.LM_PROVIDER) process.env.LM_PROVIDER = 'mock';
 
 // Suppress localStorage warning in jsdom/happy-dom
 if (typeof globalThis.localStorage === 'undefined') {

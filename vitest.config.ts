@@ -696,6 +696,7 @@ export default defineConfig({
     env: {
       AI_SDK_LOG_WARNINGS: 'false',
       NODE_OPTIONS: '--no-warnings',
+      LM_PROVIDER: 'mock',
     },
   },
 });

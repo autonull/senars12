@@ -1,5 +1,5 @@
 import { AUTONOMY_MODES, AUTONOMY_POLICIES } from '@senars/autonomy';
-import { LM_PROVIDER_NAMES } from '../lm/env-config';
+import { LM_PROVIDER_NAMES } from '../lm/providers/constants';
 import { LM_TASKS } from '@senars/types/llm';
 import { dialogueDefaults, dialogueSchema } from './dialogue';
 import { intBetween, nonEmpty, positiveInt, unitInterval } from './boundary';
