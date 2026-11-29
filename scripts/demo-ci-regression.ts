@@ -11,71 +11,38 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery } from './lib/scripts';
+import { join } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..');
+const ROOT = getScriptRoot(import.meta.url);
 
 interface CIConfig {
   baseline: string;
   current?: string;
   tours: string[];
   recordNew: boolean;
+  recordBaseline: boolean;
   compare: boolean;
   headless: boolean;
   draft: boolean;
   failOnWarning: boolean;
   outputDir?: string;
-}
-
-async function runCommand(cmd: string, args: string[], options: { cwd?: string; env?: Record<string, string> } = {}): Promise<{ stdout: string; stderr: string; code: number; error?: string }> {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, {
-      cwd: options.cwd ?? ROOT,
-      env: { ...process.env, ...options.env, NODE_NO_WARNINGS: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    child.stdout?.on('data', (data) => { stdout += data.toString(); });
-    child.stderr?.on('data', (data) => { stderr += data.toString(); });
-
-    child.on('close', (code) => {
-      resolve({ stdout, stderr, code: code ?? 0 });
-    });
-
-    child.on('error', (err) => {
-      resolve({ stdout, stderr, code: 1, error: err.message });
-    });
-  });
+  skipValidate: boolean;
+  skipGallery: boolean;
 }
 
 async function recordDemos(config: CIConfig, label: string, outputDir: string, isBaseline: boolean = false): Promise<void> {
   console.log(`\n📹 Recording ${label} demos...`);
 
   for (const tour of config.tours) {
-    const cmd = 'pnpm';
-    const args = [
-      'senars', 'demo', 'record',
-      '--tour', tour,
-      config.headless ? '--headless' : '--no-headless',
-      config.draft ? '--draft' : '--final',
-    ];
-
-    if (isBaseline) {
-      args.push('--baseline', outputDir);
-    } else {
-      args.push('--output', join(outputDir, tour));
-    }
-
     console.log(`  Recording ${tour}...`);
-    const result = await runCommand(cmd, args);
+    const result = await recordDemoTour(ROOT, {
+      tour,
+      headless: config.headless,
+      draft: config.draft,
+      outputDir: isBaseline ? undefined : outputDir,
+      baseline: isBaseline ? outputDir : undefined,
+    });
 
     if (result.code !== 0) {
       console.error(`  ✗ Failed to record ${tour}: ${result.stderr}`);
@@ -93,23 +60,13 @@ async function runDiff(baselineName: string, currentName: string, tours: string[
   let totalWarnings = 0;
 
   for (const tour of tours) {
-    const cmd = 'pnpm';
-    const args = [
-      'senars', 'demo', 'diff',
-      '--baseline', baselineName,
-      '--current', currentName,
-      '--tour', tour,
-      '--output', `/tmp/diff-${tour}-${Date.now()}.json`,
-    ];
-
     console.log(`\n  Diffing ${tour}...`);
-    const result = await runCommand(cmd, args);
+    const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, `/tmp/diff-${tour}-${Date.now()}.json`);
     console.log(result.stdout);
     if (result.stderr) console.error(result.stderr);
 
-    // Parse the JSON output for regression count
     try {
-      const diffOutput = readFileSync(args[args.length - 1], 'utf-8');
+      const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(`/tmp/diff-${tour}-${Date.now()}.json`, 'utf-8'));
       const diff = JSON.parse(diffOutput);
       const tourRegressions = diff.reports.flatMap((r: any) => r.assertions)
         .filter((a: any) => a.baseline && !a.current && a.changed).length;
@@ -118,10 +75,8 @@ async function runDiff(baselineName: string, currentName: string, tours: string[
 
       totalRegressions += tourRegressions;
       totalWarnings += tourWarnings;
-
       console.log(`  ${tour}: ${tourRegressions} regression(s), ${tourWarnings} warning(s)`);
     } catch {
-      // Fallback: check exit code
       if (result.code === 1) {
         console.log(`  ${tour}: regressions detected (exit code 1)`);
         totalRegressions++;
@@ -130,32 +85,6 @@ async function runDiff(baselineName: string, currentName: string, tours: string[
   }
 
   return { regressions: totalRegressions, warnings: totalWarnings };
-}
-
-async function validateDemos(name: string, tours: string[]): Promise<void> {
-  console.log(`\n✅ Validating ${name} demos...`);
-
-  const cmd = 'pnpm';
-  const args = [
-    'demo:validate',
-    '--baseline', name,
-    '--check-manifests',
-    '--check-assertions',
-  ];
-
-  const result = await runCommand(cmd, args);
-  console.log(result.stdout);
-  if (result.stderr) console.error(result.stderr);
-
-  if (result.code !== 0) {
-    throw new Error(`Validation failed for ${name}`);
-  }
-}
-
-async function generateGallery(): Promise<void> {
-  console.log('\n🎨 Generating gallery...');
-  const result = await runCommand('pnpm', ['demo:gallery', '--output', 'docs/demos']);
-  console.log(result.stdout);
 }
 
 async function main(): Promise<void> {
@@ -170,7 +99,7 @@ async function main(): Promise<void> {
   const headless = !has('--no-headless');
   const draft = has('--draft');
   const failOnWarning = has('--fail-on-warning');
-  const outputDir = str('--output') ?? join(ROOT, '.reports', 'demo-ci');
+  const outputDir = str('--output');
   const skipValidate = has('--skip-validate');
   const skipGallery = has('--skip-gallery');
 
@@ -184,11 +113,14 @@ async function main(): Promise<void> {
     current,
     tours,
     recordNew,
+    recordBaseline,
     compare,
     headless,
     draft,
     failOnWarning,
     outputDir,
+    skipValidate,
+    skipGallery,
   };
 
   console.log('🚀 Demo CI Regression Detection');
@@ -208,7 +140,7 @@ async function main(): Promise<void> {
     if (recordBaseline) {
       await recordDemos(config, 'baseline', baseline, true);
       if (!skipValidate) {
-        await validateDemos(baseline, tours);
+        await validateDemoArtifacts(ROOT, { baseline, checkManifests: true, checkAssertions: true });
       }
     }
 
@@ -219,7 +151,7 @@ async function main(): Promise<void> {
       }
       await recordDemos(config, 'current', join(ROOT, '.reports', 'demo-runs', currentName));
       if (!skipValidate) {
-        await validateDemos(currentName, tours);
+        await validateDemoArtifacts(ROOT, { baseline: currentName, checkManifests: true, checkAssertions: true });
       }
     }
 
@@ -246,7 +178,9 @@ async function main(): Promise<void> {
 
     // Phase 3: Generate gallery
     if (!skipGallery) {
-      await generateGallery();
+      console.log('\n🎨 Generating gallery...');
+      const result = await generateDemoGallery(ROOT, join(ROOT, 'docs', 'demos'));
+      console.log(result.stdout);
     }
 
     console.log('\n📊 CI Summary:');

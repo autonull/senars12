@@ -1,18 +1,13 @@
 #!/usr/bin/env tsx
-
 /**
  * Validate demo artifacts - check manifests, hashes, and assertions.
  */
 
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createHash } from 'node:crypto';
 import { parseFlags } from '@senars/util/cli';
+import { getScriptRoot, getDemoRunsDir, getDemoBaselinesDir } from './lib/scripts';
+import { loadManifest, hashFile } from '../src/bin/commands/demo/lib/manifest';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..');
+const ROOT = getScriptRoot(import.meta.url);
 
 interface Manifest {
   tourId: string;
@@ -50,12 +45,7 @@ interface Manifest {
   }>;
 }
 
-function hashFile(filePath: string): string {
-  const content = readFileSync(filePath);
-  return createHash('sha256').update(content).digest('hex').substring(0, 16);
-}
-
-function validateManifest(manifestPath: string): { valid: boolean; errors: string[] } {
+async function validateManifest(manifestPath: string): Promise<{ valid: boolean; errors: string[] }> {
   const errors: string[] = [];
 
   if (!existsSync(manifestPath)) {
@@ -86,7 +76,6 @@ function validateManifest(manifestPath: string): { valid: boolean; errors: strin
   if (manifest.artifacts) {
     for (const [key, hash] of Object.entries(manifest.artifacts)) {
       if (hash) {
-        // Find the artifact file
         const artifactDir = join(manifestPath, '..');
         const possibleNames = [
           key === 'cast' ? 'cli.cast' : key === 'webm' ? 'ui.webm' : key === 'mp4' ? 'ui.mp4' : 'trace.zip'
@@ -181,7 +170,7 @@ async function main(): Promise<void> {
       console.log(`\nValidating: ${manifestPath}`);
 
       if (checkManifests || (!checkManifests && !checkAssertions)) {
-        const result = validateManifest(manifestPath);
+        const result = await validateManifest(manifestPath);
         if (result.valid) {
           console.log('  ✓ Manifest valid');
         } else {
@@ -220,5 +209,10 @@ async function main(): Promise<void> {
     process.exit(1);
   }
 }
+
+import { readFileSync, existsSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 main().catch(console.error);

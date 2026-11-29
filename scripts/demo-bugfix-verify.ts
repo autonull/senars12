@@ -10,13 +10,9 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { spawn } from 'node:child_process';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours } from './lib/scripts';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const ROOT = resolve(__dirname, '..');
+const ROOT = getScriptRoot(import.meta.url);
 
 interface BugFixConfig {
   bugName: string;
@@ -27,46 +23,16 @@ interface BugFixConfig {
   draft: boolean;
 }
 
-async function runCommand(cmd: string, args: string[], options: { cwd?: string; env?: Record<string, string> } = {}): Promise<{ stdout: string; stderr: string; code: number; error?: string }> {
-  return new Promise((resolve) => {
-    const child = spawn(cmd, args, {
-      cwd: options.cwd ?? ROOT,
-      env: { ...process.env, ...options.env, NODE_NO_WARNINGS: '1' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-
-    let stdout = '';
-    let stderr = '';
-
-    child.stdout?.on('data', (data) => { stdout += data.toString(); });
-    child.stderr?.on('data', (data) => { stderr += data.toString(); });
-
-    child.on('close', (code) => {
-      resolve({ stdout, stderr, code: code ?? 0 });
-    });
-
-    child.on('error', (err) => {
-      resolve({ stdout, stderr, code: 1, error: err.message });
-    });
-  });
-}
-
 async function recordBuggyDemo(config: BugFixConfig): Promise<string> {
   const baselineName = `${config.bugName}-buggy`;
   console.log(`\n🐛 Recording buggy demo for "${config.bugName}"...`);
 
-  const cmd = 'pnpm';
-  const args = [
-    'senars', 'demo', 'record',
-    '--tour', config.tour,
-    '--baseline', baselineName,
-    config.headless ? '--headless' : '--no-headless',
-    config.draft ? '--draft' : '--final',
-  ];
-
-  // Note: The buggy command would be passed via the tour's cliCommand
-  // For now we use the standard tour command
-  const result = await runCommand(cmd, args);
+  const result = await recordDemoTour(ROOT, {
+    tour: config.tour,
+    headless: config.headless,
+    draft: config.draft,
+    baseline: baselineName,
+  });
 
   if (result.code !== 0) {
     throw new Error(`Failed to record buggy demo: ${result.stderr}`);
@@ -80,16 +46,12 @@ async function recordFixedDemo(config: BugFixConfig, baselineName: string): Prom
   const currentName = `${config.bugName}-fixed`;
   console.log(`\n✅ Recording fixed demo for "${config.bugName}"...`);
 
-  const cmd = 'pnpm';
-  const args = [
-    'senars', 'demo', 'record',
-    '--tour', config.tour,
-    '--output', join(ROOT, '.reports', 'demo-runs', currentName, config.tour),
-    config.headless ? '--headless' : '--no-headless',
-    config.draft ? '--draft' : '--final',
-  ];
-
-  const result = await runCommand(cmd, args);
+  const result = await recordDemoTour(ROOT, {
+    tour: config.tour,
+    headless: config.headless,
+    draft: config.draft,
+    outputDir: join(ROOT, '.reports', 'demo-runs', currentName, config.tour),
+  });
 
   if (result.code !== 0) {
     throw new Error(`Failed to record fixed demo: ${result.stderr}`);
@@ -102,16 +64,7 @@ async function recordFixedDemo(config: BugFixConfig, baselineName: string): Prom
 async function verifyFix(baselineName: string, currentName: string, tour: string): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
   console.log(`\n🔍 Verifying fix: ${baselineName} vs ${currentName}...`);
 
-  const cmd = 'pnpm';
-  const args = [
-    'senars', 'demo', 'diff',
-    '--baseline', baselineName,
-    '--current', currentName,
-    '--tour', tour,
-    '--output', `/tmp/bugfix-diff-${Date.now()}.json`,
-  ];
-
-  const result = await runCommand(cmd, args);
+  const result = await diffDemoTours(ROOT, baselineName, currentName, tour, false, true, `/tmp/bugfix-diff-${Date.now()}.json`);
   console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);
 
@@ -120,7 +73,7 @@ async function verifyFix(baselineName: string, currentName: string, tour: string
   let improvements = 0;
 
   try {
-    const diffOutput = require('node:fs').readFileSync(args[args.length - 1], 'utf-8');
+    const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(`/tmp/bugfix-diff-${Date.now()}.json`, 'utf-8'));
     const diff = JSON.parse(diffOutput);
 
     for (const report of diff.reports) {
@@ -139,7 +92,6 @@ async function verifyFix(baselineName: string, currentName: string, tour: string
 
     fixed = improvements > 0 && regressions === 0;
   } catch {
-    // Fallback: check exit code
     if (result.code === 1) {
       regressions = 1;
     } else {
@@ -223,6 +175,8 @@ async function main(): Promise<void> {
     }
   }
 }
+
+import { join } from 'node:path';
 
 main().catch((err) => {
   console.error('Fatal error:', err);
