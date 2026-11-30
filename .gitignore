@@ -69,3 +69,4 @@ clean.sh
 # TypeScript declaration files (generated)
 *.d.ts
 *.d.ts.map
+*.map
