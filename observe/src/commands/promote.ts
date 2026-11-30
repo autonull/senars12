@@ -1,4 +1,5 @@
 import type { Flags } from '@senars/util/cli';
+import { readFile } from 'node:fs/promises';
 import { promoteRun } from '../promote/index.js';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail } from './helpers.js';
@@ -18,7 +19,7 @@ export async function cmdPromote(flags: Flags): Promise<number> {
 
     // If task path provided, check risk tier
     if (taskPath) {
-      const taskContent = await Bun.file(taskPath).text();
+      const taskContent = await readFile(taskPath, 'utf-8');
       const task = JSON.parse(taskContent);
 
       console.log(`Risk tier: ${task.riskTier}`);

@@ -153,6 +153,14 @@
     "./drift.js": {
       "types": "./src/drift.ts",
       "import": "./src/drift.ts"
+    },
+    "./metrics": {
+      "types": "./src/metrics.ts",
+      "import": "./src/metrics.ts"
+    },
+    "./metrics.js": {
+      "types": "./src/metrics.ts",
+      "import": "./src/metrics.ts"
     }
   },
   "scripts": {
@@ -162,11 +170,13 @@
   },
   "dependencies": {
     "senars": "workspace:*",
+    "@senars/di": "workspace:*",
     "zod": "^4.6.7",
     "ulid": "^3.0.2",
     "playwright-core": "^1.40.0",
     "node-pty": "^1.0.0",
-    "sharp": "^0.33.0"
+    "sharp": "^0.33.0",
+    "@prometheus-io/client": "^0.16.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

@@ -12,6 +12,12 @@ import type { LogEntry, LoggerConfig, LogLevel, ScopedLogger } from '@senars/typ
 const LOG_LEVELS: readonly LogLevel[] = ['debug', 'info', 'warn', 'error'];
 
 /**
+ * JSONL format - each log entry is a complete JSON object on its own line.
+ * This enables streaming log aggregation and structured log analysis.
+ */
+const LOG_FORMATS: readonly LoggerConfig['format'][] = ['text', 'json', 'jsonl'];
+
+/**
  * O2 (TODO20): pluggable entry enricher — the OTel integration registers one that
  * injects `traceId`/`spanId` from the active span. This package stays OTel-free.
  */
@@ -29,9 +35,13 @@ export class Logger {
   private readonly warnedOnce = new Set<string>();
 
   constructor(config: LoggerConfig = {}) {
+    const format = config.format ?? 'text';
+    if (!LOG_FORMATS.includes(format)) {
+      throw new Error(`Invalid log format: ${format}. Must be one of: ${LOG_FORMATS.join(', ')}`);
+    }
     this.config = {
       level: config.level ?? 'info',
-      format: config.format ?? 'text',
+      format,
       scope: config.scope ?? 'root',
       samplingRate: config.samplingRate ?? 1.0,
     };
@@ -93,8 +103,12 @@ export class Logger {
   }
 
   protected emit(entry: LogEntry): void {
-    const output =
-      this.config.format === 'json' ? JSON.stringify(serializeEntry(entry)) : formatText(entry);
+    let output: string;
+    if (this.config.format === 'json' || this.config.format === 'jsonl') {
+      output = JSON.stringify(serializeEntry(entry));
+    } else {
+      output = formatText(entry);
+    }
 
     if (entry.level === 'error') console.error(output);
     else if (entry.level === 'warn') console.warn(output);

@@ -33,7 +33,7 @@ async function generatePatchForFinding(finding: Finding, task: RepairTask): Prom
   if (parts.length < 2) return null;
 
   const findingKind = parts[0];
-  const checkType = parts[1];
+  const checkType = parts[1] ?? '';
   const expectationId = parts.slice(2).join(':');
 
   switch (findingKind) {
@@ -65,8 +65,8 @@ function generateValidatorPatch(
   switch (expectationId) {
     case 'contradiction_detected_within': {
       // Increase injection interval for belief streams to reduce contradiction pressure
-      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && e.interval);
-      if (!injectConfig) return null;
+      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && typeof e.interval === 'number');
+      if (!injectConfig || typeof injectConfig.interval !== 'number') return null;
 
       const currentInterval = injectConfig.interval;
       const newInterval = currentInterval * 2; // Double the interval
@@ -121,8 +121,8 @@ function generateValidatorPatch(
 
     case 'min_derivations': {
       // Increase belief stream frequency or add more streams
-      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && e.interval);
-      if (!injectConfig) return null;
+      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && typeof e.interval === 'number');
+      if (!injectConfig || typeof injectConfig.interval !== 'number') return null;
 
       const currentInterval = injectConfig.interval;
       const newInterval = Math.max(1, Math.floor(currentInterval * 0.5)); // Halve interval (more frequent)
@@ -267,7 +267,9 @@ function generateProgramsJsonPatch(programName: string, injectType: string, targ
   lines.push(`+++ b/${configPath}`);
 
   // This is a simplified diff - in reality we'd parse the JSON and modify it
-  const key = Object.keys(changes)[0];
+  const keys = Object.keys(changes);
+  if (keys.length === 0) return '';
+  const key = keys[0]!;
   const oldValue = targetConfig[key];
   const newValue = changes[key];
 

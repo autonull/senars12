@@ -21,3 +21,5 @@ export * from './replay.js';
 export * from './recorders.js';
 export * from './console-recorder.js';
 export * from './ui-recorder.js';
+export * from './metrics.js';
+export * from './di-module.js';

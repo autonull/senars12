@@ -1,4 +1,5 @@
 import type { Flags } from '@senars/util/cli';
+import { readFile, writeFile } from 'node:fs/promises';
 import { ShadowWorktreeManager } from '@senars/tools/adapters/shadow-worktree';
 import { generateRepairPatches, applyPatchesToTask } from '../repair-gen.js';
 import { verifyTask } from '../verify.js';
@@ -19,7 +20,7 @@ export async function cmdRepair(flags: Flags): Promise<number> {
 
   try {
     // 1. Read the repair task
-    const taskContent = await Bun.file(taskPath).text();
+    const taskContent = await readFile(taskPath, 'utf-8');
     const task = JSON.parse(taskContent);
 
     // 2. Generate patches if not already present
@@ -106,7 +107,7 @@ async function applyPatchInWorktree(worktreePath: string, patch: any): Promise<v
   // In a full implementation, this would use codemod for code changes
   if (patch.affectedFiles.includes('observe/programs.json')) {
     const configPath = `${worktreePath}/observe/programs.json`;
-    const configContent = await Bun.file(configPath).text();
+    const configContent = await readFile(configPath, 'utf-8');
     const config = JSON.parse(configContent);
 
     // Find the program and apply the patch
@@ -122,7 +123,7 @@ async function applyPatchInWorktree(worktreePath: string, patch: any): Promise<v
       }
 
       // For now, write the modified config
-      await Bun.write(configPath, JSON.stringify(config, null, 2));
+      await writeFile(configPath, JSON.stringify(config, null, 2));
     }
   }
 }

@@ -40,9 +40,11 @@ export interface ObserveRunResult {
   verdict: any;
   reportPath: string;
   taskPath?: string;
+  duration_ms: number;
 }
 
 export async function observeRun(options: ObserveRunOptions): Promise<ObserveRunResult> {
+  const startTime = Date.now();
   const runId = generateId();
   const bundleDir = options.bundleDir ?? join(Paths.cacheObservations, runId);
   await fs.mkdir(bundleDir, { recursive: true });
@@ -79,6 +81,7 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
 
   if (hasActionableFindings(verdict, checks)) await runFailureHooks(createFailureBundle(runId, options.program, manifest, verdict, checks));
 
-  logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath });
-  return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath };
+  const duration_ms = Date.now() - startTime;
+  logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath, duration_ms });
+  return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath, duration_ms };
 }

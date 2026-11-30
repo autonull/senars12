@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { ulid } from 'ulid';
+import type { ObserveProgram } from './programs.js';
+
+export type { ObserveProgram };
 
 export const EvidenceRefSchema = z.object({
   type: z.enum(['frame', 'cast', 'event', 'mark']),

@@ -11,6 +11,7 @@ export interface Flags {
   /** Positional arguments (tokens not consumed as a flag value). */
   positional: string[];
   has: (...flags: string[]) => boolean;
+  bool: (flag: string) => boolean;
   str: (flag: string, fallback: string) => string;
   num: (flag: string, fallback: number) => number;
   list: (flag: string, fallback: string[]) => string[];
@@ -49,6 +50,7 @@ export function parseFlags(argv: readonly string[] = process.argv.slice(2)): Fla
     argv,
     positional,
     has: (...names) => names.some((name) => flags.has(name)),
+    bool: (flag) => flags.has(flag),
     str: (flag, fallback) => get(flag) ?? fallback,
     num: (flag, fallback) => finiteOr(get(flag), fallback),
     list: (flag, fallback) => (get(flag) ?? fallback.join(',')).split(',').filter(Boolean),

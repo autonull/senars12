@@ -49,7 +49,7 @@ export interface LogEntry {
 
 export interface LoggerConfig {
   level?: LogLevel;
-  format?: 'json' | 'text';
+  format?: 'json' | 'text' | 'jsonl';
   scope?: string;
   samplingRate?: number;
 }

@@ -394,4 +394,28 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+
+## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **A1** | Package structure refactor — separate nar, lm, reflex, autonomy packages | ✅ Structure created at root level (nar/, lm/, reflex/, autonomy/) |
+| **A5** | DI container — declarative dependency injection | ✅ Created @senars/di package with Container, tokens, modules |
+| **D4** | Structured logging — JSONL format, levels, correlation IDs | ✅ Added 'jsonl' format to @senars/util/logger |
+| **CC2** | Metrics endpoint — Prometheus metrics for observe | ✅ Created @senars/observe/src/metrics.ts with verdicts, findings, durations |
+
+### Phase 0 Deliverables
+
+- **@senars/di**: DI container with singleton/transient scopes, module registration, token-based injection
+- **@senars/util/logger**: Added 'jsonl' format for streaming log aggregation
+- **@senars/observe/metrics**: Prometheus metrics for verdicts, findings, run/check/repair durations, bundle sizes, event counts
+- **@senars/observe/di-module**: Observe-specific DI module registration
+- **Package structure**: Created nar/, lm/, reflex/, autonomy/ packages at root level (following existing observe pattern)
+- **pnpm-workspace.yaml**: Updated to include new packages
+
+### Remaining Phase 0 Work
+
+- [ ] Make nar/lm/reflex/autonomy packages fully independent (currently import from main src)
+- [ ] Build main senars package for proper workspace dependency resolution
+- [ ] Fix observe package build (path mapping issues with main src)
