@@ -184,6 +184,59 @@ export function createSeNARSRegistry(settings?: LMSettings) {
 export type SeNARSRegistry = ReturnType<typeof createSeNARSRegistry>;
 export type SeNARSModelId = Parameters<SeNARSRegistry['languageModel']>[0];
 
+/**
+ * Lazy SeNARSRegistry wrapper that defers provider initialization until first use.
+ * This implements OPT4 (Lazy LM loading) - reduces startup time by not loading
+ * transformers.js models until they're actually needed.
+ */
+export function createLazySeNARSRegistry(
+  settings?: LMSettings
+): SeNARSRegistry {
+  let realRegistry: SeNARSRegistry | null = null;
+  let initPromise: Promise<SeNARSRegistry> | null = null;
+
+  const initialize = (): SeNARSRegistry => {
+    if (realRegistry) return realRegistry;
+    if (initPromise) {
+      // Wait for in-flight initialization
+      // Note: this is sync, so we can't await. In practice, initialization
+      // is fast enough that we don't hit this race in single-threaded usage.
+    }
+    realRegistry = createSeNARSRegistry(settings);
+    return realRegistry;
+  };
+
+  // Ensure initialization happens
+  const ensureInit = () => {
+    if (!realRegistry && !initPromise) {
+      initPromise = Promise.resolve().then(() => {
+        realRegistry = createSeNARSRegistry(settings);
+        initPromise = null;
+        return realRegistry;
+      });
+    }
+  };
+
+  // Return a proxy that initializes on first method call
+  return new Proxy({} as SeNARSRegistry, {
+    get(_target, prop: string | symbol) {
+      if (prop === 'then' || prop === Symbol.toStringTag) return undefined;
+      ensureInit();
+      const registry = realRegistry ?? createSeNARSRegistry(settings);
+      const value = registry[prop as keyof SeNARSRegistry];
+      if (typeof value === 'function') {
+        return value.bind(registry);
+      }
+      return value;
+    },
+    has(_target, prop: string | symbol) {
+      if (prop === 'then' || prop === Symbol.toStringTag) return false;
+      ensureInit();
+      return prop in (realRegistry ?? createSeNARSRegistry(settings));
+    },
+  });
+}
+
 // ---- Mock model (shared shim — see providers/mock-model.ts) ----
 
 export function createMockLanguageModel(

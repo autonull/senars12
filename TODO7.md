@@ -2,7 +2,7 @@
 
 **Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅)
 **Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented, metrics HTTP server done, CI workflows (C1-C4) ✅
-**Phase 5 (Optimization)**: OPT1 (batched event emission) ✅
+**Phase 5 (Optimization)**: OPT1 (batched event emission) ✅, OPT4 (lazy LM loading) ✅
 **Strategy**: Consolidated phases, dependency-aware ordering, shared infrastructure first
 
 ---
@@ -83,7 +83,7 @@
 | Task | Description | Consolidation |
 |------|-------------|---------------|
 | **OPT1** | Event bus optimization — batched emits, zero-copy for `derivation:accepted` | Targets PE1/PE4 hot paths | ✅ Implemented in `src/events/event-bus.ts`, enabled in NAR constructor
-| **OPT4** | Lazy LM loading — defer provider init until first call | Reduces startup (measured by PE2) |
+| **OPT4** | Lazy LM loading — defer provider init until first call | Reduces startup (measured by PE2) | ✅ Implemented in `src/lm/providers/model-factory.ts`, enabled by default in `createLMService()`
 | **CC1** | OpenTelemetry integration — distributed tracing for observe runs | Replaces ad-hoc logging; feeds CC2 metrics |
 
 **Deliverable**: >2x event bus throughput; startup <500ms; full traces in Jaeger

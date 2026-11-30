@@ -4,7 +4,7 @@
  */
 
 import type { CognitiveRegistry } from './cognitive';
-import { createLMService, createSeNARSRegistry, type SeNARSRegistry } from './lm';
+import { createLMService, createSeNARSRegistry, createLazySeNARSRegistry, type SeNARSRegistry } from './lm';
 import type { LMService } from './lm/lm-service';
 import type { NARConfig, SystemOneConfig } from './nar/config';
 import { NAR } from './nar/core';
@@ -86,7 +86,7 @@ export function createNAR(options: SeNARSOptions = {}): NAR {
     ...(options.decision !== undefined ? { decision: options.decision } : {}),
     ...(options.metta !== undefined ? { metta: options.metta } : {}),
     lmService: options.lmService ?? createLMService(),
-    providerRegistry: options.providerRegistry ?? createSeNARSRegistry(),
+    providerRegistry: options.providerRegistry ?? createLazySeNARSRegistry(),
     eventBus: options.eventBus ?? new NarEventBus(),
   } as NARConfig;
   return new NAR(config);
@@ -108,6 +108,6 @@ export function createTestNAR(options?: { maxConcepts?: number; lmService?: LMSe
     ...TEST_CONFIG,
     maxConcepts: options?.maxConcepts ?? TEST_CONFIG.maxConcepts,
     ...(options?.lmService ? { lmService: options.lmService } : {}),
-    providerRegistry: createSeNARSRegistry(),
+    providerRegistry: createLazySeNARSRegistry(),
   });
 }

@@ -19,6 +19,7 @@ import type {
 } from '@senars/types/llm';
 import {
   createSeNARSRegistry,
+  createLazySeNARSRegistry,
   getLMSettings,
   getLmProvider,
   getModelForTask,
@@ -377,6 +378,9 @@ export class LMService implements ILMService {
   }
 }
 
-export function createLMService(options?: { providerRuntime?: ProviderRuntime }): LMService {
-  return new LMService(createSeNARSRegistry(), undefined, options?.providerRuntime);
+export function createLMService(options?: { providerRuntime?: ProviderRuntime; lazy?: boolean }): LMService {
+  const registry = options?.lazy !== false
+    ? createLazySeNARSRegistry()
+    : createSeNARSRegistry();
+  return new LMService(registry, undefined, options?.providerRuntime);
 }

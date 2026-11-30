@@ -60,6 +60,7 @@ export type {
 } from './providers/model-factory';
 export {
   createSeNARSRegistry,
+  createLazySeNARSRegistry,
   getBuiltinProgressCallback,
   localModel,
   mockModel,

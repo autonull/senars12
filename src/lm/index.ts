@@ -96,6 +96,7 @@ export type {
 export {
   configureLM,
   createSeNARSRegistry,
+  createLazySeNARSRegistry,
   demoteModel,
   disableRoutingTelemetry,
   enableRoutingTelemetry,
