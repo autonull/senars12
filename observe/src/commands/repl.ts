@@ -88,10 +88,11 @@ Commands:
       break;
 
     case 'events':
-    case 'e':
+    case 'e': {
       const type = args[0];
       printEvents(bundle.events, type);
       break;
+    }
 
     case 'marks':
     case 'm':
@@ -111,11 +112,12 @@ Commands:
       break;
 
     case 'search':
-    case 's':
+    case 's': {
       const text = args.join(' ');
       if (!text) { console.log('Usage: .search <text>'); break; }
       searchEvents(bundle.events, text);
       break;
+    }
 
     case 'filter':
       if (args.length < 3) { console.log('Usage: .filter <type> <field> <value>'); break; }

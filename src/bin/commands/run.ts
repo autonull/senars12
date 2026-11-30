@@ -11,6 +11,7 @@ import { readAppEnvConfig } from '../lib/env-config';
 import { createLogger } from '@senars/util/logger';
 import { runEntrypoint } from '../lib/fatal-error';
 import type { CommandModule } from '../lib/cli';
+import { AUTONOMY_MODES } from '@senars/autonomy';
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars run', 'Run agent with profile (default)'),
@@ -20,12 +21,20 @@ export const sections: HelpSection[] = [
       '-p, --profile <kind>    Profile: logic | coprocessor | agent | device (default: agent)',
       '--web-ui                Enable Web UI',
       '--port <number>         Web UI port (default: 8765)',
+      '--auto                  Enable autonomous mode (continuous NAR cycles with safety boundary)',
+      '--auto-mode <mode>      Autonomy mode: manual | stepping | continuous (default: continuous)',
+      '--auto-hz <number>      Ticks per second in continuous mode (default: 1)',
+      '--auto-max-cycles <n>   Max cycles per window (default: 100)',
+      '--safe-mode             Disable LM/autonomy for safe hermetic runs',
     ],
   },
   standardSections.examples([
     'senars run',
     'senars run --profile agent',
     'senars run --profile logic --web-ui',
+    'senars run --auto',
+    'senars run --auto --auto-mode stepping',
+    'senars run --safe-mode',
   ]),
 ];
 
@@ -38,16 +47,51 @@ export async function main(flags: CommonFlags): Promise<void> {
     process.exit(1);
   }
 
-  console.log(`Starting SeNARS with profile: ${profile.name} (${profile.kind})`);
+  const autoEnabled = flags.auto === true;
+  const safeMode = flags.safeMode === true;
+  const autoMode = (flags.autoMode as string) ?? (autoEnabled ? 'continuous' : 'manual');
+  const autoHz = flags.autoHz ? parseInt(String(flags.autoHz), 10) : 1;
+  const autoMaxCycles = flags.autoMaxCycles ? parseInt(String(flags.autoMaxCycles), 10) : 100;
 
-  if (profile.requiresLM) {
+  if (!AUTONOMY_MODES.includes(autoMode as any)) {
+    console.error(`Invalid auto-mode: ${autoMode}. Must be one of: ${AUTONOMY_MODES.join(', ')}`);
+    process.exit(1);
+  }
+
+  console.log(`Starting SeNARS with profile: ${profile.name} (${profile.kind})`);
+  if (autoEnabled) {
+    console.log(`  Autonomous mode: ENABLED (${autoMode} @ ${autoHz}Hz, max ${autoMaxCycles} cycles/window)`);
+  }
+  if (safeMode) {
+    console.log(`  Safe mode: ENABLED (LM/autonomy disabled)`);
+  }
+
+  if (profile.requiresLM && !safeMode) {
     const envConfig = readAppEnvConfig();
     if (!envConfig.enableWebUI) {
       console.warn('Warning: Profile requires LM but no LM configured. Set LM_API_KEY or LM_ENDPOINT.');
     }
   }
 
-  const { agent } = await createAgentFromEnv({ narConfig: { maxConcepts: 100 } });
+  const narConfig: Record<string, unknown> = { maxConcepts: 100 };
+
+  if (autoEnabled && !safeMode) {
+    narConfig.autonomy = {
+      enabled: true,
+      mode: autoMode,
+      hz: autoHz,
+      maxCyclesPerWindow: autoMaxCycles,
+      maxWallClockMsPerWindow: 60_000,
+      backpressureThreshold: 0.8,
+      policies: { heartbeat: true, curiosity: true, consolidation: true },
+      curiosity: { maxQuestionsPerWindow: 3, maxConfidence: 0.4 },
+      consolidation: { intervalCycles: 50 },
+    };
+  } else if (safeMode) {
+    narConfig.autonomy = { enabled: false };
+  }
+
+  const { agent } = await createAgentFromEnv({ narConfig });
   await runAgent(agent);
   await maybeStartWebUI(agent, flags.webUI, flags.webUIPort, createLogger({ scope: 'senars' }));
 }

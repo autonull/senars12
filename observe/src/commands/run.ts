@@ -3,6 +3,7 @@ import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES, type Scenari
 import { observeRun, type ObserveRunResult } from '../run/index.js';
 import { Paths } from '../bundle.js';
 import { fail, applySurfaceOptions, publishRun } from './helpers.js';
+import { runLiveWithTour } from '../tour-controller.js';
 
 export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programId = flags.str('--program', '') || flags.str('-p', '');
@@ -104,16 +105,57 @@ async function runWithWatch(programId: string, flags: Flags, deps: any): Promise
   await new Promise(() => {});
 }
 
+async function runLiveWithTourCommand(flags: Flags, deps: any): Promise<number> {
+  const programId = flags.str('--program', '');
+  const uiUrl = flags.str('--ui-url', '') || flags.str('--url', '');
+  const seed = flags.str('--seed', '') || `live-${Date.now()}`;
+
+  if (!programId) return fail('Error: --program required');
+  if (!uiUrl) return fail('Error: --ui-url required for live tour');
+
+  const program = await getObserveProgram(programId as ScenarioProfile, seed);
+  applySurfaceOptions(program, flags);
+
+  // Force live lane and UI surface
+  program.observe.lane = 'live';
+  if (!program.observe.surfaces.includes('ui')) program.observe.surfaces.push('ui');
+  program.observe.uiUrl = uiUrl;
+
+  console.log(`Running live observation with tour: ${program.name}`);
+  console.log(`  UI URL: ${uiUrl}`);
+
+  try {
+    const { runId, tour } = await runLiveWithTour(program, uiUrl, seed, deps, {
+      keyframeMarks: ['navigation', 'periodic', 'checkpoint', 'error'],
+      maxFrames: 100,
+      captureIntervalMs: 5000,
+    });
+
+    console.log(`\nLive run completed: ${runId}`);
+    console.log(`Tour generated: ${tour.steps.length} steps`);
+    console.log(`Summary: ${tour.summary.split('\n')[0]}`);
+
+    return tour.summary.includes('pass') ? 0 : 1;
+  } catch (error) {
+    console.error(`Live run failed: ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+}
+
 export const runCommand = {
   name: 'run',
   description: 'Run a program with observation (use --program all for all programs)',
-  usage: 'senars observe run --program <id|all> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch]',
+  usage: 'senars observe run --program <id|all> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const programId = flags.str('--program', '') || flags.str('-p', '');
     if (!programId) return fail('Error: --program required');
 
     if (flags.bool('--watch') || flags.bool('-w')) {
       return runWithWatch(programId, flags, deps);
+    }
+
+    if (flags.bool('--live-tour')) {
+      return runLiveWithTourCommand(flags, deps);
     }
 
     // Support --program all to run all programs

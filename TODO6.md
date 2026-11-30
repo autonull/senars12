@@ -89,10 +89,10 @@ export interface NAREventMap {
 | **R1** | ✅ Shadow worktree repair execution | `task.ts`, `verify.ts`, `repair.ts`, `shadow-worktree.ts` | L | `observe verify --task <id>` clones repo, applies patch, runs program, compares verdicts; `observe repair --task <file>` executes full pipeline |
 | **R2** | ✅ Auto-generate repair patches from signatures | `repair-gen.ts` (new) | L | Finding signature → minimal code change (e.g., "increase interval" → patch programs.json) |
 | **R3** | ✅ Risk-tiered promotion policy | `promote.ts`, `schema.ts`, `promote.ts` (cmd) | M | Low: auto-promote; Medium: require --force review; High: require --force + approval |
-| **R4** | **Repair task replay & bisect** | `bisect.ts`, `replay.ts` | M | `observe bisect --program X` finds regression commit via repair tasks |
-| **R5** | **Parameter ledger integration** | `parameter-ledger.ts`, `RLFPLearner` | M | Failed checks → parameter gradients → RLFP optimization |
-| **R6** | **Source reputation for belief trust** | `reputation.ts`, `SelfMetaGame` | L | Unreliable sources downweighted; self-repair learns which sensors to trust |
-| **R7** | **Autonomous mode gate** | `autonomy/ports.ts`, `MetaFocus` | M | `nar run --auto` enables full loop; safety boundary enforced |
+| **R4** | ✅ Repair task replay & bisect | `bisect.ts`, `replay.ts`, `tour-controller.ts` | M | `observe bisect --program X --task-signature <sig>` finds regression commit via repair tasks; `observe replay-task` verifies fixes |
+| **R5** | ✅ Parameter ledger integration | `parameter-ledger.ts`, `RLFPLearner` | M | Failed checks → parameter gradients → RLFP optimization |
+| **R6** | ✅ Source reputation for belief trust | `reputation.ts`, `SelfMetaGame` | L | Unreliable sources downweighted; self-repair learns which sensors to trust |
+| **R7** | ✅ Autonomous mode gate | `src/bin/commands/run.ts`, `autonomy/config.ts` | M | `senars run --auto` enables full loop; safety boundary enforced via `--safe-mode` |
 
 ### Repair Task Schema (R1-R3)
 
@@ -157,7 +157,7 @@ export interface RepairTask {
 | Task | Description | Files | Effort |
 |------|-------------|-------|--------|
 | **I1** | **Fix ConsoleRecorder** — "Failed to start console recording" | `console-recorder.ts` | S |
-| **I2** | **UI surface recording** — Playwright + tour-controller for `live` lane | `ui-recorder.ts`, `tour-controller.ts` | M |
+| **I2** | ✅ **UI surface recording** — Playwright + tour-controller for `live` lane | `ui-recorder.ts`, `tour-controller.ts` | M |
 | **I3** | ✅ **`runScenario` returns full `ScenarioResult`** with `criteria_results` | `scenario-execute.ts` | M |
 | **I4** | ✅ **`observe run --program all`** — batch run all programs | `commands/run.ts` | S |
 | **I5** | ✅ **`observe doctor`** — diagnose observation system health | `commands/doctor.ts` (new) | S |
@@ -394,7 +394,7 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | R4-R7 ⏳ | R5-R7 ⏳ | I2 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
 
 ## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
 
