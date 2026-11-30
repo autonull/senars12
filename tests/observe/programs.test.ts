@@ -17,7 +17,12 @@ describe('observe programs', () => {
     expect(SCENARIO_PROFILES).toContain('concept_drift');
     expect(SCENARIO_PROFILES).toContain('auto');
     expect(SCENARIO_PROFILES).toContain('regression');
-    expect(SCENARIO_PROFILES.length).toBe(14);
+    // Performance programs
+    expect(SCENARIO_PROFILES).toContain('latency_profile');
+    expect(SCENARIO_PROFILES).toContain('throughput_saturation');
+    expect(SCENARIO_PROFILES).toContain('memory_profile');
+    expect(SCENARIO_PROFILES).toContain('cpu_profile');
+    expect(SCENARIO_PROFILES.length).toBe(18);
   });
 
   it('creates observe program for contradictory_sensors', async () => {
@@ -73,7 +78,7 @@ describe('observe programs', () => {
 
   it('lists all observe programs', async () => {
     const programs = await listObservePrograms();
-    expect(programs.length).toBe(14);
+    expect(programs.length).toBe(18);
     expect(programs.map(p => p.name)).toEqual([
       'contradictory_sensors',
       'temporal_reasoning',
@@ -89,6 +94,10 @@ describe('observe programs', () => {
       'concept_drift',
       'auto',
       'regression',
+      'latency_profile',
+      'throughput_saturation',
+      'memory_profile',
+      'cpu_profile',
     ]);
   });
 });

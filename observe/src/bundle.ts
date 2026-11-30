@@ -82,6 +82,73 @@ export async function readBundle(bundleDir: string): Promise<BundleData> {
   return { manifest, verdict, checks: checks ?? [], marks: marks ?? [], frames: frames ?? [], events: events ?? [], program: manifest?.program as ObserveProgram ?? null };
 }
 
+/**
+ * Stream events from a bundle without loading all into memory.
+ * Useful for large bundles where events can be numerous.
+ */
+export async function* streamEvents(bundleDir: string): AsyncGenerator<{ seq: number; ts: number; event: any }> {
+  const { createReadStream } = await import('node:fs');
+  const { createInterface } = await import('node:readline');
+  const { join } = await import('node:path');
+
+  const filePath = join(bundleDir, 'events.jsonl');
+  const stream = createReadStream(filePath, { encoding: 'utf-8' });
+  const rl = createInterface({ input: stream, crlfDelay: Infinity });
+
+  try {
+    for await (const line of rl) {
+      if (line.trim()) {
+        yield JSON.parse(line);
+      }
+    }
+  } finally {
+    stream.close();
+  }
+}
+
+/**
+ * Stream events with a filter predicate applied on-the-fly.
+ * Avoids loading all events into memory.
+ */
+export async function* streamEventsFiltered(
+  bundleDir: string,
+  predicate: (event: { seq: number; ts: number; event: any }) => boolean
+): AsyncGenerator<{ seq: number; ts: number; event: any }> {
+  for await (const event of streamEvents(bundleDir)) {
+    if (predicate(event)) yield event;
+  }
+}
+
+/**
+ * Count events matching a predicate without loading all into memory.
+ */
+export async function countEventsFiltered(
+  bundleDir: string,
+  predicate: (event: { seq: number; ts: number; event: any }) => boolean
+): Promise<number> {
+  let count = 0;
+  for await (const _event of streamEventsFiltered(bundleDir, predicate)) {
+    count++;
+  }
+  return count;
+}
+
+/**
+ * Read bundle metadata (manifest, verdict, checks, marks, frames) without events.
+ * Lightweight alternative to readBundle for checks that don't need events.
+ */
+export async function readBundleMetadata(bundleDir: string): Promise<Omit<BundleData, 'events'>> {
+  const [manifest, verdict, checks, marks, frames] = await Promise.all([
+    readJSON<Manifest>(bundleDir, 'manifest.json'),
+    readJSON<Verdict>(bundleDir, 'verdict.json'),
+    readJSON<CheckResult[]>(bundleDir, 'checks.json'),
+    readJSONL<Mark>(bundleDir, 'marks.jsonl'),
+    readJSON<Array<{ hash: string; timestamp: number; markId: string }>>(bundleDir, 'frames.json'),
+  ]);
+
+  return { manifest, verdict, checks: checks ?? [], marks: marks ?? [], frames: frames ?? [], program: manifest?.program as ObserveProgram ?? null };
+}
+
 /** Write standard bundle files. */
 export interface WriteBundleOptions {
   bundleDir: string;

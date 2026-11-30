@@ -1,6 +1,7 @@
 # TODO7.md — Testing, Observation & System Hardening (Reorganized)
 
-**Status**: Weeks 1-8 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2 ✅)
+**Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅)
+**Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented, metrics HTTP server done
 **Strategy**: Consolidated phases, dependency-aware ordering, shared infrastructure first
 
 ---
@@ -49,15 +50,15 @@
 
 ## 🎯 Phase 3: V-Gates & CI (Weeks 13-14) — Gates That Use Correctness Infra
 
-| Task | Description | Consolidation |
-|------|-------------|---------------|
-| **V1** | Deterministic replay gate — 5 seeds byte-identical | Uses contract test replay harness |
-| **V2** | Repair promotion gate — promoted commits pass full suite | Uses contract test suite |
-| **V3** | Performance regression gate — latency/throughput within 5% | Uses PE program baselines (see Phase 4) |
-| **V4** | Schema drift gate — generated artifacts match committed | Already exists; promote to CI |
-| **V5** | Self-improvement audit gate — traceable lineage | Uses governance artifact chain |
-| **C1-C4** | CI workflows — matrix test, nightly observe, repair sim, dependabot | Single `.github/workflows/` with reusable jobs |
-| **DOC1-DOC4** | ADRs, user guide, extension guide, API ref | TypeDoc + ADR template + examples from test suite |
+| Task | Description | Consolidation | Status |
+|------|-------------|---------------|--------|
+| **V1** | Deterministic replay gate — 5 seeds byte-identical | Uses contract test replay harness | ✅ CLI implemented |
+| **V2** | Repair promotion gate — promoted commits pass full suite | Uses contract test suite | ✅ CLI implemented |
+| **V3** | Performance regression gate — latency/throughput within 5% | Uses PE program baselines (see Phase 4) | ✅ CLI implemented |
+| **V4** | Schema drift gate — generated artifacts match committed | Already exists; promote to CI | ✅ CLI implemented (uses drift.ts) |
+| **V5** | Self-improvement audit gate — traceable lineage | Uses governance artifact chain | ✅ CLI implemented |
+| **C1-C4** | CI workflows — matrix test, nightly observe, repair sim, dependabot | Single `.github/workflows/` with reusable jobs | ⏳ Pending |
+| **DOC1-DOC4** | ADRs, user guide, extension guide, API ref | TypeDoc + ADR template + examples from test suite | ⏳ Pending |
 
 **Deliverable**: All gates green on PR; nightly runs 14 programs × 5 seeds; docs published
 
@@ -65,12 +66,12 @@
 
 ## 🎯 Phase 4: Performance Observation (Weeks 15-16) — Measure Before Optimizing
 
-| Task | Description | Consolidation |
-|------|-------------|---------------|
-| **PE1-PE4** | Performance programs — add to `observe/programs.json`: `latency_profile`, `throughput_saturation`, `memory_profile`, `cpu_profile` | Single program suite; shared HDR histogram + flamegraph output |
-| **OPT2** | Bundle I/O streaming — avoid full load for checks/verify | Enables V3 memory gate |
-| **OPT3** | Parallel batch — `observe batch --parallel N` | Uses DI for isolated runners |
-| **PE1+PE2 baselines** | Establish latency/throughput baselines for V3 gate | Auto-captured in nightly CI |
+| Task | Description | Consolidation | Status |
+|------|-------------|---------------|--------|
+| **PE1-PE4** | Performance programs — add to `observe/programs.json`: `latency_profile`, `throughput_saturation`, `memory_profile`, `cpu_profile` | Single program suite; shared HDR histogram + flamegraph output | ✅ Added 4 programs |
+| **OPT2** | Bundle I/O streaming — avoid full load for checks/verify | Enables V3 memory gate | ✅ Added streamEvents, streamEventsFiltered, countEventsFiltered, readBundleMetadata |
+| **OPT3** | Parallel batch — `observe batch --parallel N` | Uses DI for isolated runners | ✅ Added --parallel flag |
+| **PE1+PE2 baselines** | Establish latency/throughput baselines for V3 gate | Auto-captured in nightly CI | ⏳ Pending (needs CI) |
 
 **Deliverable**: 4 perf programs in suite; baselines captured; `observe batch --parallel` works
 

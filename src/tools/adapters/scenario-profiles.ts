@@ -18,6 +18,10 @@ export const SCENARIO_PROFILES = [
   'concept_drift',
   'auto',
   'regression',
+  'latency_profile',
+  'throughput_saturation',
+  'memory_profile',
+  'cpu_profile',
 ] as const;
 
 export type ScenarioProfile = (typeof SCENARIO_PROFILES)[number];

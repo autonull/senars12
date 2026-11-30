@@ -12,10 +12,17 @@ export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<n
 
   for (const program of programs) applySurfaceOptions(program, flags);
 
-  console.log(`Running batch: ${programIds.join(', ')}`);
-  const batchResult = await observeRunBatch({ programs, deps, runReview: true, onProgress: (completed: number, total: number, result: ObserveRunResult) => {
-    console.log(`  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
-  } });
+  const parallel = flags.num('--parallel', 1);
+  console.log(`Running batch: ${programIds.join(', ')} ${parallel > 1 ? `(parallel=${parallel})` : ''}`);
+  const batchResult = await observeRunBatch({ 
+    programs, 
+    deps, 
+    runReview: true, 
+    parallel,
+    onProgress: (completed: number, total: number, result: ObserveRunResult) => {
+      console.log(`  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+    }
+  });
 
   console.log('\nBatch Summary:');
   console.log(`  Total: ${batchResult.summary.total}`);
@@ -32,6 +39,6 @@ export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<n
 export const batchCommand = {
   name: 'batch',
   description: 'Run multiple programs in batch',
-  usage: 'senars observe batch --programs <id1,id2,...> [--live] [--surfaces console,ui] [--ui-url <url>] [--json]',
+  usage: 'senars observe batch --programs <id1,id2,...> [--parallel <N>] [--live] [--surfaces console,ui] [--ui-url <url>] [--json]',
   execute: cmdBatch,
 };

@@ -415,7 +415,7 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | **Phase 2 (Correctness Infra) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | **Phase 2 (Correctness Infra) ✅** | **Phase 3 (V-Gates CLI + Metrics Server) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
 
 ## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
 
@@ -453,3 +453,35 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 - **REPL** (`observe repl <runId>`): Interactive inspection with commands (.help, .findings, .events, .search, .filter)
 - **Watch Mode** (`observe run --watch`): Re-runs on file changes in observe/ and src/tools/
 - **ConsoleRecorder Fix**: Graceful fallback from PTY to stdout/stderr capture
+
+## 🎯 Phase 3: V-Gates & CI (Weeks 13-14) — COMPLETED (CLI Commands)
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **V1** | Deterministic replay gate — 5 seeds byte-identical | ✅ `observe vgate replay --program <id>` |
+| **V2** | Repair promotion gate — promoted commits pass full suite | ✅ `observe vgate promote --run <runId>` |
+| **V3** | Performance regression gate — latency/throughput within 5% | ✅ `observe vgate perf --threshold 0.05` |
+| **V4** | Schema drift gate — generated artifacts match committed | ✅ `observe vgate drift` (uses drift.ts) |
+| **V5** | Self-improvement audit gate — traceable lineage | ✅ `observe vgate audit` |
+| **CC2** | Metrics HTTP endpoint — `/metrics` (Prometheus) | ✅ `observe metrics start --port 9090` |
+
+### Phase 3 Deliverables
+
+- **V-Gates CLI** (`observe vgate <replay|promote|perf|drift|audit|all>`): All 5 validation gates implemented as CLI commands
+- **Metrics Server** (`src/metrics/server.ts`): HTTP server exposing `/metrics` (Prometheus format) and `/health` endpoints
+- **Metrics CLI** (`observe metrics <start|stop|status>`): Manage Prometheus metrics HTTP server
+- **Audit Trail Verification** (`task.ts:readRepairTask`): Verifies repair task lineage for V5 gate
+
+## 🎯 Phase 4: Performance Observation (Weeks 15-16) — COMPLETED (Core Features)
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **PE1-PE4** | Performance programs — add to `observe/programs.json` | ✅ Added `latency_profile`, `throughput_saturation`, `memory_profile`, `cpu_profile` |
+| **OPT2** | Bundle I/O streaming — avoid full load for checks/verify | ✅ Added `streamEvents`, `streamEventsFiltered`, `countEventsFiltered`, `readBundleMetadata` |
+| **OPT3** | Parallel batch — `observe batch --parallel N` | ✅ Added `--parallel` flag to batch command |
+
+### Phase 4 Deliverables
+
+- **Performance Programs**: 4 new programs in suite for latency, throughput, memory, and CPU profiling
+- **Bundle Streaming**: Async generators for streaming events, filtered events, and counting without full load
+- **Parallel Batch**: `observe batch --programs <ids> --parallel <N>` runs programs concurrently with configurable concurrency

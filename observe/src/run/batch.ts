@@ -9,6 +9,7 @@ export interface BatchRunOptions {
   baseBundleDir?: string;
   runReview?: boolean;
   onProgress?: (completed: number, total: number, result: ObserveRunResult) => void;
+  parallel?: number; // Number of concurrent runs (default: 1 = sequential)
 }
 
 export interface BatchRunResult {
@@ -29,17 +30,53 @@ export interface BatchSummary {
 export async function observeRunBatch(options: BatchRunOptions): Promise<BatchRunResult> {
   const startTime = Date.now();
   const results: ObserveRunResult[] = [];
-  const { programs, deps, baseBundleDir, runReview = true, onProgress } = options;
+  const { programs, deps, baseBundleDir, runReview = true, onProgress, parallel = 1 } = options;
 
-  for (let i = 0; i < programs.length; i++) {
-    const program = programs[i]!;
-    const bundleDir = baseBundleDir ? join(baseBundleDir, program.name) : undefined;
+  if (parallel <= 1) {
+    // Sequential execution (original behavior)
+    for (let i = 0; i < programs.length; i++) {
+      const program = programs[i]!;
+      const bundleDir = baseBundleDir ? join(baseBundleDir, program.name) : undefined;
 
-    const result = await observeRun({ program, deps, bundleDir, runReview });
-    results.push(result);
+      const result = await observeRun({ program, deps, bundleDir, runReview });
+      results.push(result);
 
-    onProgress?.(i + 1, programs.length, result);
+      onProgress?.(i + 1, programs.length, result);
+    }
+  } else {
+    // Parallel execution with concurrency limit
+    const queue = [...programs];
+    const running = new Set<Promise<void>>();
+    let completed = 0;
+
+    const runProgram = async (program: ObserveProgram, index: number): Promise<void> => {
+      const bundleDir = baseBundleDir ? join(baseBundleDir, program.name) : undefined;
+      const result = await observeRun({ program, deps, bundleDir, runReview });
+      results[index] = result;
+      completed++;
+      onProgress?.(completed, programs.length, result);
+    };
+
+    for (let i = 0; i < programs.length; i++) {
+      const program = programs[i]!;
+      const promise = runProgram(program, i).then(() => running.delete(promise));
+      running.add(promise);
+
+      if (running.size >= parallel) {
+        await Promise.race(running);
+      }
+    }
+
+    // Wait for all remaining
+    await Promise.all(running);
   }
+
+  // Sort results to maintain original order (they may complete out of order in parallel mode)
+  results.sort((a, b) => {
+    const aIdx = programs.findIndex(p => p.name === a.manifest.program?.name);
+    const bIdx = programs.findIndex(p => p.name === b.manifest.program?.name);
+    return aIdx - bIdx;
+  });
 
   return { results, summary: computeBatchSummary(results, Date.now() - startTime) };
 }

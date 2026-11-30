@@ -487,6 +487,156 @@
         "no_crash": true
       },
       "keyframeMarks": []
+    },
+    {
+      "name": "latency_profile",
+      "description": "Profile latency across operations (HDR histogram output)",
+      "duration_steps": 500,
+      "inject": [
+        {
+          "type": "belief_stream",
+          "pattern": "(sensor_A --> sensor_B). %0.9;0.9%",
+          "interval": 5
+        },
+        {
+          "type": "question",
+          "pattern": "(sensor_A --> ?what)?",
+          "interval": 20
+        },
+        {
+          "type": "resource_pressure",
+          "maxDerivationsPerStep": 100
+        }
+      ],
+      "success_criteria": {
+        "no_crash": true,
+        "response_latency_p95": 100,
+        "min_derivations": 10
+      },
+      "keyframeMarks": [
+        "inject_0",
+        "inject_1",
+        "response_latency_p95"
+      ],
+      "metadata": {
+        "profile": "performance",
+        "metrics": ["latency_p50", "latency_p95", "latency_p99", "latency_max", "hdr_histogram"]
+      }
+    },
+    {
+      "name": "throughput_saturation",
+      "description": "Test maximum throughput under increasing load",
+      "duration_steps": 600,
+      "inject": [
+        {
+          "type": "belief_stream",
+          "pattern": "(data --> pattern). %0.8;0.8%",
+          "interval": 1
+        },
+        {
+          "type": "belief_stream",
+          "pattern": "(more_data --> more_patterns). %0.7;0.7%",
+          "interval": 2
+        },
+        {
+          "type": "question",
+          "pattern": "(data --> ?what)?",
+          "interval": 10
+        },
+        {
+          "type": "resource_pressure",
+          "maxDerivationsPerStep": 200
+        }
+      ],
+      "success_criteria": {
+        "no_crash": true,
+        "response_latency_p95": 500,
+        "min_derivations": 50
+      },
+      "keyframeMarks": [
+        "inject_0",
+        "inject_1",
+        "response_latency_p95"
+      ],
+      "metadata": {
+        "profile": "performance",
+        "metrics": ["throughput_ops_sec", "derivations_per_sec", "saturation_point"]
+      }
+    },
+    {
+      "name": "memory_profile",
+      "description": "Profile memory usage over extended run",
+      "duration_steps": 800,
+      "inject": [
+        {
+          "type": "belief_stream",
+          "pattern": "(event_A * event_B * event_C). %0.7;0.7%",
+          "interval": 3
+        },
+        {
+          "type": "question",
+          "pattern": "(event_A ==> event_C)?",
+          "interval": 25
+        },
+        {
+          "type": "resource_pressure",
+          "maxDerivationsPerStep": 150
+        }
+      ],
+      "success_criteria": {
+        "no_crash": true,
+        "response_latency_p95": 200,
+        "min_derivations": 20
+      },
+      "keyframeMarks": [
+        "inject_0",
+        "inject_1",
+        "response_latency_p95"
+      ],
+      "metadata": {
+        "profile": "performance",
+        "metrics": ["heap_used_mb", "heap_total_mb", "rss_mb", "gc_count", "gc_duration_ms"]
+      }
+    },
+    {
+      "name": "cpu_profile",
+      "description": "Profile CPU usage and cycle time distribution",
+      "duration_steps": 400,
+      "inject": [
+        {
+          "type": "belief_stream",
+          "pattern": "(task --> result). %0.9;0.9%",
+          "interval": 2
+        },
+        {
+          "type": "goal",
+          "narsese": "(^process_batch)!",
+          "priority": 0.8
+        },
+        {
+          "type": "question",
+          "pattern": "(task ==> ?what)?",
+          "interval": 15
+        },
+        {
+          "type": "resource_pressure",
+          "maxDerivationsPerStep": 80
+        }
+      ],
+      "success_criteria": {
+        "no_crash": true,
+        "response_latency_p95": 100,
+        "min_derivations": 30
+      },
+      "keyframeMarks": [
+        "inject_0",
+        "inject_1",
+        "response_latency_p95"
+      ],
+      "metadata": {
+        "profile": "performance",
+        "metrics": ["cpu_user_pct", "cpu_system_pct", "cycle_time_p50", "cycle_time_p95", "cycle_time_p99"]
+      }
     }
   ]
 }
