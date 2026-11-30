@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { ulid } from 'ulid';
-import type { PatchProposal } from '@senars/schemas/governance';
 
 export const EvidenceRefSchema = z.object({
   type: z.enum(['frame', 'cast', 'event', 'mark']),

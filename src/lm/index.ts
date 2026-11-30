@@ -136,3 +136,5 @@ export { BrierHarness, loadSession, startArcadeTickSpan, saveSession } from '../
 export { MiningBag, type MiningBagOptions, mineHardNegatives } from './system-one/hard-negatives';
 export { SeededRNG } from '../util/random';
 export { SchemaInductor } from '../learning/index';
+export { RepairJudge } from './repair-judge';
+export type { RepairJudgeOutput } from './schemas/repair-judge';

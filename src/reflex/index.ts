@@ -22,3 +22,5 @@ export { UCBReflex } from './UCBReflex';
 export type { ArbitrationStrategy } from './weighted-quorum';
 export { NalVetoArbitration, WeightedQuorum } from './weighted-quorum';
 export { RLFPLearner, type TaskOutcome, type TaskRewardMetrics } from '../rlfp/RLFPLearner';
+export type { MettaReflexOptions, MettaGameOptions } from './MettaReflex';
+export { MettaReflex, MettaGame } from './MettaReflex';

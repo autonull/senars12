@@ -11,3 +11,5 @@ export {
 export { AutonomyHeartbeat } from './heartbeat';
 export type { AutonomyPorts, AutonomyProvenance, AutonomyTickReport, ConceptObservation } from './types';
 export { createAutonomyHeartbeat } from './wiring';
+export { AutonomyPolicyOptimizer } from './AutonomyPolicyOptimizer';
+export type { AutonomyPolicyOptimizerOptions, AutonomyTickOutcome } from './AutonomyPolicyOptimizer';

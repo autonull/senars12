@@ -196,14 +196,14 @@ senars observe list --category core_nal  # Filter programs
 
 | Task | Description | Files | Effort |
 |------|-------------|-------|--------|
-| **L1** | **NL→NAL translation quality** — BLEU/accuracy on translation pairs | `lm_integration` program | M |
-| **L2** | **NAL→NL generation** — Human-readable explanations from derivations | `nl/generation.ts` | M |
-| **L3** | **LM rule learning** — RLFP optimizes rule selection from repair feedback | `RLFPLearner`, `parameter-ledger.ts` | L |
-| **L4** | **LM-as-judge for repair hypotheses** — LLM evaluates patch correctness | `verify.ts`, `promote.ts` | L |
-| **M1** | **MeTTa space as `Focus.memory`** — Pattern matching in NAL cycle | `MeTTaGame`, `MeTTaReflex` | L |
-| **M2** | **Cross-engine negotiation** — NAL ↔ MeTTa conflict resolution | `Negotiator.ts`, `SelfMetaGame` | L |
-| **S1** | **System One judgment calls** — Budget allocation, provisional truth | `SystemOneGame`, `JudgmentRule` | M |
-| **S2** | **Autonomy policy optimization** — RLFP tunes autonomy modes | `AutonomyPolicy`, `RLFPLearner` | L |
+| **L1** | ✅ **NL→NAL translation quality** — BLEU/accuracy on translation pairs | `lm_integration` program | M |
+| **L2** | ✅ **NAL→NL generation** — Human-readable explanations from derivations | `nl/generation.ts` | M |
+| **L3** | ✅ **LM rule learning** — RLFP optimizes rule selection from repair feedback | `RLFPLearner`, `parameter-ledger.ts` | L |
+| **L4** | ✅ **LM-as-judge for repair hypotheses** — LLM evaluates patch correctness | `lm/repair-judge.ts` | L |
+| **M1** | ✅ **MeTTa space as `Focus.memory`** — Pattern matching in NAL cycle | `reflex/MettaReflex.ts`, `MettaGame` | L |
+| **M2** | ✅ **Cross-engine negotiation** — NAL ↔ MeTTa conflict resolution | `Negotiator.ts` + `MettaProposer` | L |
+| **S1** | ✅ **System One judgment calls** — Budget allocation, provisional truth | `SystemOneRuntime` | M |
+| **S2** | ✅ **Autonomy policy optimization** — RLFP tunes autonomy modes | `autonomy/AutonomyPolicyOptimizer.ts` | L |
 
 ---
 
@@ -357,7 +357,7 @@ observe.registerProgramGenerator(ProgramGenerator);
 Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
 Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
 Weeks 5-6:  P1-P9, I3-I5           → Full program suite + core CLI (run all, doctor, criteria_results) ✅
-Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs
+Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs ✅
 Weeks 9-10: Arch, Ext, DX          → Clean boundaries, extensions, dashboard
 Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 ```
@@ -389,4 +389,4 @@ Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | L1-L4,M1-M2,S1-S2 ⏳*
+*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳*
