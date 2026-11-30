@@ -415,7 +415,7 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | **Phase 2 (Correctness Infra) ✅** | **Phase 3 (V-Gates CLI + Metrics Server) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | **Phase 2 (Correctness Infra) ✅** | **Phase 3 (V-Gates CLI + Metrics Server) ✅** | **Phase 3 (CI Workflows + Contract Scripts) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
 
 ## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
 
@@ -471,6 +471,23 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 - **Metrics Server** (`src/metrics/server.ts`): HTTP server exposing `/metrics` (Prometheus format) and `/health` endpoints
 - **Metrics CLI** (`observe metrics <start|stop|status>`): Manage Prometheus metrics HTTP server
 - **Audit Trail Verification** (`task.ts:readRepairTask`): Verifies repair task lineage for V5 gate
+
+### Phase 3 Extended: CI Workflows & Contract Scripts (Week 13-14) — COMPLETED
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **C1** | Matrix test — observe tests across Node 20/22 | ✅ `.github/workflows/observe.yml` |
+| **C2** | Nightly observe — full suite scheduled | ✅ Scheduled workflow with bundle upload |
+| **C3** | Repair sim — verify promotion flow | ✅ `repair-sim` job in observe.yml |
+| **C4** | Dependabot / deps check | ✅ `deps-check` job in observe.yml |
+| **CT-Scripts** | Contract test scripts in package.json | ✅ `test:contracts`, `vgate:*`, `metrics:*` |
+
+### Phase 3 Extended Deliverables
+
+- **Observe CI Workflow** (`.github/workflows/observe.yml`): Matrix test, nightly suite, repair simulation, dependency checks, V-gate validation
+- **Contract Test Script** (`pnpm test:contracts`): Runs all observe contract tests
+- **V-Gate Scripts** (`pnpm vgate:replay|promote|perf|drift|audit|all`): Shortcuts for CI integration
+- **Metrics Scripts** (`pnpm metrics:start|stop|status`): Server management for CI
 
 ## 🎯 Phase 4: Performance Observation (Weeks 15-16) — COMPLETED (Core Features)
 

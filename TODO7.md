@@ -1,7 +1,7 @@
 # TODO7.md — Testing, Observation & System Hardening (Reorganized)
 
 **Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅)
-**Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented, metrics HTTP server done
+**Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented, metrics HTTP server done, CI workflows (C1-C4) ✅
 **Strategy**: Consolidated phases, dependency-aware ordering, shared infrastructure first
 
 ---
@@ -57,10 +57,10 @@
 | **V3** | Performance regression gate — latency/throughput within 5% | Uses PE program baselines (see Phase 4) | ✅ CLI implemented |
 | **V4** | Schema drift gate — generated artifacts match committed | Already exists; promote to CI | ✅ CLI implemented (uses drift.ts) |
 | **V5** | Self-improvement audit gate — traceable lineage | Uses governance artifact chain | ✅ CLI implemented |
-| **C1-C4** | CI workflows — matrix test, nightly observe, repair sim, dependabot | Single `.github/workflows/` with reusable jobs | ⏳ Pending |
+| **C1-C4** | CI workflows — matrix test, nightly observe, repair sim, dependabot | Single `.github/workflows/` with reusable jobs | ✅ `.github/workflows/observe.yml` |
 | **DOC1-DOC4** | ADRs, user guide, extension guide, API ref | TypeDoc + ADR template + examples from test suite | ⏳ Pending |
 
-**Deliverable**: All gates green on PR; nightly runs 14 programs × 5 seeds; docs published
+**Deliverable**: All gates green on PR; nightly runs 14 programs × 5 seeds; CI workflows active; docs published
 
 ---
 
