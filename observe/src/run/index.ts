@@ -17,6 +17,8 @@ import { updateManifest } from './manifest-update.js';
 import { createVerdict } from './verdict.js';
 import { observeRecord, runCommand } from './record.js';
 import { observeRunBatch, renderBatchSummaryReport, type BatchRunOptions, type BatchRunResult, type BatchSummary } from './batch.js';
+import { initOtel, getTracer, withSpan, shutdownOtel, tracingEnabled } from '@senars/otel';
+import { updateCognitiveStateMetrics } from '@senars/metrics';
 
 const logger = getLogger('ObserveRun');
 
@@ -44,44 +46,72 @@ export interface ObserveRunResult {
 }
 
 export async function observeRun(options: ObserveRunOptions): Promise<ObserveRunResult> {
-  const startTime = Date.now();
-  const runId = generateId();
-  const bundleDir = options.bundleDir ?? join(Paths.cacheObservations, runId);
-  await fs.mkdir(bundleDir, { recursive: true });
-
-  logger.info('Starting observe run', { runId, program: options.program.name });
-
-  const recorder = await createRecorder({
-    bundleDir,
-    surfaces: options.program.observe.surfaces,
-    keyframeMarks: options.program.observe.keyframeMarks,
-    maxFrames: options.program.observe.maxFrames,
-    lane: options.program.observe.lane,
-    eventBus: new EventBus(),
-    uiUrl: options.program.observe.uiUrl,
+  // Initialize OTel if not already initialized (CC1)
+  await initOtel({
+    serviceName: 'senars-observe',
+    otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+    enabled: process.env.OTEL_ENABLED !== 'false',
   });
 
-  const { runScenario } = await import('@senars/tools/adapters/scenario-execute');
-  const scenarioResult = await runScenario(options.deps.nar, toScenarioSpec(options.program));
+  return withSpan('observe.run', {
+    'observe.program': options.program.name,
+    'observe.lane': options.program.observe.lane,
+  }, async (span) => {
+    const startTime = Date.now();
+    const runId = generateId();
+    const bundleDir = options.bundleDir ?? join(Paths.cacheObservations, runId);
+    await fs.mkdir(bundleDir, { recursive: true });
 
-  const { manifest, eventDigest } = await recorder.stop();
-  updateManifest(manifest, runId, options.program, recorder.getEventSeq(), scenarioResult);
+    span.setAttribute('observe.runId', runId);
+    span.setAttribute('observe.bundleDir', bundleDir);
+    logger.info('Starting observe run', { runId, program: options.program.name });
 
-  // Write updated manifest to disk before running checks
-  await writeBundle({ bundleDir, manifest });
+    const recorder = await createRecorder({
+      bundleDir,
+      surfaces: options.program.observe.surfaces,
+      keyframeMarks: options.program.observe.keyframeMarks,
+      maxFrames: options.program.observe.maxFrames,
+      lane: options.program.observe.lane,
+      eventBus: new EventBus(),
+      uiUrl: options.program.observe.uiUrl,
+    });
 
-  const checks = await runChecks(bundleDir, options.program);
-  const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);
+    const { runScenario } = await import('@senars/tools/adapters/scenario-execute');
+    const scenarioResult = await runScenario(options.deps.nar, toScenarioSpec(options.program));
 
-  const report = renderReport(manifest, verdict, checks);
-  const reportPath = await writeBundleFiles({ bundleDir, manifest, verdict, checks, report });
+    const { manifest, eventDigest } = await recorder.stop();
+    updateManifest(manifest, runId, options.program, recorder.getEventSeq(), scenarioResult);
 
-  let taskPath: string | undefined;
-  if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') taskPath = await emitTask(bundleDir, manifest, verdict, checks);
+    // Write updated manifest to disk before running checks
+    await writeBundle({ bundleDir, manifest });
 
-  if (hasActionableFindings(verdict, checks)) await runFailureHooks(createFailureBundle(runId, options.program, manifest, verdict, checks));
+    const checks = await runChecks(bundleDir, options.program);
+    const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);
 
-  const duration_ms = Date.now() - startTime;
-  logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath, duration_ms });
-  return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath, duration_ms };
+    const report = renderReport(manifest, verdict, checks);
+    const reportPath = await writeBundleFiles({ bundleDir, manifest, verdict, checks, report });
+
+    let taskPath: string | undefined;
+    if (verdict.overall !== 'pass' && verdict.overall !== 'uncertain') taskPath = await emitTask(bundleDir, manifest, verdict, checks);
+
+    if (hasActionableFindings(verdict, checks)) await runFailureHooks(createFailureBundle(runId, options.program, manifest, verdict, checks));
+
+    const duration_ms = Date.now() - startTime;
+    span.setAttribute('observe.duration_ms', duration_ms);
+    span.setAttribute('observe.verdict', verdict.overall);
+    span.setAttribute('observe.findings_count', verdict.findings?.length ?? 0);
+    
+    // Record metrics (CC2)
+    updateCognitiveStateMetrics({
+      beliefCount: 0,
+      goalCount: 0,
+      drives: {},
+      focusWeights: {},
+      activeCycles: 0,
+      activeTasks: {},
+    });
+
+    logger.info('Observe run completed', { runId, verdict: verdict.overall, taskPath, duration_ms });
+    return { runId, bundleDir, manifest, eventDigest, scenarioResult, checks, verdict, reportPath, taskPath, duration_ms };
+  });
 }
