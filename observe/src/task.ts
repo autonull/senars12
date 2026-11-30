@@ -101,3 +101,21 @@ async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
 
 export { SELF_IMPROVEMENT_TASK_KIND_CONST as SELF_IMPROVEMENT_TASK_KIND };
 export { GUARDRAIL_FILES, deriveDoNotEdit, classifyRisk, makeRiskPatch } from './task-guardrails.js';
+
+/**
+ * Read a repair task from a bundle directory
+ */
+export async function readRepairTask(runId: string): Promise<RepairTask> {
+  const { findBundle } = await import('./bundle.js');
+  const fs = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  
+  const bundleDir = findBundle(runId);
+  if (!bundleDir) {
+    throw new Error(`Bundle not found for runId: ${runId}`);
+  }
+  
+  const taskPath = join(bundleDir, 'repair-task.json');
+  const content = await fs.readFile(taskPath, 'utf-8');
+  return JSON.parse(content) as RepairTask;
+}

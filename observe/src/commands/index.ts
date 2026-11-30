@@ -18,6 +18,8 @@ import { repairCommand } from './repair.js';
 import { doctorCommand } from './doctor.js';
 import { viewCommand } from './view.js';
 import { replCommand } from './repl.js';
+import { vgateCommand } from './vgate.js';
+import { metricsCommand } from './metrics.js';
 
 export interface CommandHandler {
   execute: (flags: Flags, options: { deps: any }) => Promise<number>;
@@ -50,6 +52,8 @@ registerCommand(repairCommand);
 registerCommand(doctorCommand);
 registerCommand(viewCommand);
 registerCommand(replCommand);
+registerCommand(vgateCommand);
+registerCommand(metricsCommand);
 
 export function getCommands(): Map<string, CommandHandler> {
   return commands;

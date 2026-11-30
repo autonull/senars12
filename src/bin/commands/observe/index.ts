@@ -63,6 +63,8 @@ export const observeModule: CommandModule = {
         '  replay <runId>          Replay console cast or serve video',
         '  drift <runId>           Analyze drift between runs',
         '  tour <runId>            Generate tour from run',
+        '  vgate <sub>             Run validation gates (replay|promote|perf|drift|audit|all)',
+        '  metrics <start|stop>    Manage Prometheus metrics HTTP server',
       ],
     },
   ],

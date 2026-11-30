@@ -93,3 +93,11 @@ export {
   recordLmSpend,
   updateCognitiveStateMetrics,
 } from './prometheus';
+
+// Metrics HTTP server
+export {
+  startMetricsServer,
+  stopMetricsServer,
+  getMetricsServer,
+  type MetricsServerOptions,
+} from './server';
