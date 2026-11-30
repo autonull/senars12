@@ -1,6 +1,8 @@
 import type { Flags } from '@senars/util/cli';
 import { startMetricsServer, stopMetricsServer } from '@senars/metrics/server';
 import { fail } from './helpers.js';
+// Import observe metrics to register them with the shared Prometheus registry
+import '@senars/observe/metrics';
 
 let isRunning = false;
 
