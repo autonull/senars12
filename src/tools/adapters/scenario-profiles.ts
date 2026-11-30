@@ -9,6 +9,13 @@ export const SCENARIO_PROFILES = [
   'resource_pressure',
   'belief_revision',
   'cross_engine_sync',
+  'multi_engine',
+  'long_run',
+  'lm_integration',
+  'metta_integration',
+  'autonomy_stress',
+  'resource_exhaustion',
+  'concept_drift',
   'auto',
   'regression',
 ] as const;

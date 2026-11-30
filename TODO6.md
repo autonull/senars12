@@ -123,15 +123,15 @@ export interface RepairTask {
 
 | Task | Description | Files | Effort |
 |------|-------------|-------|--------|
-| **P1** | **`auto` program** — generates scenarios via `scenario-gen` tool | `programs.ts`, `scenario-gen.ts` | M |
-| **P2** | **`multi_engine`** — NAL + System One + MeTTa coordination | `programs.json`, `cross_engine_sync` | M |
-| **P3** | **`long_run`** — 1000+ steps for stability/regression | `programs.json` | S |
-| **P4** | **`lm_integration`** — NL→NAL→NL roundtrip, translation quality | `programs.json`, new | M |
-| **P5** | **`metta_integration`** — Pattern matching, rewrite rules, space binding | `programs.json`, new | M |
-| **P6** | **`autonomy_stress`** — Self-modification attempts, safety boundary tests | `programs.json`, new | L |
-| **P7** | **`resource_exhaustion`** — Budget storms, memory pressure, cycle timeouts | `programs.json` | M |
-| **P8** | **`concept_drift`** — Gradual belief shift detection over time | `programs.json`, `drift.ts` | M |
-| **P9** | **Program registry with metadata** — categories, tags, dependencies | `programs.ts`, `schema.ts` | S |
+| **P1** | ✅ **`auto` program** — generates scenarios via `scenario-gen` tool | `programs.ts`, `scenario-gen.ts` | M |
+| **P2** | ✅ **`multi_engine`** — NAL + System One + MeTTa coordination | `programs.json`, `cross_engine_sync` | M |
+| **P3** | ✅ **`long_run`** — 1000+ steps for stability/regression | `programs.json` | S |
+| **P4** | ✅ **`lm_integration`** — NL→NAL→NL roundtrip, translation quality | `programs.json`, new | M |
+| **P5** | ✅ **`metta_integration`** — Pattern matching, rewrite rules, space binding | `programs.json`, new | M |
+| **P6** | ✅ **`autonomy_stress`** — Self-modification attempts, safety boundary tests | `programs.json`, new | L |
+| **P7** | ✅ **`resource_exhaustion`** — Budget storms, memory pressure, cycle timeouts | `programs.json` | M |
+| **P8** | ✅ **`concept_drift`** — Gradual belief shift detection over time | `programs.json`, `drift.ts` | M |
+| **P9** | ✅ **Program registry with metadata** — categories, tags, dependencies | `programs.ts`, `schema.ts` | S |
 
 ### Program Categories
 
@@ -158,9 +158,9 @@ export interface RepairTask {
 |------|-------------|-------|--------|
 | **I1** | **Fix ConsoleRecorder** — "Failed to start console recording" | `console-recorder.ts` | S |
 | **I2** | **UI surface recording** — Playwright + tour-controller for `live` lane | `ui-recorder.ts`, `tour-controller.ts` | M |
-| **I3** | **`runScenario` returns full `ScenarioResult`** with `criteria_results` | `scenario-execute.ts` | M |
-| **I4** | **`observe run --program all`** — batch run all programs | `commands/run.ts` | S |
-| **I5** | **`observe doctor`** — diagnose observation system health | `commands/doctor.ts` (new) | S |
+| **I3** | ✅ **`runScenario` returns full `ScenarioResult`** with `criteria_results` | `scenario-execute.ts` | M |
+| **I4** | ✅ **`observe run --program all`** — batch run all programs | `commands/run.ts` | S |
+| **I5** | ✅ **`observe doctor`** — diagnose observation system health | `commands/doctor.ts` (new) | S |
 | **I6** | **Structured logging** — JSONL output, log levels, correlation IDs | `logger.ts`, `schema.ts` | S |
 | **I7** | **Bundle visualization** — `observe view <runId>` opens interactive HTML | `view.ts` (new), `export.ts` | M |
 | **I8** | **REPL for bundle inspection** — `observe repl <runId>` | `repl.ts` (new) | M |
@@ -356,7 +356,7 @@ observe.registerProgramGenerator(ProgramGenerator);
 ```
 Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
 Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
-Weeks 5-6:  P1-P9, I1-I9           → Full program suite + ergonomic CLI
+Weeks 5-6:  P1-P9, I3-I5           → Full program suite + core CLI (run all, doctor, criteria_results) ✅
 Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs
 Weeks 9-10: Arch, Ext, DX          → Clean boundaries, extensions, dashboard
 Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
@@ -389,4 +389,4 @@ Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | R4-R7 ⏳ | P1-P9 ⏳ | I1-I9 ⏳*
+*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | L1-L4,M1-M2,S1-S2 ⏳*

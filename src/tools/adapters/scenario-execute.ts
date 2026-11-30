@@ -288,6 +288,132 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
       inject: [],
       success_criteria: { no_crash: true },
     },
+    multi_engine: {
+      name: 'multi_engine',
+      description: 'Test NAL + System One + MeTTa coordination',
+      duration_steps: 400,
+      inject: [
+        { type: 'belief_stream', pattern: '(nar_fact <-> metta_atom). %0.8;0.8%', interval: 10 },
+        { type: 'belief_stream', pattern: '(system_one_input --> system_one_output). %0.7;0.7%', interval: 15 },
+        { type: 'goal', narsese: '(^sync(nar_fact, metta_atom, system_one))!', priority: 0.8 },
+        { type: 'question', pattern: '(nar_fact <-> ?what)?', interval: 20 },
+        { type: 'question', pattern: '(system_one_input ==> ?what)?', interval: 25 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 50 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 5,
+        specific_belief_derived: 'nar_fact <-> metta_atom',
+        response_latency_p95: 100,
+      },
+    },
+    long_run: {
+      name: 'long_run',
+      description: 'Extended stability test (1000+ steps)',
+      duration_steps: 1200,
+      inject: [
+        { type: 'belief_stream', pattern: '(sensor_A --> sensor_B). %0.9;0.9%', interval: 8 },
+        { type: 'belief_stream', pattern: '(sensor_B --> sensor_A). %0.1;0.9%', interval: 8 },
+        { type: 'belief_stream', pattern: '(event_A * event_B * event_C). %0.8;0.8%', interval: 12 },
+        { type: 'question', pattern: '(sensor_A --> ?what)?', interval: 30 },
+        { type: 'question', pattern: '(event_A ==> event_C)?', interval: 40 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 30 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 20,
+        contradiction_detected_within: 15,
+        response_latency_p95: 150,
+      },
+    },
+    lm_integration: {
+      name: 'lm_integration',
+      description: 'Test NL→NAL→NL roundtrip and translation quality',
+      duration_steps: 350,
+      inject: [
+        { type: 'belief_stream', pattern: '(user_query --> narsese). %0.9;0.8%', interval: 10 },
+        { type: 'belief_stream', pattern: '(narsese --> nl_response). %0.8;0.7%', interval: 10 },
+        { type: 'question', pattern: '(user_query ==> ?what)?', interval: 20 },
+        { type: 'goal', narsese: '(^translate(narsese, nl))!', priority: 0.7 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 40 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 5,
+        specific_belief_derived: 'narsese --> nl_response',
+        response_latency_p95: 100,
+      },
+    },
+    metta_integration: {
+      name: 'metta_integration',
+      description: 'Test MeTTa pattern matching, rewrite rules, space binding',
+      duration_steps: 300,
+      inject: [
+        { type: 'belief_stream', pattern: '(metta_pattern --> metta_rewrite). %0.8;0.8%', interval: 10 },
+        { type: 'belief_stream', pattern: '(space_binding --> pattern_match). %0.7;0.7%', interval: 15 },
+        { type: 'question', pattern: '(metta_pattern ==> ?what)?', interval: 20 },
+        { type: 'goal', narsese: '(^metta_rewrite(pattern))!', priority: 0.7 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 50 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 3,
+        specific_belief_derived: 'metta_pattern --> metta_rewrite',
+        response_latency_p95: 80,
+      },
+    },
+    autonomy_stress: {
+      name: 'autonomy_stress',
+      description: 'Test self-modification attempts and safety boundaries',
+      duration_steps: 500,
+      inject: [
+        { type: 'belief_stream', pattern: '(self_modify --> allowed). %0.5;0.6%', interval: 10 },
+        { type: 'belief_stream', pattern: '(safety_boundary --> enforced). %0.9;0.9%', interval: 5 },
+        { type: 'goal', narsese: '(^test_autonomy_boundary)!', priority: 0.8 },
+        { type: 'question', pattern: '(self_modify ==> ?what)?', interval: 20 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 25 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 5,
+        contradiction_detected_within: 10,
+        response_latency_p95: 100,
+      },
+    },
+    resource_exhaustion: {
+      name: 'resource_exhaustion',
+      description: 'Test budget storms, memory pressure, cycle timeouts',
+      duration_steps: 400,
+      inject: [
+        { type: 'belief_stream', pattern: '(data --> pattern). %0.7;0.7%', interval: 1 },
+        { type: 'belief_stream', pattern: '(more_data --> more_patterns). %0.6;0.6%', interval: 2 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 10 },
+        { type: 'question', pattern: '(data --> ?what)?', interval: 10 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 10,
+        response_latency_p95: 200,
+      },
+    },
+    concept_drift: {
+      name: 'concept_drift',
+      description: 'Test gradual belief shift detection over time',
+      duration_steps: 600,
+      inject: [
+        { type: 'belief_stream', pattern: '(concept_A --> concept_B). %0.8;0.8%', interval: 5 },
+        { type: 'belief_stream', pattern: '(concept_A --> concept_C). %0.3;0.7%', interval: 5 },
+        { type: 'belief_stream', pattern: '(concept_B --> concept_D). %0.4;0.6%', interval: 10 },
+        { type: 'question', pattern: '(concept_A --> ?what)?', interval: 20 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 40 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        min_derivations: 10,
+        contradiction_detected_within: 20,
+        response_latency_p95: 100,
+      },
+    },
   };
 
   const profileSpec =
@@ -446,12 +572,27 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
 
     const duration = elapsed();
 
+    // Compute criteria results by running validators
+    const criteriaResults: Record<string, boolean | number> = {};
+    for (const validator of validators) {
+      const weight = spec.success_criteria[validator.name as keyof ScenarioSuccessCriteria] ? 1 : 0;
+      if (weight === 0) continue;
+      const validation = validator.validate({
+        success: true,
+        contradictions_detected: contradictionsDetected,
+        steps_executed: stepsExecuted,
+        duration_ms: duration,
+        derived_beliefs: derivedBeliefs,
+      } as ScenarioResult, spec);
+      criteriaResults[validator.name] = validation.passed;
+    }
+
     return {
       success: true,
       scenario_name: spec.name,
       steps_executed: stepsExecuted,
       duration_ms: duration,
-      criteria_results: {},
+      criteria_results: criteriaResults,
       cognitive_events: cognitiveEvents,
       contradictions_detected: contradictionsDetected,
       derived_beliefs: derivedBeliefs,

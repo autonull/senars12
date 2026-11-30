@@ -15,6 +15,7 @@ import { replayCommand } from './replay.js';
 import { driftCommand } from './drift.js';
 import { tourCommand } from './tour.js';
 import { repairCommand } from './repair.js';
+import { doctorCommand } from './doctor.js';
 
 export interface CommandHandler {
   execute: (flags: Flags, options: { deps: any }) => Promise<number>;
@@ -43,6 +44,7 @@ registerCommand(replayCommand);
 registerCommand(driftCommand);
 registerCommand(tourCommand);
 registerCommand(repairCommand);
+registerCommand(doctorCommand);
 
 export function getCommands(): Map<string, CommandHandler> {
   return commands;

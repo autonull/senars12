@@ -8,8 +8,16 @@ describe('observe programs', () => {
     expect(SCENARIO_PROFILES).toContain('resource_pressure');
     expect(SCENARIO_PROFILES).toContain('belief_revision');
     expect(SCENARIO_PROFILES).toContain('cross_engine_sync');
+    expect(SCENARIO_PROFILES).toContain('multi_engine');
+    expect(SCENARIO_PROFILES).toContain('long_run');
+    expect(SCENARIO_PROFILES).toContain('lm_integration');
+    expect(SCENARIO_PROFILES).toContain('metta_integration');
+    expect(SCENARIO_PROFILES).toContain('autonomy_stress');
+    expect(SCENARIO_PROFILES).toContain('resource_exhaustion');
+    expect(SCENARIO_PROFILES).toContain('concept_drift');
     expect(SCENARIO_PROFILES).toContain('auto');
     expect(SCENARIO_PROFILES).toContain('regression');
+    expect(SCENARIO_PROFILES.length).toBe(14);
   });
 
   it('creates observe program for contradictory_sensors', async () => {
@@ -49,15 +57,36 @@ describe('observe programs', () => {
     expect(program.success_criteria.specific_belief_derived).toBe('nar_fact <-> metta_atom');
   });
 
+  it('creates observe program for multi_engine', async () => {
+    const program = await getObserveProgram('multi_engine', 'test-seid');
+    expect(program.name).toBe('multi_engine');
+    expect(program.success_criteria.specific_belief_derived).toBe('nar_fact <-> metta_atom');
+    expect(program.success_criteria.response_latency_p95).toBe(100);
+  });
+
+  it('creates observe program for long_run', async () => {
+    const program = await getObserveProgram('long_run', 'test-seed');
+    expect(program.name).toBe('long_run');
+    expect(program.duration_steps).toBe(1200);
+    expect(program.success_criteria.min_derivations).toBe(20);
+  });
+
   it('lists all observe programs', async () => {
     const programs = await listObservePrograms();
-    expect(programs.length).toBe(7);
+    expect(programs.length).toBe(14);
     expect(programs.map(p => p.name)).toEqual([
       'contradictory_sensors',
       'temporal_reasoning',
       'resource_pressure',
       'belief_revision',
       'cross_engine_sync',
+      'multi_engine',
+      'long_run',
+      'lm_integration',
+      'metta_integration',
+      'autonomy_stress',
+      'resource_exhaustion',
+      'concept_drift',
       'auto',
       'regression',
     ]);

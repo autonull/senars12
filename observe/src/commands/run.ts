@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { getObserveProgram, type ScenarioProfile } from '../programs.js';
+import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES, type ScenarioProfile } from '../programs.js';
 import { observeRun, type ObserveRunResult } from '../run/index.js';
 import { Paths } from '../bundle.js';
 import { fail, applySurfaceOptions, publishRun } from './helpers.js';
@@ -7,6 +7,11 @@ import { fail, applySurfaceOptions, publishRun } from './helpers.js';
 export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programId = flags.str('--program', '') || flags.str('-p', '');
   if (!programId) return fail('Error: --program required');
+
+  // Support --program all to run all programs
+  if (programId === 'all') {
+    return runAllPrograms(flags, deps);
+  }
 
   const program = await getObserveProgram(programId as ScenarioProfile, `cli-${Date.now()}`);
   applySurfaceOptions(program, flags);
@@ -24,9 +29,31 @@ export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<num
   return result.verdict.overall === 'pass' ? 0 : 1;
 }
 
+async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
+  console.log('Running all observe programs...');
+  const programs = await listObservePrograms();
+  
+  let exitCode = 0;
+  for (const program of programs) {
+    applySurfaceOptions(program, flags);
+    console.log(`\n--- Running: ${program.name} ---`);
+    try {
+      const result = await observeRun({ program, deps, runReview: true });
+      console.log(`Verdict: ${result.verdict.overall.toUpperCase()} | Findings: ${result.verdict.findings.length} | Duration: ${(result.duration_ms / 1000).toFixed(1)}s`);
+      if (result.verdict.overall !== 'pass') exitCode = 1;
+    } catch (error) {
+      console.error(`Failed: ${error instanceof Error ? error.message : String(error)}`);
+      exitCode = 1;
+    }
+  }
+  
+  console.log(`\n=== All programs completed (exit code: ${exitCode}) ===`);
+  return exitCode;
+}
+
 export const runCommand = {
   name: 'run',
-  description: 'Run a program with observation',
-  usage: 'senars observe run --program <id> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish]',
+  description: 'Run a program with observation (use --program all for all programs)',
+  usage: 'senars observe run --program <id|all> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish]',
   execute: cmdRun,
 };
