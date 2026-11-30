@@ -65,3 +65,7 @@ clean.sh
 # Shadow worktrees (self-improvement path)
 .shadow/
 /observe/dist
+
+# TypeScript declaration files (generated)
+*.d.ts
+*.d.ts.map
