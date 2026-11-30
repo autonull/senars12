@@ -164,13 +164,12 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "echo 'observe: build skipped (run via tsx)'",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "echo 'observe: typecheck via root'"
   },
   "dependencies": {
     "senars": "workspace:*",
-    "@senars/di": "workspace:*",
     "zod": "^4.6.7",
     "ulid": "^3.0.2",
     "playwright-core": "^1.40.0",

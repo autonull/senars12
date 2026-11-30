@@ -1,4 +1,4 @@
-import { Container, createModule } from '@senars/di';
+import { Container, createModule } from '@senars/util/di';
 import type { Logger } from '@senars/util/logger';
 import { createLogger } from '@senars/util/logger';
 import { EventBus } from '@senars/events';
