@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { getLogger } from '../logger.js';
 import { generateId } from '../schema.js';
 import { Paths } from '../bundle.js';
@@ -19,6 +20,8 @@ import { observeRecord, runCommand } from './record.js';
 import { observeRunBatch, renderBatchSummaryReport, type BatchRunOptions, type BatchRunResult, type BatchSummary } from './batch.js';
 import { initOtel, getTracer, withSpan, shutdownOtel, tracingEnabled } from '@senars/otel';
 import { updateCognitiveStateMetrics } from '@senars/metrics';
+import { createNAR } from '@senars/nar';
+import { SeededRNG } from '@senars/util/random';
 
 const logger = getLogger('ObserveRun');
 
@@ -30,6 +33,12 @@ export interface ObserveRunOptions {
   deps: any;
   bundleDir?: string;
   runReview?: boolean;
+  seed?: number;
+}
+
+/** Generate deterministic runId from seed. */
+function generateDeterministicRunId(seed: number): string {
+  return createHash('sha256').update(`run-${seed}`).digest('hex').slice(0, 26);
 }
 
 export interface ObserveRunResult {
@@ -53,18 +62,25 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
     enabled: process.env.OTEL_ENABLED !== 'false',
   });
 
+  // Create NAR with seeded RNG if seed provided, otherwise use deps.nar
+  let nar = options.deps.nar;
+  if (options.seed !== undefined) {
+    const rng = new SeededRNG(options.seed);
+    nar = createNAR({ ...options.deps, rng });
+  }
+
   return withSpan('observe.run', {
     'observe.program': options.program.name,
     'observe.lane': options.program.observe.lane,
   }, async (span) => {
     const startTime = Date.now();
-    const runId = generateId();
+    const runId = options.seed !== undefined ? generateDeterministicRunId(options.seed) : generateId();
     const bundleDir = options.bundleDir ?? join(Paths.cacheObservations, runId);
     await fs.mkdir(bundleDir, { recursive: true });
 
     span.setAttribute('observe.runId', runId);
     span.setAttribute('observe.bundleDir', bundleDir);
-    logger.info('Starting observe run', { runId, program: options.program.name });
+    logger.info('Starting observe run', { runId, program: options.program.name, seed: options.seed });
 
     const recorder = await createRecorder({
       bundleDir,
@@ -77,7 +93,7 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
     });
 
     const { runScenario } = await import('@senars/tools/adapters/scenario-execute');
-    const scenarioResult = await runScenario(options.deps.nar, toScenarioSpec(options.program));
+    const scenarioResult = await runScenario(nar, toScenarioSpec(options.program));
 
     const { manifest, eventDigest } = await recorder.stop();
     updateManifest(manifest, runId, options.program, recorder.getEventSeq(), scenarioResult);

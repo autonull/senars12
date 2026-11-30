@@ -110,6 +110,9 @@ const aliases = [
   { find: '@senars/util/index', replacement: path.resolve(__dirname, './src/util/index.ts') },
   // Agent index (function alias doesn't match 'index' subpath)
   { find: '@senars/agent/index', replacement: path.resolve(__dirname, './src/agent/index.ts') },
+  // Governance
+  { find: '@senars/governance/artifacts', replacement: path.resolve(__dirname, './src/governance/artifacts.ts') },
+  { find: '@senars/governance/pipeline', replacement: path.resolve(__dirname, './src/governance/pipeline.ts') },
   // Tools adapters sub-paths (rely on tsconfig @senars/tools/* -> ./src/tools/*)
   { find: /^@senars\/tools\/adapters$/, replacement: path.resolve(__dirname, './src/tools/adapters/index.ts') },
   { find: '@senars/tools/adapters/self/context', replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts') },

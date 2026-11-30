@@ -40,6 +40,8 @@ export interface SeNARSOptions {
   systemOne?: Partial<SystemOneConfig>;
   // MeTTa engine seam
   metta?: import('./agent').MettaPort;
+  /** Injectable RNG for deterministic replay (CORE.19 C4.1). */
+  rng?: NARConfig['rng'];
 }
 
 const MINIMAL_CONFIG: CoreConfig = {
@@ -85,6 +87,7 @@ export function createNAR(options: SeNARSOptions = {}): NAR {
     ...(options.systemOne !== undefined ? { systemOne: options.systemOne } : {}),
     ...(options.decision !== undefined ? { decision: options.decision } : {}),
     ...(options.metta !== undefined ? { metta: options.metta } : {}),
+    ...(options.rng !== undefined ? { rng: options.rng } : {}),
     lmService: options.lmService ?? createLMService(),
     providerRegistry: options.providerRegistry ?? createLazySeNARSRegistry(),
     eventBus: options.eventBus ?? new NarEventBus(),

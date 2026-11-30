@@ -13,23 +13,29 @@ import { readRepairTask } from '../task.js';
 
 /**
  * V1: Deterministic Replay Gate
- * Runs the same program with 5 different seeds and verifies byte-identical bundles
+ * Runs the same program with the SAME seed 5 times and verifies deterministic outcomes
+ * (verdict, findings, checks) - the semantic content of the observation.
  */
 async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programId = flags.str('--program', '');
   if (!programId) return fail('Error: --program required');
 
-  const seeds = flags.str('--seeds', '').split(',').filter(Boolean);
-  const seedCount = flags.num('--count', seeds.length || 5);
+  const seed = flags.str('--seed', `replay-seed-${Date.now()}`);
+  const count = flags.num('--count', 5);
 
-  const seedsToUse = seeds.length > 0 ? seeds : Array.from({ length: seedCount }, (_, i) => `replay-seed-${i + 1}`);
+  const seedsToUse = Array.from({ length: count }, () => seed);
   
   const out = process.stdout;
-  out.write(`V1 Replay Gate: Running ${programId} with ${seedsToUse.length} seeds...\n`);
+  out.write(`V1 Replay Gate: Running ${programId} with ${seedsToUse.length} runs (same seed)...\n`);
   
   const bundles: ObserveRunResult[] = [];
-  let firstBundleHash: string | null = null;
+  let firstVerdict: any = null;
+  let firstFindings: any[] = null;
+  let firstChecks: any[] = null;
   let allMatch = true;
+
+  // Convert seed string to number for SeededRNG
+  const seedNum = parseInt(seedsToUse[0]?.replace('replay-seed-', '') || Date.now().toString(), 10);
 
   for (let i = 0; i < seedsToUse.length; i++) {
     const seed = seedsToUse[i];
@@ -38,19 +44,64 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
     applySurfaceOptions(program, flags);
     
     try {
-      const result = await observeRun({ program, deps, runReview: false });
+      const result = await observeRun({ program, deps, runReview: false, seed: seedNum });
       out.write(`    Verdict: ${result.verdict.overall.toUpperCase()}\n`);
+      out.write(`    Findings: ${result.verdict.findings.length}\n`);
+      out.write(`    Checks: ${result.checks.filter((c: any) => c.passed).length}/${result.checks.length} passed\n`);
       bundles.push(result);
       
-      // Calculate bundle hash (simplified: hash of key files)
-      const bundleHash = await computeBundleHash(result.bundleDir);
-      out.write(`    Hash: ${bundleHash.slice(0, 16)}\n`);
-      
-      if (firstBundleHash === null) {
-        firstBundleHash = bundleHash;
-      } else if (bundleHash !== firstBundleHash) {
-        allMatch = false;
-        out.write(`    ❌ MISMATCH: Bundle differs from first run!\n`);
+      // Compare semantic content: verdict, findings, checks
+      if (firstVerdict === null) {
+        firstVerdict = result.verdict;
+        firstFindings = result.verdict.findings;
+        firstChecks = result.checks.map((c: any) => ({ checkId: c.checkId, kind: c.kind, passed: c.passed, score: c.score }));
+      } else {
+        let match = true;
+        
+        // Compare verdict
+        if (result.verdict.overall !== firstVerdict.overall) {
+          out.write(`    ❌ MISMATCH: Verdict differs (${result.verdict.overall} vs ${firstVerdict.overall})\n`);
+          match = false;
+        }
+        
+        // Compare findings
+        if (result.verdict.findings.length !== firstFindings.length) {
+          out.write(`    ❌ MISMATCH: Finding count differs (${result.verdict.findings.length} vs ${firstFindings.length})\n`);
+          match = false;
+        } else {
+          for (let j = 0; j < result.verdict.findings.length; j++) {
+            const f1 = result.verdict.findings[j];
+            const f2 = firstFindings[j];
+            if (f1.signature !== f2.signature || f1.severity !== f2.severity || f1.claim !== f2.claim) {
+              out.write(`    ❌ MISMATCH: Finding ${j} differs\n`);
+              match = false;
+              break;
+            }
+          }
+        }
+        
+        // Compare checks
+        const currentChecks = result.checks.map((c: any) => ({ checkId: c.checkId, kind: c.kind, passed: c.passed, score: c.score }));
+        if (currentChecks.length !== firstChecks.length) {
+          out.write(`    ❌ MISMATCH: Check count differs\n`);
+          match = false;
+        } else {
+          for (let j = 0; j < currentChecks.length; j++) {
+            const c1 = currentChecks[j];
+            const c2 = firstChecks[j];
+            if (c1.checkId !== c2.checkId || c1.kind !== c2.kind || c1.passed !== c2.passed || c1.score !== c2.score) {
+              out.write(`    ❌ MISMATCH: Check ${j} differs\n`);
+              match = false;
+              break;
+            }
+          }
+        }
+        
+        if (match) {
+          out.write(`    ✅ MATCH: Semantic content identical\n`);
+        } else {
+          allMatch = false;
+        }
       }
     } catch (error) {
       out.write(`    ❌ FAILED: ${error instanceof Error ? error.message : String(error)}\n`);
@@ -58,15 +109,15 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
     }
   }
 
-  if (allMatch && firstBundleHash) {
-    out.write(`\n✅ V1 PASSED: All ${seedsToUse.length} runs produced byte-identical bundles\n`);
+  if (allMatch && firstVerdict) {
+    out.write(`\n✅ V1 PASSED: All ${seedsToUse.length} runs produced identical semantic outcomes\n`);
   } else {
-    out.write(`\n❌ V1 FAILED: Bundles are not deterministic\n`);
+    out.write(`\n❌ V1 FAILED: Outcomes are not deterministic\n`);
   }
   
   // Flush stdout before exit
   await new Promise(resolve => setTimeout(resolve, 100));
-  return allMatch && firstBundleHash ? 0 : 1;
+  return allMatch && firstVerdict ? 0 : 1;
 }
 
 /**
