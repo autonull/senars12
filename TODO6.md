@@ -394,4 +394,4 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for Weeks 9-22+ roadmap*
+*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
