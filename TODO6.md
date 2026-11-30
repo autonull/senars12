@@ -354,12 +354,17 @@ observe.registerProgramGenerator(ProgramGenerator);
 ## 📋 Execution Roadmap (12 Weeks)
 
 ```
-Weeks 1-2:  O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
-Weeks 3-4:  R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
-Weeks 5-6:  P1-P9, I3-I5           → Full program suite + core CLI (run all, doctor, criteria_results) ✅
-Weeks 7-8:  L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs ✅
-Weeks 9-10: Arch, Ext, DX          → Clean boundaries, extensions, dashboard
-Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
+Weeks 1-2:   O3, O5, O6, O7, O8     → Real NAL events + contradiction detection ✅
+Weeks 3-4:   R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
+Weeks 5-6:   P1-P9, I3-I5           → Full program suite + core CLI (run all, doctor, criteria_results) ✅
+Weeks 7-8:   L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs ✅
+Weeks 9-10:  Arch, Ext, DX          → Clean boundaries, extensions, dashboard (TODO7.md)
+Weeks 11-12: V-gates, CI, Docs      → Reproducible gates, onboarding (TODO7.md)
+Weeks 13-14: PBT, Contract tests    → Property-based & contract testing (TODO7.md)
+Weeks 15-16: Perf obs, Optimization → Performance observation & optimization (TODO7.md)
+Weeks 17-18: Integrity, Audit       → Data integrity & audit trail (TODO7.md)
+Weeks 19-20: Fault, Degradation     → Fault injection & degradation (TODO7.md)
+Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (TODO7.md)
 ```
 
 ---
@@ -389,4 +394,4 @@ Weeks 11-12: V-gates, CI, Docs     → Reproducible gates, onboarding
 
 ---
 
-*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳*
+*Last updated: 2026-11-29 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for Weeks 9-22+ roadmap*
