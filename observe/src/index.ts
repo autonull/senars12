@@ -24,3 +24,5 @@ export * from './ui-recorder.js';
 export * from './metrics.js';
 export * from './di-module.js';
 export * from './extension-points.js';
+export * from './bundle.js';
+export * from './bundle-verifier.js';

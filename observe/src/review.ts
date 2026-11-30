@@ -5,7 +5,7 @@ export type { Verdict } from './schema.js';
 import { createFindingSignature } from './schema.js';
 import type { JudgmentManifold, JudgmentQuery, EmbeddingPointer } from '@senars/lm/system-one/manifold';
 import type { RubricId } from '@senars/decision/types';
-import { readBundle } from './bundle.js';
+import { readBundle, readBundleVerified } from './bundle.js';
 import { findingFromCheckFailure } from './checks.js';
 import type { CheckContext } from './schema.js';
 
@@ -46,7 +46,15 @@ export async function reviewBundle(
   program: ObserveProgram,
   checks: CheckResult[]
 ): Promise<Verdict> {
-  const { manifest, events, marks, frames } = await readBundle(bundleDir);
+  // During review, verdict.json doesn't exist yet (it's created after review)
+  // So skip verdict and checks verification
+  const { manifest, events, marks, frames } = await readBundleVerified(bundleDir, {
+    verifyChecksums: true,
+    verifySequenceGaps: true,
+    verifyManifestImmutability: true,
+    verifyRepairTask: false,
+    verifyGovernanceChain: false,
+  });
   const runId = manifest!.runId;
 
   const input = buildReviewInput(program, events, marks, frames, checks);

@@ -8,7 +8,7 @@ import type { RepairTask, Manifest, Verdict, Finding, CheckResult } from './sche
 import type { ObserveProgram } from './programs.js';
 import { runChecks } from './checks.js';
 import { reviewBundle } from './review.js';
-import { findBundle, readBundle, findFirstDivergentMark, writeBundle } from './bundle.js';
+import { findBundle, readBundle, readBundleVerified, findFirstDivergentMark, writeBundle } from './bundle.js';
 import { checkGraderGuard } from './task-guardrails.js';
 
 const logger = getLogger('ObserveVerify');
@@ -34,7 +34,13 @@ export async function verifyTask(taskPath: string, worktreePath: string): Promis
   const baselineBundleDir = findBundle(task.baselineRunId);
   if (!baselineBundleDir) return rejected('Baseline bundle not found');
 
-  const { manifest, marks, frames } = await readBundle(baselineBundleDir);
+  // Verify baseline bundle integrity before using it (DI1-DI4)
+  const { manifest, marks, frames } = await readBundleVerified(baselineBundleDir, {
+    verifyChecksums: true,
+    verifySequenceGaps: true,
+    verifyManifestImmutability: true,
+    verifyGovernanceChain: true,
+  });
   const events = await replayEvents(join(worktreePath, 'data', 'log'), manifest!.fromSeq, manifest!.toSeq);
 
   const newRunId = `verify_${Date.now()}`;

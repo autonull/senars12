@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { createHash } from 'crypto';
 import type { Manifest, Verdict, Finding, CheckResult, Mark } from './schema.js';
 import type { ObserveProgram } from './programs.js';
+import { BundleVerifier, verifyBundle, assertBundleValid, type VerificationResult, type BundleVerifierOptions } from './bundle-verifier.js';
 
 /** Create SHA-256 hash of content. */
 export function hashContent(content: string | Buffer): string {
@@ -68,7 +69,7 @@ export interface BundleData {
   program: ObserveProgram | null;
 }
 
-/** Read all standard bundle files at once. */
+/** Read all standard bundle files at once (no verification). */
 export async function readBundle(bundleDir: string): Promise<BundleData> {
   const [manifest, verdict, checks, marks, frames, events] = await Promise.all([
     readJSON<Manifest>(bundleDir, 'manifest.json'),
@@ -80,6 +81,30 @@ export async function readBundle(bundleDir: string): Promise<BundleData> {
   ]);
 
   return { manifest, verdict, checks: checks ?? [], marks: marks ?? [], frames: frames ?? [], events: events ?? [], program: manifest?.program as ObserveProgram ?? null };
+}
+
+/**
+ * Read bundle with full integrity verification.
+ * Throws if bundle fails verification.
+ */
+export async function readBundleVerified(
+  bundleDir: string,
+  options?: BundleVerifierOptions
+): Promise<BundleData> {
+  await assertBundleValid(bundleDir, options);
+  return readBundle(bundleDir);
+}
+
+/**
+ * Read bundle with verification, returning verification result.
+ */
+export async function readBundleWithVerification(
+  bundleDir: string,
+  options?: BundleVerifierOptions
+): Promise<{ data: BundleData; verification: VerificationResult }> {
+  const verification = await verifyBundle(bundleDir, options);
+  const data = await readBundle(bundleDir);
+  return { data, verification };
 }
 
 /**
@@ -163,8 +188,22 @@ export interface WriteBundleOptions {
 export async function writeBundle(options: WriteBundleOptions): Promise<void> {
   await fs.mkdir(options.bundleDir, { recursive: true });
   const writers: Array<[string, string]> = [];
-  if (options.manifest) writers.push(['manifest.json', JSON.stringify(options.manifest, null, 2)]);
-  if (options.verdict) writers.push(['verdict.json', JSON.stringify(options.verdict, null, 2)]);
+  if (options.manifest) {
+    // Compute hash from sorted-keys stringification for deterministic verification
+    const manifestForHash = { ...options.manifest };
+    delete manifestForHash.contentHash;
+    const manifestHashContent = JSON.stringify(manifestForHash, Object.keys(manifestForHash).sort());
+    options.manifest.contentHash = createHash('sha256').update(manifestHashContent).digest('hex');
+    // Write with pretty formatting
+    writers.push(['manifest.json', JSON.stringify(options.manifest, null, 2)]);
+  }
+  if (options.verdict) {
+    const verdictForHash = { ...options.verdict };
+    delete verdictForHash.contentHash;
+    const verdictHashContent = JSON.stringify(verdictForHash, Object.keys(verdictForHash).sort());
+    options.verdict.contentHash = createHash('sha256').update(verdictHashContent).digest('hex');
+    writers.push(['verdict.json', JSON.stringify(options.verdict, null, 2)]);
+  }
   if (options.checks) writers.push(['checks.json', JSON.stringify(options.checks, null, 2)]);
   if (options.marks) writers.push(['marks.jsonl', options.marks.map((m) => JSON.stringify(m)).join('\n') + '\n']);
   if (options.frames) writers.push(['frames.json', JSON.stringify(options.frames, null, 2)]);
@@ -191,10 +230,10 @@ export async function writeBundleFiles(options: WriteBundleFilesOptions): Promis
   const { bundleDir, manifest, verdict, checks, report } = options;
   const reportPath = join(bundleDir, 'report.md');
 
+  // manifest.json and verdict.json already written by writeBundle with content hashes
+  // Only write checks.json and report.md here
   await Promise.all([
-    fs.writeFile(join(bundleDir, 'manifest.json'), JSON.stringify(manifest, null, 2)),
     fs.writeFile(join(bundleDir, 'checks.json'), JSON.stringify(checks, null, 2)),
-    fs.writeFile(join(bundleDir, 'verdict.json'), JSON.stringify(verdict, null, 2)),
     fs.writeFile(reportPath, report ?? ''),
   ]);
 

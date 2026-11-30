@@ -502,3 +502,35 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 - **Performance Programs**: 4 new programs in suite for latency, throughput, memory, and CPU profiling
 - **Bundle Streaming**: Async generators for streaming events, filtered events, and counting without full load
 - **Parallel Batch**: `observe batch --programs <ids> --parallel <N>` runs programs concurrently with configurable concurrency
+
+## 🎯 Phase 5: Optimization (Weeks 17-18) — COMPLETED
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **OPT1** | Event bus optimization — batched emits, zero-copy for `derivation:accepted` | ✅ Implemented in `src/events/event-bus.ts`, enabled in NAR constructor |
+| **OPT4** | Lazy LM loading — defer provider init until first call | ✅ Implemented in `src/lm/providers/model-factory.ts`, enabled by default in `createLMService()` |
+| **CC1** | OpenTelemetry integration — distributed tracing for observe runs | ✅ Observe run/batch spans in `observe/src/run/`, observe metrics exported via Prometheus |
+
+### Phase 5 Deliverables
+
+- **Event Bus Batching**: Batched emission with configurable batch size (50) and timeout (10ms) for high-frequency events
+- **Lazy LM Registry**: `createLazySeNARSRegistry()` proxy wrapper defers transformers.js/llamacpp initialization until first use
+- **OTel Tracing**: `observe.run` and `observe.run_batch` spans with attributes (runId, program, duration, verdict, findings)
+- **Observe Metrics**: 8 Prometheus metrics for verdicts, findings, run/check/repair durations, bundle sizes, event counts
+
+## 🎯 Phase 6: Integrity & Audit (Weeks 19-20) — COMPLETED (DI1-DI4)
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **DI1-DI4** | Bundle checksums, sequence gaps, manifest immutability, governance chain | ✅ Single `BundleVerifier` class in `observe/src/bundle-verifier.ts` |
+| **AT1-AT3** | Audit log (JSONL), parameter ledger integration, retrospection | 🟡 Partial - governance artifact chain verified |
+
+### Phase 6 Deliverables (DI1-DI4)
+
+- **BundleVerifier Class**: Centralized integrity verification for all bundle operations
+- **Checksum Verification**: SHA-256 hashes for manifest, verdict, checks, frames
+- **Sequence Gap Detection**: Event and mark sequence continuity checking
+- **Manifest Immutability**: Immutable field validation (runId, program, seed, lane, gitSha, startedAt)
+- **Governance Chain Verification**: Repair task registration and derivation chain validation
+- **Verified Bundle Reads**: `readBundleVerified()`, `readBundleWithVerification()`, `assertBundleValid()`
+- **Integration**: Used by `verifyTask`, `reviewBundle`, `vgate:drift`, `vgate:audit`

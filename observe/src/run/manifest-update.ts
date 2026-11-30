@@ -1,3 +1,4 @@
+import { createHash } from 'crypto';
 import type { Manifest } from '../schema.js';
 import type { ObserveProgram } from '../programs.js';
 import type { ScenarioResult } from '@senars/tools/adapters/scenario-execute';
@@ -9,4 +10,7 @@ export function updateManifest(manifest: Manifest, runId: string, program: Obser
   manifest.fromSeq = 1;
   manifest.toSeq = eventSeq;
   if (scenarioResult) manifest.scenarioResult = scenarioResult;
+  // Compute and store content hash for integrity verification
+  const content = JSON.stringify(manifest, Object.keys(manifest).sort());
+  manifest.contentHash = createHash('sha256').update(content).digest('hex');
 }

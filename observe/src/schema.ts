@@ -48,6 +48,7 @@ export const VerdictSchema = z.object({
   overall: VerdictOverallSchema,
   perception: z.enum(['text', 'vlm', 'unavailable']),
   findings: z.array(FindingSchema),
+  contentHash: z.string().optional(),
 });
 export type Verdict = z.infer<typeof VerdictSchema>;
 
@@ -127,6 +128,7 @@ export const ManifestSchema = z.object({
   scenarioResult: z.any().optional(),
   fixedRunId: z.string().optional(),
   originalRunId: z.string().optional(),
+  contentHash: z.string().optional(),
 });
 export type Manifest = z.infer<typeof ManifestSchema>;
 

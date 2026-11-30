@@ -3,6 +3,7 @@
 **Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅)
 **Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented, metrics HTTP server done, CI workflows (C1-C4) ✅
 **Phase 5 (Optimization)**: OPT1 (batched event emission) ✅, OPT4 (lazy LM loading) ✅, CC1 (OTel observe tracing) ✅
+**Phase 6 (Integrity & Audit)**: DI1-DI4 (bundle verifier) ✅
 **Strategy**: Consolidated phases, dependency-aware ordering, shared infrastructure first
 
 ---
@@ -94,7 +95,7 @@
 
 | Task | Description | Consolidation |
 |------|-------------|---------------|
-| **DI1-DI4** | Bundle checksums, sequence gaps, manifest immutability, governance chain | Single `BundleVerifier` class used by `readBundle`, `replay`, `verify` |
+| **DI1-DI4** | Bundle checksums, sequence gaps, manifest immutability, governance chain | Single `BundleVerifier` class used by `readBundle`, `replay`, `verify` | ✅ Implemented in `observe/src/bundle-verifier.ts`
 | **AT1-AT3** | Audit log (JSONL), parameter ledger integration, retrospection | Audit log = structured logger sink; ledger = existing `ParameterLedger` |
 
 **Deliverable**: Every bundle read verifies integrity; full audit trail queryable
