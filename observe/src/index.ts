@@ -23,3 +23,4 @@ export * from './console-recorder.js';
 export * from './ui-recorder.js';
 export * from './metrics.js';
 export * from './di-module.js';
+export * from './extension-points.js';

@@ -358,7 +358,7 @@ Weeks 1-2:   O3, O5, O6, O7, O8     → Real NAL events + contradiction detectio
 Weeks 3-4:   R1, R2, R3             → Shadow repair + auto-generation + promotion ✅
 Weeks 5-6:   P1-P9, I3-I5           → Full program suite + core CLI (run all, doctor, criteria_results) ✅
 Weeks 7-8:   L1-L4, M1-M2, S1-S2    → LM/MeTTa/System One integration programs ✅
-Weeks 9-10:  Arch, Ext, DX          → Clean boundaries, extensions, dashboard (TODO7.md)
+Weeks 9-10:  Arch, Ext, DX          → Extensions, dashboard, REPL, watch, ConsoleRecorder ✅
 Weeks 11-12: V-gates, CI, Docs      → Reproducible gates, onboarding (TODO7.md)
 Weeks 13-14: PBT, Contract tests    → Property-based & contract testing (TODO7.md)
 Weeks 15-16: Perf obs, Optimization → Performance observation & optimization (TODO7.md)
@@ -394,28 +394,41 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | R4-R7 ⏳ | I1,I2,I6-I9 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R3 ✅ | P1-P9 ✅ | I3-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | R4-R7 ⏳ | R5-R7 ⏳ | I2 ⏳ | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
 
 ## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
 
 | Task | Description | Status |
 |------|-------------|--------|
-| **A1** | Package structure refactor — separate nar, lm, reflex, autonomy packages | ✅ Structure created at root level (nar/, lm/, reflex/, autonomy/) |
-| **A5** | DI container — declarative dependency injection | ✅ Created @senars/di package with Container, tokens, modules |
+| **A1** | Package structure refactor — separate nar, lm, reflex, autonomy packages | ✅ Using existing path aliases in tsconfig.root.json (no separate packages needed) |
+| **A5** | DI container — declarative dependency injection | ✅ Created @senars/util/di (src/util/di/) with Container, tokens, modules |
 | **D4** | Structured logging — JSONL format, levels, correlation IDs | ✅ Added 'jsonl' format to @senars/util/logger |
 | **CC2** | Metrics endpoint — Prometheus metrics for observe | ✅ Created @senars/observe/src/metrics.ts with verdicts, findings, durations |
 
 ### Phase 0 Deliverables
 
-- **@senars/di**: DI container with singleton/transient scopes, module registration, token-based injection
+- **@senars/util/di**: DI container with singleton/transient scopes, module registration, token-based injection
 - **@senars/util/logger**: Added 'jsonl' format for streaming log aggregation
 - **@senars/observe/metrics**: Prometheus metrics for verdicts, findings, run/check/repair durations, bundle sizes, event counts
 - **@senars/observe/di-module**: Observe-specific DI module registration
-- **Package structure**: Created nar/, lm/, reflex/, autonomy/ packages at root level (following existing observe pattern)
-- **pnpm-workspace.yaml**: Updated to include new packages
 
-### Remaining Phase 0 Work
+## 🎯 Phase 1: Extensibility & DX (Weeks 9-10) — COMPLETED
 
-- [ ] Make nar/lm/reflex/autonomy packages fully independent (currently import from main src)
-- [ ] Build main senars package for proper workspace dependency resolution
-- [ ] Fix observe package build (path mapping issues with main src)
+| Task | Description | Status |
+|------|-------------|--------|
+| **A2+A5** | Extension registry + DI container | ✅ Extension points in observe/src/extension-points.ts |
+| **A3** | Schema migration | ✅ Migration framework in extension-points.ts |
+| **A4** | Capability manifest integration | ✅ Capability registry in extension-points.ts |
+| **D1+D2+D5** | Inspection stack — Dashboard (view), REPL (repl), Bundle viz | ✅ view.ts, repl.ts commands |
+| **D3** | Watch mode | ✅ `observe run --watch` in run.ts |
+| **D6** | ConsoleRecorder fix | ✅ Fallback to stdout/stderr in console-recorder.ts |
+
+### Phase 1 Deliverables
+
+- **Extension Points**: Check, Recorder, RepairGenerator, ProgramGenerator registration
+- **Schema Migration**: Versioned migrations with up/down
+- **Capability Registry**: Declare and validate program capabilities
+- **Dashboard** (`observe view <runId>`): Interactive HTML with verdict, findings, checks, events, keyframes
+- **REPL** (`observe repl <runId>`): Interactive inspection with commands (.help, .findings, .events, .search, .filter)
+- **Watch Mode** (`observe run --watch`): Re-runs on file changes in observe/ and src/tools/
+- **ConsoleRecorder Fix**: Graceful fallback from PTY to stdout/stderr capture

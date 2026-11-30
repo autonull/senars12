@@ -13,6 +13,9 @@ export class ConsoleRecorder {
   #options: ConsoleRecorderOptions;
   #castFile: string;
   #pty: any = null;
+  #stdoutHandler: ((data: string) => void) | null = null;
+  #stderrHandler: ((data: string) => void) | null = null;
+  #fallbackMode = false;
 
   constructor(options: ConsoleRecorderOptions) {
     this.#options = options;
@@ -20,6 +23,7 @@ export class ConsoleRecorder {
   }
 
   async start(): Promise<void> {
+    // Try PTY first for full terminal capture
     try {
       const { spawn } = await import('node-pty');
       this.#pty = spawn('bash', [], {
@@ -31,9 +35,21 @@ export class ConsoleRecorder {
       });
       this.#pty.onData((data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data));
       this.#pty.onExit(() => logger.debug('Console PTY exited'));
+      logger.debug('Console PTY started successfully');
+      return;
     } catch (e) {
-      logger.warn('Failed to start console recording', { error: e });
+      logger.warn('PTY unavailable, falling back to stdout/stderr capture', { error: e instanceof Error ? e.message : String(e) });
     }
+
+    // Fallback: capture process stdout/stderr
+    this.#fallbackMode = true;
+    this.#stdoutHandler = (data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data);
+    this.#stderrHandler = (data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', `[stderr] ${data}`);
+
+    process.stdout.on('data', this.#stdoutHandler);
+    process.stderr.on('data', this.#stderrHandler);
+
+    logger.debug('Console fallback recorder started');
   }
 
   #writeCast(time: number, type: 'o' | 'i', data: string): void {
@@ -45,6 +61,14 @@ export class ConsoleRecorder {
     if (this.#pty) {
       this.#pty.kill();
       this.#pty = null;
+    }
+
+    if (this.#fallbackMode) {
+      if (this.#stdoutHandler) process.stdout.off('data', this.#stdoutHandler);
+      if (this.#stderrHandler) process.stderr.off('data', this.#stderrHandler);
+      this.#stdoutHandler = null;
+      this.#stderrHandler = null;
+      this.#fallbackMode = false;
     }
   }
 }

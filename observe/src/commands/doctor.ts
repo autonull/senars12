@@ -46,7 +46,7 @@ export async function cmdDoctor(flags: Flags, { deps }: { deps: any }): Promise<
   try {
     const programs = await listObservePrograms();
     const profileNames = programs.map(p => p.name);
-    const missing = SCENARIO_PROFILES.filter(p => !profileNames.includes(p));
+    const missing = SCENARIO_PROFILES.filter((p: string) => !profileNames.includes(p));
     if (missing.length === 0) {
       checks.push({ name: 'Scenario profiles', status: 'pass', message: `All ${SCENARIO_PROFILES.length} profiles available` });
     } else {

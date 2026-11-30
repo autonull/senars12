@@ -104,6 +104,22 @@
       "types": "./src/util/circuit-breaker.ts",
       "import": "./src/util/circuit-breaker.ts"
     },
+    "./util/di": {
+      "types": "./src/util/di/index.ts",
+      "import": "./src/util/di/index.ts"
+    },
+    "./util/di/container": {
+      "types": "./src/util/di/container.ts",
+      "import": "./src/util/di/container.ts"
+    },
+    "./util/di/tokens": {
+      "types": "./src/util/di/tokens.ts",
+      "import": "./src/util/di/tokens.ts"
+    },
+    "./util/di/decorators": {
+      "types": "./src/util/di/decorators.ts",
+      "import": "./src/util/di/decorators.ts"
+    },
     "./util/config-migrate": {
       "types": "./src/util/config-migrate.ts",
       "import": "./src/util/config-migrate.ts"

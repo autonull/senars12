@@ -1,8 +1,8 @@
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import type { CheckResult, Finding, CheckContext } from './schema.js';
+import type { CheckResult, Finding, CheckContext, FindingKind, CheckKind } from './schema.js';
+import { createCheckId } from './schema.js';
 export type { CheckResult } from './schema.js';
-import { createCheckId, FindingKind, CheckKind } from './schema.js';
 import { readBundle } from './bundle.js';
 
 const logger = getLogger('ObserveChecks');

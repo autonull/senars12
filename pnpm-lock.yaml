@@ -166,6 +166,9 @@ importers:
 
   observe:
     dependencies:
+      '@prometheus-io/client':
+        specifier: ^0.16.1
+        version: 0.16.1
       node-pty:
         specifier: ^1.0.0
         version: 1.1.0

@@ -161,6 +161,14 @@
     "./metrics.js": {
       "types": "./src/metrics.ts",
       "import": "./src/metrics.ts"
+    },
+    "./extensions": {
+      "types": "./src/extension-points.ts",
+      "import": "./src/extension-points.ts"
+    },
+    "./extensions.js": {
+      "types": "./src/extension-points.ts",
+      "import": "./src/extension-points.ts"
     }
   },
   "scripts": {
