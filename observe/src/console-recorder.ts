@@ -13,8 +13,8 @@ export class ConsoleRecorder {
   #options: ConsoleRecorderOptions;
   #castFile: string;
   #pty: any = null;
-  #stdoutHandler: ((data: string) => void) | null = null;
-  #stderrHandler: ((data: string) => void) | null = null;
+  #stdoutHandler: ((data: Buffer | string) => void) | null = null;
+  #stderrHandler: ((data: Buffer | string) => void) | null = null;
   #fallbackMode = false;
 
   constructor(options: ConsoleRecorderOptions) {
@@ -43,8 +43,8 @@ export class ConsoleRecorder {
 
     // Fallback: capture process stdout/stderr
     this.#fallbackMode = true;
-    this.#stdoutHandler = (data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data);
-    this.#stderrHandler = (data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', `[stderr] ${data}`);
+    this.#stdoutHandler = (data: Buffer | string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data.toString());
+    this.#stderrHandler = (data: Buffer | string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', `[stderr] ${data.toString()}`);
 
     process.stdout.on('data', this.#stdoutHandler);
     process.stderr.on('data', this.#stderrHandler);
@@ -70,5 +70,17 @@ export class ConsoleRecorder {
       this.#stderrHandler = null;
       this.#fallbackMode = false;
     }
+  }
+}
+
+/**
+ * Check if node-pty is available
+ */
+export async function isPTYAvailable(): Promise<boolean> {
+  try {
+    await import('node-pty');
+    return true;
+  } catch {
+    return false;
   }
 }

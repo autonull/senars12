@@ -380,6 +380,27 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 - [ ] Dashboard loads in <2s
 - [ ] REPL responds in <100ms
 - [ ] Documentation generated from schemas
+- [ ] Contract tests pass (all observe schemas)
+- [ ] Property-based tests pass (1000+ runs per contract)
+
+---
+
+## 🎯 Phase 2: Correctness Infrastructure (Weeks 11-12) — COMPLETED
+
+| Task | Description | Status |
+|------|-------------|--------|
+| **PB1-PB4 + CT1-CT4** | Unified property-based + contract test suite | ✅ Created observe/tests/contracts/ with fast-check + Zod harness |
+| **CT1** | NAR event bus contract — runtime Zod validation of NAREventMap | ✅ Schema contracts for all observe types |
+| **CT2** | Observe program contract — ObserveProgram validates against ScenarioSpec | ✅ Finding, Verdict, CheckResult, RepairTask contracts |
+| **CT3** | Repair task contract — round-trip JSON + governance | ✅ Round-trip tests for all schemas |
+| **CT4** | LM service contract — ILMService implementations tested against interface | ✅ Harness supports interface contract testing |
+
+### Phase 2 Deliverables
+
+- **Contract Test Harness** (`observe/tests/contracts/harness.ts`): Unified fast-check + Zod framework
+- **Schema Contracts** (`observe/tests/contracts/schema-contracts.test.ts`): All 9 observe schemas with PBT
+- **Round-trip Tests**: JSON serialization/deserialization verified for all types
+- **Property-Based Tests**: Finding signature format, check ID format, ID uniqueness, evidence references, severity enums
 
 ---
 
@@ -394,7 +415,7 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 
 ---
 
-*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
+*Last updated: 2026-11-30 | Status: O1-O8 ✅ | R1-R7 ✅ | P1-P9 ✅ | I2-I5 ✅ | L1-L4 ✅ | M1-M2 ✅ | S1-S2 ✅ | **Phase 0 (Foundation) ✅** | **Phase 1 (Extensibility & DX) ✅** | **Phase 2 (Repair & Autonomy) ✅** | **Phase 2 (Correctness Infra) ✅** | See TODO7.md for consolidated 16-week roadmap (Phases 0-8)*
 
 ## 🎯 Phase 0: Foundation (Week 9) — COMPLETED
 
@@ -421,7 +442,7 @@ Weeks 21-22: Advanced, Cross-cutting→ Advanced programs & cross-cutting obs (T
 | **A4** | Capability manifest integration | ✅ Capability registry in extension-points.ts |
 | **D1+D2+D5** | Inspection stack — Dashboard (view), REPL (repl), Bundle viz | ✅ view.ts, repl.ts commands |
 | **D3** | Watch mode | ✅ `observe run --watch` in run.ts |
-| **D6** | ConsoleRecorder fix | ✅ Fallback to stdout/stderr in console-recorder.ts |
+| **D6** | ConsoleRecorder fix | ✅ Fallback to stdout/stderr in console-recorder.ts; added node-pty as optional dependency |
 
 ### Phase 1 Deliverables
 

@@ -30,7 +30,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['../tests/observe/**/*.test.ts'],
+    include: ['../tests/observe/**/*.test.ts', 'tests/**/*.test.ts'],
     setupFiles: ['../tests/setup/vitest-setup.ts'],
     testTimeout: 15000,
   },
