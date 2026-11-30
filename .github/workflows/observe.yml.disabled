@@ -1,0 +1,163 @@
+name: Observe CI
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'observe/**'
+      - 'tests/observe/**'
+      - '.github/workflows/observe.yml'
+  pull_request:
+    paths:
+      - 'observe/**'
+      - 'tests/observe/**'
+      - '.github/workflows/observe.yml'
+
+jobs:
+  # C1: Matrix test - run observe tests across Node versions
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:contracts
+
+  # C1: Typecheck observe package
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck:packages
+
+  # Lint observe code
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  # C2: Nightly observe - run full observation suite (scheduled)
+  nightly:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright install chromium
+      # Run all observe programs
+      - name: Run observation suite
+        run: |
+          # Run a subset of programs for CI speed
+          for program in contradictory_sensors min_derivations interval_injection no_crash; do
+            echo "Running $program..."
+            pnpm run senars observe run --program "$program" --ci || exit 1
+          done
+      # Upload bundles as artifacts
+      - name: Upload bundles
+        uses: actions/upload-artifact@v4
+        with:
+          name: observe-bundles
+          path: .cache/observations/
+          retention-days: 7
+
+  # C3: Repair simulation - verify repair promotion works
+  repair-sim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Test repair verification flow
+      - name: Test repair verify
+        run: |
+          # This would need a test repair task - for now just verify command works
+          pnpm run senars observe verify --help
+          pnpm run senars observe promote --help
+
+  # C4: Dependabot - check for updates (handled by dependabot.yml, but we can verify)
+  # This job ensures the observe package dependencies are up to date
+  deps-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm deps:check
+
+  # V-Gates: Run validation gates
+  vgates:
+    needs: [test, typecheck, lint]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright install chromium
+      # Run V1 Replay Gate (quick test with 2 seeds)
+      - name: V1 Replay Gate
+        run: |
+          pnpm run senars observe vgate replay --program contradictory_sensors --count 2
+      # Run V4 Drift Gate
+      - name: V4 Drift Gate
+        run: |
+          pnpm run senars observe vgate drift
+      # Run V5 Audit Gate
+      - name: V5 Audit Gate
+        run: |
+          pnpm run senars observe vgate audit
+
+  # Metrics server test
+  metrics-server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start metrics server
+        run: |
+          timeout 10 pnpm run senars observe metrics start --port 9091 || true
+      - name: Check metrics endpoint
+        run: |
+          sleep 2
+          curl -s http://localhost:9091/metrics | head -20

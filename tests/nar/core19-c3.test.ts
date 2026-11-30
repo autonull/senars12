@@ -44,6 +44,9 @@ const runSyllogism = async (nar: NAR, correlationId?: string): Promise<void> => 
   await nar.input('(a --> b).');
   await nar.input('(b --> c).');
   await nar.step(undefined, correlationId);
+  // Flush any batched events (OPT1)
+  const bus = nar.getSystemEventBus();
+  bus.flushAllBatches();
 };
 
 describe('CORE.19 C3 — gate observation & provenance records', () => {

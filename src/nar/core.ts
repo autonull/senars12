@@ -204,6 +204,8 @@ export class NAR extends BaseComponent {
 
   constructor(config: NARConfig = DEFAULT_CONFIG) {
     const eventBus = config.eventBus ?? new NarEventBus();
+    // OPT1: Enable batched emission for high-frequency derivation:accepted events
+    eventBus.enableBatching('derivation:accepted', 50, 10);
     const logger = createLogger({ scope: 'NAR' });
     const metrics = new MetricsCollector();
 
@@ -508,6 +510,8 @@ export class NAR extends BaseComponent {
     this.#ledgers = null;
     this.#restoreIdSource?.();
     this.#restoreIdSource = undefined;
+    // Flush any pending batched events (OPT1)
+    this.systemEventBus.flushAllBatches();
     await super.dispose();
     this.logger?.info('NAR disposed');
   }

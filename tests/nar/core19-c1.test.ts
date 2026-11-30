@@ -35,6 +35,8 @@ describe('CORE.19 C1 — one event stream', () => {
     await nar.input('(a --> b).');
     await nar.input('(b --> c).');
     await nar.step();
+    // Flush batched events (OPT1)
+    nar.getSystemEventBus().flushAllBatches();
     await agent.flushDurable();
 
     const events = await log.query({});
@@ -54,6 +56,8 @@ describe('CORE.19 C1 — one event stream', () => {
     await nar.input('(a --> b).');
     await nar.input('(b --> c).');
     await nar.step();
+    // Flush batched events (OPT1)
+    nar.getSystemEventBus().flushAllBatches();
     await agent.flushDurable();
 
     const events = await log.query({});

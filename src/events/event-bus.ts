@@ -16,8 +16,38 @@ export class EventBus<T extends object = Record<string, unknown>> {
   private bags = new Map<string, ListenerBag<unknown>>();
   private readonly logger: Logger;
 
+  // Batched emission for high-frequency events
+  private readonly batchedEvents = new Set<string>();
+  private readonly batchBuffers = new Map<string, unknown[]>();
+  private readonly batchSize = 50;
+  private readonly batchTimeoutMs = 10;
+  private readonly batchTimers = new Map<string, ReturnType<typeof setTimeout>>();
+
+  // Reusable wildcard wrapper for zero-copy emission
+  private readonly wildcardWrapper = { event: '', payload: undefined as unknown };
+
   constructor(logger: Logger = defaultLogger) {
     this.logger = logger;
+  }
+
+  /**
+   * Enable batched emission for a specific event name.
+   * Use for high-frequency events like 'derivation:accepted' to reduce overhead.
+   */
+  enableBatching(eventName: string, batchSize = 50, batchTimeoutMs = 10): void {
+    this.batchedEvents.add(eventName);
+    this.batchSize = batchSize;
+    this.batchTimeoutMs = batchTimeoutMs;
+  }
+
+  /**
+   * Disable batched emission for a specific event name.
+   */
+  disableBatching(eventName: string): void {
+    this.batchedEvents.delete(eventName);
+    this.flushBatch(eventName);
+    const timer = this.batchTimers.get(eventName);
+    if (timer) clearTimeout(timer);
   }
 
   on<K extends keyof T>(eventName: K & string, fn: EventReceiver<T[K]>): EventUnsubscribe {
@@ -49,19 +79,97 @@ export class EventBus<T extends object = Record<string, unknown>> {
     eventName: K & string,
     ...args: void extends T[K] ? [params?: T[K]] : [params: T[K]]
   ): void {
-    const bag = this.bags.get(eventName as string);
-    if (bag) bag.emit(args[0]);
-    
-    // Also emit to wildcard listeners
+    const payload = args[0];
+
+    // Batched emission for high-frequency events
+    if (this.batchedEvents.has(eventName as string)) {
+      this.#emitBatched(eventName as string, payload);
+    } else {
+      this.#emitDirect(eventName as string, payload);
+    }
+  }
+
+  #emitDirect(eventName: string, payload: unknown): void {
+    const bag = this.bags.get(eventName);
+    if (bag) bag.emit(payload);
+
+    // Also emit to wildcard listeners (zero-copy: reuse wrapper object)
     const wildcardBag = this.bags.get('*');
-    if (wildcardBag) wildcardBag.emit({ event: eventName, payload: args[0] });
-    
-    if (bag && bag.size === 0) this.bags.delete(eventName as string);
+    if (wildcardBag) {
+      this.wildcardWrapper.event = eventName;
+      this.wildcardWrapper.payload = payload;
+      wildcardBag.emit(this.wildcardWrapper);
+    }
+
+    if (bag && bag.size === 0) this.bags.delete(eventName);
     if (wildcardBag && wildcardBag.size === 0) this.bags.delete('*');
   }
 
+  #emitBatched(eventName: string, payload: unknown): void {
+    const buffer = getOrInsert(this.batchBuffers, eventName, () => []);
+    buffer.push(payload);
+
+    if (buffer.length >= this.batchSize) {
+      this.flushBatch(eventName);
+    } else {
+      // Schedule flush if not already scheduled
+      if (!this.batchTimers.has(eventName)) {
+        const timer = setTimeout(() => this.flushBatch(eventName), this.batchTimeoutMs);
+        this.batchTimers.set(eventName, timer);
+      }
+    }
+  }
+
+  /**
+   * Flush any pending batched events for the given event name.
+   */
+  flushBatch(eventName: string): void {
+    const buffer = this.batchBuffers.get(eventName);
+    if (!buffer || buffer.length === 0) return;
+
+    // Get listeners once
+    const bag = this.bags.get(eventName);
+    const wildcardBag = this.bags.get('*');
+
+    // Emit all buffered events
+    for (const payload of buffer) {
+      if (bag) bag.emit(payload);
+      if (wildcardBag) {
+        this.wildcardWrapper.event = eventName;
+        this.wildcardWrapper.payload = payload;
+        wildcardBag.emit(this.wildcardWrapper);
+      }
+    }
+
+    buffer.length = 0;
+
+    // Clear timer
+    const timer = this.batchTimers.get(eventName);
+    if (timer) {
+      clearTimeout(timer);
+      this.batchTimers.delete(eventName);
+    }
+
+    if (bag && bag.size === 0) this.bags.delete(eventName);
+    if (wildcardBag && wildcardBag.size === 0) this.bags.delete('*');
+  }
+
+  /**
+   * Flush all pending batched events.
+   */
+  flushAllBatches(): void {
+    for (const eventName of this.batchBuffers.keys()) {
+      this.flushBatch(eventName);
+    }
+  }
+
   clear(): void {
+    this.flushAllBatches();
     this.bags.clear();
+    this.batchedEvents.clear();
+    this.batchBuffers.clear();
+    for (const timer of this.batchTimers.values()) clearTimeout(timer);
+    this.batchTimers.clear();
   }
 
   listenerCount(eventName: string): number {
