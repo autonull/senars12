@@ -270,7 +270,7 @@ const repairTaskArbitrary = fc.record({
     affectedFiles: fc.array(fc.string({ minLength: 1, maxLength: 100 }), { minLength: 1, maxLength: 5 }),
     linesAdded: fc.integer({ min: 0, max: 100 }),
     linesRemoved: fc.integer({ min: 0, max: 100 }),
-    coverageDelta: fc.option(fc.float({ min: -1, max: 1 }), { nil: undefined }),
+    coverageDelta: fc.option(fc.float({ min: -1, max: 1, noNaN: true }), { nil: undefined }),
     rationale: fc.string({ minLength: 1, maxLength: 500 }),
     timestamp: fc.integer({ min: 0, max: Date.now() }),
     agentSignature: fc.string({ minLength: 1, maxLength: 50 }),
