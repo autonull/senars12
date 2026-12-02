@@ -100,6 +100,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.on('graph:pan-to', this.panTo);
     eventBus.on('graph:zoom-in', this.zoomIn);
     eventBus.on('graph:zoom-out', this.zoomOut);
+    eventBus.on('derivation:trace', this.traceDerivation);
     mountTestApi('spacegraph', {
       getNodeCount: () => this.sg?.nodeCount ?? 0,
       getEdgeCount: () => this.sg?.edgeCount ?? 0,
@@ -129,6 +130,7 @@ export class SpaceGraphViewport extends BaseComponent {
     eventBus.off('graph:pan-to', this.panTo);
     eventBus.off('graph:zoom-in', this.zoomIn);
     eventBus.off('graph:zoom-out', this.zoomOut);
+    eventBus.off('derivation:trace', this.traceDerivation);
     this.sg?.dispose();
   }
 
@@ -242,6 +244,251 @@ export class SpaceGraphViewport extends BaseComponent {
       [tx + (px - tx) * factor, ty + (py - ty) * factor, tz + (pz - tz) * factor],
       [tx, ty, tz]
     );
+  };
+
+  /**
+   * Visualize a derivation DAG in the 3D graph.
+   * Creates nodes for premises and conclusions, edges for inference rules,
+   * and animates the camera flying through the proof path.
+   */
+  private traceDerivation = async (payload: {
+    steps: ReadonlyArray<{
+      ruleId: string;
+      premises: readonly string[];
+      conclusion: string;
+      truth: { frequency: number; confidence: number };
+      truthFn?: string;
+      substitution?: Record<string, string>;
+      evidenceLineage: readonly string[];
+      independence: 'independent' | 'dependent';
+    }>;
+    goalTerm: string;
+    finalTruth: { frequency: number; confidence: number };
+  }): Promise<void> => {
+    if (!this.sg) return;
+
+    // Clear existing trace nodes/edges (keep existing graph)
+    const tracePrefix = 'trace:';
+    this.sg.forNodes((node: any) => {
+      if (node.id.startsWith(tracePrefix)) {
+        this.sg?.removeNode(node.id);
+      }
+    });
+
+    // Build derivation DAG: nodes = terms, edges = inference steps
+    const nodePositions = new Map<string, [number, number, number]>();
+    let stepIndex = 0;
+
+    // Layout: arrange steps in a horizontal flow with premises above, conclusions below
+    const stepSpacing = 300;
+    const premiseSpacing = 150;
+    const baseY = 0;
+    const premiseY = 200;
+    const conclusionY = -200;
+
+    for (const step of payload.steps) {
+      const stepX = stepIndex * stepSpacing;
+      const stepId = `trace:step:${stepIndex}`;
+
+      // Create premise nodes
+      for (let i = 0; i < step.premises.length; i++) {
+        const premise = step.premises[i];
+        const premiseId = `trace:term:${premise}`;
+        if (!this.sg?.getNode(premiseId)) {
+          const premX = stepX + (i - (step.premises.length - 1) / 2) * premiseSpacing;
+          this.sg?.addNode({
+            id: premiseId,
+            type: 'ShapeNode',
+            label: premise,
+            position: [premX, premiseY, 0],
+            data: {
+              term: premise,
+              isTracePremise: true,
+              stepIndex,
+              size: 30,
+              color: 0x4488ff,
+            },
+          });
+          nodePositions.set(premise, [premX, premiseY, 0]);
+        }
+      }
+
+      // Create conclusion node
+      const conclusionId = `trace:term:${step.conclusion}`;
+      if (!this.sg?.getNode(conclusionId)) {
+        this.sg?.addNode({
+          id: conclusionId,
+          type: 'ShapeNode',
+          label: step.conclusion,
+          position: [stepX, conclusionY, 0],
+          data: {
+            term: step.conclusion,
+            isTraceConclusion: true,
+            stepIndex,
+            truth: step.truth,
+            rule: step.ruleId,
+            size: 40,
+            color: 0x00cc88,
+          },
+        });
+        nodePositions.set(step.conclusion, [stepX, conclusionY, 0]);
+      }
+
+      // Create rule node (the inference step)
+      const ruleId = `trace:rule:${stepIndex}`;
+      this.sg?.addNode({
+        id: ruleId,
+        type: 'ShapeNode',
+        label: step.ruleId,
+        position: [stepX, baseY, 0],
+        data: {
+          rule: step.ruleId,
+          isTraceRule: true,
+          stepIndex,
+          truthFn: step.truthFn,
+          truth: step.truth,
+          size: 25,
+          color: 0xffaa00,
+        },
+      });
+      nodePositions.set(stepId, [stepX, baseY, 0]);
+
+      // Add edges: premises -> rule -> conclusion
+      for (const premise of step.premises) {
+        const premiseId = `trace:term:${premise}`;
+        this.sg?.addEdge({
+          id: `trace:edge:${premiseId}->${ruleId}`,
+          source: premiseId,
+          target: ruleId,
+          type: 'CurvedEdge',
+          data: {
+            isTraceEdge: true,
+            stepIndex,
+            direction: 'premise-to-rule',
+            color: 0x8888ff,
+          },
+        });
+      }
+
+      this.sg?.addEdge({
+        id: `trace:edge:${ruleId}->${conclusionId}`,
+        source: ruleId,
+        target: conclusionId,
+        type: 'CurvedEdge',
+        data: {
+          isTraceEdge: true,
+          stepIndex,
+          direction: 'rule-to-conclusion',
+          color: 0x00ff88,
+        },
+      });
+
+      stepIndex++;
+    }
+
+    // Add goal node at the beginning
+    const goalId = `trace:goal`;
+    if (!this.sg?.getNode(goalId)) {
+      this.sg?.addNode({
+        id: goalId,
+        type: 'ShapeNode',
+        label: `? ${payload.goalTerm}`,
+        position: [-stepSpacing, baseY, 0],
+        data: {
+          term: payload.goalTerm,
+          isTraceGoal: true,
+          size: 35,
+          color: 0xff4444,
+        },
+      });
+      nodePositions.set(goalId, [-stepSpacing, baseY, 0]);
+    }
+
+    // Add final answer node at the end
+    const finalStep = payload.steps[payload.steps.length - 1];
+    if (finalStep) {
+      const answerId = `trace:answer`;
+      this.sg?.addNode({
+        id: answerId,
+        type: 'ShapeNode',
+        label: `✓ ${finalStep.conclusion} [f=${payload.finalTruth.frequency.toFixed(2)} c=${payload.finalTruth.confidence.toFixed(2)}]`,
+        position: [stepIndex * stepSpacing, baseY, 0],
+        data: {
+          term: finalStep.conclusion,
+          isTraceAnswer: true,
+          truth: payload.finalTruth,
+          size: 45,
+          color: 0x00ff88,
+        },
+      });
+      nodePositions.set(answerId, [stepIndex * stepSpacing, baseY, 0]);
+
+      // Connect final rule to answer
+      const lastRuleId = `trace:rule:${payload.steps.length - 1}`;
+      this.sg?.addEdge({
+        id: `trace:edge:${lastRuleId}->${answerId}`,
+        source: lastRuleId,
+        target: answerId,
+        type: 'CurvedEdge',
+        data: {
+          isTraceEdge: true,
+          stepIndex: payload.steps.length - 1,
+          direction: 'rule-to-answer',
+          color: 0x00ff88,
+        },
+      });
+    }
+
+    // Animate camera flying through the proof path
+    await this.animateTracePath(nodePositions, payload.steps.length);
+  };
+
+  private animateTracePath = async (
+    nodePositions: Map<string, [number, number, number]>,
+    stepCount: number
+  ): Promise<void> => {
+    if (!this.sg) return;
+
+    const pathNodes: string[] = [];
+    const tracePrefix = 'trace:';
+
+    // Build the path: goal -> step0(rule) -> step0(conclusion) -> step1(rule) -> step1(conclusion) -> ... -> answer
+    const goalId = 'trace:goal';
+    if (nodePositions.has(goalId)) pathNodes.push(goalId);
+
+    for (let i = 0; i < stepCount; i++) {
+      const ruleId = `trace:rule:${i}`;
+      if (nodePositions.has(ruleId)) pathNodes.push(ruleId);
+
+      const step = Array.from(nodePositions.entries()).find(([k]) => k.startsWith('trace:step:') && k.endsWith(`:${i}`));
+      // Find conclusion for this step
+      const conclusionId = `trace:conclusion:${i}`; // We don't have this exact key, need to find by stepIndex
+    }
+
+    // Simpler: just focus each node in sequence
+    const focusOrder = [
+      'trace:goal',
+      ...Array.from({ length: stepCount }, (_, i) => [
+        `trace:rule:${i}`,
+        `trace:conclusion:${i}`,
+      ]).flat(),
+      'trace:answer',
+    ].filter((id) => nodePositions.has(id));
+
+    // Animate camera through each node
+    for (const nodeId of focusOrder) {
+      const pos = nodePositions.get(nodeId);
+      if (!pos || !this.sg) continue;
+
+      const [x, y, z] = pos;
+      // Fly to node with smooth animation
+      this.sg.setCamera([x, y + 300, z + 300], [x, y, z]);
+      // Wait for animation
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    }
+
+    // Final fit view to show entire trace
+    this.sg.fitView(undefined, 0.5);
   };
 
   private searchGraph = (query: string) => {

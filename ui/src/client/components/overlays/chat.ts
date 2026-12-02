@@ -7,6 +7,7 @@ import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators';
 import { eventBus } from '../../core/events';
 import { $chatMessages, $streamingDelta, BaseComponent, send } from '../../core/index';
+import { $cognitiveEvents } from '../../core/index';
 import type { ChatMessage } from '@senars/core';
 import { viewSource } from '../../core/view-sources';
 import type { Shape, ViewSpec } from '../../core/view-spec';
@@ -15,6 +16,21 @@ import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 // UI.17 attention runtime
 import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+
+interface DerivationRecord {
+  steps: ReadonlyArray<{
+    ruleId: string;
+    premises: readonly string[];
+    conclusion: string;
+    truth: { frequency: number; confidence: number };
+    truthFn?: string;
+    substitution?: Record<string, string>;
+    evidenceLineage: readonly string[];
+    independence: 'independent' | 'dependent';
+  }>;
+  goalTerm: string;
+  finalTruth: { frequency: number; confidence: number };
+}
 
 @customElement('s-chat')
 export class ChatView extends SurfaceComponent {
@@ -217,6 +233,16 @@ export class ChatView extends SurfaceComponent {
       border-color: var(--colors-semantic-accent-primary);
       color: var(--colors-semantic-accent-primary);
     }
+    .action-btn.trace-btn {
+      background: var(--colors-semantic-accent-violet);
+      border-color: var(--colors-semantic-accent-violet);
+      color: var(--colors-semantic-text-on-accent, #fff);
+    }
+    .action-btn.trace-btn:hover {
+      border-color: var(--colors-semantic-accent-violet);
+      color: var(--colors-semantic-text-on-accent, #fff);
+      opacity: 0.85;
+    }
     s-view {
       height: 100%;
     }
@@ -289,6 +315,46 @@ export class ChatView extends SurfaceComponent {
 
   private regenerate(msg: ChatMessage) {
     send({ type: 'chat.user', content: msg.content });
+  }
+
+  private getLatestDerivation(): DerivationRecord | undefined {
+    const events = $cognitiveEvents.get();
+    for (let i = events.length - 1; i >= 0; i--) {
+      if (events[i]!.type !== 'derivation.record') continue;
+      const payload = events[i]!.payload as {
+        derivationId: string;
+        taskId: string;
+        goalTerm: string;
+        steps: ReadonlyArray<{
+          ruleId: string;
+          premises: readonly string[];
+          conclusion: string;
+          truth: { frequency: number; confidence: number };
+          truthFn?: string;
+          substitution?: Record<string, string>;
+          evidenceLineage: readonly string[];
+          independence: 'independent' | 'dependent';
+        }>;
+        finalTruth: { frequency: number; confidence: number };
+        totalCycles: number;
+        maxDepthReached: number;
+        timestamp: number;
+        engine: 'nar' | 'metta';
+      };
+      return {
+        steps: payload.steps,
+        goalTerm: payload.goalTerm,
+        finalTruth: payload.finalTruth,
+      };
+    }
+    return undefined;
+  }
+
+  private emitTrace(): void {
+    const derivation = this.getLatestDerivation();
+    if (derivation) {
+      eventBus.emit('derivation:trace', derivation);
+    }
   }
 
   private scrollToBottom() {
@@ -423,6 +489,13 @@ export class ChatView extends SurfaceComponent {
                                       title="Regenerate"
                                     >
                                       Regenerate
+                                    </button>
+                                    <button
+                                      class="action-btn trace-btn"
+                                      @click=${() => this.emitTrace()}
+                                      title="Visualize derivation in 3D graph"
+                                    >
+                                      Trace
                                     </button>
                                   `
                                 : ''}

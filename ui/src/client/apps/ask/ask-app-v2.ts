@@ -31,6 +31,21 @@ type ProofStep = {
   readonly confidence: number;
 };
 
+type DerivationRecord = {
+  readonly steps: ReadonlyArray<{
+    ruleId: string;
+    premises: readonly string[];
+    conclusion: string;
+    truth: { frequency: number; confidence: number };
+    truthFn?: string;
+    substitution?: Record<string, string>;
+    evidenceLineage: readonly string[];
+    independence: 'independent' | 'dependent';
+  }>;
+  readonly goalTerm: string;
+  readonly finalTruth: { frequency: number; confidence: number };
+};
+
 type Turn = {
   readonly id: string;
   readonly role: 'user' | 'agent';
@@ -38,6 +53,7 @@ type Turn = {
   readonly confidence?: number;
   readonly frequency?: number;
   readonly proof?: readonly ProofStep[];
+  readonly derivation?: DerivationRecord;
   readonly error?: boolean;
   readonly pending?: boolean;
 };
@@ -166,6 +182,24 @@ export class AskSurface extends BaseComponent {
     .step .rule {
       color: var(--colors-semantic-accent-primary, #6ea8fe);
     }
+    .trace-btn {
+      margin-left: 8px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--colors-semantic-accent-violet, #b366ff);
+      color: var(--colors-semantic-text-on-accent, #fff);
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .trace-btn:hover {
+      opacity: 0.85;
+    }
+    .trace-btn:active {
+      transform: scale(0.96);
+    }
     .pending {
       opacity: 0.5;
     }
@@ -232,25 +266,43 @@ export class AskSurface extends BaseComponent {
     ];
   }
 
-  private latestProof(): readonly ProofStep[] | undefined {
+  private latestDerivation(): { proof: readonly ProofStep[]; derivation: DerivationRecord } | undefined {
     const events = $cognitiveEvents.get();
     for (let i = events.length - 1; i >= 0; i--) {
       if (events[i]!.type !== 'derivation.record') continue;
       const payload = events[i]!.payload as {
-        steps?: ReadonlyArray<{
+        derivationId: string;
+        taskId: string;
+        goalTerm: string;
+        steps: ReadonlyArray<{
           ruleId: string;
-          premises?: readonly string[];
+          premises: readonly string[];
           conclusion: string;
-          truth?: { frequency?: number; confidence?: number };
+          truth: { frequency: number; confidence: number };
+          truthFn?: string;
+          substitution?: Record<string, string>;
+          evidenceLineage: readonly string[];
+          independence: 'independent' | 'dependent';
         }>;
+        finalTruth: { frequency: number; confidence: number };
+        totalCycles: number;
+        maxDepthReached: number;
+        timestamp: number;
+        engine: 'nar' | 'metta';
       };
-      return (payload.steps ?? []).map((s) => ({
+      const proof = (payload.steps ?? []).map((s) => ({
         rule: s.ruleId,
         premises: s.premises ?? [],
         conclusion: s.conclusion,
         frequency: s.truth?.frequency ?? 0,
         confidence: s.truth?.confidence ?? 0,
       }));
+      const derivation: DerivationRecord = {
+        steps: payload.steps,
+        goalTerm: payload.goalTerm,
+        finalTruth: payload.finalTruth,
+      };
+      return { proof, derivation };
     }
     return undefined;
   }
@@ -301,11 +353,13 @@ export class AskSurface extends BaseComponent {
     }
     if (mode === 'question') {
       const answer = result.answer;
+      const derived = answer?.hasDerivation ? this.latestDerivation() : undefined;
       this.patch(pendingId, {
         text: answer?.answer ?? '(no answer was derived)',
         confidence: answer?.confidence,
         frequency: answer?.frequency,
-        proof: answer?.hasDerivation ? this.latestProof() : undefined,
+        proof: derived?.proof,
+        derivation: derived?.derivation,
         pending: false,
       });
       return;
@@ -316,10 +370,23 @@ export class AskSurface extends BaseComponent {
     });
   }
 
-  private renderProof(proof: readonly ProofStep[]): TemplateResult {
+  private renderProof(proof: readonly ProofStep[], derivation?: DerivationRecord): TemplateResult {
     return html`
       <details class="why">
-        <summary>Why?</summary>
+        <summary>
+          Why?
+          ${derivation
+            ? html`
+                <button
+                  class="trace-btn"
+                  @click=${() => this.emitTrace(derivation)}
+                  title="Visualize derivation in 3D graph"
+                >
+                  Trace
+                </button>
+              `
+            : nothing}
+        </summary>
         ${proof.map(
           (step) => html`
             <div class="step">
@@ -330,6 +397,12 @@ export class AskSurface extends BaseComponent {
         )}
       </details>
     `;
+  }
+
+  private emitTrace(derivation: DerivationRecord): void {
+    import('../../core/events').then(({ eventBus }) => {
+      eventBus.emit('derivation:trace', derivation);
+    });
   }
 
   private renderTurn(turn: Turn): TemplateResult {
@@ -347,7 +420,7 @@ export class AskSurface extends BaseComponent {
               </div>
             `
           : nothing}
-        ${turn.proof ? this.renderProof(turn.proof) : nothing}
+        ${turn.proof ? this.renderProof(turn.proof, turn.derivation) : nothing}
       </div>
     `;
   }
