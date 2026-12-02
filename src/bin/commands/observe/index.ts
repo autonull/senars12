@@ -3,6 +3,7 @@ import { observeCLI } from '@senars/observe/cli';
 import { getCommands } from '@senars/observe/commands';
 import { createObserveContainer } from '@senars/observe/di-module';
 import { ObserveTokens } from '@senars/observe/di-tokens';
+import { initOtel } from '@senars/otel';
 
 async function createDeps() {
   const container = await createObserveContainer();
@@ -15,6 +16,9 @@ function createObserveSubcommand(name: string, description: string, usage: strin
     description,
     sections: [{ title: name, lines: [usage] }],
     main: async (_flags: CommonFlags, _positional: string[]) => {
+      // Initialize OTel for traceId/spanId injection into logs
+      await initOtel({ enabled: true, serviceName: 'senars-observe' });
+
       // Reconstruct full argv from process.argv for observeCLI which does its own flag parsing
       const argv = process.argv.slice(2); // Remove 'node' and script path
       // Find the 'observe' command and take everything after it
