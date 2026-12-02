@@ -19,8 +19,8 @@ export class EventBus<T extends object = Record<string, unknown>> {
   // Batched emission for high-frequency events
   private readonly batchedEvents = new Set<string>();
   private readonly batchBuffers = new Map<string, unknown[]>();
-  private readonly batchSize = 50;
-  private readonly batchTimeoutMs = 10;
+  private batchSize = 50;
+  private batchTimeoutMs = 10;
   private readonly batchTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   // Reusable wildcard wrapper for zero-copy emission

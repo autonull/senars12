@@ -111,6 +111,7 @@ export const RepairTaskSchema = z.object({
   doNotEdit: z.array(z.string()),
   riskTier: z.enum(['low', 'medium', 'high']),
   suggestedPatches: z.array(PatchProposalSchema).optional(),
+  status: z.enum(['open', 'verified', 'promoted', 'rejected']).optional().default('open'),
 });
 export type RepairTask = z.infer<typeof RepairTaskSchema>;
 

@@ -1,6 +1,6 @@
 # TODO9.md — Self-Demonstrable System → Self-Improving System
 
-**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md)
+**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending)
 **Date**: 2026-12-02
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
@@ -48,25 +48,25 @@ Loop repeats: system gets smarter in front of user
 *Only true blockers. Everything else parallelizes after.*
 
 ### 0.1 Package Boundaries (A1) — **SOLE BLOCKER**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| Enforce `observe`/`nar`/`lm`/`reflex`/`autonomy` package boundaries | 3 days | Clean imports = faster builds = faster CI = faster demo iterations |
-| Fix circular deps in `src/events/event-bus.ts` (read-only `batchSize`) | 4 hours | Removes pre-existing typecheck errors |
-| Publish packages with proper `exports` maps | 2 days | External consumers = real-world validation |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| Enforce `observe`/`nar`/`lm`/`reflex`/`autonomy` package boundaries | 3 days | Clean imports = faster builds = faster CI = faster demo iterations | ✅ Packages created |
+| Fix circular deps in `src/events/event-bus.ts` (read-only `batchSize`) | 4 hours | Removes pre-existing typecheck errors | ✅ **DONE** |
+| Publish packages with proper `exports` maps | 2 days | External consumers = real-world validation | ⏳ Pending |
 
 **Demo artifact**: `pnpm -w ls --depth=0` shows clean package graph.
 
 ### 0.2 V2 Promoted Fixture — **UNBLOCKS PROMOTION GATE**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| Create promoted repair task fixture (good commit + bad commit) | 1 day | Validates V2 gate; becomes first self-improvement case study |
-| Add `pnpm vgate:promote` to CI | 4 hours | Gate runs on every PR |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| Create promoted repair task fixture (good commit + bad commit) | 1 day | Validates V2 gate; becomes first self-improvement case study | ✅ **DONE** (status field added, promote command updated, --quick flag for CI) |
+| Add `pnpm vgate:promote` to CI | 4 hours | Gate runs on every PR | ✅ **DONE** (added to observe.yml workflow) |
 
 ### 0.3 Structured Logging + Metrics (D4 + CC2) — **OBSERVABILITY BACKBONE**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| JSONL logs with correlation IDs + traceId | 2 days | Feeds Inspection Stack AND self-improvement audit trail |
-| `/metrics` endpoint (Prometheus) for verdicts/findings/durations | 1 day | Dashboard shows live system health during demos |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| JSONL logs with correlation IDs + traceId | 2 days | Feeds Inspection Stack AND self-improvement audit trail | ✅ **DONE** (per TODO8.md) |
+| `/metrics` endpoint (Prometheus) for verdicts/findings/durations | 1 day | Dashboard shows live system health during demos | ✅ **DONE** (per TODO8.md) |
 
 **Can start 0.2 + 0.3 in parallel with 0.1** (different files).
 

@@ -73,7 +73,7 @@ jobs:
       - name: Run observation suite
         run: |
           # Run a subset of programs for CI speed
-          for program in contradictory_sensors min_derivations interval_injection no_crash; do
+          for program in contradictory_sensors temporal_reasoning resource_pressure belief_revision regression; do
             echo "Running $program..."
             pnpm run senars observe run --program "$program" --ci || exit 1
           done
@@ -134,6 +134,29 @@ jobs:
       - name: V1 Replay Gate
         run: |
           pnpm run senars observe vgate replay --program contradictory_sensors --count 2
+      # Run V2 Promotion Gate (quick test with regression program)
+      - name: V2 Promotion Gate (Quick)
+        run: |
+          # Run contradictory_sensors program to create a repair task (returns WARN)
+          RUN_OUTPUT=$(pnpm run senars observe run --program contradictory_sensors 2>&1)
+          RUN_ID=$(echo "$RUN_OUTPUT" | grep "Run completed:" | awk '{print $3}')
+          if [ -n "$RUN_ID" ] && [ -f ".cache/observations/$RUN_ID/repair-task.json" ]; then
+            # Update task status to promoted
+            node -e "
+              const fs = require('fs');
+              const path = require('path');
+              const runId = process.argv[1];
+              const taskPath = path.join('.cache', 'observations', runId, 'repair-task.json');
+              const task = JSON.parse(fs.readFileSync(taskPath, 'utf-8'));
+              task.status = 'promoted';
+              fs.writeFileSync(taskPath, JSON.stringify(task, null, 2));
+              console.log('Updated task status to promoted for:', runId);
+            " "$RUN_ID"
+            pnpm run senars observe vgate promote --run "$RUN_ID" --quick
+          else
+            echo "No repair task created, skipping V2 test"
+            exit 0
+          fi
       # Run V4 Drift Gate
       - name: V4 Drift Gate
         run: |

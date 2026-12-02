@@ -1,5 +1,5 @@
 import type { Flags } from '@senars/util/cli';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { promoteRun } from '../promote/index.js';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail } from './helpers.js';
@@ -32,6 +32,11 @@ export async function cmdPromote(flags: Flags): Promise<number> {
       if (task.riskTier === 'low') {
         console.log('Low-risk repair: auto-promotion allowed');
       }
+
+      // Update task status to promoted
+      task.status = 'promoted';
+      await writeFile(taskPath, JSON.stringify(task, null, 2));
+      console.log('Updated repair task status to: promoted');
     }
 
     const result = await promoteRun(runId);

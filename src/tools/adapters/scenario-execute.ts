@@ -414,6 +414,67 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
         response_latency_p95: 100,
       },
     },
+    latency_profile: {
+      name: 'latency_profile',
+      description: 'Profile latency distribution over extended run',
+      duration_steps: 500,
+      inject: [
+        { type: 'belief_stream', pattern: '(task --> result). %0.9;0.9%', interval: 2 },
+        { type: 'question', pattern: '(task ==> ?what)?', interval: 15 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 80 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        response_latency_p95: 100,
+        min_derivations: 30,
+      },
+    },
+    throughput_saturation: {
+      name: 'throughput_saturation',
+      description: 'Find throughput saturation point under increasing load',
+      duration_steps: 400,
+      inject: [
+        { type: 'belief_stream', pattern: '(data --> pattern). %0.7;0.7%', interval: 1 },
+        { type: 'question', pattern: '(data --> ?what)?', interval: 10 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 200 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        response_latency_p95: 500,
+        min_derivations: 50,
+      },
+    },
+    memory_profile: {
+      name: 'memory_profile',
+      description: 'Profile memory usage over extended run',
+      duration_steps: 800,
+      inject: [
+        { type: 'belief_stream', pattern: '(event_A * event_B * event_C). %0.7;0.7%', interval: 3 },
+        { type: 'question', pattern: '(event_A ==> event_C)?', interval: 25 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 150 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        response_latency_p95: 200,
+        min_derivations: 20,
+      },
+    },
+    cpu_profile: {
+      name: 'cpu_profile',
+      description: 'Profile CPU usage and cycle time distribution',
+      duration_steps: 400,
+      inject: [
+        { type: 'belief_stream', pattern: '(task --> result). %0.9;0.9%', interval: 2 },
+        { type: 'goal', narsese: '(^process_batch)!', priority: 0.8 },
+        { type: 'question', pattern: '(task ==> ?what)?', interval: 15 },
+        { type: 'resource_pressure', maxDerivationsPerStep: 80 },
+      ],
+      success_criteria: {
+        no_crash: true,
+        response_latency_p95: 100,
+        min_derivations: 30,
+      },
+    },
   };
 
   const profileSpec =

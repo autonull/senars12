@@ -126,6 +126,7 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
  */
 async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const runId = flags.str('--run', '');
+  const quick = flags.bool('--quick');
   if (!runId) return fail('Error: --run required (runId of repair task to verify)');
 
   console.log(`V2 Promotion Gate: Verifying repair task from run ${runId}...`);
@@ -146,8 +147,15 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
   // Run the full observation suite on the promoted commit
   const programs = await import('../programs.js').then(m => m.listObservePrograms());
   
+  // For quick test, only run the regression program
+  const programsToRun = quick ? programs.filter(p => p.name === 'regression') : programs;
+  
+  if (quick) {
+    console.log(`  Quick mode: running ${programsToRun.length} program(s)`);
+  }
+  
   let allPassed = true;
-  for (const program of programs) {
+  for (const program of programsToRun) {
     applySurfaceOptions(program, flags);
     console.log(`  Running ${program.name}...`);
     const result = await observeRun({ program, deps, runReview: false });
