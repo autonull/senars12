@@ -1,6 +1,6 @@
 # TODO9.md — Self-Demonstrable System → Self-Improving System
 
-**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending)
+**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending) | **Phase 1: Self-Demo Stack COMPLETE**
 **Date**: 2026-12-02
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
@@ -77,22 +77,22 @@ Loop repeats: system gets smarter in front of user
 *One shared backend (event query engine) → two fronts: Dashboard + REPL. Bundle Viz deferred.*
 
 ### 1.1 Inspection Stack — **DASHBOARD + REPL ONLY**
-| Component | Demo Use | Self-Improve Use | Shared Backend |
-|-----------|----------|------------------|----------------|
-| **Dashboard** (`observe view`) | Live system state for video | Operator monitors self-improvement runs | Event query engine |
-| **REPL** (`observe repl`) | Interactive exploration in video | Debug self-generated patches interactively | Same engine + WebSocket |
+| Component | Demo Use | Self-Improve Use | Shared Backend | Status |
+|-----------|----------|------------------|----------------|--------|
+| **Dashboard** (`observe view`) | Live system state for video | Operator monitors self-improvement runs | Event query engine | ✅ **DONE** (static + served modes) |
+| **REPL** (`observe repl`) | Interactive exploration in video | Debug self-generated patches interactively | Same engine + WebSocket | ✅ **DONE** (dot commands, query, search, filter) |
 
 **Effort**: 3 days (2 fronts for price of 1.5). Bundle Viz (`export --format mermaid`) → **P3**.
 
 ### 1.2 Watch Mode (D3) — **FAST ITERATION**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| `observe run --watch` with chokidar | 1 day | Instant feedback when tuning demo scenarios |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| `observe run --watch` with chokidar | 1 day | Instant feedback when tuning demo scenarios | ✅ **DONE** (uses `node:fs.watch`, triggers re-run on config change) |
 
 ### 1.3 ConsoleRecorder Fix (D6) — **LIVE LANE**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| PTY fallback to stdout/stderr | 1 day | Records live demos without PTY dependency |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| PTY fallback to stdout/stderr | 1 day | Records live demos without PTY dependency | ✅ **DONE** (fallback implemented in `console-recorder.ts`) |
 
 ---
 
