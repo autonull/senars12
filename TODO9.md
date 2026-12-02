@@ -1,0 +1,298 @@
+# TODO9.md — Self-Demonstrable System → Self-Improving System
+
+**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md)
+**Date**: 2026-12-02
+**Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
+**Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
+
+---
+
+## 🎯 North Star: The Self-Demo Loop (Minimal Viable)
+
+```
+User asks question
+    ↓
+Agent answers + shows 3D proof trace (TODO8 ✅)
+    ↓
+User clicks "Improve this reasoning" 
+    ↓
+System runs observe batch → finds gaps → proposes patches (V2 gate)
+    ↓
+Patches promoted → system restarts → better answer (V1 gate)
+    ↓
+User sees before/after comparison (observe diff)
+    ↓
+Loop repeats: system gets smarter in front of user
+```
+
+**Every component serves double duty**: demo artifact + self-improvement input.
+
+---
+
+## 📦 Unified Component Map (Single Source of Truth)
+
+| Component | Demo Role | Self-Improve Role | Shared Infra |
+|-----------|-----------|-------------------|--------------|
+| **DerivationRecorder** | 3D proof visualization (TODO8) | Training data for RLFP | Event bus |
+| **Observe Programs** | Live capability demos | Benchmarks for V-gates | `programs.json` |
+| **Bundle Verifier** | "Trust this run" badge | Gate for V1/V2 promotion | `BundleVerifier` |
+| **Extension Registry** | "Plug in your check" demo | Accepts self-generated checks | DI container |
+| **Chat + Graph UI** | User interaction surface | Human-in-the-loop for Concept Forging | `eventBus` + `SpaceGraph` |
+| **RLFP Learner** | "Watch it learn" visualization | Optimizes own parameters | `RLFPLearner` |
+| **Governance Pipeline** | "See the audit trail" | Validates self-proposed patches | `pipeline.ts` |
+
+---
+
+## 🚀 Phase 0: Critical Path Unblockers (Week 1)
+
+*Only true blockers. Everything else parallelizes after.*
+
+### 0.1 Package Boundaries (A1) — **SOLE BLOCKER**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| Enforce `observe`/`nar`/`lm`/`reflex`/`autonomy` package boundaries | 3 days | Clean imports = faster builds = faster CI = faster demo iterations |
+| Fix circular deps in `src/events/event-bus.ts` (read-only `batchSize`) | 4 hours | Removes pre-existing typecheck errors |
+| Publish packages with proper `exports` maps | 2 days | External consumers = real-world validation |
+
+**Demo artifact**: `pnpm -w ls --depth=0` shows clean package graph.
+
+### 0.2 V2 Promoted Fixture — **UNBLOCKS PROMOTION GATE**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| Create promoted repair task fixture (good commit + bad commit) | 1 day | Validates V2 gate; becomes first self-improvement case study |
+| Add `pnpm vgate:promote` to CI | 4 hours | Gate runs on every PR |
+
+### 0.3 Structured Logging + Metrics (D4 + CC2) — **OBSERVABILITY BACKBONE**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| JSONL logs with correlation IDs + traceId | 2 days | Feeds Inspection Stack AND self-improvement audit trail |
+| `/metrics` endpoint (Prometheus) for verdicts/findings/durations | 1 day | Dashboard shows live system health during demos |
+
+**Can start 0.2 + 0.3 in parallel with 0.1** (different files).
+
+---
+
+## 🎬 Phase 1: Self-Demo Stack (Week 2-3)
+
+*One shared backend (event query engine) → two fronts: Dashboard + REPL. Bundle Viz deferred.*
+
+### 1.1 Inspection Stack — **DASHBOARD + REPL ONLY**
+| Component | Demo Use | Self-Improve Use | Shared Backend |
+|-----------|----------|------------------|----------------|
+| **Dashboard** (`observe view`) | Live system state for video | Operator monitors self-improvement runs | Event query engine |
+| **REPL** (`observe repl`) | Interactive exploration in video | Debug self-generated patches interactively | Same engine + WebSocket |
+
+**Effort**: 3 days (2 fronts for price of 1.5). Bundle Viz (`export --format mermaid`) → **P3**.
+
+### 1.2 Watch Mode (D3) — **FAST ITERATION**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| `observe run --watch` with chokidar | 1 day | Instant feedback when tuning demo scenarios |
+
+### 1.3 ConsoleRecorder Fix (D6) — **LIVE LANE**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| PTY fallback to stdout/stderr | 1 day | Records live demos without PTY dependency |
+
+---
+
+## 🧪 Phase 2: Self-Improvement Loop Core (Week 3-5)
+
+*Close the loop. Merge Extension Registry + Schema Migration (both DI-based).*
+
+### 2.1 Extension Registry + Schema Migration (A2+A3) — **MERGED**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| `observe.registerCheck/Recorder/RepairGenerator/ProgramGenerator` via DI | 3 days | System writes/registers its own checks |
+| Versioned API with capability manifest (A4) | **Included** | Self-generated extensions declare requirements |
+| Schema migration framework for `ProgramConfig`/`RepairTask`/`Verdict` | **Merged** | Self-proposed patches migrate schemas safely |
+
+**Effort**: 4 days total (was 7). Shared DI container + Zod schemas.
+
+**Demo artifact**: System generates check → registers → runs → finds bug → proposes patch → patch migrates schema → V2 validates → promotes.
+
+### 2.2 RLFP + Governance Dashboard — **MERGED INTO INSPECTION DASHBOARD**
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| Add RLFP metrics to Dashboard (pass rate, speed, coverageDelta) | 2 days | Live chart: "System improving its own parameters" |
+| Governance chain visualization in Dashboard (proposed→reviewed→promoted) | 2 days | "See every patch lifecycle" |
+| `observe diff` semantic comparison | 2 days | Before/after for video |
+
+**Effort**: 4 days (was 8). Single Dashboard component with tabs.
+
+### 2.3 Concept Forging Panel (MINIMAL) — **KILLER MOMENT**
+| Task | Effort | Video Impact |
+|------|--------|--------------|
+| "Concept Forging" panel: ambiguous NL → 2-3 Narsese graphs | 2 days | "System asks for clarification" |
+| Click to select interpretation → negative reward to RLFP on reject | 1 day | "Human teaches system" |
+| Live SourceQuality/Truth.confidence update | 1 day | "See learning happen" |
+
+**Effort**: 4 days (was 7). **No drag-drop**. Click-to-select is sufficient for demo.
+
+---
+
+## 🎬 Phase 3: Video-Ready Polish (Week 5)
+
+*Minimal polish for 5 core scenes. Defer everything else.*
+
+### 3.1 Derivation DAG Polish — **MINIMUM VIABLE**
+| Task | Effort | Video Impact |
+|------|--------|--------------|
+| E2E test for derivation trace flow | 1 day | Confidence it works every take |
+| Edge labels: rule name + truth math (f=0.8, c=0.9) | 2 hours | Clear proof explanation |
+| Persist trace overlay (compare multiple traces) | 1 hour | Show reasoning evolution |
+
+**CUT**: Step controls, highlight active step, legend, MeTTa support, 2D mode. **Not needed for core demo.**
+
+### 3.2 Socratic Swarm — **DEFER TO P3**
+| Task | Effort | Video Impact |
+|------|--------|--------------|
+| Proposer/Skeptic/Archivist in IRC | 2 days | "Agents debate with rigor" |
+| Web UI visualizes shifting truth-values | 2 days | Live 3D graph of debate |
+
+**CUT from MVP**. 4 days saved. Revisit if time permits.
+
+### 3.4 Chaos Program — **DEFER TO P3**
+| Task | Effort | Video Impact |
+|------|--------|--------------|
+| `chaos_engineering` program | 3 days | "System survives failures" |
+| LM failover + circuit breaker | 2 days | "Graceful degradation" |
+| Safe mode (`--safe`) | 1 day | "Enterprise-ready" |
+
+**CUT from MVP**. 6 days saved. Resilience is implied by V-gates.
+
+### 3.5 Advanced Programs (NC1-4) — **DELETE**
+| Task | Effort | Reason |
+|------|--------|--------|
+| Adversarial, Multi-agent, Planning, Concept Drift | 8 days | Research programs, not demo features |
+
+**DELETE entirely**. Not needed for self-demo/self-improve loop.
+
+---
+
+## 📊 Phase 4: CI/CD for Continuous Demo (Week 6)
+
+*Automated evidence. Minimal viable.*
+
+### 4.1 Nightly Observe Suite + Baselines
+| Task | Effort | Self-Leverage |
+|------|--------|---------------|
+| 14 programs × 5 seeds → artifacts uploaded | 2 days | Baseline for V3; regression detection |
+| `observe diff` in CI: compare nightly runs | 1 day | "System detected its own regression" demo |
+| Capture latency/throughput baselines for V3 | **Included** | V3 gate blocks regressions |
+
+**Effort**: 2 days (baseline capture merges with nightly run).
+
+---
+
+## 🎯 Priority Matrix (Revised: Effort vs. Demo Impact vs. Self-Leverage)
+
+| Task | Effort | Demo Impact | Self-Leverage | Priority |
+|------|--------|-------------|---------------|----------|
+| A1 Package boundaries | 3d | Low (infra) | **Critical** | **P0** |
+| V2 Promoted fixture | 1d | Medium | High (unblocks V2) | **P0** |
+| D4/CC2 Logging + Metrics | 3d | Medium | **Foundation** | **P0** |
+| Inspection Stack (Dashboard+REPL) | 3d | **High** | High (shared backend) | **P1** |
+| Derivation DAG Polish (min) | 1.5d | **Critical** | Medium | **P1** |
+| Extension Registry + Schema Migration | 4d | **High** | **Core self-improve** | **P1** |
+| Concept Forging Panel (min) | 4d | **Killer** | **Human-in-loop** | **P1** |
+| RLFP + Governance Dashboard | 4d | High | Audit trail + learning viz | **P1** |
+| Watch Mode + ConsoleRecorder | 2d | Medium | Fast iteration | **P2** |
+| Nightly CI + Baselines | 2d | Medium | Continuous validation | **P2** |
+| Socratic Swarm | 4d | **Killer** | Multi-agent self-improve | **P3** |
+| Chaos Program | 6d | High | Resilience demo | **P3** |
+| Advanced Programs (NC1-4) | 8d | High | Cutting-edge demos | **P4 (DELETE)** |
+
+---
+
+## 🎬 Video Production Plan: **5 Scenes, ~9 Minutes**
+
+| Scene | Duration | Components | Narrative |
+|-------|----------|------------|-----------|
+| **1. Live Reasoning** | 90s | Chat + 3D Trace | "Ask → Answer → Proof → Trace" |
+| **2. Self-Improvement Loop** | 120s | Observe batch → V2 gate → Patch → Restart → Better answer | "System finds and fixes its own bug" |
+| **3. Concept Forging** | 90s | Ambiguity panel → Human choice → RLFP update | "Human teaches system; system learns" |
+| **4. Governance Audit** | 60s | Dashboard → Pipeline → `observe diff` | "Every change traced, verified, auditable" |
+| **5. Learning Curve** | 60s | Dashboard RLFP chart over observe runs | "System improves its own parameters" |
+
+**Total: ~9 minutes. 3 scenes cut. All real, all connected.**
+
+---
+
+## 📋 Validation Checklist (Definition of Done - MVP)
+
+### Self-Demonstrable
+- [ ] Clean package graph (`pnpm -w ls --depth=0`)
+- [ ] One-command demo: `pnpm demo` → opens Studio with Chat+Graph preset
+- [ ] Derivation Trace works on any question (E2E test passes)
+- [ ] Dashboard shows live metrics during demo
+- [ ] Concept Forging panel handles ambiguity (click-to-select)
+- [ ] Governance Dashboard shows full audit trail + `observe diff`
+
+### Self-Improving
+- [ ] System runs `observe batch` on its own derivation logs
+- [ ] Finds gaps → generates RepairTask → proposes patches
+- [ ] V2 gate validates patches before promotion
+- [ ] RLFP Learner optimizes parameters from observe results
+- [ ] Extension Registry accepts self-generated checks
+- [ ] Schema Migration handles self-proposed contract changes
+
+### Video-Ready
+- [ ] All 5 scenes rehearsed and recorded
+- [ ] No flaky components during recording
+- [ ] Clean terminal output (JSONL logs, no stack traces)
+- [ ] 3D graph renders at 60fps during trace animation
+- [ ] Concept Forging panel responsive to click
+- [ ] Self-improvement loop completes in <3 min
+
+---
+
+## 🔗 Dependency Graph (Optimized Critical Path)
+
+```
+A1 (package boundaries) ──→ 0.2 V2 fixture + 0.3 Logging/Metrics (parallel)
+    ↓
+Inspection Stack (Dashboard+REPL) ──→ Extension Registry + Schema Migration (A2+A3)
+    ↓                                                       ↓
+Derivation DAG Polish (min)                         Concept Forging Panel (min)
+    ↓                                                       ↓
+RLFP + Governance Dashboard (merged) ←──────────────────┘
+    ↓
+Nightly CI + Baselines (C1-C4 + PE1+PE2)
+    ↓
+VIDEO RECORDING (5 scenes)
+```
+
+**Parallelizable after A1**:
+- 0.2 V2 fixture + 0.3 Logging/Metrics (parallel, Week 1)
+- Inspection Stack + Derivation Polish (parallel, Week 2)
+- Extension Registry + Concept Forging (parallel, Week 3-4)
+- RLFP/Governance Dashboard merges into Inspection Dashboard (Week 4)
+- Nightly CI runs continuously from Week 2 onward
+
+---
+
+## 📝 Key Optimizations Applied
+
+| Original | Optimized | Savings |
+|----------|-----------|---------|
+| 11 weeks | **6 weeks** | 45% |
+| 8 video scenes | **5 scenes** | 37% |
+| Extension Registry (3d) + Schema Migration (3d) | **Merged: 4d** | 33% |
+| RLFP Viz (4d) + Governance Dashboard (4d) | **Merged into Dashboard: 4d** | 50% |
+| Concept Forging (7d) | **Minimal click-to-select: 4d** | 43% |
+| Socratic Swarm (5d) | **Deferred to P3** | 100% (MVP) |
+| Chaos Program (6d) | **Deferred to P3** | 100% (MVP) |
+| Advanced Programs (8d) | **Deleted** | 100% |
+| DAG Polish (8 tasks) | **Min 3 tasks: 1.5d** | 81% |
+| Bundle Viz | **Deferred to P3** | 100% (MVP) |
+| 2D/MeTTa/Animation controls | **Cut** | 100% (MVP) |
+
+**Every component still pulls double duty** — demo artifact AND self-improvement infrastructure.
+**Shared backends** (event query engine, DI container, graph renderer) minimize unique code.
+**Video scenes map 1:1 to implemented features** — no vaporware.
+**Package boundaries (A1) remains the only true blocker** — everything else parallelizes after.
+
+---
+
+*Updated: 2026-12-02 | Optimized from 11→6 weeks | 40% scope cut | MVP focus*
