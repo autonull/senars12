@@ -1,12 +1,12 @@
-import { BaseComponent } from '../agent/Lifecycle';
+import { BaseComponent } from '@senars/agent';
 import type {
   CognitiveEvent,
   DerivationRecord,
   DerivationStep,
   KernelControlState,
   TaskAdmittedEvent,
-} from '../schemas/index';
-import type { ReasoningBudget } from '../schemas/index';
+} from '@senars/schemas';
+import type { ReasoningBudget } from '@senars/schemas';
 import {
   ambientRng,
   type BeliefTruth,
@@ -17,9 +17,9 @@ import {
   installIdSource,
   primeIdCount,
   selectTopN,
-} from '../util/index';
-import { BoundedRing } from '../util/collections';
-import { createLogger } from '../util/logger';
+} from '@senars/util';
+import { BoundedRing } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 import type { EventBus } from '@senars/events';
 import {
   AutonomyHeartbeat,
@@ -27,15 +27,15 @@ import {
   createAutonomyHeartbeat,
   resolveAutonomyConfig,
   type AutonomyTickReport,
-} from '../autonomy/index';
-import { resolveBagSlot } from '../bag/registration';
-import { CognitiveController, createDefaultRegistry } from '../cognitive';
-import type { CognitiveParameters } from '../config/cognitive-parameters';
-import { DEFAULT_COGNITIVE_PARAMETERS } from '../config/cognitive-parameters';
-import type { ParameterLedger } from '../config/parameter-ledger';
-import { createBootstrapTasks, DriveManager } from '../drives';
+} from '@senars/autonomy';
+import { resolveBagSlot } from '@senars/bag/registration';
+import { CognitiveController, createDefaultRegistry } from '@senars/cognitive';
+import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
+import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
+import type { ParameterLedger } from '@senars/config/parameter-ledger';
+import { createBootstrapTasks, DriveManager } from '@senars/drives';
 import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';
-import { type GameAttachOptions, GameManager } from '../facade/games';
+import { type GameAttachOptions, GameManager } from '@senars/facade/games';
 import {
   askNaturalLanguage,
   askWithDerivation,
@@ -51,71 +51,72 @@ import {
   initializeTools,
   injectBootstrapGoals,
   perceive,
-} from '../facade/index';
-import { createOptionalSubsystems } from '../facade/optional-subsystems';
-import { LogStoreStatePersister } from '../log/StatePersister';
-import type { LogStore } from '../log/store';
-import { KernelLedger } from '../kernel/KernelLedger';
-import { createKernelRewind, type KernelRewind, type RewindReport } from '../state/checkpoint';
-import type { SystemOneRuntime } from '../facade/system-one';
-import type { FocusBag } from '../focus/FocusBag';
-import type { GameFocus, GameFocusOptions, ReflexBindable } from '../focus/GameFocus';
-import type { ConversationGame } from '../game/impls/ConversationGame';
-import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
-import type { SelfMetaGameEvidence } from '../governance/pipeline';
-import { GovernanceResolver } from '../governance/pipeline';
-import { ControlBudgets } from '../kernel/control-budgets';
-import { driveCycles } from '../kernel/cycle-driver';
-import { createGateRegistry, type GateRegistry } from '../kernel/GateRegistry';
-import { createDefaultReasoningBudget, type KernelBudgetGate } from '../kernel/KernelBudgetGate';
+} from '@senars/facade';
+import { createOptionalSubsystems } from '@senars/facade/optional-subsystems';
+import { LogStoreStatePersister } from '@senars/log/StatePersister';
+import type { LogStore } from '@senars/log/store';
+import { KernelLedger } from '@senars/kernel/KernelLedger';
+import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
+import type { SystemOneRuntime } from '@senars/facade/system-one';
+import type { FocusBag } from '@senars/focus/FocusBag';
+import type { GameFocus, GameFocusOptions, ReflexBindable } from '@senars/focus/GameFocus';
+import type { ConversationGame } from '@senars/game/impls/ConversationGame';
+import type { SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
+import type { SelfMetaGameEvidence } from '@senars/governance/pipeline';
+import { GovernanceResolver } from '@senars/governance/pipeline';
+import { ControlBudgets } from '@senars/kernel/control-budgets';
+import { driveCycles } from '@senars/kernel/cycle-driver';
+import { createGateRegistry, type GateRegistry } from '@senars/kernel/GateRegistry';
+import { createDefaultReasoningBudget, type KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 
-import { SchemaInductor } from '../learning/schema-induction';
-import type { LMService, SeNARSRegistry } from '../lm';
-import { LMRules } from '../lm';
-import { resolveEmbeddingGenerator } from '../lm/embedding-runtime';
-import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
-import type { MiningBag } from '../lm/system-one/hard-negatives';
-import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
-import { createNarTelemetrySinks, createTelemetryEmitter } from '../lm/system-one/telemetry';
-import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-grader';
-import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
-import type { Concept } from '../memory';
-import { Memory } from '../memory';
-import type { EmbeddingGenerator } from '../memory/embedding';
-import type { EpisodeConsolidator } from '../memory/episode-consolidator';
-import type { ProofMettaProposer } from '../meta/index';
-import { MetricsCollector, updateCognitiveStateMetrics } from '../metrics';
-import { NARExecution } from '../nar-execution';
-import { NARIO } from '../nar-io';
-import { NARLM } from '../nar-lm';
-import { PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
-import { LMProposalProducer } from '../proposal/lm-rule-producer';
-import { type Answer, QueryAPI, ReasoningTrace } from '../query';
-import type { Reflex } from '../reflex/Reflex';
-import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
-import type { Explanation, ConflictExplanation } from '../nl/explanation';
-import type { NLContext } from '../nl/understanding';
-import type { RLFPLearner } from '../rlfp';
-import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '../rules';
-import { ProofStreamRing } from '../rules/impls/recorder';
-import { ReasoningAboutReasoning } from '../self';
-import { StreamReasoner } from '../stream/reasoner';
-import { wireSystemOne } from '../system-one-wiring';
-import { TaskManager } from '../task';
-import { rehydrateTask } from '../task/record';
-import type { Term } from '../terms';
+import { SchemaInductor } from '@senars/learning/schema-induction';
+import type { LMService, SeNARSRegistry } from '@senars/lm';
+import { LMRules } from '@senars/lm';
+import { resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
+import type { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import type { MiningBag } from '@senars/lm/system-one/hard-negatives';
+import { createSystemOneLMRuleAdapter } from '@senars/lm/system-one/rule-adapter';
+import { createNarTelemetrySinks, createTelemetryEmitter } from '@senars/lm/system-one/telemetry';
+import type { TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one/trace-grader';
+import type { CognitiveDispatcher, JudgmentManifold } from '@senars/lm/system-one/types';
+import type { Concept } from '@senars/memory';
+import { Memory } from '@senars/memory';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
+import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
+import type { ProofMettaProposer } from '@senars/meta';
+import { MetricsCollector } from '@senars/metrics';
+import { updateCognitiveStateMetrics } from '@senars/metrics/prometheus';
+import { NARExecution } from './nar-execution';
+import { NARIO } from './nar-io';
+import { NARLM } from '@senars/nar-lm';
+import { PROPOSAL_LOG_CAPACITY } from '@senars/proposal/lifecycle';
+import { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
+import { type Answer, QueryAPI, ReasoningTrace } from '@senars/query';
+import type { Reflex } from '@senars/reflex';
+import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '@senars/nl/formalizer';
+import type { Explanation, ConflictExplanation } from '@senars/nl/explanation';
+import type { NLContext } from '@senars/nl/understanding';
+import type { RLFPLearner } from '@senars/rlfp';
+import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '@senars/rules';
+import { ProofStreamRing } from '@senars/rules/impls/recorder';
+import { ReasoningAboutReasoning } from '@senars/self';
+import { StreamReasoner } from '@senars/stream/reasoner';
+import { wireSystemOne } from '@senars/system-one-wiring';
+import { TaskManager } from '@senars/task';
+import { rehydrateTask } from '@senars/task/record';
+import type { Term } from '@senars/terms';
 import {
   fromNarsese,
   getSubject,
   Truth,
   type TruthType,
   termsEqual,
-} from '../terms';
-import type { Tool, ToolResult } from '../tools';
-import { discoverTools, ToolManager } from '../tools';
-import { ConfigurationError, DEFAULT_CONFIG, NarEventBus, type Task, type TaskType } from '../types';
-import type { RandomSource } from '../types/primitives';
-import { SenarsError } from '../errors/senars-error';
+} from '@senars/terms';
+import type { Tool, ToolResult } from '@senars/tools';
+import { discoverTools, ToolManager } from '@senars/tools';
+import { ConfigurationError, DEFAULT_CONFIG, NarEventBus, type Task, type TaskType } from '@senars/types';
+import type { RandomSource } from '@senars/types/primitives';
+import { SenarsError } from '@senars/errors';
 
 
 /** Bounded derivation-chain ring per AIKR (no I/O on the hot path). */
@@ -131,7 +132,7 @@ export type {
   SystemOneFileConfig,
   SystemOneRuntimeConfig,
 } from './config';
-export { NarEventBus } from '../types/events';
+export { NarEventBus } from '@senars/types/events';
 
 export class NAR extends BaseComponent {
   readonly id = 'nar';

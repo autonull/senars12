@@ -1,7 +1,7 @@
 # TODO7.md — Testing, Observation & System Hardening (Reorganized)
 
-**Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅) | A1 Package refactor: lm/reflex/autonomy ✅, nar 🟡
-**Phase 0 (Foundation)**: A5 DI container — declarative wiring for observe deps ✅ | A1 Package structure refactor — lm/reflex/autonomy packages created & working, nar structure created
+**Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅) | A1 Package refactor: ✅ COMPLETE
+**Phase 0 (Foundation)**: A5 DI container — declarative wiring for observe deps ✅ | A1 Package structure refactor — all 4 packages created & working ✅
 **Phase 2 (Correctness Infrastructure)**: PB1-PB4 + CT1-CT4 unified contract/PBT suite ✅
 **Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented & tested, metrics HTTP server done, CI workflows (C1-C4) ✅
 **Phase 5 (Optimization)**: OPT1 (batched event emission) ✅, OPT4 (lazy LM loading) ✅, CC1 (OTel observe tracing) ✅
@@ -21,7 +21,7 @@
 - Fixed observe run to use seeded RNG for deterministic replay
 - Fixed nar-presets to accept and forward RNG config
 - Updated V1 gate to compare semantic content instead of full bundle hash (timestamps differ)
-- Phase 0 A1 Package Structure Refactor: 🟡 IN PROGRESS — created separate packages for `nar`, `lm`, `reflex`, `autonomy` in `/nar`, `/lm`, `/reflex`, `/autonomy` with workspace dependencies. `lm`, `reflex`, `autonomy` imports fixed and working. `nar` package structure created but needs import fixes for deep integration with root package modules. `observe` tests pass with new structure.
+- Phase 0 A1 Package Structure Refactor: ✅ COMPLETED — created separate packages for `nar`, `lm`, `reflex`, `autonomy` in `/nar`, `/lm`, `/reflex`, `/autonomy` with workspace dependencies. All imports fixed to use `@senars/*` path aliases. `pnpm test:contracts` (40 tests) and `pnpm vgate:replay` (V1 gate) pass with new structure.
 
 ---
 
@@ -29,7 +29,7 @@
 
 | Task | Description | Why First |
 |------|-------------|-----------|
-| **A1** | Package structure refactor — enforce boundaries `observe`/`nar`/`lm`/`reflex`/`autonomy` | All later work touches these boundaries; circular deps block parallel work | 🟡 **IN PROGRESS** (packages created, lm/reflex/autonomy complete, nar imports need fixes) |
+| **A1** | Package structure refactor — enforce boundaries `observe`/`nar`/`lm`/`reflex`/`autonomy` | All later work touches these boundaries; circular deps block parallel work | ✅ **COMPLETED** (all 4 packages created, imports fixed, tests pass) |
 | **A5** | DI container — replace manual `deps` with declarative wiring | Enables testable commands, mockable dependencies for all later testing | ✅ **COMPLETED**
 | **D4** | Structured logging — JSONL, levels, correlation IDs | Required for debugging all subsequent phases; enables distributed tracing |
 | **CC2** | Metrics endpoint — `/metrics` (Prometheus) for verdicts/findings/durations | Observability backbone; all later phases emit metrics here |

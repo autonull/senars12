@@ -3,15 +3,15 @@
  * Agent assembly goes through `NARBuilder` (`nar/src/agent/builder.ts`) — TODO19 F1.
  */
 
-import type { CognitiveRegistry } from './cognitive';
-import { createLMService, createSeNARSRegistry, createLazySeNARSRegistry, type SeNARSRegistry } from './lm';
-import type { LMService } from './lm/lm-service';
-import type { NARConfig, SystemOneConfig } from './nar/config';
-import { NAR } from './nar/core';
-import type { CoreConfig } from './types';
-import { DEFAULT_CONFIG, NarEventBus } from './types';
-import type { DecisionPort } from './ports/decision';
-import { createLogStore } from './log/store';
+import type { CognitiveRegistry } from '@senars/cognitive';
+import { createLMService, createSeNARSRegistry, createLazySeNARSRegistry, type SeNARSRegistry } from '@senars/lm';
+import type { LMService } from '@senars/lm/lm-service';
+import type { NARConfig, SystemOneConfig } from './config';
+import { NAR } from './core';
+import type { CoreConfig } from '@senars/types';
+import { DEFAULT_CONFIG, NarEventBus } from '@senars/types';
+import type { DecisionPort } from '@senars/ports/decision';
+import { createLogStore } from '@senars/log/store';
 
 export interface SeNARSOptions {
   core?: Partial<CoreConfig>;

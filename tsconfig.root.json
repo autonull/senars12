@@ -403,6 +403,9 @@
       "@senars/nar-presets": [
         "./nar/src/nar-presets.ts"
       ],
+      "@senars/nar-lm": [
+        "./src/nar-lm.ts"
+      ],
       "@senars/self": [
         "./src/self/index.ts"
       ],
@@ -477,6 +480,9 @@
       ],
       "@senars/facade/*": [
         "./src/facade/*"
+      ],
+      "@senars/system-one-wiring": [
+        "./src/system-one-wiring.ts"
       ],
       "@senars/stream": [
         "./src/stream/index.ts"

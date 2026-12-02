@@ -5,33 +5,33 @@ import { mean, roundTo } from '@senars/util/numeric';
 import { errMsg } from '@senars/util/error';
 import { envBool } from '@senars/config';
 import type { EventBus as NarEventBus } from '@senars/events';
-import type { CognitiveController } from './cognitive';
-import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from './decision/call-sites';
-import type { DriveManager } from './drives';
-import type { NARConfig } from './nar/config';
-import { DECISION_DERIVATIONS_SCOPE } from './kernel/budget-scopes';
-import { ControlBudgets } from './kernel/control-budgets';
-import type { GateRegistry } from './kernel/GateRegistry';
-import type { KernelBudgetGate } from './kernel/KernelBudgetGate';
-import type { MemoryPorts } from './memory/ports/index';
-import { askSafely, type DecisionPort } from './ports/index';
-import { CycleTrace } from './proposal/cycle-trace';
-import type { LMProposalProducer } from './proposal/lm-rule-producer';
-import type { CycleStage, TraceRegion } from './proposal/stages';
-import type { PolicyOptimizer, RLFPLearner } from './rlfp';
+import type { CognitiveController } from '@senars/cognitive';
+import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from '@senars/decision/call-sites';
+import type { DriveManager } from '@senars/drives';
+import type { NARConfig } from './config';
+import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
+import { ControlBudgets } from '@senars/kernel/control-budgets';
+import type { GateRegistry } from '@senars/kernel/GateRegistry';
+import type { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
+import type { MemoryPorts } from '@senars/memory/ports';
+import { askSafely, type DecisionPort } from '@senars/ports';
+import { CycleTrace } from '@senars/proposal/cycle-trace';
+import type { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
+import type { CycleStage, TraceRegion } from '@senars/proposal/stages';
+import type { PolicyOptimizer, RLFPLearner } from '@senars/rlfp';
 import {
   type RankableDerivation,
   type RankingOptions,
   rankDerivations,
-} from './rules/impls/ranking';
-import type { ReasoningAboutReasoning } from './self';
-import type { TaskManager } from './task';
-import { classifyTask, type TaskSignal } from './task';
-import { isCompound, operationNameOf, type Term, TermSet } from './terms';
-import { Truth } from './terms/impls/Truth';
-import { type PhaseTimerSummary, summarizeRegions } from './trace';
-import type { Task } from './types';
-import { createTask } from './types';
+} from '@senars/rules/impls/ranking';
+import type { ReasoningAboutReasoning } from '@senars/self';
+import type { TaskManager } from '@senars/task';
+import { classifyTask, type TaskSignal } from '@senars/task';
+import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';
+import { Truth } from '@senars/terms/impls/Truth';
+import { type PhaseTimerSummary, summarizeRegions } from '@senars/trace';
+import type { Task } from '@senars/types';
+import { createTask } from '@senars/types';
 
 /** Cognitive state summary for observability */
 export interface CognitiveStateSummary {

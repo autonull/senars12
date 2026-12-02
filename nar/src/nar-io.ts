@@ -9,26 +9,26 @@ import { clamp, clampSigned } from '@senars/util/numeric';
 import { makeId } from '@senars/util/id';
 import { writeJsonFile } from '@senars/util/fs';
 import type { EventBus } from '@senars/events';
-import type { CognitiveParameters } from './config/cognitive-parameters';
-import type { NARConfig } from './nar/config';
-import type { GateRegistry, IPerceptionGate, IRewardGate } from './kernel';
-import { ExternalRewardGate } from './kernel/KernelRewardGate';
-import { seedTruth } from './lm/system-one/seed';
-import type { Memory } from './memory';
-import type { RLFPLearner } from './rlfp';
-import type { TaskManager } from './task';
-import type { Term } from './terms';
+import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
+import type { NARConfig } from './config';
+import type { GateRegistry, IPerceptionGate, IRewardGate } from '@senars/kernel';
+import { ExternalRewardGate } from '@senars/kernel/KernelRewardGate';
+import { seedTruth } from '@senars/lm/system-one/seed';
+import type { Memory } from '@senars/memory';
+import type { RLFPLearner } from '@senars/rlfp';
+import type { TaskManager } from '@senars/task';
+import type { Term } from '@senars/terms';
 import {
   bareInheritancePair,
   sharesInheritanceEnd,
   Truth,
   termParser,
   validateTaskTerm,
-} from './terms';
-import type { Truth as TruthType } from './terms/impls/Truth';
-import type { TaskType } from './types';
-import { createTaskWeight } from './types';
-import { SenarsError } from './errors/senars-error';
+} from '@senars/terms';
+import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import type { TaskType } from '@senars/types';
+import { createTaskWeight } from '@senars/types';
+import { SenarsError } from '@senars/errors';
 
 /** The admitted task the gate hands back — what every caller stores. */
 type TaskAdmittedPayload = TaskAdmittedEvent['payload'];

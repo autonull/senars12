@@ -1471,6 +1471,22 @@
     "./admit/repertoire": {
       "types": "./src/admit/repertoire.ts",
       "import": "./src/admit/repertoire.ts"
+    },
+    "./nar-lm": {
+      "types": "./src/nar-lm.ts",
+      "import": "./src/nar-lm.ts"
+    },
+    "./nar-lm.js": {
+      "types": "./src/nar-lm.ts",
+      "import": "./src/nar-lm.ts"
+    },
+    "./system-one-wiring": {
+      "types": "./src/system-one-wiring.ts",
+      "import": "./src/system-one-wiring.ts"
+    },
+    "./system-one-wiring.js": {
+      "types": "./src/system-one-wiring.ts",
+      "import": "./src/system-one-wiring.ts"
     }
   },
   "scripts": {
