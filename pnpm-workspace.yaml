@@ -5,6 +5,10 @@ packages:
   - 'ui-backend-fractal'
   - 'ui-shell'
   - 'observe'
+  - 'nar'
+  - 'lm'
+  - 'reflex'
+  - 'autonomy'
 
 allowBuilds:
   '@biomejs/biome': true

@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noEmit": true,
+    "rootDir": "./src",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "paths": {
+      "@senars/util/*": ["../src/util/*"],
+      "@senars/events/*": ["../src/events/*"],
+      "@senars/schemas/*": ["../src/schemas/*"],
+      "@senars/config/*": ["../src/config/*"],
+      "@senars/kernel/*": ["../src/kernel/*"],
+      "@senars/types/*": ["../src/types/*"],
+      "@senars/lm/*": ["../src/lm/*"],
+      "@senars/autonomy/*": ["../src/autonomy/*"],
+      "@senars/memory/*": ["../src/memory/*"],
+      "@senars/cognitive/*": ["../src/cognitive/*"],
+      "@senars/agent/*": ["../src/agent/*"],
+      "@senars/ports/*": ["../src/ports/*"],
+      "@senars/log/*": ["../src/log/*"],
+      "@senars/drives/*": ["../src/drives/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}

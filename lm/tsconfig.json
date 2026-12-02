@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "noEmit": true,
+    "rootDir": "./src",
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "paths": {
+      "@senars/util/*": ["../src/util/*"],
+      "@senars/types/*": ["../src/types/*"],
+      "@senars/config/*": ["../src/config/*"],
+      "@senars/schemas/*": ["../src/schemas/*"],
+      "@senars/observe/*": ["../observe/src/*"],
+      "@senars/lm/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}
