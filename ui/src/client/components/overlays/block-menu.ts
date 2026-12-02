@@ -8,7 +8,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, property } from 'lit/decorators';
+import { customElement, property } from 'lit/decorators.js';
 import { Announcer } from '../../core/announcer';
 import { artifactViewSpec } from '../../core/artifacts';
 import { capabilityGate, $capabilities } from '../../core/capabilities';

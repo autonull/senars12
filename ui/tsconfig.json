@@ -6,6 +6,7 @@
     "useDefineForClassFields": false,
     "types": ["node"],
     "paths": {
+      "@senars/util/bag": ["../src/bag/index.ts"],
       "@senars/core/lens-schema": ["../src/protocol/lens-schema.ts"],
       "@senars/core/verify-derivation": ["../src/rules/verifier-truth-table.ts"],
       "@senars/core/protocol": ["../src/protocol/index.ts"],

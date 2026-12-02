@@ -4,7 +4,7 @@
  */
 
 import { css, html, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $cycleState, $cycleCount, $cycleSpeed, setCycleState, stepCycle, rewindCycle, type CycleState } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 

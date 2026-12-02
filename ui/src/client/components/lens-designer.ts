@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { LENS_FIELDS } from '../../shared/constants';
 import type { LensSpec, ModulationSpec } from '../../shared/lens-schema';
 import {

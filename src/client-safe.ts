@@ -123,7 +123,6 @@ export {
 } from './eval/index';
 
 // Memory
-export { Concept, Memory } from './memory/index';
 export type { ConceptTaskType, MemoryConfig } from './memory/index';
 export { EpisodicMemory } from './memory/EpisodicMemory';
 export type { Episode, EpisodeType, EpisodicMemoryConfig } from './memory/EpisodicMemory';

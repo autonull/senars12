@@ -5,7 +5,7 @@
  */
 
 import { css, html, nothing, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { $workspaceGraph } from '../core/store';
 import { type SemanticBlock } from '../core/workspace-graph';

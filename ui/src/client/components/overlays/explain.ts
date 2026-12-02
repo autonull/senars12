@@ -12,7 +12,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { blockLabel } from '../../core/block-labels';
 import { collectSources } from '../../core/citations';

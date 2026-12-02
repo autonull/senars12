@@ -6,7 +6,7 @@
  */
 
 import { css, html, PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { getOverlayManager } from '../../core/overlay-manager';
 import { overlayDescriptor } from '../../core/overlay-registry';

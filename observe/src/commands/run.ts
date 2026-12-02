@@ -20,7 +20,15 @@ export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<num
   console.log(`Running observe program: ${program.name} (${program.observe.lane})`);
   if (program.observe.surfaces.includes('ui')) console.log(`  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`);
 
-  const result = await observeRun({ program, deps, runReview: true });
+  const seedFlag = flags.str('--seed', '');
+  const seed = seedFlag ? Number(seedFlag) : undefined;
+
+  const result = await observeRun({
+    program,
+    deps,
+    runReview: true,
+    seed: Number.isFinite(seed) ? seed : undefined,
+  });
 
   console.log(`\nRun completed: ${result.runId}`);
   console.log(`Verdict: ${result.verdict.overall.toUpperCase()}`);
@@ -145,7 +153,7 @@ async function runLiveWithTourCommand(flags: Flags, deps: any): Promise<number> 
 export const runCommand = {
   name: 'run',
   description: 'Run a program with observation (use --program all for all programs)',
-  usage: 'senars observe run --program <id|all> [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
+  usage: 'senars observe run --program <id|all> [--seed <n>] [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const programId = flags.str('--program', '') || flags.str('-p', '');
     if (!programId) return fail('Error: --program required');

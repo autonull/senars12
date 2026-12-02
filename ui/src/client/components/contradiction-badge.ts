@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { state } from 'lit/decorators';
+import { state } from 'lit/decorators.js';
 import { $graphFilter, $graphNodes, defineSurface, SurfaceComponent } from '../core/index';
 
 export class ContradictionBadge extends SurfaceComponent {

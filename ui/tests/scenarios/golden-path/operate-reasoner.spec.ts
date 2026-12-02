@@ -45,6 +45,9 @@ test('the operator can assert, ask, see why, and steer — on the real app @gold
   // OBSERVE — the proof opens in the explain overlay.
   await why.click();
   await expect(page.locator('s-explain')).toBeVisible();
+  // Dismiss the proof overlay before steering the graph again.
+  await page.locator('s-explain button.close').click();
+  await expect(page.locator('s-explain')).toBeHidden();
 
   // STEER — control mode exposes the engine controls; a step advances the graph.
   await page.locator('bottom-bar .control-mode-btn').click();

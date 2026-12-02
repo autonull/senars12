@@ -9,7 +9,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, property } from 'lit/decorators';
+import { customElement, property } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { eventBus } from '../../core/events';
 import { type Neighbor, neighborhood } from '../../core/neighborhood';

@@ -10,6 +10,7 @@
  * error rather than a dead control.
  */
 import { EventBus } from '@senars/util';
+import type { TracePayload } from './trace-graph';
 
 /**
  * Payload per signal. `void` marks a signal that carries nothing, and is emitted
@@ -58,20 +59,7 @@ export type UiSignals = {
   /** Application error for error boundary. */
   'app-error': { message: string; detail?: string; error?: object };
   /** Visualize a derivation DAG in the 3D graph — camera flies through proof path. */
-  'derivation:trace': {
-    steps: ReadonlyArray<{
-      ruleId: string;
-      premises: readonly string[];
-      conclusion: string;
-      truth: { frequency: number; confidence: number };
-      truthFn?: string;
-      substitution?: Record<string, string>;
-      evidenceLineage: readonly string[];
-      independence: 'independent' | 'dependent';
-    }>;
-    goalTerm: string;
-    finalTruth: { frequency: number; confidence: number };
-  };
+  'derivation:trace': TracePayload;
 };
 
 export const eventBus = new EventBus<UiSignals>();

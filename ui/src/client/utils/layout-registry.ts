@@ -149,7 +149,7 @@ layoutRegistry.register({
       ...opts,
     };
   },
-  surface: 'ForceLayout',
+  surface: 'force-layout',
 });
 
 layoutRegistry.register({
@@ -166,7 +166,7 @@ layoutRegistry.register({
     levelWidth: () => 2,
     ...opts,
   }),
-  surface: 'RadialLayout',
+  surface: 'radial-layout',
 });
 
 layoutRegistry.register({
@@ -183,7 +183,7 @@ layoutRegistry.register({
     spacingFactor: 1.5,
     ...opts,
   }),
-  surface: 'HierarchicalLayout',
+  surface: 'hierarchical-layout',
 });
 
 layoutRegistry.register({
@@ -213,7 +213,7 @@ layoutRegistry.register({
     levelWidth: () => 1,
     ...opts,
   }),
-  surface: 'RadialLayout',
+  surface: 'radial-layout',
 });
 
 /**

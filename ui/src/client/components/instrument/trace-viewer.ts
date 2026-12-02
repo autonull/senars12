@@ -4,7 +4,7 @@
  */
 
 import { css, html, nothing, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $workspaceGraph } from '../../core/store';
 import { type FocusRef, focus, type SemanticBlock } from '../../framework/index';
 import { resolveFocus } from '../../framework/resolver';

@@ -4,7 +4,7 @@
  */
 
 import { css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { $cognitiveEvents, BaseComponent } from '../../core/index';
 import type { CognitiveEvent } from '@senars/core';

@@ -184,33 +184,52 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
 async function cmdVgatePerf(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const threshold = flags.num('--threshold', 0.05); // 5% default
   const baselineDir = flags.str('--baseline', '.cache/observe/baselines');
-  
+  const programs = await import('../programs.js').then((m) => m.listObservePrograms());
+
+  if (flags.bool('--capture-baseline')) {
+    const captured: Record<string, { durationMs: number; eventsPerSecond: number }> = {};
+    for (const program of programs) {
+      applySurfaceOptions(program, flags);
+      const result = await observeRun({ program, deps, runReview: false });
+      captured[program.name] = {
+        durationMs: result.duration_ms,
+        eventsPerSecond: eventsPerSecond(result),
+      };
+      console.log(`  ${program.name}: ${result.duration_ms}ms`);
+    }
+    await fs.mkdir(baselineDir, { recursive: true });
+    await fs.writeFile(join(baselineDir, 'perf-baselines.json'), JSON.stringify(captured, null, 2));
+    console.log(`\n✅ V3 baselines captured: ${join(baselineDir, 'perf-baselines.json')}`);
+    return 0;
+  }
+
   console.log(`V3 Performance Gate: Checking for regressions > ${(threshold * 100).toFixed(1)}%...`);
-  
-  // Load baselines
+
   const baselines = await loadBaselines(baselineDir);
   if (Object.keys(baselines).length === 0) {
     console.log('  No baselines found. Run with --capture-baseline first.');
     return 0; // Not a failure, just no data
   }
 
-  const programs = await import('../programs.js').then(m => m.listObservePrograms());
   let hasRegression = false;
-
   for (const program of programs) {
-    if (!baselines[program.name]) continue;
-    
+    const baseline = baselines[program.name];
+    if (!baseline) continue;
+
     applySurfaceOptions(program, flags);
     const result = await observeRun({ program, deps, runReview: false });
-    
-    const currentDuration = result.duration_ms;
-    const baselineDuration = baselines[program.name].durationMs;
-    const regression = (currentDuration - baselineDuration) / baselineDuration;
-    
-    const status = regression > threshold ? '❌ REGRESSION' : regression < -threshold ? '✅ IMPROVED' : '✅ OK';
-    console.log(`  ${program.name}: ${currentDuration}ms vs ${baselineDuration}ms baseline (${(regression * 100).toFixed(1)}%) ${status}`);
-    
-    if (regression > threshold) hasRegression = true;
+    const durationRegression = (result.duration_ms - baseline.durationMs) / baseline.durationMs;
+    const throughputRegression = baseline.eventsPerSecond
+      ? (baseline.eventsPerSecond - eventsPerSecond(result)) / baseline.eventsPerSecond
+      : 0;
+
+    const regressed = durationRegression > threshold || throughputRegression > threshold;
+    const status = regressed ? '❌ REGRESSION' : '✅ OK';
+    console.log(
+      `  ${program.name}: ${result.duration_ms}ms vs ${baseline.durationMs}ms, ` +
+        `${eventsPerSecond(result).toFixed(1)} vs ${baseline.eventsPerSecond.toFixed(1)} events/s ${status}`
+    );
+    if (regressed) hasRegression = true;
   }
 
   if (hasRegression) {
@@ -220,6 +239,12 @@ async function cmdVgatePerf(flags: Flags, { deps }: { deps: any }): Promise<numb
     console.log(`\n✅ V3 PASSED: No performance regressions`);
     return 0;
   }
+}
+
+function eventsPerSecond(result: ObserveRunResult): number {
+  const seconds = result.duration_ms / 1000;
+  const events = Math.max(0, result.manifest.toSeq - result.manifest.fromSeq);
+  return seconds > 0 ? events / seconds : 0;
 }
 
 /**
@@ -380,7 +405,7 @@ async function computeBundleHash(bundleDir: string): Promise<string> {
   return hash.digest('hex');
 }
 
-async function loadBaselines(baselineDir: string): Promise<Record<string, { durationMs: number }>> {
+async function loadBaselines(baselineDir: string): Promise<Record<string, { durationMs: number; eventsPerSecond: number }>> {
   const baselineFile = join(baselineDir, 'perf-baselines.json');
   if (!existsSync(baselineFile)) return {};
   
@@ -394,7 +419,7 @@ async function loadBaselines(baselineDir: string): Promise<Record<string, { dura
 export const vgateCommand = {
   name: 'vgate',
   description: 'Run validation gates (V1-V5)',
-  usage: 'senars observe vgate <replay|promote|perf|drift|audit|all> [options]',
+  usage: 'senars observe vgate <replay|promote|perf|drift|audit|all> [--capture-baseline] [--threshold <ratio>] [options]',
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const subcommand = flags.positional[0] || 'all';
     

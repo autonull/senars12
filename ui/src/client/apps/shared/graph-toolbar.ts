@@ -4,7 +4,7 @@
  * Used by apps that need standard graph controls.
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import {
   $activeLens,

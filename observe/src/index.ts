@@ -29,3 +29,4 @@ export * from './migrations.js';
 export * from './concept-forge.js';
 export * from './bundle.js';
 export * from './bundle-verifier.js';
+export * from './nightly.js';

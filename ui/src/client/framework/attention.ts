@@ -18,9 +18,9 @@
  */
 
 import { type Bag, type BagItem, createBag } from '@senars/util/bag';
+import type { UiConfig } from '../core/config-schema';
 import type { LoDTier } from '../utils/graph-scaling';
 import { type FocusRef, focusKey } from './coordinates';
-import type { UiConfig } from '../core/config-schema';
 
 /** The fidelity ladder: the LOD tiers, plus the reclaimed (not-drawn) floor. */
 export type FidelityTier = 'reclaimed' | LoDTier;
@@ -182,7 +182,10 @@ export class AttentionField {
         card: policy.tierCost.card,
         full: policy.tierCost.full,
       };
-      this.bag = createBag<AttentionItem>({ capacity: policy.capacity, forgetRate: this.reclaimThreshold });
+      this.bag = createBag<AttentionItem>({
+        capacity: policy.capacity,
+        forgetRate: this.reclaimThreshold,
+      });
     }
   }
 
@@ -222,9 +225,15 @@ export class AttentionField {
     return tierFor(item.attentionClass, item.priority);
   }
 
-  /** Age the whole field: the bag decays every weight and forgets those below the floor. */
-  decay(rate?: number): void {
-    this.bag.decay(rate);
+  /** Age the whole field: multiply every weight and reclaim those below the floor. */
+  decay(rate = 0): void {
+    if (rate <= 0) return;
+    const factor = Math.max(0, 1 - rate);
+    for (const item of this.bag.all()) {
+      const next = item.priority * factor;
+      if (next < this.reclaimThreshold) this.bag.remove(item.id);
+      else this.bag.updatePriority(item.id, next);
+    }
   }
 
   /**
@@ -259,12 +268,12 @@ export class AttentionField {
 
   /** The ambient layer's weighted pick (§13) — the bag's sampling, seen through the field. */
   sample(): AttentionItem | undefined {
-    return this.bag.sample();
+    return this.bag.sample(1)[0];
   }
 
   /** A budget of ambient samples — the bag's weighted drain (§11/§13). */
   sampleMany(budget: number): AttentionItem[] {
-    return this.bag.sampleMany(budget);
+    return budget > 0 ? this.bag.sample(budget) : [];
   }
 
   /** Forget every focus (e.g. on teardown / focus reset). */

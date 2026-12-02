@@ -438,6 +438,7 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     if (!entry) return false;
     entry._currentPriority = priority;
     entry.priority = priority;
+    entry._item.priority = priority;
     this.#updateTrackingOnUpdate(entry);
     this.#version++;
     this.#sortedDirty = true;

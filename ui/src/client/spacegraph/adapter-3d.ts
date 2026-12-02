@@ -10,8 +10,10 @@ function getSupport3DEdges(): ReadonlySet<Channel> {
   return getRendererCapability('graph-3d')?.edge ?? new Set();
 }
 
-export const checkUnsupportedChannels = (delta: Delta, isEdge: (id: string) => boolean): Channel[] =>
-  unsupportedChannels(delta, 'graph-3d', isEdge);
+export const checkUnsupportedChannels = (
+  delta: Delta,
+  isEdge: (id: string) => boolean
+): Channel[] => unsupportedChannels(delta, 'graph-3d', isEdge);
 
 function applyNodeVisuals(
   node: {
@@ -77,11 +79,9 @@ function applyEdgeVisuals(
 
 export function applyDelta(
   sg: {
-    forNodes: (fn: (node: any) => void) => void;
     getNode?: (id: string) => any;
     getEdge?: (id: string) => any;
     updatePosition?: (id: string, position: [number, number, number]) => void;
-    sg?: any; // SpaceGraph instance for direct access
   },
   delta: Delta
 ): void {
@@ -104,14 +104,14 @@ export function applyDelta(
   }
 }
 
-export function clearNodeStyles(sg: { forNodes: (fn: (node: any) => void) => void }): void {
-  sg.forNodes((node: any) => {
-    if (!node.object) return;
+export function clearNodeStyles(sg: { graph: { nodes: Map<string, any> } }): void {
+  for (const node of sg.graph.nodes.values()) {
+    if (!node.object) continue;
     if (node.object.material) {
       node.object.material.color.set(theme.colors.accentCyan);
       node.object.material.opacity = 0.15;
       node.object.material.needsUpdate = true;
     }
     node.object.scale.setScalar(1);
-  });
+  }
 }

@@ -154,6 +154,14 @@
       "types": "./src/drift.ts",
       "import": "./src/drift.ts"
     },
+    "./nightly": {
+      "types": "./src/nightly.ts",
+      "import": "./src/nightly.ts"
+    },
+    "./nightly.js": {
+      "types": "./src/nightly.ts",
+      "import": "./src/nightly.ts"
+    },
     "./metrics": {
       "types": "./src/metrics.ts",
       "import": "./src/metrics.ts"

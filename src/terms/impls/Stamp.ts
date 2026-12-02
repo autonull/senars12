@@ -1,4 +1,4 @@
-import { threadId } from 'node:worker_threads';
+import * as workerThreads from 'node:worker_threads';
 import { maxScore, unique } from '@senars/util/collections';
 import { DEPTH_MAX, type Timestamp } from '../../types/primitives';
 
@@ -11,9 +11,24 @@ const nowMicroseconds = (): Timestamp => (Date.now() * 1000) as Timestamp;
 // Monotonic stamp-ID counter. Atomics-backed so IDs stay unique when the
 // underlying buffer is shared across worker threads; the `threadId` prefix keeps
 // per-isolate counters distinct without sharing.
-const counterView = new Int32Array(new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT));
+const counterBuffer =
+  typeof SharedArrayBuffer === 'undefined'
+    ? new ArrayBuffer(Int32Array.BYTES_PER_ELEMENT)
+    : new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT);
+const counterView = new Int32Array(counterBuffer);
 
-const nextStampId = (): string => `${threadId}:${Atomics.add(counterView, 0, 1)}`;
+let threadIdCache: number | undefined;
+const currentThreadId = (): number => {
+  if (threadIdCache === undefined) {
+    try {
+      threadIdCache = workerThreads.threadId ?? 0;
+    } catch {
+      threadIdCache = 0;
+    }
+  }
+  return threadIdCache;
+};
+const nextStampId = (): string => `${currentThreadId()}:${Atomics.add(counterView, 0, 1)}`;
 
 /**
  * Advance the ID counter past a persisted ID so reloaded stamps never collide

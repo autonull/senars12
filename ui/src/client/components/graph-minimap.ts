@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { $graphEdges, $graphNodes, $viewport, BaseComponent, eventBus } from '../core/index';
 import { cssToken, theme } from '../utils/theme';
 

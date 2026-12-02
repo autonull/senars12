@@ -4,7 +4,7 @@
  */
 
 import { css, html, nothing, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $cognitiveEvents } from '../../core/store';
 import { type CognitiveEvent } from '@senars/core';
 import { defineSurface, SurfaceComponent } from '../../core/surface';

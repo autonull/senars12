@@ -7,7 +7,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { dispatchCommand, paletteCommands, type Command } from '../../core/commands';
 import { recentCommandIds } from '../../core/command-history';
 import { matchCommands } from '../../core/command-match';

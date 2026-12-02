@@ -57,7 +57,8 @@ export const observeModule: CommandModule = {
         '  metrics <start|stop>    Manage Prometheus metrics HTTP server',
         '  view <runId>            Interactive dashboard (overview|rlfp|governance tabs)',
         '  repl <runId>            REPL for bundle inspection',
-        '  concept-forge --text    Resolve ambiguous NL to Narsese (human-in-the-loop)',
+        '  concept-forge --text    Resolve ambiguous NL to Narsese (human-in-the-loop)
+  nightly                 Run every program across seeds against baselines',
       ],
     },
   ],

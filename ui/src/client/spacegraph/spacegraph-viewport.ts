@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 // Dynamic import SpaceGraphJS (source-level via Vite alias)
 // Import the class module directly, not the package barrel: the barrel also
 // re-exports `VisionSystem`, whose analyzer pulls `child_process`/`fs`/`path`.
@@ -27,9 +27,17 @@ import {
   mountTestApi,
   setWorkspaceFocus,
 } from '../core/index';
+import {
+  buildTraceGraph,
+  dimTraceGraph,
+  type TraceGraph,
+  type TracePayload,
+} from '../core/trace-graph';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
+
+const MAX_TRACE_OVERLAYS = 2;
 
 interface NodeSpec3D {
   id: string;
@@ -67,6 +75,9 @@ export class SpaceGraphViewport extends BaseComponent {
   `;
 
   public sg: SpaceGraph | null = null;
+  /** Recent derivation traces, newest last; older ones stay dimmed for comparison. */
+  private traceOverlays: TraceGraph[] = [];
+  private traceGeneration = 0;
   private mounted = false;
   @state() private tooltip: { x: number; y: number; content: string } | null = null;
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
@@ -107,13 +118,24 @@ export class SpaceGraphViewport extends BaseComponent {
       getNodeData: (id: string) => this.sg?.getNode(id)?.data ?? null,
       getEdgeData: (source: string, target: string) =>
         $graphEdges.get().get(`${source}->${target}`) ?? null,
-      getAllNodeIds: () => this.sg?.nodes.map((n) => n.id) ?? [],
+      getAllNodeIds: () => [...(this.sg?.graph.nodes.keys() ?? [])],
       clickNode: (id: string) => this.sg?.getNode(id)?.object?.dispatchEvent?.(new Event('click')),
       clickEdge: (source: string, target: string) => {
-        const edge = this.sg?.edges.find((e) => e.source?.id === source && e.target?.id === target);
+        const edge = [...(this.sg?.graph.edges.values() ?? [])].find(
+          (e: any) => e.source?.id === source && e.target?.id === target
+        );
         edge?.object?.dispatchEvent?.(new Event('click'));
       },
       focusNode: (id: string) => this.sg?.focusNode(id, 100, 0.4),
+      trace: (payload: TracePayload) => this.traceDerivation(payload),
+      getTraceNodeIds: () =>
+        [...(this.sg?.graph.nodes.keys() ?? [])].filter((id: string) => id.startsWith('trace:')),
+      getTraceEdgeLabels: () =>
+        [...(this.sg?.graph.edges.values() ?? [])]
+          .filter((e: any) => e.id.startsWith('trace:'))
+          .map((e: any) => String(e.data?.label ?? ''))
+          .filter(Boolean),
+      getTraceOverlayCount: () => this.traceOverlays.length,
       setGraphData: (nodes: Map<string, any>, edges: Map<string, any>) => {
         $graphNodes.set(nodes);
         $graphEdges.set(edges);
@@ -178,15 +200,15 @@ export class SpaceGraphViewport extends BaseComponent {
     });
 
     // Viewport sync from SpaceGraph camera
-    this.sg.cameraControls.addEventListener('change', () => this.onCameraChange());
-    this.sg.events.on('preRender', () => this.onPreRender());
+    this.sg.events.on('camera:change', this.onCameraChange);
+    this.sg.events.on('preRender', this.onPreRender);
   }
 
   override render() {
     const meta = $graphMeta.get();
     return html`
             <div id="sg-container" @click=${() => {
-              this.sg?.deselectAll();
+              this.sg?.selection.clear();
               $selectedNodeId.set(null);
             }}></div>
             ${meta?.truncated ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>` : ''}
@@ -210,18 +232,13 @@ export class SpaceGraphViewport extends BaseComponent {
     // No-op — Lit reactive updates handle HTML label rendering differently
   }
 
-  private onCameraChange(): void {
-    if (!this.sg) return;
-    const vp = {
-      x: this.sg.cameraPosition[0],
-      y: this.sg.cameraPosition[1],
-      zoom: this.sg.renderer.camera.position.length() / 500, // rough zoom proxy
-    };
+  private onCameraChange = (camera: { center: [number, number, number]; zoom: number }): void => {
+    const vp = { x: camera.center[0], y: camera.center[2], zoom: camera.zoom };
     $viewport.set(vp);
     const lens = $activeLens.get();
     const all = { ...$lensViewport.get(), [lens]: vp };
     $lensViewport.set(all);
-  }
+  };
 
   private layoutHandler = (layoutName: string) => {
     if (!this.sg) return;
@@ -237,13 +254,10 @@ export class SpaceGraphViewport extends BaseComponent {
   private zoomOut = () => this.zoomBy(1.3);
 
   private zoomBy = (factor: number) => {
-    if (!this.sg) return;
-    const [px, py, pz] = this.sg.cameraPosition;
-    const [tx, ty, tz] = this.sg.cameraTarget;
-    this.sg.setCamera(
-      [tx + (px - tx) * factor, ty + (py - ty) * factor, tz + (pz - tz) * factor],
-      [tx, ty, tz]
-    );
+    const controls = this.sg?.cameraControls;
+    if (!controls?.spherical) return;
+    controls.spherical.radius = Math.max(50, controls.spherical.radius * factor);
+    controls.update?.();
   };
 
   /**
@@ -251,250 +265,71 @@ export class SpaceGraphViewport extends BaseComponent {
    * Creates nodes for premises and conclusions, edges for inference rules,
    * and animates the camera flying through the proof path.
    */
-  private traceDerivation = async (payload: {
-    steps: ReadonlyArray<{
-      ruleId: string;
-      premises: readonly string[];
-      conclusion: string;
-      truth: { frequency: number; confidence: number };
-      truthFn?: string;
-      substitution?: Record<string, string>;
-      evidenceLineage: readonly string[];
-      independence: 'independent' | 'dependent';
-    }>;
-    goalTerm: string;
-    finalTruth: { frequency: number; confidence: number };
-  }): Promise<void> => {
+  private traceDerivation = async (payload: TracePayload): Promise<void> => {
     if (!this.sg) return;
 
-    // Clear existing trace nodes/edges (keep existing graph)
-    const tracePrefix = 'trace:';
-    this.sg.forNodes((node: any) => {
-      if (node.id.startsWith(tracePrefix)) {
-        this.sg?.removeNode(node.id);
-      }
-    });
+    const graph = buildTraceGraph(payload, this.traceGeneration++);
 
-    // Build derivation DAG: nodes = terms, edges = inference steps
-    const nodePositions = new Map<string, [number, number, number]>();
-    let stepIndex = 0;
-
-    // Layout: arrange steps in a horizontal flow with premises above, conclusions below
-    const stepSpacing = 300;
-    const premiseSpacing = 150;
-    const baseY = 0;
-    const premiseY = 200;
-    const conclusionY = -200;
-
-    for (const step of payload.steps) {
-      const stepX = stepIndex * stepSpacing;
-      const stepId = `trace:step:${stepIndex}`;
-
-      // Create premise nodes
-      for (let i = 0; i < step.premises.length; i++) {
-        const premise = step.premises[i];
-        const premiseId = `trace:term:${premise}`;
-        if (!this.sg?.getNode(premiseId)) {
-          const premX = stepX + (i - (step.premises.length - 1) / 2) * premiseSpacing;
-          this.sg?.addNode({
-            id: premiseId,
-            type: 'ShapeNode',
-            label: premise,
-            position: [premX, premiseY, 0],
-            data: {
-              term: premise,
-              isTracePremise: true,
-              stepIndex,
-              size: 30,
-              color: 0x4488ff,
-            },
-          });
-          nodePositions.set(premise, [premX, premiseY, 0]);
-        }
-      }
-
-      // Create conclusion node
-      const conclusionId = `trace:term:${step.conclusion}`;
-      if (!this.sg?.getNode(conclusionId)) {
-        this.sg?.addNode({
-          id: conclusionId,
-          type: 'ShapeNode',
-          label: step.conclusion,
-          position: [stepX, conclusionY, 0],
-          data: {
-            term: step.conclusion,
-            isTraceConclusion: true,
-            stepIndex,
-            truth: step.truth,
-            rule: step.ruleId,
-            size: 40,
-            color: 0x00cc88,
-          },
-        });
-        nodePositions.set(step.conclusion, [stepX, conclusionY, 0]);
-      }
-
-      // Create rule node (the inference step)
-      const ruleId = `trace:rule:${stepIndex}`;
-      this.sg?.addNode({
-        id: ruleId,
-        type: 'ShapeNode',
-        label: step.ruleId,
-        position: [stepX, baseY, 0],
-        data: {
-          rule: step.ruleId,
-          isTraceRule: true,
-          stepIndex,
-          truthFn: step.truthFn,
-          truth: step.truth,
-          size: 25,
-          color: 0xffaa00,
-        },
-      });
-      nodePositions.set(stepId, [stepX, baseY, 0]);
-
-      // Add edges: premises -> rule -> conclusion
-      for (const premise of step.premises) {
-        const premiseId = `trace:term:${premise}`;
-        this.sg?.addEdge({
-          id: `trace:edge:${premiseId}->${ruleId}`,
-          source: premiseId,
-          target: ruleId,
-          type: 'CurvedEdge',
-          data: {
-            isTraceEdge: true,
-            stepIndex,
-            direction: 'premise-to-rule',
-            color: 0x8888ff,
-          },
-        });
-      }
-
-      this.sg?.addEdge({
-        id: `trace:edge:${ruleId}->${conclusionId}`,
-        source: ruleId,
-        target: conclusionId,
-        type: 'CurvedEdge',
-        data: {
-          isTraceEdge: true,
-          stepIndex,
-          direction: 'rule-to-conclusion',
-          color: 0x00ff88,
-        },
-      });
-
-      stepIndex++;
+    // Fade and push back earlier traces so two proofs compare side by side.
+    this.traceOverlays = this.traceOverlays.map((overlay, index) =>
+      this.updateTraceOverlay(dimTraceGraph(overlay, index + 1))
+    );
+    while (this.traceOverlays.length >= MAX_TRACE_OVERLAYS) {
+      this.removeTraceOverlay(this.traceOverlays.shift()!);
     }
 
-    // Add goal node at the beginning
-    const goalId = `trace:goal`;
-    if (!this.sg?.getNode(goalId)) {
-      this.sg?.addNode({
-        id: goalId,
-        type: 'ShapeNode',
-        label: `? ${payload.goalTerm}`,
-        position: [-stepSpacing, baseY, 0],
-        data: {
-          term: payload.goalTerm,
-          isTraceGoal: true,
-          size: 35,
-          color: 0xff4444,
-        },
-      });
-      nodePositions.set(goalId, [-stepSpacing, baseY, 0]);
-    }
-
-    // Add final answer node at the end
-    const finalStep = payload.steps[payload.steps.length - 1];
-    if (finalStep) {
-      const answerId = `trace:answer`;
-      this.sg?.addNode({
-        id: answerId,
-        type: 'ShapeNode',
-        label: `✓ ${finalStep.conclusion} [f=${payload.finalTruth.frequency.toFixed(2)} c=${payload.finalTruth.confidence.toFixed(2)}]`,
-        position: [stepIndex * stepSpacing, baseY, 0],
-        data: {
-          term: finalStep.conclusion,
-          isTraceAnswer: true,
-          truth: payload.finalTruth,
-          size: 45,
-          color: 0x00ff88,
-        },
-      });
-      nodePositions.set(answerId, [stepIndex * stepSpacing, baseY, 0]);
-
-      // Connect final rule to answer
-      const lastRuleId = `trace:rule:${payload.steps.length - 1}`;
-      this.sg?.addEdge({
-        id: `trace:edge:${lastRuleId}->${answerId}`,
-        source: lastRuleId,
-        target: answerId,
-        type: 'CurvedEdge',
-        data: {
-          isTraceEdge: true,
-          stepIndex: payload.steps.length - 1,
-          direction: 'rule-to-answer',
-          color: 0x00ff88,
-        },
-      });
-    }
-
-    // Animate camera flying through the proof path
-    await this.animateTracePath(nodePositions, payload.steps.length);
+    this.traceOverlays.push(graph);
+    this.applyTraceOverlay(graph);
+    await this.animateTracePath(graph);
   };
-
-  private animateTracePath = async (
-    nodePositions: Map<string, [number, number, number]>,
-    stepCount: number
-  ): Promise<void> => {
-    if (!this.sg) return;
-
-    const pathNodes: string[] = [];
-    const tracePrefix = 'trace:';
-
-    // Build the path: goal -> step0(rule) -> step0(conclusion) -> step1(rule) -> step1(conclusion) -> ... -> answer
-    const goalId = 'trace:goal';
-    if (nodePositions.has(goalId)) pathNodes.push(goalId);
-
-    for (let i = 0; i < stepCount; i++) {
-      const ruleId = `trace:rule:${i}`;
-      if (nodePositions.has(ruleId)) pathNodes.push(ruleId);
-
-      const step = Array.from(nodePositions.entries()).find(([k]) => k.startsWith('trace:step:') && k.endsWith(`:${i}`));
-      // Find conclusion for this step
-      const conclusionId = `trace:conclusion:${i}`; // We don't have this exact key, need to find by stepIndex
+  private updateTraceOverlay = (graph: TraceGraph): TraceGraph => {
+    if (!this.sg) return graph;
+    for (const node of graph.nodes) {
+      this.sg.update({ nodes: [{ id: node.id, position: node.position, data: node.data }] });
     }
-
-    // Simpler: just focus each node in sequence
-    const focusOrder = [
-      'trace:goal',
-      ...Array.from({ length: stepCount }, (_, i) => [
-        `trace:rule:${i}`,
-        `trace:conclusion:${i}`,
-      ]).flat(),
-      'trace:answer',
-    ].filter((id) => nodePositions.has(id));
-
-    // Animate camera through each node
-    for (const nodeId of focusOrder) {
-      const pos = nodePositions.get(nodeId);
-      if (!pos || !this.sg) continue;
-
-      const [x, y, z] = pos;
-      // Fly to node with smooth animation
+    for (const edge of graph.edges) {
+      this.sg.update({ edges: [{ id: edge.id, data: edge.data }] });
+    }
+    return graph;
+  };
+  private applyTraceOverlay = (graph: TraceGraph): void => {
+    if (!this.sg) return;
+    for (const node of graph.nodes) {
+      if (!this.sg.getNode(node.id)) this.sg.addNode(node);
+    }
+    for (const edge of graph.edges) {
+      if (!this.sg.getEdge(edge.id)) this.sg.addEdge(edge);
+    }
+  };
+  private removeTraceOverlay = (graph: TraceGraph): void => {
+    if (!this.sg) return;
+    for (const edge of graph.edges) this.sg.removeEdge(edge.id);
+    for (const node of graph.nodes) this.sg.removeNode(node.id);
+  };
+  private reapplyTraceOverlays = (): void => {
+    for (const overlay of this.traceOverlays) {
+      this.applyTraceOverlay(overlay);
+      this.updateTraceOverlay(overlay);
+    }
+  };
+  private animateTracePath = async (graph: TraceGraph): Promise<void> => {
+    if (!this.sg) return;
+    const positions = new Map(graph.nodes.map((node) => [node.id, node.position]));
+    // Let the renderer commit the new nodes before the camera starts moving.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    for (const nodeId of graph.path) {
+      const position = positions.get(nodeId);
+      if (!position || !this.sg) continue;
+      const [x, y, z] = position;
       this.sg.setCamera([x, y + 300, z + 300], [x, y, z]);
-      // Wait for animation
       await new Promise((resolve) => setTimeout(resolve, 800));
     }
-
-    // Final fit view to show entire trace
     this.sg.fitView(undefined, 0.5);
   };
-
   private searchGraph = (query: string) => {
     if (!this.sg || !query.trim()) return;
     const needle = query.toLowerCase();
-    const match = this.sg.nodes.find((n) => {
+    const match = [...this.sg.graph.nodes.values()].find((n) => {
       const d: Record<string, unknown> = n.data ?? {};
       return String(d.term ?? d.label ?? n.id)
         .toLowerCase()
@@ -525,7 +360,7 @@ export class SpaceGraphViewport extends BaseComponent {
     if (!this.sg) return;
     const filter = $graphFilter.get();
     const capFilter = $capabilityFilter.get();
-    this.sg.forNodes((node: any) => {
+    for (const node of this.sg.graph.nodes.values()) {
       if (filter === 'contradiction') {
         node.object.visible = !!node.data?.isContradiction;
       } else if (capFilter !== 'all') {
@@ -534,7 +369,7 @@ export class SpaceGraphViewport extends BaseComponent {
       } else {
         node.object.visible = true;
       }
-    });
+    }
   }
 
   private restoreViewport(vp: { x: number; y: number; zoom: number }) {
@@ -565,11 +400,12 @@ export class SpaceGraphViewport extends BaseComponent {
     const graphFilter = $graphFilter.get();
 
     // Diff and apply
-    const currentNodeIds = new Set(this.sg.nodes.map((n) => n.id));
+    const currentNodeIds = new Set(this.sg.graph.nodes.keys());
     const targetNodeIds = new Set(nodes.keys());
 
-    // Remove nodes no longer present
+    // Remove nodes no longer present — derivation traces are overlays, not store data.
     for (const id of currentNodeIds) {
+      if (id.startsWith('trace:')) continue;
       if (!targetNodeIds.has(id)) {
         this.sg.removeNode(id);
       }
@@ -619,6 +455,7 @@ export class SpaceGraphViewport extends BaseComponent {
     const targetEdgeKeys = new Set(edges.keys());
 
     for (const key of currentEdgeKeys) {
+      if (key.startsWith('trace:')) continue;
       if (!targetEdgeKeys.has(key)) {
         // Need to find edge by source/target
         const [source, target] = key.split('->');
@@ -657,11 +494,13 @@ export class SpaceGraphViewport extends BaseComponent {
         duration: isFirstLayout ? 0 : 1.0,
       });
     }
+    // Layout moves every node; restore the trace overlay positions afterwards.
+    this.reapplyTraceOverlays();
     this.prevNodeCount = currentNodeCount;
 
     // Update multi-select styles
     const selectedIds = $selectedNodeIds.get();
-    this.sg.deselectAll();
+    this.sg.selection.clear();
     for (const id of selectedIds) {
       this.sg.select(id);
     }

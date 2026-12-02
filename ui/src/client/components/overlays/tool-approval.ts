@@ -4,7 +4,7 @@
  */
 
 import { css, html, type TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { mountTestApi } from '../../core/store';
 import {

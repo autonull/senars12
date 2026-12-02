@@ -5,7 +5,7 @@
  * pages. Demonstrates the Notebook renderer as a standalone app.
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import {
   $collapsedBlocks,
   $workspaceGraph,

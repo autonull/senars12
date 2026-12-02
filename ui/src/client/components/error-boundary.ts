@@ -4,7 +4,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/index';
 import { UiError, createError, type RecoveryAction } from '../core/error-taxonomy';
 import { eventBus, type UiSignals } from '../core/events';

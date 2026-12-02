@@ -7,7 +7,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { $selectedEdgeId, $selectedNodeId } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';

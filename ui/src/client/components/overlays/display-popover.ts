@@ -6,7 +6,7 @@
  */
 
 import { css, html, type TemplateResult } from 'lit';
-import { state } from 'lit/decorators';
+import { state } from 'lit/decorators.js';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { eventBus } from '../../core/events';
 import { $activeLens, $activeRenderer, $lensLayout } from '../../core/store';

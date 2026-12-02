@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { $activeLens, BaseComponent, eventBus } from '../core/index';
 import { LENS_CATALOG, type LensEntry } from '../utils/lens-catalog';
 import { theme } from '../utils/theme';

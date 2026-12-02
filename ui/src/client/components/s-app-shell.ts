@@ -6,7 +6,7 @@
  */
 
 import { css, html, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { connect, disconnect, mountWorkspaceProjection } from '../kernel/index';
 import { BaseComponent } from '../core/base-component';
 import { appFor, type AppDescriptor, type ConnectionConfig, APP_SHELL_TAG } from '../framework/app';

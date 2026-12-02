@@ -11,7 +11,7 @@
  */
 
 import { css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { $workspaceGraph } from '../core/store';
 import { blockBodyStyles, renderBlockBody } from '../utils/render-block';

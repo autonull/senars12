@@ -8,6 +8,7 @@
  * JSON, sequence numbers and timestamps reproducible (Phase 1). Set
  * `SENARS_SEED=off` to fall back to ambient `crypto`/`Math.random`/`Date`.
  */
+import { spawn } from 'node:child_process';
 import { Agent, InMemoryEventLog } from '@senars/core';
 import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import { NAREngine } from '@senars/nar/engine/NAREngine';
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
   agent.registerEngine('nar', narEngine);
   await agent.start();
 
-  const port = process.argv[2] ? Number(process.argv[2]) : 0;
+  const port = Number(process.argv.slice(2).find((arg) => /^\d+$/.test(arg)) ?? 0);
   const server = await startAgentUI(agent, { port });
 
   // Seed the bootstrap scenario AFTER the server is up so the projection's
@@ -50,6 +51,9 @@ async function main(): Promise<void> {
 
   const addr = server.address();
   console.log(`AGENT_SERVER_READY port=${addr.port}`);
+  const studioUrl = `http://localhost:${addr.port}/apps/studio/?preset=chat-graph`;
+  console.log(`Studio (Chat ⇄ Graph): ${studioUrl}`);
+  if (process.argv.includes('--open')) openBrowser(studioUrl);
 
   process.on('SIGINT', async () => {
     await server.close();
@@ -61,6 +65,20 @@ async function main(): Promise<void> {
     await agent.stop();
     process.exit(0);
   });
+}
+
+function openBrowser(url: string): void {
+  const [command, args] =
+    process.platform === 'darwin'
+      ? ['open', [url]]
+      : process.platform === 'win32'
+        ? ['cmd', ['/c', 'start', '', url]]
+        : ['xdg-open', [url]];
+  try {
+    spawn(command, args, { stdio: 'ignore', detached: true }).unref();
+  } catch {
+    // Headless sessions have no browser; the printed URL is enough.
+  }
 }
 
 main().catch((err) => {

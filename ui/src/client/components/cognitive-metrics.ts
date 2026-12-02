@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { $cognitiveMetrics, BaseComponent, type CognitiveMetricsData, viewSource } from '../core/index';
 import type { TableDataset, ViewSpec } from '../core/view-spec';
 import { COGNITIVE_FIELDS, fieldKey, fieldMeta, formatField } from '../utils/field-catalog';

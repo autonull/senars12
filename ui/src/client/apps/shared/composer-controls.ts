@@ -8,7 +8,7 @@
  */
 
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { LAYOUT_IDS } from '../../framework/layout';
 import type { Cell, Composition, Globals, LayoutId } from '../../framework/composition';

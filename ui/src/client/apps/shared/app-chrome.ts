@@ -7,7 +7,7 @@
  */
 
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $connectionState } from '../../kernel/index';
 import { getCompositions, compositionFor, type Composition } from '../../framework/composition';

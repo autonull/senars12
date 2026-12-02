@@ -1593,6 +1593,7 @@
     "fuzz": "tsx --tsconfig tsconfig.root.json scripts/fuzz-narsese.ts",
     "fuzz:ci": "tsx --tsconfig tsconfig.root.json scripts/fuzz-narsese.ts 10000",
     "web": "pnpm --dir ui dev",
+    "demo": "NODE_NO_WARNINGS=1 tsx --tsconfig tsconfig.root.json ui/scripts/agent-server.ts 3456 --open",
     "ui:gate": "pnpm --dir ui typecheck && pnpm --dir ui test:unit && pnpm --dir ui test:e2e:golden",
     "ui:gallery": "pnpm --dir ui ui:gallery",
     "ui:golden": "pnpm --dir ui test:e2e:golden",

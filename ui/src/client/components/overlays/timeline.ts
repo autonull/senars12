@@ -7,7 +7,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { Capability } from '../../core/capabilities';
 import { defineSurface, SurfaceComponent } from '../../core/surface';

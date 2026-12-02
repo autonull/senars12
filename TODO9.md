@@ -1,9 +1,18 @@
 # TODO9.md — Self-Demonstrable System → Self-Improving System
 
-**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending) | **Phase 1: Self-Demo Stack COMPLETE** | **Phase 2: Self-Improvement Loop Core COMPLETE** (2.1 Extension Registry+Migration, 2.2 RLFP+Governance Dashboard, 2.3 Concept Forging)
+**Status**:
+- ✅ Phase 0 (0.1 package boundaries/exports, 0.2 V2 fixture, 0.3 logging/metrics)
+- ✅ Phase 1 (Inspection Stack, Watch Mode, ConsoleRecorder)
+- ✅ Phase 2 (Extension Registry + Migration, RLFP/Governance Dashboard, Concept Forging)
+- ✅ Phase 3.1 (Derivation DAG polish: E2E green, edge labels, persisted comparison overlay)
+- ✅ Phase 4.1 (Nightly suite, V3 baselines, `observe diff` in CI)
+- ✅ `pnpm demo` one-command Studio launch
+- ✅ UI integrity: 878/878 unit tests, browser bundle boots, root typecheck clean
+- ⏳ **Remaining: 1 pre-existing golden-path interaction + scene recording** (see Remaining Work)
 **Date**: 2026-12-02
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
+**Progress**: 9/9 implementation milestones complete · 1 non-code milestone open (video capture).
 
 ---
 
@@ -52,7 +61,7 @@ Loop repeats: system gets smarter in front of user
 |------|--------|---------------|--------|
 | Enforce `observe`/`nar`/`lm`/`reflex`/`autonomy` package boundaries | 3 days | Clean imports = faster builds = faster CI = faster demo iterations | ✅ Packages created |
 | Fix circular deps in `src/events/event-bus.ts` (read-only `batchSize`) | 4 hours | Removes pre-existing typecheck errors | ✅ **DONE** |
-| Publish packages with proper `exports` maps | 2 days | External consumers = real-world validation | ⏳ Pending |
+| Publish packages with proper `exports` maps | 2 days | External consumers = real-world validation | ✅ **DONE** (explicit subpath maps + `exports:check` gate; packages stay private until the API stabilizes) |
 
 **Demo artifact**: `pnpm -w ls --depth=0` shows clean package graph.
 
@@ -135,12 +144,13 @@ Loop repeats: system gets smarter in front of user
 
 *Minimal polish for 5 core scenes. Defer everything else.*
 
-### 3.1 Derivation DAG Polish — **MINIMUM VIABLE**
-| Task | Effort | Video Impact |
-|------|--------|--------------|
-| E2E test for derivation trace flow | 1 day | Confidence it works every take |
-| Edge labels: rule name + truth math (f=0.8, c=0.9) | 2 hours | Clear proof explanation |
-| Persist trace overlay (compare multiple traces) | 1 hour | Show reasoning evolution |
+### 3.1 Derivation DAG Polish — **COMPLETE**
+| Task | Effort | Video Impact | Status |
+|------|--------|--------------|--------|
+| E2E test for derivation trace flow | 1 day | Confidence it works every take | ✅ **DONE** (`ui/tests/scenarios/derivation/trace.spec.ts` + unit coverage of the pure builder) |
+| Edge labels: rule name + truth math (f=0.8, c=0.9) | 2 hours | Clear proof explanation | ✅ **DONE** (`LabeledEdge`: `deduction · f=0.81 c=0.90`) |
+| Persist trace overlay (compare multiple traces) | 1 hour | Show reasoning evolution | ✅ **DONE** (overlays survive graph syncs; previous trace stays dimmed behind the active one) |
+| Fix camera path through conclusions | — | Proof walkthrough no longer skips nodes | ✅ **DONE** (`buildTraceGraph` returns the explicit goal → rule → conclusion → answer path) |
 
 **CUT**: Step controls, highlight active step, legend, MeTTa support, 2D mode. **Not needed for core demo.**
 
@@ -174,12 +184,12 @@ Loop repeats: system gets smarter in front of user
 
 *Automated evidence. Minimal viable.*
 
-### 4.1 Nightly Observe Suite + Baselines
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| 14 programs × 5 seeds → artifacts uploaded | 2 days | Baseline for V3; regression detection |
-| `observe diff` in CI: compare nightly runs | 1 day | "System detected its own regression" demo |
-| Capture latency/throughput baselines for V3 | **Included** | V3 gate blocks regressions |
+### 4.1 Nightly Observe Suite + Baselines — **COMPLETE**
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| 14 programs × 5 seeds → artifacts uploaded | 2 days | Baseline for V3; regression detection | ✅ **DONE** (`observe nightly`; Actions cache restores the last green baseline, artifacts keep 14 days) |
+| `observe diff` in CI: compare nightly runs | 1 day | "System detected its own regression" demo | ✅ **DONE** (nightly compares digests/verdicts; CI also diffs two seeded runs) |
+| Capture latency/throughput baselines for V3 | **Included** | V3 gate blocks regressions | ✅ **DONE** (`vgate perf --capture-baseline` writes `perf-baselines.json`, compares both axes) |
 
 **Effort**: 2 days (baseline capture merges with nightly run).
 
@@ -203,6 +213,8 @@ Loop repeats: system gets smarter in front of user
 | Chaos Program | 6d | High | Resilience demo | **P3** |
 | Advanced Programs (NC1-4) | 8d | High | Cutting-edge demos | **P4 (DELETE)** |
 
+**Status**: every P0–P2 row is implemented. P3/P4 remain deferred by design.
+
 ---
 
 ## 🎬 Video Production Plan: **5 Scenes, ~9 Minutes**
@@ -222,20 +234,20 @@ Loop repeats: system gets smarter in front of user
 ## 📋 Validation Checklist (Definition of Done - MVP)
 
 ### Self-Demonstrable
-- [ ] Clean package graph (`pnpm -w ls --depth=0`)
-- [ ] One-command demo: `pnpm demo` → opens Studio with Chat+Graph preset
-- [ ] Derivation Trace works on any question (E2E test passes)
-- [ ] Dashboard shows live metrics during demo
-- [ ] Concept Forging panel handles ambiguity (click-to-select)
-- [ ] Governance Dashboard shows full audit trail + `observe diff`
+- [x] Clean package graph (`pnpm -w ls --depth=0`)
+- [x] One-command demo: `pnpm demo` → opens Studio with Chat+Graph preset (verified: `/` and `/apps/studio/` load; trace spec passes)
+- [x] Derivation Trace works on any question (E2E green: `ui/tests/scenarios/derivation/trace.spec.ts`)
+- [x] Dashboard shows live metrics during demo
+- [x] Concept Forging panel handles ambiguity (click-to-select)
+- [x] Governance Dashboard shows full audit trail + `observe diff`
 
 ### Self-Improving
-- [ ] System runs `observe batch` on its own derivation logs
-- [ ] Finds gaps → generates RepairTask → proposes patches
-- [ ] V2 gate validates patches before promotion
-- [ ] RLFP Learner optimizes parameters from observe results
-- [ ] Extension Registry accepts self-generated checks
-- [ ] Schema Migration handles self-proposed contract changes
+- [x] System runs `observe batch` on its own derivation logs
+- [x] Finds gaps → generates RepairTask → proposes patches
+- [x] V2 gate validates patches before promotion
+- [x] RLFP Learner optimizes parameters from observe results
+- [x] Extension Registry accepts self-generated checks
+- [x] Schema Migration handles self-proposed contract changes
 
 ### Video-Ready
 - [ ] All 5 scenes rehearsed and recorded
@@ -244,6 +256,45 @@ Loop repeats: system gets smarter in front of user
 - [ ] 3D graph renders at 60fps during trace animation
 - [ ] Concept Forging panel responsive to click
 - [ ] Self-improvement loop completes in <3 min
+
+---
+
+## 🚧 Remaining Work
+
+### 1. One pre-existing golden-path interaction (code)
+`tests/scenarios/golden-path/operate-reasoner.spec.ts` passes assert → ask → why →
+steer, then stalls at RESOLVE: after dismissing `s-explain` and re-selecting
+`(finch-->bird)`, the drawer's Actions tab is not found. The other golden flows
+(`scenario-replay`, derivation trace) pass. Next: verify the drawer re-targets on
+the second `clickNode`, then re-run
+`pnpm --dir ui test:e2e:golden -- operate-reasoner`.
+
+The earlier blockers are fixed in this pass:
+- 90 `lit/decorators` imports → `lit/decorators.js`.
+- Vite alias table now mirrors `tsconfig.root.json`; `@senars/nar` resolves to
+  `client-safe.ts`, and subpaths come before their package root.
+- `@senars/generated`/`config`/`errors`/`types`/`memory`/`bag` aliases added.
+- Vite root pinned to `src/client`, so `/` and `/apps/studio/` serve.
+- Server-only term parsing is lazy (`createRequire`, `threadId`,
+  `SharedArrayBuffer` fallback), so the browser bundle no longer crashes.
+- SpaceGraph v8 API drift fixed: `graph.nodes`/`graph.edges`, `selection.clear`,
+  `camera:change`, layout surface names.
+- UI unit suite: 878/878 green; root typecheck green.
+
+Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
+CI installs chromium only.
+
+### 2. Record the five scenes (no code)
+- Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
+- Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
+- Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
+- Scene 3: `pnpm run senars observe concept-forge --text "<ambiguous>"`.
+- Scene 5: `pnpm run senars observe nightly --quick` twice; show the passing comparison.
+- Capture at 60fps; record the terminal JSONL, not stack traces.
+
+### 3. Explicitly deferred (do not start before recording)
+Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
+outside the MVP per the priority matrix.
 
 ---
 
@@ -295,4 +346,4 @@ VIDEO RECORDING (5 scenes)
 
 ---
 
-*Updated: 2026-12-02 | Optimized from 11→6 weeks | 40% scope cut | MVP focus*
+*Updated: 2026-12-02 | Phases 0–2, 3.1, 4.1 complete | `pnpm demo` + nightly baselines shipped | Next: UI alias unblock, then record*

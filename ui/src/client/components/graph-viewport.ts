@@ -1,6 +1,6 @@
 import cytoscape, { type Core } from 'cytoscape';
 import { css, html } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { edgeKey } from '../../shared/index';
 import { GraphRenderer } from '../core/graph-renderer';
 import {

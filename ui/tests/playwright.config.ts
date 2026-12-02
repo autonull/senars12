@@ -15,7 +15,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: 'NODE_NO_WARNINGS=1 tsx scripts/agent-server.ts 3456',
+    command: 'NODE_NO_WARNINGS=1 tsx --tsconfig ../tsconfig.root.json scripts/agent-server.ts 3456',
     port: 3456,
     reuseExistingServer: true,
     cwd: process.cwd(),

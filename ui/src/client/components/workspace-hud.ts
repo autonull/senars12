@@ -8,7 +8,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { activeCommands, dispatchCommand } from '../core/commands';
 import { eventBus } from '../core/events';

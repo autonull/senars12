@@ -6,7 +6,7 @@
  */
 
 import type { TemplateResult } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 
 import type { Contribution, TaggedContribution } from './contribution';
 import { createRegistry, type Registry } from './registry';

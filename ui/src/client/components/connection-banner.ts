@@ -1,5 +1,5 @@
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { $connectionState, BaseComponent } from '../core/index';
 import { $reconnectAttempt } from '../core/ws-client';
 import './primitives/banner';

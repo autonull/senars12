@@ -1,7 +1,7 @@
 import type { GraphNodeData } from '@senars/core';
 import { debounce } from '@senars/util';
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { EDGE_TYPES } from '../../shared/constants';
 import { artifactViewSpec } from '../core/artifacts';
 import { dispatchCommand } from '../core/commands';

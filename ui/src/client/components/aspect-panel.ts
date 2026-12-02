@@ -6,7 +6,7 @@
  */
 
 import { css, html, nothing, TemplateResult } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { $workspaceGraph, BaseComponent } from '../core/index';
 import { type FocusRef, type Aspect, ASPECTS, DEFAULT_ASPECT, focus, ASPECT_LABELS, ASPECT_ICONS } from '../framework/coordinates';
 import { resolveFocus, type FocusResolution } from '../framework/resolver';

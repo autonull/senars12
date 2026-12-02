@@ -21,6 +21,7 @@ import { replCommand } from './repl.js';
 import { vgateCommand } from './vgate.js';
 import { metricsCommand } from './metrics.js';
 import { conceptForgeCommand } from './concept-forge.js';
+import { nightlyCommand } from './nightly.js';
 
 export interface CommandHandler {
   execute: (flags: Flags, options: { deps: any }) => Promise<number>;
@@ -56,6 +57,7 @@ registerCommand(replCommand);
 registerCommand(vgateCommand);
 registerCommand(metricsCommand);
 registerCommand(conceptForgeCommand);
+registerCommand(nightlyCommand);
 
 export function getCommands(): Map<string, CommandHandler> {
   return commands;

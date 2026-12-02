@@ -12,7 +12,7 @@
  */
 
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { $activeLens, $activeRenderer, $graphFit, $graphLayer, setActiveRenderer } from '../../kernel/index';
 import { BaseComponent } from '../../core/base-component';
 import { compositionFor, getCompositions, registerComposition, type Composition } from '../../framework/composition';

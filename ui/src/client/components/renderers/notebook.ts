@@ -12,7 +12,7 @@
 
 import type { TemplateResult } from 'lit';
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { collectSources } from '../../core/citations';
 import { eventBus } from '../../core/events';

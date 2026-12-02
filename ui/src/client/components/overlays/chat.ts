@@ -4,7 +4,7 @@
  */
 
 import { css, html, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators';
+import { customElement, property, state } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { $chatMessages, $streamingDelta, BaseComponent, send } from '../../core/index';
 import { $cognitiveEvents } from '../../core/index';

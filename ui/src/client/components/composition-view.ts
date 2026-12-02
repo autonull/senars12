@@ -9,7 +9,7 @@
  */
 
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { customElement, property } from 'lit/decorators';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { areaName, cellAreaNames, layoutOf } from '../framework/layout';
 import { surfaceFor, surfaceTag } from '../framework/surface';

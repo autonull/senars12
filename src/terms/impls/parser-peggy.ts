@@ -1,7 +1,8 @@
 // senars Peggy parser wrapper
 // This replaces the hand-written recursive descent parser
 
-import { createRequire } from 'node:module';
+import * as nodeModule from 'node:module';
+import { SenarsError } from '@senars/errors';
 import {
   TASK_PUNCTUATION as PUNCTUATION_BY_TASK_TYPE,
   type TaskPunctuation,
@@ -11,22 +12,26 @@ import {
 } from '@senars/schemas/task';
 import { type BeliefTruth, stripTruthSuffix } from '@senars/types/truth';
 import { errMsg } from '@senars/util/error';
-import { SenarsError } from '@senars/errors';
+import { createLogger } from '../../util/logger';
 import type { Term } from '../types';
 import { TermFactory } from './factory';
 import { Truth } from './Truth';
-import { createLogger } from '../../util/logger';
 
 const logger = createLogger({ scope: 'terms:impls:parser-peggy' });
 
-const require = createRequire(import.meta.url);
-const peggyModule: {
-  parse: (input: string, options?: unknown) => unknown;
-} = require('../peggy-generated.cjs');
-const peggyParse = peggyModule.parse;
+let peggyParse: (input: string, options?: unknown) => unknown;
+/** Load the generated parser on first use: the browser bundle must not evaluate it. */
+function parseWithPeggy(input: string, options?: unknown): unknown {
+  if (!peggyParse) {
+    const require = nodeModule.createRequire(import.meta.url);
+    peggyParse = (require('../peggy-generated.cjs') as { parse: typeof peggyParse }).parse;
+  }
+  return peggyParse(input, options);
+}
 
 const log = {
-  error: (msg: string, err: Error) => logger.error(`[narsese] ${msg}`, err instanceof Error ? err : undefined),
+  error: (msg: string, err: Error) =>
+    logger.error(`[narsese] ${msg}`, err instanceof Error ? err : undefined),
 };
 
 export interface ParserResult {
@@ -83,7 +88,7 @@ export class TermParser {
     const validInput = this._validateInput(input);
 
     try {
-      const result: unknown = peggyParse(validInput, { termFactory: this.termFactory });
+      const result: unknown = parseWithPeggy(validInput, { termFactory: this.termFactory });
 
       if ((result as any).term) {
         let term = (result as any).term as Term;
@@ -116,7 +121,9 @@ export class TermParser {
           const result = this.parseWithTruth(stmt);
           return { term: result.term, truth: result.truth };
         } catch (error) {
-          throw new SenarsError(`Failed to parse "${stmt}": ${errMsg(error)}`, 'PARSE_ERROR', { statement: stmt });
+          throw new SenarsError(`Failed to parse "${stmt}": ${errMsg(error)}`, 'PARSE_ERROR', {
+            statement: stmt,
+          });
         }
       });
   }
@@ -139,7 +146,7 @@ export class TermParser {
     if (!trimmed) return null;
 
     try {
-      const result: unknown = peggyParse(trimmed, { termFactory: this.termFactory });
+      const result: unknown = parseWithPeggy(trimmed, { termFactory: this.termFactory });
       const r = result as {
         term?: Term;
         punctuation?: string;

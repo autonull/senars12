@@ -8,7 +8,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { Announcer } from '../../core/announcer';
 import { eventBus } from '../../core/events';
 import { $lmProvider, providerLabel, providerUsable } from '../../core/lm-provider';

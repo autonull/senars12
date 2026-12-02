@@ -10,7 +10,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement, state } from 'lit/decorators';
+import { customElement, state } from 'lit/decorators.js';
 import { artifactViewSpec } from '../../core/artifacts';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { dispatchCommand } from '../../core/commands';

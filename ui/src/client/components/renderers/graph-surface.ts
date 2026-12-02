@@ -10,7 +10,7 @@
  */
 
 import { css, html } from 'lit';
-import { customElement } from 'lit/decorators';
+import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { $graphShape, $viewportMode } from '../../core/store';
 import { GRAPH_VIEW_SPEC } from '../views/graph-view-spec';

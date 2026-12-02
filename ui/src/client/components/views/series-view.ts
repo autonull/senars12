@@ -1,5 +1,5 @@
 import { css, html, svg } from 'lit';
-import { customElement, property } from 'lit/decorators';
+import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { registerViewAdapter } from '../../core/view-adapter';
 import type { Budget, SeriesDataset, SeriesDatum, ViewSelection } from '../../core/view-spec';

@@ -142,6 +142,7 @@ async function createDevClient(): Promise<
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       configFile: resolve(__dirname, '../../vite.config.ts'),
+      root: resolve(__dirname, '../client'),
       appType: 'mpa',
       optimizeDeps: { noDiscovery: true },
       server: {

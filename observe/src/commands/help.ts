@@ -24,6 +24,8 @@ OPTIONS:
   --format            Export format: gif|webm|cast|report (for export)
   --output            Output path (for export)
   --speed             Replay speed: 1x|2x|4x (for replay)
+  --seeds             Seeds per program (for nightly, default: 5)
+  --update-baseline   Replace the saved nightly baseline (for nightly)
 
 EXAMPLES:
   senars observe list

@@ -2,6 +2,9 @@ name: Observe CI
 
 on:
   workflow_dispatch:
+  schedule:
+    # Nightly baseline capture and regression comparison (V3 input).
+    - cron: '0 4 * * *'
   push:
     paths:
       - 'observe/**'
@@ -56,7 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
 
-  # C2: Nightly observe - run full observation suite (scheduled)
+  # C2: Nightly observe - every program across seeds, compared to the last green baseline.
   nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
@@ -69,21 +72,46 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: npx playwright install chromium
-      # Run all observe programs
-      - name: Run observation suite
+      # The baseline rides in the Actions cache: restore the last green capture,
+      # run 14 programs × 5 seeds, and only save the new baseline on success.
+      - name: Restore nightly baseline
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/observe/nightly
+          key: observe-nightly-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            observe-nightly-${{ github.ref_name }}-
+      - name: Run observation suite (14 programs × 5 seeds)
+        run: pnpm run senars observe nightly --seeds 5
+      # V3: latency/throughput baselines captured from the same run.
+      - name: Capture performance baseline
+        if: success()
+        run: pnpm run senars observe vgate perf --capture-baseline
+      # Compare two seeded runs with `observe diff`: identical digests prove replay.
+      - name: Self-diff seeded runs
         run: |
-          # Run a subset of programs for CI speed
-          for program in contradictory_sensors temporal_reasoning resource_pressure belief_revision regression; do
-            echo "Running $program..."
-            pnpm run senars observe run --program "$program" --ci || exit 1
-          done
-      # Upload bundles as artifacts
-      - name: Upload bundles
+          run() { pnpm run senars observe run --program regression --seed 7 2>&1 | grep 'Run completed:' | awk '{print $3}'; }
+          A=$(run); B=$(run)
+          test -n "$A" && test -n "$B"
+          OUT=$(pnpm run senars observe diff "$A" "$B")
+          echo "$OUT"
+          echo "$OUT" | grep -q 'Event digest match: YES'
+      - name: Upload nightly evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: observe-bundles
-          path: .cache/observations/
-          retention-days: 7
+          name: observe-nightly
+          path: |
+            .cache/observe/nightly/
+            .cache/observe/baselines/
+            .cache/observations/
+          retention-days: 14
+      - name: Save nightly baseline
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/observe/nightly
+          key: observe-nightly-${{ github.ref_name }}-${{ github.run_id }}
 
   # C3: Repair simulation - verify repair promotion works
   repair-sim:
