@@ -24,5 +24,8 @@ export * from './ui-recorder.js';
 export * from './metrics.js';
 export * from './di-module.js';
 export * from './extension-points.js';
+export * from './extension-registry.js';
+export * from './migrations.js';
+export * from './concept-forge.js';
 export * from './bundle.js';
 export * from './bundle-verifier.js';

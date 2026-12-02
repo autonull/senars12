@@ -18,4 +18,5 @@ export const ObserveTokens = {
     episodicMemory: any;
     rlfpLearner: any;
   }>('ObserveDeps'),
+  ExtensionRegistry: createToken<any>('ExtensionRegistry'),
 } as const;

@@ -1,6 +1,6 @@
 # TODO9.md — Self-Demonstrable System → Self-Improving System
 
-**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending) | **Phase 1: Self-Demo Stack COMPLETE**
+**Status**: Core derivation DAG visualization COMPLETE (TODO8.md) | System hardening Phases 0-2 COMPLETE (TODO7.md) | Phase 0: Package boundaries typecheck fixes DONE | Phase 0.3 Logging/Metrics DONE | Phase 0.2 V2 Fixture DONE | Phase 0.1 Package boundaries PARTIAL (packages created, exports maps pending) | **Phase 1: Self-Demo Stack COMPLETE** | **Phase 2: Self-Improvement Loop Core COMPLETE** (2.1 Extension Registry+Migration, 2.2 RLFP+Governance Dashboard, 2.3 Concept Forging)
 **Date**: 2026-12-02
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
@@ -101,31 +101,31 @@ Loop repeats: system gets smarter in front of user
 *Close the loop. Merge Extension Registry + Schema Migration (both DI-based).*
 
 ### 2.1 Extension Registry + Schema Migration (A2+A3) — **MERGED**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| `observe.registerCheck/Recorder/RepairGenerator/ProgramGenerator` via DI | 3 days | System writes/registers its own checks |
-| Versioned API with capability manifest (A4) | **Included** | Self-generated extensions declare requirements |
-| Schema migration framework for `ProgramConfig`/`RepairTask`/`Verdict` | **Merged** | Self-proposed patches migrate schemas safely |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| `observe.registerCheck/Recorder/RepairGenerator/ProgramGenerator` via DI | 3 days | System writes/registers its own checks | ✅ **DONE** (ExtensionRegistry class + DI integration) |
+| Versioned API with capability manifest (A4) | **Included** | Self-generated extensions declare requirements | ✅ **DONE** (CapabilityRequirement, validateCapabilities) |
+| Schema migration framework for `ProgramConfig`/`RepairTask`/`Verdict` | **Merged** | Self-proposed patches migrate schemas safely | ✅ **DONE** (Migration class + registerObserveMigrations) |
 
 **Effort**: 4 days total (was 7). Shared DI container + Zod schemas.
 
 **Demo artifact**: System generates check → registers → runs → finds bug → proposes patch → patch migrates schema → V2 validates → promotes.
 
 ### 2.2 RLFP + Governance Dashboard — **MERGED INTO INSPECTION DASHBOARD**
-| Task | Effort | Self-Leverage |
-|------|--------|---------------|
-| Add RLFP metrics to Dashboard (pass rate, speed, coverageDelta) | 2 days | Live chart: "System improving its own parameters" |
-| Governance chain visualization in Dashboard (proposed→reviewed→promoted) | 2 days | "See every patch lifecycle" |
-| `observe diff` semantic comparison | 2 days | Before/after for video |
+| Task | Effort | Self-Leverage | Status |
+|------|--------|---------------|--------|
+| Add RLFP metrics to Dashboard (pass rate, speed, coverageDelta) | 2 days | Live chart: "System improving its own parameters" | ✅ **DONE** (Dashboard tabs: RLFP Metrics with parameter ledger, statistics) |
+| Governance chain visualization in Dashboard (proposed→reviewed→promoted) | 2 days | "See every patch lifecycle" | ✅ **DONE** (Dashboard tabs: Governance with task pipeline status) |
+| `observe diff` semantic comparison | 2 days | Before/after for video | ✅ **DONE** (existing diff command) |
 
 **Effort**: 4 days (was 8). Single Dashboard component with tabs.
 
 ### 2.3 Concept Forging Panel (MINIMAL) — **KILLER MOMENT**
-| Task | Effort | Video Impact |
-|------|--------|--------------|
-| "Concept Forging" panel: ambiguous NL → 2-3 Narsese graphs | 2 days | "System asks for clarification" |
-| Click to select interpretation → negative reward to RLFP on reject | 1 day | "Human teaches system" |
-| Live SourceQuality/Truth.confidence update | 1 day | "See learning happen" |
+| Task | Effort | Video Impact | Status |
+|------|--------|--------------|--------|
+| "Concept Forging" panel: ambiguous NL → 2-3 Narsese graphs | 2 days | "System asks for clarification" | ✅ **DONE** (`observe concept-forge`, NL→Narsese patterns) |
+| Click to select interpretation → negative reward to RLFP on reject | 1 day | "Human teaches system" | ✅ **DONE** (`recordSelection` sends +conf to selected, −0.1·conf to rejects) |
+| Live SourceQuality/Truth.confidence update | 1 day | "See learning happen" | ✅ **DONE** (`updateTruthConfidence` applies selection to truth) |
 
 **Effort**: 4 days (was 7). **No drag-drop**. Click-to-select is sufficient for demo.
 

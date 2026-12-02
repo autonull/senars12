@@ -3,12 +3,16 @@ import type { RepairTask, RepairContext, PatchProposal } from './schema.js';
 import type { ObserveProgram, ScenarioProfile } from './programs.js';
 import type { Manifest, Artifacts } from './schema.js';
 import type { Page } from 'playwright-core';
+import { ExtensionRegistry } from './extension-registry.js';
 
 /**
  * Extension Points for the Observe System
  *
  * Allows third-party code to register custom checks, recorders,
  * repair generators, and program generators without modifying core.
+ *
+ * Functions accept an optional ExtensionRegistry instance (from DI container).
+ * If not provided, falls back to module-level maps for backward compatibility.
  */
 
 // ============ CHECK EXTENSIONS ============
@@ -21,17 +25,31 @@ export interface CheckExtension {
 
 const checkExtensions = new Map<string, CheckExtension>();
 
-export function registerCheck(extension: CheckExtension): void {
-  const key = `${extension.kind}:${extension.expectationId}`;
-  checkExtensions.set(key, extension);
+function getCheckRegistry(registry?: ExtensionRegistry): { register: (ext: CheckExtension) => void; get: (kind: string, id: string) => CheckExtension | undefined; all: () => CheckExtension[] } {
+  if (registry) {
+    return {
+      register: (ext) => registry.registerCheck(ext),
+      get: (kind, id) => registry.getCheckExtension(kind, id),
+      all: () => registry.getAllCheckExtensions(),
+    };
+  }
+  return {
+    register: (ext) => { checkExtensions.set(`${ext.kind}:${ext.expectationId}`, ext); },
+    get: (kind, id) => checkExtensions.get(`${kind}:${id}`),
+    all: () => Array.from(checkExtensions.values()),
+  };
 }
 
-export function getCheckExtension(kind: CheckKind, expectationId: string): CheckExtension | undefined {
-  return checkExtensions.get(`${kind}:${expectationId}`);
+export function registerCheck(extension: CheckExtension, registry?: ExtensionRegistry): void {
+  getCheckRegistry(registry).register(extension);
 }
 
-export function getAllCheckExtensions(): CheckExtension[] {
-  return Array.from(checkExtensions.values());
+export function getCheckExtension(kind: CheckKind, expectationId: string, registry?: ExtensionRegistry): CheckExtension | undefined {
+  return getCheckRegistry(registry).get(kind, expectationId);
+}
+
+export function getAllCheckExtensions(registry?: ExtensionRegistry): CheckExtension[] {
+  return getCheckRegistry(registry).all();
 }
 
 // ============ RECORDER EXTENSIONS ============
@@ -45,16 +63,31 @@ export interface RecorderExtension {
 
 const recorderExtensions = new Map<string, RecorderExtension>();
 
-export function registerRecorder(extension: RecorderExtension): void {
-  recorderExtensions.set(extension.name, extension);
+function getRecorderRegistry(registry?: ExtensionRegistry): { register: (ext: RecorderExtension) => void; get: (name: string) => RecorderExtension | undefined; all: () => RecorderExtension[] } {
+  if (registry) {
+    return {
+      register: (ext) => registry.registerRecorder(ext),
+      get: (name) => registry.getRecorderExtension(name),
+      all: () => registry.getAllRecorderExtensions(),
+    };
+  }
+  return {
+    register: (ext) => { recorderExtensions.set(ext.name, ext); },
+    get: (name) => recorderExtensions.get(name),
+    all: () => Array.from(recorderExtensions.values()),
+  };
 }
 
-export function getRecorderExtension(name: string): RecorderExtension | undefined {
-  return recorderExtensions.get(name);
+export function registerRecorder(extension: RecorderExtension, registry?: ExtensionRegistry): void {
+  getRecorderRegistry(registry).register(extension);
 }
 
-export function getAllRecorderExtensions(): RecorderExtension[] {
-  return Array.from(recorderExtensions.values());
+export function getRecorderExtension(name: string, registry?: ExtensionRegistry): RecorderExtension | undefined {
+  return getRecorderRegistry(registry).get(name);
+}
+
+export function getAllRecorderExtensions(registry?: ExtensionRegistry): RecorderExtension[] {
+  return getRecorderRegistry(registry).all();
 }
 
 // ============ REPAIR GENERATOR EXTENSIONS ============
@@ -66,16 +99,31 @@ export interface RepairGenerator {
 
 const repairGenerators = new Map<string, RepairGenerator>();
 
-export function registerRepairGenerator(generator: RepairGenerator): void {
-  repairGenerators.set(generator.signature, generator);
+function getRepairRegistry(registry?: ExtensionRegistry): { register: (ext: RepairGenerator) => void; get: (sig: string) => RepairGenerator | undefined; all: () => RepairGenerator[] } {
+  if (registry) {
+    return {
+      register: (ext) => registry.registerRepairGenerator(ext),
+      get: (sig) => registry.getRepairGenerator(sig),
+      all: () => registry.getAllRepairGenerators(),
+    };
+  }
+  return {
+    register: (ext) => { repairGenerators.set(ext.signature, ext); },
+    get: (sig) => repairGenerators.get(sig),
+    all: () => Array.from(repairGenerators.values()),
+  };
 }
 
-export function getRepairGenerator(signature: string): RepairGenerator | undefined {
-  return repairGenerators.get(signature);
+export function registerRepairGenerator(generator: RepairGenerator, registry?: ExtensionRegistry): void {
+  getRepairRegistry(registry).register(generator);
 }
 
-export function getAllRepairGenerators(): RepairGenerator[] {
-  return Array.from(repairGenerators.values());
+export function getRepairGenerator(signature: string, registry?: ExtensionRegistry): RepairGenerator | undefined {
+  return getRepairRegistry(registry).get(signature);
+}
+
+export function getAllRepairGenerators(registry?: ExtensionRegistry): RepairGenerator[] {
+  return getRepairRegistry(registry).all();
 }
 
 // ============ PROGRAM GENERATOR EXTENSIONS ============
@@ -87,16 +135,31 @@ export interface ProgramGenerator {
 
 const programGenerators = new Map<string, ProgramGenerator>();
 
-export function registerProgramGenerator(generator: ProgramGenerator): void {
-  programGenerators.set(generator.profile, generator);
+function getProgramRegistry(registry?: ExtensionRegistry): { register: (ext: ProgramGenerator) => void; get: (profile: string) => ProgramGenerator | undefined; all: () => ProgramGenerator[] } {
+  if (registry) {
+    return {
+      register: (ext) => registry.registerProgramGenerator(ext),
+      get: (profile) => registry.getProgramGenerator(profile),
+      all: () => registry.getAllProgramGenerators(),
+    };
+  }
+  return {
+    register: (ext) => { programGenerators.set(ext.profile, ext); },
+    get: (profile) => programGenerators.get(profile),
+    all: () => Array.from(programGenerators.values()),
+  };
 }
 
-export function getProgramGenerator(profile: string): ProgramGenerator | undefined {
-  return programGenerators.get(profile);
+export function registerProgramGenerator(generator: ProgramGenerator, registry?: ExtensionRegistry): void {
+  getProgramRegistry(registry).register(generator);
 }
 
-export function getAllProgramGenerators(): ProgramGenerator[] {
-  return Array.from(programGenerators.values());
+export function getProgramGenerator(profile: string, registry?: ExtensionRegistry): ProgramGenerator | undefined {
+  return getProgramRegistry(registry).get(profile);
+}
+
+export function getAllProgramGenerators(registry?: ExtensionRegistry): ProgramGenerator[] {
+  return getProgramRegistry(registry).all();
 }
 
 // ============ CAPABILITY MANIFEST ============
@@ -113,22 +176,37 @@ export interface ObserveProgramWithCapabilities extends ObserveProgram {
 
 const capabilityRegistry = new Map<string, { version: string; provider: () => any }>();
 
-export function registerCapability(name: string, provider: () => any, version = '1.0.0'): void {
-  capabilityRegistry.set(name, { version, provider });
-}
-
-export function getCapability(name: string): { version: string; provider: () => any } | undefined {
-  return capabilityRegistry.get(name);
-}
-
-export function validateCapabilities(program: ObserveProgramWithCapabilities): { valid: boolean; missing: string[] } {
-  const missing: string[] = [];
-  for (const cap of program.capabilities || []) {
-    if (!capabilityRegistry.has(cap.name) && !cap.optional) {
-      missing.push(cap.name);
-    }
+function getCapabilityRegistry(registry?: ExtensionRegistry): { register: (name: string, provider: () => any, version: string) => void; get: (name: string) => { version: string; provider: () => any } | undefined; validate: (program: ObserveProgramWithCapabilities) => { valid: boolean; missing: string[] } } {
+  if (registry) {
+    return {
+      register: (name, provider, version) => registry.registerCapability(name, provider, version),
+      get: (name) => registry.getCapability(name),
+      validate: (program) => registry.validateCapabilities(program),
+    };
   }
-  return { valid: missing.length === 0, missing };
+  return {
+    register: (name, provider, version) => { capabilityRegistry.set(name, { version, provider }); },
+    get: (name) => capabilityRegistry.get(name),
+    validate: (program) => {
+      const missing: string[] = [];
+      for (const cap of program.capabilities || []) {
+        if (!capabilityRegistry.has(cap.name) && !cap.optional) missing.push(cap.name);
+      }
+      return { valid: missing.length === 0, missing };
+    },
+  };
+}
+
+export function registerCapability(name: string, provider: () => any, version: string = '1.0.0', registry?: ExtensionRegistry): void {
+  getCapabilityRegistry(registry).register(name, provider, version);
+}
+
+export function getCapability(name: string, registry?: ExtensionRegistry): { version: string; provider: () => any } | undefined {
+  return getCapabilityRegistry(registry).get(name);
+}
+
+export function validateCapabilities(program: ObserveProgramWithCapabilities, registry?: ExtensionRegistry): { valid: boolean; missing: string[] } {
+  return getCapabilityRegistry(registry).validate(program);
 }
 
 // ============ SCHEMA MIGRATION ============
@@ -141,21 +219,37 @@ export interface Migration {
 
 const migrations = new Map<string, Migration[]>();
 
-export function registerMigrations(schemaName: string, schemaMigrations: Migration[]): void {
-  migrations.set(schemaName, [...(migrations.get(schemaName) || []), ...schemaMigrations].sort((a, b) => a.version - b.version));
+function getMigrationRegistry(registry?: ExtensionRegistry): { register: (name: string, migs: Migration[]) => void; migrate: (name: string, data: any, target?: number) => any } {
+  if (registry) {
+    return {
+      register: (name, migs) => registry.registerMigrations(name, migs),
+      migrate: (name, data, target) => registry.migrate(name, data, target),
+    };
+  }
+  return {
+    register: (name, migs) => {
+      const existing = migrations.get(name) || [];
+      const merged = [...existing, ...migs].sort((a, b) => a.version - b.version);
+      migrations.set(name, merged);
+    },
+    migrate: (name, data, target) => {
+      const schemaMigrations = migrations.get(name) || [];
+      let result = data;
+      const currentVersion = data._version || 0;
+      const t = target ?? Math.max(...schemaMigrations.map(m => m.version), currentVersion);
+      for (const m of schemaMigrations) {
+        if (m.version > currentVersion && m.version <= t) result = m.up(result);
+      }
+      result._version = t;
+      return result;
+    },
+  };
 }
 
-export function migrate(schemaName: string, data: any, targetVersion?: number): any {
-  const schemaMigrations = migrations.get(schemaName) || [];
-  let result = data;
-  const currentVersion = data._version || 0;
-  const target = targetVersion ?? Math.max(...schemaMigrations.map(m => m.version));
+export function registerMigrations(schemaName: string, schemaMigrations: Migration[], registry?: ExtensionRegistry): void {
+  getMigrationRegistry(registry).register(schemaName, schemaMigrations);
+}
 
-  for (const m of schemaMigrations) {
-    if (m.version > currentVersion && m.version <= target) {
-      result = m.up(result);
-    }
-  }
-  result._version = target;
-  return result;
+export function migrate(schemaName: string, data: any, targetVersion?: number, registry?: ExtensionRegistry): any {
+  return getMigrationRegistry(registry).migrate(schemaName, data, targetVersion);
 }

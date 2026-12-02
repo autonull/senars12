@@ -7,6 +7,8 @@ import { systemClock } from '@senars/util/clock';
 import { ambientRng } from '@senars/util/random';
 import { ulid } from 'ulid';
 import { ObserveTokens } from './di-tokens.js';
+import { ExtensionRegistry } from './extension-registry.js';
+import { registerObserveMigrations } from './migrations.js';
 
 /**
  * Observe DI module - registers all observe-specific dependencies.
@@ -26,6 +28,16 @@ export const observeModule = createModule(async (container: Container) => {
   container.registerSingleton(Tokens.RNG, { useValue: ambientRng });
   container.registerSingleton(Tokens.IDGenerator, {
     useFactory: () => ({ generate: () => ulid() }),
+  });
+
+  // Extension Registry (Phase 2.1)
+  container.registerSingleton(ObserveTokens.ExtensionRegistry, {
+    useFactory: async () => {
+      const registry = new ExtensionRegistry();
+      // Register built-in schema migrations
+      registerObserveMigrations(registry);
+      return registry;
+    },
   });
 
   // Observe services — lazy, created on first resolution
@@ -67,13 +79,15 @@ export const observeModule = createModule(async (container: Container) => {
       nar: any,
       lmService: any,
       episodicMemory: any,
-      rlfpLearner: any
-    ) => ({ nar, lmService, episodicMemory, rlfpLearner }),
+      rlfpLearner: any,
+      extensionRegistry: any
+    ) => ({ nar, lmService, episodicMemory, rlfpLearner, extensionRegistry }),
     deps: [
       ObserveTokens.NAR,
       ObserveTokens.LMService,
       ObserveTokens.EpisodicMemory,
       ObserveTokens.RlfpLearner,
+      ObserveTokens.ExtensionRegistry,
     ],
   });
 });

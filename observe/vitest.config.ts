@@ -25,6 +25,8 @@ export default defineConfig({
       '@senars/agent': path.resolve(__dirname, '../src/agent/index.ts'),
       '@senars/config': path.resolve(__dirname, '../src/config/index.ts'),
       '@senars/errors': path.resolve(__dirname, '../src/errors/index.ts'),
+      '@senars/kernel/terms/codec/narsese': path.resolve(__dirname, '../src/kernel/terms/codec/narsese.ts'),
+      '@senars/kernel/terms/intern': path.resolve(__dirname, '../src/kernel/terms/intern.ts'),
     },
   },
   test: {
