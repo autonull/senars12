@@ -116,7 +116,8 @@ const patchProposalArb = fc.record({
   affectedFiles: fc.array(fc.string({ maxLength: 100 }), { maxLength: 20 }),
   linesAdded: fc.nat(1000),
   linesRemoved: fc.nat(1000),
-  coverageDelta: fc.oneof(fc.constant(undefined), fc.float({ min: -1, max: 1 })),
+  // Use fc.float with noNaN: true to avoid NaN/Infinity which zod rejects
+  coverageDelta: fc.oneof(fc.constant(undefined), fc.float({ min: -1, max: 1, noNaN: true })),
   rationale: fc.string({ maxLength: 1000 }),
   timestamp: fc.nat(1_000_000_000_000),
   agentSignature: fc.string({ minLength: 1, maxLength: 100 }),

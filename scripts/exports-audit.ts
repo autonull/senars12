@@ -41,7 +41,15 @@ const CONSUMER_DIRS = [
  */
 const PUBLIC_API: Record<string, string[]> = {
   // The root barrel is the package's public API by definition.
-  nar: ['.'],
+  nar: [
+    '.',
+    './config',
+    './config.js',
+    './core',
+    './core.js',
+    './kernel',
+    './kernel.js',
+  ],
   util: ['.'],
   core: [
     '.',
