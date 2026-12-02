@@ -1,229 +1,191 @@
-# TODO8.md — Production Hardening & Advanced Capabilities (Reconsolidated)
+# TODO8.md — Minimum Usable System → Production Hardening (Aggressive Reconsolidation)
 
-**Status**: Phase 0 A1 ✅ COMPLETE | A5 ✅ COMPLETE | Phase 2 ✅ COMPLETE | V1-V5 CLI ✅ | CC1 ✅ | DI1-DI4 ✅ | OPT1 ✅ | OPT4 ✅
-**Next**: Phase 0 D4/CC2 → Phase 1 A2-A4/D1-D6 → Phase 3 V2 + CI baselines → Phase 5-8 batched
-
----
-
-## 🎯 Reconsolidation Strategy (Efficiency Gains)
-
-| Original Phase | Consolidated Into | Savings | Rationale |
-|----------------|-------------------|---------|-----------|
-| Phase 0 D4 + CC2 | **Foundation Sprint** (1 week) | — | Logging + metrics share infra; do together |
-| Phase 1 A2+A5 + A3 + A4 | **Extensibility Core** (1.5 weeks) | 1.5 weeks | DI-powered registry + schema migration + capabilities = single cohesive API surface |
-| Phase 1 D1-D6 | **Inspection Sprint** (1 week) | 1 week | Dashboard/REPL/viz/watch/ConsoleRecorder share event query backend |
-| Phase 3 V2 + Phase 4 baselines | **Gate Hardening** (1 week) | 1 week | V2 needs promoted fixture; baselines need CI; both need CI pipeline |
-| Phase 5 OPT1/OPT4/CC1 + Phase 6 DI/AT | **Observability & Integrity** (1.5 weeks) | 0.5 weeks | OTel tracing + Prometheus metrics + bundle verifier + audit log = single observability stack |
-| Phase 7 FI/DG + Phase 8 NC/CC | **Resilience & Advanced Ops** (2 weeks) | 1 week | Chaos engineering + adversarial/multi-agent programs share fault injection infra |
-
-**Total: 6 weeks vs 10 weeks (40% reduction)**
+**Status**: Phase 0 A1 ✅ | A5 ✅ | Phase 2 ✅ | V1-V5 CLI ✅ | CC1 (spans) ✅ | DI1-DI4 ✅ | OPT1 ✅ | OPT4 ✅
+**Gap to Minimum Usable**: D4, CC2, V2 test, CI baselines, A2, D1-D2,D5
+**Target**: 4 weeks to Minimum Usable System → iterative enhancements
 
 ---
 
-## 🎯 Phase 0: Foundation Sprint (Week 1) — Do First, Unlocks Everything
+## 🎯 Ruthless Prioritization: What "Usable" Actually Means
 
-| Task | Description | Dependencies |
-|------|-------------|--------------|
-| **D4** | Structured logging — JSONL, levels, correlation IDs, OTel traceId injection | A5 DI container |
-| **CC2** | Metrics endpoint — `/metrics` (Prometheus) for verdicts/findings/durations | D4 (logger sink), CC1 OTel |
+| Must Have (v1) | Nice to Have (v1.1+) | Defer (v2+) |
+|----------------|---------------------|-------------|
+| D4 JSONL logs + correlation IDs | D3 Watch mode | FI/DG Chaos engineering |
+| CC2 `/metrics` endpoint | D6 ConsoleRecorder PTY fix | NC1-NC4 Advanced programs |
+| V2 Promotion gate test | D4 Dashboard (keep REPL/viz) | CC3-CC4 Alerting + diff |
+| CI baselines for V3 | AT1-AT3 Full audit log | Multi-tenancy |
+| A2 Extension registry | Full OTel/Jaeger | Federation |
+| D1,D2,D5 Inspection (view/repl/viz) | A3 Schema migration | |
+| | A4 Capability manifest | |
 
-**Deliverable**: JSONL logs with correlation IDs; `/metrics` exposes all observe metrics; OTel traceId auto-injected into logs
-
-**Validation**:
-- [ ] `createLogger({format: 'jsonl'})` produces valid JSONL
-- [ ] Correlation IDs propagate across async boundaries
-- [ ] `pnpm senars observe metrics start` serves `/metrics` with observe metrics
-- [ ] OTel span context appears in log entries
-
----
-
-## 🎯 Phase 1: Extensibility Core (Weeks 1.5-2.5) — Enable Third-Party & Fast Iteration
-
-| Task | Description | Consolidation |
-|------|-------------|---------------|
-| **A2+A5** | Extension registry — `observe.registerCheck/Recorder/RepairGenerator/ProgramGenerator` with versioned APIs | DI modules = extensions; reuse A5 container |
-| **A3** | Schema migration — versioned `ProgramConfig`/`RepairTask`/`Verdict` with up/down migrations | Single migration framework; reuse Zod schemas |
-| **A4** | Capability manifest — programs declare required capabilities, runtime validates | Reuse DI container for capability resolution |
-
-**Deliverable**: Third-party check loads without core modification; schema migration up/down works; capability validation at load time
-
-**Validation**:
-- [ ] External package registers check via `observe.registerCheck()`
-- [ ] `pnpm test:contracts` includes extension contract tests
-- [ ] Schema v2→v3 migration round-trips without data loss
-- [ ] Program with missing capability fails fast at load
+**Insight**: We already have 80% of "usable" — V1/V4/V5 gates work, contract tests pass, DI container works, bundle verifier works. Just need observability plumbing + extension point + basic inspection.
 
 ---
 
-## 🎯 Phase 2: Inspection Sprint (Weeks 2.5-3.5) — Full Bundle Inspection & Fast Dev Loop
+## 🎯 Sprint 1 (Week 1): Observability Plumbing — Unblocks Everything
 
-| Task | Description | Shared Backend |
-|------|-------------|----------------|
-| **D1** | Dashboard (`observe view`) — Web UI for bundle exploration | Event query engine + WebSocket push |
-| **D2** | REPL (`observe repl`) — Interactive bundle query | Same query engine |
-| **D5** | Bundle viz (`observe export --format mermaid|dot|html`) | Same query engine |
-| **D3** | Watch mode (`observe run --watch`) — chokidar restart on config change | DI container enables hot reload |
-| **D6** | ConsoleRecorder fix — PTY fallback to stdout | Unblocks live-lane recording |
+**Parallel execution** — D4 and CC2 share the logger/metrics infrastructure.
 
-**Deliverable**: Dashboard loads <2s, REPL <100ms, watch mode restarts on config change, ConsoleRecorder works without PTY
+| Task | Owner | Deliverable | Validation |
+|------|-------|-------------|------------|
+| **D4** | Logger | JSONL format, levels, correlation IDs, OTel traceId injection | `createLogger({format:'jsonl'})` → valid JSONL; correlation IDs propagate; traceId in logs |
+| **CC2** | Metrics | `/metrics` endpoint serving all observe metrics | `pnpm senars observe metrics start` → Prometheus scrapes verdicts/findings/durations |
+| **V2-test** | Gate | Promoted fixture that passes promotion gate | `pnpm vgate:promote` blocks known-bad, passes known-good |
 
-**Validation**:
-- [ ] `observe view <bundle>` opens dashboard with event timeline
-- [ ] `observe repl <bundle>` starts REPL with `events`, `checks`, `verdict` commands
-- [ ] `observe export --format mermaid <bundle>` generates valid diagram
-- [ ] `observe run --watch` restarts on `programs.json` change
-- [ ] ConsoleRecorder captures output without PTY dependency
+**Shared code**: `src/util/logger.ts` (add JSONL + traceId enricher), `src/metrics/server.ts` (already exists), `observe/src/metrics.ts` (already registers metrics)
+
+**Time**: 3-4 days parallel → 1 day integration/test
 
 ---
 
-## 🎯 Phase 3: Gate Hardening (Weeks 3.5-4.5) — V-Gates & CI Baselines
+## 🎯 Sprint 2 (Week 2): Extension Point + Core Inspection — Enables Third-Party & Debugging
 
-| Task | Description | Consolidation |
-|------|-------------|---------------|
-| **V2** | Repair promotion gate — promoted commits pass full suite | Uses contract test suite; needs promoted fixture |
-| **C1-C4** | CI workflows — matrix test, nightly observe, repair sim, dependabot | Single `.github/workflows/observe.yml` |
-| **PE1+PE2 baselines** | Establish latency/throughput baselines for V3 gate | Auto-captured in nightly CI |
+**Parallel execution** — A2 and D1-D2,D5 share the event query engine.
 
-**Deliverable**: `pnpm vgate:promote` blocks regressing fixture; CI runs 14 programs × 5 seeds nightly; V3 baselines captured
+| Task | Owner | Deliverable | Validation |
+|------|-------|-------------|------------|
+| **A2** | Registry | `observe.registerCheck/Recorder/RepairGen/ProgGen` via DI modules | External package registers check; `pnpm test:contracts` includes it |
+| **D1** | View | `observe view <bundle>` — Web UI with event timeline | Loads <2s, shows events/checks/verdict |
+| **D2** | REPL | `observe repl <bundle>` — Interactive query | <100ms startup, `events`, `checks`, `verdict` commands |
+| **D5** | Viz | `observe export --format mermaid|dot|html` | Generates valid diagram |
 
-**Validation**:
-- [ ] `pnpm vgate:promote` fails on known-bad fixture
-- [ ] GitHub Actions: matrix test (Linux/macOS/Windows), nightly observe, repair sim
-- [ ] V3 gate has baselines for `latency_profile`, `throughput_saturation`
+**Shared backend**: Event query engine (new) — indexes bundle events, serves WebSocket (view), REPL (stdio), CLI (export). Reuses `BundleVerifier` (DI1-DI4) for integrity.
 
----
-
-## 🎯 Phase 4: Observability & Integrity (Weeks 4.5-6) — OTel + Verifier + Audit
-
-| Task | Description | Shared Stack |
-|------|-------------|--------------|
-| **CC1** | OpenTelemetry — distributed tracing for observe runs | Replaces ad-hoc logging; feeds CC2 metrics |
-| **DI1-DI4** | Bundle verifier — checksums, sequence gaps, manifest immutability, governance chain | Single `BundleVerifier` class |
-| **AT1-AT3** | Audit log (JSONL), parameter ledger integration, retrospection | Audit log = structured logger sink; ledger = existing `ParameterLedger` |
-
-**Deliverable**: Full traces in Jaeger; every `readBundle` verifies integrity; audit trail queryable by task/time/author
-
-**Validation**:
-- [ ] Jaeger shows complete observe run/batch spans with attributes
-- [ ] `readBundle` fails on corrupted bundle (checksum mismatch, sequence gap)
-- [ ] Audit log queryable: `grep 'taskId=X' audit.log.jsonl`
-- [ ] Parameter ledger shows before/after + quality delta
+**Time**: 4 days parallel → 1 day integration
 
 ---
 
-## 🎯 Phase 5: Resilience & Advanced Ops (Weeks 6-8) — Chaos + New Programs
+## 🎯 Sprint 3 (Week 3): CI Pipeline + OTel Completion — Production-Ready
 
-| Task | Description | Consolidation |
-|------|-------------|---------------|
-| **FI1-FI4 + DG1-DG4** | Chaos program + degradation strategies — single `chaos_engineering` program | Uses PE programs for load; OTel for tracing; audit log for verification |
-| **FI2+DG1** | LM failover + circuit breaker — same infrastructure | Shared `ProviderRuntime` with breaker state |
-| **FI4** | NAR restart mid-scenario — resume from checkpoint | Uses DI1 manifest immutability |
-| **DG4** | Safe mode — `observe run --safe` disables LM/autonomy | Reuses capability manifest (A4) |
-| **NC1-NC4** | Adversarial, multi-agent, planning, concept drift programs | Same inject/check framework; reuse CC1 tracing |
-| **CC3-CC4** | Alerting rules + run comparison (`observe diff`) | Alerts = PrometheusRules on CC2 metrics; diff = event query engine |
+| Task | Owner | Deliverable | Validation |
+|------|-------|-------------|------------|
+| **CI** | Pipeline | `.github/workflows/observe.yml` — matrix test, nightly 14×5, repair sim | Green on PR; nightly artifacts uploaded |
+| **V3-baselines** | Gate | Latency/throughput baselines captured nightly | V3 gate has `latency_profile`, `throughput_saturation` baselines |
+| **OTel-complete** | Tracing | Jaeger export, traceId in logs, full observe spans | Jaeger shows complete run/batch spans; logs have traceId |
 
-**Deliverable**: Chaos program passes; system degrades gracefully; safe mode works; 4 advanced programs run; alerting on verdict=fail/latency>p99; semantic run diff
+**Leverages**: Sprint 1 (logger/metrics), Sprint 2 (query engine), existing CC1 spans
 
-**Validation**:
-- [ ] `observe run chaos_engineering` completes with graceful degradation
-- [ ] LM failover <5s; circuit breaker opens/closes correctly
-- [ ] `observe run --safe` runs all hermetic programs without LM
-- [ ] 4 new programs in `programs.json` execute without crash
-- [ ] Prometheus alerts fire on `verdict=fail`, `latency>p99`
-- [ ] `observe diff runA runB` shows semantic differences
+**Time**: 3 days CI + 2 days OTel
 
 ---
 
-## 📋 Consolidated Roadmap (8 Weeks vs 14)
+## 🎯 Sprint 4 (Week 4): Polish + Remaining v1 — Ship It
+
+| Task | Owner | Deliverable | Validation |
+|------|-------|-------------|------------|
+| **A3** | Migration | Schema v2→v3 up/down for `ProgramConfig`/`RepairTask`/`Verdict` | Round-trip without data loss |
+| **A4** | Capabilities | Program declares `requiredCapabilities[]`; runtime validates at load | Missing capability → fast fail at load |
+| **D3** | Watch | `observe run --watch` restarts on config change | Chokidar watches `programs.json`, hot reloads DI |
+| **D6** | Recorder | ConsoleRecorder stdout fallback (PTY optional) | Live-lane recording works without native deps |
+
+**Time**: 2 days parallel → 2 days integration/test
+
+---
+
+## 📋 4-Week Sprint Plan (Gantt-style)
 
 ```
-Week 1:           Foundation Sprint (D4 + CC2)              → JSONL logs + /metrics + OTel traceId
-Weeks 1.5-2.5:    Extensibility Core (A2-A4)                → Registry + migrations + capabilities
-Weeks 2.5-3.5:    Inspection Sprint (D1-D6)                 → Dashboard + REPL + viz + watch + recorder
-Weeks 3.5-4.5:    Gate Hardening (V2 + CI + baselines)      → Promotion gate + CI + V3 baselines
-Weeks 4.5-6:      Observability & Integrity (CC1 + DI + AT) → Jaeger traces + bundle verifier + audit log
-Weeks 6-8:        Resilience & Advanced Ops (FI/DG + NC/CC) → Chaos + 4 programs + alerting + diff
+Week 1:  [D4 ████] [CC2 ████] [V2-test ██]
+         └─ Logger + Metrics + Promotion test (parallel)
+
+Week 2:  [A2 ██████] [D1/D2/D5 ██████]
+         └─ Registry + Query Engine + View/REPL/Viz (parallel)
+
+Week 3:  [CI █████] [V3-base ███] [OTel ████]
+         └─ CI pipeline + baselines + Jaeger (sequential CI→OTel)
+
+Week 4:  [A3 ██] [A4 ██] [D3 ██] [D6 ██]
+         └─ Migration + Capabilities + Watch + Recorder (parallel)
 ```
 
 ---
 
-## 🔑 Key Consolidations (vs TODO7.md)
+## 🔧 Technical Leverage Points (Do Once, Use Everywhere)
 
-| Original (TODO7) | TODO8 Consolidated | Savings |
-|------------------|-------------------|---------|
-| Phase 0: D4, CC2 separate | Foundation Sprint (parallel) | 0.5 weeks |
-| Phase 1: A2, A3, A4, D1-D6 separate | Extensibility Core + Inspection Sprint | 2.5 weeks |
-| Phase 3: V2, CI, baselines separate | Gate Hardening (parallel CI) | 1 week |
-| Phase 5: OPT1, OPT4, CC1 separate | Merged into Observability & Integrity | 0.5 weeks |
-| Phase 6: DI, AT separate | Merged into Observability & Integrity | 0.5 weeks |
-| Phase 7: FI, DG separate | Merged into Resilience | 1 week |
-| Phase 8: NC, CC separate | Merged into Resilience & Advanced Ops | 1 week |
-| **Total** | **8 weeks vs 14** | **6 weeks (43%)** |
-
----
-
-## 🎯 Critical Path (Must Not Slip)
-
-```
-D4 (JSONL) → CC2 (/metrics) → CC1 (OTel) → V3 (perf gate) → V2 (promote gate)
-                    ↓
-A5 (DI) → A2 (extensions) → A3/A4 (schemas/capabilities) → D1-D6 (inspection)
-                    ↓
-DI1-DI4 (verifier) → AT1-AT3 (audit) → FI/DG (chaos) → NC/CC (advanced)
-```
+| Infrastructure | Used By | Already Exists? |
+|----------------|---------|-----------------|
+| **DI Container (A5)** | A2 registry, D3 watch, A4 capabilities, V2 gate | ✅ |
+| **BundleVerifier (DI1-DI4)** | D1/D2/D5 query engine, V5 gate, replay | ✅ |
+| **Contract Test Harness** | A2 extension tests, V2 gate, CI matrix | ✅ |
+| **Event Query Engine (new)** | D1 view, D2 REPL, D5 viz, CC4 diff | 🔨 Build once |
+| **Logger + traceId enricher (D4)** | CC2 metrics, CC1 OTel, AT1 audit, all commands | 🔨 Extend existing |
+| **Metrics Server (CC2)** | V3 gate, CC1 OTel, CC3 alerting, dashboard | ✅ Exists |
+| **OTel Tracer (CC1)** | D4 logs, CC2 metrics, V3 gate, chaos traces | ✅ Spans exist |
 
 ---
 
-## 📋 Validation Checklist (Per Phase)
+## 🎯 Post-v1 Iterative Enhancements (Not Blocking)
 
-### Phase 0 (Foundation Sprint)
-- [ ] JSONL logs with correlation IDs
-- [ ] `/metrics` exposes verdicts/findings/durations
-- [ ] OTel traceId auto-injected into logs
+| Week | Focus | Tasks |
+|------|-------|-------|
+| 5-6 | **Resilience** | FI2 LM failover, DG1 circuit breaker, DG4 safe mode, FI4 NAR restart |
+| 7-8 | **Advanced Programs** | NC1 adversarial, NC2 multi-agent, NC3 planning, NC4 concept drift |
+| 9-10 | **Observability++** | AT1-AT3 audit log, CC3 alerting rules, CC4 `observe diff` |
+| 11+ | **Scale** | Multi-tenancy, federation, distributed observe |
 
-### Phase 1 (Extensibility Core)
-- [ ] Third-party check loads without core modification
-- [ ] Schema migration up/down works
-- [ ] Capability validation at program load
+---
 
-### Phase 2 (Inspection Sprint)
-- [ ] Dashboard loads <2s, REPL <100ms
-- [ ] Bundle viz exports valid mermaid/dot/html
-- [ ] Watch mode restarts on config change
+## 📋 Validation Gates (Automated in CI)
+
+```yaml
+# Every PR must pass:
+- pnpm test:contracts          # 40 tests, 0 failures
+- pnpm vgate:replay            # V1: 5 seeds, semantic match
+- pnpm vgate:drift             # V4: no schema drift
+- pnpm vgate:audit             # V5: audit trail valid
+- pnpm vgate:promote           # V2: blocks bad, passes good (Sprint 1)
+- pnpm vgate:perf              # V3: within 5% of baseline (Sprint 3)
+- pnpm build                   # TypeScript compiles
+```
+
+---
+
+## 🚀 Minimum Usable System Checklist (End of Sprint 4)
+
+- [ ] `pnpm senars observe run <program>` → verdict, findings, checks, bundle
+- [ ] `pnpm senars observe vgate replay` → 5 seeds, semantic match ✅
+- [ ] `pnpm senars observe vgate promote` → blocks regressing fixture
+- [ ] `pnpm senars observe metrics start` → `/metrics` scrapable
+- [ ] Logs are JSONL with correlation IDs + traceId
+- [ ] `observe view <bundle>` → interactive timeline
+- [ ] `observe repl <bundle>` → query events/checks/verdict
+- [ ] `observe export --format mermaid <bundle>` → valid diagram
+- [ ] External package can register check via `observe.registerCheck()`
+- [ ] CI runs matrix + nightly 14×5 + uploads artifacts
+- [ ] Jaeger shows complete observe traces
+- [ ] Schema migration v2→v3 works
+- [ ] Program capability validation at load
+- [ ] `observe run --watch` hot reloads
 - [ ] ConsoleRecorder works without PTY
 
-### Phase 3 (Gate Hardening)
-- [ ] `pnpm vgate:promote` blocks regressing fixture
-- [ ] CI: matrix test, nightly observe, repair sim, dependabot
-- [ ] V3 baselines captured for latency/throughput
+---
 
-### Phase 4 (Observability & Integrity)
-- [ ] Jaeger shows complete observe traces
-- [ ] Every `readBundle` verifies checksum + sequence
-- [ ] Audit log queryable by task/time/author
-- [ ] Parameter ledger shows before/after + quality delta
+## 🎯 Critical Path (Zero Slack)
 
-### Phase 5 (Resilience & Advanced Ops)
-- [ ] Chaos program: graceful degradation, no data loss
-- [ ] LM failover <5s, circuit breaker works
-- [ ] Safe mode runs all hermetic programs
-- [ ] 4 advanced programs run without crash
-- [ ] Alerting on verdict=fail, latency>p99
-- [ ] `observe diff` shows semantic differences
+```
+D4 (logger) ──┬──→ CC2 (metrics) ──┬──→ V3 baselines (nightly CI)
+              │                    │
+              └──→ OTel traceId    └──→ Jaeger export
+                     │
+A5 (DI) ──→ A2 (registry) ──→ D1/D2/D5 (query engine) ──→ View/REPL/Viz
+                     │
+                     └──→ D3 (watch) ──→ Hot reload
+                     └──→ A4 (capabilities) ──→ Load-time validation
+```
+
+**No task on critical path can start before its dependencies complete.**
 
 ---
 
 ## 📝 Notes
 
-- **Observation-first**: Every capability needs a program before implementation
-- **Repair-driven**: Findings → patches → verification → promotion
-- **Risk-tiered**: Low=auto, Medium=review, High=approval
-- **Reproducible**: Seeds, git SHAs, bundle hashes
-- **Extensible**: DI modules for checks/recorders/repair generators
-- **Observable**: Metrics, traces, logs for everything — if not measured, doesn't exist
-- **Batch CI work**: Nightly suite captures baselines AND runs gates AND tests promotions
-- **Shared backends**: Query engine powers dashboard/REPL/viz/diff; DI container powers extensions/watch/capabilities
+- **Cut scope ruthlessly**: If it's not in the Minimum Usable checklist, it's v1.1+
+- **Parallelize aggressively**: D4∥CC2, A2∥D1-D5, A3∥A4∥D3∥D6
+- **Reuse existing**: DI container, BundleVerifier, Contract tests, Metrics server, OTel spans
+- **Build once**: Event query engine powers View + REPL + Viz + Diff
+- **Automate validation**: Every checklist item = CI gate
+- **Ship at Sprint 4**: Everything after is iterative enhancement
 
 ---
 
-*Created: 2026-12-02 | Reconsolidated from TODO7.md 14→8 weeks | Phase 0 A1/A5 complete | Next: Foundation Sprint (D4+CC2)*
+*Revised: 2026-12-02 | 4 weeks to Minimum Usable | Based on actual completion: A1/A5/Phase2/V1-V5/CC1/DI/OPT done | Next: Sprint 1 (D4+CC2+V2-test)*
