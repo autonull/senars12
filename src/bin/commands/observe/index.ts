@@ -1,22 +1,12 @@
 import type { CommandModule, CommonFlags } from '../lib/cli';
 import { observeCLI } from '@senars/observe/cli';
 import { getCommands } from '@senars/observe/commands';
+import { createObserveContainer } from '@senars/observe/di-module';
+import { ObserveTokens } from '@senars/observe/di-tokens';
 
 async function createDeps() {
-  const { createNAR } = await import('@senars/nar');
-  const { createAgent } = await import('@senars/agent');
-  const { createLMService } = await import('@senars/lm');
-
-  const nar = await createNAR();
-  const lmService = await createLMService();
-  const agent = await createAgent({ nar, lmService });
-
-  return {
-    nar,
-    episodicMemory: agent.episodicMemory,
-    rlfpLearner: agent.rlfpLearner,
-    lmService,
-  };
+  const container = await createObserveContainer();
+  return container.resolve(ObserveTokens.ObserveDeps);
 }
 
 function createObserveSubcommand(name: string, description: string, usage: string): CommandModule {
@@ -30,7 +20,7 @@ function createObserveSubcommand(name: string, description: string, usage: strin
       // Find the 'observe' command and take everything after it
       const observeIndex = argv.indexOf('observe');
       const subcommandArgv = observeIndex >= 0 ? argv.slice(observeIndex + 1) : argv;
-      
+
       const deps = await createDeps();
       const exitCode = await observeCLI(subcommandArgv, { deps });
       process.exitCode = exitCode;

@@ -33,5 +33,6 @@ export default defineConfig({
     include: ['../tests/observe/**/*.test.ts', 'tests/**/*.test.ts'],
     setupFiles: ['../tests/setup/vitest-setup.ts'],
     testTimeout: 15000,
+    pool: 'forks',
   },
 });

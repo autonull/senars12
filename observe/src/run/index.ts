@@ -104,6 +104,9 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
     const checks = await runChecks(bundleDir, options.program);
     const verdict = await createVerdict(bundleDir, options.program, checks, runId, options.runReview !== false);
 
+    // Write verdict to bundle
+    await writeBundle({ bundleDir, manifest, verdict });
+
     const report = renderReport(manifest, verdict, checks);
     const reportPath = await writeBundleFiles({ bundleDir, manifest, verdict, checks, report });
 

@@ -41,6 +41,8 @@ export class Container {
       throw new Error(`No registration found for token: ${token.name}`);
     }
 
+    // Check singletons FIRST - if already instantiated, return immediately
+    // This allows re-entrant resolution of the same singleton during dependency resolution
     if (registration.scope === 'singleton') {
       const existing = this.singletons.get(token.name);
       if (existing !== undefined) {
@@ -48,6 +50,7 @@ export class Container {
       }
     }
 
+    // Check for circular dependency (only if not already instantiated as singleton)
     if (this.resolving.has(token.name)) {
       throw new Error(`Circular dependency detected for token: ${token.name}`);
     }
@@ -84,7 +87,11 @@ export class Container {
 
     if ('useFactory' in provider) {
       const deps = provider.deps ?? [];
-      const args = await Promise.all(deps.map(dep => this.resolve(dep)));
+      // Resolve sequentially to ensure singletons are available for downstream dependencies
+      const args: any[] = [];
+      for (const dep of deps) {
+        args.push(await this.resolve(dep));
+      }
       return provider.useFactory(...args);
     }
 

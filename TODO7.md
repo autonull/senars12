@@ -1,14 +1,18 @@
 # TODO7.md — Testing, Observation & System Hardening (Reorganized)
 
 **Status**: Weeks 1-10 complete (O1-O8, R1-R3, P1-P9, I3-I5, L1-L4, M1-M2, S1-S2, A1-A5, D1-D6, CC1-CC2 ✅)
+**Phase 0 (Foundation)**: A5 DI container — declarative wiring for observe deps ✅
 **Phase 2 (Correctness Infrastructure)**: PB1-PB4 + CT1-CT4 unified contract/PBT suite ✅
 **Phase 3 (V-Gates & CI)**: V1-V5 CLI commands implemented & tested, metrics HTTP server done, CI workflows (C1-C4) ✅
 **Phase 5 (Optimization)**: OPT1 (batched event emission) ✅, OPT4 (lazy LM loading) ✅, CC1 (OTel observe tracing) ✅
 **Phase 6 (Integrity & Audit)**: DI1-DI4 (bundle verifier) ✅
 **Strategy**: Consolidated phases, dependency-aware ordering, shared infrastructure first
 
-**Recent Progress (2026-12-01)**:
-- Phase 2 Correctness Infrastructure: ✅ COMPLETED — unified fast-check + Zod contract test suite in `tests/observe/contracts/` with 24 passing tests covering all observe schemas (Finding, Verdict, CheckResult, PatchProposal, RepairTask, Manifest, Mark, FrameHash) + 7 PBT property tests
+**Recent Progress (2026-12-02)**:
+- Phase 0 A5 DI Container: ✅ COMPLETED — observe commands now use declarative DI container (`observe/src/di-module.ts`, `observe/src/di-tokens.ts`) instead of manual `createDeps()`. All observe services (NAR, LMService, Agent, EpisodicMemory, RlfpLearner) registered as lazy singletons.
+- Fixed Container circular dependency detection for re-entrant singleton resolution and concurrent dependency resolution.
+- Fixed missing verdict.json write in observe run bundle.
+- Phase 2 Correctness Infrastructure: ✅ COMPLETED — unified fast-check + Zod contract test suite in `tests/observe/contracts/` with 24 passing tests covering all observe schemas + 7 PBT property tests.
 - V1 Deterministic Replay Gate: ✅ PASSING — runs same program with same seed, verifies semantic outcomes (verdict, findings, checks) identical
 - V4 Schema Drift Gate: ✅ PASSING — no drift detected
 - V5 Audit Gate: ✅ PASSING — audit trail valid
@@ -25,7 +29,7 @@
 | Task | Description | Why First |
 |------|-------------|-----------|
 | **A1** | Package structure refactor — enforce boundaries `observe`/`nar`/`lm`/`reflex`/`autonomy` | All later work touches these boundaries; circular deps block parallel work |
-| **A5** | DI container — replace manual `deps` with declarative wiring | Enables testable commands, mockable dependencies for all later testing |
+| **A5** | DI container — replace manual `deps` with declarative wiring | Enables testable commands, mockable dependencies for all later testing | ✅ **COMPLETED**
 | **D4** | Structured logging — JSONL, levels, correlation IDs | Required for debugging all subsequent phases; enables distributed tracing |
 | **CC2** | Metrics endpoint — `/metrics` (Prometheus) for verdicts/findings/durations | Observability backbone; all later phases emit metrics here |
 
@@ -185,7 +189,7 @@ PB1+CT1 (contracts) → V1/V2 (gates) → C1 (CI) → Nightly suite
 
 ### Phase 0 (Foundation)
 - [ ] No circular deps in package graph
-- [ ] DI container resolves all observe commands
+- [x] DI container resolves all observe commands
 - [ ] JSONL logs with correlation IDs
 - [ ] `/metrics` exposes verdicts/findings/durations
 
@@ -244,4 +248,4 @@ PB1+CT1 (contracts) → V1/V2 (gates) → C1 (CI) → Nightly suite
 
 ---
 
-*Last updated: 2026-12-01 | Consolidated from 22→16 weeks | Phase 2 complete | Next: TODO8.md for production hardening, multi-tenancy, federation*
+*Last updated: 2026-12-02 | Consolidated from 22→16 weeks | Phase 0 A5 complete, Phase 2 complete | Next: TODO8.md for production hardening, multi-tenancy, federation*

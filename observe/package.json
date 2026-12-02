@@ -169,6 +169,22 @@
     "./extensions.js": {
       "types": "./src/extension-points.ts",
       "import": "./src/extension-points.ts"
+    },
+    "./di-module": {
+      "types": "./src/di-module.ts",
+      "import": "./src/di-module.ts"
+    },
+    "./di-module.js": {
+      "types": "./src/di-module.ts",
+      "import": "./src/di-module.ts"
+    },
+    "./di-tokens": {
+      "types": "./src/di-tokens.ts",
+      "import": "./src/di-tokens.ts"
+    },
+    "./di-tokens.js": {
+      "types": "./src/di-tokens.ts",
+      "import": "./src/di-tokens.ts"
     }
   },
   "scripts": {
