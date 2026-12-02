@@ -151,7 +151,7 @@ export class NAR extends BaseComponent {
   #episodeConsolidator?: EpisodeConsolidator;
   /** Phase D (REFACTOR.todo2): bounded hard-negative mining bag — created only when config opts in. */
   #miningBag?: MiningBag;
-  #sourceReputation?: import('../kernel/source-reputation').SourceReputation;
+  #sourceReputation?: import('@senars/kernel/source-reputation').SourceReputation;
   /** Phase E: ProofMettaProposer for learning MeTTa rules from proof stream. */
   #proofMettaProposer?: ProofMettaProposer;
   /** Phase E: GovernanceResolver for self-improvement proposals (schema promotion, etc.). */
@@ -808,12 +808,12 @@ export class NAR extends BaseComponent {
   }
 
   /** Phase E (REFACTOR.todo1): attach the source-reputation track record (trust ceiling). */
-  setSourceReputation(reputation: import('../kernel/source-reputation').SourceReputation): void {
+  setSourceReputation(reputation: import('@senars/kernel/source-reputation').SourceReputation): void {
     this.#sourceReputation = reputation;
     this.gates.setReputation(reputation);
   }
 
-  getSourceReputation(): import('../kernel/source-reputation').SourceReputation | undefined {
+  getSourceReputation(): import('@senars/kernel/source-reputation').SourceReputation | undefined {
     return this.#sourceReputation;
   }
 

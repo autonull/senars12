@@ -4,7 +4,7 @@ import type { Term } from '@senars/terms';
 import { Truth, termParser } from '@senars/terms';
 import type { Budget, Task, TruthType } from '@senars/types';
 import { createTask } from '@senars/types/core';
-import { systemOneTaskWeight } from '../task-weights';
+import { systemOneTaskWeight } from '@senars/lm/task-weights';
 import type { CognitiveDispatcher, EvaluateQuery, JudgmentProposition } from './types';
 import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from './types';
 

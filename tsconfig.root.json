@@ -20,34 +20,10 @@
     "rootDir": ".",
     "paths": {
       "@senars/nar": [
-        "./nar/src/index.ts"
-      ],
-      "@senars/nar/terms": [
-        "./src/terms/index.ts"
-      ],
-      "@senars/nar/terms/*": [
-        "./src/terms/*"
-      ],
-      "@senars/nar/rules": [
-        "./src/rules/index.ts"
-      ],
-      "@senars/nar/rules/*": [
-        "./src/rules/*"
-      ],
-      "@senars/nar/memory": [
-        "./src/memory/index.ts"
-      ],
-      "@senars/nar/memory/*": [
-        "./src/memory/*"
-      ],
-      "@senars/nar/tools": [
-        "./src/tools/index.ts"
-      ],
-      "@senars/nar/tools/*": [
-        "./src/tools/*"
+        "./src/index.ts"
       ],
       "@senars/nar/*": [
-        "./nar/src/*"
+        "./src/*"
       ],
       "@senars/core": [
         "./src/index.ts"
@@ -95,19 +71,19 @@
         "./src/metta/*"
       ],
       "@senars/lm": [
-        "./lm/src/index.ts"
+        "./src/lm/index.ts"
       ],
       "@senars/lm/index": [
-        "./lm/src/index.ts"
+        "./src/lm/index.ts"
       ],
       "@senars/lm/system-one/index": [
-        "./lm/src/system-one/index.ts"
+        "./src/lm/system-one/index.ts"
       ],
       "@senars/lm/system-one/heads/index": [
-        "./lm/src/system-one/heads/index.ts"
+        "./src/lm/system-one/heads/index.ts"
       ],
       "@senars/lm/*": [
-        "./lm/src/*"
+        "./src/lm/*"
       ],
       "@senars/transport": [
         "./src/io/index.ts"
@@ -383,10 +359,10 @@
         "./src/cognitive/*"
       ],
       "@senars/autonomy": [
-        "./autonomy/src/index.ts"
+        "./src/autonomy/index.ts"
       ],
       "@senars/autonomy/*": [
-        "./autonomy/src/*"
+        "./src/autonomy/*"
       ],
       "@senars/drives": [
         "./src/drives/index.ts"
@@ -401,10 +377,7 @@
         "./src/nl/*"
       ],
       "@senars/nar-presets": [
-        "./nar/src/nar-presets.ts"
-      ],
-      "@senars/nar-lm": [
-        "./src/nar-lm.ts"
+        "./src/nar-presets.ts"
       ],
       "@senars/self": [
         "./src/self/index.ts"
@@ -481,9 +454,6 @@
       "@senars/facade/*": [
         "./src/facade/*"
       ],
-      "@senars/system-one-wiring": [
-        "./src/system-one-wiring.ts"
-      ],
       "@senars/stream": [
         "./src/stream/index.ts"
       ],
@@ -491,10 +461,10 @@
         "./src/stream/*"
       ],
       "@senars/reflex": [
-        "./reflex/src/index.ts"
+        "./src/reflex/index.ts"
       ],
       "@senars/reflex/*": [
-        "./reflex/src/*"
+        "./src/reflex/*"
       ],
       "@senars/health": [
         "./src/health/index.ts"

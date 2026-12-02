@@ -1471,22 +1471,6 @@
     "./admit/repertoire": {
       "types": "./src/admit/repertoire.ts",
       "import": "./src/admit/repertoire.ts"
-    },
-    "./nar-lm": {
-      "types": "./src/nar-lm.ts",
-      "import": "./src/nar-lm.ts"
-    },
-    "./nar-lm.js": {
-      "types": "./src/nar-lm.ts",
-      "import": "./src/nar-lm.ts"
-    },
-    "./system-one-wiring": {
-      "types": "./src/system-one-wiring.ts",
-      "import": "./src/system-one-wiring.ts"
-    },
-    "./system-one-wiring.js": {
-      "types": "./src/system-one-wiring.ts",
-      "import": "./src/system-one-wiring.ts"
     }
   },
   "scripts": {
@@ -1673,10 +1657,6 @@
     "@prometheus-io/client": "^0.16.1",
     "@senars/observe": "workspace:*",
     "@senars/ui": "workspace:*",
-    "@senars/nar": "workspace:*",
-    "@senars/lm": "workspace:*",
-    "@senars/reflex": "workspace:*",
-    "@senars/autonomy": "workspace:*",
     "ai": "^7.0.179",
     "cbor-x": "^1.6.9",
     "clingo-wasm": "^0.6.0",

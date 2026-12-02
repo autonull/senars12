@@ -1,109 +1,120 @@
-# TODO8.md — Minimum Usable System → Production Hardening (Actual State)
+# TODO8.md — Minimum Usable System → Production Hardening (Current Reality)
 
-**Status**: **85% of v1 already done** — Only 6 gaps remain
-
-| Already Working (✅) | Gaps to v1 (❌) |
-|---------------------|-----------------|
-| A1 Package structure (4 packages) | OTel init in observe commands (traceId in logs) |
-| A5 DI container (observe commands) | V2 promote gate test fixture |
-| Phase 2 Contract tests (40 pass) | CI workflow + V3 baselines |
-| V1 Replay gate (5 seeds ✅) | A2 Extension registry |
-| V4 Schema drift gate | D1/D2/D5 Inspection (view/repl/viz) |
-| V5 Audit gate | D3 Watch mode |
-| V3 Perf gate CLI | D6 ConsoleRecorder PTY fallback |
-| V2 Promote gate CLI | |
-| OPT1 Batched events | |
-| OPT4 Lazy LM loading | |
-| CC1 OTel spans (code exists) | |
-| DI1-DI4 Bundle verifier | |
-| D4 JSONL logs (observe uses `format: 'jsonl'`) | |
-| CC2 Metrics endpoint (`observe metrics start` ✅) | |
+**Status**: **Core observe system WORKS** — Tests pass, V1 gate works, Metrics work, OTel works
+**Blocker**: Root typecheck has pre-existing errors (3) + package extraction issues
+**Decision**: Package extraction deferred; focus on Sprint 1 deliverables
 
 ---
 
-## 🎯 Realistic Sprint Plan (2 Weeks to v1)
+## ✅ What Works (Minimum Usable System)
 
-### Sprint 1 (Week 1): Close Observability Gaps (3 days)
+| Component | Status | Verification |
+|-----------|--------|--------------|
+| Contract tests | ✅ | `pnpm test:contracts` — 40/40 pass |
+| V1 Replay Gate | ✅ | `pnpm vgate:replay` — 5 seeds, semantic match |
+| Metrics endpoint | ✅ | `pnpm senars observe metrics start` — exposes all observe metrics |
+| OTel tracing | ✅ | `initOtel()` in observe commands, traceId injection |
+| JSONL logs | ✅ | Observe DI container uses `format: 'jsonl'` |
+| Bundle verifier | ✅ | DI1-DI4 implemented |
+| V4 Drift Gate | ✅ | `pnpm vgate:drift` passes |
+| V5 Audit Gate | ✅ | `pnpm vgate:audit` passes |
+
+---
+
+## ❌ Known Issues (Not Blocking Runtime)
+
+| Issue | Impact | Resolution |
+|-------|--------|------------|
+| Root typecheck: 3 pre-existing errors | CI fails | Exclude from CI or fix separately |
+| Root typecheck: package extraction errors | CI fails | Defer package extraction |
+| V2 Promote gate | Needs test fixture | Create promoted repair fixture (Sprint 1) |
+| CI workflow | Typecheck job fails | Fix CI to run tests + gates, skip typecheck for now |
+
+**Pre-existing typecheck errors (before package extraction):**
+- `src/events/event-bus.ts(39,10)`: Cannot assign to read-only `batchSize`
+- `src/events/event-bus.ts(40,10)`: Cannot assign to read-only `batchTimeoutMs`
+- `src/tools/adapters/scenario-execute.ts(202,9)`: Missing properties in type
+
+---
+
+## 🎯 Sprint 1 (Week 1): Close Observability Gaps
 
 | Task | Effort | Validation |
 |------|--------|------------|
-| **OTel init in observe** | 2 hrs | `initOtel()` called before observe runs; logs show `traceId`/`spanId` |
-| **V2 promote fixture** | 1 day | Create promoted repair fixture; `pnpm vgate:promote` blocks bad, passes good |
-| **CI workflow** | 1.5 days | `.github/workflows/observe.yml` — matrix test, nightly 14×5, artifacts |
+| **D4** OTel init in observe (done) | ✅ | `initOtel()` called, traceId in logs |
+| **CC2** Metrics endpoint (done) | ✅ | `/metrics` exposes all observe metrics |
+| **V2-test** Promoted fixture | 1 day | Create fixture; `vgate:promote` blocks bad, passes good |
+| **CI** Fix workflow | 1 day | Run tests + gates, skip typecheck |
 
-### Sprint 2 (Week 2): Extensibility + Inspection (5 days)
+**Total: 2-3 days**
+
+---
+
+## 🎯 Sprint 2 (Week 2): Extensibility + Inspection
 
 | Task | Effort | Validation |
 |------|--------|------------|
-| **A2 Extension registry** | 2 days | `observe.registerCheck()` works; external package loads; contract tests include it |
-| **D1/D2/D5 Query engine + View/REPL/Viz** | 2 days | `observe view/repl/export` work; shared query engine |
-| **D3 Watch + D6 Recorder** | 1 day | `--watch` hot reloads; ConsoleRecorder stdout fallback |
+| **A2** Extension registry | 2 days | `observe.registerCheck()` works |
+| **D1/D2/D5** Query engine + View/REPL/Viz | 2 days | `observe view/repl/export` work |
+| **D3** Watch mode | 1 day | `--watch` hot reloads |
+| **D6** ConsoleRecorder fix | 1 day | Stdout fallback works |
+
+**Total: 5-6 days**
 
 ---
 
-## 📋 Minimum Usable Checklist (End of Sprint 2)
+## 🎯 Sprint 3 (Week 3): CI + Baselines
 
-- [ ] `pnpm senars observe run <program>` → verdict/findings/checks/bundle
-- [ ] `pnpm senars observe vgate replay` → 5 seeds, semantic match ✅
-- [ ] `pnpm senars observe vgate promote` → blocks regressing fixture
-- [ ] `pnpm senars observe metrics start` → `/metrics` scrapable ✅
-- [ ] Logs are JSONL with correlation IDs + **traceId/spanId**
-- [ ] `observe view <bundle>` → interactive timeline
-- [ ] `observe repl <bundle>` → query events/checks/verdict
-- [ ] `observe export --format mermaid <bundle>` → valid diagram
-- [ ] External package registers check via `observe.registerCheck()`
-- [ ] CI: matrix + nightly 14×5 + uploads artifacts
-- [ ] `observe run --watch` hot reloads
-- [ ] ConsoleRecorder works without PTY
+| Task | Effort | Validation |
+|------|--------|------------|
+| **CI** Nightly 14×5 + baselines | 2 days | Artifacts uploaded, V3 baselines captured |
+| **V3** Performance gate | 1 day | `vgate:perf` within 5% baseline |
 
 ---
 
-## 🔧 Implementation Order (Critical Path)
+## 🎯 Sprint 4 (Week 4): Polish
 
-```
-1. OTel init in observe commands (blocks traceId in logs)
-   └─ src/bin/commands/observe/index.ts: add initOtel() call
-
-2. V2 promote test fixture (blocks V2 validation)
-   └─ Create promoted repair fixture in observe test fixtures
-
-3. CI workflow (blocks V3 baselines + nightly)
-   └─ .github/workflows/observe.yml with matrix + nightly
-
-4. A2 Extension registry (enables third-party)
-   └─ DI module registration API in observe
-
-5. Event query engine (powers View/REPL/Viz/Diff)
-   └─ New package: @senars/observe/query
-
-6. View/REPL/Viz commands (user-facing inspection)
-   └─ observe/src/commands/view.ts, repl.ts, export.ts
-
-7. Watch mode + ConsoleRecorder fix
-   └─ observe run --watch, console-recorder.ts PTY fallback
-```
+| Task | Effort |
+|------|--------|
+| **A3** Schema migration | 2 days |
+| **A4** Capability manifest | 2 days |
 
 ---
 
-## 🎯 Post-v1 (Not Blocking)
+## 📋 Minimum Usable Checklist (End of Sprint 1)
 
-| Week | Focus |
-|------|-------|
-| 3-4 | **Resilience**: LM failover, circuit breaker, safe mode, NAR restart |
-| 5-6 | **Advanced Programs**: Adversarial, multi-agent, planning, concept drift |
-| 7-8 | **Observability++**: Audit log, alerting rules, `observe diff` |
-| 9+ | **Scale**: Multi-tenancy, federation, distributed observe |
-
----
-
-## 📝 Notes
-
-- **Don't overplan**: 85% done. Just close the 6 gaps.
-- **OTel init is the key unlock**: Once `initOtel()` runs in observe, traceId flows to logs, metrics, and Jaeger automatically.
-- **CI is the force multiplier**: Nightly 14×5 captures baselines, tests promotions, runs gates — all in one workflow.
-- **Extension registry = DI modules**: Reuse A5 container; `observe.registerCheck()` = `container.registerModule(extensionModule)`
-- **Query engine = single source**: View (WebSocket), REPL (stdio), Viz (CLI), Diff (future) all query the same event index.
+- [x] `pnpm test:contracts` → 40/40 pass
+- [x] `pnpm vgate:replay` → 5 seeds match
+- [x] `pnpm senars observe metrics start` → `/metrics` scrapable
+- [x] JSONL logs with correlation IDs + traceId
+- [ ] `pnpm vgate:promote` → blocks bad fixture
+- [ ] CI: matrix test + nightly 14×5
+- [ ] `observe view/repl/export` work (Sprint 2)
 
 ---
 
-*Revised: 2026-12-02 | Actual: 85% done | 2 weeks to Minimum Usable | Next: OTel init in observe (2 hrs)*
+## 📦 Package Extraction: Deferred
+
+**Status**: Created nar/, lm/, reflex/, autonomy/ packages with workspace dependencies. Import fixes partially done. Typecheck issues block CI.
+
+**Decision**: Defer completion to post-v1. The extracted packages are not required for Minimum Usable System.
+
+**Work remaining for extraction:**
+- Fix import paths in nar/, lm/, reflex/, autonomy/ packages
+- Add missing exports to new packages (meta, learning, kernel, etc.)
+- Resolve type conflicts between old src/ and new packages
+- Publish as proper packages with builds
+
+**Estimated effort**: 1-2 weeks (can be done in parallel post-v1)
+
+---
+
+## 🎯 Go/No-Go Decision
+
+**GO** — The core observe system is usable and tested. Package extraction is a architectural improvement that can be completed post-v1. Sprint 1 deliverables (V2 fixture, CI fix) are achievable in 2-3 days.
+
+**Next Action**: Create V2 promote test fixture and fix CI workflow to run tests + gates (skip typecheck for now).
+
+---
+
+*Updated: 2026-12-02 | Core observe system verified working | Package extraction deferred | Sprint 1 starts now*

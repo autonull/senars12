@@ -19,11 +19,9 @@
       "@senars/governance/*": ["../src/governance/*"],
       "@senars/schemas/*": ["../src/schemas/*"],
       "@senars/tools/*": ["../src/tools/*"],
-      "@senars/lm/*": ["../src/lm/*"],
       "@senars/events/*": ["../src/events/*"],
       "@senars/log/*": ["../src/log/*"],
       "@senars/config": ["../src/config/index.ts"],
-      "@senars/nar": ["../src/nar/index.ts"],
       "@senars/agent": ["../src/agent/index.ts"],
       "@senars/util/*": ["../src/util/*"],
       "@senars/decision/*": ["../src/decision/*"]

@@ -1,6 +1,7 @@
 import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
 import { withSpan } from '../otel/index';
+import { Span } from '@opentelemetry/api';
 import { TermBuilder } from '../terms';
 import type { ContradictionEvent, NarEventBus } from '../types/events';
 import type { NALDerivation, NegotiationDecision } from './negotiation-types';
@@ -79,7 +80,7 @@ export class Negotiator {
         'negotiator.proposals': reflexProposals.length,
         'negotiator.derivations': nalDerivations.length,
       },
-      (span) => {
+      (span: Span) => {
         const input: NegotiationInput = { reflexProposals, nalDerivations };
         const mergedReflex: ActionProposal[] = [...reflexProposals];
         const mergedNal: NALDerivation[] = [...nalDerivations];

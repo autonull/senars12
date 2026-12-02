@@ -23,12 +23,12 @@ import {
   type TruthType,
   termParser,
 } from '@senars/nar';
-import { KernelPerceptionGate } from '@senars/nar/kernel';
-import { attemptLMCorrection, createSeNARSRegistry } from '@senars/nar/lm';
-import { traceAbstractor } from '@senars/nar/lm/context/trace-abstractor';
-import { createLMService, createMockLMService } from '@senars/nar/lm/lm-service';
-import { createRule } from '@senars/nar/lm/rule-builders';
-import { getRuleDef, ruleDefs } from '@senars/nar/lm/rule-templates';
+import { KernelPerceptionGate } from '@senars/kernel';
+import { attemptLMCorrection, createSeNARSRegistry } from '@senars/lm';
+import { traceAbstractor } from '@senars/lm/context/trace-abstractor';
+import { createLMService, createMockLMService } from '@senars/lm/lm-service';
+import { createRule } from '@senars/lm/rule-builders';
+import { getRuleDef, ruleDefs } from '@senars/lm/rule-templates';
 
 /**
  * A rule's symbolic fallback, by rule id.
@@ -42,8 +42,8 @@ const fallbackOf = (id: string) => {
   if (!fallback) throw new Error(`Rule ${id} declares no symbolic fallback`);
   return fallback;
 };
-import { ShadowValidator } from '@senars/nar/lm/shadow-validation';
-import { NLUnderstandingService, TranslationCache } from '@senars/nar/nl';
+import { ShadowValidator } from '@senars/lm/shadow-validation';
+import { NLUnderstandingService, TranslationCache } from '@senars/nl';
 import { createLogger } from '@senars/util/logger';
 import { errMsg } from '@senars/util';
 

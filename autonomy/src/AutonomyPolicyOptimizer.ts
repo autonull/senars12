@@ -1,4 +1,4 @@
-import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '../rlfp/RLFPLearner';
+import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '@senars/rlfp';
 import type { AutonomyNAR } from './ports';
 import type { AutonomyConfigInput } from './config';
 import { createLogger } from '@senars/util/logger';

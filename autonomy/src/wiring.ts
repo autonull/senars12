@@ -1,4 +1,4 @@
-import type { Concept } from '../memory/concept';
+import type { Concept } from '@senars/memory/concept';
 import type { AutonomyNAR } from './ports';
 import { resolveAutonomyConfig } from './config';
 import { AutonomyHeartbeat } from './heartbeat';

@@ -66,7 +66,7 @@ export interface NARConfig extends CoreConfig {
   persistState?: boolean;
   statePath?: string;
   /** Unified LogStore for all persistence (replaces SqliteEventLog, StatePersister, KernelLedger). */
-  logStore?: import('../log/store').LogStore;
+  logStore?: import('@senars/log/store').LogStore;
 
   cognitiveParams?: CognitiveParameters;
   strategyRegistry?: CognitiveRegistry;

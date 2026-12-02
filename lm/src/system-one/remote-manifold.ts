@@ -1,5 +1,5 @@
 import { boundedFetch } from '@senars/util/async';
-import { endpointPath } from '../providers/probe';
+import { endpointPath } from '@senars/lm/providers/probe';
 import type {
   BackendId,
   ConsensusResult,

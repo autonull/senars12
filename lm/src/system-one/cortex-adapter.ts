@@ -1,7 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
 import { collectUpTo, takeFirst } from '@senars/util/collections';
 import { splitLines } from '@senars/util/text';
-import type { LMService } from '../lm-service';
+import type { LMService } from '@senars/lm/lm-service';
 import type {
   CognitiveContext,
   CortexHealth,

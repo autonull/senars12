@@ -3,10 +3,10 @@
  * Extracted to break nar.ts <-> autonomy/wiring.ts cycle.
  */
 
-import type { Concept } from '../memory/concept';
-import type { NarEventBus } from '../types/events';
-import type { TaskType, TruthType } from '../types';
-import type { Term } from '../terms';
+import type { Concept } from '@senars/memory/concept';
+import type { NarEventBus } from '@senars/types/events';
+import type { TaskType, TruthType } from '@senars/types';
+import type { Term } from '@senars/terms';
 import type { AutonomyConfigInput } from './config';
 import type { Clock } from '@senars/util/clock';
 
