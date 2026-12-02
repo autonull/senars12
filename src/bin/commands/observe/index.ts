@@ -62,7 +62,7 @@ export const observeModule: CommandModule = {
     },
   ],
   main: async () => {
-    console.error('Usage: senars observe <list|run|record|review|verify|diff|bisect|promote|export|replay|drift|tour> [options]');
+    console.error('Usage: senars observe <list|run|batch|record|review|verify|diff|bisect|promote|promote-batch|export|replay|drift|tour|repair|doctor|view|repl|vgate|metrics|concept-forge> [options]');
     process.exit(1);
   },
   subcommands: observeSubcommands,
