@@ -117,4 +117,4 @@
 
 ---
 
-*Updated: 2026-12-02 | Core observe system verified working | Package extraction deferred | Sprint 1 starts now*
+*Updated: 2026-12-02 | Core observe system verified working (40 tests, V1 gate, metrics, OTel) | Package extraction deferred | Sprint 1: V2 fixture + CI fix starting now*
