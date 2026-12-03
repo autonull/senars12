@@ -10,12 +10,12 @@
 - ✅ UI integrity: 878/878 unit tests, browser bundle boots, root typecheck clean
 - ✅ Golden path: assert → ask → why → steer → resolve, green in 12s
   (`operate-reasoner`, after the sync coalescing below)
-- ✅ **Five takes recorded and validated** — one UI take + four CLI casts
-  (see Remaining Work for evidence)
+- ✅ **Five takes + final cut recorded and validated** — one UI take + four CLI
+  casts, 1280x720 `ui.mp4` + trace (see Remaining Work for evidence)
 **Date**: 2026-12-03
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
-**Progress**: 9/9 implementation milestones complete · 5/5 takes recorded and validated.
+**Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded and validated.
 
 ---
 
@@ -253,7 +253,7 @@ Loop repeats: system gets smarter in front of user
 - [x] Schema Migration handles self-proposed contract changes
 
 ### Video-Ready
-- [x] All 5 scenes rehearsed and recorded (five takes; draft 854x480)
+- [x] All 5 scenes rehearsed and recorded (final 1280x720; draft takes kept)
 - [x] No flaky components during recording (5/5 manifests + assertions PASS)
 - [x] Clean terminal output (JSONL logs, no stack traces; 0 across 5 casts)
 - [x] 3D graph renders at 60fps during trace animation (60.7fps measured)
@@ -264,40 +264,43 @@ Loop repeats: system gets smarter in front of user
 
 ## ✅ Remaining Work
 
-No implementation work is left for the MVP. The five takes are recorded and
-validated. P3/P4 work stays deferred until the final cut is shot.
+No implementation work is left for the MVP. The five takes and the final cut
+are recorded and validated. P3/P4 work stays deferred until the edit is signed
+off.
 
-### 1. Five takes recorded (this pass)
-One draft take per tour, one UI take and four CLI casts; the cut still needs a
-`--final` pass and editing, but no code.
+### 1. Five takes + final cut recorded (this pass)
+One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
 
 ```
-pnpm senars demo record --tour all --draft
-pnpm demo:validate -- --output .reports/demo-runs/all-1796296277017 \
+pnpm senars demo record --tour all --draft   # all-1796296277017
+pnpm senars demo record --tour all --final   # all-1796299267896
+pnpm demo:validate -- --output .reports/demo-runs/all-1796299267896 \
   --check-manifests --check-assertions
 ```
 
-Evidence: `all-1796296277017` holds five manifests, five CLI casts, one
-`observe/ui.webm` (1.45 MB), and `demo:validate` returns PASS for all five.
-All five assertions pass; no cast carries a stack trace.
+Evidence: both runs hold five manifests, five CLI casts and one UI video;
+`all-1796299267896` adds `observe/ui.mp4` (207 KB) and `observe/trace.zip`
+(135 KB). `demo:validate` returns PASS for all five, all assertions pass, and
+no cast carries a stack trace.
 
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
 - Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
 - Scene 3: `pnpm run senars observe concept-forge --text "<ambiguous>"`.
 - Scene 5: `pnpm run senars observe nightly --quick` twice; show the passing comparison.
-- Final cut only: `--final` (1280x720), edit marks to 60fps.
+- Final cut: `--final` produced the 1280x720 MP4; the edit only decides which marks survive.
 
 Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
 CI installs chromium only.
 
-### 2. Explicitly deferred (do not start before the final cut)
+### 2. Explicitly deferred (start only after the edit is signed off)
 Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
 outside the MVP per the priority matrix.
 
 ### ✅ Closed in this pass — capture harness
-`pnpm senars demo record --tour all --draft` recorded five takes and
-`pnpm demo:validate -- --output <dir>` returned PASS (manifest, hashes, assertions).
+`pnpm senars demo record --tour all --draft` and `--final` recorded five takes;
+the final pass adds a 1280x720 MP4 and a trace. `pnpm demo:validate -- --output
+<dir>` returned PASS (manifest, hashes, assertions) for both runs.
 Seven defects kept it from ever producing a clean one:
 - `src/bin/commands/observe/index.ts` had an unterminated string in the help
   table, so **every** `pnpm senars …` command failed to compile.
@@ -318,10 +321,10 @@ Seven defects kept it from ever producing a clean one:
   the cast violated "JSONL logs, no stack traces". `describePTYFailure` keeps the
   first line only; `observe/tests/console-recorder.test.ts` pins it.
 
-Measured this pass: five takes, `demo:validate` PASS, 0 stack traces across the
-five casts; 60.7fps rAF over 2s while a trace was on the Studio graph (headless
-SwiftShader, 1280x720); `observe batch` with 3 programs in parallel 6.7s; Phase 2
-concept-forging contracts 17/17.
+Measured this pass: five draft takes, five final takes, `demo:validate` PASS,
+0 stack traces across the casts; final `ui.mp4` 207 KB at 1280x720; 60.7fps rAF
+over 2s while a trace was on the Studio graph (headless SwiftShader); `observe
+batch` with 3 programs in parallel 6.7s; Phase 2 concept-forging contracts 17/17.
 
 ### ✅ Closed in this pass — golden path RESOLVE
 `operate-reasoner` stalled at RESOLVE: after dismissing `s-explain` and
@@ -375,7 +378,7 @@ RLFP + Governance Dashboard (merged) ←─────────────�
     ↓
 Nightly CI + Baselines (C1-C4 + PE1+PE2)
     ↓
-VIDEO RECORDING (5 scenes)
+VIDEO RECORDING (5 scenes) ✅
 ```
 
 **Parallelizable after A1**:
@@ -410,4 +413,4 @@ VIDEO RECORDING (5 scenes)
 
 ---
 
-*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes recorded and validated | Next: final 1280x720 cut*
+*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes + final 1280x720 cut recorded and validated | Next: edit the cut*
