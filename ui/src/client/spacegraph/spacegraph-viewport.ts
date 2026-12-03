@@ -22,6 +22,7 @@ import {
   $selectedNodeId,
   $selectedNodeIds,
   $viewport,
+  coalesce,
   evaluateLens,
   eventBus,
   mountTestApi,
@@ -82,6 +83,8 @@ export class SpaceGraphViewport extends BaseComponent {
   @state() private tooltip: { x: number; y: number; content: string } | null = null;
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
   private prevNodeCount = 0;
+  /** A burst of store notifications is one sync per frame, not one per message. */
+  private readonly syncFrame = coalesce(() => this.applyGraphSync());
   @state() private unsupportedChannelsWarning: string | null = null;
 
   override connectedCallback() {
@@ -145,6 +148,7 @@ export class SpaceGraphViewport extends BaseComponent {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.syncFrame.cancel();
     if (activeSpaceGraphViewport === this) activeSpaceGraphViewport = null;
     eventBus.off('graph:layout', this.layoutHandler);
     eventBus.off('graph:fit', this.fitGraph);
@@ -394,6 +398,10 @@ export class SpaceGraphViewport extends BaseComponent {
   }
 
   private syncGraph(): void {
+    this.syncFrame.schedule();
+  }
+
+  private applyGraphSync(): void {
     if (!this.sg) return;
     const nodes = $graphNodes.get();
     const edges = $graphEdges.get();

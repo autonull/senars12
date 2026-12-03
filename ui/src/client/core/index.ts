@@ -1,6 +1,7 @@
 export { generateId, makeId, truncate } from '@senars/util';
 export { Announcer } from './announcer';
 export { BaseComponent } from './base-component';
+export { type Coalesced, coalesce } from './coalesce';
 export { BLOCK_KINDS, BLOCK_DESCRIPTORS, blockDescriptor, type BlockEntry, kindsWhere } from './block-descriptors';
 export { blockLabel } from './block-labels';
 export { PANEL_KINDS, PANEL_DEFS, panelDef, type PanelEntry, panelKindsWhere } from './panel-defs';

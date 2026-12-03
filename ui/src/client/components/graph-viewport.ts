@@ -25,6 +25,7 @@ import {
   $viewport,
   $workspaceGraph,
   BaseComponent,
+  coalesce,
   evaluateLens,
   eventBus,
   layerVisible,
@@ -188,6 +189,8 @@ export class GraphViewport extends BaseComponent {
   #resizeObserver?: ResizeObserver;
   /** How many projections this viewport is nested inside, when embedded (§Move 2.1). */
   @property({ type: Number }) embedDepth = 0;
+  /** A burst of store notifications is one sync per frame, not one per message (§Perf). */
+  private readonly syncFrame = coalesce(() => this.applyGraphSync());
   @state() private htmlLabels = new Map<string, HtmlLabelData>();
   /** Bodies the node budget held back — surfaced so the cap is never silent (§Move 2.2). */
   @state() private hiddenBodies = 0;
@@ -280,6 +283,7 @@ export class GraphViewport extends BaseComponent {
 
   override disconnectedCallback() {
     super.disconnectedCallback();
+    this.syncFrame.cancel();
     this.#unregisterViewport?.();
     eventBus.off('graph:layout', this.layoutHandler);
     eventBus.off('graph:zoom-in', this.zoomIn);
@@ -525,7 +529,7 @@ export class GraphViewport extends BaseComponent {
     const layer = $graphLayer.get();
     return cy
       .elements()
-      .filter((el) => el.style('display') !== 'none' && layerVisible(el.hasClass('workspace'), layer));
+      .filter((el) => !el.hasClass('hidden') && layerVisible(el.hasClass('workspace'), layer));
   }
 
   /**
@@ -686,6 +690,7 @@ export class GraphViewport extends BaseComponent {
 
   private getBaseStyle(): any[] {
     return [
+      { selector: 'node.hidden, edge.hidden', style: { display: 'none' } },
       {
         selector: 'node',
         style: {
@@ -834,32 +839,32 @@ export class GraphViewport extends BaseComponent {
     });
   }
 
+  /**
+   * Layer, filter and capability narrow what is shown. Expressed as one class on
+   * the elements that fall outside — a `display` bypass written per element on
+   * every sync costs more than the sync itself, while a class change is only
+   * dirtied for the elements whose visibility actually flipped (§Perf).
+   */
   private applyGraphFilter() {
     if (!this.cy) return;
+    const cy = this.cy;
     const layer = $graphLayer.get();
     const filter = $graphFilter.get();
     const capFilter = $capabilityFilter.get();
-    for (const n of this.cy.nodes()) {
-      if (!layerVisible(n.hasClass('workspace'), layer)) {
-        n.style('display', 'none');
-        continue;
-      }
-      if (n.hasClass('workspace')) {
-        n.style('display', 'element');
-        continue;
-      }
-      if (filter === 'contradiction') {
-        n.style('display', n.data('isContradiction') ? 'element' : 'none');
-      } else if (capFilter !== 'all') {
-        const caps: string[] = n.data('capabilities') ?? [];
-        n.style('display', caps.includes(capFilter) ? 'element' : 'none');
-      } else {
-        n.style('display', 'element');
-      }
-    }
-    for (const e of this.cy.edges()) {
-      e.style('display', layerVisible(e.hasClass('workspace'), layer) ? 'element' : 'none');
-    }
+    const elements = cy.elements();
+    const workspace = elements.filter((el) => el.hasClass('workspace'));
+    const concepts = cy.nodes().filter((n) => !n.hasClass('workspace'));
+    const matchingConcepts =
+      filter === 'contradiction'
+        ? concepts.filter((n) => n.data('isContradiction') === true)
+        : capFilter !== 'all'
+          ? concepts.filter((n) => ((n.data('capabilities') as string[]) ?? []).includes(capFilter))
+          : concepts;
+    const shown = (layerVisible(false, layer) ? matchingConcepts : cy.collection()).union(
+      layerVisible(true, layer) ? workspace : cy.collection()
+    );
+    elements.not(shown).addClass('hidden');
+    shown.removeClass('hidden');
   }
 
   private restoreViewport(vp: { x: number; y: number; zoom: number }) {
@@ -879,7 +884,11 @@ export class GraphViewport extends BaseComponent {
     }
   }
 
-  private syncGraph() {
+  private syncGraph(): void {
+    this.syncFrame.schedule();
+  }
+
+  private applyGraphSync(): void {
     if (!this.cy) return;
     const cy = this.cy;
     const nodes = $graphNodes.get();
@@ -1103,13 +1112,13 @@ export class GraphViewport extends BaseComponent {
       cy.$('.workspace').map((el): [string, cytoscape.SingularElementArgument] => [el.id(), el])
     );
 
-    // Track which nodes are compound parents
-    const compoundParents = new Set<string>();
+    // Only a node that another node nests under holds children to fold.
+    const compoundParents = new Set(
+      [...nodes.values()].flatMap((n) => (n.parent === undefined ? [] : [n.parent]))
+    );
 
     for (const [id, data] of nodes) {
       const isFolded = folded.has(id);
-      const isCompound = data.parent !== undefined || nodes.has(id) && [...nodes.values()].some(n => n.parent === id);
-      if (isCompound) compoundParents.add(id);
 
       const nodeData = {
         ...data,
