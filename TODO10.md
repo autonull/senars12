@@ -248,6 +248,7 @@ Day 3: RLFP Loop Closure
 | Item | Effort | Impact | Status |
 |------|--------|--------|--------|
 | **Code-split UI bundles** | 2 days | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views. | ✅ Done (2026-12-03) - lazy-graph-viewport, lazy-spacegraph-viewport; cytoscape & three.js in separate chunks |
+| **Extract shared viewport utilities** | 0.5 days | Duplicated viewport sync logic in 2D/3D graph viewports. Consolidate throttle, persistViewport, restoreLensViewport. | ✅ Done (2026-12-03) - viewport-utils.ts, throttle.ts |
 | **Remove `peggy` devDependency** | 1 day | Parser is pre-generated (`peggy-generated.cjs`); `peggy` only needed to regenerate. Move to optional script. | ✅ Done (2026-12-03) |
 | **Fix missing deps (depcheck)** | 1 day | 30+ test files import packages not in their `package.json` deps. Most are workspace packages — add `workspace:*` protocols. | ✅ Done (2026-12-03) |
 | **E2E test coverage** | 3 days | Only Chromium in CI; add Firefox/WebKit for golden runs (`pnpm --dir ui exec playwright install`) | 🔄 Planned |
@@ -276,7 +277,7 @@ Day 3: RLFP Loop Closure
 | **5** | RLFP Depth | Curriculum Learning (3d) | 7/10 ROI, auto-tunes per difficulty tier |
 | **6** | Human-in-Loop | NL→NARSE (3d) | 6/10 ROI, extends Concept Forging |
 
-**Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03); Code-split UI bundles ✅ completed (2026-12-03)
+**Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03); Code-split UI bundles ✅ completed (2026-12-03); Shared viewport utilities ✅ completed (2026-12-03)
 
 **Note**: Bundle Visualization ✅ completed (2026-12-03); Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03)
 
