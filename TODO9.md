@@ -275,17 +275,19 @@ One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
 
 ```
 pnpm senars demo record --tour all --draft   # all-1796296277017
-pnpm senars demo record --tour all --final   # all-1796301180350
-pnpm senars demo edit --run all-1796301180350 --tour observe --fps 60
-pnpm demo:validate -- --output .reports/demo-runs/all-1796301180350 \
+pnpm senars demo record --tour all --final   # all-1796302060666
+pnpm senars demo edit --run all-1796302060666 --tour observe --fps 60
+pnpm demo:validate -- --output .reports/demo-runs/all-1796302060666 \
   --check-manifests --check-assertions
 ```
 
 Evidence: the final run holds five manifests, five CLI casts, one UI video and
 `observe/trace.zip`; its marks carry `videoT`. The edited cut is 1280x720,
-60fps, 50.0s. `demo:validate` returns PASS for all five, all assertions pass,
-and no cast carries a stack trace. Edit artifacts stay under `.reports/` and are
-never committed.
+60fps, 25.7s, and shows the Studio graph with a labelled deduction DAG, then a
+second trace dimming the first (`trace-renders` + `two-trace-overlays` pass).
+`demo:validate` returns PASS for all five; all four observe assertions pass, no
+cast carries a stack trace, and no black interval lasts 0.5s. Edit artifacts
+stay under `.reports/` and are never committed.
 
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
@@ -327,10 +329,14 @@ Seven defects kept it from ever producing a clean one:
 - Marks had no `videoT`, so an edit could not align a take to its marks.
   `TourController` now writes video-relative marks, and `demo edit` trims to
   them at 60fps; `tests/demo/edit.test.ts` pins the window and ffmpeg args.
+- The observe UI opened `/` (the HUD), so the take was a static empty view.
+  It now opens Studio and injects two traces; `trace-renders` and
+  `two-trace-overlays` pin the DAG and the dimmed previous trace.
 
 Measured this pass: five draft takes, five final takes, `demo:validate` PASS,
-0 stack traces across the casts; edited cut 50.0s, 1280x720, 60/1 fps; 60.7fps
-rAF over 2s while a trace was on the Studio graph (headless SwiftShader);
+0 stack traces across the casts; edited cut 25.7s, 1280x720, 60/1 fps, no
+0.5s black interval; 60.7fps rAF over 2s while a trace was on the Studio graph
+(headless SwiftShader);
 `observe batch` with 3 programs in parallel 6.7s; Phase 2 concept-forging
 contracts 17/17.
 

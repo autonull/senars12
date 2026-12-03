@@ -26,7 +26,51 @@ const createAssertion = {
     severity: 'error' as const,
     check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => consoleErrors.length === 0 && jsErrors.length === 0,
   }),
+  traceRenders: (): TourAssertion => ({
+    id: 'trace-renders',
+    description: 'Trace DAG renders a goal and an answer',
+    severity: 'error' as const,
+    check: async (page: Page) =>
+      Boolean(
+        await page.evaluate(`(() => {
+          const ids = window.__testApi?.spacegraph?.getTraceNodeIds?.() ?? [];
+          return ids.includes('trace:0:goal') && ids.includes('trace:0:answer');
+        })()`)
+      ),
+  }),
+  twoTraceOverlays: (): TourAssertion => ({
+    id: 'two-trace-overlays',
+    description: 'The previous trace stays dimmed beside the active one',
+    severity: 'error' as const,
+    check: async (page: Page) =>
+      Boolean(
+        await page.evaluate(
+          `window.__testApi?.spacegraph?.getTraceOverlayCount?.() === 2`
+        )
+      ),
+  }),
 };
+
+const TRACE_PAYLOAD = {
+  goalTerm: '(robin-->animal)',
+  finalTruth: { frequency: 0.81, confidence: 0.9 },
+  steps: [
+    {
+      ruleId: 'deduction',
+      premises: ['(robin-->bird)', '(bird-->animal)'],
+      conclusion: '(robin-->animal)',
+      truth: { frequency: 0.81, confidence: 0.9 },
+      truthFn: 'deduction',
+      evidenceLineage: ['e1'],
+      independence: 'independent',
+    },
+  ],
+};
+
+const COMPARE_TRACE_PAYLOAD = { ...TRACE_PAYLOAD, goalTerm: '(robin-->mortal)' };
+
+const traceExpression = (payload: unknown): string =>
+  `window.__testApi.spacegraph.trace(${JSON.stringify(payload)})`;
 
 function createAssertions(...keys: Array<keyof typeof createAssertion>): TourAssertion[] {
   return keys.map(k => createAssertion[k]());
@@ -133,18 +177,20 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
     name: 'Observe Program Run',
     description: 'Observe derivation correctness with console recording',
     cliCommand: 'pnpm senars observe run --program contradictory_sensors --surfaces console --lane hermetic',
-    uiUrl: '/',
+    uiUrl: '/apps/studio/?preset=chat-graph&mode=3d',
     defaultDurationSec: 60,
     resolution: COMMON_CONFIG.resolution,
     fps: COMMON_CONFIG.fps,
     steps: [
       { id: 'start', label: 'Start observe run', durationSec: 3, action: 'mark' },
-      { id: 'program-load', label: 'Program loads', durationSec: 10, action: 'wait' },
-      { id: 'derivation', label: 'Derivation runs', durationSec: 30, action: 'wait' },
-      { id: 'verdict', label: 'Verdict displayed', durationSec: 10, action: 'wait' },
-      { id: 'complete', label: 'Observe run complete', durationSec: 3, action: 'mark' },
+      { id: 'ready', label: 'Studio graph ready', durationSec: 2, action: 'wait' },
+      { id: 'trace-one', label: 'Show deduction trace', durationSec: 1, action: 'evaluate', expression: traceExpression(TRACE_PAYLOAD) },
+      { id: 'hold-one', label: 'Hold labelled proof DAG', durationSec: 8, action: 'wait' },
+      { id: 'trace-two', label: 'Compare a second trace', durationSec: 1, action: 'evaluate', expression: traceExpression(COMPARE_TRACE_PAYLOAD) },
+      { id: 'hold-two', label: 'First trace dimmed behind the second', durationSec: 8, action: 'wait' },
+      { id: 'complete', label: 'Observe run complete', durationSec: 2, action: 'mark' },
     ],
-    assertions: createAssertions('noConsoleErrors', 'cliCompletes'),
+    assertions: createAssertions('noConsoleErrors', 'cliCompletes', 'traceRenders', 'twoTraceOverlays'),
   },
 };
 

@@ -232,6 +232,11 @@ export class TourController {
           await this.page.goto(step.url, { waitUntil: 'networkidle', timeout: 60000 });
         }
         break;
+      case 'evaluate':
+        if (step.expression) {
+          await this.page.evaluate(step.expression);
+        }
+        break;
     }
   }
 

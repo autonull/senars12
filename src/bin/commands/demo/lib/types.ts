@@ -7,10 +7,11 @@ export interface TourStep {
   id: string;
   label: string;
   durationSec: number;
-  action: 'mark' | 'click' | 'type' | 'wait' | 'navigate';
+  action: 'mark' | 'click' | 'type' | 'wait' | 'navigate' | 'evaluate';
   selector?: string;
   text?: string;
   url?: string;
+  expression?: string;
 }
 
 export interface TourAssertion {

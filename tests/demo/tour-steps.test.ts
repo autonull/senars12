@@ -40,7 +40,8 @@ describe('Tour Registry', () => {
         expect(step.id).toBeTruthy();
         expect(step.label).toBeTruthy();
         expect(step.durationSec).toBeGreaterThan(0);
-        expect(['mark', 'click', 'type', 'wait', 'navigate']).toContain(step.action);
+        expect(['mark', 'click', 'type', 'wait', 'navigate', 'evaluate']).toContain(step.action);
+        if (step.action === 'evaluate') expect(step.expression).toBeTruthy();
       }
     }
   });
