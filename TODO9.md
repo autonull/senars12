@@ -275,15 +275,15 @@ One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
 
 ```
 pnpm senars demo record --tour all --draft   # all-1796296277017
-pnpm senars demo record --tour all --final   # all-1796299267896
-pnpm senars demo record --tour observe --final  # marks carry videoT
-pnpm senars demo edit --run <run> --tour observe --fps 60
-pnpm demo:validate -- --output <run> --check-manifests --check-assertions
+pnpm senars demo record --tour all --final   # all-1796301180350
+pnpm senars demo edit --run all-1796301180350 --tour observe --fps 60
+pnpm demo:validate -- --output .reports/demo-runs/all-1796301180350 \
+  --check-manifests --check-assertions
 ```
 
-Evidence: the runs hold five manifests, five CLI casts and one UI video; the
-final run adds `observe/trace.zip` (135 KB). The edited cut is 1280x720,
-60fps, 50s. `demo:validate` returns PASS for all five, all assertions pass,
+Evidence: the final run holds five manifests, five CLI casts, one UI video and
+`observe/trace.zip`; its marks carry `videoT`. The edited cut is 1280x720,
+60fps, 50.0s. `demo:validate` returns PASS for all five, all assertions pass,
 and no cast carries a stack trace. Edit artifacts stay under `.reports/` and are
 never committed.
 
