@@ -99,8 +99,24 @@ export const resolveAliases = [
     replacement: resolve(root, 'spacegraphjs7/packages/renderer/src/$1'),
   },
   {
+    find: /^@spacegraphjs\/turn-map\/(.*)$/,
+    replacement: resolve(root, 'spacegraphjs7/packages/turn-map/src/$1'),
+  },
+  {
+    find: '@spacegraphjs/turn-map',
+    replacement: resolve(root, 'spacegraphjs7/packages/turn-map/src/turnMap.ts'),
+  },
+  {
+    find: /^@spacegraphjs\/svg-renderer\/(.*)$/,
+    replacement: resolve(root, 'spacegraphjs7/packages/svg-renderer/src/$1'),
+  },
+  {
+    find: '@spacegraphjs/svg-renderer',
+    replacement: resolve(root, 'spacegraphjs7/packages/svg-renderer/src/index.ts'),
+  },
+  {
     find: '@spacegraphjs/shared',
-    replacement: resolve(root, 'spacegraphjs7/packages/shared/src/index.ts'),
+    replacement: resolve(root, 'spacegraphjs7/packages/shared/src/types.ts'),
   },
   {
     find: '@spacegraphjs/renderer',

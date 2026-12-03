@@ -27,6 +27,18 @@ const chatGraph: Composition = {
   globals: GRAPH_GLOBALS,
 };
 
+const turnMap: Composition = {
+  id: 'turn-map',
+  name: 'Turn Map',
+  layout: 'grid',
+  cells: [
+    { surface: 'ask-surface' },
+    { surface: 'graph-surface' },
+    { surface: 's-turn-map' },
+  ],
+  globals: GRAPH_GLOBALS,
+};
+
 const reasoningDesk: Composition = {
   id: 'reasoning-desk',
   name: 'Reasoning Desk',
@@ -86,6 +98,7 @@ const instrument: Composition = {
 /** Every Studio preset. */
 export const STUDIO_PRESETS: readonly Composition[] = [
   chatGraph,
+  turnMap,
   reasoningDesk,
   graph3d,
   dashboard,

@@ -36,6 +36,7 @@ export const WIDGETS: readonly Widget[] = [
   { id: 'timeline', label: 'Timeline', tag: 'timeline-scrubber', group: 'chrome' },
   { id: 'toolbar', label: 'Graph toolbar', tag: 'graph-toolbar', group: 'chrome' },
   { id: 'minimap', label: 'Minimap', tag: 'graph-minimap', group: 'chrome' },
+  { id: 'turn-map', label: 'Turn map', tag: 's-turn-map', group: 'chrome' },
   { id: 'legend', label: 'Legend', tag: 'graph-legend', group: 'chrome' },
   { id: 'lenses', label: 'Lenses', tag: 'lens-controller', group: 'chrome' },
   { id: 'designer', label: 'Lens designer', tag: 'lens-designer', group: 'chrome' },

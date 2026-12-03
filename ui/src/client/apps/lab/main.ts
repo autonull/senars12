@@ -15,6 +15,7 @@ import '../../core/view-host';
 import '../../components/views/index';
 import '../../spacegraph/spacegraph-viewport';
 import '../../components/graph-minimap';
+import '../../components/turn-map';
 import '../../components/graph-legend';
 import '../../components/graph-toolbar';
 import '../../components/lens-controller';

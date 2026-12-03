@@ -43,11 +43,11 @@ export function telemetrySeries(
   return TELEMETRY_FIELDS.filter((id) => visible.has(fieldKey(id))).map((id) => {
     const meta = fieldMeta(id);
     // Type assertion needed because id is a union type from the array
-    const m = meta as FieldEntry & { short?: string; color?: keyof typeof theme.colors };
-    const colorKey = m.color ?? 'info';
+    const typedMeta = meta as FieldEntry & { short?: string; color?: keyof typeof theme.colors };
+    const colorKey = typedMeta.color ?? 'info';
     return {
       id,
-      label: m.short ?? m.label,
+      label: typedMeta.short ?? typedMeta.label,
       color: theme.colors[colorKey],
       values: slice(metricValues(data, fieldKey(id)), points),
     };
@@ -58,9 +58,10 @@ export function telemetrySeries(
 export function telemetrySnapshot(data: TelemetryData, metrics: Iterable<string>): TableDataset {
   const visible = new Set(metrics);
   const rows = TELEMETRY_FIELDS.filter((id) => visible.has(fieldKey(id))).map((id) => {
+    const meta = fieldMeta(id) as FieldEntry & { short?: string; color?: keyof typeof theme.colors };
     const values = metricValues(data, fieldKey(id));
     return {
-      metric: fieldMeta(id).label,
+      metric: meta.label,
       value: formatField(id, values?.length ? values[values.length - 1] : undefined),
     };
   });

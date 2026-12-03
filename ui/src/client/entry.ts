@@ -30,6 +30,7 @@ import './components/instrument/gate-inspector';
 import './components/lens-controller';
 import './components/node-detail-drawer';
 import './components/graph-minimap';
+import './components/turn-map';
 
 // Phase 4: Chat & Config enhancements
 import './components/chat-history-panel';
