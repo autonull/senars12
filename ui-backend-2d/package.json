@@ -16,12 +16,12 @@
   "dependencies": {
     "@senars/ui-contract": "workspace:*",
     "@senars/ui-shell": "workspace:*",
-    "senars": "workspace:*",
-    "cytoscape": "^3.35.0"
+    "cytoscape": "^3.35.0",
+    "senars": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "typescript": "7.0.2",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   }
 }
