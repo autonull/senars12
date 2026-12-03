@@ -57,7 +57,7 @@ export function getBaselineIndexPath(baselineDir: string): string {
 
 export async function findManifest(dir: string): Promise<string | null> {
   const { readdirSync } = await import('node:fs');
-  let entries;
+  let entries: import('node:fs').Dirent[];
   try {
     entries = readdirSync(dir, { withFileTypes: true });
   } catch {

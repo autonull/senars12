@@ -187,7 +187,7 @@ async function dryRun(tour: TourConfig): Promise<void> {
 
   if (errors.length > 0) {
     console.log('\n❌ Validation Errors:');
-    errors.forEach(e => console.log(`  - ${e}`));
+    for (const e of errors) console.log(`  - ${e}`);
     process.exit(1);
   } else {
     console.log('\n✅ Tour configuration is valid!');

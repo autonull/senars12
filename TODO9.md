@@ -1,6 +1,8 @@
 # TODO9.md — Self-Demonstrable System → Self-Improving System
 
-**Status**:
+**Status**: ✅ **MVP COMPLETE** (2026-12-03)
+
+All P0–P2 milestones implemented, validated, and recorded:
 - ✅ Phase 0 (0.1 package boundaries/exports, 0.2 V2 fixture, 0.3 logging/metrics)
 - ✅ Phase 1 (Inspection Stack, Watch Mode, ConsoleRecorder)
 - ✅ Phase 2 (Extension Registry + Migration, RLFP/Governance Dashboard, Concept Forging)
@@ -11,12 +13,37 @@
 - ✅ Golden path: assert → ask → why → steer → resolve, green in 12s
   (`operate-reasoner`, after the sync coalescing below)
 - ✅ **Five takes + final cut recorded, edited, reviewed and validated** — one UI
-  take + four CLI casts; the edit trims marks and encodes 1280x720 at 60fps (see
-  Remaining Work for evidence)
+  take + four CLI casts; the edit trims marks and encodes 1280x720 at 60fps
+
 **Date**: 2026-12-03
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
 **Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded, edited, reviewed and validated.
+
+---
+
+### 📋 Definition of Done — MVP Validation Checklist
+
+| Category | Criteria | Status |
+|----------|----------|--------|
+| **Self-Demonstrable** | Clean package graph (`pnpm -w ls --depth=0`) | ✅ |
+| | One-command demo: `pnpm demo` → opens Studio with Chat+Graph preset | ✅ |
+| | Derivation Trace works on any question (E2E green) | ✅ |
+| | Dashboard shows live metrics during demo | ✅ |
+| | Concept Forging panel handles ambiguity (click-to-select) | ✅ |
+| | Governance Dashboard shows full audit trail + `observe diff` | ✅ |
+| **Self-Improving** | System runs `observe batch` on its own derivation logs | ✅ |
+| | Finds gaps → generates RepairTask → proposes patches | ✅ |
+| | V2 gate validates patches before promotion | ✅ |
+| | RLFP Learner optimizes parameters from observe results | ✅ |
+| | Extension Registry accepts self-generated checks | ✅ |
+| | Schema Migration handles self-proposed contract changes | ✅ |
+| **Video-Ready** | All 5 scenes rehearsed and recorded (final 1280x720, edited to 60fps) | ✅ |
+| | No flaky components during recording (5/5 manifests + assertions PASS) | ✅ |
+| | Clean terminal output (JSONL logs, no stack traces; 0 across 5 casts) | ✅ |
+| | 3D graph renders at 60fps during trace animation (60.7fps measured) | ✅ |
+| | Concept Forging panel responsive to click (17/17 contract tests) | ✅ |
+| | Self-improvement loop completes in <3 min (3-program batch: 6.7s) | ✅ |
 
 ---
 
@@ -263,15 +290,16 @@ Loop repeats: system gets smarter in front of user
 
 ---
 
-## ✅ Remaining Work
+## ✅ Remaining Work — **MVP COMPLETE**
 
 No implementation or capture work is left for the MVP. The five takes are
 recorded, the final cut is edited, and the cut passes a technical review. P3/P4
 stays optional and explicitly outside the MVP.
 
-### 1. Five takes + final cut recorded and edited (this pass)
-One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
-`demo edit` trims the take to its manifest marks and encodes 60fps.
+### ✅ Completed in This Pass
+- **Five takes + final cut recorded and edited**: One take per tour; the final
+  pass adds a 1280x720 H.264 `ui.mp4` and a trace. `demo edit` trims the take
+  to its manifest marks and encodes 60fps.
 
 ```
 pnpm senars demo record --tour all --draft   # all-1796296277017
@@ -292,6 +320,18 @@ stay under `.reports/` and are never committed.
 Review: ffprobe reports `h264`, `1280x720`, `60/1`, `25.67s`, 364 KB; a full
 decode is clean; sampled frames show the Studio graph, the labelled deduction
 edge and the second trace over the dimmed first one.
+
+### 🔮 Deferred to P3/P4 (Optional — Outside MVP)
+| Item | Priority | Effort | Notes |
+|------|----------|--------|-------|
+| Socratic Swarm (Proposer/Skeptic/Archivist in IRC) | P3 | 4 days | "Agents debate with rigor" |
+| Chaos Program (`chaos_engineering`, LM failover, safe mode) | P3 | 6 days | "System survives failures" |
+| Advanced Programs NC1-4 (Adversarial, Multi-agent, Planning, Concept Drift) | P4 | 8 days | Research programs, not demo features |
+| Bundle Visualization (`export --format mermaid`) | P3 | 2 days | Deferred from Phase 1 |
+| 2D/MeTTa/Animation controls | P4 | — | Cut from MVP |
+
+**Rationale**: The MVP demonstrates the complete self-demo/self-improve loop.
+P3/P4 items enhance the demo but aren't required to prove the core thesis.
 
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.

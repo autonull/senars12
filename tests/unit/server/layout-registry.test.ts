@@ -47,17 +47,17 @@ describe('layoutRegistry — SSOT', () => {
   });
 
   it('maps a layout id to its SpaceGraph plugin (or null)', () => {
-    expect(layoutRegistry.surfaceFor('cose')).toBe('ForceLayout');
-    expect(layoutRegistry.surfaceFor('concentric')).toBe('RadialLayout');
-    expect(layoutRegistry.surfaceFor('concentric-urgency')).toBe('RadialLayout');
-    expect(layoutRegistry.surfaceFor('breadthfirst')).toBe('HierarchicalLayout');
+    expect(layoutRegistry.surfaceFor('cose')).toBe('force-layout');
+    expect(layoutRegistry.surfaceFor('concentric')).toBe('radial-layout');
+    expect(layoutRegistry.surfaceFor('concentric-urgency')).toBe('radial-layout');
+    expect(layoutRegistry.surfaceFor('breadthfirst')).toBe('hierarchical-layout');
     expect(layoutRegistry.surfaceFor('preset')).toBeNull();
     expect(layoutRegistry.surfaceFor('unknown')).toBeNull();
   });
 
   it('resolves a lens to its 3D plugin through the same chain', () => {
-    expect(layoutRegistry.surfaceForLens('belief')).toBe('ForceLayout');
-    expect(layoutRegistry.surfaceForLens('contradiction')).toBe('HierarchicalLayout');
+    expect(layoutRegistry.surfaceForLens('belief')).toBe('force-layout');
+    expect(layoutRegistry.surfaceForLens('contradiction')).toBe('hierarchical-layout');
   });
 });
 

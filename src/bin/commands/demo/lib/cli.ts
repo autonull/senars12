@@ -74,7 +74,7 @@ export function createDemoModule(
   };
 }
 
-export function runDemoCLI(module: CommandModule): void {
+export async function runDemoCLI(module: CommandModule): Promise<void> {
   const { runCLI } = await import('../../lib/cli-utils');
   runCLI(module.main, { sections: module.sections, version: '0.0.0' });
 }

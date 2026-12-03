@@ -133,7 +133,8 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
   
   // Load the repair task
   const { readRepairTask } = await import('../task.js');
-  let repairTask;
+  const { RepairTask } = await import('../schema.js');
+  let repairTask: RepairTask;
   try {
     repairTask = await readRepairTask(runId);
   } catch (error) {

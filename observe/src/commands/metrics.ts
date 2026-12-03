@@ -10,7 +10,7 @@ export async function cmdMetrics(flags: Flags): Promise<number> {
   const subcommand = flags.positional[0] || 'start';
   
   switch (subcommand) {
-    case 'start':
+    case 'start': {
       if (isRunning) {
         console.log('Metrics server already running');
         return 0;
@@ -44,8 +44,9 @@ export async function cmdMetrics(flags: Flags): Promise<number> {
       } catch (error) {
         return fail(`Failed to start metrics server: ${error instanceof Error ? error.message : String(error)}`);
       }
+    }
       
-    case 'stop':
+    case 'stop': {
       if (!isRunning) {
         console.log('Metrics server not running');
         return 0;
@@ -54,13 +55,16 @@ export async function cmdMetrics(flags: Flags): Promise<number> {
       isRunning = false;
       console.log('Metrics server stopped');
       return 0;
+    }
       
-    case 'status':
+    case 'status': {
       console.log(`Metrics server: ${isRunning ? 'running' : 'stopped'}`);
       return 0;
+    }
       
-    default:
+    default: {
       return fail(`Unknown subcommand: ${subcommand}. Use start|stop|status`);
+    }
   }
 }
 
