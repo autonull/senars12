@@ -62,9 +62,79 @@ export default defineConfig({
           )
             return 'vendor';
         },
+        // External globals for CDN/UMD fallback (not used in ESM build but kept for compatibility)
+        globals: {
+          three: 'THREE',
+          cytoscape: 'cytoscape',
+          gsap: 'gsap',
+          lit: 'lit',
+          'chart.js': 'Chart',
+          katex: 'katex',
+          'onnxruntime-web': 'ort',
+          'three-mesh-bvh': 'ThreeMeshBVH',
+        },
       },
       preserveEntrySignatures: 'strict',
-      external: (id) => id === '@senars/nar' || id.startsWith('@senars/nar/') || id.startsWith('@senars/core') || id.startsWith('@senars/errors') || id.startsWith('@senars/util') || id.startsWith('@senars/types') || id.includes('/nar/src/') || id.includes('node-llama-cpp') || id.includes('@node-llama-cpp') || id.includes('ora') || id.includes('cli-cursor') || id.includes('signal-exit') || id.includes('cross-spawn') || id.includes('which') || id.includes('isexe') || id.includes('graceful-fs') || id.includes('fs-extra') || id.includes('jsonfile') || id.includes('proper-lockfile') || id.includes('simple-git') || id.includes('stdin-discarder') || id.includes('restore-cursor') || id.includes('ansi-escapes'),
+      external: (id) => {
+        // Internal packages (already externalized via resolve alias or should be)
+        if (id === '@senars/nar' || id.startsWith('@senars/nar/')) return true;
+        if (id.startsWith('@senars/core')) return true;
+        if (id.startsWith('@senars/errors')) return true;
+        if (id.startsWith('@senars/util')) return true;
+        if (id.startsWith('@senars/types')) return true;
+        if (id.includes('/nar/src/')) return true;
+
+        // Heavy third-party deps — externalize to reduce bundle size
+        // These are loaded via CDN or expected as globals in production
+        // In ESM build, they become external imports; the host must provide them
+        const heavyDeps = [
+          'lit',
+          'lit/',
+          'cytoscape',
+          'three',
+          'three/',
+          'gsap',
+          'gsap/',
+          'chart.js',
+          'katex',
+          'onnxruntime-web',
+          'onnxruntime-web/',
+          'three-mesh-bvh',
+          'three-mesh-bvh/',
+          '@mlc-ai/web-llm',
+          '@mlc-ai/web-llm/',
+          '@monaco-editor/loader',
+          '@monaco-editor/loader/',
+          'onnxruntime-web',
+          'marked',
+          'marked-highlight',
+          'highlight.js',
+          'dompurify',
+          'mime-types',
+          'katex',
+        ];
+        if (heavyDeps.some(dep => id === dep || id.startsWith(dep))) return true;
+
+        // Native/Node-only modules
+        if (id.includes('node-llama-cpp')) return true;
+        if (id.includes('@node-llama-cpp')) return true;
+        if (id.includes('ora')) return true;
+        if (id.includes('cli-cursor')) return true;
+        if (id.includes('signal-exit')) return true;
+        if (id.includes('cross-spawn')) return true;
+        if (id.includes('which')) return true;
+        if (id.includes('isexe')) return true;
+        if (id.includes('graceful-fs')) return true;
+        if (id.includes('fs-extra')) return true;
+        if (id.includes('jsonfile')) return true;
+        if (id.includes('proper-lockfile')) return true;
+        if (id.includes('simple-git')) return true;
+        if (id.includes('stdin-discarder')) return true;
+        if (id.includes('restore-cursor')) return true;
+        if (id.includes('ansi-escapes')) return true;
+
+        return false;
+      },
     },
     target: 'es2020',
     minify: 'terser',
