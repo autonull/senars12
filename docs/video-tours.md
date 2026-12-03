@@ -58,6 +58,27 @@ pnpm senars demo record --tour all --baseline v1.0 --final
 pnpm senars demo record --tour all --compare v1.0 --final
 ```
 
+### `senars demo edit`
+Trim a recorded UI take to its manifest marks at the final frame rate.
+
+**Options:**
+- `--run <name|path>` - Run directory (default: latest under `.reports/demo-runs/`)
+- `--tour <id>` - Tour to edit (default: all)
+- `--fps <n>` - Frame rate for the cut (default: 60)
+- `--output <dir>` - Output directory (default: `<runDir>/edit`)
+
+The command writes one MP4 per take and an `edit.json` window log. Artifacts stay
+under `.reports/` and are never committed.
+
+**Examples:**
+```bash
+# Edit the latest take at 60fps
+pnpm senars demo edit
+
+# Edit one tour from a named run
+pnpm senars demo edit --run all-1796300071766 --tour observe --fps 60
+```
+
 ### `senars demo diff`
 Compare demo recordings between baseline and current.
 

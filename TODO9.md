@@ -10,12 +10,13 @@
 - ✅ UI integrity: 878/878 unit tests, browser bundle boots, root typecheck clean
 - ✅ Golden path: assert → ask → why → steer → resolve, green in 12s
   (`operate-reasoner`, after the sync coalescing below)
-- ✅ **Five takes + final cut recorded and validated** — one UI take + four CLI
-  casts, 1280x720 `ui.mp4` + trace (see Remaining Work for evidence)
+- ✅ **Five takes + final cut recorded, edited and validated** — one UI take +
+  four CLI casts; the edit trims marks and encodes 1280x720 at 60fps (see
+  Remaining Work for evidence)
 **Date**: 2026-12-03
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
-**Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded and validated.
+**Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded, edited and validated.
 
 ---
 
@@ -253,7 +254,7 @@ Loop repeats: system gets smarter in front of user
 - [x] Schema Migration handles self-proposed contract changes
 
 ### Video-Ready
-- [x] All 5 scenes rehearsed and recorded (final 1280x720; draft takes kept)
+- [x] All 5 scenes rehearsed and recorded (final 1280x720, edited to 60fps)
 - [x] No flaky components during recording (5/5 manifests + assertions PASS)
 - [x] Clean terminal output (JSONL logs, no stack traces; 0 across 5 casts)
 - [x] 3D graph renders at 60fps during trace animation (60.7fps measured)
@@ -264,31 +265,34 @@ Loop repeats: system gets smarter in front of user
 
 ## ✅ Remaining Work
 
-No implementation work is left for the MVP. The five takes and the final cut
-are recorded and validated. P3/P4 work stays deferred until the edit is signed
-off.
+No implementation work is left for the MVP. The five takes are recorded, the
+final cut is edited, and both validate. P3/P4 work stays deferred until the
+review is signed off.
 
-### 1. Five takes + final cut recorded (this pass)
+### 1. Five takes + final cut recorded and edited (this pass)
 One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
+`demo edit` trims the take to its manifest marks and encodes 60fps.
 
 ```
 pnpm senars demo record --tour all --draft   # all-1796296277017
 pnpm senars demo record --tour all --final   # all-1796299267896
-pnpm demo:validate -- --output .reports/demo-runs/all-1796299267896 \
-  --check-manifests --check-assertions
+pnpm senars demo record --tour observe --final  # marks carry videoT
+pnpm senars demo edit --run <run> --tour observe --fps 60
+pnpm demo:validate -- --output <run> --check-manifests --check-assertions
 ```
 
-Evidence: both runs hold five manifests, five CLI casts and one UI video;
-`all-1796299267896` adds `observe/ui.mp4` (207 KB) and `observe/trace.zip`
-(135 KB). `demo:validate` returns PASS for all five, all assertions pass, and
-no cast carries a stack trace.
+Evidence: the runs hold five manifests, five CLI casts and one UI video; the
+final run adds `observe/trace.zip` (135 KB). The edited cut is 1280x720,
+60fps, 50s. `demo:validate` returns PASS for all five, all assertions pass,
+and no cast carries a stack trace. Edit artifacts stay under `.reports/` and are
+never committed.
 
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
 - Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
 - Scene 3: `pnpm run senars observe concept-forge --text "<ambiguous>"`.
 - Scene 5: `pnpm run senars observe nightly --quick` twice; show the passing comparison.
-- Final cut: `--final` produced the 1280x720 MP4; the edit only decides which marks survive.
+- Final cut: `--final` produces the 1280x720 MP4; `demo edit` trims to marks at 60fps.
 
 Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
 CI installs chromium only.
@@ -320,11 +324,15 @@ Seven defects kept it from ever producing a clean one:
 - A take still carried the native-import stack in the PTY fallback warning, so
   the cast violated "JSONL logs, no stack traces". `describePTYFailure` keeps the
   first line only; `observe/tests/console-recorder.test.ts` pins it.
+- Marks had no `videoT`, so an edit could not align a take to its marks.
+  `TourController` now writes video-relative marks, and `demo edit` trims to
+  them at 60fps; `tests/demo/edit.test.ts` pins the window and ffmpeg args.
 
 Measured this pass: five draft takes, five final takes, `demo:validate` PASS,
-0 stack traces across the casts; final `ui.mp4` 207 KB at 1280x720; 60.7fps rAF
-over 2s while a trace was on the Studio graph (headless SwiftShader); `observe
-batch` with 3 programs in parallel 6.7s; Phase 2 concept-forging contracts 17/17.
+0 stack traces across the casts; edited cut 50.0s, 1280x720, 60/1 fps; 60.7fps
+rAF over 2s while a trace was on the Studio graph (headless SwiftShader);
+`observe batch` with 3 programs in parallel 6.7s; Phase 2 concept-forging
+contracts 17/17.
 
 ### ✅ Closed in this pass — golden path RESOLVE
 `operate-reasoner` stalled at RESOLVE: after dismissing `s-explain` and
@@ -413,4 +421,4 @@ VIDEO RECORDING (5 scenes) ✅
 
 ---
 
-*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes + final 1280x720 cut recorded and validated | Next: edit the cut*
+*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes + final 1280x720 60fps cut recorded, edited and validated | Next: review the cut*

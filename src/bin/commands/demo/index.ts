@@ -9,6 +9,7 @@ import { demoArcadeModule } from './arcade';
 import { demoBenchmarkModule } from './benchmark';
 import { demoImagineModule } from './imagine';
 import { demoRecordModule } from './record';
+import { demoEditModule } from './edit';
 import { demoDiffModule } from './diff';
 import { demoReplayModule } from './replay';
 import { demoListModule } from './list';
@@ -20,6 +21,7 @@ registerCommand('demo arcade', demoArcadeModule);
 registerCommand('demo benchmark', demoBenchmarkModule);
 registerCommand('demo imagine', demoImagineModule);
 registerCommand('demo record', demoRecordModule);
+registerCommand('demo edit', demoEditModule);
 registerCommand('demo diff', demoDiffModule);
 registerCommand('demo replay', demoReplayModule);
 registerCommand('demo list', demoListModule);
@@ -27,13 +29,13 @@ registerCommand('demo create', demoCreateModule);
 
 export const demoModule: CommandModule = {
   main: async () => {
-    console.error('Usage: senars demo <playground|arcade|benchmark|imagine|record|diff|replay|list|create>');
+    console.error('Usage: senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create>');
     process.exit(1);
   },
   sections: [
     {
       title: 'Usage',
-      lines: ['senars demo <playground|arcade|benchmark|imagine|record|diff|replay|list|create> [options]'],
+      lines: ['senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create> [options]'],
     },
     {
       title: 'Subcommands',
@@ -43,6 +45,7 @@ export const demoModule: CommandModule = {
         '  benchmark     Standardized performance benchmarks',
         '  imagine       Cognitive treadmill / scenario generation',
         '  record        Record video tours for demos/regression',
+        '  edit          Trim a recorded take to its marks at the final frame rate',
         '  diff          Compare demo recordings between baseline and current',
         '  replay        Replay recorded demo tours',
         '  list          List available tours and recorded runs',
@@ -56,6 +59,7 @@ export const demoModule: CommandModule = {
     ['benchmark', demoBenchmarkModule],
     ['imagine', demoImagineModule],
     ['record', demoRecordModule],
+    ['edit', demoEditModule],
     ['diff', demoDiffModule],
     ['replay', demoReplayModule],
     ['list', demoListModule],

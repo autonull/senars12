@@ -204,6 +204,7 @@ export class TourController {
       label: step.label,
       timestamp: markTime,
       castTime,
+      videoTime: this.options.recordVideo ? castTime : undefined,
     });
 
     switch (step.action) {
