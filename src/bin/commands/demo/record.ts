@@ -14,7 +14,7 @@ import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { getDemoRoot } from './lib/paths';
 import { getDemoRunsDir, getDemoBaselinesDir, getTourRunDir, getTourBaselineDir, getManifestPath, getCastPath, getTracePath, getBaselineMetaPath, getBaselineIndexPath } from './lib/paths';
-import { type Manifest, hashFile, writeManifest, copyTraceIfExists, collectArtifactHashes, convertToMp4 } from './lib/manifest';
+import { type Manifest, hashFile, writeManifest, copyTraceIfExists, collectArtifactHashes, convertToMp4, normalizeVideoName } from './lib/manifest';
 import type { TourControllerOptions as TourControllerOptionsType } from './tour-controller';
 
 const ROOT = getDemoRoot(import.meta.url);
@@ -291,6 +291,8 @@ async function recordSingleTour(
     recordCliCast(tour, outputDir, draftMode),
     recordUi(tour, options, outputDir),
   ]);
+
+  if (uiResult) uiResult.videoPath = normalizeVideoName(uiResult.videoPath, outputDir);
 
   const manifest = buildManifest(tour, runId, cliResult, uiResult, options, draftMode, gitSha, resolution);
   const finalManifest = await finalizeManifest(manifest, cliCastPath, uiResult, outputDir, options, draftMode);

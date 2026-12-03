@@ -2,7 +2,7 @@
  * Shared manifest utilities for demo commands.
  */
 
-import { readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, copyFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { findManifest, getManifestPath } from './paths';
@@ -22,6 +22,23 @@ export async function loadManifest(dir: string): Promise<Manifest | null> {
 export function writeManifest(dir: string, manifest: Manifest): void {
   const manifestPath = join(dir, 'manifest.json');
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+}
+
+/**
+ * Give the take its stable name. The manifest hashes `ui.webm`, while Playwright
+ * names the take `page@<guid>.webm` — a validator or montage that looks the
+ * artifact up by name never finds it otherwise.
+ */
+export function normalizeVideoName(videoPath: string | undefined, dir: string): string | undefined {
+  if (!videoPath) return undefined;
+  const target = join(dir, 'ui.webm');
+  if (videoPath === target) return target;
+  try {
+    renameSync(videoPath, target);
+    return target;
+  } catch {
+    return undefined;
+  }
 }
 
 export function copyTraceIfExists(srcPath: string, destDir: string): void {

@@ -147,7 +147,10 @@ async function createDevClient(): Promise<
       optimizeDeps: { noDiscovery: true },
       server: {
         middlewareMode: true,
+        // Vite 8 reads `server.ws`; `hmr: false` no longer disables the client
+        // socket, and the pinned config would point it at port 5173.
         hmr: false,
+        ws: false,
         fs: { allow: [resolve(__dirname, '../../..')] },
       },
     });

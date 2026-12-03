@@ -5,7 +5,15 @@
  * capture console/JS errors, and evaluate assertions.
  */
 
-import { chromium, type Browser, type BrowserContext, type Page, type ConsoleMessage } from 'playwright-core';
+import { existsSync, statSync } from 'node:fs';
+import {
+  chromium,
+  type Browser,
+  type BrowserContext,
+  type ConsoleMessage,
+  type Page,
+  type Video,
+} from 'playwright-core';
 import type { TourStep, TourAssertion, TourDefinition, TourExecutionResult, TourMark, VideoMode, VideoOnFailure } from './lib/types';
 
 export interface BrowserControllerOptions {
@@ -27,6 +35,20 @@ export interface BrowserControllerOptions {
   /** Wait for canvas/WebGL to be ready before recording */
   waitForCanvas?: boolean;
 }
+
+/**
+ * The dev client's HMR socket is not the app. The capture server serves the
+ * client through Vite's middleware on a random port, so Vite's client dials its
+ * own ws port and fails the handshake before any app code runs. A take must not
+ * fail — or carry a stack trace — on that.
+ */
+const DEV_CLIENT_NOISE = [
+  /\[vite\] failed to connect to websocket/,
+  /WebSocket connection to '?ws:\/\//,
+  /WebSocket closed without opened/,
+];
+
+const isDevClientNoise = (text: string): boolean => DEV_CLIENT_NOISE.some((pattern) => pattern.test(text));
 
 export interface UIServerHandle {
   address: () => { port: number };
@@ -81,38 +103,33 @@ export class TourController {
 
     this.page = await this.context.newPage();
 
-    // Wait for canvas/WebGL to be ready before recording (spacegraphjs7 pattern)
-    if (this.options.waitForCanvas && this.page) {
-      await this.waitForCanvasReady();
-    }
-
     // Capture console errors
     this.page.on('console', (msg: ConsoleMessage) => {
-      if (msg.type() === 'error') {
-        this.consoleErrors.push(`${msg.type()}: ${msg.text()}`);
-      }
+      if (msg.type() !== 'error' || isDevClientNoise(msg.text())) return;
+      this.consoleErrors.push(`${msg.type()}: ${msg.text()}`);
     });
 
     // Capture page errors
     this.page.on('pageerror', (error: Error) => {
+      if (isDevClientNoise(`${error.name}: ${error.message}`)) return;
       this.jsErrors.push(`${error.name}: ${error.message}\n${error.stack}`);
     });
 
     this.startTime = Date.now();
   }
 
-  private async waitForCanvasReady(): Promise<void> {
+  /**
+   * Wait for the graph to paint before the tour starts. The viewport renders its
+   * canvas inside its own shadow root, so a light-DOM `querySelector` never saw
+   * it; Playwright's locator pierces open shadow roots. This has to run after
+   * `navigate()` — the canvas does not exist on `about:blank`.
+   */
+  async waitForCanvasReady(): Promise<void> {
     if (!this.page) return;
 
     try {
-      // Wait for WebGL canvas to be present and have a valid context
-      await this.page.waitForFunction(() => {
-        const canvas = document.querySelector('canvas');
-        if (!canvas) return false;
-        const gl = canvas.getContext('webgl') || canvas.getContext('webgl2');
-        return gl !== null;
-      }, { timeout: 30000 });
-      console.log('[TourController] Canvas/WebGL ready');
+      await this.page.locator('canvas').first().waitFor({ state: 'visible', timeout: 30000 });
+      console.log('[TourController] Canvas ready');
     } catch (error) {
       console.warn('[TourController] Canvas ready wait timed out:', error instanceof Error ? error.message : String(error));
     }
@@ -240,16 +257,11 @@ export class TourController {
     return results;
   }
 
-  private async saveVideo(): Promise<{ path: string | undefined; status: VideoStatus }> {
+  private async saveVideo(video: Video): Promise<{ path: string | undefined; status: VideoStatus }> {
     const videoMode = this.options.videoMode ?? 'on';
 
-    if (videoMode === 'off' || !this.options.recordVideo || !this.page) {
+    if (videoMode === 'off' || !this.options.recordVideo) {
       return { path: undefined, status: 'skipped' };
-    }
-
-    const video = this.page.video();
-    if (!video) {
-      return { path: undefined, status: 'unsupported' };
     }
 
     console.log('[TourController] Video object exists, attempting to save...');
@@ -259,13 +271,11 @@ export class TourController {
         setTimeout(() => reject(new Error('video.path() timeout')), 10000)
       );
       const videoPath = await Promise.race([videoPathPromise, timeoutPromise]);
-      console.log('[TourController] Video path from video.path():', videoPath);
-      const fs = await import('node:fs');
-      if (!fs.existsSync(videoPath)) {
+      if (!existsSync(videoPath)) {
         console.warn('[TourController] Video file not found at path:', videoPath);
         return { path: undefined, status: 'failed' };
       }
-      console.log('[TourController] Video file found, size:', fs.statSync(videoPath).size);
+      console.log('[TourController] Video saved:', videoPath, `(${statSync(videoPath).size} bytes)`);
       return { path: videoPath, status: 'recorded' };
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
@@ -297,7 +307,7 @@ export class TourController {
       };
     }
 
-    let videoResult = { path: undefined, status: 'unsupported' as VideoStatus };
+    const video = this.page?.video();
 
     // Stop tracing
     if (this.options.recordTrace && this.options.recordTrace.path) {
@@ -309,14 +319,14 @@ export class TourController {
       }
     }
 
-    // Save video before closing
-    videoResult = await this.saveVideo();
-    this.videoPath = videoResult.path;
-
-    // Close resources
+    // Playwright writes the video when the context closes, so the path only
+    // resolves to a file after that — saving it first always missed.
     try {
       await this.context.close();
     } catch {}
+    const videoResult = video ? await this.saveVideo(video) : { path: undefined, status: 'unsupported' as VideoStatus };
+    this.videoPath = videoResult.path;
+
     try {
       await this.browser.close();
     } catch {}
@@ -364,8 +374,9 @@ export async function runTour(
   try {
     await controller.launch();
 
-    // Navigate to UI URL
+    // Navigate to UI URL, then wait for the graph to paint.
     await controller.navigate(tour.uiUrl);
+    if (options.waitForCanvas) await controller.waitForCanvasReady();
 
     // Execute all steps
     for (const step of tour.steps) {
@@ -374,6 +385,8 @@ export async function runTour(
 
     // Evaluate assertions
     const assertionResults = await controller.evaluateAssertions(tour.assertions);
+    for (const error of controller.getConsoleErrors()) console.warn('[console]', error);
+    for (const error of controller.getJsErrors()) console.warn('[pageerror]', error);
 
     const result = await controller.stop();
     return { ...result, assertionResults };
