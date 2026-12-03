@@ -539,3 +539,4 @@ export {
   callTool,
 } from './tool-registry';
 export { OverlayHeader } from '../components/overlays/overlay-header';
+export { BundleViz } from '../components/bundle-viz';

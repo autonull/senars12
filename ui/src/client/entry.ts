@@ -40,6 +40,7 @@ import './components/lens-designer';
 // Phase 5: Observability
 import './components/cognitive-metrics';
 import './components/cognitive-monitor';
+import './components/bundle-viz';
 
 // Phase 4: Unified view system
 import './core/view-host';
