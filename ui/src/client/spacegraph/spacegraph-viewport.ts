@@ -8,6 +8,14 @@ import { customElement, state } from 'lit/decorators.js';
 // the whole entry bundle (3D viewport never registers). Only `SpaceGraph` is
 // needed here.
 import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
+let MinimapPlugin: any = null;
+async function loadMinimapPlugin() {
+  if (!MinimapPlugin) {
+    const mod = await import('spacegraphjs/plugins/MinimapPlugin');
+    MinimapPlugin = mod.MinimapPlugin;
+  }
+  return MinimapPlugin;
+}
 import { BaseComponent } from '../core/base-component';
 import { GraphRenderer } from '../core/graph-renderer';
 import {
@@ -164,10 +172,24 @@ export class SpaceGraphViewport extends BaseComponent {
     const container = this.shadowRoot?.getElementById('sg-container');
     if (!container) return;
 
+    // Load and add MinimapPlugin for overview navigation
+    const MinimapPluginClass = await loadMinimapPlugin();
+    const minimapPlugin = new MinimapPluginClass({
+      position: 'bottom-right',
+      size: 160,
+      margin: 12,
+      alpha: 0.8,
+      enabled: true,
+      intervalMs: 100,
+    });
+
     this.sg = await SpaceGraph.create(container, {
       nodes: [],
       edges: [],
     });
+
+    // Add minimap plugin
+    this.sg.pluginManager.add(minimapPlugin);
     this.sg.render();
 
     // Register interaction callbacks on nodes
