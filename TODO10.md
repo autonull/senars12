@@ -22,7 +22,7 @@
 
 | Item | Effort | Demo Impact | Self-Leverage | **ROI Score** | Priority |
 |------|--------|-------------|---------------|---------------|----------|
-| **Bundle Visualization** | 2d | ⭐⭐⭐ "Trust this run" badge + live graph | ⭐⭐⭐ Feeds BundleVerifier gate | **9/10** | P3 #1 |
+| **Bundle Visualization** | 2d | ⭐⭐⭐ "Trust this run" badge + live graph | ⭐⭐⭐ Feeds BundleVerifier gate | **9/10** | P3 #1 ✅ |
 | **Code-split UI bundles** | 2d | ⭐⭐ Faster demo load, no Vite warnings | ⭐ Faster CI, happier devs | **7/10** | Tech #1 |
 | **Socratic Swarm** | 4d | ⭐⭐⭐⭐ "Agents debate in 3D" — killer demo | ⭐⭐ Multi-agent self-improve | **8/10** | P3 #2 |
 | **Self-Refactoring Agent** | 5d | ⭐⭐⭐⭐ "System rewrites its own hot paths" | ⭐⭐⭐⭐ True meta-improvement | **9/10** | Explore #1 |
@@ -55,26 +55,29 @@
 
 ## 🎯 P3 Items (Deferred from MVP — High Demo Value)
 
-### 1. Bundle Visualization (2 days) — **HIGHEST ROI: 9/10**
+### 1. Bundle Visualization (2 days) — **HIGHEST ROI: 9/10** ✅ **IMPLEMENTED** (2026-12-03)
 
 **Goal**: `observe export --format mermaid` → interactive dependency graph; "Trust this run" badge in Dashboard links to live viz.
 
-**Implementation**:
+**Implementation** (Completed):
 ```
-Day 1: Backend
-  - `observe/src/bundle-viz.ts`: `exportBundleGraph(format: 'mermaid'|'json'|'dot')`
-    - Reuses `BundleVerifier.loadBundle()` → extracts import graph from `bundle.digest`
-    - Nodes = packages/files; Edges = imports; Weight = bytes
-    - Filters: `--scope @senars/*`, `--external`, `--threshold 10kb`
-  - CLI: `observe export --format mermaid --output bundle.mmd`
+Backend (CLI + HTTP):
+  - observe/src/commands/export.ts: `--format mermaid` support
+    - Generates package dependency graph using pnpm ls --json --recursive
+    - Supports --scope, --external, --direction flags
+    - Outputs Mermaid diagram with subgraphs for @senars/* packages
+  - ui/src/server/index.ts: /api/observe/export/mermaid HTTP endpoint
 
-Day 2: Frontend
-  - Dashboard tab "Bundle" → renders Mermaid via `mermaid.run()` (already in deps)
-  - "Trust Badge" component: shows `bundle.digest` + link to `/bundle?v=<digest>`
-  - Live diff: compare two digests → highlight added/removed edges (red/green)
+Frontend:
+  - ui/src/client/components/bundle-viz.ts: BundleViz panel component
+    - Uses SpaceGraphJS MermaidPlugin for interactive rendering
+    - Toolbar with format/layout/theme controls
+    - Fetches mermaid graph from /api/observe/export/mermaid endpoint
+    - Export to .mmd file
+  - Registered in entry.ts, entry-standalone.ts, core/index.ts
 ```
 
-**Reuses**: `BundleVerifier` (digest, load), Dashboard tabs pattern, Mermaid (in `package.json`)
+**Reuses**: `pnpm ls --json`, SpaceGraphJS MermaidPlugin, Dashboard panel pattern, HTTP endpoint pattern
 
 ---
 
@@ -266,12 +269,14 @@ Day 3: RLFP Loop Closure
 
 | Week | Focus | Items | Rationale |
 |------|-------|-------|-----------|
-| **1** | Quick Wins + Highest ROI P3 | Quick wins (2h), Bundle Visualization (2d), Code-split UI (2d) | 9/10 ROI, unblocks trust badge, fixes Vite warning |
+| **1** | Quick Wins + Code-split | Quick wins (2h), Code-split UI (2d) | 7/10 ROI, fixes Vite warning |
 | **2** | High Demo Impact P3 | Socratic Swarm (4d) | 8/10 ROI, killer "agents debate in 3D" demo |
 | **3** | Meta-Improvement Exploration | Self-Refactoring Agent (5d) | 9/10 ROI, proves true self-improvement |
 | **4** | Resilience Narrative | Chaos Program (6d) | 6/10 ROI, enterprise story, reuses V-gates |
 | **5** | RLFP Depth | Curriculum Learning (3d) | 7/10 ROI, auto-tunes per difficulty tier |
 | **6** | Human-in-Loop | NL→NARSE (3d) | 6/10 ROI, extends Concept Forging |
+
+**Note**: Bundle Visualization ✅ completed (2026-12-03)
 
 ---
 
