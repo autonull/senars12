@@ -18,11 +18,9 @@ import {
   $graphMeta,
   $graphNodes,
   $layoutScope,
-  $lensViewport,
   $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
-  $viewport,
   $workspaceGraph,
   BaseComponent,
   coalesce,
@@ -52,6 +50,8 @@ import { layoutConversationThread } from '../utils/graph-layout';
 import { computeHtmlLabels, type HtmlLabelData } from '../utils/html-labels';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
+import { throttle } from '../utils/throttle';
+import { persistViewport, createViewportSync } from '../utils/viewport-utils';
 import { applyWorkspaceOp, type WorkspaceGraph, type WorkspaceOp } from '../core/workspace-graph';
 import { focusKey, focusRefId, MIND_FOCUS } from '../framework/coordinates';
 import './graph-minimap';
@@ -179,7 +179,8 @@ export class GraphViewport extends BaseComponent {
     }
   `;
   private cy: Core | null = null;
-  private mounted = false;
+  private mounted = { current: false };
+  private viewportSync: ReturnType<typeof createViewportSync> | null = null;
   private popoverTimer: ReturnType<typeof setTimeout> | null = null;
   private contextTarget: string | null = null;
   private prevNodeCount = 0;
@@ -204,6 +205,14 @@ export class GraphViewport extends BaseComponent {
   override connectedCallback() {
     super.connectedCallback();
     this.#unregisterViewport = registerViewportInstance(this);
+
+    // Initialize viewport sync utility
+    this.viewportSync = createViewportSync(
+      () => this.cy,
+      this.mounted,
+      false
+    );
+
     const renderer = new GraphRenderer(this.watchWith.bind(this), {
       syncGraph: () => this.syncGraph(),
       applyLens: () => {
@@ -211,10 +220,10 @@ export class GraphViewport extends BaseComponent {
         clearNodeStyles(this.cy);
         const delta = evaluateLens();
         applyDelta(this.cy, delta);
-        this.restoreLensViewport();
+        this.viewportSync?.restoreLensViewport();
       },
       applyGraphFilter: () => this.applyGraphFilter(),
-      restoreViewport: (vp) => this.restoreViewport(vp),
+      restoreViewport: (vp) => this.viewportSync?.restoreViewport(vp),
       centerOnNode: (id) => this.centerOnNode(id),
       applyWorkspaceOps: (ops) => this.applyWorkspaceOps(ops),
     });
@@ -320,7 +329,7 @@ export class GraphViewport extends BaseComponent {
     // A host that sizes after init (grid cell, split pane) would otherwise leave
     // the content fit to the wrong box — re-fit on every real resize.
     this.#resizeObserver = new ResizeObserver(
-      this.throttle(() => {
+      throttle(() => {
         this.cy?.resize();
         this.settleView();
       }, 120)
@@ -328,13 +337,10 @@ export class GraphViewport extends BaseComponent {
     this.#resizeObserver.observe(container);
     this.cy.on(
       'viewport',
-      this.throttle(() => {
+      throttle(() => {
         const vp = { x: this.cy!.pan().x, y: this.cy!.pan().y, zoom: this.cy!.zoom() };
         $viewport.set(vp);
-        // Persist per-lens viewport
-        const lens = $activeLens.get();
-        const all = { ...$lensViewport.get(), [lens]: vp };
-        $lensViewport.set(all);
+        persistViewport(() => vp);
         // Apply LOD based on zoom level
         this.applyLOD(vp.zoom);
       }, 100)
@@ -677,17 +683,6 @@ export class GraphViewport extends BaseComponent {
     });
   }
 
-  private throttle(fn: () => void, ms: number) {
-    let last = 0;
-    return () => {
-      const now = Date.now();
-      if (now - last >= ms) {
-        last = now;
-        fn();
-      }
-    };
-  }
-
   private getBaseStyle(): any[] {
     return [
       { selector: 'node.hidden, edge.hidden', style: { display: 'none' } },
@@ -868,20 +863,11 @@ export class GraphViewport extends BaseComponent {
   }
 
   private restoreViewport(vp: { x: number; y: number; zoom: number }) {
-    if (!this.cy || this.mounted) return;
-    this.mounted = true;
-    this.cy.pan({ x: vp.x, y: vp.y });
-    this.cy.zoom(vp.zoom);
+    this.viewportSync?.restoreViewport(vp);
   }
 
   private restoreLensViewport() {
-    if (!this.cy) return;
-    const lens = $activeLens.get();
-    const vp = $lensViewport.get()[lens];
-    if (vp && this.mounted) {
-      this.cy.pan({ x: vp.x, y: vp.y });
-      this.cy.zoom(vp.zoom);
-    }
+    this.viewportSync?.restoreLensViewport();
   }
 
   private syncGraph(): void {

@@ -16,3 +16,5 @@ export * from './adapter-2d';
 export * from './layout-registry';
 export * from './graph-layout';
 export * from './html-labels';
+export * from './viewport-utils';
+export * from './throttle';

@@ -34,10 +34,8 @@ import {
   $graphMeta,
   $graphNodes,
   $layoutScope,
-  $lensViewport,
   $selectedNodeId,
   $selectedNodeIds,
-  $viewport,
   coalesce,
   evaluateLens,
   eventBus,
@@ -53,6 +51,8 @@ import {
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
+import { throttle } from '../utils/throttle';
+import { persistViewport, createViewportSync } from '../utils/viewport-utils';
 
 const MAX_TRACE_OVERLAYS = 2;
 
@@ -95,7 +95,8 @@ export class SpaceGraphViewport extends BaseComponent {
   /** Recent derivation traces, newest last; older ones stay dimmed for comparison. */
   private traceOverlays: TraceGraph[] = [];
   private traceGeneration = 0;
-  private mounted = false;
+  private mounted = { current: false };
+  private viewportSync: ReturnType<typeof createViewportSync> | null = null;
   @state() private tooltip: { x: number; y: number; content: string } | null = null;
   private tooltipTimer: ReturnType<typeof setTimeout> | null = null;
   private prevNodeCount = 0;
@@ -106,6 +107,14 @@ export class SpaceGraphViewport extends BaseComponent {
   override connectedCallback() {
     super.connectedCallback();
     activeSpaceGraphViewport = this;
+
+    // Initialize viewport sync utility
+    this.viewportSync = createViewportSync(
+      () => this.sg,
+      this.mounted,
+      true
+    );
+
     const renderer = new GraphRenderer(this.watchWith.bind(this), {
       syncGraph: () => this.syncGraph(),
       applyLens: () => {
@@ -117,10 +126,10 @@ export class SpaceGraphViewport extends BaseComponent {
         const unsupported = checkUnsupportedChannels(delta, isEdge);
         this.showUnsupportedWarning(unsupported);
         applyDelta({ sg, updatePosition: (id, pos) => this.updatePosition(id, pos) }, delta);
-        this.restoreLensViewport();
+        this.viewportSync?.restoreLensViewport();
       },
       applyGraphFilter: () => this.applyGraphFilter(),
-      restoreViewport: (vp) => this.restoreViewport(vp),
+      restoreViewport: (vp) => this.viewportSync?.restoreViewport(vp),
       centerOnNode: (id) => this.centerOnNode(id),
     });
     renderer.connect();
@@ -417,19 +426,11 @@ export class SpaceGraphViewport extends BaseComponent {
   }
 
   private restoreViewport(vp: { x: number; y: number; zoom: number }) {
-    if (!this.sg || this.mounted) return;
-    this.mounted = true;
-    // SpaceGraph uses 3D camera — convert 2D pan to camera position
-    this.sg.setCamera([vp.x, 500 * vp.zoom, vp.y], [vp.x, 0, vp.y]);
+    this.viewportSync?.restoreViewport(vp);
   }
 
   private restoreLensViewport(): void {
-    if (!this.sg) return;
-    const lens = $activeLens.get();
-    const vp = $lensViewport.get()[lens];
-    if (vp && this.mounted) {
-      this.sg.setCamera([vp.x, 500 * vp.zoom, vp.y], [vp.x, 0, vp.y]);
-    }
+    this.viewportSync?.restoreLensViewport();
   }
 
   private centerOnNode(id: string | null): void {
