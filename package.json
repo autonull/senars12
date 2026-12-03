@@ -1644,7 +1644,8 @@
     "gate:format-round-trip": "vitest run tests/gates/format-round-trip.test.ts",
     "gate:import-boundary": "vitest run tests/gates/import-boundary.test.ts",
     "gate:capability-preservation": "vitest run tests/gates/capability-preservation.test.ts",
-    "generated:artifacts": "tsx --tsconfig tsconfig.root.json scripts/generated-artifacts.ts"
+    "generated:artifacts": "tsx --tsconfig tsconfig.root.json scripts/generated-artifacts.ts",
+    "terms:peg:generate": "peggy -o src/terms/peggy-generated.cjs src/terms/narsese.peggy"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
@@ -1697,12 +1698,12 @@
     "dpdm": "^4.3.0",
     "execa": "^10.2.1",
     "fast-check": "^4.11.0",
-    "peggy": "^5.1.1",
     "tsconfig-paths": "^4.2.0",
     "tsx": "^4.23.15",
     "turbo": "^2.11.13",
     "typescript": "7.0.2",
     "vitest": "^5.1.2",
-    "vitest-tsconfig-paths": "^3.4.1"
+    "vitest-tsconfig-paths": "^3.4.1",
+    "peggy": "^5.1.1"
   }
 }

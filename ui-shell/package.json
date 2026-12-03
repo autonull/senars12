@@ -24,8 +24,6 @@
   "dependencies": {
     "@senars/ui-contract": "workspace:*",
     "lit": "^3.3.3",
-    "mitt": "^3.0.1",
-    "nanoid": "^6.0.2",
     "senars": "workspace:*"
   },
   "devDependencies": {
