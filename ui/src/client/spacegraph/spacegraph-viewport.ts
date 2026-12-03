@@ -9,12 +9,20 @@ import { customElement, state } from 'lit/decorators.js';
 // needed here.
 import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
 let MinimapPlugin: any = null;
+let LODPlugin: any = null;
 async function loadMinimapPlugin() {
   if (!MinimapPlugin) {
     const mod = await import('spacegraphjs/plugins/MinimapPlugin');
     MinimapPlugin = mod.MinimapPlugin;
   }
   return MinimapPlugin;
+}
+async function loadLODPlugin() {
+  if (!LODPlugin) {
+    const mod = await import('spacegraphjs/plugins/LODPlugin');
+    LODPlugin = mod.LODPlugin;
+  }
+  return LODPlugin;
 }
 import { BaseComponent } from '../core/base-component';
 import { GraphRenderer } from '../core/graph-renderer';
@@ -183,13 +191,23 @@ export class SpaceGraphViewport extends BaseComponent {
       intervalMs: 100,
     });
 
+    // Load and add LODPlugin for level-of-detail rendering with large graphs
+    const LODPluginClass = await loadLODPlugin();
+    const lodPlugin = new LODPluginClass({
+      maxDistance: 3000,
+      transitionRange: 500,
+      maxVisibleExtent: 5000,
+      extentTransitionRange: 1000,
+    });
+
     this.sg = await SpaceGraph.create(container, {
       nodes: [],
       edges: [],
     });
 
-    // Add minimap plugin
+    // Add plugins
     this.sg.pluginManager.add(minimapPlugin);
+    this.sg.pluginManager.add(lodPlugin);
     this.sg.render();
 
     // Register interaction callbacks on nodes
