@@ -90,6 +90,22 @@ const utilSubpaths = [
 export const resolveAliases = [
   { find: /^spacegraphjs$/, replacement: resolve(root, 'spacegraphjs7/src/index.ts') },
   { find: /^spacegraphjs\/(.*)$/, replacement: resolve(root, 'spacegraphjs7/src/$1') },
+  {
+    find: /^@spacegraphjs\/shared\/(.*)$/,
+    replacement: resolve(root, 'spacegraphjs7/packages/shared/src/$1'),
+  },
+  {
+    find: /^@spacegraphjs\/renderer\/(.*)$/,
+    replacement: resolve(root, 'spacegraphjs7/packages/renderer/src/$1'),
+  },
+  {
+    find: '@spacegraphjs/shared',
+    replacement: resolve(root, 'spacegraphjs7/packages/shared/src/index.ts'),
+  },
+  {
+    find: '@spacegraphjs/renderer',
+    replacement: resolve(root, 'spacegraphjs7/packages/renderer/src/index.ts'),
+  },
   // Client-safe core exports (no server-only deps)
   {
     find: /^@senars\/core\/lens-schema$/,
