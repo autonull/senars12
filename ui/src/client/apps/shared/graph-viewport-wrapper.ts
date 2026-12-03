@@ -1,5 +1,5 @@
 /**
- * GraphViewportWrapper — standardized <graph-viewport> integration.
+ * GraphViewportWrapper — standardized <graph-viewport> integration (lazy-loaded).
  *
  * Handles filter/mode props, resize observation, and consistent styling.
  */
@@ -7,7 +7,6 @@ import { css, html, nothing, type TemplateResult, type PropertyValues } from 'li
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { type ViewportMode } from '../../core/store';
-import '../../components/graph-viewport';
 
 export interface GraphFilter {
   mode?: string;
@@ -30,7 +29,7 @@ export class GraphViewportWrapper extends BaseComponent {
       width: 100%;
       height: 100%;
     }
-    graph-viewport {
+    lazy-graph-viewport {
       width: 100%;
       height: 100%;
     }
@@ -51,13 +50,13 @@ export class GraphViewportWrapper extends BaseComponent {
 
   protected override render() {
     return html`
-      <graph-viewport
+      <lazy-graph-viewport
         .key=${this.wrapperKey}
         .filter=${this.filter}
         .mode=${this.mode}
         class=${this.wrapperClass}
         style=${this.wrapperStyle}
-      ></graph-viewport>
+      ></lazy-graph-viewport>
     `;
   }
 }

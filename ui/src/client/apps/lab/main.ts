@@ -13,7 +13,7 @@ import '../hud/hud-app';
 import '../../components/renderers/graph-surface';
 import '../../core/view-host';
 import '../../components/views/index';
-import '../../spacegraph/spacegraph-viewport';
+import '../../spacegraph/lazy-spacegraph-viewport';
 import '../../components/graph-minimap';
 import '../../components/turn-map';
 import '../../components/graph-legend';

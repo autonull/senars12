@@ -15,7 +15,6 @@ import { defineBundle } from '../../framework/bundle';
 import type { Composition } from '../../framework/composition';
 import { type SurfaceDescriptor } from '../../framework/surface';
 import { projectWorkspaceGraph } from '../../kernel/domain';
-import '../../components/graph-viewport';
 
 /** The Goals app surface — mounted in the viewport. */
 @customElement('goals-surface')
@@ -177,11 +176,11 @@ export class GoalsSurface extends BaseComponent {
           <div class="graph-container">
             ${hasGraph
               ? html`
-                  <graph-viewport
+                  <lazy-graph-viewport
                     style="width:100%;height:100%"
                     .filter=${{ mode: lens, layer, shape: graphShape }}
                     .mode=${viewportMode}
-                  ></graph-viewport>
+                  ></lazy-graph-viewport>
                   ${this.renderGraphStats()}
                 `
               : html`

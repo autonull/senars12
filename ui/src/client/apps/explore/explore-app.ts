@@ -13,7 +13,6 @@ import { defineApp, type AppDescriptor } from '../../framework/app';
 import { defineBundle } from '../../framework/bundle';
 import type { Composition } from '../../framework/composition';
 import { type SurfaceDescriptor } from '../../framework/surface';
-import '../../components/graph-viewport';
 
 /** The Explore app surface — mounted in the viewport. */
 @customElement('explore-surface')
@@ -124,11 +123,11 @@ export class ExploreSurface extends BaseComponent {
           <div class="graph-container">
             ${hasGraph
               ? html`
-                  <graph-viewport
+                  <lazy-graph-viewport
                     style="width:100%;height:100%"
                     .filter=${{ mode: lens, layer, shape: graphShape }}
                     .mode=${viewportMode}
-                  ></graph-viewport>
+                  ></lazy-graph-viewport>
                   ${this.renderGraphStats()}
                 `
               : html`

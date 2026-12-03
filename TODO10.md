@@ -247,7 +247,7 @@ Day 3: RLFP Loop Closure
 
 | Item | Effort | Impact | Status |
 |------|--------|--------|--------|
-| **Code-split UI bundles** | 2 days | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views. | 🔄 Next |
+| **Code-split UI bundles** | 2 days | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views. | ✅ Done (2026-12-03) - lazy-graph-viewport, lazy-spacegraph-viewport; cytoscape & three.js in separate chunks |
 | **Remove `peggy` devDependency** | 1 day | Parser is pre-generated (`peggy-generated.cjs`); `peggy` only needed to regenerate. Move to optional script. | ✅ Done (2026-12-03) |
 | **Fix missing deps (depcheck)** | 1 day | 30+ test files import packages not in their `package.json` deps. Most are workspace packages — add `workspace:*` protocols. | ✅ Done (2026-12-03) |
 | **E2E test coverage** | 3 days | Only Chromium in CI; add Firefox/WebKit for golden runs (`pnpm --dir ui exec playwright install`) | 🔄 Planned |
@@ -269,14 +269,14 @@ Day 3: RLFP Loop Closure
 
 | Week | Focus | Items | Rationale |
 |------|-------|-------|-----------|
-| **1** | Code-split UI bundles | Code-split UI (2d) | 7/10 ROI, fixes Vite warning |
+| **1** | Quick Wins + Code-split | Quick wins (2h), Code-split UI (2d) | 7/10 ROI, fixes Vite warning | ✅ Done |
 | **2** | High Demo Impact P3 | Socratic Swarm (4d) | 8/10 ROI, killer "agents debate in 3D" demo |
 | **3** | Meta-Improvement Exploration | Self-Refactoring Agent (5d) | 9/10 ROI, proves true self-improvement |
 | **4** | Resilience Narrative | Chaos Program (6d) | 6/10 ROI, enterprise story, reuses V-gates |
 | **5** | RLFP Depth | Curriculum Learning (3d) | 7/10 ROI, auto-tunes per difficulty tier |
 | **6** | Human-in-Loop | NL→NARSE (3d) | 6/10 ROI, extends Concept Forging |
 
-**Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03)
+**Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03); Code-split UI bundles ✅ completed (2026-12-03)
 
 **Note**: Bundle Visualization ✅ completed (2026-12-03); Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03)
 

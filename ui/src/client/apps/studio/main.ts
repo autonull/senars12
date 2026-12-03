@@ -13,7 +13,7 @@ import '../hud/hud-app';
 import '../../components/renderers/graph-surface';
 import '../../core/view-host';
 import '../../components/views/index';
-import '../../spacegraph/spacegraph-viewport';
+import '../../spacegraph/lazy-spacegraph-viewport';
 import '../../components/cognitive-metrics';
 import '../../components/telemetry-panel';
 import '../../components/node-detail-drawer';
