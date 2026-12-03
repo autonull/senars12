@@ -30,7 +30,7 @@ pnpm demo:ci --baseline v1.0 --record-new --compare
 Record video tours for demos and regression testing.
 
 **Options:**
-- `--tour <id>` - Tour to record: `arcade` | `repl` | `observe` | `dashboard` | `all` (default: all)
+- `--tour <id>` - Tour to record: `imagine` | `induction` | `contradiction` | `drift` | `observe` | `all` (default: all)
 - `--baseline <name>` - Save as baseline with given name
 - `--compare <name>` - Compare with baseline after recording
 - `--output <dir>` - Output directory (default: `.reports/demo-runs/<runId>`)
@@ -46,7 +46,7 @@ Record video tours for demos and regression testing.
 **Examples:**
 ```bash
 # Quick CLI-only recording
-pnpm senars demo record --tour arcade --draft --no-video --no-trace
+pnpm senars demo record --tour imagine --draft --no-video --no-trace
 
 # Full recording with UI (server must be running)
 pnpm senars demo record --tour all --base-url http://localhost:3000 --final
@@ -85,7 +85,7 @@ Compare demo recordings between baseline and current.
 **Options:**
 - `--baseline <name>` - Baseline name (directory in `.reports/demo-baselines/`)
 - `--current <name>` - Current run name (directory in `.reports/demo-runs/`)
-- `--tour <id>` - Filter by tour: `arcade` | `repl` | `observe` | `dashboard` | `all`
+- `--tour <id>` - Filter by tour: `imagine` | `induction` | `contradiction` | `drift` | `observe` | `all`
 - `--assert-only` - Only compare assertions
 - `--metrics` - Compare metrics
 - `--output <file>` - Output diff report as JSON
@@ -96,7 +96,7 @@ Compare demo recordings between baseline and current.
 pnpm senars demo diff --baseline v1.0 --current v1.1
 
 # Compare specific tour with metrics
-pnpm senars demo diff --baseline v1.0 --current v1.1 --tour arcade --metrics
+pnpm senars demo diff --baseline v1.0 --current v1.1 --tour observe --metrics
 
 # Output JSON report for CI
 pnpm senars demo diff --baseline v1.0 --current v1.1 --output diff-report.json
@@ -114,10 +114,10 @@ Replay recorded CLI tours (asciicast format).
 **Examples:**
 ```bash
 # Replay specific run
-pnpm senars demo replay --run arcade-1795893899179 --tour arcade
+pnpm senars demo replay --run all-1796302060666 --tour observe
 
 # Replay baseline
-pnpm senars demo replay --baseline v1.0 --tour arcade --cli-only
+pnpm senars demo replay --baseline v1.0 --tour observe --cli-only
 ```
 
 ### `senars demo list`
@@ -274,10 +274,14 @@ Tours are defined in `src/bin/commands/demo/tours.ts` with:
 
 | Tour | CLI | UI | Duration | Key Assertions |
 |------|-----|-----|----------|----------------|
-| `arcade` | `senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render` | `/` | 120s | leaderboard≥3, overlay visible, no errors |
-| `repl` | `senars demo playground --profile logic --web-ui --visualize` | `/repl` | 90s | graph visible, truth values in inspector |
-| `observe` | `senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000` | `/observe/runs` | 180s | verdict visible, tour steps >0 |
-| `dashboard` | (none) | `/dashboard` | 60s | widgets updating, no JS errors |
+| `imagine` | `senars demo imagine --profile overload --multiplier 2 --analyze --steps 100` | — | 60s | no JS errors, CLI completes, no console errors |
+| `induction` | `senars demo imagine --profile induction --seed 42 --steps 100` | — | 60s | no JS errors, CLI completes |
+| `contradiction` | `senars demo imagine --profile contradiction_storm --seed 42 --steps 100` | — | 60s | no JS errors, CLI completes |
+| `drift` | `senars demo imagine --profile drift --seed 42 --steps 100` | — | 60s | no JS errors, CLI completes |
+| `observe` | `senars observe run --program contradictory_sensors --surfaces console --lane hermetic` | `/apps/studio/?preset=chat-graph&mode=3d` | 60s | no console errors, CLI completes, trace DAG + two overlays |
+
+Draft takes are 854×480; `--final` is 1280×720 and converts the UI take to
+H.264. `senars demo edit` then trims the take to its marks at 60fps.
 
 ## Artifacts
 

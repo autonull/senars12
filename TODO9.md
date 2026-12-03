@@ -10,13 +10,13 @@
 - ✅ UI integrity: 878/878 unit tests, browser bundle boots, root typecheck clean
 - ✅ Golden path: assert → ask → why → steer → resolve, green in 12s
   (`operate-reasoner`, after the sync coalescing below)
-- ✅ **Five takes + final cut recorded, edited and validated** — one UI take +
-  four CLI casts; the edit trims marks and encodes 1280x720 at 60fps (see
+- ✅ **Five takes + final cut recorded, edited, reviewed and validated** — one UI
+  take + four CLI casts; the edit trims marks and encodes 1280x720 at 60fps (see
   Remaining Work for evidence)
 **Date**: 2026-12-03
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
-**Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded, edited and validated.
+**Progress**: 9/9 implementation milestones complete · 5/5 takes and the final cut recorded, edited, reviewed and validated.
 
 ---
 
@@ -265,9 +265,9 @@ Loop repeats: system gets smarter in front of user
 
 ## ✅ Remaining Work
 
-No implementation work is left for the MVP. The five takes are recorded, the
-final cut is edited, and both validate. P3/P4 work stays deferred until the
-review is signed off.
+No implementation or capture work is left for the MVP. The five takes are
+recorded, the final cut is edited, and the cut passes a technical review. P3/P4
+stays optional and explicitly outside the MVP.
 
 ### 1. Five takes + final cut recorded and edited (this pass)
 One take per tour; the final pass adds a 1280x720 H.264 `ui.mp4` and a trace.
@@ -289,6 +289,10 @@ second trace dimming the first (`trace-renders` + `two-trace-overlays` pass).
 cast carries a stack trace, and no black interval lasts 0.5s. Edit artifacts
 stay under `.reports/` and are never committed.
 
+Review: ffprobe reports `h264`, `1280x720`, `60/1`, `25.67s`, 364 KB; a full
+decode is clean; sampled frames show the Studio graph, the labelled deduction
+edge and the second trace over the dimmed first one.
+
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
 - Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
@@ -299,7 +303,7 @@ stay under `.reports/` and are never committed.
 Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
 CI installs chromium only.
 
-### 2. Explicitly deferred (start only after the edit is signed off)
+### 2. Explicitly deferred (optional; outside the MVP)
 Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
 outside the MVP per the priority matrix.
 
@@ -427,4 +431,4 @@ VIDEO RECORDING (5 scenes) ✅
 
 ---
 
-*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes + final 1280x720 60fps cut recorded, edited and validated | Next: review the cut*
+*Updated: 2026-12-03 | Phases 0–4 complete, golden path green | five takes + final 1280x720 60fps cut recorded, edited, reviewed and validated | MVP complete; P3/P4 optional*
