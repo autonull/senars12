@@ -33,18 +33,28 @@ export class ConsoleRecorder {
         cwd: process.cwd(),
         env: { ...process.env, TERM: 'xterm-color' },
       });
-      this.#pty.onData((data: string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data));
+      this.#pty.onData((data: string) =>
+        this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data)
+      );
       this.#pty.onExit(() => logger.debug('Console PTY exited'));
       logger.debug('Console PTY started successfully');
       return;
     } catch (e) {
-      logger.warn('PTY unavailable, falling back to stdout/stderr capture', { error: e instanceof Error ? e.message : String(e) });
+      logger.warn('PTY unavailable, falling back to stdout/stderr capture', {
+        reason: describePTYFailure(e),
+      });
     }
 
     // Fallback: capture process stdout/stderr
     this.#fallbackMode = true;
-    this.#stdoutHandler = (data: Buffer | string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data.toString());
-    this.#stderrHandler = (data: Buffer | string) => this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', `[stderr] ${data.toString()}`);
+    this.#stdoutHandler = (data: Buffer | string) =>
+      this.#writeCast((Date.now() - this.#options.castStartTime) / 1000, 'o', data.toString());
+    this.#stderrHandler = (data: Buffer | string) =>
+      this.#writeCast(
+        (Date.now() - this.#options.castStartTime) / 1000,
+        'o',
+        `[stderr] ${data.toString()}`
+      );
 
     process.stdout.on('data', this.#stdoutHandler);
     process.stderr.on('data', this.#stderrHandler);
@@ -53,8 +63,9 @@ export class ConsoleRecorder {
   }
 
   #writeCast(time: number, type: 'o' | 'i', data: string): void {
-    fs.appendFile(this.#castFile, JSON.stringify([time, type, data]) + '\n')
-      .catch((err: unknown) => logger.warn('Cast write failed', { err }));
+    fs.appendFile(this.#castFile, JSON.stringify([time, type, data]) + '\n').catch((err: unknown) =>
+      logger.warn('Cast write failed', { err })
+    );
   }
 
   async stop(): Promise<void> {
@@ -71,6 +82,15 @@ export class ConsoleRecorder {
       this.#fallbackMode = false;
     }
   }
+}
+
+/**
+ * The first line of a failed native import. The fallback is expected, so a
+ * require stack in a recorded take is noise, not evidence.
+ */
+export function describePTYFailure(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.split('\n')[0].trim() || 'unknown';
 }
 
 /**
