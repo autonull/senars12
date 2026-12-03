@@ -267,6 +267,14 @@ No implementation work is left for the MVP. The golden path is green; what remai
 is recording the five scenes — and the P3/P4 work stays deferred until it is shot.
 
 ### 1. Record the five scenes (no code)
+The capture harness is verified end-to-end: one take per scene, and a `--final`
+pass for the cut.
+
+```
+pnpm senars demo record --tour observe --draft --output <dir>   # a scene
+pnpm demo:validate -- --output <dir> --check-manifests --check-assertions
+```
+
 - Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
 - Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
 - Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
@@ -280,6 +288,26 @@ CI installs chromium only.
 ### 2. Explicitly deferred (do not start before recording)
 Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
 outside the MVP per the priority matrix.
+
+### ✅ Closed in this pass — capture harness
+`pnpm senars demo record --tour observe --draft` recorded a take and
+`pnpm demo:validate -- --output <dir>` returned PASS (manifest, hashes, assertions).
+Six defects kept it from ever producing one:
+- `src/bin/commands/observe/index.ts` had an unterminated string in the help
+  table, so **every** `pnpm senars …` command failed to compile.
+- `TourController` waited for the canvas before navigating (it watched
+  `about:blank`), and in the light DOM (the viewport canvas lives in a shadow
+  root): now after navigation, through a shadow-piercing locator.
+- The video path was resolved before the context closed; Playwright writes the
+  file on close. It is saved after the close now.
+- The take is stayed as `page@<guid>.webm`; the manifest hashes `ui.webm`, so the
+  validator could not find the artifact. It is renamed on finalize.
+- The dev client's HMR socket fails by design on a capture server (Vite
+  middleware on a random port), and its handshake error failed the take: that
+  exact noise is filtered.
+- `ffmpeg-1013` in the Playwright cache was a symlink to the old `ffmpeg-1011`,
+  which rejects `-tile-columns`: `pnpm --dir ui exec playwright install ffmpeg`
+  restored it (environment, not repo).
 
 ### ✅ Closed in this pass — golden path RESOLVE
 `operate-reasoner` stalled at RESOLVE: after dismissing `s-explain` and
