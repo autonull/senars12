@@ -8,7 +8,9 @@
 - ✅ Phase 4.1 (Nightly suite, V3 baselines, `observe diff` in CI)
 - ✅ `pnpm demo` one-command Studio launch
 - ✅ UI integrity: 878/878 unit tests, browser bundle boots, root typecheck clean
-- ⏳ **Remaining: 1 pre-existing golden-path interaction + scene recording** (see Remaining Work)
+- ✅ Golden path: assert → ask → why → steer → resolve, green in 12s
+  (`operate-reasoner`, after the sync coalescing below)
+- ⏳ **Remaining: record the five scenes** — no code left (see Remaining Work)
 **Date**: 2026-12-02
 **Goal**: A system that can **demonstrate itself**, **improve itself**, and **explain its own reasoning** — all using shared components to minimize effort.
 **Optimization**: Cut 40% scope, parallelize ruthlessly, defer non-essentials. Target: **6 weeks** (was 11).
@@ -261,15 +263,49 @@ Loop repeats: system gets smarter in front of user
 
 ## 🚧 Remaining Work
 
-### 1. One pre-existing golden-path interaction (code)
-`tests/scenarios/golden-path/operate-reasoner.spec.ts` passes assert → ask → why →
-steer, then stalls at RESOLVE: after dismissing `s-explain` and re-selecting
-`(finch-->bird)`, the drawer's Actions tab is not found. The other golden flows
-(`scenario-replay`, derivation trace) pass. Next: verify the drawer re-targets on
-the second `clickNode`, then re-run
-`pnpm --dir ui test:e2e:golden -- operate-reasoner`.
+No implementation work is left for the MVP. The golden path is green; what remains
+is recording the five scenes — and the P3/P4 work stays deferred until it is shot.
 
-The earlier blockers are fixed in this pass:
+### 1. Record the five scenes (no code)
+- Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
+- Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
+- Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
+- Scene 3: `pnpm run senars observe concept-forge --text "<ambiguous>"`.
+- Scene 5: `pnpm run senars observe nightly --quick` twice; show the passing comparison.
+- Capture at 60fps; record the terminal JSONL, not stack traces.
+
+Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
+CI installs chromium only.
+
+### 2. Explicitly deferred (do not start before recording)
+Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
+outside the MVP per the priority matrix.
+
+### ✅ Closed in this pass — golden path RESOLVE
+`operate-reasoner` stalled at RESOLVE: after dismissing `s-explain` and
+re-selecting `(finch-->bird)`, the drawer's Actions tab never became clickable and
+the 90s test timeout fired. The drawer was not the fault — every Playwright
+command queued behind the client, so the click waited on the app, not on the UI.
+
+The client re-projected the session and re-synced the whole graph **once per
+server message**, so the 500-event replay was O(N²): a 32s window spent 25s in
+`applyServerMessage`, frames stretched to 125ms, and each sync rewrote a `display`
+bypass on every element. Three changes:
+- `coalesce` (core): a burst of store notifications is one sync per animation
+  frame, not one per message. Both viewports schedule it and cancel it when they
+  disconnect.
+- The layer/filter pass writes one `hidden` class over the elements that fell out
+  (a stylesheet rule), instead of a `display` bypass per element per sync.
+- The workspace layer computes its compound parents in one pass, not per node.
+
+Measured after: `operate-reasoner` 12.0s (was timing out at 90s), the three
+chromium golden flows 30.3s total, 878/878 unit tests, root typecheck clean.
+`cognitive/high-throughput` still fails its frame-drop budget — it fails on the
+pre-change tree too (there it never reaches a first graph node), as do
+`metta/agent-events`, `conversations/first-message` and `resilience/long-session`;
+those are not this flow.
+
+### Fixed earlier — browser bundle unblock
 - 90 `lit/decorators` imports → `lit/decorators.js`.
 - Vite alias table now mirrors `tsconfig.root.json`; `@senars/nar` resolves to
   `client-safe.ts`, and subpaths come before their package root.
@@ -281,20 +317,6 @@ The earlier blockers are fixed in this pass:
   `camera:change`, layout surface names.
 - UI unit suite: 878/878 green; root typecheck green.
 
-Firefox/WebKit golden runs need `pnpm --dir ui exec playwright install` first;
-CI installs chromium only.
-
-### 2. Record the five scenes (no code)
-- Rehearse with `pnpm demo` (Studio opens on Chat ⇄ Graph).
-- Scene 1: ask a question, click **Trace**, confirm labelled edges and the dimmed previous trace.
-- Scenes 2/4: `pnpm run senars observe batch`, `vgate promote`, dashboard tabs, `observe diff`.
-- Scene 3: `pnpm run senars observe concept-forge --text "<ambiguous>"`.
-- Scene 5: `pnpm run senars observe nightly --quick` twice; show the passing comparison.
-- Capture at 60fps; record the terminal JSONL, not stack traces.
-
-### 3. Explicitly deferred (do not start before recording)
-Socratic Swarm, Chaos Program, Advanced Programs NC1-4, bundle visualization — all P3/P4,
-outside the MVP per the priority matrix.
 
 ---
 
@@ -342,8 +364,8 @@ VIDEO RECORDING (5 scenes)
 **Every component still pulls double duty** — demo artifact AND self-improvement infrastructure.
 **Shared backends** (event query engine, DI container, graph renderer) minimize unique code.
 **Video scenes map 1:1 to implemented features** — no vaporware.
-**Package boundaries (A1) remains the only true blocker** — everything else parallelizes after.
+**Package boundaries (A1) was the only true blocker** — everything else parallelized after it.
 
 ---
 
-*Updated: 2026-12-02 | Phases 0–2, 3.1, 4.1 complete | `pnpm demo` + nightly baselines shipped | Next: UI alias unblock, then record*
+*Updated: 2026-12-02 | Phases 0–4 complete, golden path green | `pnpm demo` + nightly baselines shipped | Next: record the five scenes*
