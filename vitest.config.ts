@@ -61,7 +61,7 @@ const aliases = [
   { find: '@senars/util/cli', replacement: path.resolve(__dirname, './src/util/cli.ts') },
   { find: '@senars/util/clock', replacement: path.resolve(__dirname, './src/util/clock.ts') },
   { find: '@senars/util/cognitive-schemas', replacement: path.resolve(__dirname, './src/util/cognitive-schemas.ts') },
-  { find: '@senars/util/collections', replacement: path.resolve(__dirname, './src/util/collections.ts') },
+  { find: '@senars/util/collections', replacement: path.resolve(__dirname, './src/util/collections/index.ts') },
   { find: '@senars/util/config-migrate', replacement: path.resolve(__dirname, './src/util/config-migrate.ts') },
   { find: '@senars/util/circuit-breaker', replacement: path.resolve(__dirname, './src/util/circuit-breaker.ts') },
   { find: '@senars/util/diagnostics', replacement: path.resolve(__dirname, './src/util/diagnostics.ts') },
