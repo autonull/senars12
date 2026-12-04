@@ -9,7 +9,7 @@
  * or reach up to `nar` for it.
  */
 
-import { shareCount } from './collections';
+import { shareCount } from './collections/ring-buffer';
 
 /** Injectable randomness — a seeded stream, an LCG, or `Math.random`. */
 export type RandomSource = () => number;

@@ -204,7 +204,7 @@
     "@prometheus-io/client": "^0.16.1",
     "canvas": "^3.2.3",
     "execa": "^10.2.1",
-    "gif-encoder-2": "^0.2.0",
+    "gif-encoder-2": "1.0.5",
     "node-pty": "^1.1.0",
     "playwright-core": "^1.65.2",
     "senars": "workspace:*",

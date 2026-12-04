@@ -409,6 +409,7 @@ const aliases = [
   { find: '@senars/config/nar', replacement: path.resolve(__dirname, './src/config/nar.ts') },
   { find: '@senars/config/parameter-table', replacement: path.resolve(__dirname, './src/config/parameter-table.ts') },
   { find: '@senars/config/cognitive-parameters', replacement: path.resolve(__dirname, './src/config/cognitive-parameters.ts') },
+  { find: '@senars/config/paths', replacement: path.resolve(__dirname, './src/config/paths.ts') },
   // Events
   { find: '@senars/events/signal', replacement: path.resolve(__dirname, './src/events/signal.ts') },
   { find: '@senars/events/push-queue', replacement: path.resolve(__dirname, './src/events/push-queue.ts') },

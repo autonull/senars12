@@ -4,7 +4,7 @@
  * every class here adds typed, grep-able context for its failure mode.
  */
 import type { GateName } from '../schemas/gate-io';
-import type { SchemaIssue } from '../util';
+import type { SchemaIssue } from '../util/diagnostics';
 import { SenarsError } from './senars-error';
 
 export { SenarsError } from './senars-error';

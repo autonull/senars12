@@ -13,7 +13,8 @@
 
 import type { Clock } from './clock';
 import { systemClock } from './clock';
-import { type BoundedContainer, type EvictByScore, minBy } from './collections';
+import { type BoundedContainer } from './collections/ring-buffer';
+import { type EvictByScore, minBy } from './collections/sorting';
 import { occupancy } from './numeric';
 import { nextInt } from './random';
 

@@ -284,6 +284,10 @@
       "types": "./src/config/system-one.ts",
       "import": "./src/config/system-one.ts"
     },
+    "./config/paths": {
+      "types": "./src/config/paths.ts",
+      "import": "./src/config/paths.ts"
+    },
     "./schemas": {
       "types": "./src/schemas/index.ts",
       "import": "./src/schemas/index.ts"
