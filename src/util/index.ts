@@ -287,4 +287,4 @@ export * from './ledger';
 
 // Fluent Builder
 /** @public Shared fluent builder pattern infrastructure. */
-export * from './fluent-builder';
+export * from './builder';

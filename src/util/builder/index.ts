@@ -10,7 +10,8 @@ export {
   type ValidStep,
   type StepValidationResult,
   validateSteps,
+  FluentBuilderMixin,
+  type FluentBuilder,
+  type BuilderConfig,
+  type BuilderStep,
 } from './base';
-
-// Re-export fluent-builder types
-export { FluentBuilderMixin, type FluentBuilder, type BuilderConfig, type BuilderStep } from '../fluent-builder';

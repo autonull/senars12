@@ -228,10 +228,6 @@
       "types": "./src/util/bag.ts",
       "import": "./src/util/bag.ts"
     },
-    "./util/events": {
-      "types": "./src/util/events/index.ts",
-      "import": "./src/util/events/index.ts"
-    },
     "./config": {
       "types": "./src/config/index.ts",
       "import": "./src/config/index.ts"
