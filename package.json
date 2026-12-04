@@ -1641,7 +1641,7 @@
     "gate:import-boundary": "vitest run tests/gates/import-boundary.test.ts",
     "gate:capability-preservation": "vitest run tests/gates/capability-preservation.test.ts",
     "generated:artifacts": "tsx --tsconfig tsconfig.root.json scripts/generated-artifacts.ts",
-    "terms:peg:generate": "peggy -o src/terms/peggy-generated.cjs src/terms/narsese.peggy"
+    "terms:peg:generate": "bash scripts/regenerate-peggy.sh"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
@@ -1699,7 +1699,6 @@
     "turbo": "^2.11.13",
     "typescript": "7.0.2",
     "vitest": "^5.1.2",
-    "vitest-tsconfig-paths": "^3.4.1",
-    "peggy": "^5.1.1"
+    "vitest-tsconfig-paths": "^3.4.1"
   }
 }
