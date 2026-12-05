@@ -161,17 +161,19 @@ export const LoaderComponent = composeComponent({
     accessibility: { roles: ['status', 'progressbar'], ariaAttributes: ['label', 'live', 'valuenow', 'valuemin', 'valuemax'], keyboardSupport: false, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    const size = sizeMap[props.size];
-    const colorClass = theme.classes({ variant: 'loader', color: props.color });
+    const loaderProps = props as z.infer<typeof loaderPropsSchema>;
+    const loaderState = state as z.infer<typeof loaderStateSchema>;
+    const size = sizeMap[loaderProps.size];
+    const colorClass = theme.classes({ variant: 'loader', color: loaderProps.color });
     const wrapperClass = theme.classes({
       variant: 'loader-wrapper',
-      inline: props.inline,
-      overlay: props.overlay,
-      variant: props.variant,
+      inline: loaderProps.inline,
+      overlay: loaderProps.overlay,
+      loaderVariant: loaderProps.variant,
     });
 
     const renderLoader = () => {
-      switch (props.variant) {
+      switch (loaderProps.variant) {
         case 'spinner':
           return spinnerSvg(size, colorClass);
         case 'dots':
@@ -179,9 +181,9 @@ export const LoaderComponent = composeComponent({
         case 'pulse':
           return pulseSvg(size);
         case 'bar':
-          return barSvg(size, state.progress ?? props.progress);
+          return barSvg(size, loaderState.progress ?? loaderProps.progress);
         case 'skeleton':
-          return skeletonSvg(props.inline ? 'auto' : '100%', size);
+          return skeletonSvg(loaderProps.inline ? 'auto' : '100%', size);
         default:
           return spinnerSvg(size, colorClass);
       }
@@ -190,20 +192,20 @@ export const LoaderComponent = composeComponent({
     return html`
       <div
         class=${wrapperClass}
-        role=${props.progress !== undefined || !props.indeterminate ? 'progressbar' : 'status'}
-        aria-label=${props.ariaLabel ?? t('loader.loading')}
-        aria-live=${props.ariaLive}
-        aria-busy=${props.indeterminate ? 'true' : 'false'}
-        aria-valuenow=${state.progress ?? props.progress ?? 0}
+        role=${loaderProps.progress !== undefined || !loaderProps.indeterminate ? 'progressbar' : 'status'}
+        aria-label=${loaderProps.ariaLabel ?? t('loader.loading')}
+        aria-live=${loaderProps.ariaLive}
+        aria-busy=${loaderProps.indeterminate ? 'true' : 'false'}
+        aria-valuenow=${loaderState.progress ?? loaderProps.progress ?? 0}
         aria-valuemin="0"
         aria-valuemax="100"
-        style=${props.overlay ? 'position: fixed; inset: 0; z-index: var(--z-modal);' : ''}
+        style=${loaderProps.overlay ? 'position: fixed; inset: 0; z-index: var(--z-modal);' : ''}
       >
-        <div class=${theme.classes({ variant: 'loader-content', color: props.color })} style="font-size: ${size};">
+        <div class=${theme.classes({ variant: 'loader-content', color: loaderProps.color })} style="font-size: ${size};">
           ${renderLoader()}
         </div>
-        ${props.label ? html`<span class=${theme.classes({ variant: 'loader-label' })}>${props.label}</span>` : nothing}
-        ${props.overlay && !props.inline ? html`
+        ${loaderProps.label ? html`<span class=${theme.classes({ variant: 'loader-label' })}>${loaderProps.label}</span>` : nothing}
+        ${loaderProps.overlay && !loaderProps.inline ? html`
           <div class=${theme.classes({ variant: 'loader-overlay' })} @click=${() => emit('cancel')}></div>
         ` : nothing}
       </div>

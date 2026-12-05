@@ -74,24 +74,27 @@ export const SeparatorComponent = composeComponent({
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
     accessibility: { roles: ['separator'], ariaAttributes: ['label', 'orientation', 'valuenow', 'valuemin', 'valuemax'], keyboardSupport: false, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const separatorProps = props as SeparatorProps;
+    return html`
     <hr
       class=${theme.classes({
         variant: 'separator',
-        orientation: props.orientation,
-        subVariant: props.variant,
-        thickness: props.thickness,
-        length: props.length,
+        orientation: separatorProps.orientation,
+        subVariant: separatorProps.variant,
+        thickness: separatorProps.thickness,
+        length: separatorProps.length,
       })}
-      role=${props.decorative ? 'none' : 'separator'}
-      aria-label=${props.decorative ? undefined : (props.ariaLabel ?? t('separator.divider'))}
-      aria-orientation=${props.decorative ? undefined : (props.ariaOrientation ?? props.orientation)}
-      aria-valuenow=${props.decorative ? undefined : 0}
-      aria-valuemin=${props.decorative ? undefined : 0}
-      aria-valuemax=${props.decorative ? undefined : 100}
+      role=${separatorProps.decorative ? 'none' : 'separator'}
+      aria-label=${separatorProps.decorative ? undefined : (separatorProps.ariaLabel ?? t('separator.divider'))}
+      aria-orientation=${separatorProps.decorative ? undefined : (separatorProps.ariaOrientation ?? separatorProps.orientation)}
+      aria-valuenow=${separatorProps.decorative ? undefined : 0}
+      aria-valuemin=${separatorProps.decorative ? undefined : 0}
+      aria-valuemax=${separatorProps.decorative ? undefined : 100}
       @focus=${() => emit('focus', true)}
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     />
-  `,
+  `;
+  },
 });

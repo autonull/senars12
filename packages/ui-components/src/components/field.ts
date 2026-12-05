@@ -114,22 +114,24 @@ export const FieldComponent = composeComponent({
     accessibility: { roles: ['textbox', 'combobox', 'searchbox'], ariaAttributes: ['label', 'describedby', 'required', 'invalid', 'readonly', 'disabled'], keyboardSupport: true, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    const inputId = props.id ?? `sg-field-${Math.random().toString(36).slice(2, 9)}`;
-    const errorId = props.error ? `${inputId}-error` : undefined;
-    const hintId = props.hint ? `${inputId}-hint` : undefined;
+    const fieldProps = props as z.infer<typeof fieldPropsSchema>;
+    const fieldState = state as z.infer<typeof fieldStateSchema>;
+    const inputId = fieldProps.id ?? `sg-field-${Math.random().toString(36).slice(2, 9)}`;
+    const errorId = fieldProps.error ? `${inputId}-error` : undefined;
+    const hintId = fieldProps.hint ? `${inputId}-hint` : undefined;
     const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
 
     const renderInput = () => {
-      if (props.type === 'textarea') {
+      if (fieldProps.type === 'textarea') {
         return html`
           <textarea
-            class=${theme.classes({ variant: 'field', size: props.size, error: state.isInvalid, disabled: state.isDisabled })}
+            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
             id=${inputId}
-            ?disabled=${state.isDisabled}
-            ?readonly=${props.readonly}
-            ?required=${props.required}
-            placeholder=${props.placeholder ?? ''}
-            .value=${state.value}
+            ?disabled=${fieldState.isDisabled}
+            ?readonly=${fieldProps.readonly}
+            ?required=${fieldProps.required}
+            placeholder=${fieldProps.placeholder ?? ''}
+            .value=${fieldState.value}
             @input=${(e: Event) => emit('input', (e.target as HTMLTextAreaElement).value)}
             @change=${(e: Event) => emit('change', (e.target as HTMLTextAreaElement).value)}
             @focus=${() => emit('focus', true)}
@@ -137,26 +139,26 @@ export const FieldComponent = composeComponent({
             @mouseenter=${() => emit('hover', true)}
             @mouseleave=${() => emit('hover', false)}
             @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-            aria-invalid=${state.isInvalid}
+            aria-invalid=${fieldState.isInvalid}
             aria-describedby=${describedBy ?? ''}
-            aria-label=${props.ariaLabel ?? ''}
-            rows=${props.rows}
-            cols=${props.cols ?? ''}
-            minlength=${props.minLength ?? ''}
-            maxlength=${props.maxLength ?? ''}
+            aria-label=${fieldProps.ariaLabel ?? ''}
+            rows=${fieldProps.rows}
+            cols=${fieldProps.cols ?? ''}
+            minlength=${fieldProps.minLength ?? ''}
+            maxlength=${fieldProps.maxLength ?? ''}
           ></textarea>
         `;
       }
 
-      if (props.type === 'select') {
+      if (fieldProps.type === 'select') {
         return html`
           <select
-            class=${theme.classes({ variant: 'field', size: props.size, error: state.isInvalid, disabled: state.isDisabled })}
+            class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
             id=${inputId}
-            ?disabled=${state.isDisabled}
-            ?required=${props.required}
-            ?multiple=${props.multiple}
-            .value=${state.value}
+            ?disabled=${fieldState.isDisabled}
+            ?required=${fieldProps.required}
+            ?multiple=${fieldProps.multiple}
+            .value=${fieldState.value}
             @input=${(e: Event) => emit('input', (e.target as HTMLSelectElement).value)}
             @change=${(e: Event) => emit('change', (e.target as HTMLSelectElement).value)}
             @focus=${() => emit('focus', true)}
@@ -164,13 +166,13 @@ export const FieldComponent = composeComponent({
             @mouseenter=${() => emit('hover', true)}
             @mouseleave=${() => emit('hover', false)}
             @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-            aria-invalid=${state.isInvalid}
+            aria-invalid=${fieldState.isInvalid}
             aria-describedby=${describedBy ?? ''}
-            aria-label=${props.ariaLabel ?? ''}
-            name=${props.name ?? ''}
+            aria-label=${fieldProps.ariaLabel ?? ''}
+            name=${fieldProps.name ?? ''}
           >
-            ${props.placeholder ? html`<option value="" disabled selected>${props.placeholder}</option>` : nothing}
-            ${props.options?.map((opt) => html`
+            ${fieldProps.placeholder ? html`<option value="" disabled selected>${fieldProps.placeholder}</option>` : nothing}
+            ${fieldProps.options?.map((opt) => html`
               <option value=${opt.value} ?disabled=${opt.disabled}>${opt.label}</option>
             `) ?? nothing}
           </select>
@@ -179,14 +181,14 @@ export const FieldComponent = composeComponent({
 
       return html`
         <input
-          class=${theme.classes({ variant: 'field', size: props.size, error: state.isInvalid, disabled: state.isDisabled })}
-          type=${props.type}
+          class=${theme.classes({ variant: 'field', size: fieldProps.size, error: fieldState.isInvalid, disabled: fieldState.isDisabled })}
+          type=${fieldProps.type}
           id=${inputId}
-          ?disabled=${state.isDisabled}
-          ?readonly=${props.readonly}
-          ?required=${props.required}
-          placeholder=${props.placeholder ?? ''}
-          .value=${state.value}
+          ?disabled=${fieldState.isDisabled}
+          ?readonly=${fieldProps.readonly}
+          ?required=${fieldProps.required}
+          placeholder=${fieldProps.placeholder ?? ''}
+          .value=${fieldState.value}
           @input=${(e: Event) => emit('input', (e.target as HTMLInputElement).value)}
           @change=${(e: Event) => emit('change', (e.target as HTMLInputElement).value)}
           @focus=${() => emit('focus', true)}
@@ -194,48 +196,48 @@ export const FieldComponent = composeComponent({
           @mouseenter=${() => emit('hover', true)}
           @mouseleave=${() => emit('hover', false)}
           @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
-          aria-invalid=${state.isInvalid}
+          aria-invalid=${fieldState.isInvalid}
           aria-describedby=${describedBy ?? ''}
-          aria-label=${props.ariaLabel ?? ''}
-          name=${props.name ?? ''}
-          autocomplete=${props.autocomplete ?? ''}
-          min=${props.min ?? ''}
-          max=${props.max ?? ''}
-          step=${props.step ?? ''}
-          pattern=${props.pattern ?? ''}
-          minlength=${props.minLength ?? ''}
-          maxlength=${props.maxLength ?? ''}
+          aria-label=${fieldProps.ariaLabel ?? ''}
+          name=${fieldProps.name ?? ''}
+          autocomplete=${fieldProps.autocomplete ?? ''}
+          min=${fieldProps.min ?? ''}
+          max=${fieldProps.max ?? ''}
+          step=${fieldProps.step ?? ''}
+          pattern=${fieldProps.pattern ?? ''}
+          minlength=${fieldProps.minLength ?? ''}
+          maxlength=${fieldProps.maxLength ?? ''}
         />
       `;
     };
 
     return html`
-      <div class=${theme.classes({ variant: 'field-wrapper', size: props.size })}>
-        ${props.label ? html`
+      <div class=${theme.classes({ variant: 'field-wrapper', size: fieldProps.size })}>
+        ${fieldProps.label ? html`
           <label class=${theme.classes({ variant: 'field-label' })} for=${inputId}>
-            ${props.label}
-            ${props.required ? html`<span class=${theme.classes({ variant: 'field-required' })} aria-hidden="true">*</span>` : nothing}
+            ${fieldProps.label}
+            ${fieldProps.required ? html`<span class=${theme.classes({ variant: 'field-required' })} aria-hidden="true">*</span>` : nothing}
           </label>
         ` : nothing}
         <div class=${theme.classes({ variant: 'field-input-wrapper' })}>
-          ${props.icon && props.iconPosition === 'start' ? html`
-            <sg-glyph name=${props.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
+          ${fieldProps.icon && fieldProps.iconPosition === 'start' ? html`
+            <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
           ` : nothing}
           ${renderInput()}
-          ${props.icon && props.iconPosition === 'end' ? html`
-            <sg-glyph name=${props.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
+          ${fieldProps.icon && fieldProps.iconPosition === 'end' ? html`
+            <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
           ` : nothing}
         </div>
-        ${props.error ? html`
+        ${fieldProps.error ? html`
           <div id=${errorId} class=${theme.classes({ variant: 'field-error' })} role="alert">
             <sg-glyph name="alert-circle" aria-hidden="true"></sg-glyph>
-            <span>${props.error}</span>
+            <span>${fieldProps.error}</span>
           </div>
         ` : nothing}
-        ${props.hint && !props.error ? html`
+        ${fieldProps.hint && !fieldProps.error ? html`
           <div id=${hintId} class=${theme.classes({ variant: 'field-hint' })}>
             <sg-glyph name="info" aria-hidden="true"></sg-glyph>
-            <span>${props.hint}</span>
+            <span>${fieldProps.hint}</span>
           </div>
         ` : nothing}
       </div>

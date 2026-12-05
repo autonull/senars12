@@ -27,11 +27,11 @@ export interface BarrelFiles {
 }
 
 export interface MDXFiles {
-  readonly [componentName: string]: string;
+  [componentName: string]: string;
 }
 
 export interface CodemodFiles {
-  readonly [fromTo: string]: string;
+  [fromTo: string]: string;
 }
 
 export interface SchematicFiles {

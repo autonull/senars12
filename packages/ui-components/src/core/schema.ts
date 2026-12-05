@@ -38,14 +38,14 @@ export function mergeSchemas<T extends ZodRawShape, U extends ZodRawShape>(
   base: ZodObject<T>,
   override: ZodObject<U>
 ): ZodObject<T & U> {
-  return base.merge(override);
+  return base.merge(override) as ZodObject<T & U>;
 }
 
 export function extendSchema<T extends ZodRawShape, U extends ZodRawShape>(
   base: ZodObject<T>,
   extension: U
 ): ZodObject<T & U> {
-  return base.extend(extension);
+  return base.extend(extension) as ZodObject<T & U>;
 }
 
 export function createEnumSchema<T extends string>(values: readonly T[]): ZodSchema<T> {

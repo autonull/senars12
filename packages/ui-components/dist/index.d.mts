@@ -19,14 +19,14 @@ export type Store<TShape> = {
   readonly actions: Record<string, (...args: unknown[]) => void>;
   readonly select: <U>(selector: (s: TShape) => U) => Signal<U>;
 };
-type DerivedFns = Record<string, (...args: unknown[]) => unknown>;
+export type DerivedFns = Record<string, (...args: unknown[]) => unknown>;
 export interface Spec {
   props: ZodSchema;
   state: ZodSchema;
   events: ZodSchema;
   derived: DerivedFns;
 }
-interface Component$1<TSpec extends Spec = Spec> {
+export interface Component<TSpec extends Spec = Spec> {
   readonly name: string;
   readonly version: string;
   readonly spec: TSpec;
@@ -39,7 +39,7 @@ interface Component$1<TSpec extends Spec = Spec> {
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
-interface Capability$1<TCfg = unknown, TApi = unknown> {
+export interface Capability<TCfg = unknown, TApi = unknown> {
   readonly name: string;
   readonly version: string;
   readonly configSchema: ZodSchema<TCfg>;
@@ -48,7 +48,7 @@ interface Capability$1<TCfg = unknown, TApi = unknown> {
   readonly defaultImpl: (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
   readonly dependencies: string[];
 }
-export type CapabilitySet = Record<string, Capability$1<any, any>>;
+export type CapabilitySet = Record<string, Capability<any, any>>;
 export type CapabilityImpls = Record<string, unknown>;
 export type PluginSlots = Record<string, {
   id: string;
@@ -84,7 +84,7 @@ export interface RenderContext<TSpec extends Spec = Spec> {
   readonly state: TSpec['state'] extends ZodSchema<infer T> ? T : unknown;
   readonly emit: <K extends string>(event: K, payload: unknown) => void;
   readonly theme: ThemeSystem;
-  readonly t: I18nSystem;
+  readonly t: I18nSystem['t'];
   readonly ai: AISystem;
   readonly context: ContextMap;
 }
@@ -337,7 +337,7 @@ export interface A11ySystem {
   setAriaAttribute(element: HTMLElement, attribute: string, value: string): void;
   removeAriaAttribute(element: HTMLElement, attribute: string): void;
 }
-interface Component<TSpec extends Spec = Spec> {
+interface Component$1<TSpec extends Spec = Spec> {
   readonly name: string;
   readonly version: string;
   readonly spec: TSpec;
@@ -350,10 +350,10 @@ interface Component<TSpec extends Spec = Spec> {
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
-export interface ComponentFactory<TSpec extends Spec = Spec> {
-  (config: ComponentConfig<TSpec>): Component<TSpec>;
+interface ComponentFactory<TSpec extends Spec = Spec> {
+  (config: ComponentConfig<TSpec>): Component$1<TSpec>;
 }
-export interface ComponentConfig<TSpec extends Spec = Spec> {
+interface ComponentConfig<TSpec extends Spec = Spec> {
   name: string;
   version: string;
   spec: TSpec;
@@ -366,9 +366,16 @@ export interface ComponentConfig<TSpec extends Spec = Spec> {
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
-export declare function createComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component<TSpec>;
-export declare function composeComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component<TSpec>;
-interface Capability<TCfg = unknown, TApi = unknown> {
+export declare function createComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component$1<TSpec>;
+export declare function composeComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component$1<TSpec>;
+export declare function defineSpec<TProps, TState, TEvents, TDerived extends DerivedFns$1>({ props, state, events, derived }: {
+  props: ZodSchema<TProps>;
+  state: ZodSchema<TState>;
+  events: ZodSchema<TEvents>;
+  derived: TDerived;
+}): Spec;
+type DerivedFns$1 = Record<string, (...args: unknown[]) => unknown>;
+interface Capability$1<TCfg = unknown, TApi = unknown> {
   readonly name: string;
   readonly version: string;
   readonly configSchema: ZodSchema<TCfg>;
@@ -377,11 +384,11 @@ interface Capability<TCfg = unknown, TApi = unknown> {
   readonly defaultImpl: CapabilityImpl<TCfg, TApi>;
   readonly dependencies: string[];
 }
-export type CapabilityImpl<TCfg, TApi> = (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
-export interface CapabilityConfigMap {
+type CapabilityImpl<TCfg, TApi> = (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
+interface CapabilityConfigMap {
   [key: string]: unknown;
 }
-export interface CapabilityApiMap {
+interface CapabilityApiMap {
   [key: string]: unknown;
 }
 export declare function createCapability<TCfg, TApi>(config: {
@@ -392,11 +399,11 @@ export declare function createCapability<TCfg, TApi>(config: {
   api: TApi;
   defaultImpl: CapabilityImpl<TCfg, TApi>;
   dependencies?: string[];
-}): Capability<TCfg, TApi>;
+}): Capability$1<TCfg, TApi>;
 export declare function mergeCapabilities<T extends CapabilitySet>(base: T, overrides: Partial<T>): T;
 export declare function getCapabilityConfig<T extends CapabilitySet, K extends keyof T>(capabilities: T, name: K): T[K]['defaultConfig'];
 export declare function getCapabilityApi<T extends CapabilitySet, K extends keyof T>(capabilities: T, name: K): T[K]['api'];
-export declare function hasCapability<T extends CapabilitySet>(capabilities: T, name: string): capabilities is T & Record<string, Capability>;
+export declare function hasCapability<T extends CapabilitySet>(capabilities: T, name: string): capabilities is T & Record<string, Capability$1>;
 export interface PluginContext {
   readonly registry: PluginRegistry;
   readonly context: ContextMap;
@@ -415,8 +422,8 @@ export interface Plugin<TCaps extends CapabilitySet = CapabilitySet> {
   readonly requires: Record<string, unknown>;
   onLoad?(ctx: PluginContext): void | Promise<void>;
   onUnload?(ctx: PluginContext): void | Promise<void>;
-  onCapabilityInit?(capability: Capability$1, config: unknown): unknown;
-  onCapabilityDestroy?(capability: Capability$1): void;
+  onCapabilityInit?(capability: Capability, config: unknown): unknown;
+  onCapabilityDestroy?(capability: Capability): void;
 }
 export declare function createPlugin<TCaps extends CapabilitySet = CapabilitySet>(config: {
   id: string;
@@ -426,8 +433,8 @@ export declare function createPlugin<TCaps extends CapabilitySet = CapabilitySet
   requires?: Record<string, unknown>;
   onLoad?(ctx: PluginContext): void | Promise<void>;
   onUnload?(ctx: PluginContext): void | Promise<void>;
-  onCapabilityInit?(capability: Capability$1, config: unknown): unknown;
-  onCapabilityDestroy?(capability: Capability$1): void;
+  onCapabilityInit?(capability: Capability, config: unknown): unknown;
+  onCapabilityDestroy?(capability: Capability): void;
 }): Plugin<TCaps>;
 export declare class PluginManager {
   private plugins;
@@ -556,8 +563,8 @@ export interface RenderingConfig {
 export interface LayerConfig {
   readonly id: string;
   readonly type: 'nodes' | 'edges' | 'labels' | 'overlays' | 'custom';
-  readonly visible: boolean;
-  readonly order: number;
+  visible: boolean;
+  order: number;
   readonly config: Record<string, unknown>;
 }
 export interface RenderingApi {
@@ -573,7 +580,7 @@ export interface RenderingApi {
 export declare function registerBackend<TData, TConfig>(name: string, backend: RendererBackend<TData, TConfig>): void;
 export declare function getBackend<TData = unknown, TConfig = unknown>(name: string): RendererBackend<TData, TConfig> | undefined;
 export declare function createBackend<TData = unknown, TConfig = unknown>(name: string, config?: TConfig): RendererBackend<TData, TConfig>;
-export declare const RenderingCapability: Capability<RenderingConfig, RenderingApi>;
+export declare const RenderingCapability: Capability$1<RenderingConfig, RenderingApi>;
 export interface RendererFactory<TData = unknown, TConfig = unknown> {
   (config: TConfig): RendererBackend<TData, TConfig>;
 }
@@ -584,7 +591,7 @@ export interface PresetConfig {
   readonly name: string;
   readonly description: string;
   readonly version: string;
-  readonly capabilities: Partial<Record<string, CapabilityConfig>>;
+  readonly capabilities?: Record<string, CapabilityConfig>;
   readonly components: Record<string, PresetComponentConfig>;
   readonly plugins: string[];
 }
@@ -593,7 +600,7 @@ export interface CapabilityConfig {
 }
 export interface PresetComponentConfig {
   readonly component: string;
-  readonly capabilities?: Partial<Record<string, CapabilityConfig>>;
+  readonly capabilities?: Record<string, CapabilityConfig>;
   readonly props?: Record<string, unknown>;
   readonly children?: Record<string, PresetComponentConfig>;
 }
@@ -603,15 +610,15 @@ export interface PresetRendererConfig {
   readonly context: ContextMap;
 }
 export interface PresetRegistry {
-  readonly components: Map<string, Component$1>;
-  readonly capabilities: Map<string, Capability>;
+  readonly components: Map<string, Component>;
+  readonly capabilities: Map<string, Capability$1>;
   readonly plugins: Map<string, Plugin>;
-  getComponent(name: string): Component$1 | undefined;
-  getCapability(name: string): Capability | undefined;
+  getComponent(name: string): Component | undefined;
+  getCapability(name: string): Capability$1 | undefined;
   getPlugin(name: string): Plugin | undefined;
 }
 export interface HydratedComponent {
-  readonly component: Component$1;
+  readonly component: Component;
   readonly config: PresetComponentConfig;
   readonly resolvedCapabilities: CapabilitySet;
   readonly resolvedProps: Record<string, unknown>;
@@ -638,8 +645,10 @@ export declare class PresetRenderer {
   static deserialize(json: string): PresetConfig;
 }
 export declare function createPresetSchema(): ZodSchema<PresetConfig>;
-export declare const AIEnablingCapability: Capability<AIConfig, AIApi>;
-export declare function createAISystem(components: Component$1[]): AISystem;
+export declare function registerComponentForAI(component: Component): void;
+export declare function getRegisteredComponents(): Component[];
+export declare const AIEnablingCapability: Capability$1<AIConfig, AIApi>;
+export declare function createAISystem(components: Component[]): AISystem;
 export interface PackageExports {
   readonly main: string;
   readonly types: string;
@@ -660,10 +669,10 @@ export interface BarrelFiles {
   readonly core: string;
 }
 export interface MDXFiles {
-  readonly [componentName: string]: string;
+  [componentName: string]: string;
 }
 export interface CodemodFiles {
-  readonly [fromTo: string]: string;
+  [fromTo: string]: string;
 }
 export interface SchematicFiles {
   readonly component: string;
@@ -699,17 +708,17 @@ export interface ValidationStats {
   readonly docs: number;
 }
 export declare class ComponentRegistry {
-  readonly components: Map<string, Component$1<Spec>>;
-  readonly capabilities: Map<string, Capability<unknown, unknown>>;
+  readonly components: Map<string, Component<Spec>>;
+  readonly capabilities: Map<string, Capability$1<unknown, unknown>>;
   readonly presets: Map<string, PresetConfig>;
   readonly plugins: Map<string, Plugin<CapabilitySet>>;
-  registerComponent(component: Component$1): void;
+  registerComponent(component: Component): void;
   unregisterComponent(name: string): boolean;
-  getComponent(name: string): Component$1 | undefined;
-  getAllComponents(): Component$1[];
-  registerCapability(capability: Capability): void;
-  getCapability(name: string): Capability | undefined;
-  getAllCapabilities(): Capability[];
+  getComponent(name: string): Component | undefined;
+  getAllComponents(): Component[];
+  registerCapability(capability: Capability$1): void;
+  getCapability(name: string): Capability$1 | undefined;
+  getAllCapabilities(): Capability$1[];
   registerPreset(preset: PresetConfig): void;
   getPreset(name: string): PresetConfig | undefined;
   getAllPresets(): PresetConfig[];
@@ -745,7 +754,7 @@ export interface InteractiveApi {
   readonly onDrop: (event: DragEvent) => void;
   readonly onDragEnd: (event: DragEvent) => void;
 }
-export declare const InteractiveCapability: Capability<InteractiveConfig, InteractiveApi>;
+export declare const InteractiveCapability: Capability$1<InteractiveConfig, InteractiveApi>;
 export declare function createInteractiveConfig(overrides?: Partial<InteractiveConfig>): InteractiveConfig;
 export declare const interactiveCapabilityDependencies: readonly ['emitting'];
 export interface DataDrivenConfig {
@@ -766,7 +775,7 @@ export interface DataDrivenApi<TData = unknown> {
   readonly setData: (data: TData) => void;
   readonly reset: () => void;
 }
-export declare const DataDrivenCapability: Capability<DataDrivenConfig, DataDrivenApi<unknown>>;
+export declare const DataDrivenCapability: Capability$1<DataDrivenConfig, DataDrivenApi<unknown>>;
 export declare function createDataDrivenConfig<T>(schema: ZodSchema<T>, overrides?: Partial<DataDrivenConfig>): DataDrivenConfig;
 export interface ThemingConfig {
   readonly tokens: Partial<DesignTokens>;
@@ -783,7 +792,7 @@ export interface ThemingApi {
   readonly classes: (config: ClassConfig) => string;
   readonly getTokens: () => DesignTokens;
 }
-export declare const ThemingCapability: Capability<ThemingConfig, ThemingApi>;
+export declare const ThemingCapability: Capability$1<ThemingConfig, ThemingApi>;
 export declare function createThemingConfig(overrides?: Partial<ThemingConfig>): ThemingConfig;
 export interface I18nConfig {
   readonly locale: string;
@@ -800,7 +809,7 @@ export interface I18nApi {
   readonly addMessages: (locale: string, messages: Record<string, string>) => void;
   readonly getMessages: (locale: string) => Record<string, string> | undefined;
 }
-export declare const InternationalizingCapability: Capability<I18nConfig, I18nApi>;
+export declare const InternationalizingCapability: Capability$1<I18nConfig, I18nApi>;
 export declare function createI18nConfig(overrides?: Partial<I18nConfig>): I18nConfig;
 export declare const commonMessages: {
   en: {
@@ -862,7 +871,7 @@ export interface A11yApi {
   readonly onFocusVisible: (callback: (visible: boolean) => void) => () => void;
   readonly reducedMotion: Signal<boolean>;
 }
-export declare const AccessibilizingCapability: Capability<A11yConfig, A11yApi>;
+export declare const AccessibilizingCapability: Capability$1<A11yConfig, A11yApi>;
 export declare function createA11yConfig(overrides?: Partial<A11yConfig>): A11yConfig;
 export declare const commonAriaRoles: {
   readonly button: 'button';
@@ -930,7 +939,7 @@ export interface StaggerOptions {
   readonly maxDelay?: number;
   readonly start?: number;
 }
-export declare const AnimatingCapability: Capability<AnimatingConfig, AnimatingApi>;
+export declare const AnimatingCapability: Capability$1<AnimatingConfig, AnimatingApi>;
 export declare function createAnimatingConfig(overrides?: Partial<AnimatingConfig>): AnimatingConfig;
 export declare const presetAnimations: {
   readonly press: {
@@ -1012,7 +1021,7 @@ export interface LayoutingApi {
     height: number;
   }) => void) => () => void;
 }
-export declare const LayoutingCapability: Capability<LayoutingConfig, LayoutingApi>;
+export declare const LayoutingCapability: Capability$1<LayoutingConfig, LayoutingApi>;
 export interface PerformingConfig {
   readonly lazy: boolean;
   readonly virtual: boolean;
@@ -1032,20 +1041,29 @@ export interface VirtualListOptions {
   readonly containerHeight: number;
   readonly overscan?: number;
 }
-export declare const PerformingCapability: Capability<PerformingConfig, PerformingApi>;
+export declare const PerformingCapability: Capability$1<PerformingConfig, PerformingApi>;
 export interface SecuringConfig {
   readonly csp: boolean;
   readonly xss: boolean;
   readonly sanitization: boolean;
   readonly trustedTypes: boolean;
 }
+interface TrustedTypePolicy {
+  readonly name: string;
+  createHTML: (input: string) => TrustedHTML;
+  createScript: (input: string) => TrustedScript;
+  createScriptURL: (input: string) => TrustedScriptURL;
+}
+interface TrustedHTML {}
+interface TrustedScript {}
+interface TrustedScriptURL {}
 export interface SecuringApi {
   readonly sanitize: (html: string) => string;
   readonly trustedTypes: (policyName: string) => TrustedTypePolicy | null;
   readonly nonce: () => string;
   readonly csp: (directives: Record<string, string[]>) => string;
 }
-export declare const SecuringCapability: Capability<SecuringConfig, SecuringApi>;
+export declare const SecuringCapability: Capability$1<SecuringConfig, SecuringApi>;
 export interface ErroringConfig {
   readonly retry: RetryConfig;
   readonly fallback: FallbackConfig;
@@ -1072,7 +1090,7 @@ export interface ErroringApi {
   readonly boundary: (component: HTMLElement, fallback: HTMLElement) => HTMLElement;
   readonly retry: <T>(fn: () => Promise<T>, config?: Partial<RetryConfig>) => Promise<T>;
 }
-export declare const ErroringCapability: Capability<ErroringConfig, ErroringApi>;
+export declare const ErroringCapability: Capability$1<ErroringConfig, ErroringApi>;
 export interface PersistingConfig {
   readonly snapshot: boolean;
   readonly restore: boolean;
@@ -1095,7 +1113,7 @@ export interface PersistedSnapshot {
   readonly data: unknown;
   readonly metadata: Record<string, unknown>;
 }
-export declare const PersistingCapability: Capability<PersistingConfig, PersistingApi>;
+export declare const PersistingCapability: Capability$1<PersistingConfig, PersistingApi>;
 export interface CollaboratingConfig {
   readonly presence: boolean;
   readonly cursors: boolean;
@@ -1127,7 +1145,7 @@ export interface Cursor {
   readonly position: CursorPosition;
   readonly timestamp: number;
 }
-export declare const CollaboratingCapability: Capability<CollaboratingConfig, CollaboratingApi>;
+export declare const CollaboratingCapability: Capability$1<CollaboratingConfig, CollaboratingApi>;
 export interface PrintingConfig {
   readonly pagination: boolean;
   readonly headers: boolean;
@@ -1163,7 +1181,7 @@ interface PDFOptions$1 {
   readonly format: 'A4' | 'Letter';
   readonly orientation: 'portrait' | 'landscape';
 }
-export declare const PrintingCapability: Capability<PrintingConfig, PrintingApi>;
+export declare const PrintingCapability: Capability$1<PrintingConfig, PrintingApi>;
 export interface ExportingConfig {
   readonly csv: boolean;
   readonly json: boolean;
@@ -1191,7 +1209,7 @@ export interface ImageOptions {
   readonly quality?: number;
   readonly background?: string;
 }
-interface PDFOptions {
+export interface PDFOptions {
   readonly format?: 'A4' | 'Letter';
   readonly orientation?: 'portrait' | 'landscape';
   readonly margins?: {
@@ -1201,7 +1219,7 @@ interface PDFOptions {
     left: string;
   };
 }
-export declare const ExportingCapability: Capability<ExportingConfig, ExportingApi>;
+export declare const ExportingCapability: Capability$1<ExportingConfig, ExportingApi>;
 export interface AnalyzingConfig {
   events: EventSchema[];
   consent: boolean;
@@ -1220,7 +1238,7 @@ export interface AnalyzingApi {
   readonly consent: (given: boolean) => void;
   readonly sampling: (rate: number) => void;
 }
-export declare const AnalyzingCapability: Capability<AnalyzingConfig, AnalyzingApi>;
+export declare const AnalyzingCapability: Capability$1<AnalyzingConfig, AnalyzingApi>;
 export interface SchemaConfig {
   readonly props: z$1.ZodSchema;
   readonly state: z$1.ZodSchema;
@@ -1241,7 +1259,7 @@ export interface SchemaApi {
   };
   readonly createSpec: (config: SchemaConfig) => Spec;
 }
-export declare const SchemaCapability: Capability<SchemaConfig, SchemaApi>;
+export declare const SchemaCapability: Capability$1<SchemaConfig, SchemaApi>;
 export declare const actionPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     destructive: "destructive";
@@ -1290,7 +1308,7 @@ export declare const actionSpec: Spec;
 export type ActionProps = z$1.infer<typeof actionPropsSchema>;
 export type ActionState = z$1.infer<typeof actionStateSchema>;
 export type ActionEvents = z$1.infer<typeof actionEventsSchema>;
-export declare const ActionComponent: Component<Spec>;
+export declare const ActionComponent: Component$1<Spec>;
 export declare const fieldPropsSchema: z$1.ZodObject<{
   type: z$1.ZodDefault<z$1.ZodEnum<{
     email: "email";
@@ -1363,7 +1381,7 @@ export declare const fieldSpec: Spec;
 export type FieldProps = z$1.infer<typeof fieldPropsSchema>;
 export type FieldState = z$1.infer<typeof fieldStateSchema>;
 export type FieldEvents = z$1.infer<typeof fieldEventsSchema>;
-export declare const FieldComponent: Component<Spec>;
+export declare const FieldComponent: Component$1<Spec>;
 export declare const chipPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     default: "default";
@@ -1417,7 +1435,7 @@ export declare const chipSpec: Spec;
 export type ChipProps = z$1.infer<typeof chipPropsSchema>;
 export type ChipState = z$1.infer<typeof chipStateSchema>;
 export type ChipEvents = z$1.infer<typeof chipEventsSchema>;
-export declare const ChipComponent: Component<Spec>;
+export declare const ChipComponent: Component$1<Spec>;
 export declare const loaderPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     bar: "bar";
@@ -1464,7 +1482,7 @@ export declare const loaderSpec: Spec;
 export type LoaderProps = z$1.infer<typeof loaderPropsSchema>;
 export type LoaderState = z$1.infer<typeof loaderStateSchema>;
 export type LoaderEvents = z$1.infer<typeof loaderEventsSchema>;
-export declare const LoaderComponent: Component<Spec>;
+export declare const LoaderComponent: Component$1<Spec>;
 export declare const popoverPropsSchema: z$1.ZodObject<{
   open: z$1.ZodDefault<z$1.ZodBoolean>;
   trigger: z$1.ZodDefault<z$1.ZodEnum<{
@@ -1515,7 +1533,7 @@ export declare const popoverSpec: Spec;
 export type PopoverProps = z$1.infer<typeof popoverPropsSchema>;
 export type PopoverState = z$1.infer<typeof popoverStateSchema>;
 export type PopoverEvents = z$1.infer<typeof popoverEventsSchema>;
-export declare const PopoverComponent: Component<Spec>;
+export declare const PopoverComponent: Component$1<Spec>;
 export declare const surfacePropsSchema: z$1.ZodObject<{
   kind: z$1.ZodDefault<z$1.ZodEnum<{
     card: "card";
@@ -1573,7 +1591,7 @@ export declare const surfaceSpec: Spec;
 export type SurfaceProps = z$1.infer<typeof surfacePropsSchema>;
 export type SurfaceState = z$1.infer<typeof surfaceStateSchema>;
 export type SurfaceEvents = z$1.infer<typeof surfaceEventsSchema>;
-export declare const SurfaceComponent: Component<Spec>;
+export declare const SurfaceComponent: Component$1<Spec>;
 export declare const actionBarPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     breadcrumb: "breadcrumb";
@@ -1615,7 +1633,7 @@ export declare const actionBarSpec: Spec;
 export type ActionBarProps = z$1.infer<typeof actionBarPropsSchema>;
 export type ActionBarState = z$1.infer<typeof actionBarStateSchema>;
 export type ActionBarEvents = z$1.infer<typeof actionBarEventsSchema>;
-export declare const ActionBarComponent: Component<Spec>;
+export declare const ActionBarComponent: Component$1<Spec>;
 export declare const separatorPropsSchema: z$1.ZodObject<{
   orientation: z$1.ZodDefault<z$1.ZodEnum<{
     horizontal: "horizontal";
@@ -1658,7 +1676,7 @@ export declare const separatorSpec: Spec;
 export type SeparatorProps = z$1.infer<typeof separatorPropsSchema>;
 export type SeparatorState = z$1.infer<typeof separatorStateSchema>;
 export type SeparatorEvents = z$1.infer<typeof separatorEventsSchema>;
-export declare const SeparatorComponent: Component<Spec>;
+export declare const SeparatorComponent: Component$1<Spec>;
 export declare const glyphPropsSchema: z$1.ZodObject<{
   name: z$1.ZodString;
   size: z$1.ZodDefault<z$1.ZodEnum<{
@@ -1723,7 +1741,7 @@ export declare const glyphSpec: Spec;
 export type GlyphProps = z$1.infer<typeof glyphPropsSchema>;
 export type GlyphState = z$1.infer<typeof glyphStateSchema>;
 export type GlyphEvents = z$1.infer<typeof glyphEventsSchema>;
-export declare const GlyphComponent: Component<Spec>;
+export declare const GlyphComponent: Component$1<Spec>;
 export declare const alertPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     destructive: "destructive";
@@ -1779,7 +1797,7 @@ export declare const alertSpec: Spec;
 export type AlertProps = z$1.infer<typeof alertPropsSchema>;
 export type AlertState = z$1.infer<typeof alertStateSchema>;
 export type AlertEvents = z$1.infer<typeof alertEventsSchema>;
-export declare const AlertComponent: Component<Spec>;
+export declare const AlertComponent: Component$1<Spec>;
 export declare const placeholderPropsSchema: z$1.ZodObject<{
   variant: z$1.ZodDefault<z$1.ZodEnum<{
     card: "card";
@@ -1829,7 +1847,7 @@ export declare const placeholderSpec: Spec;
 export type PlaceholderProps = z$1.infer<typeof placeholderPropsSchema>;
 export type PlaceholderState = z$1.infer<typeof placeholderStateSchema>;
 export type PlaceholderEvents = z$1.infer<typeof placeholderEventsSchema>;
-export declare const PlaceholderComponent: Component<Spec>;
+export declare const PlaceholderComponent: Component$1<Spec>;
 export declare const lensPropsSchema: z$1.ZodObject<{
   data: z$1.ZodDefault<z$1.ZodUnknown>;
   schema: z$1.ZodOptional<z$1.ZodAny>;
@@ -1889,7 +1907,7 @@ export declare const lensSpec: Spec;
 export type LensProps = z$1.infer<typeof lensPropsSchema>;
 export type LensState = z$1.infer<typeof lensStateSchema>;
 export type LensEvents = z$1.infer<typeof lensEventsSchema>;
-export declare const LensComponent: Component<Spec>;
+export declare const LensComponent: Component$1<Spec>;
 export declare const graphPropsSchema: z$1.ZodObject<{
   nodes: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
     id: z$1.ZodString;
@@ -1984,7 +2002,125 @@ export declare const graphSpec: Spec;
 export type GraphProps = z$1.infer<typeof graphPropsSchema>;
 export type GraphState = z$1.infer<typeof graphStateSchema>;
 export type GraphEvents = z$1.infer<typeof graphEventsSchema>;
-export declare const GraphComponent: Component<Spec>;
+export declare const GraphComponent: Component$1<Spec>;
+export declare const textPropsSchema: z$1.ZodObject<{
+  as: z$1.ZodDefault<z$1.ZodEnum<{
+    div: "div";
+    em: "em";
+    h1: "h1";
+    h2: "h2";
+    h3: "h3";
+    h4: "h4";
+    h5: "h5";
+    h6: "h6";
+    label: "label";
+    p: "p";
+    small: "small";
+    span: "span";
+    strong: "strong";
+  }>>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    body: "body";
+    caption: "caption";
+    code: "code";
+    heading: "heading";
+    lead: "lead";
+    muted: "muted";
+  }>>;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    "2xl": "2xl";
+    "3xl": "3xl";
+    "4xl": "4xl";
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xl: "xl";
+    xs: "xs";
+  }>>;
+  weight: z$1.ZodDefault<z$1.ZodEnum<{
+    bold: "bold";
+    medium: "medium";
+    normal: "normal";
+    semibold: "semibold";
+  }>>;
+  align: z$1.ZodDefault<z$1.ZodEnum<{
+    center: "center";
+    end: "end";
+    justify: "justify";
+    start: "start";
+  }>>;
+  truncate: z$1.ZodDefault<z$1.ZodBoolean>;
+  clamp: z$1.ZodOptional<z$1.ZodNumber>;
+  content: z$1.ZodDefault<z$1.ZodString>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaLive: z$1.ZodOptional<z$1.ZodEnum<{
+    assertive: "assertive";
+    off: "off";
+    polite: "polite";
+  }>>;
+  ariaHidden: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const textStateSchema: z$1.ZodObject<{
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const textEventsSchema: z$1.ZodObject<{
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  click: z$1.ZodInstanceOf<MouseEvent>;
+}, z$1.core.$strip>;
+export declare const textSpec: Spec;
+export type TextProps = z$1.infer<typeof textPropsSchema>;
+export type TextState = z$1.infer<typeof textStateSchema>;
+export type TextEvents = z$1.infer<typeof textEventsSchema>;
+export declare const TextComponent: Component$1<Spec>;
+export declare const tokenPropsSchema: z$1.ZodObject<{
+  category: z$1.ZodDefault<z$1.ZodEnum<{
+    color: "color";
+    mixed: "mixed";
+    radius: "radius";
+    shadow: "shadow";
+    spacing: "spacing";
+    transition: "transition";
+    typography: "typography";
+    "z-index": "z-index";
+  }>>;
+  name: z$1.ZodDefault<z$1.ZodString>;
+  value: z$1.ZodDefault<z$1.ZodString>;
+  prefix: z$1.ZodDefault<z$1.ZodString>;
+  format: z$1.ZodDefault<z$1.ZodEnum<{
+    "css-var": "css-var";
+    json: "json";
+    raw: "raw";
+    scss: "scss";
+    tailwind: "tailwind";
+  }>>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    block: "block";
+    chip: "chip";
+    inline: "inline";
+    list: "list";
+  }>>;
+  copyable: z$1.ZodDefault<z$1.ZodBoolean>;
+  showValue: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const tokenStateSchema: z$1.ZodObject<{
+  copied: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const tokenEventsSchema: z$1.ZodObject<{
+  copy: z$1.ZodString;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  click: z$1.ZodInstanceOf<MouseEvent>;
+}, z$1.core.$strip>;
+export declare const tokenSpec: Spec;
+export type TokenProps = z$1.infer<typeof tokenPropsSchema>;
+export type TokenState = z$1.infer<typeof tokenStateSchema>;
+export type TokenEvents = z$1.infer<typeof tokenEventsSchema>;
+export declare const TokenComponent: Component$1<Spec>;
 export declare const agentDashboardPreset: PresetConfig;
 export declare const humanEditorPreset: PresetConfig;
 export declare const auditViewerPreset: PresetConfig;
@@ -2092,4 +2228,4 @@ interface GenerateOptions {
 }
 export declare function generateAll(options: GenerateOptions): Promise<void>;
 export declare function createComponentSpecFromPrompt(prompt: string): ComponentSpec;
-export { type CodemodSpec, type ComponentSpec, type ValidationError as CoreValidationError, type DocsSpec, type EventSpec, type GenerateOptions, type PropSpec, type StorySpec, type StoryVariant, type TestCase, type TestSpec, generateDocs as generateContractDocs, generateDocs$1 as generateSchematicDocs, z };
+export { type CapabilityApiMap, type CapabilityConfigMap, type CapabilityImpl, type CodemodSpec, type ComponentConfig, type ComponentFactory, type ComponentSpec, type ValidationError as CoreValidationError, type DocsSpec, type EventSpec, type GenerateOptions, type PropSpec, type StorySpec, type StoryVariant, type TestCase, type TestSpec, generateDocs as generateContractDocs, generateDocs$1 as generateSchematicDocs, z };

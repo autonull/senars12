@@ -9,6 +9,17 @@ export interface SecuringConfig {
   readonly trustedTypes: boolean;
 }
 
+interface TrustedTypePolicy {
+  readonly name: string;
+  createHTML: (input: string) => TrustedHTML;
+  createScript: (input: string) => TrustedScript;
+  createScriptURL: (input: string) => TrustedScriptURL;
+}
+
+interface TrustedHTML { }
+interface TrustedScript { }
+interface TrustedScriptURL { }
+
 export interface SecuringApi {
   readonly sanitize: (html: string) => string;
   readonly trustedTypes: (policyName: string) => TrustedTypePolicy | null;

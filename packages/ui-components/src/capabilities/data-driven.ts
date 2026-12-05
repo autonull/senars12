@@ -27,7 +27,7 @@ export const DataDrivenCapability = createCapability<DataDrivenConfig, DataDrive
     schema: z.any(),
     validateOnChange: z.boolean().default(true),
     transform: z.function().optional(),
-    defaults: z.record(z.unknown()).optional(),
+    defaults: z.record(z.string(), z.unknown()).optional(),
   }),
   defaultConfig: {
     schema: z.any(),
@@ -80,7 +80,7 @@ export const DataDrivenCapability = createCapability<DataDrivenConfig, DataDrive
       },
     };
   },
-  dependencies: ['schema', 'emitting'],
+  dependencies: ['schema'],
 });
 
 export function createDataDrivenConfig<T>(schema: ZodSchema<T>, overrides: Partial<DataDrivenConfig> = {}): DataDrivenConfig {

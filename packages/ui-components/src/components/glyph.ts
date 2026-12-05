@@ -133,14 +133,16 @@ export const GlyphComponent = composeComponent({
     accessibility: { roles: ['img', 'presentation'], ariaAttributes: ['label', 'hidden'], keyboardSupport: false, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    const size = sizeMap[props.size];
-    const iconPath = iconMap[props.name] ?? `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="currentColor">${props.name}</text>`;
-    const colorClass = theme.classes({ variant: 'glyph', color: props.color });
-    const animationClass = props.animation ? theme.classes({ variant: 'glyph-animation', animation: props.animation }) : '';
+    const glyphProps = props as z.infer<typeof glyphPropsSchema>;
+    const glyphState = state as z.infer<typeof glyphStateSchema>;
+    const size = sizeMap[glyphProps.size];
+    const iconPath = iconMap[glyphProps.name] ?? `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="currentColor">${glyphProps.name}</text>`;
+    const colorClass = theme.classes({ variant: 'glyph', color: glyphProps.color });
+    const animationClass = glyphProps.animation ? theme.classes({ variant: 'glyph-animation', animation: glyphProps.animation }) : '';
 
     return html`
       <svg
-        class=${theme.classes({ variant: 'glyph', size: props.size, variant: props.variant, weight: props.weight, animated: state.animating, animation: props.animation, flip: props.flip, rotate: props.rotate })}
+        class=${theme.classes({ variant: 'glyph', glyphVariant: glyphProps.variant, size: glyphProps.size, weight: glyphProps.weight, animated: glyphState.animating, animation: glyphProps.animation, flip: glyphProps.flip, rotate: glyphProps.rotate })}
         width=${size}
         height=${size}
         viewBox="0 0 24 24"
@@ -149,10 +151,10 @@ export const GlyphComponent = composeComponent({
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        role=${props.ariaHidden ? 'presentation' : 'img'}
-        aria-label=${props.ariaHidden ? undefined : (props.ariaLabel ?? props.name)}
-        aria-hidden=${props.ariaHidden}
-        style=${props.transform ? `transform: ${props.transform};` : ''}
+        role=${glyphProps.ariaHidden ? 'presentation' : 'img'}
+        aria-label=${glyphProps.ariaHidden ? undefined : (glyphProps.ariaLabel ?? glyphProps.name)}
+        aria-hidden=${glyphProps.ariaHidden}
+        style=${glyphProps.transform ? `transform: ${glyphProps.transform};` : ''}
         @click=${(e: MouseEvent) => emit('click', e)}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
@@ -160,7 +162,7 @@ export const GlyphComponent = composeComponent({
         @mouseleave=${() => emit('hover', false)}
         @animationend=${(e: AnimationEvent) => emit('animationEnd', e.animationName)}
       >
-        ${props.animated || props.animation ? html`<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite" />` : nothing}
+        ${glyphProps.animated || glyphProps.animation ? html`<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite" />` : nothing}
         ${iconPath}
       </svg>
     `;

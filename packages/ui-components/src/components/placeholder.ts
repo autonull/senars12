@@ -86,16 +86,18 @@ export const PlaceholderComponent = composeComponent({
     accessibility: { roles: ['status', 'img', 'text'], ariaAttributes: ['label', 'describedby', 'live', 'busy'], keyboardSupport: false, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    const variantStyles = theme.classes({ variant: 'placeholder', subVariant: props.variant });
-    const animationClass = state.isAnimating ? theme.classes({ variant: 'placeholder-animation', animation: props.animation }) : '';
+    const placeholderProps = props as PlaceholderProps;
+    const placeholderState = state as PlaceholderState;
+    const variantStyles = theme.classes({ variant: 'placeholder', subVariant: placeholderProps.variant });
+    const animationClass = placeholderState.isAnimating ? theme.classes({ variant: 'placeholder-animation', animation: placeholderProps.animation }) : '';
 
     const renderLines = () => {
       const lines = [];
-      for (let i = 0; i < props.lines; i++) {
-        const width = i === props.lines - 1 ? '60%' : '100%';
+      for (let i = 0; i < placeholderProps.lines; i++) {
+        const width = i === placeholderProps.lines - 1 ? '60%' : '100%';
         lines.push(html`
           <div
-            class=${theme.classes({ variant: 'placeholder-line', lineHeight: props.lineHeight, animation: animationClass })}
+            class=${theme.classes({ variant: 'placeholder-line', lineHeight: placeholderProps.lineHeight, animation: animationClass })}
             style="width: ${width};"
           ></div>
         `);
@@ -104,13 +106,13 @@ export const PlaceholderComponent = composeComponent({
     };
 
     const renderVariant = () => {
-      switch (props.variant) {
+      switch (placeholderProps.variant) {
         case 'card':
           return html`
             <div class=${theme.classes({ variant: 'placeholder-card' })}>
               <div class=${theme.classes({ variant: 'placeholder-image', animation: animationClass })}></div>
               <div class=${theme.classes({ variant: 'placeholder-body' })}>
-                ${props.title ? html`<div class=${theme.classes({ variant: 'placeholder-title', animation: animationClass })}></div>` : nothing}
+                ${placeholderProps.title ? html`<div class=${theme.classes({ variant: 'placeholder-title', animation: animationClass })}></div>` : nothing}
                 ${renderLines()}
               </div>
             </div>
@@ -131,7 +133,7 @@ export const PlaceholderComponent = composeComponent({
         case 'list':
           return html`
             <div class=${theme.classes({ variant: 'placeholder-list' })}>
-              ${Array.from({ length: props.lines }, () => html`
+              ${Array.from({ length: placeholderProps.lines }, () => html`
                 <div class=${theme.classes({ variant: 'placeholder-item', animation: animationClass })}>
                   <div class=${theme.classes({ variant: 'placeholder-avatar', animation: animationClass })}></div>
                   <div class=${theme.classes({ variant: 'placeholder-text', animation: animationClass })}></div>
@@ -164,26 +166,26 @@ export const PlaceholderComponent = composeComponent({
 
     return html`
       <div
-        class=${theme.classes({ variant: 'placeholder-wrapper', subVariant: props.variant })}
+        class=${theme.classes({ variant: 'placeholder-wrapper', subVariant: placeholderProps.variant })}
         role="status"
-        aria-label=${props.ariaLabel ?? t('placeholder.loading')}
-        aria-describedby=${props.ariaDescribedBy ?? ''}
+        aria-label=${placeholderProps.ariaLabel ?? t('placeholder.loading')}
+        aria-describedby=${placeholderProps.ariaDescribedBy ?? ''}
         aria-busy="true"
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
         @mouseleave=${() => emit('hover', false)}
       >
-        ${props.title ? html`<div class=${theme.classes({ variant: 'placeholder-title', animation: animationClass })}>${props.title}</div>` : nothing}
-        ${props.description ? html`<div class=${theme.classes({ variant: 'placeholder-description' })}>${props.description}</div>` : nothing}
+        ${placeholderProps.title ? html`<div class=${theme.classes({ variant: 'placeholder-title', animation: animationClass })}>${placeholderProps.title}</div>` : nothing}
+        ${placeholderProps.description ? html`<div class=${theme.classes({ variant: 'placeholder-description' })}>${placeholderProps.description}</div>` : nothing}
         ${renderVariant()}
-        ${props.action ? html`
+        ${placeholderProps.action ? html`
           <sg-action
-            variant=${props.action.variant}
+            variant=${placeholderProps.action.variant}
             size="sm"
             @click=${() => emit('action')}
           >
-            ${props.action.label}
+            ${placeholderProps.action.label}
           </sg-action>
         ` : nothing}
       </div>

@@ -26,7 +26,7 @@ export interface PaginationOptions {
   readonly margins: { top: string; right: string; bottom: string; left: string };
 }
 
-export interface PDFOptions {
+interface PDFOptions {
   readonly filename: string;
   readonly format: 'A4' | 'Letter';
   readonly orientation: 'portrait' | 'landscape';

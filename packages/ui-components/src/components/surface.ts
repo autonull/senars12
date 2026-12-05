@@ -91,16 +91,18 @@ export const SurfaceComponent = composeComponent({
     accessibility: { roles: ['region', 'complementary', 'dialog', 'banner', 'contentinfo'], ariaAttributes: ['label', 'describedby', 'expanded', 'controls'], keyboardSupport: true, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    const isCollapsed = state.isCollapsed;
-    const paddingClass = theme.classes({ variant: 'surface-padding', size: props.padding });
-    const variantClass = theme.classes({ variant: 'surface', subVariant: props.variant, kind: props.kind });
+    const surfaceProps = props as z.infer<typeof surfacePropsSchema>;
+    const surfaceState = state as z.infer<typeof surfaceStateSchema>;
+    const isCollapsed = surfaceState.isCollapsed;
+    const paddingClass = theme.classes({ variant: 'surface-padding', size: surfaceProps.padding });
+    const variantClass = theme.classes({ variant: 'surface', subVariant: surfaceProps.variant, kind: surfaceProps.kind });
 
     return html`
       <div
-        class=${theme.classes({ variant: 'surface-wrapper', kind: props.kind, docked: props.docked, collapsed: isCollapsed })}
-        role=${props.role ?? (props.kind === 'drawer' ? 'complementary' : props.kind === 'modal' ? 'dialog' : 'region')}
-        aria-label=${props.ariaLabel ?? ''}
-        aria-describedby=${props.ariaDescribedBy ?? ''}
+        class=${theme.classes({ variant: 'surface-wrapper', kind: surfaceProps.kind, docked: surfaceProps.docked, collapsed: isCollapsed })}
+        role=${surfaceProps.role ?? (surfaceProps.kind === 'drawer' ? 'complementary' : surfaceProps.kind === 'modal' ? 'dialog' : 'region')}
+        aria-label=${surfaceProps.ariaLabel ?? ''}
+        aria-describedby=${surfaceProps.ariaDescribedBy ?? ''}
         aria-expanded=${!isCollapsed}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
@@ -108,7 +110,7 @@ export const SurfaceComponent = composeComponent({
         @mouseleave=${() => emit('hover', false)}
         @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
       >
-        ${props.collapsible && !isCollapsed ? html`
+        ${surfaceProps.collapsible && !isCollapsed ? html`
           <button
             class=${theme.classes({ variant: 'surface-collapse-trigger' })}
             @click=${() => emit('collapseChange', !isCollapsed)}
@@ -121,11 +123,11 @@ export const SurfaceComponent = composeComponent({
         <div class=${variantClass}>
           <div class=${paddingClass}><slot></slot></div>
         </div>
-        ${props.resizable && !isCollapsed ? html`
+        ${surfaceProps.resizable && !isCollapsed ? html`
           <div
-            class=${theme.classes({ variant: 'surface-resize-handle', docked: props.docked })}
+            class=${theme.classes({ variant: 'surface-resize-handle', docked: surfaceProps.docked })}
             role="separator"
-            aria-orientation=${props.docked === 'left' || props.docked === 'right' ? 'vertical' : 'horizontal'}
+            aria-orientation=${surfaceProps.docked === 'left' || surfaceProps.docked === 'right' ? 'vertical' : 'horizontal'}
           ></div>
         ` : nothing}
       </div>

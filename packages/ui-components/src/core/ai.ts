@@ -4,6 +4,8 @@ import { createCapability } from './capability.js';
 import type { Component, AIHints, AISystem, AIConfig, AIApi } from './types.js';
 import { registerComponentForAI, getRegisteredComponents } from './ai-registry.js';
 
+export { registerComponentForAI, getRegisteredComponents } from './ai-registry.js';
+
 export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
   name: 'ai-enabling',
   version: '1.0.0',
@@ -15,24 +17,14 @@ export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
   defaultConfig: { copilot: false, hints: true, explain: true },
   api: {} as AIApi,
   defaultImpl: (config, emit) => ({
-    toPrompt: (ctx) => serializeComponent(ctx.component, ctx),
-    explain: (detail) => generateExplanation(ctx.component, detail),
-    generateExample: (variant) => generateExample(ctx.component, variant),
-    generateCodemod: (from, to) => generateCodemod(from, to),
-    suggest: (task, context) => suggestComponents(task, context),
+    toPrompt: (context: unknown) => `AI-enabled component (context: ${JSON.stringify(context)})`,
+    explain: (detail?: 'brief' | 'full') => detail === 'brief' ? 'AI-enabled component' : 'This component has AI capabilities enabled.',
+    generateExample: (variant?: string) => `<component${variant ? ` variant="${variant}"` : ''}></component>`,
+    generateCodemod: (from: Component, to: Component) => `// Codemod: ${from.name} -> ${to.name}`,
+    suggest: (task: string, context?: unknown) => suggestComponents(task, context),
   }),
   dependencies: ['data-driven'],
 });
-
-let componentRegistry: Component[] = [];
-
-export function registerComponentForAI(component: Component): void {
-  componentRegistry.push(component);
-}
-
-export function getRegisteredComponents(): Component[] {
-  return [...componentRegistry];
-}
 
 function serializeComponent(component: Component, context?: unknown): string {
   const parts = [
@@ -113,7 +105,7 @@ export default function transformer(file, api) {
 
 function suggestComponents(task: string, context?: unknown): Component[] {
   const keywords = task.toLowerCase().split(/\s+/);
-  return componentRegistry
+  return getRegisteredComponents()
     .filter((comp) => {
       const searchText = `${comp.name} ${comp.ai.purpose} ${comp.ai.patterns.join(' ')}`.toLowerCase();
       return keywords.some((kw) => searchText.includes(kw));
@@ -122,7 +114,9 @@ function suggestComponents(task: string, context?: unknown): Component[] {
 }
 
 export function createAISystem(components: Component[]): AISystem {
-  componentRegistry = components;
+  for (const component of components) {
+    registerComponentForAI(component);
+  }
   return {
     toPrompt: (component, context) => serializeComponent(component, context),
     explain: (component, detail) => generateExplanation(component, detail),

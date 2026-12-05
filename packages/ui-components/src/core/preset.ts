@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ZodSchema } from 'zod';
 import type { CapabilitySet, Component, AIHints, ContextMap } from './types.js';
 import type { Capability } from './capability.js';
@@ -7,7 +8,7 @@ export interface PresetConfig {
   readonly name: string;
   readonly description: string;
   readonly version: string;
-  readonly capabilities: Partial<Record<string, CapabilityConfig>>;
+  readonly capabilities?: Record<string, CapabilityConfig>;
   readonly components: Record<string, PresetComponentConfig>;
   readonly plugins: string[];
 }
@@ -18,7 +19,7 @@ export interface CapabilityConfig {
 
 export interface PresetComponentConfig {
   readonly component: string;
-  readonly capabilities?: Partial<Record<string, CapabilityConfig>>;
+  readonly capabilities?: Record<string, CapabilityConfig>;
   readonly props?: Record<string, unknown>;
   readonly children?: Record<string, PresetComponentConfig>;
 }
@@ -203,22 +204,22 @@ export function createPresetSchema(): ZodSchema<PresetConfig> {
     name: z.string(),
     description: z.string(),
     version: z.string(),
-    capabilities: z.record(z.record(z.unknown())).optional(),
-    components: z.record(z.object({
+    capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+    components: z.record(z.string(), z.object({
       component: z.string(),
-      capabilities: z.record(z.record(z.unknown())).optional(),
-      props: z.record(z.unknown()).optional(),
-      children: z.record(z.lazy(() => createPresetComponentSchema())).optional(),
-    })),
+      capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+      props: z.record(z.string(), z.unknown()).optional(),
+      children: z.record(z.string(), z.lazy(() => createPresetComponentSchema())).optional(),
+    })) as ZodSchema<Record<string, PresetComponentConfig>>,
     plugins: z.array(z.string()).default([]),
   });
 }
 
-function createPresetComponentSchema(): ZodSchema {
+function createPresetComponentSchema(): ZodSchema<PresetComponentConfig> {
   return z.object({
     component: z.string(),
-    capabilities: z.record(z.record(z.unknown())).optional(),
-    props: z.record(z.unknown()).optional(),
-    children: z.record(z.lazy(() => createPresetComponentSchema())).optional(),
-  });
+    capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+    props: z.record(z.string(), z.unknown()).optional(),
+    children: z.record(z.string(), z.lazy(() => createPresetComponentSchema())).optional(),
+  }) as ZodSchema<PresetComponentConfig>;
 }

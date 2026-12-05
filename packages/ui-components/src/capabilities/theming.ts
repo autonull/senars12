@@ -68,7 +68,7 @@ export const ThemingCapability = createCapability<ThemingConfig, ThemingApi>({
   name: 'theming',
   version: '1.0.0',
   configSchema: z.object({
-    tokens: z.record(z.unknown()).default({}),
+    tokens: z.record(z.string(), z.unknown()).default({}),
     theme: z.enum(['light', 'dark', 'high-contrast']).default('dark'),
     density: z.enum(['compact', 'comfortable', 'spacious']).default('comfortable'),
     cssVars: z.boolean().default(true),

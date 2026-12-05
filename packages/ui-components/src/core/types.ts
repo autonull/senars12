@@ -98,7 +98,7 @@ export interface RenderContext<TSpec extends Spec = Spec> {
   readonly state: TSpec['state'] extends ZodSchema<infer T> ? T : unknown;
   readonly emit: <K extends string>(event: K, payload: unknown) => void;
   readonly theme: ThemeSystem;
-  readonly t: I18nSystem;
+  readonly t: I18nSystem['t'];
   readonly ai: AISystem;
   readonly context: ContextMap;
 }

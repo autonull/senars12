@@ -110,11 +110,11 @@ export class PluginManager {
           const baseCap = result[capName] as Capability;
           const overrideCap = capOverride as Capability;
           (result as Record<string, Capability>)[capName] = {
-            ...baseCap,
-            ...overrideCap,
+            name: overrideCap.name ?? baseCap.name,
+            version: overrideCap.version ?? baseCap.version,
             configSchema: overrideCap.configSchema ?? baseCap.configSchema,
-            defaultConfig: { ...baseCap.defaultConfig, ...overrideCap.defaultConfig },
-            api: { ...baseCap.api, ...overrideCap.api },
+            defaultConfig: { ...(baseCap.defaultConfig as Record<string, unknown>), ...(overrideCap.defaultConfig as Record<string, unknown>) },
+            api: { ...(baseCap.api as Record<string, unknown>), ...(overrideCap.api as Record<string, unknown>) },
             defaultImpl: overrideCap.defaultImpl ?? baseCap.defaultImpl,
             dependencies: [...new Set([...baseCap.dependencies, ...(overrideCap.dependencies ?? [])])],
           } as Capability;

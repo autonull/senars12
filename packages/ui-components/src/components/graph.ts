@@ -122,14 +122,17 @@ export const GraphComponent = composeComponent({
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'large' },
     accessibility: { roles: ['graphics-document', 'graphics-symbol'], ariaAttributes: ['label', 'describedby', 'roledescription', 'busy'], keyboardSupport: true, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const graphProps = props as z.infer<typeof graphPropsSchema>;
+    const graphState = state as z.infer<typeof graphStateSchema>;
+    return html`
     <div
-      class=${theme.classes({ variant: 'graph', projection: props.projection, backend: props.backend })}
+      class=${theme.classes({ variant: 'graph', projection: graphProps.projection, backend: graphProps.backend })}
       role="graphics-document"
-      aria-label=${props.ariaLabel ?? t('graph.network')}
-      aria-describedby=${props.ariaDescribedBy ?? ''}
+      aria-label=${graphProps.ariaLabel ?? t('graph.network')}
+      aria-describedby=${graphProps.ariaDescribedBy ?? ''}
       aria-roledescription="interactive graph"
-      aria-busy=${state.layoutRunning}
+      aria-busy=${graphState.layoutRunning}
       @focus=${() => emit('focus', true)}
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
@@ -140,14 +143,14 @@ export const GraphComponent = composeComponent({
             variant="ghost"
             size="sm"
             icon="zoom-in"
-            @click=${() => emit('viewportChange', { ...state.viewport, scale: state.viewport.scale * 1.2 })}
+            @click=${() => emit('viewportChange', { ...graphState.viewport, scale: graphState.viewport.scale * 1.2 })}
             aria-label=${t('graph.zoomIn')}
           ></sg-action>
           <sg-action
             variant="ghost"
             size="sm"
             icon="zoom-out"
-            @click=${() => emit('viewportChange', { ...state.viewport, scale: state.viewport.scale / 1.2 })}
+            @click=${() => emit('viewportChange', { ...graphState.viewport, scale: graphState.viewport.scale / 1.2 })}
             aria-label=${t('graph.zoomOut')}
           ></sg-action>
           <sg-action
@@ -159,25 +162,26 @@ export const GraphComponent = composeComponent({
           ></sg-action>
         </div>
         <div class=${theme.classes({ variant: 'graph-info' })}>
-          <span>${props.nodes.length} nodes, ${props.edges.length} edges</span>
+          <span>${graphProps.nodes.length} nodes, ${graphProps.edges.length} edges</span>
         </div>
       </div>
       <div
         class=${theme.classes({ variant: 'graph-canvas' })}
         ref=${(el: HTMLElement) => { if (el) emit('canvasReady', el); }}
       ></div>
-      ${state.hoveredNode ? html`
+      ${graphState.hoveredNode ? html`
         <div class=${theme.classes({ variant: 'graph-tooltip', target: 'node' })}>
           <sg-glyph name="circle" size="sm"></sg-glyph>
-          <span>${state.hoveredNode}</span>
+          <span>${graphState.hoveredNode}</span>
         </div>
       ` : nothing}
-      ${state.hoveredEdge ? html`
+      ${graphState.hoveredEdge ? html`
         <div class=${theme.classes({ variant: 'graph-tooltip', target: 'edge' })}>
           <sg-glyph name="arrow-right" size="sm"></sg-glyph>
-          <span>${state.hoveredEdge}</span>
+          <span>${graphState.hoveredEdge}</span>
         </div>
       ` : nothing}
     </div>
-  `,
+  `;
+  },
 });

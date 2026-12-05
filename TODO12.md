@@ -663,9 +663,15 @@ export const ComponentRegistry = {
 - **Presets**: agent-dashboard, human-editor, audit-viewer, training-monitor
 - **Contracts**: exports, storybook, barrels, docs, codemods, schematics
 - **Schematics**: component, test, story, codemod, docs, generate
+- **Tests**: `text.test.ts`, `token.test.ts` (21 passing, happy-dom)
+
+### ✅ Completed (Week 2)
+- **Components**: text (capability composition with `data-driven` + `schema` + AI hints), token (CSS var/json/scss/tailwind formatting + copyable)
+- **Test harness**: simplified `vitest.setup.ts` (removed missing `@testing-library/*` imports)
+- **Build**: `pnpm build` passes (266 KB bundle, 78 KB types)
 
 ### 🟡 In Progress (Week 2-3)
-- **Components**: code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
+- **Components**: code, tree, chart, micro-chart, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
 
 ### ⏳ Remaining (Week 4-5)
 - Preset gallery, live editing
@@ -674,6 +680,9 @@ export const ComponentRegistry = {
 - Final validation and cleanup
 
 ### 🔧 Known Issues
-- Zod v4 type compatibility in some capability configs (non-blocking, build succeeds)
-- Legacy component typecheck errors (excluded from new architecture)
-- Some capability configs need Zod v4 API adjustments
+- Zod v4 type compatibility in some capability configs (non-blocking, build succeeds — `tsc` reports errors but `tsdown` emits valid output)
+- Legacy LitElement components in `views/`, `framework/`, `primitives/`, `overlays/`, `renderers/` still use legacy styling; excluded from the new architecture
+- Several capability configs use the old `z.record(z.unknown())` signature and need migration to `z.record(z.string(), z.unknown())`
+- `placeholder.ts`/`loader.ts`/`surface.ts`/`graph.ts`/`glyph.ts`/`lens.ts` render functions now cast `props`/`state` to their schema types; remaining untyped reads should follow the same pattern
+- `field.ts` references `state.isInvalid`/`state.isDisabled` which do not exist on the state schema — these are legacy fields that need to move to derived values
+- `data-driven` capability had a bogus `emitting` dependency (removed); `data-driven` still depends on `schema` so components using it must include `SchemaCapability`

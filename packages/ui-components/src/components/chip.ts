@@ -95,23 +95,26 @@ export const ChipComponent = composeComponent({
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
     accessibility: { roles: ['button', 'option'], ariaAttributes: ['pressed', 'selected', 'label', 'disabled'], keyboardSupport: true, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
-    ${props.dismissible ? html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const chipProps = props as ChipProps;
+    const chipState = state as ChipState;
+    return html`
+    ${chipProps.dismissible ? html`
       <button
         class=${theme.classes({
           variant: 'chip',
-          subVariant: props.variant,
-          size: props.size,
-          color: props.color,
-          selected: props.selected,
-          disabled: props.disabled,
-          focused: state.focused,
-          hovered: state.hovered,
+          subVariant: chipProps.variant,
+          size: chipProps.size,
+          color: chipProps.color,
+          selected: chipProps.selected,
+          disabled: chipProps.disabled,
+          focused: chipState.focused,
+          hovered: chipState.hovered,
         })}
-        ?disabled=${props.disabled}
-        aria-pressed=${props.ariaPressed ?? props.selected}
-        aria-label=${props.ariaLabel ?? (props.dismissible ? t('chip.dismiss') : '')}
-        @click=${(e: MouseEvent) => { if (!props.disabled) emit('dismiss'); }}
+        ?disabled=${chipProps.disabled}
+        aria-pressed=${chipProps.ariaPressed ?? chipProps.selected}
+        aria-label=${chipProps.ariaLabel ?? (chipProps.dismissible ? t('chip.dismiss') : '')}
+        @click=${(e: MouseEvent) => { if (!chipProps.disabled) emit('dismiss'); }}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
@@ -119,42 +122,43 @@ export const ChipComponent = composeComponent({
         @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
         type="button"
       >
-        ${props.avatar ? html`<img src=${props.avatar} alt="" class=${theme.classes({ variant: 'chip-avatar' })} />` : nothing}
-        ${props.icon && props.iconPosition === 'start' ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
-        <span class=${theme.classes({ variant: 'chip-label' })}>${props.label ?? ''}</span>
-        ${props.icon && props.iconPosition === 'end' ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
-        ${props.count !== undefined && props.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${props.count}</span>` : nothing}
-        ${props.dismissible ? html`<sg-glyph name="x" class=${theme.classes({ variant: 'chip-dismiss' })} aria-hidden="true"></sg-glyph>` : nothing}
+        ${chipProps.avatar ? html`<img src=${chipProps.avatar} alt="" class=${theme.classes({ variant: 'chip-avatar' })} />` : nothing}
+        ${chipProps.icon && chipProps.iconPosition === 'start' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
+        <span class=${theme.classes({ variant: 'chip-label' })}>${chipProps.label ?? ''}</span>
+        ${chipProps.icon && chipProps.iconPosition === 'end' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
+        ${chipProps.count !== undefined && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${chipProps.count}</span>` : nothing}
+        ${chipProps.dismissible ? html`<sg-glyph name="x" class=${theme.classes({ variant: 'chip-dismiss' })} aria-hidden="true"></sg-glyph>` : nothing}
       </button>
     ` : html`
       <span
         class=${theme.classes({
           variant: 'chip',
-          subVariant: props.variant,
-          size: props.size,
-          color: props.color,
-          selected: props.selected,
-          disabled: props.disabled,
-          focused: state.focused,
-          hovered: state.hovered,
+          subVariant: chipProps.variant,
+          size: chipProps.size,
+          color: chipProps.color,
+          selected: chipProps.selected,
+          disabled: chipProps.disabled,
+          focused: chipState.focused,
+          hovered: chipState.hovered,
         })}
-        role=${props.selectable ? 'button' : undefined}
-        tabindex=${props.selectable && !props.disabled ? 0 : -1}
-        aria-pressed=${props.selectable ? (props.ariaPressed ?? props.selected) : undefined}
-        aria-label=${props.ariaLabel ?? ''}
-        @click=${(e: MouseEvent) => { if (!props.disabled && props.selectable) emit('select', !props.selected); else if (!props.disabled) emit('click', e); }}
+        role=${chipProps.selectable ? 'button' : undefined}
+        tabindex=${chipProps.selectable && !chipProps.disabled ? 0 : -1}
+        aria-pressed=${chipProps.selectable ? (chipProps.ariaPressed ?? chipProps.selected) : undefined}
+        aria-label=${chipProps.ariaLabel ?? ''}
+        @click=${(e: MouseEvent) => { if (!chipProps.disabled && chipProps.selectable) emit('select', !chipProps.selected); else if (!chipProps.disabled) emit('click', e); }}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
         @mouseleave=${() => emit('hover', false)}
-        @keydown=${(e: KeyboardEvent) => { if (props.selectable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); emit('select', !props.selected); } emit('keyDown', e); }}
+        @keydown=${(e: KeyboardEvent) => { if (chipProps.selectable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); emit('select', !chipProps.selected); } emit('keyDown', e); }}
       >
-        ${props.avatar ? html`<img src=${props.avatar} alt="" class=${theme.classes({ variant: 'chip-avatar' })} />` : nothing}
-        ${props.icon && props.iconPosition === 'start' ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
-        <span class=${theme.classes({ variant: 'chip-label' })}>${props.label ?? ''}</span>
-        ${props.icon && props.iconPosition === 'end' ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
-        ${props.count !== undefined && props.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${props.count}</span>` : nothing}
+        ${chipProps.avatar ? html`<img src=${chipProps.avatar} alt="" class=${theme.classes({ variant: 'chip-avatar' })} />` : nothing}
+        ${chipProps.icon && chipProps.iconPosition === 'start' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
+        <span class=${theme.classes({ variant: 'chip-label' })}>${chipProps.label ?? ''}</span>
+        ${chipProps.icon && chipProps.iconPosition === 'end' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
+        ${chipProps.count !== undefined && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${chipProps.count}</span>` : nothing}
       </span>
     `}
-  `,
+  `;
+  },
 });

@@ -11,3 +11,5 @@ export * from './alert.js';
 export * from './placeholder.js';
 export * from './lens.js';
 export * from './graph.js';
+export * from './text.js';
+export * from './token.js';

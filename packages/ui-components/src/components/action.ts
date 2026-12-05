@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { html } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 import type { Component, Spec } from '../core/types.js';
 import { composeComponent, defineSpec } from '../core/component.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
@@ -93,17 +93,20 @@ export const ActionComponent = composeComponent({
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
     accessibility: { roles: ['button'], ariaAttributes: ['pressed', 'expanded', 'controls', 'label'], keyboardSupport: true, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const actionProps = props as z.infer<typeof actionPropsSchema>;
+    const actionState = state as z.infer<typeof actionStateSchema>;
+    return html`
     <button
-      class=${theme.classes({ variant: props.variant, size: props.size, loading: state.loading, disabled: state.isDisabled })}
-      type=${props.type}
-      ?disabled=${state.isDisabled}
-      ?aria-pressed=${props.ariaPressed ?? state.pressed}
-      ?aria-expanded=${props.ariaExpanded}
-      aria-controls=${props.ariaControls ?? ''}
-      aria-label=${props.ariaLabel ?? ''}
-      aria-busy=${state.loading}
-      @click=${(e: MouseEvent) => { if (!state.isDisabled) emit('click', e); }}
+      class=${theme.classes({ variant: actionProps.variant, size: actionProps.size, loading: actionState.loading, disabled: actionState.isDisabled })}
+      type=${actionProps.type}
+      ?disabled=${actionState.isDisabled}
+      ?aria-pressed=${actionProps.ariaPressed ?? actionState.pressed}
+      ?aria-expanded=${actionProps.ariaExpanded}
+      aria-controls=${actionProps.ariaControls ?? ''}
+      aria-label=${actionProps.ariaLabel ?? ''}
+      aria-busy=${actionState.loading}
+      @click=${(e: MouseEvent) => { if (!actionState.isDisabled) emit('click', e); }}
       @mousedown=${() => emit('hover', true)}
       @mouseup=${() => emit('hover', false)}
       @mouseleave=${() => emit('hover', false)}
@@ -111,15 +114,16 @@ export const ActionComponent = composeComponent({
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
-      ${state.loading
+      ${actionState.loading
         ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>`
-        : props.icon && props.iconPosition === 'start'
-        ? html`<sg-glyph name=${props.icon} aria-hidden="true"></sg-glyph>`
+        : actionProps.icon && actionProps.iconPosition === 'start'
+        ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
         : nothing}
       <slot></slot>
-      ${props.icon && props.iconPosition === 'end'
-        ? html`<sg-glyph name=${props.icon} aria-hidden="true"></sg-glyph>`
+      ${actionProps.icon && actionProps.iconPosition === 'end'
+        ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
         : nothing}
     </button>
-  `,
+  `;
+  },
 });

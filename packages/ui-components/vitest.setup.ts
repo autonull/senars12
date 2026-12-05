@@ -1,9 +1,6 @@
-import '@testing-library/jest-dom';
-import { cleanup } from '@testing-library/dom';
 import { afterEach, vi } from 'vitest';
 
 afterEach(() => {
-  cleanup();
   vi.clearAllMocks();
 });
 

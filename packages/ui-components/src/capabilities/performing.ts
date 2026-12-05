@@ -47,7 +47,9 @@ export const PerformingCapability = createCapability<PerformingConfig, Performin
       const start = Math.max(0, Math.floor(container.scrollTop / itemHeight) - overscan);
       const end = Math.min(items.length, start + Math.ceil(container.clientHeight / itemHeight) + overscan * 2);
       for (let i = start; i < end; i++) {
-        const item = render(items[i], i);
+        const itemData = items[i];
+        if (itemData === undefined) continue;
+        const item = render(itemData, i);
         item.style.position = 'absolute';
         item.style.top = `${i * itemHeight}px`;
         item.style.height = `${itemHeight}px`;

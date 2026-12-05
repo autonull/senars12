@@ -91,32 +91,36 @@ export const PopoverComponent = composeComponent({
     performance: { memoize: true, virtualize: false, lazyLoad: true, bundleSize: 'small' },
     accessibility: { roles: ['dialog', 'tooltip', 'menu'], ariaAttributes: ['label', 'describedby', 'expanded', 'controls'], keyboardSupport: true, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const popoverProps = props as PopoverProps;
+    const popoverState = state as PopoverState;
+    return html`
     <div
-      class=${theme.classes({ variant: 'popover-wrapper', open: state.open })}
-      @click=${(e: MouseEvent) => { if (props.trigger === 'click') emit('openChange', !state.open); }}
-      @mouseenter=${() => { if (props.trigger === 'hover') emit('openChange', true); }}
-      @mouseleave=${() => { if (props.trigger === 'hover') emit('openChange', false); }}
-      @focusin=${() => { if (props.trigger === 'focus') emit('openChange', true); }}
-      @focusout=${() => { if (props.trigger === 'focus') emit('openChange', false); }}
+      class=${theme.classes({ variant: 'popover-wrapper', open: popoverState.open })}
+      @click=${(e: MouseEvent) => { if (popoverProps.trigger === 'click') emit('openChange', !popoverState.open); }}
+      @mouseenter=${() => { if (popoverProps.trigger === 'hover') emit('openChange', true); }}
+      @mouseleave=${() => { if (popoverProps.trigger === 'hover') emit('openChange', false); }}
+      @focusin=${() => { if (popoverProps.trigger === 'focus') emit('openChange', true); }}
+      @focusout=${() => { if (popoverProps.trigger === 'focus') emit('openChange', false); }}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
       <slot name="trigger"></slot>
-      ${state.open ? html`
+      ${popoverState.open ? html`
         <div
-          class=${theme.classes({ variant: 'popover-content', placement: props.placement })}
-          role=${props.modal ? 'dialog' : 'tooltip'}
-          aria-label=${props.ariaLabel ?? ''}
-          aria-describedby=${props.ariaDescribedBy ?? ''}
+          class=${theme.classes({ variant: 'popover-content', placement: popoverProps.placement })}
+          role=${popoverProps.modal ? 'dialog' : 'tooltip'}
+          aria-label=${popoverProps.ariaLabel ?? ''}
+          aria-describedby=${popoverProps.ariaDescribedBy ?? ''}
           @focus=${() => emit('focus', true)}
           @blur=${() => emit('focus', false)}
           @mouseenter=${() => emit('hover', true)}
           @mouseleave=${() => emit('hover', false)}
         >
-          ${props.arrow ? html`<div class=${theme.classes({ variant: 'popover-arrow' })}></div>` : nothing}
+          ${popoverProps.arrow ? html`<div class=${theme.classes({ variant: 'popover-arrow' })}></div>` : nothing}
           <div class=${theme.classes({ variant: 'popover-body' })}><slot></slot></div>
         </div>
       ` : nothing}
     </div>
-  `,
+  `;
+  },
 });

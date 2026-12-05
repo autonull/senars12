@@ -97,41 +97,43 @@ export const AlertComponent = composeComponent({
     accessibility: { roles: ['alert', 'status', 'log'], ariaAttributes: ['live', 'label', 'describedby', 'atomic'], keyboardSupport: true, screenReaderSupport: true },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
-    if (!state.isVisible) return nothing;
+    const alertProps = props as z.infer<typeof alertPropsSchema>;
+    const alertState = state as z.infer<typeof alertStateSchema>;
+    if (!alertState.isVisible) return nothing;
 
-    const icon = props.iconName ? iconMap[props.iconName] : iconMap[props.variant];
+    const icon = alertProps.iconName ? iconMap[alertProps.iconName] : iconMap[alertProps.variant];
 
     return html`
       <div
-        class=${theme.classes({ variant: 'alert', subVariant: props.variant, severity: props.severity, dismissible: props.dismissible })}
-        role=${props.role}
-        aria-live=${props.ariaLive}
-        aria-label=${props.ariaLabel ?? ''}
+        class=${theme.classes({ variant: 'alert', subVariant: alertProps.variant, severity: alertProps.severity, dismissible: alertProps.dismissible })}
+        role=${alertProps.role}
+        aria-live=${alertProps.ariaLive}
+        aria-label=${alertProps.ariaLabel ?? ''}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
         @mouseleave=${() => emit('hover', false)}
       >
-        ${props.icon ? html`
-          <div class=${theme.classes({ variant: 'alert-icon', color: props.variant })}>
+        ${alertProps.icon ? html`
+          <div class=${theme.classes({ variant: 'alert-icon', color: alertProps.variant })}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${icon}</svg>
           </div>
         ` : nothing}
         <div class=${theme.classes({ variant: 'alert-content' })}>
-          ${props.title ? html`<div class=${theme.classes({ variant: 'alert-title' })}>${props.title}</div>` : nothing}
-          ${props.description ? html`<div class=${theme.classes({ variant: 'alert-description' })}>${props.description}</div>` : nothing}
+          ${alertProps.title ? html`<div class=${theme.classes({ variant: 'alert-title' })}>${alertProps.title}</div>` : nothing}
+          ${alertProps.description ? html`<div class=${theme.classes({ variant: 'alert-description' })}>${alertProps.description}</div>` : nothing}
           <slot></slot>
         </div>
-        ${props.action ? html`
+        ${alertProps.action ? html`
           <sg-action
-            variant=${props.action.variant}
+            variant=${alertProps.action.variant}
             size="sm"
             @click=${() => emit('action')}
           >
-            ${props.action.label}
+            ${alertProps.action.label}
           </sg-action>
         ` : nothing}
-        ${props.dismissible ? html`
+        ${alertProps.dismissible ? html`
           <button
             class=${theme.classes({ variant: 'alert-dismiss' })}
             @click=${() => emit('dismiss')}

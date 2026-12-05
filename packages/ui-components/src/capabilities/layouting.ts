@@ -84,7 +84,13 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
       containerQueries: z.boolean().optional(),
     }).optional(),
   }),
-  defaultConfig: {},
+  defaultConfig: {
+    grid: {},
+    flex: {},
+    split: {},
+    tabs: {},
+    responsive: {},
+  },
   api: {} as LayoutingApi,
   defaultImpl: (config, emit) => {
     let currentBreakpoint = 'desktop';

@@ -31,7 +31,7 @@ export function clearContext(): void {
 }
 
 export function getContextKeys(): string[] {
-  return Array.from(contextStore.keys());
+  return Array.from(contextStore.keys()) as string[];
 }
 
 export function createContextScope(): ContextScope {

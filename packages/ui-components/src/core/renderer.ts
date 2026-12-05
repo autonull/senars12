@@ -67,8 +67,8 @@ export interface RenderingConfig {
 export interface LayerConfig {
   readonly id: string;
   readonly type: 'nodes' | 'edges' | 'labels' | 'overlays' | 'custom';
-  readonly visible: boolean;
-  readonly order: number;
+  visible: boolean;
+  order: number;
   readonly config: Record<string, unknown>;
 }
 
@@ -120,7 +120,7 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
       type: z.enum(['nodes', 'edges', 'labels', 'overlays', 'custom']),
       visible: z.boolean().default(true),
       order: z.number().default(0),
-      config: z.record(z.unknown()).default({}),
+      config: z.record(z.string(), z.unknown()).default({}),
     })).default([]),
   }),
   defaultConfig: {
@@ -132,14 +132,14 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
   },
   api: {} as RenderingApi,
   defaultImpl: (config, emit) => {
-    let backend: RendererBackend = createBackend(config.backend);
+    let backend: RendererBackend<unknown, RenderingConfig> = createBackend<unknown, RenderingConfig>(config.backend);
     let mounted = false;
-    let mutableConfig = { ...config, layers: [...config.layers] };
+    let mutableConfig: { backend: string; projection: '2d' | '3d' | 'fractal'; lod: boolean; physics: boolean; layers: LayerConfig[] } = { ...config, layers: [...config.layers] };
 
     return {
       setBackend: async (name: string) => {
         if (mounted) await backend.unmount();
-        backend = createBackend(name);
+        backend = createBackend<unknown, RenderingConfig>(name);
         if (mounted) await backend.mount(document.body, mutableConfig);
       },
       setProjection: async (projection: '2d' | '3d' | 'fractal') => {
@@ -175,13 +175,13 @@ export interface RendererFactory<TData = unknown, TConfig = unknown> {
   (config: TConfig): RendererBackend<TData, TConfig>;
 }
 
-export const rendererFactories = new Map<string, RendererFactory>();
+export const rendererFactories = new Map<string, RendererFactory<unknown, unknown>>();
 
 export function registerRendererFactory<TData, TConfig>(
   name: string,
   factory: RendererFactory<TData, TConfig>
 ): void {
-  rendererFactories.set(name, factory);
+  rendererFactories.set(name, factory as RendererFactory<unknown, unknown>);
 }
 
 export function createRendererFromFactory<TData = unknown, TConfig = unknown>(
@@ -192,5 +192,5 @@ export function createRendererFromFactory<TData = unknown, TConfig = unknown>(
   if (!factory) {
     throw new Error(`Renderer factory '${name}' not registered`);
   }
-  return factory(config);
+  return factory(config) as RendererBackend<TData, TConfig>;
 }

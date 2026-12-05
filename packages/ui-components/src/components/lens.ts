@@ -109,17 +109,30 @@ export const LensComponent = composeComponent({
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'large' },
     accessibility: { roles: ['grid', 'listbox', 'table'], ariaAttributes: ['label', 'describedby', 'selected', 'multiselectable', 'sort', 'busy'], keyboardSupport: true, screenReaderSupport: true },
   },
-  render: ({ props, state, emit, theme, t, ai }) => html`
+  render: ({ props, state, emit, theme, t, ai }) => {
+    const lensProps = props as LensProps;
+    const lensState = state as LensState & { 
+      showPagination: boolean; 
+      isEmpty: boolean; 
+      hasNextPage: boolean; 
+      hasPrevPage: boolean;
+      totalPages: number;
+      currentPage: number;
+      selectedItems: unknown[];
+      paginatedData: unknown[];
+      filteredData: unknown[];
+    };
+    return html`
     <div
-      class=${theme.classes({ variant: 'lens', view: props.view })}
-      role=${props.view === 'table' ? 'grid' : 'list'}
-      aria-label=${props.ariaLabel ?? t('lens.dataView')}
-      aria-describedby=${props.ariaDescribedBy ?? ''}
+      class=${theme.classes({ variant: 'lens', view: lensProps.view })}
+      role=${lensProps.view === 'table' ? 'grid' : 'list'}
+      aria-label=${lensProps.ariaLabel ?? t('lens.dataView')}
+      aria-describedby=${lensProps.ariaDescribedBy ?? ''}
       @focus=${() => emit('focus', true)}
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
-      ${props.filterable ? html`
+      ${lensProps.filterable ? html`
         <div class=${theme.classes({ variant: 'lens-toolbar' })}>
           <slot name="filters"></slot>
           <sg-field
@@ -130,15 +143,15 @@ export const LensComponent = composeComponent({
         </div>
       ` : nothing}
 
-      <div class=${theme.classes({ variant: 'lens-content', view: props.view })}>
-        ${state.isEmpty ? html`
+      <div class=${theme.classes({ variant: 'lens-content', view: lensProps.view })}>
+        ${lensState.isEmpty ? html`
           <sg-placeholder
-            variant=${props.view === 'table' ? 'table' : props.view === 'grid' ? 'cards' : 'list'}
+            variant=${lensProps.view === 'table' ? 'table' : lensProps.view === 'grid' ? 'cards' : 'list'}
             title=${t('lens.noDataTitle')}
             description=${t('lens.noDataDescription')}
           ></sg-placeholder>
         ` : html`
-          ${props.view === 'table' ? html`
+          ${lensProps.view === 'table' ? html`
             <table class=${theme.classes({ variant: 'lens-table' })} role="grid">
               <thead>
                 <tr>
@@ -146,9 +159,9 @@ export const LensComponent = composeComponent({
                 </tr>
               </thead>
               <tbody>
-                ${(state.paginatedData as unknown[]).map((item, index) => html`
+                ${(lensState.paginatedData as unknown[]).map((item, index) => html`
                   <tr
-                    class=${theme.classes({ variant: 'lens-row', selected: (state.selectedItems as unknown[]).includes(item) })}
+                    class=${theme.classes({ variant: 'lens-row', selected: (lensState.selectedItems as unknown[]).includes(item) })}
                     @click=${() => emit('itemClick', item)}
                   >
                     <slot name="row" data=${JSON.stringify(item)}></slot>
@@ -157,10 +170,10 @@ export const LensComponent = composeComponent({
               </tbody>
             </table>
           ` : html`
-            <div class=${theme.classes({ variant: 'lens-grid', columns: props.layout?.columns ?? 4 })}>
-              ${(state.paginatedData as unknown[]).map((item) => html`
+            <div class=${theme.classes({ variant: 'lens-grid', columns: lensProps.layout?.columns ?? 4 })}>
+              ${(lensState.paginatedData as unknown[]).map((item) => html`
                 <div
-                  class=${theme.classes({ variant: 'lens-card', selected: (state.selectedItems as unknown[]).includes(item) })}
+                  class=${theme.classes({ variant: 'lens-card', selected: (lensState.selectedItems as unknown[]).includes(item) })}
                   @click=${() => emit('itemClick', item)}
                 >
                   <slot name="card" data=${JSON.stringify(item)}></slot>
@@ -171,27 +184,28 @@ export const LensComponent = composeComponent({
         `}
       </div>
 
-      ${state.showPagination ? html`
+      ${lensState.showPagination ? html`
         <div class=${theme.classes({ variant: 'lens-pagination' })}>
           <sg-action
             variant="ghost"
             size="sm"
             icon="chevron-left"
-            ?disabled=${!state.hasPrevPage}
-            @click=${() => emit('pageChange', state.currentPage - 1)}
+            ?disabled=${!lensState.hasPrevPage}
+            @click=${() => emit('pageChange', lensState.currentPage - 1)}
           ></sg-action>
           <span class=${theme.classes({ variant: 'lens-page-info' })}>
-            ${t('lens.page', { current: state.currentPage, total: state.totalPages })}
+            ${t('lens.page', { current: lensState.currentPage, total: lensState.totalPages })}
           </span>
           <sg-action
             variant="ghost"
             size="sm"
             icon="chevron-right"
-            ?disabled=${!state.hasNextPage}
-            @click=${() => emit('pageChange', state.currentPage + 1)}
+            ?disabled=${!lensState.hasNextPage}
+            @click=${() => emit('pageChange', lensState.currentPage + 1)}
           ></sg-action>
         </div>
       ` : nothing}
     </div>
-  `,
+  `;
+  },
 });

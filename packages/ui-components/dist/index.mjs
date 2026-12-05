@@ -1,10 +1,10 @@
-import { z as z$1, z as z$2 } from "zod";
+import { z, z as z$1 } from "zod";
 // src/core/types.ts
 const html = (strings, ...values) => ({
 	strings,
 	values
 });
-const nothing$1 = Symbol("nothing");
+const nothing = Symbol("nothing");
 // src/core/component.ts
 function createComponent(config) {
 	return {
@@ -148,8 +148,8 @@ var PluginManager = class {
 			const baseCap = result[capName];
 			const overrideCap = capOverride;
 			result[capName] = {
-				...baseCap,
-				...overrideCap,
+				name: overrideCap.name ?? baseCap.name,
+				version: overrideCap.version ?? baseCap.version,
 				configSchema: overrideCap.configSchema ?? baseCap.configSchema,
 				defaultConfig: {
 					...baseCap.defaultConfig,
@@ -386,13 +386,13 @@ function untracked(fn) {
 }
 // src/core/schema.ts
 function createPropsSchema(shape) {
-	return z$1.object(shape);
+	return z.object(shape);
 }
 function createStateSchema(shape) {
-	return z$1.object(shape);
+	return z.object(shape);
 }
 function createEventsSchema(shape) {
-	return z$1.object(shape);
+	return z.object(shape);
 }
 function createDerivedFns(fns) {
 	return fns;
@@ -404,16 +404,16 @@ function extendSchema(base, extension) {
 	return base.extend(extension);
 }
 function createEnumSchema(values) {
-	return z$1.enum(values);
+	return z.enum(values);
 }
 function createUnionSchema(schemas) {
-	return z$1.union(schemas);
+	return z.union(schemas);
 }
 function createArraySchema(itemSchema) {
-	return z$1.array(itemSchema);
+	return z.array(itemSchema);
 }
 function createRecordSchema(valueSchema) {
-	return z$1.record(z$1.string(), valueSchema);
+	return z.record(z.string(), valueSchema);
 }
 function createNullableSchema(schema) {
 	return schema.nullable();
@@ -461,27 +461,27 @@ function createBackend(name, config) {
 const RenderingCapability = createCapability({
 	name: "rendering",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		backend: z$2.string().default("spacegraphjs"),
-		projection: z$2.enum([
+	configSchema: z$1.object({
+		backend: z$1.string().default("spacegraphjs"),
+		projection: z$1.enum([
 			"2d",
 			"3d",
 			"fractal"
 		]).default("2d"),
-		lod: z$2.boolean().default(true),
-		physics: z$2.boolean().default(false),
-		layers: z$2.array(z$2.object({
-			id: z$2.string(),
-			type: z$2.enum([
+		lod: z$1.boolean().default(true),
+		physics: z$1.boolean().default(false),
+		layers: z$1.array(z$1.object({
+			id: z$1.string(),
+			type: z$1.enum([
 				"nodes",
 				"edges",
 				"labels",
 				"overlays",
 				"custom"
 			]),
-			visible: z$2.boolean().default(true),
-			order: z$2.number().default(0),
-			config: z$2.record(z$2.unknown()).default({})
+			visible: z$1.boolean().default(true),
+			order: z$1.number().default(0),
+			config: z$1.record(z$1.string(), z$1.unknown()).default({})
 		})).default([])
 	}),
 	defaultConfig: {
@@ -632,44 +632,44 @@ var PresetRenderer = class {
 	}
 };
 function createPresetSchema() {
-	return z.object({
-		name: z.string(),
-		description: z.string(),
-		version: z.string(),
-		capabilities: z.record(z.record(z.unknown())).optional(),
-		components: z.record(z.object({
-			component: z.string(),
-			capabilities: z.record(z.record(z.unknown())).optional(),
-			props: z.record(z.unknown()).optional(),
-			children: z.record(z.lazy(() => createPresetComponentSchema())).optional()
+	return z$1.object({
+		name: z$1.string(),
+		description: z$1.string(),
+		version: z$1.string(),
+		capabilities: z$1.record(z$1.string(), z$1.record(z$1.string(), z$1.unknown())).optional(),
+		components: z$1.record(z$1.string(), z$1.object({
+			component: z$1.string(),
+			capabilities: z$1.record(z$1.string(), z$1.record(z$1.string(), z$1.unknown())).optional(),
+			props: z$1.record(z$1.string(), z$1.unknown()).optional(),
+			children: z$1.record(z$1.string(), z$1.lazy(() => createPresetComponentSchema())).optional()
 		})),
-		plugins: z.array(z.string()).default([])
+		plugins: z$1.array(z$1.string()).default([])
 	});
 }
 function createPresetComponentSchema() {
-	return z.object({
-		component: z.string(),
-		capabilities: z.record(z.record(z.unknown())).optional(),
-		props: z.record(z.unknown()).optional(),
-		children: z.record(z.lazy(() => createPresetComponentSchema())).optional()
+	return z$1.object({
+		component: z$1.string(),
+		capabilities: z$1.record(z$1.string(), z$1.record(z$1.string(), z$1.unknown())).optional(),
+		props: z$1.record(z$1.string(), z$1.unknown()).optional(),
+		children: z$1.record(z$1.string(), z$1.lazy(() => createPresetComponentSchema())).optional()
 	});
 }
 // src/core/ai-registry.ts
-let componentRegistry$1 = [];
+let componentRegistry = [];
 function registerComponentForAI(component) {
-	componentRegistry$1.push(component);
+	componentRegistry.push(component);
 }
 function getRegisteredComponents() {
-	return [...componentRegistry$1];
+	return [...componentRegistry];
 }
 // src/core/ai.ts
 const AIEnablingCapability = createCapability({
 	name: "ai-enabling",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		copilot: z$2.boolean().default(false),
-		hints: z$2.boolean().default(true),
-		explain: z$2.boolean().default(true)
+	configSchema: z$1.object({
+		copilot: z$1.boolean().default(false),
+		hints: z$1.boolean().default(true),
+		explain: z$1.boolean().default(true)
 	}),
 	defaultConfig: {
 		copilot: false,
@@ -678,21 +678,14 @@ const AIEnablingCapability = createCapability({
 	},
 	api: {},
 	defaultImpl: (config, emit) => ({
-		toPrompt: (ctx) => serializeComponent(ctx.component, ctx),
-		explain: (detail) => generateExplanation(ctx.component, detail),
-		generateExample: (variant) => generateExample(ctx.component, variant),
-		generateCodemod: (from, to) => generateCodemod$1(from, to),
+		toPrompt: (context) => `AI-enabled component (context: ${JSON.stringify(context)})`,
+		explain: (detail) => detail === "brief" ? "AI-enabled component" : "This component has AI capabilities enabled.",
+		generateExample: (variant) => `<component${variant ? ` variant="${variant}"` : ""}></component>`,
+		generateCodemod: (from, to) => `// Codemod: ${from.name} -> ${to.name}`,
 		suggest: (task, context) => suggestComponents(task, context)
 	}),
 	dependencies: ["data-driven"]
 });
-let componentRegistry = [];
-function registerComponentForAI(component) {
-	componentRegistry.push(component);
-}
-function getRegisteredComponents() {
-	return [...componentRegistry];
-}
 function serializeComponent(component, context) {
 	const parts = [
 		`Component: ${component.name} v${component.version}`,
@@ -761,13 +754,13 @@ export default function transformer(file, api) {
 }
 function suggestComponents(task, context) {
 	const keywords = task.toLowerCase().split(/\s+/);
-	return componentRegistry.filter((comp) => {
+	return getRegisteredComponents().filter((comp) => {
 		const searchText = `${comp.name} ${comp.ai.purpose} ${comp.ai.patterns.join(" ")}`.toLowerCase();
 		return keywords.some((kw) => searchText.includes(kw));
 	}).slice(0, 5);
 }
 function createAISystem(components) {
-	componentRegistry = components;
+	for (const component of components) registerComponentForAI(component);
 	return {
 		toPrompt: (component, context) => serializeComponent(component, context),
 		explain: (component, detail) => generateExplanation(component, detail),
@@ -1103,12 +1096,12 @@ const registry = new ComponentRegistry();
 const InteractiveCapability = createCapability({
 	name: "interactive",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		keyboard: z$2.boolean().default(true),
-		drag: z$2.boolean().default(false),
-		hover: z$2.boolean().default(true),
-		focus: z$2.boolean().default(true),
-		shortcuts: z$2.record(z$2.string()).optional()
+	configSchema: z$1.object({
+		keyboard: z$1.boolean().default(true),
+		drag: z$1.boolean().default(false),
+		hover: z$1.boolean().default(true),
+		focus: z$1.boolean().default(true),
+		shortcuts: z$1.record(z$1.string()).optional()
 	}),
 	defaultConfig: {
 		keyboard: true,
@@ -1157,14 +1150,14 @@ const interactiveCapabilityDependencies = ["emitting"];
 const DataDrivenCapability = createCapability({
 	name: "data-driven",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		schema: z$2.any(),
-		validateOnChange: z$2.boolean().default(true),
-		transform: z$2.function().optional(),
-		defaults: z$2.record(z$2.unknown()).optional()
+	configSchema: z$1.object({
+		schema: z$1.any(),
+		validateOnChange: z$1.boolean().default(true),
+		transform: z$1.function().optional(),
+		defaults: z$1.record(z$1.string(), z$1.unknown()).optional()
 	}),
 	defaultConfig: {
-		schema: z$2.any(),
+		schema: z$1.any(),
 		validateOnChange: true
 	},
 	api: {},
@@ -1214,7 +1207,7 @@ const DataDrivenCapability = createCapability({
 			}
 		};
 	},
-	dependencies: ["schema", "emitting"]
+	dependencies: ["schema"]
 });
 function createDataDrivenConfig(schema, overrides = {}) {
 	return {
@@ -1395,19 +1388,19 @@ const highContrastTokens = { colors: {
 const ThemingCapability = createCapability({
 	name: "theming",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		tokens: z$2.record(z$2.unknown()).default({}),
-		theme: z$2.enum([
+	configSchema: z$1.object({
+		tokens: z$1.record(z$1.string(), z$1.unknown()).default({}),
+		theme: z$1.enum([
 			"light",
 			"dark",
 			"high-contrast"
 		]).default("dark"),
-		density: z$2.enum([
+		density: z$1.enum([
 			"compact",
 			"comfortable",
 			"spacious"
 		]).default("comfortable"),
-		cssVars: z$2.boolean().default(true)
+		cssVars: z$1.boolean().default(true)
 	}),
 	defaultConfig: {
 		tokens: {},
@@ -1517,11 +1510,11 @@ const rtlLocales = /* @__PURE__ */ new Set([
 const InternationalizingCapability = createCapability({
 	name: "internationalizing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		locale: z$2.string().default("en"),
-		fallbackLocale: z$2.string().default("en"),
-		messages: z$2.record(z$2.record(z$2.string())).default({}),
-		pluralization: z$2.function().optional()
+	configSchema: z$1.object({
+		locale: z$1.string().default("en"),
+		fallbackLocale: z$1.string().default("en"),
+		messages: z$1.record(z$1.record(z$1.string())).default({}),
+		pluralization: z$1.function().optional()
 	}),
 	defaultConfig: {
 		locale: "en",
@@ -1648,11 +1641,11 @@ const commonMessages = {
 const AccessibilizingCapability = createCapability({
 	name: "accessibilizing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		announceByDefault: z$2.boolean().default(true),
-		trapFocus: z$2.boolean().default(false),
-		focusVisible: z$2.boolean().default(true),
-		reducedMotion: z$2.boolean().default(false)
+	configSchema: z$1.object({
+		announceByDefault: z$1.boolean().default(true),
+		trapFocus: z$1.boolean().default(false),
+		focusVisible: z$1.boolean().default(true),
+		reducedMotion: z$1.boolean().default(false)
 	}),
 	defaultConfig: {
 		announceByDefault: true,
@@ -1844,29 +1837,29 @@ const commonAriaRoles = {
 const AnimatingCapability = createCapability({
 	name: "animating",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		spring: z$2.object({
-			stiffness: z$2.number().default(300),
-			damping: z$2.number().default(30),
-			mass: z$2.number().default(1),
-			velocity: z$2.number().default(0)
+	configSchema: z$1.object({
+		spring: z$1.object({
+			stiffness: z$1.number().default(300),
+			damping: z$1.number().default(30),
+			mass: z$1.number().default(1),
+			velocity: z$1.number().default(0)
 		}).default({
 			stiffness: 300,
 			damping: 30,
 			mass: 1,
 			velocity: 0
 		}),
-		keyframe: z$2.object({
-			duration: z$2.number().default(200),
-			easing: z$2.string().default("ease"),
-			iterations: z$2.union([z$2.number(), z$2.literal("infinite")]).default(1),
-			direction: z$2.enum([
+		keyframe: z$1.object({
+			duration: z$1.number().default(200),
+			easing: z$1.string().default("ease"),
+			iterations: z$1.union([z$1.number(), z$1.literal("infinite")]).default(1),
+			direction: z$1.enum([
 				"normal",
 				"reverse",
 				"alternate",
 				"alternate-reverse"
 			]).default("normal"),
-			fill: z$2.enum([
+			fill: z$1.enum([
 				"none",
 				"forwards",
 				"backwards",
@@ -1880,14 +1873,14 @@ const AnimatingCapability = createCapability({
 			direction: "normal",
 			fill: "forwards"
 		}),
-		stagger: z$2.object({
-			delay: z$2.number().default(50),
-			maxDelay: z$2.number().default(500)
+		stagger: z$1.object({
+			delay: z$1.number().default(50),
+			maxDelay: z$1.number().default(500)
 		}).default({
 			delay: 50,
 			maxDelay: 500
 		}),
-		reducedMotion: z$2.boolean().default(false)
+		reducedMotion: z$1.boolean().default(false)
 	}),
 	defaultConfig: {
 		spring: {
@@ -2026,26 +2019,26 @@ const presetAnimations = {
 const LayoutingCapability = createCapability({
 	name: "layouting",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		grid: z$2.object({
-			areas: z$2.record(z$2.string()).optional(),
-			rows: z$2.string().optional(),
-			cols: z$2.string().optional(),
-			gap: z$2.string().optional()
+	configSchema: z$1.object({
+		grid: z$1.object({
+			areas: z$1.record(z$1.string()).optional(),
+			rows: z$1.string().optional(),
+			cols: z$1.string().optional(),
+			gap: z$1.string().optional()
 		}).optional(),
-		flex: z$2.object({
-			direction: z$2.enum([
+		flex: z$1.object({
+			direction: z$1.enum([
 				"row",
 				"column",
 				"row-reverse",
 				"column-reverse"
 			]).optional(),
-			wrap: z$2.enum([
+			wrap: z$1.enum([
 				"nowrap",
 				"wrap",
 				"wrap-reverse"
 			]).optional(),
-			justify: z$2.enum([
+			justify: z$1.enum([
 				"start",
 				"center",
 				"end",
@@ -2053,36 +2046,42 @@ const LayoutingCapability = createCapability({
 				"around",
 				"evenly"
 			]).optional(),
-			align: z$2.enum([
+			align: z$1.enum([
 				"start",
 				"center",
 				"end",
 				"stretch",
 				"baseline"
 			]).optional(),
-			gap: z$2.string().optional()
+			gap: z$1.string().optional()
 		}).optional(),
-		split: z$2.object({
-			orientation: z$2.enum(["horizontal", "vertical"]).optional(),
-			sizes: z$2.array(z$2.number()).optional(),
-			minSizes: z$2.array(z$2.number()).optional(),
-			maxSizes: z$2.array(z$2.number()).optional()
+		split: z$1.object({
+			orientation: z$1.enum(["horizontal", "vertical"]).optional(),
+			sizes: z$1.array(z$1.number()).optional(),
+			minSizes: z$1.array(z$1.number()).optional(),
+			maxSizes: z$1.array(z$1.number()).optional()
 		}).optional(),
-		tabs: z$2.object({
-			variant: z$2.enum([
+		tabs: z$1.object({
+			variant: z$1.enum([
 				"line",
 				"enclosed",
 				"soft"
 			]).optional(),
-			activation: z$2.enum(["auto", "manual"]).optional(),
-			orientation: z$2.enum(["horizontal", "vertical"]).optional()
+			activation: z$1.enum(["auto", "manual"]).optional(),
+			orientation: z$1.enum(["horizontal", "vertical"]).optional()
 		}).optional(),
-		responsive: z$2.object({
-			breakpoints: z$2.record(z$2.string()).optional(),
-			containerQueries: z$2.boolean().optional()
+		responsive: z$1.object({
+			breakpoints: z$1.record(z$1.string()).optional(),
+			containerQueries: z$1.boolean().optional()
 		}).optional()
 	}),
-	defaultConfig: {},
+	defaultConfig: {
+		grid: {},
+		flex: {},
+		split: {},
+		tabs: {},
+		responsive: {}
+	},
 	api: {},
 	defaultImpl: (config, emit) => {
 		return {
@@ -2132,12 +2131,12 @@ const LayoutingCapability = createCapability({
 const PerformingCapability = createCapability({
 	name: "performing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		lazy: z$2.boolean().default(false),
-		virtual: z$2.boolean().default(false),
-		skeleton: z$2.boolean().default(false),
-		memo: z$2.boolean().default(false),
-		transition: z$2.boolean().default(false)
+	configSchema: z$1.object({
+		lazy: z$1.boolean().default(false),
+		virtual: z$1.boolean().default(false),
+		skeleton: z$1.boolean().default(false),
+		memo: z$1.boolean().default(false),
+		transition: z$1.boolean().default(false)
 	}),
 	defaultConfig: {
 		lazy: false,
@@ -2158,7 +2157,9 @@ const PerformingCapability = createCapability({
 			const start = Math.max(0, Math.floor(container.scrollTop / itemHeight) - overscan);
 			const end = Math.min(items.length, start + Math.ceil(container.clientHeight / itemHeight) + overscan * 2);
 			for (let i = start; i < end; i++) {
-				const item = render(items[i], i);
+				const itemData = items[i];
+				if (itemData === void 0) continue;
+				const item = render(itemData, i);
 				item.style.position = "absolute";
 				item.style.top = `${i * itemHeight}px`;
 				item.style.height = `${itemHeight}px`;
@@ -2182,11 +2183,11 @@ const PerformingCapability = createCapability({
 const SecuringCapability = createCapability({
 	name: "securing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		csp: z$2.boolean().default(true),
-		xss: z$2.boolean().default(true),
-		sanitization: z$2.boolean().default(true),
-		trustedTypes: z$2.boolean().default(true)
+	configSchema: z$1.object({
+		csp: z$1.boolean().default(true),
+		xss: z$1.boolean().default(true),
+		sanitization: z$1.boolean().default(true),
+		trustedTypes: z$1.boolean().default(true)
 	}),
 	defaultConfig: {
 		csp: true,
@@ -2207,29 +2208,29 @@ const SecuringCapability = createCapability({
 const ErroringCapability = createCapability({
 	name: "erroring",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		retry: z$2.object({
-			attempts: z$2.number().default(3),
-			delay: z$2.number().default(1e3),
-			backoff: z$2.enum([
+	configSchema: z$1.object({
+		retry: z$1.object({
+			attempts: z$1.number().default(3),
+			delay: z$1.number().default(1e3),
+			backoff: z$1.enum([
 				"exponential",
 				"linear",
 				"constant"
 			]).default("exponential"),
-			retryable: z$2.function().optional()
+			retryable: z$1.function().optional()
 		}).default({
 			attempts: 3,
 			delay: 1e3,
 			backoff: "exponential"
 		}),
-		fallback: z$2.object({
-			component: z$2.string().optional(),
-			render: z$2.function().optional()
+		fallback: z$1.object({
+			component: z$1.string().optional(),
+			render: z$1.function().optional()
 		}).optional(),
-		boundary: z$2.boolean().default(true),
-		recovery: z$2.object({
-			onError: z$2.function().optional(),
-			onRecover: z$2.function().optional()
+		boundary: z$1.boolean().default(true),
+		recovery: z$1.object({
+			onError: z$1.function().optional(),
+			onRecover: z$1.function().optional()
 		}).optional()
 	}),
 	defaultConfig: {
@@ -2268,12 +2269,12 @@ const ErroringCapability = createCapability({
 const PersistingCapability = createCapability({
 	name: "persisting",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		snapshot: z$2.boolean().default(true),
-		restore: z$2.boolean().default(true),
-		sync: z$2.boolean().default(false),
-		undo: z$2.boolean().default(true),
-		storage: z$2.enum([
+	configSchema: z$1.object({
+		snapshot: z$1.boolean().default(true),
+		restore: z$1.boolean().default(true),
+		sync: z$1.boolean().default(false),
+		undo: z$1.boolean().default(true),
+		storage: z$1.enum([
 			"memory",
 			"localStorage",
 			"sessionStorage",
@@ -2331,11 +2332,11 @@ const PersistingCapability = createCapability({
 const CollaboratingCapability = createCapability({
 	name: "collaborating",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		presence: z$2.boolean().default(true),
-		cursors: z$2.boolean().default(true),
-		locks: z$2.boolean().default(false),
-		crdt: z$2.boolean().default(false)
+	configSchema: z$1.object({
+		presence: z$1.boolean().default(true),
+		cursors: z$1.boolean().default(true),
+		locks: z$1.boolean().default(false),
+		crdt: z$1.boolean().default(false)
 	}),
 	defaultConfig: {
 		presence: true,
@@ -2374,11 +2375,11 @@ const CollaboratingCapability = createCapability({
 const PrintingCapability = createCapability({
 	name: "printing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		pagination: z$2.boolean().default(true),
-		headers: z$2.boolean().default(true),
-		footers: z$2.boolean().default(true),
-		pdf: z$2.boolean().default(true)
+	configSchema: z$1.object({
+		pagination: z$1.boolean().default(true),
+		headers: z$1.boolean().default(true),
+		footers: z$1.boolean().default(true),
+		pdf: z$1.boolean().default(true)
 	}),
 	defaultConfig: {
 		pagination: true,
@@ -2398,12 +2399,12 @@ const PrintingCapability = createCapability({
 const ExportingCapability = createCapability({
 	name: "exporting",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		csv: z$2.boolean().default(true),
-		json: z$2.boolean().default(true),
-		png: z$2.boolean().default(true),
-		svg: z$2.boolean().default(true),
-		pdf: z$2.boolean().default(true)
+	configSchema: z$1.object({
+		csv: z$1.boolean().default(true),
+		json: z$1.boolean().default(true),
+		png: z$1.boolean().default(true),
+		svg: z$1.boolean().default(true),
+		pdf: z$1.boolean().default(true)
 	}),
 	defaultConfig: {
 		csv: true,
@@ -2437,14 +2438,14 @@ const ExportingCapability = createCapability({
 const AnalyzingCapability = createCapability({
 	name: "analyzing",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		events: z$2.array(z$2.object({
-			name: z$2.string(),
-			schema: z$2.any(),
-			required: z$2.boolean().optional()
+	configSchema: z$1.object({
+		events: z$1.array(z$1.object({
+			name: z$1.string(),
+			schema: z$1.any(),
+			required: z$1.boolean().optional()
 		})).default([]),
-		consent: z$2.boolean().default(false),
-		sampling: z$2.number().min(0).max(1).default(1)
+		consent: z$1.boolean().default(false),
+		sampling: z$1.number().min(0).max(1).default(1)
 	}),
 	defaultConfig: {
 		events: [],
@@ -2484,16 +2485,16 @@ const AnalyzingCapability = createCapability({
 const SchemaCapability = createCapability({
 	name: "schema",
 	version: "1.0.0",
-	configSchema: z$2.object({
-		props: z$2.any(),
-		state: z$2.any(),
-		events: z$2.any(),
-		derived: z$2.record(z$2.function()).default({})
+	configSchema: z$1.object({
+		props: z$1.any(),
+		state: z$1.any(),
+		events: z$1.any(),
+		derived: z$1.record(z$1.function()).default({})
 	}),
 	defaultConfig: {
-		props: z$2.any(),
-		state: z$2.any(),
-		events: z$2.any(),
+		props: z$1.any(),
+		state: z$1.any(),
+		events: z$1.any(),
 		derived: {}
 	},
 	api: {},
@@ -2519,46 +2520,46 @@ const SchemaCapability = createCapability({
 	dependencies: []
 });
 // src/components/action.ts
-const actionPropsSchema = z$2.object({
-	variant: z$2.enum([
+const actionPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"primary",
 		"secondary",
 		"destructive",
 		"ghost",
 		"outline"
 	]).default("primary"),
-	size: z$2.enum([
+	size: z$1.enum([
 		"xs",
 		"sm",
 		"md",
 		"lg",
 		"xl"
 	]).default("md"),
-	disabled: z$2.boolean().default(false),
-	loading: z$2.boolean().default(false),
-	icon: z$2.string().optional(),
-	iconPosition: z$2.enum(["start", "end"]).default("start"),
-	fullWidth: z$2.boolean().default(false),
-	type: z$2.enum([
+	disabled: z$1.boolean().default(false),
+	loading: z$1.boolean().default(false),
+	icon: z$1.string().optional(),
+	iconPosition: z$1.enum(["start", "end"]).default("start"),
+	fullWidth: z$1.boolean().default(false),
+	type: z$1.enum([
 		"button",
 		"submit",
 		"reset"
 	]).default("button"),
-	ariaLabel: z$2.string().optional(),
-	ariaPressed: z$2.boolean().optional(),
-	ariaExpanded: z$2.boolean().optional(),
-	ariaControls: z$2.string().optional()
+	ariaLabel: z$1.string().optional(),
+	ariaPressed: z$1.boolean().optional(),
+	ariaExpanded: z$1.boolean().optional(),
+	ariaControls: z$1.string().optional()
 });
-const actionStateSchema = z$2.object({
-	pressed: z$2.boolean().default(false),
-	focused: z$2.boolean().default(false),
-	hovered: z$2.boolean().default(false)
+const actionStateSchema = z$1.object({
+	pressed: z$1.boolean().default(false),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false)
 });
-const actionEventsSchema = z$2.object({
-	click: z$2.instanceof(MouseEvent),
-	hover: z$2.boolean(),
-	focus: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+const actionEventsSchema = z$1.object({
+	click: z$1.instanceof(MouseEvent),
+	hover: z$1.boolean(),
+	focus: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const actionSpec = defineSpec({
 	props: actionPropsSchema,
@@ -2649,24 +2650,27 @@ const ActionComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const actionProps = props;
+		const actionState = state;
+		return html`
     <button
       class=${theme.classes({
-		variant: props.variant,
-		size: props.size,
-		loading: state.loading,
-		disabled: state.isDisabled
-	})}
-      type=${props.type}
-      ?disabled=${state.isDisabled}
-      ?aria-pressed=${props.ariaPressed ?? state.pressed}
-      ?aria-expanded=${props.ariaExpanded}
-      aria-controls=${props.ariaControls ?? ""}
-      aria-label=${props.ariaLabel ?? ""}
-      aria-busy=${state.loading}
+			variant: actionProps.variant,
+			size: actionProps.size,
+			loading: actionState.loading,
+			disabled: actionState.isDisabled
+		})}
+      type=${actionProps.type}
+      ?disabled=${actionState.isDisabled}
+      ?aria-pressed=${actionProps.ariaPressed ?? actionState.pressed}
+      ?aria-expanded=${actionProps.ariaExpanded}
+      aria-controls=${actionProps.ariaControls ?? ""}
+      aria-label=${actionProps.ariaLabel ?? ""}
+      aria-busy=${actionState.loading}
       @click=${(e) => {
-		if (!state.isDisabled) emit("click", e);
-	}}
+			if (!actionState.isDisabled) emit("click", e);
+		}}
       @mousedown=${() => emit("hover", true)}
       @mouseup=${() => emit("hover", false)}
       @mouseleave=${() => emit("hover", false)}
@@ -2674,15 +2678,16 @@ const ActionComponent = composeComponent({
       @blur=${() => emit("focus", false)}
       @keydown=${(e) => emit("keyDown", e)}
     >
-      ${state.loading ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>` : props.icon && props.iconPosition === "start" ? html`<sg-glyph name=${props.icon} aria-hidden="true"></sg-glyph>` : nothing}
+      ${actionState.loading ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>` : actionProps.icon && actionProps.iconPosition === "start" ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>` : nothing}
       <slot></slot>
-      ${props.icon && props.iconPosition === "end" ? html`<sg-glyph name=${props.icon} aria-hidden="true"></sg-glyph>` : nothing}
+      ${actionProps.icon && actionProps.iconPosition === "end" ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>` : nothing}
     </button>
-  `
+  `;
+	}
 });
 // src/components/field.ts
-const fieldPropsSchema = z$2.object({
-	type: z$2.enum([
+const fieldPropsSchema = z$1.object({
+	type: z$1.enum([
 		"text",
 		"email",
 		"password",
@@ -2693,58 +2698,58 @@ const fieldPropsSchema = z$2.object({
 		"textarea",
 		"select"
 	]).default("text"),
-	label: z$2.string().optional(),
-	placeholder: z$2.string().optional(),
-	value: z$2.string().default(""),
-	defaultValue: z$2.string().optional(),
-	disabled: z$2.boolean().default(false),
-	readonly: z$2.boolean().default(false),
-	required: z$2.boolean().default(false),
-	error: z$2.string().optional(),
-	hint: z$2.string().optional(),
-	icon: z$2.string().optional(),
-	iconPosition: z$2.enum(["start", "end"]).default("start"),
-	size: z$2.enum([
+	label: z$1.string().optional(),
+	placeholder: z$1.string().optional(),
+	value: z$1.string().default(""),
+	defaultValue: z$1.string().optional(),
+	disabled: z$1.boolean().default(false),
+	readonly: z$1.boolean().default(false),
+	required: z$1.boolean().default(false),
+	error: z$1.string().optional(),
+	hint: z$1.string().optional(),
+	icon: z$1.string().optional(),
+	iconPosition: z$1.enum(["start", "end"]).default("start"),
+	size: z$1.enum([
 		"xs",
 		"sm",
 		"md",
 		"lg"
 	]).default("md"),
-	autocomplete: z$2.string().optional(),
-	name: z$2.string().optional(),
-	id: z$2.string().optional(),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional(),
-	min: z$2.string().optional(),
-	max: z$2.string().optional(),
-	step: z$2.string().optional(),
-	pattern: z$2.string().optional(),
-	maxLength: z$2.number().optional(),
-	minLength: z$2.number().optional(),
-	rows: z$2.number().default(3),
-	cols: z$2.number().optional(),
-	options: z$2.array(z$2.object({
-		value: z$2.string(),
-		label: z$2.string(),
-		disabled: z$2.boolean().optional()
+	autocomplete: z$1.string().optional(),
+	name: z$1.string().optional(),
+	id: z$1.string().optional(),
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional(),
+	min: z$1.string().optional(),
+	max: z$1.string().optional(),
+	step: z$1.string().optional(),
+	pattern: z$1.string().optional(),
+	maxLength: z$1.number().optional(),
+	minLength: z$1.number().optional(),
+	rows: z$1.number().default(3),
+	cols: z$1.number().optional(),
+	options: z$1.array(z$1.object({
+		value: z$1.string(),
+		label: z$1.string(),
+		disabled: z$1.boolean().optional()
 	})).optional(),
-	multiple: z$2.boolean().default(false)
+	multiple: z$1.boolean().default(false)
 });
-const fieldStateSchema = z$2.object({
-	value: z$2.string().default(""),
-	focused: z$2.boolean().default(false),
-	hovered: z$2.boolean().default(false),
-	dirty: z$2.boolean().default(false),
-	valid: z$2.boolean().default(true)
+const fieldStateSchema = z$1.object({
+	value: z$1.string().default(""),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false),
+	dirty: z$1.boolean().default(false),
+	valid: z$1.boolean().default(true)
 });
-const fieldEventsSchema = z$2.object({
-	change: z$2.string(),
-	input: z$2.string(),
-	focus: z$2.boolean(),
-	blur: z$2.boolean(),
-	hover: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent),
-	invalid: z$2.string()
+const fieldEventsSchema = z$1.object({
+	change: z$1.string(),
+	input: z$1.string(),
+	focus: z$1.boolean(),
+	blur: z$1.boolean(),
+	hover: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent),
+	invalid: z$1.string()
 });
 const fieldSpec = defineSpec({
 	props: fieldPropsSchema,
@@ -2841,25 +2846,27 @@ const FieldComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
-		const inputId = props.id ?? `sg-field-${Math.random().toString(36).slice(2, 9)}`;
-		const errorId = props.error ? `${inputId}-error` : void 0;
-		const hintId = props.hint ? `${inputId}-hint` : void 0;
+		const fieldProps = props;
+		const fieldState = state;
+		const inputId = fieldProps.id ?? `sg-field-${Math.random().toString(36).slice(2, 9)}`;
+		const errorId = fieldProps.error ? `${inputId}-error` : void 0;
+		const hintId = fieldProps.hint ? `${inputId}-hint` : void 0;
 		const describedBy = [errorId, hintId].filter(Boolean).join(" ") || void 0;
 		const renderInput = () => {
-			if (props.type === "textarea") return html`
+			if (fieldProps.type === "textarea") return html`
           <textarea
             class=${theme.classes({
 				variant: "field",
-				size: props.size,
-				error: state.isInvalid,
-				disabled: state.isDisabled
+				size: fieldProps.size,
+				error: fieldState.isInvalid,
+				disabled: fieldState.isDisabled
 			})}
             id=${inputId}
-            ?disabled=${state.isDisabled}
-            ?readonly=${props.readonly}
-            ?required=${props.required}
-            placeholder=${props.placeholder ?? ""}
-            .value=${state.value}
+            ?disabled=${fieldState.isDisabled}
+            ?readonly=${fieldProps.readonly}
+            ?required=${fieldProps.required}
+            placeholder=${fieldProps.placeholder ?? ""}
+            .value=${fieldState.value}
             @input=${(e) => emit("input", e.target.value)}
             @change=${(e) => emit("change", e.target.value)}
             @focus=${() => emit("focus", true)}
@@ -2867,28 +2874,28 @@ const FieldComponent = composeComponent({
             @mouseenter=${() => emit("hover", true)}
             @mouseleave=${() => emit("hover", false)}
             @keydown=${(e) => emit("keyDown", e)}
-            aria-invalid=${state.isInvalid}
+            aria-invalid=${fieldState.isInvalid}
             aria-describedby=${describedBy ?? ""}
-            aria-label=${props.ariaLabel ?? ""}
-            rows=${props.rows}
-            cols=${props.cols ?? ""}
-            minlength=${props.minLength ?? ""}
-            maxlength=${props.maxLength ?? ""}
+            aria-label=${fieldProps.ariaLabel ?? ""}
+            rows=${fieldProps.rows}
+            cols=${fieldProps.cols ?? ""}
+            minlength=${fieldProps.minLength ?? ""}
+            maxlength=${fieldProps.maxLength ?? ""}
           ></textarea>
         `;
-			if (props.type === "select") return html`
+			if (fieldProps.type === "select") return html`
           <select
             class=${theme.classes({
 				variant: "field",
-				size: props.size,
-				error: state.isInvalid,
-				disabled: state.isDisabled
+				size: fieldProps.size,
+				error: fieldState.isInvalid,
+				disabled: fieldState.isDisabled
 			})}
             id=${inputId}
-            ?disabled=${state.isDisabled}
-            ?required=${props.required}
-            ?multiple=${props.multiple}
-            .value=${state.value}
+            ?disabled=${fieldState.isDisabled}
+            ?required=${fieldProps.required}
+            ?multiple=${fieldProps.multiple}
+            .value=${fieldState.value}
             @input=${(e) => emit("input", e.target.value)}
             @change=${(e) => emit("change", e.target.value)}
             @focus=${() => emit("focus", true)}
@@ -2896,32 +2903,32 @@ const FieldComponent = composeComponent({
             @mouseenter=${() => emit("hover", true)}
             @mouseleave=${() => emit("hover", false)}
             @keydown=${(e) => emit("keyDown", e)}
-            aria-invalid=${state.isInvalid}
+            aria-invalid=${fieldState.isInvalid}
             aria-describedby=${describedBy ?? ""}
-            aria-label=${props.ariaLabel ?? ""}
-            name=${props.name ?? ""}
+            aria-label=${fieldProps.ariaLabel ?? ""}
+            name=${fieldProps.name ?? ""}
           >
-            ${props.placeholder ? html`<option value="" disabled selected>${props.placeholder}</option>` : nothing$1}
-            ${props.options?.map((opt) => html`
+            ${fieldProps.placeholder ? html`<option value="" disabled selected>${fieldProps.placeholder}</option>` : nothing}
+            ${fieldProps.options?.map((opt) => html`
               <option value=${opt.value} ?disabled=${opt.disabled}>${opt.label}</option>
-            `) ?? nothing$1}
+            `) ?? nothing}
           </select>
         `;
 			return html`
         <input
           class=${theme.classes({
 				variant: "field",
-				size: props.size,
-				error: state.isInvalid,
-				disabled: state.isDisabled
+				size: fieldProps.size,
+				error: fieldState.isInvalid,
+				disabled: fieldState.isDisabled
 			})}
-          type=${props.type}
+          type=${fieldProps.type}
           id=${inputId}
-          ?disabled=${state.isDisabled}
-          ?readonly=${props.readonly}
-          ?required=${props.required}
-          placeholder=${props.placeholder ?? ""}
-          .value=${state.value}
+          ?disabled=${fieldState.isDisabled}
+          ?readonly=${fieldProps.readonly}
+          ?required=${fieldProps.required}
+          placeholder=${fieldProps.placeholder ?? ""}
+          .value=${fieldState.value}
           @input=${(e) => emit("input", e.target.value)}
           @change=${(e) => emit("change", e.target.value)}
           @focus=${() => emit("focus", true)}
@@ -2929,71 +2936,71 @@ const FieldComponent = composeComponent({
           @mouseenter=${() => emit("hover", true)}
           @mouseleave=${() => emit("hover", false)}
           @keydown=${(e) => emit("keyDown", e)}
-          aria-invalid=${state.isInvalid}
+          aria-invalid=${fieldState.isInvalid}
           aria-describedby=${describedBy ?? ""}
-          aria-label=${props.ariaLabel ?? ""}
-          name=${props.name ?? ""}
-          autocomplete=${props.autocomplete ?? ""}
-          min=${props.min ?? ""}
-          max=${props.max ?? ""}
-          step=${props.step ?? ""}
-          pattern=${props.pattern ?? ""}
-          minlength=${props.minLength ?? ""}
-          maxlength=${props.maxLength ?? ""}
+          aria-label=${fieldProps.ariaLabel ?? ""}
+          name=${fieldProps.name ?? ""}
+          autocomplete=${fieldProps.autocomplete ?? ""}
+          min=${fieldProps.min ?? ""}
+          max=${fieldProps.max ?? ""}
+          step=${fieldProps.step ?? ""}
+          pattern=${fieldProps.pattern ?? ""}
+          minlength=${fieldProps.minLength ?? ""}
+          maxlength=${fieldProps.maxLength ?? ""}
         />
       `;
 		};
 		return html`
       <div class=${theme.classes({
 			variant: "field-wrapper",
-			size: props.size
+			size: fieldProps.size
 		})}>
-        ${props.label ? html`
+        ${fieldProps.label ? html`
           <label class=${theme.classes({ variant: "field-label" })} for=${inputId}>
-            ${props.label}
-            ${props.required ? html`<span class=${theme.classes({ variant: "field-required" })} aria-hidden="true">*</span>` : nothing$1}
+            ${fieldProps.label}
+            ${fieldProps.required ? html`<span class=${theme.classes({ variant: "field-required" })} aria-hidden="true">*</span>` : nothing}
           </label>
-        ` : nothing$1}
+        ` : nothing}
         <div class=${theme.classes({ variant: "field-input-wrapper" })}>
-          ${props.icon && props.iconPosition === "start" ? html`
-            <sg-glyph name=${props.icon} class=${theme.classes({ variant: "field-icon" })} aria-hidden="true"></sg-glyph>
-          ` : nothing$1}
+          ${fieldProps.icon && fieldProps.iconPosition === "start" ? html`
+            <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: "field-icon" })} aria-hidden="true"></sg-glyph>
+          ` : nothing}
           ${renderInput()}
-          ${props.icon && props.iconPosition === "end" ? html`
-            <sg-glyph name=${props.icon} class=${theme.classes({ variant: "field-icon" })} aria-hidden="true"></sg-glyph>
-          ` : nothing$1}
+          ${fieldProps.icon && fieldProps.iconPosition === "end" ? html`
+            <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: "field-icon" })} aria-hidden="true"></sg-glyph>
+          ` : nothing}
         </div>
-        ${props.error ? html`
+        ${fieldProps.error ? html`
           <div id=${errorId} class=${theme.classes({ variant: "field-error" })} role="alert">
             <sg-glyph name="alert-circle" aria-hidden="true"></sg-glyph>
-            <span>${props.error}</span>
+            <span>${fieldProps.error}</span>
           </div>
-        ` : nothing$1}
-        ${props.hint && !props.error ? html`
+        ` : nothing}
+        ${fieldProps.hint && !fieldProps.error ? html`
           <div id=${hintId} class=${theme.classes({ variant: "field-hint" })}>
             <sg-glyph name="info" aria-hidden="true"></sg-glyph>
-            <span>${props.hint}</span>
+            <span>${fieldProps.hint}</span>
           </div>
-        ` : nothing$1}
+        ` : nothing}
       </div>
     `;
 	}
 });
 // src/components/chip.ts
-const chipPropsSchema = z$2.object({
-	variant: z$2.enum([
+const chipPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"default",
 		"outline",
 		"filled",
 		"ghost"
 	]).default("default"),
-	size: z$2.enum([
+	size: z$1.enum([
 		"xs",
 		"sm",
 		"md",
 		"lg"
 	]).default("md"),
-	color: z$2.enum([
+	color: z$1.enum([
 		"primary",
 		"secondary",
 		"success",
@@ -3001,30 +3008,30 @@ const chipPropsSchema = z$2.object({
 		"destructive",
 		"neutral"
 	]).default("primary"),
-	disabled: z$2.boolean().default(false),
-	dismissible: z$2.boolean().default(false),
-	selectable: z$2.boolean().default(false),
-	selected: z$2.boolean().default(false),
-	icon: z$2.string().optional(),
-	iconPosition: z$2.enum(["start", "end"]).default("start"),
-	avatar: z$2.string().optional(),
-	label: z$2.string().optional(),
-	count: z$2.number().optional(),
-	ariaLabel: z$2.string().optional(),
-	ariaPressed: z$2.boolean().optional()
+	disabled: z$1.boolean().default(false),
+	dismissible: z$1.boolean().default(false),
+	selectable: z$1.boolean().default(false),
+	selected: z$1.boolean().default(false),
+	icon: z$1.string().optional(),
+	iconPosition: z$1.enum(["start", "end"]).default("start"),
+	avatar: z$1.string().optional(),
+	label: z$1.string().optional(),
+	count: z$1.number().optional(),
+	ariaLabel: z$1.string().optional(),
+	ariaPressed: z$1.boolean().optional()
 });
-const chipStateSchema = z$2.object({
-	focused: z$2.boolean().default(false),
-	hovered: z$2.boolean().default(false),
-	pressed: z$2.boolean().default(false)
+const chipStateSchema = z$1.object({
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false),
+	pressed: z$1.boolean().default(false)
 });
-const chipEventsSchema = z$2.object({
-	click: z$2.instanceof(MouseEvent),
-	dismiss: z$2.void(),
-	select: z$2.boolean(),
-	focus: z$2.boolean(),
-	hover: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+const chipEventsSchema = z$1.object({
+	click: z$1.instanceof(MouseEvent),
+	dismiss: z$1.void(),
+	select: z$1.boolean(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const chipSpec = defineSpec({
 	props: chipPropsSchema,
@@ -3116,25 +3123,28 @@ const ChipComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
-    ${props.dismissible ? html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const chipProps = props;
+		const chipState = state;
+		return html`
+    ${chipProps.dismissible ? html`
       <button
         class=${theme.classes({
-		variant: "chip",
-		subVariant: props.variant,
-		size: props.size,
-		color: props.color,
-		selected: props.selected,
-		disabled: props.disabled,
-		focused: state.focused,
-		hovered: state.hovered
-	})}
-        ?disabled=${props.disabled}
-        aria-pressed=${props.ariaPressed ?? props.selected}
-        aria-label=${props.ariaLabel ?? (props.dismissible ? t("chip.dismiss") : "")}
+			variant: "chip",
+			subVariant: chipProps.variant,
+			size: chipProps.size,
+			color: chipProps.color,
+			selected: chipProps.selected,
+			disabled: chipProps.disabled,
+			focused: chipState.focused,
+			hovered: chipState.hovered
+		})}
+        ?disabled=${chipProps.disabled}
+        aria-pressed=${chipProps.ariaPressed ?? chipProps.selected}
+        aria-label=${chipProps.ariaLabel ?? (chipProps.dismissible ? t("chip.dismiss") : "")}
         @click=${(e) => {
-		if (!props.disabled) emit("dismiss");
-	}}
+			if (!chipProps.disabled) emit("dismiss");
+		}}
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
         @mouseenter=${() => emit("hover", true)}
@@ -3142,96 +3152,97 @@ const ChipComponent = composeComponent({
         @keydown=${(e) => emit("keyDown", e)}
         type="button"
       >
-        ${props.avatar ? html`<img src=${props.avatar} alt="" class=${theme.classes({ variant: "chip-avatar" })} />` : nothing$1}
-        ${props.icon && props.iconPosition === "start" ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing$1}
-        <span class=${theme.classes({ variant: "chip-label" })}>${props.label ?? ""}</span>
-        ${props.icon && props.iconPosition === "end" ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing$1}
-        ${props.count !== void 0 && props.count > 0 ? html`<span class=${theme.classes({ variant: "chip-count" })}>${props.count}</span>` : nothing$1}
-        ${props.dismissible ? html`<sg-glyph name="x" class=${theme.classes({ variant: "chip-dismiss" })} aria-hidden="true"></sg-glyph>` : nothing$1}
+        ${chipProps.avatar ? html`<img src=${chipProps.avatar} alt="" class=${theme.classes({ variant: "chip-avatar" })} />` : nothing}
+        ${chipProps.icon && chipProps.iconPosition === "start" ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing}
+        <span class=${theme.classes({ variant: "chip-label" })}>${chipProps.label ?? ""}</span>
+        ${chipProps.icon && chipProps.iconPosition === "end" ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing}
+        ${chipProps.count !== void 0 && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: "chip-count" })}>${chipProps.count}</span>` : nothing}
+        ${chipProps.dismissible ? html`<sg-glyph name="x" class=${theme.classes({ variant: "chip-dismiss" })} aria-hidden="true"></sg-glyph>` : nothing}
       </button>
     ` : html`
       <span
         class=${theme.classes({
-		variant: "chip",
-		subVariant: props.variant,
-		size: props.size,
-		color: props.color,
-		selected: props.selected,
-		disabled: props.disabled,
-		focused: state.focused,
-		hovered: state.hovered
-	})}
-        role=${props.selectable ? "button" : void 0}
-        tabindex=${props.selectable && !props.disabled ? 0 : -1}
-        aria-pressed=${props.selectable ? props.ariaPressed ?? props.selected : void 0}
-        aria-label=${props.ariaLabel ?? ""}
+			variant: "chip",
+			subVariant: chipProps.variant,
+			size: chipProps.size,
+			color: chipProps.color,
+			selected: chipProps.selected,
+			disabled: chipProps.disabled,
+			focused: chipState.focused,
+			hovered: chipState.hovered
+		})}
+        role=${chipProps.selectable ? "button" : void 0}
+        tabindex=${chipProps.selectable && !chipProps.disabled ? 0 : -1}
+        aria-pressed=${chipProps.selectable ? chipProps.ariaPressed ?? chipProps.selected : void 0}
+        aria-label=${chipProps.ariaLabel ?? ""}
         @click=${(e) => {
-		if (!props.disabled && props.selectable) emit("select", !props.selected);
-		else if (!props.disabled) emit("click", e);
-	}}
+			if (!chipProps.disabled && chipProps.selectable) emit("select", !chipProps.selected);
+			else if (!chipProps.disabled) emit("click", e);
+		}}
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
         @mouseenter=${() => emit("hover", true)}
         @mouseleave=${() => emit("hover", false)}
         @keydown=${(e) => {
-		if (props.selectable && (e.key === "Enter" || e.key === " ")) {
-			e.preventDefault();
-			emit("select", !props.selected);
-		}
-		emit("keyDown", e);
-	}}
+			if (chipProps.selectable && (e.key === "Enter" || e.key === " ")) {
+				e.preventDefault();
+				emit("select", !chipProps.selected);
+			}
+			emit("keyDown", e);
+		}}
       >
-        ${props.avatar ? html`<img src=${props.avatar} alt="" class=${theme.classes({ variant: "chip-avatar" })} />` : nothing$1}
-        ${props.icon && props.iconPosition === "start" ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing$1}
-        <span class=${theme.classes({ variant: "chip-label" })}>${props.label ?? ""}</span>
-        ${props.icon && props.iconPosition === "end" ? html`<sg-glyph name=${props.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing$1}
-        ${props.count !== void 0 && props.count > 0 ? html`<span class=${theme.classes({ variant: "chip-count" })}>${props.count}</span>` : nothing$1}
+        ${chipProps.avatar ? html`<img src=${chipProps.avatar} alt="" class=${theme.classes({ variant: "chip-avatar" })} />` : nothing}
+        ${chipProps.icon && chipProps.iconPosition === "start" ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing}
+        <span class=${theme.classes({ variant: "chip-label" })}>${chipProps.label ?? ""}</span>
+        ${chipProps.icon && chipProps.iconPosition === "end" ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: "chip-icon" })} aria-hidden="true"></sg-glyph>` : nothing}
+        ${chipProps.count !== void 0 && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: "chip-count" })}>${chipProps.count}</span>` : nothing}
       </span>
     `}
-  `
+  `;
+	}
 });
 // src/components/loader.ts
-const loaderPropsSchema = z$2.object({
-	variant: z$2.enum([
+const loaderPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"spinner",
 		"dots",
 		"pulse",
 		"bar",
 		"skeleton"
 	]).default("spinner"),
-	size: z$2.enum([
+	size: z$1.enum([
 		"xs",
 		"sm",
 		"md",
 		"lg",
 		"xl"
 	]).default("md"),
-	color: z$2.enum([
+	color: z$1.enum([
 		"primary",
 		"secondary",
 		"neutral",
 		"inherit"
 	]).default("primary"),
-	label: z$2.string().optional(),
-	inline: z$2.boolean().default(false),
-	overlay: z$2.boolean().default(false),
-	progress: z$2.number().min(0).max(100).optional(),
-	indeterminate: z$2.boolean().default(true),
-	speed: z$2.number().positive().default(1),
-	ariaLabel: z$2.string().optional(),
-	ariaLive: z$2.enum([
+	label: z$1.string().optional(),
+	inline: z$1.boolean().default(false),
+	overlay: z$1.boolean().default(false),
+	progress: z$1.number().min(0).max(100).optional(),
+	indeterminate: z$1.boolean().default(true),
+	speed: z$1.number().positive().default(1),
+	ariaLabel: z$1.string().optional(),
+	ariaLive: z$1.enum([
 		"polite",
 		"assertive",
 		"off"
 	]).default("polite")
 });
-const loaderStateSchema = z$2.object({
-	visible: z$2.boolean().default(true),
-	progress: z$2.number().min(0).max(100).optional()
+const loaderStateSchema = z$1.object({
+	visible: z$1.boolean().default(true),
+	progress: z$1.number().min(0).max(100).optional()
 });
-const loaderEventsSchema = z$2.object({
-	complete: z$2.void(),
-	cancel: z$2.void()
+const loaderEventsSchema = z$1.object({
+	complete: z$1.void(),
+	cancel: z$1.void()
 });
 const loaderSpec = defineSpec({
 	props: loaderPropsSchema,
@@ -3389,63 +3400,65 @@ const LoaderComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
-		const size = sizeMap$1[props.size];
+		const loaderProps = props;
+		const loaderState = state;
+		const size = sizeMap$1[loaderProps.size];
 		const colorClass = theme.classes({
 			variant: "loader",
-			color: props.color
+			color: loaderProps.color
 		});
 		const wrapperClass = theme.classes({
 			variant: "loader-wrapper",
-			inline: props.inline,
-			overlay: props.overlay,
-			variant: props.variant
+			inline: loaderProps.inline,
+			overlay: loaderProps.overlay,
+			loaderVariant: loaderProps.variant
 		});
 		const renderLoader = () => {
-			switch (props.variant) {
+			switch (loaderProps.variant) {
 				case "spinner": return spinnerSvg(size, colorClass);
 				case "dots": return dotsSvg(size);
 				case "pulse": return pulseSvg(size);
-				case "bar": return barSvg(size, state.progress ?? props.progress);
-				case "skeleton": return skeletonSvg(props.inline ? "auto" : "100%", size);
+				case "bar": return barSvg(size, loaderState.progress ?? loaderProps.progress);
+				case "skeleton": return skeletonSvg(loaderProps.inline ? "auto" : "100%", size);
 				default: return spinnerSvg(size, colorClass);
 			}
 		};
 		return html`
       <div
         class=${wrapperClass}
-        role=${props.progress !== void 0 || !props.indeterminate ? "progressbar" : "status"}
-        aria-label=${props.ariaLabel ?? t("loader.loading")}
-        aria-live=${props.ariaLive}
-        aria-busy=${props.indeterminate ? "true" : "false"}
-        aria-valuenow=${state.progress ?? props.progress ?? 0}
+        role=${loaderProps.progress !== void 0 || !loaderProps.indeterminate ? "progressbar" : "status"}
+        aria-label=${loaderProps.ariaLabel ?? t("loader.loading")}
+        aria-live=${loaderProps.ariaLive}
+        aria-busy=${loaderProps.indeterminate ? "true" : "false"}
+        aria-valuenow=${loaderState.progress ?? loaderProps.progress ?? 0}
         aria-valuemin="0"
         aria-valuemax="100"
-        style=${props.overlay ? "position: fixed; inset: 0; z-index: var(--z-modal);" : ""}
+        style=${loaderProps.overlay ? "position: fixed; inset: 0; z-index: var(--z-modal);" : ""}
       >
         <div class=${theme.classes({
 			variant: "loader-content",
-			color: props.color
+			color: loaderProps.color
 		})} style="font-size: ${size};">
           ${renderLoader()}
         </div>
-        ${props.label ? html`<span class=${theme.classes({ variant: "loader-label" })}>${props.label}</span>` : nothing$1}
-        ${props.overlay && !props.inline ? html`
+        ${loaderProps.label ? html`<span class=${theme.classes({ variant: "loader-label" })}>${loaderProps.label}</span>` : nothing}
+        ${loaderProps.overlay && !loaderProps.inline ? html`
           <div class=${theme.classes({ variant: "loader-overlay" })} @click=${() => emit("cancel")}></div>
-        ` : nothing$1}
+        ` : nothing}
       </div>
     `;
 	}
 });
 // src/components/popover.ts
-const popoverPropsSchema = z$2.object({
-	open: z$2.boolean().default(false),
-	trigger: z$2.enum([
+const popoverPropsSchema = z$1.object({
+	open: z$1.boolean().default(false),
+	trigger: z$1.enum([
 		"click",
 		"hover",
 		"focus",
 		"manual"
 	]).default("click"),
-	placement: z$2.enum([
+	placement: z$1.enum([
 		"top",
 		"bottom",
 		"left",
@@ -3459,29 +3472,29 @@ const popoverPropsSchema = z$2.object({
 		"right-start",
 		"right-end"
 	]).default("bottom"),
-	offset: z$2.number().default(8),
-	flip: z$2.boolean().default(true),
-	shift: z$2.boolean().default(true),
-	arrow: z$2.boolean().default(true),
-	arrowSize: z$2.number().default(6),
-	closeOnClickOutside: z$2.boolean().default(true),
-	closeOnEscape: z$2.boolean().default(true),
-	modal: z$2.boolean().default(false),
-	disabled: z$2.boolean().default(false),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional()
+	offset: z$1.number().default(8),
+	flip: z$1.boolean().default(true),
+	shift: z$1.boolean().default(true),
+	arrow: z$1.boolean().default(true),
+	arrowSize: z$1.number().default(6),
+	closeOnClickOutside: z$1.boolean().default(true),
+	closeOnEscape: z$1.boolean().default(true),
+	modal: z$1.boolean().default(false),
+	disabled: z$1.boolean().default(false),
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional()
 });
-const popoverStateSchema = z$2.object({
-	open: z$2.boolean().default(false),
-	focused: z$2.boolean().default(false),
-	hovered: z$2.boolean().default(false)
+const popoverStateSchema = z$1.object({
+	open: z$1.boolean().default(false),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false)
 });
-const popoverEventsSchema = z$2.object({
-	openChange: z$2.boolean(),
-	close: z$2.void(),
-	focus: z$2.boolean(),
-	hover: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+const popoverEventsSchema = z$1.object({
+	openChange: z$1.boolean(),
+	close: z$1.void(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const popoverSpec = defineSpec({
 	props: popoverPropsSchema,
@@ -3569,54 +3582,58 @@ const PopoverComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const popoverProps = props;
+		const popoverState = state;
+		return html`
     <div
       class=${theme.classes({
-		variant: "popover-wrapper",
-		open: state.open
-	})}
+			variant: "popover-wrapper",
+			open: popoverState.open
+		})}
       @click=${(e) => {
-		if (props.trigger === "click") emit("openChange", !state.open);
-	}}
+			if (popoverProps.trigger === "click") emit("openChange", !popoverState.open);
+		}}
       @mouseenter=${() => {
-		if (props.trigger === "hover") emit("openChange", true);
-	}}
+			if (popoverProps.trigger === "hover") emit("openChange", true);
+		}}
       @mouseleave=${() => {
-		if (props.trigger === "hover") emit("openChange", false);
-	}}
+			if (popoverProps.trigger === "hover") emit("openChange", false);
+		}}
       @focusin=${() => {
-		if (props.trigger === "focus") emit("openChange", true);
-	}}
+			if (popoverProps.trigger === "focus") emit("openChange", true);
+		}}
       @focusout=${() => {
-		if (props.trigger === "focus") emit("openChange", false);
-	}}
+			if (popoverProps.trigger === "focus") emit("openChange", false);
+		}}
       @keydown=${(e) => emit("keyDown", e)}
     >
       <slot name="trigger"></slot>
-      ${state.open ? html`
+      ${popoverState.open ? html`
         <div
           class=${theme.classes({
-		variant: "popover-content",
-		placement: props.placement
-	})}
-          role=${props.modal ? "dialog" : "tooltip"}
-          aria-label=${props.ariaLabel ?? ""}
-          aria-describedby=${props.ariaDescribedBy ?? ""}
+			variant: "popover-content",
+			placement: popoverProps.placement
+		})}
+          role=${popoverProps.modal ? "dialog" : "tooltip"}
+          aria-label=${popoverProps.ariaLabel ?? ""}
+          aria-describedby=${popoverProps.ariaDescribedBy ?? ""}
           @focus=${() => emit("focus", true)}
           @blur=${() => emit("focus", false)}
           @mouseenter=${() => emit("hover", true)}
           @mouseleave=${() => emit("hover", false)}
         >
-          ${props.arrow ? html`<div class=${theme.classes({ variant: "popover-arrow" })}></div>` : nothing$1}
+          ${popoverProps.arrow ? html`<div class=${theme.classes({ variant: "popover-arrow" })}></div>` : nothing}
           <div class=${theme.classes({ variant: "popover-body" })}><slot></slot></div>
         </div>
-      ` : nothing$1}
+      ` : nothing}
     </div>
-  `
+  `;
+	}
 });
 // src/components/surface.ts
-const surfacePropsSchema = z$2.object({
-	kind: z$2.enum([
+const surfacePropsSchema = z$1.object({
+	kind: z$1.enum([
 		"panel",
 		"card",
 		"drawer",
@@ -3626,14 +3643,14 @@ const surfacePropsSchema = z$2.object({
 		"overlay",
 		"modal"
 	]).default("panel"),
-	variant: z$2.enum([
+	variant: z$1.enum([
 		"default",
 		"elevated",
 		"outlined",
 		"filled",
 		"ghost"
 	]).default("default"),
-	padding: z$2.enum([
+	padding: z$1.enum([
 		"none",
 		"xs",
 		"sm",
@@ -3641,32 +3658,32 @@ const surfacePropsSchema = z$2.object({
 		"lg",
 		"xl"
 	]).default("md"),
-	collapsible: z$2.boolean().default(false),
-	collapsed: z$2.boolean().default(false),
-	docked: z$2.enum([
+	collapsible: z$1.boolean().default(false),
+	collapsed: z$1.boolean().default(false),
+	docked: z$1.enum([
 		"left",
 		"right",
 		"top",
 		"bottom"
 	]).optional(),
-	resizable: z$2.boolean().default(false),
-	scrollable: z$2.boolean().default(true),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional(),
-	role: z$2.string().optional()
+	resizable: z$1.boolean().default(false),
+	scrollable: z$1.boolean().default(true),
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional(),
+	role: z$1.string().optional()
 });
-const surfaceStateSchema = z$2.object({
-	collapsed: z$2.boolean().default(false),
-	focused: z$2.boolean().default(false),
-	hovered: z$2.boolean().default(false),
-	size: z$2.number().optional()
+const surfaceStateSchema = z$1.object({
+	collapsed: z$1.boolean().default(false),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false),
+	size: z$1.number().optional()
 });
-const surfaceEventsSchema = z$2.object({
-	collapseChange: z$2.boolean(),
-	resize: z$2.number(),
-	focus: z$2.boolean(),
-	hover: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+const surfaceEventsSchema = z$1.object({
+	collapseChange: z$1.boolean(),
+	resize: z$1.number(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const surfaceSpec = defineSpec({
 	props: surfacePropsSchema,
@@ -3763,27 +3780,28 @@ const SurfaceComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
+		const surfaceProps = props;
 		const isCollapsed = state.isCollapsed;
 		const paddingClass = theme.classes({
 			variant: "surface-padding",
-			size: props.padding
+			size: surfaceProps.padding
 		});
 		const variantClass = theme.classes({
 			variant: "surface",
-			subVariant: props.variant,
-			kind: props.kind
+			subVariant: surfaceProps.variant,
+			kind: surfaceProps.kind
 		});
 		return html`
       <div
         class=${theme.classes({
 			variant: "surface-wrapper",
-			kind: props.kind,
-			docked: props.docked,
+			kind: surfaceProps.kind,
+			docked: surfaceProps.docked,
 			collapsed: isCollapsed
 		})}
-        role=${props.role ?? (props.kind === "drawer" ? "complementary" : props.kind === "modal" ? "dialog" : "region")}
-        aria-label=${props.ariaLabel ?? ""}
-        aria-describedby=${props.ariaDescribedBy ?? ""}
+        role=${surfaceProps.role ?? (surfaceProps.kind === "drawer" ? "complementary" : surfaceProps.kind === "modal" ? "dialog" : "region")}
+        aria-label=${surfaceProps.ariaLabel ?? ""}
+        aria-describedby=${surfaceProps.ariaDescribedBy ?? ""}
         aria-expanded=${!isCollapsed}
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
@@ -3791,7 +3809,7 @@ const SurfaceComponent = composeComponent({
         @mouseleave=${() => emit("hover", false)}
         @keydown=${(e) => emit("keyDown", e)}
       >
-        ${props.collapsible && !isCollapsed ? html`
+        ${surfaceProps.collapsible && !isCollapsed ? html`
           <button
             class=${theme.classes({ variant: "surface-collapse-trigger" })}
             @click=${() => emit("collapseChange", !isCollapsed)}
@@ -3800,55 +3818,55 @@ const SurfaceComponent = composeComponent({
           >
             <sg-glyph name=${isCollapsed ? "chevron-right" : "chevron-left"} aria-hidden="true"></sg-glyph>
           </button>
-        ` : nothing$1}
+        ` : nothing}
         <div class=${variantClass}>
           <div class=${paddingClass}><slot></slot></div>
         </div>
-        ${props.resizable && !isCollapsed ? html`
+        ${surfaceProps.resizable && !isCollapsed ? html`
           <div
             class=${theme.classes({
 			variant: "surface-resize-handle",
-			docked: props.docked
+			docked: surfaceProps.docked
 		})}
             role="separator"
-            aria-orientation=${props.docked === "left" || props.docked === "right" ? "vertical" : "horizontal"}
+            aria-orientation=${surfaceProps.docked === "left" || surfaceProps.docked === "right" ? "vertical" : "horizontal"}
           ></div>
-        ` : nothing$1}
+        ` : nothing}
       </div>
     `;
 	}
 });
 // src/components/action-bar.ts
-const actionBarPropsSchema = z$2.object({
-	variant: z$2.enum([
+const actionBarPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"toolbar",
 		"tabs",
 		"breadcrumb",
 		"pagination",
 		"header"
 	]).default("toolbar"),
-	groups: z$2.array(z$2.string()).default([]),
-	orientation: z$2.enum(["horizontal", "vertical"]).default("horizontal"),
-	overflow: z$2.enum([
+	groups: z$1.array(z$1.string()).default([]),
+	orientation: z$1.enum(["horizontal", "vertical"]).default("horizontal"),
+	overflow: z$1.enum([
 		"scroll",
 		"menu",
 		"hidden"
 	]).default("scroll"),
-	ariaLabel: z$2.string().optional(),
-	ariaOrientation: z$2.enum(["horizontal", "vertical"]).optional()
+	ariaLabel: z$1.string().optional(),
+	ariaOrientation: z$1.enum(["horizontal", "vertical"]).optional()
 });
-const actionBarStateSchema = z$2.object({
-	focusedIndex: z$2.number().default(-1),
-	overflowOpen: z$2.boolean().default(false)
+const actionBarStateSchema = z$1.object({
+	focusedIndex: z$1.number().default(-1),
+	overflowOpen: z$1.boolean().default(false)
 });
-const actionBarEventsSchema = z$2.object({
-	action: z$2.object({
-		group: z$2.string(),
-		action: z$2.string()
+const actionBarEventsSchema = z$1.object({
+	action: z$1.object({
+		group: z$1.string(),
+		action: z$1.string()
 	}),
-	groupChange: z$2.string(),
-	focus: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+	groupChange: z$1.string(),
+	focus: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const actionBarSpec = defineSpec({
 	props: actionBarPropsSchema,
@@ -3960,40 +3978,40 @@ const ActionBarComponent = composeComponent({
           <slot name=${group}></slot>
         </div>
       `)}
-      ${!props.groups.length ? html`<slot></slot>` : nothing$1}
+      ${!props.groups.length ? html`<slot></slot>` : nothing}
     </div>
   `
 });
 // src/components/separator.ts
-const separatorPropsSchema = z$2.object({
-	orientation: z$2.enum(["horizontal", "vertical"]).default("horizontal"),
-	variant: z$2.enum([
+const separatorPropsSchema = z$1.object({
+	orientation: z$1.enum(["horizontal", "vertical"]).default("horizontal"),
+	variant: z$1.enum([
 		"solid",
 		"dashed",
 		"dotted",
 		"gradient",
 		"spaced"
 	]).default("solid"),
-	thickness: z$2.enum([
+	thickness: z$1.enum([
 		"hairline",
 		"thin",
 		"medium",
 		"thick"
 	]).default("thin"),
-	length: z$2.enum([
+	length: z$1.enum([
 		"full",
 		"content",
 		"half",
 		"quarter"
 	]).default("full"),
-	decorative: z$2.boolean().default(true),
-	ariaLabel: z$2.string().optional(),
-	ariaOrientation: z$2.enum(["horizontal", "vertical"]).optional()
+	decorative: z$1.boolean().default(true),
+	ariaLabel: z$1.string().optional(),
+	ariaOrientation: z$1.enum(["horizontal", "vertical"]).optional()
 });
-const separatorStateSchema = z$2.object({ focused: z$2.boolean().default(false) });
-const separatorEventsSchema = z$2.object({
-	focus: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+const separatorStateSchema = z$1.object({ focused: z$1.boolean().default(false) });
+const separatorEventsSchema = z$1.object({
+	focus: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const separatorSpec = defineSpec({
 	props: separatorPropsSchema,
@@ -4071,31 +4089,34 @@ const SeparatorComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const separatorProps = props;
+		return html`
     <hr
       class=${theme.classes({
-		variant: "separator",
-		orientation: props.orientation,
-		subVariant: props.variant,
-		thickness: props.thickness,
-		length: props.length
-	})}
-      role=${props.decorative ? "none" : "separator"}
-      aria-label=${props.decorative ? void 0 : props.ariaLabel ?? t("separator.divider")}
-      aria-orientation=${props.decorative ? void 0 : props.ariaOrientation ?? props.orientation}
-      aria-valuenow=${props.decorative ? void 0 : 0}
-      aria-valuemin=${props.decorative ? void 0 : 0}
-      aria-valuemax=${props.decorative ? void 0 : 100}
+			variant: "separator",
+			orientation: separatorProps.orientation,
+			subVariant: separatorProps.variant,
+			thickness: separatorProps.thickness,
+			length: separatorProps.length
+		})}
+      role=${separatorProps.decorative ? "none" : "separator"}
+      aria-label=${separatorProps.decorative ? void 0 : separatorProps.ariaLabel ?? t("separator.divider")}
+      aria-orientation=${separatorProps.decorative ? void 0 : separatorProps.ariaOrientation ?? separatorProps.orientation}
+      aria-valuenow=${separatorProps.decorative ? void 0 : 0}
+      aria-valuemin=${separatorProps.decorative ? void 0 : 0}
+      aria-valuemax=${separatorProps.decorative ? void 0 : 100}
       @focus=${() => emit("focus", true)}
       @blur=${() => emit("focus", false)}
       @keydown=${(e) => emit("keyDown", e)}
     />
-  `
+  `;
+	}
 });
 // src/components/glyph.ts
-const glyphPropsSchema = z$2.object({
-	name: z$2.string(),
-	size: z$2.enum([
+const glyphPropsSchema = z$1.object({
+	name: z$1.string(),
+	size: z$1.enum([
 		"xs",
 		"sm",
 		"md",
@@ -4103,13 +4124,13 @@ const glyphPropsSchema = z$2.object({
 		"xl",
 		"2xl"
 	]).default("md"),
-	variant: z$2.enum([
+	variant: z$1.enum([
 		"default",
 		"filled",
 		"outlined",
 		"duotone"
 	]).default("default"),
-	weight: z$2.enum([
+	weight: z$1.enum([
 		"thin",
 		"light",
 		"regular",
@@ -4117,15 +4138,15 @@ const glyphPropsSchema = z$2.object({
 		"semibold",
 		"bold"
 	]).default("regular"),
-	animated: z$2.boolean().default(false),
-	animation: z$2.enum([
+	animated: z$1.boolean().default(false),
+	animation: z$1.enum([
 		"spin",
 		"pulse",
 		"bounce",
 		"shake",
 		"flip"
 	]).optional(),
-	color: z$2.enum([
+	color: z$1.enum([
 		"inherit",
 		"primary",
 		"secondary",
@@ -4134,22 +4155,22 @@ const glyphPropsSchema = z$2.object({
 		"destructive",
 		"muted"
 	]).default("inherit"),
-	flip: z$2.enum([
+	flip: z$1.enum([
 		"none",
 		"horizontal",
 		"vertical",
 		"both"
 	]).default("none"),
-	rotate: z$2.number().default(0),
-	ariaLabel: z$2.string().optional(),
-	ariaHidden: z$2.boolean().default(false)
+	rotate: z$1.number().default(0),
+	ariaLabel: z$1.string().optional(),
+	ariaHidden: z$1.boolean().default(false)
 });
-const glyphStateSchema = z$2.object({ animating: z$2.boolean().default(false) });
-const glyphEventsSchema = z$2.object({
-	animationEnd: z$2.string(),
-	click: z$2.instanceof(MouseEvent),
-	focus: z$2.boolean(),
-	hover: z$2.boolean()
+const glyphStateSchema = z$1.object({ animating: z$1.boolean().default(false) });
+const glyphEventsSchema = z$1.object({
+	animationEnd: z$1.string(),
+	click: z$1.instanceof(MouseEvent),
+	focus: z$1.boolean(),
+	hover: z$1.boolean()
 });
 const glyphSpec = defineSpec({
 	props: glyphPropsSchema,
@@ -4274,27 +4295,29 @@ const GlyphComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
-		const size = sizeMap[props.size];
-		const iconPath = iconMap$1[props.name] ?? `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="currentColor">${props.name}</text>`;
+		const glyphProps = props;
+		const glyphState = state;
+		const size = sizeMap[glyphProps.size];
+		const iconPath = iconMap$1[glyphProps.name] ?? `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="currentColor">${glyphProps.name}</text>`;
 		theme.classes({
 			variant: "glyph",
-			color: props.color
+			color: glyphProps.color
 		});
-		props.animation && theme.classes({
+		glyphProps.animation && theme.classes({
 			variant: "glyph-animation",
-			animation: props.animation
+			animation: glyphProps.animation
 		});
 		return html`
       <svg
         class=${theme.classes({
 			variant: "glyph",
-			size: props.size,
-			variant: props.variant,
-			weight: props.weight,
-			animated: state.animating,
-			animation: props.animation,
-			flip: props.flip,
-			rotate: props.rotate
+			glyphVariant: glyphProps.variant,
+			size: glyphProps.size,
+			weight: glyphProps.weight,
+			animated: glyphState.animating,
+			animation: glyphProps.animation,
+			flip: glyphProps.flip,
+			rotate: glyphProps.rotate
 		})}
         width=${size}
         height=${size}
@@ -4304,10 +4327,10 @@ const GlyphComponent = composeComponent({
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
-        role=${props.ariaHidden ? "presentation" : "img"}
-        aria-label=${props.ariaHidden ? void 0 : props.ariaLabel ?? props.name}
-        aria-hidden=${props.ariaHidden}
-        style=${props.transform ? `transform: ${props.transform};` : ""}
+        role=${glyphProps.ariaHidden ? "presentation" : "img"}
+        aria-label=${glyphProps.ariaHidden ? void 0 : glyphProps.ariaLabel ?? glyphProps.name}
+        aria-hidden=${glyphProps.ariaHidden}
+        style=${glyphProps.transform ? `transform: ${glyphProps.transform};` : ""}
         @click=${(e) => emit("click", e)}
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
@@ -4315,63 +4338,63 @@ const GlyphComponent = composeComponent({
         @mouseleave=${() => emit("hover", false)}
         @animationend=${(e) => emit("animationEnd", e.animationName)}
       >
-        ${props.animated || props.animation ? html`<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite" />` : nothing$1}
+        ${glyphProps.animated || glyphProps.animation ? html`<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite" />` : nothing}
         ${iconPath}
       </svg>
     `;
 	}
 });
 // src/components/alert.ts
-const alertPropsSchema = z$2.object({
-	variant: z$2.enum([
+const alertPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"info",
 		"success",
 		"warning",
 		"destructive",
 		"neutral"
 	]).default("info"),
-	severity: z$2.enum([
+	severity: z$1.enum([
 		"low",
 		"medium",
 		"high",
 		"critical"
 	]).default("medium"),
-	title: z$2.string().optional(),
-	description: z$2.string().optional(),
-	dismissible: z$2.boolean().default(false),
-	action: z$2.object({
-		label: z$2.string(),
-		variant: z$2.enum([
+	title: z$1.string().optional(),
+	description: z$1.string().optional(),
+	dismissible: z$1.boolean().default(false),
+	action: z$1.object({
+		label: z$1.string(),
+		variant: z$1.enum([
 			"primary",
 			"secondary",
 			"ghost"
 		]).default("primary")
 	}).optional(),
-	icon: z$2.boolean().default(true),
-	iconName: z$2.string().optional(),
-	role: z$2.enum([
+	icon: z$1.boolean().default(true),
+	iconName: z$1.string().optional(),
+	role: z$1.enum([
 		"alert",
 		"status",
 		"log",
 		"marquee"
 	]).default("alert"),
-	ariaLive: z$2.enum([
+	ariaLive: z$1.enum([
 		"polite",
 		"assertive",
 		"off"
 	]).default("polite"),
-	ariaLabel: z$2.string().optional(),
-	autoDismiss: z$2.number().positive().optional()
+	ariaLabel: z$1.string().optional(),
+	autoDismiss: z$1.number().positive().optional()
 });
-const alertStateSchema = z$2.object({
-	visible: z$2.boolean().default(true),
-	dismissed: z$2.boolean().default(false)
+const alertStateSchema = z$1.object({
+	visible: z$1.boolean().default(true),
+	dismissed: z$1.boolean().default(false)
 });
-const alertEventsSchema = z$2.object({
-	dismiss: z$2.void(),
-	action: z$2.void(),
-	focus: z$2.boolean(),
-	hover: z$2.boolean()
+const alertEventsSchema = z$1.object({
+	dismiss: z$1.void(),
+	action: z$1.void(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean()
 });
 const alertSpec = defineSpec({
 	props: alertPropsSchema,
@@ -4466,47 +4489,48 @@ const AlertComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
-		if (!state.isVisible) return nothing$1;
-		const icon = props.iconName ? iconMap[props.iconName] : iconMap[props.variant];
+		const alertProps = props;
+		if (!state.isVisible) return nothing;
+		const icon = alertProps.iconName ? iconMap[alertProps.iconName] : iconMap[alertProps.variant];
 		return html`
       <div
         class=${theme.classes({
 			variant: "alert",
-			subVariant: props.variant,
-			severity: props.severity,
-			dismissible: props.dismissible
+			subVariant: alertProps.variant,
+			severity: alertProps.severity,
+			dismissible: alertProps.dismissible
 		})}
-        role=${props.role}
-        aria-live=${props.ariaLive}
-        aria-label=${props.ariaLabel ?? ""}
+        role=${alertProps.role}
+        aria-live=${alertProps.ariaLive}
+        aria-label=${alertProps.ariaLabel ?? ""}
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
         @mouseenter=${() => emit("hover", true)}
         @mouseleave=${() => emit("hover", false)}
       >
-        ${props.icon ? html`
+        ${alertProps.icon ? html`
           <div class=${theme.classes({
 			variant: "alert-icon",
-			color: props.variant
+			color: alertProps.variant
 		})}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${icon}</svg>
           </div>
-        ` : nothing$1}
+        ` : nothing}
         <div class=${theme.classes({ variant: "alert-content" })}>
-          ${props.title ? html`<div class=${theme.classes({ variant: "alert-title" })}>${props.title}</div>` : nothing$1}
-          ${props.description ? html`<div class=${theme.classes({ variant: "alert-description" })}>${props.description}</div>` : nothing$1}
+          ${alertProps.title ? html`<div class=${theme.classes({ variant: "alert-title" })}>${alertProps.title}</div>` : nothing}
+          ${alertProps.description ? html`<div class=${theme.classes({ variant: "alert-description" })}>${alertProps.description}</div>` : nothing}
           <slot></slot>
         </div>
-        ${props.action ? html`
+        ${alertProps.action ? html`
           <sg-action
-            variant=${props.action.variant}
+            variant=${alertProps.action.variant}
             size="sm"
             @click=${() => emit("action")}
           >
-            ${props.action.label}
+            ${alertProps.action.label}
           </sg-action>
-        ` : nothing$1}
-        ${props.dismissible ? html`
+        ` : nothing}
+        ${alertProps.dismissible ? html`
           <button
             class=${theme.classes({ variant: "alert-dismiss" })}
             @click=${() => emit("dismiss")}
@@ -4514,14 +4538,14 @@ const AlertComponent = composeComponent({
           >
             <sg-glyph name="x" size="sm" aria-hidden="true"></sg-glyph>
           </button>
-        ` : nothing$1}
+        ` : nothing}
       </div>
     `;
 	}
 });
 // src/components/placeholder.ts
-const placeholderPropsSchema = z$2.object({
-	variant: z$2.enum([
+const placeholderPropsSchema = z$1.object({
+	variant: z$1.enum([
 		"text",
 		"card",
 		"table",
@@ -4531,37 +4555,37 @@ const placeholderPropsSchema = z$2.object({
 		"image",
 		"custom"
 	]).default("text"),
-	lines: z$2.number().int().positive().default(3),
-	lineHeight: z$2.enum([
+	lines: z$1.number().int().positive().default(3),
+	lineHeight: z$1.enum([
 		"sm",
 		"md",
 		"lg"
 	]).default("md"),
-	showAnimation: z$2.boolean().default(true),
-	animation: z$2.enum([
+	showAnimation: z$1.boolean().default(true),
+	animation: z$1.enum([
 		"pulse",
 		"wave",
 		"shimmer",
 		"none"
 	]).default("pulse"),
-	title: z$2.string().optional(),
-	description: z$2.string().optional(),
-	action: z$2.object({
-		label: z$2.string(),
-		variant: z$2.enum([
+	title: z$1.string().optional(),
+	description: z$1.string().optional(),
+	action: z$1.object({
+		label: z$1.string(),
+		variant: z$1.enum([
 			"primary",
 			"secondary",
 			"ghost"
 		]).default("primary")
 	}).optional(),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional()
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional()
 });
-const placeholderStateSchema = z$2.object({ animating: z$2.boolean().default(true) });
-const placeholderEventsSchema = z$2.object({
-	action: z$2.void(),
-	focus: z$2.boolean(),
-	hover: z$2.boolean()
+const placeholderStateSchema = z$1.object({ animating: z$1.boolean().default(true) });
+const placeholderEventsSchema = z$1.object({
+	action: z$1.void(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean()
 });
 const placeholderSpec = defineSpec({
 	props: placeholderPropsSchema,
@@ -4648,23 +4672,25 @@ const PlaceholderComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
+		const placeholderProps = props;
+		const placeholderState = state;
 		theme.classes({
 			variant: "placeholder",
-			subVariant: props.variant
+			subVariant: placeholderProps.variant
 		});
-		const animationClass = state.isAnimating ? theme.classes({
+		const animationClass = placeholderState.isAnimating ? theme.classes({
 			variant: "placeholder-animation",
-			animation: props.animation
+			animation: placeholderProps.animation
 		}) : "";
 		const renderLines = () => {
 			const lines = [];
-			for (let i = 0; i < props.lines; i++) {
-				const width = i === props.lines - 1 ? "60%" : "100%";
+			for (let i = 0; i < placeholderProps.lines; i++) {
+				const width = i === placeholderProps.lines - 1 ? "60%" : "100%";
 				lines.push(html`
           <div
             class=${theme.classes({
 					variant: "placeholder-line",
-					lineHeight: props.lineHeight,
+					lineHeight: placeholderProps.lineHeight,
 					animation: animationClass
 				})}
             style="width: ${width};"
@@ -4674,7 +4700,7 @@ const PlaceholderComponent = composeComponent({
 			return lines;
 		};
 		const renderVariant = () => {
-			switch (props.variant) {
+			switch (placeholderProps.variant) {
 				case "card": return html`
             <div class=${theme.classes({ variant: "placeholder-card" })}>
               <div class=${theme.classes({
@@ -4682,10 +4708,10 @@ const PlaceholderComponent = composeComponent({
 					animation: animationClass
 				})}></div>
               <div class=${theme.classes({ variant: "placeholder-body" })}>
-                ${props.title ? html`<div class=${theme.classes({
+                ${placeholderProps.title ? html`<div class=${theme.classes({
 					variant: "placeholder-title",
 					animation: animationClass
-				})}></div>` : nothing$1}
+				})}></div>` : nothing}
                 ${renderLines()}
               </div>
             </div>
@@ -4716,7 +4742,7 @@ const PlaceholderComponent = composeComponent({
           `;
 				case "list": return html`
             <div class=${theme.classes({ variant: "placeholder-list" })}>
-              ${Array.from({ length: props.lines }, () => html`
+              ${Array.from({ length: placeholderProps.lines }, () => html`
                 <div class=${theme.classes({
 					variant: "placeholder-item",
 					animation: animationClass
@@ -4761,85 +4787,85 @@ const PlaceholderComponent = composeComponent({
       <div
         class=${theme.classes({
 			variant: "placeholder-wrapper",
-			subVariant: props.variant
+			subVariant: placeholderProps.variant
 		})}
         role="status"
-        aria-label=${props.ariaLabel ?? t("placeholder.loading")}
-        aria-describedby=${props.ariaDescribedBy ?? ""}
+        aria-label=${placeholderProps.ariaLabel ?? t("placeholder.loading")}
+        aria-describedby=${placeholderProps.ariaDescribedBy ?? ""}
         aria-busy="true"
         @focus=${() => emit("focus", true)}
         @blur=${() => emit("focus", false)}
         @mouseenter=${() => emit("hover", true)}
         @mouseleave=${() => emit("hover", false)}
       >
-        ${props.title ? html`<div class=${theme.classes({
+        ${placeholderProps.title ? html`<div class=${theme.classes({
 			variant: "placeholder-title",
 			animation: animationClass
-		})}>${props.title}</div>` : nothing$1}
-        ${props.description ? html`<div class=${theme.classes({ variant: "placeholder-description" })}>${props.description}</div>` : nothing$1}
+		})}>${placeholderProps.title}</div>` : nothing}
+        ${placeholderProps.description ? html`<div class=${theme.classes({ variant: "placeholder-description" })}>${placeholderProps.description}</div>` : nothing}
         ${renderVariant()}
-        ${props.action ? html`
+        ${placeholderProps.action ? html`
           <sg-action
-            variant=${props.action.variant}
+            variant=${placeholderProps.action.variant}
             size="sm"
             @click=${() => emit("action")}
           >
-            ${props.action.label}
+            ${placeholderProps.action.label}
           </sg-action>
-        ` : nothing$1}
+        ` : nothing}
       </div>
     `;
 	}
 });
 // src/components/lens.ts
-const lensPropsSchema = z$2.object({
-	data: z$2.unknown().default([]),
-	schema: z$2.any().optional(),
-	view: z$2.enum([
+const lensPropsSchema = z$1.object({
+	data: z$1.unknown().default([]),
+	schema: z$1.any().optional(),
+	view: z$1.enum([
 		"grid",
 		"list",
 		"table",
 		"cards",
 		"masonry"
 	]).default("grid"),
-	paginated: z$2.boolean().default(false),
-	pageSize: z$2.number().int().positive().default(20),
-	sortable: z$2.boolean().default(true),
-	filterable: z$2.boolean().default(true),
-	selectable: z$2.boolean().default(false),
-	multiSelect: z$2.boolean().default(false),
-	groupBy: z$2.string().optional(),
-	layout: z$2.object({
-		columns: z$2.number().int().positive().default(4),
-		gap: z$2.string().default("md"),
-		responsive: z$2.boolean().default(true)
+	paginated: z$1.boolean().default(false),
+	pageSize: z$1.number().int().positive().default(20),
+	sortable: z$1.boolean().default(true),
+	filterable: z$1.boolean().default(true),
+	selectable: z$1.boolean().default(false),
+	multiSelect: z$1.boolean().default(false),
+	groupBy: z$1.string().optional(),
+	layout: z$1.object({
+		columns: z$1.number().int().positive().default(4),
+		gap: z$1.string().default("md"),
+		responsive: z$1.boolean().default(true)
 	}).optional(),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional()
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional()
 });
-const lensStateSchema = z$2.object({
-	filteredData: z$2.unknown().default([]),
-	sortedData: z$2.unknown().default([]),
-	paginatedData: z$2.unknown().default([]),
-	currentPage: z$2.number().int().positive().default(1),
-	sortKey: z$2.string().optional(),
-	sortDirection: z$2.enum(["asc", "desc"]).default("asc"),
-	filters: z$2.record(z$2.unknown()).default({}),
-	selectedItems: z$2.array(z$2.unknown()).default([]),
-	focusedIndex: z$2.number().int().default(-1)
+const lensStateSchema = z$1.object({
+	filteredData: z$1.unknown().default([]),
+	sortedData: z$1.unknown().default([]),
+	paginatedData: z$1.unknown().default([]),
+	currentPage: z$1.number().int().positive().default(1),
+	sortKey: z$1.string().optional(),
+	sortDirection: z$1.enum(["asc", "desc"]).default("asc"),
+	filters: z$1.record(z$1.unknown()).default({}),
+	selectedItems: z$1.array(z$1.unknown()).default([]),
+	focusedIndex: z$1.number().int().default(-1)
 });
-const lensEventsSchema = z$2.object({
-	dataChange: z$2.unknown(),
-	pageChange: z$2.number(),
-	sortChange: z$2.object({
-		key: z$2.string(),
-		direction: z$2.enum(["asc", "desc"])
+const lensEventsSchema = z$1.object({
+	dataChange: z$1.unknown(),
+	pageChange: z$1.number(),
+	sortChange: z$1.object({
+		key: z$1.string(),
+		direction: z$1.enum(["asc", "desc"])
 	}),
-	filterChange: z$2.record(z$2.unknown()),
-	selectionChange: z$2.array(z$2.unknown()),
-	itemClick: z$2.unknown(),
-	focus: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+	filterChange: z$1.record(z$1.unknown()),
+	selectionChange: z$1.array(z$1.unknown()),
+	itemClick: z$1.unknown(),
+	focus: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const lensSpec = defineSpec({
 	props: lensPropsSchema,
@@ -4938,20 +4964,23 @@ const LensComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const lensProps = props;
+		const lensState = state;
+		return html`
     <div
       class=${theme.classes({
-		variant: "lens",
-		view: props.view
-	})}
-      role=${props.view === "table" ? "grid" : "list"}
-      aria-label=${props.ariaLabel ?? t("lens.dataView")}
-      aria-describedby=${props.ariaDescribedBy ?? ""}
+			variant: "lens",
+			view: lensProps.view
+		})}
+      role=${lensProps.view === "table" ? "grid" : "list"}
+      aria-label=${lensProps.ariaLabel ?? t("lens.dataView")}
+      aria-describedby=${lensProps.ariaDescribedBy ?? ""}
       @focus=${() => emit("focus", true)}
       @blur=${() => emit("focus", false)}
       @keydown=${(e) => emit("keyDown", e)}
     >
-      ${props.filterable ? html`
+      ${lensProps.filterable ? html`
         <div class=${theme.classes({ variant: "lens-toolbar" })}>
           <slot name="filters"></slot>
           <sg-field
@@ -4960,20 +4989,20 @@ const LensComponent = composeComponent({
             @input=${(e) => emit("filterChange", { search: e.target.value })}
           ></sg-field>
         </div>
-      ` : nothing$1}
+      ` : nothing}
 
       <div class=${theme.classes({
-		variant: "lens-content",
-		view: props.view
-	})}>
-        ${state.isEmpty ? html`
+			variant: "lens-content",
+			view: lensProps.view
+		})}>
+        ${lensState.isEmpty ? html`
           <sg-placeholder
-            variant=${props.view === "table" ? "table" : props.view === "grid" ? "cards" : "list"}
+            variant=${lensProps.view === "table" ? "table" : lensProps.view === "grid" ? "cards" : "list"}
             title=${t("lens.noDataTitle")}
             description=${t("lens.noDataDescription")}
           ></sg-placeholder>
         ` : html`
-          ${props.view === "table" ? html`
+          ${lensProps.view === "table" ? html`
             <table class=${theme.classes({ variant: "lens-table" })} role="grid">
               <thead>
                 <tr>
@@ -4981,12 +5010,12 @@ const LensComponent = composeComponent({
                 </tr>
               </thead>
               <tbody>
-                ${state.paginatedData.map((item, index) => html`
+                ${lensState.paginatedData.map((item, index) => html`
                   <tr
                     class=${theme.classes({
-		variant: "lens-row",
-		selected: state.selectedItems.includes(item)
-	})}
+			variant: "lens-row",
+			selected: lensState.selectedItems.includes(item)
+		})}
                     @click=${() => emit("itemClick", item)}
                   >
                     <slot name="row" data=${JSON.stringify(item)}></slot>
@@ -4996,15 +5025,15 @@ const LensComponent = composeComponent({
             </table>
           ` : html`
             <div class=${theme.classes({
-		variant: "lens-grid",
-		columns: props.layout?.columns ?? 4
-	})}>
-              ${state.paginatedData.map((item) => html`
+			variant: "lens-grid",
+			columns: lensProps.layout?.columns ?? 4
+		})}>
+              ${lensState.paginatedData.map((item) => html`
                 <div
                   class=${theme.classes({
-		variant: "lens-card",
-		selected: state.selectedItems.includes(item)
-	})}
+			variant: "lens-card",
+			selected: lensState.selectedItems.includes(item)
+		})}
                   @click=${() => emit("itemClick", item)}
                 >
                   <slot name="card" data=${JSON.stringify(item)}></slot>
@@ -5015,123 +5044,124 @@ const LensComponent = composeComponent({
         `}
       </div>
 
-      ${state.showPagination ? html`
+      ${lensState.showPagination ? html`
         <div class=${theme.classes({ variant: "lens-pagination" })}>
           <sg-action
             variant="ghost"
             size="sm"
             icon="chevron-left"
-            ?disabled=${!state.hasPrevPage}
-            @click=${() => emit("pageChange", state.currentPage - 1)}
+            ?disabled=${!lensState.hasPrevPage}
+            @click=${() => emit("pageChange", lensState.currentPage - 1)}
           ></sg-action>
           <span class=${theme.classes({ variant: "lens-page-info" })}>
             ${t("lens.page", {
-		current: state.currentPage,
-		total: state.totalPages
-	})}
+			current: lensState.currentPage,
+			total: lensState.totalPages
+		})}
           </span>
           <sg-action
             variant="ghost"
             size="sm"
             icon="chevron-right"
-            ?disabled=${!state.hasNextPage}
-            @click=${() => emit("pageChange", state.currentPage + 1)}
+            ?disabled=${!lensState.hasNextPage}
+            @click=${() => emit("pageChange", lensState.currentPage + 1)}
           ></sg-action>
         </div>
-      ` : nothing$1}
+      ` : nothing}
     </div>
-  `
+  `;
+	}
 });
 // src/components/graph.ts
-const graphPropsSchema = z$2.object({
-	nodes: z$2.array(z$2.object({
-		id: z$2.string(),
-		label: z$2.string().optional(),
-		x: z$2.number().optional(),
-		y: z$2.number().optional(),
-		z: z$2.number().optional(),
-		size: z$2.number().positive().optional(),
-		color: z$2.string().optional(),
-		shape: z$2.enum([
+const graphPropsSchema = z$1.object({
+	nodes: z$1.array(z$1.object({
+		id: z$1.string(),
+		label: z$1.string().optional(),
+		x: z$1.number().optional(),
+		y: z$1.number().optional(),
+		z: z$1.number().optional(),
+		size: z$1.number().positive().optional(),
+		color: z$1.string().optional(),
+		shape: z$1.enum([
 			"circle",
 			"rect",
 			"ellipse",
 			"diamond",
 			"triangle"
 		]).optional(),
-		data: z$2.record(z$2.unknown()).optional()
+		data: z$1.record(z$1.unknown()).optional()
 	})).default([]),
-	edges: z$2.array(z$2.object({
-		source: z$2.string(),
-		target: z$2.string(),
-		label: z$2.string().optional(),
-		weight: z$2.number().optional(),
-		directed: z$2.boolean().default(false),
-		color: z$2.string().optional(),
-		style: z$2.enum([
+	edges: z$1.array(z$1.object({
+		source: z$1.string(),
+		target: z$1.string(),
+		label: z$1.string().optional(),
+		weight: z$1.number().optional(),
+		directed: z$1.boolean().default(false),
+		color: z$1.string().optional(),
+		style: z$1.enum([
 			"solid",
 			"dashed",
 			"dotted"
 		]).default("solid"),
-		data: z$2.record(z$2.unknown()).optional()
+		data: z$1.record(z$1.unknown()).optional()
 	})).default([]),
-	backend: z$2.enum([
+	backend: z$1.enum([
 		"cytoscape",
 		"spacegraphjs",
 		"three",
 		"canvas",
 		"webgl"
 	]).default("spacegraphjs"),
-	projection: z$2.enum([
+	projection: z$1.enum([
 		"2d",
 		"3d",
 		"fractal"
 	]).default("2d"),
-	layout: z$2.enum([
+	layout: z$1.enum([
 		"force",
 		"hierarchical",
 		"circular",
 		"grid",
 		"preset"
 	]).default("force"),
-	physics: z$2.boolean().default(false),
-	lod: z$2.boolean().default(true),
-	zoomable: z$2.boolean().default(true),
-	panable: z$2.boolean().default(true),
-	selectable: z$2.boolean().default(true),
-	multiSelect: z$2.boolean().default(false),
-	ariaLabel: z$2.string().optional(),
-	ariaDescribedBy: z$2.string().optional()
+	physics: z$1.boolean().default(false),
+	lod: z$1.boolean().default(true),
+	zoomable: z$1.boolean().default(true),
+	panable: z$1.boolean().default(true),
+	selectable: z$1.boolean().default(true),
+	multiSelect: z$1.boolean().default(false),
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional()
 });
-const graphStateSchema = z$2.object({
-	viewport: z$2.object({
-		x: z$2.number().default(0),
-		y: z$2.number().default(0),
-		scale: z$2.number().positive().default(1)
+const graphStateSchema = z$1.object({
+	viewport: z$1.object({
+		x: z$1.number().default(0),
+		y: z$1.number().default(0),
+		scale: z$1.number().positive().default(1)
 	}),
-	selectedNodes: z$2.array(z$2.string()).default([]),
-	selectedEdges: z$2.array(z$2.string()).default([]),
-	hoveredNode: z$2.string().optional(),
-	hoveredEdge: z$2.string().optional(),
-	layoutRunning: z$2.boolean().default(false)
+	selectedNodes: z$1.array(z$1.string()).default([]),
+	selectedEdges: z$1.array(z$1.string()).default([]),
+	hoveredNode: z$1.string().optional(),
+	hoveredEdge: z$1.string().optional(),
+	layoutRunning: z$1.boolean().default(false)
 });
-const graphEventsSchema = z$2.object({
-	nodeClick: z$2.string(),
-	edgeClick: z$2.string(),
-	nodeHover: z$2.string().nullable(),
-	edgeHover: z$2.string().nullable(),
-	selectionChange: z$2.object({
-		nodes: z$2.array(z$2.string()),
-		edges: z$2.array(z$2.string())
+const graphEventsSchema = z$1.object({
+	nodeClick: z$1.string(),
+	edgeClick: z$1.string(),
+	nodeHover: z$1.string().nullable(),
+	edgeHover: z$1.string().nullable(),
+	selectionChange: z$1.object({
+		nodes: z$1.array(z$1.string()),
+		edges: z$1.array(z$1.string())
 	}),
-	viewportChange: z$2.object({
-		x: z$2.number(),
-		y: z$2.number(),
-		scale: z$2.number()
+	viewportChange: z$1.object({
+		x: z$1.number(),
+		y: z$1.number(),
+		scale: z$1.number()
 	}),
-	layoutComplete: z$2.void(),
-	focus: z$2.boolean(),
-	keyDown: z$2.instanceof(KeyboardEvent)
+	layoutComplete: z$1.void(),
+	focus: z$1.boolean(),
+	keyDown: z$1.instanceof(KeyboardEvent)
 });
 const graphSpec = defineSpec({
 	props: graphPropsSchema,
@@ -5220,18 +5250,21 @@ const GraphComponent = composeComponent({
 			screenReaderSupport: true
 		}
 	},
-	render: ({ props, state, emit, theme, t, ai }) => html`
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const graphProps = props;
+		const graphState = state;
+		return html`
     <div
       class=${theme.classes({
-		variant: "graph",
-		projection: props.projection,
-		backend: props.backend
-	})}
+			variant: "graph",
+			projection: graphProps.projection,
+			backend: graphProps.backend
+		})}
       role="graphics-document"
-      aria-label=${props.ariaLabel ?? t("graph.network")}
-      aria-describedby=${props.ariaDescribedBy ?? ""}
+      aria-label=${graphProps.ariaLabel ?? t("graph.network")}
+      aria-describedby=${graphProps.ariaDescribedBy ?? ""}
       aria-roledescription="interactive graph"
-      aria-busy=${state.layoutRunning}
+      aria-busy=${graphState.layoutRunning}
       @focus=${() => emit("focus", true)}
       @blur=${() => emit("focus", false)}
       @keydown=${(e) => emit("keyDown", e)}
@@ -5243,9 +5276,9 @@ const GraphComponent = composeComponent({
             size="sm"
             icon="zoom-in"
             @click=${() => emit("viewportChange", {
-		...state.viewport,
-		scale: state.viewport.scale * 1.2
-	})}
+			...graphState.viewport,
+			scale: graphState.viewport.scale * 1.2
+		})}
             aria-label=${t("graph.zoomIn")}
           ></sg-action>
           <sg-action
@@ -5253,9 +5286,9 @@ const GraphComponent = composeComponent({
             size="sm"
             icon="zoom-out"
             @click=${() => emit("viewportChange", {
-		...state.viewport,
-		scale: state.viewport.scale / 1.2
-	})}
+			...graphState.viewport,
+			scale: graphState.viewport.scale / 1.2
+		})}
             aria-label=${t("graph.zoomOut")}
           ></sg-action>
           <sg-action
@@ -5267,35 +5300,382 @@ const GraphComponent = composeComponent({
           ></sg-action>
         </div>
         <div class=${theme.classes({ variant: "graph-info" })}>
-          <span>${props.nodes.length} nodes, ${props.edges.length} edges</span>
+          <span>${graphProps.nodes.length} nodes, ${graphProps.edges.length} edges</span>
         </div>
       </div>
       <div
         class=${theme.classes({ variant: "graph-canvas" })}
         ref=${(el) => {
-		if (el) emit("canvasReady", el);
-	}}
+			if (el) emit("canvasReady", el);
+		}}
       ></div>
-      ${state.hoveredNode ? html`
+      ${graphState.hoveredNode ? html`
         <div class=${theme.classes({
-		variant: "graph-tooltip",
-		target: "node"
-	})}>
+			variant: "graph-tooltip",
+			target: "node"
+		})}>
           <sg-glyph name="circle" size="sm"></sg-glyph>
-          <span>${state.hoveredNode}</span>
+          <span>${graphState.hoveredNode}</span>
         </div>
-      ` : nothing$1}
-      ${state.hoveredEdge ? html`
+      ` : nothing}
+      ${graphState.hoveredEdge ? html`
         <div class=${theme.classes({
-		variant: "graph-tooltip",
-		target: "edge"
-	})}>
+			variant: "graph-tooltip",
+			target: "edge"
+		})}>
           <sg-glyph name="arrow-right" size="sm"></sg-glyph>
-          <span>${state.hoveredEdge}</span>
+          <span>${graphState.hoveredEdge}</span>
         </div>
-      ` : nothing$1}
+      ` : nothing}
     </div>
-  `
+  `;
+	}
+});
+// src/components/text.ts
+const textPropsSchema = z$1.object({
+	as: z$1.enum([
+		"p",
+		"span",
+		"div",
+		"h1",
+		"h2",
+		"h3",
+		"h4",
+		"h5",
+		"h6",
+		"label",
+		"strong",
+		"em",
+		"small"
+	]).default("p"),
+	variant: z$1.enum([
+		"body",
+		"caption",
+		"heading",
+		"code",
+		"muted",
+		"lead"
+	]).default("body"),
+	size: z$1.enum([
+		"xs",
+		"sm",
+		"md",
+		"lg",
+		"xl",
+		"2xl",
+		"3xl",
+		"4xl"
+	]).default("md"),
+	weight: z$1.enum([
+		"normal",
+		"medium",
+		"semibold",
+		"bold"
+	]).default("normal"),
+	align: z$1.enum([
+		"start",
+		"center",
+		"end",
+		"justify"
+	]).default("start"),
+	truncate: z$1.boolean().default(false),
+	clamp: z$1.number().int().positive().optional(),
+	content: z$1.string().default(""),
+	ariaLabel: z$1.string().optional(),
+	ariaLive: z$1.enum([
+		"polite",
+		"assertive",
+		"off"
+	]).optional(),
+	ariaHidden: z$1.boolean().default(false)
+});
+const textStateSchema = z$1.object({
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false)
+});
+const textEventsSchema = z$1.object({
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	click: z$1.instanceof(MouseEvent)
+});
+const textSpec = defineSpec({
+	props: textPropsSchema,
+	state: textStateSchema,
+	events: textEventsSchema,
+	derived: {
+		isEmpty: (props) => !props.content,
+		hasClamp: (props) => typeof props.clamp === "number",
+		headingLevel: (props) => /^h[1-6]$/.test(props.as) ? parseInt(props.as.slice(1), 10) : 0
+	}
+});
+const TextComponent = composeComponent({
+	name: "text",
+	version: "1.0.0",
+	spec: textSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: {
+			variant: "body",
+			size: "md",
+			weight: "normal"
+		},
+		layouting: { align: "start" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display static or dynamic textual content with semantic styling",
+		variants: [
+			"body",
+			"caption",
+			"heading",
+			"code",
+			"muted",
+			"lead"
+		],
+		patterns: [
+			"Use semantic heading levels for document structure",
+			"Use caption for helper text and annotations",
+			"Use code variant for inline code",
+			"Use clamp to limit visible lines",
+			"Prefer semantic elements (p, h1-h6) over generic divs"
+		],
+		antiPatterns: [
+			"Do not use heading levels to control font size alone",
+			"Do not use truncated text without accessible label or title",
+			"Do not nest multiple heading levels",
+			"Do not use text for interactive actions (use action)"
+		],
+		related: [
+			"heading",
+			"paragraph",
+			"label",
+			"code",
+			"pre"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"heading",
+				"paragraph",
+				"code",
+				"text"
+			],
+			ariaAttributes: [
+				"label",
+				"hidden",
+				"live",
+				"level"
+			],
+			keyboardSupport: false,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const textProps = props;
+		const classes = [theme.classes({
+			variant: "text",
+			subVariant: textProps.variant,
+			size: textProps.size,
+			weight: textProps.weight,
+			align: textProps.align
+		}), textProps.truncate ? theme.classes({ variant: "text-truncate" }) : ""].filter(Boolean).join(" ");
+		const ariaLabel = textProps.ariaHidden ? void 0 : textProps.ariaLabel ?? void 0;
+		const ariaLive = textProps.ariaHidden ? void 0 : textProps.ariaLive;
+		const ariaHidden = textProps.ariaHidden || void 0;
+		const style = textProps.clamp ? `--text-clamp: ${textProps.clamp}; display: -webkit-box; -webkit-line-clamp: ${textProps.clamp}; -webkit-box-orient: vertical; overflow: hidden;` : void 0;
+		switch (textProps.as) {
+			case "span": return html`<span class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit("click", void 0)} @mouseenter=${() => emit("hover", true)} @mouseleave=${() => emit("hover", false)}>${textProps.content}</span>`;
+			case "div": return html`<div class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit("click", void 0)} @mouseenter=${() => emit("hover", true)} @mouseleave=${() => emit("hover", false)}>${textProps.content}</div>`;
+			case "h1": return html`<h1 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h1>`;
+			case "h2": return html`<h2 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h2>`;
+			case "h3": return html`<h3 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h3>`;
+			case "h4": return html`<h4 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h4>`;
+			case "h5": return html`<h5 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h5>`;
+			case "h6": return html`<h6 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h6>`;
+			case "label": return html`<label class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</label>`;
+			case "strong": return html`<strong class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</strong>`;
+			case "em": return html`<em class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</em>`;
+			case "small": return html`<small class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</small>`;
+			default: return html`<p class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</p>`;
+		}
+	}
+});
+// src/components/token.ts
+const tokenPropsSchema = z$1.object({
+	category: z$1.enum([
+		"color",
+		"spacing",
+		"typography",
+		"radius",
+		"shadow",
+		"z-index",
+		"transition",
+		"mixed"
+	]).default("color"),
+	name: z$1.string().default(""),
+	value: z$1.string().default(""),
+	prefix: z$1.string().default("--sg"),
+	format: z$1.enum([
+		"css-var",
+		"json",
+		"scss",
+		"tailwind",
+		"raw"
+	]).default("css-var"),
+	variant: z$1.enum([
+		"inline",
+		"block",
+		"chip",
+		"list"
+	]).default("inline"),
+	copyable: z$1.boolean().default(false),
+	showValue: z$1.boolean().default(true),
+	ariaLabel: z$1.string().optional()
+});
+const tokenStateSchema = z$1.object({
+	copied: z$1.boolean().default(false),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false)
+});
+const tokenEventsSchema = z$1.object({
+	copy: z$1.string(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	click: z$1.instanceof(MouseEvent)
+});
+const tokenSpec = defineSpec({
+	props: tokenPropsSchema,
+	state: tokenStateSchema,
+	events: tokenEventsSchema,
+	derived: {
+		cssName: (props) => `${props.prefix}-${props.name}`.replace(/--+/g, "--"),
+		isEmpty: (props) => !props.name && !props.value,
+		displayValue: (props) => props.format === "css-var" && props.value ? `var(${`${props.prefix}-${props.name}`.replace(/--+/g, "--")})` : props.value
+	}
+});
+function formatToken(props) {
+	const cssName = `${props.prefix}-${props.name}`.replace(/--+/g, "--");
+	switch (props.format) {
+		case "json": return JSON.stringify({ [cssName]: props.value });
+		case "scss": return `$${props.name.replace(/-/g, "_")}: ${props.value};`;
+		case "tailwind": return `theme('${props.category}.${props.name}')`;
+		case "raw": return props.value;
+		default: return props.value ? `var(${cssName})` : cssName;
+	}
+}
+const TokenComponent = composeComponent({
+	name: "token",
+	version: "1.0.0",
+	spec: tokenSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "token" },
+		layouting: { inline: true },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display a design token name and value for documentation and inspection",
+		variants: [
+			"inline",
+			"block",
+			"chip",
+			"list"
+		],
+		patterns: [
+			"Use css-var format for live design system values",
+			"Use json/scss/tailwind formats for copy-paste snippets",
+			"Make copyable for developer ergonomics",
+			"Group by category for token galleries"
+		],
+		antiPatterns: [
+			"Do not edit tokens inline in production docs",
+			"Do not render raw token values without names",
+			"Do not use for user-facing content"
+		],
+		related: [
+			"swatch",
+			"token-list",
+			"theme-inspector",
+			"code"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: ["figure", "code"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const tokenProps = props;
+		const tokenState = state;
+		const formatted = formatToken(tokenProps);
+		const copyLabel = tokenState.copied ? t("token.copied") : t("token.copy");
+		return html`
+      <span
+        class=${theme.classes({
+			variant: "token",
+			subVariant: tokenProps.variant,
+			category: tokenProps.category,
+			copied: tokenState.copied
+		})}
+        role="figure"
+        aria-label=${tokenProps.ariaLabel ?? t("token.label", { name: tokenProps.name })}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+        @click=${() => emit("click", void 0)}
+      >
+        ${tokenProps.name ? html`<span class=${theme.classes({ variant: "token-name" })}>${tokenProps.name}</span>` : nothing}
+        ${tokenProps.showValue && tokenProps.value ? html`<span class=${theme.classes({ variant: "token-value" })}>${tokenProps.value}</span>` : nothing}
+        ${tokenProps.copyable ? html`
+          <button
+            class=${theme.classes({ variant: "token-copy" })}
+            type="button"
+            aria-label=${copyLabel}
+            @click=${() => emit("copy", formatted)}
+          >${copyLabel}</button>
+        ` : html`<code class=${theme.classes({ variant: "token-code" })}>${formatted}</code>`}
+      </span>
+    `;
+	}
 });
 // src/presets/agent-dashboard.ts
 const agentDashboardPreset = {
@@ -6030,4 +6410,4 @@ function createComponentSpecFromPrompt(prompt) {
 		}
 	};
 }
-export { AIEnablingCapability, AccessibilizingCapability, ActionBarComponent, ActionComponent, AlertComponent, AnalyzingCapability, AnimatingCapability, ChipComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, ErroringCapability, ExportingCapability, FieldComponent, GlyphComponent, GraphComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LensComponent, LoaderComponent, PerformingCapability, PersistingCapability, PlaceholderComponent, PluginManager, PopoverComponent, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, SeparatorComponent, SurfaceComponent, ThemingCapability, actionBarEventsSchema, actionBarPropsSchema, actionBarSpec, actionBarStateSchema, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, alertEventsSchema, alertPropsSchema, alertSpec, alertStateSchema, auditViewerPreset, batch, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, derived, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, glyphEventsSchema, glyphPropsSchema, glyphSpec, glyphStateSchema, graphEventsSchema, graphPropsSchema, graphSpec, graphStateSchema, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, lensEventsSchema, lensPropsSchema, lensSpec, lensStateSchema, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, nothing$1 as nothing, placeholderEventsSchema, placeholderPropsSchema, placeholderSpec, placeholderStateSchema, popoverEventsSchema, popoverPropsSchema, popoverSpec, popoverStateSchema, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, separatorEventsSchema, separatorPropsSchema, separatorSpec, separatorStateSchema, state, surfaceEventsSchema, surfacePropsSchema, surfaceSpec, surfaceStateSchema, trainingMonitorPreset, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z$1 as z };
+export { AIEnablingCapability, AccessibilizingCapability, ActionBarComponent, ActionComponent, AlertComponent, AnalyzingCapability, AnimatingCapability, ChipComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, ErroringCapability, ExportingCapability, FieldComponent, GlyphComponent, GraphComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LensComponent, LoaderComponent, PerformingCapability, PersistingCapability, PlaceholderComponent, PluginManager, PopoverComponent, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, SeparatorComponent, SurfaceComponent, TextComponent, ThemingCapability, TokenComponent, actionBarEventsSchema, actionBarPropsSchema, actionBarSpec, actionBarStateSchema, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, alertEventsSchema, alertPropsSchema, alertSpec, alertStateSchema, auditViewerPreset, batch, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, defineSpec, derived, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, glyphEventsSchema, glyphPropsSchema, glyphSpec, glyphStateSchema, graphEventsSchema, graphPropsSchema, graphSpec, graphStateSchema, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, lensEventsSchema, lensPropsSchema, lensSpec, lensStateSchema, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, nothing, placeholderEventsSchema, placeholderPropsSchema, placeholderSpec, placeholderStateSchema, popoverEventsSchema, popoverPropsSchema, popoverSpec, popoverStateSchema, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, separatorEventsSchema, separatorPropsSchema, separatorSpec, separatorStateSchema, state, surfaceEventsSchema, surfacePropsSchema, surfaceSpec, surfaceStateSchema, textEventsSchema, textPropsSchema, textSpec, textStateSchema, tokenEventsSchema, tokenPropsSchema, tokenSpec, tokenStateSchema, trainingMonitorPreset, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z };
