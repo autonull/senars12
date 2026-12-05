@@ -19,8 +19,15 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+interface PanelArgs {
+  heading: string;
+  docked: 'left' | 'right' | 'top' | 'bottom';
+  closable: boolean;
+  noPad: boolean;
+}
+
 export const Default: Story = {
-  render: (args) => html`
+  render: (args: PanelArgs) => html`
     <s-panel heading=${args.heading} docked=${args.docked} ?closable=${args.closable} ?noPad=${args.noPad}>
       <div style="padding: 16px;">Panel content goes here</div>
     </s-panel>

@@ -51,8 +51,8 @@ export type ViewportSetter = (vp: { x: number; y: number; zoom: number }) => voi
  */
 export function createViewportSync(
   getRenderer: () => {
-    pan?: (p: { x: number; y: number }) => void;
-    zoom?: (z: number) => void;
+    pan?: (p?: { x: number; y: number }) => { x: number; y: number } | void;
+    zoom?: (z?: number) => number | void;
     setCamera?: (pos: [number, number, number], target: [number, number, number]) => void;
   } | null,
   mounted: { current: boolean },

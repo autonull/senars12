@@ -28,7 +28,7 @@ const utilSubpaths = [
   // Explicit mappings from tsconfig
   { alias: '@senars/util/assert', path: 'assert.ts' },
   { alias: '@senars/util/bag', path: '../bag/index.ts' },
-  { alias: '@senars/util/collections', path: 'collections.ts' },
+  { alias: '@senars/util/collections', path: 'collections/index.ts' },
   { alias: '@senars/util/config', path: '../config/index.ts' },
   { alias: '@senars/util/diagnostics', path: 'diagnostics.ts' },
   { alias: '@senars/util/errors', path: '../errors/index.ts' },
@@ -52,7 +52,7 @@ const utilSubpaths = [
   { alias: '@senars/util/truth-schema', path: 'truth-schema.ts' },
   { alias: '@senars/util/truth-algebra', path: 'truth-algebra.ts' },
   { alias: '@senars/util/similarity', path: 'similarity.ts' },
-  { alias: '@senars/util/collections', path: 'collections.ts' },
+  { alias: '@senars/util/collections', path: 'collections/index.ts' },
   { alias: '@senars/util/bandit', path: 'bandit.ts' },
   { alias: '@senars/util/bounded-map', path: 'bounded-map.ts' },
   { alias: '@senars/util/capability-risk', path: 'capability-risk.ts' },

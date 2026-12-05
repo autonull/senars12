@@ -312,6 +312,8 @@ export {
   CycleRewindMsg,
   type CognitiveMetricsData,
   type TelemetryMetrics,
+  type TruthValue,
+  type ConsumedBudget,
   NodeHistoryMsg,
   NodeHistoryRequestMsg,
   LensDefinedMsg,
@@ -378,6 +380,7 @@ export { builtinLensSpecs } from './protocol/lens-schema';
 export type { LensSpec, ModulationSpec, BuiltinLens } from './protocol/lens-schema';
 export type { Agent } from './agent/Agent';
 export type { CognitiveEvent } from './schemas/cognitive-events';
+export type { TruthValue, ConsumedBudget } from './generated';
 
 // Rules (verifier truth table for UI vocabulary)
 export {

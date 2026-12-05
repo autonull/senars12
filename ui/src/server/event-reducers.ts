@@ -11,7 +11,8 @@ import type { CognitiveEvent, GraphNodeData } from '@senars/core';
 import { isNarsese } from '@senars/core';
 import type { CognitiveEventOf } from '@senars/core/schemas';
 import { TASK_PUNCTUATION } from '@senars/core/schemas';
-import { parseTermToEdges, termParser } from '@senars/nar';
+import type { TermEdge } from '@senars/terms';
+import { parseTermToEdges, termParser } from '@senars/terms';
 import { asBeliefTruth } from '@senars/util';
 import type { GraphEdge, UnifiedGraphProjection } from './UnifiedGraphProjection';
 
@@ -64,7 +65,7 @@ const reducers = {
     if (isNarsese(conclusion)) {
       try {
         edges.push(
-          ...parseTermToEdges(termParser.parse(conclusion)).map((edge) => ({
+          ...parseTermToEdges(termParser.parse(conclusion)).map((edge: TermEdge) => ({
             source: edge.source,
             target: edge.target,
             type: edge.type,

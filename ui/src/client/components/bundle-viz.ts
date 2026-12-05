@@ -147,7 +147,7 @@ export class BundleViz extends BaseComponent {
         this.error
           ? html`
         <div class="error-banner">
-          <span>⚠ ${this.error}</span>
+          <span>Warning: ${this.error}</span>
           <button @click=${this.refresh} class="primary">Retry</button>
         </div>
       `

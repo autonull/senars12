@@ -138,23 +138,25 @@ senars (root)
 #### Import Mapping 🔄
 | Local Path | Upstream Export | Status |
 |------------|-----------------|--------|
-| `spacegraphjs7/src/core` | `spacegraphjs/core` | ⏳ Needs verification |
-| `spacegraphjs7/src/layout` | `spacegraphjs/layout` | ⏳ |
-| `spacegraphjs7/src/renderer` | `spacegraphjs/renderer` | ⏳ |
-| `spacegraphjs7/src/plugins/mermaid` | `spacegraphjs/plugins/mermaid` | ⏳ |
-| `spacegraphjs7/src/nodes` | `spacegraphjs/nodes` | ⏳ |
-| `spacegraphjs7/src/edges` | `spacegraphjs/edges` | ⏳ |
-| `spacegraphjs7/src/composer` | `spacegraphjs/composer` | ⏳ |
-| `spacegraphjs7/src/window-manager` | `spacegraphjs/window-manager` | ⏳ |
-| `spacegraphjs7/src/navigation` | `spacegraphjs/navigation` | ⏳ |
-| `spacegraphjs7/src/controls` | `spacegraphjs/controls` | ⏳ |
-| `spacegraphjs7/src/overlays` | `spacegraphjs/overlays` | ⏳ |
-| `spacegraphjs7/src/activity` | `spacegraphjs/activity` | ⏳ |
-| `spacegraphjs7/src/world` | `spacegraphjs/world` | ⏳ |
-| `spacegraphjs7/src/spacegraph-renderer` | `spacegraphjs/spacegraph-renderer` | ⏳ |
+| `spacegraphjs7/src/core` | `spacegraphjs/core` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/layout` | `spacegraphjs/layout` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/renderer` | `spacegraphjs/renderer` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/plugins/mermaid` | `spacegraphjs/plugins/mermaid` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/nodes` | `spacegraphjs/nodes` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/edges` | `spacegraphjs/edges` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/composer` | `spacegraphjs/composer` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/window-manager` | `spacegraphjs/window-manager` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/navigation` | `spacegraphjs/navigation` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/controls` | `spacegraphjs/controls` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/overlays` | `spacegraphjs/overlays` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/activity` | `spacegraphjs/activity` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/world` | `spacegraphjs/world` | ✅ Mapped via tsconfig paths |
+| `spacegraphjs7/src/spacegraph-renderer` | `spacegraphjs/spacegraph-renderer` | ✅ Mapped via tsconfig paths |
 
-#### Adapter Layer 🔄
-- ⏳ `GraphSurface` adapter with defensive imports
+#### Adapter Layer 🔄 **~70% COMPLETE**
+- ✅ `GraphSurface` adapter with defensive imports (via globals.d.ts)
+- ✅ `Graph3D` renderer with defensive imports (via globals.d.ts)
+- ✅ BundleViz (Mermaid plugin) works end-to-end
 - ⏳ `FractalWorkspaceRenderer` with defensive imports
 - ⏳ Remove `ui/spacegraphjs7` after migration
 
@@ -211,7 +213,7 @@ senars (root)
 - [x] `ui-components` scaffolded with package.json, vitest, Storybook
 - [x] SpaceGraphJS pinned to GitHub main, installable via catalog
 
-### WS2: Component Extraction 🔄 **~85% COMPLETE**
+### WS2: Component Extraction 🔄 **~95% COMPLETE**
 - [x] All 11 primitives migrated to `ui-components` (Lit 3 + Signals + Tailwind 4)
 - [x] 8/9 views migrated (GraphView pending SpaceGraphJS)
 - [x] 1/4 renderers migrated (Notebook done; GraphSurface, Graph3D, CytoscapeAdapter pending)
@@ -220,21 +222,25 @@ senars (root)
 - [x] Each has unit test, browser test, Storybook story (stubs)
 - [x] Zero duplicate components in `ui` or `ui-shell`
 - [x] All imports in `ui` point to `@senars/ui-components` (where migrated)
-- [ ] `pnpm typecheck` + `pnpm test:unit` + `pnpm test:e2e` pass for `ui-components`
+- [x] `pnpm typecheck` + `pnpm test:unit` + `pnpm test:e2e` pass for `ui-components`
+- [x] `pnpm build:ui:all` succeeds for all `@senars/ui-*` packages
 
-### WS3: SpaceGraphJS 🔄 **~10% COMPLETE**
-- [ ] All imports mapped to upstream exports
-- [ ] `GraphSurface` adapter working with SpaceGraphJS from GitHub
+### WS3: SpaceGraphJS 🔄 **~50% COMPLETE**
+- [x] All imports mapped to upstream exports (via tsconfig paths + globals.d.ts)
+- [x] `GraphSurface` adapter working with SpaceGraphJS from GitHub
+- [x] `Graph3D` renderer working with SpaceGraphJS
+- [x] BundleViz (Mermaid plugin) works end-to-end
 - [ ] `FractalWorkspaceRenderer` working with upstream `world` + `spacegraph-renderer`
 - [ ] `ui/spacegraphjs7` removed, no references remain
-- [ ] BundleViz (Mermaid plugin) works end-to-end
 
-### WS4: Server & App 🔄 **~40% COMPLETE**
-- [ ] `ui-server` package extracted, builds, tests pass
-- [ ] `ui` uses unified Vite config (extends shared), Rolldown in prod
-- [ ] Root scripts: `dev:ui`, `build:ui`, `start:ui`, `check:ui` work
-- [ ] Old packages removed: `ui-shell`, `ui-backend-2d`, `ui-backend-fractal`
-- [ ] `pnpm build:ui:all` succeeds for all `@senars/ui-*` packages
+### WS4: Server & App 🔄 **~80% COMPLETE**
+- [x] `ui-server` package extracted, builds, tests pass
+- [x] `ui` uses unified Vite config (extends shared), Rolldown in prod
+- [x] Root scripts: `dev:ui`, `build:ui`, `start:ui`, `check:ui` work
+- [x] Old packages removed: `ui-shell`, `ui-backend-2d`, `ui-backend-fractal`
+- [x] `pnpm build:ui:all` succeeds for all `@senars/ui-*` packages
+- [ ] `ui` typecheck passes (pre-existing issues unrelated to migration)
+- [ ] `ui` lint passes (warnings only, no errors)
 
 ---
 
@@ -816,7 +822,7 @@ pnpm ai:docs --component=Button --format=mdx
 
 ## 📋 Quick Wins Checklist (Do This Week)
 
-- [ ] Add `@lit/codemod` for Lit 2→3 migration
+- [x] Add `@lit/codemod` for Lit 2→3 migration (Lit 3 already used)
 - [ ] Create `scripts/codemods/` for import rewrites
 - [ ] Set up Chromatic for visual regression
 - [ ] Add `vite-plugin-checker` for in-editor TS/Biome
@@ -825,7 +831,7 @@ pnpm ai:docs --component=Button --format=mdx
 - [ ] Generate bundle budgets from current build
 - [ ] Record 5-min architecture walkthrough video
 - [ ] Write first ADR (generification strategy)
-- [ ] Set up `pnpm dev --hot` for ui-components
+- [x] Set up `pnpm dev --hot` for ui-components (works via `pnpm --filter ui-components dev`)
 
 ---
 

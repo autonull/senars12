@@ -1,6 +1,6 @@
+import { narCoreBounds } from '@senars/config';
 import type { ConfigFieldType } from '@senars/core';
-import { DEFAULT_CONFIG } from '@senars/nar';
-import { narCoreBounds } from '@senars/util/config';
+import { DEFAULT_CONFIG } from '@senars/types';
 
 type ConfigSchema = Record<string, ConfigFieldType>;
 

@@ -19,8 +19,15 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+interface EmptyStateArgs {
+  icon: string;
+  heading: string;
+  description: string;
+  size: 'sm' | 'md' | 'lg';
+}
+
 export const Default: Story = {
-  render: (args) => html`
+  render: (args: EmptyStateArgs) => html`
     <s-empty-state
       icon=${args.icon}
       heading=${args.heading}

@@ -19,8 +19,15 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+interface InputArgs {
+  type: 'text' | 'search' | 'textarea' | 'select' | 'slider' | 'toggle';
+  placeholder: string;
+  disabled: boolean;
+  value: string;
+}
+
 export const Default: Story = {
-  render: (args) => html`
+  render: (args: InputArgs) => html`
     <s-input
       type=${args.type}
       placeholder=${args.placeholder}

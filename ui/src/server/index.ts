@@ -14,7 +14,8 @@ import type {
 import { IncomingFromClient as IncomingFromClientSchema } from '@senars/core';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { handleMetricsRequest } from '@senars/metrics';
-import { DEFAULT_CONFIG, termParser } from '@senars/nar';
+import { termParser } from '@senars/terms';
+import { DEFAULT_CONFIG } from '@senars/types';
 import { asBeliefTruth, envBool, envPositive, makeId, splitLines } from '@senars/util';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';

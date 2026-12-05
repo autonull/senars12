@@ -31,10 +31,10 @@ export type FieldCategory = 'telemetry' | 'cognitive' | 'node' | 'truth' | 'budg
 
 export type ThemeColor = keyof typeof theme.colors;
 
-type TelemetryField = keyof TelemetryMetrics;
-type CognitiveField = Exclude<keyof CognitiveMetricsData, 'goalUrgencyDistribution'>;
-type TruthField = keyof TruthValue;
-type ConsumedField = keyof ConsumedBudget;
+type TelemetryField = Extract<keyof TelemetryMetrics, string>;
+type CognitiveField = Exclude<Extract<keyof CognitiveMetricsData, string>, 'goalUrgencyDistribution'>;
+type TruthField = Extract<keyof TruthValue, string>;
+type ConsumedField = Extract<keyof ConsumedBudget, string>;
 type BudgetScalarField =
   | 'maxCycles'
   | 'maxDepth'
@@ -211,26 +211,23 @@ export const FIELD_CATALOG = defineCatalog({
     precision: 2,
     description: 'How relevant the term is to active goals',
   },
-} as const satisfies Record<
-  FieldId,
-  {
-    label: string;
-    kind: FieldKind;
-    short?: string;
-    unit?: string;
-    range?: readonly [number, number];
-    precision?: number;
-    description?: string;
-    color?: ThemeColor;
-  }
->);
+} as const);
 
 export const FIELD_IDS = FIELD_CATALOG.ids;
 
-export type FieldEntry = (typeof FIELD_CATALOG.definition)[FieldId];
+export type FieldEntry = {
+  label: string;
+  kind: FieldKind;
+  short?: string;
+  unit?: string;
+  range?: readonly [number, number];
+  precision?: number;
+  description?: string;
+  color?: ThemeColor;
+};
 
-export function fieldMeta<K extends FieldId>(id: K): (typeof FIELD_CATALOG.definition)[K] {
-  return FIELD_CATALOG.get(id)!;
+export function fieldMeta(id: string): FieldEntry {
+  return (FIELD_CATALOG as any).get(id)! as FieldEntry;
 }
 
 export const fieldCategory = (id: FieldId): FieldCategory =>

@@ -1,5 +1,41 @@
 // Test setup: provide canvas-like shims for jsdom and stub missing DOM APIs
 // Avoid requiring native 'canvas' so CI doesn't need system libs; try to use it when available.
+
+// Polyfill TransformStream for jsdom (needed by eventsource-parser and ai SDK)
+if (typeof (globalThis as any).TransformStream === 'undefined') {
+  (globalThis as any).TransformStream = class TransformStream {
+    readable: ReadableStream;
+    writable: WritableStream;
+    constructor() {
+      this.readable = new ReadableStream();
+      this.writable = new WritableStream();
+    }
+  } as any;
+}
+
+// Polyfill setInterval.unref for jsdom (needed by prometheus client)
+// In jsdom, setInterval returns a number, so we wrap it to add unref
+const originalSetInterval = (globalThis as any).setInterval;
+(globalThis as any).setInterval = function (callback: any, delay?: number, ...args: any[]) {
+  const timer = originalSetInterval(callback, delay, ...args);
+  // In jsdom, timer is a number. Return an object that has unref method
+  // but also can be used with clearInterval
+  return {
+    id: timer,
+    unref() { return this; },
+    ref() { return this; },
+  };
+};
+
+// Override clearInterval to handle our wrapped timer
+const originalClearInterval = (globalThis as any).clearInterval;
+(globalThis as any).clearInterval = function (timer: any) {
+  if (timer && typeof timer.id === 'number') {
+    originalClearInterval(timer.id);
+  } else if (typeof timer === 'number') {
+    originalClearInterval(timer);
+  }
+};
 let createCanvas: any = null;
 let CanvasImage: any = null;
 let hasNodeCanvas = false;

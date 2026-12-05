@@ -4,7 +4,7 @@
 import type { CognitiveEvent, GraphNodeData, IncomingFromServer } from '@senars/core';
 import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
-import { termParser } from '@senars/nar';
+import { termParser } from '@senars/terms';
 import { makeId, splitLines } from '@senars/util';
 import { WebSocket } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';

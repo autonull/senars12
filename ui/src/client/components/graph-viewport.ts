@@ -21,6 +21,7 @@ import {
   $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
+  $viewport,
   $workspaceGraph,
   // UI.17 attention runtime
   attendFocus,

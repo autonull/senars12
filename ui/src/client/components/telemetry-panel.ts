@@ -1,4 +1,4 @@
-import { css, html } from 'lit';
+import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import {
@@ -175,7 +175,6 @@ export class TelemetryPanel extends BaseComponent {
   }
 
   override render() {
-    const tooltip = this.hoverValue;
     const cognitive = $cognitiveMetrics.get();
 
     return html`
@@ -239,23 +238,25 @@ export class TelemetryPanel extends BaseComponent {
         @mouseleave=${this.handleChartLeave}>
         <s-view class="chart-view" budget="full" .spec=${this.spec}></s-view>
 
-        ${
-          tooltip
-            ? html`
-          <div class="hover-tooltip" style="left:${tooltip.x}px;top:110px">
-            ${fieldMeta(tooltip.id).label}: ${formatField(tooltip.id, tooltip.value)}
-          </div>
-        `
-            : ''
-        }
+        ${this.renderTooltip()}
 
-        ${
-          cognitive
-            ? html`
-          <cognitive-metrics></cognitive-metrics>
-        `
-            : ''
-        }
+        ${cognitive ? html`<cognitive-metrics></cognitive-metrics>` : ''}
+      </div>
+    `;
+  }
+
+  private renderTooltip(): TemplateResult | '' {
+    const tip = this.hoverValue;
+    if (tip === null) return '';
+    const x = tip.x;
+    const id = tip.id as FieldId;
+    const value = tip.value;
+    const entry = fieldMeta(id) as { label: string };
+    const label = entry.label;
+    const formatted = formatField(id, value);
+    return html`
+      <div class="hover-tooltip" style="left:${x}px;top:110px">
+        ${label}: ${formatted}
       </div>
     `;
   }

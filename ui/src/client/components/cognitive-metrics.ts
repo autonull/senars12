@@ -16,7 +16,9 @@ export const metricsTable = (metrics: CognitiveMetricsData | null): TableDataset
   const urgency = metrics.goalUrgencyDistribution;
   const column = (id: string, label: string) => ({ id, label });
   const columns = [
-    ...COGNITIVE_FIELDS.map((id) => column(fieldKey(id), fieldMeta(id).label)),
+    ...COGNITIVE_FIELDS.map((id) =>
+      column(fieldKey(id), (fieldMeta(id) as { label: string }).label)
+    ),
     ...Object.keys(urgency ?? {}).map((key) => column(`urgency.${key}`, `Urgency ${key}`)),
   ];
   const row: Record<string, unknown> = Object.fromEntries(

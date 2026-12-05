@@ -22,8 +22,15 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
+interface ButtonArgs {
+  variant: 'primary' | 'secondary' | 'ghost' | 'danger' | 'icon';
+  size: 'sm' | 'md' | 'lg';
+  disabled: boolean;
+  loading: boolean;
+}
+
 export const Primary: Story = {
-  render: (args) =>
+  render: (args: ButtonArgs) =>
     html`<s-button variant="primary" ?disabled=${args.disabled} ?loading=${args.loading}>Primary</s-button>`,
   args: { disabled: false, loading: false },
 };
