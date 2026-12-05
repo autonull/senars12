@@ -1465,6 +1465,526 @@ export type LoaderProps = z$1.infer<typeof loaderPropsSchema>;
 export type LoaderState = z$1.infer<typeof loaderStateSchema>;
 export type LoaderEvents = z$1.infer<typeof loaderEventsSchema>;
 export declare const LoaderComponent: Component<Spec>;
+export declare const popoverPropsSchema: z$1.ZodObject<{
+  open: z$1.ZodDefault<z$1.ZodBoolean>;
+  trigger: z$1.ZodDefault<z$1.ZodEnum<{
+    click: "click";
+    focus: "focus";
+    hover: "hover";
+    manual: "manual";
+  }>>;
+  placement: z$1.ZodDefault<z$1.ZodEnum<{
+    bottom: "bottom";
+    "bottom-end": "bottom-end";
+    "bottom-start": "bottom-start";
+    left: "left";
+    "left-end": "left-end";
+    "left-start": "left-start";
+    right: "right";
+    "right-end": "right-end";
+    "right-start": "right-start";
+    top: "top";
+    "top-end": "top-end";
+    "top-start": "top-start";
+  }>>;
+  offset: z$1.ZodDefault<z$1.ZodNumber>;
+  flip: z$1.ZodDefault<z$1.ZodBoolean>;
+  shift: z$1.ZodDefault<z$1.ZodBoolean>;
+  arrow: z$1.ZodDefault<z$1.ZodBoolean>;
+  arrowSize: z$1.ZodDefault<z$1.ZodNumber>;
+  closeOnClickOutside: z$1.ZodDefault<z$1.ZodBoolean>;
+  closeOnEscape: z$1.ZodDefault<z$1.ZodBoolean>;
+  modal: z$1.ZodDefault<z$1.ZodBoolean>;
+  disabled: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const popoverStateSchema: z$1.ZodObject<{
+  open: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const popoverEventsSchema: z$1.ZodObject<{
+  openChange: z$1.ZodBoolean;
+  close: z$1.ZodVoid;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const popoverSpec: Spec;
+export type PopoverProps = z$1.infer<typeof popoverPropsSchema>;
+export type PopoverState = z$1.infer<typeof popoverStateSchema>;
+export type PopoverEvents = z$1.infer<typeof popoverEventsSchema>;
+export declare const PopoverComponent: Component<Spec>;
+export declare const surfacePropsSchema: z$1.ZodObject<{
+  kind: z$1.ZodDefault<z$1.ZodEnum<{
+    card: "card";
+    drawer: "drawer";
+    footer: "footer";
+    header: "header";
+    modal: "modal";
+    overlay: "overlay";
+    panel: "panel";
+    sidebar: "sidebar";
+  }>>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    default: "default";
+    elevated: "elevated";
+    filled: "filled";
+    ghost: "ghost";
+    outlined: "outlined";
+  }>>;
+  padding: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    none: "none";
+    sm: "sm";
+    xl: "xl";
+    xs: "xs";
+  }>>;
+  collapsible: z$1.ZodDefault<z$1.ZodBoolean>;
+  collapsed: z$1.ZodDefault<z$1.ZodBoolean>;
+  docked: z$1.ZodOptional<z$1.ZodEnum<{
+    bottom: "bottom";
+    left: "left";
+    right: "right";
+    top: "top";
+  }>>;
+  resizable: z$1.ZodDefault<z$1.ZodBoolean>;
+  scrollable: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+  role: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const surfaceStateSchema: z$1.ZodObject<{
+  collapsed: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+  size: z$1.ZodOptional<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const surfaceEventsSchema: z$1.ZodObject<{
+  collapseChange: z$1.ZodBoolean;
+  resize: z$1.ZodNumber;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const surfaceSpec: Spec;
+export type SurfaceProps = z$1.infer<typeof surfacePropsSchema>;
+export type SurfaceState = z$1.infer<typeof surfaceStateSchema>;
+export type SurfaceEvents = z$1.infer<typeof surfaceEventsSchema>;
+export declare const SurfaceComponent: Component<Spec>;
+export declare const actionBarPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    breadcrumb: "breadcrumb";
+    header: "header";
+    pagination: "pagination";
+    tabs: "tabs";
+    toolbar: "toolbar";
+  }>>;
+  groups: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  orientation: z$1.ZodDefault<z$1.ZodEnum<{
+    horizontal: "horizontal";
+    vertical: "vertical";
+  }>>;
+  overflow: z$1.ZodDefault<z$1.ZodEnum<{
+    hidden: "hidden";
+    menu: "menu";
+    scroll: "scroll";
+  }>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaOrientation: z$1.ZodOptional<z$1.ZodEnum<{
+    horizontal: "horizontal";
+    vertical: "vertical";
+  }>>;
+}, z$1.core.$strip>;
+export declare const actionBarStateSchema: z$1.ZodObject<{
+  focusedIndex: z$1.ZodDefault<z$1.ZodNumber>;
+  overflowOpen: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const actionBarEventsSchema: z$1.ZodObject<{
+  action: z$1.ZodObject<{
+    group: z$1.ZodString;
+    action: z$1.ZodString;
+  }, z$1.core.$strip>;
+  groupChange: z$1.ZodString;
+  focus: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const actionBarSpec: Spec;
+export type ActionBarProps = z$1.infer<typeof actionBarPropsSchema>;
+export type ActionBarState = z$1.infer<typeof actionBarStateSchema>;
+export type ActionBarEvents = z$1.infer<typeof actionBarEventsSchema>;
+export declare const ActionBarComponent: Component<Spec>;
+export declare const separatorPropsSchema: z$1.ZodObject<{
+  orientation: z$1.ZodDefault<z$1.ZodEnum<{
+    horizontal: "horizontal";
+    vertical: "vertical";
+  }>>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    dashed: "dashed";
+    dotted: "dotted";
+    gradient: "gradient";
+    solid: "solid";
+    spaced: "spaced";
+  }>>;
+  thickness: z$1.ZodDefault<z$1.ZodEnum<{
+    hairline: "hairline";
+    medium: "medium";
+    thick: "thick";
+    thin: "thin";
+  }>>;
+  length: z$1.ZodDefault<z$1.ZodEnum<{
+    content: "content";
+    full: "full";
+    half: "half";
+    quarter: "quarter";
+  }>>;
+  decorative: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaOrientation: z$1.ZodOptional<z$1.ZodEnum<{
+    horizontal: "horizontal";
+    vertical: "vertical";
+  }>>;
+}, z$1.core.$strip>;
+export declare const separatorStateSchema: z$1.ZodObject<{
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const separatorEventsSchema: z$1.ZodObject<{
+  focus: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const separatorSpec: Spec;
+export type SeparatorProps = z$1.infer<typeof separatorPropsSchema>;
+export type SeparatorState = z$1.infer<typeof separatorStateSchema>;
+export type SeparatorEvents = z$1.infer<typeof separatorEventsSchema>;
+export declare const SeparatorComponent: Component<Spec>;
+export declare const glyphPropsSchema: z$1.ZodObject<{
+  name: z$1.ZodString;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    "2xl": "2xl";
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xl: "xl";
+    xs: "xs";
+  }>>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    default: "default";
+    duotone: "duotone";
+    filled: "filled";
+    outlined: "outlined";
+  }>>;
+  weight: z$1.ZodDefault<z$1.ZodEnum<{
+    bold: "bold";
+    light: "light";
+    medium: "medium";
+    regular: "regular";
+    semibold: "semibold";
+    thin: "thin";
+  }>>;
+  animated: z$1.ZodDefault<z$1.ZodBoolean>;
+  animation: z$1.ZodOptional<z$1.ZodEnum<{
+    bounce: "bounce";
+    flip: "flip";
+    pulse: "pulse";
+    shake: "shake";
+    spin: "spin";
+  }>>;
+  color: z$1.ZodDefault<z$1.ZodEnum<{
+    destructive: "destructive";
+    inherit: "inherit";
+    muted: "muted";
+    primary: "primary";
+    secondary: "secondary";
+    success: "success";
+    warning: "warning";
+  }>>;
+  flip: z$1.ZodDefault<z$1.ZodEnum<{
+    both: "both";
+    horizontal: "horizontal";
+    none: "none";
+    vertical: "vertical";
+  }>>;
+  rotate: z$1.ZodDefault<z$1.ZodNumber>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaHidden: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const glyphStateSchema: z$1.ZodObject<{
+  animating: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const glyphEventsSchema: z$1.ZodObject<{
+  animationEnd: z$1.ZodString;
+  click: z$1.ZodInstanceOf<MouseEvent>;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+}, z$1.core.$strip>;
+export declare const glyphSpec: Spec;
+export type GlyphProps = z$1.infer<typeof glyphPropsSchema>;
+export type GlyphState = z$1.infer<typeof glyphStateSchema>;
+export type GlyphEvents = z$1.infer<typeof glyphEventsSchema>;
+export declare const GlyphComponent: Component<Spec>;
+export declare const alertPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    destructive: "destructive";
+    info: "info";
+    neutral: "neutral";
+    success: "success";
+    warning: "warning";
+  }>>;
+  severity: z$1.ZodDefault<z$1.ZodEnum<{
+    critical: "critical";
+    high: "high";
+    low: "low";
+    medium: "medium";
+  }>>;
+  title: z$1.ZodOptional<z$1.ZodString>;
+  description: z$1.ZodOptional<z$1.ZodString>;
+  dismissible: z$1.ZodDefault<z$1.ZodBoolean>;
+  action: z$1.ZodOptional<z$1.ZodObject<{
+    label: z$1.ZodString;
+    variant: z$1.ZodDefault<z$1.ZodEnum<{
+      ghost: "ghost";
+      primary: "primary";
+      secondary: "secondary";
+    }>>;
+  }, z$1.core.$strip>>;
+  icon: z$1.ZodDefault<z$1.ZodBoolean>;
+  iconName: z$1.ZodOptional<z$1.ZodString>;
+  role: z$1.ZodDefault<z$1.ZodEnum<{
+    alert: "alert";
+    log: "log";
+    marquee: "marquee";
+    status: "status";
+  }>>;
+  ariaLive: z$1.ZodDefault<z$1.ZodEnum<{
+    assertive: "assertive";
+    off: "off";
+    polite: "polite";
+  }>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  autoDismiss: z$1.ZodOptional<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const alertStateSchema: z$1.ZodObject<{
+  visible: z$1.ZodDefault<z$1.ZodBoolean>;
+  dismissed: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const alertEventsSchema: z$1.ZodObject<{
+  dismiss: z$1.ZodVoid;
+  action: z$1.ZodVoid;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+}, z$1.core.$strip>;
+export declare const alertSpec: Spec;
+export type AlertProps = z$1.infer<typeof alertPropsSchema>;
+export type AlertState = z$1.infer<typeof alertStateSchema>;
+export type AlertEvents = z$1.infer<typeof alertEventsSchema>;
+export declare const AlertComponent: Component<Spec>;
+export declare const placeholderPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    card: "card";
+    chart: "chart";
+    code: "code";
+    custom: "custom";
+    image: "image";
+    list: "list";
+    table: "table";
+    text: "text";
+  }>>;
+  lines: z$1.ZodDefault<z$1.ZodNumber>;
+  lineHeight: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+  }>>;
+  showAnimation: z$1.ZodDefault<z$1.ZodBoolean>;
+  animation: z$1.ZodDefault<z$1.ZodEnum<{
+    none: "none";
+    pulse: "pulse";
+    shimmer: "shimmer";
+    wave: "wave";
+  }>>;
+  title: z$1.ZodOptional<z$1.ZodString>;
+  description: z$1.ZodOptional<z$1.ZodString>;
+  action: z$1.ZodOptional<z$1.ZodObject<{
+    label: z$1.ZodString;
+    variant: z$1.ZodDefault<z$1.ZodEnum<{
+      ghost: "ghost";
+      primary: "primary";
+      secondary: "secondary";
+    }>>;
+  }, z$1.core.$strip>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const placeholderStateSchema: z$1.ZodObject<{
+  animating: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const placeholderEventsSchema: z$1.ZodObject<{
+  action: z$1.ZodVoid;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+}, z$1.core.$strip>;
+export declare const placeholderSpec: Spec;
+export type PlaceholderProps = z$1.infer<typeof placeholderPropsSchema>;
+export type PlaceholderState = z$1.infer<typeof placeholderStateSchema>;
+export type PlaceholderEvents = z$1.infer<typeof placeholderEventsSchema>;
+export declare const PlaceholderComponent: Component<Spec>;
+export declare const lensPropsSchema: z$1.ZodObject<{
+  data: z$1.ZodDefault<z$1.ZodUnknown>;
+  schema: z$1.ZodOptional<z$1.ZodAny>;
+  view: z$1.ZodDefault<z$1.ZodEnum<{
+    cards: "cards";
+    grid: "grid";
+    list: "list";
+    masonry: "masonry";
+    table: "table";
+  }>>;
+  paginated: z$1.ZodDefault<z$1.ZodBoolean>;
+  pageSize: z$1.ZodDefault<z$1.ZodNumber>;
+  sortable: z$1.ZodDefault<z$1.ZodBoolean>;
+  filterable: z$1.ZodDefault<z$1.ZodBoolean>;
+  selectable: z$1.ZodDefault<z$1.ZodBoolean>;
+  multiSelect: z$1.ZodDefault<z$1.ZodBoolean>;
+  groupBy: z$1.ZodOptional<z$1.ZodString>;
+  layout: z$1.ZodOptional<z$1.ZodObject<{
+    columns: z$1.ZodDefault<z$1.ZodNumber>;
+    gap: z$1.ZodDefault<z$1.ZodString>;
+    responsive: z$1.ZodDefault<z$1.ZodBoolean>;
+  }, z$1.core.$strip>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const lensStateSchema: z$1.ZodObject<{
+  filteredData: z$1.ZodDefault<z$1.ZodUnknown>;
+  sortedData: z$1.ZodDefault<z$1.ZodUnknown>;
+  paginatedData: z$1.ZodDefault<z$1.ZodUnknown>;
+  currentPage: z$1.ZodDefault<z$1.ZodNumber>;
+  sortKey: z$1.ZodOptional<z$1.ZodString>;
+  sortDirection: z$1.ZodDefault<z$1.ZodEnum<{
+    asc: "asc";
+    desc: "desc";
+  }>>;
+  filters: z$1.ZodDefault<z$1.ZodRecord<z$1.core.$ZodRecordKey, z$1.core.SomeType>>;
+  selectedItems: z$1.ZodDefault<z$1.ZodArray<z$1.ZodUnknown>>;
+  focusedIndex: z$1.ZodDefault<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const lensEventsSchema: z$1.ZodObject<{
+  dataChange: z$1.ZodUnknown;
+  pageChange: z$1.ZodNumber;
+  sortChange: z$1.ZodObject<{
+    key: z$1.ZodString;
+    direction: z$1.ZodEnum<{
+      asc: "asc";
+      desc: "desc";
+    }>;
+  }, z$1.core.$strip>;
+  filterChange: z$1.ZodRecord<z$1.core.$ZodRecordKey, z$1.core.SomeType>;
+  selectionChange: z$1.ZodArray<z$1.ZodUnknown>;
+  itemClick: z$1.ZodUnknown;
+  focus: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const lensSpec: Spec;
+export type LensProps = z$1.infer<typeof lensPropsSchema>;
+export type LensState = z$1.infer<typeof lensStateSchema>;
+export type LensEvents = z$1.infer<typeof lensEventsSchema>;
+export declare const LensComponent: Component<Spec>;
+export declare const graphPropsSchema: z$1.ZodObject<{
+  nodes: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    id: z$1.ZodString;
+    label: z$1.ZodOptional<z$1.ZodString>;
+    x: z$1.ZodOptional<z$1.ZodNumber>;
+    y: z$1.ZodOptional<z$1.ZodNumber>;
+    z: z$1.ZodOptional<z$1.ZodNumber>;
+    size: z$1.ZodOptional<z$1.ZodNumber>;
+    color: z$1.ZodOptional<z$1.ZodString>;
+    shape: z$1.ZodOptional<z$1.ZodEnum<{
+      circle: "circle";
+      diamond: "diamond";
+      ellipse: "ellipse";
+      rect: "rect";
+      triangle: "triangle";
+    }>>;
+    data: z$1.ZodOptional<z$1.ZodRecord<z$1.core.$ZodRecordKey, z$1.core.SomeType>>;
+  }, z$1.core.$strip>>>;
+  edges: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    source: z$1.ZodString;
+    target: z$1.ZodString;
+    label: z$1.ZodOptional<z$1.ZodString>;
+    weight: z$1.ZodOptional<z$1.ZodNumber>;
+    directed: z$1.ZodDefault<z$1.ZodBoolean>;
+    color: z$1.ZodOptional<z$1.ZodString>;
+    style: z$1.ZodDefault<z$1.ZodEnum<{
+      dashed: "dashed";
+      dotted: "dotted";
+      solid: "solid";
+    }>>;
+    data: z$1.ZodOptional<z$1.ZodRecord<z$1.core.$ZodRecordKey, z$1.core.SomeType>>;
+  }, z$1.core.$strip>>>;
+  backend: z$1.ZodDefault<z$1.ZodEnum<{
+    canvas: "canvas";
+    cytoscape: "cytoscape";
+    spacegraphjs: "spacegraphjs";
+    three: "three";
+    webgl: "webgl";
+  }>>;
+  projection: z$1.ZodDefault<z$1.ZodEnum<{
+    "2d": "2d";
+    "3d": "3d";
+    fractal: "fractal";
+  }>>;
+  layout: z$1.ZodDefault<z$1.ZodEnum<{
+    circular: "circular";
+    force: "force";
+    grid: "grid";
+    hierarchical: "hierarchical";
+    preset: "preset";
+  }>>;
+  physics: z$1.ZodDefault<z$1.ZodBoolean>;
+  lod: z$1.ZodDefault<z$1.ZodBoolean>;
+  zoomable: z$1.ZodDefault<z$1.ZodBoolean>;
+  panable: z$1.ZodDefault<z$1.ZodBoolean>;
+  selectable: z$1.ZodDefault<z$1.ZodBoolean>;
+  multiSelect: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const graphStateSchema: z$1.ZodObject<{
+  viewport: z$1.ZodObject<{
+    x: z$1.ZodDefault<z$1.ZodNumber>;
+    y: z$1.ZodDefault<z$1.ZodNumber>;
+    scale: z$1.ZodDefault<z$1.ZodNumber>;
+  }, z$1.core.$strip>;
+  selectedNodes: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  selectedEdges: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  hoveredNode: z$1.ZodOptional<z$1.ZodString>;
+  hoveredEdge: z$1.ZodOptional<z$1.ZodString>;
+  layoutRunning: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const graphEventsSchema: z$1.ZodObject<{
+  nodeClick: z$1.ZodString;
+  edgeClick: z$1.ZodString;
+  nodeHover: z$1.ZodNullable<z$1.ZodString>;
+  edgeHover: z$1.ZodNullable<z$1.ZodString>;
+  selectionChange: z$1.ZodObject<{
+    nodes: z$1.ZodArray<z$1.ZodString>;
+    edges: z$1.ZodArray<z$1.ZodString>;
+  }, z$1.core.$strip>;
+  viewportChange: z$1.ZodObject<{
+    x: z$1.ZodNumber;
+    y: z$1.ZodNumber;
+    scale: z$1.ZodNumber;
+  }, z$1.core.$strip>;
+  layoutComplete: z$1.ZodVoid;
+  focus: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const graphSpec: Spec;
+export type GraphProps = z$1.infer<typeof graphPropsSchema>;
+export type GraphState = z$1.infer<typeof graphStateSchema>;
+export type GraphEvents = z$1.infer<typeof graphEventsSchema>;
+export declare const GraphComponent: Component<Spec>;
 export declare const agentDashboardPreset: PresetConfig;
 export declare const humanEditorPreset: PresetConfig;
 export declare const auditViewerPreset: PresetConfig;

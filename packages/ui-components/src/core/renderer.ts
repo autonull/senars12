@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { ZodSchema } from 'zod';
 import type { Capability } from './capability.js';
 import { createCapability } from './capability.js';
@@ -133,15 +134,16 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
   defaultImpl: (config, emit) => {
     let backend: RendererBackend = createBackend(config.backend);
     let mounted = false;
+    let mutableConfig = { ...config, layers: [...config.layers] };
 
     return {
       setBackend: async (name: string) => {
         if (mounted) await backend.unmount();
         backend = createBackend(name);
-        if (mounted) await backend.mount(document.body, config);
+        if (mounted) await backend.mount(document.body, mutableConfig);
       },
       setProjection: async (projection: '2d' | '3d' | 'fractal') => {
-        config.projection = projection;
+        mutableConfig.projection = projection;
         if (mounted && 'setProjection' in backend) {
           await (backend as any).setProjection(projection);
         }
@@ -149,19 +151,19 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
       getViewport: async () => backend.getViewport(),
       setViewport: async (vp: ViewportState) => backend.setViewport(vp),
       addLayer: (layer: LayerConfig) => {
-        config.layers.push(layer);
-        config.layers.sort((a, b) => a.order - b.order);
+        mutableConfig.layers.push(layer);
+        mutableConfig.layers.sort((a, b) => a.order - b.order);
       },
       removeLayer: (layerId: string) => {
-        const idx = config.layers.findIndex((l) => l.id === layerId);
-        if (idx >= 0) config.layers.splice(idx, 1);
+        const idx = mutableConfig.layers.findIndex((l) => l.id === layerId);
+        if (idx >= 0) mutableConfig.layers.splice(idx, 1);
       },
       setLayerVisible: (layerId: string, visible: boolean) => {
-        const layer = config.layers.find((l) => l.id === layerId);
+        const layer = mutableConfig.layers.find((l) => l.id === layerId);
         if (layer) layer.visible = visible;
       },
       setLayerOrder: (layerId: string, order: number) => {
-        const layer = config.layers.find((l) => l.id === layerId);
+        const layer = mutableConfig.layers.find((l) => l.id === layerId);
         if (layer) layer.order = order;
       },
     };

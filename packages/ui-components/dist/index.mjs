@@ -461,27 +461,27 @@ function createBackend(name, config) {
 const RenderingCapability = createCapability({
 	name: "rendering",
 	version: "1.0.0",
-	configSchema: z.object({
-		backend: z.string().default("spacegraphjs"),
-		projection: z.enum([
+	configSchema: z$2.object({
+		backend: z$2.string().default("spacegraphjs"),
+		projection: z$2.enum([
 			"2d",
 			"3d",
 			"fractal"
 		]).default("2d"),
-		lod: z.boolean().default(true),
-		physics: z.boolean().default(false),
-		layers: z.array(z.object({
-			id: z.string(),
-			type: z.enum([
+		lod: z$2.boolean().default(true),
+		physics: z$2.boolean().default(false),
+		layers: z$2.array(z$2.object({
+			id: z$2.string(),
+			type: z$2.enum([
 				"nodes",
 				"edges",
 				"labels",
 				"overlays",
 				"custom"
 			]),
-			visible: z.boolean().default(true),
-			order: z.number().default(0),
-			config: z.record(z.unknown()).default({})
+			visible: z$2.boolean().default(true),
+			order: z$2.number().default(0),
+			config: z$2.record(z$2.unknown()).default({})
 		})).default([])
 	}),
 	defaultConfig: {
@@ -494,29 +494,33 @@ const RenderingCapability = createCapability({
 	api: {},
 	defaultImpl: (config, emit) => {
 		let backend = createBackend(config.backend);
+		let mutableConfig = {
+			...config,
+			layers: [...config.layers]
+		};
 		return {
 			setBackend: async (name) => {
 				backend = createBackend(name);
 			},
 			setProjection: async (projection) => {
-				config.projection = projection;
+				mutableConfig.projection = projection;
 			},
 			getViewport: async () => backend.getViewport(),
 			setViewport: async (vp) => backend.setViewport(vp),
 			addLayer: (layer) => {
-				config.layers.push(layer);
-				config.layers.sort((a, b) => a.order - b.order);
+				mutableConfig.layers.push(layer);
+				mutableConfig.layers.sort((a, b) => a.order - b.order);
 			},
 			removeLayer: (layerId) => {
-				const idx = config.layers.findIndex((l) => l.id === layerId);
-				if (idx >= 0) config.layers.splice(idx, 1);
+				const idx = mutableConfig.layers.findIndex((l) => l.id === layerId);
+				if (idx >= 0) mutableConfig.layers.splice(idx, 1);
 			},
 			setLayerVisible: (layerId, visible) => {
-				const layer = config.layers.find((l) => l.id === layerId);
+				const layer = mutableConfig.layers.find((l) => l.id === layerId);
 				if (layer) layer.visible = visible;
 			},
 			setLayerOrder: (layerId, order) => {
-				const layer = config.layers.find((l) => l.id === layerId);
+				const layer = mutableConfig.layers.find((l) => l.id === layerId);
 				if (layer) layer.order = order;
 			}
 		};
@@ -3305,7 +3309,7 @@ const skeletonSvg = (width, height) => html`
     <rect x="0" y="0" width="100" height="10" rx="4" fill="currentColor" class="sg-loader-skeleton-rect" />
   </svg>
 `;
-const sizeMap = {
+const sizeMap$1 = {
 	xs: "16px",
 	sm: "24px",
 	md: "32px",
@@ -3385,7 +3389,7 @@ const LoaderComponent = composeComponent({
 		}
 	},
 	render: ({ props, state, emit, theme, t, ai }) => {
-		const size = sizeMap[props.size];
+		const size = sizeMap$1[props.size];
 		const colorClass = theme.classes({
 			variant: "loader",
 			color: props.color
@@ -3431,6 +3435,1867 @@ const LoaderComponent = composeComponent({
       </div>
     `;
 	}
+});
+// src/components/popover.ts
+const popoverPropsSchema = z$2.object({
+	open: z$2.boolean().default(false),
+	trigger: z$2.enum([
+		"click",
+		"hover",
+		"focus",
+		"manual"
+	]).default("click"),
+	placement: z$2.enum([
+		"top",
+		"bottom",
+		"left",
+		"right",
+		"top-start",
+		"top-end",
+		"bottom-start",
+		"bottom-end",
+		"left-start",
+		"left-end",
+		"right-start",
+		"right-end"
+	]).default("bottom"),
+	offset: z$2.number().default(8),
+	flip: z$2.boolean().default(true),
+	shift: z$2.boolean().default(true),
+	arrow: z$2.boolean().default(true),
+	arrowSize: z$2.number().default(6),
+	closeOnClickOutside: z$2.boolean().default(true),
+	closeOnEscape: z$2.boolean().default(true),
+	modal: z$2.boolean().default(false),
+	disabled: z$2.boolean().default(false),
+	ariaLabel: z$2.string().optional(),
+	ariaDescribedBy: z$2.string().optional()
+});
+const popoverStateSchema = z$2.object({
+	open: z$2.boolean().default(false),
+	focused: z$2.boolean().default(false),
+	hovered: z$2.boolean().default(false)
+});
+const popoverEventsSchema = z$2.object({
+	openChange: z$2.boolean(),
+	close: z$2.void(),
+	focus: z$2.boolean(),
+	hover: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const popoverSpec = defineSpec({
+	props: popoverPropsSchema,
+	state: popoverStateSchema,
+	events: popoverEventsSchema,
+	derived: {
+		isOpen: (state) => state.open,
+		isClosed: (state) => !state.open,
+		isFocused: (state) => state.focused,
+		isHovered: (state) => state.hovered
+	}
+});
+const PopoverComponent = composeComponent({
+	name: "popover",
+	version: "1.0.0",
+	spec: popoverSpec,
+	capabilities: {
+		interactive: InteractiveCapability,
+		theming: ThemingCapability,
+		animating: AnimatingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		interactive: {
+			keyboard: true,
+			drag: false
+		},
+		theming: { variant: "popover" },
+		animating: {
+			enter: "fadeIn",
+			exit: "fadeOut"
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display floating content anchored to a trigger element",
+		variants: [
+			"tooltip",
+			"menu",
+			"dialog",
+			"dropdown"
+		],
+		patterns: [
+			"Use click trigger for menus and dropdowns",
+			"Use hover trigger for tooltips",
+			"Provide arrow for visual anchoring",
+			"Close on escape key and click outside"
+		],
+		antiPatterns: [
+			"Do not nest popovers",
+			"Do not use for critical information (use dialog)",
+			"Do not trigger on hover for mobile"
+		],
+		related: [
+			"tooltip",
+			"menu",
+			"dialog",
+			"dropdown"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: true,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"dialog",
+				"tooltip",
+				"menu"
+			],
+			ariaAttributes: [
+				"label",
+				"describedby",
+				"expanded",
+				"controls"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => html`
+    <div
+      class=${theme.classes({
+		variant: "popover-wrapper",
+		open: state.open
+	})}
+      @click=${(e) => {
+		if (props.trigger === "click") emit("openChange", !state.open);
+	}}
+      @mouseenter=${() => {
+		if (props.trigger === "hover") emit("openChange", true);
+	}}
+      @mouseleave=${() => {
+		if (props.trigger === "hover") emit("openChange", false);
+	}}
+      @focusin=${() => {
+		if (props.trigger === "focus") emit("openChange", true);
+	}}
+      @focusout=${() => {
+		if (props.trigger === "focus") emit("openChange", false);
+	}}
+      @keydown=${(e) => emit("keyDown", e)}
+    >
+      <slot name="trigger"></slot>
+      ${state.open ? html`
+        <div
+          class=${theme.classes({
+		variant: "popover-content",
+		placement: props.placement
+	})}
+          role=${props.modal ? "dialog" : "tooltip"}
+          aria-label=${props.ariaLabel ?? ""}
+          aria-describedby=${props.ariaDescribedBy ?? ""}
+          @focus=${() => emit("focus", true)}
+          @blur=${() => emit("focus", false)}
+          @mouseenter=${() => emit("hover", true)}
+          @mouseleave=${() => emit("hover", false)}
+        >
+          ${props.arrow ? html`<div class=${theme.classes({ variant: "popover-arrow" })}></div>` : nothing$1}
+          <div class=${theme.classes({ variant: "popover-body" })}><slot></slot></div>
+        </div>
+      ` : nothing$1}
+    </div>
+  `
+});
+// src/components/surface.ts
+const surfacePropsSchema = z$2.object({
+	kind: z$2.enum([
+		"panel",
+		"card",
+		"drawer",
+		"header",
+		"footer",
+		"sidebar",
+		"overlay",
+		"modal"
+	]).default("panel"),
+	variant: z$2.enum([
+		"default",
+		"elevated",
+		"outlined",
+		"filled",
+		"ghost"
+	]).default("default"),
+	padding: z$2.enum([
+		"none",
+		"xs",
+		"sm",
+		"md",
+		"lg",
+		"xl"
+	]).default("md"),
+	collapsible: z$2.boolean().default(false),
+	collapsed: z$2.boolean().default(false),
+	docked: z$2.enum([
+		"left",
+		"right",
+		"top",
+		"bottom"
+	]).optional(),
+	resizable: z$2.boolean().default(false),
+	scrollable: z$2.boolean().default(true),
+	ariaLabel: z$2.string().optional(),
+	ariaDescribedBy: z$2.string().optional(),
+	role: z$2.string().optional()
+});
+const surfaceStateSchema = z$2.object({
+	collapsed: z$2.boolean().default(false),
+	focused: z$2.boolean().default(false),
+	hovered: z$2.boolean().default(false),
+	size: z$2.number().optional()
+});
+const surfaceEventsSchema = z$2.object({
+	collapseChange: z$2.boolean(),
+	resize: z$2.number(),
+	focus: z$2.boolean(),
+	hover: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const surfaceSpec = defineSpec({
+	props: surfacePropsSchema,
+	state: surfaceStateSchema,
+	events: surfaceEventsSchema,
+	derived: {
+		isCollapsed: (state, props) => props.collapsible && (state.collapsed ?? props.collapsed),
+		isDrawer: (props) => props.kind === "drawer",
+		isModal: (props) => props.kind === "modal",
+		hasDock: (props) => !!props.docked,
+		showResizeHandle: (props) => props.resizable && !props.collapsible
+	}
+});
+const SurfaceComponent = composeComponent({
+	name: "surface",
+	version: "1.0.0",
+	spec: surfaceSpec,
+	capabilities: {
+		layouting: LayoutingCapability,
+		theming: ThemingCapability,
+		persisting: PersistingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		layouting: { kind: "panel" },
+		theming: {
+			variant: "default",
+			padding: "md"
+		},
+		persisting: {
+			snapshot: true,
+			restore: true,
+			undo: false
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Layout container for organizing content with optional persistence",
+		variants: [
+			"panel",
+			"card",
+			"drawer",
+			"header",
+			"footer",
+			"sidebar",
+			"overlay",
+			"modal"
+		],
+		patterns: [
+			"Use drawer for persistent navigation",
+			"Use card for grouped content",
+			"Use modal for focused tasks",
+			"Persist collapse state for user preference"
+		],
+		antiPatterns: [
+			"Do not nest drawers",
+			"Do not use modal for non-critical content",
+			"Do not persist scroll position without user consent"
+		],
+		related: [
+			"panel",
+			"drawer",
+			"modal",
+			"sidebar"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"region",
+				"complementary",
+				"dialog",
+				"banner",
+				"contentinfo"
+			],
+			ariaAttributes: [
+				"label",
+				"describedby",
+				"expanded",
+				"controls"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const isCollapsed = state.isCollapsed;
+		const paddingClass = theme.classes({
+			variant: "surface-padding",
+			size: props.padding
+		});
+		const variantClass = theme.classes({
+			variant: "surface",
+			subVariant: props.variant,
+			kind: props.kind
+		});
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "surface-wrapper",
+			kind: props.kind,
+			docked: props.docked,
+			collapsed: isCollapsed
+		})}
+        role=${props.role ?? (props.kind === "drawer" ? "complementary" : props.kind === "modal" ? "dialog" : "region")}
+        aria-label=${props.ariaLabel ?? ""}
+        aria-describedby=${props.ariaDescribedBy ?? ""}
+        aria-expanded=${!isCollapsed}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+        @keydown=${(e) => emit("keyDown", e)}
+      >
+        ${props.collapsible && !isCollapsed ? html`
+          <button
+            class=${theme.classes({ variant: "surface-collapse-trigger" })}
+            @click=${() => emit("collapseChange", !isCollapsed)}
+            aria-label=${isCollapsed ? t("surface.expand") : t("surface.collapse")}
+            aria-expanded=${!isCollapsed}
+          >
+            <sg-glyph name=${isCollapsed ? "chevron-right" : "chevron-left"} aria-hidden="true"></sg-glyph>
+          </button>
+        ` : nothing$1}
+        <div class=${variantClass}>
+          <div class=${paddingClass}><slot></slot></div>
+        </div>
+        ${props.resizable && !isCollapsed ? html`
+          <div
+            class=${theme.classes({
+			variant: "surface-resize-handle",
+			docked: props.docked
+		})}
+            role="separator"
+            aria-orientation=${props.docked === "left" || props.docked === "right" ? "vertical" : "horizontal"}
+          ></div>
+        ` : nothing$1}
+      </div>
+    `;
+	}
+});
+// src/components/action-bar.ts
+const actionBarPropsSchema = z$2.object({
+	variant: z$2.enum([
+		"toolbar",
+		"tabs",
+		"breadcrumb",
+		"pagination",
+		"header"
+	]).default("toolbar"),
+	groups: z$2.array(z$2.string()).default([]),
+	orientation: z$2.enum(["horizontal", "vertical"]).default("horizontal"),
+	overflow: z$2.enum([
+		"scroll",
+		"menu",
+		"hidden"
+	]).default("scroll"),
+	ariaLabel: z$2.string().optional(),
+	ariaOrientation: z$2.enum(["horizontal", "vertical"]).optional()
+});
+const actionBarStateSchema = z$2.object({
+	focusedIndex: z$2.number().default(-1),
+	overflowOpen: z$2.boolean().default(false)
+});
+const actionBarEventsSchema = z$2.object({
+	action: z$2.object({
+		group: z$2.string(),
+		action: z$2.string()
+	}),
+	groupChange: z$2.string(),
+	focus: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const actionBarSpec = defineSpec({
+	props: actionBarPropsSchema,
+	state: actionBarStateSchema,
+	events: actionBarEventsSchema,
+	derived: {
+		hasGroups: (props) => props.groups.length > 0,
+		isHorizontal: (props) => props.orientation === "horizontal",
+		showOverflow: (props, state) => props.overflow === "menu" && state.overflowOpen
+	}
+});
+const ActionBarComponent = composeComponent({
+	name: "action-bar",
+	version: "1.0.0",
+	spec: actionBarSpec,
+	capabilities: {
+		interactive: InteractiveCapability,
+		layouting: LayoutingCapability,
+		theming: ThemingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		interactive: {
+			keyboard: true,
+			shortcuts: true
+		},
+		layouting: {
+			orientation: "horizontal",
+			gap: "sm"
+		},
+		theming: { variant: "toolbar" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Grouped action controls for toolbars, tabs, and navigation",
+		variants: [
+			"toolbar",
+			"tabs",
+			"breadcrumb",
+			"pagination",
+			"header"
+		],
+		patterns: [
+			"Group related actions with separators",
+			"Use keyboard navigation with arrow keys",
+			"Provide overflow menu for small screens",
+			"Support custom action groups"
+		],
+		antiPatterns: [
+			"Do not exceed 7 groups",
+			"Do not mix destructive and primary actions without separation",
+			"Do not use for single actions"
+		],
+		related: [
+			"action",
+			"menu",
+			"tabs",
+			"breadcrumb"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"toolbar",
+				"tablist",
+				"navigation",
+				"group"
+			],
+			ariaAttributes: [
+				"label",
+				"orientation",
+				"selected",
+				"controls",
+				"expanded"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => html`
+    <div
+      class=${theme.classes({
+		variant: "action-bar",
+		subVariant: props.variant,
+		orientation: props.orientation
+	})}
+      role=${props.variant === "tabs" ? "tablist" : props.variant === "breadcrumb" ? "navigation" : "toolbar"}
+      aria-label=${props.ariaLabel ?? ""}
+      aria-orientation=${props.ariaOrientation ?? props.orientation}
+      @focus=${() => emit("focus", true)}
+      @blur=${() => emit("focus", false)}
+      @keydown=${(e) => emit("keyDown", e)}
+    >
+      ${props.groups.map((group) => html`
+        <div class=${theme.classes({
+		variant: "action-bar-group",
+		group
+	})}>
+          <slot name=${group}></slot>
+        </div>
+      `)}
+      ${!props.groups.length ? html`<slot></slot>` : nothing$1}
+    </div>
+  `
+});
+// src/components/separator.ts
+const separatorPropsSchema = z$2.object({
+	orientation: z$2.enum(["horizontal", "vertical"]).default("horizontal"),
+	variant: z$2.enum([
+		"solid",
+		"dashed",
+		"dotted",
+		"gradient",
+		"spaced"
+	]).default("solid"),
+	thickness: z$2.enum([
+		"hairline",
+		"thin",
+		"medium",
+		"thick"
+	]).default("thin"),
+	length: z$2.enum([
+		"full",
+		"content",
+		"half",
+		"quarter"
+	]).default("full"),
+	decorative: z$2.boolean().default(true),
+	ariaLabel: z$2.string().optional(),
+	ariaOrientation: z$2.enum(["horizontal", "vertical"]).optional()
+});
+const separatorStateSchema = z$2.object({ focused: z$2.boolean().default(false) });
+const separatorEventsSchema = z$2.object({
+	focus: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const separatorSpec = defineSpec({
+	props: separatorPropsSchema,
+	state: separatorStateSchema,
+	events: separatorEventsSchema,
+	derived: {
+		isHorizontal: (props) => props.orientation === "horizontal",
+		isDecorative: (props) => props.decorative
+	}
+});
+const SeparatorComponent = composeComponent({
+	name: "separator",
+	version: "1.0.0",
+	spec: separatorSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: {
+			variant: "solid",
+			thickness: "thin"
+		},
+		layouting: { orientation: "horizontal" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Visual or semantic divider between content sections",
+		variants: [
+			"solid",
+			"dashed",
+			"dotted",
+			"gradient",
+			"spaced"
+		],
+		patterns: [
+			"Use horizontal for section breaks",
+			"Use vertical for inline separation",
+			"Use spaced variant with label for major sections",
+			"Mark as decorative when purely visual"
+		],
+		antiPatterns: [
+			"Do not use as layout grid lines",
+			"Do not use for interactive elements",
+			"Do not nest separators"
+		],
+		related: [
+			"divider",
+			"hr",
+			"spacer"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: ["separator"],
+			ariaAttributes: [
+				"label",
+				"orientation",
+				"valuenow",
+				"valuemin",
+				"valuemax"
+			],
+			keyboardSupport: false,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => html`
+    <hr
+      class=${theme.classes({
+		variant: "separator",
+		orientation: props.orientation,
+		subVariant: props.variant,
+		thickness: props.thickness,
+		length: props.length
+	})}
+      role=${props.decorative ? "none" : "separator"}
+      aria-label=${props.decorative ? void 0 : props.ariaLabel ?? t("separator.divider")}
+      aria-orientation=${props.decorative ? void 0 : props.ariaOrientation ?? props.orientation}
+      aria-valuenow=${props.decorative ? void 0 : 0}
+      aria-valuemin=${props.decorative ? void 0 : 0}
+      aria-valuemax=${props.decorative ? void 0 : 100}
+      @focus=${() => emit("focus", true)}
+      @blur=${() => emit("focus", false)}
+      @keydown=${(e) => emit("keyDown", e)}
+    />
+  `
+});
+// src/components/glyph.ts
+const glyphPropsSchema = z$2.object({
+	name: z$2.string(),
+	size: z$2.enum([
+		"xs",
+		"sm",
+		"md",
+		"lg",
+		"xl",
+		"2xl"
+	]).default("md"),
+	variant: z$2.enum([
+		"default",
+		"filled",
+		"outlined",
+		"duotone"
+	]).default("default"),
+	weight: z$2.enum([
+		"thin",
+		"light",
+		"regular",
+		"medium",
+		"semibold",
+		"bold"
+	]).default("regular"),
+	animated: z$2.boolean().default(false),
+	animation: z$2.enum([
+		"spin",
+		"pulse",
+		"bounce",
+		"shake",
+		"flip"
+	]).optional(),
+	color: z$2.enum([
+		"inherit",
+		"primary",
+		"secondary",
+		"success",
+		"warning",
+		"destructive",
+		"muted"
+	]).default("inherit"),
+	flip: z$2.enum([
+		"none",
+		"horizontal",
+		"vertical",
+		"both"
+	]).default("none"),
+	rotate: z$2.number().default(0),
+	ariaLabel: z$2.string().optional(),
+	ariaHidden: z$2.boolean().default(false)
+});
+const glyphStateSchema = z$2.object({ animating: z$2.boolean().default(false) });
+const glyphEventsSchema = z$2.object({
+	animationEnd: z$2.string(),
+	click: z$2.instanceof(MouseEvent),
+	focus: z$2.boolean(),
+	hover: z$2.boolean()
+});
+const glyphSpec = defineSpec({
+	props: glyphPropsSchema,
+	state: glyphStateSchema,
+	events: glyphEventsSchema,
+	derived: {
+		isAnimated: (state, props) => props.animated || !!props.animation,
+		hasAnimation: (props) => !!props.animation,
+		transform: (props) => {
+			const transforms = [];
+			if (props.flip === "horizontal" || props.flip === "both") transforms.push("scaleX(-1)");
+			if (props.flip === "vertical" || props.flip === "both") transforms.push("scaleY(-1)");
+			if (props.rotate !== 0) transforms.push(`rotate(${props.rotate}deg)`);
+			return transforms.join(" ");
+		}
+	}
+});
+const iconMap$1 = {
+	"alert-circle": "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"alert-triangle": "<path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"chevron-left": "<polyline points=\"15 18 9 12 15 6\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	"chevron-right": "<polyline points=\"9 18 15 12 9 6\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	"chevron-up": "<polyline points=\"18 15 12 9 6 15\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	"chevron-down": "<polyline points=\"6 9 12 15 18 9\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	"x": "<line x1=\"18\" y1=\"6\" x2=\"6\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"6\" y1=\"6\" x2=\"18\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"check": "<polyline points=\"20 6 9 17 4 12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	"info": "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"loader": "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"31.4 31.4\"/>",
+	"menu": "<line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"home": "<path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/>",
+	"settings": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z\"/>",
+	"search": "<circle cx=\"11\" cy=\"11\" r=\"8\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"user": "<path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"bell": "<path d=\"M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9\"/><path d=\"M13.73 21a2 2 0 0 1-3.46 0\"/>",
+	"mail": "<path d=\"M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z\"/><polyline points=\"22,6 12,13 2,6\"/>",
+	"lock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"unlock": "<rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"16\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"eye": "<path d=\"M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z\"/><circle cx=\"12\" cy=\"12\" r=\"3\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"eye-off": "<path d=\"M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24\"/><line x1=\"1\" y1=\"1\" x2=\"23\" y2=\"23\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"download": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"7 10 12 15 17 10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"15\" x2=\"12\" y2=\"3\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"upload": "<path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><polyline points=\"17 8 12 3 7 8\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"12\" y1=\"3\" x2=\"12\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+	"copy": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"paste": "<rect x=\"9\" y=\"9\" width=\"13\" height=\"13\" rx=\"2\" ry=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><path d=\"M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"9\" y1=\"12\" x2=\"15\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"trash": "<polyline points=\"3 6 5 6 21 6\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"edit": "<path d=\"M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7\"/><path d=\"M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"share": "<circle cx=\"18\" cy=\"5\" r=\"3\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"6\" cy=\"12\" r=\"3\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"18\" cy=\"19\" r=\"3\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"8.59\" y1=\"13.51\" x2=\"15.42\" y2=\"17.49\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"15.41\" y1=\"6.51\" x2=\"8.59\" y2=\"10.49\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"external-link": "<path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/><polyline points=\"15 3 21 3 21 9\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><line x1=\"10\" y1=\"14\" x2=\"21\" y2=\"3\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	"github": "<path d=\"M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"gitlab": "<path d=\"M22.65 14.39L12 22.13 1.35 14.39a.84.84 0 0 1-.3-.94l1.22-3.78 2.44-7.51A.42.42 0 0 1 4.82 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.49h8.1l2.44-7.51A.42.42 0 0 1 18.6 2a.43.43 0 0 1 .58 0 .42.42 0 0 1 .11.18l2.44 7.51L23 13.45a.84.84 0 0 1-.35.94z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"twitter": "<path d=\"M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>",
+	"linkedin": "<path d=\"M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z\"/><rect x=\"2\" y=\"9\" width=\"4\" height=\"12\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"4\" cy=\"4\" r=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/>"
+};
+const sizeMap = {
+	xs: "12px",
+	sm: "16px",
+	md: "20px",
+	lg: "24px",
+	xl: "32px",
+	"2xl": "48px"
+};
+const GlyphComponent = composeComponent({
+	name: "glyph",
+	version: "1.0.0",
+	spec: glyphSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		animating: AnimatingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: {
+			size: "md",
+			color: "inherit"
+		},
+		animating: {
+			spin: "linear",
+			pulse: "ease-in-out"
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display scalable vector icons with animation support",
+		variants: [
+			"default",
+			"filled",
+			"outlined",
+			"duotone"
+		],
+		patterns: [
+			"Use semantic names for icons",
+			"Set aria-hidden for decorative icons",
+			"Use animated variants for loading states",
+			"Support custom color and size"
+		],
+		antiPatterns: [
+			"Do not use for interactive elements (use action)",
+			"Do not use images for simple icons",
+			"Do not animate continuously without user preference"
+		],
+		related: [
+			"icon",
+			"avatar",
+			"badge"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: ["img", "presentation"],
+			ariaAttributes: ["label", "hidden"],
+			keyboardSupport: false,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const size = sizeMap[props.size];
+		const iconPath = iconMap$1[props.name] ?? `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="10" fill="currentColor">${props.name}</text>`;
+		theme.classes({
+			variant: "glyph",
+			color: props.color
+		});
+		props.animation && theme.classes({
+			variant: "glyph-animation",
+			animation: props.animation
+		});
+		return html`
+      <svg
+        class=${theme.classes({
+			variant: "glyph",
+			size: props.size,
+			variant: props.variant,
+			weight: props.weight,
+			animated: state.animating,
+			animation: props.animation,
+			flip: props.flip,
+			rotate: props.rotate
+		})}
+        width=${size}
+        height=${size}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        role=${props.ariaHidden ? "presentation" : "img"}
+        aria-label=${props.ariaHidden ? void 0 : props.ariaLabel ?? props.name}
+        aria-hidden=${props.ariaHidden}
+        style=${props.transform ? `transform: ${props.transform};` : ""}
+        @click=${(e) => emit("click", e)}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+        @animationend=${(e) => emit("animationEnd", e.animationName)}
+      >
+        ${props.animated || props.animation ? html`<animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite" />` : nothing$1}
+        ${iconPath}
+      </svg>
+    `;
+	}
+});
+// src/components/alert.ts
+const alertPropsSchema = z$2.object({
+	variant: z$2.enum([
+		"info",
+		"success",
+		"warning",
+		"destructive",
+		"neutral"
+	]).default("info"),
+	severity: z$2.enum([
+		"low",
+		"medium",
+		"high",
+		"critical"
+	]).default("medium"),
+	title: z$2.string().optional(),
+	description: z$2.string().optional(),
+	dismissible: z$2.boolean().default(false),
+	action: z$2.object({
+		label: z$2.string(),
+		variant: z$2.enum([
+			"primary",
+			"secondary",
+			"ghost"
+		]).default("primary")
+	}).optional(),
+	icon: z$2.boolean().default(true),
+	iconName: z$2.string().optional(),
+	role: z$2.enum([
+		"alert",
+		"status",
+		"log",
+		"marquee"
+	]).default("alert"),
+	ariaLive: z$2.enum([
+		"polite",
+		"assertive",
+		"off"
+	]).default("polite"),
+	ariaLabel: z$2.string().optional(),
+	autoDismiss: z$2.number().positive().optional()
+});
+const alertStateSchema = z$2.object({
+	visible: z$2.boolean().default(true),
+	dismissed: z$2.boolean().default(false)
+});
+const alertEventsSchema = z$2.object({
+	dismiss: z$2.void(),
+	action: z$2.void(),
+	focus: z$2.boolean(),
+	hover: z$2.boolean()
+});
+const alertSpec = defineSpec({
+	props: alertPropsSchema,
+	state: alertStateSchema,
+	events: alertEventsSchema,
+	derived: {
+		isVisible: (state) => state.visible && !state.dismissed,
+		isDismissible: (props) => props.dismissible,
+		hasAction: (props) => !!props.action,
+		hasTitle: (props) => !!props.title,
+		severityClass: (props) => `alert-${props.severity}`
+	}
+});
+const iconMap = {
+	info: "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"12\" y1=\"16\" x2=\"12\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"8\" x2=\"12.01\" y2=\"8\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	success: "<path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><polyline points=\"22 4 12 14.01 9 11.01\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+	warning: "<path d=\"M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z\"/><line x1=\"12\" y1=\"9\" x2=\"12\" y2=\"13\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"12\" y1=\"17\" x2=\"12.01\" y2=\"17\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	destructive: "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"15\" y1=\"9\" x2=\"9\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"2\"/><line x1=\"9\" y1=\"9\" x2=\"15\" y2=\"15\" stroke=\"currentColor\" stroke-width=\"2\"/>",
+	neutral: "<circle cx=\"12\" cy=\"12\" r=\"10\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\"/><line x1=\"8\" y1=\"12\" x2=\"16\" y2=\"12\" stroke=\"currentColor\" stroke-width=\"2\"/>"
+};
+const AlertComponent = composeComponent({
+	name: "alert",
+	version: "1.0.0",
+	spec: alertSpec,
+	capabilities: {
+		interactive: InteractiveCapability,
+		theming: ThemingCapability,
+		accessibilizing: AccessibilizingCapability,
+		animating: AnimatingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		interactive: { keyboard: true },
+		theming: { variant: "info" },
+		animating: {
+			enter: "slideUp",
+			exit: "fadeOut"
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display important messages requiring user attention",
+		variants: [
+			"info",
+			"success",
+			"warning",
+			"destructive",
+			"neutral"
+		],
+		patterns: [
+			"Use appropriate variant for message type",
+			"Make dismissible for non-critical alerts",
+			"Provide action for recoverable errors",
+			"Use auto-dismiss for transient messages"
+		],
+		antiPatterns: [
+			"Do not use for validation errors (use field error)",
+			"Do not stack more than 3 alerts",
+			"Do not use critical severity without action"
+		],
+		related: [
+			"toast",
+			"banner",
+			"notification",
+			"dialog"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"alert",
+				"status",
+				"log"
+			],
+			ariaAttributes: [
+				"live",
+				"label",
+				"describedby",
+				"atomic"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		if (!state.isVisible) return nothing$1;
+		const icon = props.iconName ? iconMap[props.iconName] : iconMap[props.variant];
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "alert",
+			subVariant: props.variant,
+			severity: props.severity,
+			dismissible: props.dismissible
+		})}
+        role=${props.role}
+        aria-live=${props.ariaLive}
+        aria-label=${props.ariaLabel ?? ""}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+      >
+        ${props.icon ? html`
+          <div class=${theme.classes({
+			variant: "alert-icon",
+			color: props.variant
+		})}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${icon}</svg>
+          </div>
+        ` : nothing$1}
+        <div class=${theme.classes({ variant: "alert-content" })}>
+          ${props.title ? html`<div class=${theme.classes({ variant: "alert-title" })}>${props.title}</div>` : nothing$1}
+          ${props.description ? html`<div class=${theme.classes({ variant: "alert-description" })}>${props.description}</div>` : nothing$1}
+          <slot></slot>
+        </div>
+        ${props.action ? html`
+          <sg-action
+            variant=${props.action.variant}
+            size="sm"
+            @click=${() => emit("action")}
+          >
+            ${props.action.label}
+          </sg-action>
+        ` : nothing$1}
+        ${props.dismissible ? html`
+          <button
+            class=${theme.classes({ variant: "alert-dismiss" })}
+            @click=${() => emit("dismiss")}
+            aria-label=${t("alert.dismiss")}
+          >
+            <sg-glyph name="x" size="sm" aria-hidden="true"></sg-glyph>
+          </button>
+        ` : nothing$1}
+      </div>
+    `;
+	}
+});
+// src/components/placeholder.ts
+const placeholderPropsSchema = z$2.object({
+	variant: z$2.enum([
+		"text",
+		"card",
+		"table",
+		"list",
+		"chart",
+		"code",
+		"image",
+		"custom"
+	]).default("text"),
+	lines: z$2.number().int().positive().default(3),
+	lineHeight: z$2.enum([
+		"sm",
+		"md",
+		"lg"
+	]).default("md"),
+	showAnimation: z$2.boolean().default(true),
+	animation: z$2.enum([
+		"pulse",
+		"wave",
+		"shimmer",
+		"none"
+	]).default("pulse"),
+	title: z$2.string().optional(),
+	description: z$2.string().optional(),
+	action: z$2.object({
+		label: z$2.string(),
+		variant: z$2.enum([
+			"primary",
+			"secondary",
+			"ghost"
+		]).default("primary")
+	}).optional(),
+	ariaLabel: z$2.string().optional(),
+	ariaDescribedBy: z$2.string().optional()
+});
+const placeholderStateSchema = z$2.object({ animating: z$2.boolean().default(true) });
+const placeholderEventsSchema = z$2.object({
+	action: z$2.void(),
+	focus: z$2.boolean(),
+	hover: z$2.boolean()
+});
+const placeholderSpec = defineSpec({
+	props: placeholderPropsSchema,
+	state: placeholderStateSchema,
+	events: placeholderEventsSchema,
+	derived: {
+		isAnimating: (state, props) => props.showAnimation && props.animation !== "none",
+		hasTitle: (props) => !!props.title,
+		hasDescription: (props) => !!props.description,
+		hasAction: (props) => !!props.action
+	}
+});
+const PlaceholderComponent = composeComponent({
+	name: "placeholder",
+	version: "1.0.0",
+	spec: placeholderSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		animating: AnimatingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "text" },
+		layouting: { gap: "md" },
+		animating: { animation: "pulse" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display loading placeholders for content that is not yet available",
+		variants: [
+			"text",
+			"card",
+			"table",
+			"list",
+			"chart",
+			"code",
+			"image",
+			"custom"
+		],
+		patterns: [
+			"Match placeholder structure to actual content",
+			"Use appropriate variant for content type",
+			"Animate to indicate loading state",
+			"Provide accessible label for screen readers"
+		],
+		antiPatterns: [
+			"Do not use for error states",
+			"Do not show for content that loads instantly",
+			"Do not use overly complex placeholders"
+		],
+		related: [
+			"skeleton",
+			"loader",
+			"empty-state"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: true,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: [
+				"status",
+				"img",
+				"text"
+			],
+			ariaAttributes: [
+				"label",
+				"describedby",
+				"live",
+				"busy"
+			],
+			keyboardSupport: false,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		theme.classes({
+			variant: "placeholder",
+			subVariant: props.variant
+		});
+		const animationClass = state.isAnimating ? theme.classes({
+			variant: "placeholder-animation",
+			animation: props.animation
+		}) : "";
+		const renderLines = () => {
+			const lines = [];
+			for (let i = 0; i < props.lines; i++) {
+				const width = i === props.lines - 1 ? "60%" : "100%";
+				lines.push(html`
+          <div
+            class=${theme.classes({
+					variant: "placeholder-line",
+					lineHeight: props.lineHeight,
+					animation: animationClass
+				})}
+            style="width: ${width};"
+          ></div>
+        `);
+			}
+			return lines;
+		};
+		const renderVariant = () => {
+			switch (props.variant) {
+				case "card": return html`
+            <div class=${theme.classes({ variant: "placeholder-card" })}>
+              <div class=${theme.classes({
+					variant: "placeholder-image",
+					animation: animationClass
+				})}></div>
+              <div class=${theme.classes({ variant: "placeholder-body" })}>
+                ${props.title ? html`<div class=${theme.classes({
+					variant: "placeholder-title",
+					animation: animationClass
+				})}></div>` : nothing$1}
+                ${renderLines()}
+              </div>
+            </div>
+          `;
+				case "table": return html`
+            <div class=${theme.classes({ variant: "placeholder-table" })}>
+              <div class=${theme.classes({
+					variant: "placeholder-header",
+					animation: animationClass
+				})}>
+                ${Array.from({ length: 4 }, (_, i) => html`<div class=${theme.classes({
+					variant: "placeholder-cell",
+					animation: animationClass
+				})}></div>`)}
+              </div>
+              ${Array.from({ length: 5 }, () => html`
+                <div class=${theme.classes({
+					variant: "placeholder-row",
+					animation: animationClass
+				})}>
+                  ${Array.from({ length: 4 }, () => html`<div class=${theme.classes({
+					variant: "placeholder-cell",
+					animation: animationClass
+				})}></div>`)}
+                </div>
+              `)}
+            </div>
+          `;
+				case "list": return html`
+            <div class=${theme.classes({ variant: "placeholder-list" })}>
+              ${Array.from({ length: props.lines }, () => html`
+                <div class=${theme.classes({
+					variant: "placeholder-item",
+					animation: animationClass
+				})}>
+                  <div class=${theme.classes({
+					variant: "placeholder-avatar",
+					animation: animationClass
+				})}></div>
+                  <div class=${theme.classes({
+					variant: "placeholder-text",
+					animation: animationClass
+				})}></div>
+                </div>
+              `)}
+            </div>
+          `;
+				case "chart": return html`
+            <div class=${theme.classes({
+					variant: "placeholder-chart",
+					animation: animationClass
+				})}></div>
+          `;
+				case "code": return html`
+            <div class=${theme.classes({ variant: "placeholder-code" })}>
+              ${renderLines()}
+            </div>
+          `;
+				case "image": return html`
+            <div class=${theme.classes({
+					variant: "placeholder-image",
+					animation: animationClass
+				})}></div>
+          `;
+				default: return html`
+            <div class=${theme.classes({ variant: "placeholder-text" })}>
+              ${renderLines()}
+            </div>
+          `;
+			}
+		};
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "placeholder-wrapper",
+			subVariant: props.variant
+		})}
+        role="status"
+        aria-label=${props.ariaLabel ?? t("placeholder.loading")}
+        aria-describedby=${props.ariaDescribedBy ?? ""}
+        aria-busy="true"
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+      >
+        ${props.title ? html`<div class=${theme.classes({
+			variant: "placeholder-title",
+			animation: animationClass
+		})}>${props.title}</div>` : nothing$1}
+        ${props.description ? html`<div class=${theme.classes({ variant: "placeholder-description" })}>${props.description}</div>` : nothing$1}
+        ${renderVariant()}
+        ${props.action ? html`
+          <sg-action
+            variant=${props.action.variant}
+            size="sm"
+            @click=${() => emit("action")}
+          >
+            ${props.action.label}
+          </sg-action>
+        ` : nothing$1}
+      </div>
+    `;
+	}
+});
+// src/components/lens.ts
+const lensPropsSchema = z$2.object({
+	data: z$2.unknown().default([]),
+	schema: z$2.any().optional(),
+	view: z$2.enum([
+		"grid",
+		"list",
+		"table",
+		"cards",
+		"masonry"
+	]).default("grid"),
+	paginated: z$2.boolean().default(false),
+	pageSize: z$2.number().int().positive().default(20),
+	sortable: z$2.boolean().default(true),
+	filterable: z$2.boolean().default(true),
+	selectable: z$2.boolean().default(false),
+	multiSelect: z$2.boolean().default(false),
+	groupBy: z$2.string().optional(),
+	layout: z$2.object({
+		columns: z$2.number().int().positive().default(4),
+		gap: z$2.string().default("md"),
+		responsive: z$2.boolean().default(true)
+	}).optional(),
+	ariaLabel: z$2.string().optional(),
+	ariaDescribedBy: z$2.string().optional()
+});
+const lensStateSchema = z$2.object({
+	filteredData: z$2.unknown().default([]),
+	sortedData: z$2.unknown().default([]),
+	paginatedData: z$2.unknown().default([]),
+	currentPage: z$2.number().int().positive().default(1),
+	sortKey: z$2.string().optional(),
+	sortDirection: z$2.enum(["asc", "desc"]).default("asc"),
+	filters: z$2.record(z$2.unknown()).default({}),
+	selectedItems: z$2.array(z$2.unknown()).default([]),
+	focusedIndex: z$2.number().int().default(-1)
+});
+const lensEventsSchema = z$2.object({
+	dataChange: z$2.unknown(),
+	pageChange: z$2.number(),
+	sortChange: z$2.object({
+		key: z$2.string(),
+		direction: z$2.enum(["asc", "desc"])
+	}),
+	filterChange: z$2.record(z$2.unknown()),
+	selectionChange: z$2.array(z$2.unknown()),
+	itemClick: z$2.unknown(),
+	focus: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const lensSpec = defineSpec({
+	props: lensPropsSchema,
+	state: lensStateSchema,
+	events: lensEventsSchema,
+	derived: {
+		totalPages: (state, props) => Math.ceil(state.filteredData.length / props.pageSize),
+		hasNextPage: (state, props) => state.currentPage < Math.ceil(state.filteredData.length / props.pageSize),
+		hasPrevPage: (state) => state.currentPage > 1,
+		isEmpty: (state) => state.filteredData.length === 0,
+		showPagination: (state, props) => props.paginated && Math.ceil(state.filteredData.length / props.pageSize) > 1
+	}
+});
+const LensComponent = composeComponent({
+	name: "lens",
+	version: "1.0.0",
+	spec: lensSpec,
+	capabilities: {
+		"data-driven": DataDrivenCapability,
+		rendering: RenderingCapability,
+		layouting: LayoutingCapability,
+		interactive: InteractiveCapability,
+		theming: ThemingCapability,
+		accessibilizing: AccessibilizingCapability,
+		animating: AnimatingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		"data-driven": { validateOnChange: true },
+		rendering: {
+			backend: "list",
+			projection: "2d"
+		},
+		layouting: { grid: {
+			columns: 4,
+			gap: "md"
+		} },
+		interactive: { keyboard: true },
+		theming: { variant: "lens" },
+		animating: { transition: "fade" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Data exploration and visualization with filtering, sorting, and pagination",
+		variants: [
+			"grid",
+			"list",
+			"table",
+			"cards",
+			"masonry"
+		],
+		patterns: [
+			"Use grid for visual content",
+			"Use table for dense data",
+			"Enable server-side pagination for large datasets",
+			"Provide keyboard navigation for accessibility"
+		],
+		antiPatterns: [
+			"Do not render thousands of items without virtualization",
+			"Do not use client-side filtering for large datasets",
+			"Do not nest lenses"
+		],
+		related: [
+			"table",
+			"grid",
+			"list",
+			"tree",
+			"chart"
+		],
+		complexity: "complex",
+		performance: {
+			memoize: true,
+			virtualize: true,
+			lazyLoad: true,
+			bundleSize: "large"
+		},
+		accessibility: {
+			roles: [
+				"grid",
+				"listbox",
+				"table"
+			],
+			ariaAttributes: [
+				"label",
+				"describedby",
+				"selected",
+				"multiselectable",
+				"sort",
+				"busy"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => html`
+    <div
+      class=${theme.classes({
+		variant: "lens",
+		view: props.view
+	})}
+      role=${props.view === "table" ? "grid" : "list"}
+      aria-label=${props.ariaLabel ?? t("lens.dataView")}
+      aria-describedby=${props.ariaDescribedBy ?? ""}
+      @focus=${() => emit("focus", true)}
+      @blur=${() => emit("focus", false)}
+      @keydown=${(e) => emit("keyDown", e)}
+    >
+      ${props.filterable ? html`
+        <div class=${theme.classes({ variant: "lens-toolbar" })}>
+          <slot name="filters"></slot>
+          <sg-field
+            placeholder=${t("lens.searchPlaceholder")}
+            icon="search"
+            @input=${(e) => emit("filterChange", { search: e.target.value })}
+          ></sg-field>
+        </div>
+      ` : nothing$1}
+
+      <div class=${theme.classes({
+		variant: "lens-content",
+		view: props.view
+	})}>
+        ${state.isEmpty ? html`
+          <sg-placeholder
+            variant=${props.view === "table" ? "table" : props.view === "grid" ? "cards" : "list"}
+            title=${t("lens.noDataTitle")}
+            description=${t("lens.noDataDescription")}
+          ></sg-placeholder>
+        ` : html`
+          ${props.view === "table" ? html`
+            <table class=${theme.classes({ variant: "lens-table" })} role="grid">
+              <thead>
+                <tr>
+                  <slot name="columns"></slot>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.paginatedData.map((item, index) => html`
+                  <tr
+                    class=${theme.classes({
+		variant: "lens-row",
+		selected: state.selectedItems.includes(item)
+	})}
+                    @click=${() => emit("itemClick", item)}
+                  >
+                    <slot name="row" data=${JSON.stringify(item)}></slot>
+                  </tr>
+                `)}
+              </tbody>
+            </table>
+          ` : html`
+            <div class=${theme.classes({
+		variant: "lens-grid",
+		columns: props.layout?.columns ?? 4
+	})}>
+              ${state.paginatedData.map((item) => html`
+                <div
+                  class=${theme.classes({
+		variant: "lens-card",
+		selected: state.selectedItems.includes(item)
+	})}
+                  @click=${() => emit("itemClick", item)}
+                >
+                  <slot name="card" data=${JSON.stringify(item)}></slot>
+                </div>
+              `)}
+            </div>
+          `}
+        `}
+      </div>
+
+      ${state.showPagination ? html`
+        <div class=${theme.classes({ variant: "lens-pagination" })}>
+          <sg-action
+            variant="ghost"
+            size="sm"
+            icon="chevron-left"
+            ?disabled=${!state.hasPrevPage}
+            @click=${() => emit("pageChange", state.currentPage - 1)}
+          ></sg-action>
+          <span class=${theme.classes({ variant: "lens-page-info" })}>
+            ${t("lens.page", {
+		current: state.currentPage,
+		total: state.totalPages
+	})}
+          </span>
+          <sg-action
+            variant="ghost"
+            size="sm"
+            icon="chevron-right"
+            ?disabled=${!state.hasNextPage}
+            @click=${() => emit("pageChange", state.currentPage + 1)}
+          ></sg-action>
+        </div>
+      ` : nothing$1}
+    </div>
+  `
+});
+// src/components/graph.ts
+const graphPropsSchema = z$2.object({
+	nodes: z$2.array(z$2.object({
+		id: z$2.string(),
+		label: z$2.string().optional(),
+		x: z$2.number().optional(),
+		y: z$2.number().optional(),
+		z: z$2.number().optional(),
+		size: z$2.number().positive().optional(),
+		color: z$2.string().optional(),
+		shape: z$2.enum([
+			"circle",
+			"rect",
+			"ellipse",
+			"diamond",
+			"triangle"
+		]).optional(),
+		data: z$2.record(z$2.unknown()).optional()
+	})).default([]),
+	edges: z$2.array(z$2.object({
+		source: z$2.string(),
+		target: z$2.string(),
+		label: z$2.string().optional(),
+		weight: z$2.number().optional(),
+		directed: z$2.boolean().default(false),
+		color: z$2.string().optional(),
+		style: z$2.enum([
+			"solid",
+			"dashed",
+			"dotted"
+		]).default("solid"),
+		data: z$2.record(z$2.unknown()).optional()
+	})).default([]),
+	backend: z$2.enum([
+		"cytoscape",
+		"spacegraphjs",
+		"three",
+		"canvas",
+		"webgl"
+	]).default("spacegraphjs"),
+	projection: z$2.enum([
+		"2d",
+		"3d",
+		"fractal"
+	]).default("2d"),
+	layout: z$2.enum([
+		"force",
+		"hierarchical",
+		"circular",
+		"grid",
+		"preset"
+	]).default("force"),
+	physics: z$2.boolean().default(false),
+	lod: z$2.boolean().default(true),
+	zoomable: z$2.boolean().default(true),
+	panable: z$2.boolean().default(true),
+	selectable: z$2.boolean().default(true),
+	multiSelect: z$2.boolean().default(false),
+	ariaLabel: z$2.string().optional(),
+	ariaDescribedBy: z$2.string().optional()
+});
+const graphStateSchema = z$2.object({
+	viewport: z$2.object({
+		x: z$2.number().default(0),
+		y: z$2.number().default(0),
+		scale: z$2.number().positive().default(1)
+	}),
+	selectedNodes: z$2.array(z$2.string()).default([]),
+	selectedEdges: z$2.array(z$2.string()).default([]),
+	hoveredNode: z$2.string().optional(),
+	hoveredEdge: z$2.string().optional(),
+	layoutRunning: z$2.boolean().default(false)
+});
+const graphEventsSchema = z$2.object({
+	nodeClick: z$2.string(),
+	edgeClick: z$2.string(),
+	nodeHover: z$2.string().nullable(),
+	edgeHover: z$2.string().nullable(),
+	selectionChange: z$2.object({
+		nodes: z$2.array(z$2.string()),
+		edges: z$2.array(z$2.string())
+	}),
+	viewportChange: z$2.object({
+		x: z$2.number(),
+		y: z$2.number(),
+		scale: z$2.number()
+	}),
+	layoutComplete: z$2.void(),
+	focus: z$2.boolean(),
+	keyDown: z$2.instanceof(KeyboardEvent)
+});
+const graphSpec = defineSpec({
+	props: graphPropsSchema,
+	state: graphStateSchema,
+	events: graphEventsSchema,
+	derived: {
+		nodeCount: (props) => props.nodes.length,
+		edgeCount: (props) => props.edges.length,
+		hasSelection: (state) => state.selectedNodes.length > 0 || state.selectedEdges.length > 0,
+		is3D: (props) => props.projection === "3d" || props.projection === "fractal"
+	}
+});
+const GraphComponent = composeComponent({
+	name: "graph",
+	version: "1.0.0",
+	spec: graphSpec,
+	capabilities: {
+		rendering: RenderingCapability,
+		interactive: InteractiveCapability,
+		animating: AnimatingCapability,
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		rendering: {
+			backend: "spacegraphjs",
+			projection: "2d",
+			lod: true
+		},
+		interactive: {
+			keyboard: true,
+			drag: true,
+			hover: true
+		},
+		animating: { transition: "smooth" },
+		theming: { variant: "graph" },
+		layouting: { kind: "graph" },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Interactive graph visualization with multiple layout algorithms and rendering backends",
+		variants: [
+			"2d",
+			"3d",
+			"fractal"
+		],
+		patterns: [
+			"Use force layout for organic networks",
+			"Use hierarchical for trees/DAGs",
+			"Enable LOD for large graphs (>1000 nodes)",
+			"Use 3D projection for spatial data"
+		],
+		antiPatterns: [
+			"Do not render >10000 nodes without LOD",
+			"Do not use physics for static layouts",
+			"Do not nest graph components"
+		],
+		related: [
+			"chart",
+			"tree",
+			"canvas",
+			"canvas3d"
+		],
+		complexity: "complex",
+		performance: {
+			memoize: true,
+			virtualize: true,
+			lazyLoad: true,
+			bundleSize: "large"
+		},
+		accessibility: {
+			roles: ["graphics-document", "graphics-symbol"],
+			ariaAttributes: [
+				"label",
+				"describedby",
+				"roledescription",
+				"busy"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => html`
+    <div
+      class=${theme.classes({
+		variant: "graph",
+		projection: props.projection,
+		backend: props.backend
+	})}
+      role="graphics-document"
+      aria-label=${props.ariaLabel ?? t("graph.network")}
+      aria-describedby=${props.ariaDescribedBy ?? ""}
+      aria-roledescription="interactive graph"
+      aria-busy=${state.layoutRunning}
+      @focus=${() => emit("focus", true)}
+      @blur=${() => emit("focus", false)}
+      @keydown=${(e) => emit("keyDown", e)}
+    >
+      <div class=${theme.classes({ variant: "graph-toolbar" })}>
+        <div class=${theme.classes({ variant: "graph-controls" })}>
+          <sg-action
+            variant="ghost"
+            size="sm"
+            icon="zoom-in"
+            @click=${() => emit("viewportChange", {
+		...state.viewport,
+		scale: state.viewport.scale * 1.2
+	})}
+            aria-label=${t("graph.zoomIn")}
+          ></sg-action>
+          <sg-action
+            variant="ghost"
+            size="sm"
+            icon="zoom-out"
+            @click=${() => emit("viewportChange", {
+		...state.viewport,
+		scale: state.viewport.scale / 1.2
+	})}
+            aria-label=${t("graph.zoomOut")}
+          ></sg-action>
+          <sg-action
+            variant="ghost"
+            size="sm"
+            icon="rotate-cw"
+            @click=${() => emit("layoutChange", { layout: "force" })}
+            aria-label=${t("graph.relayout")}
+          ></sg-action>
+        </div>
+        <div class=${theme.classes({ variant: "graph-info" })}>
+          <span>${props.nodes.length} nodes, ${props.edges.length} edges</span>
+        </div>
+      </div>
+      <div
+        class=${theme.classes({ variant: "graph-canvas" })}
+        ref=${(el) => {
+		if (el) emit("canvasReady", el);
+	}}
+      ></div>
+      ${state.hoveredNode ? html`
+        <div class=${theme.classes({
+		variant: "graph-tooltip",
+		target: "node"
+	})}>
+          <sg-glyph name="circle" size="sm"></sg-glyph>
+          <span>${state.hoveredNode}</span>
+        </div>
+      ` : nothing$1}
+      ${state.hoveredEdge ? html`
+        <div class=${theme.classes({
+		variant: "graph-tooltip",
+		target: "edge"
+	})}>
+          <sg-glyph name="arrow-right" size="sm"></sg-glyph>
+          <span>${state.hoveredEdge}</span>
+        </div>
+      ` : nothing$1}
+    </div>
+  `
 });
 // src/presets/agent-dashboard.ts
 const agentDashboardPreset = {
@@ -4165,4 +6030,4 @@ function createComponentSpecFromPrompt(prompt) {
 		}
 	};
 }
-export { AIEnablingCapability, AccessibilizingCapability, ActionComponent, AnalyzingCapability, AnimatingCapability, ChipComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, ErroringCapability, ExportingCapability, FieldComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LoaderComponent, PerformingCapability, PersistingCapability, PluginManager, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, ThemingCapability, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, auditViewerPreset, batch, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, derived, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, nothing$1 as nothing, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, state, trainingMonitorPreset, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z$1 as z };
+export { AIEnablingCapability, AccessibilizingCapability, ActionBarComponent, ActionComponent, AlertComponent, AnalyzingCapability, AnimatingCapability, ChipComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, ErroringCapability, ExportingCapability, FieldComponent, GlyphComponent, GraphComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LensComponent, LoaderComponent, PerformingCapability, PersistingCapability, PlaceholderComponent, PluginManager, PopoverComponent, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, SeparatorComponent, SurfaceComponent, ThemingCapability, actionBarEventsSchema, actionBarPropsSchema, actionBarSpec, actionBarStateSchema, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, alertEventsSchema, alertPropsSchema, alertSpec, alertStateSchema, auditViewerPreset, batch, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, derived, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, glyphEventsSchema, glyphPropsSchema, glyphSpec, glyphStateSchema, graphEventsSchema, graphPropsSchema, graphSpec, graphStateSchema, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, lensEventsSchema, lensPropsSchema, lensSpec, lensStateSchema, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, nothing$1 as nothing, placeholderEventsSchema, placeholderPropsSchema, placeholderSpec, placeholderStateSchema, popoverEventsSchema, popoverPropsSchema, popoverSpec, popoverStateSchema, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, separatorEventsSchema, separatorPropsSchema, separatorSpec, separatorStateSchema, state, surfaceEventsSchema, surfacePropsSchema, surfaceSpec, surfaceStateSchema, trainingMonitorPreset, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z$1 as z };

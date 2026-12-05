@@ -658,15 +658,14 @@ export const ComponentRegistry = {
 
 ### ✅ Completed (Week 1)
 - **Core modules**: component.ts, capability.ts, plugin.ts, context.ts, signal.ts, schema.ts, renderer.ts, preset.ts, ai.ts, registry.ts, ai-registry.ts, index.ts
-- **Capabilities**: interactive, data-driven, theming, internationalizing, accessibilizing, ai-enabling
-- **Components**: action, field, chip, loader
+- **Capabilities**: interactive, data-driven, theming, internationalizing, accessibilizing, ai-enabling, rendering, layouting, performing, securing, erroring, persisting, collaborating, animating, printing, exporting, analyzing, schema
+- **Components**: action, field, chip, loader, popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph
 - **Presets**: agent-dashboard, human-editor, audit-viewer, training-monitor
 - **Contracts**: exports, storybook, barrels, docs, codemods, schematics
 - **Schematics**: component, test, story, codemod, docs, generate
 
 ### 🟡 In Progress (Week 2-3)
-- **Capabilities**: rendering, layouting, performing, securing, erroring, persisting, collaborating, animating, printing, exporting, testing
-- **Components**: popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph, code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
+- **Components**: code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
 
 ### ⏳ Remaining (Week 4-5)
 - Preset gallery, live editing
