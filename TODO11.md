@@ -32,6 +32,7 @@
 | 3 | **Consistent startup** | `pnpm dev:ui` / `pnpm build:ui` / `pnpm start:ui` work identically for all web UIs | 🔄 In Progress |
 | 4 | **Modern stack** | All packages on best-in-class 2026 deps (table above); zero legacy | ✅ Core Done |
 | 5 | **Type-safe** | TS 7 strict mode + `verbatimModuleSyntax`; Zod at boundaries | ✅ Core Done |
+| 6 | **Generified for all SeNARS purposes** | Components parameterized for modes, aspects, dimensions, types; usable across agents, dashboards, editors, monitors | 🔄 In Progress |
 
 ---
 
@@ -297,3 +298,232 @@ senars (root)
 8. **Add tests and stories** - For all migrated components
 9. **Run full build pipeline** - `pnpm build:ui:all`
 10. **Cleanup old packages** - Remove ui-shell, ui-backend-2d, ui-backend-fractal
+
+---
+
+## 🧩 Generification Strategy: Decomposing for All SeNARS Purposes
+
+### Design Principle: "One Component, Infinite Configurations"
+
+Each component should be a **parameterized shell** that accepts:
+- **Mode** (enum): `read` | `write` | `edit` | `diff` | `review` | `monitor` | `debug` | `present`
+- **Aspect** (string): `cognitive` | `structural` | `temporal` | `spatial` | `semantic` | `behavioral` | `governance`
+- **Dimension** (string): `2d` | `3d` | `fractal` | `hybrid` | `tabular` | `graph` | `tree` | `timeline`
+- **Type** (generic): `T extends Record<string, unknown>` — data shape
+- **Context** (object): `{ agentId?, sessionId?, workspaceId?, userId?, permissions? }`
+
+### Generification Patterns by Category
+
+#### Primitives → Atomic UI Atoms
+```typescript
+// Instead of: sg-button (fixed variants)
+<sg-action 
+  intent="primary" | "secondary" | "destructive" | "constructive" | "neutral"
+  mode="button" | "link" | "menuitem" | "tab" | "trigger"
+  size="xs" | "sm" | "md" | "lg" | "xl"
+  loading={boolean}
+  disabled={boolean}
+  icon={IconName | null}
+  shortcut={string}  // e.g., "Ctrl+Enter"
+  confirm={string | false}  // confirmation dialog text
+>
+  Slot content
+</sg-action>
+
+// Instead of: sg-input (fixed types)
+<sg-field
+  type="text" | "textarea" | "select" | "multiselect" | "date" | "datetime" | "color" | "file" | "json" | "code" | "formula"
+  schema={ZodSchema}  // validation + transformation
+  mode="edit" | "view" | "filter" | "search"
+  autocomplete={string[] | "off" | "on"}
+  suggestions={({ query, context }) => Promise<Option[]>}
+  transform={(value) => transformed}  // input sanitization
+  mask={RegExp}  // input masking
+>
+</sg-field>
+```
+
+#### Views → Data Visualization Lenses
+```typescript
+// Instead of: sg-table-view (fixed columns)
+<sg-lens
+  data={T[]}
+  lens="table" | "tree" | "graph" | "timeline" | "kanban" | "calendar" | "heatmap" | "sankey" | "chord"
+  projections={ProjectionSpec[]}  // column transformations, aggregations, filters
+  dimensions={DimensionSpec[]}    // row/col groupings, hierarchies
+  measures={MeasureSpec[]}        // computed columns, sparklines, sparkbars
+  interactions={InteractionSpec[]} // drill-down, pivot, brush, zoom
+  export={ExportSpec}             // CSV, JSON, Parquet, Arrow, image
+>
+</sg-lens>
+
+// Instead of: sg-code-view (fixed language)
+<sg-source
+  content={string}
+  language={LanguageId | "auto"}
+  mode="view" | "edit" | "diff" | "review" | "annotate" | "teach"
+  annotations={Annotation[]}      // inline comments, highlights, diagnostics
+  lenses={LensSpec[]}             // syntax, semantics, types, flow, dependencies
+  actions={ActionSpec[]}          // format, refactor, explain, test, document
+>
+</sg-source>
+```
+
+#### Renderers → Multi-Dimensional Projection Engines
+```typescript
+// Instead of: sg-graph-surface (SpaceGraphJS only)
+<sg-canvas
+  backend="spacegraphjs" | "cytoscape" | "d3" | "webgl" | "three" | "canvas" | "svg" | "auto"
+  data={GraphModel | TreeModel | GridModel | TensorModel}
+  projection={ProjectionSpec}     // layout, viewport, camera, transforms
+  layers={LayerSpec[]}            // nodes, edges, labels, overlays, effects
+  interactions={InteractionSpec[]} // pan, zoom, select, lasso, hover, drag
+  physics={PhysicsSpec}           // force-directed, hierarchical, radial, custom
+  lod={LODSpec}                   // level-of-detail for large graphs
+  streaming={StreamingSpec}       // incremental updates, subscriptions
+>
+</sg-canvas>
+
+// Instead of: sg-notebook (fixed cells)
+<sg-computebook
+  kernel="typescript" | "python" | "wasm" | "native" | "remote"
+  cells={CellSpec[]}              // code, markdown, sql, graph, chart, form, media
+  execution={ExecutionSpec}       // eager, lazy, reactive, streaming, batch
+  state={StateSpec}               // variables, outputs, checkpoints, time-travel
+  collaboration={CollabSpec}      // real-time, CRDT, operational transform
+  provenance={ProvenanceSpec}     // lineage, replay, diff, audit
+>
+</sg-computebook>
+```
+
+#### Overlays → Contextual Intervention Surfaces
+```typescript
+// Instead of: sg-artifact (fixed types)
+<sg-surface
+  kind="artifact" | "approval" | "diagnostic" | "wizard" | "palette" | "inspector" | "console" | "terminal"
+  trigger="hover" | "click" | "shortcut" | "auto" | "programmatic"
+  position="anchor" | "float" | "dock" | "modal" | "sidebar" | "bottom-sheet" | "fullscreen"
+  persistence="session" | "workspace" | "global" | "ephemeral"
+  actions={ActionSpec[]}          // primary, secondary, dismiss, customize
+  content={ContentSpec}           // component, markdown, component-tree, live-data
+>
+</sg-surface>
+```
+
+#### Framework → Composable Workspace Primitives
+```typescript
+// Instead of: sg-composer-focus (fixed focus types)
+<sg-focus
+  scope="agent" | "task" | "file" | "concept" | "query" | "hypothesis" | "experiment" | "artifact"
+  sources={SourceSpec[]}          // files, graphs, logs, metrics, traces, docs, web
+  filters={FilterSpec[]}          // relevance, recency, priority, tags, owners
+  ranking={RankingSpec}           // algorithm, weights, personalization
+  actions={ActionSpec[]}          // open, edit, run, share, annotate, delegate
+>
+</sg-focus>
+
+// Instead of: sg-aspect-panel (fixed aspects)
+<sg-aspects
+  taxonomy={AspectTaxonomy}       // hierarchical, flat, dynamic, learned
+  selection="single" | "multiple" | "hierarchical" | "faceted"
+  sync={SyncSpec}                 // URL, storage, broadcast, collaborative
+  badges={BadgeSpec}              // counts, status, alerts, progress
+>
+</sg-aspects>
+
+// Instead of: sg-workspace-hud (fixed metrics)
+<sg-hud
+  metrics={MetricSpec[]}          // counters, gauges, histograms, rates, percentiles
+  alerts={AlertSpec[]}            // thresholds, anomalies, SLOs, budgets
+  controls={ControlSpec[]}        // sliders, toggles, inputs, triggers
+  layout="grid" | "stack" | "tabs" | "accordion" | "masonry" | "auto"
+  density="compact" | "comfortable" | "spacious"
+>
+</sg-hud>
+```
+
+### Generification Dimensions Matrix
+
+| Dimension | Values | Affects |
+|-----------|--------|---------|
+| **Purpose** | `agent` | `human` | `hybrid` | `audit` | `training` | `eval` | `demo` | Data sources, controls, verbosity, persistence |
+| **Mode** | `read` | `write` | `edit` | `diff` | `review` | `monitor` | `debug` | `present` | Permissions, UI chrome, shortcuts, exports |
+| **Aspect** | `cognitive` | `structural` | `temporal` | `spatial` | `semantic` | `behavioral` | `governance` | Layout, lenses, metrics, interactions |
+| **Dimension** | `2d` | `3d` | `fractal` | `hybrid` | `tabular` | `graph` | `tree` | `timeline` | Renderer, camera, navigation, projection |
+| **Scale** | `micro` | `meso` | `macro` | `cosmic` | LOD, streaming, aggregation, sampling |
+| **Latency** | `realtime` | `near` | `batch` | `offline` | Streaming, caching, optimistic UI |
+| **Fidelity** | `exact` | `approx` | `sketch` | `symbolic` | Rendering, computation, storage |
+| **Audience** | `developer` | `researcher` | `operator` | `executive` | `public` | Terminology, defaults, exports, help |
+| **Context** | `local` | `remote` | `distributed` | `airgapped` | Network, auth, sync, offline |
+
+### Implementation Approach
+
+1. **Extract generics first** — Define `ComponentProps<T, Mode, Aspect, Dimension>` base types
+2. **Create variant factories** — `createButton()`, `createField()`, `createLens()` returning typed components
+3. **Build composition utilities** — `compose()`, `withMode()`, `withAspect()`, `withDimension()`
+4. **Provide presets** — `AgentDashboard`, `HumanEditor`, `AuditViewer`, `TrainingMonitor`
+5. **Document patterns** — Storybook stories for each major variant combination
+
+### Migration Checklist for Generification
+
+- [ ] Define `UIComponentProps<T>` base interface with mode/aspect/dimension generics
+- [ ] Refactor `Button` → `Action` with `intent`, `mode`, `confirm`, `shortcut`
+- [ ] Refactor `Input` → `Field` with `schema`, `suggestions`, `transform`, `mask`
+- [ ] Refactor `TableView` → `Lens` with `projections`, `dimensions`, `measures`
+- [ ] Refactor `GraphSurface` → `Canvas` with `backend`, `projection`, `layers`, `physics`
+- [ ] Refactor `Artifact`/`ToolApproval` → `Surface` with `kind`, `trigger`, `position`
+- [ ] Refactor `ComposerFocus` → `Focus` with `scope`, `sources`, `ranking`
+- [ ] Refactor `AspectPanel` → `Aspects` with `taxonomy`, `selection`, `sync`
+- [ ] Refactor `WorkspaceHUD` → `HUD` with `metrics`, `alerts`, `controls`
+- [ ] Add `createPreset()` utilities for common SeNARS configurations
+- [ ] Storybook: document each preset with controls for all generics
+- [ ] Tests: property-based testing across generic combinations
+
+---
+
+## 🔮 Future-Proofing: Unknown Purposes
+
+### Extension Points
+```typescript
+// Every generified component exposes:
+interface ExtensionPoints {
+  // Custom renderers for any data type
+  renderers: Map<string, (data: unknown, context: RenderContext) => TemplateResult>;
+  
+  // Custom interactions beyond built-ins
+  interactions: Map<string, InteractionHandler>;
+  
+  // Custom layout algorithms
+  layouts: Map<string, LayoutAlgorithm>;
+  
+  // Custom serialization formats
+  serializers: Map<string, Serializer>;
+  
+  // Custom validation rules
+  validators: Map<string, Validator>;
+  
+  // Custom theming hooks
+  theme: ThemeExtension;
+  
+  // Custom accessibility annotations
+  a11y: A11yExtension;
+  
+  // Custom analytics/telemetry hooks
+  telemetry: TelemetryExtension;
+}
+```
+
+### Plugin Architecture
+- Components accept `plugins: Plugin[]` for third-party extensions
+- Plugin API: `onMount`, `onUpdate`, `onUnmount`, `onDataChange`, `onInteraction`
+- Registry for community plugins: `@senars/ui-plugins-*`
+
+### AI-Ready Components
+- All components expose `toPrompt()` for LLM context
+- Components accept `aiHints: AIHints` for generation guidance
+- Built-in `explain()` method for component behavior narration
+- `sg-copilot` wrapper for inline AI assistance
+
+---
+
+This generification strategy ensures `@senars/ui-components` serves **all current and future SeNARS UIs** without rewrites — agents, human operators, auditors, researchers, trainers, evaluators, and hybrid workflows.
