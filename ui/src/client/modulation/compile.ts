@@ -1,7 +1,7 @@
 import { clamp } from '@senars/util';
 import { builtinLensSpecs } from '../../shared/lens-schema';
-import { truthColor } from '../utils/theme';
 import type { ScaleMapId } from '../utils/lens-catalog';
+import { truthColor } from '../utils/theme';
 import { channel, field, konst, union, when } from './operators';
 import type { ChannelValue, Item, Modulation, View } from './types';
 

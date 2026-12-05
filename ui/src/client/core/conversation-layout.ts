@@ -12,15 +12,10 @@
  * tuple to edit.
  */
 
+import { defineCatalog } from '../framework/catalog';
 import { blockDescriptor } from './block-descriptors';
 import { blockOrder } from './navigation';
-import type {
-  CreatedBy,
-  Ref,
-  SemanticBlock,
-  WorkspaceGraph,
-} from './workspace-graph';
-import { defineCatalog } from '../framework/catalog';
+import type { CreatedBy, Ref, SemanticBlock, WorkspaceGraph } from './workspace-graph';
 
 export interface ConversationLayoutFacets {
   /** Short description for tooltips. */

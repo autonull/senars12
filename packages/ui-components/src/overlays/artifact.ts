@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -51,7 +51,9 @@ export class Artifact extends LitElement {
     navigator.clipboard.writeText(this.artifact.content);
     this._copied = true;
     setTimeout(() => (this._copied = false), 2000);
-    this.dispatchEvent(new CustomEvent('sg-copy', { detail: this.artifact.content, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent('sg-copy', { detail: this.artifact.content, composed: true })
+    );
   }
 
   private downloadContent() {
@@ -93,8 +95,9 @@ export class Artifact extends LitElement {
             <span class="title">${this.artifact.title}</span>
             <span class="badge">${this.artifact.type}</span>
           </div>
-          ${this.showActions
-            ? html`
+          ${
+            this.showActions
+              ? html`
                 <div class="actions">
                   <sg-button variant="ghost" size="sm" @sg-click=${this.copyContent}>
                     <sg-icon name="code" size="xs"></sg-icon>
@@ -106,16 +109,19 @@ export class Artifact extends LitElement {
                   </sg-button>
                 </div>
               `
-            : ''}
+              : ''
+          }
         </div>
         <div class=${classMap(contentClasses)}>
-          ${this.artifact.type === 'code'
-            ? html`<pre><code class="language-${this.artifact.language || ''}">${this.artifact.content}</code></pre>`
-            : this.artifact.type === 'markdown'
-            ? html`<div .innerHTML=${this.artifact.content}></div>`
-            : this.artifact.type === 'json'
-            ? html`<pre>${JSON.stringify(JSON.parse(this.artifact.content), null, 2)}</pre>`
-            : html`<pre>${this.artifact.content}</pre>`}
+          ${
+            this.artifact.type === 'code'
+              ? html`<pre><code class="language-${this.artifact.language || ''}">${this.artifact.content}</code></pre>`
+              : this.artifact.type === 'markdown'
+                ? html`<div .innerHTML=${this.artifact.content}></div>`
+                : this.artifact.type === 'json'
+                  ? html`<pre>${JSON.stringify(JSON.parse(this.artifact.content), null, 2)}</pre>`
+                  : html`<pre>${this.artifact.content}</pre>`
+          }
         </div>
       </div>
     `;

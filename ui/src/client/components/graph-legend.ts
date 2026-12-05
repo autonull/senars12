@@ -1,9 +1,9 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import type { BuiltinLens, ModulationSpec } from '../../shared/lens-schema';
 import { $activeLens, BaseComponent, eventBus } from '../core/index';
 import { LENS_CATALOG, type LensEntry } from '../utils/lens-catalog';
 import { theme } from '../utils/theme';
-import type { BuiltinLens, ModulationSpec } from '../../shared/lens-schema';
 
 @customElement('graph-legend')
 export class GraphLegend extends BaseComponent {
@@ -142,7 +142,11 @@ export class GraphLegend extends BaseComponent {
 
           if (channel === 'color' && field === 'truth' && map === 'truth-to-color') {
             rows.push(this.renderTruthColorScale());
-          } else if (channel === 'opacity' && field === 'confidence' && map === 'confidence-to-opacity') {
+          } else if (
+            channel === 'opacity' &&
+            field === 'confidence' &&
+            map === 'confidence-to-opacity'
+          ) {
             rows.push(this.renderConfidenceOpacityScale());
           } else if (channel === 'size' && field === 'priority' && map === 'priority-to-size') {
             rows.push(this.renderPrioritySizeScale());
@@ -179,7 +183,11 @@ export class GraphLegend extends BaseComponent {
         const whenChannel = child.child.channel;
         const whenChild = child.child.child;
 
-        if (predicate === 'isContradiction' && whenChannel === 'color' && whenChild.op === 'const') {
+        if (
+          predicate === 'isContradiction' &&
+          whenChannel === 'color' &&
+          whenChild.op === 'const'
+        ) {
           const color = whenChild.value;
           rows.push(html`
             <div class="legend-row">

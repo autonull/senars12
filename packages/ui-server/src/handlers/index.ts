@@ -1,14 +1,13 @@
-export * from './graph';
-export * from './workspace';
-export * from './tools';
-export * from './health';
+export { graphRoutes } from './graph.js';
+export { healthRoutes } from './health.js';
+export { toolsRoutes } from './tools.js';
+export { workspaceRoutes } from './workspace.js';
 
 import { Hono } from 'hono';
-import { z } from 'zod';
-import { graphRoutes } from './graph';
-import { workspaceRoutes } from './workspace';
-import { toolsRoutes } from './tools';
-import { healthRoutes } from './health';
+import { graphRoutes } from './graph.js';
+import { healthRoutes } from './health.js';
+import { toolsRoutes } from './tools.js';
+import { workspaceRoutes } from './workspace.js';
 
 export function createHandlers() {
   const app = new Hono();

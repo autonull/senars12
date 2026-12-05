@@ -43,19 +43,25 @@ export function restoreLensViewport(
 /**
  * Standard viewport interface for 2D/3D implementations.
  */
-export interface ViewportSetter {
-  (vp: { x: number; y: number; zoom: number }): void;
-}
+export type ViewportSetter = (vp: { x: number; y: number; zoom: number }) => void;
 
 /**
  * Creates a viewport sync object with standard methods.
  * Both cytoscape and SpaceGraph implementations can use this to avoid duplication.
  */
 export function createViewportSync(
-  getRenderer: () => { pan?: (p: { x: number; y: number }) => void; zoom?: (z: number) => void; setCamera?: (pos: [number, number, number], target: [number, number, number]) => void } | null,
+  getRenderer: () => {
+    pan?: (p: { x: number; y: number }) => void;
+    zoom?: (z: number) => void;
+    setCamera?: (pos: [number, number, number], target: [number, number, number]) => void;
+  } | null,
   mounted: { current: boolean },
   is3D = false
-): { restoreViewport: ViewportSetter; restoreLensViewport: () => void; persistViewport: () => void } {
+): {
+  restoreViewport: ViewportSetter;
+  restoreLensViewport: () => void;
+  persistViewport: () => void;
+} {
   const setViewport: ViewportSetter = (vp) => {
     const r = getRenderer();
     if (!r) return;
@@ -82,9 +88,10 @@ export function createViewportSync(
     persistViewport: () => {
       const r = getRenderer();
       if (!r) return;
-      const vp = is3D && r.setCamera
-        ? { x: 0, y: 0, zoom: 1 } // 3D viewport state handled differently
-        : { x: r.pan?.()?.x ?? 0, y: r.pan?.()?.y ?? 0, zoom: r.zoom?.() ?? 1 };
+      const vp =
+        is3D && r.setCamera
+          ? { x: 0, y: 0, zoom: 1 } // 3D viewport state handled differently
+          : { x: r.pan?.()?.x ?? 0, y: r.pan?.()?.y ?? 0, zoom: r.zoom?.() ?? 1 };
       persistViewport(() => vp);
     },
   };

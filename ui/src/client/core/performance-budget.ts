@@ -59,18 +59,33 @@ export class PerformanceBudgetTracker {
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: this.budgets.projectionMs, passed: elapsed <= this.budgets.projectionMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: this.budgets.projectionMs,
+      passed: elapsed <= this.budgets.projectionMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
   /** Measure and assert graph rendering. */
   assertGraphRender<T>(name: string, nodeCount: number, fn: () => T): T {
     const budgets = this.budgets.graphRenderMs;
-    const budget = budgets.find((b) => nodeCount <= b.nodes) ?? budgets[budgets.length - 1] ?? { nodes: Infinity, maxMs: 1000 };
+    const budget = budgets.find((b) => nodeCount <= b.nodes) ??
+      budgets[budgets.length - 1] ?? { nodes: Infinity, maxMs: 1000 };
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: budget.maxMs, passed: elapsed <= budget.maxMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: budget.maxMs,
+      passed: elapsed <= budget.maxMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
@@ -79,7 +94,14 @@ export class PerformanceBudgetTracker {
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: this.budgets.layoutMs, passed: elapsed <= this.budgets.layoutMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: this.budgets.layoutMs,
+      passed: elapsed <= this.budgets.layoutMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
@@ -88,7 +110,14 @@ export class PerformanceBudgetTracker {
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: this.budgets.tocMs, passed: elapsed <= this.budgets.tocMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: this.budgets.tocMs,
+      passed: elapsed <= this.budgets.tocMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
@@ -97,7 +126,14 @@ export class PerformanceBudgetTracker {
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: this.budgets.paletteMs, passed: elapsed <= this.budgets.paletteMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: this.budgets.paletteMs,
+      passed: elapsed <= this.budgets.paletteMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
@@ -106,7 +142,14 @@ export class PerformanceBudgetTracker {
     const start = performance.now();
     const result = fn();
     const elapsed = performance.now() - start;
-    this.record({ name, value: elapsed, unit: 'ms', budget: budgetMs, passed: elapsed <= budgetMs, timestamp: Date.now() });
+    this.record({
+      name,
+      value: elapsed,
+      unit: 'ms',
+      budget: budgetMs,
+      passed: elapsed <= budgetMs,
+      timestamp: Date.now(),
+    });
     return result;
   }
 
@@ -114,7 +157,9 @@ export class PerformanceBudgetTracker {
   record(result: PerformanceResult): void {
     this.results.push(result);
     if (!result.passed) {
-      console.warn(`[Performance] Budget exceeded: ${result.name} = ${result.value.toFixed(2)}${result.unit} (budget: ${result.budget}${result.unit})`);
+      console.warn(
+        `[Performance] Budget exceeded: ${result.name} = ${result.value.toFixed(2)}${result.unit} (budget: ${result.budget}${result.unit})`
+      );
     }
   }
 
@@ -144,7 +189,11 @@ export const perfTracker = new PerformanceBudgetTracker();
 
 /** Decorator for measuring method performance. */
 export function measured(budgetMs: number, name?: string) {
-  return function (_target: object, _propertyKey: string, descriptor: TypedPropertyDescriptor<(...args: unknown[]) => unknown>): TypedPropertyDescriptor<(...args: unknown[]) => unknown> {
+  return (
+    _target: object,
+    _propertyKey: string,
+    descriptor: TypedPropertyDescriptor<(...args: unknown[]) => unknown>
+  ): TypedPropertyDescriptor<(...args: unknown[]) => unknown> => {
     const original = descriptor.value!;
     descriptor.value = function (...args: unknown[]) {
       return perfTracker.measure(name ?? original.name, budgetMs, () => original.apply(this, args));
@@ -154,7 +203,11 @@ export function measured(budgetMs: number, name?: string) {
 }
 
 /** Batch operations to stay within frame budget. */
-export async function batched<T>(items: T[], batchSize: number, fn: (batch: T[]) => Promise<void>): Promise<void> {
+export async function batched<T>(
+  items: T[],
+  batchSize: number,
+  fn: (batch: T[]) => Promise<void>
+): Promise<void> {
   for (let i = 0; i < items.length; i += batchSize) {
     const batch = items.slice(i, i + batchSize);
     await fn(batch);
@@ -164,7 +217,12 @@ export async function batched<T>(items: T[], batchSize: number, fn: (batch: T[])
 }
 
 /** Virtualize a list by only rendering visible items. */
-export function virtualize<T>(items: T[], viewportHeight: number, itemHeight: number, scrollTop: number): { start: number; end: number; items: T[] } {
+export function virtualize<T>(
+  items: T[],
+  viewportHeight: number,
+  itemHeight: number,
+  scrollTop: number
+): { start: number; end: number; items: T[] } {
   const start = Math.max(0, Math.floor(scrollTop / itemHeight));
   const visibleCount = Math.ceil(viewportHeight / itemHeight);
   const end = Math.min(items.length, start + visibleCount + 2); // +2 for buffer

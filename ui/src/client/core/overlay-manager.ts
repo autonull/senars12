@@ -86,8 +86,20 @@ export class OverlayManager {
   #onKeyDown = (event: KeyboardEvent): void => this.#handleKeyDown(event);
   #onPointerDown = (event: Event): void => this.#handlePointerDown(event);
   #bounds = loadBounds();
-  #dragState: { overlay: OpenOverlay; startX: number; startY: number; startLeft: number; startTop: number } | null = null;
-  #resizeState: { overlay: OpenOverlay; startX: number; startY: number; startWidth: number; startHeight: number } | null = null;
+  #dragState: {
+    overlay: OpenOverlay;
+    startX: number;
+    startY: number;
+    startLeft: number;
+    startTop: number;
+  } | null = null;
+  #resizeState: {
+    overlay: OpenOverlay;
+    startX: number;
+    startY: number;
+    startWidth: number;
+    startHeight: number;
+  } | null = null;
   readonly #listeners = new Set<() => void>();
 
   constructor(doc: Document | undefined = globalThis.document) {
@@ -262,7 +274,12 @@ export class OverlayManager {
     overlay.element.toggleAttribute('data-maximized', true);
     const doc = this.#doc;
     if (doc) {
-      overlay.bounds = { x: 0, y: 0, width: doc.documentElement.clientWidth, height: doc.documentElement.clientHeight };
+      overlay.bounds = {
+        x: 0,
+        y: 0,
+        width: doc.documentElement.clientWidth,
+        height: doc.documentElement.clientHeight,
+      };
       this.#applyBounds(overlay);
     }
     Announcer.getInstance().announce(`${overlay.title ?? id} maximized`);
@@ -452,7 +469,8 @@ export class OverlayManager {
   /** Begin dragging an overlay. Called from overlay-header. */
   beginDrag(id: string, clientX: number, clientY: number): boolean {
     const overlay = this.#stack.find((open) => open.id === id);
-    if (!overlay || !overlay.window?.draggable || overlay.minimized || overlay.maximized) return false;
+    if (!overlay || !overlay.window?.draggable || overlay.minimized || overlay.maximized)
+      return false;
     const rect = overlay.element.getBoundingClientRect();
     this.#dragState = {
       overlay,
@@ -467,7 +485,8 @@ export class OverlayManager {
   /** Begin resizing an overlay. Called from overlay-header. */
   beginResize(id: string, clientX: number, clientY: number): boolean {
     const overlay = this.#stack.find((open) => open.id === id);
-    if (!overlay || !overlay.window?.resizable || overlay.minimized || overlay.maximized) return false;
+    if (!overlay || !overlay.window?.resizable || overlay.minimized || overlay.maximized)
+      return false;
     const rect = overlay.element.getBoundingClientRect();
     this.#resizeState = {
       overlay,

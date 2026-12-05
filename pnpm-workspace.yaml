@@ -1,12 +1,8 @@
 packages:
   - 'ui'
   - 'ui-contract'
-  - 'ui-backend-2d'
-  - 'ui-backend-fractal'
-  - 'ui-shell'
   - 'observe'
-  - 'packages/ui-components'
-  - 'packages/ui-server'
+  - 'packages/*'
 
 allowBuilds:
   '@biomejs/biome': true
@@ -63,6 +59,7 @@ catalog:
 
   # Styling
   tailwindcss: "^4.1.0"
+  "@tailwindcss/vite": "^4.1.0"
   "@tailwindcss/typography": "^0.5.16"
   "@tailwindcss/forms": "^0.5.10"
   lightningcss: "^1.29.0"

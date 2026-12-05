@@ -134,7 +134,19 @@ export function signal<K extends string, P = void>(
   group: string,
   run: (args: P) => void | Promise<void>,
   available?: () => boolean
-): IntentDescriptor<K> {
+): SignalDescriptor<K> {
+  if (available !== undefined) {
+    return {
+      id,
+      title,
+      label: title,
+      group,
+      kind: 'signal' as const,
+      run: run as (args: IntentPayload) => void | Promise<void>,
+      available,
+      paletteHidden: true,
+    };
+  }
   return {
     id,
     title,
@@ -142,7 +154,6 @@ export function signal<K extends string, P = void>(
     group,
     kind: 'signal' as const,
     run: run as (args: IntentPayload) => void | Promise<void>,
-    available,
     paletteHidden: true,
   };
 }
@@ -161,7 +172,23 @@ export function command<K extends string>(
     icon?: string;
     schema?: unknown;
   }
-): IntentDescriptor<K> {
+): CommandDescriptor<K> {
+  if (options?.available !== undefined || options?.parse !== undefined || options?.paletteHidden !== undefined || options?.keywords !== undefined || options?.icon !== undefined || options?.schema !== undefined) {
+    return {
+      id,
+      title,
+      label: title,
+      group,
+      kind: 'command' as const,
+      run,
+      available: options?.available,
+      parse: options?.parse,
+      paletteHidden: options?.paletteHidden,
+      keywords: options?.keywords,
+      icon: options?.icon,
+      schema: options?.schema,
+    };
+  }
   return {
     id,
     title,
@@ -169,12 +196,6 @@ export function command<K extends string>(
     group,
     kind: 'command' as const,
     run,
-    available: options?.available,
-    parse: options?.parse,
-    paletteHidden: options?.paletteHidden,
-    keywords: options?.keywords,
-    icon: options?.icon,
-    schema: options?.schema,
   };
 }
 

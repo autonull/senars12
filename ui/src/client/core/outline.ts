@@ -9,9 +9,9 @@
  * and j/k navigation all agree on containment.
  */
 
-import { sectionTree, type SectionTree, type SectionNode } from './sections';
-import { blockLabel } from './block-labels';
 import { blockDescriptor, kindsWhere } from './block-descriptors';
+import { blockLabel } from './block-labels';
+import { type SectionNode, type SectionTree, sectionTree } from './sections';
 import type { BlockKind, Ref, SemanticBlock, WorkspaceGraph } from './workspace-graph';
 
 /** The block kinds worth a ToC row (paragraphs and raw payloads stay out). */
@@ -51,7 +51,10 @@ export interface OutlineProjection {
 }
 
 /** Build the outline from a WorkspaceGraph. */
-export function outline(graph: WorkspaceGraph, folded: ReadonlySet<Ref> = new Set()): OutlineProjection {
+export function outline(
+  graph: WorkspaceGraph,
+  folded: ReadonlySet<Ref> = new Set()
+): OutlineProjection {
   const tree = sectionTree(graph, folded);
 
   // Build ToC entries from visible tree nodes
@@ -127,7 +130,10 @@ export function pageOf(tree: SectionTree, ref: Ref | undefined): Ref | undefined
 }
 
 /** The ancestor chain for a block: page → … → block, in order (for breadcrumbs). */
-export function breadcrumb(graph: WorkspaceGraph, ref: Ref | undefined): Array<{ ref: Ref; kind: BlockKind; label: string }> {
+export function breadcrumb(
+  graph: WorkspaceGraph,
+  ref: Ref | undefined
+): Array<{ ref: Ref; kind: BlockKind; label: string }> {
   if (ref === undefined) return [];
   const tree = sectionTree(graph);
   const node = tree.byRef.get(ref);

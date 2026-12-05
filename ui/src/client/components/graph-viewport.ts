@@ -22,6 +22,8 @@ import {
   $selectedNodeId,
   $selectedNodeIds,
   $workspaceGraph,
+  // UI.17 attention runtime
+  attendFocus,
   BaseComponent,
   coalesce,
   evaluateLens,
@@ -38,22 +40,28 @@ import {
   setGraphLayer,
   setWorkspaceFocus,
   setWorkspaceSelection,
-  toggleCollapsed,
-  // UI.17 attention runtime
-  attendFocus,
   tierOf,
   tierToZoom,
+  toggleCollapsed,
 } from '../core/index';
+import { applyWorkspaceOp, type WorkspaceGraph, type WorkspaceOp } from '../core/workspace-graph';
+import { focusKey, focusRefId, MIND_FOCUS } from '../framework/coordinates';
 import { applyDelta, clearNodeStyles } from '../utils/adapter-2d';
-import { FIT_PADDING, labelCutoff, settleZoom, showsLabel, getLoDTier, showsHtmlBody, LOD_TRANSITION } from '../utils/graph-scaling';
 import { layoutConversationThread } from '../utils/graph-layout';
+import {
+  FIT_PADDING,
+  getLoDTier,
+  LOD_TRANSITION,
+  labelCutoff,
+  settleZoom,
+  showsHtmlBody,
+  showsLabel,
+} from '../utils/graph-scaling';
 import { computeHtmlLabels, type HtmlLabelData } from '../utils/html-labels';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
 import { throttle } from '../utils/throttle';
-import { persistViewport, createViewportSync } from '../utils/viewport-utils';
-import { applyWorkspaceOp, type WorkspaceGraph, type WorkspaceOp } from '../core/workspace-graph';
-import { focusKey, focusRefId, MIND_FOCUS } from '../framework/coordinates';
+import { createViewportSync, persistViewport } from '../utils/viewport-utils';
 import './graph-minimap';
 import './graph-popover';
 import './graph-legend';
@@ -207,11 +215,7 @@ export class GraphViewport extends BaseComponent {
     this.#unregisterViewport = registerViewportInstance(this);
 
     // Initialize viewport sync utility
-    this.viewportSync = createViewportSync(
-      () => this.cy,
-      this.mounted,
-      false
-    );
+    this.viewportSync = createViewportSync(() => this.cy, this.mounted, false);
 
     const renderer = new GraphRenderer(this.watchWith.bind(this), {
       syncGraph: () => this.syncGraph(),
@@ -278,7 +282,10 @@ export class GraphViewport extends BaseComponent {
       /** Set a deterministic zoom, centred — for LoD captures (§Move 2.4). */
       setZoom: (level: number) => {
         if (!this.cy) return;
-        this.cy.zoom({ level, renderedPosition: { x: this.cy.width() / 2, y: this.cy.height() / 2 } });
+        this.cy.zoom({
+          level,
+          renderedPosition: { x: this.cy.width() / 2, y: this.cy.height() / 2 },
+        });
         this.applyLOD(level);
       },
       /** The on-screen edge (px) of every reasoning node, for the legibility assertion (§T.4). */
@@ -286,7 +293,8 @@ export class GraphViewport extends BaseComponent {
         this.cy
           ?.nodes()
           .filter((n) => !n.hasClass('workspace'))
-          .map((n) => ({ id: n.id(), size: Math.min(n.renderedWidth(), n.renderedHeight()) })) ?? [],
+          .map((n) => ({ id: n.id(), size: Math.min(n.renderedWidth(), n.renderedHeight()) })) ??
+        [],
     });
   }
 
@@ -394,7 +402,8 @@ export class GraphViewport extends BaseComponent {
     this.cy.on('dblclick', 'node', (evt) => {
       const node = evt.target;
       if (node.hasClass('workspace')) {
-        const hasChildren = node.children?.().filter((n: any) => n.data('parent') === node.id()).length ?? 0;
+        const hasChildren =
+          node.children?.().filter((n: any) => n.data('parent') === node.id()).length ?? 0;
         if (hasChildren > 0) {
           toggleCollapsed(node.id());
           return;
@@ -473,7 +482,9 @@ export class GraphViewport extends BaseComponent {
       ${meta?.truncated ? html`<div class="warning">▼ ${meta.totalHidden} lower-priority concepts hidden</div>` : ''}
       ${this.hiddenBodies > 0 ? html`<div class="warning budget">▼ ${this.hiddenBodies} node bodies over budget — zoom for detail</div>` : ''}
       ${Array.from(this.htmlLabels.values()).map(
-        (d) => html`<div class="html-label block-label" style="left:${d.x}px;top:${d.y}px" data-tier=${d.tier}>
+        (
+          d
+        ) => html`<div class="html-label block-label" style="left:${d.x}px;top:${d.y}px" data-tier=${d.tier}>
             <s-node-body .ref=${d.id} .tier=${d.tier} .depth=${this.embedDepth + 1}></s-node-body>
           </div>`
       )}
@@ -570,9 +581,11 @@ export class GraphViewport extends BaseComponent {
   private searchGraph = (query: string) => {
     if (!this.cy || !query.trim()) return;
     const needle = query.toLowerCase();
-    const match = this.cy
-      .nodes()
-      .filter((n) => String(n.data('term') ?? n.data('label') ?? n.id()).toLowerCase().includes(needle));
+    const match = this.cy.nodes().filter((n) =>
+      String(n.data('term') ?? n.data('label') ?? n.id())
+        .toLowerCase()
+        .includes(needle)
+    );
     const node = match[0];
     if (!node) return;
     this.cy.animate({ center: { eles: node }, zoom: Math.max(this.cy.zoom(), 1.2), duration: 250 });
@@ -651,7 +664,9 @@ export class GraphViewport extends BaseComponent {
     if (!this.cy) return;
     const cy = this.cy;
     // Rank-budget the labels by importance so a dense canvas cannot collide (§G.3).
-    const engineNodes = cy.nodes().filter((n) => !n.hasClass('workspace') && !n.hasClass('html-enabled'));
+    const engineNodes = cy
+      .nodes()
+      .filter((n) => !n.hasClass('workspace') && !n.hasClass('html-enabled'));
     const cutoff = labelCutoff(
       engineNodes.map((n) => Number(n.data('priority') ?? 0.5)),
       zoom
@@ -758,31 +773,31 @@ export class GraphViewport extends BaseComponent {
           'z-index': 997,
         },
       },
-{
-          selector: 'node.workspace',
-          style: {
-            shape: 'round-rectangle',
-            'background-color': theme.colors.accentCyan,
-            'background-opacity': 0.12,
-            'border-color': theme.colors.accentCyan,
-            'border-width': 1.5,
-            width: 256,
-            height: 224,
-            padding: '8px',
-            opacity: 1,
-          },
+      {
+        selector: 'node.workspace',
+        style: {
+          shape: 'round-rectangle',
+          'background-color': theme.colors.accentCyan,
+          'background-opacity': 0.12,
+          'border-color': theme.colors.accentCyan,
+          'border-width': 1.5,
+          width: 256,
+          height: 224,
+          padding: '8px',
+          opacity: 1,
         },
-        {
-          selector: 'node.workspace[folded = "true"]',
-          style: {
-            'border-color': theme.colors.accentAmber,
-            'border-width': 2,
-            'border-style': 'dashed',
-            'background-opacity': 0.08,
-          },
+      },
+      {
+        selector: 'node.workspace[folded = "true"]',
+        style: {
+          'border-color': theme.colors.accentAmber,
+          'border-width': 2,
+          'border-style': 'dashed',
+          'background-opacity': 0.08,
         },
-        {
-          selector: 'edge.workspace',
+      },
+      {
+        selector: 'edge.workspace',
         style: {
           'line-color': theme.colors.accentCyan,
           'target-arrow-color': theme.colors.accentCyan,

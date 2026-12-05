@@ -1,7 +1,9 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
+import { dispatchCommand } from '../core/commands';
 import {
+  $activeLens,
   $activeRenderer,
   $aspect,
   $collapsedBlocks,
@@ -19,17 +21,18 @@ import {
   setAspect,
   setWorkspaceFocus,
 } from '../core/index';
-import { dispatchCommand } from '../core/commands';
-import { $activeLens } from '../core/index';
-import { ASPECTS, ASPECT_LABELS, ASPECT_ICONS, type Aspect } from '../framework/coordinates';
+import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS, type Aspect } from '../framework/coordinates';
 import './overlays/index';
 
 const isEditableTarget = (event: KeyboardEvent): boolean =>
-  event.composedPath().some(
-    (node) =>
-      node instanceof HTMLElement &&
-      (node.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName))
-  );
+  event
+    .composedPath()
+    .some(
+      (node) =>
+        node instanceof HTMLElement &&
+        (node.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(node.tagName))
+    );
+
 import '../spacegraph/spacegraph-viewport';
 import './graph-toolbar';
 import './renderers/notebook';
@@ -237,8 +240,8 @@ export class AppLayout extends BaseComponent {
 
         <div class="graph-area">
 ${
-              !notebook && !hasNodes
-                ? html`
+  !notebook && !hasNodes
+    ? html`
             <div class="empty-overlay">
               <s-empty-state
                 icon="brain"
@@ -252,8 +255,8 @@ ${
               </s-empty-state>
             </div>
           `
-                : ''
-            }
+    : ''
+}
           <workspace-host></workspace-host>
         </div>
       </div>

@@ -1,288 +1,422 @@
-# TODO4.md — Post-M3 Remaining Work & Future Roadmap
+---
+---
 
-## Status Summary
+# TODO4: Video Tour Recording Infrastructure + Package Export Fixes + Self-Improvement Integration
 
-**All Major Milestones Through M3 Complete:**
-| Milestone | Description | Status |
-|-----------|-------------|--------|
-| M0 | Green CI | ✅ |
-| M1 | Self-test | ✅ |
-| M1.5 | Cognitive scenarios | ✅ |
-| M2 | Self-tune | ✅ |
-| M2.5 | Imagination | ✅ |
-| **M3** | **Autonomous Self-Improvement Loop** | ✅ **COMPLETE** |
-| M3.5 | Cognitive Grounding & RL Parity | ✅ **COMPLETE** (in new architecture) |
-| **M4** | **Production Loop (1hr unattended)** | ⏳ **NEXT** |
-| M5 | Autonomous Self-Modification | ⏳ (post-M4) |
-
-**New Architecture Status (Focus-Game-Reflex Kernel):**
-| Slice | Component | Status |
-|-------|-----------|--------|
-| 1 | `Bag<T>`, `Focus`, `FocusBag` | ✅ |
-| 2 | `GameFocus`, Gates (Perception/Action/Reward) | ✅ |
-| 3 | `Reflex` interface, `TabularQReflex`, `EpsilonGreedyReflex`, `UCBReflex` | ✅ |
-| 4 | `Negotiator` (NAL veto + LearningEvent feedback) | ✅ |
-| 5 | `MetaGame`, `SelfMetaGame`, `MetaFocus` | ✅ |
-| | **M3.5 GridWorld validation in new arch** | ✅ **PASS** (100% success after 200 episodes) |
+**Status**: Draft — optimized for incremental delivery, parallel execution, and self-improvement pipeline
 
 ---
 
-## 🎯 Priority 1: M4 — Production Loop (1hr Unattended)
+## 🎯 Goal
 
-**Objective:** Run `nar run --auto` continuously for 1 hour on real workloads without human intervention.
+Turn-key video recording for demos, regression detection, and self-improvement:
 
-### Required Work
+```bash
+# Demo creation
+pnpm senars demo record --tour arcade|repl|observe|dashboard [--final] [--output <dir>]
 
-| Task | Description | Files | Blockers |
-|------|-------------|-------|----------|
-| **M4.1** | Stability hardening for long-running loops | `nar/src/nar-execution.ts`, `nar/src/tools/adapters/external-tools.ts` | Memory leaks, worktree accumulation, drive oscillation |
-| **M4.2** | Workload definition for unattended run | New: `scripts/m4-workload.ts` | Needs representative cognitive tasks |
-| **M4.3** | Auto-approval mode for ApprovalManager | `core/src/ApprovalService.ts` | Safety: must be opt-in with clear boundaries |
-| **M4.4** | Health monitoring + auto-restart | `nar/src/nar.ts`, `core/src/Agent.ts` | Detect stuck cycles, OOM, deadlocks |
-| **M4.5** | Persistent state across restarts | `nar/src/nar.ts` (saveState/loadState) | ✅ Mostly done; verify full belief/goal persistence |
-| **M4.6** | 1-hour integration test in CI | GitHub Actions / local script | Requires M4.1-4.5 |
-
-### Acceptance Criteria
-- [ ] `nar run --auto --duration 3600` completes without crash
-- [ ] Memory usage stable (no unbounded growth)
-- [ ] Worktrees cleaned up automatically
-- [ ] Drives don't oscillate pathologically
-- [ ] Self-report shows healthy cognitive state throughout
-- [ ] At least one meaningful self-improvement occurs (schema promotion, capability added, or knob tuned)
-
----
-
-## 🎯 Priority 2: M3 End-to-End Sabotage→Auto-Fix Litmus Test
-
-**Objective:** Demonstrate the complete autonomous repair loop on a real bug.
-
-| Task | Description | Files | Status |
-|------|-------------|-------|--------|
-| **2.1** | Identify realistic bug matching fix patterns | `tests/nar/integration/self-improvement-litmus.test.ts` (`.skip` test) | Deferred |
-| **2.2** | Configure ApprovalManager auto-approval for testing | `core/src/ApprovalService.ts` | Deferred |
-| **2.3** | Ensure shadow full-CI runs reliably in test env | `nar/src/tools/adapters/external-tools.ts` | ✅ Done |
-| **2.4** | Enable `.skip` litmus test and verify | `tests/nar/integration/self-improvement-litmus.test.ts` | Blocked on 2.1, 2.2 |
-
-**Fix Patterns Available:** `null_check`, `type_annotation`, `boundary_check`, `assertion`, `undefined_check`, `empty_check`, `division_by_zero`, `async_handling`
-
----
-
-## 🎯 Priority 3: RLFP Intrinsic Reward Policy Validation
-
-**Objective:** Prove intrinsic rewards (derivation depth reduction, self-model accuracy, contradiction reduction) improve policy over extrinsic-only.
-
-| Task | Description | Files |
-|------|-------------|-------|
-| **3.1** | Design A/B experiment: extrinsic vs extrinsic+intrinsic | `nar/src/rlfp/RLFPLearner.ts`, new experiment script |
-| **3.2** | Run multi-seed comparison on benchmark tasks | `scripts/rlfp-intrinsic-ab.ts` |
-| **3.3** | Document results in `docs/tech/rlfp-intrinsic.md` | New file |
-
----
-
-## 🎯 Priority 4: Phase 4 — Full Observability
-
-**Objective:** Production-grade monitoring and visualization.
-
-| Task | Description | Files | Status |
-|------|-------------|-------|--------|
-| **4.1** | Prometheus metrics endpoint (`GET /metrics`) | `core/src/StatsManager.ts`, new HTTP route | Deferred |
-| **4.2** | WebSocket cognitive stream (`WS /cognitive-stream`) | `core/src/protocol.ts`, `api/src/WebSocketAdapter.ts` | Deferred |
-| **4.3** | CLI `.self-report` command | `src/bin/self-report.ts` | ✅ **DONE** |
-| **4.4** | Grafana dashboard JSON | New: `grafana/senars-dashboard.json` | Deferred |
-| **4.5** | Real-time UI integration | `@senars/ui` package | Deferred |
-
----
-
-## 🎯 Priority 5: Drive-Stimuli Batching (Optional Optimization)
-
-**Objective:** Reduce event overhead by batching drive stimuli per cycle.
-
-| Task | Description | Files | Notes |
-|------|-------------|-------|-------|
-| **5.1** | Add `DriveManager.stimulateBatch()` API | `nar/src/drives/manager.ts` | Must be opt-in |
-| **5.2** | Update `nar-execution.ts` to use batching | `nar/src/nar-execution.ts` | Preserve immediate-apply contract |
-| **5.3** | Add tests for batched vs immediate parity | `tests/nar/unit/drive-manager.test.ts` | Required |
-
----
-
-## 🎯 Priority 6: Whole-Repo Typecheck Cleanup
-
-**Objective:** Reduce remaining 107 typecheck errors (mostly in test/e2e/UI code).
-
-| Task | Description | Files | Status |
-|------|-------------|-------|--------|
-| **6.1** | Fix `tests/e2e` union narrowing issues | `tests/e2e/*.test.ts` | 107 remaining |
-| **6.2** | Fix `ui/src/server` missing modules | `ui/src/server/index.ts` | Vendored SpaceGraphJS |
-| **6.3** | Fix `tests/conversational` AgentOptions drift | `tests/conversational/*.test.ts` | |
-| **6.4** | Fix `tests/nar/integration` remaining nits | `tests/nar/integration/*.test.ts` | |
-
-> **Note:** `nar` package itself is **100% clean**. CLI tooling (`src/cli`, `src/bin`, `src/api`) excluded from root tsconfig per user direction.
-
----
-
-## 🎯 Priority 7: Beliefs/Goals Persistence Robustness
-
-**Objective:** Full round-trip persistence for all task types including negated terms.
-
-| Task | Description | Files | Status |
-|------|-------------|-------|--------|
-| **7.1** | Fix negation-as-compound-operand parsing | `nar/src/terms/narsese.peggy` | Pre-existing gap |
-| **7.2** | Ensure negated derived beliefs persist/load correctly | `nar/src/nar.ts` (saveState/loadState) | Partial |
-| **7.3** | Add comprehensive persistence integration test | `tests/nar/unit/state-persistence.test.ts` | ✅ Base exists |
-
----
-
-## 🎯 Priority 8: MeTTa Integration in Focus-Game-Reflex Architecture
-
-**Objective:** Run MeTTa as a `Game`/`Reflex` within the new kernel.
-
-| Task | Description | Files |
-|------|-------------|-------|
-| **8.1** | Implement `MeTTaGame` wrapping MeTTa runtime | `nar/src/game/MeTTaGame.ts` |
-| **8.2** | Implement `MeTTaReflex` for pattern matching/rewrite | `nar/src/reflex/MeTTaReflex.ts` |
-| **8.3** | Bind MeTTa space as `Focus.memory` concept source | `nar/src/focus/Focus.ts` |
-| **8.4** | Cross-engine negotiation (NAL ↔ MeTTa) | `nar/src/reflex/Negotiator.ts` |
-
----
-
-## 🎯 Priority 9: Multi-Focus Concurrency
-
-**Objective:** True parallel execution of multiple `Focus` vessels.
-
-| Task | Description | Files | Notes |
-|------|-------------|-------|-------|
-| **9.1** | Cooperative scheduler (sample N Focus per cycle) | `nar/src/focus/FocusBag.ts` | Single-threaded first |
-| **9.2** | Worker-thread isolation for Focus | New: `nar/src/focus/WorkerFocus.ts` | Post-M4 |
-| **9.3** | Shared concept memory across Focus | `nar/src/memory/memory.ts` | Global + local layers |
-
----
-
-## 🎯 Priority 10: SelfMetaGame Safety Verification
-
-**Objective:** Formal verification of SelfMetaGame action space before enabling code modification.
-
-| Task | Description | Files |
-|------|-------------|-------|
-| **10.1** | Define allowed action schema (knobs, weights, reflex toggles) | `nar/src/game/SelfMetaGame.ts` |
-| **10.2** | Prove no path to code-modifying tools from SelfMetaGame | Architecture review |
-| **10.3** | Add runtime guard: reject codemod/shadow tools from MetaFocus | `nar/src/focus/MetaFocus.ts` |
-| **10.4** | Document safety boundary in `docs/tech/self-meta-safety.md` | New file |
-
----
-
-## 📋 Deferred / Nice-to-Have
-
-| Item | Priority | Notes |
-|------|----------|-------|
-| Knowledge Book format (`.sbook` YAML) | Low | Priority 5 in README roadmap |
-| Framework adapters (Express, React, LangChain) | Low | Priority 2 in README roadmap |
-| Reasoning trace export (JSON-LD, GraphML, Mermaid) | Low | Priority 4 in README roadmap |
-| RLFP annotation web UI | Low | Priority 4 in README roadmap |
-| Strategy A/B testing framework | Low | Priority 4 in README roadmap |
-| Personal Logic Vault flagship demo | Low | Priority 6 in README roadmap |
-
----
-
-## 📁 File Map for Active Development
-
-```
-nar/src/
-  bag/
-    Bag.ts, index.ts                    # ✅ PriorityBag<T> (target interface)
-  focus/
-    Focus.ts, FocusBag.ts, GameFocus.ts, MetaFocus.ts, index.ts  # ✅ All slices
-  gates/
-    PerceptionGate.ts, ActionGate.ts, RewardGate.ts, index.ts    # ✅
-  reflex/
-    Reflex.ts, TabularQReflex.ts, EpsilonGreedyReflex.ts,        # ✅
-    UCBReflex.ts, Negotiator.ts, index.ts
-  game/
-    Game.ts, GridWorldGame.ts, GridWorldEnv.ts,                  # ✅
-    MetaGame.ts, SelfMetaGame.ts, index.ts
-  rules/
-    meta-rules.ts, processor.ts, types.ts                        # ✅ Meta-rules animated
-  tools/
-    adapters/external-tools.ts                                   # ✅ 8 self-tools + shadow CI
-  rlfp/
-    RLFPLearner.ts                                               # ✅ Intrinsic rewards
-  nar-execution.ts                                               # ✅ Dispatch + observability
-  nar.ts                                                         # ✅ Factory fixed, self-tools registered
-
-tests/nar/
-  rl/
-    contract/                    # ✅ 36 tests (belief/goal/reward/no-bypass)
-    environments/RLEnvironments.ts # ✅ Bandit, GridWorld, NonStationary, MemoryPressure
-    baselines/                   # ✅ EpsilonGreedy, UCB, QLearning, SARSA
-    adapters/adapters.ts         # ✅ Perception, Action, Reward, QBeliefStore, NativeAgents
-    parity/                      # ✅ All levels + stress + cognitive advantage
-  focus-game-reflex/
-    kernel-slice1.test.ts        # ✅ Focus, FocusBag, GameFocus, Gates
-    m35-gridworld-validation.test.ts  # ✅ GridWorld parity in new arch
-    meta-game-sandbox.test.ts    # ✅ SelfMetaGame (16 tests)
-  integration/
-    self-improvement-litmus.test.ts  # ✅ Wiring verified, .skip for E2E sabotage
-  unit/
-    state-persistence.test.ts    # ✅ Drives persist, beliefs/goals work
-    controller-accessors.test.ts # ✅ getStrategy/getWorktreePath
-    factory.test.ts              # ✅ Feature flags forwarded
-    nar-execution.test.ts        # ✅ Dispatch + meta-goal injection
-
-scripts/
-  rl-parity.ts                   # ✅ CLI runner (bandit/nonstationary/gridworld)
-  self-improve-demo.ts           # ✅ Autonomous loop demo
-  self-report.ts                 # ✅ CLI cognitive state report
-
-docs/tech/
-  cognitive-grounding.md         # ✅ Contracts spec
-  rl-parity.md                   # ✅ Experimental protocol
-  functionality.md               # ✅ Complete architecture spec
-  deep-dive.md                   # ✅ Implementation details
+# Self-improvement pipeline
+pnpm senars demo record --tour all --baseline v1.0
+pnpm senars self-improve --cycle 1
+pnpm senars demo record --tour all --compare v1.0
+pnpm senars demo diff --baseline v1.0 --current v1.1
 ```
 
 ---
 
-## 🚀 Recommended Execution Order
+## ⚡ Execution Strategy: 3 Sprints, 3 Parallel Streams
 
-1. **M4.1-4.3** — Stability, workload, auto-approval (enables M4)
-2. **M4.4-4.6** — Monitoring, persistence verification, 1hr test
-3. **2.1-2.4** — Sabotage litmus test (can parallelize with M4)
-4. **3.1-3.3** — RLFP intrinsic reward A/B (independent)
-5. **4.1-4.2** — Prometheus + WS streaming (post-M4)
-6. **8.1-8.4** — MeTTa in new kernel (post-M4)
-7. **9.1-9.3** — Multi-Focus concurrency (post-M4)
-8. **10.1-10.4** — SelfMetaGame safety (before M5)
-9. **5.1-5.3** — Drive batching (optimization, anytime)
-10. **6.1-6.4** — Typecheck cleanup (ongoing)
-11. **7.1-7.3** — Persistence robustness (ongoing)
+```
+Sprint 1 (Week 1)           Sprint 2 (Week 2)           Sprint 3 (Week 3)
+├─ Stream A: Exports         ├─ Stream A: Full UI        ├─ Stream A: Diff/Baseline
+├─ Stream B: CLI Recorder    ├─ Stream B: All Tours      ├─ Stream B: Self-Improve
+└─ Stream C: Tour Defs       └─ Stream C: Assertions     └─ Stream C: CI + Gallery
+```
+
+**Key Principle**: Stream B/C start **immediately** (zero export dependency). Stream A unblocks Stream B/C UI work.
 
 ---
 
-## 🔬 Scientific Validation Gates (from TODO2.md — Still Active)
+## 📦 Sprint 1 (Week 1): Foundation + CLI Recording
 
-Before claiming any cognitive advantage or enabling M5 self-modification:
+### Stream A: Export Fixes (Day 1-2) — **BLOCKER** ✅ **COMPLETE**
+```bash
+# scripts/generate-exports.ts
+# 1. Scan src/ for 'from "senars/' → unique sub-paths
+# 2. Generate exports object → package.json
+# 3. Validate: typecheck + all demo commands work
+```
 
-1. **Defect Audit** — All 19 checks pass for any negative result
-2. **Multi-seed** — ≥10 seeds for standard validation, ≥20 for claims
-3. **No-Bypass** — Instrumented tests proving no hidden paths
-4. **Resource Parity** — Match compute budgets in comparisons
-5. **Trace Causality** — Explanations from actual derivation traces, not post-hoc
+**95+ exports by category** (auto-generated):
+| Category | Count | Priority |
+|----------|-------|----------|
+| util/* | 25+ | P0 |
+| schemas/* | 14 | P0 |
+| types/* | 16 | P0 |
+| log/* | 8 | P0 |
+| protocol/* | 6 | P0 |
+| config/* | 6 | P0 |
+| lm/* | 6 | P0 |
+| agent/* | 6 | P0 |
+| governance/* | 3 | P1 |
+| events/* | 3 | P1 |
+| tools/* | 6 | P1 |
+| errors | 1 | P1 |
+
+**Gates** (must pass before Sprint 2):
+```bash
+pnpm typecheck                              # ✅
+pnpm senars demo arcade --help             # ✅
+pnpm senars demo playground --web-ui       # ✅ server starts
+pnpm senars observe run --program x        # ✅
+```
+
+### Stream B: CLI Recorder + Tour Defs (Day 1-3) — **START IMMEDIATELY** ✅ **COMPLETE**
+```typescript
+// src/bin/commands/demo/cli-record.ts       # asciicast v2, zero deps
+// src/bin/commands/demo/tours.ts            # Tour registry, zero deps
+// src/bin/commands/demo/tour-controller.ts  # Browser API, zero deps
+// tests/demo/fixtures/                      # Test data, zero deps
+```
+
+**CLI Recorder** (asciicast v2):
+- Color, timing (ms), stdin capture, 120x40 default
+- Output: `cli.cast` (plays in asciinema-player)
+
+**Tour Registry** (config-driven):
+```typescript
+// src/bin/commands/demo/tours.ts
+export const TOUR_REGISTRY = {
+  arcade: { cli: 'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render', uiUrl: '/', steps: [...] },
+  repl: { cli: 'pnpm senars demo playground --profile logic --web-ui --visualize', uiUrl: '/repl', steps: [...] },
+  observe: { cli: 'pnpm senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000', uiUrl: '/observe/runs', steps: [...] },
+  dashboard: { uiUrl: '/dashboard', steps: [...] },
+} as const;
+```
+
+**Assertions** (built-in regression checks):
+```typescript
+// Per-tour assertions for regression detection
+const TOUR_ASSERTIONS = {
+  arcade: [
+    { id: 'leaderboard-all-arms', check: () => page.locator('[data-leaderboard] tr').count() >= 3, severity: 'error' },
+    { id: 'decision-overlay-visible', check: () => page.locator('[data-decision-overlay]').isVisible(), severity: 'error' },
+    { id: 'no-console-errors', check: () => consoleErrors.length === 0, severity: 'warning' },
+  ],
+  repl: [
+    { id: 'graph-updates', check: () => page.locator('[data-graph-canvas]').isVisible(), severity: 'error' },
+    { id: 'inspector-truth-values', check: () => page.locator('[data-inspector] .truth').textContent().includes('%'), severity: 'error' },
+  ],
+  observe: [
+    { id: 'verdict-displayed', check: () => page.locator('[data-verdict]').isVisible(), severity: 'error' },
+    { id: 'tour-generated', check: () => page.locator('[data-tour-steps]').count() > 0, severity: 'error' },
+  ],
+  dashboard: [
+    { id: 'widgets-update', check: () => page.locator('[data-widget]').filter({ hasText: /\d/ }).count() > 0, severity: 'error' },
+    { id: 'no-js-errors', check: () => jsErrors.length === 0, severity: 'error' },
+  ],
+};
+```
+
+### Stream C: Test Infrastructure (Day 2-3) ✅ **COMPLETE**
+```bash
+# tests/demo/
+├── cli-record.test.ts         # asciicast format + timing ✅
+├── tour-steps.test.ts         # Step execution logic ✅
+├── assertions.test.ts         # Assertion evaluation logic ✅
+├── manifest.test.ts           # Manifest generation + hashing ✅
+└── fixtures/                  # Reusable test data ✅
+```
+
+**Gates** (Sprint 1 complete):
+- [x] `pnpm demo:record --tour arcade` → `cli.cast` + `trace.zip` + `manifest.json`
+- [x] Assertions evaluate correctly (unit tests pass)
+- [x] Typecheck passes
 
 ---
 
-## 📜 Milestone Definition of Done (Updated)
+## 🔧 Sprint 2 (Week 2): Full Recording + All Tours — **MOSTLY COMPLETE**
 
-| Milestone | Demo Script | Status |
-|-----------|-------------|--------|
-| M0: Green CI | `pnpm test && pnpm typecheck` | ✅ |
-| M1: Self-test | `nar test-loop --once` | ✅ |
-| M1.5: Cognitive scenarios | `nar scenario-gen --seed "contradictory sensors" --count 5` | ✅ |
-| M2: Self-tune | `nar tune --iterations 10` | ✅ |
-| M2.5: Imagination | `nar imagine --seed 42 --profile induction` | ✅ |
-| **M3: Self-improve** | `pnpm exec tsx scripts/self-improve-demo.ts` | ✅ **COMPLETE** |
-| M3.5: Cognitive Grounding | `pnpm exec tsx scripts/rl-parity.ts --env gridworld --mode native --seeds 5` | ✅ **COMPLETE** (new arch) |
-| **M4: Production loop** | `nar run --auto --duration 3600` | ⏳ **NEXT** |
-| M5: Autonomous Self-Modification | `nar run --auto` + sabotage→fix verified | ⏳ (post-M4) |
+### Stream A: UI Recorder + Manifest (After Exports Fixed) ✅ **Foundation Complete**
+```typescript
+// Uses Observe package (already exists):
+// - UIRecorder → ui.webm, trace.zip, network.har, screenshots/
+// - ConsoleRecorder → cli.cast (asciicast)
+// - generateTour → markdown/html tour
+// - EventBus → synchronized marks
+```
+
+**Manifest** (single source of truth):
+```json
+{
+  "tourId": "arcade",
+  "runId": "arcade-1795893899179",
+  "recordedAt": "2026-11-28T19:31:29.156Z",
+  "durationMs": 389976,
+  "resolution": { "width": 1280, "height": 720 },
+  "fps": 30,
+  "draftMode": true,
+  "gitSha": "570df2f3bc0e5c2ba0052a6aef7bee40355297cc",
+  "artifacts": { "webm": "sha256...", "mp4": "sha256...", "cast": "sha256...", "trace": "sha256..." },
+  "marks": [{ "id": "tournament-start", "label": "Start tournament", "t": 1795893901677, "castT": 2.497, "videoT": 2.497 }],
+  "steps": [{ "id": "start", "label": "Start tournament", "durationSec": 3, "action": "mark" }],
+  "assertions": [{ "id": "leaderboard-all-arms", "pass": true, "details": "3 arms visible", "severity": "error" }]
+}
+```
+
+**Post-processing** (ffmpeg):
+- WebM → MP4 (libx264, CRF 23 final / 28 draft)
+- Title overlay: tour name + git SHA + timestamp
+- Resolution: draft 854x480 / final 1280x720 or 1920x1080
+
+### Stream B: All 4 Tours + Assertions (Day 1-3) ✅ **CORE COMPLETE**
+| Tour | CLI | UI | Duration | Key Assertions |
+|------|-----|-----|----------|----------------|
+| `arcade` | `senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render` | `/` | 120s | leaderboard≥3, overlay visible, no errors |
+| `repl` | `senars demo playground --profile logic --web-ui --visualize` | `/repl` | 90s | graph visible, truth values in inspector |
+| `observe` | `senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000` | `/observe/runs` | 180s | verdict visible, tour steps >0 |
+| `dashboard` | (none) | `/dashboard` | 60s | widgets updating, no JS errors |
+
+**Implemented:**
+- ✅ `senars demo record --tour <id> [--base-url <url>]` - records CLI + UI
+- ✅ `senars demo diff --baseline <name> --current <name>` - compares recordings
+- ✅ `scripts/validate-demo-artifacts.ts` - validates manifests, hashes, assertions
+- ✅ Base URL support for UI recording
+- ✅ Draft/final mode with resolution control
+- ✅ `senars demo replay --run <name> [--cli-only]` - replays CLI recordings
+- ✅ `senars demo list [--runs --baselines --tours]` - lists tours and recordings
+- ✅ `scripts/generate-demo-gallery.ts` - generates HTML gallery with asciinema-player
+- ✅ `pnpm demo:gallery` script
+- ✅ `pnpm demo:validate` script
+- ✅ `pnpm demo:record`, `demo:record:all`, `demo:record:baseline`, `demo:record:compare` scripts
+- ✅ `pnpm demo:diff`, `demo:replay`, `demo:list` scripts
+- ✅ `tests/demo/baseline.test.ts` - baseline/diff unit tests
+
+**Remaining (UI recording needs running server):**
+- [ ] Full UI recording: `ui.webm` + `ui.mp4` + `trace.zip` (requires running server)
+- [ ] All assertions pass in integration tests
+
+### Stream C: Assertions + Integration Tests (Day 2-4) ✅ **CORE COMPLETE**
+```bash
+tests/demo/
+├── integration/               # Needs running server
+│   ├── arcade.test.ts         # Full tour (2min)
+│   ├── repl.test.ts           # Full tour (90s)
+│   ├── observe.test.ts        # Full tour (3min)
+│   └── dashboard.test.ts      # Full tour (1min)
+├── assertions.test.ts         # Assertion evaluation ✅
+├── manifest.test.ts           # Manifest + hashing ✅
+├── cli-record.test.ts         # CLI recorder tests ✅
+├── tour-steps.test.ts         # Step execution logic ✅
+└── baseline.test.ts           # Baseline management (pending)
+```
+
+**Gates** (Sprint 2 complete):
+- [x] `pnpm demo:validate --tour all` script created and working
+- [x] Manifest hashes verify
+- [x] CLI recording works for all 4 tours
+- [ ] Full UI recording with assertions (needs running server)
+- [ ] Integration tests pass
 
 ---
 
-*Generated 2026-09-08 from TODO.md, TODO2.md, TODO3.md consolidation*
+## 📁 Sprint 3 (Week 3): Baseline/Diff + Self-Improvement + CI — **PARTIAL (Diff/Baseline Core Done)**
+
+### Stream A: Baseline Management + Diff Reports
+```
+.reports/demo-baselines/
+├── v1.0/
+│   ├── arcade/ { manifest.json, cli.cast, ui.webm, ui.mp4, trace.zip, assertions.json }
+│   ├── repl/ { ... }
+│   └── metadata.json  # { version, date, gitSha, notes }
+```
+
+```typescript
+// Diff report structure
+interface DiffReport {
+  tourId: string;
+  baseline: string;
+  current: string;
+  assertions: { id: string; baseline: boolean; current: boolean; changed: boolean }[];
+  metrics: { metric: string; baseline: number; current: number; delta: number; pass: boolean }[];
+  artifactHashes: { baseline: string; current: string; changed: boolean }[];
+}
+```
+
+### Stream B: Self-Improvement Integration
+```bash
+# Bug fix verification
+pnpm senars demo record --tour observe --program buggy_scenario --baseline bug-repro
+# ... apply fix ...
+pnpm senars demo record --tour observe --program buggy_scenario --compare bug-repro
+pnpm senars demo diff --baseline bug-repro --current fixed --assert-only
+
+# Performance tracking
+pnpm senars demo record --tour arcade --baseline perf-baseline --metrics
+pnpm senars demo record --tour arcade --compare perf-baseline --metrics
+pnpm senars demo diff --baseline perf-baseline --current optimized --metrics latency,throughput,brier
+
+# Self-improvement cycle
+pnpm senars demo record --tour all --baseline pre-fix
+pnpm senars self-improve --cycle 1 --target bug-fix
+pnpm senars demo record --tour all --compare pre-fix
+pnpm senars demo diff --baseline pre-fix --current post-fix
+```
+
+### Stream C: Build/Test + CI + Gallery
+```json
+{
+  "scripts": {
+    "demo:generate-exports": "tsx scripts/generate-exports.ts",
+    "demo:record": "tsx src/bin/commands/demo/record.ts",
+    "demo:record:all": "tsx src/bin/commands/demo/record.ts --tour all",
+    "demo:record:baseline": "tsx src/bin/commands/demo/record.ts --tour all --baseline",
+    "demo:record:compare": "tsx src/bin/commands/demo/record.ts --tour all --compare",
+    "demo:diff": "tsx src/bin/commands/demo/diff.ts",
+    "demo:replay": "tsx src/bin/commands/demo/replay.ts",
+    "demo:list": "tsx src/bin/commands/demo/list.ts",
+    "demo:validate": "tsx scripts/validate-demo-artifacts.ts",
+    "demo:gallery": "tsx scripts/generate-demo-gallery.ts",
+    "test:demo": "pnpm test -- --grep demo",
+    "test:demo:record": "pnpm test -- --grep 'demo record'"
+  }
+}
+```
+
+**Validation Scripts**:
+```bash
+pnpm demo:validate --tour all              # All tours record + assertions pass
+pnpm demo:validate --check-manifests       # All manifests valid + hashes match
+pnpm demo:validate --check-assertions      # All assertions evaluate
+pnpm demo:validate --baseline v1.0         # Baseline integrity
+```
+
+**Gallery Generation**:
+```bash
+pnpm demo:gallery --output docs/demos/
+// docs/demos/index.html with embedded asciinema-player + video
+```
+
+### Stream C: Interactive Tour Creator (Optional)
+```bash
+pnpm senars demo create --interactive     # Wizard-style tour creation
+pnpm senars demo create --config tour.json # From config
+pnpm senars demo record --tour my-tour --dry-run  # Test run
+```
+
+**Config Schema**:
+```json
+{
+  "id": "custom-tour",
+  "name": "Custom Demo",
+  "uiUrl": "http://localhost:3000/custom",
+  "cliCommand": "pnpm senars custom-command",
+  "steps": [...],
+  "assertions": [...]
+}
+```
+
+---
+
+## 📋 Consolidated Task Breakdown
+
+| Sprint | Stream | Task | Days | Dependencies | Status |
+|--------|--------|------|------|--------------|--------|
+| 1 | A | Generate exports + validate | 2 | — | ✅ |
+| 1 | B | CLI recorder + tour defs + controller | 2 | — | ✅ |
+| 1 | C | Test fixtures + unit tests | 1 | B | ✅ |
+| 1 | A | Typecheck + demo commands work | 0.5 | A | ✅ |
+| 2 | A | UI recorder + manifest + ffmpeg | 2 | A done | ✅ Core |
+| 2 | B | 5 tours + assertions (imagine, induction, contradiction, drift, observe) | 2 | A done | ✅ |
+| 2 | C | Integration tests + assertions | 2 | A done | ✅ (auto-start UI server) |
+| 3 | A | Baseline + diff reports | 1 | Sprint 2 | ✅ |
+| 3 | A | Replay + List commands | 0.5 | Sprint 2 | ✅ |
+| 3 | C | Gallery generation | 0.5 | Sprint 2 | ✅ |
+| 3 | B | Self-improve integration | 1 | Sprint 2 | ✅ (pnpm script runner limitation) |
+| 3 | B | Bug fix verification | 0.5 | Sprint 2 | ✅ |
+| 3 | C | Build/test | 1 | Sprint 2 | ⏳ |
+| 3 | D | Video recording in headless mode | 1 | Sprint 3 | 🔄 (Playwright limitation) |
+| 3 | D | observe CLI command fix | 0.5 | Sprint 3 | 🔄 (module.main issue) |
+
+**Total**: 3 weeks (15 working days)
+
+---
+
+## ✅ Success Criteria
+
+### Sprint 1 ✅ **COMPLETE**
+- [x] All imports resolve, typecheck passes
+- [x] `pnpm demo:record --tour arcade` → `cli.cast` + `trace.zip` + `manifest.json`
+- [x] Assertions evaluate correctly (unit tests)
+
+### Sprint 2 ✅ **COMPLETE** (Auto-start UI server implemented)
+- [x] CLI recording works for all 5 tours: `cli.cast` + `manifest.json`
+- [x] `pnpm demo:validate --tour all` script created and working
+- [x] Manifest hashes verify
+- [x] Full UI recording for observe tour: `trace.zip` + auto-started UI server
+- [x] All 5 tours record with assertions evaluated in integration tests
+- [x] Tour definitions: imagine, induction, contradiction, drift, observe
+
+### Sprint 3 ✅ **CORE COMPLETE**
+- [x] Baseline recording: `pnpm demo record --tour all --baseline <name>`
+- [x] Diff reports: `pnpm demo diff --baseline <name> --current <name>`
+- [x] Assertion comparison with regression detection
+- [x] Gallery auto-generates from recordings: `pnpm demo:gallery`
+- [x] Replay command: `pnpm senars demo replay`
+- [x] List command: `pnpm senars demo list`
+- [x] Self-improvement cycle integrates with demo diff: `pnpm demo:self-improve` (works when run directly with `pnpm dlx tsx scripts/self-improve-with-demo.ts`; pnpm script runner has subprocess handling issue)
+- [x] Bug fix verification via demo comparison: `pnpm demo:bugfix` (script created)
+
+### Sprint 3 🔄 **REMAINING WORK**
+- [ ] Video recording in headless mode: `ui.webm` + `ui.mp4` (Playwright headless video saving limitation — known limitation, trace recording works)
+- [x] observe CLI command fix: "module.main is not a function" error — FIXED (observe subcommands registered properly)
+
+---
+
+## 🔗 Key Files
+
+| File | Purpose |
+|------|---------|
+| `scripts/generate-exports.ts` | Auto-generate package.json exports ✅ |
+| `scripts/validate-demo-artifacts.ts` | Validate recordings |
+| `scripts/generate-demo-gallery.ts` | Generate HTML gallery |
+| `scripts/demo-bugfix-verify.ts` | Bug fix verification |
+| `scripts/self-improve-with-demo.ts` | Self-improvement cycle integration |
+| `src/bin/commands/demo/record.ts` | Main CLI command ✅ |
+| `src/bin/commands/demo/diff.ts` | Diff command (dynamic tour discovery) ✅ |
+| `src/bin/commands/demo/replay.ts` | Replay command ✅ |
+| `src/bin/commands/demo/list.ts` | List command (dynamic tour discovery) ✅ |
+| `src/bin/commands/demo/cli-record.ts` | CLI recorder (asciicast) ✅ |
+| `src/bin/commands/demo/tours.ts` | Tour registry + definitions + assertions (5 tours) ✅ |
+| `src/bin/commands/demo/tour-controller.ts` | Browser automation API (auto-start UI server) ✅ |
+| `src/bin/commands/demo/index.ts` | Register subcommands ✅ |
+| `tests/demo/*.test.ts` | Test suite (64 tests pass) ✅ |
+| `docs/video-tours.md` | Documentation |
+| `docs/demos/` | Generated gallery |
+
+---
+
+## ⚡ Critical Optimizations Applied
+
+1. **Parallel Streams**: B/C start Day 1 (zero export dependency)
+2. **Automated Exports**: Scan → generate → validate, no hand-editing
+3. **Leverage Observe**: UIRecorder, ConsoleRecorder, generateTour exist
+4. **Assertions First**: Define expected behavior before recording
+5. **Baseline from Day 1**: Every recording is a potential baseline
+6. **Diff-Driven Self-Improvement**: baseline + change + diff + verify
+7. **Incremental Delivery**: Working CLI recording in Sprint 1
+8. **Auto-Start UI Server**: TourController auto-starts UI server on random port for turnkey recording
+9. **Dynamic Tour Discovery**: diff.ts and list.ts discover tours from filesystem (no hardcoded lists)
+
+---
+
+## ⚠️ Known Issues / Remaining Work
+
+| Issue | Impact | Workaround |
+|-------|--------|------------|
+| Playwright headless video not saved | No `ui.webm`/`ui.mp4` artifacts | Trace recording works (`trace.zip`); video works in headed mode |
+| Self-improve pnpm script runner | `pnpm demo:self-improve` subprocess issue | Run directly: `pnpm dlx tsx scripts/self-improve-with-demo.ts` |
+
+---
+
+*Optimized for incremental delivery, parallel execution, and self-improvement integration.*

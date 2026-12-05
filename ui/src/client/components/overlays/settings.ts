@@ -11,8 +11,8 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { overlayManager } from '../../core/overlay-manager';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import '../config-hud';
 
 @customElement('s-settings')
@@ -45,7 +45,7 @@ export class SettingsView extends SurfaceComponent {
     }
   `;
 
-protected override renderBody() {
+  protected override renderBody() {
     return html`
       <div class="panel" role="dialog" aria-label="Settings">
         <overlay-header
@@ -70,7 +70,12 @@ protected override renderBody() {
   };
 }
 
-const SETTINGS_SURFACE = { id: 'settings', title: 'Configuration', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const SETTINGS_SURFACE = {
+  id: 'settings',
+  title: 'Configuration',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

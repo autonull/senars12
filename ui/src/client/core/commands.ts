@@ -4,10 +4,11 @@
  * The command registry is now backed by the Intent catalog. New code should import
  * `dispatch` from `./intent-registry.js` instead of `dispatchCommand`.
  */
+
+import { type IntentPayload, upsertIntent } from '../framework/intent';
 import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
-import { getIntentCatalog, dispatch, type IntentDescriptor } from './intent-registry';
-import { upsertIntent, type IntentPayload } from '../framework/intent';
+import { dispatch, getIntentCatalog, type IntentDescriptor } from './intent-registry';
 
 /** Command args are always an object. */
 export type CommandArgs = Record<string, unknown>;
@@ -73,7 +74,7 @@ export const dispatchCommand = (id: string, args: CommandArgs = {}): boolean => 
   }
   recordCommandUse(id);
   return true;
-}
+};
 
 /**
  * Register a command at runtime by adapting it to a `kind: 'command'` intent.
@@ -95,8 +96,7 @@ export const registerCommand = (descriptor: Command): void => {
   });
 };
 
-// Re-export the unified dispatch for new code
-export { dispatch } from './intent-registry';
-
 // Re-export IntentDescriptor for back-compat
 export type { IntentDescriptor } from './intent-registry';
+// Re-export the unified dispatch for new code
+export { dispatch } from './intent-registry';

@@ -1,9 +1,8 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { $panels, panelTabs, togglePanel, type PanelTab } from '../core/index';
-import { panelDef, type PanelKind } from '../core/panel-defs';
-import { panelSurface, panelSurfaces } from '../core/panel-defs';
+import { $panels, type PanelTab, panelTabs, togglePanel } from '../core/index';
+import { type PanelKind, panelDef, panelSurface, panelSurfaces } from '../core/panel-defs';
 
 @customElement('panel-dock')
 export class PanelDock extends BaseComponent {
@@ -134,5 +133,7 @@ export class PanelDock extends BaseComponent {
 }
 
 declare global {
-  interface HTMLElementTagNameMap { 'panel-dock': PanelDock; }
+  interface HTMLElementTagNameMap {
+    'panel-dock': PanelDock;
+  }
 }

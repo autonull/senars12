@@ -3,15 +3,15 @@
  * Legacy events surface bridged to overlay + embedded view.
  */
 
+import type { CognitiveEvent } from '@senars/core';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { $cognitiveEvents, BaseComponent } from '../../core/index';
-import type { CognitiveEvent } from '@senars/core';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { viewSource } from '../../core/view-sources';
 import type { Shape, ViewSpec } from '../../core/view-spec';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { eventMeta, EVENT_TYPES, type EventType } from '../../utils/event-catalog';
+import { EVENT_TYPES, type EventType, eventMeta } from '../../utils/event-catalog';
 
 @customElement('s-events')
 export class EventsView extends SurfaceComponent {
@@ -232,9 +232,11 @@ export class EventsView extends SurfaceComponent {
               ? html`
                   <div class="empty">
                     No events
-                    ${this.filterType !== 'all'
-                      ? ` of type ${eventMeta(this.filterType).label}`
-                      : ''}
+                    ${
+                      this.filterType !== 'all'
+                        ? ` of type ${eventMeta(this.filterType).label}`
+                        : ''
+                    }
                   </div>
                 `
               : html`<s-view .spec=${this.getViewSpec()} .budget=${'full'} .chrome=${true}></s-view>`
@@ -245,7 +247,12 @@ export class EventsView extends SurfaceComponent {
   }
 }
 
-const EVENTS_SURFACE = { id: 'events', title: 'Event Log', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const EVENTS_SURFACE = {
+  id: 'events',
+  title: 'Event Log',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

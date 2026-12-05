@@ -3,17 +3,33 @@
  * Form fields are generated from UiConfigSchema, not hand-written.
  */
 
-import { z } from 'zod';
+import { type Debounced, debounce, getOrInsert } from '@senars/util';
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { type Debounced, debounce, getOrInsert } from '@senars/util';
-import { $config, BaseComponent, send, type UiConfig, UiConfigSchema, type Theme, type Density, type Motion } from '../core/index';
+import type { z } from 'zod';
 import { configFieldFor, getConfigFields } from '../core/config-catalog';
-import { renderField, type FieldValue } from '../utils/render-field';
+import {
+  $config,
+  BaseComponent,
+  type Density,
+  type Motion,
+  send,
+  type Theme,
+  type UiConfig,
+  UiConfigSchema,
+} from '../core/index';
+import { type FieldValue, renderField } from '../utils/render-field';
 import './config-profiles';
 
-type ConfigSection = 'appearance' | 'defaults' | 'panels' | 'provider' | 'budgets' | 'nars' | 'advanced';
+type ConfigSection =
+  | 'appearance'
+  | 'defaults'
+  | 'panels'
+  | 'provider'
+  | 'budgets'
+  | 'nars'
+  | 'advanced';
 
 const SECTION_LABELS: Record<ConfigSection, string> = {
   appearance: 'Appearance',
@@ -25,9 +41,22 @@ const SECTION_LABELS: Record<ConfigSection, string> = {
   advanced: 'Advanced',
 };
 
-const SECTION_ORDER: ConfigSection[] = ['appearance', 'defaults', 'panels', 'provider', 'budgets', 'nars', 'advanced'];
+const SECTION_ORDER: ConfigSection[] = [
+  'appearance',
+  'defaults',
+  'panels',
+  'provider',
+  'budgets',
+  'nars',
+  'advanced',
+];
 
-type FieldMeta = { label: string; description?: string; section: ConfigSection; options?: string[] };
+type FieldMeta = {
+  label: string;
+  description?: string;
+  section: ConfigSection;
+  options?: string[];
+};
 
 /** Map catalog categories onto the settings sections. */
 const CATEGORY_TO_SECTION: Record<string, ConfigSection> = {
@@ -102,7 +131,10 @@ function validateValue(path: string, value: unknown): { valid: boolean; message?
         schema = shape[key] as z.ZodTypeAny;
       } else if ((schema as z.ZodArray<any> | undefined)?.element) {
         return { valid: true };
-      } else if ('unwrap' in schema && typeof (schema as { unwrap?: () => z.ZodTypeAny }).unwrap === 'function') {
+      } else if (
+        'unwrap' in schema &&
+        typeof (schema as { unwrap?: () => z.ZodTypeAny }).unwrap === 'function'
+      ) {
         schema = (schema as { unwrap: () => z.ZodTypeAny }).unwrap();
         if (!schema) return { valid: true };
         const unwrappedShape = (schema as z.ZodObject<any> | undefined)?.shape;
@@ -336,9 +368,11 @@ export class ConfigHUD extends BaseComponent {
         <div class="config-header">
           <h3>Configuration</h3>
           <div class="config-header-actions">
-            ${this.dirtyFields.size > 0
-              ? html`<span class="dirty-indicator">${this.dirtyFields.size} unsaved</span>`
-              : ''}
+            ${
+              this.dirtyFields.size > 0
+                ? html`<span class="dirty-indicator">${this.dirtyFields.size} unsaved</span>`
+                : ''
+            }
             <button
               class="icon-btn"
               @click=${() => (this.profileSelector = !this.profileSelector)}
@@ -488,7 +522,10 @@ export class ConfigHUD extends BaseComponent {
         schema = shape[key] as z.ZodTypeAny;
       } else if ((schema as z.ZodArray<any> | undefined)?.element) {
         return undefined;
-      } else if ('unwrap' in schema && typeof (schema as { unwrap?: () => z.ZodTypeAny }).unwrap === 'function') {
+      } else if (
+        'unwrap' in schema &&
+        typeof (schema as { unwrap?: () => z.ZodTypeAny }).unwrap === 'function'
+      ) {
         schema = (schema as { unwrap: () => z.ZodTypeAny }).unwrap();
         if (!schema) return undefined;
         const unwrappedShape = (schema as z.ZodObject<any> | undefined)?.shape;
@@ -516,7 +553,11 @@ export class ConfigHUD extends BaseComponent {
         // A field with enum values is a dropdown; otherwise a bounded slider.
         const meta = fieldMeta(path);
         if (meta?.options) {
-          return renderField({ type: 'dropdown', options: meta.options }, String(value ?? ''), change);
+          return renderField(
+            { type: 'dropdown', options: meta.options },
+            String(value ?? ''),
+            change
+          );
         }
         const field = configFieldFor(path);
         const min = field?.min ?? 0;

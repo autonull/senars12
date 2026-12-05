@@ -8,8 +8,8 @@
  */
 
 import { BaseComponent } from './base-component';
-import { overlayRegistry, type OverlayDescriptor } from './overlay-registry';
 import { createDefineTagged } from './define-contribution';
+import { type OverlayDescriptor, overlayRegistry } from './overlay-registry';
 
 /** An overlay component extends BaseComponent and receives its descriptor. */
 export type OverlayClass<T extends BaseComponent = BaseComponent> = new () => T;

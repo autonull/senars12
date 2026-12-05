@@ -1,7 +1,14 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { $graphNodes, $nodeHistory, $selectedNodeId, $view, mountTestApi, eventBus } from '../core/index';
+import {
+  $graphNodes,
+  $nodeHistory,
+  $selectedNodeId,
+  $view,
+  eventBus,
+  mountTestApi,
+} from '../core/index';
 
 @customElement('timeline-scrubber')
 export class TimelineScrubber extends BaseComponent {
@@ -228,9 +235,7 @@ export class TimelineScrubber extends BaseComponent {
     const nowProspective = t > this.maxDataTime;
     $view.set({ ...$view.get(), timeline: { t } });
     this.announce(
-      nowProspective
-        ? `Prospective time: ${this.formatTime(t)}`
-        : `Time: ${this.formatTime(t)}`
+      nowProspective ? `Prospective time: ${this.formatTime(t)}` : `Time: ${this.formatTime(t)}`
     );
     this.requestUpdate();
   }

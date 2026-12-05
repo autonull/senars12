@@ -1,26 +1,23 @@
 import type { ChatMessage, CognitiveEvent, GraphNodeData } from '@senars/core';
 
 export type { GraphNodeData };
-import { loadConfig, saveConfig, DEFAULT_UI_CONFIG, type UiConfig } from '../core/config-schema';
-import { createFocusStack, type FocusStack } from '../framework/focus-stack';
-import {
-  type FocusRef,
-  type Aspect,
-  type TimeRef,
-  focus,
-  focusKey,
-  focusEquals,
-  MIND_FOCUS,
-  DEFAULT_ASPECT,
-  LIVE,
-} from '../framework/coordinates';
-import {
-  attendFocus,
-  tierOf,
-  tierToZoom,
-} from '../framework/attention-runtime';
-import type { SemanticBlock } from '../core/workspace-graph';
+
 import type { BlockKind } from '../core/block-descriptors';
+import { DEFAULT_UI_CONFIG, loadConfig, saveConfig, type UiConfig } from '../core/config-schema';
+import type { SemanticBlock } from '../core/workspace-graph';
+import { attendFocus, tierOf, tierToZoom } from '../framework/attention-runtime';
+import {
+  type Aspect,
+  DEFAULT_ASPECT,
+  type FocusRef,
+  focus,
+  focusEquals,
+  focusKey,
+  LIVE,
+  MIND_FOCUS,
+  type TimeRef,
+} from '../framework/coordinates';
+import { createFocusStack, type FocusStack } from '../framework/focus-stack';
 
 // Re-export focus types for consumers
 export type { FocusRef, FocusStack };
@@ -34,6 +31,7 @@ export function setWsClient(socket: WebSocket): void {
 function sendMessage(msg: Record<string, unknown>): void {
   wsSocket?.send(JSON.stringify(msg));
 }
+
 import { emptyWorkspaceGraph, type WorkspaceGraph } from '../core/workspace-graph';
 
 type Listener<T> = (value: T) => void;
@@ -130,7 +128,9 @@ export const $telemetry = atom<TelemetryData>({
   ws_latency_ms: [],
 });
 export const $cognitiveMetrics = atom<CognitiveMetricsData | null>(null);
-export const $connectionState = atom<'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'standalone'>('connecting');
+export const $connectionState = atom<
+  'connecting' | 'connected' | 'reconnecting' | 'disconnected' | 'standalone'
+>('connecting');
 export const $lastSeqId = atom<number | null>(null);
 
 const SERVER_ERROR_CAP = 20;
@@ -147,7 +147,10 @@ export const $cognitiveEvents = atom<CognitiveEvent[]>([]);
 
 const COGNITIVE_EVENTS_CAP = 500;
 export function pushCognitiveEvents(events: CognitiveEvent[]): void {
-  $cognitiveEvents.set([...$cognitiveEvents.get().slice(-(COGNITIVE_EVENTS_CAP - events.length)), ...events]);
+  $cognitiveEvents.set([
+    ...$cognitiveEvents.get().slice(-(COGNITIVE_EVENTS_CAP - events.length)),
+    ...events,
+  ]);
 }
 
 export function clearCognitiveEvents(): void {
@@ -350,14 +353,14 @@ if (typeof window !== 'undefined') {
 }
 
 export {
-  emptyWorkspaceGraph,
-  type WorkspaceGraph,
-  type SemanticBlock,
-  blockToFocusRef,
   // UI.17 attention runtime
   attendFocus,
+  blockToFocusRef,
+  emptyWorkspaceGraph,
+  type SemanticBlock,
   tierOf,
   tierToZoom,
+  type WorkspaceGraph,
 };
 
 export type TestApiStorePath =
@@ -432,7 +435,9 @@ export function exposeKernelTestApi(): void {
     store: {
       getState: (path: string) => storeAtoms[path as TestApiStorePath]?.get(),
       setState: (path: string, value: unknown) => {
-        const entry = storeAtoms[path as TestApiStorePath] as { set?: (v: unknown) => void } | undefined;
+        const entry = storeAtoms[path as TestApiStorePath] as
+          | { set?: (v: unknown) => void }
+          | undefined;
         if (!entry?.set) throw new Error(`Unknown or read-only store path: ${path}`);
         entry.set(value);
       },

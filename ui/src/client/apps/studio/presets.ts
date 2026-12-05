@@ -7,7 +7,7 @@
  * composition.
  */
 
-import { registerComposition, type Composition, type Globals } from '../../framework/composition';
+import { type Composition, type Globals, registerComposition } from '../../framework/composition';
 
 /** The global controls every graph-bearing preset starts from. */
 const GRAPH_GLOBALS: Required<Globals> = {
@@ -31,11 +31,7 @@ const turnMap: Composition = {
   id: 'turn-map',
   name: 'Turn Map',
   layout: 'grid',
-  cells: [
-    { surface: 'ask-surface' },
-    { surface: 'graph-surface' },
-    { surface: 's-turn-map' },
-  ],
+  cells: [{ surface: 'ask-surface' }, { surface: 'graph-surface' }, { surface: 's-turn-map' }],
   globals: GRAPH_GLOBALS,
 };
 

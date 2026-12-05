@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-toolbar')
@@ -69,7 +69,7 @@ export class Toolbar extends LitElement {
 
   render() {
     const children = Array.from(this.querySelectorAll('[slot]')) as HTMLElement[];
-    const overflowItems = children.filter(c => c.slot === 'overflow');
+    const overflowItems = children.filter((c) => c.slot === 'overflow');
 
     return html`
       <div class="toolbar" role="toolbar">
@@ -83,8 +83,9 @@ export class Toolbar extends LitElement {
         <div class="group">
           <slot name="end"></slot>
         </div>
-        ${this.overflow && overflowItems.length > 0
-          ? html`
+        ${
+          this.overflow && overflowItems.length > 0
+            ? html`
               <div class="group overflow ${this._overflowOpen ? 'open' : ''}" @click=${this.toggleOverflow}>
                 <button
                   type="button"
@@ -100,11 +101,12 @@ export class Toolbar extends LitElement {
                   </svg>
                 </button>
                 <div class="overflow-menu" role="menu">
-                  ${overflowItems.map(item => html`<div class="overflow-item" role="menuitem">${item}</div>`)}
+                  ${overflowItems.map((item) => html`<div class="overflow-item" role="menuitem">${item}</div>`)}
                 </div>
               </div>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }

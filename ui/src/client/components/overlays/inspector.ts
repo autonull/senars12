@@ -9,9 +9,9 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
+import { overlayManager } from '../../core/overlay-manager';
 import { $selectedEdgeId, $selectedNodeId } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { overlayManager } from '../../core/overlay-manager';
 import '../node-detail-drawer';
 import '../overlays/overlay-header';
 
@@ -93,7 +93,12 @@ export class InspectorView extends SurfaceComponent {
   };
 }
 
-const INSPECTOR_SURFACE = { id: 'inspector', title: 'Inspector', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const INSPECTOR_SURFACE = {
+  id: 'inspector',
+  title: 'Inspector',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

@@ -12,13 +12,13 @@ import { Announcer } from '../../core/announcer';
 import { artifactViewSpec } from '../../core/artifacts';
 import { payloadOf } from '../../core/block-payload';
 import { eventBus } from '../../core/events';
+import { overlayManager } from '../../core/overlay-manager';
 import { $activeRenderer, $workspaceGraph, setWorkspaceFocus } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { overlayManager } from '../../core/overlay-manager';
 import { projectDataset } from '../../core/view-projection';
 import type { SemanticBlock } from '../../core/workspace-graph';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
 
 const imageOf = (block: SemanticBlock): { alt: string; src: string } | undefined =>
   payloadOf(block.data, 'image');
@@ -205,7 +205,12 @@ export class ArtifactView extends SurfaceComponent {
   };
 }
 
-const ARTIFACT_SURFACE = { id: 'artifact', title: 'Artifact', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const ARTIFACT_SURFACE = {
+  id: 'artifact',
+  title: 'Artifact',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

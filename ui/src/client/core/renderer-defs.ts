@@ -6,26 +6,26 @@
  * source. Canonical renderer ids: `graph-2d`, `graph-3d`, `notebook`.
  */
 
-import type { Capability } from './capabilities';
-import type { WorkspaceInteraction } from './workspace-renderer';
-import type { Channel } from '../modulation/types';
 import { defineCatalog } from '../framework/catalog';
 import {
-  surfaceRegistry,
-  registerSurface,
-  surfaceFor,
   getSurfaces,
-  surfacesByPlacement,
-  surfaceIdsByPlacement,
-  type SurfaceDescriptor,
   type Placement,
   type Presentation,
+  registerSurface,
+  type SurfaceDescriptor,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
 } from '../framework/surface';
+import type { Channel } from '../modulation/types';
+import type { Capability } from './capabilities';
+import type { WorkspaceInteraction } from './workspace-renderer';
 import {
-  workspaceRenderers,
-  workspaceRendererIds,
-  workspaceRenderer,
   type WorkspaceRenderer,
+  workspaceRenderer,
+  workspaceRendererIds,
+  workspaceRenderers,
 } from './workspace-renderer';
 
 /** Renderer-specific presentation options (subset of unified Presentation). */
@@ -64,13 +64,34 @@ const STATIC_RENDERER_CATALOG = {
     label: '2D Graph',
     icon: 'graph-2d',
     capabilities: {
-      node: new Set<Channel>(['color', 'opacity', 'size', 'label', 'stroke.dash', 'stroke.width', 'z']),
+      node: new Set<Channel>([
+        'color',
+        'opacity',
+        'size',
+        'label',
+        'stroke.dash',
+        'stroke.width',
+        'z',
+      ]),
       edge: new Set<Channel>(['color', 'edge-color', 'width', 'line-style', 'opacity']),
     },
     parity: 'full' as const,
     surface: 'graph-surface',
     controls: ['layers'] as const,
-    interactions: ['compose', 'stream', 'artifacts', 'inspect', 'explain', 'select-context', 'follow-up', 'steer', 'run-control', 'palette', 'structure-nav', 'embed'] as const,
+    interactions: [
+      'compose',
+      'stream',
+      'artifacts',
+      'inspect',
+      'explain',
+      'select-context',
+      'follow-up',
+      'steer',
+      'run-control',
+      'palette',
+      'structure-nav',
+      'embed',
+    ] as const,
   },
   'graph-3d': {
     label: '3D Graph',
@@ -81,15 +102,33 @@ const STATIC_RENDERER_CATALOG = {
     },
     parity: 'partial' as const,
     surface: 'graph3d-surface',
-    interactions: ['compose', 'stream', 'inspect', 'select-context', 'palette', 'structure-nav'] as const,
+    interactions: [
+      'compose',
+      'stream',
+      'inspect',
+      'select-context',
+      'palette',
+      'structure-nav',
+    ] as const,
   },
-  'notebook': {
+  notebook: {
     label: 'Notebook',
     icon: 'notebook',
     capabilities: { node: new Set<Channel>(), edge: new Set<Channel>() },
     parity: 'full' as const,
     surface: 'notebook-surface',
-    interactions: ['compose', 'stream', 'artifacts', 'inspect', 'explain', 'select-context', 'follow-up', 'steer', 'run-control', 'palette'] as const,
+    interactions: [
+      'compose',
+      'stream',
+      'artifacts',
+      'inspect',
+      'explain',
+      'select-context',
+      'follow-up',
+      'steer',
+      'run-control',
+      'palette',
+    ] as const,
   },
 } as const satisfies Record<RendererId, RendererEntry>;
 
@@ -99,7 +138,7 @@ export const RENDERER_DEFS = defineCatalog(STATIC_RENDERER_CATALOG);
 /** Every renderer id, in catalog order. */
 export const RENDERER_IDS = RENDERER_DEFS.ids;
 
-export type RendererEntryType = typeof RENDERER_DEFS.definition[RendererId];
+export type RendererEntryType = (typeof RENDERER_DEFS.definition)[RendererId];
 
 export const rendererDef = (id: RendererId): RendererEntryType => RENDERER_DEFS.get(id);
 
@@ -153,11 +192,10 @@ export const rendererSurface = (id: string): SurfaceDescriptor | undefined => {
   const surface = surfaceFor(id);
   if (!surface || surface.placement !== 'viewport') return undefined;
   return surface;
-}
+};
 
 /** All renderer surfaces from the unified registry. */
-export const rendererSurfaces = (): readonly SurfaceDescriptor[] =>
-  surfacesByPlacement('viewport');
+export const rendererSurfaces = (): readonly SurfaceDescriptor[] => surfacesByPlacement('viewport');
 
 /** Get the live renderer catalog (derived from workspace renderer registry). */
 export function getLiveRendererCatalog(): Record<string, RendererEntry> {
@@ -168,10 +206,18 @@ export function getLiveRendererCatalog(): Record<string, RendererEntry> {
   return definition;
 }
 
-/** Re-export the unified registry for new code. */
-export { surfaceRegistry, registerSurface, surfaceFor, getSurfaces, surfacesByPlacement, surfaceIdsByPlacement };
-export type { SurfaceDescriptor, Placement, Presentation };
-
-/** Re-export workspace renderer registry functions for direct access. */
-export { workspaceRenderers, workspaceRendererIds, workspaceRenderer };
 export type { WorkspaceRenderer } from './workspace-renderer';
+export type { Placement, Presentation, SurfaceDescriptor };
+/** Re-export the unified registry for new code. */
+/** Re-export workspace renderer registry functions for direct access. */
+export {
+  getSurfaces,
+  registerSurface,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
+  workspaceRenderer,
+  workspaceRendererIds,
+  workspaceRenderers,
+};

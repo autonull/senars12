@@ -30,11 +30,10 @@ export interface DefineContributionOptions<T extends Contribution = Contribution
  * Bind `descriptor` to `ctor`, register it, and define its custom element.
  * Returns the constructor for chaining.
  */
-export function defineContribution<T extends Contribution, C extends DescribedClass = DescribedClass>(
-  descriptor: T,
-  ctor: C,
-  options: DefineContributionOptions<T>
-): C {
+export function defineContribution<
+  T extends Contribution,
+  C extends DescribedClass = DescribedClass,
+>(descriptor: T, ctor: C, options: DefineContributionOptions<T>): C {
   // Bind descriptor to class
   ctor.descriptor = descriptor;
 
@@ -62,10 +61,7 @@ export function createDefineContribution<T extends Contribution, C extends Descr
   tagOf: (descriptor: T) => string,
   _BaseClass: new () => C
 ) {
-  return function define(
-    descriptor: T,
-    ctor: C
-  ): C {
+  return function define(descriptor: T, ctor: C): C {
     defineContribution(descriptor, ctor, { registry, tagOf });
     return ctor;
   };
@@ -79,10 +75,7 @@ export function createDefineTagged<T extends TaggedContribution>(
   registry: Registry<string, T>,
   _BaseClass: new () => unknown
 ) {
-  return function define<C extends DescribedClass>(
-    descriptor: T,
-    ctor: C
-  ): C {
+  return function define<C extends DescribedClass>(descriptor: T, ctor: C): C {
     defineContribution(descriptor, ctor, { registry, tagOf: (d) => d.tag ?? `s-${d.id}` });
     return ctor;
   };

@@ -1,4 +1,4 @@
-import { getSurfaces, surfaceTag, type SurfaceDescriptor } from './surface-registry';
+import { getSurfaces, type SurfaceDescriptor, surfaceTag } from './surface-registry';
 
 /**
  * Reflective generators: turn a surface descriptor into the parameters each
@@ -77,7 +77,8 @@ export const surfaceA11y = (descriptor: SurfaceDescriptor): SurfaceA11yTarget =>
  */
 export const validateSurfaceA11y = (targets: readonly SurfaceA11yTarget[]): void => {
   for (const target of targets) {
-    if (!target.label.trim()) throw new Error(`surface "${target.surface}" has no accessible label`);
+    if (!target.label.trim())
+      throw new Error(`surface "${target.surface}" has no accessible label`);
     if (!target.role.trim()) throw new Error(`surface "${target.surface}" has no ARIA role`);
     if (!target.keyboard && !target.keyboardReason?.trim()) {
       throw new Error(`surface "${target.surface}" has no keyboard path and no reason`);

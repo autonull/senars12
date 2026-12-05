@@ -142,9 +142,7 @@ const optionalNumber = (value: unknown): number | undefined =>
   typeof value === 'number' ? value : undefined;
 
 /** A truth pair, when the producer sent both halves. */
-const truthOf = (
-  value: unknown
-): { frequency: number; confidence: number } | undefined => {
+const truthOf = (value: unknown): { frequency: number; confidence: number } | undefined => {
   if (!isRecord(value)) return undefined;
   const { frequency, confidence } = value;
   return typeof frequency === 'number' && typeof confidence === 'number'
@@ -170,10 +168,18 @@ function normalizeStep(data: unknown): DerivationStepData | undefined {
   const premises = stringArray(data.premises);
   const evidenceLineage = stringArray(data.evidenceLineage) ?? [];
   const premiseTruths = Array.isArray(data.premiseTruths)
-    ? data.premiseTruths.map(truthOf).filter((t): t is { frequency: number; confidence: number } => t !== undefined)
+    ? data.premiseTruths
+        .map(truthOf)
+        .filter((t): t is { frequency: number; confidence: number } => t !== undefined)
     : undefined;
-  if (typeof data.stepId !== 'string' || typeof data.ruleId !== 'string' || typeof data.ruleCategory !== 'string' ||
-      typeof data.conclusion !== 'string' || !premises) return undefined;
+  if (
+    typeof data.stepId !== 'string' ||
+    typeof data.ruleId !== 'string' ||
+    typeof data.ruleCategory !== 'string' ||
+    typeof data.conclusion !== 'string' ||
+    !premises
+  )
+    return undefined;
   const truth = truthOf(data.truth);
   if (!truth) return undefined;
   return {
@@ -184,19 +190,28 @@ function normalizeStep(data: unknown): DerivationStepData | undefined {
     conclusion: data.conclusion,
     truth,
     truthFn: optionalString(data.truthFn),
-    substitution: isRecord(data.substitution) ? data.substitution as Record<string, string> : undefined,
+    substitution: isRecord(data.substitution)
+      ? (data.substitution as Record<string, string>)
+      : undefined,
     premiseTruths,
     evidenceLineage,
     independence: data.independence === 'dependent' ? 'dependent' : 'independent',
   };
 }
 
-function normalizeDerivationRecord(data: Record<string, unknown>): DerivationRecordData | undefined {
+function normalizeDerivationRecord(
+  data: Record<string, unknown>
+): DerivationRecordData | undefined {
   const steps = Array.isArray(data.steps)
     ? data.steps.map(normalizeStep).filter((s): s is DerivationStepData => s !== undefined)
     : [];
-  if (typeof data.derivationId !== 'string' || typeof data.taskId !== 'string' ||
-      typeof data.goalTerm !== 'string' || steps.length === 0) return undefined;
+  if (
+    typeof data.derivationId !== 'string' ||
+    typeof data.taskId !== 'string' ||
+    typeof data.goalTerm !== 'string' ||
+    steps.length === 0
+  )
+    return undefined;
   const finalTruth = truthOf(data.finalTruth);
   if (!finalTruth) return undefined;
   return {
@@ -249,7 +264,9 @@ const NORMALIZERS: { [K in ArtifactKind]: Normalizer<K> } = {
       ? { kind: 'series', series: data.series as SeriesDataset['series'] }
       : undefined,
   derivation: (data) =>
-    typeof data.rule === 'string' && Array.isArray(data.premises) && typeof data.conclusion === 'string'
+    typeof data.rule === 'string' &&
+    Array.isArray(data.premises) &&
+    typeof data.conclusion === 'string'
       ? {
           rule: data.rule,
           premises: stringArray(data.premises) ?? [],

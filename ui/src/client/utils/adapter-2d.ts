@@ -121,18 +121,18 @@ export function clearNodeStyles(cy: Core): void {
   cy.batch(() => {
     for (const node of cy.nodes()) {
       if (node.hasClass('workspace')) continue;
-      
+
       const data = node.data();
       const priority = data.priority ?? 0.5;
       const confidence = data.confidence ?? 0.9;
       const truth = data.truth as { frequency?: number; confidence?: number } | undefined;
       const frequency = truth?.frequency ?? 0.5;
       const isContradiction = data.isContradiction === true;
-      
+
       const baseColor = isContradiction ? theme.colors.error : truthColor(frequency);
       const baseSize = nodeSize(priority, count, area);
       const baseOpacity = confidenceToOpacity(confidence);
-      
+
       node.style({
         'background-color': baseColor,
         opacity: baseOpacity,

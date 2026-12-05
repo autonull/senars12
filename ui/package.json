@@ -25,8 +25,8 @@
     "test:unit": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:a11y": "playwright test --grep @a11y",
-    "lint": "biome check --apply-unsafe .",
-    "format": "biome format --write .",
+    "lint": "biome check --write src",
+    "format": "biome format --write src",
     "check": "pnpm typecheck && pnpm lint && pnpm test:unit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

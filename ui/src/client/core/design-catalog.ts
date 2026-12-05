@@ -9,7 +9,15 @@
 import type { Contribution } from '../framework/contribution';
 
 /** Design primitive kind. */
-export type DesignPrimitiveKind = 'color' | 'spacing' | 'typography' | 'border' | 'shadow' | 'motion' | 'z-index' | 'breakpoint';
+export type DesignPrimitiveKind =
+  | 'color'
+  | 'spacing'
+  | 'typography'
+  | 'border'
+  | 'shadow'
+  | 'motion'
+  | 'z-index'
+  | 'breakpoint';
 
 /** Design primitive descriptor — extends Contribution with design-specific fields. */
 export interface DesignPrimitiveDescriptor extends Contribution<Record<string, unknown>> {
@@ -53,7 +61,9 @@ export function designPrimitiveIds(): readonly string[] {
 }
 
 /** Design primitives by kind. */
-export function designPrimitivesByKind(kind: DesignPrimitiveKind): readonly DesignPrimitiveDescriptor[] {
+export function designPrimitivesByKind(
+  kind: DesignPrimitiveKind
+): readonly DesignPrimitiveDescriptor[] {
   return getDesignPrimitives().filter((p) => p.kind === kind);
 }
 
@@ -95,7 +105,9 @@ export function validateDesignPrimitives(): { valid: boolean; errors: string[] }
       errors.push(`Design primitive ${primitive.id}: cssProperty must start with '--'`);
     }
     if (seenProperties.has(primitive.cssProperty)) {
-      errors.push(`Duplicate CSS property ${primitive.cssProperty}: ${primitive.id} and ${seenProperties.get(primitive.cssProperty)}`);
+      errors.push(
+        `Duplicate CSS property ${primitive.cssProperty}: ${primitive.id} and ${seenProperties.get(primitive.cssProperty)}`
+      );
     }
     seenProperties.set(primitive.cssProperty, primitive.id);
   }

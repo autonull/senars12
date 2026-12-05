@@ -3,10 +3,10 @@
  * (§18.3). Shows what arrives at each gate, why it was admitted/refused.
  */
 
-import { css, html, nothing, TemplateResult } from 'lit';
+import type { CognitiveEvent } from '@senars/core';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { $cognitiveEvents } from '../../core/store';
-import { type CognitiveEvent } from '@senars/core';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import '../primitives/icon';
 
@@ -180,13 +180,19 @@ export class SGateInspector extends SurfaceComponent {
 
     const types = gateEventTypes[this.selectedGate] ?? [];
     this.filteredEvents = this.events
-      .filter(e => types.some(t => e.type.startsWith(t)))
+      .filter((e) => types.some((t) => e.type.startsWith(t)))
       .slice(-50); // Last 50 events
   }
 
   private formatTime(timestamp: number): string {
     const date = new Date(timestamp);
-    return date.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 });
+    return date.toLocaleTimeString([], {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      fractionalSecondDigits: 3,
+    });
   }
 
   private getEventStatus(event: CognitiveEvent): 'admitted' | 'refused' | 'pending' {
@@ -224,43 +230,66 @@ export class SGateInspector extends SurfaceComponent {
   protected override renderBody(): TemplateResult {
     return html`
       <div class="gate-tabs">
-        ${(['perception', 'action', 'reward', 'budget'] as GateKind[]).map(gate => html`
+        ${(['perception', 'action', 'reward', 'budget'] as GateKind[]).map(
+          (gate) => html`
           <button
             class="gate-tab ${this.selectedGate === gate ? 'active' : ''}"
-            @click=${() => { this.selectedGate = gate; this.filterEvents(); }}
+            @click=${() => {
+              this.selectedGate = gate;
+              this.filterEvents();
+            }}
           >
             ${gate}
           </button>
-        `)}
+        `
+        )}
       </div>
       <div class="gate-panel">
-        ${this.filteredEvents.length === 0 ? html`
+        ${
+          this.filteredEvents.length === 0
+            ? html`
           <div class="empty-state">
             <s-icon name="filter"></s-icon>
             <p>No ${this.selectedGate} gate events</p>
           </div>
-        ` : html`
+        `
+            : html`
           <div class="event-count">${this.filteredEvents.length} event${this.filteredEvents.length !== 1 ? 's' : ''}</div>
-          ${this.filteredEvents.map(event => html`
+          ${this.filteredEvents.map(
+            (event) => html`
             <div class="gate-event">
               <div class="gate-event-time">${this.formatTime(event.timestamp)}</div>
               <div class="gate-event-type ${this.getEventStatus(event)}">${event.type}</div>
               <div class="gate-event-details">
                 ${this.getEventDetails(event)}
-                ${event.type.includes('.refuse') || event.type.includes('.veto') ? html`
+                ${
+                  event.type.includes('.refuse') || event.type.includes('.veto')
+                    ? html`
                   <div class="gate-event-reason">Refused: ${(event as any).reason ?? 'No reason given'}</div>
-                ` : nothing}
+                `
+                    : nothing
+                }
               </div>
               <div class="gate-event-actions">
-                ${(event.type.includes('.admit') || event.type.includes('.authorize') || event.type.includes('.pending')) && !event.type.includes('.refuse') ? html`
+                ${
+                  (
+                    event.type.includes('.admit') ||
+                      event.type.includes('.authorize') ||
+                      event.type.includes('.pending')
+                  ) && !event.type.includes('.refuse')
+                    ? html`
                   <button class="gate-action-btn veto" @click=${() => this.handleVeto(event)} title="Veto this admission">
                     <s-icon name="block" size="12"></s-icon> Veto
                   </button>
-                ` : nothing}
+                `
+                    : nothing
+                }
               </div>
             </div>
-          `)}
-        `}
+          `
+          )}
+        `
+        }
       </div>
     `;
   }

@@ -17,8 +17,8 @@
  * eventBus.emit(signal) becomes dispatch(signal, payload).
  * dispatchCommand(id, args) becomes dispatch(id, args).
  */
-import { z, type ZodSchema, type ZodType } from 'zod';
-import { defineCatalog, type Catalog } from './catalog';
+import { type ZodSchema, type ZodType, z } from 'zod';
+import { type Catalog, defineCatalog } from './catalog';
 
 /** Signal payload is void or an object. */
 export type SignalPayload = void | string | number | boolean | Record<string, unknown>;
@@ -64,7 +64,9 @@ export interface CommandDescriptor<K extends string = string> extends BaseIntent
 }
 
 /** Union of all intent descriptor types. */
-export type IntentDescriptor<K extends string = string> = SignalDescriptor<K> | CommandDescriptor<K>;
+export type IntentDescriptor<K extends string = string> =
+  | SignalDescriptor<K>
+  | CommandDescriptor<K>;
 
 /** The one dispatch entry point. */
 export type IntentDispatch = (id: string, args?: IntentPayload) => boolean;
@@ -113,19 +115,15 @@ export function defineIntentCatalog<K extends string, D extends IntentDescriptor
         .map((id) => catalog.get(id))
         .filter(
           (i): i is D =>
-            i !== undefined &&
-            i.kind === 'command' &&
-            !i.paletteHidden &&
-            i.available?.() !== false
+            i !== undefined && i.kind === 'command' && !i.paletteHidden && i.available?.() !== false
         ),
-    allIntents: () => catalog.ids.map((id) => catalog.get(id)).filter((i): i is D => i !== undefined),
+    allIntents: () =>
+      catalog.ids.map((id) => catalog.get(id)).filter((i): i is D => i !== undefined),
   };
 }
 
 /** Type-safe intent registration helper. */
-export function createIntent<K extends string, D extends IntentDescriptor<K>>(
-  spec: D
-): D {
+export function createIntent<K extends string, D extends IntentDescriptor<K>>(spec: D): D {
   return spec as D;
 }
 

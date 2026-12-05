@@ -1,5 +1,5 @@
-import { atom } from '../kernel/state';
 import { derived } from '../framework/derived';
+import { atom } from '../kernel/state';
 
 /**
  * Cognitive Stream Client - connects to /cognitive-stream WebSocket endpoint
@@ -55,7 +55,9 @@ export const $cognitiveStreamEventCount = derived($state, (s) => s.eventCount);
 export const $cognitiveStreamEventsByType = derived($state, (s) => s.eventsByType);
 
 /** Subscribe to state changes */
-export function subscribeCognitiveStream(listener: (state: CognitiveStreamState) => void): () => void {
+export function subscribeCognitiveStream(
+  listener: (state: CognitiveStreamState) => void
+): () => void {
   return $state.subscribe(listener);
 }
 

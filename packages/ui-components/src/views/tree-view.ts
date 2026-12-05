@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -71,7 +71,12 @@ export class TreeView extends LitElement {
       expanded.add(node.id);
     }
     this._expandedIds = expanded;
-    this.dispatchEvent(new CustomEvent('sg-toggle', { detail: { node, expanded: expanded.has(node.id) }, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent('sg-toggle', {
+        detail: { node, expanded: expanded.has(node.id) },
+        composed: true,
+      })
+    );
   }
 
   private selectNode(node: TreeNode): void {
@@ -122,8 +127,9 @@ export class TreeView extends LitElement {
           aria-expanded=${hasChildren ? expanded : undefined}
           aria-level=${depth + 1}
         >
-          ${hasChildren
-            ? html`
+          ${
+            hasChildren
+              ? html`
                 <svg
                   class="expand-icon ${classMap({ expanded, leaf: false })}"
                   width="16"
@@ -135,20 +141,25 @@ export class TreeView extends LitElement {
                   <path d="M5 4l6 4-6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               `
-            : html`<div class="expand-icon leaf"></div>`}
-          ${node.icon
-            ? html`<span class="node-icon"><sg-icon name=${node.icon} size="sm"></sg-icon></span>`
-            : ''}
+              : html`<div class="expand-icon leaf"></div>`
+          }
+          ${
+            node.icon
+              ? html`<span class="node-icon"><sg-icon name=${node.icon} size="sm"></sg-icon></span>`
+              : ''
+          }
           <span class="node-label">${node.label}</span>
           <slot name=${`node-${node.id}`}></slot>
         </div>
-        ${hasChildren && expanded
-          ? html`
+        ${
+          hasChildren && expanded
+            ? html`
               <div class="children" role="group">
-                ${node.children!.map(child => this.renderNode(child, depth + 1))}
+                ${node.children!.map((child) => this.renderNode(child, depth + 1))}
               </div>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }
@@ -156,7 +167,7 @@ export class TreeView extends LitElement {
   override render() {
     return html`
       <div class="tree" role="tree">
-        ${this.nodes.map(node => this.renderNode(node))}
+        ${this.nodes.map((node) => this.renderNode(node))}
       </div>
     `;
   }

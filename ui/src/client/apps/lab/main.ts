@@ -1,5 +1,10 @@
 import '../../styles/theme.css';
-import { addAgentMessage, addUserMessage, connect, mountWorkspaceProjection } from '../../kernel/index';
+import {
+  addAgentMessage,
+  addUserMessage,
+  connect,
+  mountWorkspaceProjection,
+} from '../../kernel/index';
 
 // App surfaces (self-contained full panes).
 import '../ask/ask-app-v2';

@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-tooltip')
@@ -91,7 +91,9 @@ export class Tooltip extends LitElement {
 
   render() {
     return html`
-      <slot class="trigger" @slotchange=${() => { this.hide(); }}></slot>
+      <slot class="trigger" @slotchange=${() => {
+        this.hide();
+      }}></slot>
       <div class="tooltip ${this.position}" role="tooltip">${this.content}</div>
     `;
   }

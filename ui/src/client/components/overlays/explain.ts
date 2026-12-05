@@ -15,21 +15,21 @@ import { css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { blockLabel } from '../../core/block-labels';
+import type { Capability } from '../../core/capabilities';
 import { collectSources } from '../../core/citations';
 import { eventBus } from '../../core/events';
 import {
-  explain,
   type ExplainedCitation,
   type ExplainedEvent,
   type ExplainedLink,
   type ExplainLink,
   type ExplainModel,
   type ExplainSubject,
+  explain,
 } from '../../core/explain';
-import { Capability } from '../../core/capabilities';
+import { overlayManager } from '../../core/overlay-manager';
 import { $nodeHistory, $workspaceGraph } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { overlayManager } from '../../core/overlay-manager';
 import { DISCLOSURES, type Disclosure } from '../../core/view-spec';
 import { linkMeta } from '../../utils/link-catalog';
 import { blockBodyStyles, renderBlockBody } from '../../utils/render-block';
@@ -347,7 +347,12 @@ export class ExplainView extends SurfaceComponent {
   };
 }
 
-const EXPLAIN_SURFACE = { id: 'explain', title: 'Explanation', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const EXPLAIN_SURFACE = {
+  id: 'explain',
+  title: 'Explanation',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

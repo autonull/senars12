@@ -12,7 +12,13 @@ import type { SemanticLinkKind } from '../core/workspace-graph';
 import { defineCatalog } from '../framework/catalog';
 
 /** Coarse grouping for filtering, narration tone and gallery/report sections. */
-export const LINK_CATEGORIES = ['structure', 'discourse', 'evidence', 'action', 'provenance'] as const;
+export const LINK_CATEGORIES = [
+  'structure',
+  'discourse',
+  'evidence',
+  'action',
+  'provenance',
+] as const;
 export type LinkCategory = (typeof LINK_CATEGORIES)[number];
 
 /** How an edge is drawn by the graph renderer. */
@@ -190,18 +196,34 @@ export const LINK_CATALOG = defineCatalog({
     layouts: ['semantic-map'],
     lenses: ['belief'],
   },
-} as const satisfies Record<SemanticLinkKind, { label: string; category: LinkCategory; edgeStyle: EdgeStyle; notebookStyle: NotebookLinkStyle; layouts: readonly string[]; lenses: readonly BuiltinLens[] }>);
+} as const satisfies Record<
+  SemanticLinkKind,
+  {
+    label: string;
+    category: LinkCategory;
+    edgeStyle: EdgeStyle;
+    notebookStyle: NotebookLinkStyle;
+    layouts: readonly string[];
+    lenses: readonly BuiltinLens[];
+  }
+>);
 
 export type LinkKind = keyof typeof LINK_CATALOG.definition;
 
 export const LINK_KINDS = LINK_CATALOG.ids;
 
-export type LinkEntry = typeof LINK_CATALOG.definition[LinkKind];
+export type LinkEntry = (typeof LINK_CATALOG.definition)[LinkKind];
 
 export const linkMeta = (kind: SemanticLinkKind): LinkEntry => LINK_CATALOG.get(kind)!;
 
-const getLinkEntry = (id: SemanticLinkKind): { category: LinkCategory; layouts: readonly string[]; lenses: readonly BuiltinLens[] } =>
-  LINK_CATALOG.get(id)! as { category: LinkCategory; layouts: readonly string[]; lenses: readonly BuiltinLens[] };
+const getLinkEntry = (
+  id: SemanticLinkKind
+): { category: LinkCategory; layouts: readonly string[]; lenses: readonly BuiltinLens[] } =>
+  LINK_CATALOG.get(id)! as {
+    category: LinkCategory;
+    layouts: readonly string[];
+    lenses: readonly BuiltinLens[];
+  };
 
 export const linksByCategory = (category: LinkCategory): SemanticLinkKind[] => {
   const result: SemanticLinkKind[] = [];

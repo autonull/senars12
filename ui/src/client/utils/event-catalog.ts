@@ -659,13 +659,22 @@ export const EVENT_CATALOG = defineCatalog({
     provenanceRole: 'policy',
     shapes: ['table', 'text'],
   },
-} as const satisfies Record<CognitiveEvent['type'], { label: string; category: EventCategory; severity: EventSeverity; provenanceRole: ProvenanceRole; shapes: readonly Shape[] }>);
+} as const satisfies Record<
+  CognitiveEvent['type'],
+  {
+    label: string;
+    category: EventCategory;
+    severity: EventSeverity;
+    provenanceRole: ProvenanceRole;
+    shapes: readonly Shape[];
+  }
+>);
 
 export type EventType = keyof typeof EVENT_CATALOG.definition;
 
 export const EVENT_TYPES = EVENT_CATALOG.ids;
 
-export type EventEntry = typeof EVENT_CATALOG.definition[EventType];
+export type EventEntry = (typeof EVENT_CATALOG.definition)[EventType];
 
 export const eventMeta = (type: EventType): EventEntry => EVENT_CATALOG.get(type)!;
 
@@ -673,7 +682,9 @@ export const eventsByCategory = (category: EventCategory): EventType[] =>
   EVENT_CATALOG.ids.filter((id) => EVENT_CATALOG.get(id)!.category === category);
 
 export const eventsByShape = (shape: Shape): EventType[] =>
-  EVENT_CATALOG.ids.filter((id) => EVENT_CATALOG.get(id)!.shapes.some((candidate) => candidate === shape));
+  EVENT_CATALOG.ids.filter((id) =>
+    EVENT_CATALOG.get(id)!.shapes.some((candidate) => candidate === shape)
+  );
 
 export const eventsBySeverity = (severity: EventSeverity): EventType[] =>
   EVENT_CATALOG.ids.filter((id) => EVENT_CATALOG.get(id)!.severity === severity);

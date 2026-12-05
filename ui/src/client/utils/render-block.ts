@@ -75,8 +75,12 @@ const cappedEmbed = (block: SemanticBlock, spec: ViewSpec): TemplateResult => ht
 `;
 
 /** A block's artifact: rendered live while within the depth budget, capped beyond it. */
-const embed = (block: SemanticBlock, spec: ViewSpec, depth: number, tier?: NodeTier): TemplateResult =>
-  embedDepthExceeded(depth) ? cappedEmbed(block, spec) : embedded(spec, depth);
+const embed = (
+  block: SemanticBlock,
+  spec: ViewSpec,
+  depth: number,
+  tier?: NodeTier
+): TemplateResult => (embedDepthExceeded(depth) ? cappedEmbed(block, spec) : embedded(spec, depth));
 
 /** Render tier for body detail level. */
 export type NodeTier = 'card' | 'full';
@@ -129,8 +133,18 @@ function truncateForCard(text: string | undefined, maxLines = 3): string {
   return lines.slice(0, maxLines).join('\n') + '…';
 }
 
-function renderHeading(block: SemanticBlock, sources: readonly Source[], tier?: NodeTier): TemplateResult {
-  const body = renderInline(tier === 'card' ? truncateForCard(block.text ?? block.title ?? '') : block.text ?? block.title ?? '', sources, tier);
+function renderHeading(
+  block: SemanticBlock,
+  sources: readonly Source[],
+  tier?: NodeTier
+): TemplateResult {
+  const body = renderInline(
+    tier === 'card'
+      ? truncateForCard(block.text ?? block.title ?? '')
+      : (block.text ?? block.title ?? ''),
+    sources,
+    tier
+  );
   switch (Math.min(Math.max(block.level ?? 2, 1), 6)) {
     case 1:
       return html`<h1 class="heading">${body}</h1>`;
@@ -209,7 +223,8 @@ export function renderBlockBody(
   if (block.kind === 'list' && block.data) {
     const items = payloadOf(block.data, 'list')?.items;
     if (items) {
-      const renderItem = (item: string) => renderInline(tier === 'card' ? truncateForCard(item) : item, sources, tier);
+      const renderItem = (item: string) =>
+        renderInline(tier === 'card' ? truncateForCard(item) : item, sources, tier);
       return html`<ul class="list">
         ${items.map((item) => html`<li>${renderItem(item)}</li>`)}
       </ul>`;

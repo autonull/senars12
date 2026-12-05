@@ -1,6 +1,9 @@
-import { IncomingFromServer, type IncomingFromServer as IncomingMessage } from '@senars/core/protocol';
-import { $connectionState, $lastSeqId, atom, setWsClient } from './store';
+import {
+  IncomingFromServer,
+  type IncomingFromServer as IncomingMessage,
+} from '@senars/core/protocol';
 import { getClientProtocolCatalog } from './protocol-defs';
+import { $connectionState, $lastSeqId, atom, setWsClient } from './store';
 import { registerAllSurfaces } from './surface-registration';
 
 function resolveWsUrl(): string {

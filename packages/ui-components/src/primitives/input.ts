@@ -1,7 +1,7 @@
-import { LitElement, html, css } from 'lit';
+import { signal } from '@preact/signals';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { signal } from '@preact/signals';
 
 @customElement('sg-input')
 export class Input extends LitElement {
@@ -57,7 +57,14 @@ export class Input extends LitElement {
 
   @property({ type: String }) label = '';
   @property({ type: String }) placeholder = '';
-  @property({ type: String }) type: 'text' | 'password' | 'email' | 'number' | 'search' | 'url' | 'textarea' = 'text';
+  @property({ type: String }) type:
+    | 'text'
+    | 'password'
+    | 'email'
+    | 'number'
+    | 'search'
+    | 'url'
+    | 'textarea' = 'text';
   @property({ type: String }) value = '';
   @property({ type: Boolean }) disabled = false;
   @property({ type: Boolean }) required = false;
@@ -82,7 +89,9 @@ export class Input extends LitElement {
   private handleInput(e: Event) {
     const target = e.target as HTMLInputElement | HTMLTextAreaElement;
     this._value.value = target.value;
-    this.dispatchEvent(new CustomEvent('sg-change', { detail: { value: target.value }, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent('sg-change', { detail: { value: target.value }, composed: true })
+    );
   }
 
   private handleBlur() {
@@ -106,8 +115,9 @@ export class Input extends LitElement {
       ${this.label ? html`<label for=${this.name}>${this.label}${this.required ? html`<span class="text-red-500" aria-hidden="true">*</span>` : ''}</label>` : ''}
       <div class=${classMap(wrapperClasses)}>
         ${this.iconLeft ? html`<span class="icon icon-left" aria-hidden="true">${this.iconLeft}</span>` : ''}
-        ${this.type === 'textarea'
-          ? html`<textarea
+        ${
+          this.type === 'textarea'
+            ? html`<textarea
               id=${this.name}
               name=${this.name}
               .value=${this._value.value}
@@ -124,7 +134,7 @@ export class Input extends LitElement {
               @blur=${this.handleBlur}
               @focus=${this.handleFocus}
             ></textarea>`
-          : html`<input
+            : html`<input
               type=${this.type}
               id=${this.name}
               name=${this.name}
@@ -141,7 +151,8 @@ export class Input extends LitElement {
               @input=${this.handleInput}
               @blur=${this.handleBlur}
               @focus=${this.handleFocus}
-            />`}
+            />`
+        }
         ${this.iconRight ? html`<span class="icon icon-right" aria-hidden="true">${this.iconRight}</span>` : ''}
       </div>
       ${hasError ? html`<p id=${`${this.name}-error`} class="error-message" role="alert">${this.error}</p>` : ''}

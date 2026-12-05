@@ -10,7 +10,12 @@
 
 import type { SemanticBlock, SemanticLink } from '../core/workspace-graph';
 import { defineCatalog } from '../framework/catalog';
-import { defineFacetCatalog, createLayerFacet, type FacetDescriptor, facetKeysByKind } from '../framework/facet';
+import {
+  createLayerFacet,
+  defineFacetCatalog,
+  type FacetDescriptor,
+  facetKeysByKind,
+} from '../framework/facet';
 
 /** Internal facet catalog for graph layers — uses the unified Facet system (P4). */
 const GRAPH_LAYER_FACET_DEFS = defineFacetCatalog({
@@ -61,7 +66,7 @@ export const GRAPH_LAYER_FACETS = GRAPH_LAYER_FACET_DEFS;
 export type GraphLayerFacetId = keyof typeof GRAPH_LAYER_FACET_DEFS.definition;
 
 /** The graph layer facet entry type. */
-export type GraphLayerFacetEntry = typeof GRAPH_LAYER_FACET_DEFS.definition[GraphLayerFacetId];
+export type GraphLayerFacetEntry = (typeof GRAPH_LAYER_FACET_DEFS.definition)[GraphLayerFacetId];
 
 /** The semantic kind of a graph layer — the catalog keys are its source (D6). */
 export type GraphLayer = keyof typeof GRAPH_LAYER_DEFS.definition;

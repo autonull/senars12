@@ -16,11 +16,11 @@ import {
   $workspaceGraph,
   addUserMessage,
   availableComposerModes,
-  capabilityGate,
   COMPOSER_MODE_CATALOG,
   type ComposerMode,
-  decomposeForMode,
+  capabilityGate,
   DEFAULT_COMPOSER_MODE,
+  decomposeForMode,
   eventBus,
   type InputSegment,
   narsBackend,
@@ -391,7 +391,13 @@ export class ComposerFocus extends BaseComponent {
     this.focusInput();
   };
 
-  private onComposerOpen = ({ position, anchor }: { position?: { x: number; y: number }; anchor?: string }) => {
+  private onComposerOpen = ({
+    position,
+    anchor,
+  }: {
+    position?: { x: number; y: number };
+    anchor?: string;
+  }) => {
     if (position) this.position = position;
     this.open();
   };
@@ -403,7 +409,15 @@ export class ComposerFocus extends BaseComponent {
     }
   };
 
-  private onComposerPrefill = ({ content, mode, refs }: { content: string; mode?: string; refs?: string[] }) => {
+  private onComposerPrefill = ({
+    content,
+    mode,
+    refs,
+  }: {
+    content: string;
+    mode?: string;
+    refs?: string[];
+  }) => {
     if (content) this.textareaValue = content;
     if (mode && availableComposerModes($capabilities.get()).some((m) => m.id === mode)) {
       this.mode = mode as ComposerMode;
@@ -467,7 +481,9 @@ export class ComposerFocus extends BaseComponent {
           </button>
         </div>
         <div class="input-wrapper">
-          ${this.showSuggestions ? html`
+          ${
+            this.showSuggestions
+              ? html`
             <div class="suggestions">
               ${this.suggestions.map(
                 (s, i) => html`
@@ -480,8 +496,12 @@ export class ComposerFocus extends BaseComponent {
               `
               )}
             </div>
-          ` : ''}
-          ${contexts.length ? html`<div class="contexts">
+          `
+              : ''
+          }
+          ${
+            contexts.length
+              ? html`<div class="contexts">
               <span class="context-label">↳ Context</span>
               ${contexts.map(
                 ({ id, block }) => html`<span class="context">
@@ -493,7 +513,9 @@ export class ComposerFocus extends BaseComponent {
                   >×</button>
                 </span>`
               )}
-            </div>` : ''}
+            </div>`
+              : ''
+          }
           <textarea
             class="chat-input"
             placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
@@ -508,16 +530,18 @@ export class ComposerFocus extends BaseComponent {
             }}
             @input=${this.onInput}
           ></textarea>
-          ${this.decomposition.length > 1 ||
-          (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
-            ? html`<div class="decomposition" aria-label="Extracted input structure">
+          ${
+            this.decomposition.length > 1 ||
+            (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
+              ? html`<div class="decomposition" aria-label="Extracted input structure">
                 ${this.decomposition.map(
                   (segment) => html`<span class="segment" data-kind=${segment.kind}>
                     <span class="segment-kind">${segment.kind}</span>${segment.text}
                   </span>`
                 )}
               </div>`
-            : ''}
+              : ''
+          }
           <div class="composer-footer">
             <div class="modes" role="group" aria-label="Composer mode">
               ${availableComposerModes($capabilities.get()).map(

@@ -5,8 +5,8 @@
  */
 
 import { Announcer } from './core/announcer';
+import { $capabilities, capabilityGate, setCapability } from './core/capabilities';
 import { $activeRenderer, $connectionState, hydrateFromUrl } from './core/store';
-import { $capabilities, setCapability, capabilityGate } from './core/capabilities';
 
 // Phase 0: Design system & primitives
 import './styles/theme.css';
@@ -54,7 +54,11 @@ import './components/overlays/index';
 
 // Configure standalone capabilities: language + tools + memory only
 // reasoning and uiControl require the NARS backend
-const STANDALONE_CAPABILITIES: Array<Parameters<typeof setCapability>[0]> = ['language', 'tools', 'memory'];
+const STANDALONE_CAPABILITIES: Array<Parameters<typeof setCapability>[0]> = [
+  'language',
+  'tools',
+  'memory',
+];
 for (const cap of STANDALONE_CAPABILITIES) {
   setCapability(cap, true);
 }

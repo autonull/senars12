@@ -8,60 +8,60 @@
  * Deliberately free of handler bodies: the client must never import the server's
  * handlers (that would drag `@senars/nar` and its native deps into the browser).
  */
-import type { ZodType } from 'zod';
+
 import {
-  IncomingFromServer,
-  ChatUserMsg,
-  ChatAgentStream,
   ChatAgentComplete,
-  ConfigSetMsg,
-  ConfigSchemaMsg,
-  SyncRequest,
+  ChatAgentStream,
+  ChatUserMsg,
   CognitiveDelta,
-  LensSet,
-  FocusSet,
-  ObjectSetMsg,
-  LensDefineMsg,
-  LensDefinedMsg,
-  LensFieldsMsg,
-  LensListMsg,
-  NodeHistoryRequestMsg,
-  NodeHistoryMsg,
-  LMStatusRequest,
-  LMStatusMsg,
-  LMSwitchMsg,
-  ReasoningSubmitMsg,
-  ReasoningAskMsg,
-  ReasoningStepMsg,
-  ReasoningRunMsg,
-  ReasoningAbortMsg,
-  ReasoningRetractMsg,
-  ReasoningReviseMsg,
-  ReasoningAddGoalMsg,
-  ReasoningAdjustBudgetMsg,
-  ReasoningAdjustProviderMsg,
-  ReasoningControlResponse,
-  CycleStateMsg,
-  CycleStepMsg,
+  CognitiveEventsMsg,
+  ConfigSchemaMsg,
+  ConfigSetMsg,
   CyclePauseMsg,
   CycleResumeMsg,
   CycleRewindMsg,
-  UiCommandMsg,
-  CognitiveEventsMsg,
-  TelemetryMsg,
-  StateSnapshot,
+  CycleStateMsg,
+  CycleStepMsg,
+  FocusSet,
+  type IncomingFromServer,
+  LensDefinedMsg,
+  LensDefineMsg,
+  LensFieldsMsg,
+  LensListMsg,
+  LensSet,
+  LMStatusMsg,
+  LMStatusRequest,
+  LMSwitchMsg,
+  NodeHistoryMsg,
+  NodeHistoryRequestMsg,
+  ObjectSetMsg,
+  ReasoningAbortMsg,
+  ReasoningAddGoalMsg,
+  ReasoningAdjustBudgetMsg,
+  ReasoningAdjustProviderMsg,
+  ReasoningAskMsg,
+  ReasoningControlResponse,
+  ReasoningRetractMsg,
+  ReasoningReviseMsg,
+  ReasoningRunMsg,
+  ReasoningStepMsg,
+  ReasoningSubmitMsg,
   ServerError,
+  StateSnapshot,
+  SyncRequest,
+  TelemetryMsg,
+  UiCommandMsg,
 } from '@senars/core/protocol';
+import type { ZodType } from 'zod';
 import {
-  defineProtocolCatalog,
   createProtocolEntry,
+  defineProtocolCatalog,
   type MessageDirection,
   type ProtocolCatalog,
 } from '../framework/protocol';
 import { applyServerMessage } from './store-bindings';
 
-export type { ServerHandlerContext } from '../framework/protocol';
-export type { ProtocolCatalog } from '../framework/protocol';
+export type { ProtocolCatalog, ServerHandlerContext } from '../framework/protocol';
 
 /** A protocol message stripped of any handler: type, direction, schema, label. */
 export interface ProtocolSpec {
@@ -93,7 +93,11 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'focus.set': toServer('focus.set', 'Focus Set', FocusSet),
   'object.set': toServer('object.set', 'Object Set', ObjectSetMsg),
   'lens.define': toServer('lens.define', 'Lens Define', LensDefineMsg),
-  'node.history.request': toServer('node.history.request', 'Node History Request', NodeHistoryRequestMsg),
+  'node.history.request': toServer(
+    'node.history.request',
+    'Node History Request',
+    NodeHistoryRequestMsg
+  ),
   'lm.status.request': toServer('lm.status.request', 'LM Status Request', LMStatusRequest),
   'lm.switch': toServer('lm.switch', 'LM Switch', LMSwitchMsg),
   'reasoning.submit': toServer('reasoning.submit', 'Reasoning Submit', ReasoningSubmitMsg),
@@ -104,7 +108,11 @@ export const PROTOCOL_SPECS: Readonly<Record<string, ProtocolSpec>> = {
   'reasoning.retract': toServer('reasoning.retract', 'Reasoning Retract', ReasoningRetractMsg),
   'reasoning.revise': toServer('reasoning.revise', 'Reasoning Revise', ReasoningReviseMsg),
   'reasoning.add-goal': toServer('reasoning.add-goal', 'Reasoning Add Goal', ReasoningAddGoalMsg),
-  'reasoning.adjust-budget': toServer('reasoning.adjust-budget', 'Reasoning Adjust Budget', ReasoningAdjustBudgetMsg),
+  'reasoning.adjust-budget': toServer(
+    'reasoning.adjust-budget',
+    'Reasoning Adjust Budget',
+    ReasoningAdjustBudgetMsg
+  ),
   'reasoning.adjust-provider': toServer(
     'reasoning.adjust-provider',
     'Reasoning Adjust Provider',

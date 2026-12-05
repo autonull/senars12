@@ -5,18 +5,18 @@
  * backward-compatible APIs while the unified registry is the single source.
  */
 
+import { defineCatalog } from '../framework/catalog';
 import {
-  surfaceRegistry,
-  registerSurface,
-  surfaceFor,
   getSurfaces,
-  surfacesByPlacement,
-  surfaceIdsByPlacement,
-  type SurfaceDescriptor,
   type Placement,
   type Presentation,
+  registerSurface,
+  type SurfaceDescriptor,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
 } from '../framework/surface';
-import { defineCatalog } from '../framework/catalog';
 
 /** Panel-specific presentation options (subset of unified Presentation). */
 export interface PanelPresentation extends Presentation {
@@ -106,7 +106,7 @@ export type PanelKind = keyof typeof PANEL_DEFS.definition;
 /** Every panel kind, in catalog order. */
 export const PANEL_KINDS = PANEL_DEFS.ids;
 
-export type PanelEntryType = typeof PANEL_DEFS.definition[PanelKind];
+export type PanelEntryType = (typeof PANEL_DEFS.definition)[PanelKind];
 
 export const panelDef = (kind: PanelKind): PanelEntryType => PANEL_DEFS.get(kind);
 
@@ -129,9 +129,15 @@ export const panelSurface = (id: string): SurfaceDescriptor | undefined => {
 };
 
 /** All panel surfaces from the unified registry. */
-export const panelSurfaces = (): readonly SurfaceDescriptor[] =>
-  surfacesByPlacement('panel');
+export const panelSurfaces = (): readonly SurfaceDescriptor[] => surfacesByPlacement('panel');
 
+export type { Placement, Presentation, SurfaceDescriptor };
 /** Re-export the unified registry for new code. */
-export { surfaceRegistry, registerSurface, surfaceFor, getSurfaces, surfacesByPlacement, surfaceIdsByPlacement };
-export type { SurfaceDescriptor, Placement, Presentation };
+export {
+  getSurfaces,
+  registerSurface,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
+};

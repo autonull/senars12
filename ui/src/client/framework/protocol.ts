@@ -15,7 +15,7 @@
  * The server validates inbound frames with the schema; the client routes
  * inbound frames through the same registry. One definition, two dispatchers.
  */
-import { z, type ZodType } from 'zod';
+import type { ZodType, z } from 'zod';
 
 /** Message direction. */
 export type MessageDirection = 'toServer' | 'toClient';
@@ -29,19 +29,23 @@ export interface BaseMessageDescriptor<K extends string = string> {
 }
 
 /** Server message descriptor — handler receives context and parsed message. */
-export interface ServerMessageDescriptor<K extends string = string> extends BaseMessageDescriptor<K> {
+export interface ServerMessageDescriptor<K extends string = string>
+  extends BaseMessageDescriptor<K> {
   readonly direction: 'toServer';
   readonly handle: (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
 }
 
 /** Client message descriptor — handler receives parsed message and optional cytoscape. */
-export interface ClientMessageDescriptor<K extends string = string> extends BaseMessageDescriptor<K> {
+export interface ClientMessageDescriptor<K extends string = string>
+  extends BaseMessageDescriptor<K> {
   readonly direction: 'toClient';
   readonly handle: (msg: unknown, cy?: unknown) => void | Promise<void>;
 }
 
 /** Union of both descriptor types. */
-export type MessageDescriptor<K extends string = string> = ServerMessageDescriptor<K> | ClientMessageDescriptor<K>;
+export type MessageDescriptor<K extends string = string> =
+  | ServerMessageDescriptor<K>
+  | ClientMessageDescriptor<K>;
 
 /** Server handler context. */
 export interface ServerHandlerContext {
@@ -94,7 +98,9 @@ export interface ProtocolCatalog<Def extends ProtocolDefinition> {
 }
 
 /** Create the protocol catalog with built-in server/client dispatch. */
-export function defineProtocolCatalog<const Def extends ProtocolDefinition>(defs: Def): ProtocolCatalog<Def> {
+export function defineProtocolCatalog<const Def extends ProtocolDefinition>(
+  defs: Def
+): ProtocolCatalog<Def> {
   const entries = Object.entries(defs) as [keyof Def, Def[keyof Def]][];
   const ids = entries.map(([id]) => id);
 
@@ -167,7 +173,7 @@ export function defineProtocolCatalog<const Def extends ProtocolDefinition>(defs
       if (!result.success) {
         return {
           success: false,
-          error: `Message failed protocol validation: ${result.error.issues.map(i => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
+          error: `Message failed protocol validation: ${result.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`,
           type,
         };
       }
@@ -179,13 +185,11 @@ export function defineProtocolCatalog<const Def extends ProtocolDefinition>(defs
 }
 
 /** Type-safe registration helper for server messages. */
-export function serverMessage<K extends string, S extends ZodType>(
-  spec: {
-    type: K;
-    schema: S;
-    handle: (ctx: ServerHandlerContext, msg: z.infer<S>) => void | Promise<void>;
-  }
-): ServerMessageDescriptor<K> {
+export function serverMessage<K extends string, S extends ZodType>(spec: {
+  type: K;
+  schema: S;
+  handle: (ctx: ServerHandlerContext, msg: z.infer<S>) => void | Promise<void>;
+}): ServerMessageDescriptor<K> {
   return {
     type: spec.type,
     direction: 'toServer',
@@ -195,13 +199,11 @@ export function serverMessage<K extends string, S extends ZodType>(
 }
 
 /** Type-safe registration helper for client messages. */
-export function clientMessage<K extends string, S extends ZodType>(
-  spec: {
-    type: K;
-    schema: S;
-    handle: (msg: z.infer<S>, cy?: unknown) => void | Promise<void>;
-  }
-): ClientMessageDescriptor<K> {
+export function clientMessage<K extends string, S extends ZodType>(spec: {
+  type: K;
+  schema: S;
+  handle: (msg: z.infer<S>, cy?: unknown) => void | Promise<void>;
+}): ClientMessageDescriptor<K> {
   return {
     type: spec.type,
     direction: 'toClient',
@@ -211,16 +213,14 @@ export function clientMessage<K extends string, S extends ZodType>(
 }
 
 /** Create a protocol entry with label for catalog compatibility. */
-export function createProtocolEntry<K extends string, S extends ZodType>(
-  spec: {
-    type: K;
-    label: string;
-    direction: MessageDirection;
-    schema: S;
-    handleServer?: (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
-    handleClient?: (msg: unknown, cy?: unknown) => void | Promise<void>;
-  }
-): ProtocolEntry<K> {
+export function createProtocolEntry<K extends string, S extends ZodType>(spec: {
+  type: K;
+  label: string;
+  direction: MessageDirection;
+  schema: S;
+  handleServer?: (ctx: ServerHandlerContext, msg: unknown) => void | Promise<void>;
+  handleClient?: (msg: unknown, cy?: unknown) => void | Promise<void>;
+}): ProtocolEntry<K> {
   return {
     label: spec.label,
     type: spec.type,
@@ -232,9 +232,8 @@ export function createProtocolEntry<K extends string, S extends ZodType>(
 }
 
 /** Extract the key union from a protocol catalog. */
-export type ProtocolKey<C extends ProtocolCatalog<any>> = C extends ProtocolCatalog<infer Def>
-  ? keyof Def
-  : never;
+export type ProtocolKey<C extends ProtocolCatalog<any>> =
+  C extends ProtocolCatalog<infer Def> ? keyof Def : never;
 
 /** Registry of protocol entries. */
 const protocolRegistry = new Map<string, ProtocolEntry>();

@@ -5,14 +5,22 @@
  * `neighborhood` render in the graph viewport.
  */
 
-import { css, html, nothing, TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import type { Capability } from '../core/capabilities';
 import { $workspaceGraph, BaseComponent } from '../core/index';
-import { type FocusRef, type Aspect, ASPECTS, DEFAULT_ASPECT, focus, ASPECT_LABELS, ASPECT_ICONS } from '../framework/coordinates';
-import { resolveFocus, type FocusResolution } from '../framework/resolver';
 import { defineSurface, SurfaceComponent } from '../core/surface';
-import { Capability } from '../core/capabilities';
-import { type SemanticBlock } from '../core/workspace-graph';
+import type { SemanticBlock } from '../core/workspace-graph';
+import {
+  ASPECT_ICONS,
+  ASPECT_LABELS,
+  ASPECTS,
+  type Aspect,
+  DEFAULT_ASPECT,
+  type FocusRef,
+  focus,
+} from '../framework/coordinates';
+import { type FocusResolution, resolveFocus } from '../framework/resolver';
 import { SIcon } from './primitives/index';
 
 @customElement('s-aspect-panel')
@@ -241,7 +249,8 @@ export class SAspectPanel extends SurfaceComponent {
     return html`
       <div class="header">
         <div class="aspect-selector" role="group" aria-label="Select aspect">
-          ${ASPECTS.map(a => html`
+          ${ASPECTS.map(
+            (a) => html`
             <button
               class="aspect-btn ${this.aspect === a ? 'active' : ''}"
               @click=${() => this.dispatchEvent(new CustomEvent('aspect-change', { detail: { aspect: a }, bubbles: true, composed: true }))}
@@ -250,7 +259,8 @@ export class SAspectPanel extends SurfaceComponent {
               <s-icon name=${ASPECT_ICONS[a]} size="14"></s-icon>
               ${ASPECT_LABELS[a]}
             </button>
-          `)}
+          `
+          )}
         </div>
         <div class="focus-info">
           ${this.renderFocusBadge()}
@@ -264,7 +274,8 @@ export class SAspectPanel extends SurfaceComponent {
 
   private renderFocusBadge(): TemplateResult | typeof nothing {
     if (!this.focusRef) return nothing;
-    const key = this.focusRef.kind === 'mind' ? 'mind' : `${this.focusRef.kind}:${this.focusRefId()}`;
+    const key =
+      this.focusRef.kind === 'mind' ? 'mind' : `${this.focusRef.kind}:${this.focusRefId()}`;
     return html`
       <span class="focus-kind" style="text-transform: capitalize;">${this.focusRef.kind}</span>
       <span class="focus-id">${this.focusRefId() ?? '—'}</span>
@@ -328,7 +339,7 @@ export class SAspectPanel extends SurfaceComponent {
         <span class="slice-count">${prov.records.length} record${prov.records.length !== 1 ? 's' : ''}</span>
       </div>
       <div class="provenance-list">
-        ${prov.records.map(block => this.renderProvenanceItem(block))}
+        ${prov.records.map((block) => this.renderProvenanceItem(block))}
       </div>
     `;
   }
@@ -359,7 +370,7 @@ export class SAspectPanel extends SurfaceComponent {
         <span class="slice-count">${hist.revisions.length} revision${hist.revisions.length !== 1 ? 's' : ''}</span>
       </div>
       <div class="history-list">
-        ${hist.revisions.map(block => this.renderHistoryItem(block))}
+        ${hist.revisions.map((block) => this.renderHistoryItem(block))}
       </div>
     `;
   }
@@ -401,7 +412,7 @@ export class SAspectPanel extends SurfaceComponent {
     // For ambient, we show the ambient layer's sampled foci
     // This is a simplified view — the full ambient layer is in the graph background
     const ambientFoci: Array<{ focus: FocusRef; priority: number }> = [];
-    
+
     // Sample from the attention field would be ideal, but for now show a placeholder
     return html`
       <div class="slice-header">
@@ -437,13 +448,17 @@ export class SAspectPanel extends SurfaceComponent {
         <span class="slice-count">${trace.events.length} event${trace.events.length !== 1 ? 's' : ''}</span>
       </div>
       <div class="trace-list">
-        ${trace.events.slice(0, 20).map(block => this.renderTraceItem(block))}
+        ${trace.events.slice(0, 20).map((block) => this.renderTraceItem(block))}
       </div>
-      ${trace.events.length > 20 ? html`
+      ${
+        trace.events.length > 20
+          ? html`
         <div class="ambient-item" style="justify-content: center; color: var(--colors-semantic-text-muted);">
           … and ${trace.events.length - 20} more events. Open <strong>Trace Viewer</strong> for full timeline.
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
     `;
   }
 
@@ -474,19 +489,32 @@ export class SAspectPanel extends SurfaceComponent {
 
   private iconForBlockKind(kind: string): string {
     switch (kind) {
-      case 'turn': return 'play';
-      case 'claim': return 'circle';
-      case 'goal': return 'chart';
-      case 'question': return 'help';
-      case 'answer': return 'check';
-      case 'derivation': return 'tool';
-      case 'derivation-record': return 'minus';
-      case 'gate-decision': return 'lightning';
-      case 'config-change': return 'settings';
-      case 'command': return 'play';
-      case 'error': return 'warningTriangle';
-      case 'budget': return 'history';
-      default: return 'circle';
+      case 'turn':
+        return 'play';
+      case 'claim':
+        return 'circle';
+      case 'goal':
+        return 'chart';
+      case 'question':
+        return 'help';
+      case 'answer':
+        return 'check';
+      case 'derivation':
+        return 'tool';
+      case 'derivation-record':
+        return 'minus';
+      case 'gate-decision':
+        return 'lightning';
+      case 'config-change':
+        return 'settings';
+      case 'command':
+        return 'play';
+      case 'error':
+        return 'warningTriangle';
+      case 'budget':
+        return 'history';
+      default:
+        return 'circle';
     }
   }
 }

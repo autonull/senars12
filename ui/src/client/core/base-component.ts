@@ -27,5 +27,7 @@ export class BaseComponent extends LitElement {
 
   // Explicitly declare LitElement lifecycle methods so derived classes can override them
   protected override updated(_changed: PropertyValues<this>): void {}
-  protected override render() { return; }
+  protected override render() {
+    return;
+  }
 }

@@ -7,9 +7,9 @@
 
 import { css, html, type TemplateResult } from 'lit';
 import { state } from 'lit/decorators.js';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { eventBus } from '../../core/events';
 import { $activeLens, $activeRenderer, $lensLayout } from '../../core/store';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 
 class DisplayPopoverBase extends SurfaceComponent {
   static override styles = css`
@@ -120,9 +120,15 @@ class DisplayPopoverBase extends SurfaceComponent {
   override connectedCallback(): void {
     super.connectedCallback();
     this.activePreset = this.getActivePreset();
-    this.unsubscribeLens = $activeLens.subscribe(() => (this.activePreset = this.getActivePreset()));
-    this.unsubscribeRenderer = $activeRenderer.subscribe(() => (this.activePreset = this.getActivePreset()));
-    this.unsubscribeLayout = $lensLayout.subscribe(() => (this.activePreset = this.getActivePreset()));
+    this.unsubscribeLens = $activeLens.subscribe(
+      () => (this.activePreset = this.getActivePreset())
+    );
+    this.unsubscribeRenderer = $activeRenderer.subscribe(
+      () => (this.activePreset = this.getActivePreset())
+    );
+    this.unsubscribeLayout = $lensLayout.subscribe(
+      () => (this.activePreset = this.getActivePreset())
+    );
   }
 
   override disconnectedCallback(): void {
@@ -156,10 +162,38 @@ class DisplayPopoverBase extends SurfaceComponent {
 
   private renderPresets(): TemplateResult {
     const presets = [
-      { id: 'ask', label: 'Ask', desc: 'Chat with the LM; submit questions, get answers, steer with prose.', renderer: 'notebook', lens: 'belief', layout: 'conversation' },
-      { id: 'explore', label: 'Explore', desc: 'Navigate the concept graph; zoom, filter, trace derivations.', renderer: 'graph-2d', lens: 'belief', layout: 'cose' },
-      { id: 'read', label: 'Read', desc: 'Read the notebook; folded sections, citations, embedded views.', renderer: 'notebook', lens: 'belief', layout: 'conversation' },
-      { id: 'plan', label: 'Plan', desc: 'Set goals, watch gates/budget/termination, steer autonomy.', renderer: 'graph-2d', lens: 'goal', layout: 'concentric' },
+      {
+        id: 'ask',
+        label: 'Ask',
+        desc: 'Chat with the LM; submit questions, get answers, steer with prose.',
+        renderer: 'notebook',
+        lens: 'belief',
+        layout: 'conversation',
+      },
+      {
+        id: 'explore',
+        label: 'Explore',
+        desc: 'Navigate the concept graph; zoom, filter, trace derivations.',
+        renderer: 'graph-2d',
+        lens: 'belief',
+        layout: 'cose',
+      },
+      {
+        id: 'read',
+        label: 'Read',
+        desc: 'Read the notebook; folded sections, citations, embedded views.',
+        renderer: 'notebook',
+        lens: 'belief',
+        layout: 'conversation',
+      },
+      {
+        id: 'plan',
+        label: 'Plan',
+        desc: 'Set goals, watch gates/budget/termination, steer autonomy.',
+        renderer: 'graph-2d',
+        lens: 'goal',
+        layout: 'concentric',
+      },
     ] as const;
 
     return html`

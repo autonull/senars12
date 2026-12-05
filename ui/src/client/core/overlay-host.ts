@@ -9,10 +9,10 @@
  * Now reads from the unified surface registry (P2).
  */
 
+import { resolvedPresentation, type SurfaceDescriptor, surfaceFor } from '../framework/surface';
 import { capabilityGate } from './capabilities';
-import { getOverlayManager, OverlayManager } from './overlay-manager';
-import { overlayDescriptor, type OverlayDescriptor } from './overlay-registry';
-import { surfaceFor, type SurfaceDescriptor, resolvedPresentation } from '../framework/surface';
+import { getOverlayManager, type OverlayManager } from './overlay-manager';
+import { type OverlayDescriptor, overlayDescriptor } from './overlay-registry';
 
 export interface OpenOverlayOptions {
   /** Element focus returns to when the overlay closes. */
@@ -26,7 +26,10 @@ export class OverlayHost {
   readonly #container: HTMLElement;
   readonly #elements = new Map<string, HTMLElement>();
 
-  constructor(container: HTMLElement = document.body, manager: OverlayManager = getOverlayManager()) {
+  constructor(
+    container: HTMLElement = document.body,
+    manager: OverlayManager = getOverlayManager()
+  ) {
     this.#container = container;
     this.manager = manager;
   }
@@ -139,7 +142,8 @@ function toOverlayDescriptor(surface: SurfaceDescriptor): OverlayDescriptor {
     modal: p.modal,
     autoFocus: p.autoFocus,
     hiddenInPalette: p.hiddenInPalette,
-    capability: (surface as SurfaceDescriptor & { capability?: OverlayDescriptor['capability'] }).capability as OverlayDescriptor['capability'],
+    capability: (surface as SurfaceDescriptor & { capability?: OverlayDescriptor['capability'] })
+      .capability as OverlayDescriptor['capability'],
     window: p.window as OverlayDescriptor['window'] | undefined,
     group: surface.group,
   };

@@ -1,5 +1,9 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
 import {
   $activeLens,
   $graphLayer,
@@ -9,10 +13,6 @@ import {
   BaseComponent,
   projectWorkspaceGraph,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
 
 /** The Explore app surface — mounted in the viewport. */
 @customElement('explore-surface')
@@ -121,8 +121,9 @@ export class ExploreSurface extends BaseComponent {
       <div class="app">
         <div class="viewport">
           <div class="graph-container">
-            ${hasGraph
-              ? html`
+            ${
+              hasGraph
+                ? html`
                   <lazy-graph-viewport
                     style="width:100%;height:100%"
                     .filter=${{ mode: lens, layer, shape: graphShape }}
@@ -130,13 +131,14 @@ export class ExploreSurface extends BaseComponent {
                   ></lazy-graph-viewport>
                   ${this.renderGraphStats()}
                 `
-              : html`
+                : html`
                   <div class="empty">
                     <h2>No graph data</h2>
                     <p>Connect to a backend to see the concept graph.</p>
                     <p>Use Ask to add beliefs and goals.</p>
                   </div>
-                `}
+                `
+            }
           </div>
         </div>
       </div>

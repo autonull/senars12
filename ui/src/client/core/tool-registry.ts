@@ -7,9 +7,9 @@
  * Execution and approval logic remain tool-specific.
  */
 
-import { createRegistry, type Registry } from './registry';
 import type { ToolCall } from '@senars/util';
 import { eventBus } from './events';
+import { createRegistry, type Registry } from './registry';
 
 /** A JSON-schema-shaped parameter descriptor; nested objects are allowed. */
 type ToolParamSchema = {
@@ -39,9 +39,7 @@ export interface ToolSpec {
 }
 
 /** The generic tool registry. */
-export const toolRegistry: Registry<string, ToolSpec> = createRegistry(
-  (spec) => spec.name
-);
+export const toolRegistry: Registry<string, ToolSpec> = createRegistry((spec) => spec.name);
 
 /**
  * A gated call awaiting the user's decision. The registry owns it (not a view),

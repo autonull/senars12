@@ -16,6 +16,8 @@
  */
 
 import type { GraphNodeData } from '@senars/core';
+import { VERIFIER_TRUTH_TABLE } from '@senars/core/verify-derivation';
+import { awaitControl } from './control-channel';
 import type {
   BackendCaps,
   BackendEdge,
@@ -27,11 +29,9 @@ import type {
   ReasoningControl,
   SubmitInput,
 } from './reasoning-backend';
-import { awaitControl } from './control-channel';
 import { $graphEdges, $graphNodes } from './store';
-import { send } from './ws-client';
-import { VERIFIER_TRUTH_TABLE } from '@senars/core/verify-derivation';
 import type { Ref, SemanticLinkKind } from './workspace-graph';
+import { send } from './ws-client';
 
 /** The uncertainty vocabulary NAL truth values are labelled with. */
 export const NAL_VOCABULARY = 'nal';
@@ -41,7 +41,15 @@ function makeNarEdgeVocab(): Readonly<Record<string, SemanticLinkKind>> {
   const binary = Object.keys(VERIFIER_TRUTH_TABLE.BINARY_TRUTH);
   const unary = Object.keys(VERIFIER_TRUTH_TABLE.UNARY_TRUTH);
   // Structural rules that appear in the engine but have no truth function
-  const structural = ['inheritance', 'similarity', 'implication', 'equivalence', 'derivation', 'semantic', 'relation'];
+  const structural = [
+    'inheritance',
+    'similarity',
+    'implication',
+    'equivalence',
+    'derivation',
+    'semantic',
+    'relation',
+  ];
   // Explicit provenance edges
   const provenance = ['support', 'contradiction', 'reference'];
 

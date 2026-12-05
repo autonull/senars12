@@ -11,10 +11,10 @@
  * Now implemented as a Facet catalog (P4 unification).
  */
 
+import { defineCatalog } from '../framework/catalog';
+import { createModeFacet, defineFacetCatalog, type FacetDescriptor } from '../framework/facet';
 import type { Capability } from './capabilities';
 import { decomposeInput, type InputSegment } from './input-decomposition';
-import { defineCatalog } from '../framework/catalog';
-import { defineFacetCatalog, createModeFacet, type FacetDescriptor } from '../framework/facet';
 
 /** Internal facet catalog for composer modes — uses the unified Facet system (P4). */
 const COMPOSER_MODE_FACET_DEFS = defineFacetCatalog({
@@ -102,7 +102,8 @@ export const COMPOSER_MODE_FACETS = COMPOSER_MODE_FACET_DEFS;
 export type ComposerModeFacetId = keyof typeof COMPOSER_MODE_FACET_DEFS.definition;
 
 /** The composer mode facet entry type. */
-export type ComposerModeFacetEntry = typeof COMPOSER_MODE_FACET_DEFS.definition[ComposerModeFacetId];
+export type ComposerModeFacetEntry =
+  (typeof COMPOSER_MODE_FACET_DEFS.definition)[ComposerModeFacetId];
 
 /** The semantic id of a composer mode — the catalog keys are its source (D7). */
 export type ComposerMode = keyof typeof COMPOSER_MODE_DEFS.definition;

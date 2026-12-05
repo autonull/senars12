@@ -71,8 +71,7 @@ export function renderField(
       max=${spec.max ?? 1}
       step=${spec.step ?? 0.01}
       .value=${stringValue}
-      @input=${(e: Event) =>
-        onChange(Number.parseFloat((e.target as HTMLInputElement).value))}
+      @input=${(e: Event) => onChange(Number.parseFloat((e.target as HTMLInputElement).value))}
     />`;
   }
 

@@ -1,14 +1,45 @@
-export * from './protocol';
-export * from './handlers';
-export * from './projection';
-export * from './scenarios';
+export {
+  createHandlers,
+  graphRoutes,
+  healthRoutes,
+  toolsRoutes,
+  workspaceRoutes,
+} from './handlers/index.js';
+export { createProjection, projectionRoutes } from './projection/index.js';
+export {
+  type ClientMessage,
+  ClientMessageSchema,
+  createMessage,
+  type ServerMessage,
+  ServerMessageSchema,
+} from './protocol/messages.js';
+export {
+  type GraphModel,
+  GraphModelSchema,
+  type ToolCall,
+  ToolCallSchema,
+  type Viewport,
+  ViewportSchema,
+  type WorkspaceState,
+  WorkspaceStateSchema,
+} from './protocol/schema.js';
+export {
+  broadcastToTopic,
+  getClientCount,
+  type Message,
+  MessageSchema,
+  websocket,
+} from './protocol/websocket.js';
+export { createScenarios, scenariosRoutes } from './scenarios/index.js';
 
+import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { logger } from 'hono/logger';
-import { websocket } from './protocol/websocket';
-import { createHandlers } from './handlers';
-import { createProjection } from './projection';
+import { createHandlers } from './handlers/index.js';
+import { createProjection } from './projection/index.js';
+import { websocket } from './protocol/websocket.js';
+import { createScenarios } from './scenarios/index.js';
 
 export interface ServerConfig {
   port: number;
@@ -33,23 +64,20 @@ export function createApp(config: Partial<ServerConfig> = {}) {
   const projection = createProjection();
   app.route('/projection', projection);
 
+  const scenarios = createScenarios();
+  app.route('/scenarios', scenarios);
+
   return app;
 }
 
 export async function startServer(config: ServerConfig) {
   const app = createApp(config);
 
-  const server = Bun.serve({
+  serve({
+    fetch: app.fetch,
     port: config.port,
     hostname: config.host,
-    fetch: app.fetch,
-    websocket: config.enableWebSocket !== false ? websocket.upgrade : undefined,
   });
 
   console.log(`Server running at http://${config.host}:${config.port}`);
-  return server;
 }
-
-export { createHandlers } from './handlers';
-export { createProjection } from './projection';
-export { websocket } from './protocol/websocket';

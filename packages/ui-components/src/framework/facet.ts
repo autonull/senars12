@@ -17,7 +17,7 @@
  * - `data` — domain-specific payload (modulation for lenses, visible fn for layers, etc.)
  */
 
-import type { Contribution, Catalog, CatalogDefinition } from '@senars/ui-contract/framework';
+import type { Catalog, CatalogDefinition, Contribution } from '@senars/ui-contract/framework';
 import { defineCatalog } from '@senars/ui-contract/framework';
 
 /** The semantic kind of a facet — determines selection UI and behavior. */
@@ -66,22 +66,30 @@ export interface FacetDescriptor<D extends FacetData = FacetData> extends Contri
 }
 
 /** Type guard for lens facets. */
-export function isLensFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & { modulation: unknown }> {
+export function isLensFacet(
+  facet: FacetDescriptor
+): facet is FacetDescriptor<FacetData & { modulation: unknown }> {
   return facet.kind === 'lens';
 }
 
 /** Type guard for layer facets. */
-export function isLayerFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & { visible: (ctx: { isWorkspace: boolean }) => boolean }> {
+export function isLayerFacet(
+  facet: FacetDescriptor
+): facet is FacetDescriptor<FacetData & { visible: (ctx: { isWorkspace: boolean }) => boolean }> {
   return facet.kind === 'layer';
 }
 
 /** Type guard for mode facets. */
-export function isModeFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & { capability: string; hint: string; structured: boolean }> {
+export function isModeFacet(
+  facet: FacetDescriptor
+): facet is FacetDescriptor<FacetData & { capability: string; hint: string; structured: boolean }> {
   return facet.kind === 'mode';
 }
 
 /** Type guard for filter facets. */
-export function isFilterFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & { filterType: 'capability' | 'graph' | 'search' }> {
+export function isFilterFacet(
+  facet: FacetDescriptor
+): facet is FacetDescriptor<FacetData & { filterType: 'capability' | 'graph' | 'search' }> {
   return facet.kind === 'filter';
 }
 
@@ -93,7 +101,8 @@ export function defineFacetCatalog<const Def extends CatalogDefinition<FacetDesc
 }
 
 /** Extract the facet entry type from a facet catalog. */
-export type FacetEntryOf<C extends Catalog<any>> = C extends Catalog<infer Def> ? Def[keyof Def] : never;
+export type FacetEntryOf<C extends Catalog<any>> =
+  C extends Catalog<infer Def> ? Def[keyof Def] : never;
 
 /** Extract the facet key union from a facet catalog. */
 export type FacetKey<C extends Catalog<any>> = C extends Catalog<infer Def> ? keyof Def : never;
@@ -131,7 +140,12 @@ export function availableFacets<C extends Catalog<any>>(
 export function createLensFacet<D extends FacetData>(
   id: string,
   label: string,
-  data: D & { modulation: unknown; color: string; defaultLayout: string; requires?: readonly string[] }
+  data: D & {
+    modulation: unknown;
+    color: string;
+    defaultLayout: string;
+    requires?: readonly string[];
+  }
 ): FacetDescriptor<D> {
   const requires = data.requires ?? [];
   const firstCapability = requires[0];
@@ -139,9 +153,10 @@ export function createLensFacet<D extends FacetData>(
     id,
     label,
     kind: 'lens' as const,
-    gate: requires.length > 0 && firstCapability
-      ? { type: 'capability' as const, capability: firstCapability }
-      : { type: 'none' as const },
+    gate:
+      requires.length > 0 && firstCapability
+        ? { type: 'capability' as const, capability: firstCapability }
+        : { type: 'none' as const },
     data,
     facets: data,
   };
@@ -151,7 +166,11 @@ export function createLensFacet<D extends FacetData>(
 export function createLayerFacet<D extends FacetData>(
   id: string,
   label: string,
-  data: D & { visible: (ctx: { isWorkspace: boolean }) => boolean; icon: string; description: string }
+  data: D & {
+    visible: (ctx: { isWorkspace: boolean }) => boolean;
+    icon: string;
+    description: string;
+  }
 ): FacetDescriptor<D> {
   return {
     id,

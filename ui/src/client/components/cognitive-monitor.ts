@@ -1,14 +1,14 @@
 import { html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import {
-  $cognitiveStreamStatus,
-  $cognitiveStreamLastEvent,
   $cognitiveStreamEventCount,
   $cognitiveStreamEventsByType,
+  $cognitiveStreamLastEvent,
+  $cognitiveStreamStatus,
   connectCognitiveStream,
   disconnectCognitiveStream,
-  subscribeCognitiveStream,
   getCognitiveStreamState,
+  subscribeCognitiveStream,
 } from '../core';
 
 /**
@@ -107,8 +107,9 @@ export class CognitiveMonitor extends LitElement {
           </div>
         </div>
 
-        ${eventTypes.length > 0
-          ? html`
+        ${
+          eventTypes.length > 0
+            ? html`
               <div class="event-types">
                 <h4>Event Types</h4>
                 <ul>
@@ -123,10 +124,12 @@ export class CognitiveMonitor extends LitElement {
                 </ul>
               </div>
             `
-          : html``}
+            : html``
+        }
 
-        ${this.lastEvent
-          ? html`
+        ${
+          this.lastEvent
+            ? html`
               <div class="last-event">
                 <h4>Last Event</h4>
                 <div class="event-detail">
@@ -141,7 +144,8 @@ export class CognitiveMonitor extends LitElement {
                 </div>
               </div>
             `
-          : html``}
+            : html``
+        }
       </div>
     `;
   }

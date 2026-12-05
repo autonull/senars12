@@ -1,12 +1,17 @@
 export { generateId, makeId, truncate } from '@senars/util';
+export { BundleViz } from '../components/bundle-viz';
+export { OverlayHeader } from '../components/overlays/overlay-header';
 export { Announcer } from './announcer';
+export { artifactViewSpec, tableFromColumns } from './artifacts';
 export { BaseComponent } from './base-component';
-export { type Coalesced, coalesce } from './coalesce';
-export { BLOCK_KINDS, BLOCK_DESCRIPTORS, blockDescriptor, type BlockEntry, kindsWhere } from './block-descriptors';
+export {
+  BLOCK_DESCRIPTORS,
+  BLOCK_KINDS,
+  type BlockEntry,
+  blockDescriptor,
+  kindsWhere,
+} from './block-descriptors';
 export { blockLabel } from './block-labels';
-export { PANEL_KINDS, PANEL_DEFS, panelDef, type PanelEntry, panelKindsWhere } from './panel-defs';
-export { RENDERER_IDS, RENDERER_DEFS, rendererDef, type RendererEntry, rendererIdsWhere } from './renderer-defs';
-export { GRAPH_LAYERS, GRAPH_LAYER_DEFS, graphLayerDef, type GraphLayer, graphLayerKindsWhere, layerVisible } from './graph-layer-defs';
 export {
   type ArtifactKind,
   type ArtifactPayload,
@@ -17,28 +22,51 @@ export {
   type ConfigChangeData,
   type ImageData,
   type ListData,
-  payloadOf,
   type PayloadOf,
+  payloadOf,
   type TableData,
 } from './block-payload';
-export {
-  type WorkspaceEdgeData,
-  type WorkspaceNodeData,
-  type WorkspaceProjection,
-  projectWorkspaceGraph,
-} from './graph-projection';
 export {
   $capabilities,
   CAPABILITY_CATALOG,
   CAPABILITY_DEFS,
   CAPABILITY_IDS,
   type Capability,
-  capabilityDescriptors,
   type CapabilityDescriptor,
+  capabilityDescriptors,
   capabilityGate,
   defaultCapabilities,
   setCapability,
 } from './capabilities';
+export { collectSources, resolveSource, type Source } from './citations';
+export { type Coalesced, coalesce } from './coalesce';
+export {
+  $cognitiveStreamEventCount,
+  $cognitiveStreamEventsByType,
+  $cognitiveStreamLastEvent,
+  $cognitiveStreamStatus,
+  connectCognitiveStream,
+  disconnectCognitiveStream,
+  getCognitiveStreamState,
+  reconnectCognitiveStream,
+  subscribeCognitiveStream,
+} from './cognitive-stream';
+export { matchCommands } from './command-match';
+export {
+  COMMAND_SCHEMAS,
+  getAllCommandSchemas,
+  getCommandSchema,
+  type InferCommandArgs,
+  validateCommandArgs,
+} from './command-schemas';
+export {
+  activeCommands,
+  type Command,
+  type CommandArgs,
+  paletteCommands,
+  registerCommand,
+  registeredCommands,
+} from './commands';
 export {
   availableComposerModes,
   COMPOSER_MODE_CATALOG,
@@ -47,185 +75,154 @@ export {
   type ComposerMode,
   type ComposerModeEntry,
   composerModes,
-  decomposeForMode,
   DEFAULT_COMPOSER_MODE,
+  decomposeForMode,
   isComposerMode,
 } from './composer-modes';
-export type {
-  Contribution,
-  TaggedContribution,
-  BoundContribution,
-  AccessibleContribution,
-  GatedContribution,
-} from './contribution';
 export {
-  createRegistry,
-  createIdRegistry,
-  createLabelRegistry,
-  type Registry,
-  type RegistryOptions,
-} from './registry';
-export {
-  defineContribution,
-  createDefineContribution,
-  createDefineTagged,
-  type DefineContributionOptions,
-  type DescribedClass,
-} from './define-contribution';
-export { artifactViewSpec, tableFromColumns } from './artifacts';
-export { matchCommands } from './command-match';
-export {
-  validateCommandArgs,
-  getCommandSchema,
-  getAllCommandSchemas,
-  COMMAND_SCHEMAS,
-  type InferCommandArgs,
-} from './command-schemas';
-export {
-  UiConfigSchema,
-  DEFAULT_UI_CONFIG,
-  type UiConfig,
-  type Theme,
-  type Density,
-  type Motion,
-  type NarsConfig,
-  type ProviderConfig,
-  type BudgetConfig,
-  type PanelConfig,
-  type LayoutConfig,
-  ConfigProfileSchema,
-  type ConfigProfile,
-  BUILTIN_PROFILES,
-  loadConfig,
-  saveConfig,
-  loadProfiles,
-  saveProfiles,
-  loadActiveProfile,
-  saveActiveProfile,
+  ACTIVE_PROFILE_KEY,
   applyProfile,
+  BUILTIN_PROFILES,
+  type BudgetConfig,
+  CONFIG_STORAGE_KEY,
+  type ConfigProfile,
+  ConfigProfileSchema,
+  DEFAULT_UI_CONFIG,
+  type Density,
   exportConfig,
   importConfig,
-  CONFIG_STORAGE_KEY,
+  type LayoutConfig,
+  loadActiveProfile,
+  loadConfig,
+  loadProfiles,
+  type Motion,
+  type NarsConfig,
+  type PanelConfig,
   PROFILES_STORAGE_KEY,
-  ACTIVE_PROFILE_KEY,
+  type ProviderConfig,
+  saveActiveProfile,
+  saveConfig,
+  saveProfiles,
+  type Theme,
+  type UiConfig,
+  UiConfigSchema,
 } from './config-schema';
+export type {
+  AccessibleContribution,
+  BoundContribution,
+  Contribution,
+  GatedContribution,
+  TaggedContribution,
+} from './contribution';
 export {
-  type PerformanceBudget,
-  DEFAULT_PERFORMANCE_BUDGET,
-  type PerformanceResult,
-  type PerformanceBudgetTracker,
-  perfTracker,
-  measured,
-  batched,
-  virtualize,
-  decimate,
-  AdjacencyIndex,
-  MemoCache,
-  PERF_MARKS,
-  markStart,
-  markEnd,
-} from './performance-budget';
-export {
-  UiError,
-  ConnectionError,
-  ReconnectionError,
-  ConfigError,
-  ConfigValidationError,
-  EngineError,
-  BudgetExhaustedError,
-  GateRejectedError,
-  ProjectionError,
-  GraphRenderError,
-  LayoutError,
-  CommandError,
-  CommandValidationError,
-  StorageError,
-  NetworkError,
-  UnknownError,
-  createError,
-  emitError,
-  type RecoveryAction,
-} from './error-taxonomy';
-export { activeCommands, type Command, paletteCommands, registerCommand, registeredCommands, type CommandArgs } from './commands';
-export { eventBus } from './events';
-export {
-  explain,
-  type ExplainedCitation,
-  type ExplainedEvent,
-  type ExplainedLink,
-  type ExplainLink,
-  type ExplainModel,
-  type ExplainSubject,
-  explainEventModel,
-  explainLinkModel,
-  explainModel,
-} from './explain';
+  type ValidationError,
+  type ValidationResult,
+  validateAllContributions,
+  validateContribution,
+} from './contribution-validator';
 export {
   CONVERSATION_LAYOUT_CATALOG,
   CONVERSATION_LAYOUT_DEFS,
   CONVERSATION_LAYOUT_IDS,
-  conversationLayoutDef,
   type ConversationLayoutEntry,
   type ConversationLayoutId,
-  conversationLayoutIdsWhere,
   type ConversationPositions,
+  conversationLayoutDef,
+  conversationLayoutIdsWhere,
   conversationPositions,
   type Point,
 } from './conversation-layout';
 export {
-  type ReasoningLayoutDescriptor,
-  type ReasoningLayoutId,
-  REASONING_LAYOUT_CATALOG,
-  REASONING_LAYOUT_DEFS,
-  REASONING_LAYOUT_IDS,
-  reasoningLayoutDef,
-  reasoningLayoutIdsWhere,
-  type ReasoningPositions,
-  reasoningPositions,
-} from './reasoning-layout';
-export { collectSources, resolveSource, type Source } from './citations';
-export {
-  $lmProvider,
-  applyLmStatus,
-  type LmProviderState,
-  type ProviderDescriptor,
-  providerLabel,
-  providerUsable,
-  type ProviderKind,
-  requestLmProvider,
-} from './lm-provider';
-export { refreshLmStatus, switchLmProvider } from './lm-transport';
+  createDefineContribution,
+  createDefineTagged,
+  type DefineContributionOptions,
+  type DescribedClass,
+  defineContribution,
+} from './define-contribution';
 export {
   $embeddedViews,
   contradictionTable,
   derivationTree,
   EMBEDDED_VIEW_IDS,
   EMBEDDED_VIEWS,
+  type EmbeddedViewId,
   embeddedDataset,
-  embeddedViewsFor,
-  embeddedViewsShown,
   embeddedViewMeta,
   embeddedViewSpec,
-  type EmbeddedViewId,
+  embeddedViewsFor,
+  embeddedViewsShown,
   hasEmbeddedView,
   toggleEmbeddedView,
   topicTable,
 } from './embedded-views';
-export { type Neighbor, type Neighborhood, neighborhood } from './neighborhood';
-export { narsBackend, NAL_VOCABULARY } from './nars-backend';
-export { mettaBackend, METTA_VOCABULARY } from './metta-backend';
 export {
-  type BackendCaps,
-  type BackendEdge,
-  type BackendNode,
-  type BackendSnapshot,
-  type BackendVocabulary,
-  type ControlResult,
-  type ReasoningBackend,
-  type ReasoningControl,
-  type SubmitInput,
-} from './reasoning-backend';
+  BudgetExhaustedError,
+  CommandError,
+  CommandValidationError,
+  ConfigError,
+  ConfigValidationError,
+  ConnectionError,
+  createError,
+  EngineError,
+  emitError,
+  GateRejectedError,
+  GraphRenderError,
+  LayoutError,
+  NetworkError,
+  ProjectionError,
+  ReconnectionError,
+  type RecoveryAction,
+  StorageError,
+  UiError,
+  UnknownError,
+} from './error-taxonomy';
+export { eventBus } from './events';
+export {
+  type ExplainedCitation,
+  type ExplainedEvent,
+  type ExplainedLink,
+  type ExplainLink,
+  type ExplainModel,
+  type ExplainSubject,
+  explain,
+  explainEventModel,
+  explainLinkModel,
+  explainModel,
+} from './explain';
 export { FocusTrap } from './focus-trap';
+export {
+  GRAPH_LAYER_DEFS,
+  GRAPH_LAYERS,
+  type GraphLayer,
+  graphLayerDef,
+  graphLayerKindsWhere,
+  layerVisible,
+} from './graph-layer-defs';
+export {
+  projectWorkspaceGraph,
+  type WorkspaceEdgeData,
+  type WorkspaceNodeData,
+  type WorkspaceProjection,
+} from './graph-projection';
+export { type InlineToken, tokenizeInline } from './inline-text';
+export {
+  decomposeInput,
+  type InputSegment,
+  isFaithfulDecomposition,
+} from './input-decomposition';
+export {
+  $lmProvider,
+  applyLmStatus,
+  type LmProviderState,
+  type ProviderDescriptor,
+  type ProviderKind,
+  providerLabel,
+  providerUsable,
+  requestLmProvider,
+} from './lm-provider';
+export { refreshLmStatus, switchLmProvider } from './lm-transport';
+export { METTA_VOCABULARY, mettaBackend } from './metta-backend';
+export { NAL_VOCABULARY, narsBackend } from './nars-backend';
 export {
   breadcrumb,
   type Crumb,
@@ -234,21 +231,74 @@ export {
   stepBlock,
   stepPage,
 } from './navigation';
+export { type Neighbor, type Neighborhood, neighborhood } from './neighborhood';
+export { defineOverlay, type OverlayClass } from './overlay';
+export { type OpenOverlayOptions, OverlayHost } from './overlay-host';
 export {
-  decomposeInput,
-  type InputSegment,
-  isFaithfulDecomposition,
-} from './input-decomposition';
-export { type InlineToken, tokenizeInline } from './inline-text';
-export { type OverlayEntry, OverlayManager, getOverlayManager, resetOverlayManager } from './overlay-manager';
-export { OverlayHost, type OpenOverlayOptions } from './overlay-host';
+  getOverlayManager,
+  type OverlayEntry,
+  OverlayManager,
+  resetOverlayManager,
+} from './overlay-manager';
 export {
-  overlayDescriptor,
   type OverlayDescriptor,
+  overlayDescriptor,
   overlays,
   registerOverlay,
 } from './overlay-registry';
-export { defineOverlay, type OverlayClass } from './overlay';
+export { PANEL_DEFS, PANEL_KINDS, type PanelEntry, panelDef, panelKindsWhere } from './panel-defs';
+export {
+  AdjacencyIndex,
+  batched,
+  DEFAULT_PERFORMANCE_BUDGET,
+  decimate,
+  MemoCache,
+  markEnd,
+  markStart,
+  measured,
+  PERF_MARKS,
+  type PerformanceBudget,
+  type PerformanceBudgetTracker,
+  type PerformanceResult,
+  perfTracker,
+  virtualize,
+} from './performance-budget';
+export type {
+  BackendCaps,
+  BackendEdge,
+  BackendNode,
+  BackendSnapshot,
+  BackendVocabulary,
+  ControlResult,
+  ReasoningBackend,
+  ReasoningControl,
+  SubmitInput,
+} from './reasoning-backend';
+export {
+  REASONING_LAYOUT_CATALOG,
+  REASONING_LAYOUT_DEFS,
+  REASONING_LAYOUT_IDS,
+  type ReasoningLayoutDescriptor,
+  type ReasoningLayoutId,
+  type ReasoningPositions,
+  reasoningLayoutDef,
+  reasoningLayoutIdsWhere,
+  reasoningPositions,
+} from './reasoning-layout';
+export {
+  createIdRegistry,
+  createLabelRegistry,
+  createRegistry,
+  type Registry,
+  type RegistryOptions,
+} from './registry';
+export {
+  RENDERER_DEFS,
+  RENDERER_IDS,
+  type RendererEntry,
+  rendererDef,
+  rendererIdsWhere,
+} from './renderer-defs';
 export {
   admittedRoots,
   foldableSections,
@@ -258,44 +308,53 @@ export {
   type SectionTree,
   sectionTree,
 } from './sections';
-export { type TocEntry, TOC_KINDS_TYPE, tocEntries } from './toc';
+export {
+  type Segment,
+  segmentText,
+} from './segmentation';
 export {
   $activeLens,
   $activeRenderer,
+  $aspect,
   $capabilityFilter,
   $chatMessages,
-  $collapsedBlocks,
   $cognitiveEvents,
   $cognitiveMetrics,
+  $collapsedBlocks,
   $config,
   $configChanges,
   $connectionState,
+  $controlMode,
+  $conversationLayout,
+  $depth,
+  $focus,
+  // UI.17 focus model
+  $focusStack,
   $focusTerm,
   $graphEdges,
   $graphFilter,
-  $graphMeta,
-  $graphLayer,
   $graphFit,
-  $controlMode,
-  $reasoningRunning,
-  $runTerminations,
+  $graphLayer,
+  $graphMeta,
   $graphNodes,
   $graphShape,
-  $conversationLayout,
   $lastSeqId,
   $layoutScope,
   $lensFields,
-  $lensLayout,
   $lensLayer,
+  $lensLayout,
   $lensRegistry,
   $lensViewport,
   $nodeHistory,
   $panels,
+  $reasoningRunning,
+  $runTerminations,
   $selectedEdgeId,
   $selectedNodeId,
   $selectedNodeIds,
   $streamingDelta,
   $telemetry,
+  $time,
   $urlState,
   $view,
   $viewport,
@@ -306,25 +365,16 @@ export {
   $webllmModel,
   $workingMemory,
   $workspaceGraph,
-  // UI.17 focus model
-  $focusStack,
-  $focus,
-  $aspect,
-  setAspect,
-  $depth,
-  setDepth,
-  $time,
-  setTime,
   // UI.17 attention runtime
   attendFocus,
-  tierOf,
-  tierToZoom,
-  type FocusRef,
-  type FocusStack,
   type CognitiveMeta,
   type CognitiveMetricsData,
+  clearCognitiveEvents,
+  clearConfigChanges,
   evaluateLens,
   exposeTestApi,
+  type FocusRef,
+  type FocusStack,
   getActiveLensModulation,
   getItems,
   getLensIds,
@@ -335,42 +385,32 @@ export {
   type PanelTab,
   panelTabs,
   pushCognitiveEvents,
-  clearCognitiveEvents,
   pushConfigChange,
-  clearConfigChanges,
   type RevisionEntry,
   registerLens,
   removeLens,
   revealBlock,
   setActiveLayout,
   setActiveRenderer,
+  setAspect,
   setConversationLayout,
+  setDepth,
+  setGraphLayer,
+  setTime,
   setWorkspaceFocus,
   setWorkspaceSelection,
-  setGraphLayer,
-  toggleCollapsed,
-  togglePanel,
   type TelemetryData,
   type TestApiStorePath,
+  tierOf,
+  tierToZoom,
+  toggleCollapsed,
+  togglePanel,
   type UrlState,
   updateEdgeData,
   updateNodeData,
   type ViewportMode,
 } from './store';
 export { addAgentMessage, addUserMessage, applyServerMessage } from './store-bindings';
-
-export { connect, disconnect, send } from './ws-client';
-export {
-  connectCognitiveStream,
-  disconnectCognitiveStream,
-  reconnectCognitiveStream,
-  subscribeCognitiveStream,
-  getCognitiveStreamState,
-  $cognitiveStreamStatus,
-  $cognitiveStreamLastEvent,
-  $cognitiveStreamEventCount,
-  $cognitiveStreamEventsByType,
-} from './cognitive-stream';
 export {
   defineSurface,
   SurfaceComponent,
@@ -379,25 +419,41 @@ export {
   type SurfaceTestApi,
 } from './surface';
 export {
-  getSurfaces,
-  registerSurface,
-  surfaceFor,
-  surfaceTag,
-  type SurfaceBinding,
-  type SurfaceSource,
-} from './surface-registry';
-export {
   generateSurfaces,
+  type SurfaceA11yTarget,
+  type SurfaceArtifacts,
+  type SurfaceDoc,
+  type SurfaceGalleryCell,
+  type SurfaceStory,
   surfaceA11y,
   surfaceDoc,
   surfaceGalleryCell,
   surfaceStory,
-  type SurfaceArtifacts,
-  type SurfaceA11yTarget,
-  type SurfaceDoc,
-  type SurfaceGalleryCell,
-  type SurfaceStory,
 } from './surface-codegen';
+export {
+  getSurfaces,
+  registerSurface,
+  type SurfaceBinding,
+  type SurfaceSource,
+  surfaceFor,
+  surfaceTag,
+} from './surface-registry';
+export { TOC_KINDS_TYPE, type TocEntry, tocEntries } from './toc';
+export {
+  allTools,
+  approveCurrent,
+  callTool,
+  currentApproval,
+  executeToolCall,
+  getTool,
+  onApprovalChange,
+  type PendingApproval,
+  promptUserTool,
+  registerBuiltinTools,
+  registerTool,
+  rejectCurrent,
+  type ToolSpec,
+} from './tool-registry';
 export {
   capabilitiesFor,
   registerViewAdapter,
@@ -406,6 +462,7 @@ export {
   viewAdapterFor,
   viewAdapters,
 } from './view-adapter';
+export { ViewHost } from './view-host';
 export {
   datasetIsEmpty,
   formatCell,
@@ -419,48 +476,53 @@ export type {
   DatasetKind,
   Disclosure,
   Interaction,
-  SeriesDatum,
   SeriesDataset,
+  SeriesDatum,
   Shape,
   ShapeCaps,
   TableDataset,
   TextDataset,
-  TreeNode,
   TreeDataset,
+  TreeNode,
   ViewDataset,
   ViewSelection,
   ViewSource,
   ViewSpec,
 } from './view-spec';
 export {
-  registerShape,
+  CORE_SHAPES,
   getShape,
   getShapes,
   hasShape,
-  shapeIds,
-  resetShapes,
-  CORE_SHAPES,
-  registerCoreShapes,
-  type ShapeSpec,
   type RegisteredShape,
+  registerCoreShapes,
+  registerShape,
+  resetShapes,
+  type ShapeSpec,
+  shapeFidelityRange,
+  shapeIds,
   shapesForBudget,
   shapesForInteraction,
   shapeTag,
-  shapeFidelityRange,
 } from './view-spec';
-export { ViewHost } from './view-host';
 export {
-  encodeAddress,
-  decodeAddress,
-  buildWorkspaceAddress,
   addressEquals,
-  type WorkspaceAddress,
+  buildWorkspaceAddress,
   DEFAULT_WORKSPACE_ADDRESS,
+  decodeAddress,
+  encodeAddress,
+  type WorkspaceAddress,
 } from './workspace-address';
 export {
+  initConfigChangeProducer,
+  mountWorkspaceProjection,
+  syncWorkspaceGraph,
+} from './workspace-bindings';
+export { diffWorkspaceGraph } from './workspace-diff';
+export {
+  type Artifact,
   applyWorkspaceOp,
   applyWorkspaceOps,
-  type Artifact,
   type BlockKind,
   type BlockStatus,
   type CreatedBy,
@@ -475,7 +537,6 @@ export {
   type WorkspaceGraph,
   type WorkspaceOp,
 } from './workspace-graph';
-export { diffWorkspaceGraph } from './workspace-diff';
 export {
   blockRefFor,
   childId,
@@ -492,18 +553,9 @@ export {
   type WorkspaceFragment,
 } from './workspace-projection';
 export {
-  type Segment,
-  segmentText,
-} from './segmentation';
-export { initConfigChangeProducer, mountWorkspaceProjection, syncWorkspaceGraph } from './workspace-bindings';
-export {
-  validateAllContributions,
-  validateContribution,
-  type ValidationError,
-  type ValidationResult,
-} from './contribution-validator';
-export {
   declareParity,
+  type RendererParity,
+  type RendererSnapshot,
   registerRenderer,
   rendererHasControl,
   rendererParity,
@@ -512,8 +564,6 @@ export {
   renderersForKind,
   WORKSPACE_CONTROLS,
   WORKSPACE_INTERACTIONS,
-  type RendererParity,
-  type RendererSnapshot,
   type WorkspaceContext,
   type WorkspaceControl,
   type WorkspaceInteraction,
@@ -523,20 +573,4 @@ export {
   workspaceRendererIds,
   workspaceRenderers,
 } from './workspace-renderer';
-export {
-  type ToolSpec,
-  type PendingApproval,
-  registerTool,
-  getTool,
-  allTools,
-  executeToolCall,
-  currentApproval,
-  onApprovalChange,
-  approveCurrent,
-  rejectCurrent,
-  promptUserTool,
-  registerBuiltinTools,
-  callTool,
-} from './tool-registry';
-export { OverlayHeader } from '../components/overlays/overlay-header';
-export { BundleViz } from '../components/bundle-viz';
+export { connect, disconnect, send } from './ws-client';

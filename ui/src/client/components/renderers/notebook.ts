@@ -15,8 +15,8 @@ import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { collectSources } from '../../core/citations';
+import { $embeddedViews, embeddedViewMeta, embeddedViewSpec } from '../../core/embedded-views';
 import { eventBus } from '../../core/events';
-import { embeddedViewMeta, embeddedViewSpec, $embeddedViews } from '../../core/embedded-views';
 import { breadcrumb } from '../../core/navigation';
 import { admittedRoots, isAdmitted, type SectionNode, sectionTree } from '../../core/sections';
 import {
@@ -29,20 +29,26 @@ import {
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 import type { Ref, SemanticBlock, SemanticLink, WorkspaceOp } from '../../core/workspace-graph';
 import {
+  type FocusRef,
+  type IntentRef,
+  type RendererContext,
   type RendererSnapshot,
   registerRenderer,
   WORKSPACE_INTERACTIONS,
   type WorkspaceRenderer,
   type WorkspaceRendererCaps,
-  type RendererContext,
-  type IntentRef,
-  type FocusRef,
 } from '../../core/workspace-renderer';
 import { focusRefId } from '../../framework/coordinates';
+// UI.17 attention runtime
+import {
+  attendFocus,
+  type FocusRef as FrameworkFocusRef,
+  focus,
+  MIND_FOCUS,
+  tierOf,
+} from '../../framework/index';
 import type { Channel } from '../../modulation/types';
 import { blockBodyStyles, renderBlockBody } from '../../utils/render-block';
-// UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef as FrameworkFocusRef, focus, MIND_FOCUS } from '../../framework/index';
 import '../primitives/empty-state';
 
 const isSection = (block: SemanticBlock): boolean => blockDescriptor(block.kind).section;
@@ -95,9 +101,11 @@ function renderBlock(
     >
       <header class="block-head">
         <span class="kind">${blockDescriptor(block.kind).label}</span>
-        ${block.title && !isSection(block) && block.title !== blockDescriptor(block.kind).label
-          ? html`<span class="title">${block.title}</span>`
-          : ''}
+        ${
+          block.title && !isSection(block) && block.title !== blockDescriptor(block.kind).label
+            ? html`<span class="title">${block.title}</span>`
+            : ''
+        }
         <span class="meta">
           ${uncertaintyChip(block)}
           ${
@@ -407,7 +415,13 @@ export class NotebookView extends SurfaceComponent {
 }
 
 defineSurface(
-  { id: 'notebook', title: 'Notebook', group: 'workspace', placement: 'viewport', bindings: { graph: $workspaceGraph } },
+  {
+    id: 'notebook',
+    title: 'Notebook',
+    group: 'workspace',
+    placement: 'viewport',
+    bindings: { graph: $workspaceGraph },
+  },
   NotebookView
 );
 

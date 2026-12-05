@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -85,7 +85,9 @@ export class ComposerFocus extends LitElement {
   private get filteredItems() {
     if (!this._filter) return this.items;
     return this.items.filter(
-      i => i.title.toLowerCase().includes(this._filter.toLowerCase()) || i.description?.toLowerCase().includes(this._filter.toLowerCase())
+      (i) =>
+        i.title.toLowerCase().includes(this._filter.toLowerCase()) ||
+        i.description?.toLowerCase().includes(this._filter.toLowerCase())
     );
   }
 
@@ -118,11 +120,12 @@ export class ComposerFocus extends LitElement {
           <h2 class="title">${this.title}</h2>
           <span class="count">${this.filteredItems.length} items</span>
         </div>
-        ${this.items.length > 0
-          ? html`
+        ${
+          this.items.length > 0
+            ? html`
               <div class="list">
                 ${this.filteredItems.map(
-                  item => html`
+                  (item) => html`
                     <div
                       class="item ${classMap({ selected: this.selectedId === item.id })}"
                       @click=${() => this.handleSelect(item)}
@@ -142,12 +145,13 @@ export class ComposerFocus extends LitElement {
                 )}
               </div>
             `
-          : html`
+            : html`
               <div class="empty">
                 <sg-icon name="search" size="xl"></sg-icon>
                 <p class="mt-2">No focus items</p>
               </div>
-            `}
+            `
+        }
       </div>
     `;
   }

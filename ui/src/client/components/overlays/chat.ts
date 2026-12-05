@@ -3,19 +3,24 @@
  * Legacy chat surface bridged to overlay + embedded view.
  */
 
+import type { ChatMessage } from '@senars/core';
+import DOMPurify from 'dompurify';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { marked } from 'marked';
 import { eventBus } from '../../core/events';
-import { $chatMessages, $streamingDelta, BaseComponent, send } from '../../core/index';
-import { $cognitiveEvents } from '../../core/index';
-import type { ChatMessage } from '@senars/core';
+import {
+  $chatMessages,
+  $cognitiveEvents,
+  $streamingDelta,
+  BaseComponent,
+  send,
+} from '../../core/index';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { viewSource } from '../../core/view-sources';
 import type { Shape, ViewSpec } from '../../core/view-spec';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
-import DOMPurify from 'dompurify';
-import { marked } from 'marked';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
 
 interface DerivationRecord {
   steps: ReadonlyArray<{
@@ -275,7 +280,9 @@ export class ChatView extends SurfaceComponent {
       roots: messages.map((msg) => ({
         id: msg.id,
         label: `${msg.role}: ${msg.content.slice(0, 80)}${msg.content.length > 80 ? '…' : ''}`,
-        children: msg.term ? [{ id: `${msg.id}-term`, label: `Term: ${msg.term}`, children: [] }] : undefined,
+        children: msg.term
+          ? [{ id: `${msg.id}-term`, label: `Term: ${msg.term}`, children: [] }]
+          : undefined,
       })),
     };
 
@@ -481,8 +488,9 @@ export class ChatView extends SurfaceComponent {
                               >
                                 Copy
                               </button>
-                              ${isAgent
-                                ? html`
+                              ${
+                                isAgent
+                                  ? html`
                                     <button
                                       class="action-btn"
                                       @click=${() => this.regenerate(msg)}
@@ -498,7 +506,8 @@ export class ChatView extends SurfaceComponent {
                                       Trace
                                     </button>
                                   `
-                                : ''}
+                                  : ''
+                              }
                             </div>
                           </div>
                         `;
@@ -526,7 +535,12 @@ export class ChatView extends SurfaceComponent {
   }
 }
 
-const CHAT_SURFACE = { id: 'chat', title: 'Conversation', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const CHAT_SURFACE = {
+  id: 'chat',
+  title: 'Conversation',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

@@ -6,10 +6,15 @@
  * unsupported block returns `undefined` rather than a wrong view.
  */
 
-import type { ChartData, ConfigChangeData, DerivationData, DerivationRecordData } from './block-payload';
-import { payloadOf } from './block-payload';
+import { LINK_KINDS, linkMeta } from '../utils/link-catalog';
 import { blockDescriptor } from './block-descriptors';
-import { linkMeta, LINK_KINDS } from '../utils/link-catalog';
+import type {
+  ChartData,
+  ConfigChangeData,
+  DerivationData,
+  DerivationRecordData,
+} from './block-payload';
+import { payloadOf } from './block-payload';
 import { diffLines } from './diff';
 import type {
   CodeDataset,
@@ -18,8 +23,8 @@ import type {
   SeriesDataset,
   Shape,
   TableDataset,
-  TreeDataset,
   TextDataset,
+  TreeDataset,
   ViewSource,
   ViewSpec,
 } from './view-spec';
@@ -41,7 +46,13 @@ export function tableFromColumns(
 }
 
 /** Datasets a block payload can be mapped into and shown as-is. */
-type StaticDataset = TableDataset | TextDataset | SeriesDataset | CodeDataset | DiffDataset | TreeDataset;
+type StaticDataset =
+  | TableDataset
+  | TextDataset
+  | SeriesDataset
+  | CodeDataset
+  | DiffDataset
+  | TreeDataset;
 
 const staticSource = (dataset: StaticDataset): ViewSource => ({ get: () => dataset });
 
@@ -103,10 +114,12 @@ function derivationRecordTree(record: DerivationRecordData): TreeDataset {
           label: `Conclusion: ${step.conclusion}`,
         },
         ...(step.evidenceLineage.length > 0
-          ? [{
-              id: `evidence:${step.stepId}`,
-              label: `Evidence lineage: ${step.evidenceLineage.join(', ')}`,
-            }]
+          ? [
+              {
+                id: `evidence:${step.stepId}`,
+                label: `Evidence lineage: ${step.evidenceLineage.join(', ')}`,
+              },
+            ]
           : []),
       ],
     };
@@ -138,25 +151,29 @@ export function artifactViewSpec(block: SemanticBlock): ViewSpec | undefined {
   if (block.spec) return block.spec;
   if (block.kind === 'derivation') {
     const record: DerivationData | undefined = payloadOf(block.data, 'derivation');
-    return record && {
-      id: `artifact:${block.id}`,
-      title: block.title ?? 'Derivation',
-      shapes: ['tree', 'text'],
-      source: staticSource(derivationTree(record)),
-      shape: 'tree',
-      interactions: ['select'],
-    };
+    return (
+      record && {
+        id: `artifact:${block.id}`,
+        title: block.title ?? 'Derivation',
+        shapes: ['tree', 'text'],
+        source: staticSource(derivationTree(record)),
+        shape: 'tree',
+        interactions: ['select'],
+      }
+    );
   }
   if (block.kind === 'derivation-record') {
     const record: DerivationRecordData | undefined = payloadOf(block.data, 'derivation-record');
-    return record && {
-      id: `artifact:${block.id}`,
-      title: block.title ?? 'Derivation Record',
-      shapes: ['tree', 'text'],
-      source: staticSource(derivationRecordTree(record)),
-      shape: 'tree',
-      interactions: ['select'],
-    };
+    return (
+      record && {
+        id: `artifact:${block.id}`,
+        title: block.title ?? 'Derivation Record',
+        shapes: ['tree', 'text'],
+        source: staticSource(derivationRecordTree(record)),
+        shape: 'tree',
+        interactions: ['select'],
+      }
+    );
   }
   if (block.kind === 'table') {
     const data = payloadOf(block.data, 'table');
@@ -210,7 +227,10 @@ export function artifactViewSpec(block: SemanticBlock): ViewSpec | undefined {
       };
     }
   }
-  if (block.data !== undefined && (block.kind === 'chart' || blockDescriptor(block.kind).jsonPanel)) {
+  if (
+    block.data !== undefined &&
+    (block.kind === 'chart' || blockDescriptor(block.kind).jsonPanel)
+  ) {
     const dataset: TextDataset = { kind: 'text', lines: json(block.data).split('\n') };
     return specOf(block, dataset, ['text'], 'text');
   }

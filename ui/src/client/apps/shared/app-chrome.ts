@@ -9,8 +9,8 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
+import { type Composition, compositionFor, getCompositions } from '../../framework/composition';
 import { $connectionState } from '../../kernel/index';
-import { getCompositions, compositionFor, type Composition } from '../../framework/composition';
 
 type ConnectionState = 'connected' | 'disconnected' | 'connecting' | 'reconnecting' | 'standalone';
 
@@ -137,17 +137,20 @@ export class AppChrome extends BaseComponent {
         <span class="wordmark">SeNARS${this.appTitle ? html` <span>${this.appTitle}</span>` : ''}</span>
         ${this.tagline ? html`<span class="tagline">${this.tagline}</span>` : ''}
         <div class="controls">
-          ${this.showPresetSwitcher && this.compositions.length > 0
-            ? html`
+          ${
+            this.showPresetSwitcher && this.compositions.length > 0
+              ? html`
                 <div class="preset-switcher">
                   <select @change=${this.onPresetChange} aria-label="Select preset">
                     ${this.compositions.map(
-                      (c) => html`<option value=${c.id} ?selected=${c.name === this.tagline}>${c.name}</option>`
+                      (c) =>
+                        html`<option value=${c.id} ?selected=${c.name === this.tagline}>${c.name}</option>`
                     )}
                   </select>
                 </div>
               `
-            : nothing}
+              : nothing
+          }
           <slot name="controls"></slot>
           <span class="status">
             <span class="dot ${this.connectionState}"></span>${this.connectionState}

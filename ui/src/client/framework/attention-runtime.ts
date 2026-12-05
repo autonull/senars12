@@ -11,10 +11,16 @@
  * the same substrate (§0, §22).
  */
 
-import { AttentionField, type Allocation, decayRateFor, type AttentionPolicy, attentionPolicyFromConfig } from './attention';
-import { type FocusRef, MIND_FOCUS } from './coordinates';
-import { LOD_ZOOM_THRESHOLDS, densityFactor } from '../utils/graph-scaling';
 import type { UiConfig } from '../core/config-schema';
+import { densityFactor, LOD_ZOOM_THRESHOLDS } from '../utils/graph-scaling';
+import {
+  type Allocation,
+  AttentionField,
+  type AttentionPolicy,
+  attentionPolicyFromConfig,
+  decayRateFor,
+} from './attention';
+import { type FocusRef, MIND_FOCUS } from './coordinates';
 
 /** The singleton attention field for this UI session. */
 let fieldInstance: AttentionField | null = null;
@@ -33,7 +39,11 @@ export function getAttentionField(config?: UiConfig): AttentionField {
 }
 
 /** Attend a focus with a given class and weight. */
-export function attendFocus(focus: FocusRef, attentionClass: 'focus' | 'ring' | 'ambient', weight: number): void {
+export function attendFocus(
+  focus: FocusRef,
+  attentionClass: 'focus' | 'ring' | 'ambient',
+  weight: number
+): void {
   getAttentionField().attend(focus, attentionClass, weight);
 }
 
@@ -50,13 +60,16 @@ export function tierOf(focus: FocusRef): 'reclaimed' | 'glyph' | 'label' | 'card
 /** Decay the attention field by one cycle tick. */
 export function decayAttentionField(cycleIntervalMs?: number): void {
   const field = getAttentionField();
-  const currentPolicy = policy ?? { halfLifeMs: 30_000 } as AttentionPolicy;
+  const currentPolicy = policy ?? ({ halfLifeMs: 30_000 } as AttentionPolicy);
   const elapsed = cycleIntervalMs ?? 1000; // default ~1s cycle
   field.decay(decayRateFor(elapsed, currentPolicy.halfLifeMs));
 }
 
 /** Initialize the attention runtime with config and subscribe to config changes. */
-export function initAttentionRuntime(config: UiConfig, onConfigChange?: (newConfig: UiConfig) => void): void {
+export function initAttentionRuntime(
+  config: UiConfig,
+  onConfigChange?: (newConfig: UiConfig) => void
+): void {
   fieldInstance = AttentionField.fromConfig(config);
   policy = attentionPolicyFromConfig(config);
 

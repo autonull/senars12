@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 @customElement('sg-code-view')
@@ -75,15 +75,18 @@ export class CodeView extends LitElement {
           </div>
         </div>
         <div class="editor-container">
-          ${this.showLineNumbers
-            ? html`
+          ${
+            this.showLineNumbers
+              ? html`
                 <div class="line-numbers" aria-hidden="true">
-                  ${this._lines.map((_, i) =>
-                    html`<span class="line-number ${i + 1 === this.highlightLine ? 'current' : ''}">${i + 1}</span>`
+                  ${this._lines.map(
+                    (_, i) =>
+                      html`<span class="line-number ${i + 1 === this.highlightLine ? 'current' : ''}">${i + 1}</span>`
                   )}
                 </div>
               `
-            : ''}
+              : ''
+          }
           <pre><code class="language-${this.language}">${this.code}</code></pre>
         </div>
       </div>

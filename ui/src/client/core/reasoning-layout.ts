@@ -6,9 +6,9 @@
  * runs the result through a `preset` layout.
  */
 
+import { defineCatalog } from '../framework/catalog';
 import { blocksInOrder, type Point } from './conversation-layout';
 import type { CreatedBy, Ref, SemanticBlock, WorkspaceGraph } from './workspace-graph';
-import { defineCatalog } from '../framework/catalog';
 
 export interface ReasoningLayoutFacets {
   /** Short description for tooltips. */
@@ -91,7 +91,9 @@ const reasoningProvenance = (
     if (seen.has(id)) return 0;
     seen.add(id);
     const parents = premises.get(id) ?? [];
-    const value = parents.length ? 1 + Math.max(...parents.map((parent) => visit(parent, seen))) : 0;
+    const value = parents.length
+      ? 1 + Math.max(...parents.map((parent) => visit(parent, seen)))
+      : 0;
     seen.delete(id);
     depth.set(id, value);
     return value;
@@ -115,7 +117,10 @@ const GATE_STAGES: ReadonlyMap<string, number> = new Map([
   ['formalizes', 1],
 ]);
 
-const gatePipeline = (graph: WorkspaceGraph, blocks: readonly SemanticBlock[]): ReasoningPositions => {
+const gatePipeline = (
+  graph: WorkspaceGraph,
+  blocks: readonly SemanticBlock[]
+): ReasoningPositions => {
   const stageOf = new Map<Ref, number>();
   for (const link of graph.links.values()) {
     const stage = GATE_STAGES.get(link.kind);

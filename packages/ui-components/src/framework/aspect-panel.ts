@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -70,7 +70,7 @@ export class AspectPanel extends LitElement {
         </div>
         <div class="aspects" role="tablist" aria-orientation=${this.orientation}>
           ${this.aspects.map(
-            aspect => html`
+            (aspect) => html`
               <button
                 class="aspect ${classMap({ active: this.activeId === aspect.id })}"
                 role="tab"
@@ -78,16 +78,20 @@ export class AspectPanel extends LitElement {
                 @click=${() => this.handleClick(aspect)}
               >
                 <div class="aspect-icon ${classMap({ active: this.activeId === aspect.id })}">
-                  ${aspect.icon
-                    ? html`<sg-icon name=${aspect.icon} size="md" style="color: ${this.activeId === aspect.id ? 'var(--color-primary)' : 'var(--color-text-secondary)'}"></sg-icon>`
-                    : ''}
+                  ${
+                    aspect.icon
+                      ? html`<sg-icon name=${aspect.icon} size="md" style="color: ${this.activeId === aspect.id ? 'var(--color-primary)' : 'var(--color-text-secondary)'}"></sg-icon>`
+                      : ''
+                  }
                 </div>
                 <div class="aspect-content">
                   <div class="aspect-name">${aspect.name}</div>
                 </div>
-                ${aspect.badge !== undefined
-                  ? html`<span class="aspect-badge">${aspect.badge}</span>`
-                  : ''}
+                ${
+                  aspect.badge !== undefined
+                    ? html`<span class="aspect-badge">${aspect.badge}</span>`
+                    : ''
+                }
               </button>
             `
           )}

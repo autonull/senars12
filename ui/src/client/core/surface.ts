@@ -1,9 +1,14 @@
 import type { TemplateResult } from 'lit';
 import { html } from 'lit';
 import { BaseComponent } from './base-component';
-import { surfaceRegistry, surfaceTag, type SurfaceDescriptor, type SurfaceSource } from './surface-registry';
-import { mountTestApi } from './store';
 import { createDefineTagged, type DescribedClass } from './define-contribution';
+import { mountTestApi } from './store';
+import {
+  type SurfaceDescriptor,
+  type SurfaceSource,
+  surfaceRegistry,
+  surfaceTag,
+} from './surface-registry';
 
 export type {
   SurfaceBinding,
@@ -96,7 +101,7 @@ function snapshot(bindings: Readonly<Record<string, SurfaceSource>>): Record<str
  * descriptor, so a new surface is a descriptor + `renderBody`.
  *
  * Now built on `defineContribution` (E3) — the one registration HOC.
- * 
+ *
  * Backward compatible: if `placement` is omitted, defaults to 'overlay'.
  */
 function defineSurfaceImpl<T extends SurfaceDescriptor>(
@@ -108,7 +113,10 @@ function defineSurfaceImpl<T extends SurfaceDescriptor>(
     ...descriptor,
     placement: descriptor.placement ?? 'overlay',
   } as T & { placement: SurfaceDescriptor['placement'] };
-  return createDefineTagged<SurfaceDescriptor>(surfaceRegistry, BaseComponent)(fullDescriptor, ctor);
+  return createDefineTagged<SurfaceDescriptor>(surfaceRegistry, BaseComponent)(
+    fullDescriptor,
+    ctor
+  );
 }
 
 export const defineSurface = defineSurfaceImpl;

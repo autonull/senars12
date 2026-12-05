@@ -17,30 +17,36 @@ export function throttle(fn: () => void, ms: number): () => void {
 /**
  * Creates a throttled function that can be cancelled.
  */
-export function createThrottled(fn: () => void, ms: number): { run: () => void; cancel: () => void } {
+export function createThrottled(
+  fn: () => void,
+  ms: number
+): { run: () => void; cancel: () => void } {
   let last = 0;
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
-  
+
   const run = () => {
     const now = Date.now();
     if (now - last >= ms) {
       last = now;
       fn();
     } else if (!timeoutId) {
-      timeoutId = setTimeout(() => {
-        timeoutId = null;
-        last = Date.now();
-        fn();
-      }, ms - (now - last));
+      timeoutId = setTimeout(
+        () => {
+          timeoutId = null;
+          last = Date.now();
+          fn();
+        },
+        ms - (now - last)
+      );
     }
   };
-  
+
   const cancel = () => {
     if (timeoutId) {
       clearTimeout(timeoutId);
       timeoutId = null;
     }
   };
-  
+
   return { run, cancel };
 }

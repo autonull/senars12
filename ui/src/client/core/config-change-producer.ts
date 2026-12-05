@@ -8,12 +8,12 @@
  */
 
 import { generateId } from '@senars/util';
-import { $config, $workspaceGraph, pushConfigChange } from './store';
-import { applyWorkspaceOp } from './workspace-graph';
 import type { ConfigChangeData } from './block-payload';
-import type { SemanticBlock, WorkspaceOp } from './workspace-graph';
-import type { UiConfig } from './config-schema';
 import { configFieldFor } from './config-catalog';
+import type { UiConfig } from './config-schema';
+import { $config, $workspaceGraph, pushConfigChange } from './store';
+import type { SemanticBlock, WorkspaceOp } from './workspace-graph';
+import { applyWorkspaceOp } from './workspace-graph';
 
 let previousConfig: UiConfig;
 
@@ -35,7 +35,9 @@ export function initConfigChangeProducer(): void {
 }
 
 function getNestedValue(obj: UiConfig, path: string): unknown {
-  return path.split('.').reduce((acc: unknown, key) => (acc as Record<string, unknown>)?.[key], obj);
+  return path
+    .split('.')
+    .reduce((acc: unknown, key) => (acc as Record<string, unknown>)?.[key], obj);
 }
 
 function isPrimitive(value: unknown): boolean {

@@ -1,8 +1,8 @@
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import { $graphNodes } from '../core/store';
 import { BaseComponent } from '../core/base-component';
+import { $graphNodes } from '../core/store';
 
 @customElement('s-search-panel')
 export class SSearchPanel extends BaseComponent {
@@ -31,8 +31,9 @@ export class SSearchPanel extends BaseComponent {
     return html`
       <s-panel heading="Search" docked="right" closable @s-close=${this.handleClose}>
         <s-input class="search-input" type="search" placeholder="Search concepts…"></s-input>
-        ${!this.hasNodes
-          ? html`
+        ${
+          !this.hasNodes
+            ? html`
               <s-empty-state
                 icon="search"
                 heading="No concepts"
@@ -40,7 +41,8 @@ export class SSearchPanel extends BaseComponent {
                 size="sm"
               ></s-empty-state>
             `
-          : ''}
+            : ''
+        }
       </s-panel>
     `;
   }
@@ -51,5 +53,7 @@ export class SSearchPanel extends BaseComponent {
 }
 
 declare global {
-  interface HTMLElementTagNameMap { 's-search-panel': SSearchPanel; }
+  interface HTMLElementTagNameMap {
+    's-search-panel': SSearchPanel;
+  }
 }

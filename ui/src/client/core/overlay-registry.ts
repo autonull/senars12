@@ -5,19 +5,19 @@
  * backward-compatible APIs while the unified registry is the single source.
  */
 
-import type { Capability } from './capabilities';
 import {
-  surfaceRegistry,
-  registerSurface,
-  surfaceFor,
   getSurfaces,
-  surfacesByPlacement,
-  surfaceIdsByPlacement,
-  type SurfaceDescriptor,
-  type Presentation,
   type Placement,
+  type Presentation,
+  registerSurface,
   type SurfaceA11y,
+  type SurfaceDescriptor,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
 } from '../framework/surface';
+import type { Capability } from './capabilities';
 import { createIdRegistry, type Registry } from './registry';
 
 /** Window chrome options for overlay placement. */
@@ -141,6 +141,13 @@ function fromSurfaceDescriptor(surface: SurfaceDescriptor): OverlayDescriptor {
 /** Backward-compatible overlay registry (wraps unified surface registry). */
 export const overlayRegistry: Registry<string, OverlayDescriptor> = createIdRegistry();
 
+export type { Placement, Presentation, SurfaceDescriptor };
 /** Re-export the unified registry for new code. */
-export { surfaceRegistry, registerSurface, surfaceFor, getSurfaces, surfacesByPlacement, surfaceIdsByPlacement };
-export type { SurfaceDescriptor, Placement, Presentation };
+export {
+  getSurfaces,
+  registerSurface,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceRegistry,
+  surfacesByPlacement,
+};

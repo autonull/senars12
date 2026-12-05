@@ -7,9 +7,10 @@
  * URL, so a composition is a shareable page — and the catalogue presets are just
  * named points in it. New widgets/layouts are data, not code.
  */
-import type { Variant } from './variants';
+
 import type { LayoutId } from '../../framework/composition';
 import { AREA_LETTERS, layoutTemplate } from '../../framework/layout';
+import type { Variant } from './variants';
 
 export type { LayoutId };
 export { layoutTemplate };
@@ -116,7 +117,11 @@ export function parseSpec(params: URLSearchParams): Spec {
   const pick = <T extends string>(value: string | null, allowed: readonly T[], fallback: T): T =>
     value && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
   return {
-    layout: pick(params.get('layout'), LAYOUTS.map((l) => l.id), DEFAULT_SPEC.layout),
+    layout: pick(
+      params.get('layout'),
+      LAYOUTS.map((l) => l.id),
+      DEFAULT_SPEC.layout
+    ),
     widgets: csv('w') ?? DEFAULT_SPEC.widgets,
     mode: pick(params.get('mode'), MODES, DEFAULT_SPEC.mode),
     shape: pick(params.get('shape'), SHAPES, DEFAULT_SPEC.shape),

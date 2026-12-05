@@ -67,7 +67,11 @@ export function lmProviderLabel(id: string): string {
 }
 
 /** Check if a provider is usable in the current environment. */
-export function lmProviderUsable(id: string, browserAvailable: boolean, engineProviders: ReadonlySet<string>): boolean {
+export function lmProviderUsable(
+  id: string,
+  browserAvailable: boolean,
+  engineProviders: ReadonlySet<string>
+): boolean {
   const provider = lmProviderRegistry.get(id);
   if (!provider) return false;
   if (provider.kind === 'browser') return browserAvailable;

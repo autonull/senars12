@@ -19,8 +19,13 @@ import { blockDescriptor } from '../core/block-descriptors';
 import { blockLabel } from '../core/block-labels';
 import { collectSources } from '../core/citations';
 import { embeddedViewSpec, hasEmbeddedView } from '../core/embedded-views';
-import { type ExplainLink, type ExplainModel, explainLinkModel, explainModel } from '../core/explain';
 import { eventBus } from '../core/events';
+import {
+  type ExplainLink,
+  type ExplainModel,
+  explainLinkModel,
+  explainModel,
+} from '../core/explain';
 import { $workspaceGraph, type Ref, revealBlock } from '../core/index';
 import type { SemanticBlock, WorkspaceGraph } from '../core/workspace-graph';
 import { linkMeta } from '../utils/link-catalog';

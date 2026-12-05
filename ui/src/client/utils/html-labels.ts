@@ -37,16 +37,17 @@ export function selectHtmlLabels(
   budget: number = HTML_BODY_BUDGET
 ): string[] {
   return [...candidates]
-    .sort(
-      (a, b) => b.importance - a.importance || b.area - a.area || a.id.localeCompare(b.id)
-    )
+    .sort((a, b) => b.importance - a.importance || b.area - a.area || a.id.localeCompare(b.id))
     .slice(0, Math.max(0, Math.floor(budget)))
     .map((candidate) => candidate.id);
 }
 
 export function computeHtmlLabels(cy: Core, budget: number = HTML_BODY_BUDGET): HtmlLabelBudget {
   const candidates: HtmlLabelCandidate[] = [];
-  const geometry = new Map<string, { x: number; y: number; width: number; height: number; tier: 'card' | 'full' }>();
+  const geometry = new Map<
+    string,
+    { x: number; y: number; width: number; height: number; tier: 'card' | 'full' }
+  >();
 
   cy.nodes('.workspace.html-enabled').forEach((node) => {
     const importance = Number(node.data('priority') ?? 0.5);

@@ -15,13 +15,13 @@ import { artifactViewSpec } from '../../core/artifacts';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { dispatchCommand } from '../../core/commands';
 import { eventBus } from '../../core/events';
+import { overlayManager } from '../../core/overlay-manager';
 import { $collapsedBlocks, $workspaceGraph, setWorkspaceFocus } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { overlayManager } from '../../core/overlay-manager';
+import { TOC_KINDS_TYPE, type TocEntry, tocEntries } from '../../core/toc';
 import type { BlockKind } from '../../core/workspace-graph';
-import { TOC_KINDS_TYPE, tocEntries, type TocEntry } from '../../core/toc';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
 
 type Filter = 'all' | BlockKind;
 
@@ -378,7 +378,12 @@ export class TocView extends SurfaceComponent {
   private readonly close = () => eventBus.emit('overlay:close', { id: 'toc' });
 }
 
-const TOC_SURFACE = { id: 'toc', title: 'Table of contents', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const TOC_SURFACE = {
+  id: 'toc',
+  title: 'Table of contents',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

@@ -6,7 +6,7 @@
  *   - with one generic validator over Contribution + catalog uniqueness
  */
 
-import type { Contribution, Catalog } from '@senars/ui-contract/framework';
+import type { Catalog, Contribution } from '@senars/ui-contract/framework';
 
 export interface ValidationError {
   catalog: string;
@@ -26,7 +26,11 @@ export interface ContributionValidator<F extends Record<string, unknown>> {
   /** Validate catalog-specific fields. */
   validateCatalog(contribution: Contribution<F>): ValidationError[];
   /** Validate uniqueness in a catalog. */
-  validateUnique(catalog: string, id: string, existingCatalogs: Map<string, Catalog<any>>): ValidationError | null;
+  validateUnique(
+    catalog: string,
+    id: string,
+    existingCatalogs: Map<string, Catalog<any>>
+  ): ValidationError | null;
 }
 
 /** Default validator — checks id, label, and uniqueness. */
@@ -50,7 +54,11 @@ export function createDefaultValidator<F extends Record<string, unknown>>(
       return [];
     },
 
-    validateUnique(_catalog: string, id: string, existingCatalogs: Map<string, Catalog<any>>): ValidationError | null {
+    validateUnique(
+      _catalog: string,
+      id: string,
+      existingCatalogs: Map<string, Catalog<any>>
+    ): ValidationError | null {
       // Check across all catalogs for global uniqueness
       for (const [catName, cat] of existingCatalogs) {
         if (cat.has(id)) {
@@ -98,7 +106,11 @@ export function validateAllCatalogs(catalogs: Map<string, Catalog<any>>): Valida
     for (const entry of catalog.entries) {
       // Entry has `label` from CatalogEntry
       if ('label' in entry && (!entry.label || entry.label.trim() === '')) {
-        errors.push({ catalog: catalogName, id: String(entry.id ?? ''), message: 'Label is required' });
+        errors.push({
+          catalog: catalogName,
+          id: String(entry.id ?? ''),
+          message: 'Label is required',
+        });
       }
       // Check uniqueness across catalogs
       for (const [otherName, otherCatalog] of catalogs) {

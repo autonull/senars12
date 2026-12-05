@@ -9,49 +9,49 @@
  */
 
 import {
-  surfaceRegistry,
-  registerSurface,
-  surfaceFor,
-  getSurfaces,
-  surfacesWhere,
-  surfaceIdsWhere,
-  surfacesByPlacement,
-  surfaceIdsByPlacement,
-  surfaceTag,
   defaultPresentation,
-  resolvedPresentation,
   type SurfaceDescriptor as FrameworkSurfaceDescriptor,
+  getSurfaces,
   type Placement,
   type Presentation,
-  type SurfaceBinding,
-  type SurfaceSource,
+  registerSurface,
+  resolvedPresentation,
   type SurfaceA11y,
   type SurfaceBase,
+  type SurfaceBinding,
+  type SurfaceSource,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceIdsWhere,
+  surfaceRegistry,
+  surfacesByPlacement,
+  surfacesWhere,
+  surfaceTag,
 } from '../framework/surface';
 
 /** @deprecated Use the unified Placement from framework/surface.ts */
-export type { Placement, Presentation, SurfaceBinding, SurfaceSource, SurfaceA11y, SurfaceBase };
+export type { Placement, Presentation, SurfaceA11y, SurfaceBase, SurfaceBinding, SurfaceSource };
 
 /** Backward-compatible surface descriptor with placement + presentation. */
 export interface SurfaceDescriptor extends FrameworkSurfaceDescriptor {}
 
 /** The generic surface registry (unified). */
-export { surfaceRegistry, registerSurface, surfaceFor };
-
 /** Every registered surface, in registration order. */
-export { getSurfaces };
-
 /** Filter surfaces by a predicate on the descriptor. */
-export { surfacesWhere, surfaceIdsWhere };
-
 /** Get surfaces by placement. */
-export { surfacesByPlacement, surfaceIdsByPlacement };
-
 /** Compute the custom-element tag for a surface. */
-export { surfaceTag };
-
 /** Default presentation for a placement. */
-export { defaultPresentation };
-
 /** Merge a descriptor's presentation with placement defaults. */
-export { resolvedPresentation };
+export {
+  defaultPresentation,
+  getSurfaces,
+  registerSurface,
+  resolvedPresentation,
+  surfaceFor,
+  surfaceIdsByPlacement,
+  surfaceIdsWhere,
+  surfaceRegistry,
+  surfacesByPlacement,
+  surfacesWhere,
+  surfaceTag,
+};

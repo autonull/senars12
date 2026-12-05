@@ -1,6 +1,6 @@
 import { defineConfig, mergeConfig, type UserConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -10,7 +10,6 @@ export const baseConfig = defineConfig({
   resolve: {
     alias: {
       '@senars/ui-components': resolve(__dirname, 'ui-components/src'),
-      '@senars/ui-contract': resolve(__dirname, 'ui-contract/src'),
       '@senars/ui-server': resolve(__dirname, 'ui-server/src'),
     },
   },

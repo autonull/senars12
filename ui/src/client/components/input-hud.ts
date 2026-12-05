@@ -8,22 +8,26 @@ import {
   $streamingDelta,
   $workspaceGraph,
   addUserMessage,
+  availableComposerModes,
   BaseComponent,
   blockDescriptor,
-  availableComposerModes,
-  capabilityGate,
   COMPOSER_MODE_CATALOG,
   type ComposerMode,
-  decomposeForMode,
+  capabilityGate,
   DEFAULT_COMPOSER_MODE,
+  decomposeForMode,
   eventBus,
   type InputSegment,
   narsBackend,
   registerCommand,
   send,
 } from '../core/index';
-import { perceivePrompt, applyPerceivedPrompt, type FormalizationCandidate } from '../framework/prompt-perception';
 import { focusRefId } from '../framework/coordinates';
+import {
+  applyPerceivedPrompt,
+  type FormalizationCandidate,
+  perceivePrompt,
+} from '../framework/prompt-perception';
 
 interface SlashCommand {
   id: string;
@@ -369,7 +373,15 @@ export class InputHUD extends BaseComponent {
     }
   };
 
-  private onComposerPrefill = ({ content, mode, refs }: { content: string; mode?: string; refs?: string[] }) => {
+  private onComposerPrefill = ({
+    content,
+    mode,
+    refs,
+  }: {
+    content: string;
+    mode?: string;
+    refs?: string[];
+  }) => {
     if (content) this.textareaValue = content;
     if (mode && availableComposerModes($capabilities.get()).some((m) => m.id === mode)) {
       this.mode = mode as ComposerMode;
@@ -565,22 +577,22 @@ export class InputHUD extends BaseComponent {
         .filter((s) => s.kind === 'claim')
         .map((s) => ({
           term: s.text,
-          taskType: this.mode === 'believe' ? 'belief' as const : 'goal' as const,
+          taskType: this.mode === 'believe' ? ('belief' as const) : ('goal' as const),
           confidence: 0.8,
           sourceSpans: [{ start: 0, end: s.text.length }],
           ambiguityFlags: [],
         }));
-      
+
       const perceived = perceivePrompt(content, graph, formalizations);
-      
+
       // Apply the perceived prompt ops to the workspace graph
       const newGraph = applyPerceivedPrompt(graph, perceived);
       $workspaceGraph.set(newGraph);
-      
+
       // Also add to chat for history
       addUserMessage(content, this.mode, this.contextRefs);
       send({ type: 'chat.user', content, mode: this.mode, contexts: this.contextRefs });
-      
+
       // Focus the created turn
       eventBus.emit('composer:focus', { refs: [focusRefId(perceived.turnFocus)!] });
     } else {

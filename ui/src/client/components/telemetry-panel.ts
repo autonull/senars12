@@ -8,19 +8,26 @@ import {
   mountTestApi,
   type SeriesDataset,
   type SeriesDatum,
-  type ViewSpec,
   type ViewSource,
+  type ViewSpec,
 } from '../core/index';
-import { type FieldId, type FieldEntry, fieldKey, fieldMeta, formatField, TELEMETRY_FIELDS } from '../utils/field-catalog';
-import { theme } from '../utils/theme';
 import {
+  type FieldEntry,
+  type FieldId,
+  fieldKey,
+  fieldMeta,
+  formatField,
+  TELEMETRY_FIELDS,
+} from '../utils/field-catalog';
+import {
+  DEFAULT_TELEMETRY_METRICS,
   TELEMETRY_METRIC_KEYS,
   TELEMETRY_RANGE_POINTS,
   TELEMETRY_RANGES,
-  DEFAULT_TELEMETRY_METRICS,
-  telemetrySeries,
   type TelemetryRange,
+  telemetrySeries,
 } from '../utils/telemetry-view';
+import { theme } from '../utils/theme';
 
 @customElement('telemetry-panel')
 export class TelemetryPanel extends BaseComponent {
@@ -192,7 +199,10 @@ export class TelemetryPanel extends BaseComponent {
         <span class="toolbar-label">Metrics</span>
         <div class="toolbar-group">
           ${TELEMETRY_FIELDS.map((id) => {
-            const d = fieldMeta(id) as FieldEntry & { short?: string; color?: keyof typeof theme.colors };
+            const d = fieldMeta(id) as FieldEntry & {
+              short?: string;
+              color?: keyof typeof theme.colors;
+            };
             return html`
               <button
                 class="metric-toggle ${this.visibleMetrics.has(fieldKey(id)) ? 'on' : 'off'}"
@@ -306,8 +316,8 @@ export class TelemetryPanel extends BaseComponent {
     let csv = 'index,' + TELEMETRY_METRIC_KEYS.join(',') + '\n';
     for (let i = 0; i < len; i++) {
       const idx = start + i;
-      csv += `${i},${TELEMETRY_METRIC_KEYS.map((k) =>
-        (data[k as keyof typeof data] as number[])?.[idx] ?? ''
+      csv += `${i},${TELEMETRY_METRIC_KEYS.map(
+        (k) => (data[k as keyof typeof data] as number[])?.[idx] ?? ''
       ).join(',')}\n`;
     }
     this.downloadFile(csv, 'telemetry.csv', 'text/csv');

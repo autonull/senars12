@@ -12,12 +12,12 @@ import type {
   BackendNode,
   BackendSnapshot,
   BackendVocabulary,
+  ControlResult,
   ReasoningBackend,
   ReasoningControl,
   SubmitInput,
-  ControlResult,
 } from './reasoning-backend';
-import { $graphNodes, $graphEdges } from './store';
+import { $graphEdges, $graphNodes } from './store';
 import type { Ref, SemanticLinkKind } from './workspace-graph';
 
 /** The uncertainty vocabulary MeTTa uses (probabilistic/confidence-based). */

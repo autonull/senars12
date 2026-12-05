@@ -22,8 +22,8 @@ import {
   reasoningPositions,
 } from '../core/index';
 import { type LayoutScope, registerLayoutId } from '../core/layout-ids';
-import { lensMeta } from './lens-catalog';
 import { densityFactor, NODE_GUTTER } from './graph-scaling';
+import { lensMeta } from './lens-catalog';
 
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 

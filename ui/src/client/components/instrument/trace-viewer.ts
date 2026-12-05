@@ -3,12 +3,12 @@
  * with gate decisions, tool calls, and derivations (§18.1).
  */
 
-import { css, html, nothing, TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { $workspaceGraph } from '../../core/store';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { type FocusRef, focus, type SemanticBlock } from '../../framework/index';
 import { resolveFocus } from '../../framework/resolver';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import '../primitives/icon';
 
 @customElement('s-trace-viewer')
@@ -177,7 +177,7 @@ export class STraceViewer extends SurfaceComponent {
     // Sort events by timestamp
     const events = [...resolution.trace.events].sort((a, b) => a.createdAt - b.createdAt);
 
-    this.traceEvents = events.map(block => ({
+    this.traceEvents = events.map((block) => ({
       block,
       kind: block.kind,
       timestamp: block.createdAt,
@@ -185,7 +185,10 @@ export class STraceViewer extends SurfaceComponent {
     }));
   }
 
-  private extractDetails(block: SemanticBlock, graph: ReturnType<typeof $workspaceGraph.get>): string[] {
+  private extractDetails(
+    block: SemanticBlock,
+    graph: ReturnType<typeof $workspaceGraph.get>
+  ): string[] {
     const details: string[] = [];
 
     // Add text content if present
@@ -195,7 +198,9 @@ export class STraceViewer extends SurfaceComponent {
 
     // Add uncertainty/truth if present
     if (block.uncertainty) {
-      details.push(`Truth: f=${block.uncertainty.frequency.toFixed(2)}, c=${block.uncertainty.confidence.toFixed(2)}`);
+      details.push(
+        `Truth: f=${block.uncertainty.frequency.toFixed(2)}, c=${block.uncertainty.confidence.toFixed(2)}`
+      );
     }
 
     // Add provenance refs
@@ -205,7 +210,7 @@ export class STraceViewer extends SurfaceComponent {
 
     // Add linked blocks
     const links = [...graph.links.values()].filter(
-      l => l.source === block.id || l.target === block.id
+      (l) => l.source === block.id || l.target === block.id
     );
     for (const link of links.slice(0, 3)) {
       const otherId = link.source === block.id ? link.target : link.source;
@@ -220,7 +225,13 @@ export class STraceViewer extends SurfaceComponent {
 
   private formatTime(timestamp: number): string {
     const date = new Date(timestamp);
-    return date.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 });
+    return date.toLocaleTimeString([], {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      fractionalSecondDigits: 3,
+    });
   }
 
   protected override renderBody(): TemplateResult {
@@ -250,13 +261,18 @@ export class STraceViewer extends SurfaceComponent {
         </div>
         <div class="trace-summary">
           <span>${this.traceEvents.length} event${this.traceEvents.length !== 1 ? 's' : ''}</span>
-          ${this.traceEvents.length > 0 ? html`
+          ${
+            this.traceEvents.length > 0
+              ? html`
             <span>Span: ${this.formatTime(this.traceEvents[0]!.timestamp)} – ${this.formatTime(this.traceEvents[this.traceEvents.length - 1]!.timestamp)}</span>
-          ` : nothing}
+          `
+              : nothing
+          }
         </div>
       </div>
       <div class="trace-timeline">
-        ${this.traceEvents.map(event => html`
+        ${this.traceEvents.map(
+          (event) => html`
           <div class="trace-event ${event.kind}">
             <div class="trace-event-time">${this.formatTime(event.timestamp)}</div>
             <div class="trace-event-content">
@@ -265,29 +281,43 @@ export class STraceViewer extends SurfaceComponent {
                 <span>${blockKindLabel(event.kind)}</span>
                 <span class="trace-event-kind">${event.kind}</span>
               </div>
-              ${event.details.length > 0 ? html`
+              ${
+                event.details.length > 0
+                  ? html`
                 <div class="trace-event-details">
-                  ${event.details.map(d => html`<div>${d}</div>`)}
+                  ${event.details.map((d) => html`<div>${d}</div>`)}
                 </div>
-              ` : nothing}
+              `
+                  : nothing
+              }
             </div>
           </div>
-        `)}
+        `
+        )}
       </div>
     `;
   }
 
   private iconForKind(kind: string): string {
     switch (kind) {
-      case 'gate-decision': return 'lightning';
-      case 'tool-call': return 'tool';
-      case 'tool-result': return 'check';
-      case 'derivation': return 'tool';
-      case 'event': return 'circle';
-      case 'command': return 'play';
-      case 'config-change': return 'settings';
-      case 'error': return 'warningTriangle';
-      default: return 'circle';
+      case 'gate-decision':
+        return 'lightning';
+      case 'tool-call':
+        return 'tool';
+      case 'tool-result':
+        return 'check';
+      case 'derivation':
+        return 'tool';
+      case 'event':
+        return 'circle';
+      case 'command':
+        return 'play';
+      case 'config-change':
+        return 'settings';
+      case 'error':
+        return 'warningTriangle';
+      default:
+        return 'circle';
     }
   }
 }
@@ -297,16 +327,16 @@ function blockKindLabel(kind: string): string {
     'gate-decision': 'Gate Decision',
     'tool-call': 'Tool Call',
     'tool-result': 'Tool Result',
-    'derivation': 'Derivation',
-    'event': 'Event',
-    'command': 'Command',
+    derivation: 'Derivation',
+    event: 'Event',
+    command: 'Command',
     'config-change': 'Config Change',
-    'error': 'Error',
-    'claim': 'Claim',
-    'goal': 'Goal',
-    'question': 'Question',
-    'answer': 'Answer',
-    'turn': 'Turn',
+    error: 'Error',
+    claim: 'Claim',
+    goal: 'Goal',
+    question: 'Question',
+    answer: 'Answer',
+    turn: 'Turn',
   };
   return labels[kind] ?? kind;
 }

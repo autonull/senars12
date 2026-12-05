@@ -5,15 +5,15 @@
 
 import { css, html, type TemplateResult } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { mountTestApi } from '../../core/store';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import {
   approveCurrent,
   callTool,
   currentApproval,
   onApprovalChange,
-  rejectCurrent,
   type PendingApproval,
+  rejectCurrent,
   type ToolSpec,
 } from '../../core/tool-registry';
 
@@ -216,17 +216,22 @@ export class ToolApprovalView extends SurfaceComponent {
 
     return html`
       <div class="args">
-        ${Object.entries(args).map(([key, value]) => html`
+        ${Object.entries(args).map(
+          ([key, value]) => html`
           <div class="arg">
             <span class="arg-label">${key}</span>
             <pre class="arg-value">${JSON.stringify(value, null, 2)}</pre>
           </div>
-        `)}
+        `
+        )}
       </div>
     `;
   }
 
-  private renderPromptForm(args: Record<string, unknown>, props: Record<string, unknown>): TemplateResult {
+  private renderPromptForm(
+    args: Record<string, unknown>,
+    props: Record<string, unknown>
+  ): TemplateResult {
     const formArgs = args as {
       promptType?: 'question' | 'confirm' | 'form' | 'select';
       title?: string;
@@ -290,7 +295,10 @@ export class ToolApprovalView extends SurfaceComponent {
     }
   }
 
-  private renderFormFields(schema: Record<string, unknown>, currentValues: Record<string, unknown>): TemplateResult {
+  private renderFormFields(
+    schema: Record<string, unknown>,
+    currentValues: Record<string, unknown>
+  ): TemplateResult {
     const props = (schema.properties as Record<string, unknown>) ?? {};
     const required = (schema.required as string[]) ?? [];
 
@@ -319,8 +327,7 @@ export class ToolApprovalView extends SurfaceComponent {
           <label>${label}</label>
           <select
             .value=${String(currentValue ?? '')}
-            @change=${(e: Event) =>
-              this.updateFormArg(key, (e.target as HTMLSelectElement).value)}
+            @change=${(e: Event) => this.updateFormArg(key, (e.target as HTMLSelectElement).value)}
           >
             <option value="">Select…</option>
             ${propDef.enum.map((v) => html`<option value=${v}>${v}</option>`)}
@@ -334,8 +341,7 @@ export class ToolApprovalView extends SurfaceComponent {
           <label>${label}</label>
           <textarea
             .value=${String(currentValue ?? '')}
-            @input=${(e: Event) =>
-              this.updateFormArg(key, (e.target as HTMLTextAreaElement).value)}
+            @input=${(e: Event) => this.updateFormArg(key, (e.target as HTMLTextAreaElement).value)}
             rows="3"
           ></textarea>
         </div>
@@ -361,8 +367,7 @@ export class ToolApprovalView extends SurfaceComponent {
           <input
             type="checkbox"
             .checked=${Boolean(currentValue)}
-            @change=${(e: Event) =>
-              this.updateFormArg(key, (e.target as HTMLInputElement).checked)}
+            @change=${(e: Event) => this.updateFormArg(key, (e.target as HTMLInputElement).checked)}
           />
         </div>
       `;
@@ -373,8 +378,7 @@ export class ToolApprovalView extends SurfaceComponent {
         <input
           type="text"
           .value=${String(currentValue ?? '')}
-          @input=${(e: Event) =>
-            this.updateFormArg(key, (e.target as HTMLInputElement).value)}
+          @input=${(e: Event) => this.updateFormArg(key, (e.target as HTMLInputElement).value)}
         />
       </div>
     `;
@@ -430,7 +434,12 @@ export class ToolApprovalView extends SurfaceComponent {
   };
 }
 
-const TOOL_APPROVAL_SURFACE = { id: 'tool-approval', title: 'Tool approval', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const TOOL_APPROVAL_SURFACE = {
+  id: 'tool-approval',
+  title: 'Tool approval',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

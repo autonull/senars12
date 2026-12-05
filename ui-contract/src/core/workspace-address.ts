@@ -119,37 +119,28 @@ export const buildWorkspaceAddress = (
   viewport: { x: number; y: number; zoom: number },
   folded: readonly string[],
   panels: readonly string[]
-): WorkspaceAddress => ({
-  focus,
-  aspect: aspect !== 'content' ? aspect : undefined,
-  depth: depth !== 0 ? depth : undefined,
-  time: time.kind !== 'live' ? time.kind : undefined,
-  renderer: renderer !== 'graph-2d' ? renderer : undefined,
-  selection: selection.length > 0 ? selection : undefined,
-  overlays: overlays.length > 0 ? overlays : undefined,
-  lens,
-  layer: layer !== 'both' ? layer : undefined,
-  layout,
-  viewport,
-  folded: folded.length > 0 ? folded : undefined,
-  panels: panels.length > 0 ? panels : undefined,
-});
+): WorkspaceAddress => {
+  const address: WorkspaceAddress = {
+    focus,
+    ...(aspect !== 'content' ? { aspect } : {}),
+    ...(depth !== 0 ? { depth } : {}),
+    ...(time.kind !== 'live' ? { time: time.kind } : {}),
+    ...(renderer !== 'graph-2d' ? { renderer } : {}),
+    ...(selection.length > 0 ? { selection } : {}),
+    ...(overlays.length > 0 ? { overlays } : {}),
+    ...(lens ? { lens } : {}),
+    ...(layer !== 'both' ? { layer } : {}),
+    ...(layout ? { layout } : {}),
+    ...(viewport ? { viewport } : {}),
+    ...(folded.length > 0 ? { folded } : {}),
+    ...(panels.length > 0 ? { panels } : {}),
+  };
+  return address;
+};
 
 /** Default workspace address. */
 export const DEFAULT_WORKSPACE_ADDRESS: WorkspaceAddress = {
   focus: 'mind',
-  aspect: undefined,
-  depth: undefined,
-  time: undefined,
-  renderer: undefined,
-  selection: undefined,
-  overlays: undefined,
-  lens: undefined,
-  layer: undefined,
-  layout: undefined,
-  viewport: undefined,
-  folded: undefined,
-  panels: undefined,
 };
 
 /** Whether two workspace addresses are equivalent. */

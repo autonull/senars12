@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -113,15 +113,17 @@ export class ToolApproval extends LitElement {
           </div>
           <span class="risk-badge ${classMap(riskClasses)}">${this.tool.riskLevel}</span>
         </div>
-        ${this.showParameters && Object.keys(this.tool.parameters).length > 0
-          ? html`
+        ${
+          this.showParameters && Object.keys(this.tool.parameters).length > 0
+            ? html`
               <div class="params">
                 <sg-button variant="ghost" size="sm" @sg-click=${this.toggleExpand}>
                   <sg-icon name=${this._expanded ? 'chevronUp' : 'chevronDown'} size="xs"></sg-icon>
                   Parameters
                 </sg-button>
-                ${this._expanded
-                  ? html`
+                ${
+                  this._expanded
+                    ? html`
                       <div class="mt-3 space-y-3">
                         ${Object.entries(this.tool.parameters).map(
                           ([key, value]) => html`
@@ -133,18 +135,22 @@ export class ToolApproval extends LitElement {
                         )}
                       </div>
                     `
-                  : ''}
+                    : ''
+                }
               </div>
             `
-          : ''}
-        ${this.tool.requiresConfirmation
-          ? html`
+            : ''
+        }
+        ${
+          this.tool.requiresConfirmation
+            ? html`
               <div class="warning">
                 <sg-icon name="warning" size="sm"></sg-icon>
                 <span>This action requires confirmation</span>
               </div>
             `
-          : ''}
+            : ''
+        }
         <div class="actions">
           <sg-button variant="ghost" @sg-click=${this.deny}>Deny</sg-button>
           <sg-button variant=${this.tool.riskLevel === 'high' ? 'danger' : 'primary'} @sg-click=${this.approve}>

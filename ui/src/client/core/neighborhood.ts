@@ -6,8 +6,8 @@
  * chat block, an artifact and an engine claim navigate identically.
  */
 
-import { type Ref, type SemanticBlock, type SemanticLink, type WorkspaceGraph } from './workspace-graph';
 import { neighborhood as contractNeighborhood } from '@senars/ui-contract/core';
+import type { Ref, SemanticBlock, SemanticLink, WorkspaceGraph } from './workspace-graph';
 
 export interface Neighbor {
   block: SemanticBlock;
@@ -30,5 +30,5 @@ export interface Neighborhood {
 export const neighborhood = contractNeighborhood as unknown as (
   graph: WorkspaceGraph,
   ref: Ref,
-  depth?: number,
+  depth?: number
 ) => Neighborhood | undefined;

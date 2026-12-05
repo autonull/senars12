@@ -3,18 +3,18 @@
  */
 
 export {
-  registerChannel,
+  type ChannelSpec,
+  CORE_CHANNELS,
+  channelFallback,
+  channelIds,
+  channelsFor,
   getChannel,
   getChannels,
   hasChannel,
-  channelIds,
-  resetChannels,
-  CORE_CHANNELS,
-  registerCoreChannels,
-  channelFallback,
-  channelsFor,
-  type ChannelSpec,
   type RegisteredChannel,
+  registerChannel,
+  registerCoreChannels,
+  resetChannels,
 } from './channel-registry';
 
 export type {
@@ -22,10 +22,10 @@ export type {
   ChannelValue,
   Delta,
   Item,
-  ViewFlags,
-  View,
   Lens,
   Modulation,
+  View,
+  ViewFlags,
 } from './types';
 
-export { CHANNELS, asChannel, isChannel } from './types';
+export { asChannel, CHANNELS, isChannel } from './types';

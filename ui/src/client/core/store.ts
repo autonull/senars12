@@ -1,186 +1,197 @@
 import type { Lens, LensFieldDescriptor } from '@senars/core';
 import { debounce } from '@senars/util';
 import type { LensSpec } from '../../shared/lens-schema';
-import { isBuiltinLens, type BuiltinLens } from '../../shared/lens-schema';
+import { type BuiltinLens, isBuiltinLens } from '../../shared/lens-schema';
+import type { Aspect, TimeRef } from '../framework/coordinates';
+// Import derived from framework
+import { derived, setEqual } from '../framework/derived';
+// Import kernel atoms and types from kernel/state.ts
+import {
+  $activeRenderer,
+  $aspect,
+  $capabilityFilter,
+  $chatMessages,
+  $cognitiveEvents,
+  $cognitiveMetrics,
+  $collapsedBlocks,
+  $config,
+  $configChanges,
+  $connectionState,
+  $controlMode,
+  $cycleCount,
+  $cycleSpeed,
+  // UI.18 cycle control
+  $cycleState,
+  $depth,
+  $focus,
+  // UI.17 focus model
+  $focusStack,
+  $graphEdges,
+  $graphMeta,
+  $graphNodes,
+  $lastSeqId,
+  $neighborhoodDepth,
+  $reasoningRunning,
+  $runTerminations,
+  $serverErrors,
+  $streamingDelta,
+  $telemetry,
+  $time,
+  $webllmActive,
+  $webllmAvailable,
+  $webllmModel,
+  $workspaceGraph,
+  atom,
+  // UI.17 attention runtime
+  attendFocus,
+  type CognitiveMeta,
+  type CognitiveMetricsData,
+  type CycleState,
+  clearCognitiveEvents,
+  clearConfigChanges,
+  emptyWorkspaceGraph,
+  type FocusRef,
+  type FocusStack,
+  type GraphNodeData,
+  pushCognitiveEvents,
+  pushConfigChange,
+  pushServerError,
+  type Readable,
+  type RevisionEntry,
+  revealBlock,
+  rewindCycle,
+  type SemanticBlock,
+  type ServerErrorRecord,
+  setActiveRenderer,
+  setAspect,
+  setCollapsed,
+  setCycleState,
+  setDepth,
+  setNeighborhoodDepth,
+  setTime,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+  setWsClient,
+  stepCycle,
+  type TelemetryData,
+  tierOf,
+  tierToZoom,
+  toggleCollapsed,
+  type WorkspaceGraph,
+  type Writable,
+} from '../kernel/state';
 import { beliefLens, builtinLensModulations, compile } from '../modulation/compile';
 import { timeGate } from '../modulation/composition';
 import { evaluate } from '../modulation/evaluate';
 import type { Delta, Item, Modulation, Lens as ModulationLens, View } from '../modulation/types';
-import { builtinLensSpec, LENS_DEFAULT_LAYOUTS, LENS_DEFS, LENS_IDS, PRIMARY_LENSES } from '../utils/lens-catalog';
-import { type GraphFit } from '../utils/graph-scaling';
+import type { GraphFit } from '../utils/graph-scaling';
+import {
+  builtinLensSpec,
+  LENS_DEFAULT_LAYOUTS,
+  LENS_DEFS,
+  LENS_IDS,
+  PRIMARY_LENSES,
+} from '../utils/lens-catalog';
 import { theme } from '../utils/theme';
+import {
+  DEFAULT_UI_CONFIG,
+  type Density,
+  loadConfig,
+  type Motion,
+  saveConfig,
+  type Theme,
+  type UiConfig,
+} from './config-schema';
 import { CONVERSATION_LAYOUT_IDS } from './conversation-layout';
 import { GRAPH_LAYERS, type GraphLayer } from './graph-layer';
 import { isRegisteredLayoutId, type LayoutScope } from './layout-ids';
+import { PANEL_DEFS, PANEL_KINDS, type PanelKind, panelDef } from './panel-defs';
 import { pageOf, sectionTree } from './sections';
 import { getSurfaces } from './surface-registry';
 import { viewAdapters } from './view-adapter';
 import type { Shape, ViewSelection } from './view-spec';
-import { PANEL_DEFS, panelDef, PANEL_KINDS, type PanelKind } from './panel-defs';
 import { workspaceRendererIds } from './workspace-renderer';
-import { loadConfig, saveConfig, DEFAULT_UI_CONFIG, type UiConfig, type Theme, type Density, type Motion } from './config-schema';
-
-// Import kernel atoms and types from kernel/state.ts
-import {
-  atom,
-  type Readable,
-  type Writable,
-  type GraphNodeData,
-  $chatMessages,
-  $streamingDelta,
-  $graphNodes,
-  $graphEdges,
-  $graphMeta,
-  $config,
-  $telemetry,
-  $cognitiveMetrics,
-  $connectionState,
-  $lastSeqId,
-  $serverErrors,
-  pushServerError,
-  $cognitiveEvents,
-  pushCognitiveEvents,
-  clearCognitiveEvents,
-  $configChanges,
-  pushConfigChange,
-  clearConfigChanges,
-  $webllmAvailable,
-  $webllmActive,
-  $webllmModel,
-  $controlMode,
-  $reasoningRunning,
-  $runTerminations,
-  $workspaceGraph,
-  $activeRenderer,
-  setActiveRenderer,
-  setWorkspaceFocus,
-  revealBlock,
-  setWorkspaceSelection,
-  $collapsedBlocks,
-  $neighborhoodDepth,
-  setNeighborhoodDepth,
-  toggleCollapsed,
-  setCollapsed,
-  $capabilityFilter,
-  emptyWorkspaceGraph,
-  type WorkspaceGraph,
-  type SemanticBlock,
-  type TelemetryData,
-  type CognitiveMetricsData,
-  type CognitiveMeta,
-  type ServerErrorRecord,
-  type RevisionEntry,
-  setWsClient,
-  // UI.17 focus model
-  $focusStack,
-  $focus,
-  $aspect,
-  $depth,
-  $time,
-  setAspect,
-  setDepth,
-  setTime,
-  // UI.17 attention runtime
-  attendFocus,
-  tierOf,
-  tierToZoom,
-  // UI.18 cycle control
-  $cycleState,
-  $cycleCount,
-  $cycleSpeed,
-  type CycleState,
-  setCycleState,
-  stepCycle,
-  rewindCycle,
-  type FocusRef,
-  type FocusStack,
-} from '../kernel/state';
-
-import { type Aspect, type TimeRef } from '../framework/coordinates';
-
-// Import derived from framework
-import { derived, setEqual } from '../framework/derived';
 
 export type { UiConfig };
 
 // Re-export kernel atoms and types
 export {
-  atom,
-  type Readable,
-  type Writable,
-  type GraphNodeData,
-  $chatMessages,
-  $streamingDelta,
-  $graphNodes,
-  $graphEdges,
-  $graphMeta,
-  $config,
-  $telemetry,
-  $cognitiveMetrics,
-  $connectionState,
-  $lastSeqId,
-  $serverErrors,
-  pushServerError,
-  $cognitiveEvents,
-  pushCognitiveEvents,
-  clearCognitiveEvents,
-  $configChanges,
-  pushConfigChange,
-  clearConfigChanges,
-  $webllmAvailable,
-  $webllmActive,
-  $webllmModel,
-  $controlMode,
-  $reasoningRunning,
-  $runTerminations,
-  $workspaceGraph,
   $activeRenderer,
-  setActiveRenderer,
-  setWorkspaceFocus,
-  revealBlock,
-  setWorkspaceSelection,
-  $collapsedBlocks,
-  $neighborhoodDepth,
-  setNeighborhoodDepth,
-  toggleCollapsed,
-  setCollapsed,
-  $capabilityFilter,
-  emptyWorkspaceGraph,
-  setWsClient,
-  // UI.17 focus model
-  $focusStack,
-  $focus,
   $aspect,
-  $depth,
-  $time,
-  setAspect,
-  setDepth,
-  setTime,
-  // UI.17 attention runtime
-  attendFocus,
-  tierOf,
-  tierToZoom,
-  // UI.18 cycle control
-  $cycleState,
+  $capabilityFilter,
+  $chatMessages,
+  $cognitiveEvents,
+  $cognitiveMetrics,
+  $collapsedBlocks,
+  $config,
+  $configChanges,
+  $connectionState,
+  $controlMode,
   $cycleCount,
   $cycleSpeed,
+  // UI.18 cycle control
+  $cycleState,
+  $depth,
+  $focus,
+  // UI.17 focus model
+  $focusStack,
+  $graphEdges,
+  $graphMeta,
+  $graphNodes,
+  $lastSeqId,
+  $neighborhoodDepth,
+  $reasoningRunning,
+  $runTerminations,
+  $serverErrors,
+  $streamingDelta,
+  $telemetry,
+  $time,
+  $webllmActive,
+  $webllmAvailable,
+  $webllmModel,
+  $workspaceGraph,
+  type Aspect,
+  atom,
+  // UI.17 attention runtime
+  attendFocus,
+  type CognitiveMeta,
+  type CognitiveMetricsData,
   type CycleState,
-  setCycleState,
-  stepCycle,
-  rewindCycle,
+  clearCognitiveEvents,
+  clearConfigChanges,
+  emptyWorkspaceGraph,
   type FocusRef,
   type FocusStack,
-  type Aspect,
-  type TimeRef,
-  type WorkspaceGraph,
-  type SemanticBlock,
-  type TelemetryData,
-  type CognitiveMetricsData,
-  type CognitiveMeta,
-  type ServerErrorRecord,
+  type GraphNodeData,
+  pushCognitiveEvents,
+  pushConfigChange,
+  pushServerError,
+  type Readable,
   type RevisionEntry,
+  revealBlock,
+  rewindCycle,
+  type SemanticBlock,
+  type ServerErrorRecord,
+  setActiveRenderer,
+  setAspect,
+  setCollapsed,
+  setCycleState,
+  setDepth,
+  setNeighborhoodDepth,
+  setTime,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+  setWsClient,
+  stepCycle,
+  type TelemetryData,
+  type TimeRef,
   // Theme
   theme,
+  tierOf,
+  tierToZoom,
+  toggleCollapsed,
+  type WorkspaceGraph,
+  type Writable,
 };
 
 export function updateEdgeData(
@@ -229,7 +240,8 @@ export const $selectedNodeIds = derived($workspaceGraph, (graph) => graph.select
  */
 export const $viewSelection = derived(
   [$selectedNodeIds, $selectedNodeId],
-  ([nodes, focus]) => ({ nodes, edges: new Set<string>(), focus: focus ?? undefined }) as ViewSelection,
+  ([nodes, focus]) =>
+    ({ nodes, edges: new Set<string>(), focus: focus ?? undefined }) as ViewSelection,
   (a: ViewSelection, b: ViewSelection) =>
     a.focus === b.focus && setEqual(a.nodes, b.nodes) && setEqual(a.edges, b.edges)
 );
@@ -424,7 +436,7 @@ export const hasTemporalData = (): boolean => {
     if (node.occurrenceTime !== undefined) return true;
   }
   return false;
-}
+};
 
 function compileLensSpec(spec: LensSpec): Modulation {
   try {
@@ -528,7 +540,8 @@ function parseHash(): Partial<UrlState> {
   const renderer = params.get('renderer');
   if (renderer) state.renderer = renderer;
   const layer = params.get('layer');
-  if (layer && (GRAPH_LAYERS as readonly string[]).includes(layer)) state.layer = layer as GraphLayer;
+  if (layer && (GRAPH_LAYERS as readonly string[]).includes(layer))
+    state.layer = layer as GraphLayer;
   const layout = params.get('layout');
   if (layout) state.layout = layout;
   const scope = params.get('scope');
@@ -542,8 +555,17 @@ function parseHash(): Partial<UrlState> {
   const vp = params.get('viewport');
   if (vp) {
     const parts = vp.split(',').map(Number);
-    const x = parts[0], y = parts[1], z = parts[2];
-    if (typeof x === 'number' && typeof y === 'number' && typeof z === 'number' && !isNaN(x) && !isNaN(y) && !isNaN(z)) {
+    const x = parts[0],
+      y = parts[1],
+      z = parts[2];
+    if (
+      typeof x === 'number' &&
+      typeof y === 'number' &&
+      typeof z === 'number' &&
+      !isNaN(x) &&
+      !isNaN(y) &&
+      !isNaN(z)
+    ) {
       state.viewport = { x, y, zoom: z };
     }
   }
@@ -562,7 +584,8 @@ function parseHash(): Partial<UrlState> {
   const defaultRenderer = params.get('defaultRenderer');
   if (defaultRenderer) state.defaultRenderer = defaultRenderer;
   const defaultLens = params.get('defaultLens') as Lens | null;
-  if (defaultLens && ['belief', 'goal', 'contradiction'].includes(defaultLens)) state.defaultLens = defaultLens;
+  if (defaultLens && ['belief', 'goal', 'contradiction'].includes(defaultLens))
+    state.defaultLens = defaultLens;
   return state;
 }
 
@@ -576,7 +599,8 @@ function serializeHash(state: UrlState): string {
   if (state.focus) params.set('focus', state.focus);
   if (state.page) params.set('page', state.page);
   if (state.depth) params.set('depth', String(state.depth));
-  if (state.viewport) params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
+  if (state.viewport)
+    params.set('viewport', `${state.viewport.x},${state.viewport.y},${state.viewport.zoom}`);
   if (state.search) params.set('search', state.search);
   if (state.panels?.length) params.set('panels', state.panels.join(','));
   if (state.folded?.length) params.set('folded', state.folded.join(','));
@@ -592,7 +616,11 @@ export function hydrateFromUrl() {
   const parsed = parseHash();
   if (parsed.renderer && !workspaceRendererIds().includes(parsed.renderer)) {
     // Back-compat: map old renderer ids to canonical ones
-    const legacyMap: Record<string, string> = { graph: 'graph-2d', '2d': 'graph-2d', '3d': 'graph-3d' };
+    const legacyMap: Record<string, string> = {
+      graph: 'graph-2d',
+      '2d': 'graph-2d',
+      '3d': 'graph-3d',
+    };
     parsed.renderer = legacyMap[parsed.renderer] ?? parsed.renderer;
     if (!workspaceRendererIds().includes(parsed.renderer)) {
       delete parsed.renderer;
@@ -609,7 +637,8 @@ export function hydrateFromUrl() {
   if (parsed.scope) $layoutScope.set(parsed.scope);
   if (parsed.layout) {
     const scope =
-      parsed.scope ?? ((CONVERSATION_LAYOUT_IDS as readonly string[]).includes(parsed.layout)
+      parsed.scope ??
+      ((CONVERSATION_LAYOUT_IDS as readonly string[]).includes(parsed.layout)
         ? 'conversation'
         : 'concept');
     if (scope === 'conversation') $conversationLayout.set(parsed.layout);
@@ -628,9 +657,13 @@ export function hydrateFromUrl() {
   if (parsed.theme) $config.set({ ...$config.get(), theme: parsed.theme });
   if (parsed.density) $config.set({ ...$config.get(), density: parsed.density });
   if (parsed.motion) $config.set({ ...$config.get(), motion: parsed.motion });
-  if (parsed.defaultRenderer) $config.set({ ...$config.get(), defaultRenderer: parsed.defaultRenderer });
+  if (parsed.defaultRenderer)
+    $config.set({ ...$config.get(), defaultRenderer: parsed.defaultRenderer });
   if (parsed.defaultLens && ['belief', 'goal', 'contradiction'].includes(parsed.defaultLens)) {
-    $config.set({ ...$config.get(), defaultLens: parsed.defaultLens as 'belief' | 'goal' | 'contradiction' });
+    $config.set({
+      ...$config.get(),
+      defaultLens: parsed.defaultLens as 'belief' | 'goal' | 'contradiction',
+    });
   }
 }
 
@@ -764,7 +797,9 @@ export function exposeTestApi(): void {
     store: {
       getState: (path: string) => storeAtoms[path as TestApiStorePath]?.get(),
       setState: (path: string, value: unknown) => {
-        const entry = storeAtoms[path as TestApiStorePath] as { set?: (v: unknown) => void } | undefined;
+        const entry = storeAtoms[path as TestApiStorePath] as
+          | { set?: (v: unknown) => void }
+          | undefined;
         if (!entry?.set) throw new Error(`Unknown or read-only store path: ${path}`);
         entry.set(value);
       },

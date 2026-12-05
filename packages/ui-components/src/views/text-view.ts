@@ -1,7 +1,7 @@
-import { LitElement, html, css } from 'lit';
+import DOMPurify from 'isomorphic-dompurify';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { marked } from 'marked';
-import DOMPurify from 'isomorphic-dompurify';
 
 @customElement('sg-text-view')
 export class TextView extends LitElement {

@@ -15,14 +15,23 @@ import { BaseComponent } from '../core/base-component';
 import { dispatchCommand } from '../core/commands';
 import { eventBus } from '../core/events';
 import { overlayManager } from '../core/overlay-manager';
-import { $activeRenderer, setActiveRenderer, $focus, $aspect, $depth, $time, theme, $view } from '../core/store';
-import { focusRefId } from '../framework/coordinates';
+import {
+  $activeRenderer,
+  $aspect,
+  $depth,
+  $focus,
+  $time,
+  $view,
+  setActiveRenderer,
+  theme,
+} from '../core/store';
 import {
   type RendererContext,
   type WorkspaceRenderer,
   workspaceRenderer,
   workspaceRenderers,
 } from '../core/workspace-renderer';
+import { focusRefId } from '../framework/coordinates';
 
 @customElement('workspace-host')
 export class WorkspaceHost extends BaseComponent {
@@ -77,7 +86,8 @@ export class WorkspaceHost extends BaseComponent {
       setRenderer: (id) => setActiveRenderer(id),
       overlays: () => overlayManager.stack(),
       hasOverlays: () => overlayManager.size() > 0,
-      dispatch: (intentId, args) => dispatchCommand(intentId, (args as Record<string, unknown>) ?? {}),
+      dispatch: (intentId, args) =>
+        dispatchCommand(intentId, (args as Record<string, unknown>) ?? {}),
       focus: (address) => {
         // Focus is handled by the kernel
       },

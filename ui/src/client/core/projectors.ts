@@ -3,15 +3,27 @@
  * defineCatalog. This replaces the hardcoded producer list in projectWorkspace.
  */
 
-import { defineProjectorCatalog, type ProjectorContext, registerProjector, getProjector, projectorIds, getProjectors, resetProjectors, mergeProjectorFragments, mergeFragments } from '../framework/projector';
-import type { WorkspaceFragment } from './workspace-projection';
 import type { ChatMessage, CognitiveEvent } from '@senars/core';
+import {
+  defineProjectorCatalog,
+  getProjector,
+  getProjectors,
+  mergeFragments,
+  mergeProjectorFragments,
+  type ProjectorContext,
+  projectorIds,
+  registerProjector,
+  resetProjectors,
+} from '../framework/projector';
 import type { ReasoningBackend } from './reasoning-backend';
-import { projectChat } from './workspace-projection';
-import { projectReasoning } from './workspace-projection';
-import { projectCognitiveEvents } from './workspace-projection';
-import { projectDerivationRecords } from './workspace-projection';
-import { claimId } from './workspace-projection';
+import type { WorkspaceFragment } from './workspace-projection';
+import {
+  claimId,
+  projectChat,
+  projectCognitiveEvents,
+  projectDerivationRecords,
+  projectReasoning,
+} from './workspace-projection';
 
 /** Chat projector — projects the chat log to turn blocks + discourse links. */
 export const chatProjector = {
@@ -34,7 +46,9 @@ export function createReasoningProjector(backend: ReasoningBackend) {
 export const cognitiveEventsProjector = {
   id: 'cognitive-events',
   project: (ctx: ProjectorContext): WorkspaceFragment =>
-    ctx.cognitiveEvents?.length ? projectCognitiveEvents(ctx.cognitiveEvents) : { blocks: [], links: [], roots: [] },
+    ctx.cognitiveEvents?.length
+      ? projectCognitiveEvents(ctx.cognitiveEvents)
+      : { blocks: [], links: [], roots: [] },
 };
 
 /** Derivation records projector — full proof trees. */
@@ -42,9 +56,7 @@ export const derivationRecordsProjector = {
   id: 'derivation-records',
   project: (ctx: ProjectorContext): WorkspaceFragment => {
     if (!ctx.cognitiveEvents?.length) return { blocks: [], links: [], roots: [] };
-    const known = new Set<string>(
-      ctx.workspaceGraph.blocks.keys()
-    );
+    const known = new Set<string>(ctx.workspaceGraph.blocks.keys());
     return projectDerivationRecords(ctx.cognitiveEvents, (term) => {
       const ref = claimId(term);
       return known.has(ref) ? ref : undefined;
@@ -56,7 +68,10 @@ export const derivationRecordsProjector = {
 export const BUILTIN_PROJECTORS = defineProjectorCatalog({
   chat: { label: 'Chat Log', project: chatProjector.project },
   'cognitive-events': { label: 'Cognitive Events', project: cognitiveEventsProjector.project },
-  'derivation-records': { label: 'Derivation Records', project: derivationRecordsProjector.project },
+  'derivation-records': {
+    label: 'Derivation Records',
+    project: derivationRecordsProjector.project,
+  },
 } as const);
 
 /** Register all built-in projectors into the global registry. */
@@ -70,4 +85,12 @@ export function registerBuiltinProjectors(backends: readonly ReasoningBackend[])
 }
 
 // Re-export registry functions
-export { registerProjector, getProjector, projectorIds, getProjectors, resetProjectors, mergeProjectorFragments, mergeFragments };
+export {
+  getProjector,
+  getProjectors,
+  mergeFragments,
+  mergeProjectorFragments,
+  projectorIds,
+  registerProjector,
+  resetProjectors,
+};

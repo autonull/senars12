@@ -11,7 +11,9 @@ export const CommandArgsSchema = z.record(z.string(), z.unknown());
 /** Composer commands. */
 export const ComposerFocusSchema = z.object({
   refs: z.array(z.string()).optional(),
-  mode: z.enum(['ask', 'believe', 'goal', 'reason', 'plan', 'code', 'search', 'analyze']).optional(),
+  mode: z
+    .enum(['ask', 'believe', 'goal', 'reason', 'plan', 'code', 'search', 'analyze'])
+    .optional(),
 });
 
 export const ComposerOpenSchema = z.object({
@@ -144,7 +146,10 @@ export const COMMAND_SCHEMAS: Record<string, z.ZodSchema> = {
 export type InferCommandArgs<T extends z.ZodSchema> = z.infer<T>;
 
 /** Validate command args against schema. */
-export function validateCommandArgs(commandId: string, args: unknown): { success: boolean; data?: unknown; error?: string } {
+export function validateCommandArgs(
+  commandId: string,
+  args: unknown
+): { success: boolean; data?: unknown; error?: string } {
   const schema = COMMAND_SCHEMAS[commandId];
   if (!schema) {
     // No schema defined - allow through (backward compat)

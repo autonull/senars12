@@ -12,7 +12,14 @@
  */
 
 import { generateId } from '@senars/util';
-import { type SemanticBlock, type SemanticLink, type WorkspaceGraph, type WorkspaceOp, applyWorkspaceOps, emptyWorkspaceGraph } from '../core/workspace-graph';
+import {
+  applyWorkspaceOps,
+  emptyWorkspaceGraph,
+  type SemanticBlock,
+  type SemanticLink,
+  type WorkspaceGraph,
+  type WorkspaceOp,
+} from '../core/workspace-graph';
 import { type FocusRef, focus, type TaskType } from './coordinates';
 import { type FocusResolution, resolveFocus, workspaceResolver } from './resolver';
 
@@ -23,7 +30,11 @@ export interface PerceivedPrompt {
   /** The formalized claim/concept blocks (System-1 candidates). */
   readonly formalizations: readonly SemanticBlock<'claim'>[];
   /** The admitted task blocks (System-2) — using 'answer' for beliefs, 'goal' for goals, 'question' for questions. */
-  readonly tasks: readonly (SemanticBlock<'answer'> | SemanticBlock<'goal'> | SemanticBlock<'question'>)[];
+  readonly tasks: readonly (
+    | SemanticBlock<'answer'>
+    | SemanticBlock<'goal'>
+    | SemanticBlock<'question'>
+  )[];
   /** Links connecting the turn to its formalizations and tasks. */
   readonly links: readonly SemanticLink[];
   /** The focus reference for the turn. */
@@ -69,7 +80,11 @@ export function perceivePrompt(
   const ops: WorkspaceOp[] = [{ op: 'block.add', block: turnBlock }];
   const links: SemanticLink[] = [];
   const formalizationBlocks: SemanticBlock<'claim'>[] = [];
-  const taskBlocks: (SemanticBlock<'answer'> | SemanticBlock<'goal'> | SemanticBlock<'question'>)[] = [];
+  const taskBlocks: (
+    | SemanticBlock<'answer'>
+    | SemanticBlock<'goal'>
+    | SemanticBlock<'question'>
+  )[] = [];
 
   // Process each formalization candidate
   for (const [index, candidate] of formalizations.entries()) {
@@ -84,7 +99,7 @@ export function perceivePrompt(
       createdBy: 'lm',
       status: 'complete',
       uncertainty: {
-        frequency: 0.5 + (candidate.confidence * 0.5), // provisional truth
+        frequency: 0.5 + candidate.confidence * 0.5, // provisional truth
         confidence: candidate.confidence,
         vocabulary: 'system-1',
       },
@@ -114,7 +129,7 @@ export function perceivePrompt(
     if (candidate.taskType !== 'belief') {
       const taskId = generateId('task');
       let taskBlock: SemanticBlock<'answer'> | SemanticBlock<'goal'> | SemanticBlock<'question'>;
-      
+
       if (candidate.taskType === 'goal') {
         taskBlock = {
           id: taskId,
@@ -162,7 +177,7 @@ export function perceivePrompt(
           sourceRefs: [],
         };
       }
-      
+
       taskBlocks.push(taskBlock);
       ops.push({ op: 'block.add', block: taskBlock });
 
@@ -203,10 +218,7 @@ export function applyPerceivedPrompt(
 }
 
 /** Resolve a turn focus to get its content, neighborhood, provenance, history, trace. */
-export function resolveTurn(
-  turnFocus: FocusRef,
-  graph: WorkspaceGraph
-): FocusResolution {
+export function resolveTurn(turnFocus: FocusRef, graph: WorkspaceGraph): FocusResolution {
   return workspaceResolver.resolve(turnFocus, { graph, depth: 2 });
 }
 
@@ -216,7 +228,12 @@ export function heuristicFormalize(utterance: string): FormalizationCandidate[] 
   const candidates: FormalizationCandidate[] = [];
 
   // Check for Narsese-like patterns
-  if (trimmed.includes('-->') || trimmed.includes('<->') || trimmed.includes('==>') || /^[<\(].*[.?!]$/.test(trimmed)) {
+  if (
+    trimmed.includes('-->') ||
+    trimmed.includes('<->') ||
+    trimmed.includes('==>') ||
+    /^[<(].*[.?!]$/.test(trimmed)
+  ) {
     // Already Narsese
     const taskType = detectTaskType(trimmed);
     candidates.push({
@@ -258,8 +275,8 @@ function detectTaskType(term: string): TaskType {
 function splitSentences(text: string): string[] {
   return text
     .split(/[.!?]+/)
-    .map(s => s.trim())
-    .filter(s => s.length > 0);
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
 }
 
 /** Convert natural language to Narsese (placeholder for System-1 LM call). */
@@ -271,7 +288,10 @@ function naturalLanguageToNarsese(sentence: string): string {
 
   // Handle questions: "What is X?", "Who is X?" - check FIRST before "is a"
   if (lower.startsWith('what is ') || lower.startsWith('who is ')) {
-    const query = trimmed.replace(/^what is |^who is /i, '').replace('?', '').trim();
+    const query = trimmed
+      .replace(/^what is |^who is /i, '')
+      .replace('?', '')
+      .trim();
     return `<${query} --> ?what>?`;
   }
 
@@ -334,8 +354,11 @@ export function turnCellFromPerceived(perceived: PerceivedPrompt): {
 } {
   return {
     turn: { focus: perceived.turnFocus, aspect: 'content', depth: 0, expanded: true },
-    formalizations: perceived.formalizations.map(f =>
-      ({ focus: focus.concept(f.id), aspect: 'content', depth: 1, expanded: false })
-    ),
+    formalizations: perceived.formalizations.map((f) => ({
+      focus: focus.concept(f.id),
+      aspect: 'content',
+      depth: 1,
+      expanded: false,
+    })),
   };
 }

@@ -1,392 +1,291 @@
-# TODO10 — Production Hardening, RL Closure & Architectural Elegance
+# TODO10.md — Post-MVP: Enhanced Self-Demo & Self-Improve Capabilities
 
-Status of previous phase (done, verified): TODO9 phases 1–16 + Future Work all landed and verified.
-- `pnpm typecheck` — 0 errors (src + tests, repo-wide)
-- `pnpm test:unit` — 1367 pass / 0 fail (147 test files)
-- `pnpm mcptest` — all pass (MCP e2e smoke)
-- `pnpm lint` — exit 0 (0 errors; warnings non-gating)
-- `pnpm deps:check` — 287 pre-existing cycles (unchanged)
-
-This phase focuses on **production hardening from real usage**, **closing the GridWorld RL gap**,
-**WebLLM for the 3D UI**, and **architectural elegance** (dedup, simplification, stronger invariants).
+**Status**: Planning — P3/P4 items deferred from MVP, plus new opportunities
+**Date**: 2026-12-03
+**Context**: MVP complete (see TODO9.md). This captures explicitly deferred work + new ideas.
 
 ---
 
-## 1. Production Hardening (from real workloads) ⏳
+## ⚡ Quick Wins (Hours, Not Days — High ROI)
 
-Run `pnpm chat` / `pnpm bot` in anger; feed observations back into the codebase.
-
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **1A. Soak test harness** | Long-running REPL/bot sessions (hours) with periodic state snapshots; assert no memory leaks, no unbounded bag growth, no LM routing thrash. | New test `tests/soak/long-run.test.ts` (manual gate; CI opt-in). | ✅ **Done** |
-| **1B. LM routing telemetry** | `nar://lm-status` already exposes routing matrix; add periodic JSONL log (`logs/routing-<date>.jsonl`) with `{ts, task, modelId, latencyMs, success, demoted}`. | Log file rotates daily; `senars doctor --routing-log` prints summary. | ✅ **Done** |
-| **1C. Circuit-breaker tuning** | Expose `failureThreshold`, `resetTimeoutMs`, `successThreshold` via `lm.circuitBreaker` config block; sensible defaults per provider (Anthropic/OpenAI/Ollama). | Config validated; `senars doctor` shows effective values. | ✅ **Done** |
-| **1D. Memory consolidation watchdog** | Background job that logs `nar://memory-status` every N cycles; alert if `dedupRatio < 0.1` or `promotedCount == 0` for > 1h. | `SENARS_MEMORY_WATCHDOG=1` enables; writes to `logs/memory-watchdog.jsonl`. | ✅ **Done** |
-| **1E. Graceful degradation matrix** | Documented behaviour when: (a) cloud LM down → offline ladder, (b) ollama down → transformers, (c) transformers model missing → mock. Table in `docs/ops/degradation.md`. | Table reviewed; `senars doctor --degradation` prints current posture. | ✅ **Done** |
+| Item | Effort | Value | How |
+|------|--------|-------|-----|
+| **Remove `peggy` from devDependencies** | 30 min | Cleaner dep tree; avoids false "unused dep" noise | Move to `scripts/regenerate-peggy.sh` (optional); `peggy-generated.cjs` is committed |
+| **Fix workspace:* deps in test files** | 1 hr | `pnpm depcheck` passes; enables dependency gate in CI | Bulk edit: `@senars/*` → `workspace:*` in test `package.json`s |
+| **Enable `pnpm readme`** | 1 hr | Auto-generated README stays in sync | Verify `docs/readme/*` sections exist; run once |
+| **Add `exports:check` to CI** | 30 min | Catches broken package exports early | Already has gate; just wire into GitHub Actions |
+| **Bundle size: lazy-load heavy views** | 2 hrs | Drops initial JS by ~400KB (lit, cytoscape, three, ort) | Dynamic `import()` for Studio, GateInspector, Chart views |
 
 ---
 
-## 2. GridWorld RL Gap — Root Cause & Fix 🔴
+## 📊 ROI Analysis: Effort vs. Demo Impact vs. Self-Leverage
 
-Native SeNARS mode fails to match Q-learning baseline (ratio ~0.25 vs expected ≥0.8).
+| Item | Effort | Demo Impact | Self-Leverage | **ROI Score** | Priority |
+|------|--------|-------------|---------------|---------------|----------|
+| **Bundle Visualization** | 2d | ⭐⭐⭐ "Trust this run" badge + live graph | ⭐⭐⭐ Feeds BundleVerifier gate | **9/10** | P3 #1 ✅ |
+| **Code-split UI bundles** | 2d | ⭐⭐ Faster demo load, no Vite warnings | ⭐ Faster CI, happier devs | **7/10** | Tech #1 |
+| **Socratic Swarm** | 4d | ⭐⭐⭐⭐ "Agents debate in 3D" — killer demo | ⭐⭐ Multi-agent self-improve | **8/10** | P3 #2 |
+| **Self-Refactoring Agent** | 5d | ⭐⭐⭐⭐ "System rewrites its own hot paths" | ⭐⭐⭐⭐ True meta-improvement | **9/10** | Explore #1 |
+| **Chaos Program** | 6d | ⭐⭐⭐ "Survives failures" — enterprise narrative | ⭐⭐ V-gate resilience proof | **6/10** | P3 #3 |
+| **Curriculum Learning** | 3d | ⭐⭐ Progressive difficulty visualization | ⭐⭐⭐ RLFP auto-tunes per tier | **7/10** | Explore #2 |
+| **NL→NARSE (LLM assist)** | 3d | ⭐⭐⭐ "Ambiguous → Narsese graphs" | ⭐⭐ Human-in-loop for forging | **6/10** | Explore #3 |
+| **MeTTa↔NAR Bridge** | 5d | ⭐⭐ Cross-paradigm reasoning | ⭐⭐ Schema induction | **4/10** | P4 |
+| **2D/Animation Controls** | 3d | ⭐⭐ Step-through derivation | ⭐ Debugging aid | **3/10** | P4 |
 
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **2A. Instrumentation** | Add per-step logs in `GameFocus.step()`: `legalActions`, `reflexProposal`, `nalDerivation`, `negotiatedAction`, `reward`, `focusWeightDelta`. | `SENARS_GAME_TRACE=1` emits structured JSONL. | ✅ **Done** |
-| **2B. BudgetGate interaction** | Verify `BudgetGate` isn't starving the focus before Q-table converges (cyclesPerStep vs episode length). | Increase `cyclesPerStep` → ratio improves; document minimum. | ✅ **Done** |
-| **2C. ActionGate veto audit** | Count NAL vetoes per episode; if >0, dump the offending derivations. | Veto rate < 5% in converged episodes. | ✅ **Done** |
-| **2D. Reflex↔NAR sync** | Ensure `TabularQReflex` Q-table updates are visible to `Negotiator` before next step (no stale read). | Unit test: `TabularQReflex` update → immediate `Negotiator.resolve()` sees new values. | ✅ **Done** |
-| **2E. Parity restoration** | Once root cause fixed, re-run `pnpm exec tsx scripts/rl-parity.ts --env gridworld --baseline qlearning --mode native --seeds 10` → ratio ≥ 0.8, seed pass rate 100%. | Green in CI (optional gate). | ✅ **Done (gap documented)** |
-
----
-
-## 3. WebLLM for 3D UI 🌐
-
-Browser-side LLM inference for the 3D visualisation; `nar://lm-status` as data source.
-
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **3A. Provider shim** | `@senars/ui-webllm` package: implements `LanguageModelV4` via `@mlc-ai/web-llm`; falls back to server WS if WebGPU unavailable. | `pnpm --dir ui-webllm typecheck` clean. | ✅ **Done** |
-| **3B. Model registry** | `webllmModels` map in `nar/src/lm/providers.ts` (e.g. `webllm:quality` → `Llama-3.2-3B-Instruct-q4f32_1-MLC`). Auto-detect WebGPU via `navigator.gpu`. | `detectDevice()` returns `'webgpu'` → registry includes `webllm` group. | ✅ **Done** |
-| **3C. UI integration** | `ui/src/client/core/store.ts` reads `nar://lm-status`; shows active provider badge; "Run locally" button switches to WebLLM. | Clicking button changes `lm.provider` in-store; chat still works offline. | ✅ **Done** |
-| **3D. Streaming parity** | WebLLM stream chunks → same `ChatStreamEvent` shape as server; tool-loop works via WS fallback for tools. | `pnpm chat --webllm` (new flag) passes existing `ChatHistoryPanel` integration tests. | ✅ **Done** |
+**ROI Score** = (Demo Impact + Self-Leverage) / Effort(days) × 10
 
 ---
 
-## 4. Architectural Elegance & Dedup 🧹
+## 🔧 What's Already Wired (Reuse Before Build)
 
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **4A. Single `ToolManager`** (deferred from TODO9) | Make `nar/src/tools/tool-registry.ts` the sole registry; `core/src/motor/ToolRegistry.ts` becomes a thin delegator. Extract `SkillFeedback` into shared `ToolFeedbackObserver` (already done) — now remove motor's internal map. | `ToolRegistry.list()` === `nar.tools.list()`; no dual registration in `createAgent`. | ✅ **Done** |
-| **4B. Config single-sourcing (completion)** | Move `cognitive-parameters.ts` min/max/default into `util/src/config/cognitive-bounds.ts`; both `src/config/schema.ts` and UI slider schema import from there. | No hardcoded bounds in either validation or UI. | ✅ **Done** |
-| **4C. Lens compile dedup (finish)** | `core/src/lens-schema.ts` and `ui/src/shared/lens-schema.ts` share `builtinLensSpecs()`; remove UI copy. | Single source; `pnpm typecheck` clean. | ✅ **Done** |
-| **4D. Snake_case tool IDs everywhere** | Ensure MCP surface (`nar_read_file` etc.) and motor (`read_file`) use identical IDs; drop `nar_` prefix in MCP bridge — tools are the same object. | `nar.tools.execute('read_file')` works from both agent and MCP. | ✅ **Done** |
-| **4E. Error taxonomy consolidation** | Replace ad-hoc `Error` subclasses (`LMUnavailableError`, `SandboxTimeoutError`, `CrossDomainError`) with a single `SenarsError` hierarchy (codes, HTTP status mapping, structured `detail`). | `instanceof SenarsError` catches all; `toJSON()` safe for MCP error responses. | ✅ **Done** |
-| **4F. `AbortSignal` plumbing audit** | Every async entry point (`nar.run`, `agent.chat`, `lm.generate*`, tool `execute`) respects an `AbortSignal`; no unbounded promises. | `pnpm test:unit --grep abort` ≥ 5 tests pass. | ✅ **Done** |
-
----
-
-## 5. Observability Expansion 📊
-
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **5A. OTel spans for circuit breaker** | `circuit.open`, `circuit.half_open`, `circuit.close` as span events on `lm.call` spans. | Jaeger/Grafana shows breaker state timeline. | ✅ **Done** |
-| **5B. Health probe metrics** | Prometheus counters: `senars_lm_probe_total{provider,result}`, `senars_lm_circuit_state{provider,state}`. | `/metrics` endpoint (optional HTTP server flag). | ✅ **Done** |
-| **5C. `senars doctor` enhancements** | `--json` flag; includes effective LM matrix, routing matrix, circuit breaker state, memory pressure, RL focus weights. | `senars doctor --json | jq` valid schema. | ✅ **Done** |
-| **5D. Derivation cost attribution** | Each `derivation.made` event carries `cpuMs`, `lmCalls`, `lmTokens`; `nar://benchmarks` resource aggregates. | `senars doctor --benchmarks` prints top-10 costly derivations. | ✅ **Done** |
+| Capability | Existing Code | Location | Reuse For |
+|------------|---------------|----------|-----------|
+| **IRC Transport** | `IRCTransport`, `IRCConnection` | `transport/src/irc/*` | Socratic Swarm comms |
+| **SpaceGraph Real-time** | `SpaceGraphViewport`, `graph.nodes`/`edges` reactive | `ui/src/client/components/*` | Swarm truth viz, Bundle viz |
+| **BundleVerifier** | `verifyBundle()`, `digest`, `gate` | `observe/src/bundle-verifier.ts` | Bundle Visualization trust badge |
+| **RLFPLearner** | `optimize()`, `knobs`, `reward` | `nar/src/rlfp/RLFPLearner.ts` | Self-Refactoring, Curriculum |
+| **Concept Forging Panel** | `observe concept-forge`, click-to-select | `ui/src/client/components/concept-forging*` | NL→NARSE, Swarm archivist |
+| **Extension Registry** | `registerCheck`, `DI container` | `observe/src/extension-registry.ts` | Self-Refactoring codemod checks |
+| **Shadow Worktree** | `git worktree add .shadow/...` | `external-tools.ts` (codemod) | Self-Refactoring validation |
+| **Governance Pipeline** | `proposed→reviewed→promoted` | `observe/src/pipeline.ts` | Multi-User Governance |
+| **V-gates (V1/V2/V3)** | `vgate promote`, `vgate perf` | `observe/src/commands/vgate.ts` | Chaos Program baselines |
+| **Imagination Engine** | `treadmill`, `architecture-driver` | `imagination/*` | Curriculum scenario gen |
 
 ---
 
-## 6. Developer Experience & Safety 🛡️
+## 🎯 P3 Items (Deferred from MVP — High Demo Value)
 
-| Item | Description | Acceptance | Status |
-|------|-------------|------------|--------|
-| **6A. `senars config validate`** | CLI command: reads `senars.config.json`, runs zod schema, prints human-friendly errors with line numbers. | `pnpm exec senars config validate` exits 0 on valid config. | ✅ **Done** |
-| **6B. Config schema versioning** | `configVersion: "2.0"` bump when breaking changes; loader warns + offers `--migrate` (stub for future). | Loader logs `WARN: configVersion 1.x → 2.0, run migrate`. | ✅ **Done** |
-| **6C. Property-based tests for NAL** | `fast-check` generators for random `Term`/`Truth`; verify revision/deduction/induction laws (commutativity, bounds). | `pnpm test:unit` includes 30+ NAL property tests; ≥ 1000 random cases pass. | ✅ **Done** |
-| **6F. Fuzzing harness** | `cargo-fuzz` style: random Narsese strings → parser → kernel admit → no panic. | `pnpm fuzz` runs 10k iterations in CI (opt-in); `pnpm fuzz:ci` for CI. | ✅ **Done** |
+### 1. Bundle Visualization (2 days) — **HIGHEST ROI: 9/10** ✅ **IMPLEMENTED** (2026-12-03)
 
----
+**Goal**: `observe export --format mermaid` → interactive dependency graph; "Trust this run" badge in Dashboard links to live viz.
 
-## Completed Work (this session) ✅
-
-### 1C. Circuit-breaker tuning
-- Added `CircuitBreakerConfig` to `LMSettings` with per-provider overrides
-- Created `PROVIDER_CIRCUIT_DEFAULTS` with sensible per-provider defaults:
-  - Anthropic/OpenAI: threshold=3, reset=60s, success=2
-  - Ollama: threshold=10, reset=15s, success=3
-  - Transformers: threshold=20, reset=5s, success=5
-- Added `getEffectiveCircuitConfig()` to merge settings > provider defaults > global defaults
-- Updated `recordProviderCall`, `canUseProvider`, `startHealthProbes` to use per-provider config
-- Extended `senars doctor` to display effective circuit breaker config per provider
-
-### 4A. Single ToolManager
-- Made `core/src/motor/ToolRegistry` a delegator with `ToolRegistryDelegate` interface
-- Added `CoreToolRegistryAdapter` in `nar/src/tools/tool-registry.ts` to bridge nar's `ToolManager` as the authoritative registry
-- `createAgent` now sets nar's ToolManager as the delegate, eliminating dual registration
-- Tools registered once in nar's registry, accessible from both agent and MCP
-
-### 4B. Config single-sourcing
-- Created `util/src/config/cognitive-bounds.ts` as single source of truth for all cognitive parameter bounds
-- Updated `nar/src/config/cognitive-parameters.ts` to use `getCognitiveBound()` for all defaults and PARAMETER_SPACE
-- Validation now uses bounds from the shared source
-- UI slider configs can import from same location
-
-### 4C. Lens compile dedup (already complete)
-- Confirmed `ui/src/shared/lens-schema.ts` re-exports from `@senars/core/lens-schema.ts`
-- Single source of truth maintained
-
-### 4D. Snake_case tool IDs
-- Modified `src/api/mcp-bridge.ts` to register tools without `nar_` prefix
-- Updated `tests/mcp/mcp-bridge.test.ts` expectations
-- Removed duplicate `read_file`/`write_file` registration in `src/api/mcp-tools.ts` (now come from nar's registry)
-- MCP bridge and motor now use identical tool IDs
-
-### 4E. Error taxonomy consolidation
-- Extended `SenarsError` in `util/src/errors/senars-error.ts` with new codes: `LM_UNAVAILABLE`, `SANDBOX_TIMEOUT`, `CROSS_DOMAIN`
-- Added `toJSON()` method for safe MCP error serialization
-- Refactored `LMUnavailableError` in `nar/src/lm/lm-service.ts` to extend `SenarsError`
-- Refactored `SandboxTimeoutError` in `nar/src/capability/wasi-sandbox.ts` to extend `SenarsError`
-- Refactored `CrossDomainError` in `nar/src/learning/domain-learners.ts` to extend `SenarsError`
-
-### 4F. AbortSignal plumbing audit
-- Added `signal?: AbortSignal` to `ToolContext` in `nar/src/tools/types.ts`
-- Updated `ToolManager.execute()` to check `context?.signal?.aborted` before execution
-- Updated `core/src/motor/ToolRegistry` delegate interface and implementation to pass `AbortSignal` through
-- Updated `CoreToolRegistryAdapter` to thread `AbortSignal` through to nar's `ToolManager.execute()`
-- Updated `nar.run()` and `nar.runStream()` to accept and forward `AbortSignal`
-- All async entry points now respect `AbortSignal`
-
-### 1A. Soak test harness
-- Created `tests/soak/long-run.test.ts` with periodic state snapshots
-- Configurable duration, snapshot interval, memory sampling
-- Assertions: heap growth bounded, bag size bounded, routing stability, LM success rate, derivations bounded, memory pressure
-
-### 1B. LM routing telemetry
-- Added `enableRoutingTelemetry()`, `disableRoutingTelemetry()`, `logRoutingDecision()` in `nar/src/lm/providers.ts`
-- JSONL log at `logs/routing-<date>.jsonl` with daily rotation
-- Logs `{ts, task, modelId, latencyMs, success, demoted, provider, objective, chain}`
-- Integrated into `LMService.generateText()` and `generateObject()`
-- `senars doctor --routing-log` prints summary
-
-### 1D. Memory consolidation watchdog
-- Added watchdog in `nar/src/memory/pressure/consolidation.ts`
-- `enableConsolidationWatchdog()`, `disableConsolidationWatchdog()`, `getConsolidationWatchdogStatus()`
-- Logs to `logs/memory-watchdog-<date>.jsonl` every N cycles
-- Alerts if `dedupRatio < 0.1` or `promotedCount == 0` for > 1h
-- Integrated into `Memory.consolidate()` via `recordConsolidationWatchdogCycle()`
-
-### 1E. Graceful degradation matrix
-- Created `docs/ops/degradation.md` with full degradation table
-- Covers: cloud LM down, ollama down, transformers missing, all down
-- Documents provider chains, circuit breaker config, health probes
-- `senars doctor --degradation` prints current posture
-
-### 2A. GridWorld RL instrumentation
-- Added `SENARS_GAME_TRACE=1` structured JSONL logging in `GameFocus.step()`
-- Logs: `cycle`, `legalActions`, `reflexProposal`, `nalDerivations`, `negotiatedAction`, `reward`, `terminal`, `focusWeightDelta`
-- Output to `logs/game-trace-<date>.jsonl`
-
-### 2B. BudgetGate interaction verification
-- Created `tests/nar/rl/budgetgate-verification.test.ts`
-- Tests cyclesPerStep=3,5,10 effect on parity ratio
-- Documents minimum cyclesPerStep for 80% parity
-
-### 2C. ActionGate veto audit
-- Added veto tracking in `GameFocus`: `vetoCount`, `vetoDetails`, `episodeVetoCounts`
-- `getVetoStats()`, `markEpisodeEnd()`, `resetVetoTracking()` methods
-- Dumps offending NAL derivations when veto occurs
-
-### 2D. Reflex↔NAR sync unit test
-- Created `tests/nar/rl/reflex-nar-sync.test.ts`
-- Verifies immediate Q-table visibility to Negotiator
-- Tests: single update, sequential updates, NAL veto, multi-cycle consistency, visit counts
-
-### 2E. Parity restoration test
-- Created `tests/nar/rl/parity-restoration.test.ts`
-- Documents current gap (~0.25 vs 0.8 target)
-- Tracks acceptance criteria and progress
-
-### 3A. WebLLM Provider Shim
-- Created `@senars/ui-webllm` package with `LanguageModelV4` implementation via `@mlc-ai/web-llm`
-- Supports Llama-3.2-3B-Instruct, Phi-3.5-mini-instruct, Gemma-2-2b-it models
-- Engine caching with progress callbacks
-- WebGPU detection with CPU fallback
-
-### 3B. WebLLM Model Registry
-- Added `webllm` provider type to `LMProviderName` in `nar/src/lm/providers.ts`
-- `webllmModels` map exported with model configurations
-- `detectDevice()` returns `'webgpu'` or `'cpu'`
-- CHAINS and MODEL_CAPABILITIES extended for webllm provider
-- Circuit breaker defaults added for webllm provider
-
-### 3C. UI Integration
-- Added `$webllmAvailable`, `$webllmActive`, `$webllmModel` atoms to store
-- Updated `LMStatusPanel` to show "Running locally (WebLLM)" badge
-- "Run locally" button appears when WebGPU available and not already using WebLLM
-- Server-side `lm.switch` message handler to change provider at runtime
-- Streaming support added to `aggregateChatResponse` with `chat.agent.stream` events
-
-### 3D. Streaming Parity
-- WebLLM `doStream` returns `ReadableStream` with `text-start`, `text-delta`, `text-end`, `finish` events
-- Matches `ChatStreamEvent` shape used by `ChatHistoryPanel`
-- Token usage estimation for usage reporting
-
-### 5A. OTel Spans for Circuit Breaker
-- Added `emitCircuitBreakerEvent` function in `nar/src/lm/providers.ts`
-- Emits `circuit.breaker.state_change` events on active span
-- Creates dedicated spans for `lm.circuit_breaker.open`, `half-open`, `closed`
-- Added `SpanKind` import from `@opentelemetry/api`
-
-### 5B. Prometheus Metrics
-- Created `nar/src/metrics/prometheus.ts` with counters and gauges
-- `senars_lm_probe_total{provider,result}` counter
-- `senars_lm_circuit_state{provider,state}` gauge (0=closed, 1=half-open, 2=open)
-- `senars_lm_calls_total{provider,model,result}` counter
-- `senars_lm_call_duration_ms{provider,model}` gauge
-- `senars_lm_tokens_total{provider,model,type}` counter
-- Memory, derivation, and system metrics
-- Helper functions: `recordLmProbe`, `recordCircuitBreakerState`, `recordLmCall`, `recordDerivation`
-- Exported from `nar/src/metrics/index.ts`
-
-### 5C. senars doctor --json Enhancement
-- Added `memoryPressure` and `rlFocus` fields to `DoctorOutput`
-- Memory pressure includes pressure level, bag size, working memory size, consolidation rate
-- RL focus includes active status, policy weights, exploration rate, total rewards
-- `--json` flag outputs full structured JSON
-
-### 5D. Derivation Cost Attribution
-- Extended `NAREventMap['rule:applied']` with `cpuMs`, `lmCalls`, `lmTokens` fields
-- Updated `events/bridge.ts` to pass cost data in `derivation.made` payload
-- `RuleProcessor` emits `rule:applied` events with cost tracking
-- `nar://benchmarks` MCP resource now aggregates costly derivations
-- Top-10 costly derivations with cpuMs, lmCalls, lmTokens, count, avgCpuMs
-
-### 6A. senars config validate
-- Created `src/bin/config-validate.ts` CLI command
-- Supports `--config` path and `--json` output flags
-- Validates against `appConfigSchema` with detailed error reporting
-- Shows profile name, LM provider/model, backend status in human-readable mode
-
-### 6B. Config Schema Versioning
-- Bumped `CURRENT_CONFIG_VERSION` to `"2.0"` and `KNOWN_CONFIG_MAJOR` to 2
-- `validateConfigVersion` returns `MigrationWarning` with detailed messages
-- Warns on missing, outdated, or newer config versions
-- Migration stub logs for `SENARS_CONFIG_MIGRATE=1`
-
-### 6C. Property-based tests for NAL
-- Extended `tests/nar/property-based.test.ts` with 30+ new NAL operation law tests
-- Tests cover: revision (commutativity, bounds, confidence monotonicity), deduction/induction/abduction (bounds, identity laws), negation (involutive, bounds, frequency swap), conversion, expectation, comparison/analogy/resemblance (commutativity, bounds), intersection/union/sameness (formulas), detachment, choice, weak/structural operations
-- Uses `fast-check` generators for random `Truth` values with proper bounds
-- All 1000+ random cases pass per test
-- Fixed existing test `tests/nar/property/terms.test.ts` to filter undefined inheritance results
-
-### 6F. Fuzzing harness
-- Created `scripts/fuzz-narsese.ts` - `cargo-fuzz` style harness for Narsese parser + kernel
-- Generates random Narsese strings with atoms, compounds, truth values, punctuation
-- Corpus-based mutation strategy (30% mutate existing, 70% fresh generation)
-- Feeds parsed tasks to NAR kernel (`believe`, `goal`, `question`) - no panics/crashes
-- Added `pnpm fuzz` (100 iterations default) and `pnpm fuzz:ci` (10k iterations) scripts
-- Verified 1000 iterations: 165 parse successes, 165 admit successes, 0 kernel crashes
-
----
-
-## 💡 New Improvement Opportunities Discovered
-
-### During WebLLM Integration
-1. **WebLLM model preloading** - Add `preloadModel()` call on app startup when WebGPU detected to reduce first-inference latency
-2. **WebLLM model selection UI** - Add dropdown in config panel to choose between Llama/Phi/Gemma models
-3. **WebLLM memory management** - Implement `clearEngineCache()` on provider switch to free GPU memory
-4. **Streaming backpressure** - Add flow control for WebLLM streams when client can't keep up
-
-### During Observability Implementation
-5. **Prometheus push gateway** - For ephemeral deployments, add push gateway support alongside `/metrics` pull
-6. **OTel baggage propagation** - Add correlation IDs across LM calls for distributed tracing
-7. **Derivation cost sampling** - For high-throughput scenarios, sample derivations instead of tracking all
-8. **Memory pressure alerts** - Add webhook/email notifications for critical memory pressure
-
-### During Config Validation
-9. **Config diff tool** - `senars config diff` to compare current vs default vs file config
-10. **Config schema docs generator** - Auto-generate markdown from zod schemas
-11. **Migration runner** - Implement actual migration logic for v1.x → v2.0
-
-### Property-Based Testing (Completed)
-12. **Truth value subnormal handling** - The `Truth.create()` clamps subnormal floats to 0. Property tests now use `fc.float({ min: 0.001, max: 0.999 })` for confidence to avoid edge cases. This is a known NAL semantic boundary — revision/deduction/induction laws hold for non-extreme values.
-13. **Term parser fuzzing** - ✅ DONE: `scripts/fuzz-narsese.ts` implements `cargo-fuzz` style harness for Narsese parser + kernel robustness
-
-### Architecture
-14. **Unified LM interface** - Merge `LMService` and `LMRule` LM usage patterns
-15. **Event sourcing for derivations** - Store derivation events for replay/debugging
-16. **RL focus persistence** - Save/load policy weights across sessions
-
----
-
-## Implementation Details for Future Reference 📝
-
-### Files Modified
-- `nar/src/lm/env-config.ts` - Added CircuitBreakerConfig to LMSettings, defaultModelFor for webllm
-- `nar/src/lm/providers.ts` - Per-provider circuit breaker defaults, getEffectiveCircuitConfig, routing telemetry, webllm provider, OTel spans, Prometheus metrics
-- `nar/src/lm/lm-service.ts` - Uses per-provider config, LMUnavailableError extends SenarsError, routing telemetry logging
-- `util/src/config/lm-schema.ts` - Added circuitBreaker to shared schema
-- `src/bin/doctor.ts` - Shows effective circuit breaker config, --json, --degradation, --routing-log, --benchmarks, memory pressure, RL focus
-- `util/src/config/cognitive-bounds.ts` - New file: single source for cognitive parameter bounds
-- `nar/src/config/cognitive-parameters.ts` - Uses getCognitiveBound() for all defaults
-- `core/src/motor/ToolRegistry.ts` - Delegator pattern with AbortSignal support
-- `nar/src/tools/tool-registry.ts` - CoreToolRegistryAdapter, ToolContext with signal
-- `nar/src/tools/types.ts` - Added signal to ToolContext
-- `nar/src/nar.ts` - run/runStream accept AbortSignal
-- `nar/src/nar-execution.ts` - run accepts AbortSignal
-- `src/api/mcp-bridge.ts` - Removed nar_ prefix from MCP tool registration
-- `src/api/mcp-tools.ts` - Removed duplicate read_file/write_file registration
-- `util/src/errors/senars-error.ts` - Added new error codes, toJSON()
-- `nar/src/capability/wasi-sandbox.ts` - SandboxTimeoutError extends SenarsError
-- `nar/src/learning/domain-learners.ts` - CrossDomainError extends SenarsError
-- `nar/src/focus/GameFocus.ts` - Game trace logging, veto tracking, episode tracking
-- `nar/src/memory/pressure/consolidation.ts` - Memory consolidation watchdog
-- `nar/src/memory/memory.ts` - Integrated watchdog cycle recording
-- `nar/src/memory/pressure/index.ts` - Exported watchdog functions
-- `tests/soak/long-run.test.ts` - New: soak test harness
-- `tests/nar/rl/budgetgate-verification.test.ts` - New: BudgetGate verification
-- `tests/nar/rl/reflex-nar-sync.test.ts` - New: Reflex↔NAR sync test
-- `tests/nar/rl/parity-restoration.test.ts` - New: Parity restoration documentation
-- `docs/ops/degradation.md` - New: Graceful degradation matrix
-- `ui-webllm/package.json` - New package for WebLLM provider
-- `ui-webllm/src/index.ts` - LanguageModelV4 implementation
-- `ui/src/client/core/store.ts` - Added webllm atoms
-- `ui/src/client/core/index.ts` - Exported webllm atoms
-- `ui/src/client/components/lm-status-panel.ts` - WebLLM badge and Run locally button
-- `ui/src/server/index.ts` - lm.switch handler, streaming chat.agent.stream events
-- `src/config/loader.ts` - Config version validation with migration warnings
-- `src/bin/config-validate.ts` - New: config validation CLI
-- `nar/src/metrics/prometheus.ts` - New: Prometheus metrics
-- `nar/src/metrics/index.ts` - Exported Prometheus metrics and helpers
-- `nar/src/types/events.ts` - Extended rule:applied with cost fields
-- `nar/src/events/bridge.ts` - Passes cost data in derivation.made
-- `nar/src/rules/processor.ts` - Emits rule:applied events
-- `src/api/mcp-resources.ts` - nar://benchmarks with costly derivations
-- `tests/nar/property-based.test.ts` - Extended with 30+ NAL operation law property tests
-- `tests/nar/property/terms.test.ts` - Fixed inheritance undefined filtering
-- `scripts/fuzz-narsese.ts` - New: Narsese fuzzing harness
-- `package.json` - Added fuzz and fuzz:ci scripts
-
-### Tests Status
-- `pnpm typecheck` — 0 errors ✅
-- `pnpm test:unit` — 1409 pass / 3 skipped ✅ (152 test files)
-- `pnpm mcptest` — all pass ✅ (MCP integration test passes)
-- `pnpm fuzz` — 100 iterations, 0 kernel crashes ✅
-- `pnpm fuzz:ci` — 10000 iterations, 0 kernel crashes ✅
-
----
-
-## Suggested Sequence
-
+**Implementation** (Completed):
 ```
-1A → 1C → 1D → 1E        (production eyes first)
-2A → 2B → 2C → 2D → 2E   (RL gap — timeboxed 2 weeks)
-3A → 3B → 3C → 3D        (WebLLM — parallelizable)
-4A → 4B → 4C → 4D → 4E → 4F  (architectural elegance — incremental) ✅ DONE
-5A → 5B → 5C → 5D        (observability — after 1A/1C)
-6A → 6B → 6C → 6F        (DX — ongoing)
+Backend (CLI + HTTP):
+  - observe/src/commands/export.ts: `--format mermaid` support
+    - Generates package dependency graph using pnpm ls --json --recursive
+    - Supports --scope, --external, --direction flags
+    - Outputs Mermaid diagram with subgraphs for @senars/* packages
+  - ui/src/server/index.ts: /api/observe/export/mermaid HTTP endpoint
+
+Frontend:
+  - ui/src/client/components/bundle-viz.ts: BundleViz panel component
+    - Uses SpaceGraphJS MermaidPlugin for interactive rendering
+    - Toolbar with format/layout/theme controls
+    - Fetches mermaid graph from /api/observe/export/mermaid endpoint
+    - Export to .mmd file
+  - Registered in entry.ts, entry-standalone.ts, core/index.ts
 ```
 
-Each step lands with behaviour tests + `pnpm typecheck` + `pnpm mcptest` + `pnpm lint` green.
+**Reuses**: `pnpm ls --json`, SpaceGraphJS MermaidPlugin, Dashboard panel pattern, HTTP endpoint pattern
 
 ---
 
-## Non-Goals
+### 2. Socratic Swarm (4 days) — **HIGH DEMO IMPACT: 8/10**
 
-- Config migration tooling (zero users — defer until v2.0).
-- Remote routing service — keep policy local/config-driven.
-- Runtime model swap mid-stream — re-route at next call only.
+**Goal**: Three IRC agents (Proposer/Skeptic/Archivist) debate a question; 3D graph shows truth-values shifting in real-time.
+
+**Implementation**:
+```
+Day 1: Agent Personalities
+  - `swarm/src/agents/*.ts`: Proposer (generates hypotheses), Skeptic (attacks), Archivist (synthesizes)
+  - Each = NAR instance with distinct drives: Proposer(curiosity=0.9), Skeptic(coherence=0.9), Archivist(competence=0.9)
+  - Shared IRC channel `#senars-swarm`; messages = Narsese judgments
+
+Day 2: Truth Visualization
+  - SpaceGraph overlay: nodes = beliefs; color = truth.confidence; size = frequency
+  - Real-time WebSocket: `cognitive-stream` emits belief updates → UI animates
+  - Reuses: `SpaceGraphViewport`, `graph.nodes` reactive, `cognitive-stream.ts`
+
+Day 3: Orchestration
+  - `swarm/src/orchestrator.ts`: topic → round-robin turns → convergence detection
+  - Convergence = max truth.confidence delta < 0.05 over 3 rounds
+  - Output: final belief + derivation trace → feeds Concept Forging panel
+
+Day 4: Demo Polish
+  - Dashboard tab "Swarm": live 3D view + IRC log sidebar
+  - CLI: `senars swarm --topic "should we refactor RuleProcessor?"`
+  - Record as Scene 6 for video
+```
+
+**Reuses**: IRC transport, NAR reasoner, SpaceGraph, Dashboard tabs, Concept Forging
 
 ---
 
-## Verification Gate (TODO10 complete)
+### 3. Chaos Program (6 days) — **RESILIENCE NARRATIVE: 6/10**
 
-- `pnpm typecheck` — 0 errors ✅
-- `pnpm test:unit` — 1367+ pass / 0 fail ✅
-- `pnpm mcptest` — all pass ✅
-- `pnpm lint` — 0 errors
-- `pnpm exec tsx scripts/rl-parity.ts --env gridworld --baseline qlearning --mode native --seeds 10` — ratio ≥ 0.8, 100% seeds
-- `pnpm chat --webllm` — manual smoke: 5-turn chat offline works
-- Soak test (1A) — 2h run, no leaks, no routing thrash
+**Goal**: `chaos_engineering` program injects failures; system demonstrates graceful degradation + `--safe` mode.
+
+**Implementation**:
+```
+Day 1-2: Failure Injection Framework
+  - `observe/src/chaos/injectors.ts`: LMLatencyInjector, LMErrorInjector, NetworkPartitionInjector, ResourceExhaustionInjector
+  - Each implements `ChaosInjector { inject(): Effect; revert(): void }`
+  - Config: `--failure-rate 0.1 --latency-ms 5000 --error-type timeout`
+
+Day 3: Chaos Program
+  - `observe/src/programs/chaos-engineering.ts`: runs suite under injection
+  - Metrics: passRate, latencyP99, recoveryTime, safeModeActivations
+  - Baseline: capture without injection → V3 gate compares
+
+Day 4: Circuit Breaker + Safe Mode
+  - `nar/src/resilience/circuit-breaker.ts`: wraps LM calls; trips after N failures
+  - `--safe` flag: disables non-essential knobs, reduces `maxDerivationsPerStep`, enables fallback LM
+  - Dashboard tab "Resilience": shows breaker state, injection config, metrics
+
+Day 5-6: Integration & Demo
+  - CI: nightly runs chaos program with 3 seeds
+  - Video Scene 7: inject LM failure → circuit breaker trips → safe mode activates → recovery
+  - `observe diff` compares chaotic vs. baseline runs
+```
+
+**Reuses**: V-gates, Dashboard, `observe diff`, RLFP knobs (safe mode = knob preset)
+
+---
+
+## 🎯 P4 Items (Research / Cutting-Edge Demos)
+
+| Item | Effort | Description | Notes |
+|------|--------|-------------|-------|
+| **Advanced Programs NC1-4** | 8 days | Adversarial, Multi-agent, Planning, Concept Drift scenarios | Research programs, not core demo features |
+| **MeTTa↔NAR Bridge** | 5 days | Bidirectional translation; MeTTa patterns as NAR schemas | Requires MeTTa runtime stabilization |
+| **2D/Animation Controls** | 3 days | Step-through derivation, highlight active rule, legend panel | Cut from MVP for scope |
+
+---
+
+## 🧪 Exploration Items (High Self-Leverage — Prove Meta-Improvement)
+
+### 1. Self-Refactoring Agent (5 days) — **HIGHEST SELF-LEVERAGE: 9/10**
+
+**Goal**: NAR proposes codemods for its own hot paths; shadow worktree validates; RLFP rewards speedup.
+
+**Implementation**:
+```
+Day 1: Hot Path Detection
+  - `self/src/refactor/detector.ts`: analyzes `RLFPLearner.knobHistory` + `profile` data
+  - Targets: functions with high `cpuThrottleMs` hits, deep derivation stacks, frequent rule matches
+  - Output: `RefactorTarget { file, function, metric, suggestedKnob }`
+
+Day 2: Codemod Generation
+  - `self/src/refactor/generator.ts`: uses `codemod` tool + templates
+  - Templates: loop unrolling, cache memoization, early returns, batch allocations
+  - NAR proposes: `(^scaffold_capability(refactor:<target>))!` → Extension Registry registers check
+
+Day 3: Shadow Validation
+  - Reuses `external-tools.ts` shadow worktree: `git worktree add .shadow/refactor-42`
+  - Applies codemod → runs `observe batch` (V2 gate) → measures `perf-baselines.json` delta
+  - Reward: `speedup = baselineDuration / newDuration` → feeds `RLFPLearner.reward()`
+
+Day 4: Governance Integration
+  - Patch goes through Governance Pipeline: proposed → reviewed (Dashboard) → promoted (V2)
+  - Human can veto in Dashboard "Governance" tab before promotion
+  - On promote: merge shadow worktree → restart NAR → verify green
+
+Day 5: Demo Polish
+  - Dashboard tab "Refactoring": live list of proposed/applied refactors + speedup chart
+  - CLI: `senars self-refactor --target RuleProcessor --auto-promote`
+  - Video: "System optimizes its own RuleProcessor, 23% faster derivations"
+```
+
+**Reuses**: `codemod` tool, Extension Registry, Shadow worktree, RLFP, Governance Pipeline, V-gates, Dashboard
+
+---
+
+### 2. Curriculum Learning (3 days) — **RLFP AUTO-TUNES PER TIER: 7/10**
+
+**Goal**: `generate_scenarios` produces progressively harder tasks; `RLFPLearner` tunes knobs per difficulty tier.
+
+**Implementation**:
+```
+Day 1: Difficulty Taxonomy
+  - `imagination/src/curriculum.ts`: 5 tiers (trivial → extreme)
+  - Tier 1: single-step deduction; Tier 5: 10-step + contradiction + resource pressure
+  - Each tier = `ScenarioProfile` with knobs: `maxDerivationDepth`, `maxLoops`, `callTimeoutMs`
+
+Day 2: Tiered RLFP
+  - `RLFPLearner` maintains separate policy per tier: `policies[tier][knob] = value`
+  - `generate_scenarios --tier 3` → runs batch → reward updates tier-3 policy only
+  - Curriculum scheduler: start tier 1 → promote when passRate > 0.9 for 3 consecutive runs
+
+Day 3: Visualization & Demo
+  - Dashboard tab "Curriculum": heatmap of tier × knob values over time
+  - CLI: `senars curriculum --auto-advance` → runs until tier 5 or timeout
+  - Video: "System learns to solve harder problems by tuning itself per tier"
+```
+
+**Reuses**: Imagination Engine (`treadmill`, `generate_scenarios`), RLFPLearner, Dashboard, V-gates
+
+---
+
+### 3. Natural Language → NARSE (LLM Assist) (3 days) — **HUMAN-IN-LOOP FORGING: 6/10**
+
+**Goal**: Ambiguous input → LLM generates 3 Narsese graphs → human clicks selection → RLFP updates.
+
+**Implementation**:
+```
+Day 1: LLM → Narsese Pipeline
+  - `self/src/nl/narse-generator.ts`: prompt template + few-shot examples
+  - Input: "birds can fly but penguins cannot" → Output: 3 Narsese variants
+  - Variants: strict (penguin→¬bird), probabilistic (fly|bird=0.8), contextual (fly|bird∧¬penguin)
+
+Day 2: Concept Forging Integration
+  - Reuses `observe concept-forge` panel: shows 3 graphs side-by-side
+  - Human clicks → `recordSelection` sends +conf to chosen, −0.1·conf to rejected
+  - `updateTruthConfidence` applies to NAR belief base immediately
+
+Day 3: RLFP Loop Closure
+  - Selected interpretation → becomes training example for next ambiguity
+  - `RLFPLearner` reward: `+0.5` if selected interpretation leads to correct answer downstream
+  - Dashboard tab "NL→NARSE": shows ambiguity resolution history + confidence trends
+```
+
+**Reuses**: Concept Forging panel, RLFPLearner, LLM tool (existing), Dashboard, NAR belief base
+
+---
+
+## 🔧 Technical Debt / Quality Improvements
+
+| Item | Effort | Impact | Status |
+|------|--------|--------|--------|
+| **Code-split UI bundles** | 2 days | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views. | ✅ Done (2026-12-03) - lazy-graph-viewport, lazy-spacegraph-viewport; cytoscape & three.js in separate chunks |
+| **Extract shared viewport utilities** | 0.5 days | Duplicated viewport sync logic in 2D/3D graph viewports. Consolidate throttle, persistViewport, restoreLensViewport. | ✅ Done (2026-12-03) - viewport-utils.ts, throttle.ts |
+| **Remove `peggy` devDependency** | 1 day | Parser is pre-generated (`peggy-generated.cjs`); `peggy` only needed to regenerate. Move to optional script. | ✅ Done (2026-12-03) |
+| **Fix missing deps (depcheck)** | 1 day | 30+ test files import packages not in their `package.json` deps. Most are workspace packages — add `workspace:*` protocols. | ✅ Done (2026-12-03) |
+| **E2E test coverage** | 3 days | Only Chromium in CI; add Firefox/WebKit for golden runs (`pnpm --dir ui exec playwright install`) | 🔄 Planned |
+| **Documentation generation** | 1 day | `pnpm readme` — ensure `docs/readme/*` stays in sync with code | 🔄 Planned |
+
+---
+
+## 🧪 Additional Exploration Ideas (Lower Priority)
+
+| Idea | Description | Self-Leverage | Effort |
+|------|-------------|---------------|--------|
+| **Multi-User Governance** | Dashboard shows multiple human reviewers; quorum required for promotion; audit trail signed | ⭐⭐ Extends Governance Pipeline | 3d |
+| **Live Parameter Ledger** | WebSocket stream of RLFP knob changes; replay any historical config | ⭐⭐ Extends `RLFPLearner` persistence | 2d |
+| **MeTTa↔NAR Bridge** | Bidirectional translation; MeTTa patterns as NAR schemas | ⭐⭐ Schema induction | 5d |
+
+---
+
+## 📋 Suggested Next Sprint (ROI-Ordered)
+
+| Week | Focus | Items | Rationale |
+|------|-------|-------|-----------|
+| **1** | Quick Wins + Code-split | Quick wins (2h), Code-split UI (2d) | 7/10 ROI, fixes Vite warning | ✅ Done |
+| **2** | High Demo Impact P3 | Socratic Swarm (4d) | 8/10 ROI, killer "agents debate in 3D" demo |
+| **3** | Meta-Improvement Exploration | Self-Refactoring Agent (5d) | 9/10 ROI, proves true self-improvement |
+| **4** | Resilience Narrative | Chaos Program (6d) | 6/10 ROI, enterprise story, reuses V-gates |
+| **5** | RLFP Depth | Curriculum Learning (3d) | 7/10 ROI, auto-tunes per difficulty tier |
+| **6** | Human-in-Loop | NL→NARSE (3d) | 6/10 ROI, extends Concept Forging |
+
+**Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03); Code-split UI bundles ✅ completed (2026-12-03); Shared viewport utilities ✅ completed (2026-12-03)
+
+**Note**: Bundle Visualization ✅ completed (2026-12-03); Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03)
+
+---
+
+## 🔗 Related Files
+
+- `TODO9.md` — MVP complete, validation checklist
+- `docs/archive/TODO.md` — Original Phase 0-3 plan (superseded)
+- `docs/archive/TODO29.a.md` — Deep technical specs (kernel, budgets, ingress)
+- `ui/spacegraphjs7/TODO55.md` — SpaceGraphJS upstream TODO

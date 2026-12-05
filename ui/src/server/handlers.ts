@@ -3,29 +3,29 @@
  *
  * Each handler takes the context and message directly (not curried).
  */
-import type { ServerHandlerContext } from '../client/framework/protocol';
+
+import type { Agent, LensSpec } from '@senars/core';
 import { WebSocket } from 'ws';
+import type { ServerHandlerContext } from '../client/framework/protocol';
 import {
+  aggregateChatResponse,
+  applyConfigField,
+  applyConfigUpdates,
+  applyLmSwitch,
+  broadcastCognitiveEvent,
   errorFrame,
+  LM_PROVIDER_NAMES,
+  mergeSpendSummaries,
+  type NarLike,
   respondReasoning,
+  runCycles,
+  sendCycleState,
   sendLmStatus,
   sendNodeHistory,
   sendStateSnapshot,
-  applyLmSwitch,
-  runCycles,
-  aggregateChatResponse,
-  broadcastCognitiveEvent,
-  sendCycleState,
-  applyConfigUpdates,
-  applyConfigField,
-  LM_PROVIDER_NAMES,
   spendTerminations,
-  mergeSpendSummaries,
 } from './server-utils';
-import type { Agent } from '@senars/core';
 import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
-import type { LensSpec } from '@senars/core';
-import { type NarLike } from './server-utils';
 
 /** Type guard for WebSocket ready state. */
 function isOpen(ws: WebSocket): boolean {
@@ -53,7 +53,11 @@ export async function handleChatUser(
   msg: { type: 'chat.user'; content: string; mode?: string; contexts?: string[] }
 ): Promise<void> {
   if (!ctx.agent) return;
-  const response = await aggregateChatResponse(ctx.agent as Agent, msg.content, ctx.ws as WebSocket);
+  const response = await aggregateChatResponse(
+    ctx.agent as Agent,
+    msg.content,
+    ctx.ws as WebSocket
+  );
   if (isOpen(ctx.ws as WebSocket)) {
     const { makeId } = await import('@senars/util');
     (ctx.ws as WebSocket).send(
@@ -81,11 +85,13 @@ export function handleConfigSet(
   }
 }
 
-export function handleSyncRequest(
-  ctx: ServerHandlerContext,
-  _msg: { type: 'sync.request' }
-): void {
-  sendStateSnapshot(ctx.ws as WebSocket, getProjection(ctx), () => getNar(ctx), ctx.currentNarConfig);
+export function handleSyncRequest(ctx: ServerHandlerContext, _msg: { type: 'sync.request' }): void {
+  sendStateSnapshot(
+    ctx.ws as WebSocket,
+    getProjection(ctx),
+    () => getNar(ctx),
+    ctx.currentNarConfig
+  );
 }
 
 export function handleLensSet(
@@ -143,14 +149,22 @@ export async function handleReasoningSubmit(
 ): Promise<void> {
   const engine = getNar(ctx);
   const mode = msg.mode ?? 'belief';
-  const handler = mode === 'goal' ? engine?.goal : mode === 'question' ? engine?.question : engine?.believe;
+  const handler =
+    mode === 'goal' ? engine?.goal : mode === 'question' ? engine?.question : engine?.believe;
   if (!engine || !handler) {
-    respondReasoning(ctx.ws as WebSocket, false, `Engine cannot accept ${mode} statements`, msg.seqId);
+    respondReasoning(
+      ctx.ws as WebSocket,
+      false,
+      `Engine cannot accept ${mode} statements`,
+      msg.seqId
+    );
     return;
   }
   await Promise.resolve(handler.call(engine, msg.term))
     .then(() => respondReasoning(ctx.ws as WebSocket, true, undefined, msg.seqId))
-    .catch((e: unknown) => respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId));
+    .catch((e: unknown) =>
+      respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId)
+    );
 }
 
 export async function handleReasoningAsk(
@@ -241,12 +255,23 @@ export function handleReasoningRetract(
   msg: { type: 'reasoning.retract'; nodeId: string; seqId?: number }
 ): void {
   const removed = getNar(ctx)?.retract?.(msg.nodeId);
-  respondReasoning(ctx.ws as WebSocket, !!removed, removed ? undefined : 'No such belief to retract', msg.seqId);
+  respondReasoning(
+    ctx.ws as WebSocket,
+    !!removed,
+    removed ? undefined : 'No such belief to retract',
+    msg.seqId
+  );
 }
 
 export async function handleReasoningRevise(
   ctx: ServerHandlerContext,
-  msg: { type: 'reasoning.revise'; nodeId: string; frequency: number; confidence: number; seqId?: number }
+  msg: {
+    type: 'reasoning.revise';
+    nodeId: string;
+    frequency: number;
+    confidence: number;
+    seqId?: number;
+  }
 ): Promise<void> {
   const engine = getNar(ctx);
   if (!engine?.believe) {
@@ -255,7 +280,9 @@ export async function handleReasoningRevise(
   }
   await Promise.resolve(engine.believe(msg.nodeId, { f: msg.frequency, c: msg.confidence }))
     .then(() => respondReasoning(ctx.ws as WebSocket, true, undefined, msg.seqId))
-    .catch((e: unknown) => respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId));
+    .catch((e: unknown) =>
+      respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId)
+    );
 }
 
 export async function handleReasoningAddGoal(
@@ -269,7 +296,9 @@ export async function handleReasoningAddGoal(
   }
   await Promise.resolve(engine.goal(msg.term))
     .then(() => respondReasoning(ctx.ws as WebSocket, true, undefined, msg.seqId))
-    .catch((e: unknown) => respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId));
+    .catch((e: unknown) =>
+      respondReasoning(ctx.ws as WebSocket, false, (e as Error).message, msg.seqId)
+    );
 }
 
 export function handleReasoningAdjustBudget(
@@ -278,7 +307,12 @@ export function handleReasoningAdjustBudget(
 ): void {
   const engine = getNar(ctx);
   if (!engine?.adjustCycleBudget) {
-    respondReasoning(ctx.ws as WebSocket, false, 'Engine cannot adjust the cycle budget', msg.seqId);
+    respondReasoning(
+      ctx.ws as WebSocket,
+      false,
+      'Engine cannot adjust the cycle budget',
+      msg.seqId
+    );
     return;
   }
   try {
@@ -299,11 +333,21 @@ export function handleReasoningAdjustProvider(
     return;
   }
   if (!LM_PROVIDER_NAMES.includes(msg.provider as (typeof LM_PROVIDER_NAMES)[number])) {
-    respondReasoning(ctx.ws as WebSocket, false, `Unknown LM provider "${msg.provider}"`, msg.seqId);
+    respondReasoning(
+      ctx.ws as WebSocket,
+      false,
+      `Unknown LM provider "${msg.provider}"`,
+      msg.seqId
+    );
     return;
   }
   if (!lm.selectProvider) {
-    respondReasoning(ctx.ws as WebSocket, false, 'The LM runtime cannot select a provider', msg.seqId);
+    respondReasoning(
+      ctx.ws as WebSocket,
+      false,
+      'The LM runtime cannot select a provider',
+      msg.seqId
+    );
     return;
   }
   lm.selectProvider(msg.provider);

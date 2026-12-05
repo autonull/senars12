@@ -6,6 +6,15 @@
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { blockDescriptor } from '../../core/block-descriptors';
+import { collectSources } from '../../core/citations';
+import { $embeddedViews, embeddedViewMeta, embeddedViewSpec } from '../../core/embedded-views';
+import { breadcrumb } from '../../core/navigation';
+import { admittedRoots, isAdmitted, type SectionNode, sectionTree } from '../../core/sections';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
 import {
   $collapsedBlocks,
   $workspaceGraph,
@@ -16,23 +25,17 @@ import {
   setWorkspaceFocus,
   toggleCollapsed,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
-import { blockDescriptor } from '../../core/block-descriptors';
-import { breadcrumb } from '../../core/navigation';
-import { admittedRoots, isAdmitted, type SectionNode, sectionTree } from '../../core/sections';
-import { $embeddedViews, embeddedViewMeta, embeddedViewSpec } from '../../core/embedded-views';
-import { collectSources } from '../../core/citations';
 import { blockBodyStyles, renderBlockBody } from '../../utils/render-block';
 import '../../components/primitives/empty-state';
 import type { BlockKind } from '../../core/block-descriptors';
 import type { Source } from '../../core/citations';
 
-const isSection = (block: { kind: string }): boolean => blockDescriptor(block.kind as BlockKind).section;
+const isSection = (block: { kind: string }): boolean =>
+  blockDescriptor(block.kind as BlockKind).section;
 
-function uncertaintyChip(block: { uncertainty?: { frequency: number; confidence: number; vocabulary?: string } }): TemplateResult {
+function uncertaintyChip(block: {
+  uncertainty?: { frequency: number; confidence: number; vocabulary?: string };
+}): TemplateResult {
   const { uncertainty } = block;
   if (!uncertainty) return html``;
   return html`<span class="chip" title=${uncertainty.vocabulary ?? 'uncertainty'}>
@@ -40,7 +43,25 @@ function uncertaintyChip(block: { uncertainty?: { frequency: number; confidence:
   </span>`;
 }
 
-function renderBlock(block: { kind: string; id: string; role: string; status?: string; title?: string; text?: string; uncertainty?: { frequency: number; confidence: number; vocabulary?: string } }, options: { sources: readonly Source[]; views?: TemplateResult; focused?: boolean; fold?: { folded: boolean; toggle: () => void }; depth?: number; admitted?: boolean }): TemplateResult {
+function renderBlock(
+  block: {
+    kind: string;
+    id: string;
+    role: string;
+    status?: string;
+    title?: string;
+    text?: string;
+    uncertainty?: { frequency: number; confidence: number; vocabulary?: string };
+  },
+  options: {
+    sources: readonly Source[];
+    views?: TemplateResult;
+    focused?: boolean;
+    fold?: { folded: boolean; toggle: () => void };
+    depth?: number;
+    admitted?: boolean;
+  }
+): TemplateResult {
   return html`
     <article
       class="block"
@@ -56,9 +77,13 @@ function renderBlock(block: { kind: string; id: string; role: string; status?: s
     >
       <header class="block-head">
         <span class="kind">${blockDescriptor(block.kind as BlockKind).label}</span>
-        ${block.title && !isSection(block) && block.title !== blockDescriptor(block.kind as BlockKind).label
-          ? html`<span class="title">${block.title}</span>`
-          : ''}
+        ${
+          block.title &&
+          !isSection(block) &&
+          block.title !== blockDescriptor(block.kind as BlockKind).label
+            ? html`<span class="title">${block.title}</span>`
+            : ''
+        }
         <span class="meta">
           ${uncertaintyChip(block)}
           ${
@@ -316,7 +341,12 @@ export class NotebookSurface extends BaseComponent {
     const crumbs = breadcrumb(graph, graph.focus);
     const cursor = graph.timeCursor;
 
-    const embedded = (block: { id: string; kind: string; role: string; title?: string }): TemplateResult | undefined => {
+    const embedded = (block: {
+      id: string;
+      kind: string;
+      role: string;
+      title?: string;
+    }): TemplateResult | undefined => {
       const views = shown.get(block.id);
       if (!views) return undefined;
       return html`${[...views].map((id) => {
@@ -357,8 +387,9 @@ export class NotebookSurface extends BaseComponent {
     return html`
       <div class="app">
         <div class="viewport">
-          ${crumbs.length > 0
-            ? html`<nav class="breadcrumb" aria-label="Breadcrumb">
+          ${
+            crumbs.length > 0
+              ? html`<nav class="breadcrumb" aria-label="Breadcrumb">
                 ${crumbs.map(
                   (crumb, index) => html`
                     ${index > 0 ? html`<span class="sep">›</span>` : ''}
@@ -371,16 +402,19 @@ export class NotebookSurface extends BaseComponent {
                   `
                 )}
               </nav>`
-            : ''}
+              : ''
+          }
           <div class="pages">
-            ${graph.roots.length === 0
-              ? html`<s-empty-state
+            ${
+              graph.roots.length === 0
+                ? html`<s-empty-state
                   icon="notebook"
                   heading="Empty notebook"
                   description="Send a message to start the semantic notebook"
                   size="lg"
                 ></s-empty-state>`
-              : admittedRoots(tree, cursor).map(renderNode)}
+                : admittedRoots(tree, cursor).map(renderNode)
+            }
           </div>
         </div>
       </div>
@@ -427,7 +461,8 @@ export const NOTEBOOK_APP: AppDescriptor<'notebook'> = defineApp({
   bundle: defineBundle({
     id: 'notebook',
     name: 'Notebook',
-    description: 'Semantic conversation surface — vertically sequenced pages with folding sections.',
+    description:
+      'Semantic conversation surface — vertically sequenced pages with folding sections.',
     surfaces: {
       viewport: notebookSurfaces,
     },

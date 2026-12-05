@@ -5,30 +5,49 @@
  * Implements incremental `present`/`apply` with animation (§P2.1).
  */
 
-import type { Ref, SemanticBlock, SemanticLink, WorkspaceGraph, WorkspaceOp } from '../../core/workspace-graph';
-import type { ConversationLayoutId } from '../../core/conversation-layout';
 import { kindsWhere } from '../../core/block-descriptors';
-import { $activeRenderer, $conversationLayout, $selectedNodeId, $selectedNodeIds, $workspaceGraph, CONVERSATION_LAYOUT_CATALOG, CONVERSATION_LAYOUT_IDS, registerCommand, setConversationLayout, setGraphLayer, setWorkspaceFocus, setWorkspaceSelection } from '../../core/index';
+import type { ConversationLayoutId } from '../../core/conversation-layout';
 import { eventBus } from '../../core/events';
-import { getViewportInstance } from '../graph-viewport';
 import {
+  $activeRenderer,
+  $conversationLayout,
+  $selectedNodeId,
+  $selectedNodeIds,
+  $workspaceGraph,
+  CONVERSATION_LAYOUT_CATALOG,
+  CONVERSATION_LAYOUT_IDS,
+  registerCommand,
+  setConversationLayout,
+  setGraphLayer,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+} from '../../core/index';
+import { diffWorkspaceGraph } from '../../core/workspace-diff';
+import type {
+  Ref,
+  SemanticBlock,
+  SemanticLink,
+  WorkspaceGraph,
+  WorkspaceOp,
+} from '../../core/workspace-graph';
+import { applyWorkspaceOps } from '../../core/workspace-graph';
+import {
+  type Cell,
+  type FocusRef,
+  type IntentRef,
+  type ItemPatch,
+  type Patch,
+  type RendererContext,
+  type RendererSnapshot,
   registerRenderer,
   WORKSPACE_INTERACTIONS,
-  type RendererSnapshot,
   type WorkspaceRenderer,
   type WorkspaceRendererCaps,
-  type RendererContext,
-  type IntentRef,
-  type FocusRef,
-  type Patch,
-  type ItemPatch,
-  type Cell,
 } from '../../core/workspace-renderer';
 import { focusRefId } from '../../framework/coordinates';
 import type { Channel, ChannelValue } from '../../modulation/types';
-import { diffWorkspaceGraph } from '../../core/workspace-diff';
-import { applyWorkspaceOps } from '../../core/workspace-graph';
 import { applyDelta } from '../../utils/adapter-2d';
+import { getViewportInstance } from '../graph-viewport';
 import './graph-surface';
 
 const workspaceRefs = (ids: Iterable<Ref>): Ref[] => {
@@ -54,7 +73,15 @@ class GraphRenderer implements WorkspaceRenderer {
       surface: 'graph-surface',
       requiredCapability: 'reasoning',
       channels: {
-        node: new Set<Channel>(['color', 'opacity', 'size', 'label', 'stroke.dash', 'stroke.width', 'z']),
+        node: new Set<Channel>([
+          'color',
+          'opacity',
+          'size',
+          'label',
+          'stroke.dash',
+          'stroke.width',
+          'z',
+        ]),
         edge: new Set<Channel>(['color', 'edge-color', 'width', 'line-style', 'opacity']),
       },
     };

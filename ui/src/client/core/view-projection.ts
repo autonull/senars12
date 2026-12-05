@@ -1,4 +1,3 @@
-import { SHAPES } from './view-spec';
 import type {
   CodeDataset,
   ColumnSpec,
@@ -12,6 +11,7 @@ import type {
   TreeNode,
   ViewDataset,
 } from './view-spec';
+import { SHAPES } from './view-spec';
 
 /**
  * The one dataset rendered many ways. Projection is pure and total where it is

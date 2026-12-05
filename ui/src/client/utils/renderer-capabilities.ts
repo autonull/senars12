@@ -11,8 +11,8 @@
  */
 
 import { unique } from '@senars/util';
-import type { Channel, Delta } from '../modulation/types';
 import { workspaceRenderer, workspaceRendererIds } from '../core/workspace-renderer';
+import type { Channel, Delta } from '../modulation/types';
 
 export type RenderTarget = 'node' | 'edge';
 
@@ -25,14 +25,22 @@ export type RendererCapability = {
 /** Static fallback capabilities (used when registry is empty, e.g. in tests). */
 const STATIC_CAPABILITIES: Record<string, RendererCapability> = {
   'graph-2d': {
-    node: new Set<Channel>(['color', 'opacity', 'size', 'label', 'stroke.dash', 'stroke.width', 'z']),
+    node: new Set<Channel>([
+      'color',
+      'opacity',
+      'size',
+      'label',
+      'stroke.dash',
+      'stroke.width',
+      'z',
+    ]),
     edge: new Set<Channel>(['color', 'edge-color', 'width', 'line-style', 'opacity']),
   },
   'graph-3d': {
     node: new Set<Channel>(['color', 'opacity', 'size', 'label', 'z']),
     edge: new Set<Channel>(['color', 'edge-color', 'width', 'opacity']),
   },
-  'notebook': {
+  notebook: {
     node: new Set<Channel>(),
     edge: new Set<Channel>(),
   },

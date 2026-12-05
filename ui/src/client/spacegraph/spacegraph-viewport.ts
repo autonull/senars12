@@ -8,6 +8,7 @@ import { customElement, state } from 'lit/decorators.js';
 // the whole entry bundle (3D viewport never registers). Only `SpaceGraph` is
 // needed here.
 import { SpaceGraph } from 'spacegraphjs/SpaceGraph';
+
 let MinimapPlugin: any = null;
 let LODPlugin: any = null;
 async function loadMinimapPlugin() {
@@ -24,6 +25,7 @@ async function loadLODPlugin() {
   }
   return LODPlugin;
 }
+
 import { BaseComponent } from '../core/base-component';
 import { GraphRenderer } from '../core/graph-renderer';
 import {
@@ -50,9 +52,9 @@ import {
 } from '../core/trace-graph';
 import { layoutRegistry } from '../utils/layout-registry';
 import { theme } from '../utils/theme';
-import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
 import { throttle } from '../utils/throttle';
-import { persistViewport, createViewportSync } from '../utils/viewport-utils';
+import { createViewportSync, persistViewport } from '../utils/viewport-utils';
+import { applyDelta, checkUnsupportedChannels, clearNodeStyles } from './adapter-3d';
 
 const MAX_TRACE_OVERLAYS = 2;
 
@@ -109,11 +111,7 @@ export class SpaceGraphViewport extends BaseComponent {
     activeSpaceGraphViewport = this;
 
     // Initialize viewport sync utility
-    this.viewportSync = createViewportSync(
-      () => this.sg,
-      this.mounted,
-      true
-    );
+    this.viewportSync = createViewportSync(() => this.sg, this.mounted, true);
 
     const renderer = new GraphRenderer(this.watchWith.bind(this), {
       syncGraph: () => this.syncGraph(),

@@ -4,8 +4,26 @@
 
 import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { $config, BaseComponent, send, type UiConfig, loadConfig, saveConfig, UiConfigSchema } from '../core/index';
-import { ConfigProfile, BUILTIN_PROFILES, loadProfiles, saveProfiles, loadActiveProfile, saveActiveProfile, applyProfile, exportConfig, importConfig } from '../core/config-schema';
+import {
+  applyProfile,
+  BUILTIN_PROFILES,
+  type ConfigProfile,
+  exportConfig,
+  importConfig,
+  loadActiveProfile,
+  loadProfiles,
+  saveActiveProfile,
+  saveProfiles,
+} from '../core/config-schema';
+import {
+  $config,
+  BaseComponent,
+  loadConfig,
+  saveConfig,
+  send,
+  type UiConfig,
+  UiConfigSchema,
+} from '../core/index';
 
 const STORAGE_KEY = 'senars:profiles';
 const ACTIVE_KEY = 'senars:activeProfile';

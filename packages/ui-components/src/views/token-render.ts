@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 interface Token {
@@ -61,7 +61,7 @@ export class TokenRender extends LitElement {
     return html`
       <div class="token-render">
         ${this.tokens.map(
-          token => html`
+          (token) => html`
             <span
               class="token ${this.getProbabilityClass(token.probability)} ${this.showProbability && this.interactive ? 'tooltip' : ''}"
               data-prob=${this.formatProbability(token.probability)}

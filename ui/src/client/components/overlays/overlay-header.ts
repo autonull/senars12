@@ -5,7 +5,7 @@
  * Window controls: minimize, maximize (§overlay-windows).
  */
 
-import { css, html, PropertyValues } from 'lit';
+import { css, html, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
 import { getOverlayManager } from '../../core/overlay-manager';
@@ -258,8 +258,9 @@ export class OverlayHeader extends BaseComponent {
 
   protected override render() {
     return html`
-      ${this.draggable
-        ? html`
+      ${
+        this.draggable
+          ? html`
             <button
               class="drag-handle ${this.dragging ? 'dragging' : ''}"
               aria-label="Drag to reposition"
@@ -270,25 +271,31 @@ export class OverlayHeader extends BaseComponent {
               <s-icon name="more" size="14"></s-icon>
             </button>
           `
-        : ''}
+          : ''
+      }
       ${this.kind ? html`<span class="kind">${this.kind}</span>` : ''}
-      ${this.crumbs.length > 1
-        ? html`<nav class="crumbs" aria-label="Overlay path">
+      ${
+        this.crumbs.length > 1
+          ? html`<nav class="crumbs" aria-label="Overlay path">
             ${this.crumbs.map(
               (crumb, index) => html`
                 ${index > 0 ? html`<span class="sep" aria-hidden="true">›</span>` : ''}
-                ${index === this.crumbs.length - 1
-                  ? html`<span class="crumb current" aria-current="page">${crumb.title}</span>`
-                  : html`<button class="crumb" @click=${() => this.onCrumb(crumb.id)}>
+                ${
+                  index === this.crumbs.length - 1
+                    ? html`<span class="crumb current" aria-current="page">${crumb.title}</span>`
+                    : html`<button class="crumb" @click=${() => this.onCrumb(crumb.id)}>
                       ${crumb.title}
-                    </button>`}
+                    </button>`
+                }
               `
             )}
           </nav>`
-        : html`<span class="title">${this.title || this.overlayId}</span>`}
+          : html`<span class="title">${this.title || this.overlayId}</span>`
+      }
       <div class="actions">
-        ${this.minimizable
-          ? html`
+        ${
+          this.minimizable
+            ? html`
               <button
                 class="action-btn"
                 aria-label=${this.minimized ? 'Restore' : 'Minimize'}
@@ -299,9 +306,11 @@ export class OverlayHeader extends BaseComponent {
                 <s-icon name=${this.minimized ? 'maximize' : 'minimize'} size="14"></s-icon>
               </button>
             `
-          : ''}
-        ${this.maximizable
-          ? html`
+            : ''
+        }
+        ${
+          this.maximizable
+            ? html`
               <button
                 class="action-btn"
                 aria-label=${this.maximized ? 'Restore' : 'Maximize'}
@@ -312,9 +321,11 @@ export class OverlayHeader extends BaseComponent {
                 <s-icon name=${this.maximized ? 'minimize' : 'maximize'} size="14"></s-icon>
               </button>
             `
-          : ''}
-        ${this.pinnable
-          ? html`
+            : ''
+        }
+        ${
+          this.pinnable
+            ? html`
               <button
                 class="action-btn"
                 aria-label=${this.pinned ? 'Unpin' : 'Pin'}
@@ -324,9 +335,11 @@ export class OverlayHeader extends BaseComponent {
                 <s-icon name="pin" size="14"></s-icon>
               </button>
             `
-          : ''}
-        ${this.closeable
-          ? html`
+            : ''
+        }
+        ${
+          this.closeable
+            ? html`
               <button
                 class="action-btn close"
                 aria-label="Close"
@@ -335,8 +348,10 @@ export class OverlayHeader extends BaseComponent {
                 <s-icon name="closeX" size="14"></s-icon>
               </button>
             `
-          : ''}
-        ${this.resizable
+            : ''
+        }
+        ${
+          this.resizable
             ? html`
                 <div
                   class="resize-grip"
@@ -346,12 +361,16 @@ export class OverlayHeader extends BaseComponent {
                   aria-orientation="horizontal"
                 ></div>
               `
-            : ''}
+            : ''
+        }
       </div>
     `;
   }
 
-  private emit<T extends OverlayHeaderEventType>(type: T, detail: OverlayHeaderEventDetail<T>): void {
+  private emit<T extends OverlayHeaderEventType>(
+    type: T,
+    detail: OverlayHeaderEventDetail<T>
+  ): void {
     this.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
   }
 
@@ -369,7 +388,9 @@ export class OverlayHeader extends BaseComponent {
     if (!this.overlayId) return;
     const manager = getOverlayManager();
     const newMinimized = !this.minimized;
-    const success = newMinimized ? manager.minimize(this.overlayId) : manager.restore(this.overlayId);
+    const success = newMinimized
+      ? manager.minimize(this.overlayId)
+      : manager.restore(this.overlayId);
     if (success) {
       this.minimized = newMinimized;
       const host = this.getHostElement();
@@ -382,7 +403,9 @@ export class OverlayHeader extends BaseComponent {
     if (!this.overlayId) return;
     const manager = getOverlayManager();
     const newMaximized = !this.maximized;
-    const success = newMaximized ? manager.maximize(this.overlayId) : manager.unmaximize(this.overlayId);
+    const success = newMaximized
+      ? manager.maximize(this.overlayId)
+      : manager.unmaximize(this.overlayId);
     if (success) {
       this.maximized = newMaximized;
       const host = this.getHostElement();
@@ -411,7 +434,11 @@ export class OverlayHeader extends BaseComponent {
     const started = manager.beginDrag(this.overlayId, event.clientX, event.clientY);
     if (!started) return;
     this.dragging = true;
-    this.emit('header-drag-start', { id: this.overlayId, clientX: event.clientX, clientY: event.clientY });
+    this.emit('header-drag-start', {
+      id: this.overlayId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
     this.requestUpdate();
   };
 
@@ -423,15 +450,27 @@ export class OverlayHeader extends BaseComponent {
     const started = manager.beginResize(this.overlayId, event.clientX, event.clientY);
     if (!started) return;
     this.resizing = true;
-    this.emit('header-resize-start', { id: this.overlayId, clientX: event.clientX, clientY: event.clientY });
+    this.emit('header-resize-start', {
+      id: this.overlayId,
+      clientX: event.clientX,
+      clientY: event.clientY,
+    });
   };
 
   private onDocumentMouseMove = (event: MouseEvent): void => {
     if (this.dragging) {
-      this.emit('header-drag-move', { id: this.overlayId, clientX: event.clientX, clientY: event.clientY });
+      this.emit('header-drag-move', {
+        id: this.overlayId,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
     }
     if (this.resizing) {
-      this.emit('header-resize-move', { id: this.overlayId, clientX: event.clientX, clientY: event.clientY });
+      this.emit('header-resize-move', {
+        id: this.overlayId,
+        clientX: event.clientX,
+        clientY: event.clientY,
+      });
     }
   };
 

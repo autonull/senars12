@@ -11,113 +11,37 @@
  * from here so the seam is real from day one.
  */
 
-// ── Transport ────────────────────────────────────────────────────────────────
-export { connect, disconnect, send, reconnect } from './transport';
+export type { Lens } from '@senars/core';
+// ── Components + commands ────────────────────────────────────────────────────
+export { BaseComponent } from '../core/base-component';
+export type { BlockEntry as BlockDescriptor } from '../core/block-descriptors';
+// ── Block vocabulary: kinds, labels, payloads ────────────────────────────────
+export { blockDescriptor, kindsWhere } from '../core/block-descriptors';
+export { blockLabel } from '../core/block-labels';
+export type { BlockPayloads, ChartData, CodeData, TableData } from '../core/block-payload';
+export { payloadOf } from '../core/block-payload';
+export type { Capability } from '../core/capabilities';
+// ── Capabilities: honest gating ──────────────────────────────────────────────
+export { $capabilities, capabilityGate, setCapability } from '../core/capabilities';
+export { matchCommands } from '../core/command-match';
+export type { Command } from '../core/commands';
+export { activeCommands, registerCommand } from '../core/commands';
+export type { ViewportMode } from '../core/store';
+// ── UI state (lens, layer, viewport, filter) ──────────────────────────────────
+// ── Store mutations (graph patches) ──────────────────────────────────────────
+export {
+  $activeLens,
+  $graphFilter,
+  $graphFit,
+  $graphLayer,
+  $graphShape,
+  $viewportMode,
+  updateEdgeData,
+  updateNodeData,
+  VIEWPORT_MODES,
+} from '../core/store';
 export { addAgentMessage, addUserMessage, applyServerMessage } from '../core/store-bindings';
 export { mountWorkspaceProjection } from '../core/workspace-bindings';
-
-// ── State (the shared atoms) ─────────────────────────────────────────────────
-export { atom, setWsClient } from './state';
-export type { Readable, Writable, GraphNodeData } from './state';
-export {
-  $chatMessages,
-  $cognitiveEvents,
-  $cognitiveMetrics,
-  $config,
-  $configChanges,
-  $connectionState,
-  $controlMode,
-  $graphEdges,
-  $graphMeta,
-  $graphNodes,
-  $lastSeqId,
-  $reasoningRunning,
-  $runTerminations,
-  $streamingDelta,
-  $telemetry,
-  $workspaceGraph,
-  clearCognitiveEvents,
-  clearConfigChanges,
-  pushCognitiveEvents,
-  pushConfigChange,
-  pushServerError,
-  revealBlock,
-  setWorkspaceFocus,
-  setWorkspaceSelection,
-  $collapsedBlocks,
-  $neighborhoodDepth,
-  $capabilityFilter,
-  toggleCollapsed,
-  setCollapsed,
-  setNeighborhoodDepth,
-  $activeRenderer,
-  setActiveRenderer,
-  $webllmAvailable,
-  $webllmActive,
-  $webllmModel,
-  // UI.17 focus model
-  $focusStack,
-  $focus,
-  $aspect,
-  setAspect,
-  $depth,
-  setDepth,
-  $time,
-  setTime,
-  type FocusRef,
-  type FocusStack,
-} from './state';
-
-// ── UI state (lens, layer, viewport, filter) ──────────────────────────────────
-export { $activeLens, $graphLayer, $graphFit, $graphShape, $viewportMode, $graphFilter } from '../core/store';
-export type { Lens } from '@senars/core';
-export type { ViewportMode } from '../core/store';
-export { VIEWPORT_MODES } from '../core/store';
-
-// ── Domain: the workspace graph and its projections ──────────────────────────
-export {
-  applyWorkspaceOp,
-  applyWorkspaceOps,
-  emptyWorkspaceGraph,
-  linksTouching,
-} from './domain';
-export type {
-  Artifact,
-  BlockKind,
-  BlockStatus,
-  CreatedBy,
-  Ref,
-  SemanticBlock,
-  SemanticLink,
-  SemanticLinkKind,
-  SemanticRole,
-  Uncertainty,
-  WorkspaceGraph,
-  WorkspaceOp,
-} from './domain';
-export { diffWorkspaceGraph } from './domain';
-export {
-  blockRefFor,
-  derivationsFor,
-  linkRefFor,
-  projectChat,
-  projectCognitiveEvents,
-  projectDerivationRecords,
-  projectReasoning,
-  projectWorkspace,
-  projectWorkspaceGraph,
-  resolveBlockRef,
-} from './domain';
-export type {
-  WorkspaceEdgeData,
-  WorkspaceNodeData,
-  WorkspaceProjection,
-} from './domain';
-
-// ── Backends: the reasoning engines behind one control surface ───────────────
-export { narsBackend, NAL_VOCABULARY } from './backends';
-export { mettaBackend, METTA_VOCABULARY } from './backends';
-export { awaitControl, settleControl } from './backends';
 export type {
   BackendCaps,
   BackendEdge,
@@ -129,43 +53,123 @@ export type {
   ReasoningControl,
   SubmitInput,
 } from './backends';
-
+// ── Backends: the reasoning engines behind one control surface ───────────────
+export {
+  awaitControl,
+  METTA_VOCABULARY,
+  mettaBackend,
+  NAL_VOCABULARY,
+  narsBackend,
+  settleControl,
+} from './backends';
+export type {
+  Artifact,
+  BlockKind,
+  BlockStatus,
+  CreatedBy,
+  Ref,
+  SemanticBlock,
+  SemanticLink,
+  SemanticLinkKind,
+  SemanticRole,
+  Uncertainty,
+  WorkspaceEdgeData,
+  WorkspaceGraph,
+  WorkspaceNodeData,
+  WorkspaceOp,
+  WorkspaceProjection,
+} from './domain';
+// ── Domain: the workspace graph and its projections ──────────────────────────
+export {
+  applyWorkspaceOp,
+  applyWorkspaceOps,
+  blockRefFor,
+  derivationsFor,
+  diffWorkspaceGraph,
+  emptyWorkspaceGraph,
+  linkRefFor,
+  linksTouching,
+  projectChat,
+  projectCognitiveEvents,
+  projectDerivationRecords,
+  projectReasoning,
+  projectWorkspace,
+  projectWorkspaceGraph,
+  resolveBlockRef,
+} from './domain';
 // ── Events ───────────────────────────────────────────────────────────────────
 export { eventBus } from './events';
-
-// ── View system: one dataset, many shapes, one host ──────────────────────────
-export { ViewHost } from './view';
-export { viewSource } from './view';
-export { viewAdapterFor, viewAdapters } from './view';
-export { artifactViewSpec, tableFromColumns } from './view';
+export type { GraphNodeData, Readable, Writable } from './state';
+// ── State (the shared atoms) ─────────────────────────────────────────────────
+export {
+  $activeRenderer,
+  $aspect,
+  $capabilityFilter,
+  $chatMessages,
+  $cognitiveEvents,
+  $cognitiveMetrics,
+  $collapsedBlocks,
+  $config,
+  $configChanges,
+  $connectionState,
+  $controlMode,
+  $depth,
+  $focus,
+  // UI.17 focus model
+  $focusStack,
+  $graphEdges,
+  $graphMeta,
+  $graphNodes,
+  $lastSeqId,
+  $neighborhoodDepth,
+  $reasoningRunning,
+  $runTerminations,
+  $streamingDelta,
+  $telemetry,
+  $time,
+  $webllmActive,
+  $webllmAvailable,
+  $webllmModel,
+  $workspaceGraph,
+  atom,
+  clearCognitiveEvents,
+  clearConfigChanges,
+  type FocusRef,
+  type FocusStack,
+  pushCognitiveEvents,
+  pushConfigChange,
+  pushServerError,
+  revealBlock,
+  setActiveRenderer,
+  setAspect,
+  setCollapsed,
+  setDepth,
+  setNeighborhoodDepth,
+  setTime,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+  setWsClient,
+  toggleCollapsed,
+} from './state';
+// ── Transport ────────────────────────────────────────────────────────────────
+export { connect, disconnect, reconnect, send } from './transport';
 export type {
   Shape as ViewShape,
   TableDataset,
   TextDataset,
-  TreeNode,
   TreeDataset,
+  TreeNode,
   ViewDataset,
   ViewSelection,
   ViewSource,
   ViewSpec,
 } from './view';
-
-// ── Block vocabulary: kinds, labels, payloads ────────────────────────────────
-export { blockDescriptor, kindsWhere } from '../core/block-descriptors';
-export { blockLabel } from '../core/block-labels';
-export { payloadOf } from '../core/block-payload';
-export type { BlockEntry as BlockDescriptor } from '../core/block-descriptors';
-export type { BlockPayloads, TableData, CodeData, ChartData } from '../core/block-payload';
-
-// ── Capabilities: honest gating ──────────────────────────────────────────────
-export { $capabilities, capabilityGate, setCapability } from '../core/capabilities';
-export type { Capability } from '../core/capabilities';
-
-// ── Store mutations (graph patches) ──────────────────────────────────────────
-export { updateEdgeData, updateNodeData } from '../core/store';
-
-// ── Components + commands ────────────────────────────────────────────────────
-export { BaseComponent } from '../core/base-component';
-export { activeCommands, registerCommand } from '../core/commands';
-export type { Command } from '../core/commands';
-export { matchCommands } from '../core/command-match';
+// ── View system: one dataset, many shapes, one host ──────────────────────────
+export {
+  artifactViewSpec,
+  tableFromColumns,
+  ViewHost,
+  viewAdapterFor,
+  viewAdapters,
+  viewSource,
+} from './view';

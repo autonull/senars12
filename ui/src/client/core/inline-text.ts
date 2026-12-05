@@ -17,7 +17,7 @@ export type InlineToken =
 
 // The link alternative precedes the citation one so `[label](href)` stays a link.
 const INLINE_PATTERN =
-  /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\[([^\[\]\s]+)\]|\*\*([^*]+)\*\*|\*([^*\n]+)\*|_([^_\n]+)_/g;
+  /`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)|\[([^[\]\s]+)\]|\*\*([^*]+)\*\*|\*([^*\n]+)\*|_([^_\n]+)_/g;
 
 export function tokenizeInline(text: string): InlineToken[] {
   const tokens: InlineToken[] = [];

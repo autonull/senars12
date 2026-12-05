@@ -3,14 +3,14 @@
  * Legacy nodes surface bridged to overlay + embedded view.
  */
 
+import type { GraphNodeData } from '@senars/core';
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
 import { $graphNodes, $workspaceGraph, BaseComponent, send } from '../../core/index';
-import type { GraphNodeData } from '@senars/core';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { viewSource } from '../../core/view-sources';
 import type { Shape, ViewSpec } from '../../core/view-spec';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 
 @customElement('s-nodes')
 export class NodesView extends SurfaceComponent {
@@ -140,10 +140,11 @@ export class NodesView extends SurfaceComponent {
 
     if (this.search) {
       const q = this.search.toLowerCase();
-      filtered = filtered.filter((n) =>
-        n.label?.toLowerCase().includes(q) ||
-        n.term?.toLowerCase().includes(q) ||
-        n.id?.toLowerCase().includes(q)
+      filtered = filtered.filter(
+        (n) =>
+          n.label?.toLowerCase().includes(q) ||
+          n.term?.toLowerCase().includes(q) ||
+          n.id?.toLowerCase().includes(q)
       );
     }
 
@@ -277,7 +278,12 @@ export class NodesView extends SurfaceComponent {
   }
 }
 
-const NODES_SURFACE = { id: 'nodes', title: 'Concepts', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const NODES_SURFACE = {
+  id: 'nodes',
+  title: 'Concepts',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

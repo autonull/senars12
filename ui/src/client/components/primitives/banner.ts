@@ -68,8 +68,9 @@ export class SBanner extends LitElement {
       <div class="banner ${classMap({ [this.variant]: true })}">
         <span class="icon"><slot name="icon"></slot></span>
         <span class="message"><slot></slot></span>
-        ${this.dismissible
-          ? html`
+        ${
+          this.dismissible
+            ? html`
               <button
                 class="dismiss"
                 @click=${this.handleDismiss}
@@ -78,7 +79,8 @@ export class SBanner extends LitElement {
                 &times;
               </button>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }

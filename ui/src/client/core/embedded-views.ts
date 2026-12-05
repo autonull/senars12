@@ -12,17 +12,30 @@
  * menu toggles; the Notebook renders; the substrate stays the authority.
  */
 
-import { linkMeta, type LinkCategory, type LinkEntry } from '../utils/link-catalog';
 import type { BuiltinLens } from '../../shared/lens-schema';
+import { defineCatalog } from '../framework/catalog';
+import { type LinkCategory, type LinkEntry, linkMeta } from '../utils/link-catalog';
 import { tableFromColumns } from './artifacts';
 import { blockLabel } from './block-labels';
 import { neighborhood } from './neighborhood';
-import { atom, $neighborhoodDepth, $workspaceGraph } from './store';
+import { $neighborhoodDepth, $workspaceGraph, atom } from './store';
 import { datasetIsEmpty } from './view-projection';
 import { viewSource } from './view-sources';
-import type { Shape, TableDataset, TreeDataset, TreeNode, ViewDataset, ViewSpec, ViewStates } from './view-spec';
-import { linksTouching, type Ref, type SemanticBlock, type WorkspaceGraph } from './workspace-graph';
-import { defineCatalog } from '../framework/catalog';
+import type {
+  Shape,
+  TableDataset,
+  TreeDataset,
+  TreeNode,
+  ViewDataset,
+  ViewSpec,
+  ViewStates,
+} from './view-spec';
+import {
+  linksTouching,
+  type Ref,
+  type SemanticBlock,
+  type WorkspaceGraph,
+} from './workspace-graph';
 
 /** The derived views a block can embed. */
 export type EmbeddedViewId = 'derivation' | 'contradiction' | 'topic';
@@ -68,18 +81,22 @@ export const EMBEDDED_VIEWS = defineCatalog({
 
 export const EMBEDDED_VIEW_IDS = EMBEDDED_VIEWS.ids;
 
-export type EmbeddedViewEntry = typeof EMBEDDED_VIEWS.definition[EmbeddedViewId];
+export type EmbeddedViewEntry = (typeof EMBEDDED_VIEWS.definition)[EmbeddedViewId];
 
 export const embeddedViewMeta = (id: EmbeddedViewId): EmbeddedViewEntry => EMBEDDED_VIEWS.get(id)!;
 
 /** Whether a link carries a view's relationship — through its lens, or its category. */
 const carries = (id: EmbeddedViewId, kind: Parameters<typeof linkMeta>[0]): boolean => {
   const meta = EMBEDDED_VIEWS.get(id)!;
-  const m = meta as EmbeddedViewEntry & { lens?: BuiltinLens; categories?: readonly LinkCategory[] };
-  const link = linkMeta(kind) as LinkEntry & { lenses: readonly BuiltinLens[]; category: LinkCategory };
-  return m.lens
-    ? link.lenses.includes(m.lens)
-    : (m.categories ?? []).includes(link.category);
+  const m = meta as EmbeddedViewEntry & {
+    lens?: BuiltinLens;
+    categories?: readonly LinkCategory[];
+  };
+  const link = linkMeta(kind) as LinkEntry & {
+    lenses: readonly BuiltinLens[];
+    category: LinkCategory;
+  };
+  return m.lens ? link.lenses.includes(m.lens) : (m.categories ?? []).includes(link.category);
 };
 
 const labelOf = (graph: WorkspaceGraph, ref: Ref): string => {
@@ -128,18 +145,12 @@ export function derivationTree(graph: WorkspaceGraph, ref: Ref): TreeDataset {
   return {
     kind: 'tree',
     roots:
-      branches.length > 0
-        ? [{ id: block.id, label: blockLabel(block), children: branches }]
-        : [],
+      branches.length > 0 ? [{ id: block.id, label: blockLabel(block), children: branches }] : [],
   };
 }
 
 /** The blocks in tension with `ref`, and how the engine weighs each. */
-export function contradictionTable(
-  graph: WorkspaceGraph,
-  ref: Ref,
-  depth: number
-): TableDataset {
+export function contradictionTable(graph: WorkspaceGraph, ref: Ref, depth: number): TableDataset {
   const rows = (neighborhood(graph, ref, depth)?.neighbors ?? [])
     .filter((neighbor) => carries('contradiction', neighbor.link.kind))
     .map((neighbor) => [

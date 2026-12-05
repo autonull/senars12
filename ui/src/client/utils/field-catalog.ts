@@ -20,8 +20,8 @@ import type {
   TelemetryMetrics,
   TruthValue,
 } from '@senars/core';
-import type { theme } from './theme';
 import { defineCatalog } from '../framework/catalog';
+import type { theme } from './theme';
 
 /** The numeric/serialisable shapes a field can take, for input + axis selection. */
 export type FieldKind = 'number' | 'integer' | 'unit' | 'boolean' | 'string' | 'enum';
@@ -211,13 +211,25 @@ export const FIELD_CATALOG = defineCatalog({
     precision: 2,
     description: 'How relevant the term is to active goals',
   },
-} as const satisfies Record<FieldId, { label: string; kind: FieldKind; short?: string; unit?: string; range?: readonly [number, number]; precision?: number; description?: string; color?: ThemeColor }>);
+} as const satisfies Record<
+  FieldId,
+  {
+    label: string;
+    kind: FieldKind;
+    short?: string;
+    unit?: string;
+    range?: readonly [number, number];
+    precision?: number;
+    description?: string;
+    color?: ThemeColor;
+  }
+>);
 
 export const FIELD_IDS = FIELD_CATALOG.ids;
 
-export type FieldEntry = typeof FIELD_CATALOG.definition[FieldId];
+export type FieldEntry = (typeof FIELD_CATALOG.definition)[FieldId];
 
-export function fieldMeta<K extends FieldId>(id: K): typeof FIELD_CATALOG.definition[K] {
+export function fieldMeta<K extends FieldId>(id: K): (typeof FIELD_CATALOG.definition)[K] {
   return FIELD_CATALOG.get(id)!;
 }
 

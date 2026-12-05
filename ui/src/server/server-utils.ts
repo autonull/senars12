@@ -1,16 +1,16 @@
 /**
  * Shared server utilities used by both the handler registry and the main server.
  */
-import type { IncomingFromServer, CognitiveEvent, GraphNodeData } from '@senars/core';
-import { mintCognitiveEvent, type DerivationRecord } from '@senars/core/schemas';
+import type { CognitiveEvent, GraphNodeData, IncomingFromServer } from '@senars/core';
+import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
+import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { termParser } from '@senars/nar';
 import { makeId, splitLines } from '@senars/util';
 import { WebSocket } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';
-import { spendTerminations, type SpendSummary, mergeSpendSummaries } from './spend-terminations';
-import { LM_PROVIDER_NAMES } from '@senars/lm';
+import { mergeSpendSummaries, type SpendSummary, spendTerminations } from './spend-terminations';
 
-export { applyConfigField, LM_PROVIDER_NAMES, spendTerminations, mergeSpendSummaries };
+export { applyConfigField, LM_PROVIDER_NAMES, mergeSpendSummaries, spendTerminations };
 
 export type Truth = { frequency: number; confidence: number };
 export type RevisionEntry = {
@@ -109,7 +109,10 @@ export function sendStateSnapshot(
       seqId: projection.seq,
       data: {
         graph: projection.graphSnapshot(),
-        workingMemory: nar()?.getBeliefs?.().map((b) => b.term.toString()) ?? [],
+        workingMemory:
+          nar()
+            ?.getBeliefs?.()
+            .map((b) => b.term.toString()) ?? [],
         config: buildConfigSchema(currentNarConfig),
       },
     })
@@ -141,11 +144,7 @@ export function sendCycleState(ws: WebSocket, nar: () => NarLike | undefined): v
   );
 }
 
-export function sendNodeHistory(
-  ws: WebSocket,
-  term: string,
-  nar: () => NarLike | undefined
-): void {
+export function sendNodeHistory(ws: WebSocket, term: string, nar: () => NarLike | undefined): void {
   let history: RevisionEntry[] = [];
   try {
     history = nar()?.getRevisionHistory?.(termParser.parse(term)) ?? [];
@@ -287,7 +286,13 @@ export function runCycles(
   seqId: number | undefined,
   nar: () => NarLike | undefined,
   activeRun: { current: AbortController | undefined },
-  respondReasoningFn: (ws: WebSocket, ok: boolean, message?: string, seqId?: number, extra?: { termination?: Array<{ scope: string; reason: string }> }) => void,
+  respondReasoningFn: (
+    ws: WebSocket,
+    ok: boolean,
+    message?: string,
+    seqId?: number,
+    extra?: { termination?: Array<{ scope: string; reason: string }> }
+  ) => void,
   spendTerminationsFn: (summary: SpendSummary) => Array<{ scope: string; reason: string }>,
   mergeSpendSummariesFn: (a: SpendSummary, b: SpendSummary) => SpendSummary
 ): void {

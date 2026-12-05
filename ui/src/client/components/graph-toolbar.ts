@@ -21,6 +21,7 @@ import { layoutRegistry } from '../utils/layout-registry';
 import { LENS_CATALOG, PRIMARY_LENSES } from '../utils/lens-catalog';
 import { renderField } from '../utils/render-field';
 import './contradiction-badge';
+
 // lens-controller moved to L2/Display popover; no longer in default toolbar
 
 /** Capability display labels (short names for UI badges). */
@@ -226,7 +227,12 @@ export class GraphToolbar extends BaseComponent {
       <div class="divider"></div>
 
       ${renderField(
-        { type: 'search', className: 'search-input', placeholder: 'Search nodes…', ariaLabel: 'Search nodes' },
+        {
+          type: 'search',
+          className: 'search-input',
+          placeholder: 'Search nodes…',
+          ariaLabel: 'Search nodes',
+        },
         this.searchQuery,
         (v) => this.handleSearch(String(v))
       )}
@@ -255,14 +261,14 @@ export class GraphToolbar extends BaseComponent {
       <select class="layout-select" @change=${this.selectLayout} title="Graph layout" aria-label="Graph layout"
         .value=${this.activeLayoutName}>
         <optgroup label="Concept">
-          ${layoutRegistry.layoutsFor('concept').map(
-            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
-          )}
+          ${layoutRegistry
+            .layoutsFor('concept')
+            .map((layout) => html`<option value=${layout.id}>${layout.label}</option>`)}
         </optgroup>
         <optgroup label="Conversation">
-          ${layoutRegistry.layoutsFor('conversation').map(
-            (layout) => html`<option value=${layout.id}>${layout.label}</option>`
-          )}
+          ${layoutRegistry
+            .layoutsFor('conversation')
+            .map((layout) => html`<option value=${layout.id}>${layout.label}</option>`)}
         </optgroup>
       </select>
 
@@ -346,7 +352,7 @@ export class GraphToolbar extends BaseComponent {
     eventBus.emit('graph:minimap-toggle');
   }
 
-private togglePanel(id: string) {
+  private togglePanel(id: string) {
     const panels = new Map($panels.get());
     const panel = panels.get(id);
     if (panel) {

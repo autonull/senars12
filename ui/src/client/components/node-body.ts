@@ -13,11 +13,11 @@
 import { css, html, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
-import { $workspaceGraph } from '../core/store';
-import { blockBodyStyles, renderBlockBody } from '../utils/render-block';
 import { collectSources } from '../core/citations';
+import { $workspaceGraph } from '../core/store';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../framework/index';
+import { blockBodyStyles, renderBlockBody } from '../utils/render-block';
 
 type NodeTier = 'card' | 'full';
 
@@ -130,9 +130,12 @@ export class SNodeBody extends BaseComponent {
     const block = graph.blocks.get(this.ref);
     if (!block) return nothing;
     // Effective tier: explicit prop tier wins, otherwise attention tier drives it
-    const effectiveTier = this.tier === 'full' && this.attentionTier !== 'full'
-      ? (this.attentionTier === 'card' ? 'card' : 'card')
-      : this.tier;
+    const effectiveTier =
+      this.tier === 'full' && this.attentionTier !== 'full'
+        ? this.attentionTier === 'card'
+          ? 'card'
+          : 'card'
+        : this.tier;
     // Reflect attention tier for CSS
     this.setAttribute('attention-tier', this.attentionTier);
     const sources = collectSources(graph);

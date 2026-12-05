@@ -8,10 +8,10 @@
 
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { eventBus } from '../../core/events';
 import { Capability } from '../../core/capabilities';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
+import { eventBus } from '../../core/events';
 import { overlayManager } from '../../core/overlay-manager';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import '../timeline-scrubber';
 import '../overlays/overlay-header';
 
@@ -87,7 +87,12 @@ export class TimelineView extends SurfaceComponent {
   private readonly close = () => eventBus.emit('overlay:close', { id: 'timeline' });
 }
 
-const TIMELINE_SURFACE = { id: 'timeline', title: 'Timeline', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const TIMELINE_SURFACE = {
+  id: 'timeline',
+  title: 'Timeline',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { estimateTokens } from '../../shared/index';
 import { BaseComponent } from '../core/base-component';
+import { dispatchCommand } from '../core/commands';
 import {
   $capabilities,
   $connectionState,
@@ -17,18 +18,17 @@ import {
   addAgentMessage,
   addUserMessage,
   availableComposerModes,
-  capabilityGate,
   COMPOSER_MODE_CATALOG,
-  DEFAULT_COMPOSER_MODE,
-  eventBus,
-  providerLabel,
-  type InputSegment,
   type ComposerMode,
+  capabilityGate,
+  DEFAULT_COMPOSER_MODE,
   decomposeForMode,
+  eventBus,
+  type InputSegment,
   narsBackend,
+  providerLabel,
   send,
 } from '../core/index';
-import { dispatchCommand } from '../core/commands';
 import { refreshLmStatus, switchLmProvider } from '../core/lm-transport';
 import './contradiction-badge';
 import './primitives/icon';
@@ -380,7 +380,9 @@ export class BottomBar extends BaseComponent {
       <div class="bar">
         <div class="composer-row">
           <div class="input-wrapper">
-            ${this.showSuggestions ? html`
+            ${
+              this.showSuggestions
+                ? html`
               <div class="suggestions">
                 ${this.suggestions.map(
                   (s, i) => html`
@@ -392,8 +394,12 @@ export class BottomBar extends BaseComponent {
                   </div>`
                 )}
               </div>
-            ` : ''}
-            ${contexts.length ? html`<div class="contexts">
+            `
+                : ''
+            }
+            ${
+              contexts.length
+                ? html`<div class="contexts">
                 <span class="context-label">↳ Context</span>
                 ${contexts.map(
                   ({ id, block }) => html`<span class="context">
@@ -405,7 +411,9 @@ export class BottomBar extends BaseComponent {
                     >×</button>
                   </span>`
                 )}
-              </div>` : ''}
+              </div>`
+                : ''
+            }
             <textarea
               class="chat-input"
               placeholder=${COMPOSER_MODE_CATALOG[this.mode]?.hint}
@@ -414,20 +422,24 @@ export class BottomBar extends BaseComponent {
               @focus=${() => (this.composing = true)}
               @blur=${() => {
                 this.composing = false;
-                setTimeout(() => { this.showSuggestions = false; }, 200);
+                setTimeout(() => {
+                  this.showSuggestions = false;
+                }, 200);
               }}
               @input=${this.onInput}
             ></textarea>
-            ${this.decomposition.length > 1 ||
-            (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
-              ? html`<div class="decomposition" aria-label="Extracted input structure">
+            ${
+              this.decomposition.length > 1 ||
+              (this.decomposition[0] !== undefined && this.decomposition[0].kind !== 'claim')
+                ? html`<div class="decomposition" aria-label="Extracted input structure">
                   ${this.decomposition.map(
                     (segment) => html`<span class="segment" data-kind=${segment.kind}>
                       <span class="segment-kind">${segment.kind}</span>${segment.text}
                     </span>`
                   )}
                 </div>`
-              : ''}
+                : ''
+            }
             <div class="composer-footer">
               <div class="modes" role="group" aria-label="Composer mode">
                 ${availableComposerModes($capabilities.get()).map(
@@ -480,10 +492,12 @@ export class BottomBar extends BaseComponent {
                 title=${controlMode ? 'Control mode: ON (click to disable)' : 'Control mode: OFF (click to enable)'}>
                 <s-icon name="controlMode" size="12"></s-icon>
               </button>
-              ${controlMode
-                ? html`
-                    ${narsBackend.caps.canRun
-                      ? html`<button
+              ${
+                controlMode
+                  ? html`
+                    ${
+                      narsBackend.caps.canRun
+                        ? html`<button
                           class="run-btn"
                           ?disabled=${reasoningRunning}
                           @click=${() => dispatchCommand('reasoning.run')}
@@ -492,9 +506,11 @@ export class BottomBar extends BaseComponent {
                           <s-icon name="play" size="12"></s-icon>
                           <span style="margin-left:4px">Run</span>
                         </button>`
-                      : ''}
-                    ${narsBackend.caps.canStep
-                      ? html`<button
+                        : ''
+                    }
+                    ${
+                      narsBackend.caps.canStep
+                        ? html`<button
                           class="step-btn"
                           @click=${() => dispatchCommand('reasoning.step')}
                           title="Step one reasoning cycle"
@@ -502,9 +518,11 @@ export class BottomBar extends BaseComponent {
                           <s-icon name="stepForward" size="12"></s-icon>
                           <span style="margin-left:4px">Step</span>
                         </button>`
-                      : ''}
-                    ${reasoningRunning
-                      ? html`<button
+                        : ''
+                    }
+                    ${
+                      reasoningRunning
+                        ? html`<button
                           class="abort-btn"
                           @click=${() => dispatchCommand('reasoning.abort')}
                           title="Abort reasoning run"
@@ -512,20 +530,22 @@ export class BottomBar extends BaseComponent {
                           <s-icon name="abort" size="12"></s-icon>
                           <span style="margin-left:4px">Abort</span>
                         </button>`
-                      : ''}
-                    ${terminations.length
-                      ? html`<span
+                        : ''
+                    }
+                    ${
+                      terminations.length
+                        ? html`<span
                           class="run-termination"
-                          title=${terminations
-                            .map((t) => `${t.scope}: ${t.reason}`)
-                            .join(' · ')}
+                          title=${terminations.map((t) => `${t.scope}: ${t.reason}`).join(' · ')}
                         >
                           <s-icon name="warning" size="10"></s-icon>
                           ${terminations[0]?.scope}
                         </span>`
-                      : ''}
+                        : ''
+                    }
                   `
-                : ''}
+                  : ''
+              }
             </div>
             <contradiction-badge class="contradiction-badge-host"></contradiction-badge>
             <s-icon name="lens" size="14"></s-icon>
@@ -555,7 +575,9 @@ export class BottomBar extends BaseComponent {
   }
 
   private getSuggestions(text: string): Suggestion[] {
-    const cursor = (this.shadowRoot?.querySelector('textarea') as HTMLTextAreaElement)?.selectionStart ?? text.length;
+    const cursor =
+      (this.shadowRoot?.querySelector('textarea') as HTMLTextAreaElement)?.selectionStart ??
+      text.length;
     const before = text.slice(0, cursor);
 
     const slashMatch = before.match(/(^|\s)(\/\w*)$/);
@@ -563,7 +585,9 @@ export class BottomBar extends BaseComponent {
     if (slashPrefix) {
       const query = slashPrefix.toLowerCase();
       return SLASH_COMMANDS.filter((c) => c.id.startsWith(query)).map((c) => ({
-        id: c.id, label: c.label, type: 'slash' as const,
+        id: c.id,
+        label: c.label,
+        type: 'slash' as const,
       }));
     }
 
@@ -573,7 +597,10 @@ export class BottomBar extends BaseComponent {
       const query = atPrefix.slice(1).toLowerCase();
       const nodes = $graphNodes.get();
       return [...nodes.entries()]
-        .filter(([_, n]) => n && (n.label?.toLowerCase().includes(query) || n.term?.toLowerCase().includes(query)))
+        .filter(
+          ([_, n]) =>
+            n && (n.label?.toLowerCase().includes(query) || n.term?.toLowerCase().includes(query))
+        )
         .slice(0, 10)
         .map(([id, n]) => ({ id, label: n.term ?? n.label ?? id, type: 'mention' as const }));
     }
@@ -585,11 +612,19 @@ export class BottomBar extends BaseComponent {
     const ta = this.shadowRoot?.querySelector('textarea') as HTMLTextAreaElement;
     const cursor = ta?.selectionStart ?? this.textareaValue.length;
     const before = this.textareaValue.slice(0, cursor);
-    const prefix = sug.type === 'slash' ? before.replace(/\/\w*$/, sug.id) : before.replace(/@\w*$/, `@${sug.label} `);
+    const prefix =
+      sug.type === 'slash'
+        ? before.replace(/\/\w*$/, sug.id)
+        : before.replace(/@\w*$/, `@${sug.label} `);
     this.textareaValue = prefix + this.textareaValue.slice(cursor);
     this.showSuggestions = false;
     this.suggestions = [];
-    requestAnimationFrame(() => { if (ta) { ta.focus(); this.autoResize(ta); } });
+    requestAnimationFrame(() => {
+      if (ta) {
+        ta.focus();
+        this.autoResize(ta);
+      }
+    });
   }
 
   private setMode(mode: ComposerMode) {
@@ -604,7 +639,8 @@ export class BottomBar extends BaseComponent {
     if (inputHistory.length > MAX_HISTORY) inputHistory.shift();
     historyIndex = inputHistory.length;
 
-    const isStructured = this.mode === 'believe' || this.mode === 'goal' || this.mode === 'question';
+    const isStructured =
+      this.mode === 'believe' || this.mode === 'goal' || this.mode === 'question';
     const control = capabilityGate('reasoning') ? narsBackend.control : undefined;
 
     if (isStructured && control) {
@@ -618,9 +654,10 @@ export class BottomBar extends BaseComponent {
         // A question is an ask: surface the engine's answer, when it has one.
         if (result.answer?.answer) {
           const { frequency, confidence } = result.answer;
-          const truth = frequency !== undefined && confidence !== undefined
-            ? ` (f=${frequency.toFixed(2)}, c=${confidence.toFixed(2)})`
-            : '';
+          const truth =
+            frequency !== undefined && confidence !== undefined
+              ? ` (f=${frequency.toFixed(2)}, c=${confidence.toFixed(2)})`
+              : '';
           addAgentMessage(`${result.answer.answer}${truth}`, this.mode);
         }
       }
@@ -655,11 +692,18 @@ export class BottomBar extends BaseComponent {
     const ta = e.target as HTMLTextAreaElement;
 
     if (e.key === 'Enter' && !e.shiftKey && !this.showSuggestions) {
-      e.preventDefault(); this.sendMessage(); return;
+      e.preventDefault();
+      this.sendMessage();
+      return;
     }
     if (e.key === 'Escape') {
-      if (this.showSuggestions) { this.showSuggestions = false; this.suggestions = []; return; }
-      ta.blur(); return;
+      if (this.showSuggestions) {
+        this.showSuggestions = false;
+        this.suggestions = [];
+        return;
+      }
+      ta.blur();
+      return;
     }
     if (this.showSuggestions) {
       if (e.key === 'ArrowDown') {
@@ -684,5 +728,7 @@ export class BottomBar extends BaseComponent {
 }
 
 declare global {
-  interface HTMLElementTagNameMap { 'bottom-bar': BottomBar; }
+  interface HTMLElementTagNameMap {
+    'bottom-bar': BottomBar;
+  }
 }

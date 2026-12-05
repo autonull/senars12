@@ -43,7 +43,11 @@ type Equal<T> = (a: T, b: T) => boolean;
 /**
  * Create a derived atom from a single source. `fn` receives the source value.
  */
-export function derived<S, T>(source: Readable<S>, fn: (value: S) => T, equal?: Equal<T>): Readable<T>;
+export function derived<S, T>(
+  source: Readable<S>,
+  fn: (value: S) => T,
+  equal?: Equal<T>
+): Readable<T>;
 /**
  * Create a derived atom from multiple sources. `fn` receives the source values.
  */

@@ -8,8 +8,8 @@
  * so the type system catches drift (missing entry = type error).
  */
 
-import { defineCatalog, type Catalog, type CatalogDefinition } from './catalog';
 import type { WorkspaceFragment } from '../core/workspace-projection';
+import { type Catalog, type CatalogDefinition, defineCatalog } from './catalog';
 
 /** Input state available to all projectors. */
 export interface ProjectorContext {
@@ -39,7 +39,9 @@ export type ProjectorCatalogDefinition = CatalogDefinition<ProjectorEntry>;
 export type ProjectorCatalog = Catalog<ProjectorCatalogDefinition>;
 
 /** Create a projector catalog from a definition. */
-export function defineProjectorCatalog<const Def extends Record<string, ProjectorEntry>>(def: Def): Catalog<CatalogDefinition<ProjectorEntry>> {
+export function defineProjectorCatalog<const Def extends Record<string, ProjectorEntry>>(
+  def: Def
+): Catalog<CatalogDefinition<ProjectorEntry>> {
   // Use a type assertion since ProjectorEntry satisfies the structural requirements of CatalogEntry
   return defineCatalog(def as any);
 }

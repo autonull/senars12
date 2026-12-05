@@ -5,6 +5,16 @@
  * semantic edge navigation, and 2D↔3D snapshot/restore round-trips.
  */
 
+import { graphRenderableKinds } from '../../core/block-descriptors';
+import {
+  $aspect,
+  $depth,
+  $focus,
+  $workspaceGraph,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+} from '../../core/store';
+import { diffWorkspaceGraph } from '../../core/workspace-diff';
 import type {
   Ref,
   SemanticBlock,
@@ -12,26 +22,23 @@ import type {
   WorkspaceGraph,
   WorkspaceOp,
 } from '../../core/workspace-graph';
-import { graphRenderableKinds } from '../../core/block-descriptors';
+import { applyWorkspaceOps } from '../../core/workspace-graph';
 import {
-  registerRenderer,
+  type Cell,
+  type FocusRef,
+  type IntentRef,
+  type ItemPatch,
+  type Patch,
+  type RendererContext,
   type RendererSnapshot,
+  registerRenderer,
   type WorkspaceRenderer,
   type WorkspaceRendererCaps,
-  type RendererContext,
-  type IntentRef,
-  type FocusRef,
-  type Patch,
-  type ItemPatch,
-  type Cell,
 } from '../../core/workspace-renderer';
 import { focusRefId } from '../../framework/coordinates';
 import type { Channel } from '../../modulation/types';
-import { diffWorkspaceGraph } from '../../core/workspace-diff';
-import { applyWorkspaceOps } from '../../core/workspace-graph';
 import { getSpaceGraphViewport } from '../../spacegraph/spacegraph-viewport';
 import { theme } from '../../utils/theme';
-import { $workspaceGraph, setWorkspaceFocus, setWorkspaceSelection, $focus, $depth, $aspect } from '../../core/store';
 
 interface SpaceGraphNodeSpec {
   id: string;
@@ -95,13 +102,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
           'stroke.width',
           'z',
         ]),
-        edge: new Set<Channel>([
-          'color',
-          'edge-color',
-          'width',
-          'line-style',
-          'opacity',
-        ]),
+        edge: new Set<Channel>(['color', 'edge-color', 'width', 'line-style', 'opacity']),
       },
     };
   }
@@ -201,7 +202,8 @@ class Graph3DRenderer implements WorkspaceRenderer {
   private blockToNodeSpec(block: SemanticBlock): SpaceGraphNodeSpec {
     // Determine node type based on block properties
     // 'turn' blocks with text content are message-like
-    const isMessageLike = block.kind === 'turn' && typeof block.text === 'string' && block.text.length > 0;
+    const isMessageLike =
+      block.kind === 'turn' && typeof block.text === 'string' && block.text.length > 0;
     const nodeType = isMessageLike ? 'HtmlNode' : 'ShapeNode';
 
     // Use layout position if available, otherwise default
@@ -251,7 +253,7 @@ class Graph3DRenderer implements WorkspaceRenderer {
     // Map semantic link kinds to edge types
     const edgeTypeMap: Record<string, string> = {
       contains: 'CurvedEdge',
-      'next': 'FlowEdge',
+      next: 'FlowEdge',
       'responds-to': 'CurvedEdge',
       answers: 'CurvedEdge',
       asks: 'CurvedEdge',
@@ -290,7 +292,10 @@ class Graph3DRenderer implements WorkspaceRenderer {
     this.presentAsync(blocks, links);
   }
 
-  private async presentAsync(blocks: readonly SemanticBlock[], links: readonly SemanticLink[]): Promise<void> {
+  private async presentAsync(
+    blocks: readonly SemanticBlock[],
+    links: readonly SemanticLink[]
+  ): Promise<void> {
     const sg = await this.ensureViewport();
     if (!sg) return;
 
@@ -342,7 +347,16 @@ class Graph3DRenderer implements WorkspaceRenderer {
     const delta = evaluateLens();
     const isEdge = (id: string) => $graphEdges.get().has(id);
     const unsupported = checkUnsupportedChannels(delta, isEdge);
-    applyDelta({ forNodes: sg.forNodes.bind(sg), getNode: sg.getNode.bind(sg), getEdge: sg.getEdge.bind(sg), updatePosition: sg.updatePosition?.bind(sg), sg }, delta);
+    applyDelta(
+      {
+        forNodes: sg.forNodes.bind(sg),
+        getNode: sg.getNode.bind(sg),
+        getEdge: sg.getEdge.bind(sg),
+        updatePosition: sg.updatePosition?.bind(sg),
+        sg,
+      },
+      delta
+    );
   }
 
   apply(ops: readonly WorkspaceOp[]): void {
@@ -444,7 +458,16 @@ class Graph3DRenderer implements WorkspaceRenderer {
         }
         const isEdge = (id: string) => $graphEdges.get().has(id);
         const unsupported = checkUnsupportedChannels(lensDelta, isEdge);
-        applyDelta({ forNodes: sg.forNodes.bind(sg), getNode: sg.getNode.bind(sg), getEdge: sg.getEdge.bind(sg), updatePosition: sg.updatePosition?.bind(sg), sg }, lensDelta);
+        applyDelta(
+          {
+            forNodes: sg.forNodes.bind(sg),
+            getNode: sg.getNode.bind(sg),
+            getEdge: sg.getEdge.bind(sg),
+            updatePosition: sg.updatePosition?.bind(sg),
+            sg,
+          },
+          lensDelta
+        );
       }
     }
 
@@ -543,7 +566,15 @@ class Graph3DRenderer implements WorkspaceRenderer {
 
     return {
       renderer: this.id,
-      viewport: viewport ?? (this.viewportState ? { x: this.viewportState.target[0], y: this.viewportState.target[2], zoom: this.viewportState.zoom } : undefined),
+      viewport:
+        viewport ??
+        (this.viewportState
+          ? {
+              x: this.viewportState.target[0],
+              y: this.viewportState.target[2],
+              zoom: this.viewportState.zoom,
+            }
+          : undefined),
       focus: this.focusRef ? focusRefId(this.focusRef) : undefined,
       selection: [...this.selection],
     };

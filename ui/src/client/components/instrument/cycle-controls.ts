@@ -3,9 +3,17 @@
  * The cycle is the UI's clock; controlling it controls time for the whole workspace.
  */
 
-import { css, html, TemplateResult } from 'lit';
+import { css, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { $cycleState, $cycleCount, $cycleSpeed, setCycleState, stepCycle, rewindCycle, type CycleState } from '../../core/store';
+import {
+  $cycleCount,
+  $cycleSpeed,
+  $cycleState,
+  type CycleState,
+  rewindCycle,
+  setCycleState,
+  stepCycle,
+} from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
 
 @customElement('s-cycle-controls')
@@ -114,9 +122,15 @@ export class SCycleControls extends SurfaceComponent {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.watchWith($cycleState, (v) => { this.cycleState = v; });
-    this.watchWith($cycleCount, (v) => { this.cycleCount = v; });
-    this.watchWith($cycleSpeed, (v) => { this.cycleSpeed = v; });
+    this.watchWith($cycleState, (v) => {
+      this.cycleState = v;
+    });
+    this.watchWith($cycleCount, (v) => {
+      this.cycleCount = v;
+    });
+    this.watchWith($cycleSpeed, (v) => {
+      this.cycleSpeed = v;
+    });
   }
 
   private handleRun(): void {

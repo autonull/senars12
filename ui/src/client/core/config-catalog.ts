@@ -99,7 +99,10 @@ export function getDefaultConfig(): Record<string, unknown> {
 }
 
 /** Validate config values against registered fields. */
-export function validateConfig(config: Record<string, unknown>): { valid: boolean; errors: string[] } {
+export function validateConfig(config: Record<string, unknown>): {
+  valid: boolean;
+  errors: string[];
+} {
   const errors: string[] = [];
   for (const [key, value] of Object.entries(config)) {
     const field = configFieldRegistry.get(key);
@@ -230,7 +233,16 @@ const BUILTIN_CONFIG_FIELDS: ConfigFieldDescriptor[] = [
     type: 'enum',
     default: 'webllm',
     description: 'Language model provider',
-    enumValues: ['transformers', 'llamacpp', 'llamacpp-embedded', 'anthropic', 'openai', 'openai-compatible', 'webllm', 'mock'],
+    enumValues: [
+      'transformers',
+      'llamacpp',
+      'llamacpp-embedded',
+      'anthropic',
+      'openai',
+      'openai-compatible',
+      'webllm',
+      'mock',
+    ],
     category: 'provider',
     facets: {},
   },

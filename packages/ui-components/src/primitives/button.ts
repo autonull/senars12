@@ -1,6 +1,6 @@
-import { LitElement, html, css } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
 import { signal } from '@preact/signals';
+import { css, html, LitElement } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
 @customElement('sg-button')
@@ -65,9 +65,11 @@ export class Button extends LitElement {
         @mouseleave=${() => (this._pressed.value = false)}
         @click=${(e: Event) => this.dispatchEvent(new CustomEvent('sg-click', { detail: e, composed: true }))}
       >
-        ${this.loading
-          ? html`<svg class="spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 60" stroke-linecap="round"/></svg>`
-          : html`<slot></slot>`}
+        ${
+          this.loading
+            ? html`<svg class="spinner" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3" fill="none" stroke-dasharray="30 60" stroke-linecap="round"/></svg>`
+            : html`<slot></slot>`
+        }
       </button>
     `;
   }

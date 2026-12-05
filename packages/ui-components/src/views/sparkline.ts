@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 
 @customElement('sg-sparkline')
@@ -76,7 +76,7 @@ export class Sparkline extends LitElement {
     const lastPoint = points[points.length - 1]!;
 
     let path = `M ${firstPoint.x} ${this.height}`;
-    points.forEach(p => {
+    points.forEach((p) => {
       path += ` L ${p.x} ${p.y}`;
     });
     path += ` L ${lastPoint.x} ${this.height} Z`;
@@ -108,12 +108,15 @@ export class Sparkline extends LitElement {
     return html`
       <div class="sparkline-container">
         <svg class="sparkline" width=${this.width} height=${this.height} viewBox="0 0 ${this.width} ${this.height}">
-          ${this.fill
-            ? html`<path d=${fillPath} fill=${this.color} fill-opacity="0.1" stroke="none"/>`
-            : ''}
+          ${
+            this.fill
+              ? html`<path d=${fillPath} fill=${this.color} fill-opacity="0.1" stroke="none"/>`
+              : ''
+          }
           <path d=${path} stroke=${this.color} stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-          ${this.data.length > 0
-            ? html`
+          ${
+            this.data.length > 0
+              ? html`
                 <circle
                   cx=${lastX}
                   cy=${lastY}
@@ -121,20 +124,23 @@ export class Sparkline extends LitElement {
                   fill=${this.color}
                 />
               `
-            : ''}
+              : ''
+          }
         </svg>
         <div class="flex flex-col">
           ${this.value ? html`<span class="sparkline-value">${this.value}</span>` : ''}
           ${this.label ? html`<span class="sparkline-label">${this.label}</span>` : ''}
         </div>
-        ${this.trend !== 0
-          ? html`
+        ${
+          this.trend !== 0
+            ? html`
               <div class="sparkline-trend ${this.trend > 0 ? 'trend-up' : 'trend-down'}">
                 <sg-icon name=${this.trend > 0 ? 'chevronUp' : 'chevronDown'} size="xs"></sg-icon>
                 <span class="text-xs font-medium">${Math.abs(this.trend)}%</span>
               </div>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }

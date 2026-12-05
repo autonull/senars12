@@ -9,13 +9,20 @@
  * re-projections because it is not event-sourced.
  */
 
-import { narsBackend } from './nars-backend';
-import { mettaBackend } from './metta-backend';
-import { $chatMessages, $cognitiveEvents, $graphEdges, $graphNodes, $workspaceGraph, $config } from './store';
-import { projectWorkspace } from './workspace-projection';
 import { initConfigChangeProducer } from './config-change-producer';
+import { mettaBackend } from './metta-backend';
+import { narsBackend } from './nars-backend';
+import {
+  $chatMessages,
+  $cognitiveEvents,
+  $config,
+  $graphEdges,
+  $graphNodes,
+  $workspaceGraph,
+} from './store';
 import { registerBuiltinTools } from './tool-registry';
 import type { WorkspaceGraph } from './workspace-graph';
+import { projectWorkspace } from './workspace-projection';
 
 /** Re-export initConfigChangeProducer for the core index. */
 export { initConfigChangeProducer } from './config-change-producer';

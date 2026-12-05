@@ -13,9 +13,9 @@ import { Announcer } from '../../core/announcer';
 import { eventBus } from '../../core/events';
 import { $lmProvider, providerLabel, providerUsable } from '../../core/lm-provider';
 import { refreshLmStatus, switchLmProvider } from '../../core/lm-transport';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { overlayManager } from '../../core/overlay-manager';
 import { $webllmActive, $webllmAvailable } from '../../core/store';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 
 @customElement('s-provider')
 export class ProviderView extends SurfaceComponent {
@@ -219,7 +219,9 @@ export class ProviderView extends SurfaceComponent {
                 const usable = providerUsable(provider);
                 const current = provider.id === id;
                 const unavailableReason =
-                  provider.kind === 'browser' ? `${provider.label} needs WebGPU` : `${provider.label} unavailable`;
+                  provider.kind === 'browser'
+                    ? `${provider.label} needs WebGPU`
+                    : `${provider.label} unavailable`;
                 return html`<li>
                   <button
                     class="provider"
@@ -266,7 +268,12 @@ export class ProviderView extends SurfaceComponent {
   };
 }
 
-const PROVIDER_SURFACE = { id: 'provider', title: 'Provider', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const PROVIDER_SURFACE = {
+  id: 'provider',
+  title: 'Provider',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

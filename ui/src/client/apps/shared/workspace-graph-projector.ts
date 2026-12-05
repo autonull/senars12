@@ -3,8 +3,9 @@
  *
  * Provides projectWorkspaceGraph with optional kind filtering and reactive updates.
  */
-import { $workspaceGraph } from '../../kernel/index';
+
 import { projectWorkspaceGraph, type WorkspaceProjection } from '../../kernel/domain';
+import { $workspaceGraph } from '../../kernel/index';
 
 export interface GraphProjectionConfig {
   nodeKinds?: readonly string[];
@@ -45,16 +46,24 @@ export function createGraphProjector(
       );
       projection = {
         nodes: new Map([...full.nodes].filter(([id]) => allowedNodes.has(id))),
-        edges: new Map([...full.edges].filter(([, edge]) => allowedNodes.has(edge.source) && allowedNodes.has(edge.target))),
+        edges: new Map(
+          [...full.edges].filter(
+            ([, edge]) => allowedNodes.has(edge.source) && allowedNodes.has(edge.target)
+          )
+        ),
       };
     } else if (edgeKinds && edgeKinds.length > 0) {
       const allowedEdges = new Set(
         [...full.edges].filter(([, edge]) => edgeKinds.includes(edge.type)).map(([id]) => id)
       );
       projection = {
-        nodes: new Map([...full.nodes].filter(([id]) => {
-          return [...full.edges].some(([, e]) => allowedEdges.has(e.id) && (e.source === id || e.target === id));
-        })),
+        nodes: new Map(
+          [...full.nodes].filter(([id]) => {
+            return [...full.edges].some(
+              ([, e]) => allowedEdges.has(e.id) && (e.source === id || e.target === id)
+            );
+          })
+        ),
         edges: new Map([...full.edges].filter(([, edge]) => allowedEdges.has(edge.id))),
       };
     } else {
@@ -68,10 +77,18 @@ export function createGraphProjector(
   update();
 
   return {
-    get projection() { return projection; },
-    get nodeCount() { return projection.nodes.size; },
-    get edgeCount() { return projection.edges.size; },
-    get hasContent() { return projection.nodes.size > 0 || projection.edges.size > 0; },
+    get projection() {
+      return projection;
+    },
+    get nodeCount() {
+      return projection.nodes.size;
+    },
+    get edgeCount() {
+      return projection.edges.size;
+    },
+    get hasContent() {
+      return projection.nodes.size > 0 || projection.edges.size > 0;
+    },
     refresh: update,
     unsubscribe,
   };

@@ -18,7 +18,10 @@ export abstract class UiError extends Error {
   /** Human-facing heading for the error modal — the taxonomy owns the title. */
   abstract readonly title: string;
 
-  constructor(message: string, public readonly detail?: string) {
+  constructor(
+    message: string,
+    public readonly detail?: string
+  ) {
     super(message);
     this.name = this.constructor.name;
   }
@@ -56,7 +59,11 @@ export class ConnectionError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Retry', action: () => import('../core/ws-client').then(({ reconnect }) => reconnect()), variant: 'primary' },
+      {
+        label: 'Retry',
+        action: () => import('../core/ws-client').then(({ reconnect }) => reconnect()),
+        variant: 'primary',
+      },
       { label: 'Reload', action: () => window.location.reload(), variant: 'secondary' },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
@@ -76,7 +83,11 @@ export class ReconnectionError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Retry', action: () => import('../core/ws-client').then(({ reconnect }) => reconnect()), variant: 'primary' },
+      {
+        label: 'Retry',
+        action: () => import('../core/ws-client').then(({ reconnect }) => reconnect()),
+        variant: 'primary',
+      },
       { label: 'Reload', action: () => window.location.reload(), variant: 'secondary' },
     ];
   }
@@ -96,8 +107,22 @@ export class ConfigError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Reset to Defaults', action: () => import('../core/config-schema').then(({ DEFAULT_UI_CONFIG, saveConfig }) => saveConfig(DEFAULT_UI_CONFIG)), variant: 'primary' },
-      { label: 'Open Settings', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'settings' })), variant: 'secondary' },
+      {
+        label: 'Reset to Defaults',
+        action: () =>
+          import('../core/config-schema').then(({ DEFAULT_UI_CONFIG, saveConfig }) =>
+            saveConfig(DEFAULT_UI_CONFIG)
+          ),
+        variant: 'primary',
+      },
+      {
+        label: 'Open Settings',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'settings' })
+          ),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -116,7 +141,14 @@ export class ConfigValidationError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Fix in Settings', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'settings' })), variant: 'primary' },
+      {
+        label: 'Fix in Settings',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'settings' })
+          ),
+        variant: 'primary',
+      },
       { label: 'Reset Field', action: () => {}, variant: 'secondary' },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
@@ -137,8 +169,17 @@ export class EngineError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Restart Engine', action: () => import('../core/ws-client').then(({ send }) => send({ type: 'reset' })), variant: 'primary' },
-      { label: 'Clear State', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('test:reset-all')), variant: 'secondary' },
+      {
+        label: 'Restart Engine',
+        action: () => import('../core/ws-client').then(({ send }) => send({ type: 'reset' })),
+        variant: 'primary',
+      },
+      {
+        label: 'Clear State',
+        action: () =>
+          import('../core/events').then(({ eventBus }) => eventBus.emit('test:reset-all')),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -151,13 +192,24 @@ export class BudgetExhaustedError extends UiError {
   readonly severity = 'warning' as const;
   readonly recoverable = true;
 
-  constructor(public readonly budgetType: string, message = 'Budget exhausted', detail?: string) {
+  constructor(
+    public readonly budgetType: string,
+    message = 'Budget exhausted',
+    detail?: string
+  ) {
     super(message, detail);
   }
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Increase Budget', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'settings' })), variant: 'primary' },
+      {
+        label: 'Increase Budget',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'settings' })
+          ),
+        variant: 'primary',
+      },
       { label: 'Continue Anyway', action: () => {}, variant: 'secondary' },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
@@ -171,14 +223,32 @@ export class GateRejectedError extends UiError {
   readonly severity = 'warning' as const;
   readonly recoverable = true;
 
-  constructor(public readonly gate: string, message = 'Gate rejected', detail?: string) {
+  constructor(
+    public readonly gate: string,
+    message = 'Gate rejected',
+    detail?: string
+  ) {
     super(message, detail);
   }
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'View Details', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'telemetry' })), variant: 'primary' },
-      { label: 'Adjust Threshold', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'settings' })), variant: 'secondary' },
+      {
+        label: 'View Details',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'telemetry' })
+          ),
+        variant: 'primary',
+      },
+      {
+        label: 'Adjust Threshold',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'settings' })
+          ),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -198,8 +268,16 @@ export class ProjectionError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Retry Projection', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('test:step')), variant: 'primary' },
-      { label: 'Reset View', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')), variant: 'secondary' },
+      {
+        label: 'Retry Projection',
+        action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('test:step')),
+        variant: 'primary',
+      },
+      {
+        label: 'Reset View',
+        action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -218,8 +296,19 @@ export class GraphRenderError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Reset Graph', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')), variant: 'primary' },
-      { label: 'Switch Renderer', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'palette' })), variant: 'secondary' },
+      {
+        label: 'Reset Graph',
+        action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')),
+        variant: 'primary',
+      },
+      {
+        label: 'Switch Renderer',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'palette' })
+          ),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -238,8 +327,19 @@ export class LayoutError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Try Different Layout', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'palette' })), variant: 'primary' },
-      { label: 'Reset View', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')), variant: 'secondary' },
+      {
+        label: 'Try Different Layout',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'palette' })
+          ),
+        variant: 'primary',
+      },
+      {
+        label: 'Reset View',
+        action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('view:fit')),
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -259,7 +359,14 @@ export class CommandError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Open Palette', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'palette' })), variant: 'primary' },
+      {
+        label: 'Open Palette',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'palette' })
+          ),
+        variant: 'primary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -278,7 +385,14 @@ export class CommandValidationError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Open Palette', action: () => import('../core/events').then(({ eventBus }) => eventBus.emit('overlay:open', { id: 'palette' })), variant: 'primary' },
+      {
+        label: 'Open Palette',
+        action: () =>
+          import('../core/events').then(({ eventBus }) =>
+            eventBus.emit('overlay:open', { id: 'palette' })
+          ),
+        variant: 'primary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
@@ -298,7 +412,14 @@ export class StorageError extends UiError {
 
   getRecoveryActions(): RecoveryAction[] {
     return [
-      { label: 'Clear Storage', action: () => { localStorage.clear(); window.location.reload(); }, variant: 'destructive' },
+      {
+        label: 'Clear Storage',
+        action: () => {
+          localStorage.clear();
+          window.location.reload();
+        },
+        variant: 'destructive',
+      },
       { label: 'Reload', action: () => window.location.reload(), variant: 'secondary' },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
@@ -341,14 +462,26 @@ export class UnknownError extends UiError {
   getRecoveryActions(): RecoveryAction[] {
     return [
       { label: 'Reload', action: () => window.location.reload(), variant: 'primary' },
-      { label: 'Report Bug', action: () => { window.open('https://github.com/senars/senars/issues/new', '_blank'); }, variant: 'secondary' },
+      {
+        label: 'Report Bug',
+        action: () => {
+          window.open('https://github.com/senars/senars/issues/new', '_blank');
+        },
+        variant: 'secondary',
+      },
       { label: 'Dismiss', action: () => {}, variant: 'ghost' },
     ];
   }
 }
 
 /** Error factory for creating errors from plain objects. */
-export function createError(error: { name?: string; code?: string; message: string; detail?: string; surface?: string }): UiError {
+export function createError(error: {
+  name?: string;
+  code?: string;
+  message: string;
+  detail?: string;
+  surface?: string;
+}): UiError {
   const errorMap: Record<string, new (message: string, detail?: string) => UiError> = {
     ConnectionError,
     ReconnectionError,
@@ -380,14 +513,14 @@ export function createError(error: { name?: string; code?: string; message: stri
   if (error.surface) {
     const surfaceErrors: Record<string, new (message: string, detail?: string) => UiError> = {
       'ws-client': ConnectionError,
-      'config': ConfigError,
+      config: ConfigError,
       'nars-backend': EngineError,
       'workspace-projection': ProjectionError,
       'graph-viewport': GraphRenderError,
       'graph-layout': LayoutError,
-      'commands': CommandError,
-      'storage': StorageError,
-      'network': NetworkError,
+      commands: CommandError,
+      storage: StorageError,
+      network: NetworkError,
     };
     const Ctor = surfaceErrors[error.surface];
     if (Ctor) {
@@ -402,7 +535,11 @@ export function createError(error: { name?: string; code?: string; message: stri
 export function emitError(error: UiError | Error): void {
   import('../core/events').then(({ eventBus }) => {
     if (error instanceof UiError) {
-      eventBus.emit('app-error', { message: error.message, detail: error.detail, error: error.toJSON() });
+      eventBus.emit('app-error', {
+        message: error.message,
+        detail: error.detail,
+        error: error.toJSON(),
+      });
     } else {
       eventBus.emit('app-error', { message: error.message, detail: error.stack });
     }

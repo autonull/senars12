@@ -10,26 +10,25 @@
  * `applyBundle(bundle)` registers everything. `defineApp` = bundle + shell + default surface.
  */
 
-import type { Contribution } from './contribution';
-import type { Catalog, CatalogDefinition, CatalogEntry } from './catalog';
-import type { SurfaceDescriptor } from './surface';
-import type { ViewAdapter } from '../core/view-adapter';
-import type { FacetDescriptor, FacetKind } from './facet';
-import type { IntentDescriptor } from './intent';
-import type { Projector } from './projector';
-import type { ProtocolEntry } from './protocol';
-import type { ReasoningBackend } from '../kernel/backends';
 import type { CapabilityDescriptor } from '../core/capabilities';
-
-import { registerSurface } from './surface';
-import { registerViewAdapter } from '../core/view-adapter';
-import { registerFacet } from './facet';
-import { registerIntent } from './intent';
-import { registerProjector } from './projector';
-import { registerProtocol } from './protocol';
-import { registerBackend } from '../kernel/backends';
 import { registerCapability } from '../core/capabilities';
 import { registerConfigField } from '../core/config-catalog';
+import type { ViewAdapter } from '../core/view-adapter';
+import { registerViewAdapter } from '../core/view-adapter';
+import type { ReasoningBackend } from '../kernel/backends';
+import { registerBackend } from '../kernel/backends';
+import type { Catalog, CatalogDefinition, CatalogEntry } from './catalog';
+import type { Contribution } from './contribution';
+import type { FacetDescriptor, FacetKind } from './facet';
+import { registerFacet } from './facet';
+import type { IntentDescriptor } from './intent';
+import { registerIntent } from './intent';
+import type { Projector } from './projector';
+import { registerProjector } from './projector';
+import type { ProtocolEntry } from './protocol';
+import { registerProtocol } from './protocol';
+import type { SurfaceDescriptor } from './surface';
+import { registerSurface } from './surface';
 
 /** The kind of contribution in a bundle. */
 export type BundleContributionKind =

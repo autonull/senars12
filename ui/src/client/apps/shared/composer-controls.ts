@@ -10,13 +10,13 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
-import { LAYOUT_IDS } from '../../framework/layout';
-import type { Cell, Composition, Globals, LayoutId } from '../../framework/composition';
-import { FILTER_ALL } from './config-sync';
-import { LENS_FACETS } from '../../utils/lens-catalog';
-import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
 import { FILTER_FACETS } from '../../core/filter-facets';
+import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
+import type { Cell, Composition, Globals, LayoutId } from '../../framework/composition';
+import { LAYOUT_IDS } from '../../framework/layout';
 import { VIEWPORT_MODES } from '../../kernel/index';
+import { LENS_FACETS } from '../../utils/lens-catalog';
+import { FILTER_ALL } from './config-sync';
 import './toolbar-select';
 
 /** A surface a composer can place: its registry id and a human label. */
@@ -26,7 +26,12 @@ export interface ComposerSurface {
 }
 
 /** Surfaces whose presence turns on the global graph controls. */
-const GRAPH_SURFACES = new Set(['graph-surface', 'explore-surface', 'goals-surface', 'hud-surface']);
+const GRAPH_SURFACES = new Set([
+  'graph-surface',
+  'explore-surface',
+  'goals-surface',
+  'hud-surface',
+]);
 
 const labels = (defs: { ids: readonly string[]; get(id: string): { label: string } | undefined }) =>
   defs.ids.map((id) => ({ value: id, label: defs.get(id)?.label ?? id }));
@@ -171,8 +176,9 @@ export class ComposerControls extends BaseComponent {
     return html`
       <div class="controls">
         ${this.select('Layout', composition.layout, LAYOUT_OPTIONS, this.onLayout)}
-        ${graph
-          ? html`
+        ${
+          graph
+            ? html`
               ${this.select('Lens', globals.lens ?? 'belief', LENS_OPTIONS, (e) =>
                 this.setGlobals({ lens: e.detail.value })
               )}
@@ -192,18 +198,22 @@ export class ComposerControls extends BaseComponent {
                 this.setGlobals({ filter: e.detail.value })
               )}
             `
-          : nothing}
-        ${this.showActions
-          ? html`
+            : nothing
+        }
+        ${
+          this.showActions
+            ? html`
               <button class="act" @click=${this.randomize}>randomize</button>
               <button class="act" @click=${() => this.emit({ ...composition, cells: [] })}>
                 clear
               </button>
             `
-          : nothing}
+            : nothing
+        }
       </div>
-      ${this.surfaces.length
-        ? html`
+      ${
+        this.surfaces.length
+          ? html`
             <div class="controls">
               <div class="chips">
                 ${this.surfaces.map(
@@ -220,7 +230,8 @@ export class ComposerControls extends BaseComponent {
               </div>
             </div>
           `
-        : nothing}
+          : nothing
+      }
     `;
   }
 }

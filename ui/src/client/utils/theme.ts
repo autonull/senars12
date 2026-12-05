@@ -1,9 +1,4 @@
-import {
-  DEFAULT_THEME,
-  THEME_NAMES,
-  TOKENS,
-  type ThemeName,
-} from '../styles/tokens.generated';
+import { DEFAULT_THEME, THEME_NAMES, type ThemeName, TOKENS } from '../styles/tokens.generated';
 
 export type { ThemeName };
 export { THEME_NAMES };

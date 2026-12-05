@@ -42,7 +42,5 @@ export function decomposeInput(text: string): InputSegment[] {
  * must keep the raw text alongside the segments (they lost separators/whitespace).
  */
 export function isFaithfulDecomposition(raw: string, segments: readonly InputSegment[]): boolean {
-  return (
-    segments.length === 1 && segments[0]?.kind === 'claim' && segments[0].text === raw
-  );
+  return segments.length === 1 && segments[0]?.kind === 'claim' && segments[0].text === raw;
 }

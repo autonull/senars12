@@ -6,7 +6,6 @@ import { EDGE_TYPES } from '../../shared/constants';
 import { artifactViewSpec } from '../core/artifacts';
 import { dispatchCommand } from '../core/commands';
 import { type ExplainLink, explainModel } from '../core/explain';
-import { generateId } from '../core/index';
 import {
   $focusTerm,
   $graphEdges,
@@ -17,20 +16,21 @@ import {
   $selectedNodeIds,
   $view,
   $workspaceGraph,
+  applyWorkspaceOp,
   BaseComponent,
   derivationsFor,
   eventBus,
+  generateId,
+  linkRefFor,
   narsBackend,
   type RevisionEntry,
   resolveBlockRef,
-  linkRefFor,
   revealBlock,
+  type SemanticBlock,
   send,
   setWorkspaceSelection,
   updateEdgeData,
   updateNodeData,
-  applyWorkspaceOp,
-  type SemanticBlock,
   type WorkspaceOp,
 } from '../core/index';
 import { fieldMeta, formatField } from '../utils/field-catalog';
@@ -439,8 +439,9 @@ export class NodeDetailDrawer extends BaseComponent {
         <span class="field-label">${fieldMeta('node.confidence').label}</span>
         <span class="field-value">${formatField('node.confidence', n.confidence)}</span>
       </div>
-      ${n.isContradiction
-        ? html`
+      ${
+        n.isContradiction
+          ? html`
             <div class="field">
               <span class="field-label">Contradiction</span>
               <span
@@ -452,7 +453,8 @@ export class NodeDetailDrawer extends BaseComponent {
               </span>
             </div>
           `
-        : ''}
+          : ''
+      }
       <div class="section-title">Truth Value</div>
       <div class="field">
         <span class="field-label">${fieldMeta('truth.frequency').label}</span>
@@ -482,22 +484,26 @@ export class NodeDetailDrawer extends BaseComponent {
         <span class="field-label">${fieldMeta('truth.confidence').label}</span>
         <span class="field-value">${formatField('truth.confidence', this.truthConfidence)}</span>
       </div>
-      ${this.derivations.length > 0
-        ? html`
+      ${
+        this.derivations.length > 0
+          ? html`
             <div class="section-title">Explanation</div>
             <button class="action-btn" data-action="why" @click=${this.openWhy}>
               Why? — see the proof
             </button>
           `
-        : ''}
-      ${n.punctuation
-        ? html`
+          : ''
+      }
+      ${
+        n.punctuation
+          ? html`
             <div class="field">
               <span class="field-label">Punctuation</span>
               <span class="field-value">${n.punctuation}</span>
             </div>
           `
-        : ''}
+          : ''
+      }
     `;
   }
 
@@ -701,15 +707,19 @@ export class NodeDetailDrawer extends BaseComponent {
       <button class="action-btn" @click=${this.copyTerm}>Copy Term</button>
       <button class="action-btn" @click=${this.hideNode}>Hide from Graph</button>
       <button class="action-btn" @click=${this.exportSubgraph}>Export Subgraph</button>
-      ${narsBackend.caps.canRetract && node?.nodeType === 'nar:concept'
-        ? html`
+      ${
+        narsBackend.caps.canRetract && node?.nodeType === 'nar:concept'
+          ? html`
             <div class="section-title">Resolve</div>
             <button class="action-btn" data-action="retract" @click=${this.retractNode}>
               Retract belief
             </button>
           `
-        : ''}
-      ${node ? html`
+          : ''
+      }
+      ${
+        node
+          ? html`
         <div class="section-title">Formalize</div>
         <button class="action-btn" @click=${() => this.createBlockFromNode('question')}>
           Ask as question
@@ -717,7 +727,9 @@ export class NodeDetailDrawer extends BaseComponent {
         <button class="action-btn" @click=${() => this.createBlockFromNode('claim')}>
           Assert as claim
         </button>
-      ` : ''}
+      `
+          : ''
+      }
     `;
   }
 

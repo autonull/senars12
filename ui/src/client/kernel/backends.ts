@@ -1,6 +1,6 @@
-export { narsBackend, NAL_VOCABULARY } from '../core/nars-backend';
-export { mettaBackend, METTA_VOCABULARY } from '../core/metta-backend';
 export { awaitControl, settleControl } from '../core/control-channel';
+export { METTA_VOCABULARY, mettaBackend } from '../core/metta-backend';
+export { NAL_VOCABULARY, narsBackend } from '../core/nars-backend';
 export type {
   BackendCaps,
   BackendEdge,
@@ -12,6 +12,7 @@ export type {
   ReasoningControl,
   SubmitInput,
 } from '../core/reasoning-backend';
+
 import type { ReasoningBackend } from '../core/reasoning-backend';
 
 /** Registry of reasoning backends. */

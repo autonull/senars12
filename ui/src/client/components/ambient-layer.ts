@@ -4,18 +4,18 @@
  * `sampleMany(budget)` to pick foci proportionally to their residual weight.
  */
 
-import { css, html, nothing, TemplateResult } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
 import { $workspaceGraph } from '../core/store';
-import { type SemanticBlock } from '../core/workspace-graph';
+import type { SemanticBlock } from '../core/workspace-graph';
 import {
-  sampleAmbientMany,
   type AttentionItem,
   attendFocus,
   type FocusRef,
   focus,
   MIND_FOCUS,
+  sampleAmbientMany,
 } from '../framework/index';
 import './primitives/icon';
 
@@ -115,23 +115,39 @@ export class SAmbientLayer extends BaseComponent {
 
   private iconForBlock(block: SemanticBlock): string {
     switch (block.kind) {
-      case 'turn': return 'play';
-      case 'claim': return 'circle';
-      case 'goal': return 'chart';
-      case 'question': return 'help';
-      case 'answer': return 'check';
-      case 'derivation': return 'tool';
-      case 'derivation-record': return 'minus';
-      case 'gate-decision': return 'lightning';
-      case 'config-change': return 'settings';
-      case 'command': return 'play';
-      case 'error': return 'warningTriangle';
-      case 'budget': return 'history';
-      default: return 'circle';
+      case 'turn':
+        return 'play';
+      case 'claim':
+        return 'circle';
+      case 'goal':
+        return 'chart';
+      case 'question':
+        return 'help';
+      case 'answer':
+        return 'check';
+      case 'derivation':
+        return 'tool';
+      case 'derivation-record':
+        return 'minus';
+      case 'gate-decision':
+        return 'lightning';
+      case 'config-change':
+        return 'settings';
+      case 'command':
+        return 'play';
+      case 'error':
+        return 'warningTriangle';
+      case 'budget':
+        return 'history';
+      default:
+        return 'circle';
     }
   }
 
-  private renderGlyph(item: AttentionItem, graph: ReturnType<typeof $workspaceGraph.get>): TemplateResult | typeof nothing {
+  private renderGlyph(
+    item: AttentionItem,
+    graph: ReturnType<typeof $workspaceGraph.get>
+  ): TemplateResult | typeof nothing {
     const blockId = this.blockIdFromFocus(item.focus);
     if (!blockId) return nothing;
 
@@ -158,7 +174,7 @@ export class SAmbientLayer extends BaseComponent {
   private hashString(str: string): number {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
-      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash = (hash << 5) - hash + str.charCodeAt(i);
       hash |= 0;
     }
     return Math.abs(hash);

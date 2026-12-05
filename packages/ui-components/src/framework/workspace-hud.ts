@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -80,7 +80,10 @@ export class WorkspaceHUD extends LitElement {
 
   @property({ type: Array }) metrics: HUDMetric[] = [];
   @property({ type: Array }) actions: HUDAction[] = [];
-  @property({ type: Array }) statusItems: Array<{ label: string; status: 'normal' | 'warning' | 'critical' }> = [];
+  @property({ type: Array }) statusItems: Array<{
+    label: string;
+    status: 'normal' | 'warning' | 'critical';
+  }> = [];
 
   private handleAction(action: HUDAction) {
     if (action.disabled) return;
@@ -92,27 +95,30 @@ export class WorkspaceHUD extends LitElement {
       <div class="hud">
         <div class="metrics">
           ${this.metrics.map(
-            metric => html`
+            (metric) => html`
               <div class="metric ${classMap({ warning: metric.status === 'warning', critical: metric.status === 'critical' })}">
                 <div class="metric-label">${metric.label}</div>
                 <div class="metric-value">${metric.value}${metric.unit ? html`<span class="text-sm font-normal text-gray-500 dark:text-gray-400 ml-1">${metric.unit}</span>` : ''}</div>
-                ${metric.trend !== undefined
-                  ? html`
+                ${
+                  metric.trend !== undefined
+                    ? html`
                       <div class="metric-trend ${metric.trend > 0 ? 'trend-up' : metric.trend < 0 ? 'trend-down' : ''}">
                         <sg-icon name=${metric.trend > 0 ? 'chevronUp' : metric.trend < 0 ? 'chevronDown' : 'minus'} size="xs"></sg-icon>
                         <span>${metric.trend > 0 ? '+' : ''}${metric.trend.toFixed(1)}%</span>
                       </div>
                     `
-                  : ''}
+                    : ''
+                }
               </div>
             `
           )}
         </div>
-        ${this.actions.length > 0
-          ? html`
+        ${
+          this.actions.length > 0
+            ? html`
               <div class="actions">
                 ${this.actions.map(
-                  action => html`
+                  (action) => html`
                     <sg-button
                       variant=${action.variant || 'secondary'}
                       size="sm"
@@ -126,13 +132,15 @@ export class WorkspaceHUD extends LitElement {
                 )}
               </div>
             `
-          : ''}
-        ${this.statusItems.length > 0
-          ? html`
+            : ''
+        }
+        ${
+          this.statusItems.length > 0
+            ? html`
               <div class="status-bar">
                 <div class="flex items-center gap-4">
                   ${this.statusItems.map(
-                    item => html`
+                    (item) => html`
                       <div class="status-item">
                         <span class="status-dot ${item.status}"></span>
                         <span>${item.label}</span>
@@ -142,7 +150,8 @@ export class WorkspaceHUD extends LitElement {
                 </div>
               </div>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }

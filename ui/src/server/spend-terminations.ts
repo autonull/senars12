@@ -6,7 +6,10 @@
  */
 
 /** The slice of a spend summary this reads: each scope's raised reason. */
-export type SpendSummary = Record<string, { ceiling?: number; spent?: number; terminationReason?: string }>;
+export type SpendSummary = Record<
+  string,
+  { ceiling?: number; spent?: number; terminationReason?: string }
+>;
 
 export function spendTerminations(
   summary: SpendSummary | undefined

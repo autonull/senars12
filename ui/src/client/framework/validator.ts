@@ -1,1 +1,1 @@
-export * from '@senars/ui-shell/framework';
+export * from '@senars/ui-components/framework';

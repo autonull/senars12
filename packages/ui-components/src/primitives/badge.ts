@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -44,7 +44,13 @@ export class Badge extends LitElement {
     }
   `;
 
-  @property({ type: String }) variant: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info' = 'default';
+  @property({ type: String }) variant:
+    | 'default'
+    | 'primary'
+    | 'success'
+    | 'warning'
+    | 'danger'
+    | 'info' = 'default';
   @property({ type: String }) size: 'sm' | 'md' | 'lg' = 'md';
   @property({ type: String }) tone: 'solid' | 'outline' = 'solid';
   @property({ type: Boolean }) dot = false;
@@ -68,8 +74,9 @@ export class Badge extends LitElement {
       <span class=${classMap(classes)} role="status">
         ${this.dot ? html`<span class="dot" aria-hidden="true"></span>` : ''}
         <span>${this.label || this.textContent?.trim()}</span>
-        ${this.removable
-          ? html`<button
+        ${
+          this.removable
+            ? html`<button
               type="button"
               class="ml-1 p-0.5 rounded hover:bg-black/10 dark:hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current"
               aria-label="Remove"
@@ -79,7 +86,8 @@ export class Badge extends LitElement {
                 <path d="M3 3L9 9M9 3L3 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </button>`
-          : ''}
+            : ''
+        }
       </span>
     `;
   }

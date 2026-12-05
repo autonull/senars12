@@ -1,5 +1,5 @@
 import { mergeConfig } from 'vite';
-import baseConfig from '@senars/vite-config/base';
+import baseConfig from 'file:///home/me/senars12/packages/vite-config/base.ts';
 import tailwindcss from '@tailwindcss/vite';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,8 +33,6 @@ export default mergeConfig(baseConfig, {
   resolve: {
     alias: [
       ...nodeBuiltinAliases,
-      { find: '@senars/ui-components', replacement: resolve(__dirname, '../../packages/ui-components/src') },
-      { find: '@senars/ui-contract', replacement: resolve(__dirname, '../../packages/ui-contract/src') },
       { find: '@senars/ui-server', replacement: resolve(__dirname, '../../packages/ui-server/src') },
     ],
   },
@@ -83,6 +81,8 @@ export default mergeConfig(baseConfig, {
           'onnxruntime-web', 'onnxruntime-web/', 'three-mesh-bvh', 'three-mesh-bvh/',
           '@mlc-ai/web-llm', '@mlc-ai/web-llm/', '@monaco-editor/loader', '@monaco-editor/loader/',
           'marked', 'marked-highlight', 'highlight.js', 'dompurify', 'mime-types',
+          '@spacegraphjs/turn-map', '@spacegraphjs/svg-renderer', '@spacegraphjs/shared',
+          'spacegraphjs', 'spacegraphjs/',
         ];
         if (heavyDeps.some(dep => id === dep || id.startsWith(dep))) return true;
 

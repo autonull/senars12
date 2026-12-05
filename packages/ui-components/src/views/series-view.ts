@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 interface SeriesData {
@@ -131,7 +131,12 @@ export class SeriesView extends LitElement {
   }
 
   willUpdate(changed: Map<string, unknown>) {
-    if (changed.has('series') || changed.has('labels') || changed.has('type') || changed.has('stacked')) {
+    if (
+      changed.has('series') ||
+      changed.has('labels') ||
+      changed.has('type') ||
+      changed.has('stacked')
+    ) {
       this.initChart();
     }
   }

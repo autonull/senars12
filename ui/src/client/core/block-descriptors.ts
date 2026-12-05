@@ -252,7 +252,7 @@ export type BlockKind = keyof typeof BLOCK_DESCRIPTORS.definition;
 /** Every block kind, in catalog order. */
 export const BLOCK_KINDS = BLOCK_DESCRIPTORS.ids;
 
-export type BlockEntry = typeof BLOCK_DESCRIPTORS.definition[BlockKind];
+export type BlockEntry = (typeof BLOCK_DESCRIPTORS.definition)[BlockKind];
 
 export const blockDescriptor = (kind: BlockKind): BlockEntry => BLOCK_DESCRIPTORS.get(kind);
 
@@ -261,5 +261,4 @@ export const kindsWhere = (facet: (descriptor: BlockEntry) => boolean): BlockKin
   BLOCK_DESCRIPTORS.where(facet);
 
 /** All block kinds that are graph-renderable. */
-export const graphRenderableKinds = (): BlockKind[] =>
-  kindsWhere((d) => d.graphRenderable);
+export const graphRenderableKinds = (): BlockKind[] => kindsWhere((d) => d.graphRenderable);

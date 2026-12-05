@@ -11,23 +11,28 @@ import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { Announcer } from '../../core/announcer';
 import { artifactViewSpec } from '../../core/artifacts';
-import { capabilityGate, $capabilities } from '../../core/capabilities';
-import { $collapsedBlocks, $workspaceGraph, setWorkspaceFocus, toggleCollapsed } from '../../core/store';
-import { eventBus } from '../../core/events';
+import { $capabilities, capabilityGate } from '../../core/capabilities';
 import {
   $embeddedViews,
+  type EmbeddedViewId,
   embeddedViewMeta,
   embeddedViewsFor,
-  type EmbeddedViewId,
   toggleEmbeddedView,
 } from '../../core/embedded-views';
+import { eventBus } from '../../core/events';
 import { explainModel } from '../../core/explain';
 import { neighborhood } from '../../core/neighborhood';
-import { $activeRenderer } from '../../core/store';
+import {
+  $activeRenderer,
+  $collapsedBlocks,
+  $workspaceGraph,
+  setWorkspaceFocus,
+  toggleCollapsed,
+} from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { linkMeta } from '../../utils/link-catalog';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
+import { linkMeta } from '../../utils/link-catalog';
 
 @customElement('s-block-menu')
 export class BlockMenuView extends SurfaceComponent {
@@ -134,9 +139,8 @@ export class BlockMenuView extends SurfaceComponent {
             ? html`<button role="menuitem" data-action="artifact" @click=${this.openArtifact}>Open artifact</button>`
             : ''
         }
-        ${
-          this.embeddable().map(
-            (id) => html`
+        ${this.embeddable().map(
+          (id) => html`
               <button
                 role="menuitemcheckbox"
                 aria-checked=${shown.has(id)}
@@ -147,8 +151,7 @@ export class BlockMenuView extends SurfaceComponent {
                 Embed · ${embeddedViewMeta(id).label}
               </button>
             `
-          )
-        }
+        )}
         ${
           (block.children?.length ?? 0) > 0
             ? html`
@@ -200,7 +203,8 @@ export class BlockMenuView extends SurfaceComponent {
 
   private readonly followUp = () => eventBus.emit('composer:focus', { refs: [this.ref] });
 
-  private readonly openRelated = () => eventBus.emit('overlay:open', { id: 'related', ref: this.ref });
+  private readonly openRelated = () =>
+    eventBus.emit('overlay:open', { id: 'related', ref: this.ref });
 
   private readonly formalizeBelief = () =>
     eventBus.emit('composer:focus', { refs: [this.ref], mode: 'believe' });
@@ -208,8 +212,7 @@ export class BlockMenuView extends SurfaceComponent {
   private readonly formalizeGoal = () =>
     eventBus.emit('composer:focus', { refs: [this.ref], mode: 'goal' });
 
-  private readonly explain = () =>
-    eventBus.emit('overlay:open', { id: 'explain', ref: this.ref });
+  private readonly explain = () => eventBus.emit('overlay:open', { id: 'explain', ref: this.ref });
 
   private readonly openArtifact = () =>
     eventBus.emit('overlay:open', { id: 'artifact', ref: this.ref });
@@ -228,7 +231,12 @@ export class BlockMenuView extends SurfaceComponent {
   };
 }
 
-const BLOCK_MENU_SURFACE = { id: 'block-menu', title: 'Block actions', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const BLOCK_MENU_SURFACE = {
+  id: 'block-menu',
+  title: 'Block actions',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

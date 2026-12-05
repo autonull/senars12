@@ -90,10 +90,20 @@ export class UnifiedGraphProjection {
       // them here keeps the wire and both renderers free of dangling edges.
       if (!this.#nodes.has(edge.source) || !this.#nodes.has(edge.target)) continue;
       this.#edges.set(this.#edgeId(edge), edge);
-      ops.push({ action: 'add_edge', source: edge.source, target: edge.target, data: this.#edgeData(edge) });
+      ops.push({
+        action: 'add_edge',
+        source: edge.source,
+        target: edge.target,
+        data: this.#edgeData(edge),
+      });
     }
 
-    this.#emitAll({ type: 'cognitive.delta', seqId: this.#nextSeq(), lens: this.#currentLens, ops });
+    this.#emitAll({
+      type: 'cognitive.delta',
+      seqId: this.#nextSeq(),
+      lens: this.#currentLens,
+      ops,
+    });
   }
 
   graphSnapshot(): { nodes: GraphNodeData[]; edges: GraphEdge[] } {
@@ -143,7 +153,12 @@ export class UnifiedGraphProjection {
       target: updated.target,
       data: this.#edgeData(updated),
     });
-    this.#emitAll({ type: 'cognitive.delta', seqId: this.#nextSeq(), lens: this.#currentLens, ops });
+    this.#emitAll({
+      type: 'cognitive.delta',
+      seqId: this.#nextSeq(),
+      lens: this.#currentLens,
+      ops,
+    });
   }
 
   defineLens(spec: LensSpec): void {
@@ -159,7 +174,12 @@ export class UnifiedGraphProjection {
       this.#edges.delete(key);
       ops.push({ action: 'remove_edge', source: edge.source, target: edge.target });
     }
-    this.#emitAll({ type: 'cognitive.delta', seqId: this.#nextSeq(), lens: this.#currentLens, ops });
+    this.#emitAll({
+      type: 'cognitive.delta',
+      seqId: this.#nextSeq(),
+      lens: this.#currentLens,
+      ops,
+    });
   }
 
   markContradiction(...terms: string[]): void {
@@ -172,7 +192,12 @@ export class UnifiedGraphProjection {
       ops.push({ action: 'update_node', id: term, data: updated });
     }
     if (ops.length === 0) return;
-    this.#emitAll({ type: 'cognitive.delta', seqId: this.#nextSeq(), lens: this.#currentLens, ops });
+    this.#emitAll({
+      type: 'cognitive.delta',
+      seqId: this.#nextSeq(),
+      lens: this.#currentLens,
+      ops,
+    });
   }
 
   lenses(): LensSpec[] {
@@ -198,7 +223,12 @@ export class UnifiedGraphProjection {
       ops.push({ action: 'add_node', id, data });
     }
     for (const edge of this.#edges.values()) {
-      ops.push({ action: 'add_edge', source: edge.source, target: edge.target, data: this.#edgeData(edge) });
+      ops.push({
+        action: 'add_edge',
+        source: edge.source,
+        target: edge.target,
+        data: this.#edgeData(edge),
+      });
     }
     this.#emitAll({ type: 'cognitive.delta', seqId: this.#seq, lens: this.#currentLens, ops });
   }

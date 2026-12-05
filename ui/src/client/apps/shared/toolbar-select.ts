@@ -1,9 +1,8 @@
 /**
  * ToolbarSelect — reusable select component for app toolbars.
  */
-import { css, html, nothing, type TemplateResult } from 'lit';
+import { css, html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { LitElement } from 'lit';
 
 export interface SelectOption {
   value: string;
@@ -49,10 +48,12 @@ export class ToolbarSelect extends LitElement {
   private handleChange = (e: Event): void => {
     const select = e.target as HTMLSelectElement;
     this.selectedValue = select.value;
-    this.dispatchEvent(new CustomEvent('change', { detail: { value: this.selectedValue }, bubbles: true }));
+    this.dispatchEvent(
+      new CustomEvent('change', { detail: { value: this.selectedValue }, bubbles: true })
+    );
   };
 
-protected override render(): unknown {
+  protected override render(): unknown {
     return html`
       ${this.selectLabel ? html`<label>${this.selectLabel}</label>` : nothing}
       <select
@@ -61,11 +62,13 @@ protected override render(): unknown {
         ?disabled=${this.disabled}
         aria-label=${this.selectAriaLabel || this.selectLabel}
       >
-        ${this.options.map((opt) => html`
+        ${this.options.map(
+          (opt) => html`
           <option value=${opt.value} ?disabled=${opt.disabled} ?selected=${opt.value === this.selectedValue}>
             ${opt.label}
           </option>
-        `)}
+        `
+        )}
       </select>
     `;
   }

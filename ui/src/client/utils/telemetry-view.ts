@@ -7,7 +7,13 @@
 
 import type { TelemetryData } from '../core/store';
 import type { SeriesDatum, TableDataset } from '../core/view-spec';
-import { fieldKey, fieldMeta, formatField, TELEMETRY_FIELDS, type FieldEntry } from './field-catalog';
+import {
+  type FieldEntry,
+  fieldKey,
+  fieldMeta,
+  formatField,
+  TELEMETRY_FIELDS,
+} from './field-catalog';
 import { theme } from './theme';
 
 export type TelemetryRange = '1m' | '5m' | '15m' | '1h';
@@ -58,7 +64,10 @@ export function telemetrySeries(
 export function telemetrySnapshot(data: TelemetryData, metrics: Iterable<string>): TableDataset {
   const visible = new Set(metrics);
   const rows = TELEMETRY_FIELDS.filter((id) => visible.has(fieldKey(id))).map((id) => {
-    const meta = fieldMeta(id) as FieldEntry & { short?: string; color?: keyof typeof theme.colors };
+    const meta = fieldMeta(id) as FieldEntry & {
+      short?: string;
+      color?: keyof typeof theme.colors;
+    };
     const values = metricValues(data, fieldKey(id));
     return {
       metric: meta.label,

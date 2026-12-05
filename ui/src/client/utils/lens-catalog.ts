@@ -15,14 +15,24 @@
  * Now implemented as a Facet catalog (P4 unification).
  */
 
-import type { BuiltinLens, LensSpec } from '../../shared/lens-schema';
-import { BUILTIN_LENS_IDS, builtinLensSpecs, LensSpecSchema, type LensSpec as LensSpecType } from '../../shared/lens-schema';
 import { LENS_COLORS_HEX, LENS_DESCRIPTIONS, LENS_LABELS } from '../../shared/constants';
-import type { Channel } from '../modulation/types';
-import { theme } from './theme';
-import { CHANNELS } from '../modulation/types';
+import type { BuiltinLens, LensSpec } from '../../shared/lens-schema';
+import {
+  BUILTIN_LENS_IDS,
+  builtinLensSpecs,
+  LensSpecSchema,
+  type LensSpec as LensSpecType,
+} from '../../shared/lens-schema';
 import { defineCatalog } from '../framework/catalog';
-import { defineFacetCatalog, createLensFacet, type FacetDescriptor, facetKeysByKind } from '../framework/facet';
+import {
+  createLensFacet,
+  defineFacetCatalog,
+  type FacetDescriptor,
+  facetKeysByKind,
+} from '../framework/facet';
+import type { Channel } from '../modulation/types';
+import { CHANNELS } from '../modulation/types';
+import { theme } from './theme';
 
 /** Default layout per built-in lens — the one source `$lensLayout` seeds from. */
 export const LENS_DEFAULT_LAYOUTS = {
@@ -124,7 +134,7 @@ export const LENS_FACETS = LENS_FACET_DEFS;
 export type LensFacetId = keyof typeof LENS_FACET_DEFS.definition;
 
 /** The lens facet entry type. */
-export type LensFacetEntry = typeof LENS_FACET_DEFS.definition[LensFacetId];
+export type LensFacetEntry = (typeof LENS_FACET_DEFS.definition)[LensFacetId];
 
 /** The semantic id of a lens — the catalog keys are its source (D3). */
 export type LensId = keyof typeof LENS_DEFS.definition;
@@ -140,7 +150,9 @@ export const lensIdsWhere = (facet: (def: LensEntry) => boolean): LensId[] =>
 
 /** Back-compat aliases. */
 export const LENS_CATALOG = LENS_DEFS.definition;
-export const PRIMARY_LENSES: LensEntry[] = LENS_IDS.filter((id) => LENS_DEFS.get(id).primary).map((id) => LENS_DEFS.get(id)!);
+export const PRIMARY_LENSES: LensEntry[] = LENS_IDS.filter((id) => LENS_DEFS.get(id).primary).map(
+  (id) => LENS_DEFS.get(id)!
+);
 
 export const lensMeta = (id: string): LensEntry | undefined => LENS_DEFS.get(id as LensId);
 

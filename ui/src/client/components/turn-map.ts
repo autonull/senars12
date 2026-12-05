@@ -6,11 +6,11 @@
  * block when no turn is selected, so the pane works before a chat exists.
  */
 
+import type { GraphViewData } from '@spacegraphjs/shared/types';
+import { InlineGraph } from '@spacegraphjs/svg-renderer';
+import { buildTurnRenderModel } from '@spacegraphjs/turn-map';
 import { css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { buildTurnRenderModel } from '@spacegraphjs/turn-map';
-import { InlineGraph } from '@spacegraphjs/svg-renderer';
-import type { GraphViewData } from '@spacegraphjs/shared/types';
 import { projectWorkspaceGraph } from '../core/graph-projection';
 import { $workspaceGraph, BaseComponent } from '../core/index';
 import type { WorkspaceGraph } from '../core/workspace-graph';

@@ -156,11 +156,12 @@ export const resolveFocus = (
   if (!block) return { ref };
 
   const children = blocksFrom(graph, block.children);
+  const neighborhoodResult = neighborhood(graph, block.id, depth);
 
   return {
     ref,
     content: { block, children },
-    neighborhood: neighborhood(graph, block.id, depth),
+    neighborhood: neighborhoodResult!,
     provenance: {
       records: dedupe([
         ...blocksFrom(graph, block.provenanceRefs),

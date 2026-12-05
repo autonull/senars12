@@ -11,6 +11,10 @@
 import { generateId } from '@senars/util';
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
 import {
   $chatMessages,
   $cognitiveEvents,
@@ -18,10 +22,6 @@ import {
   narsBackend,
   send,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
 
 type ProofStep = {
   readonly rule: string;
@@ -266,7 +266,9 @@ export class AskSurface extends BaseComponent {
     ];
   }
 
-  private latestDerivation(): { proof: readonly ProofStep[]; derivation: DerivationRecord } | undefined {
+  private latestDerivation():
+    | { proof: readonly ProofStep[]; derivation: DerivationRecord }
+    | undefined {
     const events = $cognitiveEvents.get();
     for (let i = events.length - 1; i >= 0; i--) {
       if (events[i]!.type !== 'derivation.record') continue;
@@ -375,8 +377,9 @@ export class AskSurface extends BaseComponent {
       <details class="why">
         <summary>
           Why?
-          ${derivation
-            ? html`
+          ${
+            derivation
+              ? html`
                 <button
                   class="trace-btn"
                   @click=${() => this.emitTrace(derivation)}
@@ -385,7 +388,8 @@ export class AskSurface extends BaseComponent {
                   Trace
                 </button>
               `
-            : nothing}
+              : nothing
+          }
         </summary>
         ${proof.map(
           (step) => html`
@@ -412,14 +416,16 @@ export class AskSurface extends BaseComponent {
     return html`
       <div class="turn agent ${turn.error ? 'error' : ''} ${turn.pending ? 'pending' : ''}">
         <div class="answer ${looksNarsese(turn.text) ? 'term' : ''}">${turn.text}</div>
-        ${turn.confidence !== undefined
-          ? html`
+        ${
+          turn.confidence !== undefined
+            ? html`
               <div class="confidence">
                 <div class="bar"><span style="width:${Math.round(turn.confidence * 100)}%"></span></div>
                 <span>confidence ${turn.confidence.toFixed(2)}</span>
               </div>
             `
-          : nothing}
+            : nothing
+        }
         ${turn.proof ? this.renderProof(turn.proof, turn.derivation) : nothing}
       </div>
     `;

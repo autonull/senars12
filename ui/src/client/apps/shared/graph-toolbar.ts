@@ -6,6 +6,9 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
+import { FILTER_FACETS } from '../../core/filter-facets';
+import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
+import { ASPECT_ICONS, ASPECT_LABELS, ASPECTS } from '../../framework/coordinates';
 import {
   $activeLens,
   $activeRenderer,
@@ -15,9 +18,6 @@ import {
   setAspect,
 } from '../../kernel/index';
 import { LENS_FACETS } from '../../utils/lens-catalog';
-import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
-import { FILTER_FACETS } from '../../core/filter-facets';
-import { ASPECTS, ASPECT_LABELS, ASPECT_ICONS } from '../../framework/coordinates';
 import './toolbar-select';
 
 export interface GraphToolbarConfig {
@@ -105,7 +105,9 @@ export class GraphToolbar extends BaseComponent {
 
   private handleFilterChange = (e: CustomEvent): void => {
     this.activeFilter = e.detail.value;
-    this.dispatchEvent(new CustomEvent('filter-change', { detail: { value: e.detail.value }, bubbles: true }));
+    this.dispatchEvent(
+      new CustomEvent('filter-change', { detail: { value: e.detail.value }, bubbles: true })
+    );
   };
 
   private handleAspectChange = (e: CustomEvent): void => {
@@ -144,7 +146,9 @@ export class GraphToolbar extends BaseComponent {
 
   protected override render(): TemplateResult {
     return html`
-      ${this.showLens ? html`
+      ${
+        this.showLens
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Lens'}
@@ -154,8 +158,12 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleLensChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
-      ${this.showLayer ? html`
+      `
+          : nothing
+      }
+      ${
+        this.showLayer
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Layer'}
@@ -165,8 +173,12 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleLayerChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
-      ${this.showShape ? html`
+      `
+          : nothing
+      }
+      ${
+        this.showShape
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Shape'}
@@ -176,8 +188,12 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleShapeChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
-      ${this.showMode ? html`
+      `
+          : nothing
+      }
+      ${
+        this.showMode
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Mode'}
@@ -187,8 +203,12 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleModeChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
-      ${this.showAspect ? html`
+      `
+          : nothing
+      }
+      ${
+        this.showAspect
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Aspect'}
@@ -198,8 +218,12 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleAspectChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
-      ${this.showFilter ? html`
+      `
+          : nothing
+      }
+      ${
+        this.showFilter
+          ? html`
         <div class="toolbar-group">
           <toolbar-select
             .selectLabel=${'Filter'}
@@ -209,8 +233,9 @@ export class GraphToolbar extends BaseComponent {
             @change=${this.handleFilterChange}
           ></toolbar-select>
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
     `;
   }
 }
-

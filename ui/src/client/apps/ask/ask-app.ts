@@ -369,14 +369,16 @@ export class AskApp extends BaseComponent {
     return html`
       <div class="turn agent ${turn.error ? 'error' : ''} ${turn.pending ? 'pending' : ''}">
         <div class="answer ${looksNarsese(turn.text) ? 'term' : ''}">${turn.text}</div>
-        ${turn.confidence !== undefined
-          ? html`
+        ${
+          turn.confidence !== undefined
+            ? html`
               <div class="confidence">
                 <div class="bar"><span style="width:${Math.round(turn.confidence * 100)}%"></span></div>
                 <span>confidence ${turn.confidence.toFixed(2)}</span>
               </div>
             `
-          : nothing}
+            : nothing
+        }
         ${turn.proof ? this.renderProof(turn.proof) : nothing}
       </div>
     `;

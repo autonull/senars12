@@ -5,11 +5,11 @@
  * surfaceRegistry. Called once at app startup.
  */
 
-import { registerPanels } from './panel-defs';
-import { registerRenderers } from './renderer-defs';
-import { overlays as getOverlayDescriptors } from './overlay-registry';
 import { registerSurface } from '../framework/surface';
 import type { OverlayDescriptor } from './overlay-registry';
+import { overlays as getOverlayDescriptors } from './overlay-registry';
+import { registerPanels } from './panel-defs';
+import { registerRenderers } from './renderer-defs';
 
 /** Register all known surfaces into the unified registry. */
 export function registerAllSurfaces(): void {

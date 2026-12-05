@@ -1,9 +1,16 @@
-import { decayAttentionField } from '../framework/attention-runtime';
-import type { ChatMessage, CognitiveEvent, GraphNodeData, GraphOp, IncomingFromServer } from '@senars/core';
+import type {
+  ChatMessage,
+  CognitiveEvent,
+  GraphNodeData,
+  GraphOp,
+  IncomingFromServer,
+} from '@senars/core';
 import { generateId, makeId, truncate } from '@senars/util';
 import type { Core } from 'cytoscape';
 import { edgeKey, extractTerm } from '../../shared/index';
+import { decayAttentionField } from '../framework/attention-runtime';
 import { dispatchCommand } from './commands';
+import { DEFAULT_UI_CONFIG, UiConfigSchema } from './config-schema';
 import { settleControl } from './control-channel';
 import { applyLmStatus } from './lm-provider';
 import type { CognitiveMetricsData } from './store';
@@ -30,7 +37,6 @@ import {
   registerLens,
   type UiConfig,
 } from './store';
-import { UiConfigSchema, DEFAULT_UI_CONFIG } from './config-schema';
 
 const TELEMETRY_WINDOW = 300;
 
@@ -140,10 +146,13 @@ export function applyServerMessage(msg: IncomingFromServer, cy?: Core): void {
 
     case 'state.snapshot':
       $lastSeqId.set(msg.seqId);
-      applyFullSnapshot({
-        ...msg.data,
-        config: convertLegacyConfig(msg.data.config),
-      }, cy);
+      applyFullSnapshot(
+        {
+          ...msg.data,
+          config: convertLegacyConfig(msg.data.config),
+        },
+        cy
+      );
       break;
 
     case 'telemetry':

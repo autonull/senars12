@@ -146,11 +146,7 @@ export const LOD_TRANSITION = {
 } as const;
 
 /** Determine the active LoD tier for a node at a given zoom and importance. */
-export function getLoDTier(
-  zoom: number,
-  importance: number,
-  isWorkspace: boolean
-): LoDTier {
+export function getLoDTier(zoom: number, importance: number, isWorkspace: boolean): LoDTier {
   if (!isWorkspace) {
     // Engine nodes: glyph → label only
     if (zoom < LOD_ZOOM_THRESHOLDS.label) return 'glyph';

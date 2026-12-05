@@ -4,8 +4,17 @@
  * A raw terminal-style interface for direct engine interaction, debugging,
  * and low-level inspection.
  */
+
+import { type DerivationRecord, mintCognitiveEvent } from '@senars/core/schemas';
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { FILTER_FACETS } from '../../core/filter-facets';
+import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
+import { projectWorkspaceGraph } from '../../kernel/domain';
 import {
   $activeLens,
   $cognitiveEvents,
@@ -15,15 +24,7 @@ import {
   narsBackend,
   send,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
 import { LENS_FACETS } from '../../utils/lens-catalog';
-import { GRAPH_LAYER_FACETS } from '../../core/graph-layer-defs';
-import { FILTER_FACETS } from '../../core/filter-facets';
-import { projectWorkspaceGraph } from '../../kernel/domain';
-import { mintCognitiveEvent, type DerivationRecord } from '@senars/core/schemas';
 
 type LogEntry = {
   id: string;
@@ -149,7 +150,13 @@ export class ConsoleSurface extends BaseComponent {
 
   private formatTime(ts: number): string {
     const d = new Date(ts);
-    return d.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', fractionalSecondDigits: 3 });
+    return d.toLocaleTimeString([], {
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      fractionalSecondDigits: 3,
+    });
   }
 
   private async onSubmit(event: Event): Promise<void> {
@@ -178,7 +185,10 @@ export class ConsoleSurface extends BaseComponent {
       return;
     }
     if (mode === 'question' && result.answer) {
-      this.addLog('output', `${result.answer.answer} [f=${result.answer.frequency?.toFixed(2)} c=${result.answer.confidence?.toFixed(2)}]`);
+      this.addLog(
+        'output',
+        `${result.answer.answer} [f=${result.answer.frequency?.toFixed(2)} c=${result.answer.confidence?.toFixed(2)}]`
+      );
       if (result.answer.hasDerivation) this.addLog('event', 'Derivation recorded');
     } else {
       this.addLog('output', `${mode === 'goal' ? '✓ goal' : '✓ belief'} accepted`);
@@ -239,13 +249,15 @@ export class ConsoleSurface extends BaseComponent {
     return html`
       <div class="app">
         <div class="viewport">
-          ${this.log.map((entry) => html`
+          ${this.log.map(
+            (entry) => html`
             <div class="log-entry">
               <span class="timestamp">${this.formatTime(entry.timestamp)}</span>
               <span class="prefix ${entry.type}">${entry.type.toUpperCase()}</span>
               <span class="text">${entry.text}</span>
             </div>
-          `)}
+          `
+          )}
         </div>
         <form @submit=${this.onSubmit}>
           <input

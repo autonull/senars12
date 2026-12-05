@@ -7,8 +7,8 @@
  */
 import { PROTOCOL_SPECS } from '../client/core/protocol-defs';
 import {
-  defineProtocolCatalog,
   createProtocolEntry,
+  defineProtocolCatalog,
   type ProtocolCatalog,
   type ServerHandlerContext,
 } from '../client/framework/protocol';

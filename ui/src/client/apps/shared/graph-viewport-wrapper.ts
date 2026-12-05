@@ -3,10 +3,10 @@
  *
  * Handles filter/mode props, resize observation, and consistent styling.
  */
-import { css, html, nothing, type TemplateResult, type PropertyValues } from 'lit';
+import { css, html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { BaseComponent } from '../../core/base-component';
-import { type ViewportMode } from '../../core/store';
+import type { ViewportMode } from '../../core/store';
 
 export interface GraphFilter {
   mode?: string;

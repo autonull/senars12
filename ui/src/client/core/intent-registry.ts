@@ -7,37 +7,42 @@
  */
 import { z } from 'zod';
 import {
-  defineIntentCatalog,
-  intent,
-  signal,
   command,
+  defineIntentCatalog,
   getIntents,
-  intentRegistryVersion,
-  type IntentDescriptor,
   type IntentCatalog,
+  type IntentDescriptor,
   type IntentPayload,
+  intent,
+  intentRegistryVersion,
+  signal,
 } from '../framework/intent';
-import { capabilityGate } from './capabilities';
-import { recordCommandUse } from './command-history';
-import { eventBus } from './events';
-import { surfaceRegistry, registerSurface } from '../framework/surface';
-import { foldableSections, sectionTree } from './sections';
-import { narsBackend } from './nars-backend';
-import { workspaceRenderers } from './workspace-renderer';
+import { registerSurface, surfaceRegistry } from '../framework/surface';
 import {
   $activeRenderer,
+  $collapsedBlocks,
   $controlMode,
   $reasoningRunning,
   $runTerminations,
   $workspaceGraph,
-  $collapsedBlocks,
 } from '../kernel/state';
-import { $capabilities } from './capabilities';
-import { $panels, $conversationLayout, $selectedNodeIds, setConversationLayout, setCollapsed } from './store';
-import { availableComposerModes, type ComposerMode } from './composer-modes';
-import { panelDef, PANEL_KINDS } from './panel-defs';
+import { $capabilities, capabilityGate } from './capabilities';
+import { recordCommandUse } from './command-history';
 import { validateCommandArgs } from './command-schemas';
-import { atom } from './store';
+import { availableComposerModes, type ComposerMode } from './composer-modes';
+import { eventBus } from './events';
+import { narsBackend } from './nars-backend';
+import { PANEL_KINDS, panelDef } from './panel-defs';
+import { foldableSections, sectionTree } from './sections';
+import {
+  $conversationLayout,
+  $panels,
+  $selectedNodeIds,
+  atom,
+  setCollapsed,
+  setConversationLayout,
+} from './store';
+import { workspaceRenderers } from './workspace-renderer';
 
 // ===== Signal Intents (fire-and-forget, no palette entry) =====
 
@@ -73,53 +78,103 @@ const graphLegendToggle = signal('graph:legend-toggle', 'Toggle legend', 'Graph'
   eventBus.emit('graph:legend-toggle');
 });
 
-const overlayOpen = signal('overlay:open', 'Open overlay', 'Overlay', (args: { id: string; ref?: string; anchor?: HTMLElement }) => {
-  eventBus.emit('overlay:open', args);
-});
+const overlayOpen = signal(
+  'overlay:open',
+  'Open overlay',
+  'Overlay',
+  (args: { id: string; ref?: string; anchor?: HTMLElement }) => {
+    eventBus.emit('overlay:open', args);
+  }
+);
 
-const overlayClose = signal('overlay:close', 'Close overlay', 'Overlay', (args: { id?: string } = {}) => {
-  eventBus.emit('overlay:close', args);
-});
+const overlayClose = signal(
+  'overlay:close',
+  'Close overlay',
+  'Overlay',
+  (args: { id?: string } = {}) => {
+    eventBus.emit('overlay:close', args);
+  }
+);
 
-const overlayPin = signal('overlay:pin', 'Pin/unpin overlay', 'Overlay', (args: { id: string; pinned: boolean }) => {
-  eventBus.emit('overlay:pin', args);
-});
+const overlayPin = signal(
+  'overlay:pin',
+  'Pin/unpin overlay',
+  'Overlay',
+  (args: { id: string; pinned: boolean }) => {
+    eventBus.emit('overlay:pin', args);
+  }
+);
 
 const overlayPinToggle = signal('overlay:pin-toggle', 'Pin/unpin top overlay', 'Overlay', () => {
   eventBus.emit('overlay:pin-toggle');
 });
 
-const overlayMinimize = signal('overlay:minimize', 'Minimize/restore overlay', 'Overlay', (args: { id: string; minimize: boolean }) => {
-  eventBus.emit('overlay:minimize', args);
-});
+const overlayMinimize = signal(
+  'overlay:minimize',
+  'Minimize/restore overlay',
+  'Overlay',
+  (args: { id: string; minimize: boolean }) => {
+    eventBus.emit('overlay:minimize', args);
+  }
+);
 
-const overlayMaximize = signal('overlay:maximize', 'Maximize/restore overlay', 'Overlay', (args: { id: string; maximize: boolean }) => {
-  eventBus.emit('overlay:maximize', args);
-});
+const overlayMaximize = signal(
+  'overlay:maximize',
+  'Maximize/restore overlay',
+  'Overlay',
+  (args: { id: string; maximize: boolean }) => {
+    eventBus.emit('overlay:maximize', args);
+  }
+);
 
-const overlayCascade = signal('overlay:cascade', 'Cascade windows', 'Overlay', (args: { offset?: number } = {}) => {
-  eventBus.emit('overlay:cascade', args);
-});
+const overlayCascade = signal(
+  'overlay:cascade',
+  'Cascade windows',
+  'Overlay',
+  (args: { offset?: number } = {}) => {
+    eventBus.emit('overlay:cascade', args);
+  }
+);
 
 const overlayTile = signal('overlay:tile', 'Tile windows', 'Overlay', () => {
   eventBus.emit('overlay:tile');
 });
 
-const composerFocus = signal('composer:focus', 'Focus composer', 'Composer', (args: { refs?: string[]; mode?: string } = {}) => {
-  eventBus.emit('composer:focus', args);
-});
+const composerFocus = signal(
+  'composer:focus',
+  'Focus composer',
+  'Composer',
+  (args: { refs?: string[]; mode?: string } = {}) => {
+    eventBus.emit('composer:focus', args);
+  }
+);
 
-const composerOpen = signal('composer:open', 'Open composer', 'Composer', (args: { position?: { x: number; y: number }; anchor?: string } = {}) => {
-  eventBus.emit('composer:open', args);
-});
+const composerOpen = signal(
+  'composer:open',
+  'Open composer',
+  'Composer',
+  (args: { position?: { x: number; y: number }; anchor?: string } = {}) => {
+    eventBus.emit('composer:open', args);
+  }
+);
 
-const composerMode = signal('composer:mode', 'Set composer mode', 'Composer', (args: { mode: string }) => {
-  eventBus.emit('composer:mode', args);
-});
+const composerMode = signal(
+  'composer:mode',
+  'Set composer mode',
+  'Composer',
+  (args: { mode: string }) => {
+    eventBus.emit('composer:mode', args);
+  }
+);
 
-const composerPrefill = signal('composer:prefill', 'Prefill composer', 'Composer', (args: { content: string; mode?: string; refs?: string[] }) => {
-  eventBus.emit('composer:prefill', args);
-});
+const composerPrefill = signal(
+  'composer:prefill',
+  'Prefill composer',
+  'Composer',
+  (args: { content: string; mode?: string; refs?: string[] }) => {
+    eventBus.emit('composer:prefill', args);
+  }
+);
 
 const testResetAll = signal('test:reset-all', 'Reset all test state', 'Test', () => {
   eventBus.emit('test:reset-all');
@@ -133,9 +188,14 @@ const viewFit = signal('view:fit', 'Fit view (alias)', 'View', () => {
   eventBus.emit('view:fit');
 });
 
-const appError = signal('app-error', 'Application error', 'App', (args: { message: string; detail?: string; error?: object }) => {
-  eventBus.emit('app-error', args);
-});
+const appError = signal(
+  'app-error',
+  'Application error',
+  'App',
+  (args: { message: string; detail?: string; error?: object }) => {
+    eventBus.emit('app-error', args);
+  }
+);
 
 // ===== Command Intents (with args, validation, palette entry) =====
 
@@ -186,7 +246,11 @@ const overlayCommands = (): IntentDescriptor[] =>
         `overlay.${surface.id}`,
         surface.title,
         'Open',
-        (args) => eventBus.emit('overlay:open', { id: surface.id, ...(args as { ref?: string; anchor?: HTMLElement } | undefined) }),
+        (args) =>
+          eventBus.emit('overlay:open', {
+            id: surface.id,
+            ...(args as { ref?: string; anchor?: HTMLElement } | undefined),
+          }),
         {
           available: gate ? () => capabilityGate(gate as any) : undefined,
           keywords: `overlay panel open ${surface.id}`,
@@ -195,29 +259,18 @@ const overlayCommands = (): IntentDescriptor[] =>
     });
 
 // Panel commands
-const panelCommands: IntentDescriptor[] = PANEL_KINDS.map((id): IntentDescriptor =>
-  command(
-    `view.panel.${id}`,
-    `Toggle ${panelDef(id).label}`,
-    'View',
-    () => togglePanel(id),
-    {
+const panelCommands: IntentDescriptor[] = PANEL_KINDS.map(
+  (id): IntentDescriptor =>
+    command(`view.panel.${id}`, `Toggle ${panelDef(id).label}`, 'View', () => togglePanel(id), {
       keywords: `panel toggle show hide ${id}`,
-    }
-  )
+    })
 );
 
 // View commands
-const viewFitCmd = command(
-  'view.fit',
-  'Fit view',
-  'View',
-  () => eventBus.emit('graph:fit'),
-  {
-    available: () => $activeRenderer.get() === 'graph-2d',
-    keywords: 'graph zoom fit',
-  }
-);
+const viewFitCmd = command('view.fit', 'Fit view', 'View', () => eventBus.emit('graph:fit'), {
+  available: () => $activeRenderer.get() === 'graph-2d',
+  keywords: 'graph zoom fit',
+});
 
 const viewMinimap = command(
   'view.minimap',
@@ -260,7 +313,8 @@ const overlayCascadeCmd = command(
   'overlay.cascade',
   'Cascade windows',
   'View',
-  (args: IntentPayload = {}) => eventBus.emit('overlay:cascade', { offset: Number((args as any).offset ?? 30) }),
+  (args: IntentPayload = {}) =>
+    eventBus.emit('overlay:cascade', { offset: Number((args as any).offset ?? 30) }),
   {
     keywords: 'overlay window cascade arrange stack',
   }
@@ -305,26 +359,37 @@ const controlModeToggle = command(
 );
 
 const composerModeCommands = (): IntentDescriptor[] =>
-  availableComposerModes($capabilities.get()).map((mode): IntentDescriptor =>
-    command(
-      `composer.mode.${mode.id}`,
-      `Composer: ${mode.label}`,
-      'Compose',
-      () => eventBus.emit('composer:mode', { mode: mode.id }),
-      {
-        available: () => availableComposerModes($capabilities.get()).some((m) => m.id === mode.id),
-        keywords: `composer mode ${mode.id} ${mode.label}`,
-      }
-    )
+  availableComposerModes($capabilities.get()).map(
+    (mode): IntentDescriptor =>
+      command(
+        `composer.mode.${mode.id}`,
+        `Composer: ${mode.label}`,
+        'Compose',
+        () => eventBus.emit('composer:mode', { mode: mode.id }),
+        {
+          available: () =>
+            availableComposerModes($capabilities.get()).some((m) => m.id === mode.id),
+          keywords: `composer mode ${mode.id} ${mode.label}`,
+        }
+      )
   );
 
 const composerPrefillCmd = command(
   'composer.prefill',
   'Prefill composer',
   'Compose',
-  (args: IntentPayload) => eventBus.emit('composer:prefill', { content: String((args as any).content ?? ''), mode: String((args as any).mode ?? ''), refs: ((args as any).refs as string[] | undefined) ?? [] }),
+  (args: IntentPayload) =>
+    eventBus.emit('composer:prefill', {
+      content: String((args as any).content ?? ''),
+      mode: String((args as any).mode ?? ''),
+      refs: ((args as any).refs as string[] | undefined) ?? [],
+    }),
   {
-    parse: (args: IntentPayload) => ({ content: String((args as any).content ?? ''), mode: String((args as any).mode ?? ''), refs: ((args as any).refs as string[] | undefined) ?? [] }),
+    parse: (args: IntentPayload) => ({
+      content: String((args as any).content ?? ''),
+      mode: String((args as any).mode ?? ''),
+      refs: ((args as any).refs as string[] | undefined) ?? [],
+    }),
     paletteHidden: true,
   }
 );
@@ -435,7 +500,8 @@ const reasoningAdjustBudget = command(
   'reasoning.adjust-budget',
   'Adjust reasoning budget',
   'Reasoning',
-  (args: IntentPayload) => void narsBackend.control?.adjustBudget(Number((args as any).budget ?? 0)),
+  (args: IntentPayload) =>
+    void narsBackend.control?.adjustBudget(Number((args as any).budget ?? 0)),
   {
     parse: (args: IntentPayload) => ({ budget: Number((args as any).budget ?? 0) }),
     available: () => reasoningAvailable() && caps().canAdjustBudget,
@@ -447,7 +513,8 @@ const reasoningAdjustProvider = command(
   'reasoning.adjust-provider',
   'Adjust LM provider for reasoning',
   'Reasoning',
-  (args: IntentPayload) => void narsBackend.control?.adjustProvider(String((args as any).provider ?? '')),
+  (args: IntentPayload) =>
+    void narsBackend.control?.adjustProvider(String((args as any).provider ?? '')),
   {
     parse: (args: IntentPayload) => ({ provider: String((args as any).provider ?? '') }),
     available: () => reasoningAvailable() && caps().canAdjustProvider,
@@ -461,7 +528,8 @@ const reasoningAbort = command(
   'Reasoning',
   () => void narsBackend.control?.abort(),
   {
-    available: () => reasoningAvailable() && caps().canAbort && $controlMode.get() && $reasoningRunning.get(),
+    available: () =>
+      reasoningAvailable() && caps().canAbort && $controlMode.get() && $reasoningRunning.get(),
     keywords: 'reasoning abort stop cancel nars',
   }
 );
@@ -472,27 +540,75 @@ const demoQueue = atom<Array<() => Promise<void>>>([]);
 
 const DEMOS: Record<string, (() => Promise<void>)[]> = {
   'nars-intro': [
-    async () => { dispatch('overlay.palette'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'chronological-flow'); },
-    async () => { await sleep(500); dispatch('overlay:open', { id: 'toc' }); },
-    async () => { await sleep(500); dispatch('overlay:open', { id: 'toc' }); },
-    async () => { await sleep(500); dispatch('reasoning.run'); },
-    async () => { await sleep(2000); dispatch('reasoning.abort'); },
+    async () => {
+      dispatch('overlay.palette');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'chronological-flow');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('overlay:open', { id: 'toc' });
+    },
+    async () => {
+      await sleep(500);
+      dispatch('overlay:open', { id: 'toc' });
+    },
+    async () => {
+      await sleep(500);
+      dispatch('reasoning.run');
+    },
+    async () => {
+      await sleep(2000);
+      dispatch('reasoning.abort');
+    },
   ],
   'graph-tour': [
-    async () => { dispatch('overlay.palette'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'chronological-flow'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'semantic-map'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'artifact-map'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'source-view'); },
-    async () => { await sleep(500); dispatch('graph:layout', 'cycle'); },
+    async () => {
+      dispatch('overlay.palette');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'chronological-flow');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'semantic-map');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'artifact-map');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'source-view');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('graph:layout', 'cycle');
+    },
   ],
   'composer-modes': [
-    async () => { dispatch('overlay.palette'); },
-    async () => { await sleep(500); dispatch('composer.mode.chat'); },
-    async () => { await sleep(500); dispatch('composer.mode.code'); },
-    async () => { await sleep(500); dispatch('composer.mode.nal'); },
-    async () => { await sleep(500); dispatch('composer.mode.reason'); },
+    async () => {
+      dispatch('overlay.palette');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('composer.mode.chat');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('composer.mode.code');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('composer.mode.nal');
+    },
+    async () => {
+      await sleep(500);
+      dispatch('composer.mode.reason');
+    },
   ],
 };
 
@@ -544,16 +660,10 @@ const demoPlay = command(
   }
 );
 
-const demoStop = command(
-  'demo.stop',
-  'Stop demonstration',
-  'Demos',
-  () => stopDemo(),
-  {
-    available: () => demoRunning.get(),
-    keywords: 'demo demonstration stop cancel',
-  }
-);
+const demoStop = command('demo.stop', 'Stop demonstration', 'Demos', () => stopDemo(), {
+  available: () => demoRunning.get(),
+  keywords: 'demo demonstration stop cancel',
+});
 
 const demoList = command(
   'demo.list',
@@ -669,4 +779,4 @@ export function dispatch(id: string, args?: IntentPayload): boolean {
 // Re-export IntentDescriptor for back-compat
 export type { IntentDescriptor } from '../framework/intent';
 
-export { DEMOS, playDemo, stopDemo, demoRunning, demoQueue };
+export { DEMOS, demoQueue, demoRunning, playDemo, stopDemo };

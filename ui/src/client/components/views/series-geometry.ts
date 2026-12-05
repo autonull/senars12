@@ -4,6 +4,9 @@ export const linePoints = (values: number[], height: number, width = 100): strin
   const max = Math.max(...values, 1);
   const step = width / Math.max(values.length - 1, 1);
   return values
-    .map((value, index) => `${(index * step).toFixed(2)},${(height - (value / max) * height).toFixed(2)}`)
+    .map(
+      (value, index) =>
+        `${(index * step).toFixed(2)},${(height - (value / max) * height).toFixed(2)}`
+    )
     .join(' ');
 };

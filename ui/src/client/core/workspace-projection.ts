@@ -11,13 +11,14 @@
  */
 
 import type { ChatMessage, CognitiveEvent } from '@senars/core';
+import { taskTypeForPunctuation } from '@senars/core/schemas';
 import { linkMeta } from '../utils/link-catalog';
-import { decomposeForMode, DEFAULT_COMPOSER_MODE, isComposerMode } from './composer-modes';
+import { DEFAULT_COMPOSER_MODE, decomposeForMode, isComposerMode } from './composer-modes';
 import { isFaithfulDecomposition } from './input-decomposition';
 import { NAL_VOCABULARY } from './nars-backend';
-import type { ReasoningBackend, BackendNode, BackendVocabulary } from './reasoning-backend';
+import { DEFAULT_PERFORMANCE_BUDGET, perfTracker } from './performance-budget';
+import type { BackendNode, BackendVocabulary, ReasoningBackend } from './reasoning-backend';
 import { segmentText } from './segmentation';
-import { taskTypeForPunctuation } from '@senars/core/schemas';
 import type {
   BlockKind,
   CreatedBy,
@@ -29,7 +30,6 @@ import type {
   Uncertainty,
   WorkspaceGraph,
 } from './workspace-graph';
-import { perfTracker, DEFAULT_PERFORMANCE_BUDGET } from './performance-budget';
 
 /** A partial projection — blocks, links and the root order contributed by one producer. */
 export interface WorkspaceFragment {
@@ -75,7 +75,12 @@ export const SYMMETRIC_LINK_KINDS: ReadonlySet<SemanticLinkKind> = new Set([
 export function canonicalizeLink(link: SemanticLink): SemanticLink {
   if (!SYMMETRIC_LINK_KINDS.has(link.kind)) return link;
   if (link.source <= link.target) return link;
-  return { ...link, source: link.target, target: link.source, id: linkId(link.target, link.source, link.kind) };
+  return {
+    ...link,
+    source: link.target,
+    target: link.source,
+    id: linkId(link.target, link.source, link.kind),
+  };
 }
 
 /** Deduplicate symmetric links — keep one per unordered pair per kind. */
@@ -96,13 +101,15 @@ const ROLE_MAP = {
   user: { role: 'user', createdBy: 'user' },
   agent: { role: 'assistant', createdBy: 'lm' },
   system: { role: 'system', createdBy: 'system' },
-} as const satisfies Record<
-  ChatMessage['role'],
-  { role: SemanticRole; createdBy: CreatedBy }
->;
+} as const satisfies Record<ChatMessage['role'], { role: SemanticRole; createdBy: CreatedBy }>;
 
-const uncertaintyFrom = (truth?: { frequency: number; confidence: number }): Uncertainty | undefined =>
-  truth ? { frequency: truth.frequency, confidence: truth.confidence, vocabulary: NAL_VOCABULARY } : undefined;
+const uncertaintyFrom = (truth?: {
+  frequency: number;
+  confidence: number;
+}): Uncertainty | undefined =>
+  truth
+    ? { frequency: truth.frequency, confidence: truth.confidence, vocabulary: NAL_VOCABULARY }
+    : undefined;
 
 const link = (
   source: Ref,
@@ -179,50 +186,53 @@ export function projectChat(messages: readonly ChatMessage[]): WorkspaceFragment
 
       if (message.role === 'user') {
         const children: Ref[] = [];
-      const segments = decomposeForMode(
-        message.content,
-        isComposerMode(message.mode) ? message.mode : DEFAULT_COMPOSER_MODE
-      );
-      segments.forEach((segment, index) => {
-        const blockId = childId(message.id, index);
-        children.push(blockId);
-        blocks.push(childBlock(message, blockId, segment.kind, role, createdBy, segment.text));
-        links.push(link(id, blockId, 'contains', createdBy));
-      });
-      if (segments.length > 0 && !isFaithfulDecomposition(message.content, segments)) {
-        const blockId = rawChildId(message.id);
-        children.push(blockId);
-        blocks.push(childBlock(message, blockId, 'raw', role, createdBy, message.content));
-        links.push(link(id, blockId, 'contains', createdBy));
+        const segments = decomposeForMode(
+          message.content,
+          isComposerMode(message.mode) ? message.mode : DEFAULT_COMPOSER_MODE
+        );
+        segments.forEach((segment, index) => {
+          const blockId = childId(message.id, index);
+          children.push(blockId);
+          blocks.push(childBlock(message, blockId, segment.kind, role, createdBy, segment.text));
+          links.push(link(id, blockId, 'contains', createdBy));
+        });
+        if (segments.length > 0 && !isFaithfulDecomposition(message.content, segments)) {
+          const blockId = rawChildId(message.id);
+          children.push(blockId);
+          blocks.push(childBlock(message, blockId, 'raw', role, createdBy, message.content));
+          links.push(link(id, blockId, 'contains', createdBy));
+        }
+        if (children.length > 0) block.children = children;
       }
-      if (children.length > 0) block.children = children;
+
+      blocks.push(block);
+      roots.push(id);
+
+      const replyTo = message.parentId ?? (message.role === 'agent' ? lastUser : undefined);
+      if (replyTo && ids.has(replyTo))
+        links.push(link(id, turnId(replyTo), 'responds-to', createdBy));
+      if (message.role === 'user') lastUser = message.id;
+
+      for (const target of message.supports)
+        if (ids.has(target)) links.push(link(id, turnId(target), 'supports', createdBy));
+      for (const target of message.contradicts)
+        if (ids.has(target)) links.push(link(id, turnId(target), 'contradicts', createdBy));
+      for (const target of message.derivesFrom)
+        if (ids.has(target)) links.push(link(id, turnId(target), 'derived-from', createdBy));
     }
 
-    blocks.push(block);
-    roots.push(id);
-
-    const replyTo = message.parentId ?? (message.role === 'agent' ? lastUser : undefined);
-    if (replyTo && ids.has(replyTo)) links.push(link(id, turnId(replyTo), 'responds-to', createdBy));
-    if (message.role === 'user') lastUser = message.id;
-
-    for (const target of message.supports)
-      if (ids.has(target)) links.push(link(id, turnId(target), 'supports', createdBy));
-    for (const target of message.contradicts)
-      if (ids.has(target)) links.push(link(id, turnId(target), 'contradicts', createdBy));
-    for (const target of message.derivesFrom)
-      if (ids.has(target)) links.push(link(id, turnId(target), 'derived-from', createdBy));
-  }
-
-  const blockIds = new Set(blocks.map((b) => b.id));
-  for (const message of messages) {
-    for (const target of message.contexts ?? []) {
-      if (blockIds.has(target)) {
-        links.push(link(turnId(message.id), target, 'references', ROLE_MAP[message.role].createdBy));
+    const blockIds = new Set(blocks.map((b) => b.id));
+    for (const message of messages) {
+      for (const target of message.contexts ?? []) {
+        if (blockIds.has(target)) {
+          links.push(
+            link(turnId(message.id), target, 'references', ROLE_MAP[message.role].createdBy)
+          );
+        }
       }
     }
-  }
 
-  return { blocks, links: deduplicateSymmetricLinks(links), roots };
+    return { blocks, links: deduplicateSymmetricLinks(links), roots };
   });
 }
 
@@ -261,82 +271,82 @@ export function projectReasoning(
     const roots: Ref[] = [];
 
     for (const id of [...nodes.keys()].sort()) {
-    if (exclude.has(id)) continue;
-    const node = nodes.get(id);
-    if (!node) continue;
-    const kind = blockKindForNode(node, backend.vocab);
-    const blockId = claimId(id);
-    const isToolCall = node.kind === 'metta:skill';
-    blocks.push({
-      id: blockId,
-      kind,
-      role: isToolCall ? 'tool' : 'reasoner',
-      title: node.label,
-      text: node.text,
-      data: node.attrs,
-      uncertainty: node.uncertainty,
-      status: 'complete',
-      createdAt: node.occurredAt ?? 0,
-      createdBy: 'reasoner',
-    });
-    roots.push(blockId);
-  }
-
-  const blockIds = new Set(blocks.map((block) => block.id));
-  const steps: SemanticBlock[] = [];
-  const nesting = new Map<Ref, Ref[]>();
-
-  for (const [id, edge] of [...edges.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    const source = claimId(edge.source);
-    const target = claimId(edge.target);
-    if (!blockIds.has(source) || !blockIds.has(target)) continue;
-    const kind = edgeKinds[edge.kind] ?? 'references';
-    links.push({
-      id: linkId(source, target, kind),
-      source,
-      target,
-      kind,
-      confidence: edge.confidence,
-      eventRefs: id ? [id] : undefined,
-      createdBy: 'reasoner',
-    });
-    // A provenance step is a fact *about* the derivation, not just a line between two
-    // claims, so it gets its own block nested under the conclusion it justifies: the
-    // notebook can fold it, the graph can select it, and the record renders through
-    // the one view contract like any other artifact.
-    if (linkMeta(kind).category === 'provenance') {
-      const premise = nodes.get(edge.source);
-      const conclusion = nodes.get(edge.target);
-      const step = derivationId(id);
-      steps.push({
-        id: step,
-        kind: 'derivation',
-        role: 'reasoner',
-        title: `${linkMeta(kind).label} · ${premise?.label ?? edge.source}`,
-        data: {
-          rule: kind,
-          premises: [source],
-          conclusion: target,
-          confidence: edge.confidence,
-          truth: conclusion?.uncertainty,
-          events: id ? [id] : [],
-          raw: { rule: edge.kind, premise: premise?.attrs, conclusion: conclusion?.attrs },
-        },
-        uncertainty: conclusion?.uncertainty,
+      if (exclude.has(id)) continue;
+      const node = nodes.get(id);
+      if (!node) continue;
+      const kind = blockKindForNode(node, backend.vocab);
+      const blockId = claimId(id);
+      const isToolCall = node.kind === 'metta:skill';
+      blocks.push({
+        id: blockId,
+        kind,
+        role: isToolCall ? 'tool' : 'reasoner',
+        title: node.label,
+        text: node.text,
+        data: node.attrs,
+        uncertainty: node.uncertainty,
         status: 'complete',
-        createdAt: conclusion?.occurredAt ?? 0,
+        createdAt: node.occurredAt ?? 0,
         createdBy: 'reasoner',
       });
-      nesting.set(target, [...(nesting.get(target) ?? []), step]);
+      roots.push(blockId);
     }
-  }
 
-  const nested = blocks.map((block) => {
-    const children = nesting.get(block.id);
-    return children ? { ...block, children } : block;
-  });
+    const blockIds = new Set(blocks.map((block) => block.id));
+    const steps: SemanticBlock[] = [];
+    const nesting = new Map<Ref, Ref[]>();
 
-  return { blocks: [...nested, ...steps], links: deduplicateSymmetricLinks(links), roots };
+    for (const [id, edge] of [...edges.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      const source = claimId(edge.source);
+      const target = claimId(edge.target);
+      if (!blockIds.has(source) || !blockIds.has(target)) continue;
+      const kind = edgeKinds[edge.kind] ?? 'references';
+      links.push({
+        id: linkId(source, target, kind),
+        source,
+        target,
+        kind,
+        confidence: edge.confidence,
+        eventRefs: id ? [id] : undefined,
+        createdBy: 'reasoner',
+      });
+      // A provenance step is a fact *about* the derivation, not just a line between two
+      // claims, so it gets its own block nested under the conclusion it justifies: the
+      // notebook can fold it, the graph can select it, and the record renders through
+      // the one view contract like any other artifact.
+      if (linkMeta(kind).category === 'provenance') {
+        const premise = nodes.get(edge.source);
+        const conclusion = nodes.get(edge.target);
+        const step = derivationId(id);
+        steps.push({
+          id: step,
+          kind: 'derivation',
+          role: 'reasoner',
+          title: `${linkMeta(kind).label} · ${premise?.label ?? edge.source}`,
+          data: {
+            rule: kind,
+            premises: [source],
+            conclusion: target,
+            confidence: edge.confidence,
+            truth: conclusion?.uncertainty,
+            events: id ? [id] : [],
+            raw: { rule: edge.kind, premise: premise?.attrs, conclusion: conclusion?.attrs },
+          },
+          uncertainty: conclusion?.uncertainty,
+          status: 'complete',
+          createdAt: conclusion?.occurredAt ?? 0,
+          createdBy: 'reasoner',
+        });
+        nesting.set(target, [...(nesting.get(target) ?? []), step]);
+      }
+    }
+
+    const nested = blocks.map((block) => {
+      const children = nesting.get(block.id);
+      return children ? { ...block, children } : block;
+    });
+
+    return { blocks: [...nested, ...steps], links: deduplicateSymmetricLinks(links), roots };
   });
 }
 
@@ -353,96 +363,96 @@ export function projectCognitiveEvents(events: readonly CognitiveEvent[]): Works
     const roots: Ref[] = [];
 
     for (const event of events) {
-    switch (event.type) {
-      case 'budget.exhausted': {
-        const id = `event:budget:${event.correlationId ?? event.timestamp}`;
-        blocks.push({
-          id,
-          kind: 'budget',
-          role: 'system',
-          title: `Budget exhausted: ${event.payload.budgetType}`,
-          text: `Budget type: ${event.payload.budgetType}, remaining: ${event.payload.remaining}/${event.payload.limit}, reason: ${event.payload.terminationReason}`,
-          data: event.payload,
-          status: 'complete',
-          createdAt: event.timestamp,
-          createdBy: 'system',
-          eventRefs: [event.correlationId ?? ''],
-        });
-        roots.push(id);
-        break;
-      }
-      case 'policy.violation': {
-        const id = `event:policy:${event.correlationId ?? event.timestamp}`;
-        blocks.push({
-          id,
-          kind: 'gate-decision',
-          role: 'system',
-          title: `Policy violation: ${event.payload.violationType}`,
-          text: `Policy: ${event.payload.policyId}, type: ${event.payload.violationType}, severity: ${event.payload.severity}, detail: ${event.payload.detail}`,
-          data: event.payload,
-          status: 'complete',
-          createdAt: event.timestamp,
-          createdBy: 'system',
-          eventRefs: [event.correlationId ?? ''],
-        });
-        roots.push(id);
-        break;
-      }
-      case 'egress.gate.rejected': {
-        const id = `event:egress:${event.correlationId ?? event.timestamp}`;
-        blocks.push({
-          id,
-          kind: 'gate-decision',
-          role: 'system',
-          title: `Egress gate rejected: ${event.payload.gate}`,
-          text: `Gate: ${event.payload.gate}, score: ${event.payload.score ?? 'N/A'}, detail: ${event.payload.detail ?? 'N/A'}`,
-          data: event.payload,
-          status: 'complete',
-          createdAt: event.timestamp,
-          createdBy: 'system',
-          eventRefs: [event.correlationId ?? ''],
-        });
-        roots.push(id);
-        break;
-      }
-      case 'shadow.validation.dropped': {
-        const id = `event:shadow:${event.correlationId ?? event.timestamp}`;
-        blocks.push({
-          id,
-          kind: 'gate-decision',
-          role: 'system',
-          title: `Shadow validation dropped: ${event.payload.conflictType}`,
-          text: `Candidate: ${event.payload.candidateTerm}, source: ${event.payload.source}, conflict: ${event.payload.conflictType}${event.payload.frequencyDelta ? `, freqDelta: ${event.payload.frequencyDelta}` : ''}${event.payload.semanticScore ? `, semanticScore: ${event.payload.semanticScore}` : ''}`,
-          data: event.payload,
-          status: 'complete',
-          createdAt: event.timestamp,
-          createdBy: 'system',
-          eventRefs: [event.correlationId ?? ''],
-        });
-        roots.push(id);
-        break;
-      }
-      case 'judgment.resolved': {
-        const id = `event:judgment:${event.correlationId ?? event.timestamp}`;
-        blocks.push({
-          id,
-          kind: 'gate-decision',
-          role: 'system',
-          title: `Judgment resolved: ${event.payload.shape}`,
-          text: `Query: ${event.payload.queryId}, axis: ${event.payload.axis}, tier: ${event.payload.tier}, latency: ${event.payload.latencyMs}ms, abstained: ${event.payload.abstained}`,
-          data: event.payload,
-          status: 'complete',
-          createdAt: event.timestamp,
-          createdBy: 'system',
-          eventRefs: [event.correlationId ?? ''],
-        });
-        roots.push(id);
-        break;
+      switch (event.type) {
+        case 'budget.exhausted': {
+          const id = `event:budget:${event.correlationId ?? event.timestamp}`;
+          blocks.push({
+            id,
+            kind: 'budget',
+            role: 'system',
+            title: `Budget exhausted: ${event.payload.budgetType}`,
+            text: `Budget type: ${event.payload.budgetType}, remaining: ${event.payload.remaining}/${event.payload.limit}, reason: ${event.payload.terminationReason}`,
+            data: event.payload,
+            status: 'complete',
+            createdAt: event.timestamp,
+            createdBy: 'system',
+            eventRefs: [event.correlationId ?? ''],
+          });
+          roots.push(id);
+          break;
+        }
+        case 'policy.violation': {
+          const id = `event:policy:${event.correlationId ?? event.timestamp}`;
+          blocks.push({
+            id,
+            kind: 'gate-decision',
+            role: 'system',
+            title: `Policy violation: ${event.payload.violationType}`,
+            text: `Policy: ${event.payload.policyId}, type: ${event.payload.violationType}, severity: ${event.payload.severity}, detail: ${event.payload.detail}`,
+            data: event.payload,
+            status: 'complete',
+            createdAt: event.timestamp,
+            createdBy: 'system',
+            eventRefs: [event.correlationId ?? ''],
+          });
+          roots.push(id);
+          break;
+        }
+        case 'egress.gate.rejected': {
+          const id = `event:egress:${event.correlationId ?? event.timestamp}`;
+          blocks.push({
+            id,
+            kind: 'gate-decision',
+            role: 'system',
+            title: `Egress gate rejected: ${event.payload.gate}`,
+            text: `Gate: ${event.payload.gate}, score: ${event.payload.score ?? 'N/A'}, detail: ${event.payload.detail ?? 'N/A'}`,
+            data: event.payload,
+            status: 'complete',
+            createdAt: event.timestamp,
+            createdBy: 'system',
+            eventRefs: [event.correlationId ?? ''],
+          });
+          roots.push(id);
+          break;
+        }
+        case 'shadow.validation.dropped': {
+          const id = `event:shadow:${event.correlationId ?? event.timestamp}`;
+          blocks.push({
+            id,
+            kind: 'gate-decision',
+            role: 'system',
+            title: `Shadow validation dropped: ${event.payload.conflictType}`,
+            text: `Candidate: ${event.payload.candidateTerm}, source: ${event.payload.source}, conflict: ${event.payload.conflictType}${event.payload.frequencyDelta ? `, freqDelta: ${event.payload.frequencyDelta}` : ''}${event.payload.semanticScore ? `, semanticScore: ${event.payload.semanticScore}` : ''}`,
+            data: event.payload,
+            status: 'complete',
+            createdAt: event.timestamp,
+            createdBy: 'system',
+            eventRefs: [event.correlationId ?? ''],
+          });
+          roots.push(id);
+          break;
+        }
+        case 'judgment.resolved': {
+          const id = `event:judgment:${event.correlationId ?? event.timestamp}`;
+          blocks.push({
+            id,
+            kind: 'gate-decision',
+            role: 'system',
+            title: `Judgment resolved: ${event.payload.shape}`,
+            text: `Query: ${event.payload.queryId}, axis: ${event.payload.axis}, tier: ${event.payload.tier}, latency: ${event.payload.latencyMs}ms, abstained: ${event.payload.abstained}`,
+            data: event.payload,
+            status: 'complete',
+            createdAt: event.timestamp,
+            createdBy: 'system',
+            eventRefs: [event.correlationId ?? ''],
+          });
+          roots.push(id);
+          break;
+        }
       }
     }
-  }
 
-  return { blocks, links: deduplicateSymmetricLinks(links), roots };
+    return { blocks, links: deduplicateSymmetricLinks(links), roots };
   });
 }
 
@@ -461,75 +471,80 @@ export function projectDerivationRecords(
     const roots: Ref[] = [];
 
     for (const event of events) {
-    if (event.type !== 'derivation.record') continue;
-    const record = event.payload as {
-      derivationId: string;
-      taskId: string;
-      goalTerm: string;
-      steps: Array<{
-        stepId: string;
-        ruleId: string;
-        ruleCategory: string;
-        premises: string[];
-        conclusion: string;
-        truth: { frequency: number; confidence: number };
-        truthFn?: string;
-        substitution?: Record<string, string>;
-        premiseTruths?: Array<{ frequency: number; confidence: number }>;
-        evidenceLineage: string[];
-        independence: 'independent' | 'dependent';
-      }>;
-      finalTruth: { frequency: number; confidence: number };
-      totalCycles: number;
-      maxDepthReached: number;
-      timestamp: number;
-      engine: 'nar' | 'metta';
-    };
+      if (event.type !== 'derivation.record') continue;
+      const record = event.payload as {
+        derivationId: string;
+        taskId: string;
+        goalTerm: string;
+        steps: Array<{
+          stepId: string;
+          ruleId: string;
+          ruleCategory: string;
+          premises: string[];
+          conclusion: string;
+          truth: { frequency: number; confidence: number };
+          truthFn?: string;
+          substitution?: Record<string, string>;
+          premiseTruths?: Array<{ frequency: number; confidence: number }>;
+          evidenceLineage: string[];
+          independence: 'independent' | 'dependent';
+        }>;
+        finalTruth: { frequency: number; confidence: number };
+        totalCycles: number;
+        maxDepthReached: number;
+        timestamp: number;
+        engine: 'nar' | 'metta';
+      };
 
-    const id = `derivation-record:${record.derivationId}`;
-    const lastStep = record.steps[record.steps.length - 1];
-    blocks.push({
-      id,
-      kind: 'derivation-record',
-      role: 'reasoner',
-      title: `Derivation: ${record.goalTerm}`,
-      text: `${record.steps.length} steps → ${lastStep?.conclusion ?? record.goalTerm} (${record.finalTruth.frequency.toFixed(2)}, ${record.finalTruth.confidence.toFixed(2)})`,
-      data: record,
-      status: 'complete',
-      createdAt: record.timestamp,
-      createdBy: 'reasoner',
-      eventRefs: [event.correlationId ?? ''],
-      provenanceRefs: record.steps.flatMap((step) => step.evidenceLineage),
-    });
-    roots.push(id);
+      const id = `derivation-record:${record.derivationId}`;
+      const lastStep = record.steps[record.steps.length - 1];
+      blocks.push({
+        id,
+        kind: 'derivation-record',
+        role: 'reasoner',
+        title: `Derivation: ${record.goalTerm}`,
+        text: `${record.steps.length} steps → ${lastStep?.conclusion ?? record.goalTerm} (${record.finalTruth.frequency.toFixed(2)}, ${record.finalTruth.confidence.toFixed(2)})`,
+        data: record,
+        status: 'complete',
+        createdAt: record.timestamp,
+        createdBy: 'reasoner',
+        eventRefs: [event.correlationId ?? ''],
+        provenanceRefs: record.steps.flatMap((step) => step.evidenceLineage),
+      });
+      roots.push(id);
 
-    // A provenance edge is minted only for a term the merged graph resolves to a
-    // real block; an edge to a block that does not exist is provenance the user
-    // cannot follow, so it is dropped rather than drawn (Track A2). The proof
-    // tree in the block body remains the visible provenance when no block resolves.
-    const linkTerm = (term: string): void => {
-      const source = resolveTerm(term);
-      if (source)
-        links.push({
-          id: linkId(source, id, 'derived-from'),
-          source,
-          target: id,
-          kind: 'derived-from',
-          createdBy: 'reasoner',
-        });
-    };
-    for (const step of record.steps) {
-      for (const premise of step.premises) linkTerm(premise);
-      linkTerm(step.conclusion);
+      // A provenance edge is minted only for a term the merged graph resolves to a
+      // real block; an edge to a block that does not exist is provenance the user
+      // cannot follow, so it is dropped rather than drawn (Track A2). The proof
+      // tree in the block body remains the visible provenance when no block resolves.
+      const linkTerm = (term: string): void => {
+        const source = resolveTerm(term);
+        if (source)
+          links.push({
+            id: linkId(source, id, 'derived-from'),
+            source,
+            target: id,
+            kind: 'derived-from',
+            createdBy: 'reasoner',
+          });
+      };
+      for (const step of record.steps) {
+        for (const premise of step.premises) linkTerm(premise);
+        linkTerm(step.conclusion);
+      }
     }
-  }
 
-  return { blocks, links: deduplicateSymmetricLinks(links), roots };
+    return { blocks, links: deduplicateSymmetricLinks(links), roots };
   });
 }
 
 const merge = (fragments: readonly WorkspaceFragment[]): WorkspaceGraph => {
-  const graph: WorkspaceGraph = { blocks: new Map(), links: new Map(), roots: [], selection: new Set() };
+  const graph: WorkspaceGraph = {
+    blocks: new Map(),
+    links: new Map(),
+    roots: [],
+    selection: new Set(),
+  };
   for (const fragment of fragments) {
     for (const block of fragment.blocks) graph.blocks.set(block.id, block);
     for (const link of fragment.links) graph.links.set(link.id, link);
@@ -604,4 +619,3 @@ export const resolveBlockRef = (
   backend: ReasoningBackend,
   id: Ref
 ): Ref | undefined => (graph.blocks.has(id) ? id : blockRefFor(backend, id));
-

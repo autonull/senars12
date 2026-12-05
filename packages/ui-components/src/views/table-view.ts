@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -12,7 +12,9 @@ interface Column<T> {
 }
 
 @customElement('sg-table-view')
-export class TableView<T extends Record<string, unknown> = Record<string, unknown>> extends LitElement {
+export class TableView<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> extends LitElement {
   static styles = css`
     :host {
       display: block;
@@ -114,14 +116,15 @@ export class TableView<T extends Record<string, unknown> = Record<string, unknow
           </div>
         </div>
         <div class="table-container">
-          ${this.rows.length === 0
-            ? html`<div class="empty"><slot name="empty">No data</slot></div>`
-            : html`
+          ${
+            this.rows.length === 0
+              ? html`<div class="empty"><slot name="empty">No data</slot></div>`
+              : html`
                 <table>
                   <thead>
                     <tr>
                       ${this.columns.map(
-                        col => html`
+                        (col) => html`
                           <th
                             class=${classMap({ sortable: col.sortable ?? false })}
                             style=${col.width ? `width: ${col.width}` : ''}
@@ -135,13 +138,13 @@ export class TableView<T extends Record<string, unknown> = Record<string, unknow
                   </thead>
                   <tbody>
                     ${this.rows.map(
-                      row => html`
+                      (row) => html`
                         <tr
                           class=${classMap({ selected: String(row[this.keyField]) === this.selectedKey })}
                           @click=${() => this.handleRowClick(row)}
                         >
                           ${this.columns.map(
-                            col => html`
+                            (col) => html`
                               <td class=${classMap({ 'cell-center': col.align === 'center', 'cell-right': col.align === 'right' } as Record<string, boolean>)}>
                                 ${col.render ? col.render(row, row[col.key]) : String(row[col.key] ?? '')}
                               </td>
@@ -152,7 +155,8 @@ export class TableView<T extends Record<string, unknown> = Record<string, unknow
                     )}
                   </tbody>
                 </table>
-              `}
+              `
+          }
         </div>
       </div>
     `;

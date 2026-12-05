@@ -8,9 +8,9 @@
 
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { dispatchCommand, paletteCommands, type Command } from '../../core/commands';
 import { recentCommandIds } from '../../core/command-history';
 import { matchCommands } from '../../core/command-match';
+import { type Command, dispatchCommand, paletteCommands } from '../../core/commands';
 import { eventBus } from '../../core/events';
 import { $activeRenderer } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
@@ -224,7 +224,12 @@ export class PaletteView extends SurfaceComponent {
   };
 }
 
-const PALETTE_SURFACE = { id: 'palette', title: 'Command palette', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const PALETTE_SURFACE = {
+  id: 'palette',
+  title: 'Command palette',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

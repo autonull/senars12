@@ -5,7 +5,7 @@
     "lib": ["ES2024"],
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
-    "types": ["node", "vitest/globals"],
+    "types": ["node", "vitest/globals", "bun"],
     "customConditions": ["development", "production", "node"]
   },
   "include": ["**/*.ts", "**/*.d.ts", "vitest.config.ts"],

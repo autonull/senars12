@@ -17,7 +17,7 @@ function hashPosition(id: string): number {
     hash ^= id.charCodeAt(i);
     hash = Math.imul(hash, 16777619);
   }
-  return ((hash >>> 0) % 1000) / 1000 * 400 - 200;
+  return (((hash >>> 0) % 1000) / 1000) * 400 - 200;
 }
 
 @customElement('graph-minimap')

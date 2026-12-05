@@ -130,7 +130,11 @@ const reducers = {
     const goal = event.payload.goal;
     projection.applyDelta({
       nodes: [
-        makeNode(`goal:${goal}`, undefined, undefined, { type: 'goal', result: 'achieved', punctuation: '!' }),
+        makeNode(`goal:${goal}`, undefined, undefined, {
+          type: 'goal',
+          result: 'achieved',
+          punctuation: '!',
+        }),
       ],
       edges: [],
     });
@@ -140,7 +144,11 @@ const reducers = {
     const { goal, reason } = event.payload;
     projection.applyDelta({
       nodes: [
-        makeNode(`goal:${goal}`, undefined, undefined, { type: 'goal', result: reason, punctuation: '!' }),
+        makeNode(`goal:${goal}`, undefined, undefined, {
+          type: 'goal',
+          result: reason,
+          punctuation: '!',
+        }),
       ],
       edges: [],
     });

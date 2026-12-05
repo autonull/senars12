@@ -1,6 +1,6 @@
-@import 'tailwindcss';
-@import '@tailwindcss/typography';
-@import '@tailwindcss/forms';
+@import "tailwindcss";
+@import "@tailwindcss/typography";
+@import "@tailwindcss/forms";
 
 @theme {
   --color-primary: #2563eb;

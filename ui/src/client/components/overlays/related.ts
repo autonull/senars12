@@ -13,6 +13,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { blockDescriptor } from '../../core/block-descriptors';
 import { eventBus } from '../../core/events';
 import { type Neighbor, neighborhood } from '../../core/neighborhood';
+import { overlayManager } from '../../core/overlay-manager';
 import {
   $neighborhoodDepth,
   $workspaceGraph,
@@ -20,15 +21,16 @@ import {
   setWorkspaceFocus,
 } from '../../core/store';
 import { defineSurface, SurfaceComponent } from '../../core/surface';
-import { overlayManager } from '../../core/overlay-manager';
 // UI.17 attention runtime
-import { attendFocus, tierOf, type FocusRef, focus, MIND_FOCUS } from '../../framework/index';
+import { attendFocus, type FocusRef, focus, MIND_FOCUS, tierOf } from '../../framework/index';
 
 /** The hop counts "Open related" offers. */
 const DEPTHS = [1, 2, 3] as const;
 
 const labelOf = (neighbor: Neighbor): string =>
-  neighbor.block.title ?? neighbor.block.text?.split('\n')[0]?.trim() ?? blockDescriptor(neighbor.block.kind).label;
+  neighbor.block.title ??
+  neighbor.block.text?.split('\n')[0]?.trim() ??
+  blockDescriptor(neighbor.block.kind).label;
 
 @customElement('s-related')
 export class RelatedView extends SurfaceComponent {
@@ -223,11 +225,10 @@ export class RelatedView extends SurfaceComponent {
               : [...grouped].map(
                   ([group, neighbors]) => html`
                     <span class="group">${group}</span>
-                    ${neighbors.map(
-                        (neighbor) => {
-                          const neighborFocus = focus.concept(neighbor.block.id);
-                          const tier = tierOf(neighborFocus);
-                          return html`
+                    ${neighbors.map((neighbor) => {
+                      const neighborFocus = focus.concept(neighbor.block.id);
+                      const tier = tierOf(neighborFocus);
+                      return html`
                             <button
                               class="row"
                               data-related=${neighbor.block.id}
@@ -239,8 +240,7 @@ export class RelatedView extends SurfaceComponent {
                               <span class="attention-tier">[${tier}]</span>
                             </button>
                           `;
-                        }
-                      )}
+                    })}
                   `
                 )
           }
@@ -261,7 +261,12 @@ export class RelatedView extends SurfaceComponent {
   };
 }
 
-const RELATED_SURFACE = { id: 'related', title: 'Related', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const RELATED_SURFACE = {
+  id: 'related',
+  title: 'Related',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

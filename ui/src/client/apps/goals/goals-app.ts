@@ -1,5 +1,10 @@
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
+import { projectWorkspaceGraph } from '../../kernel/domain';
 import {
   $activeLens,
   $graphLayer,
@@ -10,11 +15,6 @@ import {
   narsBackend,
   send,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
-import { projectWorkspaceGraph } from '../../kernel/domain';
 
 /** The Goals app surface — mounted in the viewport. */
 @customElement('goals-surface')
@@ -131,7 +131,9 @@ export class GoalsSurface extends BaseComponent {
     );
     this.projection = {
       nodes: new Map([...projection.nodes].filter(([id]) => goals.has(id))),
-      edges: new Map([...projection.edges].filter(([, edge]) => goals.has(edge.source) && goals.has(edge.target))),
+      edges: new Map(
+        [...projection.edges].filter(([, edge]) => goals.has(edge.source) && goals.has(edge.target))
+      ),
     };
     this.requestUpdate();
   }
@@ -174,8 +176,9 @@ export class GoalsSurface extends BaseComponent {
       <div class="app">
         <div class="viewport">
           <div class="graph-container">
-            ${hasGraph
-              ? html`
+            ${
+              hasGraph
+                ? html`
                   <lazy-graph-viewport
                     style="width:100%;height:100%"
                     .filter=${{ mode: lens, layer, shape: graphShape }}
@@ -183,12 +186,13 @@ export class GoalsSurface extends BaseComponent {
                   ></lazy-graph-viewport>
                   ${this.renderGraphStats()}
                 `
-              : html`
+                : html`
                   <div class="empty">
                     <h2>No goals yet</h2>
                     <p>Add a goal to start tracking.</p>
                   </div>
-                `}
+                `
+            }
           </div>
         </div>
         <form @submit=${this.onSubmit}>

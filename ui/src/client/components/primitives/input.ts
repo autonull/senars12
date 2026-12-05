@@ -68,7 +68,7 @@ export class SInput extends LitElement {
   @property({ type: String }) error = '';
   @property({ type: Boolean }) disabled = false;
 
-override render() {
+  override render() {
     const inputEl =
       this.type === 'textarea'
         ? html`
@@ -80,7 +80,7 @@ override render() {
             ></textarea>
           `
         : this.type === 'select'
-        ? html`
+          ? html`
             <select
               .value=${this.value}
               ?disabled=${this.disabled}
@@ -89,7 +89,7 @@ override render() {
               <slot></slot>
             </select>
           `
-        : html`
+          : html`
             <input
               type=${this.type}
               .value=${this.value}

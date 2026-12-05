@@ -33,5 +33,7 @@ export class SplitPanel extends BaseComponent {
 }
 
 declare global {
-  interface HTMLElementTagNameMap { 'split-panel': SplitPanel; }
+  interface HTMLElementTagNameMap {
+    'split-panel': SplitPanel;
+  }
 }

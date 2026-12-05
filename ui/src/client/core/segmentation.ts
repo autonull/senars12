@@ -59,7 +59,11 @@ function parseTable(lines: readonly string[], start: number): { segment: Segment
     i++;
   }
   return {
-    segment: { kind: 'table', text: headers.join(' | '), data: { headers, rows } satisfies TableData },
+    segment: {
+      kind: 'table',
+      text: headers.join(' | '),
+      data: { headers, rows } satisfies TableData,
+    },
     next: i,
   };
 }
@@ -93,7 +97,7 @@ export function segmentText(text: string): Segment[] {
 
     if (HEADING.test(line)) {
       const match = HEADING.exec(line);
-      segments.push({ kind: 'heading', text: match?.[2] ?? '', level: (match?.[1]?.length ?? 1) });
+      segments.push({ kind: 'heading', text: match?.[2] ?? '', level: match?.[1]?.length ?? 1 });
       i++;
       continue;
     }

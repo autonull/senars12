@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
-import { z } from 'zod';
 import { WebSocket } from 'ws';
+import { z } from 'zod';
 
 const MessageSchema = z.object({
   type: z.string(),
   payload: z.unknown(),
   id: z.string().optional(),
-  timestamp: z.number().default(() => Date.now()),
+  timestamp: z.number(),
 });
 
 type Message = z.infer<typeof MessageSchema>;
@@ -40,7 +40,7 @@ function send(client: Client, message: Message): void {
   }
 }
 
-websocket.get('/ws', c => {
+websocket.get('/ws', (c) => {
   const upgradeHeader = c.req.header('upgrade');
   if (upgradeHeader !== 'websocket') {
     return c.text('Expected WebSocket upgrade', 400);
@@ -65,7 +65,11 @@ websocket.get('/ws', c => {
       handleMessage(client, message);
     } catch (error) {
       console.error('Invalid message:', error);
-      send(client, { type: 'error', payload: { message: 'Invalid message format' }, timestamp: Date.now() });
+      send(client, {
+        type: 'error',
+        payload: { message: 'Invalid message format' },
+        timestamp: Date.now(),
+      });
     }
   });
 
@@ -74,14 +78,15 @@ websocket.get('/ws', c => {
     broadcast({ type: 'client:left', payload: { clientId }, timestamp: Date.now() });
   });
 
-  ws.on('error', error => {
+  ws.on('error', (error) => {
     console.error('WebSocket error:', error);
   });
 
   send(client, { type: 'welcome', payload: { clientId }, timestamp: Date.now() });
   broadcast({ type: 'client:joined', payload: { clientId }, timestamp: Date.now() }, clientId);
 
-  return c.text('', 101);
+  // Return empty response for WebSocket upgrade (Hono handles upgrade automatically)
+  return c.body(null, 101);
 });
 
 function handleMessage(client: Client, message: Message): void {
@@ -89,13 +94,23 @@ function handleMessage(client: Client, message: Message): void {
     case 'subscribe': {
       const topic = String(message.payload);
       client.subscriptions.add(topic);
-      send(client, { type: 'subscribed', payload: { topic }, id: message.id, timestamp: Date.now() });
+      send(client, {
+        type: 'subscribed',
+        payload: { topic },
+        id: message.id,
+        timestamp: Date.now(),
+      });
       break;
     }
     case 'unsubscribe': {
       const topic = String(message.payload);
       client.subscriptions.delete(topic);
-      send(client, { type: 'unsubscribed', payload: { topic }, id: message.id, timestamp: Date.now() });
+      send(client, {
+        type: 'unsubscribed',
+        payload: { topic },
+        id: message.id,
+        timestamp: Date.now(),
+      });
       break;
     }
     case 'ping': {
@@ -110,7 +125,7 @@ function handleMessage(client: Client, message: Message): void {
 }
 
 export function broadcastToTopic(topic: string, message: Message): void {
-  clients.forEach(client => {
+  clients.forEach((client) => {
     if (client.subscriptions.has(topic) && client.ws.readyState === WebSocket.OPEN) {
       client.ws.send(JSON.stringify(message));
     }
@@ -121,4 +136,4 @@ export function getClientCount(): number {
   return clients.size;
 }
 
-export { MessageSchema, type Message };
+export { type Message, MessageSchema };

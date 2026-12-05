@@ -9,8 +9,8 @@
 import { css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { eventBus } from '../../core/events';
-import { defineSurface, SurfaceComponent } from '../../core/surface';
 import { overlayManager } from '../../core/overlay-manager';
+import { defineSurface, SurfaceComponent } from '../../core/surface';
 import '../telemetry-panel';
 
 @customElement('s-telemetry')
@@ -84,7 +84,12 @@ export class TelemetryView extends SurfaceComponent {
   };
 }
 
-const TELEMETRY_SURFACE = { id: 'telemetry', title: 'Telemetry', group: 'overlay', a11y: { role: 'dialog' } } as const;
+const TELEMETRY_SURFACE = {
+  id: 'telemetry',
+  title: 'Telemetry',
+  group: 'overlay',
+  a11y: { role: 'dialog' },
+} as const;
 
 defineSurface(
   {

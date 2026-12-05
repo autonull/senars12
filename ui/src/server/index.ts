@@ -12,43 +12,48 @@ import type {
   LensSpec,
 } from '@senars/core';
 import { IncomingFromClient as IncomingFromClientSchema } from '@senars/core';
-import { DEFAULT_CONFIG, termParser } from '@senars/nar';
 import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { handleMetricsRequest } from '@senars/metrics';
+import { DEFAULT_CONFIG, termParser } from '@senars/nar';
 import { asBeliefTruth, envBool, envPositive, makeId, splitLines } from '@senars/util';
 import { type RawData, WebSocket, WebSocketServer } from 'ws';
 import { applyConfigField, buildConfigSchema } from './config-schema';
-import { spendTerminations, type SpendSummary, mergeSpendSummaries } from './spend-terminations';
+import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
+import {
+  getProtocolCatalog,
+  type HandlerContext,
+  handleClientMessage,
+  initializeHandlers,
+} from './handler-registry';
 import {
   BOOTSTRAP_SCENARIO,
   loadScenario,
+  type Scenario,
   scenarioById,
   scenarioIds,
-  type Scenario,
 } from './scenarios';
-import { UnifiedGraphProjection, type GraphEdge } from './UnifiedGraphProjection';
-import { dispatchGraphEvent, type ReducerContext } from './event-reducers';
-import { handleClientMessage, initializeHandlers, getProtocolCatalog, type HandlerContext } from './handler-registry';
 import {
-  testState,
-  clearTestState,
-  errorFrame,
-  sendStateSnapshot,
-  broadcastCognitiveEvent,
-  sendNodeHistory,
-  providerCatalog,
-  sendLmStatus,
-  applyLmSwitch,
-  broadcastConfigSchema,
+  ASK_RUN_CYCLES,
+  aggregateChatResponse,
   applyConfigUpdates,
+  applyLmSwitch,
+  broadcastCognitiveEvent,
+  broadcastConfigSchema,
+  clearTestState,
+  DEFAULT_RUN_CYCLES,
+  errorFrame,
+  type NarLike,
+  providerCatalog,
+  type RevisionEntry,
   respondReasoning,
   runCycles,
-  aggregateChatResponse,
-  NarLike,
-  RevisionEntry,
-  DEFAULT_RUN_CYCLES,
-  ASK_RUN_CYCLES,
+  sendLmStatus,
+  sendNodeHistory,
+  sendStateSnapshot,
+  testState,
 } from './server-utils';
+import { mergeSpendSummaries, type SpendSummary, spendTerminations } from './spend-terminations';
+import { type GraphEdge, UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 const DIST_DIR = resolve(__dirname, '../../dist/client');
@@ -114,7 +119,11 @@ async function serveStatic(req: IncomingMessage, res: ServerResponse): Promise<b
 }
 
 /** Connect-style middleware (Vite dev middleware in middleware mode). */
-type RequestMiddleware = (req: IncomingMessage, res: ServerResponse, next: (err?: unknown) => void) => void;
+type RequestMiddleware = (
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (err?: unknown) => void
+) => void;
 
 /** Frozen production fallback: serve the built client straight off disk. */
 async function serveBuiltClient(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -125,7 +134,9 @@ async function serveBuiltClient(req: IncomingMessage, res: ServerResponse): Prom
     res.end(html);
   } catch {
     res.writeHead(404);
-    res.end('Not found — build the client (`pnpm build:client`) or run without NODE_ENV=production');
+    res.end(
+      'Not found — build the client (`pnpm build:client`) or run without NODE_ENV=production'
+    );
   }
 }
 
@@ -156,7 +167,10 @@ async function createDevClient(): Promise<
     });
     return { middleware: vite.middlewares as RequestMiddleware, close: () => vite.close() };
   } catch (err) {
-    console.warn('Vite dev middleware unavailable, falling back to built client:', (err as Error).message);
+    console.warn(
+      'Vite dev middleware unavailable, falling back to built client:',
+      (err as Error).message
+    );
     return undefined;
   }
 }
@@ -180,7 +194,12 @@ async function handleMermaidExport(req: IncomingMessage, res: ServerResponse): P
     }
 
     const packages = JSON.parse(stdout);
-    const mermaid = generateMermaidGraphFromPackages(packages, { scope, external, threshold: 0, direction });
+    const mermaid = generateMermaidGraphFromPackages(packages, {
+      scope,
+      external,
+      threshold: 0,
+      direction,
+    });
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end(mermaid);
   } catch (err) {
@@ -204,12 +223,12 @@ function generateMermaidGraphFromPackages(
     if (pkg && pkg.name) pkgMap.set(pkg.name, pkg);
   }
 
-  let filtered = Array.from(pkgMap.values()).filter(p => p && p.name);
+  let filtered = Array.from(pkgMap.values()).filter((p) => p && p.name);
   if (scope) {
-    filtered = filtered.filter(p => p.name.startsWith(scope));
+    filtered = filtered.filter((p) => p.name.startsWith(scope));
   }
   if (!external) {
-    filtered = filtered.filter(p => p.name.startsWith('@senars/') || p.name === 'senars');
+    filtered = filtered.filter((p) => p.name.startsWith('@senars/') || p.name === 'senars');
   }
 
   for (const pkg of filtered) {
@@ -226,7 +245,7 @@ function generateMermaidGraphFromPackages(
     if (pkg.dependencies) {
       for (const [depName, depPkg] of Object.entries(pkg.dependencies as Record<string, any>)) {
         const depActualName = depPkg?.from || depName;
-        if (!filtered.some(p => p.name === depActualName)) continue;
+        if (!filtered.some((p) => p.name === depActualName)) continue;
         const to = sanitize(depActualName);
         const edgeKey = `${from} --> ${to}`;
         if (!edgeSet.has(edgeKey)) {
@@ -237,7 +256,7 @@ function generateMermaidGraphFromPackages(
     }
   }
 
-  const senarsPackages = filtered.filter(p => p.name.startsWith('@senars/'));
+  const senarsPackages = filtered.filter((p) => p.name.startsWith('@senars/'));
   if (senarsPackages.length > 1) {
     lines.push('  subgraph "senars"');
     for (const pkg of senarsPackages) {
@@ -444,7 +463,9 @@ async function handleTestEndpoints(
     }
 
     if (url === '/test/import-beliefs' && req.method === 'POST') {
-      const { statements, narsese } = await readJson<{ statements?: string[]; narsese?: string }>(req);
+      const { statements, narsese } = await readJson<{ statements?: string[]; narsese?: string }>(
+        req
+      );
       const lines = statements ?? splitLines(narsese ?? '');
       const nar = narOf(agent);
       if (!nar?.believe || !nar.run) {
@@ -477,13 +498,44 @@ async function handleTestEndpoints(
       projection.applyDelta({ nodes: [], edges: [] });
       // Seed MeTTa atoms and skills as graph nodes
       const nodes: GraphNodeData[] = [
-        { id: 'metta:atom:animal', nodeType: 'metta:atom', label: '(animal $x)', term: '(animal $x)', priority: 0.5, confidence: 0.9 },
-        { id: 'metta:atom:robin', nodeType: 'metta:atom', label: '(robin)', term: '(robin)', priority: 0.5, confidence: 0.95 },
-        { id: 'metta:skill:match', nodeType: 'metta:skill', label: 'match', term: 'match', priority: 0.5, confidence: 1 },
+        {
+          id: 'metta:atom:animal',
+          nodeType: 'metta:atom',
+          label: '(animal $x)',
+          term: '(animal $x)',
+          priority: 0.5,
+          confidence: 0.9,
+        },
+        {
+          id: 'metta:atom:robin',
+          nodeType: 'metta:atom',
+          label: '(robin)',
+          term: '(robin)',
+          priority: 0.5,
+          confidence: 0.95,
+        },
+        {
+          id: 'metta:skill:match',
+          nodeType: 'metta:skill',
+          label: 'match',
+          term: 'match',
+          priority: 0.5,
+          confidence: 1,
+        },
       ];
       const edges: GraphEdge[] = [
-        { source: 'metta:atom:robin', target: 'metta:atom:animal', type: 'metta:pattern-match', confidence: 0.9 },
-        { source: 'metta:skill:match', target: 'metta:atom:animal', type: 'metta:skill-execution', confidence: 1 },
+        {
+          source: 'metta:atom:robin',
+          target: 'metta:atom:animal',
+          type: 'metta:pattern-match',
+          confidence: 0.9,
+        },
+        {
+          source: 'metta:skill:match',
+          target: 'metta:atom:animal',
+          type: 'metta:skill-execution',
+          confidence: 1,
+        },
       ];
       projection.applyDelta({ nodes, edges });
       sendJson(res, 200, { success: true, nodes: nodes.length, edges: edges.length });
@@ -503,7 +555,12 @@ async function handleTestEndpoints(
           timestamp: t,
           correlationId: 'budget-1',
           engine: 'nar',
-          payload: { budgetType: 'memory', remaining: 0, limit: 1000, terminationReason: 'memory-budget' },
+          payload: {
+            budgetType: 'memory',
+            remaining: 0,
+            limit: 1000,
+            terminationReason: 'memory-budget',
+          },
         },
         {
           type: 'egress.gate.rejected',
@@ -517,7 +574,12 @@ async function handleTestEndpoints(
           timestamp: t + 2,
           correlationId: 'policy-1',
           engine: 'nar',
-          payload: { policyId: 'safety', violationType: 'unauthorized-tool', severity: 'block', detail: 'blocked' },
+          payload: {
+            policyId: 'safety',
+            violationType: 'unauthorized-tool',
+            severity: 'block',
+            detail: 'blocked',
+          },
         },
       ];
       for (const event of events) {
@@ -657,7 +719,10 @@ function createServerWithProjection(
         seqId: projection.seq,
         data: {
           graph: projection.graphSnapshot(),
-          workingMemory: nar()?.getBeliefs?.().map((b) => b.term.toString()) ?? [],
+          workingMemory:
+            nar()
+              ?.getBeliefs?.()
+              .map((b) => b.term.toString()) ?? [],
           config: buildConfigSchema(currentNarConfig),
         },
       })
@@ -686,7 +751,9 @@ function createServerWithProjection(
    * frame consumers already read, so the UI is pushed the state instead of having
    * to poll a control message.
    */
-  function broadcastCycleState(payload: Extract<CognitiveEvent, { type: 'cycle' }>['payload']): void {
+  function broadcastCycleState(
+    payload: Extract<CognitiveEvent, { type: 'cycle' }>['payload']
+  ): void {
     const msg = JSON.stringify({
       type: 'cycle.state',
       state: payload.state,
@@ -722,72 +789,72 @@ function createServerWithProjection(
     );
   }
 
-/**
- * The provider registry the engine accepts (§0.6 `LmProvider`). The engine owns
- * this list; the browser side decides what it can additionally run in-process
- * (`webllm`), which is why the kind travels with the entry. Labels are the
- * client's business — the UI owns presentation.
- */
-const BROWSER_PROVIDERS = new Set(['webllm']);
+  /**
+   * The provider registry the engine accepts (§0.6 `LmProvider`). The engine owns
+   * this list; the browser side decides what it can additionally run in-process
+   * (`webllm`), which is why the kind travels with the entry. Labels are the
+   * client's business — the UI owns presentation.
+   */
+  const BROWSER_PROVIDERS = new Set(['webllm']);
 
-const providerCatalog = () => {
-  // No LM service (e.g. the test server) ⇒ no availability judgement, so the UI
-  // leaves providers selectable rather than disabling all of them.
-  const availability = nar()?.getLMClient?.()?.getCatalog?.();
-  return LM_PROVIDER_NAMES.map((id) => ({
-    id,
-    kind: BROWSER_PROVIDERS.has(id) ? 'browser' : 'engine',
-    ...(availability
-      ? { available: availability.find((entry) => entry.id === id)?.available ?? false }
-      : {}),
-  }));
-};
+  const providerCatalog = () => {
+    // No LM service (e.g. the test server) ⇒ no availability judgement, so the UI
+    // leaves providers selectable rather than disabling all of them.
+    const availability = nar()?.getLMClient?.()?.getCatalog?.();
+    return LM_PROVIDER_NAMES.map((id) => ({
+      id,
+      kind: BROWSER_PROVIDERS.has(id) ? 'browser' : 'engine',
+      ...(availability
+        ? { available: availability.find((entry) => entry.id === id)?.available ?? false }
+        : {}),
+    }));
+  };
 
-function sendLmStatus(ws: WebSocket): void {
-  const lm = nar()?.getLMClient?.() ?? {};
-  if (ws.readyState !== WebSocket.OPEN) return;
-  ws.send(
-    JSON.stringify({
-      type: 'lm.status',
-      data: {
-        provider: lm.provider ?? 'none',
-        model: lm.model,
-        available: lm.available ?? false,
-        stats: typeof lm.getStats === 'function' ? lm.getStats() : {},
-        providers: providerCatalog(),
-      },
-    })
-  );
-}
+  function sendLmStatus(ws: WebSocket): void {
+    const lm = nar()?.getLMClient?.() ?? {};
+    if (ws.readyState !== WebSocket.OPEN) return;
+    ws.send(
+      JSON.stringify({
+        type: 'lm.status',
+        data: {
+          provider: lm.provider ?? 'none',
+          model: lm.model,
+          available: lm.available ?? false,
+          stats: typeof lm.getStats === 'function' ? lm.getStats() : {},
+          providers: providerCatalog(),
+        },
+      })
+    );
+  }
 
   /**
- * Apply a provider switch and answer with the resulting status, so routing is
- * observable rather than assumed: the engine's LM client is fixed at boot, so a
- * request it cannot honour shows up as an unchanged provider rather than as a
- * silent success.
- */
-function applyLmSwitch(ws: WebSocket, provider: string, model?: string): void {
-  const known = LM_PROVIDER_NAMES.includes(provider as (typeof LM_PROVIDER_NAMES)[number]);
-  if (!known) {
-    ws.send(
-      JSON.stringify(
-        errorFrame('invalid_message', `Unknown LM provider "${provider}"`, {
-          provider,
-          providers: LM_PROVIDER_NAMES,
-        })
-      )
-    );
-    return;
+   * Apply a provider switch and answer with the resulting status, so routing is
+   * observable rather than assumed: the engine's LM client is fixed at boot, so a
+   * request it cannot honour shows up as an unchanged provider rather than as a
+   * silent success.
+   */
+  function applyLmSwitch(ws: WebSocket, provider: string, model?: string): void {
+    const known = LM_PROVIDER_NAMES.includes(provider as (typeof LM_PROVIDER_NAMES)[number]);
+    if (!known) {
+      ws.send(
+        JSON.stringify(
+          errorFrame('invalid_message', `Unknown LM provider "${provider}"`, {
+            provider,
+            providers: LM_PROVIDER_NAMES,
+          })
+        )
+      );
+      return;
+    }
+    // Every configured provider is already built, so this re-points the default
+    // chain in place — no rebuild, and other providers stay concurrently usable.
+    const lm = nar()?.getLMClient?.();
+    if (lm?.selectProvider) lm.selectProvider(provider, model);
+    else nar()?.setConfig?.({ lm: { provider } });
+    sendLmStatus(ws);
   }
-  // Every configured provider is already built, so this re-points the default
-  // chain in place — no rebuild, and other providers stay concurrently usable.
-  const lm = nar()?.getLMClient?.();
-  if (lm?.selectProvider) lm.selectProvider(provider, model);
-  else nar()?.setConfig?.({ lm: { provider } });
-  sendLmStatus(ws);
-}
 
-function broadcastConfigSchema(): void {
+  function broadcastConfigSchema(): void {
     const schema = buildConfigSchema(currentNarConfig);
     for (const client of wss.clients) {
       if (client.readyState === WebSocket.OPEN) {
@@ -805,7 +872,7 @@ function broadcastConfigSchema(): void {
   }
 
   /** The in-flight `reasoning.run`; a new run or an abort cancels it. */
-  let activeRun = { current: undefined as AbortController | undefined };
+  const activeRun = { current: undefined as AbortController | undefined };
 
   function respondReasoning(
     ws: WebSocket,
@@ -846,7 +913,16 @@ function broadcastConfigSchema(): void {
     DEFAULT_RUN_CYCLES,
     ASK_RUN_CYCLES,
   };
-  initializeHandlers(agent, projection, nar, activeRun, wss, currentNarConfig, DEFAULT_RUN_CYCLES, ASK_RUN_CYCLES);
+  initializeHandlers(
+    agent,
+    projection,
+    nar,
+    activeRun,
+    wss,
+    currentNarConfig,
+    DEFAULT_RUN_CYCLES,
+    ASK_RUN_CYCLES
+  );
 
   wss.on('connection', (ws: WebSocket) => {
     ws.send(JSON.stringify({ type: 'config.schema', data: buildConfigSchema(currentNarConfig) }));
@@ -885,7 +961,10 @@ function broadcastConfigSchema(): void {
           if (!validation.success) {
             ws.send(
               JSON.stringify(
-                errorFrame('invalid_message', validation.error ?? 'Message failed protocol validation')
+                errorFrame(
+                  'invalid_message',
+                  validation.error ?? 'Message failed protocol validation'
+                )
               )
             );
             return;
@@ -1023,7 +1102,10 @@ export async function startUI(agent?: Agent, opts: StartUIOptions = {}): Promise
   const port = opts.port ?? DEFAULT_PORT;
   const dev = await createDevClient();
   return new Promise((resolve) => {
-    const { server, projection, wss, cognitiveWss, cognitiveClients } = createServerWithProjection(agent, dev?.middleware);
+    const { server, projection, wss, cognitiveWss, cognitiveClients } = createServerWithProjection(
+      agent,
+      dev?.middleware
+    );
     const host = envBool('CI') ? '0.0.0.0' : 'localhost';
     server.listen({ port, host, reusePort: true }, () => {
       const addr = server.address();

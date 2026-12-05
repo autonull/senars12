@@ -5,9 +5,9 @@
 
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { BaseComponent } from '../core/index';
-import { UiError, createError, type RecoveryAction } from '../core/error-taxonomy';
+import { createError, type RecoveryAction, type UiError } from '../core/error-taxonomy';
 import { eventBus, type UiSignals } from '../core/events';
+import { BaseComponent } from '../core/index';
 import { getIcon, type IconName } from '../utils/icon-registry';
 import './primitives/button';
 import './primitives/icon';
@@ -164,11 +164,7 @@ export class ErrorBoundary extends BaseComponent {
           `
               : ''
           }
-          ${
-            error.recoverable
-              ? html`<span class="recoverable-badge">Recoverable</span>`
-              : ''
-          }
+          ${error.recoverable ? html`<span class="recoverable-badge">Recoverable</span>` : ''}
           <div class="actions">
             ${actions.map(
               (action) => html`
@@ -216,14 +212,27 @@ export class ErrorBoundary extends BaseComponent {
 
   private handleAppError = (detail: UiSignals['app-error']): void => {
     if (detail.error && typeof detail.error === 'object' && 'code' in detail.error) {
-      this.addError(createError(detail.error as { message: string; detail?: string; code?: string; surface?: string }));
+      this.addError(
+        createError(
+          detail.error as { message: string; detail?: string; code?: string; surface?: string }
+        )
+      );
     } else {
-      this.addError(createError({ message: detail.message ?? 'Application error', detail: detail.detail, surface: 'app' }));
+      this.addError(
+        createError({
+          message: detail.message ?? 'Application error',
+          detail: detail.detail,
+          surface: 'app',
+        })
+      );
     }
   };
 
   private addError(error: UiError) {
-    console.error(`[error-boundary] ${error.title} (${error.code} @ ${error.surface})`, error.detail ?? error.message);
+    console.error(
+      `[error-boundary] ${error.title} (${error.code} @ ${error.surface})`,
+      error.detail ?? error.message
+    );
     this.errors = [...this.errors, { id: ++errorId, error, timestamp: Date.now() }];
   }
 

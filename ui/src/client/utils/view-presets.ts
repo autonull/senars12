@@ -8,13 +8,12 @@
 import {
   $activeLens,
   $activeRenderer,
-  $lensLayout,
-  $layoutScope,
   $capabilityFilter,
+  $layoutScope,
+  $lensLayout,
 } from '../core/store';
-import { LENS_IDS } from '../utils/lens-catalog';
 import { layoutRegistry } from '../utils/layout-registry';
-import { CHANNEL_IDS } from '../utils/lens-catalog';
+import { CHANNEL_IDS, LENS_IDS } from '../utils/lens-catalog';
 
 /** The canonical view presets — the L2 ladder rung. */
 export type ViewPresetId = 'ask' | 'explore' | 'read' | 'plan';
@@ -91,11 +90,7 @@ export function getActivePreset(): ViewPresetId | 'custom' {
   const layout = $lensLayout.get()[$activeLens.get()];
 
   for (const preset of VIEW_PRESETS) {
-    if (
-      preset.renderer === renderer &&
-      preset.lens === lens &&
-      preset.layout === layout
-    ) {
+    if (preset.renderer === renderer && preset.lens === lens && preset.layout === layout) {
       return preset.id;
     }
   }

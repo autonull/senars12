@@ -10,9 +10,10 @@
 import { css, html } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
 import { BaseComponent } from '../core/base-component';
+import { capabilityGate } from '../core/capabilities';
 import { activeCommands, dispatchCommand } from '../core/commands';
 import { eventBus } from '../core/events';
-import { graphLayerDef, GRAPH_LAYERS, type GraphLayer } from '../core/graph-layer';
+import { GRAPH_LAYERS, type GraphLayer, graphLayerDef } from '../core/graph-layer';
 import { $lmProvider, type LmProviderState, providerLabel } from '../core/lm-provider';
 import {
   $activeRenderer,
@@ -25,14 +26,17 @@ import {
   setGraphLayer,
 } from '../core/store';
 import type { ViewSpec } from '../core/view-spec';
-import { capabilityGate } from '../core/capabilities';
-import { rendererHasControl, workspaceRenderer, workspaceRenderers } from '../core/workspace-renderer';
+import {
+  rendererHasControl,
+  workspaceRenderer,
+  workspaceRenderers,
+} from '../core/workspace-renderer';
 import {
   DEFAULT_TELEMETRY_METRICS,
   TELEMETRY_RANGES,
+  type TelemetryRange,
   telemetrySeries,
   telemetrySnapshot,
-  type TelemetryRange,
 } from '../utils/telemetry-view';
 
 /**
@@ -50,14 +54,16 @@ const providerChip = (provider: LmProviderState) =>
     : html`<button
         class="chip"
         data-action="provider"
-        title=${provider.stale
-          ? `Requested ${provider.pending} — the engine kept ${providerLabel(provider.id)}`
-          : 'Language model provider'}
+        title=${
+          provider.stale
+            ? `Requested ${provider.pending} — the engine kept ${providerLabel(provider.id)}`
+            : 'Language model provider'
+        }
         @click=${(event: Event) => openOverlay('provider', event)}
       >${providerLabel(provider.id)}
-          ${provider.stale
-            ? html`<s-icon name="warningTriangle" size="10"></s-icon>`
-            : ''}</button>`;
+          ${
+            provider.stale ? html`<s-icon name="warningTriangle" size="10"></s-icon>` : ''
+          }</button>`;
 
 @customElement('workspace-hud')
 export class WorkspaceHud extends BaseComponent {
@@ -200,7 +206,7 @@ export class WorkspaceHud extends BaseComponent {
     this.watch($telemetry);
   }
 
-override render() {
+  override render() {
     const active = $activeRenderer.get();
     const activeRenderer = workspaceRenderer(active);
     const layer = $graphLayer.get();
@@ -346,7 +352,9 @@ override render() {
       id: 'hud-telemetry',
       title: 'Telemetry',
       shapes: ['series'],
-      source: { get: () => ({ kind: 'series', series: telemetrySeries(data, this.metrics, this.range) }) },
+      source: {
+        get: () => ({ kind: 'series', series: telemetrySeries(data, this.metrics, this.range) }),
+      },
       states: { empty: { heading: 'No telemetry yet' } },
     };
     const snapshotSpec: ViewSpec = {

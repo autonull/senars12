@@ -111,7 +111,10 @@ export const surfacesWhere = (predicate: (d: SurfaceDescriptor) => boolean): Sur
 
 /** Filter surface ids by a predicate on the descriptor. */
 export const surfaceIdsWhere = (predicate: (d: SurfaceDescriptor) => boolean): string[] =>
-  surfaceRegistry.all().filter(predicate).map((d) => d.id);
+  surfaceRegistry
+    .all()
+    .filter(predicate)
+    .map((d) => d.id);
 
 /** Get surfaces by placement. */
 export const surfacesByPlacement = (placement: Placement): SurfaceDescriptor[] =>

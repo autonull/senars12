@@ -7,16 +7,12 @@
 
 import { css, html, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { connect, disconnect, mountWorkspaceProjection } from '../kernel/index';
+import { applyGlobals, compositionFromUrl, compositionToSearch } from '../apps/shared/config-sync';
 import { BaseComponent } from '../core/base-component';
-import { appFor, type AppDescriptor, type ConnectionConfig, APP_SHELL_TAG } from '../framework/app';
+import { APP_SHELL_TAG, type AppDescriptor, appFor, type ConnectionConfig } from '../framework/app';
 import type { Composition } from '../framework/composition';
 import { surfaceTag } from '../framework/surface';
-import {
-  applyGlobals,
-  compositionFromUrl,
-  compositionToSearch,
-} from '../apps/shared/config-sync';
+import { connect, disconnect, mountWorkspaceProjection } from '../kernel/index';
 import '../apps/shared/app-chrome';
 import '../apps/shared/composer-controls';
 import '../core/view-host';
@@ -220,8 +216,9 @@ export class AppShell extends BaseComponent {
   protected override render(): TemplateResult {
     const composition = this.composition;
     return html`
-      ${composition
-        ? html`
+      ${
+        composition
+          ? html`
             <div class="composition-app">
               <app-chrome .appTitle=${this.app?.name ?? ''} .tagline=${this.app?.description ?? ''}>
                 <composer-controls
@@ -233,7 +230,8 @@ export class AppShell extends BaseComponent {
               <composition-view .composition=${composition}></composition-view>
             </div>
           `
-        : html`<div class="viewport"><slot name="viewport"></slot></div>`}
+          : html`<div class="viewport"><slot name="viewport"></slot></div>`
+      }
       <div class="panels">
         <slot name="panel"></slot>
         <div class="panel-dock left"></div>

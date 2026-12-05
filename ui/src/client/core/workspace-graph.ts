@@ -8,22 +8,22 @@
  * overlays and embedded views.
  */
 
-import type { BlockKind } from './block-descriptors';
-import type { PayloadOf } from './block-payload';
-import type { ViewSpec } from './view-spec';
 import type {
   SemanticBlock as ContractSemanticBlock,
   SemanticLink as ContractSemanticLink,
   WorkspaceGraph as ContractWorkspaceGraph,
 } from '@senars/ui-contract/core';
+import type { BlockKind } from './block-descriptors';
+import type { PayloadOf } from './block-payload';
+import type { ViewSpec } from './view-spec';
 
 export type { BlockKind };
 
 /** One id namespace: a block's `Ref` is a graph node id, a popover anchor, a citation target and an engine `Ref`. */
 import {
-  emptyWorkspaceGraph as contractEmptyWorkspaceGraph,
   applyWorkspaceOp as contractApplyWorkspaceOp,
   applyWorkspaceOps as contractApplyWorkspaceOps,
+  emptyWorkspaceGraph as contractEmptyWorkspaceGraph,
   linksTouching as contractLinksTouching,
 } from '@senars/ui-contract/core';
 
@@ -33,7 +33,9 @@ export type Ref = import('@senars/ui-contract/core').Ref;
 export type Uncertainty = import('@senars/ui-contract/core').Uncertainty;
 
 /** A self-describing payload an agent emits; known kinds render richly, unknown kinds degrade to text/JSON. Refined over contract's Artifact shape. */
-export type Artifact<T = unknown> = import('@senars/ui-contract/core').Artifact<T> & { spec?: ViewSpec };
+export type Artifact<T = unknown> = import('@senars/ui-contract/core').Artifact<T> & {
+  spec?: ViewSpec;
+};
 
 /** The semantic kind of a content block (§2.1). */
 
@@ -101,10 +103,19 @@ export type WorkspaceOp =
 export const emptyWorkspaceGraph = contractEmptyWorkspaceGraph as () => WorkspaceGraph;
 
 /** Apply one op, returning a new graph (copy-on-write for the store atom). Contract-level; refined to SeNARS types. */
-export const applyWorkspaceOp = contractApplyWorkspaceOp as (graph: WorkspaceGraph, op: WorkspaceOp) => WorkspaceGraph;
+export const applyWorkspaceOp = contractApplyWorkspaceOp as (
+  graph: WorkspaceGraph,
+  op: WorkspaceOp
+) => WorkspaceGraph;
 
 /** Fold an op stream onto a graph, in order. Contract-level; refined to SeNARS types. */
-export const applyWorkspaceOps = contractApplyWorkspaceOps as (graph: WorkspaceGraph, ops: readonly WorkspaceOp[]) => WorkspaceGraph;
+export const applyWorkspaceOps = contractApplyWorkspaceOps as (
+  graph: WorkspaceGraph,
+  ops: readonly WorkspaceOp[]
+) => WorkspaceGraph;
 
 /** The links touching a block, in either direction. Contract-level; refined to SeNARS types. */
-export const linksTouching = contractLinksTouching as (graph: WorkspaceGraph, id: Ref) => SemanticLink[];
+export const linksTouching = contractLinksTouching as (
+  graph: WorkspaceGraph,
+  id: Ref
+) => SemanticLink[];

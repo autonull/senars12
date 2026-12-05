@@ -4,13 +4,17 @@
  * A bad contribution fails loud at registration time.
  */
 
-import { Capability, CAPABILITY_IDS } from './capabilities';
-import { getSurfaces, surfaceTag, type SurfaceDescriptor } from './surface-registry';
-import { overlays, type OverlayDescriptor } from './overlay-registry';
-import { viewAdapters, type ViewAdapter } from './view-adapter';
-import { workspaceRenderers, type WorkspaceRenderer, type WorkspaceRendererCaps } from './workspace-renderer';
-import { registeredCommands, type Command } from './commands';
+import { CAPABILITY_IDS, Capability } from './capabilities';
+import { type Command, registeredCommands } from './commands';
 import { isRegisteredLayoutId } from './layout-ids';
+import { type OverlayDescriptor, overlays } from './overlay-registry';
+import { getSurfaces, type SurfaceDescriptor, surfaceTag } from './surface-registry';
+import { type ViewAdapter, viewAdapters } from './view-adapter';
+import {
+  type WorkspaceRenderer,
+  type WorkspaceRendererCaps,
+  workspaceRenderers,
+} from './workspace-renderer';
 
 export interface ValidationError {
   registry: string;
@@ -104,11 +108,19 @@ function validateViewAdapter(adapter: ViewAdapter): ValidationError[] {
   }
 
   if (!adapter.budgets || adapter.budgets.length === 0) {
-    errors.push({ registry: 'view-adapter', id: adapter.shape, message: 'At least one budget is required' });
+    errors.push({
+      registry: 'view-adapter',
+      id: adapter.shape,
+      message: 'At least one budget is required',
+    });
   }
 
   if (!adapter.interactions || adapter.interactions.length === 0) {
-    errors.push({ registry: 'view-adapter', id: adapter.shape, message: 'At least one interaction is required' });
+    errors.push({
+      registry: 'view-adapter',
+      id: adapter.shape,
+      message: 'At least one interaction is required',
+    });
   }
 
   return errors;
@@ -126,7 +138,11 @@ function validateRenderer(renderer: WorkspaceRenderer): ValidationError[] {
 
   const caps = renderer.capabilities();
   if (!caps.interactions || caps.interactions.length === 0) {
-    errors.push({ registry: 'renderer', id: renderer.id, message: 'At least one interaction is required' });
+    errors.push({
+      registry: 'renderer',
+      id: renderer.id,
+      message: 'At least one interaction is required',
+    });
   }
 
   if (!caps.blockKinds || (Array.isArray(caps.blockKinds) && caps.blockKinds.length === 0)) {
@@ -168,7 +184,11 @@ function validateLayoutId(id: string): ValidationError[] {
   if (uniqueError) errors.push(uniqueError);
 
   if (!isRegisteredLayoutId(id)) {
-    errors.push({ registry: 'layout', id, message: `Layout "${id}" is not registered in layout-ids` });
+    errors.push({
+      registry: 'layout',
+      id,
+      message: `Layout "${id}" is not registered in layout-ids`,
+    });
   }
 
   return errors;

@@ -17,10 +17,10 @@ import type {
 } from '../core/workspace-graph';
 import { type Aspect, type FocusRef, focusRefId } from './coordinates';
 import {
-  PROVENANCE_LINK_KINDS,
   HISTORY_LINK_KINDS,
-  TRACE_LINK_KINDS,
   type SemanticLinkKind as LinkKind,
+  PROVENANCE_LINK_KINDS,
+  TRACE_LINK_KINDS,
 } from './link-kinds';
 
 /** Convert link kind arrays to sets for the linkedBy function. */
@@ -157,7 +157,15 @@ export const resolveFocus = (
     return {
       ref,
       content: {
-        block: traceBlocks[0] ?? { id: ref.correlationId, kind: 'command', role: 'system', title: 'Trace', text: '', createdAt: 0, createdBy: 'system' },
+        block: traceBlocks[0] ?? {
+          id: ref.correlationId,
+          kind: 'command',
+          role: 'system',
+          title: 'Trace',
+          text: '',
+          createdAt: 0,
+          createdBy: 'system',
+        },
         children: traceBlocks.slice(1),
       },
       provenance: { records: traceBlocks },

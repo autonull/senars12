@@ -13,13 +13,36 @@
 
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import { $activeLens, $activeRenderer, $graphFit, $graphLayer, setActiveRenderer } from '../../kernel/index';
 import { BaseComponent } from '../../core/base-component';
-import { compositionFor, getCompositions, registerComposition, type Composition } from '../../framework/composition';
+import {
+  type Composition,
+  compositionFor,
+  getCompositions,
+  registerComposition,
+} from '../../framework/composition';
 import { layoutOf } from '../../framework/layout';
-import { registerLabPresets, LAB_PRESETS } from './presets';
-import { parseSpec, specToSearch, randomSpec, type Spec, WIDGETS, LAYOUTS, MODES, SHAPES, LENSES, LAYERS, FIT_OPTIONS } from './compose';
+import {
+  $activeLens,
+  $activeRenderer,
+  $graphFit,
+  $graphLayer,
+  setActiveRenderer,
+} from '../../kernel/index';
 import { applyGlobals, compositionFromUrl, compositionToSearch } from '../shared/config-sync';
+import {
+  FIT_OPTIONS,
+  LAYERS,
+  LAYOUTS,
+  LENSES,
+  MODES,
+  parseSpec,
+  randomSpec,
+  SHAPES,
+  type Spec,
+  specToSearch,
+  WIDGETS,
+} from './compose';
+import { LAB_PRESETS, registerLabPresets } from './presets';
 import '../shared/app-chrome';
 import '../shared/composer-controls';
 import '../../components/composition-view';
@@ -109,7 +132,9 @@ export class LabSurface extends BaseComponent {
   }
 
   private specToComposition(spec: Spec): Composition {
-    const widgets = spec.widgets.map((id) => WIDGETS.find((w) => w.id === id)).filter((w): w is typeof WIDGETS[0] => !!w);
+    const widgets = spec.widgets
+      .map((id) => WIDGETS.find((w) => w.id === id))
+      .filter((w): w is (typeof WIDGETS)[0] => !!w);
     const cells = widgets.map((w, i) => ({ surface: w.tag, area: `a${i}` })); // Use a, b, c... areas for composer
     return {
       id: 'compose',
@@ -163,7 +188,8 @@ export class LabSurface extends BaseComponent {
   }
 
   private onSelect(key: keyof Spec) {
-    return (event: Event) => this.navigate({ ...this.spec, [key]: (event.target as HTMLSelectElement).value });
+    return (event: Event) =>
+      this.navigate({ ...this.spec, [key]: (event.target as HTMLSelectElement).value });
   }
 
   private toggleWidget = (id: string): void => {
@@ -262,7 +288,9 @@ export class LabSurface extends BaseComponent {
 
     const { columns, rows, areas } = layoutOf(this.composition);
     const hasGraph = this.composition.cells.some(
-      (c): c is { surface: string } => 'surface' in c && ['graph-surface', 'explore-surface', 'goals-surface', 'hud-surface'].includes(c.surface)
+      (c): c is { surface: string } =>
+        'surface' in c &&
+        ['graph-surface', 'explore-surface', 'goals-surface', 'hud-surface'].includes(c.surface)
     );
 
     return html`

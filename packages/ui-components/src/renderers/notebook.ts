@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
 interface NotebookCell {
@@ -81,7 +81,9 @@ export class Notebook extends LitElement {
   }
 
   private handleSaveCell(cell: NotebookCell, content: string) {
-    this.dispatchEvent(new CustomEvent('sg-save-cell', { detail: { ...cell, content }, composed: true }));
+    this.dispatchEvent(
+      new CustomEvent('sg-save-cell', { detail: { ...cell, content }, composed: true })
+    );
     this._editingId = null;
   }
 
@@ -93,17 +95,20 @@ export class Notebook extends LitElement {
     return html`
       <div class="notebook">
         ${this.cells.map(
-          cell => html`
+          (cell) => html`
             <div class="cell">
               <div class="cell-header">
                 <span class="cell-type ${cell.type}">${cell.type}</span>
-                ${cell.executionCount !== undefined
-                  ? html`<span>[${cell.executionCount}]</span>`
-                  : ''}
+                ${
+                  cell.executionCount !== undefined
+                    ? html`<span>[${cell.executionCount}]</span>`
+                    : ''
+                }
                 <span class="cell-status ${cell.status || 'idle'}" title=${cell.status || 'idle'}></span>
                 <div class="actions">
-                  ${this.editable && this._editingId !== cell.id
-                    ? html`
+                  ${
+                    this.editable && this._editingId !== cell.id
+                      ? html`
                         <sg-button variant="ghost" size="sm" @sg-click=${() => this.handleEditCell(cell)}>
                           <sg-icon name="code" size="xs"></sg-icon>
                         </sg-button>
@@ -111,8 +116,8 @@ export class Notebook extends LitElement {
                           <sg-icon name="play" size="xs"></sg-icon>
                         </sg-button>
                       `
-                    : this._editingId === cell.id
-                    ? html`
+                      : this._editingId === cell.id
+                        ? html`
                         <sg-button variant="primary" size="sm" @sg-click=${() => this.handleSaveCell(cell, (this.shadowRoot?.querySelector(`#cell-${cell.id}`) as HTMLTextAreaElement)?.value || cell.content)}>
                           <sg-icon name="check" size="xs"></sg-icon>
                         </sg-button>
@@ -120,11 +125,13 @@ export class Notebook extends LitElement {
                           <sg-icon name="close" size="xs"></sg-icon>
                         </sg-button>
                       `
-                    : ''}
+                        : ''
+                  }
                 </div>
               </div>
-              ${this.editable && this._editingId === cell.id
-                ? html`
+              ${
+                this.editable && this._editingId === cell.id
+                  ? html`
                     <textarea
                       id="cell-${cell.id}"
                       class="cell-content w-full min-h-[100px] p-2 rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900"
@@ -132,25 +139,29 @@ export class Notebook extends LitElement {
                       spellcheck="false"
                     ></textarea>
                   `
-                : cell.type === 'code'
-                ? html`
+                  : cell.type === 'code'
+                    ? html`
                     <pre class="cell-content"><code>${cell.content}</code></pre>
                   `
-                : html`
+                    : html`
                     <div class="cell-content prose prose-sm dark:prose-invert max-w-none" .innerHTML=${cell.content}></div>
-                  `}
-              ${cell.output
-                ? html`
+                  `
+              }
+              ${
+                cell.output
+                  ? html`
                     <div class="cell-output ${cell.status === 'error' ? 'error' : ''}">
                       ${typeof cell.output === 'string' ? cell.output : JSON.stringify(cell.output, null, 2)}
                     </div>
                   `
-                : ''}
+                  : ''
+              }
             </div>
           `
         )}
-        ${this.editable
-          ? html`
+        ${
+          this.editable
+            ? html`
               <div class="cell p-4">
                 <sg-button variant="secondary" size="sm" @sg-click=${() => this.dispatchEvent(new CustomEvent('sg-add-cell', { composed: true }))}>
                   <sg-icon name="plus" size="sm"></sg-icon>
@@ -158,7 +169,8 @@ export class Notebook extends LitElement {
                 </sg-button>
               </div>
             `
-          : ''}
+            : ''
+        }
       </div>
     `;
   }

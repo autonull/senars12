@@ -4,7 +4,17 @@ import { BaseComponent } from '../core/base-component';
 import { defineSurface } from '../core/surface';
 import { surfaceRegistry } from '../framework/surface';
 
-type LayoutName = 'hierarchical' | 'force' | 'circular' | 'radial' | 'tree' | 'cluster' | 'grid' | 'spectral' | 'timeline' | 'geo';
+type LayoutName =
+  | 'hierarchical'
+  | 'force'
+  | 'circular'
+  | 'radial'
+  | 'tree'
+  | 'cluster'
+  | 'grid'
+  | 'spectral'
+  | 'timeline'
+  | 'geo';
 type MermaidThemeName = 'default' | 'dark' | 'forest' | 'neutral';
 type DiagramFormat = 'mermaid' | 'dot' | 'graphml' | 'json';
 
@@ -133,12 +143,16 @@ export class BundleViz extends BaseComponent {
 
   override render() {
     return html`
-      ${this.error ? html`
+      ${
+        this.error
+          ? html`
         <div class="error-banner">
           <span>⚠ ${this.error}</span>
           <button @click=${this.refresh} class="primary">Retry</button>
         </div>
-      ` : ''}
+      `
+          : ''
+      }
       <div class="toolbar">
         <div class="toolbar-group">
           <span class="toolbar-label">Format:</span>
@@ -209,7 +223,9 @@ export class BundleViz extends BaseComponent {
     try {
       // Dynamic import SpaceGraphJS
       const { createSpaceGraph } = await import('spacegraphjs/SpaceGraph');
-      const { MermaidPlugin, injectMermaidStyles } = await import('spacegraphjs/plugins/mermaid/MermaidPlugin');
+      const { MermaidPlugin, injectMermaidStyles } = await import(
+        'spacegraphjs/plugins/mermaid/MermaidPlugin'
+      );
 
       // Create SpaceGraph instance
       this.sg = await createSpaceGraph(container, {
@@ -356,19 +372,22 @@ declare global {
 }
 
 // Register the surface
-defineSurface({
-  id: 'bundle-viz',
-  title: 'Bundle Visualization',
-  label: 'Bundle Viz',
-  icon: 'graph',
-  tag: 'bundle-viz',
-  placement: 'panel',
-  presentation: {
-    dock: 'right',
-    size: 400,
-    order: 10,
-    defaultOpen: false,
-    component: 'bundle-viz',
+defineSurface(
+  {
+    id: 'bundle-viz',
+    title: 'Bundle Visualization',
+    label: 'Bundle Viz',
+    icon: 'graph',
+    tag: 'bundle-viz',
+    placement: 'panel',
+    presentation: {
+      dock: 'right',
+      size: 400,
+      order: 10,
+      defaultOpen: false,
+      component: 'bundle-viz',
+    },
+    group: 'inspect',
   },
-  group: 'inspect',
-}, BundleViz);
+  BundleViz
+);

@@ -75,14 +75,15 @@ export class SPanel extends LitElement {
     return html`
       <div class=${classMap({ [`docked-${this.docked}`]: true })}>
         ${
-            this.heading
-              ? html`
+          this.heading
+            ? html`
                   <div class="header">
                     <span class="heading">${this.heading}</span>
                     <div class="actions">
                       <slot name="actions"></slot>
-                      ${this.closable
-                        ? html`
+                      ${
+                        this.closable
+                          ? html`
                             <s-button
                               variant="icon"
                               size="sm"
@@ -91,12 +92,13 @@ export class SPanel extends LitElement {
                               &times;
                             </s-button>
                           `
-                        : ''}
+                          : ''
+                      }
                     </div>
                   </div>
                 `
-              : ''
-          }
+            : ''
+        }
         <div class="content ${this.noPad ? 'no-pad' : ''}">
           <slot></slot>
         </div>

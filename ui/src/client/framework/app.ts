@@ -11,11 +11,11 @@
  * provides the connection/overlay/palette chrome, and exposes a test API.
  */
 
-import { createIdRegistry, type Registry } from '../core/registry';
-import type { SurfaceDescriptor, Placement } from './surface';
-import type { Composition } from './composition';
 import type { Capability } from '../core/capabilities';
+import { createIdRegistry, type Registry } from '../core/registry';
 import { applyBundle, type BundleDescriptor } from './bundle';
+import type { Composition } from './composition';
+import type { Placement, SurfaceDescriptor } from './surface';
 
 /** App-level lifecycle hooks. */
 export interface AppLifecycle {

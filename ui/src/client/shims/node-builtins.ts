@@ -56,7 +56,10 @@ export const promises = {
 };
 
 // node:crypto
-export const createHash = (): { update(data: string): unknown; digest(encoding?: string): string } => {
+export const createHash = (): {
+  update(data: string): unknown;
+  digest(encoding?: string): string;
+} => {
   let accumulated = '';
   const hasher = {
     update(data: string) {

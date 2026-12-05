@@ -6,8 +6,8 @@
  * from one source instead of each hardcoding a feature flag.
  */
 
-import { $activeRenderer, atom, mountTestApi } from './store';
 import { defineCatalog } from '../framework/catalog';
+import { $activeRenderer, atom, mountTestApi } from './store';
 
 /**
  * The one definition per capability — the id is the catalog key, so the

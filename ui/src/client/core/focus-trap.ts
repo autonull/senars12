@@ -44,9 +44,8 @@ export class FocusTrap {
       return;
     }
     this.focusFirst();
-    this.frame = this.container.ownerDocument.defaultView?.requestAnimationFrame(() =>
-      this.focusFirst()
-    ) ?? 0;
+    this.frame =
+      this.container.ownerDocument.defaultView?.requestAnimationFrame(() => this.focusFirst()) ?? 0;
 
     this.#trapTab();
     this.active = true;

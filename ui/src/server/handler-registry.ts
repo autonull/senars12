@@ -5,14 +5,12 @@
  * source of truth for the wire protocol, and type-safe dispatch to the
  * `toServer` handler bodies in `handlers.ts`.
  */
-import type { IncomingFromClient } from '@senars/core';
+import type { Agent, IncomingFromClient } from '@senars/core';
 import { WebSocket } from 'ws';
-import type { Agent } from '@senars/core';
-import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
-import { type NarLike } from './server-utils';
-import { getServerProtocolCatalog } from './protocol-server';
 import type { ServerHandlerContext } from '../client/framework/protocol';
-import { errorFrame } from './server-utils';
+import { getServerProtocolCatalog } from './protocol-server';
+import { errorFrame, type NarLike } from './server-utils';
+import type { UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 export interface HandlerContext {
   agent: Agent | undefined;
@@ -54,12 +52,14 @@ export function handleClientMessage(ctx: HandlerContext, msg: IncomingFromClient
   const entry = catalog.get(validation.type as keyof typeof catalog.definition);
   if (entry && entry.direction === 'toServer' && entry.handleServer) {
     try {
-      void Promise.resolve(entry.handleServer(ctx as unknown as ServerHandlerContext, msg)).catch((error: unknown) => {
-        console.error(`[handler-registry] Handler error for ${validation.type}:`, error);
-        if (ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify(errorFrame('internal', (error as Error).message)));
+      void Promise.resolve(entry.handleServer(ctx as unknown as ServerHandlerContext, msg)).catch(
+        (error: unknown) => {
+          console.error(`[handler-registry] Handler error for ${validation.type}:`, error);
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(JSON.stringify(errorFrame('internal', (error as Error).message)));
+          }
         }
-      });
+      );
     } catch (error) {
       console.error(`[handler-registry] Handler error for ${validation.type}:`, error);
       if (ws.readyState === WebSocket.OPEN) {

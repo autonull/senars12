@@ -1,1 +1,0 @@
-export const index = 'ui-backend-fractal';

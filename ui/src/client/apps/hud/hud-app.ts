@@ -6,6 +6,20 @@
  */
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import { eventBus } from '../../core/events';
+import { PANEL_DEFS, panelSurfaces } from '../../core/panel-defs';
+import { rendererSurfaces } from '../../core/renderer-defs';
+import {
+  $selectedNodeIds,
+  $viewSelection,
+  setWorkspaceFocus,
+  setWorkspaceSelection,
+} from '../../core/store';
+import { type AppDescriptor, defineApp } from '../../framework/app';
+import { defineBundle } from '../../framework/bundle';
+import type { Composition } from '../../framework/composition';
+import type { SurfaceDescriptor } from '../../framework/surface';
+import { projectWorkspaceGraph } from '../../kernel/domain';
 import {
   $activeLens,
   $graphLayer,
@@ -14,15 +28,6 @@ import {
   narsBackend,
   send,
 } from '../../kernel/index';
-import { defineApp, type AppDescriptor } from '../../framework/app';
-import { defineBundle } from '../../framework/bundle';
-import type { Composition } from '../../framework/composition';
-import { type SurfaceDescriptor } from '../../framework/surface';
-import { PANEL_DEFS, panelSurfaces } from '../../core/panel-defs';
-import { rendererSurfaces } from '../../core/renderer-defs';
-import { projectWorkspaceGraph } from '../../kernel/domain';
-import { $selectedNodeIds, $viewSelection, setWorkspaceFocus, setWorkspaceSelection } from '../../core/store';
-import { eventBus } from '../../core/events';
 
 /** The HUD app surface — mounted in the viewport. */
 @customElement('hud-surface')
@@ -127,15 +132,17 @@ export class HudSurface extends BaseComponent {
       <div class="app">
         <div class="viewport">
           <div class="graph-container">
-            ${hasGraph
-              ? this.renderGraphStats()
-              : html`
+            ${
+              hasGraph
+                ? this.renderGraphStats()
+                : html`
                   <div class="empty">
                     <h2>No graph data</h2>
                     <p>Connect to a backend to see the concept graph.</p>
                     <p>Use Ask to add beliefs and goals.</p>
                   </div>
-                `}
+                `
+            }
           </div>
         </div>
       </div>

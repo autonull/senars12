@@ -1,4 +1,4 @@
-import { LitElement, html, css } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 
@@ -48,9 +48,11 @@ export class Panel extends LitElement {
 
     return html`
       <div class=${classMap(classes)}>
-        ${this.title
-          ? html`<div class="header"><span class="title">${this.title}</span><slot name="header-actions"></slot></div>`
-          : html`<div class="header"><slot name="header-actions"></slot></div>`}
+        ${
+          this.title
+            ? html`<div class="header"><span class="title">${this.title}</span><slot name="header-actions"></slot></div>`
+            : html`<div class="header"><slot name="header-actions"></slot></div>`
+        }
         <div class="content"><slot></slot></div>
         <div class="footer"><slot name="footer"></slot></div>
       </div>

@@ -300,9 +300,7 @@ export function importConfig(text: string): { config: UiConfig; profiles: Config
   try {
     const data = JSON.parse(text);
     const config = data.config ? UiConfigSchema.parse(data.config) : DEFAULT_UI_CONFIG;
-    const profiles = data.profiles
-      ? z.array(ConfigProfileSchema).parse(data.profiles)
-      : [];
+    const profiles = data.profiles ? z.array(ConfigProfileSchema).parse(data.profiles) : [];
     return { config, profiles };
   } catch {
     return null;

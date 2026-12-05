@@ -303,10 +303,8 @@ export class LensDesigner extends BaseComponent {
       <div class="scroll">
         <div class="section-title">Lens Definition</div>
         <div class="meta-row">
-          ${renderField(
-            { type: 'text', placeholder: 'Lens name…', on: 'input' },
-            this.name,
-            (v) => this.onNameInput(String(v))
+          ${renderField({ type: 'text', placeholder: 'Lens name…', on: 'input' }, this.name, (v) =>
+            this.onNameInput(String(v))
           )}
           ${renderField(
             { type: 'text', placeholder: 'Description (optional)', on: 'input' },
