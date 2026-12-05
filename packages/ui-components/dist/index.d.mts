@@ -1,732 +1,1575 @@
-import { Registry, createIdRegistry } from "@senars/ui-contract/core";
-import { Catalog, CatalogDefinition, Contribution } from "@senars/ui-contract/framework";
-import { LitElement } from "lit";
-export * from "@senars/ui-contract/framework";
-interface Aspect {
-  id: string;
-  name: string;
-  icon?: string;
-  active?: boolean;
-  badge?: string | number;
+import { ZodObject, ZodRawShape, ZodSchema, ZodTypeAny, z, z as z$1 } from "zod";
+export type Unsubscribe = () => void;
+export interface TemplateResult {
+  readonly strings: TemplateStringsArray;
+  readonly values: readonly unknown[];
 }
-export declare class AspectPanel extends LitElement {
-  static styles: import("lit").CSSResult;
-  aspects: Aspect[];
-  activeId: string;
-  title: string;
-  orientation: 'vertical' | 'horizontal';
-  private handleClick;
-  render(): import("lit").TemplateResult<1>;
+export declare const html: (strings: TemplateStringsArray, ...values: unknown[]) => TemplateResult;
+export declare const nothing: unique symbol;
+export interface Signal<T> {
+  value: T;
+  readonly subscribe: (fn: (v: T) => void) => Unsubscribe;
+  readonly map: <U>(fn: (v: T) => U) => Signal<U>;
+  readonly filter: (fn: (v: T) => boolean) => Signal<T>;
+  readonly debounce: (ms: number) => Signal<T>;
+  readonly distinct: () => Signal<T>;
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-aspect-panel': AspectPanel;
-  }
-}
-interface ComposerFocusItem {
-  id: string;
-  title: string;
-  description?: string;
-  type: 'task' | 'file' | 'concept' | 'note';
-  metadata?: Record<string, unknown>;
-}
-export declare class ComposerFocus extends LitElement {
-  static styles: import("lit").CSSResult;
-  items: ComposerFocusItem[];
-  selectedId: string;
-  title: string;
-  private _filter;
-  private handleSelect;
-  private get filteredItems();
-  private getTypeIcon;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-composer-focus': ComposerFocus;
-  }
-}
-/** The semantic kind of a facet — determines selection UI and behavior. */
-export type FacetKind = 'lens' | 'layer' | 'mode' | 'filter';
-/** A gate that determines whether a facet is available/applicable. */
-export type FacetGate = {
-  readonly type: 'capability';
-  readonly capability: string;
-} | {
-  readonly type: 'predicate';
-  readonly predicate: (ctx: unknown) => boolean;
-} | {
-  readonly type: 'none';
+export type Store<TShape> = {
+  readonly state: Signal<TShape>;
+  readonly actions: Record<string, (...args: unknown[]) => void>;
+  readonly select: <U>(selector: (s: TShape) => U) => Signal<U>;
 };
-/** Domain-specific data payload per facet kind. */
-export interface FacetData extends Record<string, unknown> {
-  modulation?: unknown;
-  color?: string;
-  defaultLayout?: string;
-  primary?: boolean;
-  requires?: readonly string[];
-  spec?: unknown;
-  visible?: (ctx: {
-    readonly isWorkspace: boolean;
-  }) => boolean;
-  icon?: string;
-  description?: string;
-  capability?: string;
-  hint?: string;
-  structured?: boolean;
-  filterType?: 'capability' | 'graph' | 'search';
-  options?: readonly string[];
+type DerivedFns = Record<string, (...args: unknown[]) => unknown>;
+export interface Spec {
+  props: ZodSchema;
+  state: ZodSchema;
+  events: ZodSchema;
+  derived: DerivedFns;
 }
-/** A facet descriptor — a Contribution with facet-specific structure. */
-export interface FacetDescriptor<D extends FacetData = FacetData> extends Contribution<D> {
-  readonly kind: FacetKind;
-  readonly gate: FacetGate;
-  readonly data: D;
-  /** Alias for `data` to satisfy Contribution<F> constraint. */
-  readonly facets: D;
-  /** Index signature to satisfy CatalogEntry constraint. */
-  readonly [key: string]: unknown;
+interface Component$1<TSpec extends Spec = Spec> {
+  readonly name: string;
+  readonly version: string;
+  readonly spec: TSpec;
+  readonly capabilities: CapabilitySet;
+  readonly defaults: CapabilityImpls;
+  readonly plugins: PluginSlots;
+  readonly ai: AIHints;
+  render(ctx: RenderContext<TSpec>): TemplateResult;
+  onMount?(ctx: LifecycleContext): void | Promise<void>;
+  onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
+  onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
-/** Type guard for lens facets. */
-export declare function isLensFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & {
-  modulation: unknown;
+interface Capability$1<TCfg = unknown, TApi = unknown> {
+  readonly name: string;
+  readonly version: string;
+  readonly configSchema: ZodSchema<TCfg>;
+  readonly defaultConfig: TCfg;
+  readonly api: TApi;
+  readonly defaultImpl: (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
+  readonly dependencies: string[];
+}
+export type CapabilitySet = Record<string, Capability$1<any, any>>;
+export type CapabilityImpls = Record<string, unknown>;
+export type PluginSlots = Record<string, {
+  id: string;
+  version: string;
+  capabilities: unknown;
+  provides: unknown;
+  requires: unknown;
 }>;
-/** Type guard for layer facets. */
-export declare function isLayerFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & {
-  visible: (ctx: {
-    isWorkspace: boolean;
-  }) => boolean;
-}>;
-/** Type guard for mode facets. */
-export declare function isModeFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & {
-  capability: string;
-  hint: string;
-  structured: boolean;
-}>;
-/** Type guard for filter facets. */
-export declare function isFilterFacet(facet: FacetDescriptor): facet is FacetDescriptor<FacetData & {
-  filterType: 'capability' | 'graph' | 'search';
-}>;
-/** Compile a facet catalog definition. */
-export declare function defineFacetCatalog<const Def extends CatalogDefinition<FacetDescriptor>>(def: Def): Catalog<Def>;
-/** Extract the facet entry type from a facet catalog. */
-export type FacetEntryOf<C extends Catalog<any>> = C extends Catalog<infer Def> ? Def[keyof Def] : never;
-/** Extract the facet key union from a facet catalog. */
-export type FacetKey<C extends Catalog<any>> = C extends Catalog<infer Def> ? keyof Def : never;
-/** Filter facet keys by kind. */
-export declare function facetKeysByKind<C extends Catalog<any>>(catalog: C, kind: FacetKind): FacetKey<C>[];
-/** Filter facet keys by gate type. */
-export declare function facetKeysByGate<C extends Catalog<any>>(catalog: C, gateType: FacetGate['type']): FacetKey<C>[];
-/** Get facets that are available under the given capability set. */
-export declare function availableFacets<C extends Catalog<any>>(catalog: C, capabilities: ReadonlySet<string>): FacetEntryOf<C>[];
-/** Create a lens facet descriptor. */
-export declare function createLensFacet<D extends FacetData>(id: string, label: string, data: D & {
-  modulation: unknown;
-  color: string;
-  defaultLayout: string;
-  requires?: readonly string[];
-}): FacetDescriptor<D>;
-/** Create a layer facet descriptor. */
-export declare function createLayerFacet<D extends FacetData>(id: string, label: string, data: D & {
-  visible: (ctx: {
-    isWorkspace: boolean;
-  }) => boolean;
-  icon: string;
-  description: string;
-}): FacetDescriptor<D>;
-/** Create a mode facet descriptor. */
-export declare function createModeFacet<D extends FacetData>(id: string, label: string, data: D & {
-  capability: string;
-  hint: string;
-  structured: boolean;
-}): FacetDescriptor<D>;
-/** Create a filter facet descriptor. */
-export declare function createFilterFacet<D extends FacetData>(id: string, label: string, data: D & {
-  filterType: 'capability' | 'graph' | 'search';
-  options?: readonly string[];
-}): FacetDescriptor<D>;
-/** Register a facet. */
-export declare function registerFacet(facet: FacetDescriptor): void;
-/** Get a facet by id. */
-export declare function facetFor(id: string): FacetDescriptor | undefined;
-/** All registered facets. */
-export declare function getFacets(): readonly FacetDescriptor[];
-/** All facet ids. */
-export declare function facetIds(): readonly string[];
-/** Reset facet registry (for testing). */
-export declare function resetFacets(): void;
-/** Where the surface mounts in the app shell. */
-export type Placement = 'viewport' | 'panel' | 'overlay' | 'inline';
-/** Presentation options derived from placement. */
-export interface Presentation {
-  /** Dock position for panel placement. */
-  readonly dock?: 'left' | 'right' | 'bottom' | 'float';
-  /** Size in pixels (width for left/right, height for bottom). */
-  readonly size?: number;
-  /** Stack order within the dock. */
-  readonly order?: number;
-  /** Whether the overlay captures the background (modal). */
-  readonly modal?: boolean;
-  /** Focus the first focusable on open. */
-  readonly autoFocus?: boolean;
-  /** Hide from command palette. */
-  readonly hiddenInPalette?: boolean;
-  /** Window chrome options for overlay placement. */
-  readonly window?: {
-    readonly draggable?: boolean;
-    readonly resizable?: boolean;
-    readonly minimize?: boolean;
-    readonly persist?: boolean;
+export interface AIHints {
+  purpose: string;
+  variants: string[];
+  patterns: string[];
+  antiPatterns: string[];
+  related: string[];
+  complexity: 'simple' | 'medium' | 'complex';
+  performance: PerformanceHints;
+  accessibility: A11yHints;
+}
+export interface PerformanceHints {
+  memoize: boolean;
+  virtualize: boolean;
+  lazyLoad: boolean;
+  bundleSize: 'small' | 'medium' | 'large';
+}
+export interface A11yHints {
+  roles: string[];
+  ariaAttributes: string[];
+  keyboardSupport: boolean;
+  screenReaderSupport: boolean;
+}
+export interface RenderContext<TSpec extends Spec = Spec> {
+  readonly props: TSpec['props'] extends ZodSchema<infer T> ? T : unknown;
+  readonly state: TSpec['state'] extends ZodSchema<infer T> ? T : unknown;
+  readonly emit: <K extends string>(event: K, payload: unknown) => void;
+  readonly theme: ThemeSystem;
+  readonly t: I18nSystem;
+  readonly ai: AISystem;
+  readonly context: ContextMap;
+}
+export interface LifecycleContext {
+  readonly element: HTMLElement;
+  readonly context: ContextMap;
+}
+export interface ThemeSystem {
+  readonly tokens: DesignTokens;
+  readonly cssVar: (name: string) => string;
+  readonly registerTheme: (theme: ThemeConfig) => void;
+  readonly classes: (config: ClassConfig) => string;
+}
+export interface DesignTokens {
+  readonly colors: ColorTokens;
+  readonly spacing: SpacingTokens;
+  readonly typography: TypographyTokens;
+  readonly borderRadius: BorderRadiusTokens;
+  readonly shadows: ShadowTokens;
+  readonly transitions: TransitionTokens;
+  readonly zIndex: ZIndexTokens;
+}
+export interface ColorTokens {
+  readonly primary: ColorScale;
+  readonly secondary: ColorScale;
+  readonly destructive: ColorScale;
+  readonly muted: ColorScale;
+  readonly accent: ColorScale;
+  readonly background: string;
+  readonly foreground: string;
+  readonly border: string;
+  readonly ring: string;
+}
+export interface ColorScale {
+  readonly 50: string;
+  readonly 100: string;
+  readonly 200: string;
+  readonly 300: string;
+  readonly 400: string;
+  readonly 500: string;
+  readonly 600: string;
+  readonly 700: string;
+  readonly 800: string;
+  readonly 900: string;
+  readonly 950: string;
+}
+export interface SpacingTokens {
+  readonly 0: string;
+  readonly 1: string;
+  readonly 2: string;
+  readonly 3: string;
+  readonly 4: string;
+  readonly 5: string;
+  readonly 6: string;
+  readonly 8: string;
+  readonly 10: string;
+  readonly 12: string;
+  readonly 16: string;
+  readonly 20: string;
+  readonly 24: string;
+  readonly 32: string;
+}
+export interface TypographyTokens {
+  readonly fontFamily: {
+    readonly sans: string;
+    readonly mono: string;
+    readonly display: string;
+  };
+  readonly fontSize: {
+    readonly xs: string;
+    readonly sm: string;
+    readonly base: string;
+    readonly lg: string;
+    readonly xl: string;
+    readonly '2xl': string;
+    readonly '3xl': string;
+    readonly '4xl': string;
+  };
+  readonly fontWeight: {
+    readonly normal: number;
+    readonly medium: number;
+    readonly semibold: number;
+    readonly bold: number;
+  };
+  readonly lineHeight: {
+    readonly tight: number;
+    readonly normal: number;
+    readonly relaxed: number;
   };
 }
-/** Base fields shared with Contribution (id, label, title, icon, group, capability, a11y). */
-export interface SurfaceBase {
-  /** Stable flat id: the test-API namespace and, by default, the element suffix. */
+export interface BorderRadiusTokens {
+  readonly none: string;
+  readonly sm: string;
+  readonly md: string;
+  readonly lg: string;
+  readonly xl: string;
+  readonly full: string;
+}
+export interface ShadowTokens {
+  readonly sm: string;
+  readonly md: string;
+  readonly lg: string;
+  readonly xl: string;
+}
+export interface TransitionTokens {
+  readonly fast: string;
+  readonly normal: string;
+  readonly slow: string;
+}
+export interface ZIndexTokens {
+  readonly dropdown: number;
+  readonly modal: number;
+  readonly popover: number;
+  readonly tooltip: number;
+  readonly toast: number;
+}
+export interface ThemeConfig {
+  readonly name: string;
+  readonly extends?: string;
+  readonly tokens: Partial<DesignTokens>;
+  readonly dark?: Partial<DesignTokens>;
+  readonly highContrast?: Partial<DesignTokens>;
+}
+export interface ClassConfig {
+  readonly variant?: string;
+  readonly size?: string;
+  readonly loading?: boolean;
+  readonly disabled?: boolean;
+  readonly [key: string]: unknown;
+}
+export interface I18nSystem {
+  readonly t: (key: string, options?: Record<string, unknown>) => string;
+  readonly tPlural: (key: string, count: number, options?: Record<string, unknown>) => string;
+  readonly locale: string;
+  readonly direction: 'ltr' | 'rtl';
+  readonly setLocale: (locale: string) => Promise<void>;
+}
+export interface AIConfig {
+  readonly copilot: boolean;
+  readonly hints: boolean;
+  readonly explain: boolean;
+}
+export interface AIApi {
+  readonly toPrompt: (context: unknown) => string;
+  readonly explain: (detail?: 'brief' | 'full') => string;
+  readonly generateExample: (variant?: string) => string;
+  readonly generateCodemod: (from: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }, to: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }) => string;
+  readonly suggest: (task: string, context?: unknown) => {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }[];
+}
+export interface AISystem {
+  toPrompt(component: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }, context?: unknown): string;
+  explain(component: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }, detail?: 'brief' | 'full'): string;
+  generateExample(component: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }, variant?: string): string;
+  generateCodemod(from: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }, to: {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }): string;
+  suggest(task: string, context?: unknown): {
+    name: string;
+    version: string;
+    spec: Spec;
+    capabilities: CapabilitySet;
+    ai: AIHints;
+  }[];
+}
+export interface AnalyticsSystem {
+  track(event: string, properties?: Record<string, unknown>): void;
+  identify(userId: string, traits?: Record<string, unknown>): void;
+  page(name: string, properties?: Record<string, unknown>): void;
+  flush(): Promise<void>;
+}
+export interface ConfigSystem {
+  get<T>(key: string): T | undefined;
+  set<T>(key: string, value: T): void;
+  subscribe<T>(key: string, callback: (value: T) => void): Unsubscribe;
+}
+export interface RouterSystem {
+  navigate(path: string, options?: {
+    replace?: boolean;
+  }): void;
+  back(): void;
+  forward(): void;
+  subscribe(callback: (path: string) => void): Unsubscribe;
+}
+export interface StoreSystem<TShape = unknown> {
+  readonly state: Signal<TShape>;
+  readonly actions: Record<string, (...args: unknown[]) => void>;
+  readonly select: <U>(selector: (s: TShape) => U) => Signal<U>;
+}
+export interface ContextMap {
+  theme: ThemeSystem;
+  i18n: I18nSystem;
+  a11y: A11ySystem;
+  analytics: AnalyticsSystem;
+  config: ConfigSystem;
+  router: RouterSystem;
+  store: StoreSystem;
+  ai: AISystem;
+  [key: string]: unknown;
+}
+export interface A11ySystem {
+  announce(message: string, priority?: 'polite' | 'assertive'): void;
+  trapFocus(element: HTMLElement): () => void;
+  setRole(element: HTMLElement, role: string): void;
+  setAriaAttribute(element: HTMLElement, attribute: string, value: string): void;
+  removeAriaAttribute(element: HTMLElement, attribute: string): void;
+}
+interface Component<TSpec extends Spec = Spec> {
+  readonly name: string;
+  readonly version: string;
+  readonly spec: TSpec;
+  readonly capabilities: CapabilitySet;
+  readonly defaults: Partial<CapabilityImpls>;
+  readonly plugins: PluginSlots;
+  readonly ai: AIHints;
+  render(ctx: RenderContext<TSpec>): TemplateResult;
+  onMount?(ctx: LifecycleContext): void | Promise<void>;
+  onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
+  onUnmount?(ctx: LifecycleContext): void | Promise<void>;
+}
+export interface ComponentFactory<TSpec extends Spec = Spec> {
+  (config: ComponentConfig<TSpec>): Component<TSpec>;
+}
+export interface ComponentConfig<TSpec extends Spec = Spec> {
+  name: string;
+  version: string;
+  spec: TSpec;
+  capabilities: CapabilitySet;
+  defaults?: Partial<CapabilityImpls>;
+  plugins?: PluginSlots;
+  ai: AIHints;
+  render(ctx: RenderContext<TSpec>): TemplateResult;
+  onMount?(ctx: LifecycleContext): void | Promise<void>;
+  onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
+  onUnmount?(ctx: LifecycleContext): void | Promise<void>;
+}
+export declare function createComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component<TSpec>;
+export declare function composeComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component<TSpec>;
+interface Capability<TCfg = unknown, TApi = unknown> {
+  readonly name: string;
+  readonly version: string;
+  readonly configSchema: ZodSchema<TCfg>;
+  readonly defaultConfig: TCfg;
+  readonly api: TApi;
+  readonly defaultImpl: CapabilityImpl<TCfg, TApi>;
+  readonly dependencies: string[];
+}
+export type CapabilityImpl<TCfg, TApi> = (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
+export interface CapabilityConfigMap {
+  [key: string]: unknown;
+}
+export interface CapabilityApiMap {
+  [key: string]: unknown;
+}
+export declare function createCapability<TCfg, TApi>(config: {
+  name: string;
+  version: string;
+  configSchema: ZodSchema<TCfg>;
+  defaultConfig: TCfg;
+  api: TApi;
+  defaultImpl: CapabilityImpl<TCfg, TApi>;
+  dependencies?: string[];
+}): Capability<TCfg, TApi>;
+export declare function mergeCapabilities<T extends CapabilitySet>(base: T, overrides: Partial<T>): T;
+export declare function getCapabilityConfig<T extends CapabilitySet, K extends keyof T>(capabilities: T, name: K): T[K]['defaultConfig'];
+export declare function getCapabilityApi<T extends CapabilitySet, K extends keyof T>(capabilities: T, name: K): T[K]['api'];
+export declare function hasCapability<T extends CapabilitySet>(capabilities: T, name: string): capabilities is T & Record<string, Capability>;
+export interface PluginContext {
+  readonly registry: PluginRegistry;
+  readonly context: ContextMap;
+}
+export interface PluginRegistry {
+  register(plugin: Plugin): void;
+  unregister(pluginId: string): void;
+  get(pluginId: string): Plugin | undefined;
+  getAll(): Plugin[];
+}
+export interface Plugin<TCaps extends CapabilitySet = CapabilitySet> {
   readonly id: string;
-  /** Human label for palettes, toolbar. */
-  readonly label?: string;
-  /** Icon name for tabs, toolbar (matches `s-icon` names). */
-  readonly icon?: string;
-  /** Human title for palettes, stories and docs. */
-  readonly title: string;
-  /** Explicit custom-element tag when the surface predates this contract. */
-  readonly tag?: string;
-  /** Contact-sheet / palette grouping. */
-  readonly group?: string;
-  /** Capability required to offer or open the surface; unmet => hidden/refused. */
-  readonly capability?: string;
-  /** Accessibility contract (role, name, keyboard path). */
-  readonly a11y?: SurfaceA11y;
+  readonly version: string;
+  readonly capabilities: Partial<TCaps>;
+  readonly provides: Record<string, unknown>;
+  readonly requires: Record<string, unknown>;
+  onLoad?(ctx: PluginContext): void | Promise<void>;
+  onUnload?(ctx: PluginContext): void | Promise<void>;
+  onCapabilityInit?(capability: Capability$1, config: unknown): unknown;
+  onCapabilityDestroy?(capability: Capability$1): void;
 }
-/** The unified surface descriptor. */
-export interface SurfaceDescriptor extends SurfaceBase {
-  /** Where this surface mounts. Defaults to 'overlay' for backward compatibility. */
-  readonly placement?: Placement;
-  /** Presentation options (dock, size, modal, window chrome, etc.). */
-  readonly presentation?: Presentation;
-  /** Store bindings the surface watches. */
-  readonly bindings?: Readonly<Record<string, SurfaceBinding>>;
-}
-/** A readable the surface renders. */
-export interface SurfaceSource {
-  get(): unknown;
-}
-/** A readable that also notifies on change — what the surface lifecycle watches. */
-export interface SurfaceBinding extends SurfaceSource {
-  subscribe(fn: () => void): () => void;
-}
-/** Accessibility contract for the surface. */
-export interface SurfaceA11y {
-  /** ARIA role of the surface root (default `region`). */
-  readonly role?: string;
-  /** Accessible name (default the descriptor label). */
-  readonly label?: string;
-  /** Whether the surface is reachable by keyboard; opting out needs a reason. */
-  readonly keyboard?: boolean;
-  /** Why keyboard access is not provided, when `keyboard` is false. */
-  readonly keyboardReason?: string;
-}
-/** The generic surface registry — one registry for all placements. */
-export declare const surfaceRegistry: Registry<string, SurfaceDescriptor>;
-/** Register a surface descriptor. */
-export declare const registerSurface: (descriptor: SurfaceDescriptor) => void;
-/** Clear the registry (test-only). */
-export declare const resetSurfaces: () => void;
-/** Get a surface descriptor by id. */
-export declare const surfaceFor: (id: string) => SurfaceDescriptor | undefined;
-/** All registered surfaces, in registration order. */
-export declare const getSurfaces: () => readonly SurfaceDescriptor[];
-/** Filter surfaces by a predicate on the descriptor. */
-export declare const surfacesWhere: (predicate: (d: SurfaceDescriptor) => boolean) => SurfaceDescriptor[];
-/** Filter surface ids by a predicate on the descriptor. */
-export declare const surfaceIdsWhere: (predicate: (d: SurfaceDescriptor) => boolean) => string[];
-/** Get surfaces by placement. */
-export declare const surfacesByPlacement: (placement: Placement) => SurfaceDescriptor[];
-/** Get surface ids by placement. */
-export declare const surfaceIdsByPlacement: (placement: Placement) => string[];
-/** Compute the custom-element tag for a surface. */
-export declare const surfaceTag: (descriptor: SurfaceDescriptor) => string;
-/** Default presentation for a placement. */
-export declare const defaultPresentation: (placement: Placement | undefined) => Presentation;
-/** Merge a descriptor's presentation with placement defaults. */
-export declare const resolvedPresentation: (descriptor: SurfaceDescriptor) => Presentation;
-export interface ValidationError {
-  catalog: string;
+export declare function createPlugin<TCaps extends CapabilitySet = CapabilitySet>(config: {
   id: string;
-  message: string;
+  version: string;
+  capabilities?: Partial<TCaps>;
+  provides?: Record<string, unknown>;
+  requires?: Record<string, unknown>;
+  onLoad?(ctx: PluginContext): void | Promise<void>;
+  onUnload?(ctx: PluginContext): void | Promise<void>;
+  onCapabilityInit?(capability: Capability$1, config: unknown): unknown;
+  onCapabilityDestroy?(capability: Capability$1): void;
+}): Plugin<TCaps>;
+export declare class PluginManager {
+  private plugins;
+  private context;
+  private loadOrder;
+  constructor(context: ContextMap);
+  register(plugin: Plugin): void;
+  unregister(pluginId: string): void;
+  get(pluginId: string): Plugin | undefined;
+  getAll(): Plugin[];
+  loadAll(): Promise<void>;
+  unloadAll(): Promise<void>;
+  applyToCapabilities<TCaps extends CapabilitySet>(capabilities: TCaps): TCaps;
+  private validateDependencies;
 }
+export declare function provide<K extends keyof ContextMap>(key: K, value: ContextMap[K]): void;
+export declare function inject<K extends keyof ContextMap>(key: K): ContextMap[K] | undefined;
+export declare function consume<K extends keyof ContextMap>(key: K): ContextMap[K];
+export declare function hasContext<K extends keyof ContextMap>(key: K): boolean;
+export declare function removeContext<K extends keyof ContextMap>(key: K): boolean;
+export declare function clearContext(): void;
+export declare function getContextKeys(): string[];
+export declare function createContextScope(): ContextScope;
+export interface ContextScope {
+  provide<K extends keyof ContextMap>(key: K, value: ContextMap[K]): void;
+  inject<K extends keyof ContextMap>(key: K): ContextMap[K] | undefined;
+  consume<K extends keyof ContextMap>(key: K): ContextMap[K];
+  restore(): void;
+}
+export declare function withContextScope<T>(fn: (scope: ContextScope) => T): T;
+export declare function createSignal<T>(initialValue: T): Signal<T>;
+export declare function state<T>(initial: T): {
+  readonly value: Signal<T>;
+  set: (v: T) => void;
+  update: (fn: (v: T) => T) => void;
+};
+export declare function derived<T>(fn: () => T): Signal<T>;
+export declare function derived<T, D extends unknown[]>(deps: Signal<D[number]>[], fn: (...values: D) => T): Signal<T>;
+export declare function createStore<TShape extends Record<string, unknown>>(initial: TShape): Store<TShape>;
+export declare function addAction<TShape>(store: Store<TShape>, name: string, action: (state: TShape, ...args: unknown[]) => TShape): void;
+export declare function batch<T>(fn: () => T): T;
+export declare function untracked<T>(fn: () => T): T;
+export declare function createPropsSchema<T extends ZodRawShape>(shape: T): ZodObject<T>;
+export declare function createStateSchema<T extends ZodRawShape>(shape: T): ZodObject<T>;
+export declare function createEventsSchema<T extends ZodRawShape>(shape: T): ZodObject<T>;
+export declare function createDerivedFns<T extends DerivedFns>(fns: T): T;
+export declare function mergeSchemas<T extends ZodRawShape, U extends ZodRawShape>(base: ZodObject<T>, override: ZodObject<U>): ZodObject<T & U>;
+export declare function extendSchema<T extends ZodRawShape, U extends ZodRawShape>(base: ZodObject<T>, extension: U): ZodObject<T & U>;
+export declare function createEnumSchema<T extends string>(values: readonly T[]): ZodSchema<T>;
+export declare function createUnionSchema<T extends readonly ZodTypeAny[]>(schemas: T): ZodSchema<unknown>;
+export declare function createArraySchema<T extends ZodTypeAny>(itemSchema: T): ZodSchema<unknown>;
+export declare function createRecordSchema<T extends ZodTypeAny>(valueSchema: T): ZodSchema<Record<string, T['_output']>>;
+export declare function createNullableSchema<T extends ZodTypeAny>(schema: T): ZodSchema<unknown>;
+export declare function createDefaultSchema<T extends ZodTypeAny>(schema: T, defaultValue: T['_output']): ZodSchema<unknown>;
+export declare function createTransformSchema<T extends ZodTypeAny, U>(schema: T, transform: (value: T['_output']) => U): ZodSchema<U>;
+export declare function createRefineSchema<T extends ZodTypeAny>(schema: T, refinement: (value: T['_output']) => boolean, message: string): ZodSchema<unknown>;
+export type InferProps<T extends Spec> = T['props'] extends ZodSchema<infer P> ? P : never;
+export type InferState<T extends Spec> = T['state'] extends ZodSchema<infer S> ? S : never;
+export type InferEvents<T extends Spec> = T['events'] extends ZodSchema<infer E> ? E : never;
+export type InferDerived<T extends Spec> = T['derived'];
+export declare function validateProps<T extends Spec>(spec: T, props: unknown): InferProps<T>;
+export declare function validateState<T extends Spec>(spec: T, state: unknown): InferState<T>;
+export declare function validateEvents<T extends Spec>(spec: T, events: unknown): InferEvents<T>;
+export declare function createComponentSchema<TProps, TState, TEvents, TDerived extends DerivedFns>({ props, state, events, derived }: {
+  props: ZodSchema<TProps>;
+  state: ZodSchema<TState>;
+  events: ZodSchema<TEvents>;
+  derived: TDerived;
+}): Spec;
+export interface ViewportState {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+  readonly scale: number;
+  readonly rotation: number;
+}
+export interface RendererSnapshot {
+  readonly data: unknown;
+  readonly viewport: ViewportState;
+  readonly timestamp: number;
+}
+export interface PatchOp {
+  readonly type: 'add' | 'remove' | 'update' | 'move';
+  readonly path: string;
+  readonly value?: unknown;
+  readonly index?: number;
+}
+export interface InteractionEvent {
+  readonly type: 'click' | 'hover' | 'drag' | 'wheel' | 'key' | 'touch';
+  readonly target: unknown;
+  readonly position: {
+    x: number;
+    y: number;
+  };
+  readonly nativeEvent: Event;
+}
+export type InteractionHandler = (event: InteractionEvent) => void;
+export interface RendererCapabilities {
+  readonly interactive: boolean;
+  readonly layers: boolean;
+  readonly lod: boolean;
+  readonly physics: boolean;
+  readonly projection: '2d' | '3d' | 'fractal';
+}
+export interface RendererBackend<TData = unknown, TConfig = unknown> {
+  readonly name: string;
+  readonly capabilities: RendererCapabilities;
+  mount(host: HTMLElement, config: TConfig): Promise<void>;
+  unmount(): Promise<void>;
+  update(data: TData): Promise<void>;
+  patch(ops: PatchOp[]): Promise<void>;
+  getViewport(): ViewportState;
+  setViewport(vp: ViewportState): Promise<void>;
+  onInteraction(handler: InteractionHandler): () => void;
+  snapshot(): RendererSnapshot;
+  restore(snap: RendererSnapshot): Promise<void>;
+}
+export interface RenderingConfig {
+  readonly backend: string;
+  readonly projection: '2d' | '3d' | 'fractal';
+  readonly lod: boolean;
+  readonly physics: boolean;
+  readonly layers: LayerConfig[];
+}
+export interface LayerConfig {
+  readonly id: string;
+  readonly type: 'nodes' | 'edges' | 'labels' | 'overlays' | 'custom';
+  readonly visible: boolean;
+  readonly order: number;
+  readonly config: Record<string, unknown>;
+}
+export interface RenderingApi {
+  readonly setBackend: (name: string) => Promise<void>;
+  readonly setProjection: (projection: '2d' | '3d' | 'fractal') => Promise<void>;
+  readonly getViewport: () => Promise<ViewportState>;
+  readonly setViewport: (vp: ViewportState) => Promise<void>;
+  readonly addLayer: (layer: LayerConfig) => void;
+  readonly removeLayer: (layerId: string) => void;
+  readonly setLayerVisible: (layerId: string, visible: boolean) => void;
+  readonly setLayerOrder: (layerId: string, order: number) => void;
+}
+export declare function registerBackend<TData, TConfig>(name: string, backend: RendererBackend<TData, TConfig>): void;
+export declare function getBackend<TData = unknown, TConfig = unknown>(name: string): RendererBackend<TData, TConfig> | undefined;
+export declare function createBackend<TData = unknown, TConfig = unknown>(name: string, config?: TConfig): RendererBackend<TData, TConfig>;
+export declare const RenderingCapability: Capability<RenderingConfig, RenderingApi>;
+export interface RendererFactory<TData = unknown, TConfig = unknown> {
+  (config: TConfig): RendererBackend<TData, TConfig>;
+}
+export declare const rendererFactories: Map<string, RendererFactory<unknown, unknown>>;
+export declare function registerRendererFactory<TData, TConfig>(name: string, factory: RendererFactory<TData, TConfig>): void;
+export declare function createRendererFromFactory<TData = unknown, TConfig = unknown>(name: string, config: TConfig): RendererBackend<TData, TConfig>;
+export interface PresetConfig {
+  readonly name: string;
+  readonly description: string;
+  readonly version: string;
+  readonly capabilities: Partial<Record<string, CapabilityConfig>>;
+  readonly components: Record<string, PresetComponentConfig>;
+  readonly plugins: string[];
+}
+export interface CapabilityConfig {
+  [key: string]: unknown;
+}
+export interface PresetComponentConfig {
+  readonly component: string;
+  readonly capabilities?: Partial<Record<string, CapabilityConfig>>;
+  readonly props?: Record<string, unknown>;
+  readonly children?: Record<string, PresetComponentConfig>;
+}
+export interface PresetRendererConfig {
+  readonly preset: PresetConfig;
+  readonly registry: PresetRegistry;
+  readonly context: ContextMap;
+}
+export interface PresetRegistry {
+  readonly components: Map<string, Component$1>;
+  readonly capabilities: Map<string, Capability>;
+  readonly plugins: Map<string, Plugin>;
+  getComponent(name: string): Component$1 | undefined;
+  getCapability(name: string): Capability | undefined;
+  getPlugin(name: string): Plugin | undefined;
+}
+export interface HydratedComponent {
+  readonly component: Component$1;
+  readonly config: PresetComponentConfig;
+  readonly resolvedCapabilities: CapabilitySet;
+  readonly resolvedProps: Record<string, unknown>;
+  readonly children: HydratedComponent[];
+}
+export declare function createPreset(config: PresetConfig): PresetConfig;
+export declare function mergePresets(base: PresetConfig, override: Partial<PresetConfig>): PresetConfig;
+export declare function validatePreset(preset: PresetConfig, registry: PresetRegistry): ValidationResult;
 export interface ValidationResult {
-  valid: boolean;
-  errors: ValidationError[];
+  readonly valid: boolean;
+  readonly errors: string[];
+  readonly warnings: string[];
 }
-/** Generic validator for a Contribution. */
-export interface ContributionValidator<F extends Record<string, unknown>> {
-  /** Validate required fields (id, label). */
-  validateRequired(contribution: Contribution<F>): ValidationError[];
-  /** Validate catalog-specific fields. */
-  validateCatalog(contribution: Contribution<F>): ValidationError[];
-  /** Validate uniqueness in a catalog. */
-  validateUnique(catalog: string, id: string, existingCatalogs: Map<string, Catalog<any>>): ValidationError | null;
+export declare class PresetRenderer {
+  private registry;
+  private context;
+  constructor(config: PresetRendererConfig);
+  hydrate(preset: PresetConfig): HydratedComponent[];
+  private hydrateComponent;
+  private resolveCapabilities;
+  render(root: HTMLElement, preset: PresetConfig): void;
+  private renderComponent;
+  serialize(preset: PresetConfig): string;
+  static deserialize(json: string): PresetConfig;
 }
-/** Default validator — checks id, label, and uniqueness. */
-export declare function createDefaultValidator<F extends Record<string, unknown>>(catalogName: string): ContributionValidator<F>;
-/** Validate a single contribution against its catalog. */
-export declare function validateContribution<F extends Record<string, unknown>>(catalogName: string, contribution: Contribution<F>, validator: ContributionValidator<F>, catalogs: Map<string, Catalog<any>>): ValidationError[];
-/** Validate all contributions in all catalogs. */
-export declare function validateAllCatalogs(catalogs: Map<string, Catalog<any>>): ValidationResult;
-/** Throw on validation failure. */
-export declare function assertValid(errors: ValidationError[], context?: string): void;
-interface HUDMetric {
-  id: string;
-  label: string;
-  value: string | number;
-  trend?: number;
-  unit?: string;
-  status?: 'normal' | 'warning' | 'critical';
+export declare function createPresetSchema(): ZodSchema<PresetConfig>;
+export declare const AIEnablingCapability: Capability<AIConfig, AIApi>;
+export declare function createAISystem(components: Component$1[]): AISystem;
+export interface PackageExports {
+  readonly main: string;
+  readonly types: string;
+  readonly imports: Record<string, string>;
+  readonly require: Record<string, string>;
 }
-interface HUDAction {
-  id: string;
-  label: string;
-  icon?: string;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  disabled?: boolean;
+export interface StorybookConfig {
+  readonly stories: string[];
+  readonly addons: string[];
+  readonly framework: string;
+  readonly globals: Record<string, unknown>;
 }
-export declare class WorkspaceHUD extends LitElement {
-  static styles: import("lit").CSSResult;
-  metrics: HUDMetric[];
-  actions: HUDAction[];
-  statusItems: Array<{
-    label: string;
-    status: 'normal' | 'warning' | 'critical';
-  }>;
-  private handleAction;
-  render(): import("lit").TemplateResult<1>;
+export interface BarrelFiles {
+  readonly index: string;
+  readonly components: string;
+  readonly capabilities: string;
+  readonly presets: string;
+  readonly core: string;
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-workspace-hud': WorkspaceHUD;
-  }
+export interface MDXFiles {
+  readonly [componentName: string]: string;
 }
-interface ArtifactData {
-  id: string;
-  type: 'code' | 'markdown' | 'image' | 'file' | 'json';
-  title: string;
-  content: string;
-  language?: string;
-  metadata?: Record<string, unknown>;
+export interface CodemodFiles {
+  readonly [fromTo: string]: string;
 }
-export declare class Artifact extends LitElement {
-  static styles: import("lit").CSSResult;
-  artifact: ArtifactData;
-  showActions: boolean;
-  private _copied;
-  private copyContent;
-  private downloadContent;
-  private getExtension;
-  render(): import("lit").TemplateResult<1>;
-  private getIcon;
+export interface SchematicFiles {
+  readonly component: string;
+  readonly test: string;
+  readonly story: string;
+  readonly codemod: string;
+  readonly docs: string;
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-artifact': Artifact;
-  }
+export interface ValidationReport {
+  readonly valid: boolean;
+  readonly errors: ValidationError[];
+  readonly warnings: ValidationWarning[];
+  readonly stats: ValidationStats;
 }
-interface ToolCall {
-  id: string;
+export interface ValidationError {
+  readonly code: string;
+  readonly message: string;
+  readonly path: string;
+  readonly severity: 'error' | 'warning';
+}
+export interface ValidationWarning {
+  readonly code: string;
+  readonly message: string;
+  readonly path: string;
+}
+export interface ValidationStats {
+  readonly components: number;
+  readonly capabilities: number;
+  readonly presets: number;
+  readonly plugins: number;
+  readonly exports: number;
+  readonly stories: number;
+  readonly docs: number;
+}
+export declare class ComponentRegistry {
+  readonly components: Map<string, Component$1<Spec>>;
+  readonly capabilities: Map<string, Capability<unknown, unknown>>;
+  readonly presets: Map<string, PresetConfig>;
+  readonly plugins: Map<string, Plugin<CapabilitySet>>;
+  registerComponent(component: Component$1): void;
+  unregisterComponent(name: string): boolean;
+  getComponent(name: string): Component$1 | undefined;
+  getAllComponents(): Component$1[];
+  registerCapability(capability: Capability): void;
+  getCapability(name: string): Capability | undefined;
+  getAllCapabilities(): Capability[];
+  registerPreset(preset: PresetConfig): void;
+  getPreset(name: string): PresetConfig | undefined;
+  getAllPresets(): PresetConfig[];
+  registerPlugin(plugin: Plugin): void;
+  getPlugin(id: string): Plugin | undefined;
+  getAllPlugins(): Plugin[];
+  generateExports(): PackageExports;
+  generateStorybook(): StorybookConfig;
+  generateBarrels(): BarrelFiles;
+  generateDocs(): MDXFiles;
+  private generateComponentDoc;
+  private generateCapabilityDoc;
+  private generatePresetDoc;
+  generateCodemods(): CodemodFiles;
+  generateSchematics(): SchematicFiles;
+  validate(): ValidationReport;
+}
+export declare const registry: ComponentRegistry;
+export interface InteractiveConfig {
+  readonly keyboard: boolean;
+  readonly drag: boolean;
+  readonly hover: boolean;
+  readonly focus: boolean;
+  readonly shortcuts?: Record<string, string>;
+}
+export interface InteractiveApi {
+  readonly onClick: (event: MouseEvent) => void;
+  readonly onHover: (hovering: boolean) => void;
+  readonly onFocus: (focused: boolean) => void;
+  readonly onKeyDown: (event: KeyboardEvent) => void;
+  readonly onDragStart: (event: DragEvent) => void;
+  readonly onDragOver: (event: DragEvent) => void;
+  readonly onDrop: (event: DragEvent) => void;
+  readonly onDragEnd: (event: DragEvent) => void;
+}
+export declare const InteractiveCapability: Capability<InteractiveConfig, InteractiveApi>;
+export declare function createInteractiveConfig(overrides?: Partial<InteractiveConfig>): InteractiveConfig;
+export declare const interactiveCapabilityDependencies: readonly ['emitting'];
+export interface DataDrivenConfig {
+  readonly schema: ZodSchema;
+  readonly validateOnChange: boolean;
+  readonly transform?: (data: unknown) => unknown;
+  readonly defaults?: Record<string, unknown>;
+}
+export interface DataDrivenApi<TData = unknown> {
+  readonly validate: (data: unknown) => {
+    success: boolean;
+    data?: TData;
+    errors?: z$1.ZodError;
+  };
+  readonly transform: (data: unknown) => TData;
+  readonly derive: <U>(fn: (data: TData) => U) => Signal<U>;
+  readonly getData: () => TData;
+  readonly setData: (data: TData) => void;
+  readonly reset: () => void;
+}
+export declare const DataDrivenCapability: Capability<DataDrivenConfig, DataDrivenApi<unknown>>;
+export declare function createDataDrivenConfig<T>(schema: ZodSchema<T>, overrides?: Partial<DataDrivenConfig>): DataDrivenConfig;
+export interface ThemingConfig {
+  readonly tokens: Partial<DesignTokens>;
+  readonly theme: 'light' | 'dark' | 'high-contrast' | string;
+  readonly density: 'compact' | 'comfortable' | 'spacious';
+  readonly cssVars: boolean;
+}
+export interface ThemingApi {
+  readonly token: (path: string) => string;
+  readonly cssVar: (name: string) => string;
+  readonly registerTheme: (theme: ThemeConfig) => void;
+  readonly setTheme: (theme: string) => void;
+  readonly setDensity: (density: 'compact' | 'comfortable' | 'spacious') => void;
+  readonly classes: (config: ClassConfig) => string;
+  readonly getTokens: () => DesignTokens;
+}
+export declare const ThemingCapability: Capability<ThemingConfig, ThemingApi>;
+export declare function createThemingConfig(overrides?: Partial<ThemingConfig>): ThemingConfig;
+export interface I18nConfig {
+  readonly locale: string;
+  readonly fallbackLocale: string;
+  readonly messages: Record<string, Record<string, string>>;
+  readonly pluralization?: (locale: string, count: number) => number;
+}
+export interface I18nApi {
+  readonly t: (key: string, options?: Record<string, unknown>) => string;
+  readonly tPlural: (key: string, count: number, options?: Record<string, unknown>) => string;
+  readonly locale: Signal<string>;
+  readonly direction: Signal<'ltr' | 'rtl'>;
+  readonly setLocale: (locale: string) => Promise<void>;
+  readonly addMessages: (locale: string, messages: Record<string, string>) => void;
+  readonly getMessages: (locale: string) => Record<string, string> | undefined;
+}
+export declare const InternationalizingCapability: Capability<I18nConfig, I18nApi>;
+export declare function createI18nConfig(overrides?: Partial<I18nConfig>): I18nConfig;
+export declare const commonMessages: {
+  en: {
+    'button.loading': string;
+    'button.confirm': string;
+    'button.cancel': string;
+    'button.save': string;
+    'button.delete': string;
+    'button.edit': string;
+    'button.close': string;
+    'input.placeholder': string;
+    'input.required': string;
+    'input.invalid': string;
+    'tooltip.copy': string;
+    'tooltip.copied': string;
+    'alert.error': string;
+    'alert.warning': string;
+    'alert.info': string;
+    'alert.success': string;
+    'dialog.confirm': string;
+    'dialog.confirm.delete': string;
+  };
+  es: {
+    'button.loading': string;
+    'button.confirm': string;
+    'button.cancel': string;
+    'button.save': string;
+    'button.delete': string;
+    'button.edit': string;
+    'button.close': string;
+    'input.placeholder': string;
+    'input.required': string;
+    'input.invalid': string;
+    'tooltip.copy': string;
+    'tooltip.copied': string;
+    'alert.error': string;
+    'alert.warning': string;
+    'alert.info': string;
+    'alert.success': string;
+    'dialog.confirm': string;
+    'dialog.confirm.delete': string;
+  };
+};
+export interface A11yConfig {
+  readonly announceByDefault: boolean;
+  readonly trapFocus: boolean;
+  readonly focusVisible: boolean;
+  readonly reducedMotion: boolean;
+}
+export interface A11yApi {
+  readonly announce: (message: string, priority?: 'polite' | 'assertive') => void;
+  readonly trapFocus: (element: HTMLElement) => () => void;
+  readonly setRole: (element: HTMLElement, role: string) => void;
+  readonly setAriaAttribute: (element: HTMLElement, attribute: string, value: string) => void;
+  readonly removeAriaAttribute: (element: HTMLElement, attribute: string) => void;
+  readonly getFocusableElements: (container: HTMLElement) => HTMLElement[];
+  readonly focusFirst: (container: HTMLElement) => boolean;
+  readonly focusLast: (container: HTMLElement) => boolean;
+  readonly onFocusVisible: (callback: (visible: boolean) => void) => () => void;
+  readonly reducedMotion: Signal<boolean>;
+}
+export declare const AccessibilizingCapability: Capability<A11yConfig, A11yApi>;
+export declare function createA11yConfig(overrides?: Partial<A11yConfig>): A11yConfig;
+export declare const commonAriaRoles: {
+  readonly button: 'button';
+  readonly link: 'link';
+  readonly menu: 'menu';
+  readonly menuitem: 'menuitem';
+  readonly tab: 'tab';
+  readonly tabpanel: 'tabpanel';
+  readonly dialog: 'dialog';
+  readonly alertdialog: 'alertdialog';
+  readonly tooltip: 'tooltip';
+  readonly status: 'status';
+  readonly alert: 'alert';
+  readonly progressbar: 'progressbar';
+  readonly slider: 'slider';
+  readonly spinbutton: 'spinbutton';
+  readonly combobox: 'combobox';
+  readonly listbox: 'listbox';
+  readonly option: 'option';
+  readonly tree: 'tree';
+  readonly treeitem: 'treeitem';
+  readonly grid: 'grid';
+  readonly row: 'row';
+  readonly cell: 'cell';
+  readonly columnheader: 'columnheader';
+  readonly rowheader: 'rowheader';
+};
+export interface AnimatingConfig {
+  readonly spring: SpringConfig;
+  readonly keyframe: KeyframeConfig;
+  readonly stagger: StaggerConfig;
+  readonly reducedMotion: boolean;
+}
+export interface SpringConfig {
+  readonly stiffness: number;
+  readonly damping: number;
+  readonly mass: number;
+  readonly velocity: number;
+}
+export interface KeyframeConfig {
+  readonly duration: number;
+  readonly easing: string;
+  readonly iterations: number;
+  readonly direction: 'normal' | 'reverse' | 'alternate' | 'alternate-reverse';
+  readonly fill: 'none' | 'forwards' | 'backwards' | 'both' | 'auto';
+}
+export interface StaggerConfig {
+  readonly delay: number;
+  readonly maxDelay: number;
+}
+export interface AnimatingApi {
+  readonly animate: (element: HTMLElement, keyframes: Keyframe[], options?: KeyframeAnimationOptions) => Animation;
+  readonly transition: (element: HTMLElement, property: string, from: string, to: string, options?: TransitionOptions) => Animation;
+  readonly stagger: (elements: HTMLElement[], keyframes: Keyframe[], options?: StaggerOptions) => Animation[];
+  readonly spring: (element: HTMLElement, property: string, to: number, config?: SpringConfig) => Animation;
+  readonly reducedMotion: Signal<boolean>;
+}
+export interface TransitionOptions {
+  readonly duration?: number;
+  readonly easing?: string;
+  readonly delay?: number;
+}
+export interface StaggerOptions {
+  readonly delay?: number;
+  readonly maxDelay?: number;
+  readonly start?: number;
+}
+export declare const AnimatingCapability: Capability<AnimatingConfig, AnimatingApi>;
+export declare function createAnimatingConfig(overrides?: Partial<AnimatingConfig>): AnimatingConfig;
+export declare const presetAnimations: {
+  readonly press: {
+    readonly scale: readonly [1, 0.95, 1];
+  };
+  readonly loading: {
+    readonly opacity: readonly [1, 0.5, 1];
+  };
+  readonly pulse: {
+    readonly transform: readonly ['scale(1)', 'scale(1.05)', 'scale(1)'];
+  };
+  readonly shake: {
+    readonly transform: readonly ['translateX(0)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-4px)', 'translateX(0)'];
+  };
+  readonly fadeIn: {
+    readonly opacity: readonly [0, 1];
+  };
+  readonly fadeOut: {
+    readonly opacity: readonly [1, 0];
+  };
+  readonly slideUp: {
+    readonly transform: readonly ['translateY(10px)', 'translateY(0)'];
+    readonly opacity: readonly [0, 1];
+  };
+  readonly slideDown: {
+    readonly transform: readonly ['translateY(-10px)', 'translateY(0)'];
+    readonly opacity: readonly [0, 1];
+  };
+  readonly zoomIn: {
+    readonly transform: readonly ['scale(0.9)', 'scale(1)'];
+    readonly opacity: readonly [0, 1];
+  };
+  readonly zoomOut: {
+    readonly transform: readonly ['scale(1)', 'scale(0.9)'];
+    readonly opacity: readonly [1, 0];
+  };
+};
+export interface LayoutingConfig {
+  readonly grid: GridConfig;
+  readonly flex: FlexConfig;
+  readonly split: SplitConfig;
+  readonly tabs: TabsConfig;
+  readonly responsive: ResponsiveConfig;
+}
+export interface GridConfig {
+  readonly areas?: Record<string, string>;
+  readonly rows?: string;
+  readonly cols?: string;
+  readonly gap?: string;
+}
+export interface FlexConfig {
+  readonly direction?: 'row' | 'column' | 'row-reverse' | 'column-reverse';
+  readonly wrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
+  readonly justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
+  readonly align?: 'start' | 'center' | 'end' | 'stretch' | 'baseline';
+  readonly gap?: string;
+}
+export interface SplitConfig {
+  readonly orientation?: 'horizontal' | 'vertical';
+  readonly sizes?: number[];
+  readonly minSizes?: number[];
+  readonly maxSizes?: number[];
+}
+export interface TabsConfig {
+  readonly variant?: 'line' | 'enclosed' | 'soft';
+  readonly activation?: 'auto' | 'manual';
+  readonly orientation?: 'horizontal' | 'vertical';
+}
+export interface ResponsiveConfig {
+  readonly breakpoints?: Record<string, string>;
+  readonly containerQueries?: boolean;
+}
+export interface LayoutingApi {
+  readonly layout: (container: HTMLElement, config: LayoutingConfig) => void;
+  readonly measure: (element: HTMLElement) => DOMRect;
+  readonly breakpoint: Signal<string>;
+  readonly onResize: (callback: (size: {
+    width: number;
+    height: number;
+  }) => void) => () => void;
+}
+export declare const LayoutingCapability: Capability<LayoutingConfig, LayoutingApi>;
+export interface PerformingConfig {
+  readonly lazy: boolean;
+  readonly virtual: boolean;
+  readonly skeleton: boolean;
+  readonly memo: boolean;
+  readonly transition: boolean;
+}
+export interface PerformingApi {
+  readonly Lazy: <T>(component: () => Promise<T>, fallback?: T) => T;
+  readonly VirtualList: <T>(items: T[], render: (item: T, index: number) => HTMLElement, options?: VirtualListOptions) => HTMLElement;
+  readonly Skeleton: (variant: 'text' | 'card' | 'table' | 'chart') => HTMLElement;
+  readonly Memo: <T extends HTMLElement>(component: T, deps: unknown[]) => T;
+  readonly Transition: (element: HTMLElement, from: string, to: string, duration?: number) => void;
+}
+export interface VirtualListOptions {
+  readonly itemHeight: number;
+  readonly containerHeight: number;
+  readonly overscan?: number;
+}
+export declare const PerformingCapability: Capability<PerformingConfig, PerformingApi>;
+export interface SecuringConfig {
+  readonly csp: boolean;
+  readonly xss: boolean;
+  readonly sanitization: boolean;
+  readonly trustedTypes: boolean;
+}
+export interface SecuringApi {
+  readonly sanitize: (html: string) => string;
+  readonly trustedTypes: (policyName: string) => TrustedTypePolicy | null;
+  readonly nonce: () => string;
+  readonly csp: (directives: Record<string, string[]>) => string;
+}
+export declare const SecuringCapability: Capability<SecuringConfig, SecuringApi>;
+export interface ErroringConfig {
+  readonly retry: RetryConfig;
+  readonly fallback: FallbackConfig;
+  readonly boundary: boolean;
+  readonly recovery: RecoveryConfig;
+}
+export interface RetryConfig {
+  readonly attempts: number;
+  readonly delay: number;
+  readonly backoff: 'exponential' | 'linear' | 'constant';
+  readonly retryable: (error: Error) => boolean;
+}
+export interface FallbackConfig {
+  readonly component?: string;
+  readonly render?: (error: Error) => HTMLElement;
+}
+export interface RecoveryConfig {
+  readonly onError: (error: Error) => void;
+  readonly onRecover: () => void;
+}
+export interface ErroringApi {
+  readonly capture: (error: Error, context?: Record<string, unknown>) => void;
+  readonly recover: (error: Error) => Promise<void>;
+  readonly boundary: (component: HTMLElement, fallback: HTMLElement) => HTMLElement;
+  readonly retry: <T>(fn: () => Promise<T>, config?: Partial<RetryConfig>) => Promise<T>;
+}
+export declare const ErroringCapability: Capability<ErroringConfig, ErroringApi>;
+export interface PersistingConfig {
+  readonly snapshot: boolean;
+  readonly restore: boolean;
+  readonly sync: boolean;
+  readonly undo: boolean;
+  readonly storage: 'memory' | 'localStorage' | 'sessionStorage' | 'indexedDB';
+}
+export interface PersistingApi {
+  readonly snapshot: () => PersistedSnapshot;
+  readonly restore: (snapshot: PersistedSnapshot) => void;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly history: PersistedSnapshot[];
+}
+export interface PersistedSnapshot {
+  readonly id: string;
+  readonly timestamp: number;
+  readonly data: unknown;
+  readonly metadata: Record<string, unknown>;
+}
+export declare const PersistingCapability: Capability<PersistingConfig, PersistingApi>;
+export interface CollaboratingConfig {
+  readonly presence: boolean;
+  readonly cursors: boolean;
+  readonly locks: boolean;
+  readonly crdt: boolean;
+}
+export interface CollaboratingApi {
+  readonly join: (room: string, user: User) => Promise<void>;
+  readonly leave: (room: string) => Promise<void>;
+  readonly cursor: (room: string, position: CursorPosition) => void;
+  readonly lock: (resource: string, user: string) => Promise<boolean>;
+  readonly unlock: (resource: string, user: string) => Promise<void>;
+  readonly onPresence: (callback: (users: User[]) => void) => () => void;
+  readonly onCursor: (callback: (cursors: Cursor[]) => void) => () => void;
+}
+export interface User {
+  readonly id: string;
+  readonly name: string;
+  readonly color: string;
+  readonly avatar?: string;
+}
+export interface CursorPosition {
+  readonly x: number;
+  readonly y: number;
+  readonly element?: string;
+}
+export interface Cursor {
+  readonly user: User;
+  readonly position: CursorPosition;
+  readonly timestamp: number;
+}
+export declare const CollaboratingCapability: Capability<CollaboratingConfig, CollaboratingApi>;
+export interface PrintingConfig {
+  readonly pagination: boolean;
+  readonly headers: boolean;
+  readonly footers: boolean;
+  readonly pdf: boolean;
+}
+export interface PrintingApi {
+  readonly print: (element: HTMLElement, options?: PrintOptions) => Promise<void>;
+  readonly paginate: (element: HTMLElement, options: PaginationOptions) => HTMLElement[];
+  readonly pdf: (element: HTMLElement, options?: PDFOptions$1) => Promise<Blob>;
+}
+export interface PrintOptions {
+  readonly landscape?: boolean;
+  readonly margins?: {
+    top: string;
+    right: string;
+    bottom: string;
+    left: string;
+  };
+}
+export interface PaginationOptions {
+  readonly pageSize: 'A4' | 'Letter' | 'Legal';
+  readonly orientation: 'portrait' | 'landscape';
+  readonly margins: {
+    top: string;
+    right: string;
+    bottom: string;
+    left: string;
+  };
+}
+interface PDFOptions$1 {
+  readonly filename: string;
+  readonly format: 'A4' | 'Letter';
+  readonly orientation: 'portrait' | 'landscape';
+}
+export declare const PrintingCapability: Capability<PrintingConfig, PrintingApi>;
+export interface ExportingConfig {
+  readonly csv: boolean;
+  readonly json: boolean;
+  readonly png: boolean;
+  readonly svg: boolean;
+  readonly pdf: boolean;
+}
+export interface ExportingApi {
+  readonly exportCsv: (data: unknown[][], options?: CSVOptions) => Blob;
+  readonly exportJson: (data: unknown, options?: JSONOptions) => Blob;
+  readonly exportImage: (element: HTMLElement, format: 'png' | 'svg', options?: ImageOptions) => Promise<Blob>;
+  readonly exportPdf: (element: HTMLElement, options?: PDFOptions) => Promise<Blob>;
+}
+export interface CSVOptions {
+  readonly headers?: string[];
+  readonly delimiter?: string;
+  readonly bom?: boolean;
+}
+export interface JSONOptions {
+  readonly pretty?: boolean;
+  readonly replacer?: (key: string, value: unknown) => unknown;
+}
+export interface ImageOptions {
+  readonly scale?: number;
+  readonly quality?: number;
+  readonly background?: string;
+}
+interface PDFOptions {
+  readonly format?: 'A4' | 'Letter';
+  readonly orientation?: 'portrait' | 'landscape';
+  readonly margins?: {
+    top: string;
+    right: string;
+    bottom: string;
+    left: string;
+  };
+}
+export declare const ExportingCapability: Capability<ExportingConfig, ExportingApi>;
+export interface AnalyzingConfig {
+  events: EventSchema[];
+  consent: boolean;
+  sampling: number;
+}
+export interface EventSchema {
+  readonly name: string;
+  readonly schema: z$1.ZodSchema;
+  readonly required?: boolean;
+}
+export interface AnalyzingApi {
+  readonly track: (event: string, properties: Record<string, unknown>) => void;
+  readonly identify: (userId: string, traits: Record<string, unknown>) => void;
+  readonly page: (name: string, properties: Record<string, unknown>) => void;
+  readonly flush: () => Promise<void>;
+  readonly consent: (given: boolean) => void;
+  readonly sampling: (rate: number) => void;
+}
+export declare const AnalyzingCapability: Capability<AnalyzingConfig, AnalyzingApi>;
+export interface SchemaConfig {
+  readonly props: z$1.ZodSchema;
+  readonly state: z$1.ZodSchema;
+  readonly events: z$1.ZodSchema;
+  readonly derived: Record<string, (...args: unknown[]) => unknown>;
+}
+export interface SchemaApi {
+  readonly validate: <T>(schema: z$1.ZodSchema<T>, data: unknown) => {
+    success: boolean;
+    data?: T;
+    errors?: z$1.ZodError;
+  };
+  readonly parse: <T>(schema: z$1.ZodSchema<T>, data: unknown) => T;
+  readonly safeParse: <T>(schema: z$1.ZodSchema<T>, data: unknown) => {
+    success: boolean;
+    data?: T;
+    errors?: z$1.ZodError;
+  };
+  readonly createSpec: (config: SchemaConfig) => Spec;
+}
+export declare const SchemaCapability: Capability<SchemaConfig, SchemaApi>;
+export declare const actionPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    destructive: "destructive";
+    ghost: "ghost";
+    outline: "outline";
+    primary: "primary";
+    secondary: "secondary";
+  }>>;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xl: "xl";
+    xs: "xs";
+  }>>;
+  disabled: z$1.ZodDefault<z$1.ZodBoolean>;
+  loading: z$1.ZodDefault<z$1.ZodBoolean>;
+  icon: z$1.ZodOptional<z$1.ZodString>;
+  iconPosition: z$1.ZodDefault<z$1.ZodEnum<{
+    end: "end";
+    start: "start";
+  }>>;
+  fullWidth: z$1.ZodDefault<z$1.ZodBoolean>;
+  type: z$1.ZodDefault<z$1.ZodEnum<{
+    button: "button";
+    reset: "reset";
+    submit: "submit";
+  }>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaPressed: z$1.ZodOptional<z$1.ZodBoolean>;
+  ariaExpanded: z$1.ZodOptional<z$1.ZodBoolean>;
+  ariaControls: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const actionStateSchema: z$1.ZodObject<{
+  pressed: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const actionEventsSchema: z$1.ZodObject<{
+  click: z$1.ZodInstanceOf<MouseEvent>;
+  hover: z$1.ZodBoolean;
+  focus: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const actionSpec: Spec;
+export type ActionProps = z$1.infer<typeof actionPropsSchema>;
+export type ActionState = z$1.infer<typeof actionStateSchema>;
+export type ActionEvents = z$1.infer<typeof actionEventsSchema>;
+export declare const ActionComponent: Component<Spec>;
+export declare const fieldPropsSchema: z$1.ZodObject<{
+  type: z$1.ZodDefault<z$1.ZodEnum<{
+    email: "email";
+    number: "number";
+    password: "password";
+    search: "search";
+    select: "select";
+    tel: "tel";
+    text: "text";
+    textarea: "textarea";
+    url: "url";
+  }>>;
+  label: z$1.ZodOptional<z$1.ZodString>;
+  placeholder: z$1.ZodOptional<z$1.ZodString>;
+  value: z$1.ZodDefault<z$1.ZodString>;
+  defaultValue: z$1.ZodOptional<z$1.ZodString>;
+  disabled: z$1.ZodDefault<z$1.ZodBoolean>;
+  readonly: z$1.ZodDefault<z$1.ZodBoolean>;
+  required: z$1.ZodDefault<z$1.ZodBoolean>;
+  error: z$1.ZodOptional<z$1.ZodString>;
+  hint: z$1.ZodOptional<z$1.ZodString>;
+  icon: z$1.ZodOptional<z$1.ZodString>;
+  iconPosition: z$1.ZodDefault<z$1.ZodEnum<{
+    end: "end";
+    start: "start";
+  }>>;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xs: "xs";
+  }>>;
+  autocomplete: z$1.ZodOptional<z$1.ZodString>;
+  name: z$1.ZodOptional<z$1.ZodString>;
+  id: z$1.ZodOptional<z$1.ZodString>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+  min: z$1.ZodOptional<z$1.ZodString>;
+  max: z$1.ZodOptional<z$1.ZodString>;
+  step: z$1.ZodOptional<z$1.ZodString>;
+  pattern: z$1.ZodOptional<z$1.ZodString>;
+  maxLength: z$1.ZodOptional<z$1.ZodNumber>;
+  minLength: z$1.ZodOptional<z$1.ZodNumber>;
+  rows: z$1.ZodDefault<z$1.ZodNumber>;
+  cols: z$1.ZodOptional<z$1.ZodNumber>;
+  options: z$1.ZodOptional<z$1.ZodArray<z$1.ZodObject<{
+    value: z$1.ZodString;
+    label: z$1.ZodString;
+    disabled: z$1.ZodOptional<z$1.ZodBoolean>;
+  }, z$1.core.$strip>>>;
+  multiple: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const fieldStateSchema: z$1.ZodObject<{
+  value: z$1.ZodDefault<z$1.ZodString>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+  dirty: z$1.ZodDefault<z$1.ZodBoolean>;
+  valid: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const fieldEventsSchema: z$1.ZodObject<{
+  change: z$1.ZodString;
+  input: z$1.ZodString;
+  focus: z$1.ZodBoolean;
+  blur: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+  invalid: z$1.ZodString;
+}, z$1.core.$strip>;
+export declare const fieldSpec: Spec;
+export type FieldProps = z$1.infer<typeof fieldPropsSchema>;
+export type FieldState = z$1.infer<typeof fieldStateSchema>;
+export type FieldEvents = z$1.infer<typeof fieldEventsSchema>;
+export declare const FieldComponent: Component<Spec>;
+export declare const chipPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    default: "default";
+    filled: "filled";
+    ghost: "ghost";
+    outline: "outline";
+  }>>;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xs: "xs";
+  }>>;
+  color: z$1.ZodDefault<z$1.ZodEnum<{
+    destructive: "destructive";
+    neutral: "neutral";
+    primary: "primary";
+    secondary: "secondary";
+    success: "success";
+    warning: "warning";
+  }>>;
+  disabled: z$1.ZodDefault<z$1.ZodBoolean>;
+  dismissible: z$1.ZodDefault<z$1.ZodBoolean>;
+  selectable: z$1.ZodDefault<z$1.ZodBoolean>;
+  selected: z$1.ZodDefault<z$1.ZodBoolean>;
+  icon: z$1.ZodOptional<z$1.ZodString>;
+  iconPosition: z$1.ZodDefault<z$1.ZodEnum<{
+    end: "end";
+    start: "start";
+  }>>;
+  avatar: z$1.ZodOptional<z$1.ZodString>;
+  label: z$1.ZodOptional<z$1.ZodString>;
+  count: z$1.ZodOptional<z$1.ZodNumber>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaPressed: z$1.ZodOptional<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const chipStateSchema: z$1.ZodObject<{
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+  pressed: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const chipEventsSchema: z$1.ZodObject<{
+  click: z$1.ZodInstanceOf<MouseEvent>;
+  dismiss: z$1.ZodVoid;
+  select: z$1.ZodBoolean;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  keyDown: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const chipSpec: Spec;
+export type ChipProps = z$1.infer<typeof chipPropsSchema>;
+export type ChipState = z$1.infer<typeof chipStateSchema>;
+export type ChipEvents = z$1.infer<typeof chipEventsSchema>;
+export declare const ChipComponent: Component<Spec>;
+export declare const loaderPropsSchema: z$1.ZodObject<{
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    bar: "bar";
+    dots: "dots";
+    pulse: "pulse";
+    skeleton: "skeleton";
+    spinner: "spinner";
+  }>>;
+  size: z$1.ZodDefault<z$1.ZodEnum<{
+    lg: "lg";
+    md: "md";
+    sm: "sm";
+    xl: "xl";
+    xs: "xs";
+  }>>;
+  color: z$1.ZodDefault<z$1.ZodEnum<{
+    inherit: "inherit";
+    neutral: "neutral";
+    primary: "primary";
+    secondary: "secondary";
+  }>>;
+  label: z$1.ZodOptional<z$1.ZodString>;
+  inline: z$1.ZodDefault<z$1.ZodBoolean>;
+  overlay: z$1.ZodDefault<z$1.ZodBoolean>;
+  progress: z$1.ZodOptional<z$1.ZodNumber>;
+  indeterminate: z$1.ZodDefault<z$1.ZodBoolean>;
+  speed: z$1.ZodDefault<z$1.ZodNumber>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaLive: z$1.ZodDefault<z$1.ZodEnum<{
+    assertive: "assertive";
+    off: "off";
+    polite: "polite";
+  }>>;
+}, z$1.core.$strip>;
+export declare const loaderStateSchema: z$1.ZodObject<{
+  visible: z$1.ZodDefault<z$1.ZodBoolean>;
+  progress: z$1.ZodOptional<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const loaderEventsSchema: z$1.ZodObject<{
+  complete: z$1.ZodVoid;
+  cancel: z$1.ZodVoid;
+}, z$1.core.$strip>;
+export declare const loaderSpec: Spec;
+export type LoaderProps = z$1.infer<typeof loaderPropsSchema>;
+export type LoaderState = z$1.infer<typeof loaderStateSchema>;
+export type LoaderEvents = z$1.infer<typeof loaderEventsSchema>;
+export declare const LoaderComponent: Component<Spec>;
+export declare const agentDashboardPreset: PresetConfig;
+export declare const humanEditorPreset: PresetConfig;
+export declare const auditViewerPreset: PresetConfig;
+export declare const trainingMonitorPreset: PresetConfig;
+export declare function generatePackageExports(registry: ComponentRegistry): PackageExports;
+export declare function writePackageExports(exports: PackageExports, outputPath: string): void;
+export declare function generateStorybookConfig(registry: ComponentRegistry): StorybookConfig;
+export declare function generateComponentStory(componentName: string): string;
+export declare function generateStoryIndex(components: string[]): string;
+export declare function generateBarrelFiles(registry: ComponentRegistry): BarrelFiles;
+export declare function writeBarrelFiles(barrels: BarrelFiles, outputDir: string): void;
+declare function generateDocs(registry: ComponentRegistry): MDXFiles;
+export declare function writeDocs(docs: MDXFiles, outputDir: string): void;
+export declare function generateReadme(components: string[]): string;
+export declare function generateCodemods(registry: ComponentRegistry): CodemodFiles;
+export declare function writeCodemods(codemods: CodemodFiles, outputDir: string): void;
+export declare function generateSchematics(registry: ComponentRegistry): SchematicFiles;
+export declare function writeSchematics(schematics: SchematicFiles, outputDir: string): void;
+interface ComponentSpec {
   name: string;
+  version: string;
   description: string;
-  parameters: Record<string, unknown>;
-  riskLevel: 'low' | 'medium' | 'high';
-  requiresConfirmation: boolean;
+  props: Record<string, PropSpec>;
+  state: Record<string, PropSpec>;
+  events: Record<string, EventSpec>;
+  capabilities: string[];
+  ai: {
+    purpose: string;
+    variants: string[];
+    patterns: string[];
+    antiPatterns: string[];
+    related: string[];
+    complexity: 'simple' | 'medium' | 'complex';
+  };
 }
-export declare class ToolApproval extends LitElement {
-  static styles: import("lit").CSSResult;
-  tool: ToolCall;
-  showParameters: boolean;
-  private _expanded;
-  private approve;
-  private deny;
-  private toggleExpand;
-  render(): import("lit").TemplateResult<1>;
+interface PropSpec {
+  type: 'string' | 'number' | 'boolean' | 'enum' | 'object' | 'array';
+  required?: boolean;
+  default?: unknown;
+  enum?: string[];
+  description?: string;
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-tool-approval': ToolApproval;
-  }
+interface EventSpec {
+  payload: string;
+  description?: string;
 }
-export declare class Badge extends LitElement {
-  static styles: import("lit").CSSResult;
-  variant: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
-  size: 'sm' | 'md' | 'lg';
-  tone: 'solid' | 'outline';
-  dot: boolean;
-  removable: boolean;
-  label: string;
-  private handleRemove;
-  render(): import("lit").TemplateResult<1>;
+export declare function generateComponent(spec: ComponentSpec): string;
+interface TestSpec {
+  componentName: string;
+  props?: Record<string, unknown>;
+  testCases: TestCase[];
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-badge': Badge;
-  }
+interface TestCase {
+  name: string;
+  props?: Record<string, unknown>;
+  expect?: string;
+  snapshot?: boolean;
+  a11y?: boolean;
+  visual?: boolean;
 }
-export declare class Banner extends LitElement {
-  static styles: import("lit").CSSResult;
-  variant: 'info' | 'success' | 'warning' | 'danger';
-  title: string;
-  dismissible: boolean;
-  open: boolean;
-  private _dismissed;
-  private dismiss;
-  render(): import("lit").TemplateResult<1>;
+export declare function generateTest(spec: TestSpec): string;
+interface StorySpec {
+  componentName: string;
+  variants: StoryVariant[];
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-banner': Banner;
-  }
+interface StoryVariant {
+  name: string;
+  props: Record<string, unknown>;
+  description?: string;
 }
-export declare class Button extends LitElement {
-  static styles: import("lit").CSSResult;
-  variant: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size: 'sm' | 'md' | 'lg';
-  disabled: boolean;
-  loading: boolean;
-  type: 'button' | 'submit' | 'reset';
-  private _pressed;
-  render(): import("lit").TemplateResult<1>;
+export declare function generateStory(spec: StorySpec): string;
+interface CodemodSpec {
+  from: string;
+  to: string;
+  type: 'import' | 'component' | 'prop' | 'custom';
+  mapping?: Record<string, string>;
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-button': Button;
-  }
-}
-export declare class Divider extends LitElement {
-  static styles: import("lit").CSSResult;
-  orientation: 'horizontal' | 'vertical';
-  variant: 'solid' | 'dashed' | 'dotted';
-  thick: boolean;
-  label: string;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-divider': Divider;
-  }
-}
-export declare class EmptyState extends LitElement {
-  static styles: import("lit").CSSResult;
-  title: string;
+export declare function generateCodemod(spec: CodemodSpec): string;
+interface DocsSpec {
+  componentName: string;
+  version: string;
   description: string;
-  icon: string;
-  actionLabel: string;
-  actionVariant: 'primary' | 'secondary' | 'ghost' | 'danger';
-  private handleAction;
-  render(): import("lit").TemplateResult<1>;
+  props: Record<string, unknown>;
+  state: Record<string, unknown>;
+  events: Record<string, unknown>;
+  ai: {
+    purpose: string;
+    variants: string[];
+    patterns: string[];
+    antiPatterns: string[];
+    related: string[];
+    complexity: string;
+    performance: Record<string, unknown>;
+    accessibility: Record<string, unknown>;
+  };
 }
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-empty-state': EmptyState;
-  }
+declare function generateDocs$1(spec: DocsSpec): string;
+interface GenerateOptions {
+  component?: ComponentSpec;
+  test?: TestSpec;
+  story?: StorySpec;
+  codemod?: CodemodSpec;
+  docs?: DocsSpec;
+  outputDir: string;
 }
-export declare class Icon extends LitElement {
-  static styles: import("lit").CSSResult;
-  name: string;
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | number;
-  color: string;
-  spin: boolean;
-  pulse: boolean;
-  customSvg: string;
-  private getSize;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-icon': Icon;
-  }
-}
-export declare class Input extends LitElement {
-  static styles: import("lit").CSSResult;
-  label: string;
-  placeholder: string;
-  type: 'text' | 'password' | 'email' | 'number' | 'search' | 'url' | 'textarea';
-  value: string;
-  disabled: boolean;
-  required: boolean;
-  error: string;
-  hint: string;
-  name: string;
-  autocomplete: string;
-  iconLeft: string;
-  iconRight: string;
-  minlength: number;
-  maxlength: number;
-  pattern: string;
-  private _focused;
-  private _value;
-  willUpdate(changed: Map<string, unknown>): void;
-  private handleInput;
-  private handleBlur;
-  private handleFocus;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-input': Input;
-  }
-}
-export declare class Panel extends LitElement {
-  static styles: import("lit").CSSResult;
-  variant: 'default' | 'elevated' | 'outlined' | 'filled';
-  title: string;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-panel': Panel;
-  }
-}
-export declare class Spinner extends LitElement {
-  static styles: import("lit").CSSResult;
-  size: 'sm' | 'md' | 'lg' | 'xl';
-  overlay: boolean;
-  label: string;
-  color: string;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-spinner': Spinner;
-  }
-}
-export declare class Toolbar extends LitElement {
-  static styles: import("lit").CSSResult;
-  overflow: boolean;
-  private _overflowOpen;
-  private toggleOverflow;
-  private handleClickOutside;
-  connectedCallback(): void;
-  disconnectedCallback(): void;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-toolbar': Toolbar;
-  }
-}
-export declare class Tooltip extends LitElement {
-  static styles: import("lit").CSSResult;
-  content: string;
-  position: 'top' | 'bottom' | 'left' | 'right';
-  delay: number;
-  open: boolean;
-  private _timeout;
-  private show;
-  private hide;
-  connectedCallback(): void;
-  disconnectedCallback(): void;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-tooltip': Tooltip;
-  }
-}
-interface NotebookCell {
-  id: string;
-  type: 'code' | 'markdown';
-  content: string;
-  output?: unknown;
-  executionCount?: number;
-  status?: 'idle' | 'running' | 'success' | 'error';
-}
-export declare class Notebook extends LitElement {
-  static styles: import("lit").CSSResult;
-  cells: NotebookCell[];
-  editable: boolean;
-  private _editingId;
-  private handleRunCell;
-  private handleEditCell;
-  private handleSaveCell;
-  private handleCancelEdit;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-notebook': Notebook;
-  }
-}
-export declare class CodeView extends LitElement {
-  static styles: import("lit").CSSResult;
-  code: string;
-  language: string;
-  readOnly: boolean;
-  showLineNumbers: boolean;
-  highlightLine: number;
-  theme: string;
-  private _lines;
-  willUpdate(changed: Map<string, unknown>): void;
-  private copyCode;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-code-view': CodeView;
-  }
-}
-interface DiffLine {
-  type: 'added' | 'removed' | 'unchanged';
-  content: string;
-  oldLineNumber?: number;
-  newLineNumber?: number;
-}
-export declare class DiffView extends LitElement {
-  static styles: import("lit").CSSResult;
-  diff: DiffLine[];
-  splitView: boolean;
-  private _stats;
-  willUpdate(changed: Map<string, unknown>): void;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-diff-view': DiffView;
-  }
-}
-interface SeriesData {
-  label: string;
-  data: number[];
-  color?: string;
-}
-type ChartType = 'line' | 'bar';
-export declare class SeriesView extends LitElement {
-  static styles: import("lit").CSSResult;
-  series: SeriesData[];
-  labels: string[];
-  type: ChartType;
-  stacked: boolean;
-  showLegend: boolean;
-  showGrid: boolean;
-  height: number;
-  private _chart;
-  private initChart;
-  connectedCallback(): void;
-  disconnectedCallback(): void;
-  willUpdate(changed: Map<string, unknown>): void;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-series-view': SeriesView;
-  }
-}
-export declare class Sparkline extends LitElement {
-  static styles: import("lit").CSSResult;
-  data: number[];
-  width: number;
-  height: number;
-  color: string;
-  fill: boolean;
-  value: string;
-  label: string;
-  trend: number;
-  private getMinMax;
-  private getPath;
-  private getFillPath;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-sparkline': Sparkline;
-  }
-}
-interface Column<T> {
-  key: string;
-  header: string;
-  width?: string;
-  render?: (row: T, value: unknown) => unknown;
-  sortable?: boolean;
-  align?: 'left' | 'center' | 'right';
-}
-export declare class TableView<T extends Record<string, unknown> = Record<string, unknown>> extends LitElement {
-  static styles: import("lit").CSSResult;
-  columns: Column<T>[];
-  rows: T[];
-  selectedKey: string;
-  keyField: string;
-  striped: boolean;
-  hoverable: boolean;
-  private _sortColumn;
-  private _sortDirection;
-  private handleSort;
-  private handleRowClick;
-  private getSortIcon;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-table-view': TableView;
-  }
-}
-export declare class TextView extends LitElement {
-  static styles: import("lit").CSSResult;
-  content: string;
-  markdown: boolean;
-  sanitize: boolean;
-  private _rendered;
-  willUpdate(changed: Map<string, unknown>): void;
-  private renderContent;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-text-view': TextView;
-  }
-}
-interface Token {
-  text: string;
-  type?: string;
-  probability?: number;
-  logprob?: number;
-}
-export declare class TokenRender extends LitElement {
-  static styles: import("lit").CSSResult;
-  tokens: Token[];
-  showProbability: boolean;
-  interactive: boolean;
-  private getProbabilityClass;
-  private formatProbability;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-token-render': TokenRender;
-  }
-}
-interface TreeNode {
-  id: string;
-  label: string;
-  children?: TreeNode[];
-  expanded?: boolean;
-  selected?: boolean;
-  icon?: string;
-  data?: unknown;
-}
-export declare class TreeView extends LitElement {
-  static styles: import("lit").CSSResult;
-  nodes: TreeNode[];
-  selectedId: string;
-  _focusedId: string;
-  _expandedIds: Set<string>;
-  private toggleExpand;
-  private selectNode;
-  private handleKeydown;
-  private renderNode;
-  render(): import("lit").TemplateResult<1>;
-}
-declare global {
-  interface HTMLElementTagNameMap {
-    'sg-tree-view': TreeView;
-  }
-}
-export { createIdRegistry };
-//# sourceMappingURL=index.d.mts.map
+export declare function generateAll(options: GenerateOptions): Promise<void>;
+export declare function createComponentSpecFromPrompt(prompt: string): ComponentSpec;
+export { type CodemodSpec, type ComponentSpec, type ValidationError as CoreValidationError, type DocsSpec, type EventSpec, type GenerateOptions, type PropSpec, type StorySpec, type StoryVariant, type TestCase, type TestSpec, generateDocs as generateContractDocs, generateDocs$1 as generateSchematicDocs, z };

@@ -8,29 +8,29 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
-    "./primitives": {
-      "types": "./src/primitives/index.ts",
-      "import": "./src/primitives/index.ts"
+    "./core": {
+      "types": "./src/core/index.ts",
+      "import": "./src/core/index.ts"
     },
-    "./views": {
-      "types": "./src/views/index.ts",
-      "import": "./src/views/index.ts"
+    "./capabilities": {
+      "types": "./src/capabilities/index.ts",
+      "import": "./src/capabilities/index.ts"
     },
-    "./renderers": {
-      "types": "./src/renderers/index.ts",
-      "import": "./src/renderers/index.ts"
+    "./components": {
+      "types": "./src/components/index.ts",
+      "import": "./src/components/index.ts"
     },
-    "./overlays": {
-      "types": "./src/overlays/index.ts",
-      "import": "./src/overlays/index.ts"
+    "./presets": {
+      "types": "./src/presets/index.ts",
+      "import": "./src/presets/index.ts"
     },
-    "./framework": {
-      "types": "./src/framework/index.ts",
-      "import": "./src/framework/index.ts"
+    "./contracts": {
+      "types": "./src/contracts/index.ts",
+      "import": "./src/contracts/index.ts"
     },
-    "./fractal": {
-      "types": "./src/fractal/index.ts",
-      "import": "./src/fractal/index.ts"
+    "./schematics": {
+      "types": "./src/schematics/index.ts",
+      "import": "./src/schematics/index.ts"
     }
   },
   "scripts": {
@@ -38,14 +38,19 @@
     "build": "tsdown",
     "build:watch": "tsdown --watch",
     "typecheck": "tsc --noEmit --verbatimModuleSyntax",
-    "test:unit": "vitest run",
-    "test:unit:watch": "vitest",
-    "test:browser": "vitest run --browser",
+    "test": "vitest run",
+    "test:property": "vitest run --property",
+    "test:visual": "chromatic",
+    "test:a11y": "playwright test --grep @a11y",
+    "test:contract": "tsx scripts/validate-registry.ts",
     "lint": "biome check --write src",
-    "format": "biome format --write src",
-    "check": "pnpm typecheck && pnpm lint && pnpm test:unit",
+    "check": "pnpm typecheck && pnpm lint && pnpm test",
     "storybook": "storybook dev -p 6006",
-    "build:storybook": "storybook build"
+    "contract:generate": "tsx scripts/generate-all.ts",
+    "preset:render": "tsx scripts/render-preset.ts",
+    "ai:generate": "tsx schematics/generate.ts",
+    "ai:explain": "tsx scripts/explain-component.ts",
+    "bundle:analyze": "tsx scripts/bundle-analyze.ts"
   },
   "dependencies": {
     "@lit/context": "catalog:",
