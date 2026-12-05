@@ -527,3 +527,302 @@ interface ExtensionPoints {
 ---
 
 This generification strategy ensures `@senars/ui-components` serves **all current and future SeNARS UIs** without rewrites — agents, human operators, auditors, researchers, trainers, evaluators, and hybrid workflows.
+
+---
+
+## ⚡ Acceleration & Efficiency: Additional Help & Better Ways
+
+### 1. Automation & Codemods (Massive Time Savings)
+
+| Task | Tool | Time Saved |
+|------|------|------------|
+| Lit 2→3 decorator migration | `@lit/codemod` + custom | ~80% |
+| Tailwind 3→4 class conversion | `@tailwindcss/upgrade` + regex | ~90% |
+| Import path rewrites | `ts-morph` / `jscodeshift` | ~95% |
+| Story generation from component | `storybook-addon-gen` | ~70% |
+| Test scaffolding | `vitest-scaffold` + templates | ~60% |
+| Type annotation inference | `ts-infer` / `typegen` | ~50% |
+| Zod schema from TypeScript | `zod-to-ts` / `ts-to-zod` | ~80% |
+
+**Recommended**: Create `scripts/codemods/` with custom transforms for:
+- `@senars/ui-shell` → `@senars/ui-components/primitives` imports
+- `@senars/ui-backend-*` → `@senars/ui-components/renderers` imports
+- `spacegraphjs7/` → `spacegraphjs/` import mapping
+- Legacy component API → generified API
+
+### 2. Parallelization Beyond 4 Workstreams
+
+**Split WS2 (Component Extraction) into 3 parallel sub-streams:**
+| Sub-stream | Components | Owner | Duration |
+|------------|------------|-------|----------|
+| WS2a: Atoms | Primitives (11) | Dev A | Week 1 |
+| WS2b: Molecules | Views (9) + Overlays (2) | Dev B | Weeks 1-2 |
+| WS2c: Organisms | Renderers (4) + Framework (3) + Fractal (1) | Dev C | Weeks 2-3 |
+
+**Add WS5: Developer Experience (continuous)**
+- Hot module replacement tuning
+- Error overlay improvements
+- Build time optimization
+- Storybook performance
+- TypeScript incremental compilation
+
+### 3. Strangler Fig Migration (Zero-Downtime)
+
+```typescript
+// Feature flag system for gradual migration
+const featureFlags = {
+  'ui-components.primitives': true,
+  'ui-components.views': true,
+  'ui-components.renderers.graph-surface': false,  // behind flag
+  'ui-components.renderers.graph-3d': false,
+  'ui-components.fractal': false,
+};
+
+// In ui package - proxy to new or old based on flag
+export const Button = featureFlags['ui-components.primitives']
+  ? await import('@senars/ui-components/primitives').then(m => m.Button)
+  : (await import('./legacy/button')).Button;
+```
+
+**Benefits**: 
+- Deploy incrementally, rollback instantly
+- A/B test old vs new components
+- Migrate one app at a time (ask, hud, spacegraph, explore, notebook, goals, console, lab, studio)
+
+### 4. Contract Testing (Catch Breaking Changes Early)
+
+```typescript
+// packages/ui-components/contracts/*.test.ts
+import { describe, it, expect } from 'vitest';
+import { render } from '@testing-library/lit';
+
+describe('Component Contracts', () => {
+  // Every component must satisfy these contracts
+  const contracts = [
+    { name: 'Button', props: { variant: 'primary', children: 'Test' }, events: ['sg-click'] },
+    { name: 'Input', props: { value: '', onChange: vi.fn() }, events: ['sg-change', 'sg-blur', 'sg-focus'] },
+    { name: 'TableView', props: { columns: [], rows: [] }, events: ['sg-select', 'sg-sort'] },
+  ];
+
+  contracts.forEach(({ name, props, events }) => {
+    it(`${name} renders without error`, async () => {
+      const mod = await import(`../src/${name.toLowerCase()}`);
+      const Component = mod[name];
+      const { container } = render(Component, props);
+      expect(container).toBeTruthy();
+    });
+
+    it(`${name} emits required events`, async () => {
+      const mod = await import(`../src/${name.toLowerCase()}`);
+      const Component = mod[name];
+      events.forEach(event => {
+        const handler = vi.fn();
+        const { container } = render(Component, { ...props, [`on${event}`]: handler });
+        // Simulate interaction
+        expect(handler).toHaveBeenCalled();
+      });
+    });
+  });
+});
+```
+
+### 5. Visual Regression as CI Gate (Not Afterthought)
+
+```yaml
+# .github/workflows/visual-regression.yml
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:ui-components
+      - run: pnpm storybook:build
+      - uses: chromaui/action@v1
+        with:
+          projectToken: ${{ secrets.CHROMATIC_TOKEN }}
+          buildScriptName: build-storybook
+          onlyChanged: true
+          autoAcceptChanges: main
+```
+
+**Threshold**: 0.2% pixel difference, fail on any regression.
+
+### 6. Bundle Analysis Automation
+
+```typescript
+// scripts/bundle-analysis.ts
+import { visualizer } from 'rollup-plugin-visualizer';
+import { build } from 'vite';
+
+const result = await build({
+  configFile: 'ui/vite.config.prod.ts',
+  plugins: [visualizer({
+    filename: 'bundle-analysis.html',
+    open: false,
+    gzipSize: true,
+    brotliSize: true,
+    template: 'treemap',
+  })],
+});
+
+// Parse and enforce budgets
+const budgets = {
+  'lit': 50_000,
+  'three': 100_000,
+  'cytoscape': 80_000,
+  'chartjs': 60_000,
+  'vendor': 100_000,
+  'state': 30_000,
+  'total': 400_000,  // 400KB gzipped
+};
+
+Object.entries(budgets).forEach(([chunk, limit]) => {
+  const size = getChunkSize(result, chunk);
+  if (size > limit) {
+    throw new Error(`Bundle budget exceeded: ${chunk} = ${size} > ${limit}`);
+  }
+});
+```
+
+### 7. Type-Safe Component Registry (Single Source of Truth)
+
+```typescript
+// packages/ui-components/src/registry.ts
+export const componentRegistry = {
+  primitives: {
+    Action: { file: 'primitives/action', exports: ['Action'], category: 'atomic' },
+    Field: { file: 'primitives/field', exports: ['Field'], category: 'atomic' },
+    Badge: { file: 'primitives/badge', exports: ['Badge'], category: 'atomic' },
+    // ...
+  },
+  views: {
+    Lens: { file: 'views/lens', exports: ['Lens'], category: 'molecular' },
+    Source: { file: 'views/source', exports: ['Source'], category: 'molecular' },
+    Canvas: { file: 'views/canvas', exports: ['Canvas'], category: 'molecular' },
+    // ...
+  },
+  renderers: {
+    Notebook: { file: 'renderers/notebook', exports: ['Notebook'], category: 'organism' },
+    Computebook: { file: 'renderers/computebook', exports: ['Computebook'], category: 'organism' },
+    // ...
+  },
+} as const;
+
+// Auto-generate:
+// - package.json exports
+// - Storybook index
+// - TypeScript barrel files
+// - Documentation
+// - Migration guides
+```
+
+### 8. Developer Experience Multipliers
+
+| Tool | Impact | Setup Effort |
+|------|--------|--------------|
+| `pnpm dev --filter=ui-components --hot` | Instant HMR for library | 0 (built-in) |
+| `vite-plugin-inspect` | Debug Vite plugin graph | Low |
+| `vite-plugin-checker` | TypeScript + Biome in HMR overlay | Low |
+| `@storybook/addon-design-tokens` | Live design token preview | Medium |
+| `storybook-addon-paddings` | Responsive viewport testing | Low |
+| `storybook-addon-viewport` | Device simulation | Low |
+| `storybook-addon-a11y` | Accessibility in stories | 0 (built-in) |
+| `storybook-addon-interactions` | Play functions for testing | Low |
+
+### 9. AI-Assisted Development
+
+```bash
+# Generate component from spec
+pnpm ai:component --spec=component-spec.yaml --output=src/components/
+
+# Generate tests from component
+pnpm ai:test --component=Button --coverage=80%
+
+# Generate stories from component
+pnpm ai:story --component=Button --variants=all
+
+# Generate migration codemod
+pnpm ai:codemod --from=ui-shell/Button --to=ui-components/Action
+
+# Generate documentation
+pnpm ai:docs --component=Button --format=mdx
+```
+
+### 10. Cross-Cutting Concerns (Build In, Not Bolt On)
+
+| Concern | Implementation | When |
+|---------|----------------|------|
+| **Accessibility** | `axe-core` in CI, `storybook-addon-a11y`, ARIA in every component | Day 1 |
+| **Internationalization** | `i18next` integration, `sg-translate` component, locale detection | Week 2 |
+| **Theming** | CSS custom properties + `ThemeProvider`, design token JSON, dark/light/high-contrast | Week 1 |
+| **Analytics** | `sg-analytics` wrapper, event schema (Zod), consent management | Week 3 |
+| **Error Boundaries** | `sg-error-boundary` with retry, fallback UI, error reporting | Week 1 |
+| **Performance** | `sg-lazy` (code-split), `sg-virtual` (virtualized lists), `sg-skeleton` (loading) | Week 2 |
+| **Security** | CSP headers, XSS prevention in `sg-source`, sanitization in `sg-field` | Week 1 |
+
+### 11. Migration Velocity Tracker
+
+```markdown
+# MIGRATION_VELOCITY.md (auto-generated weekly)
+
+## Week 1 Targets vs Actual
+| Component | Target | Actual | Blockers |
+|-----------|--------|--------|----------|
+| Primitives (11) | 11 | 11 | - |
+| Views (9) | 5 | 8 | GraphView needs SGJS |
+
+## Velocity Metrics
+- Components/week: 19
+- Lines of code migrated: ~15,000
+- Tests written: 247
+- Stories created: 89
+- Bundle size delta: -12% (gzipped)
+
+## Predicted Completion
+- WS2: Week 3 (ahead of schedule)
+- WS3: Week 4 (on track)
+- WS4: Week 5 (on track)
+```
+
+### 12. Knowledge Transfer & Bus Factor Reduction
+
+- **Pair programming rotations** every 2 days across workstreams
+- **Architecture decision records (ADRs)** for every major choice
+- **Video walkthroughs** of component internals (5 min each)
+- **Onboarding checklist** for new contributors
+- **Component ownership matrix** — primary + backup for each
+
+---
+
+## 🎯 Revised Timeline with Accelerations
+
+| Week | Original | Accelerated | Key Accelerators |
+|------|----------|-------------|------------------|
+| 1 | WS1 + WS2 start | WS1 ✅ + WS2a/b/c + WS5 | Codemods, parallel sub-streams |
+| 2 | WS2 + WS3 + WS4 | WS2b/c ✅ + WS3 + WS4a + WS5 | Strangler fig, contract tests |
+| 3 | WS2 + WS3 + WS4 | WS2 ✅ + WS3 ✅ + WS4b + WS5 | Visual regression, bundle budgets |
+| 4 | WS2 + WS4 | WS4c ✅ + WS5 | AI-assisted migration, docs gen |
+| 5 | WS4 + Cleanup | Cleanup ✅ + Docs + Handoff | ADRs, videos, ownership matrix |
+
+**Total: 4 weeks** (vs 5) with higher quality gates.
+
+---
+
+## 📋 Quick Wins Checklist (Do This Week)
+
+- [ ] Add `@lit/codemod` for Lit 2→3 migration
+- [ ] Create `scripts/codemods/` for import rewrites
+- [ ] Set up Chromatic for visual regression
+- [ ] Add `vite-plugin-checker` for in-editor TS/Biome
+- [ ] Create component contract test suite
+- [ ] Implement feature flag system for strangler fig
+- [ ] Generate bundle budgets from current build
+- [ ] Record 5-min architecture walkthrough video
+- [ ] Write first ADR (generification strategy)
+- [ ] Set up `pnpm dev --hot` for ui-components
+
+---
+
+*These accelerations compound: each saves hours per component, and with 35+ components, that's weeks of calendar time recovered for higher-value work.*
