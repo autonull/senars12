@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "moduleResolution": "bundler",
+    "types": ["vitest/globals", "@testing-library/dom"],
+    "customConditions": ["development", "production", "browser"]
+  },
+  "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "vitest.config.ts", ".storybook/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.stories.ts"]
+}

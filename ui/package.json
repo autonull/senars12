@@ -8,135 +8,75 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts"
     },
-    "./framework": {
-      "types": "./src/client/framework/index.ts",
-      "import": "./src/client/framework/index.ts"
-    },
-    "./framework/*": {
-      "types": "./src/client/framework/*.ts",
-      "import": "./src/client/framework/*.ts"
-    },
-    "./server": {
-      "types": "./src/server/index.ts",
-      "import": "./src/server/index.ts"
-    },
-    "./server/*": {
-      "types": "./src/server/*.ts",
-      "import": "./src/server/*.ts"
-    },
-    "./scenarios": {
-      "types": "./src/server/scenarios.ts",
-      "import": "./src/server/scenarios.ts"
-    },
-    "./unified-graph-projection": {
-      "types": "./src/server/UnifiedGraphProjection.ts",
-      "import": "./src/server/UnifiedGraphProjection.ts"
-    },
-    "./shared": {
-      "types": "./src/shared/index.ts",
-      "import": "./src/shared/index.ts"
-    },
-    "./webllm": {
-      "types": "./src/webllm.ts",
-      "import": "./src/webllm.ts"
-    },
-    "./client/modulation/types": {
-      "types": "./src/client/modulation/types.ts",
-      "import": "./src/client/modulation/types.ts"
-    },
-    "./client/core": {
-      "types": "./src/client/core/index.ts",
-      "import": "./src/client/core/index.ts"
-    },
-    "./client/core/*": {
-      "types": "./src/client/core/*.ts",
-      "import": "./src/client/core/*.ts"
-    },
-    "./client/utils": {
-      "types": "./src/client/utils/index.ts",
-      "import": "./src/client/utils/index.ts"
-    },
-    "./client/utils/*": {
-      "types": "./src/client/utils/*.ts",
-      "import": "./src/client/utils/*.ts"
-    },
-    "./client/utils/lens-catalog": {
-      "types": "./src/client/utils/lens-catalog.ts",
-      "import": "./src/client/utils/lens-catalog.ts"
-    },
-    "./client/utils/renderer-capabilities": {
-      "types": "./src/client/utils/renderer-capabilities.ts",
-      "import": "./src/client/utils/renderer-capabilities.ts"
+    "./client/*": {
+      "types": "./src/client/*.ts",
+      "import": "./src/client/*.ts"
     }
   },
   "scripts": {
     "build:tokens": "tsx scripts/build-tokens.ts",
     "prebuild": "pnpm build:tokens",
-    "dev": "tsx src/server/index.ts",
-    "dev:client": "vite dev --config vite.config.ts",
-    "build:client": "vite build --config vite.config.ts",
-    "build:client:test": "NODE_ENV=test vite build --mode test --config vite.config.ts",
-    "build": "pnpm build:client",
-    "start": "node dist/server/index.js",
-    "start:test": "pnpm build:client:test && NODE_ENV=test tsx src/server/index.ts",
-    "serve:test": "NODE_ENV=test tsx src/server/index.ts",
-    "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run",
-    "test:e2e": "playwright test --config tests/playwright.config.ts",
-    "test:e2e:ui": "playwright test --config tests/playwright.config.ts --ui",
-    "test:e2e:debug": "playwright test --config tests/playwright.config.ts --debug",
-    "test:e2e:smoke": "playwright test tests/scenarios/smoke --config tests/playwright.config.ts",
-    "test:e2e:apps": "playwright test tests/scenarios/apps --config tests/playwright.config.ts --workers=1",
-    "test:e2e:critical": "playwright test --config tests/playwright.config.ts --grep @critical",
-    "test:e2e:golden": "playwright test --config tests/playwright.config.ts --grep @golden --workers=1",
-    "test:visual": "playwright test --config tests/visual/playwright.config.ts",
-    "test:visual:update": "playwright test --config tests/visual/playwright.config.ts --update-snapshots",
-    "test:visual:ci": "playwright test --config tests/visual/playwright.config.ts; STATUS=$?; pnpm ui:gallery; exit $STATUS",
-    "test:craft": "vitest run tests/craft",
-    "test:design": "vitest run tests/design",
-    "verify": "sh -c 'pnpm typecheck && pnpm test:unit && pnpm test:design && pnpm test:visual:ci && pnpm test:craft'",
-    "ui:gallery": "tsx scripts/build-gallery.ts",
-    "generate:visual-cells": "tsx scripts/generate-visual-cells.ts",
+    "dev": "vite --config vite.config.dev.ts",
+    "dev:host": "vite --config vite.config.dev.ts --host",
+    "build": "vite build --config vite.config.prod.ts",
+    "build:test": "vite build --mode test --config vite.config.prod.ts",
+    "preview": "vite preview --config vite.config.prod.ts",
+    "typecheck": "tsc --noEmit --verbatimModuleSyntax",
+    "test:unit": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:a11y": "playwright test --grep @a11y",
+    "lint": "biome check --apply-unsafe .",
+    "format": "biome format --write .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test:unit",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@ai-sdk/provider": "^4.0.40",
-    "@mlc-ai/web-llm": "^0.2.89",
-    "@monaco-editor/loader": "^1.7.0",
+    "@preact/signals": "catalog:",
+    "@tanstack/store": "catalog:",
+    "lit": "catalog:",
+    "@lit/context": "catalog:",
+    "zod": "catalog:",
+    "three": "catalog:",
+    "three-mesh-bvh": "catalog:",
+    "cytoscape": "catalog:",
+    "chart.js": "catalog:",
+    "chartjs-adapter-date-fns": "catalog:",
+    "gsap": "catalog:",
+    "date-fns": "catalog:",
+    "date-fns-tz": "catalog:",
+    "marked": "catalog:",
+    "dompurify": "catalog:",
+    "isomorphic-dompurify": "catalog:",
+    "katex": "catalog:",
+    "onnxruntime-web": "catalog:",
+    "ws": "catalog:",
+    "@senars/ui-components": "workspace:*",
     "@senars/ui-contract": "workspace:*",
-    "@senars/ui-shell": "workspace:*",
-    "chart.js": "^4.6.2",
-    "cytoscape": "^3.35.0",
-    "dompurify": "^3.5.1",
-    "gsap": "^3.15.1",
-    "katex": "^0.19.1",
-    "lit": "^3.3.3",
-    "marked": "^18.4.0",
-    "onnxruntime-web": "^1.31.1",
-    "senars": "workspace:*",
-    "three": "^0.187.0",
-    "three-mesh-bvh": "^0.10.0",
-    "ws": "^8.23.1",
-    "zod": "^4.6.7"
+    "@senars/ui-server": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@storybook/addon-links": "11.0.2",
-    "@storybook/web-components-vite": "11.0.2",
-    "@types/jsdom": "^30.0.0",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "tsdown": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@playwright/test": "catalog:",
+    "@axe-core/playwright": "catalog:",
+    "@biomejs/biome": "catalog:",
+    "typescript-eslint": "catalog:",
+    "tailwindcss": "catalog:",
+    "@tailwindcss/typography": "catalog:",
+    "@tailwindcss/forms": "catalog:",
+    "lightningcss": "catalog:",
+    "tsx": "catalog:",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
-    "@types/ws": "^8.18.2",
-    "jsdom": "^31.0.1",
-    "storybook": "11.0.2",
-    "tsup": "^9.0.0",
-    "typescript": "7.0.2",
-    "vite": "^8.4.1"
-  },
-  "eslintConfig": {
-    "extends": [
-      "plugin:storybook/recommended"
-    ]
+    "@types/cytoscape": "^3.21.17",
+    "@types/dompurify": "^3.2.0",
+    "storybook": "^8.4.0",
+    "@storybook/web-components": "^8.4.0",
+    "@storybook/test": "^8.4.0",
+    "rollup-plugin-visualizer": "^5.14.0"
   }
 }

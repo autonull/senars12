@@ -1,33 +1,18 @@
 {
   "$schema": "https://turbo.build/schema.json",
-  "tasks": {
-    "typecheck": {
-      "outputs": []
-    },
-    "build": {
-      "outputs": ["dist/**"]
-    },
-    "dev": {
-      "cache": false,
-      "persistent": true
-    },
-    "test:unit": {
-      "cache": false
-    },
-    "test:visual": {
-      "cache": false
-    },
-    "test:visual:update": {
-      "cache": false
-    },
-    "test:visual:ci": {
-      "cache": false
-    },
-    "test:craft": {
-      "cache": false
-    },
-    "verify": {
-      "cache": false
-    }
-  }
+  "pipeline": {
+    "dev": { "cache": false, "persistent": true },
+    "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "typecheck": { "dependsOn": ["^build"] },
+    "test:unit": { "dependsOn": ["build"], "outputs": ["coverage/**"] },
+    "test:e2e": { "dependsOn": ["build"], "cache": false },
+    "test:a11y": { "dependsOn": ["build"], "cache": false },
+    "test:visual": { "dependsOn": ["build"], "cache": false },
+    "lint": { "outputs": [] },
+    "check": { "dependsOn": ["build", "typecheck", "lint", "test:unit"] },
+    "storybook": { "cache": false, "persistent": true },
+    "build-storybook": { "outputs": ["storybook-static/**"] }
+  },
+  "globalEnv": ["NODE_ENV"],
+  "globalDependencies": ["pnpm-lock.yaml", "pnpm-workspace.yaml"]
 }

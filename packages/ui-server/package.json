@@ -1,0 +1,59 @@
+{
+  "name": "@senars/ui-server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./protocol": {
+      "types": "./src/protocol/index.ts",
+      "import": "./src/protocol/index.ts"
+    },
+    "./handlers": {
+      "types": "./src/handlers/index.ts",
+      "import": "./src/handlers/index.ts"
+    },
+    "./projection": {
+      "types": "./src/projection/index.ts",
+      "import": "./src/projection/index.ts"
+    },
+    "./scenarios": {
+      "types": "./src/scenarios/index.ts",
+      "import": "./src/scenarios/index.ts"
+    }
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsdown",
+    "build:watch": "tsdown --watch",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit --verbatimModuleSyntax",
+    "test:unit": "vitest run --coverage",
+    "test:unit:watch": "vitest --coverage",
+    "lint": "biome check --apply-unsafe .",
+    "format": "biome format --write .",
+    "check": "pnpm typecheck && pnpm lint && pnpm test:unit"
+  },
+  "dependencies": {
+    "hono": "catalog:",
+    "ws": "catalog:",
+    "zod": "catalog:",
+    "@tanstack/store": "catalog:",
+    "@preact/signals": "catalog:",
+    "@senars/ui-contract": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "tsdown": "catalog:",
+    "tsx": "catalog:",
+    "vitest": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "@biomejs/biome": "catalog:",
+    "typescript-eslint": "catalog:",
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.5.10"
+  }
+}

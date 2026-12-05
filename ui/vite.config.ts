@@ -1,7 +1,8 @@
+import { mergeConfig } from 'vite';
+import baseConfig from '@senars/vite-config/base';
+import tailwindcss from '@tailwindcss/vite';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
-import { resolveAliases } from './vite.aliases';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nodeBuiltinShim = resolve(__dirname, 'src/client/shims/node-builtins.ts');
@@ -14,17 +15,14 @@ const nodeBuiltinAliases = [
   { find: /^node:util$/, replacement: nodeBuiltinShim },
 ];
 
-export default defineConfig({
+export default mergeConfig(baseConfig, {
   root: 'src/client',
   base: '/',
-  resolve: {
-    alias: [...resolveAliases, ...nodeBuiltinAliases],
-  },
   plugins: [
+    tailwindcss(),
     {
       name: 'resolve-core-imports',
       resolveId(source, importer) {
-        // Skip nar package entirely for client build
         if (source === '@senars/nar' || source.startsWith('@senars/nar/')) {
           return { id: source, external: true };
         }
@@ -32,6 +30,14 @@ export default defineConfig({
       },
     },
   ],
+  resolve: {
+    alias: [
+      ...nodeBuiltinAliases,
+      { find: '@senars/ui-components', replacement: resolve(__dirname, '../../packages/ui-components/src') },
+      { find: '@senars/ui-contract', replacement: resolve(__dirname, '../../packages/ui-contract/src') },
+      { find: '@senars/ui-server', replacement: resolve(__dirname, '../../packages/ui-server/src') },
+    ],
+  },
   build: {
     outDir: '../../dist/client',
     emptyOutDir: true,
@@ -50,33 +56,21 @@ export default defineConfig({
       },
       output: {
         manualChunks: (id) => {
-          if (id.includes('cytoscape')) return 'cytoscape';
-          if (id.includes('lit')) return 'lit';
-          if (id.includes('three')) return 'three';
-          if (id.includes('gsap')) return 'gsap';
-          if (
-            id.includes('marked') ||
-            id.includes('marked-highlight') ||
-            id.includes('highlight') ||
-            id.includes('dompurify')
-          )
+          if (id.includes('node_modules')) {
+            if (id.includes('lit')) return 'lit';
+            if (id.includes('three')) return 'three';
+            if (id.includes('cytoscape')) return 'cytoscape';
+            if (id.includes('gsap')) return 'gsap';
+            if (id.includes('chart.js')) return 'chartjs';
+            if (id.includes('marked') || id.includes('dompurify') || id.includes('katex')) return 'vendor';
+            if (id.includes('@preact/signals') || id.includes('@tanstack/store') || id.includes('zod')) return 'state';
+            if (id.includes('@lit/')) return 'lit';
             return 'vendor';
-        },
-        // External globals for CDN/UMD fallback (not used in ESM build but kept for compatibility)
-        globals: {
-          three: 'THREE',
-          cytoscape: 'cytoscape',
-          gsap: 'gsap',
-          lit: 'lit',
-          'chart.js': 'Chart',
-          katex: 'katex',
-          'onnxruntime-web': 'ort',
-          'three-mesh-bvh': 'ThreeMeshBVH',
+          }
         },
       },
       preserveEntrySignatures: 'strict',
       external: (id) => {
-        // Internal packages (already externalized via resolve alias or should be)
         if (id === '@senars/nar' || id.startsWith('@senars/nar/')) return true;
         if (id.startsWith('@senars/core')) return true;
         if (id.startsWith('@senars/errors')) return true;
@@ -84,38 +78,14 @@ export default defineConfig({
         if (id.startsWith('@senars/types')) return true;
         if (id.includes('/nar/src/')) return true;
 
-        // Heavy third-party deps — externalize to reduce bundle size
-        // These are loaded via CDN or expected as globals in production
-        // In ESM build, they become external imports; the host must provide them
         const heavyDeps = [
-          'lit',
-          'lit/',
-          'cytoscape',
-          'three',
-          'three/',
-          'gsap',
-          'gsap/',
-          'chart.js',
-          'katex',
-          'onnxruntime-web',
-          'onnxruntime-web/',
-          'three-mesh-bvh',
-          'three-mesh-bvh/',
-          '@mlc-ai/web-llm',
-          '@mlc-ai/web-llm/',
-          '@monaco-editor/loader',
-          '@monaco-editor/loader/',
-          'onnxruntime-web',
-          'marked',
-          'marked-highlight',
-          'highlight.js',
-          'dompurify',
-          'mime-types',
-          'katex',
+          'lit', 'lit/', 'cytoscape', 'three', 'three/', 'gsap', 'gsap/', 'chart.js', 'katex',
+          'onnxruntime-web', 'onnxruntime-web/', 'three-mesh-bvh', 'three-mesh-bvh/',
+          '@mlc-ai/web-llm', '@mlc-ai/web-llm/', '@monaco-editor/loader', '@monaco-editor/loader/',
+          'marked', 'marked-highlight', 'highlight.js', 'dompurify', 'mime-types',
         ];
         if (heavyDeps.some(dep => id === dep || id.startsWith(dep))) return true;
 
-        // Native/Node-only modules
         if (id.includes('node-llama-cpp')) return true;
         if (id.includes('@node-llama-cpp')) return true;
         if (id.includes('ora')) return true;
@@ -136,14 +106,8 @@ export default defineConfig({
         return false;
       },
     },
-    target: 'es2020',
-    minify: 'terser',
-    terserOptions: {
-      compress: {
-        drop_console: false,
-        drop_debugger: true,
-      },
-    },
+    target: 'es2022',
+    minify: 'esbuild',
   },
   server: {
     host: '0.0.0.0',
@@ -153,6 +117,9 @@ export default defineConfig({
     proxy: {
       '/ws': { target: 'ws://localhost:3000', ws: true },
       '/test': { target: 'http://localhost:3000' },
+      '/api': { target: 'http://localhost:3000' },
+      '/projection': { target: 'http://localhost:3000' },
+      '/health': { target: 'http://localhost:3000' },
     },
   },
 });
