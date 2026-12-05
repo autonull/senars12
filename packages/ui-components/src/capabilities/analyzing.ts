@@ -47,5 +47,5 @@ export const AnalyzingCapability = createCapability<AnalyzingConfig, AnalyzingAp
     consent: (given) => { config.consent = given; emit('consent', given); },
     sampling: (rate) => { config.sampling = rate; },
   }),
-  dependencies: ['config'],
+  dependencies: [],
 });

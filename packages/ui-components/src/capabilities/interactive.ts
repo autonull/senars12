@@ -62,7 +62,7 @@ export const InteractiveCapability = createCapability<InteractiveConfig, Interac
       if (config.drag) emit('dragEnd', event);
     },
   }),
-  dependencies: ['emitting'],
+  dependencies: [],
 });
 
 export function createInteractiveConfig(overrides: Partial<InteractiveConfig> = {}): InteractiveConfig {

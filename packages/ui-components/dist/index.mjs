@@ -1134,7 +1134,7 @@ const InteractiveCapability = createCapability({
 			if (config.drag) emit("dragEnd", event);
 		}
 	}),
-	dependencies: ["emitting"]
+	dependencies: []
 });
 function createInteractiveConfig(overrides = {}) {
 	return {
@@ -2479,7 +2479,7 @@ const AnalyzingCapability = createCapability({
 			config.sampling = rate;
 		}
 	}),
-	dependencies: ["config"]
+	dependencies: []
 });
 // src/capabilities/schema.ts
 const SchemaCapability = createCapability({
@@ -5677,6 +5677,1315 @@ const TokenComponent = composeComponent({
     `;
 	}
 });
+// src/components/code.ts
+const codePropsSchema = z$1.object({
+	code: z$1.string().default(""),
+	language: z$1.string().default("text"),
+	filename: z$1.string().optional(),
+	lineNumbers: z$1.boolean().default(true),
+	startLine: z$1.number().int().positive().default(1),
+	highlight: z$1.array(z$1.number().int().positive()).default([]),
+	highlightRange: z$1.object({
+		from: z$1.number().int().positive(),
+		to: z$1.number().int().positive()
+	}).optional(),
+	copyable: z$1.boolean().default(false),
+	wrap: z$1.boolean().default(false),
+	tabSize: z$1.number().int().min(1).max(8).default(2),
+	maxHeight: z$1.string().optional(),
+	ariaLabel: z$1.string().optional()
+});
+const codeStateSchema = z$1.object({
+	copied: z$1.boolean().default(false),
+	focused: z$1.boolean().default(false),
+	hovered: z$1.boolean().default(false)
+});
+const codeEventsSchema = z$1.object({
+	copy: z$1.string(),
+	focus: z$1.boolean(),
+	hover: z$1.boolean(),
+	lineClick: z$1.number()
+});
+const codeSpec = defineSpec({
+	props: codePropsSchema,
+	state: codeStateSchema,
+	events: codeEventsSchema,
+	derived: {
+		lines: (props) => typeof props.code === "string" && props.code.length > 0 ? props.code.split("\n") : [],
+		lineCount: (props) => typeof props.code === "string" && props.code.length > 0 ? props.code.split("\n").length : 0,
+		hasFilename: (props) => typeof props.filename === "string" && props.filename.length > 0,
+		isHighlighted: (props) => (line) => {
+			if (Array.isArray(props.highlight) && props.highlight.includes(line)) return true;
+			const range = props.highlightRange;
+			return !!range && line >= range.from && line <= range.to;
+		}
+	}
+});
+const CodeComponent = composeComponent({
+	name: "code",
+	version: "1.0.0",
+	spec: codeSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: {
+			variant: "code",
+			size: "sm"
+		},
+		layouting: { inline: false },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display source code with syntax, line numbers, and highlighting",
+		variants: [
+			"inline",
+			"block",
+			"diff",
+			"terminal"
+		],
+		patterns: [
+			"Specify language for syntax highlighting",
+			"Use line numbers for multi-line snippets",
+			"Highlight the current or changed lines",
+			"Make copyable for developer ergonomics",
+			"Constrain maxHeight for long files"
+		],
+		antiPatterns: [
+			"Do not render untrusted code with script tags",
+			"Do not paginate code blocks without copy affordance",
+			"Do not use as an editable field (use code-editor)"
+		],
+		related: [
+			"code-view",
+			"diff",
+			"text",
+			"token"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: true,
+			bundleSize: "medium"
+		},
+		accessibility: {
+			roles: ["code", "figure"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const codeProps = props;
+		const codeState = state;
+		const lines = codeProps.code.length > 0 ? codeProps.code.split("\n") : [];
+		const highlight = /* @__PURE__ */ new Set([...codeProps.highlight ?? []]);
+		const range = codeProps.highlightRange;
+		const isHighlighted = (line) => highlight.has(line) || !!range && line >= range.from && line <= range.to;
+		const copyLabel = codeState.copied ? t("code.copied") : t("code.copy");
+		const style = codeProps.maxHeight ? `max-height: ${codeProps.maxHeight}; overflow: auto;` : void 0;
+		return html`
+      <figure
+        class=${theme.classes({
+			variant: "code",
+			language: codeProps.language,
+			wrap: codeProps.wrap
+		})}
+        aria-label=${codeProps.ariaLabel ?? t("code.label", { language: codeProps.language })}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+        @mouseenter=${() => emit("hover", true)}
+        @mouseleave=${() => emit("hover", false)}
+      >
+        ${codeProps.filename ? html`
+          <figcaption class=${theme.classes({ variant: "code-header" })}>
+            <span class=${theme.classes({ variant: "code-filename" })}>${codeProps.filename}</span>
+            <span class=${theme.classes({ variant: "code-language" })}>${codeProps.language}</span>
+            ${codeProps.copyable ? html`
+              <button
+                class=${theme.classes({ variant: "code-copy" })}
+                type="button"
+                aria-label=${copyLabel}
+                @click=${() => emit("copy", codeProps.code)}
+              >${copyLabel}</button>
+            ` : nothing}
+          </figcaption>
+        ` : nothing}
+        <pre class=${theme.classes({ variant: "code-body" })} style=${style}>
+          <code class=${theme.classes({ variant: "code-code" })} data-language=${codeProps.language} data-tab-size=${codeProps.tabSize}>
+            ${lines.map((line, index) => {
+			const lineNumber = codeProps.startLine + index;
+			return html`
+                <span
+                  class=${theme.classes({
+				variant: "code-line",
+				highlighted: isHighlighted(lineNumber)
+			})}
+                  data-line=${lineNumber}
+                  @click=${() => emit("lineClick", lineNumber)}
+                >
+                  ${codeProps.lineNumbers ? html`<span class=${theme.classes({ variant: "code-line-number" })} aria-hidden="true">${lineNumber}</span>` : nothing}
+                  <span class=${theme.classes({ variant: "code-line-content" })}>${line || " "}</span>
+                </span>
+              `;
+		})}
+          </code>
+        </pre>
+      </figure>
+    `;
+	}
+});
+// src/components/tree.ts
+const treeNodeSchema = z$1.object({
+	id: z$1.string(),
+	label: z$1.string().default(""),
+	icon: z$1.string().optional(),
+	children: z$1.array(z$1.lazy(() => treeNodeSchema)).optional(),
+	disabled: z$1.boolean().default(false),
+	expanded: z$1.boolean().default(false),
+	selected: z$1.boolean().default(false),
+	data: z$1.record(z$1.string(), z$1.unknown()).optional()
+});
+const treePropsSchema = z$1.object({
+	nodes: z$1.array(treeNodeSchema).default([]),
+	selectedIds: z$1.array(z$1.string()).default([]),
+	expandedIds: z$1.array(z$1.string()).default([]),
+	multiSelect: z$1.boolean().default(false),
+	showGuides: z$1.boolean().default(true),
+	indentSize: z$1.number().int().positive().default(16),
+	ariaLabel: z$1.string().optional()
+});
+const treeStateSchema = z$1.object({
+	focusedId: z$1.string().optional(),
+	hoveredId: z$1.string().optional()
+});
+const treeEventsSchema = z$1.object({
+	select: z$1.object({
+		id: z$1.string(),
+		selected: z$1.boolean()
+	}),
+	expand: z$1.object({
+		id: z$1.string(),
+		expanded: z$1.boolean()
+	}),
+	toggle: z$1.string(),
+	focus: z$1.string(),
+	hover: z$1.string().nullable()
+});
+const treeSpec = defineSpec({
+	props: treePropsSchema,
+	state: treeStateSchema,
+	events: treeEventsSchema,
+	derived: {
+		isEmpty: (props) => Array.isArray(props.nodes) && props.nodes.length === 0,
+		isExpanded: (props) => (id) => Array.isArray(props.expandedIds) && props.expandedIds.includes(id),
+		isSelected: (props) => (id) => Array.isArray(props.selectedIds) && props.selectedIds.includes(id),
+		visibleNodes: (props) => {
+			const expanded = Array.isArray(props.expandedIds) ? props.expandedIds : [];
+			const walk = (nodes) => {
+				const out = [];
+				for (const node of nodes) {
+					out.push(node);
+					if (node.children?.length && expanded.includes(node.id)) out.push(...walk(node.children));
+				}
+				return out;
+			};
+			return walk(Array.isArray(props.nodes) ? props.nodes : []);
+		}
+	}
+});
+const TreeComponent = composeComponent({
+	name: "tree",
+	version: "1.0.0",
+	spec: treeSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		interactive: InteractiveCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "tree" },
+		layouting: { inline: false },
+		interactive: { keyboard: true },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display and navigate hierarchical data with expand/collapse and selection",
+		variants: [
+			"default",
+			"compact",
+			"file",
+			"outline"
+		],
+		patterns: [
+			"Use for file systems, outlines, and nested categories",
+			"Support multi-select for bulk operations",
+			"Preserve expanded state across re-renders",
+			"Provide keyboard navigation for accessibility"
+		],
+		antiPatterns: [
+			"Do not use for flat lists (use lens)",
+			"Do not render deep trees without virtualization",
+			"Do not nest trees more than 8 levels"
+		],
+		related: [
+			"code",
+			"lens",
+			"graph",
+			"list"
+		],
+		complexity: "complex",
+		performance: {
+			memoize: true,
+			virtualize: true,
+			lazyLoad: true,
+			bundleSize: "medium"
+		},
+		accessibility: {
+			roles: [
+				"tree",
+				"treeitem",
+				"group"
+			],
+			ariaAttributes: [
+				"expanded",
+				"selected",
+				"level",
+				"label"
+			],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const treeProps = props;
+		const treeState = state;
+		const expanded = new Set(treeProps.expandedIds);
+		const selected = new Set(treeProps.selectedIds);
+		const renderNodes = (nodes, depth) => nodes.map((node) => {
+			const hasChildren = !!(node.children && node.children.length > 0);
+			const isExpanded = expanded.has(node.id);
+			const isSelected = selected.has(node.id);
+			const padding = depth * treeProps.indentSize;
+			return html`
+          <li
+            role="treeitem"
+            class=${theme.classes({
+				variant: "tree-item",
+				selected: isSelected,
+				disabled: node.disabled,
+				expanded: isExpanded
+			})}
+            aria-selected=${isSelected}
+            aria-expanded=${hasChildren ? isExpanded : void 0}
+            aria-level=${depth + 1}
+            aria-disabled=${node.disabled || void 0}
+            data-id=${node.id}
+            style=${`padding-left: ${padding}px;`}
+            @click=${() => emit("select", {
+				id: node.id,
+				selected: !isSelected
+			})}
+            @keydown=${(e) => {
+				if (e.key === "Enter" || e.key === " ") {
+					e.preventDefault();
+					emit("select", {
+						id: node.id,
+						selected: !isSelected
+					});
+				} else if (e.key === "ArrowRight" && hasChildren) emit("expand", {
+					id: node.id,
+					expanded: true
+				});
+				else if (e.key === "ArrowLeft" && hasChildren) emit("expand", {
+					id: node.id,
+					expanded: false
+				});
+			}}
+            @focus=${() => emit("focus", node.id)}
+            @mouseenter=${() => emit("hover", node.id)}
+            @mouseleave=${() => emit("hover", null)}
+          >
+            ${hasChildren ? html`
+              <button
+                type="button"
+                class=${theme.classes({
+				variant: "tree-toggle",
+				expanded: isExpanded
+			})}
+                aria-label=${isExpanded ? t("tree.collapse") : t("tree.expand")}
+                @click=${(e) => {
+				e.stopPropagation();
+				emit("toggle", node.id);
+			}}
+              >${isExpanded ? "−" : "+"}</button>
+            ` : html`<span class=${theme.classes({ variant: "tree-spacer" })} aria-hidden="true"></span>`}
+            ${node.icon ? html`<sg-glyph class=${theme.classes({ variant: "tree-icon" })} name=${node.icon} aria-hidden="true"></sg-glyph>` : nothing}
+            <span class=${theme.classes({ variant: "tree-label" })}>${node.label || node.id}</span>
+          </li>
+          ${hasChildren && isExpanded ? html`
+            <li role="group">
+              <ul role="group" class=${theme.classes({ variant: "tree-children" })}>
+                ${renderNodes(node.children ?? [], depth + 1)}
+              </ul>
+            </li>
+          ` : nothing}
+        `;
+		});
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "tree",
+			focusedId: treeState.focusedId
+		})}
+        role="tree"
+        aria-label=${treeProps.ariaLabel ?? t("tree.label")}
+        aria-multiselectable=${treeProps.multiSelect || void 0}
+      >
+        ${treeProps.nodes.length === 0 ? html`<span class=${theme.classes({ variant: "tree-empty" })}>${t("tree.empty")}</span>` : html`<ul role="group" class=${theme.classes({ variant: "tree-root" })}>${renderNodes(treeProps.nodes, 0)}</ul>`}
+      </div>
+    `;
+	}
+});
+// src/components/chart.ts
+const dataPointSchema = z$1.object({
+	label: z$1.string(),
+	value: z$1.number(),
+	color: z$1.string().optional(),
+	group: z$1.string().optional()
+});
+const chartPropsSchema = z$1.object({
+	type: z$1.enum([
+		"bar",
+		"line",
+		"area",
+		"pie",
+		"donut",
+		"scatter"
+	]).default("bar"),
+	data: z$1.array(dataPointSchema).default([]),
+	series: z$1.array(z$1.object({
+		name: z$1.string(),
+		data: z$1.array(z$1.number()).default([]),
+		color: z$1.string().optional()
+	})).default([]),
+	xAxisLabel: z$1.string().optional(),
+	yAxisLabel: z$1.string().optional(),
+	showLegend: z$1.boolean().default(true),
+	showTooltip: z$1.boolean().default(true),
+	showGrid: z$1.boolean().default(true),
+	stacked: z$1.boolean().default(false),
+	animate: z$1.boolean().default(true),
+	ariaLabel: z$1.string().optional()
+});
+const chartStateSchema = z$1.object({
+	hoveredIndex: z$1.number().int().default(-1),
+	focused: z$1.boolean().default(false),
+	ready: z$1.boolean().default(false)
+});
+const chartEventsSchema = z$1.object({
+	dataPointClick: z$1.object({
+		label: z$1.string(),
+		value: z$1.number(),
+		index: z$1.number()
+	}),
+	dataPointHover: z$1.number().int().nullable(),
+	legendToggle: z$1.string(),
+	ready: z$1.boolean()
+});
+const chartSpec = defineSpec({
+	props: chartPropsSchema,
+	state: chartStateSchema,
+	events: chartEventsSchema,
+	derived: {
+		isEmpty: (props) => !Array.isArray(props.data) || props.data.length === 0,
+		maxValue: (props) => Array.isArray(props.data) ? props.data.reduce((max, p) => Math.max(max, Number(p.value) || 0), 0) : 0,
+		minValue: (props) => Array.isArray(props.data) && props.data.length > 0 ? props.data.reduce((min, p) => Math.min(min, Number(p.value) || 0), 1e400) : 0,
+		labels: (props) => Array.isArray(props.data) ? props.data.map((p) => p.label) : [],
+		values: (props) => Array.isArray(props.data) ? props.data.map((p) => Number(p.value) || 0) : [],
+		total: (props) => Array.isArray(props.data) ? props.data.reduce((sum, p) => sum + (Number(p.value) || 0), 0) : 0
+	}
+});
+const ChartComponent = composeComponent({
+	name: "chart",
+	version: "1.0.0",
+	spec: chartSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		interactive: InteractiveCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		rendering: RenderingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "chart" },
+		layouting: { inline: false },
+		interactive: { keyboard: true },
+		rendering: {
+			backend: "svg",
+			projection: "2d"
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Visualize quantitative data as bars, lines, areas, or pie slices",
+		variants: [
+			"bar",
+			"line",
+			"area",
+			"pie",
+			"donut",
+			"scatter"
+		],
+		patterns: [
+			"Use bar for comparisons across categories",
+			"Use line/area for trends over time",
+			"Use pie/donut for part-to-whole with few categories",
+			"Label axes and include units",
+			"Use stacked only when sub-totals are meaningful"
+		],
+		antiPatterns: [
+			"Do not use 3D charts for flat data",
+			"Do not truncate the y-axis for misleading comparisons",
+			"Do not exceed 7 categories in a pie chart",
+			"Do not use charts without accessible descriptions"
+		],
+		related: [
+			"micro-chart",
+			"sparkline",
+			"graph",
+			"table"
+		],
+		complexity: "complex",
+		performance: {
+			memoize: true,
+			virtualize: true,
+			lazyLoad: true,
+			bundleSize: "large"
+		},
+		accessibility: {
+			roles: ["img", "figure"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const chartProps = props;
+		const values = chartProps.data.map((p) => Number(p.value) || 0);
+		const max = values.reduce((m, v) => Math.max(m, v), 0) || 1;
+		const min = values.length > 0 ? values.reduce((m, v) => Math.min(m, v), values[0] ?? 0) : 0;
+		const range = max - min || 1;
+		const renderBars = () => {
+			const barWidth = 100 / Math.max(1, values.length);
+			return values.map((value, index) => {
+				const height = (value - min) / range * 100;
+				const point = chartProps.data[index] ?? {
+					label: "",
+					value
+				};
+				return html`
+          <rect
+            class=${theme.classes({
+					variant: "chart-bar",
+					point: point.color
+				})}
+            x=${index * barWidth}
+            y=${100 - height}
+            width=${barWidth * .8}
+            height=${height}
+            role="presentation"
+            data-index=${index}
+            @click=${() => emit("dataPointClick", {
+					label: point.label,
+					value,
+					index
+				})}
+            @mouseenter=${() => emit("dataPointHover", index)}
+            @mouseleave=${() => emit("dataPointHover", null)}
+          >
+            <title>${point.label}: ${value}</title>
+          </rect>
+        `;
+			});
+		};
+		const renderLine = () => {
+			if (values.length === 0) return nothing;
+			const stepX = 100 / Math.max(1, values.length - 1 || 1);
+			const points = values.map((value, index) => {
+				return `${index * stepX},${100 - (value - min) / range * 100}`;
+			}).join(" ");
+			return html`<polyline class=${theme.classes({ variant: "chart-line" })} points=${points} fill="none" />`;
+		};
+		const renderPie = () => {
+			const total = values.reduce((sum, v) => sum + v, 0) || 1;
+			let accumulated = 0;
+			const radius = 40;
+			const cx = 50;
+			const cy = 50;
+			const inner = chartProps.type === "donut" ? 20 : 0;
+			return values.map((value, index) => {
+				const startAngle = accumulated / total * Math.PI * 2 - Math.PI / 2;
+				accumulated += value;
+				const endAngle = accumulated / total * Math.PI * 2 - Math.PI / 2;
+				const largeArc = endAngle - startAngle > Math.PI ? 1 : 0;
+				const x1 = cx + radius * Math.cos(startAngle);
+				const y1 = cy + radius * Math.sin(startAngle);
+				const x2 = cx + radius * Math.cos(endAngle);
+				const y2 = cy + radius * Math.sin(endAngle);
+				const x3 = cx + inner * Math.cos(endAngle);
+				const y3 = cy + inner * Math.sin(endAngle);
+				const x4 = cx + inner * Math.cos(startAngle);
+				const y4 = cy + inner * Math.sin(startAngle);
+				const path = inner > 0 ? `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${inner} ${inner} 0 ${largeArc} 0 ${x4} ${y4} Z` : `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+				return html`
+          <path
+            class=${theme.classes({
+					variant: "chart-slice",
+					point: chartProps.data[index]?.color
+				})}
+            d=${path}
+            data-index=${index}
+            role="presentation"
+            @click=${() => emit("dataPointClick", {
+					label: chartProps.data[index]?.label ?? "",
+					value,
+					index
+				})}
+            @mouseenter=${() => emit("dataPointHover", index)}
+            @mouseleave=${() => emit("dataPointHover", null)}
+          >
+            <title>${chartProps.data[index]?.label ?? ""}: ${value}</title>
+          </path>
+        `;
+			});
+		};
+		const isPie = chartProps.type === "pie" || chartProps.type === "donut";
+		return html`
+      <figure
+        class=${theme.classes({
+			variant: "chart",
+			type: chartProps.type
+		})}
+        role="figure"
+        aria-label=${chartProps.ariaLabel ?? t("chart.label", { type: chartProps.type })}
+      >
+        ${chartProps.showLegend ? html`
+          <figcaption class=${theme.classes({ variant: "chart-legend" })}>
+            ${chartProps.data.map((point, index) => html`
+              <span class=${theme.classes({
+			variant: "chart-legend-item",
+			point: point.color
+		})}>
+                <span class=${theme.classes({ variant: "chart-swatch" })} aria-hidden="true"></span>
+                ${point.label}
+              </span>
+            `)}
+          </figcaption>
+        ` : nothing}
+        <svg
+          class=${theme.classes({ variant: "chart-canvas" })}
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label=${chartProps.ariaLabel ?? t("chart.label", { type: chartProps.type })}
+        >
+          ${isPie ? renderPie() : chartProps.type === "bar" ? renderBars() : renderLine()}
+        </svg>
+        ${chartProps.data.length === 0 ? html`<p class=${theme.classes({ variant: "chart-empty" })}>${t("chart.empty")}</p>` : nothing}
+      </figure>
+    `;
+	}
+});
+// src/components/micro-chart.ts
+const microChartPropsSchema = z$1.object({
+	data: z$1.array(z$1.number()).default([]),
+	type: z$1.enum([
+		"line",
+		"area",
+		"bar"
+	]).default("line"),
+	width: z$1.number().int().positive().default(80),
+	height: z$1.number().int().positive().default(24),
+	min: z$1.number().optional(),
+	max: z$1.number().optional(),
+	variant: z$1.enum([
+		"positive",
+		"negative",
+		"neutral",
+		"auto"
+	]).default("auto"),
+	showTrend: z$1.boolean().default(true),
+	showLast: z$1.boolean().default(false),
+	ariaLabel: z$1.string().optional()
+});
+const microChartStateSchema = z$1.object({ hoveredIndex: z$1.number().int().default(-1) });
+const microChartEventsSchema = z$1.object({
+	pointHover: z$1.number().int().nullable(),
+	click: z$1.instanceof(MouseEvent)
+});
+const microChartSpec = defineSpec({
+	props: microChartPropsSchema,
+	state: microChartStateSchema,
+	events: microChartEventsSchema,
+	derived: {
+		isEmpty: (props) => !Array.isArray(props.data) || props.data.length < 2,
+		values: (props) => Array.isArray(props.data) ? props.data.map((v) => Number(v) || 0) : [],
+		minValue: (props) => {
+			const values = Array.isArray(props.data) ? props.data.map((v) => Number(v) || 0) : [];
+			if (values.length === 0) return 0;
+			return values.reduce((m, v) => Math.min(m, v), values[0]);
+		},
+		maxValue: (props) => {
+			const values = Array.isArray(props.data) ? props.data.map((v) => Number(v) || 0) : [];
+			if (values.length === 0) return 0;
+			return values.reduce((m, v) => Math.max(m, v), values[0]);
+		},
+		trend: (props) => {
+			const values = Array.isArray(props.data) ? props.data.map((v) => Number(v) || 0) : [];
+			if (values.length < 2) return 0;
+			return values[values.length - 1] - values[0];
+		},
+		last: (props) => {
+			const values = Array.isArray(props.data) ? props.data.map((v) => Number(v) || 0) : [];
+			return values.length > 0 ? values[values.length - 1] : 0;
+		}
+	}
+});
+const MicroChartComponent = composeComponent({
+	name: "micro-chart",
+	version: "1.0.0",
+	spec: microChartSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "micro-chart" },
+		layouting: { inline: true },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Show a compact sparkline trend inline with metrics or tables",
+		variants: [
+			"line",
+			"area",
+			"bar"
+		],
+		patterns: [
+			"Pair with numeric value and delta for KPIs",
+			"Use area for cumulative metrics",
+			"Use auto variant to color by trend direction",
+			"Keep within 24-48px height for inline placement"
+		],
+		antiPatterns: ["Do not use sparklines for precise readings", "Do not omit context (units, period) for dashboards"],
+		related: [
+			"chart",
+			"stat",
+			"metric",
+			"table"
+		],
+		complexity: "simple",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: ["img"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: false,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const microProps = props;
+		const values = microProps.data.map((v) => Number(v) || 0);
+		const firstValue = values[0] ?? 0;
+		const lastValue = values[values.length - 1] ?? 0;
+		const min = microProps.min ?? (values.length > 0 ? values.reduce((m, v) => Math.min(m, v), firstValue) : 0);
+		const span = (microProps.max ?? (values.length > 0 ? values.reduce((m, v) => Math.max(m, v), firstValue) : 0)) - min || 1;
+		const trend = values.length >= 2 ? lastValue - firstValue : 0;
+		const trendClass = microProps.variant === "auto" ? trend >= 0 ? "positive" : "negative" : microProps.variant;
+		const toY = (value) => microProps.height - (value - min) / span * microProps.height;
+		const stepX = microProps.width / Math.max(1, values.length - 1 || 1);
+		const points = values.map((value, index) => `${(index * stepX).toFixed(2)},${toY(value).toFixed(2)}`).join(" ");
+		const areaPoints = `0,${microProps.height} ${points} ${microProps.width.toFixed(2)},${microProps.height}`;
+		return html`
+      <figure
+        class=${theme.classes({
+			variant: "micro-chart",
+			type: microProps.type,
+			trend: trendClass
+		})}
+        role="img"
+        aria-label=${microProps.ariaLabel ?? t("microChart.label", { trend })}
+        @click=${(e) => emit("click", e)}
+      >
+        <svg
+          class=${theme.classes({ variant: "micro-chart-svg" })}
+          width=${microProps.width}
+          height=${microProps.height}
+          viewBox=${`0 0 ${microProps.width} ${microProps.height}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          ${microProps.type === "area" ? html`<polygon class=${theme.classes({ variant: "micro-chart-area" })} points=${areaPoints} />` : nothing}
+          ${microProps.type === "bar" ? values.map((value, index) => {
+			const barWidth = Math.max(1, microProps.width / values.length - 1);
+			const y = toY(value);
+			return html`<rect class=${theme.classes({ variant: "micro-chart-bar" })} x=${index * (microProps.width / values.length)} y=${y} width=${barWidth} height=${microProps.height - y} />`;
+		}) : html`<polyline class=${theme.classes({ variant: "micro-chart-line" })} points=${points} fill="none" />`}
+          ${values.length > 0 && microProps.type !== "bar" ? html`<circle class=${theme.classes({ variant: "micro-chart-last" })} cx=${(values.length - 1) * stepX} cy=${toY(lastValue)} r="1.5" />` : nothing}
+        </svg>
+        ${microProps.showTrend ? html`
+          <span class=${theme.classes({
+			variant: "micro-chart-trend",
+			trend: trendClass
+		})} aria-hidden="true">
+            ${trend >= 0 ? "▲" : "▼"}
+          </span>
+        ` : nothing}
+        ${microProps.showLast ? html`<span class=${theme.classes({ variant: "micro-chart-last-value" })}>${values[values.length - 1] ?? 0}</span>` : nothing}
+      </figure>
+    `;
+	}
+});
+// src/components/diff.ts
+const diffLineSchema = z$1.object({
+	type: z$1.enum([
+		"add",
+		"remove",
+		"context"
+	]),
+	content: z$1.string().default(""),
+	oldLineNumber: z$1.number().int().positive().optional(),
+	newLineNumber: z$1.number().int().positive().optional()
+});
+const diffHunkSchema = z$1.object({
+	header: z$1.string().default(""),
+	lines: z$1.array(diffLineSchema).default([])
+});
+const diffPropsSchema = z$1.object({
+	hunks: z$1.array(diffHunkSchema).default([]),
+	filename: z$1.string().optional(),
+	language: z$1.string().default("text"),
+	view: z$1.enum(["unified", "split"]).default("unified"),
+	showLineNumbers: z$1.boolean().default(true),
+	wrap: z$1.boolean().default(false),
+	collapsed: z$1.boolean().default(false),
+	ariaLabel: z$1.string().optional()
+});
+const diffStateSchema = z$1.object({
+	expanded: z$1.boolean().default(true),
+	focused: z$1.boolean().default(false)
+});
+const diffEventsSchema = z$1.object({
+	toggle: z$1.boolean(),
+	lineClick: diffLineSchema,
+	collapseChange: z$1.boolean()
+});
+const diffSpec = defineSpec({
+	props: diffPropsSchema,
+	state: diffStateSchema,
+	events: diffEventsSchema,
+	derived: {
+		isEmpty: (props) => !Array.isArray(props.hunks) || props.hunks.length === 0,
+		additions: (props) => Array.isArray(props.hunks) ? props.hunks.reduce((sum, hunk) => sum + (hunk.lines?.filter((l) => l.type === "add").length ?? 0), 0) : 0,
+		deletions: (props) => Array.isArray(props.hunks) ? props.hunks.reduce((sum, hunk) => sum + (hunk.lines?.filter((l) => l.type === "remove").length ?? 0), 0) : 0,
+		isSplit: (props) => props.view === "split",
+		hasFilename: (props) => typeof props.filename === "string" && props.filename.length > 0
+	}
+});
+const DiffComponent = composeComponent({
+	name: "diff",
+	version: "1.0.0",
+	spec: diffSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "diff" },
+		layouting: { inline: false },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Display code changes with added and removed lines for review",
+		variants: [
+			"unified",
+			"split",
+			"inline"
+		],
+		patterns: [
+			"Use unified view for compact reviews",
+			"Use split view for larger changes",
+			"Show line numbers on both old and new sides",
+			"Collapse unchanged context for long files"
+		],
+		antiPatterns: [
+			"Do not render diffs without line references",
+			"Do not hide removed lines in review UI",
+			"Do not auto-apply a diff without confirmation"
+		],
+		related: [
+			"code",
+			"code-view",
+			"diff-view"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: true,
+			lazyLoad: true,
+			bundleSize: "medium"
+		},
+		accessibility: {
+			roles: ["table", "region"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const diffProps = props;
+		const diffState = state;
+		const additions = diffProps.hunks.reduce((sum, hunk) => sum + hunk.lines.filter((l) => l.type === "add").length, 0);
+		const deletions = diffProps.hunks.reduce((sum, hunk) => sum + hunk.lines.filter((l) => l.type === "remove").length, 0);
+		return html`
+      <section
+        class=${theme.classes({
+			variant: "diff",
+			view: diffProps.view,
+			collapsed: !diffState.expanded
+		})}
+        role="region"
+        aria-label=${diffProps.ariaLabel ?? (diffProps.filename ? t("diff.label", { filename: diffProps.filename }) : t("diff.changes"))}
+        @focus=${() => emit("focus", true)}
+        @blur=${() => emit("focus", false)}
+      >
+        ${diffProps.filename || diffProps.collapsed ? html`
+          <header class=${theme.classes({ variant: "diff-header" })}>
+            ${diffProps.filename ? html`<span class=${theme.classes({ variant: "diff-filename" })}>${diffProps.filename}</span>` : nothing}
+            <span class=${theme.classes({ variant: "diff-stat-add" })} aria-label=${t("diff.additions", { count: additions })}>+${additions}</span>
+            <span class=${theme.classes({ variant: "diff-stat-remove" })} aria-label=${t("diff.deletions", { count: deletions })}>−${deletions}</span>
+            ${diffProps.collapsed ? html`
+              <button
+                class=${theme.classes({ variant: "diff-toggle" })}
+                type="button"
+                aria-expanded=${diffState.expanded}
+                @click=${() => {
+			emit("toggle", !diffState.expanded);
+			emit("collapseChange", !diffState.expanded);
+		}}
+              >${diffState.expanded ? t("diff.collapse") : t("diff.expand")}</button>
+            ` : nothing}
+          </header>
+        ` : nothing}
+
+        ${diffState.expanded ? html`
+          <div class=${theme.classes({ variant: "diff-body" })}>
+            ${diffProps.hunks.length === 0 ? html`<p class=${theme.classes({ variant: "diff-empty" })}>${t("diff.empty")}</p>` : diffProps.hunks.map((hunk, hunkIndex) => html`
+                <div class=${theme.classes({ variant: "diff-hunk" })} role="rowgroup">
+                  <div class=${theme.classes({ variant: "diff-hunk-header" })}>${hunk.header}</div>
+                  <table class=${theme.classes({ variant: "diff-table" })} role="presentation">
+                    <tbody>
+                      ${hunk.lines.map((line, lineIndex) => html`
+                        <tr
+                          class=${theme.classes({
+			variant: "diff-line",
+			add: line.type === "add",
+			remove: line.type === "remove",
+			wrap: diffProps.wrap
+		})}
+                          role="row"
+                          data-hunk=${hunkIndex}
+                          data-line=${lineIndex}
+                          @click=${() => emit("lineClick", line)}
+                        >
+                          <td class=${theme.classes({ variant: "diff-marker" })} aria-hidden="true">${line.type === "add" ? "+" : line.type === "remove" ? "−" : " "}</td>
+                          ${diffProps.showLineNumbers ? html`
+                            <td class=${theme.classes({ variant: "diff-line-number" })} aria-hidden="true">${line.oldLineNumber ?? ""}</td>
+                            <td class=${theme.classes({ variant: "diff-line-number" })} aria-hidden="true">${line.newLineNumber ?? ""}</td>
+                          ` : nothing}
+                          <td class=${theme.classes({ variant: "diff-line-content" })}><code>${line.content || " "}</code></td>
+                        </tr>
+                      `)}
+                    </tbody>
+                  </table>
+                </div>
+              `)}
+          </div>
+        ` : nothing}
+      </section>
+    `;
+	}
+});
+// src/components/canvas.ts
+const canvasPropsSchema = z$1.object({
+	projection: z$1.enum([
+		"2d",
+		"3d",
+		"fractal"
+	]).default("2d"),
+	backend: z$1.enum([
+		"spacegraphjs",
+		"three",
+		"canvas",
+		"webgl"
+	]).default("canvas"),
+	width: z$1.string().default("100%"),
+	height: z$1.string().default("320px"),
+	fallback: z$1.string().default(""),
+	fit: z$1.enum([
+		"contain",
+		"cover",
+		"fill",
+		"none",
+		"scale-down"
+	]).default("contain"),
+	pixelRatio: z$1.number().min(1).max(4).default(1),
+	antialias: z$1.boolean().default(true),
+	preserveDrawingBuffer: z$1.boolean().default(false),
+	ariaLabel: z$1.string().optional(),
+	ariaDescribedBy: z$1.string().optional()
+});
+const canvasStateSchema = z$1.object({
+	ready: z$1.boolean().default(false),
+	failed: z$1.boolean().default(false),
+	width: z$1.number().default(0),
+	height: z$1.number().default(0),
+	fps: z$1.number().default(0)
+});
+const canvasEventsSchema = z$1.object({
+	ready: z$1.boolean(),
+	resize: z$1.object({
+		width: z$1.number(),
+		height: z$1.number()
+	}),
+	error: z$1.string(),
+	frame: z$1.number()
+});
+const canvasSpec = defineSpec({
+	props: canvasPropsSchema,
+	state: canvasStateSchema,
+	events: canvasEventsSchema,
+	derived: {
+		is3D: (props) => props.projection === "3d",
+		isFractal: (props) => props.projection === "fractal",
+		isWebGL: (props) => props.backend === "three" || props.backend === "webgl",
+		hasFallback: (props) => typeof props.fallback === "string" && props.fallback.length > 0,
+		aspectLabel: (props) => props.projection === "3d" ? "3D" : props.projection === "fractal" ? "Fractal" : "2D"
+	}
+});
+const CanvasComponent = composeComponent({
+	name: "canvas",
+	version: "1.0.0",
+	spec: canvasSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		interactive: InteractiveCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		rendering: RenderingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "canvas" },
+		layouting: { inline: false },
+		interactive: {
+			keyboard: false,
+			drag: false
+		},
+		rendering: {
+			backend: "canvas",
+			projection: "2d",
+			lod: true,
+			physics: false
+		},
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Render interactive 2D or 3D graphics using a pluggable rendering backend",
+		variants: [
+			"2d",
+			"3d",
+			"fractal",
+			"webgl"
+		],
+		patterns: [
+			"Pick the backend that matches the projection",
+			"Always provide a text fallback for accessibility",
+			"Dispose of GPU resources when unmounting",
+			"Use pixelRatio to match high-DPI displays"
+		],
+		antiPatterns: [
+			"Do not render without a canvas or fallback",
+			"Do not share a single canvas context across components",
+			"Do not block the main thread with heavy 3D work"
+		],
+		related: [
+			"graph",
+			"canvas2d",
+			"canvas3d",
+			"chart"
+		],
+		complexity: "complex",
+		performance: {
+			memoize: false,
+			virtualize: false,
+			lazyLoad: true,
+			bundleSize: "large"
+		},
+		accessibility: {
+			roles: ["img", "application"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const canvasProps = props;
+		const canvasState = state;
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "canvas",
+			projection: canvasProps.projection,
+			backend: canvasProps.backend
+		})}
+        style=${`width: ${canvasProps.width}; height: ${canvasProps.height};`}
+        role=${canvasProps.projection === "3d" ? "application" : "img"}
+        aria-label=${canvasProps.ariaLabel ?? t("canvas.label", { projection: canvasProps.projection })}
+        aria-describedby=${canvasProps.ariaDescribedBy ?? ""}
+        data-ready=${canvasState.ready || void 0}
+        data-failed=${canvasState.failed || void 0}
+      >
+        <canvas
+          class=${theme.classes({
+			variant: "canvas-surface",
+			fit: canvasProps.fit
+		})}
+          data-projection=${canvasProps.projection}
+          data-backend=${canvasProps.backend}
+          data-pixel-ratio=${canvasProps.pixelRatio}
+          data-antialias=${canvasProps.antialias}
+          data-preserve-drawing-buffer=${canvasProps.preserveDrawingBuffer}
+          aria-hidden="true"
+        ></canvas>
+        ${canvasState.failed && canvasProps.fallback ? html`<div class=${theme.classes({ variant: "canvas-fallback" })} role="status">${canvasProps.fallback}</div>` : nothing}
+        ${canvasState.ready && canvasState.width > 0 ? html`<span class=${theme.classes({ variant: "canvas-caption" })} aria-hidden="true">${canvasState.width}×${canvasState.height} ${canvasProps.projection}</span>` : nothing}
+      </div>
+    `;
+	}
+});
+// src/components/focus.ts
+const focusPropsSchema = z$1.object({
+	scope: z$1.enum([
+		"self",
+		"workspace",
+		"global",
+		"custom"
+	]).default("self"),
+	trap: z$1.boolean().default(false),
+	restore: z$1.boolean().default(true),
+	autoFocus: z$1.boolean().default(false),
+	initialSelector: z$1.string().optional(),
+	includeFocusables: z$1.array(z$1.string()).default([]),
+	excludeFocusables: z$1.array(z$1.string()).default([]),
+	ariaLabel: z$1.string().optional()
+});
+const focusStateSchema = z$1.object({
+	active: z$1.boolean().default(false),
+	trapped: z$1.boolean().default(false),
+	focusedElement: z$1.string().optional(),
+	focusableCount: z$1.number().int().default(0)
+});
+const focusEventsSchema = z$1.object({
+	focusEnter: z$1.object({ scope: z$1.string() }),
+	focusExit: z$1.object({ scope: z$1.string() }),
+	trap: z$1.boolean(),
+	invalidTab: z$1.instanceof(KeyboardEvent)
+});
+const focusSpec = defineSpec({
+	props: focusPropsSchema,
+	state: focusStateSchema,
+	events: focusEventsSchema,
+	derived: {
+		isTrapped: (props) => !!props.trap,
+		isScoped: (props) => props.scope !== "global",
+		shouldRestore: (props) => !!props.restore,
+		isCustom: (props) => props.scope === "custom",
+		selector: (props) => props.initialSelector ?? "[autofocus], button, [href], input, select, textarea, [tabindex]:not([tabindex=\"-1\"])",
+		getFocusableSelectors: (props) => {
+			return props.initialSelector ?? "button, [href], input, select, textarea, [tabindex]:not([tabindex=\"-1\"])";
+		}
+	}
+});
+const FocusComponent = composeComponent({
+	name: "focus",
+	version: "1.0.0",
+	spec: focusSpec,
+	capabilities: {
+		theming: ThemingCapability,
+		layouting: LayoutingCapability,
+		interactive: InteractiveCapability,
+		internationalizing: InternationalizingCapability,
+		accessibilizing: AccessibilizingCapability,
+		"data-driven": DataDrivenCapability,
+		schema: SchemaCapability,
+		"ai-enabling": AIEnablingCapability
+	},
+	defaults: {
+		theming: { variant: "focus" },
+		layouting: { inline: false },
+		interactive: { keyboard: true },
+		"ai-enabling": {
+			copilot: false,
+			hints: true,
+			explain: true
+		}
+	},
+	ai: {
+		purpose: "Manage keyboard focus scope, trapping, and restoration",
+		variants: [
+			"self",
+			"workspace",
+			"global",
+			"custom"
+		],
+		patterns: [
+			"Trap focus in modals and dialogs",
+			"Restore focus to the trigger on close",
+			"Scope focus to a workspace for app-shell navigation",
+			"Provide a visible focus indicator for accessibility"
+		],
+		antiPatterns: [
+			"Do not trap focus without a keyboard escape",
+			"Do not steal focus on page load without justification",
+			"Do not use focus scope for unrelated components"
+		],
+		related: [
+			"action",
+			"field",
+			"popover",
+			"surface"
+		],
+		complexity: "medium",
+		performance: {
+			memoize: true,
+			virtualize: false,
+			lazyLoad: false,
+			bundleSize: "small"
+		},
+		accessibility: {
+			roles: ["group"],
+			ariaAttributes: ["label", "describedby"],
+			keyboardSupport: true,
+			screenReaderSupport: true
+		}
+	},
+	render: ({ props, state, emit, theme, t, ai }) => {
+		const focusProps = props;
+		const focusState = state;
+		const isTrapped = focusState.trapped;
+		return html`
+      <div
+        class=${theme.classes({
+			variant: "focus",
+			scope: focusProps.scope,
+			trapped: isTrapped
+		})}
+        role="group"
+        aria-label=${focusProps.ariaLabel ?? t("focus.scope", { scope: focusProps.scope })}
+        data-scope=${focusProps.scope}
+        data-trap=${isTrapped || void 0}
+        data-active=${focusState.active || void 0}
+        tabindex="-1"
+        @focusin=${(e) => {
+			if (!focusState.active) emit("focusEnter", { scope: focusProps.scope });
+		}}
+        @focusout=${(e) => {
+			if (focusProps.restore && !e.relatedTarget) emit("focusExit", { scope: focusProps.scope });
+		}}
+        @keydown=${(e) => {
+			if (e.key !== "Tab") return;
+			if (!(focusProps.trap || focusState.trapped)) return;
+			const focusables = e.currentTarget.querySelectorAll(focusProps.initialSelector ?? "button, [href], input, select, textarea, [tabindex]:not([tabindex=\"-1\"])");
+			if (focusables.length === 0) return;
+			const first = focusables[0];
+			const last = focusables[focusables.length - 1];
+			if (!first || !last) return;
+			if (e.shiftKey && (document.activeElement === first || document.activeElement === e.currentTarget)) {
+				e.preventDefault();
+				last.focus();
+				emit("invalidTab", e);
+			} else if (!e.shiftKey && document.activeElement === last) {
+				e.preventDefault();
+				first.focus();
+				emit("invalidTab", e);
+			}
+		}}
+      >
+        <slot></slot>
+      </div>
+    `;
+	}
+});
 // src/presets/agent-dashboard.ts
 const agentDashboardPreset = {
 	name: "AgentDashboard",
@@ -6410,4 +7719,4 @@ function createComponentSpecFromPrompt(prompt) {
 		}
 	};
 }
-export { AIEnablingCapability, AccessibilizingCapability, ActionBarComponent, ActionComponent, AlertComponent, AnalyzingCapability, AnimatingCapability, ChipComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, ErroringCapability, ExportingCapability, FieldComponent, GlyphComponent, GraphComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LensComponent, LoaderComponent, PerformingCapability, PersistingCapability, PlaceholderComponent, PluginManager, PopoverComponent, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, SeparatorComponent, SurfaceComponent, TextComponent, ThemingCapability, TokenComponent, actionBarEventsSchema, actionBarPropsSchema, actionBarSpec, actionBarStateSchema, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, alertEventsSchema, alertPropsSchema, alertSpec, alertStateSchema, auditViewerPreset, batch, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, defineSpec, derived, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, glyphEventsSchema, glyphPropsSchema, glyphSpec, glyphStateSchema, graphEventsSchema, graphPropsSchema, graphSpec, graphStateSchema, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, lensEventsSchema, lensPropsSchema, lensSpec, lensStateSchema, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, nothing, placeholderEventsSchema, placeholderPropsSchema, placeholderSpec, placeholderStateSchema, popoverEventsSchema, popoverPropsSchema, popoverSpec, popoverStateSchema, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, separatorEventsSchema, separatorPropsSchema, separatorSpec, separatorStateSchema, state, surfaceEventsSchema, surfacePropsSchema, surfaceSpec, surfaceStateSchema, textEventsSchema, textPropsSchema, textSpec, textStateSchema, tokenEventsSchema, tokenPropsSchema, tokenSpec, tokenStateSchema, trainingMonitorPreset, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z };
+export { AIEnablingCapability, AccessibilizingCapability, ActionBarComponent, ActionComponent, AlertComponent, AnalyzingCapability, AnimatingCapability, CanvasComponent, ChartComponent, ChipComponent, CodeComponent, CollaboratingCapability, ComponentRegistry, DataDrivenCapability, DiffComponent, ErroringCapability, ExportingCapability, FieldComponent, FocusComponent, GlyphComponent, GraphComponent, InteractiveCapability, InternationalizingCapability, LayoutingCapability, LensComponent, LoaderComponent, MicroChartComponent, PerformingCapability, PersistingCapability, PlaceholderComponent, PluginManager, PopoverComponent, PresetRenderer, PrintingCapability, RenderingCapability, SchemaCapability, SecuringCapability, SeparatorComponent, SurfaceComponent, TextComponent, ThemingCapability, TokenComponent, TreeComponent, actionBarEventsSchema, actionBarPropsSchema, actionBarSpec, actionBarStateSchema, actionEventsSchema, actionPropsSchema, actionSpec, actionStateSchema, addAction, agentDashboardPreset, alertEventsSchema, alertPropsSchema, alertSpec, alertStateSchema, auditViewerPreset, batch, canvasEventsSchema, canvasPropsSchema, canvasSpec, canvasStateSchema, chartEventsSchema, chartPropsSchema, chartSpec, chartStateSchema, chipEventsSchema, chipPropsSchema, chipSpec, chipStateSchema, clearContext, codeEventsSchema, codePropsSchema, codeSpec, codeStateSchema, commonAriaRoles, commonMessages, composeComponent, consume, createA11yConfig, createAISystem, createAnimatingConfig, createArraySchema, createBackend, createCapability, createComponent, createComponentSchema, createComponentSpecFromPrompt, createContextScope, createDataDrivenConfig, createDefaultSchema, createDerivedFns, createEnumSchema, createEventsSchema, createI18nConfig, createInteractiveConfig, createNullableSchema, createPlugin, createPreset, createPresetSchema, createPropsSchema, createRecordSchema, createRefineSchema, createRendererFromFactory, createSignal, createStateSchema, createStore, createThemingConfig, createTransformSchema, createUnionSchema, defineSpec, derived, diffEventsSchema, diffHunkSchema, diffLineSchema, diffPropsSchema, diffSpec, diffStateSchema, extendSchema, fieldEventsSchema, fieldPropsSchema, fieldSpec, fieldStateSchema, focusEventsSchema, focusPropsSchema, focusSpec, focusStateSchema, generateAll, generateBarrelFiles, generateCodemod, generateCodemods, generateComponent, generateComponentStory, generateDocs as generateContractDocs, generatePackageExports, generateReadme, generateDocs$1 as generateSchematicDocs, generateSchematics, generateStory, generateStoryIndex, generateStorybookConfig, generateTest, getBackend, getCapabilityApi, getCapabilityConfig, getContextKeys, getRegisteredComponents, glyphEventsSchema, glyphPropsSchema, glyphSpec, glyphStateSchema, graphEventsSchema, graphPropsSchema, graphSpec, graphStateSchema, hasCapability, hasContext, html, humanEditorPreset, inject, interactiveCapabilityDependencies, lensEventsSchema, lensPropsSchema, lensSpec, lensStateSchema, loaderEventsSchema, loaderPropsSchema, loaderSpec, loaderStateSchema, mergeCapabilities, mergePresets, mergeSchemas, microChartEventsSchema, microChartPropsSchema, microChartSpec, microChartStateSchema, nothing, placeholderEventsSchema, placeholderPropsSchema, placeholderSpec, placeholderStateSchema, popoverEventsSchema, popoverPropsSchema, popoverSpec, popoverStateSchema, presetAnimations, provide, registerBackend, registerComponentForAI, registerRendererFactory, registry, removeContext, rendererFactories, separatorEventsSchema, separatorPropsSchema, separatorSpec, separatorStateSchema, state, surfaceEventsSchema, surfacePropsSchema, surfaceSpec, surfaceStateSchema, textEventsSchema, textPropsSchema, textSpec, textStateSchema, tokenEventsSchema, tokenPropsSchema, tokenSpec, tokenStateSchema, trainingMonitorPreset, treeEventsSchema, treeNodeSchema, treePropsSchema, treeSpec, treeStateSchema, untracked, validateEvents, validatePreset, validateProps, validateState, withContextScope, writeBarrelFiles, writeCodemods, writeDocs, writePackageExports, writeSchematics, z };

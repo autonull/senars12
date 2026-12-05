@@ -2121,6 +2121,329 @@ export type TokenProps = z$1.infer<typeof tokenPropsSchema>;
 export type TokenState = z$1.infer<typeof tokenStateSchema>;
 export type TokenEvents = z$1.infer<typeof tokenEventsSchema>;
 export declare const TokenComponent: Component$1<Spec>;
+export declare const codePropsSchema: z$1.ZodObject<{
+  code: z$1.ZodDefault<z$1.ZodString>;
+  language: z$1.ZodDefault<z$1.ZodString>;
+  filename: z$1.ZodOptional<z$1.ZodString>;
+  lineNumbers: z$1.ZodDefault<z$1.ZodBoolean>;
+  startLine: z$1.ZodDefault<z$1.ZodNumber>;
+  highlight: z$1.ZodDefault<z$1.ZodArray<z$1.ZodNumber>>;
+  highlightRange: z$1.ZodOptional<z$1.ZodObject<{
+    from: z$1.ZodNumber;
+    to: z$1.ZodNumber;
+  }, z$1.core.$strip>>;
+  copyable: z$1.ZodDefault<z$1.ZodBoolean>;
+  wrap: z$1.ZodDefault<z$1.ZodBoolean>;
+  tabSize: z$1.ZodDefault<z$1.ZodNumber>;
+  maxHeight: z$1.ZodOptional<z$1.ZodString>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const codeStateSchema: z$1.ZodObject<{
+  copied: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  hovered: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const codeEventsSchema: z$1.ZodObject<{
+  copy: z$1.ZodString;
+  focus: z$1.ZodBoolean;
+  hover: z$1.ZodBoolean;
+  lineClick: z$1.ZodNumber;
+}, z$1.core.$strip>;
+export declare const codeSpec: Spec;
+export type CodeProps = z$1.infer<typeof codePropsSchema>;
+export type CodeState = z$1.infer<typeof codeStateSchema>;
+export type CodeEvents = z$1.infer<typeof codeEventsSchema>;
+export declare const CodeComponent: Component$1<Spec>;
+export interface TreeNodeData {
+  id: string;
+  label?: string;
+  icon?: string;
+  children?: TreeNodeData[];
+  disabled?: boolean;
+  expanded?: boolean;
+  selected?: boolean;
+  data?: Record<string, unknown>;
+}
+export declare const treeNodeSchema: z$1.ZodType<TreeNodeData>;
+export declare const treePropsSchema: z$1.ZodObject<{
+  nodes: z$1.ZodDefault<z$1.ZodArray<z$1.ZodType<TreeNodeData, unknown, z$1.core.$ZodTypeInternals<TreeNodeData, unknown>>>>;
+  selectedIds: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  expandedIds: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  multiSelect: z$1.ZodDefault<z$1.ZodBoolean>;
+  showGuides: z$1.ZodDefault<z$1.ZodBoolean>;
+  indentSize: z$1.ZodDefault<z$1.ZodNumber>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const treeStateSchema: z$1.ZodObject<{
+  focusedId: z$1.ZodOptional<z$1.ZodString>;
+  hoveredId: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const treeEventsSchema: z$1.ZodObject<{
+  select: z$1.ZodObject<{
+    id: z$1.ZodString;
+    selected: z$1.ZodBoolean;
+  }, z$1.core.$strip>;
+  expand: z$1.ZodObject<{
+    id: z$1.ZodString;
+    expanded: z$1.ZodBoolean;
+  }, z$1.core.$strip>;
+  toggle: z$1.ZodString;
+  focus: z$1.ZodString;
+  hover: z$1.ZodNullable<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const treeSpec: Spec;
+export type TreeNode = z$1.infer<typeof treeNodeSchema>;
+export type TreeProps = z$1.infer<typeof treePropsSchema>;
+export type TreeState = z$1.infer<typeof treeStateSchema>;
+export type TreeEvents = z$1.infer<typeof treeEventsSchema>;
+export declare const TreeComponent: Component$1<Spec>;
+declare const dataPointSchema: z$1.ZodObject<{
+  label: z$1.ZodString;
+  value: z$1.ZodNumber;
+  color: z$1.ZodOptional<z$1.ZodString>;
+  group: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const chartPropsSchema: z$1.ZodObject<{
+  type: z$1.ZodDefault<z$1.ZodEnum<{
+    area: "area";
+    bar: "bar";
+    donut: "donut";
+    line: "line";
+    pie: "pie";
+    scatter: "scatter";
+  }>>;
+  data: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    label: z$1.ZodString;
+    value: z$1.ZodNumber;
+    color: z$1.ZodOptional<z$1.ZodString>;
+    group: z$1.ZodOptional<z$1.ZodString>;
+  }, z$1.core.$strip>>>;
+  series: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    name: z$1.ZodString;
+    data: z$1.ZodDefault<z$1.ZodArray<z$1.ZodNumber>>;
+    color: z$1.ZodOptional<z$1.ZodString>;
+  }, z$1.core.$strip>>>;
+  xAxisLabel: z$1.ZodOptional<z$1.ZodString>;
+  yAxisLabel: z$1.ZodOptional<z$1.ZodString>;
+  showLegend: z$1.ZodDefault<z$1.ZodBoolean>;
+  showTooltip: z$1.ZodDefault<z$1.ZodBoolean>;
+  showGrid: z$1.ZodDefault<z$1.ZodBoolean>;
+  stacked: z$1.ZodDefault<z$1.ZodBoolean>;
+  animate: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const chartStateSchema: z$1.ZodObject<{
+  hoveredIndex: z$1.ZodDefault<z$1.ZodNumber>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+  ready: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const chartEventsSchema: z$1.ZodObject<{
+  dataPointClick: z$1.ZodObject<{
+    label: z$1.ZodString;
+    value: z$1.ZodNumber;
+    index: z$1.ZodNumber;
+  }, z$1.core.$strip>;
+  dataPointHover: z$1.ZodNullable<z$1.ZodNumber>;
+  legendToggle: z$1.ZodString;
+  ready: z$1.ZodBoolean;
+}, z$1.core.$strip>;
+export declare const chartSpec: Spec;
+export type ChartDataPoint = z$1.infer<typeof dataPointSchema>;
+export type ChartProps = z$1.infer<typeof chartPropsSchema>;
+export type ChartState = z$1.infer<typeof chartStateSchema>;
+export type ChartEvents = z$1.infer<typeof chartEventsSchema>;
+export declare const ChartComponent: Component$1<Spec>;
+export declare const microChartPropsSchema: z$1.ZodObject<{
+  data: z$1.ZodDefault<z$1.ZodArray<z$1.ZodNumber>>;
+  type: z$1.ZodDefault<z$1.ZodEnum<{
+    area: "area";
+    bar: "bar";
+    line: "line";
+  }>>;
+  width: z$1.ZodDefault<z$1.ZodNumber>;
+  height: z$1.ZodDefault<z$1.ZodNumber>;
+  min: z$1.ZodOptional<z$1.ZodNumber>;
+  max: z$1.ZodOptional<z$1.ZodNumber>;
+  variant: z$1.ZodDefault<z$1.ZodEnum<{
+    auto: "auto";
+    negative: "negative";
+    neutral: "neutral";
+    positive: "positive";
+  }>>;
+  showTrend: z$1.ZodDefault<z$1.ZodBoolean>;
+  showLast: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const microChartStateSchema: z$1.ZodObject<{
+  hoveredIndex: z$1.ZodDefault<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const microChartEventsSchema: z$1.ZodObject<{
+  pointHover: z$1.ZodNullable<z$1.ZodNumber>;
+  click: z$1.ZodInstanceOf<MouseEvent>;
+}, z$1.core.$strip>;
+export declare const microChartSpec: Spec;
+export type MicroChartProps = z$1.infer<typeof microChartPropsSchema>;
+export type MicroChartState = z$1.infer<typeof microChartStateSchema>;
+export type MicroChartEvents = z$1.infer<typeof microChartEventsSchema>;
+export declare const MicroChartComponent: Component$1<Spec>;
+export declare const diffLineSchema: z$1.ZodObject<{
+  type: z$1.ZodEnum<{
+    add: "add";
+    context: "context";
+    remove: "remove";
+  }>;
+  content: z$1.ZodDefault<z$1.ZodString>;
+  oldLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+  newLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const diffHunkSchema: z$1.ZodObject<{
+  header: z$1.ZodDefault<z$1.ZodString>;
+  lines: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    type: z$1.ZodEnum<{
+      add: "add";
+      context: "context";
+      remove: "remove";
+    }>;
+    content: z$1.ZodDefault<z$1.ZodString>;
+    oldLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+    newLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+  }, z$1.core.$strip>>>;
+}, z$1.core.$strip>;
+export declare const diffPropsSchema: z$1.ZodObject<{
+  hunks: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+    header: z$1.ZodDefault<z$1.ZodString>;
+    lines: z$1.ZodDefault<z$1.ZodArray<z$1.ZodObject<{
+      type: z$1.ZodEnum<{
+        add: "add";
+        context: "context";
+        remove: "remove";
+      }>;
+      content: z$1.ZodDefault<z$1.ZodString>;
+      oldLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+      newLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+    }, z$1.core.$strip>>>;
+  }, z$1.core.$strip>>>;
+  filename: z$1.ZodOptional<z$1.ZodString>;
+  language: z$1.ZodDefault<z$1.ZodString>;
+  view: z$1.ZodDefault<z$1.ZodEnum<{
+    split: "split";
+    unified: "unified";
+  }>>;
+  showLineNumbers: z$1.ZodDefault<z$1.ZodBoolean>;
+  wrap: z$1.ZodDefault<z$1.ZodBoolean>;
+  collapsed: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const diffStateSchema: z$1.ZodObject<{
+  expanded: z$1.ZodDefault<z$1.ZodBoolean>;
+  focused: z$1.ZodDefault<z$1.ZodBoolean>;
+}, z$1.core.$strip>;
+export declare const diffEventsSchema: z$1.ZodObject<{
+  toggle: z$1.ZodBoolean;
+  lineClick: z$1.ZodObject<{
+    type: z$1.ZodEnum<{
+      add: "add";
+      context: "context";
+      remove: "remove";
+    }>;
+    content: z$1.ZodDefault<z$1.ZodString>;
+    oldLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+    newLineNumber: z$1.ZodOptional<z$1.ZodNumber>;
+  }, z$1.core.$strip>;
+  collapseChange: z$1.ZodBoolean;
+}, z$1.core.$strip>;
+export declare const diffSpec: Spec;
+export type DiffLine = z$1.infer<typeof diffLineSchema>;
+export type DiffHunk = z$1.infer<typeof diffHunkSchema>;
+export type DiffProps = z$1.infer<typeof diffPropsSchema>;
+export type DiffState = z$1.infer<typeof diffStateSchema>;
+export type DiffEvents = z$1.infer<typeof diffEventsSchema>;
+export declare const DiffComponent: Component$1<Spec>;
+export declare const canvasPropsSchema: z$1.ZodObject<{
+  projection: z$1.ZodDefault<z$1.ZodEnum<{
+    "2d": "2d";
+    "3d": "3d";
+    fractal: "fractal";
+  }>>;
+  backend: z$1.ZodDefault<z$1.ZodEnum<{
+    canvas: "canvas";
+    spacegraphjs: "spacegraphjs";
+    three: "three";
+    webgl: "webgl";
+  }>>;
+  width: z$1.ZodDefault<z$1.ZodString>;
+  height: z$1.ZodDefault<z$1.ZodString>;
+  fallback: z$1.ZodDefault<z$1.ZodString>;
+  fit: z$1.ZodDefault<z$1.ZodEnum<{
+    contain: "contain";
+    cover: "cover";
+    fill: "fill";
+    none: "none";
+    "scale-down": "scale-down";
+  }>>;
+  pixelRatio: z$1.ZodDefault<z$1.ZodNumber>;
+  antialias: z$1.ZodDefault<z$1.ZodBoolean>;
+  preserveDrawingBuffer: z$1.ZodDefault<z$1.ZodBoolean>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+  ariaDescribedBy: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const canvasStateSchema: z$1.ZodObject<{
+  ready: z$1.ZodDefault<z$1.ZodBoolean>;
+  failed: z$1.ZodDefault<z$1.ZodBoolean>;
+  width: z$1.ZodDefault<z$1.ZodNumber>;
+  height: z$1.ZodDefault<z$1.ZodNumber>;
+  fps: z$1.ZodDefault<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const canvasEventsSchema: z$1.ZodObject<{
+  ready: z$1.ZodBoolean;
+  resize: z$1.ZodObject<{
+    width: z$1.ZodNumber;
+    height: z$1.ZodNumber;
+  }, z$1.core.$strip>;
+  error: z$1.ZodString;
+  frame: z$1.ZodNumber;
+}, z$1.core.$strip>;
+export declare const canvasSpec: Spec;
+export type CanvasProps = z$1.infer<typeof canvasPropsSchema>;
+export type CanvasState = z$1.infer<typeof canvasStateSchema>;
+export type CanvasEvents = z$1.infer<typeof canvasEventsSchema>;
+export declare const CanvasComponent: Component$1<Spec>;
+export declare const focusPropsSchema: z$1.ZodObject<{
+  scope: z$1.ZodDefault<z$1.ZodEnum<{
+    custom: "custom";
+    global: "global";
+    self: "self";
+    workspace: "workspace";
+  }>>;
+  trap: z$1.ZodDefault<z$1.ZodBoolean>;
+  restore: z$1.ZodDefault<z$1.ZodBoolean>;
+  autoFocus: z$1.ZodDefault<z$1.ZodBoolean>;
+  initialSelector: z$1.ZodOptional<z$1.ZodString>;
+  includeFocusables: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  excludeFocusables: z$1.ZodDefault<z$1.ZodArray<z$1.ZodString>>;
+  ariaLabel: z$1.ZodOptional<z$1.ZodString>;
+}, z$1.core.$strip>;
+export declare const focusStateSchema: z$1.ZodObject<{
+  active: z$1.ZodDefault<z$1.ZodBoolean>;
+  trapped: z$1.ZodDefault<z$1.ZodBoolean>;
+  focusedElement: z$1.ZodOptional<z$1.ZodString>;
+  focusableCount: z$1.ZodDefault<z$1.ZodNumber>;
+}, z$1.core.$strip>;
+export declare const focusEventsSchema: z$1.ZodObject<{
+  focusEnter: z$1.ZodObject<{
+    scope: z$1.ZodString;
+  }, z$1.core.$strip>;
+  focusExit: z$1.ZodObject<{
+    scope: z$1.ZodString;
+  }, z$1.core.$strip>;
+  trap: z$1.ZodBoolean;
+  invalidTab: z$1.ZodInstanceOf<KeyboardEvent>;
+}, z$1.core.$strip>;
+export declare const focusSpec: Spec;
+export type FocusProps = z$1.infer<typeof focusPropsSchema>;
+export type FocusState = z$1.infer<typeof focusStateSchema>;
+export type FocusEvents = z$1.infer<typeof focusEventsSchema>;
+export declare const FocusComponent: Component$1<Spec>;
 export declare const agentDashboardPreset: PresetConfig;
 export declare const humanEditorPreset: PresetConfig;
 export declare const auditViewerPreset: PresetConfig;

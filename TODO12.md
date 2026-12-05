@@ -666,12 +666,13 @@ export const ComponentRegistry = {
 - **Tests**: `text.test.ts`, `token.test.ts` (21 passing, happy-dom)
 
 ### ✅ Completed (Week 2)
-- **Components**: text (capability composition with `data-driven` + `schema` + AI hints), token (CSS var/json/scss/tailwind formatting + copyable)
+- **Components**: text, token, code, tree, chart, micro-chart, diff, canvas, focus (capability compositions with `data-driven` + `schema` + AI hints)
 - **Test harness**: simplified `vitest.setup.ts` (removed missing `@testing-library/*` imports)
-- **Build**: `pnpm build` passes (266 KB bundle, 78 KB types)
+- **Build**: `pnpm build` passes (322 KB bundle, 91 KB types)
+- **Tests**: 9 files, 89 passing
 
 ### 🟡 In Progress (Week 2-3)
-- **Components**: code, tree, chart, micro-chart, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
+- **Components**: canvas3d, canvas2d, notebook, surface-overlay, aspects, hud, fractal-workspace
 
 ### ⏳ Remaining (Week 4-5)
 - Preset gallery, live editing
@@ -686,3 +687,5 @@ export const ComponentRegistry = {
 - `placeholder.ts`/`loader.ts`/`surface.ts`/`graph.ts`/`glyph.ts`/`lens.ts` render functions now cast `props`/`state` to their schema types; remaining untyped reads should follow the same pattern
 - `field.ts` references `state.isInvalid`/`state.isDisabled` which do not exist on the state schema — these are legacy fields that need to move to derived values
 - `data-driven` capability had a bogus `emitting` dependency (removed); `data-driven` still depends on `schema` so components using it must include `SchemaCapability`
+- `interactive` capability had a bogus `emitting` dependency (removed); `analyzing` had a bogus `config` dependency (removed)
+- New components (text, token, code, tree, chart, micro-chart, diff, canvas, focus) typecheck cleanly under `--noEmit --verbatimModuleSyntax`; the remaining 60+ errors are in legacy core/capability configs and legacy primitives/view components
