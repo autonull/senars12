@@ -1,42 +1,8 @@
 import type { Flags } from '@senars/util/cli';
-import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES, type ScenarioProfile } from '../programs.js';
+import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '../programs.js';
 import { observeRun, type ObserveRunResult } from '../run/index.js';
-import { Paths } from '../bundle.js';
 import { fail, applySurfaceOptions, publishRun } from './helpers.js';
 import { runLiveWithTour } from '../tour-controller.js';
-
-export async function cmdRun(flags: Flags, { deps }: { deps: any }): Promise<number> {
-  const programId = flags.str('--program', '') || flags.str('-p', '');
-  if (!programId) return fail('Error: --program required');
-
-  // Support --program all to run all programs
-  if (programId === 'all') {
-    return runAllPrograms(flags, deps);
-  }
-
-  const program = await getObserveProgram(programId as ScenarioProfile, `cli-${Date.now()}`);
-  applySurfaceOptions(program, flags);
-
-  console.log(`Running observe program: ${program.name} (${program.observe.lane})`);
-  if (program.observe.surfaces.includes('ui')) console.log(`  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`);
-
-  const seedFlag = flags.str('--seed', '');
-  const seed = seedFlag ? Number(seedFlag) : undefined;
-
-  const result = await observeRun({
-    program,
-    deps,
-    runReview: true,
-    seed: Number.isFinite(seed) ? seed : undefined,
-  });
-
-  console.log(`\nRun completed: ${result.runId}`);
-  console.log(`Verdict: ${result.verdict.overall.toUpperCase()}`);
-  console.log(`Findings: ${result.verdict.findings.length}`);
-
-  if (flags.has('--publish')) await publishRun(result);
-  return result.verdict.overall === 'pass' ? 0 : 1;
-}
 
 async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
   console.log('Running all observe programs...');
@@ -60,7 +26,7 @@ async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
   return exitCode;
 }
 
-async function runWithWatch(programId: string, flags: Flags, deps: any): Promise<number> {
+async function runWithWatch(programId: string, flags: Flags, deps: any): Promise<never> {
   const { watch } = await import('node:fs');
   const { resolve } = await import('node:path');
 
@@ -171,13 +137,21 @@ export const runCommand = {
       return runAllPrograms(flags, deps);
     }
 
+    const seedFlag = flags.str('--seed', '');
+    const seed = seedFlag ? Number(seedFlag) : undefined;
+
     const program = await getObserveProgram(programId as ScenarioProfile, `cli-${Date.now()}`);
     applySurfaceOptions(program, flags);
 
     console.log(`Running observe program: ${program.name} (${program.observe.lane})`);
     if (program.observe.surfaces.includes('ui')) console.log(`  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`);
 
-    const result = await observeRun({ program, deps, runReview: true });
+    const result = await observeRun({
+      program,
+      deps,
+      runReview: true,
+      seed: Number.isFinite(seed) ? seed : undefined,
+    });
 
     console.log(`\nRun completed: ${result.runId}`);
     console.log(`Verdict: ${result.verdict.overall.toUpperCase()}`);

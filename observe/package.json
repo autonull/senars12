@@ -14,15 +14,7 @@
       "types": "./src/schema.ts",
       "import": "./src/schema.ts"
     },
-    "./schema.js": {
-      "types": "./src/schema.ts",
-      "import": "./src/schema.ts"
-    },
     "./programs": {
-      "types": "./src/programs.ts",
-      "import": "./src/programs.ts"
-    },
-    "./programs.js": {
       "types": "./src/programs.ts",
       "import": "./src/programs.ts"
     },
@@ -30,15 +22,7 @@
       "types": "./src/run.ts",
       "import": "./src/run.ts"
     },
-    "./run.js": {
-      "types": "./src/run.ts",
-      "import": "./src/run.ts"
-    },
     "./record": {
-      "types": "./src/record.ts",
-      "import": "./src/record.ts"
-    },
-    "./record.js": {
       "types": "./src/record.ts",
       "import": "./src/record.ts"
     },
@@ -46,15 +30,7 @@
       "types": "./src/checks.ts",
       "import": "./src/checks.ts"
     },
-    "./checks.js": {
-      "types": "./src/checks.ts",
-      "import": "./src/checks.ts"
-    },
     "./review": {
-      "types": "./src/review.ts",
-      "import": "./src/review.ts"
-    },
-    "./review.js": {
       "types": "./src/review.ts",
       "import": "./src/review.ts"
     },
@@ -62,15 +38,7 @@
       "types": "./src/report.ts",
       "import": "./src/report.ts"
     },
-    "./report.js": {
-      "types": "./src/report.ts",
-      "import": "./src/report.ts"
-    },
     "./task": {
-      "types": "./src/task.ts",
-      "import": "./src/task.ts"
-    },
-    "./task.js": {
       "types": "./src/task.ts",
       "import": "./src/task.ts"
     },
@@ -78,15 +46,7 @@
       "types": "./src/verify.ts",
       "import": "./src/verify.ts"
     },
-    "./verify.js": {
-      "types": "./src/verify.ts",
-      "import": "./src/verify.ts"
-    },
     "./diff": {
-      "types": "./src/diff.ts",
-      "import": "./src/diff.ts"
-    },
-    "./diff.js": {
       "types": "./src/diff.ts",
       "import": "./src/diff.ts"
     },
@@ -94,15 +54,7 @@
       "types": "./src/promote.ts",
       "import": "./src/promote.ts"
     },
-    "./promote.js": {
-      "types": "./src/promote.ts",
-      "import": "./src/promote.ts"
-    },
     "./cli": {
-      "types": "./src/cli.ts",
-      "import": "./src/cli.ts"
-    },
-    "./cli.js": {
       "types": "./src/cli.ts",
       "import": "./src/cli.ts"
     },
@@ -110,15 +62,7 @@
       "types": "./src/commands/index.ts",
       "import": "./src/commands/index.ts"
     },
-    "./commands.js": {
-      "types": "./src/commands/index.ts",
-      "import": "./src/commands/index.ts"
-    },
     "./tour": {
-      "types": "./src/tour.ts",
-      "import": "./src/tour.ts"
-    },
-    "./tour.js": {
       "types": "./src/tour.ts",
       "import": "./src/tour.ts"
     },
@@ -126,15 +70,7 @@
       "types": "./src/bundle.ts",
       "import": "./src/bundle.ts"
     },
-    "./bundle.js": {
-      "types": "./src/bundle.ts",
-      "import": "./src/bundle.ts"
-    },
     "./export": {
-      "types": "./src/export.ts",
-      "import": "./src/export.ts"
-    },
-    "./export.js": {
       "types": "./src/export.ts",
       "import": "./src/export.ts"
     },
@@ -142,15 +78,7 @@
       "types": "./src/replay.ts",
       "import": "./src/replay.ts"
     },
-    "./replay.js": {
-      "types": "./src/replay.ts",
-      "import": "./src/replay.ts"
-    },
     "./drift": {
-      "types": "./src/drift.ts",
-      "import": "./src/drift.ts"
-    },
-    "./drift.js": {
       "types": "./src/drift.ts",
       "import": "./src/drift.ts"
     },
@@ -158,15 +86,7 @@
       "types": "./src/nightly.ts",
       "import": "./src/nightly.ts"
     },
-    "./nightly.js": {
-      "types": "./src/nightly.ts",
-      "import": "./src/nightly.ts"
-    },
     "./metrics": {
-      "types": "./src/metrics.ts",
-      "import": "./src/metrics.ts"
-    },
-    "./metrics.js": {
       "types": "./src/metrics.ts",
       "import": "./src/metrics.ts"
     },
@@ -174,23 +94,11 @@
       "types": "./src/extension-points.ts",
       "import": "./src/extension-points.ts"
     },
-    "./extensions.js": {
-      "types": "./src/extension-points.ts",
-      "import": "./src/extension-points.ts"
-    },
     "./di-module": {
       "types": "./src/di-module.ts",
       "import": "./src/di-module.ts"
     },
-    "./di-module.js": {
-      "types": "./src/di-module.ts",
-      "import": "./src/di-module.ts"
-    },
     "./di-tokens": {
-      "types": "./src/di-tokens.ts",
-      "import": "./src/di-tokens.ts"
-    },
-    "./di-tokens.js": {
       "types": "./src/di-tokens.ts",
       "import": "./src/di-tokens.ts"
     }
