@@ -33,10 +33,6 @@
     "./server/*": {
       "types": "./src/server/*.ts",
       "import": "./src/server/*.ts"
-    },
-    "./webllm": {
-      "types": "./src/webllm.ts",
-      "import": "./src/webllm.ts"
     }
   },
   "scripts": {

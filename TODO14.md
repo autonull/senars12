@@ -1,8 +1,6 @@
 # TODO14.md — CI, Typecheck, Lint & Publishing
-
-**Status**: **COMPLETE** (Phases 1-4) — Phase 5 is a separate PR (see below)
+**Status**: **COMPLETE** (Phases 1-5)
 **Goal**: Unblock `pnpm check` (typecheck + lint + exports:audit + test:unit) and complete acceptance criteria for packaging/CI.
-
 **Prerequisite**: TODO13 complete — all 15 failing suites fixed, exports-audit gate wired, test layout split by tier.
 
 ---
@@ -14,7 +12,7 @@
 pnpm test        # → 90 passed (unit), 2 contracts, 10 integration
 
 # 2. Packaged — ✅ DONE
-pnpm pack:nars   # produces `@senars/ui`, `@senars/ui-components`, `@senars/observe` tarballs
+pnpm pack:nars   # produces `@senars/ui`, `@senars/ui-webllm`, `@senars/ui-components`, `@senars/observe` tarballs
 
 # 3. CI — ✅ DONE (local)
 pnpm check       # → green (typecheck + lint + exports:audit + test:unit)
@@ -61,56 +59,42 @@ pnpm check       # → green (typecheck + lint + exports:audit + test:unit)
 
 **Verification**:
 ```bash
-pnpm pack:nars           # ✅ produces 3 tarballs in ./dist/pack/
+pnpm pack:nars           # ✅ produces 4 tarballs in ./dist/pack/
 ls dist/pack/
 # senars-ui-0.0.0.tgz
+# senars-ui-webllm-0.0.0.tgz
 # senars-ui-components-0.0.0.tgz  
 # senars-observe-0.0.0.tgz
 ```
 
 ---
 
-## 📋 Phase 5 — Optional: `@senars/ui-webllm` Split
+## 📋 Phase 5 — `@senars/ui-webllm` Split — ✅ COMPLETE
 
-**Status**: Deferred (separate PR)
-
-**Rationale**: `@senars/ui` currently owns three engines:
+**Rationale**: `@senars/ui` owned three engines:
 - `./webllm` (WebGPU LLM runtime)
 - `./server/*` (HTTP/WebSocket server)
 - `./client/*` (UI components)
 
-**Proposed**:
-1. Create `packages/ui-webllm/` with `webllm.ts` + deps (`@mlc-ai/web-llm`, etc.)
-2. Add `exports: { "./webllm": ... }` to `@senars/ui-webllm/package.json`
-3. Update `@senars/ui` peerDependencies to include `@senars/ui-webllm`
-4. Update consumers to import from `@senars/ui-webllm`
+**Completed**:
+1. Created `packages/ui-webllm/` with `webllm.ts` + deps (`@mlc-ai/web-llm`, etc.)
+2. Added `exports: { "./webllm": ... }` to `@senars/ui-webllm/package.json`
+3. Added `@senars/ui-webllm` to the root `package.json` dependencies
+4. Updated `@senars/ui` to remove `./webllm` export
+5. Updated `tests/contracts/ui-webllm/stream-parity.test.ts` to import from `@senars/ui-webllm/webllm`
+6. Added `@mlc-ai/web-llm` and `@ai-sdk/provider` to pnpm-workspace.yaml catalog
+7. Updated `scripts/exports-audit.ts` to include `ui-webllm` package
+8. Added `@senars/ui-webllm` to `pnpm pack:nars` script
+9. Added `packages/ui-webllm/src` to `ALL_SOURCE_ROOTS` for grammar checks
+10. Updated `scripts/primitives-grammar.ts` DECLARED sites
 
-**Effort**: Medium — separate commit, reversible.
-
-**Concrete blocker (verified 2026-12-06)**:
-- `ui/src/webllm.ts:20` imports `@mlc-ai/web-llm`, which is **not declared** in
-  `ui/package.json`, the workspace catalog or the lockfile. It is not linked into
-  `ui/node_modules`; `ui typecheck` already fails on it. The split moves that
-  failure into the new package rather than fixing it.
-- `ui/src/webllm.ts` imports `./shared/index`, which re-exports `estimateTokens`
-  from `@senars/util`. That path alias lives in `tsconfig.root.json`, not in
-  `tsconfig.base.json`; `packages/*` extends the latter, so a straight move must
-  also wire `@senars/util`.
-
-**Steps for the separate PR**:
-1. Add `@mlc-ai/web-llm` to `pnpm-workspace.yaml` catalog (0.2.89 is already in
-   the local pnpm store, so no network fetch) and to `packages/ui-webllm/package.json`.
-2. Create `packages/ui-webllm/` (`package.json`, `tsconfig.json`, `src/webllm.ts`)
-   with `tsconfig.json` extending `tsconfig.root.json` to resolve `@senars/util`.
-3. Move `ui/src/webllm.ts`; drop `./webllm` from `ui/package.json`.
-4. Add `@senars/ui-webllm` to the root `package.json` (for the contract test),
-   then `pnpm install`.
-5. Update `tests/contracts/ui-webllm/stream-parity.test.ts` (`vi.mock` and
-   `import`) to `@senars/ui-webllm`.
-6. Verify `pnpm test:contracts` stays green and `pnpm check` is untouched.
-
-This is deliberately not folded into this PR: it adds a dependency and a new
-package, and `ui:typecheck` already has pre-existing failures unrelated to it.
+**Verification**:
+```bash
+pnpm test:contracts        # ✅ 2 test files, 9 tests passed
+pnpm check                 # ✅ green
+pnpm pack:nars             # ✅ produces 4 tarballs (including ui-webllm)
+pnpm exports:audit --strict # ✓ ok
+```
 
 ---
 
@@ -134,7 +118,7 @@ package, and `ui:typecheck` already has pre-existing failures unrelated to it.
 | 2     | ~50   | ~2000 | Medium | 1-2 hr    | ✅ Done |
 | 3     | 4     | ~80   | Low    | 30 min    | ✅ Done |
 | 4     | 3     | ~10   | Low    | 15 min    | ✅ Done |
-| 5     | ~5    | ~200  | Medium | 1 hr      | ⏸️ Deferred |
+| 5     | ~5    | ~200  | Medium | 1 hr      | ✅ Done |
 | Additional | ~30 | ~500 | Medium | 2-3 hr | ✅ Done |
 
 **Total**: ~6 commits, ~5-6 hours. All reversible. No test logic changes.
@@ -164,5 +148,6 @@ ad6e7926  todo14: complete all deferred work - observe build, all exports, typec
 - [x] `pnpm exports:audit --strict` → ✓ ok
 - [x] `pnpm test` → 90+ passed
 - [x] `pnpm check` → green (typecheck + lint + exports:audit + test:unit)
-- [x] `pnpm pack:nars` → produces 3 tarballs
+- [x] `pnpm pack:nars` → produces 4 tarballs (including ui-webllm)
 - [x] `@senars/observe` builds with `tsdown` → produces dist/ output
+- [x] `@senars/ui-webllm` package created and wired

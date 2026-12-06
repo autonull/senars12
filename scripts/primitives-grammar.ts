@@ -46,7 +46,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'the primitives themselves — getOrInsert is the get-or-create and unique is the dedup',
   },
   {
-    file: 'ui/src/webllm.ts',
+    file: 'packages/ui-webllm/src/webllm.ts',
     reason:
       'two memos over one key — a resolved engine and an in-flight init — which getOrInsert models as one',
   },

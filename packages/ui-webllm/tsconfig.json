@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "lib": ["ESNext", "esnext.temporal", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "senars/util/numeric": ["../../src/util/numeric.ts"]
+    }
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
+}

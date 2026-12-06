@@ -18,7 +18,7 @@ import {
   CreateMLCEngine,
   type MLCEngineInterface,
 } from '@mlc-ai/web-llm';
-import { estimateTokens } from './shared/index';
+import { estimateTokens } from 'senars/util/numeric';
 
 interface WebLLMModelConfig {
   modelId: string;

@@ -33,7 +33,7 @@ export const WORKSPACE_SOURCE_ROOTS = [
 ] as const;
 
 /** Every production tree, workspace and UI alike. */
-export const ALL_SOURCE_ROOTS = [...WORKSPACE_SOURCE_ROOTS, 'ui/src'] as const;
+export const ALL_SOURCE_ROOTS = [...WORKSPACE_SOURCE_ROOTS, 'ui/src', 'packages/ui-webllm/src'] as const;
 
 /** Decides whether a directory entry is a source file worth scanning. */
 export type SourceFilter = (name: string) => boolean;

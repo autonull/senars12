@@ -1,0 +1,27 @@
+{
+  "name": "@senars/ui-webllm",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./webllm": {
+      "types": "./src/webllm.ts",
+      "import": "./src/webllm.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check --write src",
+    "format": "biome format --write src",
+    "check": "pnpm typecheck && pnpm lint"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "catalog:",
+    "@mlc-ai/web-llm": "catalog:",
+    "senars": "workspace:*"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:",
+    "typescript": "catalog:"
+  }
+}

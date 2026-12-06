@@ -1663,13 +1663,13 @@
     "update:catalog": "pnpm up -Lri --workspace --catalog",
     "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh",
     "pretest": "pnpm exports:audit",
-    "pack:nars": "pnpm --filter @senars/ui pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-components pack --pack-destination ./dist/pack && pnpm --filter @senars/observe pack --pack-destination ./dist/pack",
+    "pack:nars": "pnpm --filter @senars/ui pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-webllm pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-components pack --pack-destination ./dist/pack && pnpm --filter @senars/observe pack --pack-destination ./dist/pack",
     "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit",
     "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
-    "@ai-sdk/provider": "^4.0.40",
+    "@ai-sdk/provider": "catalog:",
     "@browser-ai/transformers-js": "3.0.5",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "catalog:",
@@ -1684,6 +1684,7 @@
     "@senars/observe": "workspace:*",
     "@senars/ui": "workspace:*",
     "@senars/ui-components": "workspace:*",
+    "@senars/ui-webllm": "workspace:*",
     "ai": "^7.0.188",
     "cbor-x": "^1.6.9",
     "clingo-wasm": "^0.6.0",

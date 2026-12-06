@@ -66,7 +66,8 @@ const PUBLIC_API: Record<string, string[]> = {
   ],
   io: ['.'],
   metta: ['.'],
-  ui: ['.', './client/*', './framework', './server', './server/*', './scenarios', './webllm'],
+  ui: ['.', './client/*', './framework', './server', './server/*', './scenarios'],
+  'ui-webllm': ['./webllm'],
   'ui-components': [
     '.',
     './core',
@@ -184,7 +185,7 @@ interface Options {
 const parseArgs = (): Options => {
   const { has, list } = parseFlags();
   return {
-    packages: list('--packages', ['ui', 'ui-components', 'observe', 'nar', 'lm']),
+    packages: list('--packages', ['ui', 'ui-webllm', 'ui-components', 'observe', 'nar', 'lm']),
     verbose: has('--verbose'),
     checkImports: !has('--no-imports'),
     strict: has('--strict'),
@@ -192,6 +193,9 @@ const parseArgs = (): Options => {
 };
 
 const consumerDirs = CONSUMER_DIRS.filter((d) => existsSync(join(ROOT, d)));
+/** Workspace directory for an audited package name. */
+const packageDir = (pkg: string): string =>
+  pkg === 'ui' ? 'ui' : pkg.startsWith('ui-') ? `packages/${pkg}` : pkg;
 
 const loadConsumerSources = (root: string, dirs: string[]): string[] => {
   const out = execFileSync('grep', ['-rl', 'from', ...dirs], {
@@ -260,8 +264,7 @@ const auditImports = (root: string, packages: string[], consumerDirs: string[]):
   // Build export map for all packages
   const exportMap = new Map<string, Record<string, unknown>>();
   for (const pkg of packages) {
-    const pkgDir = pkg === 'ui' ? 'ui' : pkg === 'ui-components' ? 'packages/ui-components' : pkg;
-    const exports = readExports(root, pkgDir);
+    const exports = readExports(root, packageDir(pkg));
     exportMap.set(pkg, exports);
   }
 
@@ -297,8 +300,7 @@ export const auditPackages = (
   const violations: string[] = [];
 
   for (const pkg of packages) {
-    const pkgDir = pkg === 'ui' ? 'ui' : pkg === 'ui-components' ? 'packages/ui-components' : pkg;
-    const exports = readExports(root, pkgDir);
+    const exports = readExports(root, packageDir(pkg));
     if (Object.keys(exports).length === 0) continue;
     const allowlist = PUBLIC_API[pkg] ?? [];
 
@@ -318,8 +320,7 @@ const auditExports = (root: string, packages: string[], consumerDirs: string[]):
   const violations: string[] = [];
 
   for (const pkg of packages) {
-    const pkgDir = pkg === 'ui' ? 'ui' : pkg === 'ui-components' ? 'packages/ui-components' : pkg;
-    const exports = readExports(root, pkgDir);
+    const exports = readExports(root, packageDir(pkg));
     if (Object.keys(exports).length === 0) continue;
     const allowlist = PUBLIC_API[pkg] ?? [];
 
