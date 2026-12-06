@@ -26,3 +26,15 @@ export type { TestRunnerDeps } from './test-runner';
 export { createTestRunnerTools } from './test-runner';
 export type { WebSearchDeps } from './web-search';
 export { createWebSearchTools } from './web-search';
+export { ShadowWorktreeManager, type TestRunResult } from './shadow-worktree';
+export type {
+  ScenarioProfile,
+  ScenarioTemplateProfile,
+} from './scenario-profiles';
+export {
+  SCENARIO_PROFILES,
+} from './scenario-profiles';
+export type {
+  ScenarioRunnerDeps,
+} from './scenario-execute';
+export { runScenario, generateScenarioSpec, calculateScenarioReward } from './scenario-execute';

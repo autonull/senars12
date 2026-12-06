@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { withSpan } from '@senars/otel';
-import type { ScenarioRunnerDeps } from '@senars/tools/adapters/scenario-execute';
+import type { ScenarioRunnerDeps } from 'senars';
 import type { ObserveProgram } from '../programs.js';
 import { type ObserveRunResult, observeRun } from './index.js';
 

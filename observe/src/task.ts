@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { governanceArtifactRegistry } from '@senars/governance/artifacts';
+import { governanceArtifactRegistry } from 'senars';
 import { findFirstDivergentMark, hashContent } from './bundle.js';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';

@@ -1,22 +1,22 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "./src",
     "outDir": "./dist",
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
     "noEmit": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "paths": {
-      "@senars/governance/*": ["../src/governance/*"],
-      "@senars/schemas/*": ["../src/schemas/*"],
-      "@senars/tools/*": ["../src/tools/*"],
+      "@senars/decision/*": ["../src/decision/*"],
       "@senars/events/*": ["../src/events/*"],
+      "@senars/kernel/*": ["../src/kernel/*"],
+      "@senars/lm/*": ["../src/lm/*"],
       "@senars/log/*": ["../src/log/*"],
-      "@senars/config": ["../src/config/index.ts"],
+      "@senars/schemas/*": ["../src/schemas/*"],
       "@senars/agent": ["../src/agent/index.ts"],
+      "@senars/config": ["../src/config/index.ts"],
       "@senars/util/*": ["../src/util/*"],
-      "@senars/decision/*": ["../src/decision/*"]
+      "@senars/otel": ["../src/otel/index.ts"]
     }
   },
   "include": ["src/**/*.ts"],

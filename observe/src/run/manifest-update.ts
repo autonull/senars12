@@ -1,4 +1,4 @@
-import type { ScenarioResult } from '@senars/tools/adapters/scenario-execute';
+import type { ScenarioResult } from 'senars';
 import { createHash } from 'crypto';
 import type { ObserveProgram } from '../programs.js';
 import type { Manifest } from '../schema.js';

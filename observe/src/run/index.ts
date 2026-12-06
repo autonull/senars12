@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { EventBus } from '@senars/events/event-bus';
-import { updateCognitiveStateMetrics } from '@senars/metrics';
+import { updateCognitiveStateMetrics } from 'senars';
 import { createNAR } from '@senars/nar';
 import { getTracer, initOtel, shutdownOtel, tracingEnabled, withSpan } from '@senars/otel';
 import { SeededRNG } from '@senars/util/random';
@@ -111,7 +111,7 @@ export async function observeRun(options: ObserveRunOptions): Promise<ObserveRun
         uiUrl: options.program.observe.uiUrl,
       });
 
-      const { runScenario } = await import('@senars/tools/adapters/scenario-execute');
+      const { runScenario } = await import('senars');
       const scenarioResult = await runScenario(nar, toScenarioSpec(options.program));
 
       const { manifest, eventDigest } = await recorder.stop();

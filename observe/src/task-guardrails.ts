@@ -1,9 +1,8 @@
 import { execSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { governanceArtifactRegistry } from '@senars/governance/artifacts';
-import { PatchRiskClassifier } from '@senars/governance/pipeline';
-import type { PatchProposal, RiskLevel } from '@senars/schemas/governance';
+import { governanceArtifactRegistry, PatchRiskClassifier } from 'senars';
+import type { PatchProposal, RiskLevel } from 'senars';
 import { hashContent } from './bundle.js';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';

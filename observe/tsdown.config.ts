@@ -5,6 +5,7 @@ export default defineConfig({
   platform: 'node',
   format: ['esm'],
   dts: true,
+  tsconfig: 'tsconfig.build.json',
   external: [
     'senars',
     '@ai-sdk/provider-utils',

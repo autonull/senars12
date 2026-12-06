@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ScenarioProfile, ScenarioSpec } from '@senars/tools/adapters/scenario-execute';
-import { SCENARIO_PROFILES } from '@senars/tools/adapters/scenario-profiles';
+import type { ScenarioProfile, ScenarioSpec } from 'senars';
+import { SCENARIO_PROFILES } from 'senars';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = join(__dirname, '..', 'programs.json');

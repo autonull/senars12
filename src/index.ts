@@ -134,6 +134,87 @@ export * from './protocol/lens-schema';
 /** Resource contracts for bounded containers. @public */
 export * from './resources/index';
 
+// Metrics
+/** Prometheus metrics, HTTP server, and reasoning HTTP routes. @public */
+export type {
+  SystemStats,
+  MetricsServerOptions,
+  ReasoningAnswer,
+  ReasoningHttpEngine,
+} from './metrics/index';
+export {
+  MetricsCollector,
+  handleMetricsRequest,
+  getMetricsAsJson,
+  getMetricsAsText,
+  prometheusRegistry,
+  recordCircuitBreakerState,
+  recordDerivation,
+  recordLmProbe,
+  recordLmSpend,
+  updateCognitiveStateMetrics,
+  createReasoningRoute,
+  DEFAULT_ASK_RUNS,
+  MAX_ASK_RUNS,
+  REASONING_HTTP_ENV,
+  getMetricsServer,
+  startMetricsServer,
+  stopMetricsServer,
+} from './metrics/index';
+
+// Governance
+/** Governance artifacts, risk-verdict gates, and policy engine. @public */
+export * from './governance/index';
+
+// Tools
+/** AI SDK tool adapters for NAR operations. @public */
+export {
+  // AI SDK adapters
+  type NARSToolDeps,
+  type NARSToolsOptions,
+  createGeneralTools,
+  createNARSTools,
+  type CodeExecDeps,
+  createCodeExecTools,
+  type CodemodDeps,
+  type CodemodOptions,
+  type CodemodResult,
+  createCodemodTools,
+  type CoverageConceptDeps,
+  createCoverageConceptTools,
+  type FileSystemDeps,
+  createFileSystemTools,
+  type RagQueryDeps,
+  createRagQueryTools,
+  // Scenario tools
+  type ScenarioGenDeps,
+  type ScenarioInjectEvent,
+  type ScenarioResult,
+  type ScenarioSpec,
+  type ScenarioSuccessCriteria,
+  createScenarioGenTools,
+  // Scenario profiles & execution
+  type ScenarioProfile,
+  type ScenarioTemplateProfile,
+  SCENARIO_PROFILES,
+  type ScenarioRunnerDeps,
+  runScenario,
+  generateScenarioSpec,
+  calculateScenarioReward,
+  // Self tools
+  type SelfToolsDeps,
+  createSelfTools,
+  type TestGenDeps,
+  createTestGenTools,
+  type TestRunnerDeps,
+  createTestRunnerTools,
+  type WebSearchDeps,
+  createWebSearchTools,
+  // Shadow worktree
+  ShadowWorktreeManager,
+  type TestRunResult,
+} from './tools/adapters/index';
+
 // Rules
 /** Rule registry + indexing. @public */
 /** Synchronous rule processor. @public */
