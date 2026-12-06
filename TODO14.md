@@ -118,6 +118,7 @@ ls dist/pack/
 ## 🧭 Commit Sequence (actual)
 
 ```
+<new-commit>  todo14: fix TS2883 errors in observe build (explicit tool return types)
 ad6e7926  todo14: complete all deferred work - observe build, all exports, typecheck fixes
 6f9585f3  todo14: unblock pnpm check + add pack:nars script
 70c2af9a  chore(docs): formatting fixes in NETENTION_endgame_clean.md
