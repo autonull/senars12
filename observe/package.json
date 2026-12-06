@@ -101,6 +101,10 @@
     "./di-tokens": {
       "types": "./src/di-tokens.ts",
       "import": "./src/di-tokens.ts"
+    },
+    "./*.js": {
+      "types": "./src/*.ts",
+      "import": "./src/*.ts"
     }
   },
   "scripts": {

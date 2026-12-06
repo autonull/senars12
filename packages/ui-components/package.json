@@ -28,6 +28,10 @@
       "types": "./src/contracts/index.ts",
       "import": "./src/contracts/index.ts"
     },
+    "./framework": {
+      "types": "./src/framework/index.ts",
+      "import": "./src/framework/index.ts"
+    },
     "./schematics": {
       "types": "./src/schematics/index.ts",
       "import": "./src/schematics/index.ts"

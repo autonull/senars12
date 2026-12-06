@@ -11,6 +11,26 @@
     "./client/*": {
       "types": "./src/client/*.ts",
       "import": "./src/client/*.ts"
+    },
+    "./framework": {
+      "types": "./src/client/framework/index.ts",
+      "import": "./src/client/framework/index.ts"
+    },
+    "./scenarios": {
+      "types": "./src/server/scenarios.ts",
+      "import": "./src/server/scenarios.ts"
+    },
+    "./server": {
+      "types": "./src/server/index.ts",
+      "import": "./src/server/index.ts"
+    },
+    "./server/*": {
+      "types": "./src/server/*.ts",
+      "import": "./src/server/*.ts"
+    },
+    "./webllm": {
+      "types": "./src/webllm.ts",
+      "import": "./src/webllm.ts"
     }
   },
   "scripts": {

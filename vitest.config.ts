@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 import path from 'node:path';
-import tsconfigPaths from 'vitest-tsconfig-paths';
 
 // Plugin to normalize imports: remove trailing slashes
 const normalizeImportsPlugin = {
@@ -14,9 +13,10 @@ const normalizeImportsPlugin = {
   },
 };
 
-// Minimal explicit aliases only — tsconfigPaths handles the rest via tsconfig.root.json paths
+// Explicit aliases only — Vitest ignores `resolve.tsconfigPaths`.
 const aliases = [
   // Non-standard mappings (don't follow @senars/pkg/* -> ./src/pkg/* pattern)
+  { find: '@senars/util/builder', replacement: path.resolve(__dirname, './src/util/builder/index.ts') },
   { find: '@senars/core/verify-derivation', replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts') },
   { find: '@senars/util/memory/in-memory-session-manager', replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts') },
   { find: '@senars/util/utils/unify', replacement: path.resolve(__dirname, './src/util/unify.ts') },
@@ -654,18 +654,18 @@ const aliases = [
 ];
 
 export default defineConfig({
+  // Explicit tsconfig: Oxc auto-discovery skips files outside a project's
+  // `include`, which left lit decorators untransformed for ui-components.
+  tsconfig: 'tsconfig.root.json',
   plugins: [normalizeImportsPlugin],
   resolve: {
     alias: aliases,
-    tsconfigPaths: true,
   },
   transformMode: {
     web: ['**/*.ts'],
     ssr: ['**/*.ts'],
   },
-  // Disable oxc, use esbuild instead (oxc fails on node-llama-cpp native bindings)
   experimental: {
-    oxc: false,
     vm: {
       isolate: false,
     },

@@ -167,6 +167,9 @@ importers:
       '@senars/ui':
         specifier: workspace:*
         version: link:ui
+      '@senars/ui-components':
+        specifier: workspace:*
+        version: link:packages/ui-components
       ai:
         specifier: ^7.0.188
         version: 7.0.188(zod@4.6.7)
