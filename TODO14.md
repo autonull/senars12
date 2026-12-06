@@ -1,6 +1,6 @@
 # TODO14.md — CI, Typecheck, Lint & Publishing
 
-**Status**: **COMPLETE** (All Phases)
+**Status**: **COMPLETE** (Phases 1-4) — Phase 5 is a separate PR (see below)
 **Goal**: Unblock `pnpm check` (typecheck + lint + exports:audit + test:unit) and complete acceptance criteria for packaging/CI.
 
 **Prerequisite**: TODO13 complete — all 15 failing suites fixed, exports-audit gate wired, test layout split by tier.
@@ -87,6 +87,31 @@ ls dist/pack/
 
 **Effort**: Medium — separate commit, reversible.
 
+**Concrete blocker (verified 2026-12-06)**:
+- `ui/src/webllm.ts:20` imports `@mlc-ai/web-llm`, which is **not declared** in
+  `ui/package.json`, the workspace catalog or the lockfile. It is not linked into
+  `ui/node_modules`; `ui typecheck` already fails on it. The split moves that
+  failure into the new package rather than fixing it.
+- `ui/src/webllm.ts` imports `./shared/index`, which re-exports `estimateTokens`
+  from `@senars/util`. That path alias lives in `tsconfig.root.json`, not in
+  `tsconfig.base.json`; `packages/*` extends the latter, so a straight move must
+  also wire `@senars/util`.
+
+**Steps for the separate PR**:
+1. Add `@mlc-ai/web-llm` to `pnpm-workspace.yaml` catalog (0.2.89 is already in
+   the local pnpm store, so no network fetch) and to `packages/ui-webllm/package.json`.
+2. Create `packages/ui-webllm/` (`package.json`, `tsconfig.json`, `src/webllm.ts`)
+   with `tsconfig.json` extending `tsconfig.root.json` to resolve `@senars/util`.
+3. Move `ui/src/webllm.ts`; drop `./webllm` from `ui/package.json`.
+4. Add `@senars/ui-webllm` to the root `package.json` (for the contract test),
+   then `pnpm install`.
+5. Update `tests/contracts/ui-webllm/stream-parity.test.ts` (`vi.mock` and
+   `import`) to `@senars/ui-webllm`.
+6. Verify `pnpm test:contracts` stays green and `pnpm check` is untouched.
+
+This is deliberately not folded into this PR: it adds a dependency and a new
+package, and `ui:typecheck` already has pre-existing failures unrelated to it.
+
 ---
 
 ## 📋 Additional Completed Work (Beyond Original Scope)
@@ -119,8 +144,8 @@ ls dist/pack/
 ## 🧭 Commit Sequence (actual)
 
 ```
-<new-commit>  todo14: consolidate tsconfig.bin.json into root typecheck
-<prev-commit>  todo14: fix TS2883 errors in observe build (explicit tool return types)
+31b85c1a  todo14: consolidate tsconfig.bin.json into root typecheck
+a7ad19bf  todo14: fix TS2883 errors in observe build (explicit tool return types)
 ad6e7926  todo14: complete all deferred work - observe build, all exports, typecheck fixes
 6f9585f3  todo14: unblock pnpm check + add pack:nars script
 70c2af9a  chore(docs): formatting fixes in NETENTION_endgame_clean.md
