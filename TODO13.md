@@ -228,9 +228,10 @@ If we want to skip: mark the six `unit/server/*` files with `describe.skipIf` un
 | 1 | 1 file (`vitest.config.ts`) | +15 lines | low | ✅ Done |
 | 2 | 3 `package.json` | ~40 lines | low (export-only) | ✅ Done |
 | 3 | 2 scripts, 4 package.json, 1 src | ~500 lines | low | ✅ Done |
-| 4a-4g | ~10 files | ~300 lines | low | ⏳ Future |
+| 4a/4c/4f/4g | 6 files | ~350 lines | low | ✅ Done |
+| 4b/4d/4e | ~8 files | ~200 lines | med | ⏳ Future |
 
-**Total**: ~1000 LOC diff across ~18 files. All reversible. No production code changes.
+**Total**: ~1350 LOC diff across ~24 files. All reversible. No production code changes.
 
 ---
 
@@ -253,6 +254,8 @@ If we want to skip: mark the six `unit/server/*` files with `describe.skipIf` un
 6. **Observe `.js` variant exports**: used wildcard `./*.js` instead of individual entries — simpler and covers all current and future subpaths.
 7. **lm/nar wildcards**: added `./system-one/*`, `./kernel/*`, `./*.js` wildcards to cover deep subpaths used by tests/src.
 8. **Exports-audit pretest hook**: runs on every `pnpm test:unit` — catches missing exports before tests execute.
+9. **Dead source code removed**: `ui/src/client/framework/prompt-perception.ts` deleted after test removal; `exports:audit --strict` confirms zero-consumer exports.
+10. **Publishable package shape**: `ui`, `ui-components`, `observe` now have `main`, `types`, `files`, `peerDependencies` (ui), `prepublishOnly`.
 
 ---
 
@@ -267,6 +270,9 @@ todo13-5  build(observe): re-add .js variant exports                     ✅ 3c9
 todo13-6  build(agent/ui): add util/builder alias target                 ✅ 3c971d2d (Phase 1)
 todo13-7  test(tooling): add exports-audit --strict gate                 ✅ 640cc2f2 (Phase 3)
 todo13-8  ci: wire exports gate into test:unit (pretest hook)            ✅ 640cc2f2 (Phase 3)
+todo13-9  build(4a/4c): publishable package shape (main, files, peers)   ✅ ca1a0cec (Phase 4)
+todo13-10 chore(4f): delete dead prompt-perception source                ✅ ca1a0cec (Phase 4)
+todo13-11 ci(4g): add pnpm check gate script                             ✅ ca1a0cec (Phase 4)
 ```
 
 When Phase 1-3 land:
