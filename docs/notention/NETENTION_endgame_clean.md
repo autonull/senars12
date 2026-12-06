@@ -37,14 +37,14 @@ scalable, and user-centric. Pseudocode, tables, and outlines dominate for clarit
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7, time-ordered
-  content: any;         // JSON: text, code, {type: "task", data: "..."}
-  graph: {target: string, rel: string}[]; // Edges: "depends", "embeds", "tools"
-  state: {status: "pending" | "running" | "done" | "failed" | "dormant", priority: number};
-  memory: string[];     // Note IDs of memory entries
+  id: string; // UUIDv7, time-ordered
+  content: any; // JSON: text, code, {type: "task", data: "..."}
+  graph: { target: string; rel: string }[]; // Edges: "depends", "embeds", "tools"
+  state: { status: 'pending' | 'running' | 'done' | 'failed' | 'dormant'; priority: number };
+  memory: string[]; // Note IDs of memory entries
   tools: Record<string, string>; // Tool name -> Note ID
-  context: string[];    // Parent Note IDs
-  ts: string;           // ISO nanosecond timestamp
+  context: string[]; // Parent Note IDs
+  ts: string; // ISO nanosecond timestamp
 };
 ```
 
@@ -56,7 +56,7 @@ type Note = {
 ## **Dependencies**
 
 | Dependency       | Role                     | Benefit             |
-|------------------|--------------------------|---------------------|
+| ---------------- | ------------------------ | ------------------- |
 | **Deno**         | Runtime, sandboxed JS/TS | Secure, lightweight |
 | **LangChain.js** | LLM, tools, memory       | Cuts ~80% AI code   |
 | **IPFS**         | Distributed storage      | Scalable, immutable |
@@ -73,7 +73,7 @@ type Note = {
 class Note {
   constructor(data: Note) {
     this.data = data;
-    this.llm = new ChatOpenAI({ apiKey: Deno.env.get("OPENAI_API_KEY") });
+    this.llm = new ChatOpenAI({ apiKey: Deno.env.get('OPENAI_API_KEY') });
     this.memory = new BufferMemory();
     this.tools = loadTools(this.data.tools);
     this.executor = AgentExecutor.fromTools(this.tools, this.llm, this.memory);
@@ -88,9 +88,9 @@ class Note {
   async act(): Promise<void> {
     const step = this.nextStep();
     if (!step) return;
-    step.state.status = "running";
+    step.state.status = 'running';
     const result = await this.executor.invoke({ input: step.content });
-    step.state.status = "done";
+    step.state.status = 'done';
     step.content.result = result;
     await this.memory.saveContext({ input: step.content }, { output: result });
     this.data.ts = new Date().toISOString();
@@ -98,7 +98,7 @@ class Note {
   }
 
   async run(): Promise<void> {
-    while (this.data.state.status === "running") {
+    while (this.data.state.status === 'running') {
       await this.think();
       await this.act();
       await this.checkResources();
@@ -107,22 +107,50 @@ class Note {
 
   nextStep(): Note | null {
     const steps = this.data.graph
-      .filter(e => e.rel === "embeds" && db.get(e.target).state.status === "pending")
-      .map(e => db.get(e.target))
-      .filter(s => s.graph.every(d => d.rel === "depends" ? db.get(d.target).state.status === "done" : true));
+      .filter((e) => e.rel === 'embeds' && db.get(e.target).state.status === 'pending')
+      .map((e) => db.get(e.target))
+      .filter((s) =>
+        s.graph.every((d) =>
+          d.rel === 'depends' ? db.get(d.target).state.status === 'done' : true
+        )
+      );
     return steps.sort((a, b) => b.state.priority - a.state.priority)[0] || null;
   }
 
   updatePlan(plan: any): void {
-    this.data.graph.push(...plan.steps.map((s: any) => ({ target: crypto.randomUUID(), rel: "embeds" })));
-    plan.steps.forEach((s: any) => db.put({ id: s.id, content: s, state: { status: "pending", priority: s.priority }, graph: s.deps || [], memory: [], tools: {}, context: [this.data.id], ts: new Date().toISOString() }));
+    this.data.graph.push(
+      ...plan.steps.map((s: any) => ({ target: crypto.randomUUID(), rel: 'embeds' }))
+    );
+    plan.steps.forEach((s: any) =>
+      db.put({
+        id: s.id,
+        content: s,
+        state: { status: 'pending', priority: s.priority },
+        graph: s.deps || [],
+        memory: [],
+        tools: {},
+        context: [this.data.id],
+        ts: new Date().toISOString(),
+      })
+    );
   }
 
   async checkResources(): Promise<void> {
     if (this.data.memory.length > 100) {
-      const summary = await this.llm.invoke(`Summarize: ${this.data.memory.map(m => db.get(m).content).join("\n")}`);
+      const summary = await this.llm.invoke(
+        `Summarize: ${this.data.memory.map((m) => db.get(m).content).join('\n')}`
+      );
       const summaryId = crypto.randomUUID();
-      db.put({ id: summaryId, content: summary, state: { status: "dormant", priority: 0 }, graph: [], memory: [], tools: {}, context: [this.data.id], ts: new Date().toISOString() });
+      db.put({
+        id: summaryId,
+        content: summary,
+        state: { status: 'dormant', priority: 0 },
+        graph: [],
+        memory: [],
+        tools: {},
+        context: [this.data.id],
+        ts: new Date().toISOString(),
+      });
       this.data.memory = [summaryId];
     }
   }
@@ -142,6 +170,7 @@ class Note {
 
 - **Schema**: Notes as IPLD JSON blocks, `id` as CID.
 - **Operations**:
+
   ```typescript
   const db = {
     put: async (note: Note) => { await ipfs.add(JSON.stringify(note)); },
@@ -160,6 +189,7 @@ class Note {
 ## **Execution Flow**
 
 1. **Init**:
+
    ```typescript
    const seed: Note = {
      id: crypto.randomUUID(),
@@ -175,22 +205,23 @@ class Note {
    ```
 
 2. **Run**:
+
    ```typescript
    const note = new Note(await db.get(seed.id));
    note.run();
    ```
 
 3. **Cycle**:
-    - `think`: LangChain LLM updates `plan`.
-    - `act`: Executes next step via `AgentExecutor`.
-    - `sync`: Saves to IPFS, broadcasts via Hono.
+   - `think`: LangChain LLM updates `plan`.
+   - `act`: Executes next step via `AgentExecutor`.
+   - `sync`: Saves to IPFS, broadcasts via Hono.
 
 ---
 
 ## **Tools**
 
 | Name         | Role                   | Impl                    |
-|--------------|------------------------|-------------------------|
+| ------------ | ---------------------- | ----------------------- |
 | `code_gen`   | Generate JS code       | LangChain LLM           |
 | `file_write` | Write to IPFS          | Deno `writeFile` + IPFS |
 | `reflect`    | Self-analyze, optimize | LangChain `RetrievalQA` |
@@ -204,6 +235,7 @@ class Note {
 
 - **Stack**: Cytoscape.js, Hono WebSocket.
 - **Render**:
+
   ```typescript
   const cy = cytoscape({
     container: document.getElementById("cy"),
@@ -213,8 +245,8 @@ class Note {
   hono.on("update", (id) => cy.getElementById(id).data(await db.get(id)));
   ```
 - **Features**:
-    - Zoom: High-level (Note clusters) -> Detail (content edit).
-    - Drag: Rewires `graph`.
+  - Zoom: High-level (Note clusters) -> Detail (content edit).
+  - Drag: Rewires `graph`.
 
 ---
 
@@ -230,6 +262,7 @@ class Note {
 
 - **Seed Note**: Above `seed` object.
 - **Kickoff**:
+
   ```typescript
   // main.ts
   import { serve } from "hono";
@@ -246,7 +279,7 @@ class Note {
 ## **Scalability**
 
 | Aspect  | Limit            | Mitigation          |
-|---------|------------------|---------------------|
+| ------- | ---------------- | ------------------- |
 | Notes   | ~1M active       | IPFS offload        |
 | Memory  | 100 entries/Note | Summarize/archive   |
 | Network | 10k peers        | Hono WebSocket      |
@@ -256,15 +289,15 @@ class Note {
 
 ## **Comparison to Designs**
 
-| Feature             | Doc 1 | Doc 2 | Doc 3 | v5   |
-|---------------------|-------|-------|-------|------|
-| Unified Notes       | ✓    | ✗    | ✓    | ✓   |
-| Self-Evolution      | ✗    | ✗    | ✓    | ✓   |
-| Graph Planning      | ✓    | ✓    | ✓    | ✓   |
-| Implicit Assistance | ✓    | ✓    | ✗    | ✓   |
-| Flow UI             | ✗    | ✓    | ✓    | ✓   |
-| Resource Efficiency | ✗    | ✗    | ✓    | ✓   |
-| Dependency Leverage | ✗    | ✓    | ✓    | ✓++ |
+| Feature             | Doc 1 | Doc 2 | Doc 3 | v5  |
+| ------------------- | ----- | ----- | ----- | --- |
+| Unified Notes       | ✓     | ✗     | ✓     | ✓   |
+| Self-Evolution      | ✗     | ✗     | ✓     | ✓   |
+| Graph Planning      | ✓     | ✓     | ✓     | ✓   |
+| Implicit Assistance | ✓     | ✓     | ✗     | ✓   |
+| Flow UI             | ✗     | ✓     | ✓     | ✓   |
+| Resource Efficiency | ✗     | ✗     | ✓     | ✓   |
+| Dependency Leverage | ✗     | ✓     | ✓     | ✓++ |
 
 - **v5 Edge**: Hyper-recursive, minimal LOC, reality-spanning tools.
 
@@ -312,21 +345,21 @@ keeping the spec terse with pseudocode, tables, and outlines.
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7
-  content: any;         // JSON: {type: string, data: any}
-  graph: {target: string, rel: string}[]; // Edges: "depends", "embeds", "tools"
+  id: string; // UUIDv7
+  content: any; // JSON: {type: string, data: any}
+  graph: { target: string; rel: string }[]; // Edges: "depends", "embeds", "tools"
   state: {
-    status: "pending" | "running" | "done" | "failed" | "dormant";
-    priority: number;   // 0-100, drives resource allocation
-    entropy: number;    // 0-1, decay factor
+    status: 'pending' | 'running' | 'done' | 'failed' | 'dormant';
+    priority: number; // 0-100, drives resource allocation
+    entropy: number; // 0-1, decay factor
   };
-  memory: string[];     // Note IDs, capped with priority-based pruning
+  memory: string[]; // Note IDs, capped with priority-based pruning
   tools: Record<string, string>; // Tool name -> Note ID
-  context: string[];    // Parent Note IDs
-  ts: string;           // ISO nanosecond timestamp
+  context: string[]; // Parent Note IDs
+  ts: string; // ISO nanosecond timestamp
   resources: {
-    tokens: number;     // LLM tokens used
-    cycles: number;     // CPU cycles consumed
+    tokens: number; // LLM tokens used
+    cycles: number; // CPU cycles consumed
   };
 };
 ```
@@ -342,6 +375,7 @@ type Note = {
 ### **Priority Calculation**
 
 - **Formula**:
+
   ```typescript
   state.priority = clamp(
     (urgency(deadline) + relevance(LLM) - entropy(ts)) * contextBoost,
@@ -349,16 +383,18 @@ type Note = {
     100
   );
   ```
-    - `urgency`: `(deadline - now) / maxDeadline`, normalized 0-1.
-    - `relevance`: LLM score (0-1) from `reflect` tool.
-    - `entropy`: `1 - exp(-age(ts) / decayRate)`, grows with staleness.
-    - `contextBoost`: `1 + sum(parent.priority) / 100`, amplifies nested importance.
+
+  - `urgency`: `(deadline - now) / maxDeadline`, normalized 0-1.
+  - `relevance`: LLM score (0-1) from `reflect` tool.
+  - `entropy`: `1 - exp(-age(ts) / decayRate)`, grows with staleness.
+  - `contextBoost`: `1 + sum(parent.priority) / 100`, amplifies nested importance.
 - **Update**: Recalculated in `think()` phase.
 
 ### **Memory Management**
 
 - **Cap**: 50 entries per Note (adjustable via seed config).
 - **Pruning**:
+
   ```typescript
   pruneMemory(note: Note): void {
     if (note.memory.length > 50) {
@@ -380,6 +416,7 @@ type Note = {
 
 - **Queue**: Global priority queue (`PriorityQueue<Note>`).
 - **Cycle**:
+
   ```typescript
   const queue = new PriorityQueue((a, b) => b.state.priority - a.state.priority);
   function runForever(): void {
@@ -397,8 +434,8 @@ type Note = {
   }
   ```
 - **Constants**:
-    - `MAX_CYCLES_PER_TICK`: 1000 (CPU cycles).
-    - `MAX_TOKENS_PER_TICK`: 100 (LLM tokens).
+  - `MAX_CYCLES_PER_TICK`: 1000 (CPU cycles).
+  - `MAX_TOKENS_PER_TICK`: 100 (LLM tokens).
 - **Fairness**: Resources scale with priority, ensuring high-priority Notes get more compute.
 
 ---
@@ -497,7 +534,7 @@ const seed: Note = {
 ### **Pushed Boot Features**
 
 | Feature             | Description                           | Why in Boot?             |
-|---------------------|---------------------------------------|--------------------------|
+| ------------------- | ------------------------------------- | ------------------------ |
 | **UI Generator**    | `ui_gen` tool creates Cytoscape UI    | Instant user interaction |
 | **Notification**    | `notify` tool for implicit assistance | Early user feedback loop |
 | **Reflection**      | `reflect` tool for self-optimization  | Immediate self-evolution |
@@ -505,16 +542,17 @@ const seed: Note = {
 | **Multi-Toolset**   | Core tools (code, file, reflect)      | Broad initial capability |
 
 - **Rationale**:
-    - **UI**: Early visualization accelerates adoption/debugging.
-    - **Notify**: Implicit assistance engages users from tick one.
-    - **Reflect**: Self-improvement kicks off without delay.
-    - **Config**: Allows tuning for hardware/user needs at boot.
+  - **UI**: Early visualization accelerates adoption/debugging.
+  - **Notify**: Implicit assistance engages users from tick one.
+  - **Reflect**: Self-improvement kicks off without delay.
+  - **Config**: Allows tuning for hardware/user needs at boot.
 
 ---
 
 ## **Execution Flow**
 
 1. **Init**:
+
    ```typescript
    db.put(seed);
    const hono = serve({ port: 8000 });
@@ -523,23 +561,23 @@ const seed: Note = {
    ```
 
 2. **Continuous Loop**:
-    - Queue sorts by `state.priority`.
-    - Each tick allocates resources proportionally.
-    - Notes self-regulate via `runTick()`.
+   - Queue sorts by `state.priority`.
+   - Each tick allocates resources proportionally.
+   - Notes self-regulate via `runTick()`.
 
 ---
 
 ## **Scalability & Stability**
 
 - **Infinite Run**:
-    - Priority ensures active Notes dominate; dormant ones fade.
-    - Memory pruning bounds footprint (~50 Notes/Note, summarized).
+  - Priority ensures active Notes dominate; dormant ones fade.
+  - Memory pruning bounds footprint (~50 Notes/Note, summarized).
 - **Fairness**:
-    - Proportional resource share prevents starvation.
-    - Entropy decay balances old vs. new tasks.
+  - Proportional resource share prevents starvation.
+  - Entropy decay balances old vs. new tasks.
 - **Limits**:
-    - ~1M active Notes on 16GB RAM.
-    - IPFS scales to billions off-memory.
+  - ~1M active Notes on 16GB RAM.
+  - IPFS scales to billions off-memory.
 
 ---
 
@@ -547,13 +585,16 @@ const seed: Note = {
 
 ```typescript
 // main.ts
-import { PriorityQueue } from "deno_std";
-import { serve } from "hono";
-import { ChatOpenAI, AgentExecutor, BufferMemory } from "langchain";
+import { PriorityQueue } from 'deno_std';
+import { serve } from 'hono';
+import { ChatOpenAI, AgentExecutor, BufferMemory } from 'langchain';
 
 const queue = new PriorityQueue<Note>((a, b) => b.state.priority - a.state.priority);
 const ipfs = new IPFS();
-const db = { put: async (n: Note) => ipfs.add(JSON.stringify(n)), get: async (id: string) => JSON.parse(await ipfs.cat(id)) };
+const db = {
+  put: async (n: Note) => ipfs.add(JSON.stringify(n)),
+  get: async (id: string) => JSON.parse(await ipfs.cat(id)),
+};
 const hono = serve({ port: 8000 });
 
 db.put(seed);
@@ -652,7 +693,7 @@ const seed: Note = {
 ### **Table of Additions**
 
 | Feature            | Description                                  | Utility/Value Impact                  |
-|--------------------|----------------------------------------------|---------------------------------------|
+| ------------------ | -------------------------------------------- | ------------------------------------- |
 | **Rich Config**    | Tunable params (memory, tokens, peers)       | Adapts to hardware/user needs         |
 | **Metamodel**      | Self-describing rules and schema             | Enables recursive evolution           |
 | **Search Tool**    | Web search via SerpAPI/LangChain             | Immediate external data access        |
@@ -669,89 +710,96 @@ const seed: Note = {
 ### **Detailed Additions**
 
 1. **Rich Configuration**
-    - **Purpose**: Predefine system behavior for diverse contexts.
-    - **Content**: `config` includes memory limits, tick rate, token budget, replication targets.
-    - **Value**: Immediate adaptability (e.g., low-memory devices, high-user networks).
+   - **Purpose**: Predefine system behavior for diverse contexts.
+   - **Content**: `config` includes memory limits, tick rate, token budget, replication targets.
+   - **Value**: Immediate adaptability (e.g., low-memory devices, high-user networks).
 
 2. **Metamodel**
-    - **Purpose**: Seed the recursive self-definition process.
-    - **Content**:
-      ```json
-      "metamodel": {
-        "note": { "id": "string", "content": "any", "graph": "array", "state": "object", ... },
-        "rules": ["spawn sub-Notes", "prune memory", "sync via IPFS"]
-      }
-      ```
-    - **Value**: System understands itself from boot, evolves structure autonomously.
+   - **Purpose**: Seed the recursive self-definition process.
+   - **Content**:
+
+     ```json
+     "metamodel": {
+       "note": { "id": "string", "content": "any", "graph": "array", "state": "object", ... },
+       "rules": ["spawn sub-Notes", "prune memory", "sync via IPFS"]
+     }
+     ```
+   - **Value**: System understands itself from boot, evolves structure autonomously.
 
 3. **Search Tool**
-    - **Purpose**: Fetch external data (web, APIs).
-    - **Impl**: LangChain.js SerpAPI integration.
-    - **Value**: Instant research capability, enriches task context.
+   - **Purpose**: Fetch external data (web, APIs).
+   - **Impl**: LangChain.js SerpAPI integration.
+   - **Value**: Instant research capability, enriches task context.
 
 4. **Summarize Tool**
-    - **Purpose**: Condense memory/tasks for efficiency.
-    - **Impl**: LangChain.js `summarize` chain.
-    - **Value**: Keeps memory lean, improves long-term recall.
+   - **Purpose**: Condense memory/tasks for efficiency.
+   - **Impl**: LangChain.js `summarize` chain.
+   - **Value**: Keeps memory lean, improves long-term recall.
 
 5. **Spawn Tool**
-    - **Purpose**: Core mechanism for creating new Notes.
-    - **Impl**:
-      ```typescript
-      async spawn(args: { content: any }): Promise<string> {
-        const id = crypto.randomUUID();
-        db.put({ id, content: args.content, state: { status: "pending", priority: 50 }, ... });
-        return id;
-      }
-      ```
-    - **Value**: Drives recursive expansion from boot.
+   - **Purpose**: Core mechanism for creating new Notes.
+   - **Impl**:
+
+     ```typescript
+     async spawn(args: { content: any }): Promise<string> {
+       const id = crypto.randomUUID();
+       db.put({ id, content: args.content, state: { status: "pending", priority: 50 }, ... });
+       return id;
+     }
+     ```
+   - **Value**: Drives recursive expansion from boot.
 
 6. **Sync Tool**
-    - **Purpose**: Replicate Notes across IPFS peers.
-    - **Impl**:
-      ```typescript
-      async sync(args: { noteId: string }): Promise<void> {
-        const note = await db.get(args.noteId);
-        await ipfs.pubsub.publish("netention-sync", JSON.stringify(note));
-      }
-      ```
-    - **Value**: Enables distributed operation, collaboration out of the box.
+   - **Purpose**: Replicate Notes across IPFS peers.
+   - **Impl**:
+
+     ```typescript
+     async sync(args: { noteId: string }): Promise<void> {
+       const note = await db.get(args.noteId);
+       await ipfs.pubsub.publish("netention-sync", JSON.stringify(note));
+     }
+     ```
+   - **Value**: Enables distributed operation, collaboration out of the box.
 
 7. **Learn Tool**
-    - **Purpose**: Train a vector store on memory for semantic reasoning.
-    - **Impl**:
-      ```typescript
-      async learn(args: { data: string[] }): Promise<void> {
-        const store = new VectorStore();
-        await store.add(args.data);
-        db.put({ id: crypto.randomUUID(), content: { type: "vector", store }, ... });
-      }
-      ```
-    - **Value**: Builds intelligence incrementally, enhances future decisions.
+   - **Purpose**: Train a vector store on memory for semantic reasoning.
+   - **Impl**:
+
+     ```typescript
+     async learn(args: { data: string[] }): Promise<void> {
+       const store = new VectorStore();
+       await store.add(args.data);
+       db.put({ id: crypto.randomUUID(), content: { type: "vector", store }, ... });
+     }
+     ```
+   - **Value**: Builds intelligence incrementally, enhances future decisions.
 
 8. **UI Templates**
-    - **Purpose**: Prebuilt UI Notes for immediate interaction.
-    - **Content**:
-      ```typescript
-      const uiList = db.put({ id: crypto.randomUUID(), content: { type: "ui", desc: "Note List", render: "cytoscape.list" }, ... });
-      const uiGraph = db.put({ id: crypto.randomUUID(), content: { type: "ui", desc: "Flow Graph", render: "cytoscape.graph" }, ... });
-      seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel: "embeds" });
-      ```
-    - **Value**: Visual feedback from tick one, no delay for UI generation.
+   - **Purpose**: Prebuilt UI Notes for immediate interaction.
+   - **Content**:
+
+     ```typescript
+     const uiList = db.put({ id: crypto.randomUUID(), content: { type: "ui", desc: "Note List", render: "cytoscape.list" }, ... });
+     const uiGraph = db.put({ id: crypto.randomUUID(), content: { type: "ui", desc: "Flow Graph", render: "cytoscape.graph" }, ... });
+     seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel: "embeds" });
+     ```
+   - **Value**: Visual feedback from tick one, no delay for UI generation.
 
 9. **Task Templates**
-    - **Purpose**: Sample tasks for quickstart.
-    - **Content**:
-      ```typescript
-      const planDay = db.put({ id: crypto.randomUUID(), content: { type: "task", desc: "Plan my day", deadline: "2025-03-16" }, ... });
-      const takeNote = db.put({ id: crypto.randomUUID(), content: { type: "task", desc: "Take a note", data: "..." }, ... });
-      seed.graph.push({ target: planDay.id, rel: "embeds" }, { target: takeNote.id, rel: "embeds" });
-      ```
-    - **Value**: Demonstrates functionality, seeds user workflows.
+   - **Purpose**: Sample tasks for quickstart.
+   - **Content**:
+
+     ```typescript
+     const planDay = db.put({ id: crypto.randomUUID(), content: { type: "task", desc: "Plan my day", deadline: "2025-03-16" }, ... });
+     const takeNote = db.put({ id: crypto.randomUUID(), content: { type: "task", desc: "Take a note", data: "..." }, ... });
+     seed.graph.push({ target: planDay.id, rel: "embeds" }, { target: takeNote.id, rel: "embeds" });
+     ```
+   - **Value**: Demonstrates functionality, seeds user workflows.
 
 10. **Prompt Library**
     - **Purpose**: Predefined LLM prompts for efficiency.
     - **Content**:
+
       ```json
       "prompts": {
         "plan": "Generate a plan for: {desc}",
@@ -769,13 +817,16 @@ const seed: Note = {
 
 ```typescript
 // main.ts
-import { PriorityQueue } from "deno_std";
-import { serve } from "hono";
-import { ChatOpenAI, AgentExecutor, BufferMemory } from "langchain";
+import { PriorityQueue } from 'deno_std';
+import { serve } from 'hono';
+import { ChatOpenAI, AgentExecutor, BufferMemory } from 'langchain';
 
 const queue = new PriorityQueue<Note>((a, b) => b.state.priority - a.state.priority);
 const ipfs = new IPFS();
-const db = { put: async (n: Note) => ipfs.add(JSON.stringify(n)), get: async (id: string) => JSON.parse(await ipfs.cat(id)) };
+const db = {
+  put: async (n: Note) => ipfs.add(JSON.stringify(n)),
+  get: async (id: string) => JSON.parse(await ipfs.cat(id)),
+};
 const hono = serve({ port: 8000 });
 
 db.put(seed);
@@ -792,7 +843,7 @@ runForever();
 ## **Utility & Value Impact**
 
 | Aspect                | Seed Additions Impact                 | Outcome                              |
-|-----------------------|---------------------------------------|--------------------------------------|
+| --------------------- | ------------------------------------- | ------------------------------------ |
 | **User Productivity** | Task templates, UI, search, summarize | Instant task management, insights    |
 | **System Autonomy**   | Metamodel, spawn, reflect, learn      | Self-evolves without human input     |
 | **Collaboration**     | Sync tool, replication config         | Distributed network from start       |
@@ -901,6 +952,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 
 - **Purpose**: Evaluate mathematical and string expressions dynamically.
 - **Impl**:
+
   ```typescript
   async evalExpr(args: { expr: string, context?: Record<string, any> }): Promise<any> {
     const safeEval = (expr: string) => {
@@ -919,15 +971,16 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Compute numbers: `"2 + 3 * Math.sin(1)"` → `4.524`.
-    - Process strings: `"Hello'.concat(' World')"` → `"Hello World"`.
-    - Fallback to LLM for complex cases (e.g., symbolic math).
+  - Compute numbers: `"2 + 3 * Math.sin(1)"` → `4.524`.
+  - Process strings: `"Hello'.concat(' World')"` → `"Hello World"`.
+  - Fallback to LLM for complex cases (e.g., symbolic math).
 - **Value**: Immediate computation for tasks, plans, and self-optimization.
 
 ### **2. Graph Search (`graph_search`)**
 
 - **Purpose**: Find Notes by criteria in the graph.
 - **Impl**:
+
   ```typescript
   async graphSearch(args: { startId: string, query: string }): Promise<string[]> {
     const visited = new Set<string>();
@@ -945,14 +998,15 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Search: `"priority > 50"` → list of high-priority Note IDs.
-    - Filter: `"type: task"` → task-specific Notes.
+  - Search: `"priority > 50"` → list of high-priority Note IDs.
+  - Filter: `"type: task"` → task-specific Notes.
 - **Value**: Rapid querying for planning, UI, and reflection.
 
 ### **3. Graph Traversal (`graph_traverse`)**
 
 - **Purpose**: Walk the graph to execute or analyze paths.
 - **Impl**:
+
   ```typescript
   async graphTraverse(args: { startId: string, mode: "dfs" | "bfs", callback: string }): Promise<any[]> {
     const visited = new Set<string>();
@@ -972,14 +1026,15 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - DFS: Deep task dependency resolution.
-    - BFS: Broad UI rendering order.
+  - DFS: Deep task dependency resolution.
+  - BFS: Broad UI rendering order.
 - **Value**: Flexible graph navigation for execution and analysis.
 
 ### **4. Graph Metrics (`graph_metrics`)**
 
 - **Purpose**: Compute graph properties (e.g., depth, centrality).
 - **Impl**:
+
   ```typescript
   async graphMetrics(args: { startId: string }): Promise<any> {
     const nodes = new Set<string>();
@@ -999,8 +1054,8 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Depth: Max dependency chain length.
-    - Centrality: Identify critical Notes.
+  - Depth: Max dependency chain length.
+  - Centrality: Identify critical Notes.
 - **Value**: Optimizes system structure, prioritizes key nodes.
 
 ---
@@ -1008,7 +1063,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ## **Updated Tools Table**
 
 | Tool             | Description                       | Utility Impact                   |
-|------------------|-----------------------------------|----------------------------------|
+| ---------------- | --------------------------------- | -------------------------------- |
 | `eval_expr`      | Evaluates math/string expressions | Computational power for tasks    |
 | `graph_search`   | Searches graph by query           | Fast Note retrieval              |
 | `graph_traverse` | Traverses graph (DFS/BFS)         | Path-based execution/analysis    |
@@ -1026,7 +1081,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ### **Utility & Value Boost**
 
 | Aspect              | New Feature Impact                  | Outcome                              |
-|---------------------|-------------------------------------|--------------------------------------|
+| ------------------- | ----------------------------------- | ------------------------------------ |
 | **Task Processing** | `eval_expr` for dynamic computation | Solve math, string ops instantly     |
 | **Graph Reasoning** | Search, traverse, metrics tools     | Analyze/optimize Note network        |
 | **System Insight**  | Metrics for depth, centrality       | Self-diagnose structure, bottlenecks |
@@ -1037,20 +1092,20 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ## **Example Usage**
 
 1. **Expression Eval**:
-    - Task Note: `{ content: { type: "task", desc: "Calc budget", expr: "100 + 50 * 2" } }`
-    - `eval_expr` → `{ value: 200, error: null }`
+   - Task Note: `{ content: { type: "task", desc: "Calc budget", expr: "100 + 50 * 2" } }`
+   - `eval_expr` → `{ value: 200, error: null }`
 
 2. **Graph Search**:
-    - Query: `"priority > 50"`
-    - `graph_search` → `[id1, id2, id3]`
+   - Query: `"priority > 50"`
+   - `graph_search` → `[id1, id2, id3]`
 
 3. **Traversal**:
-    - `graph_traverse({ startId: seed.id, mode: "bfs", callback: "notify status" })`
-    - Alerts user of all Note statuses breadth-first.
+   - `graph_traverse({ startId: seed.id, mode: "bfs", callback: "notify status" })`
+   - Alerts user of all Note statuses breadth-first.
 
 4. **Metrics**:
-    - `graph_metrics({ startId: seed.id })`
-    - `{ nodeCount: 10, edgeCount: 15, maxDepth: 3, centrality: { "id1": 0.8 } }`
+   - `graph_metrics({ startId: seed.id })`
+   - `{ nodeCount: 10, edgeCount: 15, maxDepth: 3, centrality: { "id1": 0.8 } }`
 
 ---
 
@@ -1161,6 +1216,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 
 - **Purpose**: Generate unit tests for code/tools to retain functionality.
 - **Impl**:
+
   ```typescript
   async testGen(args: { code: string, targetId: string }): Promise<string> {
     const prompt = `Generate Jest unit tests for: ${args.code}`;
@@ -1181,14 +1237,15 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Auto-generates tests: `"expect(add(2, 3)).toBe(5)"` for `add` function.
-    - Links tests to target Notes via `graph`.
+  - Auto-generates tests: `"expect(add(2, 3)).toBe(5)"` for `add` function.
+  - Links tests to target Notes via `graph`.
 - **Value**: Defines spec as graph nodes, persists functionality.
 
 ### **2. Testing: Unit Test Runner (`test_run`)**
 
 - **Purpose**: Execute unit tests and report results.
 - **Impl**:
+
   ```typescript
   async testRun(args: { testId: string }): Promise<any> {
     const testNote = await db.get(args.testId);
@@ -1210,14 +1267,15 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Runs tests: Reports pass/fail for each assertion.
-    - Stores results in `memory` as Notes.
+  - Runs tests: Reports pass/fail for each assertion.
+  - Stores results in `memory` as Notes.
 - **Value**: Ensures stability, acts as milestone in graph.
 
 ### **3. Tool Composition (`compose`)**
 
 - **Purpose**: Combine tools into workflows.
 - **Impl**:
+
   ```typescript
   async composeTools(args: { tools: string[], inputs: any }): Promise<any> {
     let result = args.inputs;
@@ -1229,13 +1287,14 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Chain: `["eval_expr", "summarize"]` → Eval "2+2", summarize "Result: 4".
+  - Chain: `["eval_expr", "summarize"]` → Eval "2+2", summarize "Result: 4".
 - **Value**: Enables complex operations via tool synergy.
 
 ### **4. Task Scheduler (`schedule`)**
 
 - **Purpose**: Schedule Notes for future execution.
 - **Impl**:
+
   ```typescript
   async scheduleTask(args: { noteId: string, time: string }): Promise<void> {
     const note = await db.get(args.noteId);
@@ -1251,13 +1310,14 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Delay: Schedule "Plan day" for "2025-03-16T08:00".
+  - Delay: Schedule "Plan day" for "2025-03-16T08:00".
 - **Value**: Adds time-based control, combos with `notify`.
 
 ### **5. Debug Tool (`debug`)**
 
 - **Purpose**: Inspect and log Note state.
 - **Impl**:
+
   ```typescript
   async debugState(args: { noteId: string }): Promise<string> {
     const note = await db.get(args.noteId);
@@ -1275,7 +1335,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
   }
   ```
 - **Utility**:
-    - Log: Detailed snapshot of any Note.
+  - Log: Detailed snapshot of any Note.
 - **Value**: Aids self-diagnosis, combos with `reflect`.
 
 ---
@@ -1283,7 +1343,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ## **Updated Tools Table**
 
 | Tool       | Description                    | Utility Impact             | Combos With              |
-|------------|--------------------------------|----------------------------|--------------------------|
+| ---------- | ------------------------------ | -------------------------- | ------------------------ |
 | `test_gen` | Generates unit tests           | Defines persistent spec    | `code_gen`, `test_run`   |
 | `test_run` | Runs unit tests, logs results  | Validates functionality    | `reflect`, `notify`      |
 | `compose`  | Chains tools into workflows    | Multi-tool operations      | `eval_expr`, `summarize` |
@@ -1295,7 +1355,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ## **Combinatorial Potential**
 
 | Combo                       | Example Use Case                        | Outcome                       |
-|-----------------------------|-----------------------------------------|-------------------------------|
+| --------------------------- | --------------------------------------- | ----------------------------- |
 | `test_gen` + `test_run`     | Generate/run tests for new tool         | Ensures tool reliability      |
 | `compose` + `eval_expr`     | Eval "2+2" then notify result           | Automated computation + alert |
 | `schedule` + `notify`       | Schedule "Meeting reminder" at 9 AM     | Timely user prompts           |
@@ -1316,7 +1376,7 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ### **Utility & Value Boost**
 
 | Aspect          | New Feature Impact                  | Outcome                           |
-|-----------------|-------------------------------------|-----------------------------------|
+| --------------- | ----------------------------------- | --------------------------------- |
 | **Stability**   | Testing tools ensure functionality  | Robust evolution, spec retention  |
 | **Flexibility** | `compose`, `schedule` for workflows | Dynamic task chaining, timing     |
 | **Diagnostics** | `debug` for state inspection        | Rapid issue detection, correction |
@@ -1327,17 +1387,17 @@ seed.graph.push({ target: uiList.id, rel: "embeds" }, { target: uiGraph.id, rel:
 ## **Example Usage**
 
 1. **Testing**:
-    - `test_gen({ code: "add(a,b) { return a+b; }" })` → Test Note: `"expect(add(2,3)).toBe(5)"`.
-    - `test_run({ testId: "test-123" })` → `{ pass: true, actual: 5, expected: 5 }`.
+   - `test_gen({ code: "add(a,b) { return a+b; }" })` → Test Note: `"expect(add(2,3)).toBe(5)"`.
+   - `test_run({ testId: "test-123" })` → `{ pass: true, actual: 5, expected: 5 }`.
 
 2. **Compose**:
-    - `compose({ tools: ["eval_expr", "notify"], inputs: "2+3" })` → Alerts "5".
+   - `compose({ tools: ["eval_expr", "notify"], inputs: "2+3" })` → Alerts "5".
 
 3. **Schedule**:
-    - `schedule({ noteId: planDay.id, time: "2025-03-16T08:00" })` → Activates task later.
+   - `schedule({ noteId: planDay.id, time: "2025-03-16T08:00" })` → Activates task later.
 
 4. **Debug**:
-    - `debug({ noteId: seed.id })` → Logs seed state, notifies user.
+   - `debug({ noteId: seed.id })` → Logs seed state, notifies user.
 
 ---
 
@@ -1354,7 +1414,7 @@ self-sustaining, creative powerhouse from boot, all within ~400 LOC.
 
 Below, I’ll enhance the **Netention v5** seed Note by adding **generic machine-learning (ML) model Notes**—dynamic,
 pluggable decision trees, classifiers, PCA, and clustering tools that act as "glue" in the graph. I’ll also enhance *
-*planning and anticipatory planning** by integrating these ML tools with existing ones, plus new pathfinding tools like
+_planning and anticipatory planning_* by integrating these ML tools with existing ones, plus new pathfinding tools like
 A* to boost foresight and optimization. The spec remains terse, using pseudocode and tables for density, pushing maximum
 utility into the boot stage.
 
@@ -1430,6 +1490,7 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
 
 - **Purpose**: Train dynamic ML models (decision tree, classifier, PCA, clustering) as Notes.
 - **Impl**:
+
   ```typescript
   async mlTrain(args: { modelType: "dtree" | "classifier" | "pca" | "cluster", data: any[], targetId?: string }): Promise<string> {
     const modelId = crypto.randomUUID();
@@ -1450,16 +1511,17 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
   }
   ```
 - **Utility**:
-    - Decision Tree: Classify task priorities.
-    - Classifier: Predict task success.
-    - PCA: Reduce memory dimensionality.
-    - Clustering: Group similar Notes.
+  - Decision Tree: Classify task priorities.
+  - Classifier: Predict task success.
+  - PCA: Reduce memory dimensionality.
+  - Clustering: Group similar Notes.
 - **Value**: "Glue" for graph—adds intelligence anywhere.
 
 ### **2. ML Prediction (`ml_predict`)**
 
 - **Purpose**: Use trained ML models for dynamic inference.
 - **Impl**:
+
   ```typescript
   async mlPredict(args: { modelId: string, input: any }): Promise<any> {
     const modelNote = await db.get(args.modelId);
@@ -1470,13 +1532,14 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
   }
   ```
 - **Utility**:
-    - Predict: Task completion time, cluster membership.
+  - Predict: Task completion time, cluster membership.
 - **Value**: Real-time insights from graph data.
 
-### **3. A* Pathfinding (`astar`)**
+### _*3. A* Pathfinding (`astar`)_*
 
 - **Purpose**: Optimize planning with shortest-path search.
 - **Impl**:
+
   ```typescript
   async astarPath(args: { startId: string, goalId: string }): Promise<string[]> {
     const open = new PriorityQueue<{ id: string, f: number }>((a, b) => a.f - b.f);
@@ -1508,13 +1571,14 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
   }
   ```
 - **Utility**:
-    - Find: Shortest path from task to goal in graph.
+  - Find: Shortest path from task to goal in graph.
 - **Value**: Enhances anticipatory planning.
 
 ### **4. Plan Optimization (`plan_optimize`)**
 
 - **Purpose**: Refine plans with ML and pathfinding.
 - **Impl**:
+
   ```typescript
   async planOptimize(args: { planId: string }): Promise<void> {
     const plan = await db.get(args.planId);
@@ -1531,7 +1595,7 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
   }
   ```
 - **Utility**:
-    - Reorders: Steps by ML-predicted priority + A* path.
+  - Reorders: Steps by ML-predicted priority + A* path.
 - **Value**: Smarter, anticipatory plans.
 
 ---
@@ -1539,7 +1603,7 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
 ## **Updated Tools Table**
 
 | Tool            | Description                    | Utility Impact            | Combos With                       |
-|-----------------|--------------------------------|---------------------------|-----------------------------------|
+| --------------- | ------------------------------ | ------------------------- | --------------------------------- |
 | `ml_train`      | Trains ML models (dtree, etc.) | Dynamic learning anywhere | `ml_predict`, `plan_optimize`     |
 | `ml_predict`    | Predicts with trained models   | Real-time inference       | `reflect`, `test_run`             |
 | `astar`         | A* pathfinding in graph        | Optimal planning paths    | `plan_optimize`, `graph_traverse` |
@@ -1552,27 +1616,27 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
 ### **Improvements**
 
 - **ML Integration**:
-    - `ml_train` creates models from step data (e.g., priority predictors).
-    - `ml_predict` adjusts step priorities dynamically.
-- **A* Pathfinding**:
-    - `astar` finds optimal step sequences, minimizing dependencies.
+  - `ml_train` creates models from step data (e.g., priority predictors).
+  - `ml_predict` adjusts step priorities dynamically.
+- _*A* Pathfinding_*:
+  - `astar` finds optimal step sequences, minimizing dependencies.
 - **Optimization**:
-    - `plan_optimize` combines ML predictions and A* paths for anticipatory, efficient plans.
+  - `plan_optimize` combines ML predictions and A* paths for anticipatory, efficient plans.
 
 ### **Example**
 
 - **Task**: "Plan a trip" → Steps: "Book flight", "Reserve hotel", "Pack".
 - **Process**:
-    - `ml_train` on step history → Decision tree predicts urgency.
-    - `astar` finds path: "Book flight" → "Reserve hotel" → "Pack".
-    - `plan_optimize` reorders: High-priority "Book flight" first.
+  - `ml_train` on step history → Decision tree predicts urgency.
+  - `astar` finds path: "Book flight" → "Reserve hotel" → "Pack".
+  - `plan_optimize` reorders: High-priority "Book flight" first.
 
 ---
 
 ## **Combinatorial Potential**
 
 | Combo                        | Example Use Case                 | Outcome                      |
-|------------------------------|----------------------------------|------------------------------|
+| ---------------------------- | -------------------------------- | ---------------------------- |
 | `ml_train` + `ml_predict`    | Train classifier on task success | Predicts task outcomes       |
 | `astar` + `graph_traverse`   | Optimal path then execute steps  | Efficient plan execution     |
 | `plan_optimize` + `test_run` | Optimize plan, test new order    | Validated, smart plans       |
@@ -1592,7 +1656,7 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
 ### **Utility & Value Boost**
 
 | Aspect           | New Feature Impact      | Outcome                         |
-|------------------|-------------------------|---------------------------------|
+| ---------------- | ----------------------- | ------------------------------- |
 | **Intelligence** | ML models as graph glue | Adaptive reasoning anywhere     |
 | **Planning**     | A*, ML-optimized plans  | Smarter, anticipatory workflows |
 | **Robustness**   | Testing + ML validation | Persistent, reliable evolution  |
@@ -1603,12 +1667,12 @@ seed.graph.push({ target: uiGraph.id, rel: "embeds" }, { target: planDay.id, rel
 ## **Example Usage**
 
 1. **ML Model**:
-    - `ml_train({ modelType: "cluster", data: memory })` → Clusters similar Notes.
-    - `ml_predict({ modelId: "cluster-123", input: "New task" })` → Assigns cluster.
+   - `ml_train({ modelType: "cluster", data: memory })` → Clusters similar Notes.
+   - `ml_predict({ modelId: "cluster-123", input: "New task" })` → Assigns cluster.
 
 2. **Planning**:
-    - `astar({ startId: "step1", goalId: "step3" })` → Path: `["step1", "step2", "step3"]`.
-    - `plan_optimize({ planId: "trip-123" })` → Reordered, ML-prioritized trip plan.
+   - `astar({ startId: "step1", goalId: "step3" })` → Path: `["step1", "step2", "step3"]`.
+   - `plan_optimize({ planId: "trip-123" })` → Reordered, ML-prioritized trip plan.
 
 ---
 
@@ -1635,7 +1699,7 @@ continuous open loop, with components interacting via the Note graph and tools.
 ## **Components Overview**
 
 | Component          | Role                                     | Key Features                       |
-|--------------------|------------------------------------------|------------------------------------|
+| ------------------ | ---------------------------------------- | ---------------------------------- |
 | **Note**           | Core entity: data + behavior             | Self-acting, recursive, ML-enabled |
 | **Tools**          | Executable functions as Notes            | ML, planning, testing, utilities   |
 | **Graph**          | Note relationships and structure         | Edges: depends, embeds, tools      |
@@ -1651,6 +1715,7 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **1. Note**
 
 - **Structure**:
+
   ```typescript
   type Note = {
     id: string; content: any; graph: {target: string, rel: string}[];
@@ -1660,6 +1725,7 @@ continuous open loop, with components interacting via the Note graph and tools.
   };
   ```
 - **Behavior**:
+
   ```typescript
   class Note {
     think(): void { /* LLM plans, updates priority */ }
@@ -1674,21 +1740,22 @@ continuous open loop, with components interacting via the Note graph and tools.
 - **Structure**: Notes with `content.execute` (e.g., JS or LLM call).
 - **Key Tools**:
   | Tool | Function | Inputs | |-----------------|-----------------------------------|-----------------------| |
-  `spawn`         | Creates new Notes | `{content: any}`     | | `ml_train`      | Trains ML models |
-  `{modelType, data}`  | | `ml_predict`    | Predicts with ML | `{modelId, input}`   | | `astar`         | A*
-  pathfinding | `{startId, goalId}`  | | `test_gen`      | Generates unit tests | `{code, targetId}`   | |
-  `test_run`      | Runs unit tests | `{testId}`           | | `graph_search`  | Searches graph | `{startId, query}`   |
+  `spawn` | Creates new Notes | `{content: any}` | | `ml_train` | Trains ML models |
+  `{modelType, data}` | | `ml_predict` | Predicts with ML | `{modelId, input}` | | `astar` | A*
+  pathfinding | `{startId, goalId}` | | `test_gen` | Generates unit tests | `{code, targetId}` | |
+  `test_run` | Runs unit tests | `{testId}` | | `graph_search` | Searches graph | `{startId, query}` |
 
 ### **3. Graph**
 
 - **Structure**:
-    - Nodes: Notes.
-    - Edges: `graph: [{target: id, rel: "depends" | "embeds" | "tools" | "tests"}]`.
+  - Nodes: Notes.
+  - Edges: `graph: [{target: id, rel: "depends" | "embeds" | "tools" | "tests"}]`.
 - **Role**: Defines dependencies, execution order, and tool access.
 
 ### **4. Priority Queue**
 
 - **Structure**:
+
   ```typescript
   const queue = new PriorityQueue<Note>((a, b) => b.state.priority - a.state.priority);
   ```
@@ -1698,6 +1765,7 @@ continuous open loop, with components interacting via the Note graph and tools.
 
 - **Structure**: Notes as IPLD JSON blocks, CID as `id`.
 - **Ops**:
+
   ```typescript
   const db = {
     put: async (n: Note) => ipfs.add(JSON.stringify(n)),
@@ -1708,6 +1776,7 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **6. UI (Cytoscape)**
 
 - **Structure**:
+
   ```typescript
   const cy = cytoscape({ container: "#cy", elements: db.all().map(n => ({ data: { id: n.id, label: n.content.desc } })) });
   ```
@@ -1736,12 +1805,14 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **Core Interaction Loop**
 
 1. **Bootstrap**:
+
    ```typescript
    db.put(seed);
    queue.enqueue(new Note(await db.get(seed.id)));
    runForever();
    ```
 2. **Run Forever**:
+
    ```typescript
    function runForever(): void {
      while (true) {
@@ -1760,7 +1831,7 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **Component Interactions**
 
 | Interaction         | Source → Target      | Mechanism                       | Outcome                         |
-|---------------------|----------------------|---------------------------------|---------------------------------|
+| ------------------- | -------------------- | ------------------------------- | ------------------------------- |
 | **Note Spawns**     | Note → Note          | `spawn` tool                    | New Note in graph               |
 | **Tool Execution**  | Note → Tool          | `act()` calls `executor.invoke` | Executes task/ML/pathfinding    |
 | **Priority Update** | Note → Queue         | `think()` recalcs priority      | Reorders execution              |
@@ -1778,19 +1849,19 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **1. Note Lifecycle**
 
 - **Think**:
-    - Uses `ml_predict` to adjust `state.priority`.
-    - Calls `astar` for path to goal, updates `graph`.
+  - Uses `ml_predict` to adjust `state.priority`.
+  - Calls `astar` for path to goal, updates `graph`.
 - **Act**:
-    - Executes `tools` (e.g., `test_run`, `graph_traverse`).
-    - Spawns sub-Notes via `spawn`.
+  - Executes `tools` (e.g., `test_run`, `graph_traverse`).
+  - Spawns sub-Notes via `spawn`.
 - **Sync**: Saves to IPFS, updates UI.
 
 ### **2. Tool Synergy**
 
 - **ML + Planning**:
-    - `ml_train` on task history → `ml_predict` prioritizes → `plan_optimize` reorders with `astar`.
+  - `ml_train` on task history → `ml_predict` prioritizes → `plan_optimize` reorders with `astar`.
 - **Testing + Debug**:
-    - `test_gen` creates test → `test_run` validates → `debug` logs failures.
+  - `test_gen` creates test → `test_run` validates → `debug` logs failures.
 
 ### **3. Graph Dynamics**
 
@@ -1800,8 +1871,8 @@ continuous open loop, with components interacting via the Note graph and tools.
 ### **4. Resource Allocation**
 
 - **Queue**:
-    - High-priority Notes get more `cycles`/`tokens`.
-    - `pruneMemory()` ensures bounded memory via `summarize`.
+  - High-priority Notes get more `cycles`/`tokens`.
+  - `pruneMemory()` ensures bounded memory via `summarize`.
 
 ### **5. Persistence & UI**
 
@@ -1813,14 +1884,14 @@ continuous open loop, with components interacting via the Note graph and tools.
 ## **Example Flow**
 
 1. **Seed Starts**:
-    - `think()`: Plans "Evolve system" → Spawns ML model Note.
-    - `act()`: `ml_train` on memory → `ml_predict` adjusts priorities.
+   - `think()`: Plans "Evolve system" → Spawns ML model Note.
+   - `act()`: `ml_train` on memory → `ml_predict` adjusts priorities.
 2. **Planning**:
-    - `astar` finds path to "Plan day" → `plan_optimize` refines.
+   - `astar` finds path to "Plan day" → `plan_optimize` refines.
 3. **Testing**:
-    - `test_gen` for `astar` → `test_run` validates → `debug` logs.
+   - `test_gen` for `astar` → `test_run` validates → `debug` logs.
 4. **UI**:
-    - `ui_gen` updates Cytoscape with new Notes.
+   - `ui_gen` updates Cytoscape with new Notes.
 
 ---
 
