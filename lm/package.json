@@ -193,6 +193,82 @@
     "./in-cycle-inventory.js": {
       "types": "./src/in-cycle-inventory.ts",
       "import": "./src/in-cycle-inventory.ts"
+    },
+    "./embedding-runtime": {
+      "types": "./src/embedding-runtime.ts",
+      "import": "./src/embedding-runtime.ts"
+    },
+    "./embedding-runtime.js": {
+      "types": "./src/embedding-runtime.ts",
+      "import": "./src/embedding-runtime.ts"
+    },
+    "./index": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./index.js": {
+      "types": "./src/index.ts",
+      "import": "./src/index.ts"
+    },
+    "./LMRule": {
+      "types": "./src/LMRule.ts",
+      "import": "./src/LMRule.ts"
+    },
+    "./LMRule.js": {
+      "types": "./src/LMRule.ts",
+      "import": "./src/LMRule.ts"
+    },
+    "./lm-rule-factory": {
+      "types": "./src/lm-rule-factory.ts",
+      "import": "./src/lm-rule-factory.ts"
+    },
+    "./lm-rule-factory.js": {
+      "types": "./src/lm-rule-factory.ts",
+      "import": "./src/lm-rule-factory.ts"
+    },
+    "./system-one/*": {
+      "types": "./src/system-one/*.ts",
+      "import": "./src/system-one/*.ts"
+    },
+    "./rule/*": {
+      "types": "./src/rule/*.ts",
+      "import": "./src/rule/*.ts"
+    },
+    "./rule-templates/*": {
+      "types": "./src/rule-templates/*.ts",
+      "import": "./src/rule-templates/*.ts"
+    },
+    "./rule-selectors/*": {
+      "types": "./src/rule-selectors/*.ts",
+      "import": "./src/rule-selectors/*.ts"
+    },
+    "./rule-builders/*": {
+      "types": "./src/rule-builders/*.ts",
+      "import": "./src/rule-builders/*.ts"
+    },
+    "./runtime/*": {
+      "types": "./src/runtime/*.ts",
+      "import": "./src/runtime/*.ts"
+    },
+    "./schemas/*": {
+      "types": "./src/schemas/*.ts",
+      "import": "./src/schemas/*.ts"
+    },
+    "./service/*": {
+      "types": "./src/service/*.ts",
+      "import": "./src/service/*.ts"
+    },
+    "./providers/*": {
+      "types": "./src/providers/*.ts",
+      "import": "./src/providers/*.ts"
+    },
+    "./context/*": {
+      "types": "./src/context/*.ts",
+      "import": "./src/context/*.ts"
+    },
+    "./*.js": {
+      "types": "./src/*.ts",
+      "import": "./src/*.ts"
     }
   },
   "scripts": {

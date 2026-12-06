@@ -33,6 +33,34 @@
     "./kernel.js": {
       "types": "./src/kernel/index.ts",
       "import": "./src/kernel/index.ts"
+    },
+    "./memory/*": {
+      "types": "./src/memory/*.ts",
+      "import": "./src/memory/*.ts"
+    },
+    "./rules/*": {
+      "types": "./src/rules/*.ts",
+      "import": "./src/rules/*.ts"
+    },
+    "./terms/*": {
+      "types": "./src/terms/*.ts",
+      "import": "./src/terms/*.ts"
+    },
+    "./tools/*": {
+      "types": "./src/tools/*.ts",
+      "import": "./src/tools/*.ts"
+    },
+    "./lm/*": {
+      "types": "./src/lm/*.ts",
+      "import": "./src/lm/*.ts"
+    },
+    "./kernel/*": {
+      "types": "./src/kernel/*.ts",
+      "import": "./src/kernel/*.ts"
+    },
+    "./*.js": {
+      "types": "./src/*.ts",
+      "import": "./src/*.ts"
     }
   },
   "scripts": {

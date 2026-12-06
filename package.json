@@ -1661,7 +1661,8 @@
     "check:ui": "pnpm -r --filter \"@senars/ui-*\" check",
     "storybook:ui": "pnpm --filter ui-components storybook",
     "update:catalog": "pnpm up -Lri --workspace --catalog",
-    "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh"
+    "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh",
+    "pretest": "pnpm exports:audit"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
@@ -1679,6 +1680,7 @@
     "@prometheus-io/client": "^0.16.1",
     "@senars/observe": "workspace:*",
     "@senars/ui": "workspace:*",
+    "@senars/ui-components": "workspace:*",
     "ai": "^7.0.188",
     "cbor-x": "^1.6.9",
     "clingo-wasm": "^0.6.0",
