@@ -9,8 +9,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
-    "declaration": true,
-    "declarationMap": true,
     "noEmit": true,
     "rootDir": "./src",
     "verbatimModuleSyntax": true,
@@ -20,6 +18,6 @@
       "@senars/types/*": ["../src/types/*"]
     }
   },
-  "include": ["src/**/*"],
+  "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }
