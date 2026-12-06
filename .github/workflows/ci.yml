@@ -17,7 +17,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: npx playwright install chromium
       - run: pnpm typecheck
-      # The bin/ composition root is a separate tsconfig and its own failure mode.
+      # The bin/ composition root consolidated into root typecheck (src/cli moved
+      # into the root include paths); kept as its own gate name for CI history.
       - run: pnpm typecheck:bin
       - run: pnpm typecheck:packages
       - run: pnpm lint

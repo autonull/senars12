@@ -57,7 +57,7 @@ pnpm check       # → green (typecheck + lint + exports:audit + test:unit)
 | 1   | `pnpm pack:nars` script                       | ✅ Done | Root `package.json`: creates tarballs for `ui`, `ui-components`, `observe` via `pnpm pack --pack-destination ./dist/pack`                                                                                                                                 |
 | 2   | `@senars/observe` build via `tsdown`          | ✅ Done | Added `tsdown` config, `tsconfig.build.json`, fixed all adapter return types (`ToolSet`), observe now builds standalone                                                                                                                          |
 | 3   | `pnpm-workspace.yaml` `onlyBuiltDependencies` | ✅ Done | Added native packages: `better-sqlite3`, `node-llama-cpp`, `node-pty`, `@parcel/watcher`, `esbuild`, `unrs-resolver`, `sharp`, `onnxruntime-node`, `protobufjs`, `iconv`, `koffi`, `node-icu-charset-detector`, `@google/genai`, `@biomejs/biome` |
-| 4   | `tsconfig.bin.json` consolidation             | ⏸️ Deferred | Not blocking; `src/cli` already covered by root paths                                                                                                                                                                                           |
+| 4   | `tsconfig.bin.json` consolidation             | ✅ Done | Deleted redundant config; `src/cli` already covered by root. `typecheck:bin` delegates to root typecheck. `countTypecheckBinErrors` now measures root config. CI comment updated. |
 
 **Verification**:
 ```bash
@@ -108,6 +108,7 @@ ls dist/pack/
 | 1     | 6     | ~50   | Low    | 30 min    | ✅ Done |
 | 2     | ~50   | ~2000 | Medium | 1-2 hr    | ✅ Done |
 | 3     | 4     | ~80   | Low    | 30 min    | ✅ Done |
+| 4     | 3     | ~10   | Low    | 15 min    | ✅ Done |
 | 5     | ~5    | ~200  | Medium | 1 hr      | ⏸️ Deferred |
 | Additional | ~30 | ~500 | Medium | 2-3 hr | ✅ Done |
 
@@ -118,7 +119,8 @@ ls dist/pack/
 ## 🧭 Commit Sequence (actual)
 
 ```
-<new-commit>  todo14: fix TS2883 errors in observe build (explicit tool return types)
+<new-commit>  todo14: consolidate tsconfig.bin.json into root typecheck
+<prev-commit>  todo14: fix TS2883 errors in observe build (explicit tool return types)
 ad6e7926  todo14: complete all deferred work - observe build, all exports, typecheck fixes
 6f9585f3  todo14: unblock pnpm check + add pack:nars script
 70c2af9a  chore(docs): formatting fixes in NETENTION_endgame_clean.md

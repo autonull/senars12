@@ -147,9 +147,15 @@ const countUnboundedAccumulatorSites = (): number =>
     return !content.includes('LruCache') || !/LruCache\(\{[^}]*maxSize/.test(content);
   }).length;
 
+/**
+ * The `bin/` composition root is covered by the root typecheck: `src/cli` moved into
+ * the root include paths, so the former `tsconfig.bin.json` had no surface of its own.
+ * This still counts `error TS` lines, now over the root config, so the metric keeps
+ * failing when that gate would — the two are the same gate.
+ */
 const countTypecheckBinErrors = async (): Promise<number> => {
   try {
-    await execFileAsync('npx', ['tsc', '--noEmit', '-p', 'tsconfig.bin.json'], { cwd: ROOT });
+    await execFileAsync('npx', ['tsc', '--noEmit', '-p', 'tsconfig.root.json'], { cwd: ROOT });
     return 0;
   } catch (err) {
     // tsc reports diagnostics on stdout, not stderr; count every `error TS` line.
