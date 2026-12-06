@@ -8,15 +8,15 @@
  * - LM proposes, NARS validates, both adopt
  */
 
-import { ambientRng } from '@senars/util/random';
-import { parseJsonObject } from '@senars/util/json';
-import { clamp01 } from '@senars/util/numeric';
-import { createLogger, type Logger } from '@senars/util/logger';
-import { generateId } from '@senars/util/id';
-import { LruCache } from '@senars/util/lru-cache';
+import type { BagItem } from '@senars/bag';
 import { minBy, sortBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import type { BagItem } from '@senars/bag';
+import { generateId } from '@senars/util/id';
+import { parseJsonObject } from '@senars/util/json';
+import { createLogger, type Logger } from '@senars/util/logger';
+import { LruCache } from '@senars/util/lru-cache';
+import { clamp01 } from '@senars/util/numeric';
+import { ambientRng } from '@senars/util/random';
 import type { MemoryReader } from '../memory/ports/index';
 import type { TextGenerator } from '../ports';
 import type { Term } from '../terms';
@@ -38,8 +38,8 @@ const chainIdentity = (chain: readonly Task[]): string =>
 import {
   AIKRProcessor,
   type AikrBagOptions,
-  createAikrBag,
   BagPrioritySampling,
+  createAikrBag,
   type ProcessOptions,
 } from './aikr-processor';
 

@@ -13,14 +13,15 @@
  * the attention owner.
  */
 
-import type { AssociativeRegistry } from './associative';
-import type { Concept } from './concept';
-import { type Focus } from './focus';
-import type { RandomSource } from '../types/primitives';
 import type { Term } from '../terms/index';
 import type { Task } from '../types/index';
+import type { RandomSource } from '../types/primitives';
+import type { AssociativeRegistry } from './associative';
+import type { Concept } from './concept';
+import type { Focus } from './focus';
 import type { LinkPort } from './ports/memory-ports';
 import type { MemoryStats } from './state/statistics';
+
 export type { MemoryStats };
 
 /** Semantic similarity between two terms — the embedding layer's read surface. */

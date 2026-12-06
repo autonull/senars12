@@ -1,9 +1,14 @@
-import { stopwatch } from '@senars/util/async';
-import { toolError } from '@senars/types/engine';
-import { toSkillFeedback } from '@senars/feedback';
 import type { SkillFeedback, ToolFeedbackObserver } from '@senars/feedback';
-import { DefaultToolFeedbackObserver } from '@senars/feedback';
-import type { ToolCapabilities, ToolContext, ToolFn, ToolSpec, ToolResult } from '@senars/types/tools';
+import { DefaultToolFeedbackObserver, toSkillFeedback } from '@senars/feedback';
+import { toolError } from '@senars/types/engine';
+import type {
+  ToolCapabilities,
+  ToolContext,
+  ToolFn,
+  ToolResult,
+  ToolSpec,
+} from '@senars/types/tools';
+import { stopwatch } from '@senars/util/async';
 
 /**
  * The tool contract and the feedback record are util's. The contract was declared

@@ -1,4 +1,15 @@
 #!/usr/bin/env tsx
+
+import { LMProposalProducer } from '@senars/proposal';
+import {
+  BUILTIN_DECLARATIONS,
+  diffArtifacts,
+  loadBuiltinTable,
+  RULE_BODIES,
+  RuleTableError,
+  RuleTableStore,
+  tableArtifact,
+} from '@senars/rules';
 /**
  * The rule set is loaded data (TODO29.a §5.10).
  *
@@ -17,20 +28,9 @@
  * 4. **An empty table is a runnable state.** Absence is a value, not a crash.
  */
 import { BUILTIN_RULE_ARTIFACT_VERSION, RULE_TABLE_SCHEMA_VERSION } from '@senars/schemas';
-
-import { LMProposalProducer } from '@senars/proposal';
-import {
-  loadBuiltinTable,
-  BUILTIN_DECLARATIONS,
-  RULE_BODIES,
-  diffArtifacts,
-  RuleTableError,
-  RuleTableStore,
-  tableArtifact,
-} from '@senars/rules';
-import { loadedDataViolations } from './lib/protocol/rule-table.js';
 import { scanSubject } from './lib/analysis/index.js';
 import { report } from './lib/core/verdicts.ts';
+import { loadedDataViolations } from './lib/protocol/rule-table.js';
 
 const failures: string[] = [];
 

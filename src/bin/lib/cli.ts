@@ -5,7 +5,7 @@
  * All commands register themselves; senars.ts becomes a thin router.
  */
 
-import type { HelpSection, CommonFlags } from './cli-utils';
+import type { CommonFlags, HelpSection } from './cli-utils';
 
 /** Module interface for a command implementation. */
 export interface CommandModule {
@@ -119,7 +119,7 @@ async function showRootHelp(): Promise<void> {
   const commands = listCommands();
   const commandLines = commands.map((cmd) => {
     const mod = commandRegistry.get(cmd);
-    const desc = mod?.sections[0]?.lines[0]?.replace(/^  /, '') ?? '';
+    const desc = mod?.sections[0]?.lines[0]?.replace(/^ {2}/, '') ?? '';
     return `  ${cmd.padEnd(20)} ${desc}`;
   });
 
@@ -160,7 +160,11 @@ export function createStubCommand(commandName: string, issueUrl?: string): Comma
   const sections: HelpSection[] = [
     {
       title: 'Usage',
-      lines: [`senars ${commandName} [options]`, '', `⚠️  Command not yet implemented: ${commandName}`],
+      lines: [
+        `senars ${commandName} [options]`,
+        '',
+        `⚠️  Command not yet implemented: ${commandName}`,
+      ],
     },
     {
       title: 'Tracking',

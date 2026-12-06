@@ -4,9 +4,9 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
+import { sessionListModule } from './list';
 import { sessionStartModule } from './start';
 import { sessionStopModule } from './stop';
-import { sessionListModule } from './list';
 
 // Register session subcommands
 registerCommand('session start', sessionStartModule);

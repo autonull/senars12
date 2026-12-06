@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * Self-Improvement with Demo Integration
  *
@@ -10,10 +11,19 @@
  * 5. Generate gallery
  */
 
-import { parseFlags } from '@senars/util/cli';
 import { spawn } from 'node:child_process';
-import { getScriptRoot, runCommand, recordDemoTour, diffDemoTours, validateDemoArtifacts, generateDemoGallery, recordDemos, runDiff } from './lib/demo-utils';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import {
+  diffDemoTours,
+  generateDemoGallery,
+  getScriptRoot,
+  recordDemos,
+  recordDemoTour,
+  runCommand,
+  runDiff,
+  validateDemoArtifacts,
+} from './lib/demo-utils';
 
 const ROOT = getScriptRoot(import.meta.url);
 
@@ -51,7 +61,7 @@ async function main(): Promise<void> {
   const currentName = str('--current', 'post-improve');
   const cycles = parseInt(str('--cycles', '1'), 10);
   // Use tour names from TOUR_REGISTRY: imagine, induction, contradiction, drift, observe
-  const tours = (str('--tours', 'imagine,induction,contradiction,drift,observe')).split(',');
+  const tours = str('--tours', 'imagine,induction,contradiction,drift,observe').split(',');
   const headless = !has('--no-headless');
   const draft = has('--draft');
   const skipRecord = has('--skip-record');
@@ -81,7 +91,11 @@ async function main(): Promise<void> {
   if (!skipRecord) {
     await recordDemos(ROOT, { headless, draft, baseline: baselineName }, tours, 'baseline');
     if (!skipValidate) {
-      await validateDemoArtifacts(ROOT, { baseline: baselineName, checkManifests: true, checkAssertions: true });
+      await validateDemoArtifacts(ROOT, {
+        baseline: baselineName,
+        checkManifests: true,
+        checkAssertions: true,
+      });
     }
   }
 
@@ -92,9 +106,18 @@ async function main(): Promise<void> {
 
   // Phase 3: Record current (post-improvement)
   if (!skipRecord) {
-    await recordDemos(ROOT, { headless, draft, outputDir: join(ROOT, '.reports', 'demo-runs', currentName) }, tours, 'current (post-improvement)');
+    await recordDemos(
+      ROOT,
+      { headless, draft, outputDir: join(ROOT, '.reports', 'demo-runs', currentName) },
+      tours,
+      'current (post-improvement)'
+    );
     if (!skipValidate) {
-      await validateDemoArtifacts(ROOT, { baseline: currentName, checkManifests: true, checkAssertions: true });
+      await validateDemoArtifacts(ROOT, {
+        baseline: currentName,
+        checkManifests: true,
+        checkAssertions: true,
+      });
     }
   }
 
@@ -116,7 +139,9 @@ async function main(): Promise<void> {
   console.log(`  Baseline: .reports/demo-baselines/${baselineName}/`);
   console.log(`  Current:  .reports/demo-runs/${currentName}/`);
   console.log(`  Gallery:  docs/demos/index.html`);
-  console.log(`\nView diff: pnpm senars demo diff --baseline ${baselineName} --current ${currentName}`);
+  console.log(
+    `\nView diff: pnpm senars demo diff --baseline ${baselineName} --current ${currentName}`
+  );
 }
 
 main().catch((err) => {

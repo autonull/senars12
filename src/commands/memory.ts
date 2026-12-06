@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
-import type { CommandDefinition } from './types';
-import { limitList } from '@senars/util/text';
 import { writeJsonFile } from '@senars/util/fs';
+import { limitList } from '@senars/util/text';
 import { filterByTerm } from '../memory/term-filter';
+import type { CommandDefinition } from './types';
 import { narOf, requiring } from './utils';
 
 const CONCEPT_PREVIEW_LIMIT = 20;

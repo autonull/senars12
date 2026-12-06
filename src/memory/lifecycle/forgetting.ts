@@ -1,4 +1,4 @@
-import { victimBy, type EvictByScore } from '@senars/util/collections';
+import { type EvictByScore, victimBy } from '@senars/util/collections';
 
 import type { Concept } from '../concept';
 

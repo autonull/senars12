@@ -1,5 +1,3 @@
-import { describe, expect, it } from 'vitest';
-
 import {
   asBeliefTruth,
   BeliefTruthSchema,
@@ -10,6 +8,7 @@ import {
   stripTruthSuffix,
   TermTruthSchema,
 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 const BELIEF = { frequency: 0.8, confidence: 0.9 };
 const TERM = { f: 0.8, c: 0.9 };

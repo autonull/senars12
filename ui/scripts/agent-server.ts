@@ -12,9 +12,9 @@ import { spawn } from 'node:child_process';
 import { Agent, InMemoryEventLog } from '@senars/core';
 import { DEFAULT_CONFIG, NAR } from '@senars/nar';
 import { NAREngine } from '@senars/nar/engine/NAREngine';
-import { fixedClock, SeededRNG, sequentialIdSource } from '@senars/util';
 import { loadScenario, SCENARIOS } from '@senars/ui/scenarios';
 import { startAgentUI } from '@senars/ui/server';
+import { fixedClock, SeededRNG, sequentialIdSource } from '@senars/util';
 
 const FIXED_CLOCK_START = 1_700_000_000_000;
 

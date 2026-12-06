@@ -1,8 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
-import { createWakeGate } from '@senars/lm/system-one/wake-gate';
-import { createManifold } from '@senars/lm/system-one/manifold';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { createManifold } from '@senars/lm/system-one/manifold';
 import type { EvaluateProposition } from '@senars/lm/system-one/types';
+import { createWakeGate } from '@senars/lm/system-one/wake-gate';
+import { describe, expect, it, vi } from 'vitest';
 import { fakeEmbeddingGenerator } from '../helpers/fake-embedding';
 
 const budget = {

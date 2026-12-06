@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { derivationsFor } from '../../src/client/core/workspace-projection';
 import type {
   SemanticBlock,
   SemanticLink,
   WorkspaceGraph,
 } from '../../src/client/core/workspace-graph';
+import { derivationsFor } from '../../src/client/core/workspace-projection';
 
 const block = (id: string, kind: SemanticBlock['kind']): SemanticBlock => ({
   id,

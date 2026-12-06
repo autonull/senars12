@@ -29,7 +29,7 @@ import { registerNARTools, registerAgentAPI } from 'senars/api';
 const server = new McpServer({ name: 'senars', version: '1.0.0' });
 registerNARTools(server, nar, agent);
 registerAgentAPI(server, agent);
-// Exposes tools: calculate, read_file, write_file, search_memory, run_reasoning, 
-// learn_belief, explain_belief, agent_chat, agent_believe, agent_recall, 
+// Exposes tools: calculate, read_file, write_file, search_memory, run_reasoning,
+// learn_belief, explain_belief, agent_chat, agent_believe, agent_recall,
 // agent_know, get_beliefs, get_attention, and more
 ```

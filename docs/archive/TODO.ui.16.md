@@ -1,8 +1,8 @@
 # UI.16 — The Composition Framework: One Shell, Dumb Surfaces, Data-Driven Apps
 
-**Goal:** Ship a **working workspace** this week *and* a **framework** for building a vast
+**Goal:** Ship a **working workspace** this week _and_ a **framework** for building a vast
 variety of UIs — by making composition a first-class, data-driven concept. Every app becomes
-a named *composition*; every surface becomes dumb content; the shell owns all chrome.
+a named _composition_; every surface becomes dumb content; the shell owns all chrome.
 
 ---
 
@@ -13,7 +13,7 @@ But **viewport surfaces mount into one slot with no layout**, and **each surface
 its own header/toolbar/status**. That duplication (~2000 lines across 7 apps) is what
 blocks variety, not feature gaps.
 
-> **An app is a *composition*: an ordered set of dumb surfaces arranged by a layout,
+> **An app is a _composition_: an ordered set of dumb surfaces arranged by a layout,
 > under global controls, addressed by URL. The shell owns the chrome.**
 
 ---
@@ -44,8 +44,8 @@ export type LayoutId = 'auto' | 'h' | 'v' | 'grid' | 'hero' | 'rail'; // + 'rows
 
 /** Global controls applied to a composition (subset are graph-specific). */
 export interface Globals {
-  readonly lens?: string;        // belief | goal | contradiction | temporal
-  readonly layer?: string;       // both | conversation | concepts
+  readonly lens?: string; // belief | goal | contradiction | temporal
+  readonly layer?: string; // both | conversation | concepts
   readonly shape?: 'graph' | 'table';
   readonly mode?: '2d' | '3d';
   readonly fit?: 'legible' | 'fit';
@@ -54,8 +54,8 @@ export interface Globals {
 
 /** One slot in a composition. A cell is a surface OR a nested composition. */
 export type Cell =
-  | { readonly surface: string }             // surface id from the surface registry
-  | { readonly composition: Composition };   // recursion → vast variety
+  | { readonly surface: string } // surface id from the surface registry
+  | { readonly composition: Composition }; // recursion → vast variety
 
 export interface Composition {
   readonly id: string;
@@ -66,7 +66,9 @@ export interface Composition {
 }
 
 // One registry for compositions (presets).
-registerComposition(comp); compositionFor(id); getCompositions();
+registerComposition(comp);
+compositionFor(id);
+getCompositions();
 ```
 
 ```ts
@@ -100,6 +102,7 @@ apps/shared/
 ```
 
 **Mount flow:**
+
 ```
 s-app-shell[app-id]
   ├── app-chrome            (wordmark · title · connection status · composer-controls)
@@ -111,25 +114,27 @@ s-app-shell[app-id]
 
 ## Code-Sharing Inventory (what gets unified)
 
-| Shared thing | Before | After |
-|--------------|--------|-------|
-| App header / status | 7 copies | 1 (`app-chrome`) |
-| Global toolbar | 4+ copies | 1 (`composer-controls`) |
-| Graph controls | goals/explore/lab copies | 1 (`graph-toolbar`) |
-| Layout math | lab only | 1 (`layout.ts`) |
-| URL ↔ config | lab only | 1 (`config-sync`) |
-| Grid rendering | per-app flex hacks | 1 (`composition-view`) |
-| Projection | per-surface `watch` | 1 (`createGraphProjector`) |
-| Surface metadata | scattered `WIDGETS`/`VARIANTS` | 1 (surface + composition registries) |
-| Per-app CSS chrome | ~2000 lines | ~0 (surfaces keep only content CSS) |
-| App definition | ~370-line files | ~10-line composition registrations |
+| Shared thing        | Before                         | After                                |
+| ------------------- | ------------------------------ | ------------------------------------ |
+| App header / status | 7 copies                       | 1 (`app-chrome`)                     |
+| Global toolbar      | 4+ copies                      | 1 (`composer-controls`)              |
+| Graph controls      | goals/explore/lab copies       | 1 (`graph-toolbar`)                  |
+| Layout math         | lab only                       | 1 (`layout.ts`)                      |
+| URL ↔ config        | lab only                       | 1 (`config-sync`)                    |
+| Grid rendering      | per-app flex hacks             | 1 (`composition-view`)               |
+| Projection          | per-surface `watch`            | 1 (`createGraphProjector`)           |
+| Surface metadata    | scattered `WIDGETS`/`VARIANTS` | 1 (surface + composition registries) |
+| Per-app CSS chrome  | ~2000 lines                    | ~0 (surfaces keep only content CSS)  |
+| App definition      | ~370-line files                | ~10-line composition registrations   |
 
 ---
 
 ## Phased Plan (usable fast, elegant throughout)
 
 ### Phase 0 — Framework core (0.5 day) → lays the keystone
+
 Move/generalize what the Lab already proved:
+
 - `framework/composition.ts` — `Composition`, `Cell`, `Globals`, registry
 - `framework/layout.ts` — `layoutOf` (from `lab/compose.ts#layoutTemplate`)
 - `apps/shared/config-sync.ts` — `parseComposition` / `compositionToSearch` (from `parseSpec`/`specToSearch`)
@@ -138,30 +143,35 @@ Move/generalize what the Lab already proved:
 - `components/composition-view.ts` — grid renderer (from `lab-app.ts#renderGrid`)
 
 ### Phase 1 — Studio app (Day 1) → **working URL**
+
 - `apps/studio/` — `s-app-shell` + `composition-view`, URL-driven, default `chat-graph`
 - Register 4 compositions: `chat-graph`, `reasoning-desk`, `graph-3d`, `dashboard`
 - **Deliverable:** `/apps/studio/?preset=chat-graph` works end-to-end, fully parametric.
 
 ### Phase 2 — Strip chrome → migrate surfaces (Day 2, incremental, low risk)
+
 For each surface, remove outer chrome; let the shell provide it:
-| Surface | Keep (content) | Remove (→ shell) |
-|---------|----------------|------------------|
-| `ask-surface` | messages + input | header, status, wordmark |
-| `notebook-surface` | breadcrumb + blocks | outer header |
-| `console-surface` | output + prompt | header, status |
-| `goals-surface` | goal input + stats | header, toolbar |
-| `explore-surface` | content | header, toolbar |
-| `hud-surface` | panel grid | outer header |
+
+| Surface            | Keep (content)      | Remove (→ shell)         |
+| ------------------ | ------------------- | ------------------------ |
+| `ask-surface`      | messages + input    | header, status, wordmark |
+| `notebook-surface` | breadcrumb + blocks | outer header             |
+| `console-surface`  | output + prompt     | header, status           |
+| `goals-surface`    | goal input + stats  | header, toolbar          |
+| `explore-surface`  | content             | header, toolbar          |
+| `hud-surface`      | panel grid          | outer header             |
 
 Migrate apps to compositions: `ask`→`[{chat}]`, `notebook`→`[{notebook}]`, etc.
 Old routes stay valid; they just render `studio` with a different default composition.
 
 ### Phase 3 — Recursion + variety (Day 3) → **framework payoff**
+
 - `composition-view` handles nested cells (a cell whose content is a sub-composition)
 - Register rich presets: `mosaic`, `study`, `command-deck`, `telemetry-wall`
 - Lab = `studio` + catalogue + randomize (one implementation, two faces)
 
 ### Phase 4 — Verify + dogfood (Day 3–4)
+
 - e2e: `studio` renders each preset; both surfaces mount; controls mutate URL
 - Dogfood `chat-graph` for daily reasoning
 
@@ -214,13 +224,13 @@ we only relocate chrome and generalize layout. Nothing is dropped.
 
 ## Deliberate Cuts (effort saved, capability kept)
 
-| Skip | Why |
-|------|-----|
-| Per-preset bundles | One entry; presets are query params |
-| localStorage persistence | URL-only ⇒ bookmarkable + stateless |
-| Resizable splitters / drag-dock now | Add later on `Presentation.size`; grid first |
-| Rewriting panel/overlay shell | Already works; only viewport composition is new |
-| Force-migrating all apps before Studio ships | Migrate incrementally; Studio works on day 1 |
+| Skip                                         | Why                                             |
+| -------------------------------------------- | ----------------------------------------------- |
+| Per-preset bundles                           | One entry; presets are query params             |
+| localStorage persistence                     | URL-only ⇒ bookmarkable + stateless             |
+| Resizable splitters / drag-dock now          | Add later on `Presentation.size`; grid first    |
+| Rewriting panel/overlay shell                | Already works; only viewport composition is new |
+| Force-migrating all apps before Studio ships | Migrate incrementally; Studio works on day 1    |
 
 ---
 
@@ -228,7 +238,7 @@ we only relocate chrome and generalize layout. Nothing is dropped.
 
 - [x] `studio` renders `?preset=chat-graph` (and 3 more) end-to-end
 - [x] `s-app-shell` renders a composition; `composition-view` is the only grid code
-      (the Lab still owns its *variant* grid for hand-authored presets — Phase 3)
+      (the Lab still owns its _variant_ grid for hand-authored presets — Phase 3)
 - [x] `ask` and one more surface are chromeless; their apps are composition registrations
       (all six done: `ask`, `console`, `notebook`, `goals`, `explore`, `hud`)
 - [x] Adding a preset = one data entry (no component code)
@@ -242,13 +252,13 @@ we only relocate chrome and generalize layout. Nothing is dropped.
 
 ## Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
+| Risk                                                       | Mitigation                                                                                 |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Chrome-stripping breaks app e2e (header/select assertions) | Update assertions to target shell chrome; migrate one surface at a time behind green tests |
-| Surfaces depend on atoms the shell must set | `config-sync` applies `Globals` → atoms before/on mount; watch pattern unchanged |
-| `s-app-shell` retry/mount timing | Studied: it retries `appFor` up to 2.5s; composition mounts after app resolves |
-| Recursion blew scope | Implement flat first; recursion is a `Cell` variant + one render branch |
-| Custom-element registration order (Lab↔shared cycle) | Learned already: keep registries in `framework/`, import atoms from kernel |
+| Surfaces depend on atoms the shell must set                | `config-sync` applies `Globals` → atoms before/on mount; watch pattern unchanged           |
+| `s-app-shell` retry/mount timing                           | Studied: it retries `appFor` up to 2.5s; composition mounts after app resolves             |
+| Recursion blew scope                                       | Implement flat first; recursion is a `Cell` variant + one render branch                    |
+| Custom-element registration order (Lab↔shared cycle)       | Learned already: keep registries in `framework/`, import atoms from kernel                 |
 
 ---
 

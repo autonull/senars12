@@ -1,6 +1,6 @@
-import { sleep } from '@senars/util/async';
 import { toolError, toolOk } from '@senars/types/engine';
-import type { ToolSchema, Tool, ToolResult } from '../types';
+import { sleep } from '@senars/util/async';
+import type { Tool, ToolResult, ToolSchema } from '../types';
 import { tool } from './decorator';
 
 @tool({

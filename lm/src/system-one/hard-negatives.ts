@@ -1,10 +1,17 @@
-import type { Episode } from '@senars/types/episodic-memory';
-import { collectUpTo, getOrInsert, groupBy, mapToRecord, selectByPriority, unique } from '@senars/util/collections';
-import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import { type AikrBagOptions, AikrShell } from '@senars/learning/aikr-processor';
 import type { EpisodicMemory } from '@senars/memory/episodic';
 import type { Task } from '@senars/types';
+import type { Episode } from '@senars/types/episodic-memory';
+import {
+  collectUpTo,
+  getOrInsert,
+  groupBy,
+  mapToRecord,
+  selectByPriority,
+  unique,
+} from '@senars/util/collections';
 import { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
+import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import type { ContrastiveMemory } from './contrastive';
 import { cosineF32 } from './contrastive';
 import type { EmbeddingCache } from './types';

@@ -10,13 +10,13 @@
  * 6. deps:gate < 70.
  */
 
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { z } from 'zod';
-import { Ledger, createLedger, BaseLedgerEntrySchema } from '@senars/utils';
 import { EpisodeSchema } from '@senars/agent';
+import { BaseLedgerEntrySchema, createLedger, Ledger } from '@senars/utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { z } from 'zod';
 
 describe('Bench 96 — Ledger<T> primitive', () => {
   const dirs: string[] = [];

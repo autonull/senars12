@@ -345,34 +345,34 @@ powerful.
 
 Other strategic opportunities to leverage the Command and Event Buses to further enhance the system's design:
 
-* PriorityManager: This component currently has a direct dependency on Memory to access and update task priorities. We
+- PriorityManager: This component currently has a direct dependency on Memory to access and update task priorities. We
   could refactor this to have the PriorityManager listen for TASK\_ADD or TASK\_UPDATE events and adjust priorities
   accordingly. This would make it a more reactive and decoupled component.
-* LM (Language Model): The LM component's capabilities, such as plan repair or term enrichment, could be exposed through
+- LM (Language Model): The LM component's capabilities, such as plan repair or term enrichment, could be exposed through
   dedicated commands (e.g., LM\_SUGGEST\_PLAN\_REPAIR). This would allow any component to request these services without
   needing a direct dependency on the LM.
-* Inter-module Communication: The EventBus can be used to broadcast significant findings between modules. For example,
+- Inter-module Communication: The EventBus can be used to broadcast significant findings between modules. For example,
   if the Reasoner discovers a new causal link, it could emit a CAUSAL\_LINK\_DISCOVERED event. The Planner or other
   components could then subscribe to this event to update their own knowledge or strategies without being directly
   coupled to the Reasoner.
-* Configuration Service: Instead of passing the ConfigManager to many components, we could have a GET\_CONFIG command
+- Configuration Service: Instead of passing the ConfigManager to many components, we could have a GET\_CONFIG command
   that allows components to request the specific configuration values they need. This would reduce the dependency
   surface of many components.
-* System-wide Analytics and Logging: The EventBus is perfect for creating a centralized analytics and logging system.
+- System-wide Analytics and Logging: The EventBus is perfect for creating a centralized analytics and logging system.
   Components could emit events for significant occurrences (e.g., PLAN\_CREATED, GOAL\_ACHIEVED,
   CONTRADICTION\_RESOLVED), and a dedicated logging service could subscribe to these events to create a comprehensive
   record of the system's behavior without being tightly coupled to the source of the events.
-* Dynamic Tool Registration: Instead of registering tools directly with the ActionExecutor, we could introduce a
+- Dynamic Tool Registration: Instead of registering tools directly with the ActionExecutor, we could introduce a
   REGISTER\_TOOL command. This would allow new tools to be added to the system dynamically, even from external plugins,
   without requiring a direct dependency on the ActionExecutor.
-* State Snapshots and Auditing: We could create a SYSTEM\_SNAPSHOT command that gathers state from various components
+- State Snapshots and Auditing: We could create a SYSTEM\_SNAPSHOT command that gathers state from various components
   (like Memory, Reasoner, Planner) via the CommandBus and aggregates it. This would be invaluable for debugging,
   persistence, and even for creating "save points" in the agent's lifecycle. An AUDIT\_TRAIL\_EVENT could also be
   emitted for critical actions, creating a comprehensive, decoupled audit log.
-* Dynamic Strategy Switching: The Planner currently selects its strategy at initialization. We could introduce a
+- Dynamic Strategy Switching: The Planner currently selects its strategy at initialization. We could introduce a
   SET\_PLANNER\_STRATEGY command to switch between HTN and AStar (or other future strategies) at runtime, based on the
   context or type of goal. This would make the system more adaptive.
-*
+-
 
 ## Event-Driven Architecture & Async/Await Refactoring Opportunities
 
@@ -555,7 +555,7 @@ capabilities. All enhancements target scalable, production-ready deployment whil
 
 ## 1\. Performance & Scalability
 
-*Optimize core systems for efficiency at scale.*
+_Optimize core systems for efficiency at scale._
 
 ### **1.1 Memory Management**
 
@@ -584,7 +584,7 @@ capabilities. All enhancements target scalable, production-ready deployment whil
 
 ## 2\. Architecture & Modularity
 
-*Enable flexibility, maintainability, and extensibility.*
+_Enable flexibility, maintainability, and extensibility._
 
 ### **2.1 Component Decoupling**
 
@@ -602,7 +602,7 @@ capabilities. All enhancements target scalable, production-ready deployment whil
 
 ## 3\. Cognitive Capabilities
 
-*Advance reasoning depth and adaptive intelligence.*
+_Advance reasoning depth and adaptive intelligence._
 
 ### **3.1 Reasoning Enhancements**
 
@@ -628,7 +628,7 @@ to decide which conclusions prevail, producing explainable debates.
 
 ## 4\. Data Structures & Algorithms
 
-*Domain-specific optimizations for critical operations.*
+_Domain-specific optimizations for critical operations._
 
 ### **4.1 Specialized Structures**
 
@@ -648,7 +648,7 @@ to decide which conclusions prevail, producing explainable debates.
 
 ## 5\. Reliability & Observability
 
-*Ensure robustness and operational transparency.*
+_Ensure robustness and operational transparency._
 
 ### **5.1 System Diagnostics**
 
@@ -668,7 +668,7 @@ to decide which conclusions prevail, producing explainable debates.
 
 ## 6\. Development & Testing
 
-*Strengthen quality assurance and tooling.*
+_Strengthen quality assurance and tooling._
 
 ### **6.1 Validation Frameworks**
 
@@ -694,7 +694,7 @@ neural-symbolic thrashing to uncover worst-case behaviour.
 
 ## 7\. Integration & Interfaces
 
-*Streamline interoperability and user experience.*
+_Streamline interoperability and user experience._
 
 ### **7.1 User Interaction**
 
@@ -714,7 +714,7 @@ neural-symbolic thrashing to uncover worst-case behaviour.
 
 ## 8\. Security & Safety
 
-*Safeguard integrity and ethical alignment.*
+_Safeguard integrity and ethical alignment._
 
 ### **8.1 Safety Assurance**
 
@@ -731,118 +731,118 @@ neural-symbolic thrashing to uncover worst-case behaviour.
 - **TLS 1.3 enforcement**: Secure all external communications.
 
 Here are 8 rigorously scoped, production-focused development plans designed to **complement and extend** your existing
-roadmap—addressing emerging gaps in neuro-symbolic systems while prioritizing *actionable technical innovation*,
-*real-world deployability*, and *strategic differentiation*:
+roadmap—addressing emerging gaps in neuro-symbolic systems while prioritizing _actionable technical innovation_,
+_real-world deployability_, and _strategic differentiation_:
 
 ---
 
 ## 9\. **Human-AI Symbiosis**
 
-*Bridge cognitive gaps via bidirectional human collaboration*
-*(Critical for domains requiring expert judgment: healthcare, legal, engineering)*
+_Bridge cognitive gaps via bidirectional human collaboration_
+_(Critical for domains requiring expert judgment: healthcare, legal, engineering)_
 
 - **9.1 Contextual Knowledge Injection**
-    - **Dynamic fact validation**: Allow domain experts to *temporarily override* symbolic conclusions via UI with
-      versioned annotations (e.g., "This medical guideline supersedes rule \#42 until 2025-Q3").
-    - **Ambiguity resolution workflows**: Route low-confidence inferences to human reviewers with *pre-packaged context
-      bundles* (relevant subgraphs, neural confidence scores, historical precedents).
+  - **Dynamic fact validation**: Allow domain experts to _temporarily override_ symbolic conclusions via UI with
+    versioned annotations (e.g., "This medical guideline supersedes rule \#42 until 2025-Q3").
+  - **Ambiguity resolution workflows**: Route low-confidence inferences to human reviewers with _pre-packaged context
+      bundles_ (relevant subgraphs, neural confidence scores, historical precedents).
 - **9.2 Collaborative Reasoning**
-    - **Shared mental model visualization**: Render neuro-symbolic decision pathways as editable flowcharts where humans
-      can *re-route logic* (e.g., drag-and-drop to prioritize Rule A over B).
-    - **Feedback-driven symbolic refinement**: Convert human corrections into *automated rule patches* via NLP (e.g., "
-      Always exclude patients under 18" → `ADD CONSTRAINT: Patient.age > 18`).
+  - **Shared mental model visualization**: Render neuro-symbolic decision pathways as editable flowcharts where humans
+    can _re-route logic_ (e.g., drag-and-drop to prioritize Rule A over B).
+  - **Feedback-driven symbolic refinement**: Convert human corrections into _automated rule patches_ via NLP (e.g., "
+    Always exclude patients under 18" → `ADD CONSTRAINT: Patient.age > 18`).
 
-*Why this matters*: Solves the "last-mile problem" where pure automation fails in ambiguous scenarios—directly
+_Why this matters_: Solves the "last-mile problem" where pure automation fails in ambiguous scenarios—directly
 increasing enterprise trust.
 
 ---
 
 ## 10\. **Cross-Modal Knowledge Fusion**
 
-*Unify heterogeneous data streams into coherent symbolic representations*
-*(Addresses fragmented data in IoT, robotics, and multi-sensor environments)*
+_Unify heterogeneous data streams into coherent symbolic representations_
+_(Addresses fragmented data in IoT, robotics, and multi-sensor environments)_
 
 - **10.1 Sensor-to-Symbol Translation**
-    - **Neural grounding modules**: Train lightweight CNNs/Transformers to convert raw sensor data (LiDAR, video, audio)
-      into *structured symbolic assertions* (e.g., "Object: {type: vehicle, position: (x,y,z), velocity: v}").
-    - **Temporal event synthesis**: Fuse time-series sensor streams into *causal event chains* (e.g., "Vehicle entered
-      zone → Speed increased → Collision imminent").
+  - **Neural grounding modules**: Train lightweight CNNs/Transformers to convert raw sensor data (LiDAR, video, audio)
+    into _structured symbolic assertions_ (e.g., "Object: {type: vehicle, position: (x,y,z), velocity: v}").
+  - **Temporal event synthesis**: Fuse time-series sensor streams into _causal event chains_ (e.g., "Vehicle entered
+    zone → Speed increased → Collision imminent").
 - **10.2 Multimodal Consistency Enforcement**
-    - **Cross-modal contradiction detection**: Flag conflicts between symbolic knowledge and neural interpretations
-      (e.g., "Video shows empty room" vs. "LIDAR detects object").
-    - **Uncertainty-aware fusion**: Weight sensor inputs by reliability scores (e.g., prioritize thermal cam in fog over
-      visual cam).
+  - **Cross-modal contradiction detection**: Flag conflicts between symbolic knowledge and neural interpretations
+    (e.g., "Video shows empty room" vs. "LIDAR detects object").
+  - **Uncertainty-aware fusion**: Weight sensor inputs by reliability scores (e.g., prioritize thermal cam in fog over
+    visual cam).
 
-*Why this matters*: Enables SeNARS to operate in physical-world environments where data isn't pre-structured—key for
+_Why this matters_: Enables SeNARS to operate in physical-world environments where data isn't pre-structured—key for
 robotics/autonomous systems.
 
 ---
 
 ## 11\. **Regulatory Compliance Engine**
 
-*Automate adherence to dynamic legal/ethical frameworks*
-*(Non-negotiable for healthcare, finance, and EU markets under AI Act)*
+_Automate adherence to dynamic legal/ethical frameworks_
+_(Non-negotiable for healthcare, finance, and EU markets under AI Act)_
 
 - **11.1 Real-Time Policy Mapping**
-    - **Regulation-to-rule compiler**: Convert legal texts (e.g., GDPR, HIPAA) into *executable symbolic constraints*
-      via legal NLP (e.g., "Article 17 → DELETE all Patient X data if request\_received=True").
-    - **Jurisdiction-aware reasoning**: Dynamically apply location-specific rules (e.g., block data exports from EU
-      nodes).
+  - **Regulation-to-rule compiler**: Convert legal texts (e.g., GDPR, HIPAA) into _executable symbolic constraints_
+    via legal NLP (e.g., "Article 17 → DELETE all Patient X data if request\_received=True").
+  - **Jurisdiction-aware reasoning**: Dynamically apply location-specific rules (e.g., block data exports from EU
+    nodes).
 - **11.2 Audit-Ready Decision Trails**
-    - **Immutable compliance ledger**: Cryptographically sign every decision with *provenance metadata* (input data,
-      rules applied, human overrides).
-    - **Auto-generated regulatory reports**: Output pre-formatted evidence for auditors (e.g., "All loan denials
-      justified per Regulation B §202.6").
+  - **Immutable compliance ledger**: Cryptographically sign every decision with _provenance metadata_ (input data,
+    rules applied, human overrides).
+  - **Auto-generated regulatory reports**: Output pre-formatted evidence for auditors (e.g., "All loan denials
+    justified per Regulation B §202.6").
 
-*Why this matters*: Turns compliance from a cost center into a competitive advantage—critical for enterprise sales
+_Why this matters_: Turns compliance from a cost center into a competitive advantage—critical for enterprise sales
 cycles.
 
 ---
 
 ## 12\. **Energy-Efficient Cognitive Scaling**
 
-*Optimize for carbon-aware and edge-deployable inference*
-*(Addresses rising operational costs and edge-AI demand)*
+_Optimize for carbon-aware and edge-deployable inference_
+_(Addresses rising operational costs and edge-AI demand)_
 
 - **12.1 Green Inference Protocols**
-    - **Carbon-aware scheduling**: Defer non-urgent tasks to low-carbon grid periods (integrate with electricityAPI).
-    - **Neural component sparsification**: Dynamically prune low-impact neurons during inference (e.g., \<5%
-      activation → skip computation).
+  - **Carbon-aware scheduling**: Defer non-urgent tasks to low-carbon grid periods (integrate with electricityAPI).
+  - **Neural component sparsification**: Dynamically prune low-impact neurons during inference (e.g., \<5%
+    activation → skip computation).
 - **12.2 Edge-Optimized Symbolic Kernels**
-    - **Rule subset compilation**: Generate *device-specific rule bundles* (e.g., "Only deploy traffic rules for in-car
-      SeNARS").
-    - **Sub-100ms latency SLA**: Guarantee hard real-time responses for safety-critical edge tasks via *deterministic
-      rule prioritization*.
+  - **Rule subset compilation**: Generate _device-specific rule bundles_ (e.g., "Only deploy traffic rules for in-car
+    SeNARS").
+  - **Sub-100ms latency SLA**: Guarantee hard real-time responses for safety-critical edge tasks via _deterministic
+      rule prioritization_.
 
-*Why this matters*: Reduces TCO by 30–50% in cloud deployments and unlocks embedded use cases (drones, medical devices).
+_Why this matters_: Reduces TCO by 30–50% in cloud deployments and unlocks embedded use cases (drones, medical devices).
 
 ---
 
 ## 13\. **Adversarial Robustness Suite**
 
-*Defend against data poisoning and logic manipulation attacks*
-*(Essential for high-stakes systems: defense, critical infrastructure)*
+_Defend against data poisoning and logic manipulation attacks_
+_(Essential for high-stakes systems: defense, critical infrastructure)_
 
 - **13.1 Symbolic Attack Surface Hardening**
-    - **Rule integrity attestation**: Cryptographically verify rule provenance before execution (block unsigned rules).
-    - **Adversarial rule detection**: Flag rules with statistically anomalous patterns (e.g., "Rule \#88 triggers 99% of
-      the time").
+  - **Rule integrity attestation**: Cryptographically verify rule provenance before execution (block unsigned rules).
+  - **Adversarial rule detection**: Flag rules with statistically anomalous patterns (e.g., "Rule \#88 triggers 99% of
+    the time").
 - **13.2 Neural Input Sanitization**
-    - **Poisoning-resistant embeddings**: Use certified defenses (e.g., randomized smoothing) for neural input layers.
-    - **Cross-modal anomaly injection**: Test resilience by synthetically corrupting *one modality* (e.g., "Add
-      adversarial noise to video while keeping LIDAR clean").
+  - **Poisoning-resistant embeddings**: Use certified defenses (e.g., randomized smoothing) for neural input layers.
+  - **Cross-modal anomaly injection**: Test resilience by synthetically corrupting _one modality_ (e.g., "Add
+    adversarial noise to video while keeping LIDAR clean").
 
-*Why this matters*: Prevents catastrophic failures from manipulated inputs—required for DoD/NSA contracts.
+_Why this matters_: Prevents catastrophic failures from manipulated inputs—required for DoD/NSA contracts.
 
 ---
 
 ## 14\. **Domain-Specific Acceleration Packs**
 
-*Pre-optimized modules for high-value verticals*
-*(Accelerates time-to-value for enterprise clients)*
+_Pre-optimized modules for high-value verticals_
+_(Accelerates time-to-value for enterprise clients)_
 
 | Domain            | Key Components                                                               | Revenue Impact                      |
-|:------------------|:-----------------------------------------------------------------------------|:------------------------------------|
+| :---------------- | :--------------------------------------------------------------------------- | :---------------------------------- |
 | **Healthcare**    | HL7/FHIR adapters, ICD-11 rule library, HIPAA compliance engine              | 40% faster hospital deployment      |
 | **Finance**       | SEC/FCA regulation compiler, fraud pattern database, real-time AML workflows | 70% reduction in false positives    |
 | **Manufacturing** | OPC-UA sensor integrators, ISO 9001 quality rules, predictive maintenance KB | 25% fewer production line stoppages |
@@ -852,52 +852,52 @@ cycles.
 - **14.2 Vertical-Specific Performance Tuning**: Optimize memory/cache settings for domain workloads (e.g.,
   high-frequency trading vs. clinical trial analysis).
 
-*Why this matters*: Transforms SeNARS from a generic platform into a *vertical-ready solution*—key for enterprise sales.
+_Why this matters_: Transforms SeNARS from a generic platform into a _vertical-ready solution_—key for enterprise sales.
 
 ---
 
 ## 15\. **Self-Healing Knowledge Integrity**
 
-*Automate detection and repair of knowledge decay*
-*(Solves silent degradation in long-running systems)*
+_Automate detection and repair of knowledge decay_
+_(Solves silent degradation in long-running systems)_
 
 - **15.1 Knowledge Drift Monitoring**
-    - **Temporal inconsistency alerts**: Detect contradictions in time-evolving facts (e.g., "Patient diagnosed with X
-      on 2023-01 but X was obsolete after 2022-12").
-    - **Source reliability scoring**: Downweight knowledge from outdated/low-accuracy data sources.
+  - **Temporal inconsistency alerts**: Detect contradictions in time-evolving facts (e.g., "Patient diagnosed with X
+    on 2023-01 but X was obsolete after 2022-12").
+  - **Source reliability scoring**: Downweight knowledge from outdated/low-accuracy data sources.
 - **15.2 Autonomous Knowledge Repair**
-    - **Conflict resolution workflows**: Auto-merge contradictory facts using source credibility weights (e.g., "
-      Prioritize EHR over patient self-report").
-    - **Gap-filling via active querying**: Identify missing knowledge links and request targeted data (e.g., "Need lab
-      result for Drug Y interaction").
+  - **Conflict resolution workflows**: Auto-merge contradictory facts using source credibility weights (e.g., "
+    Prioritize EHR over patient self-report").
+  - **Gap-filling via active querying**: Identify missing knowledge links and request targeted data (e.g., "Need lab
+    result for Drug Y interaction").
 
-*Why this matters*: Prevents "knowledge rot" that plagues production AI systems—reducing maintenance costs by 60%.
+_Why this matters_: Prevents "knowledge rot" that plagues production AI systems—reducing maintenance costs by 60%.
 
 ---
 
 ## 16\. **Economic Intelligence Layer**
 
-*Embed cost/benefit analysis into decision workflows*
-*(Aligns AI actions with business objectives)*
+_Embed cost/benefit analysis into decision workflows_
+_(Aligns AI actions with business objectives)_
 
 - **16.1 Resource-Aware Reasoning**
-    - **Cost-per-inference metering**: Track compute/memory costs for each reasoning path (e.g., "Rule set A
-      costs $0.002 vs. B at $0.015").
-    - **ROI-driven strategy selection**: Choose inference methods based on *business impact* (e.g., "Use high-accuracy
-      mode only for VIP customers").
+  - **Cost-per-inference metering**: Track compute/memory costs for each reasoning path (e.g., "Rule set A
+    costs $0.002 vs. B at $0.015").
+  - **ROI-driven strategy selection**: Choose inference methods based on _business impact_ (e.g., "Use high-accuracy
+    mode only for VIP customers").
 - **16.2 Opportunity Cost Modeling**
-    - **Counterfactual analysis engine**: Quantify lost value from suboptimal decisions (e.g., "Delaying loan approval
-      cost $1,200 in interest").
-    - **Budget-constrained optimization**: Enforce spending limits on cognitive resources (e.g., "Spend max $50/day on
-      external API calls").
+  - **Counterfactual analysis engine**: Quantify lost value from suboptimal decisions (e.g., "Delaying loan approval
+    cost $1,200 in interest").
+  - **Budget-constrained optimization**: Enforce spending limits on cognitive resources (e.g., "Spend max $50/day on
+    external API calls").
 
-*Why this matters*: Makes SeNARS a *profit center*—not just a cost center—by directly linking AI decisions to revenue.
+_Why this matters_: Makes SeNARS a _profit center_—not just a cost center—by directly linking AI decisions to revenue.
 
 ---
 
 ## Performance & Scalability
 
-*Optimize core systems for efficiency at scale.*
+_Optimize core systems for efficiency at scale._
 
 **Memory Management**
 
@@ -924,7 +924,7 @@ cycles.
 
 ## Architecture & Modularity
 
-*Enable flexibility, maintainability, and extensibility.*
+_Enable flexibility, maintainability, and extensibility._
 
 **Component Decoupling**
 
@@ -942,7 +942,7 @@ cycles.
 
 ## Cognitive Capabilities
 
-*Advance reasoning depth and adaptive intelligence.*
+_Advance reasoning depth and adaptive intelligence._
 
 **Reasoning Enhancements**
 
@@ -962,7 +962,7 @@ cycles.
 
 ## Data Structures & Algorithms
 
-*Domain-specific optimizations for critical operations.*
+_Domain-specific optimizations for critical operations._
 
 **Specialized Structures**
 
@@ -982,7 +982,7 @@ cycles.
 
 ## Reliability & Observability
 
-*Ensure robustness and operational transparency.*
+_Ensure robustness and operational transparency._
 
 **System Diagnostics**
 
@@ -1002,7 +1002,7 @@ cycles.
 
 ## Development & Testing
 
-*Strengthen quality assurance and engineering tooling.*
+_Strengthen quality assurance and engineering tooling._
 
 **Validation Frameworks**
 
@@ -1022,7 +1022,7 @@ cycles.
 
 ## Integration & Interfaces
 
-*Streamline interoperability and user experience.*
+_Streamline interoperability and user experience._
 
 **User Interaction**
 
@@ -1042,7 +1042,7 @@ cycles.
 
 ## Security & Safety
 
-*Safeguard integrity and ethical alignment.*
+_Safeguard integrity and ethical alignment._
 
 **Safety Assurance**
 
@@ -1062,7 +1062,7 @@ cycles.
 
 ## Human-AI Collaboration & Explainability
 
-*Bridge symbolic reasoning with human understanding.*
+_Bridge symbolic reasoning with human understanding._
 
 **Interactive Explanation Systems**
 
@@ -1080,7 +1080,7 @@ cycles.
 
 ## Long-Term Knowledge Evolution
 
-*Support coherent, evolving knowledge over time.*
+_Support coherent, evolving knowledge over time._
 
 **Knowledge Versioning & Lifecycle**
 
@@ -1098,7 +1098,7 @@ cycles.
 
 ## Cross-Modal & Multimodal Integration
 
-*Extend reasoning beyond text to richer input modalities.*
+_Extend reasoning beyond text to richer input modalities._
 
 **Multimodal Grounding**
 
@@ -1116,7 +1116,7 @@ cycles.
 
 ## Ethical & Societal Alignment
 
-*Embed responsible AI practices into the core architecture.*
+_Embed responsible AI practices into the core architecture._
 
 **Value-Sensitive Design**
 
@@ -1134,7 +1134,7 @@ cycles.
 
 ## Community & Open Ecosystem
 
-*Foster adoption, contribution, and standardization.*
+_Foster adoption, contribution, and standardization._
 
 **Developer Experience**
 
@@ -1164,10 +1164,9 @@ narratives**:
   users adjust risk tolerance in real time.
 
 - **Explainability on demand**: From any output, users can trigger layered explanations:
-
-    - *Level 1*: Plain-language summary (“We concluded X because of A, B, and C”)
-    - *Level 2*: Structured trace with rule IDs and evidence sources
-    - *Level 3*: Raw neuro-symbolic state (for developers and auditors)
+  - _Level 1_: Plain-language summary (“We concluded X because of A, B, and C”)
+  - _Level 2_: Structured trace with rule IDs and evidence sources
+  - _Level 3_: Raw neuro-symbolic state (for developers and auditors)
 
 These capabilities directly extend **temporal reasoning**, **probabilistic inference**, and **XAI** efforts from the
 core architecture.
@@ -1184,11 +1183,11 @@ task, and environment:
   and relevance.
 
 - **Cognitive load signaling**: Reflect the system’s internal state through ambient cues—e.g., a subtle status bar
-  showing “Resolving rule conflicts” or “Fetching archived knowledge”—so users understand *why* a response is delayed.
+  showing “Resolving rule conflicts” or “Fetching archived knowledge”—so users understand _why_ a response is delayed.
 
 - **Personalized insight streams**: Surface high-value conclusions based on user history, declared interests, or team
   priorities. These feeds evolve via implicit feedback (clicks, dwell time) and explicit ratings, feeding back into *
-  *active learning** loops.
+  _active learning_* loops.
 
 - **Mobile and low-bandwidth resilience**: Offer lightweight, offline-capable views that cache recent reasoning traces
   and allow query queuing—ensuring continuity in field or resource-constrained settings.
@@ -1210,7 +1209,7 @@ SeNARS should support teams, not just individuals. Enable shared sense-making th
   optional end-to-end encryption for sensitive domains.
 
 These features turn SeNARS into a **collaborative cognitive platform**, extending **knowledge import/export**, *
-*event-driven communication**, and **immutable audit trails** into the user experience.
+_event-driven communication_*, and **immutable audit trails** into the user experience.
 
 ---
 
@@ -1324,15 +1323,15 @@ use
 
 Expand the markdown documentation in the directories: `docs/intro/`, `docs/tech/`, `docs/biz/`
 
-* Richer, more vivid and complete and comprehensive
-* Elucidate its realizable potential
-* Preserve all existing content in some form.
-* Deeply explain the codebase (after studying other source code directories in the project)
-* Consider decomposing and recomposing to improve modularity (ex: for assembling dynamic presentations from select
+- Richer, more vivid and complete and comprehensive
+- Elucidate its realizable potential
+- Preserve all existing content in some form.
+- Deeply explain the codebase (after studying other source code directories in the project)
+- Consider decomposing and recomposing to improve modularity (ex: for assembling dynamic presentations from select
   individual files)
-* Maintain technical accuracy
-* Don't reference or link other files from files; keep them self-contained
-* Exclude source code snippets, as the system is still being actively developed
+- Maintain technical accuracy
+- Don't reference or link other files from files; keep them self-contained
+- Exclude source code snippets, as the system is still being actively developed
 
 # implement `ui/` functionality.
 
@@ -1426,7 +1425,7 @@ current session context 5 // Shows what the agent remembers about the user 6 }
 
 Update the panel registry to prioritize user-friendly components while keeping technical ones accessible:
 
-1 // In /home/me/senars8/ui/src/features/panelRegistry.js 2 // Prioritize panels like:  UI Enhancements for
+1 // In /home/me/senars8/ui/src/features/panelRegistry.js 2 // Prioritize panels like: UI Enhancements for
 General-Purpose Cognitive Agent
 
 1\. Change Default Layout to be More User-Friendly
@@ -1955,7 +1954,7 @@ npm run dev \# Start development servers (agent \+ UI)
 ## Project Structure
 
 | Path     | Purpose                      | How to Import                    |
-|:---------|:-----------------------------|:---------------------------------|
+| :------- | :--------------------------- | :------------------------------- |
 | `core/`  | Shared business logic        | `import { Task } from '@core'`   |
 | `agent/` | Agent-specific functionality | `import { Agent } from '@agent'` |
 | `ui/`    | User interface               | `import { App } from '@ui'`      |
@@ -1966,7 +1965,7 @@ paths (`@core/reasoner/Reasoner.js`). See [why](#boundaries).
 ## Key Commands
 
 | Command                | Action                             |
-|:-----------------------|:-----------------------------------|
+| :--------------------- | :--------------------------------- |
 | `npm run dev`          | Start all development servers      |
 | `npm run test`         | Run tests for all modules          |
 | `npm run test:changed` | Run tests only for changed modules |
@@ -2029,29 +2028,22 @@ node test-boundaries.mjs && rm test-boundaries.mjs
 ## Why This Plan Succeeds Where Others Fail
 
 1. **No over-engineering**
-
-    - Uses only npm \+ git (no Lerna, Nx, or Turborepo)
-    - Index files are the *minimum required* for boundaries (not optional)
-
+   - Uses only npm \+ git (no Lerna, Nx, or Turborepo)
+   - Index files are the _minimum required_ for boundaries (not optional)
 
 2. **Self-enforcing architecture**
-
-    - Deep imports **physically cannot work** (no file at `@core/reasoner/Reasoner`)
-    - No ESLint rules needed (fails at runtime where it should)
-
+   - Deep imports **physically cannot work** (no file at `@core/reasoner/Reasoner`)
+   - No ESLint rules needed (fails at runtime where it should)
 
 3. **Immediate value**
-
-    - Clean imports on day 1
-    - Faster tests for changed modules
-    - New developers understand boundaries in \<60 seconds
-
+   - Clean imports on day 1
+   - Faster tests for changed modules
+   - New developers understand boundaries in \<60 seconds
 
 4. **Zero maintenance overhead**
-
-    - Path aliases never change (only 3 entries)
-    - Monorepo structure requires no ongoing management
-    - README documents the system through working examples
+   - Path aliases never change (only 3 entries)
+   - Monorepo structure requires no ongoing management
+   - README documents the system through working examples
 
 ---
 
@@ -2059,17 +2051,17 @@ node test-boundaries.mjs && rm test-boundaries.mjs
 
 1. **Implement in this order**: Path Aliases → Monorepo → Testing → README
 2. **Fix imports incrementally**: Convert one module at a time
-3. **Block deep imports in CI** (add to root `package.json`):
+3.  **Block deep imports in CI** (add to root `package.json`):
 
-   {
+    {
 
-   "scripts": {
+    "scripts": {
 
-       "precommit": "grep \-r '@core/.\*\\\\/' src || exit 0"
+        "precommit": "grep \-r '@core/.\*\\\\/' src || exit 0"
 
-   }
+    }
 
-   }
+    }
 
 **Total new files**: 9 (3 index.js × 3 modules)
 **Guaranteed outcome**: Clean architecture with zero technical debt from this change
@@ -2082,17 +2074,16 @@ and extensible architecture while avoiding common pitfalls:
 
 ### **🚀 Phase 1: Foundation & Low-Hanging Fruit (1-2 weeks)**
 
-*Focus: Immediate wins with minimal disruption*
+_Focus: Immediate wins with minimal disruption_
 
 1. **Introduce Module Path Aliases**
+   - **How**: Add `"paths"` in `tsconfig.json` (or `jsconfig.json`):
 
-    - **How**: Add `"paths"` in `tsconfig.json` (or `jsconfig.json`):
+     {
 
-      {
+     "compilerOptions": {
 
-      "compilerOptions": {
-
-          "baseUrl": ".",
+         "baseUrl": ".",
 
           "paths": {
 
@@ -2102,209 +2093,193 @@ and extensible architecture while avoiding common pitfalls:
 
           }
 
-      }
+     }
 
-      }
+     }
 
-    - **Why first?**: Zero runtime impact, instantly improves readability, and *enables all other refactors* by
-      decoupling from relative paths.
-    - **Trade-off**: Requires IDE/editor configuration (VSCode handles this natively).
-
+   - **Why first?**: Zero runtime impact, instantly improves readability, and _enables all other refactors_ by
+     decoupling from relative paths.
+   - **Trade-off**: Requires IDE/editor configuration (VSCode handles this natively).
 
 2. **Formalize as a Monorepo with npm Workspaces**
+   - **How**:
 
-    - **How**:
+     // root package.json
 
-      // root package.json
+     {
 
-      {
+     "workspaces": \["core", "agent", "ui"\],
 
-      "workspaces": \["core", "agent", "ui"\],
+     "scripts": {
 
-      "scripts": {
+         "dev": "concurrently \\"npm \--prefix core run dev\\" \\"npm \--prefix ui run dev\\""
 
-          "dev": "concurrently \\"npm \--prefix core run dev\\" \\"npm \--prefix ui run dev\\""
+     }
 
-      }
+     }
 
-      }
-
-    - **Critical step**: Move shared dev dependencies (like `eslint`, `jest`) to root `devDependencies`. Each workspace
-      gets its own `package.json` with *only* production dependencies.
-    - **Why now?**: Prevents dependency hell early. Enables scoped testing in Phase 3\.
-
+   - **Critical step**: Move shared dev dependencies (like `eslint`, `jest`) to root `devDependencies`. Each workspace
+     gets its own `package.json` with _only_ production dependencies.
+   - **Why now?**: Prevents dependency hell early. Enables scoped testing in Phase 3\.
 
 3. **Enhance Developer README**
-
-    - **Must include**:
-        - Architecture diagram (draw.io/mermaid) showing core/agent/ui boundaries
-        - `npm run dev` workflow (with workspace-aware commands)
-        - How to add new workspaces (e.g., `npm init -w core/memory`)
+   - **Must include**:
+     - Architecture diagram (draw.io/mermaid) showing core/agent/ui boundaries
+     - `npm run dev` workflow (with workspace-aware commands)
+     - How to add new workspaces (e.g., `npm init -w core/memory`)
 
 ---
 
 ### **⚙️ Phase 2: Core Architecture Overhaul (3-6 weeks)**
 
-*Focus: Decoupling components for maintainability*
+_Focus: Decoupling components for maintainability_
 
 4. **Embrace Dependency Injection (DI)**
+   - **Key change**: Replace `SystemFactory.js` with a DI container (e.g., [inversify](https://inversify.io/) or
+     lightweight custom solution):
 
-    - **Key change**: Replace `SystemFactory.js` with a DI container (e.g., [inversify](https://inversify.io/) or
-      lightweight custom solution):
+     // core/container.ts
 
-      // core/container.ts
+     import { Container } from "inversify";
 
-      import { Container } from "inversify";
+     import { Reasoner } from "./reasoner";
 
-      import { Reasoner } from "./reasoner";
+     const container \= new Container ();
 
-      const container \= new Container ();
+     container.bind\<Reasoner\> ("Reasoner").to (Reasoner);
 
-      container.bind\<Reasoner\> ("Reasoner").to (Reasoner);
+     export default container;
 
-      export default container;
+   - **Critical rule**: _No component imports another directly_. All dependencies resolved via DI.
+   - **Testability win**:
 
-    - **Critical rule**: *No component imports another directly*. All dependencies resolved via DI.
-    - **Testability win**:
+     // test/reasoner.test.ts
 
-      // test/reasoner.test.ts
+     const mockParser \= { parse: jest.fn () };
 
-      const mockParser \= { parse: jest.fn () };
+     container.rebind ("Parser").toConstantValue (mockParser);
 
-      container.rebind ("Parser").toConstantValue (mockParser);
-
-    - **Trade-off**: Slight boilerplate for bindings, but pays off in testability.
-
+   - **Trade-off**: Slight boilerplate for bindings, but pays off in testability.
 
 5. **Adopt Event-Driven Architecture**
+   - **Evolve `EventBus.js` into a typed contract**:
 
-    - **Evolve `EventBus.js` into a typed contract**:
+     // core/events.ts
 
-      // core/events.ts
+     export type Events \= {
 
-      export type Events \= {
+     "task:parsed": (task: Task) \=\> void;
 
-      "task:parsed": (task: Task) \=\> void;
+     "memory:updated": (entry: MemoryEntry) \=\> void;
 
-      "memory:updated": (entry: MemoryEntry) \=\> void;
+     };
 
-      };
+   - **Enforce subscription via DI**:
 
-    - **Enforce subscription via DI**:
+     class Reasoner {
 
-      class Reasoner {
+     constructor (@inject ("EventBus") private bus: EventBus\<Events\>) {
 
-      constructor (@inject ("EventBus") private bus: EventBus\<Events\>) {
+         bus.on("task:parsed", (task) \=\> this.process(task));
 
-          bus.on("task:parsed", (task) \=\> this.process(task));
+     }
 
-      }
+     }
 
-      }
-
-    - **Why not pub/sub alone?**: DI ensures components don't hardcode event names (reducing magic strings).
-
+   - **Why not pub/sub alone?**: DI ensures components don't hardcode event names (reducing magic strings).
 
 6. **Strengthen Internal APIs with Micro-Packages**
+   - **How**:
 
-    - **How**:
+     core/
 
-      core/
+     ├── reasoner/
 
-      ├── reasoner/
+     │ ├── package.json \# {"name": "@core/reasoner", "exports": "./dist/index.js"}
 
-      │ ├── package.json \# {"name": "@core/reasoner", "exports": "./dist/index.js"}
+     │ └── src/
 
-      │ └── src/
+     ├── memory/
 
-      ├── memory/
+     │ └── package.json \# {"name": "@core/memory"}
 
-      │ └── package.json \# {"name": "@core/memory"}
+     └── package.json \# Root core package
 
-      └── package.json \# Root core package
-
-    - **Rules**:
-        - Micro-packages *only* expose a `dist/index.js` (use TypeScript `outDir`)
-        - Cross-micro-package imports **must** use DI or Events (no direct `import { X } from "../reasoner"`)
-    - **Benefit**: Clear dependency boundaries visible in `package.json` \+ prevents cyclic dependencies.
+   - **Rules**:
+     - Micro-packages _only_ expose a `dist/index.js` (use TypeScript `outDir`)
+     - Cross-micro-package imports **must** use DI or Events (no direct `import { X } from "../reasoner"`)
+   - **Benefit**: Clear dependency boundaries visible in `package.json` \+ prevents cyclic dependencies.
 
 ---
 
 ### **🌐 Phase 3: Extensibility & Advanced Features (4-8 weeks)**
 
-*Focus: Future-proofing and autonomy*
+_Focus: Future-proofing and autonomy_
 
 7. **Pluggable Reasoning Strategies**
+   - **Design**:
 
-    - **Design**:
+     // core/reasoner/strategy.ts
 
-      // core/reasoner/strategy.ts
+     export interface ReasoningStrategy {
 
-      export interface ReasoningStrategy {
+     canHandle (task: Task): boolean;
 
-      canHandle (task: Task): boolean;
+     execute (task: Task): Promise\<ReasoningResult\>;
 
-      execute (task: Task): Promise\<ReasoningResult\>;
+     }
 
-      }
+   - **Registration via DI**:
 
-    - **Registration via DI**:
+     // core/reasoner/index.ts
 
-      // core/reasoner/index.ts
+     container.bind\<ReasoningStrategy\> ("Strategy").to (ChainOfThoughtStrategy);
 
-      container.bind\<ReasoningStrategy\> ("Strategy").to (ChainOfThoughtStrategy);
+     container.bind\<ReasoningStrategy\> ("Strategy").to (ProbabilisticStrategy);
 
-      container.bind\<ReasoningStrategy\> ("Strategy").to (ProbabilisticStrategy);
-
-    - **Third-party integration**: External modules export `ReasoningStrategy` and register via DI container extension.
-
+   - **Third-party integration**: External modules export `ReasoningStrategy` and register via DI container extension.
 
 8. **Advanced Memory Persistence**
+   - **Abstraction**:
 
-    - **Abstraction**:
+     // core/memory/storage.ts
 
-      // core/memory/storage.ts
+     export interface MemoryStorage {
 
-      export interface MemoryStorage {
+     save (entry: MemoryEntry): Promise\<void\>;
 
-      save (entry: MemoryEntry): Promise\<void\>;
+     query (criteria: Query): Promise\<MemoryEntry\[\]\>;
 
-      query (criteria: Query): Promise\<MemoryEntry\[\]\>;
+     }
 
-      }
-
-    - **Implementations**:
-        - `InMemoryStorage` (default)
-        - `VectorDBStorage` (e.g., Pinecone/Weaviate adapter)
-        - `GraphDBStorage` (Neo4j)
-    - **DI binding**: `container.bind<MemoryStorage>("MemoryStorage").to(VectorDBStorage);`
-
+   - **Implementations**:
+     - `InMemoryStorage` (default)
+     - `VectorDBStorage` (e.g., Pinecone/Weaviate adapter)
+     - `GraphDBStorage` (Neo4j)
+   - **DI binding**: `container.bind<MemoryStorage>("MemoryStorage").to(VectorDBStorage);`
 
 9. **Declarative Constitution**
+   - **Hybrid approach** (avoid losing type safety):
 
-    - **Hybrid approach** (avoid losing type safety):
+     \# constitution.yaml
 
-      \# constitution.yaml
+     goals:
 
-      goals:
+     \- "Preserve human life"
 
-      \- "Preserve human life"
+     \- "Seek truth"
 
-      \- "Seek truth"
+     constraints:
 
-      constraints:
+     maxReasoningDepth: 5
 
-      maxReasoningDepth: 5
+   - **Runtime validation**: Use [Zod](https://zod.dev/) to parse/validate YAML into TypeScript types:
 
-    - **Runtime validation**: Use [Zod](https://zod.dev/) to parse/validate YAML into TypeScript types:
+     const constitutionSchema \= z.object ({ goals: z.array (z.string ()) });
 
-      const constitutionSchema \= z.object ({ goals: z.array (z.string ()) });
-
-      const constitution \= constitutionSchema.parse (yaml.load (fs.readFileSync ("constitution.yaml")));
-
+     const constitution \= constitutionSchema.parse (yaml.load (fs.readFileSync ("constitution.yaml")));
 
 10. **Built-in Observability**
-
     - **Telemetry service structure**:
 
       class TelemetryService {
@@ -2320,33 +2295,33 @@ and extensible architecture while avoiding common pitfalls:
       }
 
     - **Critical integrations**:
-        - Auto-capture event bus throughput
-        - Memory usage per component (via `process.memoryUsage()`)
-        - Reasoner execution time histograms
+      - Auto-capture event bus throughput
+      - Memory usage per component (via `process.memoryUsage()`)
+      - Reasoner execution time histograms
     - **Output**: Structured JSON logs \+ Prometheus metrics endpoint
 
 ---
 
 ### **🔍 Critical Implementation Guardrails**
 
-1. **Avoid DI overkill**: Only inject *cross-cutting concerns* (logger, event bus) or *replaceable components*
+1. **Avoid DI overkill**: Only inject _cross-cutting concerns_ (logger, event bus) or _replaceable components_
    (storage). Don't DI pure domain objects.
 2. **Event bus limits**: Max 3 subscribers per event. If exceeded, split into sub-events (prevents "event spaghetti").
 3. **Monorepo hygiene**:
-    - **NO** `dependencies` in root `package.json` (only `devDependencies` and `workspaces`)
-    - **NO** cross-workspace imports outside `core` (agent/ui can only import core via `@core/*`)
+   - **NO** `dependencies` in root `package.json` (only `devDependencies` and `workspaces`)
+   - **NO** cross-workspace imports outside `core` (agent/ui can only import core via `@core/*`)
 4. **Testing strategy**:
-    - Micro-packages: Unit tests \+ contract tests (validate public API)
-    - Core: Integration tests using DI to inject mocks
-    - **Scoped testing command**: `npm run test:changed -- --since=main` (using [nx](https://nx.dev/)
-      or [lage](https://microsoft.github.io/lage/))
+   - Micro-packages: Unit tests \+ contract tests (validate public API)
+   - Core: Integration tests using DI to inject mocks
+   - **Scoped testing command**: `npm run test:changed -- --since=main` (using [nx](https://nx.dev/)
+     or [lage](https://microsoft.github.io/lage/))
 
 ---
 
 ### **⚠️ Pitfalls to Avoid**
 
 | Idea                         | Risk                             | Mitigation                                                                    |
-|:-----------------------------|:---------------------------------|:------------------------------------------------------------------------------|
+| :--------------------------- | :------------------------------- | :---------------------------------------------------------------------------- |
 | **Declarative Constitution** | Loss of complex validation logic | Use Zod for runtime validation \+ keep business rules in code                 |
 | **Micro-Packages**           | Over-engineering                 | Start with 3 key packages (reasoner/memory/lm), expand only when needed       |
 | **Event-Driven**             | Debugging complexity             | Implement event tracing IDs \+ visualizer tool (`core/events/visualizer.ts`)  |
@@ -2362,7 +2337,7 @@ and extensible architecture while avoiding common pitfalls:
 - **Self-healing capability**: Telemetry \+ event bus enable automated diagnostics (e.g., restart stuck reasoner)
 
 **Start with Phase 1 this week** – the path aliases and monorepo setup alone will immediately improve developer
-velocity. The rest builds *on top* of this foundation without disruptive rewrites. I'd recommend tracking progress with
+velocity. The rest builds _on top_ of this foundation without disruptive rewrites. I'd recommend tracking progress with
 an **Architecture Decision Record (ADR)** for each major change (e.g., `docs/adr/001-event-driven-architecture.md`).
 
 # Continue completing `/docs/` documentation

@@ -1,8 +1,8 @@
-import type { GameOutcome, Perception } from '../Game';
-import { renderGrid } from '../render';
 import { SeededRNG } from '@senars/util/random';
-import { GameBase, type GameConfig } from '../GameBase';
 import { SenarsError } from '../../errors/senars-error';
+import type { GameOutcome, Perception } from '../Game';
+import { GameBase, type GameConfig } from '../GameBase';
+import { renderGrid } from '../render';
 
 export interface GridWorldConfig {
   grid: string[];

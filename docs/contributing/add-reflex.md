@@ -8,19 +8,19 @@ with NAL derivations inside a `GameFocus`. Implement the `Reflex` interface
 export interface ActionProposal {
   action: string;
   args?: Record<string, unknown>;
-  value: number;          // estimated value of the action
-  confidence: number;     // 0..1; ranking uses value * confidence
-  source: string;         // your reflex id
+  value: number; // estimated value of the action
+  confidence: number; // 0..1; ranking uses value * confidence
+  source: string; // your reflex id
 }
 
 export interface LearningEvent {
   perception: Perception;
   previousPerception: Perception | null;
   actionProposed: string;
-  actionExecuted: string | null;   // null when vetoed/blocked
+  actionExecuted: string | null; // null when vetoed/blocked
   reward: number;
   terminal: boolean;
-  overriddenBy: string | null;    // veto reason (e.g. "nal-<source>")
+  overriddenBy: string | null; // veto reason (e.g. "nal-<source>")
 }
 
 export interface Reflex<S = unknown, A = unknown> {
@@ -38,7 +38,7 @@ export interface Reflex<S = unknown, A = unknown> {
   legalActions, manifold, budget, observation?)` method and wire
   `GameFocus.setReflexPrefetchContext(...)`; it is called at the attend stage.
 - Return `[]` freely — an empty proposal list is normal (the tick yields).
-- `learn` fires only on ticks where your reflex *proposed* the executed action
+- `learn` fires only on ticks where your reflex _proposed_ the executed action
   (A2 fan-out in `GameFocus.learnStage`); treat `actionExecuted: null` +
   `overriddenBy` as an overridden/vetoed trial and discount accordingly.
 - Existing implementations to mirror: `EpsilonGreedyReflex.ts`,
@@ -50,7 +50,10 @@ export interface Reflex<S = unknown, A = unknown> {
 // nar/src/reflex/CountReflex.ts
 import type { ActionProposal, LearningEvent, Reflex } from './Reflex.js';
 
-interface Entry { value: number; count: number }
+interface Entry {
+  value: number;
+  count: number;
+}
 
 export class CountReflex implements Reflex<string, string> {
   readonly id: string;

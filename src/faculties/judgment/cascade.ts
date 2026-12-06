@@ -12,29 +12,28 @@
  * replaces hardcoded Platt constants.
  */
 
-import { Truth as TruthOps, Truth } from '../../kernel/truth';
-import type { Term } from '../../kernel/terms';
-import type { Task } from '../../kernel/types';
-import type { FacultyInput, FacultyOutput } from '../specs';
-import { facultyEngine } from '../engine';
-import { OracleOutput } from '../../oracles/oracle';
+import { mapToRecord } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { flooredRatio, sigmoid } from '@senars/util/numeric';
+import { z } from 'zod';
+import { unitInterval } from '../../config/boundary';
+import { SenarsError } from '../../errors/senars-error';
 import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
-import { createCalibrationManager, type CalibrationManager } from './calibration';
-import { createTelemetryCollector, type TelemetryCollector } from './telemetry';
+import type { Term } from '../../kernel/terms';
+import { Truth, Truth as TruthOps } from '../../kernel/truth';
+import type { Task } from '../../kernel/types';
 import type { IsotonicCalibrator } from '../../lm/system-one/calibration';
 import type { JudgmentDataset } from '../../lm/system-one/distill';
 import { createLMGenerateObjectOracle, type LMOracleService } from '../../oracles/lm';
-import { OraclePinStore } from '../../oracles/pins';
-import { SenarsError } from '../../errors/senars-error';
+import { OracleOutput } from '../../oracles/oracle';
+import type { OraclePinStore } from '../../oracles/pins';
 import { createLogger } from '../../util/logger';
-import { errMsg } from '@senars/util/error';
-import { flooredRatio, sigmoid } from '@senars/util/numeric';
-import { mapToRecord } from '@senars/util/collections';
-import { z } from 'zod';
-import { unitInterval } from '../../config/boundary';
+import { facultyEngine } from '../engine';
+import type { FacultyInput, FacultyOutput } from '../specs';
+import { type CalibrationManager, createCalibrationManager } from './calibration';
+import { createTelemetryCollector, type TelemetryCollector } from './telemetry';
 
 const logger = createLogger({ scope: 'faculties:judgment:cascade' });
-
 
 /** Judgment stages (hard floor cascade). */
 export const JUDGMENT_STAGES = [
@@ -71,7 +70,15 @@ export interface JudgmentCandidate {
 
 /** Judgment evidence. */
 export interface JudgmentEvidence {
-  source: 'faculty' | 'oracle' | 'memory' | 'rule' | 'observation' | 'symbolic' | 'rubric' | 'learned';
+  source:
+    | 'faculty'
+    | 'oracle'
+    | 'memory'
+    | 'rule'
+    | 'observation'
+    | 'symbolic'
+    | 'rubric'
+    | 'learned';
   description: string;
   strength: number;
   producer?: string;
@@ -121,7 +128,10 @@ export interface JudgmentCalibration {
 /** Symbolic veto rule. */
 export interface VetoRule {
   name: string;
-  check: (candidate: JudgmentCandidate, context: JudgmentContext) => { vetoed: boolean; reason: string };
+  check: (
+    candidate: JudgmentCandidate,
+    context: JudgmentContext
+  ) => { vetoed: boolean; reason: string };
   priority: number;
 }
 
@@ -160,7 +170,11 @@ export const defaultJudgmentCascadeConfig: JudgmentCascadeConfig = {
       priority: 100,
       check: (candidate) => {
         const propStr = candidate.proposal.toString().toLowerCase();
-        if (propStr.includes('delete') || propStr.includes('destroy') || propStr.includes('remove all')) {
+        if (
+          propStr.includes('delete') ||
+          propStr.includes('destroy') ||
+          propStr.includes('remove all')
+        ) {
           return { vetoed: true, reason: 'Safety-critical operation detected' };
         }
         return { vetoed: false, reason: '' };
@@ -216,12 +230,26 @@ export class JudgmentCascade {
 
   constructor(
     config: JudgmentCascadeConfig = {},
-    options: { clock?: Clock; ids?: IDGenerator; calibrationManager?: CalibrationManager; telemetry?: TelemetryCollector } = {}
+    options: {
+      clock?: Clock;
+      ids?: IDGenerator;
+      calibrationManager?: CalibrationManager;
+      telemetry?: TelemetryCollector;
+    } = {}
   ) {
     this.config = { ...defaultJudgmentCascadeConfig, ...config };
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
-    this.ids = options.ids ?? { uuid: () => crypto.randomUUID(), short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
-    this.calibrationManager = options.calibrationManager ?? createCalibrationManager({ method: this.config.calibrationMethod });
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
+    this.ids = options.ids ?? {
+      uuid: () => crypto.randomUUID(),
+      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
+    this.calibrationManager =
+      options.calibrationManager ??
+      createCalibrationManager({ method: this.config.calibrationMethod });
     this.telemetry = options.telemetry;
 
     // Initialize LM rubric oracle if LM service provided
@@ -290,7 +318,10 @@ export class JudgmentCascade {
 
       try {
         const inputCount = candidates.length;
-        candidates = await this.withTimeout(stageFn(candidates, context), this.config.stageTimeoutMs ?? 5000);
+        candidates = await this.withTimeout(
+          stageFn(candidates, context),
+          this.config.stageTimeoutMs ?? 5000
+        );
         timings[stage] = this.clock.now() - stageStart;
 
         if (this.telemetry) {
@@ -305,11 +336,12 @@ export class JudgmentCascade {
 
         const stageStats = this.stats.byStage.get(stage) ?? { calls: 0, avgDurationMs: 0 };
         stageStats.calls++;
-        stageStats.avgDurationMs = (stageStats.avgDurationMs * (stageStats.calls - 1) + timings[stage]) / stageStats.calls;
+        stageStats.avgDurationMs =
+          (stageStats.avgDurationMs * (stageStats.calls - 1) + timings[stage]) / stageStats.calls;
         this.stats.byStage.set(stage, stageStats);
 
         // Early exit if all candidates vetoed
-        if (stage === 'symbolic_veto' && candidates.every(c => c.vetoed)) {
+        if (stage === 'symbolic_veto' && candidates.every((c) => c.vetoed)) {
           decisionStage = 'symbolic_veto';
           break;
         }
@@ -318,7 +350,13 @@ export class JudgmentCascade {
       } catch (error) {
         timings[stage] = this.clock.now() - stageStart;
         if (this.telemetry) {
-          await this.telemetry.judgmentStage(stage, candidates.length, candidates.length, timings[stage], String(error));
+          await this.telemetry.judgmentStage(
+            stage,
+            candidates.length,
+            candidates.length,
+            timings[stage],
+            String(error)
+          );
         }
         logger.warn(`Judgment stage ${stage} failed:`, { error: errMsg(error) });
       }
@@ -326,7 +364,7 @@ export class JudgmentCascade {
 
     // Select final candidate from non-vetoed, highest confidence
     let selected: JudgmentCandidate | null = null;
-    const nonVetoed = candidates.filter(c => !c.vetoed);
+    const nonVetoed = candidates.filter((c) => !c.vetoed);
     if (nonVetoed.length > 0) {
       selected = nonVetoed[0]!;
     } else if (candidates.length > 0) {
@@ -383,8 +421,12 @@ export class JudgmentCascade {
     }
 
     const totalDuration = this.clock.now() - startTs;
-    this.stats.avgDurationMs = (this.stats.avgDurationMs * (this.stats.totalJudgments - 1) + totalDuration) / this.stats.totalJudgments;
-    this.stats.avgCandidates = (this.stats.avgCandidates * (this.stats.totalJudgments - 1) + candidates.length) / this.stats.totalJudgments;
+    this.stats.avgDurationMs =
+      (this.stats.avgDurationMs * (this.stats.totalJudgments - 1) + totalDuration) /
+      this.stats.totalJudgments;
+    this.stats.avgCandidates =
+      (this.stats.avgCandidates * (this.stats.totalJudgments - 1) + candidates.length) /
+      this.stats.totalJudgments;
 
     const result: JudgmentResult = {
       selected,
@@ -404,9 +446,22 @@ export class JudgmentCascade {
   }
 
   /** Stage 1: Generate candidates using faculties. */
-  private async generateCandidates(_candidates: JudgmentCandidate[], context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async generateCandidates(
+    _candidates: JudgmentCandidate[],
+    context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     const candidates: JudgmentCandidate[] = [];
-    const faculties = ['abduction', 'inference', 'analogy', 'induction', 'planning', 'propose.action', 'propose.hypothesis', 'propose.repair', 'propose.plan'];
+    const faculties = [
+      'abduction',
+      'inference',
+      'analogy',
+      'induction',
+      'planning',
+      'propose.action',
+      'propose.hypothesis',
+      'propose.repair',
+      'propose.plan',
+    ];
 
     for (const faculty of faculties) {
       try {
@@ -427,7 +482,9 @@ export class JudgmentCascade {
           candidates.push(...facultyCandidates);
         }
       } catch (error) {
-        logger.warn(`Faculty ${faculty} failed during candidate generation:`, { error: errMsg(error) });
+        logger.warn(`Faculty ${faculty} failed during candidate generation:`, {
+          error: errMsg(error),
+        });
       }
     }
 
@@ -459,7 +516,14 @@ export class JudgmentCascade {
           proposal: h.term,
           sourceFaculty: faculty,
           confidence: h.truth ? Truth.expectation(h.truth) : 0.3,
-          evidence: [{ source: 'faculty', description: `${faculty} hypothesis`, strength: output.confidence, producer: faculty }],
+          evidence: [
+            {
+              source: 'faculty',
+              description: `${faculty} hypothesis`,
+              strength: output.confidence,
+              producer: faculty,
+            },
+          ],
           stageReached: 'candidates',
         });
       }
@@ -470,7 +534,14 @@ export class JudgmentCascade {
           proposal: c.term,
           sourceFaculty: faculty,
           confidence: c.truth ? Truth.expectation(c.truth) : 0.3,
-          evidence: [{ source: 'faculty', description: `${faculty} conclusion`, strength: output.confidence, producer: faculty }],
+          evidence: [
+            {
+              source: 'faculty',
+              description: `${faculty} conclusion`,
+              strength: output.confidence,
+              producer: faculty,
+            },
+          ],
           stageReached: 'candidates',
         });
       }
@@ -481,7 +552,14 @@ export class JudgmentCascade {
           proposal: m.target,
           sourceFaculty: faculty,
           confidence: m.confidence,
-          evidence: [{ source: 'faculty', description: `${faculty} mapping`, strength: output.confidence, producer: faculty }],
+          evidence: [
+            {
+              source: 'faculty',
+              description: `${faculty} mapping`,
+              strength: output.confidence,
+              producer: faculty,
+            },
+          ],
           stageReached: 'candidates',
         });
       }
@@ -492,7 +570,14 @@ export class JudgmentCascade {
           proposal: step.step,
           sourceFaculty: faculty,
           confidence: 0.5,
-          evidence: [{ source: 'faculty', description: `${faculty} plan step`, strength: output.confidence, producer: faculty }],
+          evidence: [
+            {
+              source: 'faculty',
+              description: `${faculty} plan step`,
+              strength: output.confidence,
+              producer: faculty,
+            },
+          ],
           stageReached: 'candidates',
         });
       }
@@ -503,7 +588,14 @@ export class JudgmentCascade {
           proposal: p.action ?? p.term ?? p,
           sourceFaculty: faculty,
           confidence: p.confidence ?? 0.5,
-          evidence: [{ source: 'faculty', description: `${faculty} proposal`, strength: output.confidence, producer: faculty }],
+          evidence: [
+            {
+              source: 'faculty',
+              description: `${faculty} proposal`,
+              strength: output.confidence,
+              producer: faculty,
+            },
+          ],
           stageReached: 'candidates',
         });
       }
@@ -513,7 +605,10 @@ export class JudgmentCascade {
   }
 
   /** Stage 2: Symbolic veto (never learned) — hard rules that cannot be overridden. */
-  private async symbolicVeto(candidates: JudgmentCandidate[], context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async symbolicVeto(
+    candidates: JudgmentCandidate[],
+    context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     const vetoRules = this.config.vetoRules ?? [];
 
     for (const candidate of candidates) {
@@ -540,7 +635,10 @@ export class JudgmentCascade {
   }
 
   /** Stage 3: Evidence support — symbolic evidence from NAL/faculties. */
-  private async evidenceSupport(candidates: JudgmentCandidate[], context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async evidenceSupport(
+    candidates: JudgmentCandidate[],
+    context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     for (const candidate of candidates) {
       candidate.stageReached = 'evidence_support';
 
@@ -578,7 +676,9 @@ export class JudgmentCascade {
       }
 
       // Existing evidence strength
-      const existingStrength = candidate.evidence.reduce((sum, e) => sum + e.strength, 0) * flooredRatio(1, candidate.evidence.length);
+      const existingStrength =
+        candidate.evidence.reduce((sum, e) => sum + e.strength, 0) *
+        flooredRatio(1, candidate.evidence.length);
       support = (support + existingStrength) / 2;
 
       candidate.evidenceSupport = Math.min(1, Math.max(0, support));
@@ -589,7 +689,10 @@ export class JudgmentCascade {
   }
 
   /** Stage 4: LM rubric judge (async, cached). */
-  private async lmRubricJudge(candidates: JudgmentCandidate[], context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async lmRubricJudge(
+    candidates: JudgmentCandidate[],
+    context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     if (!this.lmRubricOracle || candidates.length === 0) {
       // No LM available - skip to learned judge
       return candidates;
@@ -623,7 +726,7 @@ export class JudgmentCascade {
           const rubricResult = result.value as Record<string, number>;
           candidate.rubricScores = rubricResult;
           const weightedSum = Object.entries(rubricResult).reduce((sum, [name, score]) => {
-            const criterion = rubricCriteria.find(c => c.name === name);
+            const criterion = rubricCriteria.find((c) => c.name === name);
             return sum + score * (criterion?.weight ?? 1);
           }, 0);
           const totalWeight = rubricCriteria.reduce((sum, c) => sum + c.weight, 0);
@@ -651,7 +754,9 @@ export class JudgmentCascade {
           }
         }
       } catch (error) {
-        logger.warn(`LM rubric judge failed for candidate ${candidate.id}:`, { error: errMsg(error) });
+        logger.warn(`LM rubric judge failed for candidate ${candidate.id}:`, {
+          error: errMsg(error),
+        });
       }
     }
 
@@ -659,7 +764,11 @@ export class JudgmentCascade {
   }
 
   /** Build prompt for rubric evaluation. */
-  private buildRubricPrompt(candidate: JudgmentCandidate, context: JudgmentContext, criteria: Array<{ name: string; description: string; weight: number }>): string {
+  private buildRubricPrompt(
+    candidate: JudgmentCandidate,
+    context: JudgmentContext,
+    criteria: Array<{ name: string; description: string; weight: number }>
+  ): string {
     return `
 Evaluate the following candidate against the criteria:
 
@@ -669,14 +778,16 @@ Source: ${candidate.sourceFaculty}
 Current confidence: ${candidate.confidence}
 
 Criteria:
-${criteria.map(c => `- ${c.name}: ${c.description} (weight: ${c.weight})`).join('\n')}
+${criteria.map((c) => `- ${c.name}: ${c.description} (weight: ${c.weight})`).join('\n')}
 
 Provide scores 0-1 for each criterion.
 `.trim();
   }
 
   /** Build Zod schema for rubric evaluation. */
-  private buildRubricSchema(criteria: Array<{ name: string; description: string; weight: number }>) {
+  private buildRubricSchema(
+    criteria: Array<{ name: string; description: string; weight: number }>
+  ) {
     const shape: Record<string, any> = {};
     for (const c of criteria) {
       shape[c.name] = unitInterval;
@@ -696,7 +807,10 @@ Provide scores 0-1 for each criterion.
   }
 
   /** Stage 5: Learned logistic judge. */
-  private async learnedJudgeStage(candidates: JudgmentCandidate[], context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async learnedJudgeStage(
+    candidates: JudgmentCandidate[],
+    context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     await this.ensureLearnedJudge();
     if (!this.learnedJudge || candidates.length === 0) return candidates;
 
@@ -720,7 +834,9 @@ Provide scores 0-1 for each criterion.
           producer: 'learned-judge',
         });
       } catch (error) {
-        logger.warn(`Learned judge failed for candidate ${candidate.id}:`, { error: errMsg(error) });
+        logger.warn(`Learned judge failed for candidate ${candidate.id}:`, {
+          error: errMsg(error),
+        });
       }
     }
 
@@ -728,7 +844,10 @@ Provide scores 0-1 for each criterion.
   }
 
   /** Stage 6: Calibration. */
-  private async calibrateStage(candidates: JudgmentCandidate[], _context: JudgmentContext): Promise<JudgmentCandidate[]> {
+  private async calibrateStage(
+    candidates: JudgmentCandidate[],
+    _context: JudgmentContext
+  ): Promise<JudgmentCandidate[]> {
     for (const candidate of candidates) {
       candidate.stageReached = 'calibrate';
     }
@@ -756,7 +875,11 @@ Provide scores 0-1 for each criterion.
       const driftCycles = this.judgeDriftCycles.get('lm-rubric') ?? 0;
       const lastDemotion = this.lastDemotionCycle.get('lm-rubric') ?? 0;
 
-      if (driftCycles >= consecutiveCycles && !this.judgeDemoted.get('lm-rubric') && this.cycleNumber - lastDemotion >= cooldownCycles) {
+      if (
+        driftCycles >= consecutiveCycles &&
+        !this.judgeDemoted.get('lm-rubric') &&
+        this.cycleNumber - lastDemotion >= cooldownCycles
+      ) {
         this.judgeDemoted.set('lm-rubric', true);
         this.lastDemotionCycle.set('lm-rubric', this.cycleNumber);
         this.stats.judgeDemotions++;
@@ -782,7 +905,11 @@ Provide scores 0-1 for each criterion.
       const driftCycles = this.judgeDriftCycles.get('learned') ?? 0;
       const lastDemotion = this.lastDemotionCycle.get('learned') ?? 0;
 
-      if (driftCycles >= consecutiveCycles && !this.judgeDemoted.get('learned') && this.cycleNumber - lastDemotion >= cooldownCycles) {
+      if (
+        driftCycles >= consecutiveCycles &&
+        !this.judgeDemoted.get('learned') &&
+        this.cycleNumber - lastDemotion >= cooldownCycles
+      ) {
         this.judgeDemoted.set('learned', true);
         this.lastDemotionCycle.set('learned', this.cycleNumber);
         this.stats.judgeDemotions++;
@@ -827,9 +954,16 @@ Provide scores 0-1 for each criterion.
   }
 
   /** Train learned judge on new examples. */
-  async trainLearnedJudge(examples: Array<{ candidate: JudgmentCandidate; context: JudgmentContext; correct: boolean; outcomeScore: number }>): Promise<void> {
+  async trainLearnedJudge(
+    examples: Array<{
+      candidate: JudgmentCandidate;
+      context: JudgmentContext;
+      correct: boolean;
+      outcomeScore: number;
+    }>
+  ): Promise<void> {
     if (this.learnedJudge) {
-      const trainingExamples = examples.map(ex => ({
+      const trainingExamples = examples.map((ex) => ({
         situation: ex.context.situation.toString(),
         candidate: ex.candidate,
         context: ex.context,
@@ -872,7 +1006,12 @@ export type StageFunction = (
 /** Create a judgment cascade. */
 export function createJudgmentCascade(
   config?: JudgmentCascadeConfig,
-  options?: { clock?: Clock; ids?: IDGenerator; calibrationManager?: CalibrationManager; telemetry?: TelemetryCollector }
+  options?: {
+    clock?: Clock;
+    ids?: IDGenerator;
+    calibrationManager?: CalibrationManager;
+    telemetry?: TelemetryCollector;
+  }
 ): JudgmentCascade {
   return new JudgmentCascade(config, options);
 }

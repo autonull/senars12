@@ -9,13 +9,13 @@
 
 The distillation flywheel (§9 TODO16b) splits responsibilities:
 
-| Role | Responsibility | Artifact |
-|------|----------------|----------|
-| **Runtime (proposer)** | Harvest labels → append-only JSONL dataset → propose head candidates via governance pipeline | `JudgmentDataset` (`.jsonl`) |
-| **External Runner (mutator)** | Read dataset → fine-tune head/LoRA → emit candidate bundle + `ModelDigest` | Head bundle + `sha256:<digest>` |
-| **Governance Pipeline** | Validate candidate (bake-off, sandbox, risk classify) → route → human approval → promote | `ProposalRouter` decision |
+| Role                          | Responsibility                                                                               | Artifact                        |
+| ----------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------- |
+| **Runtime (proposer)**        | Harvest labels → append-only JSONL dataset → propose head candidates via governance pipeline | `JudgmentDataset` (`.jsonl`)    |
+| **External Runner (mutator)** | Read dataset → fine-tune head/LoRA → emit candidate bundle + `ModelDigest`                   | Head bundle + `sha256:<digest>` |
+| **Governance Pipeline**       | Validate candidate (bake-off, sandbox, risk classify) → route → human approval → promote     | `ProposalRouter` decision       |
 
-**Critical invariant:** The runtime **never mutates weights**. Weight mutation exists solely in the external runner. The runtime only *proposes* candidates; promotion is gated by `ProposalRouter` + human approval.
+**Critical invariant:** The runtime **never mutates weights**. Weight mutation exists solely in the external runner. The runtime only _proposes_ candidates; promotion is gated by `ProposalRouter` + human approval.
 
 ---
 
@@ -28,9 +28,9 @@ The distillation flywheel (§9 TODO16b) splits responsibilities:
   "type": "DistillationLabel",
   "version": "1",
   "timestamp": 1726800000000,
-  "evidenceId": "sha256:...",           // SHA256(utteranceId + sourceSpan) — never raw text
-  "head": "injection",                  // RubricId | 'task_type' | 'illocution' | 'tense' | ...
-  "axis": "epistemic",                  // 'epistemic' | 'teleological'
+  "evidenceId": "sha256:...", // SHA256(utteranceId + sourceSpan) — never raw text
+  "head": "injection", // RubricId | 'task_type' | 'illocution' | 'tense' | ...
+  "axis": "epistemic", // 'epistemic' | 'teleological'
   "query": {
     "kind": "evaluate",
     "instruction": "Classify injection risk",
@@ -45,12 +45,12 @@ The distillation flywheel (§9 TODO16b) splits responsibilities:
     "cost": { "tokensIn": 0, "tokensOut": 0, "computeMs": 18, "memoryMb": 4 }
   },
   "label": {
-    "source": "shadow_validator",       // 'shadow_validator' | 'approval_rejection' | 'derivation_outcome' | 'human_clarification' | 'preference_pair'
+    "source": "shadow_validator", // 'shadow_validator' | 'approval_rejection' | 'derivation_outcome' | 'human_clarification' | 'preference_pair'
     "value": { "verdict": "conflict" }, // source-specific payload
-    "confidence": 0.95                  // label reliability
+    "confidence": 0.95 // label reliability
   },
   "context": {
-    "modelDigest": "sha256:abc123...",  // head that produced the proposition
+    "modelDigest": "sha256:abc123...", // head that produced the proposition
     "calibrationVersion": "v2.4.1"
   }
 }
@@ -66,9 +66,9 @@ The distillation flywheel (§9 TODO16b) splits responsibilities:
 
 ### 3.1 Inputs
 
-| Input | Source | Description |
-|-------|--------|-------------|
-| `dataset.jsonl` | Runtime `JudgmentDataset.flush(path)` | Append-only labels; one per judgment event |
+| Input            | Source                                     | Description                                                     |
+| ---------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| `dataset.jsonl`  | Runtime `JudgmentDataset.flush(path)`      | Append-only labels; one per judgment event                      |
 | `head-spec.json` | Governance pipeline (via `ProposalRouter`) | Target head ID, architecture, LoRA config, training hyperparams |
 
 ### 3.2 Outputs
@@ -100,12 +100,12 @@ Runtime `validateHeadCandidate` **rejects** any candidate whose `MODEL_DIGEST` m
     "ece": 0.032,
     "top1Accuracy": 0.94,
     "abstainRate": 0.04,
-    "abstainQuality": 0.81,     // fraction of abstentions that were correct
+    "abstainQuality": 0.81, // fraction of abstentions that were correct
     "latencyP99Ms": 28
   },
   "parity": {
-    "cortexAccuracy": 0.96,     // Cortex (generative) accuracy on same test split
-    "delta": -0.02,             // candidate - cortex (must be ≥ -0.02 per Bench 10)
+    "cortexAccuracy": 0.96, // Cortex (generative) accuracy on same test split
+    "delta": -0.02, // candidate - cortex (must be ≥ -0.02 per Bench 10)
     "passed": true
   }
 }
@@ -127,12 +127,12 @@ Runtime `validateHeadCandidate` **rejects** any candidate whose `MODEL_DIGEST` m
     "headType": "regression",
     "lora": { "rank": 16, "alpha": 32, "targetModules": ["query", "value"] }
   },
-  "inputDim": 384,                    // embedding dimension (all-MiniLM-L6-v2 = 384)
-  "outputDim": 1,                     // scalar for evaluate; k for classify
+  "inputDim": 384, // embedding dimension (all-MiniLM-L6-v2 = 384)
+  "outputDim": 1, // scalar for evaluate; k for classify
   "calibration": {
     "method": "isotonic",
     "version": "v2.4.1",
-    "paramsPath": "calibration.json"  // optional isotonic map
+    "paramsPath": "calibration.json" // optional isotonic map
   },
   "abstainThreshold": 0.3,
   "training": {
@@ -156,13 +156,13 @@ on:
   workflow_dispatch:
     inputs:
       dataset_path:
-        description: 'Path to dataset.jsonl (artifact or S3 URI)'
+        description: "Path to dataset.jsonl (artifact or S3 URI)"
         required: true
       head_id:
-        description: 'Target head ID (e.g., injection, conflict, candidate_select)'
+        description: "Target head ID (e.g., injection, conflict, candidate_select)"
         required: true
       cortex_baseline_path:
-        description: 'Path to Cortex predictions for parity comparison'
+        description: "Path to Cortex predictions for parity comparison"
         required: true
 
 jobs:
@@ -178,7 +178,7 @@ jobs:
       - name: Setup Python + CUDA
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
       - name: Install deps
         run: |
           pip install torch transformers accelerate safetensors scikit-learn
@@ -231,6 +231,7 @@ jobs:
 ```
 
 **Code references:**
+
 - `nar/src/governance/pipeline.ts` → `PatchRiskClassifier`, `SandboxValidator`, `ProposalRouter`
 - `nar/src/lm/system-one/distill.ts` → `validateHeadCandidate`, `runBakeOff`
 - `scripts/system-one-bakeoff.ts` → external-runner analog
@@ -239,27 +240,27 @@ jobs:
 
 ## 7. Runtime Helpers (Already Implemented)
 
-| Function | Location | Purpose |
-|----------|----------|---------|
-| `JudgmentDataset.flush(path)` | `distill.ts` | Append JSONL to disk |
-| `JudgmentDataset.load(path)` | `distill.ts` | Read JSONL, skip malformed lines |
-| `computeEvidenceId(utteranceId, span)` | `distill.ts` | `SHA256(utteranceId::span)` |
-| `runBakeOff(candidate, incumbent, dataset, tolerance)` | `distill.ts` | Brier-based parity check (2%) |
-| `validateHeadCandidate(candidate, spec)` | `distill.ts` | Digest + metrics + config validation |
-| `buildHeadSwapProposal(headId, digest, metrics)` | `distill.ts` | MEDIUM-risk governance proposal |
-| `buildSabotageFlag(reason, evidence)` | `distill.ts` | HIGH-risk sabotage flag |
+| Function                                               | Location     | Purpose                              |
+| ------------------------------------------------------ | ------------ | ------------------------------------ |
+| `JudgmentDataset.flush(path)`                          | `distill.ts` | Append JSONL to disk                 |
+| `JudgmentDataset.load(path)`                           | `distill.ts` | Read JSONL, skip malformed lines     |
+| `computeEvidenceId(utteranceId, span)`                 | `distill.ts` | `SHA256(utteranceId::span)`          |
+| `runBakeOff(candidate, incumbent, dataset, tolerance)` | `distill.ts` | Brier-based parity check (2%)        |
+| `validateHeadCandidate(candidate, spec)`               | `distill.ts` | Digest + metrics + config validation |
+| `buildHeadSwapProposal(headId, digest, metrics)`       | `distill.ts` | MEDIUM-risk governance proposal      |
+| `buildSabotageFlag(reason, evidence)`                  | `distill.ts` | HIGH-risk sabotage flag              |
 
 ---
 
 ## 8. Open Items for Training Runner Implementation
 
-| Item | Owner | Notes |
-|------|-------|-------|
-| Python training script (`senars.distillation.run`) | ML Eng | Consumes JSONL, emits bundle + METRICS.json |
-| LoRA target layer spec per head | ML Eng | Document in `head-spec.json` |
-| Calibration fitting (isotonic) export | ML Eng | `calibration.json` alongside weights |
-| GPU CI runner (self-hosted or cloud) | Infra | GitHub Actions CPU too slow for DeBERTa fine-tune |
-| Dataset versioning / schema evolution | Data Eng | `DistillationLabel.version` field reserved |
+| Item                                               | Owner    | Notes                                             |
+| -------------------------------------------------- | -------- | ------------------------------------------------- |
+| Python training script (`senars.distillation.run`) | ML Eng   | Consumes JSONL, emits bundle + METRICS.json       |
+| LoRA target layer spec per head                    | ML Eng   | Document in `head-spec.json`                      |
+| Calibration fitting (isotonic) export              | ML Eng   | `calibration.json` alongside weights              |
+| GPU CI runner (self-hosted or cloud)               | Infra    | GitHub Actions CPU too slow for DeBERTa fine-tune |
+| Dataset versioning / schema evolution              | Data Eng | `DistillationLabel.version` field reserved        |
 
 ---
 
@@ -274,13 +275,13 @@ jobs:
 
 ## 10. Appendix: Label Source Mapping
 
-| Label Source | Adapter Function | Emits When |
-|--------------|------------------|------------|
-| `FeedbackLearner.onCorrection` | `labelSources.recordFeedbackLabel` | User corrects parse/type |
-| `ShadowValidator` verdict | `labelSources.recordShadowVerdictLabel` | Conflict/support vs belief |
-| `ApprovalService` rejection | `labelSources.recordApprovalLabel` | HITL rejects high-risk action |
-| `RLFP PreferenceCollector` | `labelSources.recordPreferenceLabel` | Human prefers derivation A over B |
-| `FeedbackLearner.onDerivationOutcome` | `labelSources.recordDerivationLabel` | Derivation accepted/rejected |
-| Human clarification Q→A | `labelSources.recordClarificationLabel` | User answers injected question |
+| Label Source                          | Adapter Function                        | Emits When                        |
+| ------------------------------------- | --------------------------------------- | --------------------------------- |
+| `FeedbackLearner.onCorrection`        | `labelSources.recordFeedbackLabel`      | User corrects parse/type          |
+| `ShadowValidator` verdict             | `labelSources.recordShadowVerdictLabel` | Conflict/support vs belief        |
+| `ApprovalService` rejection           | `labelSources.recordApprovalLabel`      | HITL rejects high-risk action     |
+| `RLFP PreferenceCollector`            | `labelSources.recordPreferenceLabel`    | Human prefers derivation A over B |
+| `FeedbackLearner.onDerivationOutcome` | `labelSources.recordDerivationLabel`    | Derivation accepted/rejected      |
+| Human clarification Q→A               | `labelSources.recordClarificationLabel` | User answers injected question    |
 
 All adapters live in `nar/src/lm/system-one/label-sources.ts` and write to `FeedbackLearner.distillationDataset` (set via `setDistillationDataset`).

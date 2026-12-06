@@ -5,8 +5,8 @@
  * New bandit = ~20 lines; new value-function = ~30 lines.
  */
 
-import { SeededRNG } from '@senars/util/random';
 import type { Game, GameOutcome } from '@senars/game/Game';
+import { SeededRNG } from '@senars/util/random';
 import type { EpisodeGame } from '../types';
 
 /** ========== BANDIT BASE ========== */
@@ -172,9 +172,7 @@ export abstract class ValueFunctionBase<Config extends VFConfig, State extends V
       return this.rng.nextInt(this.getNumActions(state)) as A;
     }
     const maxQ = Math.max(...qValues);
-    const bestActions = qValues
-      .map((q, i) => (q === maxQ ? i : -1))
-      .filter((i) => i >= 0) as A[];
+    const bestActions = qValues.map((q, i) => (q === maxQ ? i : -1)).filter((i) => i >= 0) as A[];
     return this.rng.choice(bestActions);
   }
 

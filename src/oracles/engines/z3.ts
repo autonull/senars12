@@ -4,10 +4,9 @@
 
 import { spawn } from 'child_process';
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from '../oracle';
-import { OraclePinStore } from '../pins';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for Z3 SMT solving. */
 export interface Z3Input extends OracleInput {
@@ -94,7 +93,7 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
   async call(input: Z3Input): Promise<OracleOutput<Z3Result>> {
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: Z3Result;
 
@@ -102,7 +101,13 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -124,7 +129,14 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -163,8 +175,12 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
       let stdout = '';
       let stderr = '';
 
-      child.stdout.on('data', (data) => { stdout += data.toString(); });
-      child.stderr.on('data', (data) => { stderr += data.toString(); });
+      child.stdout.on('data', (data) => {
+        stdout += data.toString();
+      });
+      child.stderr.on('data', (data) => {
+        stderr += data.toString();
+      });
 
       child.on('error', (err) => {
         reject(new SenarsError(`Z3 spawn error: ${err.message}`, 'OPERATION_ERROR'));
@@ -182,7 +198,12 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
     });
   }
 
-  private parseOutput(stdout: string, stderr: string, exitCode: number, durationMs: number): Z3Result {
+  private parseOutput(
+    stdout: string,
+    stderr: string,
+    exitCode: number,
+    durationMs: number
+  ): Z3Result {
     const result: Z3Result = {
       result: 'unknown',
       stdout,
@@ -222,9 +243,7 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -253,4 +272,3 @@ export function createZ3Oracle(config: Partial<Omit<Z3OracleConfig, 'operation'>
     ...config,
   });
 }
-

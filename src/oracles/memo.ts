@@ -4,11 +4,11 @@
  * Provides memoization with configurable TTL, size limits, and persistence.
  */
 
+import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import { createHash } from 'crypto';
-import type { UUID, TimestampMs } from '../generated/schemas';
-import type { OracleInput, OracleOutput, OracleOperation } from './oracle';
+import type { TimestampMs, UUID } from '../generated/schemas';
+import type { OracleInput, OracleOperation, OracleOutput } from './oracle';
 
 /** Memo entry. */
 export interface MemoEntry<T = unknown> {
@@ -90,12 +90,15 @@ export class MemoStore {
   private async loadIndex(): Promise<void> {
     try {
       const files = await fs.readdir(this.config.dir);
-      const memoFiles = files.filter(f => f.startsWith('memo-') && f.endsWith('.jsonl')).sort();
+      const memoFiles = files.filter((f) => f.startsWith('memo-') && f.endsWith('.jsonl')).sort();
 
       for (const file of memoFiles) {
         const path = join(this.config.dir, file);
         const content = await fs.readFile(path, 'utf-8');
-        const lines = content.trim().split('\n').filter(l => l);
+        const lines = content
+          .trim()
+          .split('\n')
+          .filter((l) => l);
 
         let offset = 0;
         for (const line of lines) {
@@ -193,14 +196,19 @@ export class MemoStore {
   }
 
   /** Store a memoized value. */
-  async set<T>(operation: OracleOperation, args: unknown[], output: OracleOutput<T>, ttlMs?: number): Promise<UUID> {
+  async set<T>(
+    operation: OracleOperation,
+    args: unknown[],
+    output: OracleOutput<T>,
+    ttlMs?: number
+  ): Promise<UUID> {
     await this.open();
 
     const inputHash = this.hashInput(operation, args);
     const key = `${operation}:${inputHash}`;
     const now = Date.now() as TimestampMs;
     const ttl = ttlMs ?? this.config.defaultTtlMs;
-    const expiresAt = ttl > 0 ? (now + ttl) as TimestampMs : 0;
+    const expiresAt = ttl > 0 ? ((now + ttl) as TimestampMs) : 0;
 
     const id = crypto.randomUUID() as UUID;
     const entry: MemoEntry<T> = {
@@ -375,11 +383,11 @@ export function memoize<T extends OracleInput, TOutput>(
   operation: OracleOperation,
   ttlMs?: number
 ) {
-  return function (
+  return (
     target: Object,
     propertyKey: string | symbol,
     descriptor: TypedPropertyDescriptor<(input: T) => Promise<OracleOutput<TOutput>>>
-  ) {
+  ) => {
     const originalMethod = descriptor.value!;
 
     descriptor.value = async function (input: T) {

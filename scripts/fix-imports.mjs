@@ -2,6 +2,7 @@
 
 import { readFileSync, writeFileSync } from 'fs';
 import globPkg from 'glob';
+
 const { glob } = globPkg;
 
 const files = glob.sync('src/**/*.ts', { ignore: ['**/tests/**', '**/*.d.ts'] });
@@ -16,7 +17,7 @@ const replacements = [
   [/@senars\/core\/schemas\/reasoning-budget/g, '@senars/schemas'],
   [/@senars\/core\/schemas\/truth/g, '@senars/schemas'],
   [/@senars\/core\/schemas/g, '@senars/schemas'],
-  
+
   // @senars/core/* -> new paths
   [/@senars\/core\/budget/g, '@senars/budget'],
   [/@senars\/core\/cortex/g, '@senars/cortex'],
@@ -35,15 +36,18 @@ const replacements = [
 function fixCoreRootImport(content, filePath) {
   // Match: import { ... } from '@senars/core';
   const coreImportRegex = /import\s+{([^}]+)}\s+from\s+['"]@senars\/core['"];?/g;
-  
+
   return content.replace(coreImportRegex, (match, imports) => {
-    const importedItems = imports.split(',').map(s => s.trim()).filter(Boolean);
+    const importedItems = imports
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     const newImports = new Map();
-    
+
     for (const item of importedItems) {
       const name = item.split(' as ')[0].trim();
       const alias = item.includes(' as ') ? item.split(' as ')[1].trim() : null;
-      
+
       // Map each import to its new location
       let newPath = null;
       switch (name) {
@@ -103,20 +107,20 @@ function fixCoreRootImport(content, filePath) {
           console.warn(`Unknown @senars/core import: ${name} in ${filePath}`);
           newPath = '@senars/core'; // keep as is for now
       }
-      
+
       if (newPath) {
         const key = newPath;
         if (!newImports.has(key)) newImports.set(key, []);
         newImports.get(key).push(item);
       }
     }
-    
+
     // Build new import statements
     const newStatements = [];
     for (const [path, items] of newImports) {
       newStatements.push(`import { ${items.join(', ')} } from '${path}';`);
     }
-    
+
     return newStatements.join('\n');
   });
 }
@@ -125,16 +129,16 @@ let totalChanges = 0;
 
 for (const file of files) {
   let content = readFileSync(file, 'utf-8');
-  let originalContent = content;
-  
+  const originalContent = content;
+
   // Apply simple replacements
   for (const [pattern, replacement] of replacements) {
     content = content.replace(pattern, replacement);
   }
-  
+
   // Apply special handling for @senars/core root imports
   content = fixCoreRootImport(content, file);
-  
+
   if (content !== originalContent) {
     writeFileSync(file, content, 'utf-8');
     totalChanges++;

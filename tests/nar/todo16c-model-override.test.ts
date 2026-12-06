@@ -1,10 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { LMService, createLMService } from '@senars/lm/lm-service';
-import { resolveActiveProvider } from '@senars/lm/providers';
 import { createSeNARSRegistry } from '@senars/lm/index';
-import { getLastRoutingDecision } from '@senars/lm/providers';
+import { createLMService, LMService } from '@senars/lm/lm-service';
+import { getLastRoutingDecision, resolveActiveProvider } from '@senars/lm/providers';
 import { createLMServiceCortex } from '@senars/lm/system-one/cortex-adapter';
 import type { CognitiveContext, SynthesisQuery } from '@senars/lm/system-one/types';
+import { afterEach, describe, expect, it } from 'vitest';
 
 const withEnv = (env: Record<string, string | undefined>, fn: () => void | Promise<void>) => {
   const saved = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));

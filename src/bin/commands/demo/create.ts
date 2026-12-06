@@ -2,37 +2,46 @@
  * `senars demo create` — Interactive tour creation wizard.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { parseFlags } from '@senars/util/cli';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { join, resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { createInterface } from 'node:readline/promises';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { stdin, stdout } from 'node:process';
+import { createInterface } from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
+import { parseFlags } from '@senars/util/cli';
+import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 import { getDemoRoot } from './lib/paths';
 import {
-  TourConfig,
-  TourStep,
-  TourAssertion,
-  TOUR_TEMPLATES,
   ASSERTION_TEMPLATES,
-  getTourTemplate,
-  getAssertionTemplate,
-  getAllTourTemplateIds,
   getAllAssertionTemplateIds,
+  getAllTourTemplateIds,
+  getAssertionTemplate,
+  getTourTemplate,
+  TOUR_TEMPLATES,
+  type TourAssertion,
+  type TourConfig,
+  type TourStep,
 } from './lib/templates';
 
 const ROOT = getDemoRoot(import.meta.url);
 
-async function prompt(rl: ReturnType<typeof createInterface>, question: string, defaultValue?: string): Promise<string> {
+async function prompt(
+  rl: ReturnType<typeof createInterface>,
+  question: string,
+  defaultValue?: string
+): Promise<string> {
   const suffix = defaultValue ? ` [${defaultValue}]` : '';
   const answer = await rl.question(`${question}${suffix}: `);
   return answer || (defaultValue ?? '');
 }
 
-async function promptSelect(rl: ReturnType<typeof createInterface>, question: string, options: string[], defaultIndex = 0): Promise<string> {
+async function promptSelect(
+  rl: ReturnType<typeof createInterface>,
+  question: string,
+  options: string[],
+  defaultIndex = 0
+): Promise<string> {
   console.log(question);
   options.forEach((opt, i) => {
     console.log(`  ${i + 1}. ${opt}${i === defaultIndex ? ' (default)' : ''}`);
@@ -42,9 +51,13 @@ async function promptSelect(rl: ReturnType<typeof createInterface>, question: st
   return options[Math.max(0, Math.min(idx, options.length - 1))];
 }
 
-async function promptConfirm(rl: ReturnType<typeof createInterface>, question: string, defaultValue = true): Promise<boolean> {
+async function promptConfirm(
+  rl: ReturnType<typeof createInterface>,
+  question: string,
+  defaultValue = true
+): Promise<boolean> {
   const suffix = defaultValue ? ' [Y/n]' : ' [y/N]';
-  const answer = await rl.question(`${question}${suffix}: `).then(a => a.toLowerCase());
+  const answer = await rl.question(`${question}${suffix}: `).then((a) => a.toLowerCase());
   if (!answer) return defaultValue;
   return answer === 'y' || answer === 'yes';
 }
@@ -71,13 +84,22 @@ async function interactiveCreate(): Promise<TourConfig> {
   }
 
   // CLI Command
-  config.cliCommand = await prompt(rl, '\nCLI Command (empty for UI-only)', config.cliCommand ?? '');
+  config.cliCommand = await prompt(
+    rl,
+    '\nCLI Command (empty for UI-only)',
+    config.cliCommand ?? ''
+  );
 
   // UI URL
   config.uiUrl = await prompt(rl, 'UI URL (path)', config.uiUrl ?? '/');
 
   // Resolution
-  const resolutionPreset = await promptSelect(rl, '\nResolution preset:', ['1280x720 (HD)', '1920x1080 (Full HD)', '854x480 (Draft)', 'Custom'], 0);
+  const resolutionPreset = await promptSelect(
+    rl,
+    '\nResolution preset:',
+    ['1280x720 (HD)', '1920x1080 (Full HD)', '854x480 (Draft)', 'Custom'],
+    0
+  );
   if (resolutionPreset === 'Custom') {
     const width = parseInt(await prompt(rl, 'Width', '1280'), 10);
     const height = parseInt(await prompt(rl, 'Height', '720'), 10);
@@ -91,7 +113,10 @@ async function interactiveCreate(): Promise<TourConfig> {
   config.fps = parseInt(await prompt(rl, 'FPS', String(config.fps ?? 30)), 10);
 
   // Default Duration
-  config.defaultDurationSec = parseInt(await prompt(rl, 'Default Duration (seconds)', String(config.defaultDurationSec ?? 60)), 10);
+  config.defaultDurationSec = parseInt(
+    await prompt(rl, 'Default Duration (seconds)', String(config.defaultDurationSec ?? 60)),
+    10
+  );
 
   // Steps
   console.log('\n📝 Define Tour Steps (empty step ID to finish)');
@@ -103,7 +128,12 @@ async function interactiveCreate(): Promise<TourConfig> {
     if (!stepId) break;
 
     const label = await prompt(rl, 'Label', stepId);
-    const action = await promptSelect(rl, 'Action:', ['wait', 'click', 'type', 'navigate', 'mark'], 0);
+    const action = await promptSelect(
+      rl,
+      'Action:',
+      ['wait', 'click', 'type', 'navigate', 'mark'],
+      0
+    );
     const durationSec = parseInt(await prompt(rl, 'Duration (seconds)', '5'), 10);
 
     const step: TourStep = { id: stepId, label, durationSec, action };
@@ -182,7 +212,8 @@ async function dryRun(tour: TourConfig): Promise<void> {
     if (step.durationSec <= 0) errors.push(`Step duration must be positive: ${step.id}`);
   }
   for (const assertion of tour.assertions) {
-    if (!assertion.id || !assertion.check) errors.push(`Assertion missing id or check: ${assertion.id}`);
+    if (!assertion.id || !assertion.check)
+      errors.push(`Assertion missing id or check: ${assertion.id}`);
   }
 
   if (errors.length > 0) {

@@ -1,7 +1,7 @@
 import { groupBy, perPart, selectTopN } from '@senars/util/collections';
 import type { ModelRule } from '../../rules/types';
-import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 import { Strategy } from '../base';
+import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 
 export class DiverseSelector extends Strategy implements ModelRuleSelector {
   constructor() {

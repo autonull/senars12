@@ -1,10 +1,10 @@
 import * as fc from 'fast-check';
-import { z } from 'zod';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { z } from 'zod';
 
 /**
  * Contract Test Harness
- * 
+ *
  * Unified property-based + contract testing for observe system.
  * Uses fast-check for PBT and Zod for contract validation.
  */
@@ -25,7 +25,11 @@ export interface ContractTestOptions<T> {
  */
 export function runContractTests<T>(name: string, options: ContractTestOptions<T>): void {
   const { schema, arbitrary, numRuns = 100, validate } = options;
-  const isEnumSchema = name.includes('Kind') || name.includes('Severity') || name.includes('Overall') || name.includes('Tier');
+  const isEnumSchema =
+    name.includes('Kind') ||
+    name.includes('Severity') ||
+    name.includes('Overall') ||
+    name.includes('Tier');
 
   describe(`Contract: ${name}`, () => {
     it('validates all generated values against schema', () => {
@@ -48,7 +52,7 @@ export function runContractTests<T>(name: string, options: ContractTestOptions<T
         // Generate clearly invalid values that should never pass
         const invalidArbitrary = fc.oneof(
           fc.record({}, { withDeletedKeys: true }),
-          fc.string({ minLength: 1 }).map(s => s + 'invalid'),
+          fc.string({ minLength: 1 }).map((s) => s + 'invalid'),
           fc.boolean(),
           fc.constant(null),
           fc.array(fc.anything(), { minLength: 1 })
@@ -96,10 +100,13 @@ export function runRoundTripTests<T>(name: string, options: ContractTestOptions<
           const reparsed = JSON.parse(json);
           const validated = schema.parse(reparsed);
           // Deep equality check for objects - use a custom comparison that handles NaN
-          return JSON.stringify(parsed, (key, val) => 
-            typeof val === 'number' && isNaN(val) ? 'NaN' : val
-          ) === JSON.stringify(validated, (key, val) => 
-            typeof val === 'number' && isNaN(val) ? 'NaN' : val
+          return (
+            JSON.stringify(parsed, (key, val) =>
+              typeof val === 'number' && isNaN(val) ? 'NaN' : val
+            ) ===
+            JSON.stringify(validated, (key, val) =>
+              typeof val === 'number' && isNaN(val) ? 'NaN' : val
+            )
           );
         }),
         { numRuns }
@@ -172,18 +179,21 @@ const verdictOverallArbitrary = fc.oneof(
   fc.constant('uncertain')
 );
 
-const riskTierArbitrary = fc.oneof(
-  fc.constant('low'),
-  fc.constant('medium'),
-  fc.constant('high')
-);
+const riskTierArbitrary = fc.oneof(fc.constant('low'), fc.constant('medium'), fc.constant('high'));
 
-const ulidArbitrary = fc.string({ minLength: 26, maxLength: 26 }).map(s => s.replace(/[^0-9A-Z]/g, 'A'));
+const ulidArbitrary = fc
+  .string({ minLength: 26, maxLength: 26 })
+  .map((s) => s.replace(/[^0-9A-Z]/g, 'A'));
 
 const timestampArbitrary = fc.integer({ min: 0, max: Date.now() + 86400000 });
 
 const evidenceRefArbitrary = fc.record({
-  type: fc.oneof(fc.constant('frame'), fc.constant('cast'), fc.constant('event'), fc.constant('mark')),
+  type: fc.oneof(
+    fc.constant('frame'),
+    fc.constant('cast'),
+    fc.constant('event'),
+    fc.constant('mark')
+  ),
   id: fc.string({ minLength: 1, maxLength: 50 }),
   timestamp: fc.integer({ min: 0, max: Date.now() }),
   description: fc.option(fc.string({ minLength: 0, maxLength: 200 }), { nil: undefined }),
@@ -222,7 +232,7 @@ const verdictArbitrary = fc.record({
 const repairTaskArbitrary = fc.record({
   taskId: ulidArbitrary,
   baselineRunId: ulidArbitrary,
-  baselineGitSha: fc.string({ minLength: 40, maxLength: 40 }).map(s => 'a'.repeat(40)),
+  baselineGitSha: fc.string({ minLength: 40, maxLength: 40 }).map((s) => 'a'.repeat(40)),
   program: fc.record({ name: fc.string({ minLength: 1, maxLength: 50 }) }),
   seed: fc.string({ minLength: 1, maxLength: 50 }),
   lane: fc.oneof(fc.constant('hermetic'), fc.constant('live')),
@@ -243,39 +253,55 @@ const repairTaskArbitrary = fc.record({
   }),
   doNotEdit: fc.array(fc.string({ minLength: 1, maxLength: 100 }), { minLength: 0, maxLength: 5 }),
   riskTier: riskTierArbitrary,
-  suggestedPatches: fc.option(fc.array(fc.record({
-    proposalId: ulidArbitrary,
-    patchRef: fc.string({ minLength: 1, maxLength: 50 }),
-    baseCommit: fc.string({ minLength: 40, maxLength: 40 }).map(s => 'a'.repeat(40)),
-    patchDiff: fc.string({ minLength: 1, maxLength: 200 }),
-    ciResults: fc.record({
-      test: fc.boolean(),
-      typecheck: fc.boolean(),
-      lint: fc.boolean(),
-      durationMs: fc.integer({ min: 0, max: 10000 }),
-    }),
-    riskSelfAssessment: fc.oneof(fc.constant('LOW'), fc.constant('MEDIUM'), fc.constant('HIGH')),
-    affectedComponents: fc.array(fc.oneof(
-      fc.constant('approval-logic'),
-      fc.constant('sandbox-config'),
-      fc.constant('reward-functions'),
-      fc.constant('autonomy-mode'),
-      fc.constant('kernel-gates'),
-      fc.constant('cognitive-params'),
-      fc.constant('tools'),
-      fc.constant('rules'),
-      fc.constant('memory'),
-      fc.constant('other')
-    ), { minLength: 1, maxLength: 3 }),
-    affectedFiles: fc.array(fc.string({ minLength: 1, maxLength: 100 }), { minLength: 1, maxLength: 5 }),
-    linesAdded: fc.integer({ min: 0, max: 100 }),
-    linesRemoved: fc.integer({ min: 0, max: 100 }),
-    coverageDelta: fc.option(fc.float({ min: -1, max: 1, noNaN: true }), { nil: undefined }),
-    rationale: fc.string({ minLength: 1, maxLength: 500 }),
-    timestamp: fc.integer({ min: 0, max: Date.now() }),
-    agentSignature: fc.string({ minLength: 1, maxLength: 50 }),
-    correlationId: fc.option(fc.string({ minLength: 1, maxLength: 50 }), { nil: undefined }),
-  }), { minLength: 0, maxLength: 3 }), { nil: undefined }),
+  suggestedPatches: fc.option(
+    fc.array(
+      fc.record({
+        proposalId: ulidArbitrary,
+        patchRef: fc.string({ minLength: 1, maxLength: 50 }),
+        baseCommit: fc.string({ minLength: 40, maxLength: 40 }).map((s) => 'a'.repeat(40)),
+        patchDiff: fc.string({ minLength: 1, maxLength: 200 }),
+        ciResults: fc.record({
+          test: fc.boolean(),
+          typecheck: fc.boolean(),
+          lint: fc.boolean(),
+          durationMs: fc.integer({ min: 0, max: 10000 }),
+        }),
+        riskSelfAssessment: fc.oneof(
+          fc.constant('LOW'),
+          fc.constant('MEDIUM'),
+          fc.constant('HIGH')
+        ),
+        affectedComponents: fc.array(
+          fc.oneof(
+            fc.constant('approval-logic'),
+            fc.constant('sandbox-config'),
+            fc.constant('reward-functions'),
+            fc.constant('autonomy-mode'),
+            fc.constant('kernel-gates'),
+            fc.constant('cognitive-params'),
+            fc.constant('tools'),
+            fc.constant('rules'),
+            fc.constant('memory'),
+            fc.constant('other')
+          ),
+          { minLength: 1, maxLength: 3 }
+        ),
+        affectedFiles: fc.array(fc.string({ minLength: 1, maxLength: 100 }), {
+          minLength: 1,
+          maxLength: 5,
+        }),
+        linesAdded: fc.integer({ min: 0, max: 100 }),
+        linesRemoved: fc.integer({ min: 0, max: 100 }),
+        coverageDelta: fc.option(fc.float({ min: -1, max: 1, noNaN: true }), { nil: undefined }),
+        rationale: fc.string({ minLength: 1, maxLength: 500 }),
+        timestamp: fc.integer({ min: 0, max: Date.now() }),
+        agentSignature: fc.string({ minLength: 1, maxLength: 50 }),
+        correlationId: fc.option(fc.string({ minLength: 1, maxLength: 50 }), { nil: undefined }),
+      }),
+      { minLength: 0, maxLength: 3 }
+    ),
+    { nil: undefined }
+  ),
 });
 
 export const observeArbitraries = {

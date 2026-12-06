@@ -1,8 +1,8 @@
-export { ProposalBag, type ProposalBagOptions, proposalScope } from './proposal-bag';
 export {
-  ProofMettaProposer,
   createProofMettaProposer,
   type MettaRule,
-  type ProofStreamEntry,
+  ProofMettaProposer,
   type ProofMettaProposerOptions,
+  type ProofStreamEntry,
 } from './ProofMettaProposer';
+export { ProposalBag, type ProposalBagOptions, proposalScope } from './proposal-bag';

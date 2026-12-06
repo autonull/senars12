@@ -1,10 +1,9 @@
+import { SenarsError } from '@senars/errors';
+import { resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import { getOrInsert } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
-import { type EmbeddingGenerator } from '@senars/memory/embedding';
-import { resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
 import type { EmbeddingCache as EmbeddingCacheApi, EmbeddingPointer } from './types';
-import { SenarsError } from '@senars/errors';
-
 
 /** One width's recycled buffers. A slot is reusable only at its own width, so a
  *  model swap does not silently reinterpret another model's vectors. */
@@ -113,7 +112,10 @@ export class EmbeddingCache {
 
     const embedding = await this.#generator.generate(text);
     if (this.#config.dimension !== undefined && embedding.length !== this.#config.dimension) {
-      throw new SenarsError(`Embedding dimension mismatch: expected ${this.#config.dimension}, got ${embedding.length}`, 'CONFIGURATION_ERROR');
+      throw new SenarsError(
+        `Embedding dimension mismatch: expected ${this.#config.dimension}, got ${embedding.length}`,
+        'CONFIGURATION_ERROR'
+      );
     }
     const { pool, slot, buffer } = allocateBuffer(embedding.length);
     buffer.set(embedding);

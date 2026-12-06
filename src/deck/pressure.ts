@@ -2,8 +2,8 @@
  * Deck Pressure — system pressure monitoring and visualization.
  */
 
-import type { EconomyState, SchedulerStats } from '@senars/economy/types';
 import type { RepertoireStats } from '@senars/admit/repertoire';
+import type { EconomyState, SchedulerStats } from '@senars/economy/types';
 
 /** Pressure metrics. */
 export interface PressureMetrics {
@@ -89,7 +89,7 @@ export class PressureMonitor {
   getHistory(window?: number): PressureMetrics[] {
     if (!window) return [...this.history];
     const cutoff = Date.now() - window;
-    return this.history.filter(m => m.timestamp >= cutoff);
+    return this.history.filter((m) => m.timestamp >= cutoff);
   }
 
   /** Get average metrics over window. */
@@ -97,14 +97,24 @@ export class PressureMonitor {
     const recent = this.getHistory(window);
     if (recent.length === 0) return null;
 
-    const sum = recent.reduce((acc, m) => ({
-      budgetUtilization: acc.budgetUtilization + m.budgetUtilization,
-      attentionUtilization: acc.attentionUtilization + m.attentionUtilization,
-      queuePressure: acc.queuePressure + m.queuePressure,
-      memoryPressure: acc.memoryPressure + m.memoryPressure,
-      cpuPressure: acc.cpuPressure + m.cpuPressure,
-      timestamp: 0,
-    }), { budgetUtilization: 0, attentionUtilization: 0, queuePressure: 0, memoryPressure: 0, cpuPressure: 0, timestamp: 0 });
+    const sum = recent.reduce(
+      (acc, m) => ({
+        budgetUtilization: acc.budgetUtilization + m.budgetUtilization,
+        attentionUtilization: acc.attentionUtilization + m.attentionUtilization,
+        queuePressure: acc.queuePressure + m.queuePressure,
+        memoryPressure: acc.memoryPressure + m.memoryPressure,
+        cpuPressure: acc.cpuPressure + m.cpuPressure,
+        timestamp: 0,
+      }),
+      {
+        budgetUtilization: 0,
+        attentionUtilization: 0,
+        queuePressure: 0,
+        memoryPressure: 0,
+        cpuPressure: 0,
+        timestamp: 0,
+      }
+    );
 
     return {
       ...sum,
@@ -134,14 +144,15 @@ export class PressureMonitor {
 }
 
 /** Compute pressure from economy state. */
-export function computeEconomyPressure(state: EconomyState, stats: SchedulerStats): PressureMetrics {
-  const budgetUtilization = state.totalUtility > 0
-    ? Math.min(1, stats.tasksScheduled / (state.totalUtility / 100))
-    : 0;
+export function computeEconomyPressure(
+  state: EconomyState,
+  stats: SchedulerStats
+): PressureMetrics {
+  const budgetUtilization =
+    state.totalUtility > 0 ? Math.min(1, stats.tasksScheduled / (state.totalUtility / 100)) : 0;
 
-  const attentionUtilization = stats.tasksScheduled > 0
-    ? Math.min(1, stats.thinkDecisions / stats.tasksScheduled)
-    : 0;
+  const attentionUtilization =
+    stats.tasksScheduled > 0 ? Math.min(1, stats.thinkDecisions / stats.tasksScheduled) : 0;
 
   const queuePressure = Math.min(1, stats.fairnessViolations / 100);
 
@@ -211,16 +222,18 @@ export class PressureRenderer {
 
   /** Render pressure history as sparkline. */
   renderSparkline(history: PressureMetrics[], metric: keyof PressureMetrics): string {
-    const values = history.map(m => m[metric]);
+    const values = history.map((m) => m[metric]);
     const sparks = '▁▂▃▄▅▆▇█';
     const min = Math.min(...values);
     const max = Math.max(...values);
     const range = max - min || 1;
 
-    return values.map(v => {
-      const idx = Math.floor(((v - min) / range) * (sparks.length - 1));
-      return sparks[idx];
-    }).join('');
+    return values
+      .map((v) => {
+        const idx = Math.floor(((v - min) / range) * (sparks.length - 1));
+        return sparks[idx];
+      })
+      .join('');
   }
 }
 

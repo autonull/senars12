@@ -1,4 +1,4 @@
-The synthesis below treats the supplied design documents and objective menu as the normative source material, then resolves their overlaps into one architecture rather than preserving parallel formulations. The selected bias is the strongest combination of epistemic integrity, causal auditability, declarative control, adaptive resource economics, governed reflexivity, neuro-symbolic cooperation, unified commits, modularity, robustness, and high cognitive power. The foundational constraints are the epistemic firewall, single commit authority, provenance-by-construction, and bounded/anytime cognition.  
+The synthesis below treats the supplied design documents and objective menu as the normative source material, then resolves their overlaps into one architecture rather than preserving parallel formulations. The selected bias is the strongest combination of epistemic integrity, causal auditability, declarative control, adaptive resource economics, governed reflexivity, neuro-symbolic cooperation, unified commits, modularity, robustness, and high cognitive power. The foundational constraints are the epistemic firewall, single commit authority, provenance-by-construction, and bounded/anytime cognition.
 
 # SeNARS⁺
 
@@ -17,19 +17,19 @@ The synthesis below treats the supplied design documents and objective menu as t
 
 SeNARS⁺ is a general-purpose cognitive runtime for systems that must:
 
-* represent uncertain and contradictory knowledge,
-* combine symbolic, exact, probabilistic, neural, heuristic, and external reasoning,
-* operate under finite computation and memory,
-* dynamically select what to think about,
-* distinguish epistemic belief from teleological desire,
-* generate and evaluate hypotheses,
-* interact with tools and environments,
-* learn from experience,
-* adapt its own strategies,
-* perform governed self-modification,
-* remain inspectable and replayable,
-* degrade safely under partial failure,
-* scale from a single embedded runtime to a distributed cognitive fabric.
+- represent uncertain and contradictory knowledge,
+- combine symbolic, exact, probabilistic, neural, heuristic, and external reasoning,
+- operate under finite computation and memory,
+- dynamically select what to think about,
+- distinguish epistemic belief from teleological desire,
+- generate and evaluate hypotheses,
+- interact with tools and environments,
+- learn from experience,
+- adapt its own strategies,
+- perform governed self-modification,
+- remain inspectable and replayable,
+- degrade safely under partial failure,
+- scale from a single embedded runtime to a distributed cognitive fabric.
 
 The architecture is deliberately **not a fixed pipeline**.
 
@@ -39,7 +39,7 @@ The central architectural principle is:
 
 > **All cognition is bounded proposal generation, verification, and governed state transition.**
 
-This generalizes the source documents' central ideas of declarative control, typed transactions, unified commit, economic budgeting, per-claim trust, causal provenance, and governed self-improvement.  
+This generalizes the source documents' central ideas of declarative control, typed transactions, unified commit, economic budgeting, per-claim trust, causal provenance, and governed self-improvement.
 
 ---
 
@@ -51,11 +51,11 @@ This generalizes the source documents' central ideas of declarative control, typ
 
 The system MUST maintain:
 
-* belief/goal separation,
-* evidence-sensitive truth,
-* contradiction tolerance,
-* evidence independence,
-* prevention of reward/desire → factual-truth mutation.
+- belief/goal separation,
+- evidence-sensitive truth,
+- contradiction tolerance,
+- evidence independence,
+- prevention of reward/desire → factual-truth mutation.
 
 Reward may influence goals, attention, learning, utility, and strategy selection.
 
@@ -67,7 +67,7 @@ $$
 \mathrm{Reward}\not\rightarrow\mathrm{BeliefTruth}
 $$
 
-The source objective document explicitly establishes this as foundational. 
+The source objective document explicitly establishes this as foundational.
 
 ### P2 — Single commit authority
 
@@ -75,20 +75,20 @@ All durable cognitive mutation MUST pass through one explicit commit surface.
 
 This includes:
 
-* observations,
-* beliefs,
-* goals,
-* hypotheses,
-* derived tasks,
-* learned rules,
-* schemas,
-* strategy changes,
-* parameter changes,
-* memory consolidation,
-* forgetting,
-* action intents,
-* human corrections,
-* self-modification proposals.
+- observations,
+- beliefs,
+- goals,
+- hypotheses,
+- derived tasks,
+- learned rules,
+- schemas,
+- strategy changes,
+- parameter changes,
+- memory consolidation,
+- forgetting,
+- action intents,
+- human corrections,
+- self-modification proposals.
 
 The implementation may have many producers, workers, verifiers, or storage shards, but there is only **one logical mutation authority**.
 
@@ -96,14 +96,14 @@ The implementation may have many producers, workers, verifiers, or storage shard
 
 Every meaningful operation MUST be:
 
-* observable,
-* correlated,
-* attributable,
-* replayable,
-* causally linked,
-* independently verifiable where applicable.
+- observable,
+- correlated,
+- attributable,
+- replayable,
+- causally linked,
+- independently verifiable where applicable.
 
-Provenance is not a post-hoc logging subsystem. It is part of the transaction type and execution semantics. 
+Provenance is not a post-hoc logging subsystem. It is part of the transaction type and execution semantics.
 
 ### P4 — Bounded / anytime cognition
 
@@ -111,14 +111,14 @@ Every execution path MUST have finite resource envelopes.
 
 No operation may depend on:
 
-* unbounded derivation,
-* unbounded memory growth,
-* indefinite waiting,
-* unlimited model calls,
-* unlimited recursion,
-* unbounded external effects.
+- unbounded derivation,
+- unbounded memory growth,
+- indefinite waiting,
+- unlimited model calls,
+- unlimited recursion,
+- unbounded external effects.
 
-The system MUST support interruption, yielding, partial results, graceful degradation, and bounded forgetting. 
+The system MUST support interruption, yielding, partial results, graceful degradation, and bounded forgetting.
 
 ---
 
@@ -278,12 +278,12 @@ Every object MUST declare its cognitive axis.
 
 ```ts
 type CognitiveAxis =
-  | "epistemic"
-  | "teleological"
-  | "procedural"
-  | "operational"
-  | "governance"
-  | "provenance";
+  | 'epistemic'
+  | 'teleological'
+  | 'procedural'
+  | 'operational'
+  | 'governance'
+  | 'provenance';
 ```
 
 ## 5.2 Beliefs
@@ -323,12 +323,12 @@ Questions are first-class cognitive objects.
 
 They carry:
 
-* expected information gain,
-* urgency,
-* uncertainty reduction estimate,
-* human-attention cost,
-* external-query cost,
-* strategic relevance.
+- expected information gain,
+- urgency,
+- uncertainty reduction estimate,
+- human-attention cost,
+- external-query cost,
+- strategic relevance.
 
 Question selection is therefore itself a scheduled cognitive operation.
 
@@ -342,25 +342,25 @@ SeNARS⁺ supports a **portfolio of semantic substrates**, not a single universa
 
 The primary symbolic layer supports:
 
-* structured terms,
-* canonicalization,
-* typed operations,
-* NAL-style evidence-sensitive inference,
-* contradiction coexistence,
-* non-monotonic revision,
-* rule-based inference,
-* schema induction.
+- structured terms,
+- canonicalization,
+- typed operations,
+- NAL-style evidence-sensitive inference,
+- contradiction coexistence,
+- non-monotonic revision,
+- rule-based inference,
+- schema induction.
 
 ## 6.2 Exact substrate
 
 Exact computation may include:
 
-* rewriting,
-* e-graphs,
-* formal terms,
-* proof-producing transformations,
-* exact arithmetic,
-* constraint solving.
+- rewriting,
+- e-graphs,
+- formal terms,
+- proof-producing transformations,
+- exact arithmetic,
+- constraint solving.
 
 Exact equality MUST remain distinct from uncertain similarity.
 
@@ -378,11 +378,11 @@ An approximate embedding match MUST NEVER silently create an exact symbolic unio
 
 Supported mechanisms MAY include:
 
-* probabilities,
-* distributions,
-* classifiers,
-* learned estimators,
-* calibrated confidence models.
+- probabilities,
+- distributions,
+- classifiers,
+- learned estimators,
+- calibrated confidence models.
 
 They produce evidence or proposals unless explicitly registered as trusted symbolic operators.
 
@@ -392,15 +392,15 @@ Neural systems are first-class **proposers and estimators**, not implicit author
 
 They may:
 
-* generate candidate beliefs,
-* formalize language,
-* suggest premises,
-* rank possibilities,
-* estimate utility,
-* predict outcomes,
-* propose questions,
-* generate code,
-* synthesize schemas.
+- generate candidate beliefs,
+- formalize language,
+- suggest premises,
+- rank possibilities,
+- estimate utility,
+- predict outcomes,
+- propose questions,
+- generate code,
+- synthesize schemas.
 
 They do not directly mutate epistemic state.
 
@@ -438,8 +438,8 @@ $$
 
 where:
 
-* \(f\) represents evidential frequency,
-* \(c\) represents evidential confidence.
+- \(f\) represents evidential frequency,
+- \(c\) represents evidential confidence.
 
 The architecture additionally supports:
 
@@ -455,10 +455,10 @@ $$
 
 where:
 
-* \(T\) = truth value,
-* \(E\) = evidence lineage,
-* \(I\) = independence structure,
-* \(P\) = provenance.
+- \(T\) = truth value,
+- \(E\) = evidence lineage,
+- \(I\) = independence structure,
+- \(P\) = provenance.
 
 Revision MUST consider evidence independence.
 
@@ -508,24 +508,24 @@ interface StageNode {
 
 The control language supports:
 
-* sequence,
-* choice,
-* guarded execution,
-* parallel execution,
-* bounded loops,
-* event-triggered activation,
-* retries,
-* fallbacks,
-* barriers,
-* speculative branches,
-* cancellation,
-* compensation,
-* subprogram calls.
+- sequence,
+- choice,
+- guarded execution,
+- parallel execution,
+- bounded loops,
+- event-triggered activation,
+- retries,
+- fallbacks,
+- barriers,
+- speculative branches,
+- cancellation,
+- compensation,
+- subprogram calls.
 
 Conceptually:
 
 $$
-\kappa ::= 
+\kappa ::=
 1
 \mid a
 \mid \kappa_1\cdot\kappa_2
@@ -535,20 +535,20 @@ $$
 \mid \kappa_1\parallel\kappa_2
 $$
 
-This incorporates the KAT/control-word approach while retaining a practical graph representation. The source documents specifically propose data-driven conditional graphs, parallelism, and first-class control words. 
+This incorporates the KAT/control-word approach while retaining a practical graph representation. The source documents specifically propose data-driven conditional graphs, parallelism, and first-class control words.
 
 ## 8.3 Graph safety
 
 The graph compiler MUST reject programs containing:
 
-* unbudgeted cycles,
-* writes outside commit-capable stages,
-* unverified untrusted inputs entering trusted state,
-* reward → belief-truth paths,
-* irreversible actions without authorization,
-* bypasses around governance,
-* unverifiable self-modification,
-* undeclared external effects.
+- unbudgeted cycles,
+- writes outside commit-capable stages,
+- unverified untrusted inputs entering trusted state,
+- reward → belief-truth paths,
+- irreversible actions without authorization,
+- bypasses around governance,
+- unverifiable self-modification,
+- undeclared external effects.
 
 ---
 
@@ -562,19 +562,19 @@ interface CognitiveTransaction {
   correlationId: CorrelationId;
 
   kind:
-    | "perception"
-    | "attention"
-    | "retrieval"
-    | "inference"
-    | "proposal"
-    | "judgment"
-    | "simulation"
-    | "commit"
-    | "action"
-    | "learning"
-    | "forgetting"
-    | "consolidation"
-    | "selfModification";
+    | 'perception'
+    | 'attention'
+    | 'retrieval'
+    | 'inference'
+    | 'proposal'
+    | 'judgment'
+    | 'simulation'
+    | 'commit'
+    | 'action'
+    | 'learning'
+    | 'forgetting'
+    | 'consolidation'
+    | 'selfModification';
 
   inputs: CognitiveObjectRef[];
   outputs: CandidateRef[];
@@ -676,18 +676,18 @@ Candidate ─────►│ Normalize     │
 
 The commit ledger MUST support:
 
-* atomic commit,
-* rejection,
-* provisional commit,
-* expiration,
-* supersession,
-* rollback,
-* compensation,
-* conflict resolution,
-* deterministic ordering,
-* audit queries.
+- atomic commit,
+- rejection,
+- provisional commit,
+- expiration,
+- supersession,
+- rollback,
+- compensation,
+- conflict resolution,
+- deterministic ordering,
+- audit queries.
 
-The source synthesis explicitly makes every mutation a proposal and funnels it through normalize → type-check → evidence-independence → proof/judge/simulation → rank → budget settlement → risk → commit. 
+The source synthesis explicitly makes every mutation a proposal and funnels it through normalize → type-check → evidence-independence → proof/judge/simulation → rank → budget settlement → risk → commit.
 
 ---
 
@@ -709,12 +709,12 @@ SUPERSEDED
 
 A provisional belief:
 
-* is explicitly marked,
-* has limited downstream authority,
-* may decay,
-* may be corroborated,
-* may be promoted,
-* cannot silently masquerade as fully trusted knowledge.
+- is explicitly marked,
+- has limited downstream authority,
+- may decay,
+- may be corroborated,
+- may be promoted,
+- cannot silently masquerade as fully trusted knowledge.
 
 This allows high exploratory power without relaxing epistemic discipline.
 
@@ -754,7 +754,7 @@ A highly trusted source may still produce a poorly supported claim.
 
 A lower-trust source may produce a well-corroborated claim.
 
-This realizes the source proposal for per-claim trust rather than coarse source-level trust. 
+This realizes the source proposal for per-claim trust rather than coarse source-level trust.
 
 ---
 
@@ -785,6 +785,7 @@ Authorization is a function of:
 $$
 \mathrm{Authorize}
 =
+
 f(
 \mathrm{trust},
 \mathrm{risk},
@@ -807,7 +808,7 @@ Typical policy regions:
 | Irreversible effect                | proof and/or human approval   |
 | Safety-policy modification         | external governance only      |
 
-This extends action governance to **all cognitive mutation**, not merely external actions. 
+This extends action governance to **all cognitive mutation**, not merely external actions.
 
 ---
 
@@ -817,14 +818,14 @@ Gates are composable policy objects rather than fixed components.
 
 A gate may be:
 
-* fail-closed,
-* fail-open,
-* abstaining,
-* degrading,
-* proof-gated,
-* quorum-gated,
-* capability-gated,
-* calibrated.
+- fail-closed,
+- fail-open,
+- abstaining,
+- degrading,
+- proof-gated,
+- quorum-gated,
+- capability-gated,
+- calibrated.
 
 The fundamental orientation remains:
 
@@ -836,14 +837,14 @@ while safe internal cognition may degrade rather than halt.
 
 Gates MUST be:
 
-* idempotent where appropriate,
-* explicitly typed,
-* budget-aware,
-* provenance-producing,
-* composable,
-* inspectable.
+- idempotent where appropriate,
+- explicitly typed,
+- budget-aware,
+- provenance-producing,
+- composable,
+- inspectable.
 
-The architecture preserves the oriented-gate idea from the control algebra. 
+The architecture preserves the oriented-gate idea from the control algebra.
 
 ---
 
@@ -866,7 +867,7 @@ Default dimensions:
 | `risk`           | risk expenditure            |
 | `humanAttention` | review/interaction capacity |
 
-This generalizes the source documents' fixed budgets into reservation, settlement, pricing, and backpressure. 
+This generalizes the source documents' fixed budgets into reservation, settlement, pricing, and backpressure.
 
 ## 16.1 Reservation
 
@@ -883,6 +884,7 @@ After execution:
 $$
 B_{settled}
 =
+
 B_{reserved}-B_{unused}
 $$
 
@@ -895,6 +897,7 @@ Each operation has an estimated marginal utility:
 $$
 U(op)
 =
+
 \frac{
 \widehat{\Delta K}
 +
@@ -910,10 +913,10 @@ $$
 
 where:
 
-* \(\Delta K\) = expected knowledge gain,
-* \(\Delta G\) = expected goal progress,
-* \(\Delta H\) = expected information/human-value gain,
-* \(\Delta Q\) = expected quality/robustness gain.
+- \(\Delta K\) = expected knowledge gain,
+- \(\Delta G\) = expected goal progress,
+- \(\Delta H\) = expected information/human-value gain,
+- \(\Delta Q\) = expected quality/robustness gain.
 
 The denominator is a weighted resource vector.
 
@@ -921,14 +924,14 @@ The denominator is a weighted resource vector.
 
 A scheduler MAY use:
 
-* static quotas,
-* dynamic reservation,
-* internal prices,
-* auctions,
-* marginal utility,
-* fairness credits,
-* deadline pressure,
-* learned utility models.
+- static quotas,
+- dynamic reservation,
+- internal prices,
+- auctions,
+- marginal utility,
+- fairness credits,
+- deadline pressure,
+- learned utility models.
 
 The economic mechanism may adapt.
 
@@ -942,13 +945,13 @@ A utility-maximizing scheduler without fairness can repeatedly select attractive
 
 Therefore every scheduler MUST include:
 
-* aging,
-* minimum service guarantees,
-* deadline handling,
-* starvation detection,
-* reserve pools,
-* repair/consolidation quotas,
-* governance-service quotas.
+- aging,
+- minimum service guarantees,
+- deadline handling,
+- starvation detection,
+- reserve pools,
+- repair/consolidation quotas,
+- governance-service quotas.
 
 A transaction that is continuously postponed becomes an observable system condition:
 
@@ -985,21 +988,21 @@ Level 6 — Deterministic Arbitration
 
 The learned component may:
 
-* reorder,
-* prioritize,
-* predict utility,
-* suggest exploration.
+- reorder,
+- prioritize,
+- predict utility,
+- suggest exploration.
 
 It may NOT:
 
-* admit prohibited operations,
-* change truth,
-* bypass governance,
-* increase hard budgets,
-* disable verification,
-* directly alter safety policy.
+- admit prohibited operations,
+- change truth,
+- bypass governance,
+- increase hard budgets,
+- disable verification,
+- directly alter safety policy.
 
-This captures the frontier architecture's idea that learned scheduling should arrive only after the transaction/blackboard provenance envelope is mature. 
+This captures the frontier architecture's idea that learned scheduling should arrive only after the transaction/blackboard provenance envelope is mature.
 
 ---
 
@@ -1009,17 +1012,17 @@ The scheduler operates over a unified **Claim and Work Blackboard**.
 
 Items posted to the blackboard may include:
 
-* candidate beliefs,
-* candidate goals,
-* questions,
-* derived tasks,
-* contradictions,
-* unresolved proofs,
-* tool opportunities,
-* learning opportunities,
-* repairs,
-* consolidation jobs,
-* architecture proposals.
+- candidate beliefs,
+- candidate goals,
+- questions,
+- derived tasks,
+- contradictions,
+- unresolved proofs,
+- tool opportunities,
+- learning opportunities,
+- repairs,
+- consolidation jobs,
+- architecture proposals.
 
 Each item includes:
 
@@ -1039,26 +1042,26 @@ interface WorkItem {
   provenance: Provenance;
 
   state:
-    | "ready"
-    | "reserved"
-    | "running"
-    | "waiting"
-    | "verified"
-    | "committed"
-    | "rejected"
-    | "expired";
+    | 'ready'
+    | 'reserved'
+    | 'running'
+    | 'waiting'
+    | 'verified'
+    | 'committed'
+    | 'rejected'
+    | 'expired';
 }
 ```
 
 The blackboard can therefore serve as:
 
-* task queue,
-* claim queue,
-* contradiction queue,
-* proof queue,
-* curiosity queue,
-* repair queue,
-* learning queue.
+- task queue,
+- claim queue,
+- contradiction queue,
+- proof queue,
+- curiosity queue,
+- repair queue,
+- learning queue.
 
 ---
 
@@ -1068,16 +1071,16 @@ Attention is independent from truth.
 
 The architecture supports:
 
-* priority,
-* recency,
-* novelty,
-* goal relevance,
-* spreading activation,
-* contradiction pressure,
-* uncertainty,
-* expected information gain,
-* learned saliency,
-* fairness.
+- priority,
+- recency,
+- novelty,
+- goal relevance,
+- spreading activation,
+- contradiction pressure,
+- uncertainty,
+- expected information gain,
+- learned saliency,
+- fairness.
 
 Truth decay and attention decay MUST be distinct mechanisms.
 
@@ -1091,10 +1094,10 @@ A claim may also remain highly salient despite low confidence because it is impo
 
 Default drives:
 
-* curiosity,
-* competence,
-* coherence,
-* social relevance.
+- curiosity,
+- competence,
+- coherence,
+- social relevance.
 
 Additional drives MAY be configured.
 
@@ -1138,15 +1141,15 @@ Provenance Memory
 
 Each class MAY use:
 
-* bounded priority bags,
-* graphs,
-* indexes,
-* column stores,
-* vector indexes,
-* append-only logs,
-* snapshots,
-* object stores,
-* distributed shards.
+- bounded priority bags,
+- graphs,
+- indexes,
+- column stores,
+- vector indexes,
+- append-only logs,
+- snapshots,
+- object stores,
+- distributed shards.
 
 The implementation is replaceable behind typed ports.
 
@@ -1154,12 +1157,12 @@ The implementation is replaceable behind typed ports.
 
 Every memory mutation MUST have:
 
-* transaction ID,
-* provenance,
-* budget charge,
-* version,
-* admission status,
-* retention class.
+- transaction ID,
+- provenance,
+- budget charge,
+- version,
+- admission status,
+- retention class.
 
 ## 22.4 Forgetting
 
@@ -1167,14 +1170,14 @@ Forgetting is a governed cognitive operation.
 
 Policies include:
 
-* LRU,
-* decay,
-* pressure eviction,
-* archival,
-* consolidation,
-* schema extraction,
-* compression,
-* deduplication.
+- LRU,
+- decay,
+- pressure eviction,
+- archival,
+- consolidation,
+- schema extraction,
+- compression,
+- deduplication.
 
 A forgotten object remains recoverable from history where retention policy permits.
 
@@ -1216,16 +1219,16 @@ The inference engine is a portfolio, not a single strategy.
 
 Supported operators include:
 
-* deduction,
-* induction,
-* abduction,
-* analogy/resemblance,
-* decomposition,
-* resolution,
-* schema induction,
-* exact rewrite,
-* retrieval,
-* contradiction analysis.
+- deduction,
+- induction,
+- abduction,
+- analogy/resemblance,
+- decomposition,
+- resolution,
+- schema induction,
+- exact rewrite,
+- retrieval,
+- contradiction analysis.
 
 ## 24.2 Strategy slots
 
@@ -1276,7 +1279,7 @@ The strongest verification mode uses a standalone checker whose core semantic ta
 
 The verifier MUST NOT depend on the same mutable engine assumptions it is supposed to validate.
 
-This follows the source requirement that maximal auditability requires verifier independence and explicit drift measurement. 
+This follows the source requirement that maximal auditability requires verifier independence and explicit drift measurement.
 
 ---
 
@@ -1299,11 +1302,11 @@ A model digest mismatch is a governance event.
 
 Pinned model identities can be required for:
 
-* reproducibility,
-* regulated deployment,
-* proof generation,
-* patch validation,
-* benchmark comparison.
+- reproducibility,
+- regulated deployment,
+- proof generation,
+- patch validation,
+- benchmark comparison.
 
 ---
 
@@ -1334,16 +1337,16 @@ interface Provenance {
 
 The causal graph MUST support questions such as:
 
-* What stimulus caused this belief?
-* Which evidence supported it?
-* Which derivation produced it?
-* Which proposer generated the candidate?
-* Which judge accepted or rejected it?
-* Which budget shortage changed behavior?
-* Which learning event changed the strategy?
-* What action resulted from this belief?
+- What stimulus caused this belief?
+- Which evidence supported it?
+- Which derivation produced it?
+- Which proposer generated the candidate?
+- Which judge accepted or rejected it?
+- Which budget shortage changed behavior?
+- Which learning event changed the strategy?
+- What action resulted from this belief?
 
-The source material explicitly proposes a causally navigable event graph with universal correlation IDs. 
+The source material explicitly proposes a causally navigable event graph with universal correlation IDs.
 
 ---
 
@@ -1397,11 +1400,11 @@ The architecture supports:
 
 Given:
 
-* same event stream,
-* same model digests,
-* same program version,
-* same nondeterminism seeds,
-* same external-response fixtures,
+- same event stream,
+- same model digests,
+- same program version,
+- same nondeterminism seeds,
+- same external-response fixtures,
 
 the system SHOULD reproduce the same logical trace.
 
@@ -1409,12 +1412,12 @@ the system SHOULD reproduce the same logical trace.
 
 Replay additionally checks:
 
-* invariant preservation,
-* event completeness,
-* state hashes,
-* transaction ordering,
-* budget conservation,
-* provenance continuity.
+- invariant preservation,
+- event completeness,
+- state hashes,
+- transaction ordering,
+- budget conservation,
+- provenance continuity.
 
 ---
 
@@ -1471,10 +1474,10 @@ SAFE_ABSTENTION
 
 Degradation is itself:
 
-* budgeted,
-* observable,
-* causally recorded,
-* policy-driven.
+- budgeted,
+- observable,
+- causally recorded,
+- policy-driven.
 
 ---
 
@@ -1517,7 +1520,7 @@ Actions are classified by reversibility:
 | Irreversible        | proof and/or human approval |
 | Forbidden           | reject                      |
 
-The source design explicitly proposes this simulation-before-commit pipeline and reversibility taxonomy. 
+The source design explicitly proposes this simulation-before-commit pipeline and reversibility taxonomy.
 
 ---
 
@@ -1577,11 +1580,11 @@ approve:external
 
 Capabilities can be:
 
-* scoped,
-* time-limited,
-* transaction-specific,
-* environment-specific,
-* revocable.
+- scoped,
+- time-limited,
+- transaction-specific,
+- environment-specific,
+- revocable.
 
 The highest-risk capabilities require stronger governance.
 
@@ -1617,17 +1620,17 @@ Promotion / Rollback
 
 Supported learning domains include:
 
-* attention weights,
-* strategy selection,
-* threshold tuning,
-* model routing,
-* schema induction,
-* rule promotion,
-* preference learning,
-* distillation,
-* dialogue adaptation,
-* code/configuration proposals,
-* architecture search.
+- attention weights,
+- strategy selection,
+- threshold tuning,
+- model routing,
+- schema induction,
+- rule promotion,
+- preference learning,
+- distillation,
+- dialogue adaptation,
+- code/configuration proposals,
+- architecture search.
 
 ---
 
@@ -1679,12 +1682,12 @@ Production Promotion
 
 The system itself MUST NOT be the sole final approver of changes to:
 
-* safety gates,
-* epistemic type rules,
-* verifier independence,
-* governance policy,
-* reward-firewall semantics,
-* capability root authority.
+- safety gates,
+- epistemic type rules,
+- verifier independence,
+- governance policy,
+- reward-firewall semantics,
+- capability root authority.
 
 The learning system may propose such changes.
 
@@ -1718,7 +1721,7 @@ Shadow Execution
 → Approval
 ```
 
-This incorporates the source proposal for proof-carrying patches while retaining governed fallback. 
+This incorporates the source proposal for proof-carrying patches while retaining governed fallback.
 
 ---
 
@@ -1748,17 +1751,17 @@ interface CognitiveProgram {
 
 Program selection depends on:
 
-* current state,
-* drives,
-* uncertainty,
-* contradiction load,
-* resource pressure,
-* environment volatility,
-* historical performance,
-* governance constraints,
-* user/environment objectives.
+- current state,
+- drives,
+- uncertainty,
+- contradiction load,
+- resource pressure,
+- environment volatility,
+- historical performance,
+- governance constraints,
+- user/environment objectives.
 
-The source architecture explicitly recommends this separation: the meta-controller selects a cognitive program rather than directly choosing an external action. 
+The source architecture explicitly recommends this separation: the meta-controller selects a cognitive program rather than directly choosing an external action.
 
 ---
 
@@ -1798,12 +1801,12 @@ Thus:
 
 The runtime supports:
 
-* serial execution,
-* speculative parallelism,
-* worker pools,
-* asynchronous event streams,
-* actor-like components,
-* distributed transactions.
+- serial execution,
+- speculative parallelism,
+- worker pools,
+- asynchronous event streams,
+- actor-like components,
+- distributed transactions.
 
 Parallel work operates on snapshots or immutable views.
 
@@ -1840,34 +1843,34 @@ Independent reasoning workers sharing a commit authority.
 
 Partition:
 
-* memory,
-* inference work,
-* proposer pools,
-* verification pools,
-* simulation,
-* embedding indexes.
+- memory,
+- inference work,
+- proposer pools,
+- verification pools,
+- simulation,
+- embedding indexes.
 
 ## Level 4 — Federated
 
 Multiple reasoner instances exchange:
 
-* proposals,
-* evidence,
-* calibration information,
-* capability-scoped tasks,
-* verified derivations.
+- proposals,
+- evidence,
+- calibration information,
+- capability-scoped tasks,
+- verified derivations.
 
 ## Level 5 — Cognitive ecology
 
 Multi-agent coordination supports:
 
-* delegation,
-* specialization,
-* shared blackboards,
-* consensus,
-* reputation,
-* capability tokens,
-* distributed verification.
+- delegation,
+- specialization,
+- shared blackboards,
+- consensus,
+- reputation,
+- capability tokens,
+- distributed verification.
 
 No remote agent is implicitly trusted.
 
@@ -2018,7 +2021,7 @@ Shadow Runtime
 Promotion
 ```
 
-This realizes the source documents' concept of the architecture as a programmable design space rather than a fixed implementation. 
+This realizes the source documents' concept of the architecture as a programmable design space rather than a fixed implementation.
 
 ---
 
@@ -2095,6 +2098,7 @@ Every executable path has a finite budget envelope.
 $$
 B_{start}
 =
+
 B_{reserved}
 +
 B_{available}
@@ -2191,7 +2195,7 @@ Protected-Surface Access
 
 A program failing validation cannot enter execution.
 
-This moves architectural invariants from comments and CI conventions into the executable control calculus, as proposed in the source material. 
+This moves architectural invariants from comments and CI conventions into the executable control calculus, as proposed in the source material.
 
 ---
 
@@ -2199,20 +2203,20 @@ This moves architectural invariants from comments and CI conventions into the ex
 
 Runtime monitors measure:
 
-* budget utilization,
-* gate rejection rate,
-* verifier failures,
-* calibration drift,
-* starvation,
-* contradiction rate,
-* rollback rate,
-* degradation rate,
-* proposer quality,
-* scheduler regret,
-* evidence duplication,
-* memory pressure,
-* action uncertainty,
-* learning side effects.
+- budget utilization,
+- gate rejection rate,
+- verifier failures,
+- calibration drift,
+- starvation,
+- contradiction rate,
+- rollback rate,
+- degradation rate,
+- proposer quality,
+- scheduler regret,
+- evidence duplication,
+- memory pressure,
+- action uncertainty,
+- learning side effects.
 
 An anomaly becomes a first-class cognitive event.
 
@@ -2232,12 +2236,12 @@ $$
 
 across:
 
-* source,
-* model,
-* claim class,
-* domain,
-* proposer type,
-* environment.
+- source,
+- model,
+- claim class,
+- domain,
+- proposer type,
+- environment.
 
 Trust is updated from evidence.
 
@@ -2254,6 +2258,7 @@ A conceptual metric is:
 $$
 Q(q)
 =
+
 \frac{
 \widehat{\mathrm{InformationGain}}(q)
 +
@@ -2265,12 +2270,12 @@ $$
 
 subject to:
 
-* budget,
-* risk,
-* capability,
-* attention,
-* human-cost,
-* governance.
+- budget,
+- risk,
+- capability,
+- attention,
+- human-cost,
+- governance.
 
 The system can therefore decide that **asking is better than deriving**.
 
@@ -2282,15 +2287,15 @@ Contradiction is not automatically a fault.
 
 The contradiction manager determines whether to:
 
-* preserve both claims,
-* seek corroboration,
-* seek new evidence,
-* branch hypotheses,
-* lower confidence,
-* revise beliefs,
-* identify source dependence,
-* trigger a repair loop,
-* escalate to a human.
+- preserve both claims,
+- seek corroboration,
+- seek new evidence,
+- branch hypotheses,
+- lower confidence,
+- revise beliefs,
+- identify source dependence,
+- trigger a repair loop,
+- escalate to a human.
 
 A contradiction becomes an information-bearing work item.
 
@@ -2309,11 +2314,11 @@ Current State
 
 Each branch has:
 
-* separate budget,
-* separate provenance,
-* explicit parent state,
-* explicit termination,
-* bounded memory.
+- separate budget,
+- separate provenance,
+- explicit parent state,
+- explicit termination,
+- bounded memory.
 
 Only verified outcomes can affect the main state.
 
@@ -2325,12 +2330,12 @@ Simulation is a first-class operation.
 
 It can run:
 
-* hypothetical plans,
-* policy alternatives,
-* actions,
-* new cognitive programs,
-* parameter settings,
-* architecture proposals.
+- hypothetical plans,
+- policy alternatives,
+- actions,
+- new cognitive programs,
+- parameter settings,
+- architecture proposals.
 
 Simulation results are evidence.
 
@@ -2383,10 +2388,11 @@ $$
 \;
 \mathrm{Utility}(r)
 -
-\lambda_1\mathrm{Risk}(r)
--
-\lambda_2\mathrm{Complexity}(r)
--
+
+## \lambda_1\mathrm{Risk}(r)
+
+## \lambda_2\mathrm{Complexity}(r)
+
 \lambda_3\mathrm{VerificationCost}(r)
 $$
 
@@ -2425,12 +2431,12 @@ No architecture change is anonymous.
 
 The architecture supports adapters for:
 
-* legacy stage pipelines,
-* legacy strategy slots,
-* legacy memory stores,
-* legacy event streams,
-* existing rule sets,
-* external model providers.
+- legacy stage pipelines,
+- legacy strategy slots,
+- legacy memory stores,
+- legacy event streams,
+- existing rule sets,
+- external model providers.
 
 A legacy subsystem becomes a typed proposer, operator, memory port, or verifier.
 
@@ -2455,7 +2461,7 @@ Despite the richness of the full system, the load-bearing kernel remains small:
 
 Everything else is an extension.
 
-This preserves the source algebra's conclusion that substrate, control word, admission gate, resource monoid, and provenance fold are the irreducible core. 
+This preserves the source algebra's conclusion that substrate, control word, admission gate, resource monoid, and provenance fold are the irreducible core.
 
 ---
 
@@ -2465,54 +2471,42 @@ This preserves the source algebra's conclusion that substrate, control word, adm
 while (runtime.isAlive()) {
   const observation = observer.observe();
 
-  const correlationId =
-    provenance.beginCorrelation(observation);
+  const correlationId = provenance.beginCorrelation(observation);
 
-  const state =
-    ledger.fold();
+  const state = ledger.fold();
 
-  const program =
-    metaController.selectProgram({
-      state,
-      observation,
-      drives: state.drives,
-      budgets: state.resources,
-      governance: state.governance,
-      history: state.provenance,
-    });
+  const program = metaController.selectProgram({
+    state,
+    observation,
+    drives: state.drives,
+    budgets: state.resources,
+    governance: state.governance,
+    history: state.provenance,
+  });
 
   graphCompiler.assertValid(program.graph);
 
-  const work =
-    planner.instantiate(program, observation);
+  const work = planner.instantiate(program, observation);
 
-  const ranked =
-    scheduler.rank(work);
+  const ranked = scheduler.rank(work);
 
-  const reservations =
-    budgetOffice.reserve(ranked);
+  const reservations = budgetOffice.reserve(ranked);
 
-  const results =
-    executor.runSpeculatively({
-      program,
-      reservations,
-      correlationId,
-    });
+  const results = executor.runSpeculatively({
+    program,
+    reservations,
+    correlationId,
+  });
 
-  const verified =
-    verificationPortfolio.evaluate(results);
+  const verified = verificationPortfolio.evaluate(results);
 
-  const governed =
-    governance.evaluate(verified);
+  const governed = governance.evaluate(verified);
 
-  const settled =
-    budgetOffice.settle(governed);
+  const settled = budgetOffice.settle(governed);
 
-  const committed =
-    ledger.commit(settled);
+  const committed = ledger.commit(settled);
 
-  const actions =
-    actionController.plan(committed);
+  const actions = actionController.plan(committed);
 
   for (const action of actions) {
     actionController.executeGoverned(action);
@@ -2545,10 +2539,7 @@ interface ReasonerPort<TIn, TOut> {
   capabilities(): CapabilityDescriptor[];
   estimate(input: TIn): CostEstimate;
   propose(input: TIn): Proposal<TOut>;
-  execute(
-    proposal: Proposal<TOut>,
-    context: ExecutionContext
-  ): ExecutionResult<TOut>;
+  execute(proposal: Proposal<TOut>, context: ExecutionContext): ExecutionResult<TOut>;
 }
 ```
 
@@ -2657,13 +2648,13 @@ These surfaces have stronger access controls than ordinary reasoning components.
 
 The event stream SHOULD support:
 
-* content addressing,
-* cryptographic hashes,
-* tamper evidence,
-* signed checkpoints,
-* model digests,
-* provenance signatures,
-* retention classes.
+- content addressing,
+- cryptographic hashes,
+- tamper evidence,
+- signed checkpoints,
+- model digests,
+- provenance signatures,
+- retention classes.
 
 For high-assurance deployments, a trust chain may be:
 
@@ -2683,20 +2674,20 @@ The system must separate:
 
 ### Critical path
 
-* budget validation,
-* capability validation,
-* type checks,
-* required safety gates,
-* commit ordering.
+- budget validation,
+- capability validation,
+- type checks,
+- required safety gates,
+- commit ordering.
 
 ### Elastic path
 
-* deep inference,
-* model generation,
-* simulation,
-* exploration,
-* consolidation,
-* calibration.
+- deep inference,
+- model generation,
+- simulation,
+- exploration,
+- consolidation,
+- calibration.
 
 Elastic work can expand or contract without violating critical safety semantics.
 
@@ -2743,7 +2734,7 @@ Governance modification
 → external authority
 ```
 
-This prevents governance paralysis while maintaining strict treatment of dangerous mutations. The objective set explicitly identifies governance paralysis and audit bloat as anti-goals. 
+This prevents governance paralysis while maintaining strict treatment of dangerous mutations. The objective set explicitly identifies governance paralysis and audit bloat as anti-goals.
 
 ---
 
@@ -2751,20 +2742,20 @@ This prevents governance paralysis while maintaining strict treatment of dangero
 
 The architecture is intended to tolerate:
 
-* unavailable models,
-* broken tools,
-* malformed input,
-* invalid derivations,
-* contradictory evidence,
-* stale memory,
-* resource exhaustion,
-* scheduler starvation,
-* verifier disagreement,
-* calibration drift,
-* partial network failure,
-* interrupted execution,
-* failed action confirmation,
-* rejected self-modification.
+- unavailable models,
+- broken tools,
+- malformed input,
+- invalid derivations,
+- contradictory evidence,
+- stale memory,
+- resource exhaustion,
+- scheduler starvation,
+- verifier disagreement,
+- calibration drift,
+- partial network failure,
+- interrupted execution,
+- failed action confirmation,
+- rejected self-modification.
 
 Every case follows explicit policy.
 
@@ -2776,49 +2767,49 @@ The runtime SHOULD expose:
 
 ### Epistemic
 
-* calibration error,
-* contradiction rate,
-* evidence duplication rate,
-* unsupported admission rate,
-* provisional-to-confirmed ratio.
+- calibration error,
+- contradiction rate,
+- evidence duplication rate,
+- unsupported admission rate,
+- provisional-to-confirmed ratio.
 
 ### Control
 
-* scheduling efficiency,
-* starvation rate,
-* branch productivity,
-* graph utilization,
-* adaptation frequency.
+- scheduling efficiency,
+- starvation rate,
+- branch productivity,
+- graph utilization,
+- adaptation frequency.
 
 ### Resource
 
-* utilization,
-* reservation efficiency,
-* budget waste,
-* cost per committed result,
-* latency distribution.
+- utilization,
+- reservation efficiency,
+- budget waste,
+- cost per committed result,
+- latency distribution.
 
 ### Governance
 
-* verification coverage,
-* rejection rate,
-* escalation rate,
-* rollback rate,
-* policy violations.
+- verification coverage,
+- rejection rate,
+- escalation rate,
+- rollback rate,
+- policy violations.
 
 ### Learning
 
-* improvement after adaptation,
-* regression rate,
-* shadow/live divergence,
-* patch acceptance rate.
+- improvement after adaptation,
+- regression rate,
+- shadow/live divergence,
+- patch acceptance rate.
 
 ### Provenance
 
-* replay success,
-* causal coverage,
-* missing-lineage rate,
-* verifier drift.
+- replay success,
+- causal coverage,
+- missing-lineage rate,
+- verifier drift.
 
 ---
 
@@ -2828,34 +2819,34 @@ The runtime SHOULD expose:
 
 Must provide:
 
-* typed cognitive objects,
-* bounded execution,
-* governance gates,
-* single commit authority,
-* event sourcing,
-* reward firewall.
+- typed cognitive objects,
+- bounded execution,
+- governance gates,
+- single commit authority,
+- event sourcing,
+- reward firewall.
 
 ## Level B — Adaptive
 
 Adds:
 
-* declarative cognitive graphs,
-* resource reservations,
-* adaptive scheduling,
-* per-claim trust,
-* parallel speculation,
-* learning proposals.
+- declarative cognitive graphs,
+- resource reservations,
+- adaptive scheduling,
+- per-claim trust,
+- parallel speculation,
+- learning proposals.
 
 ## Level C — Reflexive
 
 Adds:
 
-* governed self-modification,
-* proof-carrying patches,
-* architecture search,
-* learned scheduling,
-* distributed reasoning,
-* external governance integration.
+- governed self-modification,
+- proof-carrying patches,
+- architecture search,
+- learned scheduling,
+- distributed reasoning,
+- external governance integration.
 
 The target specification is **Level C**.
 
@@ -2999,36 +2990,36 @@ NEXT CONTROL STATE
 
 The following are architectural laws:
 
-* epistemic firewall,
-* boundedness,
-* single commit authority,
-* provenance requirements,
-* required governance,
-* exact/similarity separation,
-* protected self-modification,
-* required verification,
-* failure observability.
+- epistemic firewall,
+- boundedness,
+- single commit authority,
+- provenance requirements,
+- required governance,
+- exact/similarity separation,
+- protected self-modification,
+- required verification,
+- failure observability.
 
 ## Flexible
 
 The following are configuration dimensions:
 
-* topology,
-* stage composition,
-* scheduler,
-* economic policy,
-* memory backend,
-* proposer portfolio,
-* verifier portfolio,
-* attention mechanism,
-* drive set,
-* truth implementation,
-* model routing,
-* concurrency,
-* autonomy levels,
-* learning methods,
-* multi-agent topology,
-* deployment topology.
+- topology,
+- stage composition,
+- scheduler,
+- economic policy,
+- memory backend,
+- proposer portfolio,
+- verifier portfolio,
+- attention mechanism,
+- drive set,
+- truth implementation,
+- model routing,
+- concurrency,
+- autonomy levels,
+- learning methods,
+- multi-agent topology,
+- deployment topology.
 
 Thus the architecture is simultaneously **strict at the invariant layer and permissive at the mechanism layer**.
 
@@ -3043,19 +3034,19 @@ The target architecture deliberately creates an asymmetry:
 
 Reasoning can become:
 
-* deeper,
-* faster,
-* more parallel,
-* more distributed,
-* more neural,
-* more symbolic,
-* more exploratory,
-* more economically optimized,
-* more self-adaptive.
+- deeper,
+- faster,
+- more parallel,
+- more distributed,
+- more neural,
+- more symbolic,
+- more exploratory,
+- more economically optimized,
+- more self-adaptive.
 
 But adaptation occurs **inside an invariant-preserving control envelope**.
 
-This is the central synthesis across the supplied algebraic, control-theoretic, information-space, and transaction-oriented designs. 
+This is the central synthesis across the supplied algebraic, control-theoretic, information-space, and transaction-oriented designs.
 
 ---
 
@@ -3067,6 +3058,7 @@ $$
 \boxed{
 \text{Intelligence}
 =
+
 \text{Proposal Power}
 \times
 \text{Control Expressiveness}
@@ -3085,6 +3077,7 @@ $$
 \boxed{
 \text{Safety}
 =
+
 \text{Epistemic Integrity}
 \land
 \text{Boundedness}
@@ -3103,6 +3096,7 @@ $$
 \boxed{
 \mathcal R_{\mathrm{valid}}
 =
+
 \{r \in \mathcal R \mid \Phi(r)=\mathrm{true}\}
 }
 $$
@@ -3119,26 +3113,26 @@ It is to maximize **useful cognitive freedom inside the feasible region**.
 
 Its defining properties are:
 
-* **one cognitive state,**
-* **one transaction model,**
-* **one logical commit authority,**
-* **one provenance model,**
-* **one governance vocabulary,**
-* **one resource economy,**
-* **many pluggable cognitive substrates,**
-* **many interchangeable schedulers,**
-* **many verification strategies,**
-* **many operating profiles,**
-* **bounded and interruptible execution,**
-* **per-claim epistemic trust,**
-* **simulation before consequential action,**
-* **governed learning and self-modification,**
-* **causal replay,**
-* **distributed scalability,**
-* **configuration-defined behavior rather than hard-coded topology.**
+- **one cognitive state,**
+- **one transaction model,**
+- **one logical commit authority,**
+- **one provenance model,**
+- **one governance vocabulary,**
+- **one resource economy,**
+- **many pluggable cognitive substrates,**
+- **many interchangeable schedulers,**
+- **many verification strategies,**
+- **many operating profiles,**
+- **bounded and interruptible execution,**
+- **per-claim epistemic trust,**
+- **simulation before consequential action,**
+- **governed learning and self-modification,**
+- **causal replay,**
+- **distributed scalability,**
+- **configuration-defined behavior rather than hard-coded topology.**
 
 The resulting system is not a pipeline with optional extras.
 
 It is a **general cognitive operating architecture** whose computational, epistemic, economic, and reflexive mechanisms are all instances of the same underlying control model.
 
-The specification above deliberately resolves the source documents into a single normative architecture rather than retaining their competing coordinate systems. The strongest synthesis choices are the declarative cognitive graph, typed transaction/commit model, economic resource layer, per-claim trust, causal provenance, verification portfolio, and governed reflexive tower.   
+The specification above deliberately resolves the source documents into a single normative architecture rather than retaining their competing coordinate systems. The strongest synthesis choices are the declarative cognitive graph, typed transaction/commit model, economic resource layer, per-claim trust, causal provenance, verification portfolio, and governed reflexive tower.

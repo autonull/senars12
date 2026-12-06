@@ -1,5 +1,5 @@
-import { perPart } from '@senars/util/collections';
 import { periodic } from '@senars/util/async';
+import { perPart } from '@senars/util/collections';
 import { SeededRNG, weightedPick } from '@senars/util/random';
 import type { MetaGame } from '../game/impls/MetaGame';
 import type { SchedulerAdapter } from '../learning/domain-learners';

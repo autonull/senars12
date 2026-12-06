@@ -5,22 +5,22 @@
  * `MacroContext.stream`.
  */
 
-import { collectText } from '@senars/util/text';
-import { dispatch } from '@senars/util/middleware';
-import { drain } from '@senars/util/async';
-import { egressVerdict } from '@senars/util/cognitive-schemas';
-import type { LMTask } from '@senars/types/llm';
-import { toolError } from '@senars/types/engine';
-import { createLogger } from '@senars/util/logger';
-import type { ChatStreamEvent } from './chat';
-import { SHELL_TIMEOUT_MS } from './constants';
+import { recalledEventTypes } from '@senars/schemas/recalled-events';
 import type { CognitiveStimulus, Context, Derivation } from '@senars/types/cognitive';
 import type { ToolResult } from '@senars/types/engine';
+import { toolError } from '@senars/types/engine';
+import type { LMTask } from '@senars/types/llm';
+import { drain } from '@senars/util/async';
+import { egressVerdict } from '@senars/util/cognitive-schemas';
+import { createLogger } from '@senars/util/logger';
+import { dispatch } from '@senars/util/middleware';
+import { collectText } from '@senars/util/text';
 import { sweepEngines } from '../engine/sweep';
-import { recalledEventTypes } from '@senars/schemas/recalled-events';
 import { RECALL_WINDOW } from '../memory/types';
-import { NAR_ORIGIN } from '../schemas/event-base';
 import { mintCognitiveEvent } from '../schemas/cognitive-events';
+import { NAR_ORIGIN } from '../schemas/event-base';
+import type { ChatStreamEvent } from './chat';
+import { SHELL_TIMEOUT_MS } from './constants';
 import {
   type CycleHost,
   createMacroContext,

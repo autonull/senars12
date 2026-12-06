@@ -4,20 +4,30 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
 import { createStubModule } from '../../lib/command-base';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
 
 // Register plugin subcommands as stubs for now
 const pluginSubcommands = [
-  'install', 'remove', 'list', 'update', 'info',
-  'dev', 'create', 'build', 'publish'
+  'install',
+  'remove',
+  'list',
+  'update',
+  'info',
+  'dev',
+  'create',
+  'build',
+  'publish',
 ] as const;
 
 for (const cmd of pluginSubcommands) {
-  registerCommand(`plugin ${cmd}`, createStubModule(`plugin ${cmd}`, 'https://github.com/senars/senars/issues/XXX'));
+  registerCommand(
+    `plugin ${cmd}`,
+    createStubModule(`plugin ${cmd}`, 'https://github.com/senars/senars/issues/XXX')
+  );
 }
 
-const subcommandLines = pluginSubcommands.map(cmd => {
+const subcommandLines = pluginSubcommands.map((cmd) => {
   const descriptions: Record<string, string> = {
     install: 'Install plugin',
     remove: 'Remove plugin',
@@ -42,12 +52,17 @@ export const sections: HelpSection[] = [
 
 export const pluginModule: CommandModule = {
   main: async () => {
-    console.error('Usage: senars plugin <install|remove|list|update|info|dev|create|build|publish>');
+    console.error(
+      'Usage: senars plugin <install|remove|list|update|info|dev|create|build|publish>'
+    );
     process.exit(1);
   },
   sections,
   subcommands: new Map(
-    pluginSubcommands.map(cmd => [cmd, createStubModule(`plugin ${cmd}`, 'https://github.com/senars/senars/issues/XXX')])
+    pluginSubcommands.map((cmd) => [
+      cmd,
+      createStubModule(`plugin ${cmd}`, 'https://github.com/senars/senars/issues/XXX'),
+    ])
   ),
 };
 

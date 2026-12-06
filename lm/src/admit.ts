@@ -1,11 +1,8 @@
-import {
-  mintCognitiveEvent,
-  type ShadowValidationDropEvent,
-} from '@senars/schemas';
-import { makeId } from '@senars/util/id';
 import type { GateRegistry } from '@senars/kernel';
 import type { Memory } from '@senars/memory';
+import { mintCognitiveEvent, type ShadowValidationDropEvent } from '@senars/schemas';
 import type { Task } from '@senars/types';
+import { makeId } from '@senars/util/id';
 import { type ShadowValidationResult, shadowValidator } from './shadow-validation';
 
 export async function admitTasks(

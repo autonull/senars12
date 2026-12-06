@@ -5,9 +5,9 @@
  * free. `args` is reserved until a command declares a parameter schema.
  */
 
+import { nonEmpty } from '@senars/config';
 import { z } from 'zod';
 import { msg } from './envelope';
-import { nonEmpty } from '@senars/config';
 
 export const UiCommandMsg = msg('ui.command', {
   command: nonEmpty,

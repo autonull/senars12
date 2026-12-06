@@ -6,13 +6,14 @@ Most architectures assume effectively infinite compute and memory — unbounded 
 
 **Assumption of Insufficient Knowledge and Resources (AIKR):**
 
-| Principle | Description |
-|-----------|-------------|
-| **Anytime** | Interruptible execution at any point — yields partial results on demand |
-| **Interruptible** | Cooperative yielding via `AbortSignal` and wall-clock deadlines |
-| **AIKR** | Assumption of Insufficient Knowledge Resources: bounded memory/attention/bag capacity, derivation-lineage caps, CPU throttling, backpressure |
+| Principle         | Description                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Anytime**       | Interruptible execution at any point — yields partial results on demand                                                                      |
+| **Interruptible** | Cooperative yielding via `AbortSignal` and wall-clock deadlines                                                                              |
+| **AIKR**          | Assumption of Insufficient Knowledge Resources: bounded memory/attention/bag capacity, derivation-lineage caps, CPU throttling, backpressure |
 
 Concrete mechanisms:
+
 - **Bounded priority bags** with LRU eviction — graceful degradation under memory pressure
 - **Truth-value decay** — concepts lose priority over time unless reinforced (separated from attention decay)
 - **Anytime algorithms** — yield partial results when interrupted; execution resumes from recorded state
@@ -26,7 +27,7 @@ The kernel enforces a strict division of labor between **System 1** and **System
 
 1. **LLM (System 1)** — Translates Natural Language → formal Narsese/MeTTa candidates
 2. **Judgment Manifold (System 1)** — Scores those candidates — task type, ambiguity, injection risk, source quality, feasibility — via calibrated embedding heads. Still statistical; no symbolic derivation occurs here, so its output is a proposal quality score, not a conclusion.
-3. **NAL / MeTTa (System 2)** — Performs rigorous deduction, induction, and exact rewriting with truth algebra. This is where logical conclusions are *derived*, and where the derivation trace comes from.
+3. **NAL / MeTTa (System 2)** — Performs rigorous deduction, induction, and exact rewriting with truth algebra. This is where logical conclusions are _derived_, and where the derivation trace comes from.
 4. **Kernel Gates (governance)** — Validate, budget-check, and admit derivations to the append-only event log. Gates admit System 2 output too: a derivation is a candidate until admitted.
 5. **LLM (System 1)** — Translates results back to Natural Language
 
@@ -34,28 +35,29 @@ LLMs dangerously conflate **what is** (beliefs) with **what should be** (goals).
 
 **SeNARS enforces a hard structural distinction at the type level:**
 
-| Aspect | Beliefs (`Statement`) | Goals (`Goal`) |
-|--------|----------------------|----------------|
-| **Truth Value** | Frequency + Confidence (f, c) | Desire + Confidence (d, c) |
-| **Inference** | Deduction, induction, abduction | Decomposition, achievement, planning |
-| **Revision** | Evidence-based belief revision | Progress-based goal revision |
-| **Action** | Inform reasoning | Drive behavior |
+| Aspect          | Beliefs (`Statement`)           | Goals (`Goal`)                       |
+| --------------- | ------------------------------- | ------------------------------------ |
+| **Truth Value** | Frequency + Confidence (f, c)   | Desire + Confidence (d, c)           |
+| **Inference**   | Deduction, induction, abduction | Decomposition, achievement, planning |
+| **Revision**    | Evidence-based belief revision  | Progress-based goal revision         |
+| **Action**      | Inform reasoning                | Drive behavior                       |
 
 **Safety consequences:**
+
 - **Strict type-level and runtime separation** of Beliefs (epistemic truth) and Goals (teleological desire) prevents reward signals from directly mutating factual confidence
 - **No sycophancy** — The system cannot "believe" something just because it's desired
 - **Corrigibility** — Goals are revisable via evidence about feasibility, not via persuasion
-- **Interpretability** — Every derivation step is tagged: is this *reasoning about reality* or *planning for action*?
+- **Interpretability** — Every derivation step is tagged: is this _reasoning about reality_ or _planning for action_?
 - **Constitutional enforcement** — Invariants (e.g., "never believe falsehoods") apply only to beliefs; goals are optimized, not verified
 
 The axis itself is one type. `CognitiveAxis` (`'epistemic' | 'teleological'`) is what a decision is
-*about*, and `DecisionAxis` is that same type under the name the decision port reads by — so a
+_about_, and `DecisionAxis` is that same type under the name the decision port reads by — so a
 value cannot be `epistemic` on one side of a boundary and something else on the other. Likewise
 `BeliefTruth` is the one declared shape for a `{ frequency, confidence }` pair: nineteen interfaces
 spelled it inline, and none of them carried the `0..1` bound that `BeliefTruthSchema` enforces at
 the boundaries where truth actually crosses an untrusted edge.
 
-The neuro-symbolic handoff (LLM → Narsese candidates → Kernel Gates → NAL → NL) makes this separation **enforceable**: the LLM translates, but the symbolic engine *decides* which slot each proposition occupies. The separation is a structural guarantee, not a prompt-level convention.
+The neuro-symbolic handoff (LLM → Narsese candidates → Kernel Gates → NAL → NL) makes this separation **enforceable**: the LLM translates, but the symbolic engine _decides_ which slot each proposition occupies. The separation is a structural guarantee, not a prompt-level convention.
 
 ### Memory Subsystems
 

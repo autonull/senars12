@@ -1,5 +1,4 @@
-import { registerAgentTools } from '@senars/agent';
-import { abortSession, createAgent, createSession } from '@senars/agent';
+import { abortSession, createAgent, createSession, registerAgentTools } from '@senars/agent';
 import { describe, expect, it } from 'vitest';
 
 type DispatchLogger = {

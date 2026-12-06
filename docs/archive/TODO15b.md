@@ -11,6 +11,7 @@
 **Phase 0 — Baseline & TODO14 Leftovers: COMPLETE ✅**
 
 All Phase 0 objectives achieved and verified:
+
 - Semantic cache added to `LMService` (prompt-hash-keyed, 60s TTL, failure-uncached) — `nar/src/lm/lm-service.ts`
 - All 14 LM rules now have explicit `maxOutputTokens` with prompts ≤80 instruction tokens — `nar/src/lm/rule-templates/*.ts`
 - Context budget module created: `context-budget.ts`, `prompt-assertions.ts`, `index.ts` barrel — `nar/src/lm/context/`
@@ -23,6 +24,7 @@ All Phase 0 objectives achieved and verified:
 ## Progress (2026-09-16, Phase 1 — provider rewrite on LlamaChatSession, UNCOMMITTED)
 
 **Models downloaded & working end-to-end via embedded runtime.** User-directed model set (replaces Qwen2.5-1.5B default):
+
 - `.models/Qwen3.5-0.8B-Q4_0.gguf` (0.5 GB) ← `hf:ggml-org/Qwen3.5-0.8B-GGUF/Qwen3.5-0.8B-Q4_0.gguf`
 - `.models/gemma-4-E2B_q4_0-it.gguf` (3.2 GB) ← `hf:google/gemma-4-E2B-it-qat-q4_0-gguf/gemma-4-E2B_q4_0-it.gguf`
 - `scripts/fetch-model.ts` FIXED (was broken: `resolveModelFile` needs `hf:<user>/<repo>/<file>` URIs + `onProgress` callback, not repo names). Usage: `pnpm exec tsx scripts/fetch-model.ts --all [--model=qwen|gemma|<uri>] [--validate]`
@@ -30,11 +32,13 @@ All Phase 0 objectives achieved and verified:
 **`bench:fundamentals` with real models: 4/7 PASS** (Gemma: 2,4,5,6,7 pass at best run; Qwen: 4,5,6,7). Failures 1–3 are model-capability-bound Narsese formalization, no longer provider crashes.
 
 **Provider REWRITTEN on `LlamaChatSession`** (`nar/src/lm/providers/embedded-llamacpp.ts`, typechecks clean, uncommitted). The hand-rolled `sequence.evaluate` loop was the root of all garbage output (per-token detokenize corrupted multi-byte/special tokens → Armenian/CJK glyphs). Session-based version handles: wrapper resolution from GGUF metadata, thinking segments (`visibleText` filters `segmentType: thought/comment`), stop triggers, usage via `sequence.tokenMeter`. Key additions:
+
 - `runtime.getChatWrapper()` — wrapper resolved once at `loadModel` (`resolveChatWrapper(model)`); Qwen3.5→Qwen wrapper, Gemma4→Gemma-4 wrapper.
 - `budgets: { thoughtTokens: quality?512:128 }` — REQUIRED for Qwen3.5 (heavy thinking model): without the cap it spends the whole token budget inside `无双`-style thinking and the visible answer is empty. With it: `"Hello!"` clean answer. **Test gotcha:** `maxOutputTokens` must exceed the thought budget or output is 100% thinking.
 - `buildGrammar`: GBNF via `grammarScope`, JSON schema via `llama.createGrammarForJsonSchema` (first-class per docs).
 
 **OPEN BUG (next session, first thing): grammar path returns empty text.** Debug facts (`LM_LLAMACPP_DEBUG=1` hook is in the provider): with grammar active, the session classifies the ENTIRE constrained output as `segment:thought(239-294)` and BOTH `visibleText()` and `result.responseText` come back empty → AI-SDK gets `"."` → `AI_JSONParseError`. Thinking-model wrappers (Qwen) auto-open a thinking block; grammar-constrained JSON never closes it, so everything is tagged thought — and `responseText` also excludes thought content, so switching to `responseText` does NOT fix it. Fixes to try, in order:
+
 1. Disable the wrapper's thinking auto-open for grammar calls — check `QwenChatWrapper` constructor options / `TemplateChatWrapperOptions` for a thinking toggle, or pass a `responsePrefix` that closes thinking (`'` or `'\n\n'` — verified earlier: Qwen renders `assistant\n\n\n`, Gemma renders `<|turn>model\n\n\n`, both absorbed cleanly).
 2. Or pass `chatWrapper` that doesn't segment thoughts (e.g. `GeneralChatWrapper`) when `grammar` is set — constrained output needs no thought handling.
 3. Or take raw text via `promptWithMeta`'s `onResponseChunk` accumulation (chunks classified thought can still be re-concatenated manually when grammar is active — they ARE the JSON).
@@ -68,12 +72,14 @@ Also done this session: repeat penalty `{lastTokens:64, penalty: structured?1.2:
 **Smoke scripts (regenerate or keep in `.cache/`):** `lm-ab.ts` (text), `lm-real3.ts` (object), `lm-s1.ts` (schema × temp), `prov-debug.ts` (provider path), `sess-debug.ts`, `render-qwen.ts` (wrapper render), `template-dump.ts`/`meta-dump2.ts` (GGUF metadata: NEITHER GGUF embeds a chat template — wrapper is a built-in guess), `grammar-debug.ts`, `proof.ts` (text+JSON sanity demo), `und-debug.ts` (understanding path), `e2e-demo.ts` (full NL→NAR integration).
 
 **New improvement opportunities surfaced:**
+
 - `withNonEmptyArrays` is a generic patch on all JSON-schema grammars for this provider. Correct for extraction-style schemas (the only kind in the codebase); if a future caller legitimately needs empty arrays through the embedded provider, gate it per-call (e.g. grammar-scope hint) rather than globally.
 - Retry loop cost: understandInner makes up to 5 generation calls per input on junk output. Phase 4 broker deadlines will bound this, but an early cheaper win: cap total attempts when latency budget is exceeded (Phase 0.3 context-budget module could host it).
 - GBNF cannot express numeric ranges (documented): `f: -1.0, c: -2.5` can still appear; zod validation + retry catches it. A post-parse clamp/renormalize in `sanitize` (firewall already clamps confidence for inferred beliefs) could extend to user-source beliefs.
 - Bare-term goals (`offline!`) pass the firewall but fail termParser at admission. Either teach the prompt harder, or add a normalize step (wrap bare terms in parens) before admission — decide in Phase 5/6 when the firewall/admission boundary is revisited.
 
 **New improvement opportunities surfaced:**
+
 - `buildLlamaPrompt` uses a hard-coded ChatML template (`<|im_start|>`). Prefer the model's own chat wrapper via `LlamaChatSession` (Phase 2's `createSession`) so templates match the GGUF's trained format — the V3 shim stays text-only, but session-based templating would raise fidelity.
 - `LlamaJsonSchemaGrammar` needs a `GbnfJsonSchema` shape; the AI-SDK `responseFormat.schema` may need normalization (`zod` → `zod-to-json-schema` already in deps) — validate on the first real structured call.
 - The runtime `loadModel` currently disposes prior state before load (good for swaps) but `dispose()` awaits possibly-already-disposed handles — Phase 2 should make disposal idempotent/guarded.
@@ -83,28 +89,29 @@ Also done this session: repeat penalty `{lastTokens:64, penalty: structured?1.2:
 
 TODO15's vision is sound; several of its premises are already satisfied or need re-targeting. This plan binds every objective to a verified codebase anchor.
 
-| TODO15 Objective | Codebase Anchor (verified) | Resolution |
-|---|---|---|
-| Replace `llama-server` HTTP transport | `node-llama-cpp@^3.21.1` in `package.json` deps — **installed, unused**. HTTP provider: `nar/src/lm/providers/llamacpp.ts` (`createLlamaCppFetch`, GBNF via `grammarScope` AsyncLocalStorage) | New embedded provider; HTTP provider stays as fallback |
-| `NodeLlamaCppLMService implements LMService` | `LMService` (`nar/src/lm/lm-service.ts`) is AI-SDK-based: `generateText`/`generateObject` over `LanguageModel`s from `createSeNARSRegistry` (`nar/src/lm/providers.ts`) | **Do not** implement `LMService`. Implement an AI-SDK `LanguageModel` backed by node-llama-cpp and register it as a new provider — routing, chains, circuit breakers, stats all keep working unchanged |
-| `LlamaRuntimeManager` | Nothing exists | New `nar/src/lm/runtime/` module (Phase 2) |
-| Rich `LMTask` task protocol | `LMTask = 'quality' \| 'fast' \| 'structured'` (`util/src/types/llm.ts`) — a routing-tier key, already load-bearing | Name the rich protocol **`LMJob`** (no collision), new `nar/src/lm/broker.ts` |
-| LM broker / async queue | `StreamReasoner.LMBackend = (requests: LMRequest[]) => Promise<Map<string, Truth>>` + `flush(backend, pressure)` (`nar/src/stream/reasoner.ts`); dedup pattern exists (`SingleFlight` in NL services) | Broker implements `LMBackend`; queue, dedup, cancellation, pressure-aware dropping |
-| VRAM as AIKR resource | `KernelBudgetGate` (`nar/src/kernel/KernelBudgetGate.ts`), `TerminationReason` enums | Add VRAM/token budgets; new telemetry |
-| Autonomy levels (L0/L1/L2) | ActionGate autonomy ladder already exists: `observe-only → propose-only → sandbox-execute → low-risk-auto-merge → human-approved-production` (`nar/src/kernel/KernelActionGate.ts`) | Map L0→observe-only, L1→sandbox-execute, L2→low-risk-auto-merge scoped to `patch-apply` |
-| Sandbox worktrees | `ShadowWorktreeManager` (`nar/src/tools/adapters/external-tools.ts`) — git worktree + shadow CI | Extract and extend into `nar/src/dev/sandbox.ts` (DRY: one worktree manager) |
-| Patch governance | `PatchRiskClassifier` / `SandboxValidator` / `ProposalRouter` (`auto-apply \| sandbox-validate \| human-approval`) / `GovernancePolicyEngine` (`nar/src/governance/pipeline.ts`) | Extend `SandboxValidator` with a patch-validation route; add `patch-apply` proposal kind + actuators |
-| Gap detection / self-model | `nar.getSelfAnalyzer()` — `analyzeReasoningGaps`, `assessQuality`, `querySystemState` (`nar/src/self/ReasoningAboutReasoning.ts`); 8 analyzers | Primary observation source for the flywheel |
-| Schema induction | `createSchemaInductor` (`nar/src/learning/schema-induction.ts`) | Lessons → schemas, unchanged pipeline |
-| Dev-as-Game | `Game` interface `observe()/step()/legalActions()` (`nar/src/game/Game.ts`); `GameFocus` host | `DevelopmentGame implements Game` |
-| Reward domain split | `RewardGate` epistemic firewall; `LearnerRegistry` domain split (`self-*` → proposals only, `nar/src/learning/domain-learners.ts`) | New domain `self-development` → proposals |
-| Event sourcing | `EventLogPersistence` (`persistGateLogs`, `loadGateEvents`, `replayCognitiveState`), `CognitiveEvent` (`util/src/types/cognitive.ts`), mapping in `nar/src/events/bridge.ts`; derivation records (`nar/src/kernel/replay.ts`) | Add flywheel event types; persistence is already generic |
-| Constrained generation | GBNF grammar scope (`runWithGrammar` → llamacpp fetch injection); GBNF assets `nar/src/lm/grammars/` (`narsese-term.gbnf`, `single-word.gbnf`) | Embedded model reads the same scope; JSON-schema path via `LlamaJsonSchemaGrammar` |
-| Evaluator independence | Standalone verifier `scripts/verify-derivation.ts` (zero engine deps) | Same principle: evaluator policy lives outside agent mutation scope |
+| TODO15 Objective                             | Codebase Anchor (verified)                                                                                                                                                                                                    | Resolution                                                                                                                                                                                             |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Replace `llama-server` HTTP transport        | `node-llama-cpp@^3.21.1` in `package.json` deps — **installed, unused**. HTTP provider: `nar/src/lm/providers/llamacpp.ts` (`createLlamaCppFetch`, GBNF via `grammarScope` AsyncLocalStorage)                                 | New embedded provider; HTTP provider stays as fallback                                                                                                                                                 |
+| `NodeLlamaCppLMService implements LMService` | `LMService` (`nar/src/lm/lm-service.ts`) is AI-SDK-based: `generateText`/`generateObject` over `LanguageModel`s from `createSeNARSRegistry` (`nar/src/lm/providers.ts`)                                                       | **Do not** implement `LMService`. Implement an AI-SDK `LanguageModel` backed by node-llama-cpp and register it as a new provider — routing, chains, circuit breakers, stats all keep working unchanged |
+| `LlamaRuntimeManager`                        | Nothing exists                                                                                                                                                                                                                | New `nar/src/lm/runtime/` module (Phase 2)                                                                                                                                                             |
+| Rich `LMTask` task protocol                  | `LMTask = 'quality' \| 'fast' \| 'structured'` (`util/src/types/llm.ts`) — a routing-tier key, already load-bearing                                                                                                           | Name the rich protocol **`LMJob`** (no collision), new `nar/src/lm/broker.ts`                                                                                                                          |
+| LM broker / async queue                      | `StreamReasoner.LMBackend = (requests: LMRequest[]) => Promise<Map<string, Truth>>` + `flush(backend, pressure)` (`nar/src/stream/reasoner.ts`); dedup pattern exists (`SingleFlight` in NL services)                         | Broker implements `LMBackend`; queue, dedup, cancellation, pressure-aware dropping                                                                                                                     |
+| VRAM as AIKR resource                        | `KernelBudgetGate` (`nar/src/kernel/KernelBudgetGate.ts`), `TerminationReason` enums                                                                                                                                          | Add VRAM/token budgets; new telemetry                                                                                                                                                                  |
+| Autonomy levels (L0/L1/L2)                   | ActionGate autonomy ladder already exists: `observe-only → propose-only → sandbox-execute → low-risk-auto-merge → human-approved-production` (`nar/src/kernel/KernelActionGate.ts`)                                           | Map L0→observe-only, L1→sandbox-execute, L2→low-risk-auto-merge scoped to `patch-apply`                                                                                                                |
+| Sandbox worktrees                            | `ShadowWorktreeManager` (`nar/src/tools/adapters/external-tools.ts`) — git worktree + shadow CI                                                                                                                               | Extract and extend into `nar/src/dev/sandbox.ts` (DRY: one worktree manager)                                                                                                                           |
+| Patch governance                             | `PatchRiskClassifier` / `SandboxValidator` / `ProposalRouter` (`auto-apply \| sandbox-validate \| human-approval`) / `GovernancePolicyEngine` (`nar/src/governance/pipeline.ts`)                                              | Extend `SandboxValidator` with a patch-validation route; add `patch-apply` proposal kind + actuators                                                                                                   |
+| Gap detection / self-model                   | `nar.getSelfAnalyzer()` — `analyzeReasoningGaps`, `assessQuality`, `querySystemState` (`nar/src/self/ReasoningAboutReasoning.ts`); 8 analyzers                                                                                | Primary observation source for the flywheel                                                                                                                                                            |
+| Schema induction                             | `createSchemaInductor` (`nar/src/learning/schema-induction.ts`)                                                                                                                                                               | Lessons → schemas, unchanged pipeline                                                                                                                                                                  |
+| Dev-as-Game                                  | `Game` interface `observe()/step()/legalActions()` (`nar/src/game/Game.ts`); `GameFocus` host                                                                                                                                 | `DevelopmentGame implements Game`                                                                                                                                                                      |
+| Reward domain split                          | `RewardGate` epistemic firewall; `LearnerRegistry` domain split (`self-*` → proposals only, `nar/src/learning/domain-learners.ts`)                                                                                            | New domain `self-development` → proposals                                                                                                                                                              |
+| Event sourcing                               | `EventLogPersistence` (`persistGateLogs`, `loadGateEvents`, `replayCognitiveState`), `CognitiveEvent` (`util/src/types/cognitive.ts`), mapping in `nar/src/events/bridge.ts`; derivation records (`nar/src/kernel/replay.ts`) | Add flywheel event types; persistence is already generic                                                                                                                                               |
+| Constrained generation                       | GBNF grammar scope (`runWithGrammar` → llamacpp fetch injection); GBNF assets `nar/src/lm/grammars/` (`narsese-term.gbnf`, `single-word.gbnf`)                                                                                | Embedded model reads the same scope; JSON-schema path via `LlamaJsonSchemaGrammar`                                                                                                                     |
+| Evaluator independence                       | Standalone verifier `scripts/verify-derivation.ts` (zero engine deps)                                                                                                                                                         | Same principle: evaluator policy lives outside agent mutation scope                                                                                                                                    |
 
 **TODO14 leftovers folded in as Phase 0** (verified absent): semantic cache in `LMService`, per-rule `maxOutputTokens` audit, `context/context-budget.ts` (only `trace-abstractor.ts` exists in `nar/src/lm/context/`).
 
 **Non-goals (invariants kept):**
+
 - No separate coding agent — development is a `Game` on the Focus/FocusBag substrate.
 - No HTTP hop for the default local path; no per-request process startup.
 - No replay/VCR harness (TODO14 principle); no evaluator-in-scope mutation.
@@ -150,6 +157,7 @@ pnpm exec tsx scripts/fetch-model.ts   # idempotent: resolves .models/<model>.gg
 `.env.example` still documents only `transformers | ollama | anthropic | mock` (line 7) while `LMProviderName` supports 8 providers. Update it; doctor gains a runtime-capability probe (embedded GPU detection) in Phase 1.
 
 ### Acceptance Criteria
+
 - [x] Semantic cache: ≥50% hit rate on repeated bench run; failures not cached.
 - [x] All 14 rules have explicit `maxOutputTokens`; prompts ≤80 instruction tokens.
 - [x] `nar/src/lm/context/` exports `TraceAbstractor`, budget utilities.
@@ -169,19 +177,26 @@ The transport swap, preserving the entire abstraction: `LMService` → `getModel
 Minimal resident runtime used by the provider:
 
 ```ts
-import { getLlama, Llama, LlamaModel, LlamaContext, LlamaJsonSchemaGrammar, LlamaGrammar } from 'node-llama-cpp';
+import {
+  getLlama,
+  Llama,
+  LlamaModel,
+  LlamaContext,
+  LlamaJsonSchemaGrammar,
+  LlamaGrammar,
+} from 'node-llama-cpp';
 
 let llamaP: Promise<Llama> | undefined;
 const getLlamaSingleton = (): Promise<Llama> => (llamaP ??= getLlama());
 
 export interface EmbeddedLlamaConfig {
-  modelPath: string;          // resolved from LM_LLAMACPP_MODEL
-  gpu?: 'auto' | 'cuda' | 'metal' | 'vulkan' | false;  // backend select (default: auto-detect)
+  modelPath: string; // resolved from LM_LLAMACPP_MODEL
+  gpu?: 'auto' | 'cuda' | 'metal' | 'vulkan' | false; // backend select (default: auto-detect)
   gpuLayers?: number | 'max'; // default: auto-fit (Phase 2 uses GgufInsights)
-  contextSize?: number;       // LM_LLAMACPP_CTX
+  contextSize?: number; // LM_LLAMACPP_CTX
   batchSize?: number;
   sequences?: number;
-  flashAttention?: boolean;   // LM_LLAMACPP_FLASH_ATTN
+  flashAttention?: boolean; // LM_LLAMACPP_FLASH_ATTN
 }
 // loadModel → createContext → keep resident; dispose() for graceful shutdown.
 ```
@@ -225,6 +240,7 @@ pnpm exec tsx scripts/fetch-model.ts && LM_PROVIDER=llamacpp-embedded pnpm bench
 All 7 scenarios run against the resident model with the full TODO14 Phase-2 assertion matrix. Record wall-clock; embed-provider results become the regression baseline for Phase 3+ tuning.
 
 ### Acceptance Criteria
+
 - [ ] `LM_PROVIDER=llamacpp-embedded pnpm bench:fundamentals` passes all 7 scenarios with the common-denominator GGUF.
 - [ ] Model loads once per process; repeated `generateText` calls show no reload (runtime log/metrics assert).
 - [ ] GBNF grammar rules (`narsese-term`, `single-word`) constrain output via `LlamaGrammar`; JSON-schema rules via `LlamaJsonSchemaGrammar`.
@@ -265,17 +281,17 @@ export const getLlamaRuntime = (): LlamaRuntimeManager; // singleton
 
 The reason for `node-llama-cpp` is **complete runtime configuration and control of llama.cpp** — the plan must expose all of it, not just the AI-SDK subset. Verified API surface (installed v3.21.1), each tier reachable through the manager:
 
-| Tier | Native controls (verified exports) |
-|---|---|
-| **Runtime/backend** | `getLlama({ gpu })` — `'auto' \| 'cuda' \| 'metal' \| 'vulkan' \| false` backend select; threads; log level; `getLlamaGpuTypes` |
-| **Model** | `gpuLayers`, `vocabOnly`, GGUF metadata via `readGgufFileInfo`; LoRA adapters (native `loadLora`/`setLoras` bindings) attachable per model alias |
-| **Context** | `contextSize`, `batchSize`, `sequences`, `flashAttention`, `kvCache`, `swaFullCache`, `threads` (`LlamaContextOptions`) |
-| **Sequence/sampling** | `temperature`, `topK`, `topP`, `minP`, `repeatPenalty`, `dryRepeatPenalty`, `tokenBias`, `grammar` (GBNF + JSON-schema), `evaluationPriority`, `contextShift`, `maxTokens`, `stopOnAbortSignal` |
-| **Batching** | Built-in `firstInFirstOut` / `maximumParallelism` prioritization strategies **plus custom `BatchItemsPrioritizationStrategy`** — the Phase 4 broker's priority heap plugs in here so deadline-aware scheduling reaches the native batch scheduler, not just the JS queue |
-| **Speculative decoding** | `DraftSequenceTokenPredictor` (draft-model pairing) + `InputLookupTokenPredictor` — low-latency generation on larger models via fast/quality alias pairs |
-| **Context shifting** | `ContextShiftOptions` supports persistent task sessions (TODO15 §10) without unbounded KV growth |
-| **Embeddings/ranking** | `LlamaEmbeddingContext` / `LlamaRankingContext` host embed/rerank model aliases — native similarity for the memory subsystem's embedding-based retrieval |
-| **Token accounting** | `TokenMeter` for per-request usage |
+| Tier                     | Native controls (verified exports)                                                                                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Runtime/backend**      | `getLlama({ gpu })` — `'auto' \| 'cuda' \| 'metal' \| 'vulkan' \| false` backend select; threads; log level; `getLlamaGpuTypes`                                                                                                                                          |
+| **Model**                | `gpuLayers`, `vocabOnly`, GGUF metadata via `readGgufFileInfo`; LoRA adapters (native `loadLora`/`setLoras` bindings) attachable per model alias                                                                                                                         |
+| **Context**              | `contextSize`, `batchSize`, `sequences`, `flashAttention`, `kvCache`, `swaFullCache`, `threads` (`LlamaContextOptions`)                                                                                                                                                  |
+| **Sequence/sampling**    | `temperature`, `topK`, `topP`, `minP`, `repeatPenalty`, `dryRepeatPenalty`, `tokenBias`, `grammar` (GBNF + JSON-schema), `evaluationPriority`, `contextShift`, `maxTokens`, `stopOnAbortSignal`                                                                          |
+| **Batching**             | Built-in `firstInFirstOut` / `maximumParallelism` prioritization strategies **plus custom `BatchItemsPrioritizationStrategy`** — the Phase 4 broker's priority heap plugs in here so deadline-aware scheduling reaches the native batch scheduler, not just the JS queue |
+| **Speculative decoding** | `DraftSequenceTokenPredictor` (draft-model pairing) + `InputLookupTokenPredictor` — low-latency generation on larger models via fast/quality alias pairs                                                                                                                 |
+| **Context shifting**     | `ContextShiftOptions` supports persistent task sessions (TODO15 §10) without unbounded KV growth                                                                                                                                                                         |
+| **Embeddings/ranking**   | `LlamaEmbeddingContext` / `LlamaRankingContext` host embed/rerank model aliases — native similarity for the memory subsystem's embedding-based retrieval                                                                                                                 |
+| **Token accounting**     | `TokenMeter` for per-request usage                                                                                                                                                                                                                                       |
 
 **Key:** the AI-SDK V3 interface (Phase 1.2) exposes only text/stream/object. Every advanced control is reachable through the manager directly — the broker, memory, and dev tools call the manager for native features without touching the provider shim.
 
@@ -298,6 +314,7 @@ Three tiers, one rule: **never mutate a live context underneath an active genera
 **File:** `tests/nar/llama-runtime.test.ts` — env-gated (`SENARS_EMBEDDED_TEST=1` + model present), covering: residency, reconfigure tiers, reload, stats shape, dispose cleanliness.
 
 ### Acceptance Criteria
+
 - [ ] `stats()` reports VRAM/context/throughput; `getVramState` wired.
 - [ ] Hot/context/model reconfiguration tiers each verified; no in-flight mutation.
 - [ ] `reload()` swaps models without process restart; in-flight jobs fail typed.
@@ -329,6 +346,7 @@ export interface LMResourceBudget {
 - `LM_HEAVY_CONFIG` / `CognitiveParameters` gain an `lm.budget` section (validated ranges in `cognitive-parameters.ts`).
 
 ### Acceptance Criteria
+
 - [ ] BudgetGate rejects/admits on VRAM+token budgets; termination reasons recorded as events.
 - [ ] Runtime stats visible via `nar` stats + OTel; tokens/sec and TTFT measurable per request.
 - [ ] Exceeding `maxTokensPerCycle` yields backpressure, not unbounded queueing.
@@ -343,42 +361,56 @@ The main reasoning loop **never awaits the LLM** (TODO15 §9). The broker is the
 
 ```ts
 export type LMJobKind =
-  | 'hypothesis' | 'analogy' | 'schema' | 'critique' | 'explanation' | 'causal'
-  | 'planning' | 'question-generation' | 'formalization' | 'memory-enrichment'
-  | 'debugging' | 'code-analysis' | 'patch-proposal' | 'test-generation'
-  | 'meta-reasoning' | 'development';
+  | 'hypothesis'
+  | 'analogy'
+  | 'schema'
+  | 'critique'
+  | 'explanation'
+  | 'causal'
+  | 'planning'
+  | 'question-generation'
+  | 'formalization'
+  | 'memory-enrichment'
+  | 'debugging'
+  | 'code-analysis'
+  | 'patch-proposal'
+  | 'test-generation'
+  | 'meta-reasoning'
+  | 'development';
 
 export interface LMJob {
   id: string;
   kind: LMJobKind;
-  priority: number;          // 0..1, AIKR-style
+  priority: number; // 0..1, AIKR-style
   deadlineMs?: number;
   budget: { maxTokens: number };
-  context: string;           // assembled via lm/context module (Phase 0.3)
-  grammar?: string;          // GBNF, or schema for JSON path
+  context: string; // assembled via lm/context module (Phase 0.3)
+  grammar?: string; // GBNF, or schema for JSON path
   outputSchema?: JSONSchema7;
   signal?: AbortSignal;
 }
 
 export class LMBroker {
-  submit(job: LMJob): Promise<LMJobResult>;              // enqueue; returns future
-  completed(): AsyncIterableIterator<LMJobResult>;       // drain completed
+  submit(job: LMJob): Promise<LMJobResult>; // enqueue; returns future
+  completed(): AsyncIterableIterator<LMJobResult>; // drain completed
   cancel(id: string): boolean;
-  stats(): { queued, running, dropped, deadlineMissed, dedupHits };
+  stats(): { queued; running; dropped; deadlineMissed; dedupHits };
 }
 ```
 
 Mechanics:
+
 - **Priority + deadline** scheduling (heap; deadline → `AbortSignal.timeout`, miss → typed drop + metric).
 - **Dedup:** hash(prompt+grammar+budget) — concurrent identical jobs share one execution (extends the `SingleFlight` pattern to queue level).
 - **Concurrency:** bounded by `LMResourceBudget.maxConcurrentRequests`; sequences per the runtime context pool.
 - **Backpressure:** pressure-aware drop/defer of low-priority jobs — integrate with `StreamReasoner` pressure (`highWater`) exactly as the HTTP path does.
 - **Native priority:** broker priority maps onto llama.cpp's native batch scheduling — per-sequence `evaluationPriority` plus a custom `BatchItemsPrioritizationStrategy` (deadline-aware; overrides the built-in FIFO / maximum-parallelism strategies) so priority reaches the GPU scheduler, not just the JS queue. Eligible fast tasks may use speculative decoding (`DraftSequenceTokenPredictor` with a draft-model alias).
 - **Bridge:** `createBrokerBackend(broker): LMBackend` so `StreamReasoner.reasonHook` consumes the broker without changes to the reasoner contract.
-- **Admission unchanged:** results flow through existing paths (`nar-lm.ts`, `lm/admit.ts`, shadow validation, gates). The broker schedules *model time*; the kernel decides *admission* — TODO15 §8's separation, kept structural.
+- **Admission unchanged:** results flow through existing paths (`nar-lm.ts`, `lm/admit.ts`, shadow validation, gates). The broker schedules _model time_; the kernel decides _admission_ — TODO15 §8's separation, kept structural.
 - **Opt-in rollout:** `LM_BROKER=1` env flag; default path (direct `LMService` calls) untouched until parity proven, then flipped in `LM_HEAVY_CONFIG` first.
 
 ### Acceptance Criteria
+
 - [ ] With `LM_BROKER=1`, NAL cycles continue while jobs queue; results admitted via gates when they complete (integration test: stalled stream + broker flush unblocks derivation).
 - [ ] Identical concurrent jobs deduplicate; deadline misses are typed, counted, and never hang.
 - [ ] High pressure drops lowest-priority jobs first; drop counters exported.
@@ -404,11 +436,11 @@ Sandbox = worktree + allow-listed command surface: `run-test`, `run-typecheck`, 
 export interface Experiment {
   id: string;
   hypothesisId: string;
-  baseline: Revision;           // git sha / snapshot ref
+  baseline: Revision; // git sha / snapshot ref
   candidate: Revision;
-  fixtures: Fixture[];          // seeded scenarios (reuse fundamentals-bench fixtures)
-  metrics: MetricDefinition[];  // see Phase 7 metric classes
-  budget: ExperimentBudget;     // wall-clock + test-count bounds via BudgetGate
+  fixtures: Fixture[]; // seeded scenarios (reuse fundamentals-bench fixtures)
+  metrics: MetricDefinition[]; // see Phase 7 metric classes
+  budget: ExperimentBudget; // wall-clock + test-count bounds via BudgetGate
   stoppingCriteria: StoppingCriteria;
 }
 ```
@@ -428,6 +460,7 @@ export interface Experiment {
 Register domain `self-development` in the learner registry; its learners only emit `SelfImprovementProposal`s (never direct mutation, never `Truth`).
 
 ### Acceptance Criteria
+
 - [ ] Sandbox test: worktree created → patch applied → tests run → canonical tree untouched → cleanup verified.
 - [ ] `DevelopmentGame` passes a `legalActions`/`step` contract test alongside `GridWorldGame`.
 - [ ] Experiment runner executes baseline vs candidate and emits stage events; budget overrun aborts typed.
@@ -465,6 +498,7 @@ Channels (TODO15 §22): correctness (test suites), generalization (held-out fixt
 - Promotion applies via worktree merge through `ProposalActuators` (extended with `applyPatch`).
 
 ### Acceptance Criteria
+
 - [ ] Episode recorded for every experiment; recallable via episodic query.
 - [ ] All flywheel transitions appear in the JSONL event log; replay reproduces state (extend an existing replay test).
 - [ ] Evaluator verdict requires all mandatory channels; failed channel → `CandidateRejected` event.
@@ -496,7 +530,7 @@ while (alive):
 
 - **Autonomy mapping:** L0=`observe-only` (default), L1=`sandbox-execute`, L2=`low-risk-auto-merge` scoped to in-scope `patch-apply` only — the existing KernelActionGate ladder is the single source of truth for progression.
 - **Curiosity (TODO15 §31):** green-suite state is not terminal — `LMCuriosityQuestionRule` + drives (`DriveManager` curiosity/competence) spawn capability questions → hypotheses → discovery tests (regression / capability / discovery taxonomy from TODO15 §17).
-- **LLM as experimental subject (TODO15 §35):** prompt structure, grammar choice, sampling, context selection, model alias become `PARAMETER_SPACE` entries → `CognitiveOptimizer` can optimize *how SeNARS uses the model* with the same grid/random/Bayesian machinery already built.
+- **LLM as experimental subject (TODO15 §35):** prompt structure, grammar choice, sampling, context selection, model alias become `PARAMETER_SPACE` entries → `CognitiveOptimizer` can optimize _how SeNARS uses the model_ with the same grid/random/Bayesian machinery already built.
 - **Model switching (TODO15 §36):** `ModelSpec` aliases (`fast`/`reasoning`) in `LlamaRuntimeManager` + `CHAINS` entries; job `kind`/budget hints pick the alias; the broker routes, the runtime hosts.
 - **No terminal state.** States: `investigating | improving | waiting | reasoning | learning`.
 
@@ -506,6 +540,7 @@ LM_PROVIDER=llamacpp-embedded pnpm flywheel   # full-resident flywheel
 ```
 
 ### Acceptance Criteria
+
 - [ ] `pnpm flywheel --cycles 10` completes: ≥1 observation → gap → hypothesis → experiment → evaluation → episode recorded, all event-sourced.
 - [ ] Autonomy L0 by default: proposals only, no worktree mutation of canonical tree.
 - [ ] L1 exercised in test: sandbox experiment retained as artifact, canonical untouched.
@@ -518,6 +553,7 @@ LM_PROVIDER=llamacpp-embedded pnpm flywheel   # full-resident flywheel
 ## Master Checklist
 
 ### Phase 0: Baseline
+
 - [x] Semantic cache (hash-keyed, 60s TTL, failure-uncached)
 - [x] Per-rule `maxOutputTokens` + ≤80-token prompts audited
 - [x] `lm/context/` budget module + barrel
@@ -525,6 +561,7 @@ LM_PROVIDER=llamacpp-embedded pnpm flywheel   # full-resident flywheel
 - [x] `.env.example` provider list current
 
 ### Phase 1: Embedded Provider
+
 - [x] `nar/src/lm/runtime/llama-runtime.ts` (minimal resident runtime)
 - [x] `providers/embedded-llamacpp.ts` (`doGenerate`/`doStream`, grammar + JSON-schema grammar)
 - [x] `LMProviderName` + settings + env vars + registry branch + `CHAINS` + probe ladder
@@ -533,32 +570,38 @@ LM_PROVIDER=llamacpp-embedded pnpm flywheel   # full-resident flywheel
 - [ ] Breaker/demotion behavior verified on load failure
 
 ### Phase 2: Runtime Manager
+
 - [ ] Hot / context-level / model-level reconfiguration transaction tiers
 - [ ] VRAM stats (`getVramState`, `GgufInsights` estimation, auto `gpuLayers`)
 - [ ] Full native control surface: sampling stack, custom batching strategy, speculative decoding, LoRA, embeddings/ranking, context shifting
 - [ ] Reload + graceful dispose; env-gated tests
 
 ### Phase 3: Budgets
+
 - [ ] `LMResourceBudget` in `KernelBudgetGate`; termination reasons preserved
 - [ ] LLM metrics (TTFT, tokens/s, VRAM, aborts, grammar failures) in stats + OTel
 
 ### Phase 4: Broker
+
 - [ ] `LMJob`/`LMBroker` (priority, deadline, dedup, cancellation, concurrency, pressure)
 - [ ] `createBrokerBackend` bridges `StreamReasoner` (`LMBackend`)
 - [ ] Gate admission path unchanged; opt-in `LM_BROKER=1` parity proven
 
 ### Phase 5: Development Environment
+
 - [ ] `nar/src/dev/sandbox.ts` (single worktree implementation, DRY vs `ShadowWorktreeManager`)
 - [ ] `Experiment` + staged runner (compile → unit → integration → evaluate)
 - [ ] `DevelopmentGame implements Game`; `self-development` reward domain → proposals
 
 ### Phase 6: Memory, Events, Evaluator
+
 - [ ] `DevelopmentEpisode` in episodic memory
 - [ ] 11 flywheel `CognitiveEvent` types in log; replay reproduces state
 - [ ] Multi-channel evaluator; policy file outside mutation scope (ActionGate-enforced)
 - [ ] `patch-apply` proposal kind + validators + actuators; risk-routed promotion
 
 ### Phase 7: Flywheel
+
 - [ ] `src/bin/flywheel.ts` + `pnpm flywheel`; autonomy L0/L1/L2 via autonomy ladder
 - [ ] Post-green curiosity loop produces new hypotheses
 - [ ] LM-usage parameters exposed to `CognitiveOptimizer`
@@ -600,4 +643,4 @@ And critically, as TODO15 demanded:
 
 > **The LLM is not the developer, the reasoner, or the authority. It is a continuously available probabilistic computational substrate inside the SeNARS cognitive economy.**
 
-*One embedded runtime. A brokered task economy. VRAM as a bounded resource. A sandboxed development Game. Evidence-gated promotion. An event-sourced flywheel that never calls itself finished.* 🧠🔁
+_One embedded runtime. A brokered task economy. VRAM as a bounded resource. A sandboxed development Game. Evidence-gated promotion. An event-sourced flywheel that never calls itself finished._ 🧠🔁

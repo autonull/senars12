@@ -4,9 +4,9 @@
  */
 
 import { BoundedMap } from '@senars/util/bounded-map';
+import { type Clock, systemClock } from '@senars/util/clock';
 import { collectUpTo, selectTopN } from '@senars/util/collections';
 import { retain } from '@senars/util/numeric';
-import { systemClock, type Clock } from '@senars/util/clock';
 import type { Term } from '../terms/index';
 import { atom, getArgs, termKey } from '../terms/index';
 

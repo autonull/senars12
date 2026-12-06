@@ -1,9 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import {
+  CompositeAttention,
+  CompositeLMRuleSelector,
+  CompositeSampling,
+  CompositeStrategy,
+  ConfigurationError,
+} from '@senars/agent';
 import { CognitiveRegistry } from '@senars/cognitive';
+import type { LMRule } from '@senars/lm/LMRule';
 import { Memory } from '@senars/memory';
-import { atom, Truth } from '@senars/terms/index';
-import { createBeliefTask, createTaskWeight } from '@senars/types/index';
-import { ConfigurationError } from '@senars/agent';
 import type {
   AttentionModel,
   DerivationStrategy,
@@ -11,11 +15,9 @@ import type {
   SamplingStrategy,
   Strategy,
 } from '@senars/strategies/types';
-import type { LMRule } from '@senars/lm/LMRule';
-import { CompositeStrategy } from '@senars/agent';
-import { CompositeSampling } from '@senars/agent';
-import { CompositeAttention } from '@senars/agent';
-import { CompositeLMRuleSelector } from '@senars/agent';
+import { atom, Truth } from '@senars/terms/index';
+import { createBeliefTask, createTaskWeight } from '@senars/types/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 103 — one spec form for every slot.

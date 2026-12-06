@@ -1,29 +1,31 @@
-import { describe, expect, it } from 'vitest';
-import { createDefaultReasoningBudget, createGateRegistry } from '@senars/kernel';
-import type { LMService } from '@senars/lm';
-import { LMRule } from '@senars/lm';
-import {
-  DEFAULT_CONFIG,
-  Memory,
-  RuleProcessor,
-  TaskManager,
-  TermBuilder,
-  type Term,
-} from '@senars/agent';
 import type { CognitiveController } from '@senars/agent';
-import { NARExecution } from '@senars/agent';
 import {
+  CYCLE_STAGES,
   type CycleStageEvent,
+  createTaskWeight,
+  createTimestamp,
+  DEFAULT_CONFIG,
   findInCycleProposals,
   findStageOverlaps,
+  LMProposalProducer,
+  Memory,
+  NARExecution,
+  RuleProcessor,
+  StreamReasoner,
+  TaskManager,
+  type Term,
+  TermBuilder,
 } from '@senars/agent';
-import { CYCLE_STAGES } from '@senars/agent';
-import { LMProposalProducer } from '@senars/agent';
-import { StreamReasoner } from '@senars/agent';
-import { KernelPerceptionGate } from '@senars/kernel';
+import {
+  createDefaultReasoningBudget,
+  createGateRegistry,
+  KernelPerceptionGate,
+} from '@senars/kernel';
+import type { LMService } from '@senars/lm';
+import { LMRule } from '@senars/lm';
 import type { ModelRuleWork } from '@senars/rules';
-import { createTaskWeight, createTimestamp } from '@senars/agent';
 import { Stamp, Truth } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 import { createTestController, inferenceParams } from './fixtures/cognitive';
 
 /**

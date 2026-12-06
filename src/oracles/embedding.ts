@@ -4,15 +4,18 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import type { EmbeddingGenerator, EmbeddingRuntimeSource } from '../memory/embedding';
-import type { EmbeddingCache } from '../lm/system-one/types';
-import type { ContrastiveMemory } from '../lm/system-one/contrastive';
-import { mineHardNegatives, type MinedNegative, type MiningBagOptions } from '../lm/system-one/hard-negatives';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-
+import type { ContrastiveMemory } from '../lm/system-one/contrastive';
+import {
+  type MinedNegative,
+  type MiningBagOptions,
+  mineHardNegatives,
+} from '../lm/system-one/hard-negatives';
+import type { EmbeddingCache } from '../lm/system-one/types';
+import type { EmbeddingGenerator, EmbeddingRuntimeSource } from '../memory/embedding';
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for embedding generation. */
 export interface EmbeddingGenerateInput extends OracleInput {
@@ -35,24 +38,40 @@ export interface ContrastiveScoreInput extends OracleInput {
 /** Input for hard-negative mining. */
 export interface HardNegativeMineInput extends OracleInput {
   operation: 'embedding.mineHardNegatives';
-  args: [beliefs: { term: string; truth: { f: number } }[], episodicErrors?: string[], options?: MiningBagOptions];
+  args: [
+    beliefs: { term: string; truth: { f: number } }[],
+    episodicErrors?: string[],
+    options?: MiningBagOptions,
+  ];
 }
 
 /** Embedding Oracle configuration. */
 export interface EmbeddingOracleConfig extends OracleConfig {
-  operation: 'embedding.generate' | 'embedding.rerank' | 'embedding.contrastiveScore' | 'embedding.mineHardNegatives';
+  operation:
+    | 'embedding.generate'
+    | 'embedding.rerank'
+    | 'embedding.contrastiveScore'
+    | 'embedding.mineHardNegatives';
   embeddingGenerator: EmbeddingGenerator;
   embeddingCache?: EmbeddingCache;
   contrastiveMemory?: ContrastiveMemory;
   beliefSource?: { getBeliefs(): { term: string; truth: { f: number } }[] };
-  episodicMemory?: { getEpisodes(opts: { type: string; limit: number }): Promise<{ content: string }[]> };
+  episodicMemory?: {
+    getEpisodes(opts: { type: string; limit: number }): Promise<{ content: string }[]>;
+  };
 }
 
 /** Embedding Oracle implementation. */
-export class EmbeddingOracle implements Oracle<
-  EmbeddingGenerateInput | EmbeddingRerankInput | ContrastiveScoreInput | HardNegativeMineInput,
-  Float32Array | { reranked: Array<{ candidate: string; score: number; reason: string }> } | number | MinedNegative[]
-> {
+export class EmbeddingOracle
+  implements
+    Oracle<
+      EmbeddingGenerateInput | EmbeddingRerankInput | ContrastiveScoreInput | HardNegativeMineInput,
+      | Float32Array
+      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
+      | number
+      | MinedNegative[]
+    >
+{
   public readonly operation: EmbeddingOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -97,9 +116,20 @@ export class EmbeddingOracle implements Oracle<
   }
 
   async call(
-    input: EmbeddingGenerateInput | EmbeddingRerankInput | ContrastiveScoreInput | HardNegativeMineInput,
+    input:
+      | EmbeddingGenerateInput
+      | EmbeddingRerankInput
+      | ContrastiveScoreInput
+      | HardNegativeMineInput,
     budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<Float32Array | { reranked: Array<{ candidate: string; score: number; reason: string }> } | number | MinedNegative[]>> {
+  ): Promise<
+    OracleOutput<
+      | Float32Array
+      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
+      | number
+      | MinedNegative[]
+    >
+  > {
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
       const { consume } = await import('../budget/budget');
@@ -112,28 +142,53 @@ export class EmbeddingOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
-    let value: Float32Array | { reranked: Array<{ candidate: string; score: number; reason: string }> } | number | MinedNegative[];
+    let value:
+      | Float32Array
+      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
+      | number
+      | MinedNegative[];
 
     this.stats.totalCalls++;
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -142,7 +197,14 @@ export class EmbeddingOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -155,13 +217,30 @@ export class EmbeddingOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
   private async execute(
-    input: EmbeddingGenerateInput | EmbeddingRerankInput | ContrastiveScoreInput | HardNegativeMineInput
-  ): Promise<Float32Array | { reranked: Array<{ candidate: string; score: number; reason: string }> } | number | MinedNegative[]> {
+    input:
+      | EmbeddingGenerateInput
+      | EmbeddingRerankInput
+      | ContrastiveScoreInput
+      | HardNegativeMineInput
+  ): Promise<
+    | Float32Array
+    | { reranked: Array<{ candidate: string; score: number; reason: string }> }
+    | number
+    | MinedNegative[]
+  > {
     switch (this.operation) {
       case 'embedding.generate': {
         const args = input.args as [string];
@@ -179,13 +258,25 @@ export class EmbeddingOracle implements Oracle<
         const args = input.args as [string[], string, number?];
         const [candidates, query, topK = 10] = args;
         if (!this.embeddingCache) {
-          const fallbackResult: { reranked: Array<{ candidate: string; score: number; reason: string }> } = { reranked: candidates.slice(0, topK).map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })) };
+          const fallbackResult: {
+            reranked: Array<{ candidate: string; score: number; reason: string }>;
+          } = {
+            reranked: candidates
+              .slice(0, topK)
+              .map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })),
+          };
           return fallbackResult;
         }
         const queryPointer = await this.embeddingCache.write(query);
         const queryEmbedding = this.embeddingCache.read(queryPointer);
         if (!queryEmbedding) {
-          const fallbackResult: { reranked: Array<{ candidate: string; score: number; reason: string }> } = { reranked: candidates.slice(0, topK).map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })) };
+          const fallbackResult: {
+            reranked: Array<{ candidate: string; score: number; reason: string }>;
+          } = {
+            reranked: candidates
+              .slice(0, topK)
+              .map((c, i) => ({ candidate: c, score: 1 - i * 0.1, reason: 'fallback' })),
+          };
           return fallbackResult;
         }
         const results = await Promise.all(
@@ -198,7 +289,9 @@ export class EmbeddingOracle implements Oracle<
           })
         );
         results.sort((a, b) => b.score - a.score);
-        const rerankResult: { reranked: Array<{ candidate: string; score: number; reason: string }> } = { reranked: results.slice(0, topK) };
+        const rerankResult: {
+          reranked: Array<{ candidate: string; score: number; reason: string }>;
+        } = { reranked: results.slice(0, topK) };
         return rerankResult;
       }
 
@@ -214,26 +307,37 @@ export class EmbeddingOracle implements Oracle<
         const args = input.args as [
           { term: string; truth: { f: number } }[],
           string[] | undefined,
-          import('../lm/system-one/hard-negatives').MineHardNegativesOptions | undefined
+          import('../lm/system-one/hard-negatives').MineHardNegativesOptions | undefined,
         ];
         const [beliefs, episodicErrors, options] = args;
         const beliefSource = {
-          getBeliefs: () => beliefs.map(b => ({ term: b.term, truth: { f: b.truth.f } })),
+          getBeliefs: () => beliefs.map((b) => ({ term: b.term, truth: { f: b.truth.f } })),
         };
-        const episodic = episodicErrors ? {
-          getEpisodes: async () => episodicErrors.map(content => ({ content })),
-        } : (this.episodicMemory as any);
-        const mined: MinedNegative[] = await mineHardNegatives(beliefSource as any, episodic, options);
+        const episodic = episodicErrors
+          ? {
+              getEpisodes: async () => episodicErrors.map((content) => ({ content })),
+            }
+          : (this.episodicMemory as any);
+        const mined: MinedNegative[] = await mineHardNegatives(
+          beliefSource as any,
+          episodic,
+          options
+        );
         return mined;
       }
 
       default:
-        throw new SenarsError(`Unknown embedding operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown embedding operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private cosineSimilarity(a: Float32Array, b: Float32Array): number {
-    let dot = 0, na = 0, nb = 0;
+    let dot = 0,
+      na = 0,
+      nb = 0;
     for (let i = 0; i < a.length; i++) {
       dot += a[i]! * b[i]!;
       na += a[i]! * a[i]!;
@@ -243,7 +347,7 @@ export class EmbeddingOracle implements Oracle<
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -342,7 +446,9 @@ export function registerEmbeddingOracles(
   }
 
   if (contrastiveMemory && embeddingCache) {
-    oracles.push(createContrastiveScoreOracle(embeddingGenerator, contrastiveMemory, embeddingCache));
+    oracles.push(
+      createContrastiveScoreOracle(embeddingGenerator, contrastiveMemory, embeddingCache)
+    );
   }
 
   if (beliefSource) {

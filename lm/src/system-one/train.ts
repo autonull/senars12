@@ -13,33 +13,34 @@
  * - @senars/lm/system-one/types
  */
 
+export { bakeOffSharedHead } from './bakeoff';
+
+export { loadTrainingData } from './data-loading';
 export {
-  actionFeatures,
   ACTION_FEATURE_SEED,
+  actionFeatures,
   GAME_FEATURE_SEED,
   parseActionFromInstruction,
 } from './features';
-
-export { loadTrainingData } from './data-loading';
-export type { LoadTrainingDataOptions } from './types';
-
-export { solveLinearSystem } from './linear-algebra';
-
-export { trainHead } from './head-training';
-export type { TrainingOptions, TrainingRow } from './types';
-
-export { bakeOffSharedHead } from './bakeoff';
-export type { SharedHeadBakeOffOptions, SharedHeadBakeOffResult } from './types';
-
 export {
   exportArtifacts,
-  writeHeadArtifacts,
-  loadHeadArtifacts,
   HeadArtifactConfigSchema,
+  loadHeadArtifacts,
+  writeHeadArtifacts,
 } from './head-artifacts';
-export type { HeadArtifactBundle, HeadArtifactConfig } from './types';
 
+export { trainHead } from './head-training';
+export { solveLinearSystem } from './linear-algebra';
 export { TrainedLinearHead } from './trained-head';
-export type { JudgmentHead } from './types';
+export type {
+  HeadArtifactBundle,
+  HeadArtifactConfig,
+  JudgmentHead,
+  LoadTrainingDataOptions,
+  SharedHeadBakeOffOptions,
+  SharedHeadBakeOffResult,
+  TrainingOptions,
+  TrainingRow,
+} from './types';
 
 export * from './types';

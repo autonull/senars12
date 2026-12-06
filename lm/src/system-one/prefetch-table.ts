@@ -4,9 +4,9 @@
  * incumbent reflex covering whatever the table did not score.
  */
 
-import { indexBy } from '@senars/util/collections';
 import type { Perception } from '@senars/game';
 import type { ActionProposal, Reflex } from '@senars/reflex';
+import { indexBy } from '@senars/util/collections';
 
 export class PrefetchTable<Row> {
   readonly #rows = new Map<string, Map<string, Row>>();

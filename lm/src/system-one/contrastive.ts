@@ -1,10 +1,10 @@
-import { clamp, clampSigned, safeRatio, sigmoid, softmax, sumBy } from '@senars/util/numeric';
-import { generateId } from '@senars/util/id';
-import { mapToRecord, shareCount } from '@senars/util/collections';
 import type { Bag, BagItem } from '@senars/bag';
 import { createBag } from '@senars/bag';
 import type { EmbeddingPointer } from '@senars/decision/types';
 import { AIKRProcessor, BagPrioritySampling } from '@senars/learning/aikr-processor';
+import { mapToRecord, shareCount } from '@senars/util/collections';
+import { generateId } from '@senars/util/id';
+import { clamp, clampSigned, safeRatio, sigmoid, softmax, sumBy } from '@senars/util/numeric';
 import {
   cosine,
   cosineNormalized,
@@ -339,9 +339,21 @@ export class ContrastiveMemory {
     if (!state) {
       const posCap = shareCount(this.#maxPerRubric, this.#positiveShare, 1, Math.round);
       const negCap = shareCount(this.#maxPerRubric - posCap, 1, 1);
-      const pos = createBag<ExemplarItem>({ capacity: posCap, decayRate: this.#decayRate, forgetRate: this.#forgetRate });
-      const neg = createBag<ExemplarItem>({ capacity: negCap, decayRate: this.#decayRate, forgetRate: this.#forgetRate });
-      const pending = createBag<ExemplarItem>({ capacity: 64, decayRate: this.#decayRate, forgetRate: this.#forgetRate });
+      const pos = createBag<ExemplarItem>({
+        capacity: posCap,
+        decayRate: this.#decayRate,
+        forgetRate: this.#forgetRate,
+      });
+      const neg = createBag<ExemplarItem>({
+        capacity: negCap,
+        decayRate: this.#decayRate,
+        forgetRate: this.#forgetRate,
+      });
+      const pending = createBag<ExemplarItem>({
+        capacity: 64,
+        decayRate: this.#decayRate,
+        forgetRate: this.#forgetRate,
+      });
       // Phase C: the second AIKRProcessor instantiation — pending judgments
       // promote into the exemplar bags under pressure (flywheel closure).
       const maintainer = new AIKRProcessor<ExemplarItem, number>({

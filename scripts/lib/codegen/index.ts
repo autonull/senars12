@@ -13,14 +13,14 @@ export * from './rule-fallback.js';
 // source-scan.js exports scanSubject which conflicts with analysis/attention-surface.js
 // Re-export everything except scanSubject
 export {
-  productionSources,
-  WORKSPACE_SOURCE_ROOTS,
   ALL_SOURCE_ROOTS,
-  moduleSource,
   excludingGenerated,
-  sourceFiles,
   lineAt,
+  moduleSource,
+  productionSources,
   type SourceFilter,
+  sourceFiles,
+  WORKSPACE_SOURCE_ROOTS,
 } from './source-scan.js';
 
 export * from './terms-canonical.js';

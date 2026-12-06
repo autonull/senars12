@@ -1,4 +1,5 @@
 # AEGIS — Architecture for an Epistemically-Governed Intelligent System
+
 ## A Complete Cybernetic Control-Theoretic Specification
 
 ---
@@ -11,38 +12,38 @@ This specification is governed by the following selections from the design-objec
 
 **Prime Objectives** (in order of precedence when conflicts arise):
 
-| Rank | ID | Objective |
-|---|---|---|
-| 1 | O1 | Maximum epistemic integrity |
-| 2 | O8 | Unified commit ledger |
-| 3 | O2 | Auditable causal provenance |
-| 4 | O3 | Control-plane fluidity (declarative control flow) |
-| 5 | O6 | Governed reflexivity |
-| 6 | O4 | Resource economics |
-| 7 | O7 | Neuro-symbolic synergy |
+| Rank | ID  | Objective                                         |
+| ---- | --- | ------------------------------------------------- |
+| 1    | O1  | Maximum epistemic integrity                       |
+| 2    | O8  | Unified commit ledger                             |
+| 3    | O2  | Auditable causal provenance                       |
+| 4    | O3  | Control-plane fluidity (declarative control flow) |
+| 5    | O6  | Governed reflexivity                              |
+| 6    | O4  | Resource economics                                |
+| 7    | O7  | Neuro-symbolic synergy                            |
 
 **Hard Constraints** (invariant under all circumstances):
 
-| ID | Constraint |
-|---|---|
-| H1 | No reward signal may directly alter belief truth values. |
-| H2 | No untrusted proposal may enter durable memory without judgment or explicit provisional typing. |
-| H3 | No state mutation may occur without an event-log entry. |
-| H4 | No self-modification may be self-approved without external or governed arbitration. |
-| H5 | No reasoning path may be unbounded in memory, time, derivations, or model calls. |
-| H6 | No scheduler decision may be completely opaque; control choices must be inspectable. |
-| H7 | No verifier may share unsafe engine dependencies when checking derivations. |
-| H8 | No exact symbolic substrate may union nodes based solely on uncertain similarity. |
-| H9 | No failure may be silently swallowed where it affects cognition, budget, or admission. |
-| H10 | No irreversible action may bypass risk classification and authorization. |
+| ID  | Constraint                                                                                      |
+| --- | ----------------------------------------------------------------------------------------------- |
+| H1  | No reward signal may directly alter belief truth values.                                        |
+| H2  | No untrusted proposal may enter durable memory without judgment or explicit provisional typing. |
+| H3  | No state mutation may occur without an event-log entry.                                         |
+| H4  | No self-modification may be self-approved without external or governed arbitration.             |
+| H5  | No reasoning path may be unbounded in memory, time, derivations, or model calls.                |
+| H6  | No scheduler decision may be completely opaque; control choices must be inspectable.            |
+| H7  | No verifier may share unsafe engine dependencies when checking derivations.                     |
+| H8  | No exact symbolic substrate may union nodes based solely on uncertain similarity.               |
+| H9  | No failure may be silently swallowed where it affects cognition, budget, or admission.          |
+| H10 | No irreversible action may bypass risk classification and authorization.                        |
 
 **Anti-Goals** (explicitly deprioritized):
 
-| ID | Anti-Goal |
-|---|---|
-| A2 | Avoid scheduler opacity. |
-| A5 | Avoid monolithic LM authority. |
-| A7 | Avoid unbounded cognitive richness. |
+| ID  | Anti-Goal                           |
+| --- | ----------------------------------- |
+| A2  | Avoid scheduler opacity.            |
+| A5  | Avoid monolithic LM authority.      |
+| A7  | Avoid unbounded cognitive richness. |
 
 **Architectural Bias** (D-selections):
 
@@ -66,18 +67,18 @@ $$
 \mathcal{R} = \langle X,\; \Omega,\; U,\; \Pi,\; G,\; \mathcal{B},\; \mathcal{V},\; \mathcal{L},\; F,\; \Sigma_{\Omega} \rangle
 $$
 
-| Symbol | Name | Cybernetic Role |
-|---|---|---|
-| $X$ | Cognitive state manifold | **Plant** — the knowledge state being controlled |
-| $\Omega$ | Observation space | **Sensor input** — external stimuli, telemetry, feedback |
-| $U$ | Cognitive operator library | **Actuator set** — inference, tools, learning, forgetting |
-| $\Pi$ | Meta-controller / scheduler | **Controller** — selects and sequences operations |
-| $G$ | Governance predicate ensemble | **Constraint surface** — gates, invariants, firewalls |
-| $\mathcal{B}$ | Resource economy algebra | **Bandwidth / power constraint** |
-| $\mathcal{V}$ | Verification portfolio | **Observer / estimator** — judges, proofs, simulators |
-| $\mathcal{L}$ | Learning / self-modification operators | **Adaptive law** — how $\Pi$, $U$, $G$ themselves change |
-| $F$ | Failure policy map | **Fault-tolerance policy** — degrade, abstain, fallback |
-| $\Sigma_{\Omega}$ | Observability / correlation graph | **State estimator** — event log, causal IDs, replay |
+| Symbol            | Name                                   | Cybernetic Role                                           |
+| ----------------- | -------------------------------------- | --------------------------------------------------------- |
+| $X$               | Cognitive state manifold               | **Plant** — the knowledge state being controlled          |
+| $\Omega$          | Observation space                      | **Sensor input** — external stimuli, telemetry, feedback  |
+| $U$               | Cognitive operator library             | **Actuator set** — inference, tools, learning, forgetting |
+| $\Pi$             | Meta-controller / scheduler            | **Controller** — selects and sequences operations         |
+| $G$               | Governance predicate ensemble          | **Constraint surface** — gates, invariants, firewalls     |
+| $\mathcal{B}$     | Resource economy algebra               | **Bandwidth / power constraint**                          |
+| $\mathcal{V}$     | Verification portfolio                 | **Observer / estimator** — judges, proofs, simulators     |
+| $\mathcal{L}$     | Learning / self-modification operators | **Adaptive law** — how $\Pi$, $U$, $G$ themselves change  |
+| $F$               | Failure policy map                     | **Fault-tolerance policy** — degrade, abstain, fallback   |
+| $\Sigma_{\Omega}$ | Observability / correlation graph      | **State estimator** — event log, causal IDs, replay       |
 
 ### 1.2 The Control Loop
 
@@ -180,16 +181,16 @@ $$
 X = \langle X_{\text{bel}},\; X_{\text{goal}},\; X_{\text{quest}},\; X_{\text{proc}},\; X_{\text{atten}},\; X_{\text{drive}},\; X_{\text{epis}},\; X_{\text{meta}} \rangle
 $$
 
-| Component | Content | Value Structure |
-|---|---|---|
-| $X_{\text{bel}}$ | Beliefs (what is taken as true) | $(f, c)$ — frequency × confidence |
-| $X_{\text{goal}}$ | Goals / desires (what is wanted) | $(d, c)$ — desire × confidence |
-| $X_{\text{quest}}$ | Open questions (what is sought) | priority × expected information gain |
-| $X_{\text{proc}}$ | Procedural schemas (how-to knowledge) | utility × feasibility × risk |
-| $X_{\text{atten}}$ | Attention distribution | priority scalar per concept |
-| $X_{\text{drive}}$ | Homeostatic drives | setpoint × current level × decay rate |
-| $X_{\text{epis}}$ | Episodic memory (experiences) | temporal sequence with retrieval cues |
-| $X_{\text{meta}}$ | Self-model / metacognitive state | analyzer outputs, strategy history |
+| Component          | Content                               | Value Structure                       |
+| ------------------ | ------------------------------------- | ------------------------------------- |
+| $X_{\text{bel}}$   | Beliefs (what is taken as true)       | $(f, c)$ — frequency × confidence     |
+| $X_{\text{goal}}$  | Goals / desires (what is wanted)      | $(d, c)$ — desire × confidence        |
+| $X_{\text{quest}}$ | Open questions (what is sought)       | priority × expected information gain  |
+| $X_{\text{proc}}$  | Procedural schemas (how-to knowledge) | utility × feasibility × risk          |
+| $X_{\text{atten}}$ | Attention distribution                | priority scalar per concept           |
+| $X_{\text{drive}}$ | Homeostatic drives                    | setpoint × current level × decay rate |
+| $X_{\text{epis}}$  | Episodic memory (experiences)         | temporal sequence with retrieval cues |
+| $X_{\text{meta}}$  | Self-model / metacognitive state      | analyzer outputs, strategy history    |
 
 ### 2.2 Memory Architecture
 
@@ -233,12 +234,12 @@ Memory is a **bounded, multi-tier, port-abstracted** structure:
 
 Multiple reasoning substrates coexist under **strict arbitration boundaries**:
 
-| Substrate | Role | Isolation Rule |
-|---|---|---|
-| Uncertain symbolic (NAL-style) | Core inference: revision, deduction, induction, abduction, analogy | Truth values $(f,c)$; evidence independence enforced |
-| Exact computation (equality saturation, rewriting) | Deterministic calculation, type-checked transformation | Never unions nodes on uncertain similarity (H8); results enter as proposals |
-| Neural / learned heads | Proposal generation, embedding, calibration | Outputs are untrusted proposals; calibrated before admission |
-| Language models | Proposal generation, narration, formalization | Never in the core inference path; always gated; symbolic fallback exists for every function |
+| Substrate                                          | Role                                                               | Isolation Rule                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Uncertain symbolic (NAL-style)                     | Core inference: revision, deduction, induction, abduction, analogy | Truth values $(f,c)$; evidence independence enforced                                        |
+| Exact computation (equality saturation, rewriting) | Deterministic calculation, type-checked transformation             | Never unions nodes on uncertain similarity (H8); results enter as proposals                 |
+| Neural / learned heads                             | Proposal generation, embedding, calibration                        | Outputs are untrusted proposals; calibrated before admission                                |
+| Language models                                    | Proposal generation, narration, formalization                      | Never in the core inference path; always gated; symbolic fallback exists for every function |
 
 **Arbitration invariant**: Substrates exchange **proposals through typed boundaries**, never raw internal state. An exact-computation result enters the uncertain-symbolic substrate as a proposal with source-quality annotation, not as a trusted axiom.
 
@@ -262,19 +263,19 @@ $$
 
 ### 3.2 Operator Categories
 
-| Category | Examples | Trust Level |
-|---|---|---|
-| **Perception** | parse, formalize, ground, admit stimulus | Gated at ingress |
-| **Attention** | sample, focus, spread activation, prioritize | Internal, budgeted |
-| **Retrieval** | recall, associate, search, analogize | Internal, budgeted |
-| **Inference** | deduce, induce, abduct, revise, compare, analogize | Core symbolic; trusted |
-| **Proposal** | LM generation, reflex suggestion, schema hypothesis | Untrusted; must be judged |
-| **Judgment** | calibrate, score, veto, rank, verify | Trusted kernel |
-| **Commit** | admit, write, consolidate, persist | Single ledger authority |
-| **Action** | tool invocation, environment effect, communication | Risk-classified; authorized |
-| **Learning** | parameter update, rule induction, schema promotion | Governed proposals |
-| **Forgetting** | decay, evict, consolidate, archive | Internal, budgeted |
-| **Meta-control** | strategy select, budget reallocate, graph edit | Governed; hot-swap at boundaries |
+| Category         | Examples                                            | Trust Level                      |
+| ---------------- | --------------------------------------------------- | -------------------------------- |
+| **Perception**   | parse, formalize, ground, admit stimulus            | Gated at ingress                 |
+| **Attention**    | sample, focus, spread activation, prioritize        | Internal, budgeted               |
+| **Retrieval**    | recall, associate, search, analogize                | Internal, budgeted               |
+| **Inference**    | deduce, induce, abduct, revise, compare, analogize  | Core symbolic; trusted           |
+| **Proposal**     | LM generation, reflex suggestion, schema hypothesis | Untrusted; must be judged        |
+| **Judgment**     | calibrate, score, veto, rank, verify                | Trusted kernel                   |
+| **Commit**       | admit, write, consolidate, persist                  | Single ledger authority          |
+| **Action**       | tool invocation, environment effect, communication  | Risk-classified; authorized      |
+| **Learning**     | parameter update, rule induction, schema promotion  | Governed proposals               |
+| **Forgetting**   | decay, evict, consolidate, archive                  | Internal, budgeted               |
+| **Meta-control** | strategy select, budget reallocate, graph edit      | Governed; hot-swap at boundaries |
 
 ### 3.3 Operator Properties
 
@@ -359,16 +360,16 @@ CognitiveProgram {
 
 The system maintains a **portfolio of named cognitive programs**, each suited to different operational contexts:
 
-| Program | Character | When Selected |
-|---|---|---|
-| **Deliberative** | Deep inference, high proof burden, sequential | Complex questions, high-stakes decisions |
-| **Reactive** | Fast reflexes, low latency, minimal judgment | Urgent stimuli, game ticks, safety veto |
-| **Curious** | High exploration, question generation, diverse sampling | Low drive satisfaction, novel environments |
-| **Conservative** | High rejection threshold, low risk, symbolic-only | Degraded resources, high uncertainty |
-| **Creative** | High proposal diversity, sandboxed experimentation | Explicit exploration goals |
-| **Social** | Clarification-seeking, human-in-the-loop | Ambiguous input, low confidence |
-| **Repair** | Contradiction resolution, test fixing, consistency | Detected incoherence |
-| **Consolidating** | Memory decay, schema induction, integration | Low external stimulus, maintenance cycles |
+| Program           | Character                                               | When Selected                              |
+| ----------------- | ------------------------------------------------------- | ------------------------------------------ |
+| **Deliberative**  | Deep inference, high proof burden, sequential           | Complex questions, high-stakes decisions   |
+| **Reactive**      | Fast reflexes, low latency, minimal judgment            | Urgent stimuli, game ticks, safety veto    |
+| **Curious**       | High exploration, question generation, diverse sampling | Low drive satisfaction, novel environments |
+| **Conservative**  | High rejection threshold, low risk, symbolic-only       | Degraded resources, high uncertainty       |
+| **Creative**      | High proposal diversity, sandboxed experimentation      | Explicit exploration goals                 |
+| **Social**        | Clarification-seeking, human-in-the-loop                | Ambiguous input, low confidence            |
+| **Repair**        | Contradiction resolution, test fixing, consistency      | Detected incoherence                       |
+| **Consolidating** | Memory decay, schema induction, integration             | Low external stimulus, maintenance cycles  |
 
 ### 4.4 The Meta-Controller
 
@@ -444,15 +445,15 @@ Candidate
 
 ### 5.4 Commit Invariants
 
-| Invariant | Enforcement |
-|---|---|
-| Exactly one commit port exists | Architectural; no other write path |
-| Every commit produces an event | H3; event log is source of truth |
-| Untrusted proposals are verified before commit | H2; verification portfolio |
-| Reward signals cannot target belief truth | H1; epistemic axis typing |
-| Irreversible actions require authorization | H10; risk classification |
-| Budget is settled before commit completes | Resource accounting integrity |
-| Rejected candidates produce typed rejection events | H9; no silent drops |
+| Invariant                                          | Enforcement                        |
+| -------------------------------------------------- | ---------------------------------- |
+| Exactly one commit port exists                     | Architectural; no other write path |
+| Every commit produces an event                     | H3; event log is source of truth   |
+| Untrusted proposals are verified before commit     | H2; verification portfolio         |
+| Reward signals cannot target belief truth          | H1; epistemic axis typing          |
+| Irreversible actions require authorization         | H10; risk classification           |
+| Budget is settled before commit completes          | Resource accounting integrity      |
+| Rejected candidates produce typed rejection events | H9; no silent drops                |
 
 ---
 
@@ -460,18 +461,18 @@ Candidate
 
 ### 6.1 Cognitive Types
 
-| Type | Value Structure | Mutation Authority |
-|---|---|---|
-| **Belief** | $(f, c)$: frequency × confidence | Evidence only |
-| **Goal** | $(d, c)$: desire × confidence | Reward + evidence |
-| **Question** | priority × expected information gain | Curiosity drive + evidence |
-| **Hypothesis** | plausibility × evidence requirement | Proposal + verification |
-| **Assumption** | scope × validity window | Local reasoning context |
-| **Plan** | utility × feasibility × risk | Goal progress + simulation |
-| **Obligation** | priority × deadline | Normative commitment |
-| **Permission** | scope × conditions | Governance policy |
-| **ActionIntent** | reversibility × authorization | Risk classification |
-| **Lesson** | source × trust × applicability | Learning pipeline |
+| Type             | Value Structure                      | Mutation Authority         |
+| ---------------- | ------------------------------------ | -------------------------- |
+| **Belief**       | $(f, c)$: frequency × confidence     | Evidence only              |
+| **Goal**         | $(d, c)$: desire × confidence        | Reward + evidence          |
+| **Question**     | priority × expected information gain | Curiosity drive + evidence |
+| **Hypothesis**   | plausibility × evidence requirement  | Proposal + verification    |
+| **Assumption**   | scope × validity window              | Local reasoning context    |
+| **Plan**         | utility × feasibility × risk         | Goal progress + simulation |
+| **Obligation**   | priority × deadline                  | Normative commitment       |
+| **Permission**   | scope × conditions                   | Governance policy          |
+| **ActionIntent** | reversibility × authorization        | Risk classification        |
+| **Lesson**       | source × trust × applicability       | Learning pipeline          |
 
 ### 6.2 The Epistemic Firewall
 
@@ -510,31 +511,31 @@ Belief truth values follow an **evidence-sensitive, non-idempotent revision alge
 
 Resource accounting operates over a **multi-dimensional budget space**:
 
-| Dimension | Unit | Meaning |
-|---|---|---|
-| `cycles` | count | Control steps |
-| `derivations` | count | Symbolic inference steps |
-| `premises` | count | Premise selections |
-| `memoryOps` | count | Memory reads/writes |
-| `modelCalls` | count | Neural/LM invocations |
-| `tokens` | count | LM token usage |
-| `latency` | ms | Wall-clock time |
-| `attention` | slots | Focus allocation |
-| `risk` | quota | Safety / irreversibility budget |
-| `humanAttention` | count | Approval or clarification cost |
+| Dimension        | Unit  | Meaning                         |
+| ---------------- | ----- | ------------------------------- |
+| `cycles`         | count | Control steps                   |
+| `derivations`    | count | Symbolic inference steps        |
+| `premises`       | count | Premise selections              |
+| `memoryOps`      | count | Memory reads/writes             |
+| `modelCalls`     | count | Neural/LM invocations           |
+| `tokens`         | count | LM token usage                  |
+| `latency`        | ms    | Wall-clock time                 |
+| `attention`      | slots | Focus allocation                |
+| `risk`           | quota | Safety / irreversibility budget |
+| `humanAttention` | count | Approval or clarification cost  |
 
 ### 7.2 Budget Algebra
 
 Budgets form a **bounded distributive lattice** with economic operations:
 
-| Operation | Symbol | Semantics |
-|---|---|---|
-| Meet (tighter) | $B_1 \sqcap B_2$ | Grant only if both grant |
-| Join (looser) | $B_1 \sqcup B_2$ | Grant if either grants |
-| Product (independent) | $B_1 \otimes B_2$ | Independent dimensions |
-| Transfer | $\text{transfer}(B_i, B_j, \Delta)$ | Lend surplus from scope $i$ to scope $j$ |
-| Reservation | $\text{reserve}(B, \text{cost})$ | Pre-commit resources before execution |
-| Settlement | $\text{settle}(B, \text{actual})$ | Reconcile reserved vs. consumed |
+| Operation             | Symbol                              | Semantics                                |
+| --------------------- | ----------------------------------- | ---------------------------------------- |
+| Meet (tighter)        | $B_1 \sqcap B_2$                    | Grant only if both grant                 |
+| Join (looser)         | $B_1 \sqcup B_2$                    | Grant if either grants                   |
+| Product (independent) | $B_1 \otimes B_2$                   | Independent dimensions                   |
+| Transfer              | $\text{transfer}(B_i, B_j, \Delta)$ | Lend surplus from scope $i$ to scope $j$ |
+| Reservation           | $\text{reserve}(B, \text{cost})$    | Pre-commit resources before execution    |
+| Settlement            | $\text{settle}(B, \text{actual})$   | Reconcile reserved vs. consumed          |
 
 ### 7.3 Resource Lifecycle
 
@@ -565,6 +566,7 @@ $$
 $$
 
 Where:
+
 - $\hat{\Delta K}$: expected epistemic gain
 - $\hat{\Delta \Gamma}$: expected goal progress
 - $\hat{\Delta H}$: expected homeostatic improvement
@@ -575,12 +577,12 @@ Where:
 
 The scheduler selects operations with highest utility-per-resource. Under pressure:
 
-| Pressure Level | Behavior |
-|---|---|
-| Low | Explore, enrich, elaborate |
-| Medium | Prioritize goals and proofs; reduce exploration |
-| High | Conserve; degrade to symbolic-only; defer LM calls |
-| Critical | Minimal operation; ask for human help only when necessary |
+| Pressure Level | Behavior                                                  |
+| -------------- | --------------------------------------------------------- |
+| Low            | Explore, enrich, elaborate                                |
+| Medium         | Prioritize goals and proofs; reduce exploration           |
+| High           | Conserve; degrade to symbolic-only; defer LM calls        |
+| Critical       | Minimal operation; ask for human help only when necessary |
 
 ### 7.5 Adaptive Budget Ceilings
 
@@ -618,38 +620,38 @@ GovernanceProfile {
 
 The commit path is determined by a **policy surface** over the governance profile:
 
-| Trust | Risk | Reversibility | Path |
-|---|---|---|---|
-| High | Low | High | Auto-commit |
-| High | Medium | High | Shadow-commit, then promote |
-| Medium | Low | High | Provisional commit with decay |
-| Medium | Medium | Medium | Human review |
-| Low | High | Low | Reject |
-| Any | High | Low | Strong proof or human approval required |
-| Any | Any | Informational | Auto-commit (no state change) |
+| Trust  | Risk   | Reversibility | Path                                    |
+| ------ | ------ | ------------- | --------------------------------------- |
+| High   | Low    | High          | Auto-commit                             |
+| High   | Medium | High          | Shadow-commit, then promote             |
+| Medium | Low    | High          | Provisional commit with decay           |
+| Medium | Medium | Medium        | Human review                            |
+| Low    | High   | Low           | Reject                                  |
+| Any    | High   | Low           | Strong proof or human approval required |
+| Any    | Any    | Informational | Auto-commit (no state change)           |
 
 ### 8.3 Autonomy Ladder
 
-| Rung | Authority | Human Role |
-|---|---|---|
-| 0 — Observe-only | System watches; no mutations | Passive monitoring |
-| 1 — Propose-only | System proposes; human decides | Active approval |
-| 2 — Sandbox-execute | System executes in isolated sandbox | Post-hoc review |
-| 3 — Low-risk auto | System auto-applies low-risk changes | Exception review |
-| 4 — Human-approved production | System operates; irreversible changes need approval | Governance board |
+| Rung                          | Authority                                           | Human Role         |
+| ----------------------------- | --------------------------------------------------- | ------------------ |
+| 0 — Observe-only              | System watches; no mutations                        | Passive monitoring |
+| 1 — Propose-only              | System proposes; human decides                      | Active approval    |
+| 2 — Sandbox-execute           | System executes in isolated sandbox                 | Post-hoc review    |
+| 3 — Low-risk auto             | System auto-applies low-risk changes                | Exception review   |
+| 4 — Human-approved production | System operates; irreversible changes need approval | Governance board   |
 
 ### 8.4 Verification Portfolio
 
 Candidates may be verified by multiple independent mechanisms:
 
-| Verifier | What It Checks | Independence |
-|---|---|---|
-| **Symbolic verifier** | Derivation validity, truth-table agreement | Engine-independent; transcribed rules |
-| **Calibrated judge** | Proposal quality, grounding, coherence | Digest-pinned weights; isotonic calibration |
-| **Simulator** | Action consequences, plan feasibility | Isolated execution |
-| **Shadow executor** | Self-modification patches, config changes | Full CI in isolated worktree |
-| **Proof checker** | Formal invariant preservation | Zero engine dependencies |
-| **Human approver** | High-risk, irreversible, novel changes | External authority |
+| Verifier              | What It Checks                             | Independence                                |
+| --------------------- | ------------------------------------------ | ------------------------------------------- |
+| **Symbolic verifier** | Derivation validity, truth-table agreement | Engine-independent; transcribed rules       |
+| **Calibrated judge**  | Proposal quality, grounding, coherence     | Digest-pinned weights; isotonic calibration |
+| **Simulator**         | Action consequences, plan feasibility      | Isolated execution                          |
+| **Shadow executor**   | Self-modification patches, config changes  | Full CI in isolated worktree                |
+| **Proof checker**     | Formal invariant preservation              | Zero engine dependencies                    |
+| **Human approver**    | High-risk, irreversible, novel changes     | External authority                          |
 
 **Verifier independence constraint** (H7): The symbolic verifier must not share code with the inference engine. Truth tables are transcribed; drift between engine and verifier is measured and pinned by test.
 
@@ -666,6 +668,7 @@ g : \text{Candidate} \rightharpoonup \text{Admitted} \cup \text{Rejected} \cup \
 $$
 
 Each gate is either:
+
 - **Interior operator** (contractive, fail-closed): $g(x) \leq x$. Used at **ingress** (untrusted → memory).
 - **Closure operator** (extensive, fail-open): $x \leq g(x)$. Used at **egress** (derived → output).
 
@@ -694,12 +697,12 @@ Built from: source-quality ceilings, source-reputation multipliers, calibrated j
 
 Admission bands:
 
-| Band | Action |
-|---|---|
-| $T > \theta_{\text{act}}$ | Admit and commit |
-| $\theta_{\text{review}} < T \leq \theta_{\text{act}}$ | Admit provisionally; flag for review |
-| $T \leq \theta_{\text{review}}$ | Reject (ingress) or veto (egress) |
-| Ambiguous / abstain | Inject clarification question + curiosity spike |
+| Band                                                  | Action                                          |
+| ----------------------------------------------------- | ----------------------------------------------- |
+| $T > \theta_{\text{act}}$                             | Admit and commit                                |
+| $\theta_{\text{review}} < T \leq \theta_{\text{act}}$ | Admit provisionally; flag for review            |
+| $T \leq \theta_{\text{review}}$                       | Reject (ingress) or veto (egress)               |
+| Ambiguous / abstain                                   | Inject clarification question + curiosity spike |
 
 **Asymmetry preserved**: Ingress defaults to fail-closed (untrusted must not enter unjudged). Egress defaults to fail-open (provider fault must not halt cognition). The asymmetry is a **parameterized default**, not hard-coded branching.
 
@@ -763,6 +766,7 @@ stimulus ──▶ macro-cycle ──▶ micro-cycle N ──▶ transaction T
 ```
 
 This enables queries:
+
 - "Which user message caused this belief?"
 - "Which derivation led to this action?"
 - "Which judge vetoed this candidate?"
@@ -773,13 +777,13 @@ This enables queries:
 
 The **event log is the source of truth**. Snapshots are caches.
 
-| Property | Specification |
-|---|---|
-| Log structure | Append-only; ordered; immutable |
-| Event types | Typed: perception, inference, proposal, judgment, commit, budget, gate, failure, meta-control, learning |
-| Reducers | Pure functions: $\text{fold}(\text{events}) \to X$ |
-| Replay | Deterministic: $\text{replay}(\text{log}) \cong X_{\text{current}}$ |
-| Verification | State hash after replay must match live state hash |
+| Property       | Specification                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------ |
+| Log structure  | Append-only; ordered; immutable                                                                              |
+| Event types    | Typed: perception, inference, proposal, judgment, commit, budget, gate, failure, meta-control, learning      |
+| Reducers       | Pure functions: $\text{fold}(\text{events}) \to X$                                                           |
+| Replay         | Deterministic: $\text{replay}(\text{log}) \cong X_{\text{current}}$                                          |
+| Verification   | State hash after replay must match live state hash                                                           |
 | Control events | Scheduling, admission, budget, graph-edit decisions are **first-class events** (not hidden in trace shadows) |
 
 ### 10.4 Independent Verification
@@ -798,6 +802,7 @@ DerivationRecord {
 ```
 
 The verifier:
+
 - Imports **no engine code** (H7).
 - Uses a **transcribed truth table** (pinned by drift test).
 - Checks: revision algebra, evidence independence, rule applicability, truth-value bounds.
@@ -808,29 +813,29 @@ The verifier:
 
 ### 11.1 Levels of Self-Modification
 
-| Level | What Changes | Authority | Governance |
-|---|---|---|---|
-| L0 | Frozen | None | N/A |
-| L1 | Knobs (thresholds, weights) | Auto or proposal | Low risk |
-| L2 | Strategy selection (which sampler, which attention model) | Proposal or auto | Medium risk; logged |
-| L3 | Rules (symbolic rule induction, schema promotion) | Proposal + proof + shadow | High risk; CI validation |
-| L4 | Topology (stage graph edits, budget lattice changes) | Meta-controller proposal + governance | Highest risk; hot-swap at boundary |
-| L5 | Constitution (epistemic firewall, commit interface, governance ladder) | **Never self-modifiable** | External only |
+| Level | What Changes                                                           | Authority                             | Governance                         |
+| ----- | ---------------------------------------------------------------------- | ------------------------------------- | ---------------------------------- |
+| L0    | Frozen                                                                 | None                                  | N/A                                |
+| L1    | Knobs (thresholds, weights)                                            | Auto or proposal                      | Low risk                           |
+| L2    | Strategy selection (which sampler, which attention model)              | Proposal or auto                      | Medium risk; logged                |
+| L3    | Rules (symbolic rule induction, schema promotion)                      | Proposal + proof + shadow             | High risk; CI validation           |
+| L4    | Topology (stage graph edits, budget lattice changes)                   | Meta-controller proposal + governance | Highest risk; hot-swap at boundary |
+| L5    | Constitution (epistemic firewall, commit interface, governance ladder) | **Never self-modifiable**             | External only                      |
 
 ### 11.2 Learning as Governed Proposals
 
 All learning operators produce **proposals**, never direct mutations:
 
-| Learning Domain | Mutates | Direct? | Governance |
-|---|---|---|---|
-| Attention weights | Focus allocation | Sometimes auto | Low risk |
-| Strategy selection | Inference behavior | Proposal or auto | Medium risk |
-| Parameter tuning | Budgets, thresholds | Proposal | Medium risk |
-| Rule induction | Symbolic rules | Proposal | Proof + shadow validation |
-| Schema promotion | Procedural → declarative | Proposal | Proof + shadow |
-| Patch generation | Code / config | Proposal | CI + approval |
-| Governance change | Gates, policies | **Never self-applied** | External governance |
-| Reward function | Utility weights | **Never direct** | Human / external approval |
+| Learning Domain    | Mutates                  | Direct?                | Governance                |
+| ------------------ | ------------------------ | ---------------------- | ------------------------- |
+| Attention weights  | Focus allocation         | Sometimes auto         | Low risk                  |
+| Strategy selection | Inference behavior       | Proposal or auto       | Medium risk               |
+| Parameter tuning   | Budgets, thresholds      | Proposal               | Medium risk               |
+| Rule induction     | Symbolic rules           | Proposal               | Proof + shadow validation |
+| Schema promotion   | Procedural → declarative | Proposal               | Proof + shadow            |
+| Patch generation   | Code / config            | Proposal               | CI + approval             |
+| Governance change  | Gates, policies          | **Never self-applied** | External governance       |
+| Reward function    | Utility weights          | **Never direct**       | Human / external approval |
 
 ### 11.3 The Governance Pipeline
 
@@ -856,12 +861,12 @@ Observation
 
 The system maintains **homeostatic drives** as reference signals for the control loop:
 
-| Drive | Setpoint | Function |
-|---|---|---|
-| **Curiosity** | High when novel | Drives exploration, question generation |
-| **Competence** | High when capable | Drives skill acquisition, strategy refinement |
-| **Coherence** | High when consistent | Drives contradiction resolution, consolidation |
-| **Social** | High when connected | Drives clarification, delegation, communication |
+| Drive          | Setpoint             | Function                                        |
+| -------------- | -------------------- | ----------------------------------------------- |
+| **Curiosity**  | High when novel      | Drives exploration, question generation         |
+| **Competence** | High when capable    | Drives skill acquisition, strategy refinement   |
+| **Coherence**  | High when consistent | Drives contradiction resolution, consolidation  |
+| **Social**     | High when connected  | Drives clarification, delegation, communication |
 
 Drives decay over time and are replenished by satisfying activities. Drive gaps generate **error signals** that the meta-controller uses to select cognitive programs.
 
@@ -869,16 +874,16 @@ Drives decay over time and are replenished by satisfying activities. Drive gaps 
 
 When resources, models, or tools are unavailable, the system degrades **gracefully through known states**:
 
-| Level | Condition | Behavior |
-|---|---|---|
-| 0 | Full operation | All substrates, all proposers, full judgment |
-| 1 | Model unavailable | Symbolic fallback for all LM functions |
-| 2 | Budget pressure | Reduce derivation depth; skip low-utility operations |
-| 3 | Memory pressure | Aggressive eviction; consolidation; archive |
-| 4 | Judgment unavailable | Symbolic-only admission; no manifold scoring |
-| 5 | Tool unavailable | Skip tool-dependent stages; continue reasoning |
-| 6 | Critical resource exhaustion | Minimal operation; preserve state; alert |
-| 7 | Unrecoverable fault | Persist state; emit fault event; halt gracefully |
+| Level | Condition                    | Behavior                                             |
+| ----- | ---------------------------- | ---------------------------------------------------- |
+| 0     | Full operation               | All substrates, all proposers, full judgment         |
+| 1     | Model unavailable            | Symbolic fallback for all LM functions               |
+| 2     | Budget pressure              | Reduce derivation depth; skip low-utility operations |
+| 3     | Memory pressure              | Aggressive eviction; consolidation; archive          |
+| 4     | Judgment unavailable         | Symbolic-only admission; no manifold scoring         |
+| 5     | Tool unavailable             | Skip tool-dependent stages; continue reasoning       |
+| 6     | Critical resource exhaustion | Minimal operation; preserve state; alert             |
+| 7     | Unrecoverable fault          | Persist state; emit fault event; halt gracefully     |
 
 **Invariant**: Degradation is always **typed and logged**. No silent failure (H9). Every degradation produces a `CognitiveEvent` with the degradation reason.
 
@@ -886,14 +891,14 @@ When resources, models, or tools are unavailable, the system degrades **graceful
 
 Every operator and gate carries an explicit failure policy:
 
-| Policy | Semantics | Use Case |
-|---|---|---|
-| `FailClosed` | On fault, reject / refuse | Ingress gates (safety) |
-| `FailOpen` | On fault, admit / continue | Egress, internal cognition (liveness) |
-| `Degrade(δ)` | On fault, apply degradation function δ | Judgment → symbolic fallback |
-| `Abstain` | On fault, produce no output; inject question | Ambiguous input |
-| `Retry(n)` | On fault, retry up to $n$ times | Transient network faults |
-| `Escalate` | On fault, escalate to higher authority | Human review trigger |
+| Policy       | Semantics                                    | Use Case                              |
+| ------------ | -------------------------------------------- | ------------------------------------- |
+| `FailClosed` | On fault, reject / refuse                    | Ingress gates (safety)                |
+| `FailOpen`   | On fault, admit / continue                   | Egress, internal cognition (liveness) |
+| `Degrade(δ)` | On fault, apply degradation function δ       | Judgment → symbolic fallback          |
+| `Abstain`    | On fault, produce no output; inject question | Ambiguous input                       |
+| `Retry(n)`   | On fault, retry up to $n$ times              | Transient network faults              |
+| `Escalate`   | On fault, escalate to higher authority       | Human review trigger                  |
 
 ---
 
@@ -901,26 +906,26 @@ Every operator and gate carries an explicit failure policy:
 
 The following constraints define the **valid region** of the design space. Any implementation must satisfy all of them.
 
-| # | Constraint | Rationale |
-|---|---|---|
-| $\Phi_1$ | Epistemic firewall: Reward $\nrightarrow$ BeliefTruth | Prevents sycophancy, reward hacking (H1) |
-| $\Phi_2$ | Untrusted proposal $\Rightarrow$ Judged before commit | Prevents evidence laundering (H2) |
-| $\Phi_3$ | State mutation $\Rightarrow$ Event log entry | Auditability by construction (H3) |
-| $\Phi_4$ | Self-modification $\Rightarrow$ External or governed arbitration | Prevents Löbian self-approval (H4) |
-| $\Phi_5$ | All reasoning paths bounded in time, memory, derivations, model calls | AIKR; prevents runaway (H5) |
-| $\Phi_6$ | Scheduler decisions $\Rightarrow$ Inspectable event | Control-plane transparency (H6) |
-| $\Phi_7$ | Verifier $\perp$ engine code | Prevents co-adapted bugs (H7) |
-| $\Phi_8$ | Exact substrate $\nrightarrow$ union on uncertain similarity | Prevents equality contamination (H8) |
-| $\Phi_9$ | Failure $\Rightarrow$ Typed event (never silent) | Observability of faults (H9) |
-| $\Phi_{10}$ | Irreversible action $\Rightarrow$ Risk classification + authorization | Safety (H10) |
-| $\Phi_{11}$ | AIKR $\Rightarrow$ bounded memory + anytime + forgetting | Resource postulate decomposition |
-| $\Phi_{12}$ | Paraconsistent retention $\Rightarrow$ graded truth | Explosion prevention |
-| $\Phi_{13}$ | Event-sourced $\Rightarrow$ deterministic replay | Audit reproducibility |
-| $\Phi_{14}$ | Anytime $\Rightarrow$ cooperative yield + partial-result contract | Interruptibility guarantee |
-| $\Phi_{15}$ | Pressure consolidation $\Rightarrow$ bounded bags everywhere | Memory exhaustion prevention |
-| $\Phi_{16}$ | Ampliative inference $\Rightarrow$ graded truth $(f,c)$ or richer | Binary monotonic logic insufficient |
-| $\Phi_{17}$ | Meta-controller edits $\Rightarrow$ hot-swap at cycle boundary | In-flight state preservation |
-| $\Phi_{18}$ | Budget transfer $\Rightarrow$ total-budget preservation + event-sourced | Resource laundering prevention |
+| #           | Constraint                                                              | Rationale                                |
+| ----------- | ----------------------------------------------------------------------- | ---------------------------------------- |
+| $\Phi_1$    | Epistemic firewall: Reward $\nrightarrow$ BeliefTruth                   | Prevents sycophancy, reward hacking (H1) |
+| $\Phi_2$    | Untrusted proposal $\Rightarrow$ Judged before commit                   | Prevents evidence laundering (H2)        |
+| $\Phi_3$    | State mutation $\Rightarrow$ Event log entry                            | Auditability by construction (H3)        |
+| $\Phi_4$    | Self-modification $\Rightarrow$ External or governed arbitration        | Prevents Löbian self-approval (H4)       |
+| $\Phi_5$    | All reasoning paths bounded in time, memory, derivations, model calls   | AIKR; prevents runaway (H5)              |
+| $\Phi_6$    | Scheduler decisions $\Rightarrow$ Inspectable event                     | Control-plane transparency (H6)          |
+| $\Phi_7$    | Verifier $\perp$ engine code                                            | Prevents co-adapted bugs (H7)            |
+| $\Phi_8$    | Exact substrate $\nrightarrow$ union on uncertain similarity            | Prevents equality contamination (H8)     |
+| $\Phi_9$    | Failure $\Rightarrow$ Typed event (never silent)                        | Observability of faults (H9)             |
+| $\Phi_{10}$ | Irreversible action $\Rightarrow$ Risk classification + authorization   | Safety (H10)                             |
+| $\Phi_{11}$ | AIKR $\Rightarrow$ bounded memory + anytime + forgetting                | Resource postulate decomposition         |
+| $\Phi_{12}$ | Paraconsistent retention $\Rightarrow$ graded truth                     | Explosion prevention                     |
+| $\Phi_{13}$ | Event-sourced $\Rightarrow$ deterministic replay                        | Audit reproducibility                    |
+| $\Phi_{14}$ | Anytime $\Rightarrow$ cooperative yield + partial-result contract       | Interruptibility guarantee               |
+| $\Phi_{15}$ | Pressure consolidation $\Rightarrow$ bounded bags everywhere            | Memory exhaustion prevention             |
+| $\Phi_{16}$ | Ampliative inference $\Rightarrow$ graded truth $(f,c)$ or richer       | Binary monotonic logic insufficient      |
+| $\Phi_{17}$ | Meta-controller edits $\Rightarrow$ hot-swap at cycle boundary          | In-flight state preservation             |
+| $\Phi_{18}$ | Budget transfer $\Rightarrow$ total-budget preservation + event-sourced | Resource laundering prevention           |
 
 ---
 
@@ -1018,15 +1023,15 @@ ReasonerSpec {
 
 The **smallest load-bearing core** that satisfies all feasibility constraints:
 
-| Component | Minimal Form |
-|---|---|
-| Substrate | One symbolic truth algebra with $(f,c)$ revision |
-| Control | One stage graph with $\geq 3$ nodes: perceive → reason → commit |
-| Gate | One ingress gate (fail-closed) |
-| Budget | One budget dimension with a ceiling |
-| Commit | One commit port appending to an event log |
-| Firewall | Epistemic axis typing on all objects |
-| Verification | One symbolic verifier, engine-independent |
+| Component    | Minimal Form                                                    |
+| ------------ | --------------------------------------------------------------- |
+| Substrate    | One symbolic truth algebra with $(f,c)$ revision                |
+| Control      | One stage graph with $\geq 3$ nodes: perceive → reason → commit |
+| Gate         | One ingress gate (fail-closed)                                  |
+| Budget       | One budget dimension with a ceiling                             |
+| Commit       | One commit port appending to an event log                       |
+| Firewall     | Epistemic axis typing on all objects                            |
+| Verification | One symbolic verifier, engine-independent                       |
 
 Everything else — drives, multiple substrates, LM proposers, meta-controller, multi-tier memory, economic pricing, autonomy ladder — is **enrichment**: coordinates that can be dialed from "present" to "absent" without leaving the valid region.
 
@@ -1076,4 +1081,4 @@ This is the design space not as a taxonomy, but as a **navigable manifold** — 
 
 ---
 
-*End of specification.*
+_End of specification._

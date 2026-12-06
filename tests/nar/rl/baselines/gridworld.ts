@@ -1,6 +1,6 @@
-import { SeededRNG } from '@senars/util/random';
 import type { GridAction, GridWorldState } from '@senars/game';
 import type { EpisodeGame } from '@senars/rl';
+import { SeededRNG } from '@senars/util/random';
 
 /**
  * Q-Learning for GridWorld

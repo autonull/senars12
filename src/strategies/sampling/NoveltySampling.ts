@@ -1,8 +1,8 @@
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
+import { Strategy } from '../base';
 import type { SamplingStrategy } from '../types';
 import { rankedSample } from './scored';
-import { Strategy } from '../base';
 
 export class NoveltySampling extends Strategy implements SamplingStrategy {
   constructor() {

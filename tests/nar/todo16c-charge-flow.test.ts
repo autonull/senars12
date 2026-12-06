@@ -1,18 +1,15 @@
-import { describe, it, expect } from 'vitest';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import {
-  SystemOneDispatcher,
   DeterministicManifold,
-  Tier3SymbolicManifold,
   StubCortex,
+  SystemOneDispatcher,
+  Tier3SymbolicManifold,
 } from '@senars/lm/system-one/dispatcher';
-import { createManifold } from '@senars/lm/system-one/manifold';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
-import {
-  chargeJudgment,
-  resourceCostToLmCalls,
-} from '@senars/lm/system-one/resource-gate';
+import { createManifold } from '@senars/lm/system-one/manifold';
+import { chargeJudgment, resourceCostToLmCalls } from '@senars/lm/system-one/resource-gate';
 import type { EmbeddingPointer, JudgmentQuery } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const budget = {
   maxCycles: 100,

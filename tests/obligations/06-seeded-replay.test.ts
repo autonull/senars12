@@ -7,18 +7,22 @@
  * premise is false.
  */
 
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { configDigest } from '../../src/config/digest';
-import { type EconomyTask, type EconomyState, createEconomyStateFromEnv } from '../../src/economy/index';
-import { createFacultyRegistry } from '../../src/faculties/specs';
-import { createOracleRegistry } from '../../src/oracles/oracle';
-import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
-import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';
-import { createLogStore } from '../../src/log/store';
-import { createOraclePinStore, withOraclePin } from '../../src/oracles/pins';
-import { termInterner } from '../../src/kernel/terms/intern';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { configDigest } from '../../src/config/digest';
+import {
+  createEconomyStateFromEnv,
+  type EconomyState,
+  type EconomyTask,
+} from '../../src/economy/index';
+import { createFacultyRegistry } from '../../src/faculties/specs';
+import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
+import { termInterner } from '../../src/kernel/terms/intern';
+import { createLogStore } from '../../src/log/store';
+import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';
+import { createOracleRegistry } from '../../src/oracles/oracle';
+import { createOraclePinStore, withOraclePin } from '../../src/oracles/pins';
 
 const makeTask = (id: string, term: string, createdAt: number): EconomyTask => ({
   id,
@@ -48,11 +52,20 @@ const LOG_DIR = join(process.cwd(), 'data', 'test-log');
 const PIN_DIR = join(process.cwd(), 'data', 'test-oracle-pins');
 
 const cleanup = () => {
-  try { rmSync(LOG_DIR, { recursive: true, force: true }); } catch {}
-  try { rmSync(PIN_DIR, { recursive: true, force: true }); } catch {}
+  try {
+    rmSync(LOG_DIR, { recursive: true, force: true });
+  } catch {}
+  try {
+    rmSync(PIN_DIR, { recursive: true, force: true });
+  } catch {}
 };
 
-const replay = async (seed: number, initialTime = 0, logStore?: any, pinStore?: any): Promise<Replay> => {
+const replay = async (
+  seed: number,
+  initialTime = 0,
+  logStore?: any,
+  pinStore?: any
+): Promise<Replay> => {
   const core = createEnvCore({ seed, initialTime: initialTime as never });
   const env = createEnv({
     ...core,
@@ -62,16 +75,26 @@ const replay = async (seed: number, initialTime = 0, logStore?: any, pinStore?: 
   const economyState = createEconomyStateFromEnv(env, {});
 
   const task = makeTask('task-1', 'grounding', env.clock.now());
-  const newEconomyState = { ...economyState, tasks: new Map(economyState.tasks).set(task.id, task) };
+  const newEconomyState = {
+    ...economyState,
+    tasks: new Map(economyState.tasks).set(task.id, task),
+  };
   newEconomyState.bags.get('belief')?.add(task.id);
 
-  const loop = createCognitiveLoop(env, null as any, null as any, createFacultyRegistry(), createOracleRegistry(), {
-    maxIterations: 3,
-    recordEnabled: false,
-    contractsEnabled: false,
-    repairEnabled: false,
-    selfModelEnabled: false,
-  });
+  const loop = createCognitiveLoop(
+    env,
+    null as any,
+    null as any,
+    createFacultyRegistry(),
+    createOracleRegistry(),
+    {
+      maxIterations: 3,
+      recordEnabled: false,
+      contractsEnabled: false,
+      repairEnabled: false,
+      selfModelEnabled: false,
+    }
+  );
   // Replace the economy state with our initialized one
   loop.getContext().economyState = newEconomyState;
 

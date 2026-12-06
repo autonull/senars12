@@ -8,8 +8,8 @@ export {
   FocusedDerivation,
   GoalBiasedSampling,
   GoalRelevanceAttention,
-  NullAttentionModel,
   NoveltySampling,
+  NullAttentionModel,
   PREMISE_PRIMITIVES,
   PrioritySampling,
   PrioritySelector,
@@ -19,21 +19,6 @@ export {
   SpreadingActivation,
 } from '../strategies/index';
 export type {
-  AttentionContext,
-  AttentionModel,
-  ComponentMetadata,
-  DerivationContext,
-  DerivationStrategy,
-  ModelRuleSelectionContext,
-  ModelRuleSelector,
-  MetricsSummary,
-  SamplingStrategy,
-  SearchSpace,
-  SearchSpaceParam,
-  Strategy,
-  StrategyType,
-} from '../strategies/types';
-export type {
   StrategyCatalog,
   StrategyConfig,
   StrategyFactoryDeps,
@@ -41,11 +26,26 @@ export type {
   StrategyRegistry,
   StrategySpec,
 } from '../strategies/registration';
+export type {
+  AttentionContext,
+  AttentionModel,
+  ComponentMetadata,
+  DerivationContext,
+  DerivationStrategy,
+  MetricsSummary,
+  ModelRuleSelectionContext,
+  ModelRuleSelector,
+  SamplingStrategy,
+  SearchSpace,
+  SearchSpaceParam,
+  Strategy,
+  StrategyType,
+} from '../strategies/types';
+export * from './fold-queries';
 export { CognitiveController } from './impls/CognitiveController';
-export { runCounterfactual } from './impls/counterfactual';
 export {
   CognitiveRegistry,
   createDefaultRegistry,
   resolveSlot,
 } from './impls/CognitiveRegistry';
-export * from './fold-queries';
+export { runCounterfactual } from './impls/counterfactual';

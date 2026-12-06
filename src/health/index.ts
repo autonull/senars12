@@ -1,10 +1,10 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { HealthCheckResult, HealthReport } from '@senars/types/health';
 import { errMsg } from '@senars/util/error';
 import type { SchemaStore } from '../focus/schema-store';
 import type { GateRegistry } from '../kernel/GateRegistry';
-import type { HealthCheckResult, HealthReport } from '@senars/types/health';
 
 /**
  * O3 (TODO20): shared readiness checks. Consumed by the HTTP `/health/ready`

@@ -1,5 +1,5 @@
-import { SeededRNG } from '@senars/util/random';
 import { sortBy } from '@senars/util/collections';
+import { SeededRNG } from '@senars/util/random';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
 

@@ -9,16 +9,15 @@
  * so the format is versioned (version 1) but has a single reader/writer.
  */
 
-import type { TaskBagKind } from '../../schemas';
-import { createLogger } from '../../util/logger';
 import type { Bag } from '@senars/bag';
+import { SenarsError } from '../../errors/senars-error';
+import type { TaskBagKind } from '../../schemas';
 import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '../../state/codec';
 import { rehydrateTask, type TaskRecord } from '../../task/record';
 import { serializeStamp, type Term, termParser } from '../../terms';
+import { createLogger } from '../../util/logger';
 import type { Concept, TaskData } from '../concept';
 import type { ConceptWriter } from '../ports';
-import { SenarsError } from '../../errors/senars-error';
-
 
 const logger = createLogger({ scope: 'Memory.State' });
 

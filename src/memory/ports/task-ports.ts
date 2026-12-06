@@ -7,9 +7,8 @@
  */
 
 import type { Stamp, Term, Truth } from '../../terms/index';
-import type { Budget } from '../../types/index';
+import type { Budget, Task } from '../../types/index';
 import type { Concept, ConceptTaskType, TaskData } from '../concept';
-import type { Task } from '../../types/index';
 
 export interface TaskAdmission {
   /** Admit `term` into `type` on its concept, minting a stamp when none is given. */

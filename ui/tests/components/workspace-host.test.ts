@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/renderers/notebook';
 import '../../src/client/components/workspace-host';
+import { eventBus } from '../../src/client/core/events';
 import { $activeRenderer, $workspaceGraph, setWorkspaceFocus } from '../../src/client/core/store';
 import {
-  registerRenderer,
   type RendererSnapshot,
+  registerRenderer,
   type WorkspaceContext,
   type WorkspaceRenderer,
   type WorkspaceRendererCaps,
 } from '../../src/client/core/workspace-renderer';
-import { eventBus } from '../../src/client/core/events';
 
 class FakeRenderer implements WorkspaceRenderer {
   readonly id = 'test-fake';

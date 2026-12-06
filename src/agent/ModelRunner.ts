@@ -1,3 +1,5 @@
+import type { LMTask } from '@senars/types/llm';
+import type { ToolCall } from '@senars/types/tools';
 import { drain } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { truncate } from '@senars/util/text';
@@ -9,10 +11,8 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
-import type { LMTask } from '@senars/types/llm';
-import type { ToolCall } from '@senars/types/tools';
 
-export type { LanguageModel, ModelMessage, ToolSet, ToolCall };
+export type { LanguageModel, ModelMessage, ToolCall, ToolSet };
 
 export interface ToolError {
   toolCallId: string;
@@ -231,9 +231,14 @@ export class ModelRunner {
         const hasArtifact = outcome.artifacts.some((a) => a.metadata?.toolCallId === c.toolCallId);
         if (!hasArtifact && tools[c.toolName]) {
           try {
-            const tool = tools[c.toolName] as unknown as { execute: (args: Record<string, unknown>) => Promise<unknown> };
+            const tool = tools[c.toolName] as unknown as {
+              execute: (args: Record<string, unknown>) => Promise<unknown>;
+            };
             const result = await tool.execute(c.args);
-            const capped = truncate(typeof result === 'string' ? result : JSON.stringify(result), this.maxToolResultChars);
+            const capped = truncate(
+              typeof result === 'string' ? result : JSON.stringify(result),
+              this.maxToolResultChars
+            );
             outcome.artifacts.push({
               type: 'tool_result',
               content: capped,
@@ -258,9 +263,14 @@ export class ModelRunner {
         if (!artifact && tools[c.toolName]) {
           // Execute tool now if not already done
           try {
-            const tool = tools[c.toolName] as unknown as { execute: (args: Record<string, unknown>) => Promise<unknown> };
+            const tool = tools[c.toolName] as unknown as {
+              execute: (args: Record<string, unknown>) => Promise<unknown>;
+            };
             const result = await tool.execute(c.args);
-            const capped = truncate(typeof result === 'string' ? result : JSON.stringify(result), this.maxToolResultChars);
+            const capped = truncate(
+              typeof result === 'string' ? result : JSON.stringify(result),
+              this.maxToolResultChars
+            );
             artifact = {
               type: 'tool_result',
               content: capped,

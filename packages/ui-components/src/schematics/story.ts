@@ -11,11 +11,14 @@ export interface StoryVariant {
 
 export function generateStory(spec: StorySpec): string {
   const variants = spec.variants
-    .map((v) => `
+    .map(
+      (v) => `
 export const ${v.name}: Story = {
   args: ${JSON.stringify(v.props, null, 2)},
   ${v.description ? `parameters: { docs: { description: { story: '${v.description}' } } },` : ''}
-};`).join('');
+};`
+    )
+    .join('');
 
   return `import type { Meta, StoryObj } from '@storybook/web-components';
 import { ${spec.componentName}Component } from './${spec.componentName}';

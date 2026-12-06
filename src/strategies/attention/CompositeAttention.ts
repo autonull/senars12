@@ -2,9 +2,9 @@ import { safeRatio, sumBy } from '@senars/util/numeric';
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
 import { ConfigurationError } from '../../types';
-import type { AttentionContext, AttentionModel } from '../types';
-import { createWeightedMeanComposite, type Composable } from '../composite';
 import { ConfigurableStrategy } from '../base';
+import { type Composable, createWeightedMeanComposite } from '../composite';
+import type { AttentionContext, AttentionModel } from '../types';
 
 export interface WeightedAttention {
   model: AttentionModel;
@@ -19,8 +19,10 @@ export interface CompositeAttentionConfig {
  * A composite attention model using the generic weighted-mean composite
  * for `prime` and `decay`, and delegating `tick` to all members.
  */
-export class CompositeAttention extends ConfigurableStrategy<CompositeAttentionConfig>
-  implements AttentionModel {
+export class CompositeAttention
+  extends ConfigurableStrategy<CompositeAttentionConfig>
+  implements AttentionModel
+{
   private readonly primeComposite: Composable<[Concept, AttentionContext], number>;
   private readonly decayComposite: Composable<[Concept, number, number], number>;
   private readonly members: AttentionModel[];
@@ -40,29 +42,37 @@ export class CompositeAttention extends ConfigurableStrategy<CompositeAttentionC
     this.members = models.map((m) => m.model);
 
     // Build weighted-mean composites for prime and decay
-    const weightedMembers: Array<Composable<[Concept, AttentionContext], number> & { weight: number }> =
-      models.map((m) => ({
-        weight: m.weight,
-        execute: ([concept, ctx]) => m.model.prime(concept, ctx),
-        metadata: { name: m.model.metadata?.name ?? 'unknown', description: m.model.metadata?.description ?? '' },
-      }));
+    const weightedMembers: Array<
+      Composable<[Concept, AttentionContext], number> & { weight: number }
+    > = models.map((m) => ({
+      weight: m.weight,
+      execute: ([concept, ctx]) => m.model.prime(concept, ctx),
+      metadata: {
+        name: m.model.metadata?.name ?? 'unknown',
+        description: m.model.metadata?.description ?? '',
+      },
+    }));
 
-    const weightedDecayMembers: Array<Composable<[Concept, number, number], number> & { weight: number }> =
-      models.map((m) => ({
-        weight: m.weight,
-        execute: ([concept, cycles, rate]) => m.model.decay(concept, cycles, rate),
-        metadata: { name: m.model.metadata?.name ?? 'unknown', description: m.model.metadata?.description ?? '' },
-      }));
+    const weightedDecayMembers: Array<
+      Composable<[Concept, number, number], number> & { weight: number }
+    > = models.map((m) => ({
+      weight: m.weight,
+      execute: ([concept, cycles, rate]) => m.model.decay(concept, cycles, rate),
+      metadata: {
+        name: m.model.metadata?.name ?? 'unknown',
+        description: m.model.metadata?.description ?? '',
+      },
+    }));
 
-    this.primeComposite = createWeightedMeanComposite(
-      weightedMembers,
-      { name: 'composite-prime', description: 'Weighted mean of attention prime' }
-    );
+    this.primeComposite = createWeightedMeanComposite(weightedMembers, {
+      name: 'composite-prime',
+      description: 'Weighted mean of attention prime',
+    });
 
-    this.decayComposite = createWeightedMeanComposite(
-      weightedDecayMembers,
-      { name: 'composite-decay', description: 'Weighted mean of attention decay' }
-    );
+    this.decayComposite = createWeightedMeanComposite(weightedDecayMembers, {
+      name: 'composite-decay',
+      description: 'Weighted mean of attention decay',
+    });
   }
 
   prime(concept: Concept, ctx: AttentionContext): number {

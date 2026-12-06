@@ -24,13 +24,28 @@ export const agentDashboardPreset: PresetConfig = {
   },
   components: {
     header: { component: 'surface', capabilities: { layouting: { kind: 'header' } } },
-    sidebar: { component: 'surface', capabilities: { layouting: { kind: 'drawer', docked: 'left' } } },
-    main: { component: 'graph', capabilities: { rendering: { backend: 'spacegraphjs', projection: '3d' } } },
-    bottom: { component: 'lens', capabilities: { rendering: { projection: '2d' }, layouting: { paginated: true } } },
-    actionBar: { component: 'action-bar', capabilities: { layouting: { groups: ['control', 'view', 'tools'] } } },
+    sidebar: {
+      component: 'surface',
+      capabilities: { layouting: { kind: 'drawer', docked: 'left' } },
+    },
+    main: {
+      component: 'graph',
+      capabilities: { rendering: { backend: 'spacegraphjs', projection: '3d' } },
+    },
+    bottom: {
+      component: 'lens',
+      capabilities: { rendering: { projection: '2d' }, layouting: { paginated: true } },
+    },
+    actionBar: {
+      component: 'action-bar',
+      capabilities: { layouting: { groups: ['control', 'view', 'tools'] } },
+    },
     focus: { component: 'focus', capabilities: { interactive: { scope: 'workspace' } } },
     aspects: { component: 'aspects', capabilities: { 'data-driven': { taxonomy: 'cognitive' } } },
-    hud: { component: 'hud', capabilities: { analyzing: { metrics: ['cpu', 'memory', 'tokens'] } } },
+    hud: {
+      component: 'hud',
+      capabilities: { analyzing: { metrics: ['cpu', 'memory', 'tokens'] } },
+    },
   },
   plugins: ['analytics', 'ai-copilot', 'a11y', 'error-boundary'],
 };

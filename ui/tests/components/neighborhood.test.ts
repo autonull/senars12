@@ -16,7 +16,12 @@ const block = (id: string, patch: Partial<SemanticBlock> = {}): SemanticBlock =>
   ...patch,
 });
 
-const link = (id: string, source: string, target: string, kind: SemanticLink['kind']): SemanticLink => ({
+const link = (
+  id: string,
+  source: string,
+  target: string,
+  kind: SemanticLink['kind']
+): SemanticLink => ({
   id,
   source,
   target,
@@ -26,7 +31,10 @@ const link = (id: string, source: string, target: string, kind: SemanticLink['ki
 
 const graph = () =>
   applyWorkspaceOps(emptyWorkspaceGraph(), [
-    ...['a', 'b', 'c'].map((id) => ({ op: 'block.add' as const, block: block(id, { title: id.toUpperCase() }) })),
+    ...['a', 'b', 'c'].map((id) => ({
+      op: 'block.add' as const,
+      block: block(id, { title: id.toUpperCase() }),
+    })),
     { op: 'link.add', link: link('ab', 'a', 'b', 'supports') },
     { op: 'link.add', link: link('cb', 'c', 'b', 'references') },
   ]);
@@ -41,7 +49,10 @@ describe('semantic neighborhood', () => {
     expect(fromB.neighbors.map((n) => n.block.id)).toEqual(['a', 'c']);
     expect(fromB.neighbors.every((n) => n.direction === 'in')).toBe(true);
     const fromA = neighborhood(graph(), 'a', 1)!;
-    expect(fromA.neighbors.find((n) => n.block.id === 'b')).toMatchObject({ direction: 'out', depth: 1 });
+    expect(fromA.neighbors.find((n) => n.block.id === 'b')).toMatchObject({
+      direction: 'out',
+      depth: 1,
+    });
   });
 
   it('walks to a bounded depth breadth-first without revisiting', () => {

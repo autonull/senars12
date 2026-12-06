@@ -1,3 +1,4 @@
+import type { EventBus } from '@senars/events';
 import { FocusBag } from '../focus/FocusBag';
 import { GameFocus, type GameFocusOptions } from '../focus/GameFocus';
 import {
@@ -9,11 +10,10 @@ import { createSelfMetaGame, type SelfMetaGameImpl } from '../game/impls/SelfMet
 import { createGateRegistry, type GateRegistry } from '../kernel/index';
 import type { ProofMettaProposer } from '../meta/index';
 import { ProposalBag } from '../meta/proposal-bag';
-import type { Reflex } from '../reflex/Reflex';
-import type { NarEventBus, ContradictionEvent, NAREventMap } from '../types/events';
-import type { EventBus } from '@senars/events';
-import type { RandomSource } from '../types/primitives';
 import type { NARConfig } from '../nar/config';
+import type { Reflex } from '../reflex/Reflex';
+import type { ContradictionEvent, NAREventMap, NarEventBus } from '../types/events';
+import type { RandomSource } from '../types/primitives';
 import type { SystemOneRuntime } from './system-one';
 
 /**
@@ -115,7 +115,9 @@ export class GameManager {
     if (this.eventBus && !this.contradictionWired) {
       this.contradictionWired = true;
       // Use the typed EventBus.on from the base class to get proper event typing
-      (this.eventBus as EventBus<NAREventMap>).on('contradiction', (event: ContradictionEvent) => this.metaGame?.handleContradiction(event));
+      (this.eventBus as EventBus<NAREventMap>).on('contradiction', (event: ContradictionEvent) =>
+        this.metaGame?.handleContradiction(event)
+      );
     }
     return this.metaGame;
   }

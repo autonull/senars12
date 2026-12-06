@@ -1,5 +1,5 @@
-import { expect, test } from '../framework/fixtures/senars-app';
 import { LEGIBLE_NODE_PX, ZOOM } from '../../src/client/utils/graph-scaling';
+import { expect, test } from '../framework/fixtures/senars-app';
 
 type GraphProbe = {
   graph?: {
@@ -23,12 +23,18 @@ test('default graph view is legible', async ({ page, testControl }) => {
   await page.reload();
 
   await page.waitForFunction(
-    () => Number((window as unknown as { __testApi?: GraphProbe }).__testApi?.graph?.getNodeCount?.() ?? 0) > 0,
+    () =>
+      Number(
+        (window as unknown as { __testApi?: GraphProbe }).__testApi?.graph?.getNodeCount?.() ?? 0
+      ) > 0,
     { timeout: 15000 }
   );
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() =>
-    (window as unknown as { __testApi?: GraphProbe }).__testApi?.graph?.setLayout?.('breadthfirst', { fit: true })
+    (window as unknown as { __testApi?: GraphProbe }).__testApi?.graph?.setLayout?.(
+      'breadthfirst',
+      { fit: true }
+    )
   );
 
   // Wait for the fit to complete: RAF + timeout, then wait for zoom to stabilize

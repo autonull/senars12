@@ -10,11 +10,11 @@ spaces/levels/instructions are written down" (G1/Bench 25).
 
 ```ts
 export interface HeadSpec {
-  readonly rubric: RubricId;          // unique key; also the scorer lookup key
-  readonly axis: CognitiveAxis;       // 'epistemic' | 'teleological' | ...
+  readonly rubric: RubricId; // unique key; also the scorer lookup key
+  readonly axis: CognitiveAxis; // 'epistemic' | 'teleological' | ...
   readonly kind: 'classify' | 'evaluate';
   readonly space?: readonly string[]; // classify: the option space
-  readonly levels?: readonly string[];// evaluate: ordered legend (e.g. ['none', ... 'critical'])
+  readonly levels?: readonly string[]; // evaluate: ordered legend (e.g. ['none', ... 'critical'])
   readonly instruction: string;
   readonly criticality?: CriticalityLevel;
   readonly group: 'ingress' | 'action' | 'synthesis' | 'memory';

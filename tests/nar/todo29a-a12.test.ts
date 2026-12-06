@@ -5,18 +5,19 @@
  * the process boundary, so the failure list is reachable from here — which is what
  * makes a reducer that stops being sound a red test rather than a comment.
  */
-import fc from 'fast-check';
-import { canonicalFormFailures } from '../../scripts/lib/codegen/terms-canonical.js';
+
 import {
   canonicalTerm,
   TERM_REDUCERS,
   TermBuilder,
-  termKey,
   type TermReducer,
+  termKey,
 } from '@senars/terms';
-import { OPERATORS } from '@senars/terms/operators';
 import { serializeTerm } from '@senars/terms/impls/serialize';
-import type { Term, OperatorKey } from '@senars/terms/types';
+import { OPERATORS } from '@senars/terms/operators';
+import type { OperatorKey, Term } from '@senars/terms/types';
+import fc from 'fast-check';
+import { canonicalFormFailures } from '../../scripts/lib/codegen/terms-canonical.js';
 
 const kinds = () => Object.keys(OPERATORS) as (keyof typeof OPERATORS)[];
 

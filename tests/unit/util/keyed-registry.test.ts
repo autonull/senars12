@@ -1,5 +1,5 @@
-import { KeyedRegistry, type KeyedRegistryOptions } from '@senars/util/keyed-collection';
 import { withDefaults } from '@senars/config/defaults';
+import { KeyedRegistry, type KeyedRegistryOptions } from '@senars/util/keyed-collection';
 import { describe, expect, it } from 'vitest';
 
 interface Sensor {

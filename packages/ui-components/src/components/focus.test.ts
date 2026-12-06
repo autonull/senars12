@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { FocusComponent, focusSpec, focusPropsSchema } from './focus.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { FocusComponent, focusPropsSchema, focusSpec } from './focus.js';
 
 describe('focus component', () => {
   describe('schemas', () => {

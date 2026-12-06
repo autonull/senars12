@@ -2,8 +2,14 @@
  * Tests for tour step execution logic.
  */
 
-import { describe, it, expect } from 'vitest';
-import { TOUR_REGISTRY, getTour, getAllTourIds, validateTour, type TourDefinition } from '../../src/bin/commands/demo/tours';
+import { describe, expect, it } from 'vitest';
+import {
+  getAllTourIds,
+  getTour,
+  TOUR_REGISTRY,
+  type TourDefinition,
+  validateTour,
+} from '../../src/bin/commands/demo/tours';
 
 describe('Tour Registry', () => {
   it('should have all five tours defined', () => {
@@ -100,7 +106,7 @@ describe('validateTour', () => {
       steps: [{ ...baseTour.steps[0], id: '' }],
     };
     const errors = validateTour(tour);
-    expect(errors.some(e => e.includes('Step missing id or label'))).toBe(true);
+    expect(errors.some((e) => e.includes('Step missing id or label'))).toBe(true);
   });
 
   it('should fail for step with negative duration', () => {
@@ -110,7 +116,7 @@ describe('validateTour', () => {
       steps: [{ ...baseTour.steps[0], durationSec: -1 }],
     };
     const errors = validateTour(tour);
-    expect(errors.some(e => e.includes('duration must be positive'))).toBe(true);
+    expect(errors.some((e) => e.includes('duration must be positive'))).toBe(true);
   });
 
   it('should fail for assertion with missing id', () => {
@@ -120,77 +126,77 @@ describe('validateTour', () => {
       assertions: [{ ...baseTour.assertions[0], id: '' }],
     };
     const errors = validateTour(tour);
-    expect(errors.some(e => e.includes('Assertion missing id or check'))).toBe(true);
+    expect(errors.some((e) => e.includes('Assertion missing id or check'))).toBe(true);
   });
 });
 
 describe('Tour-specific assertions', () => {
   it('imagine should have no-js-errors assertion', () => {
     const tour = getTour('imagine');
-    const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+    const assertion = tour.assertions.find((a) => a.id === 'no-js-errors');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('imagine should have cli-completes assertion', () => {
     const tour = getTour('imagine');
-    const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+    const assertion = tour.assertions.find((a) => a.id === 'cli-completes');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('induction should have no-js-errors assertion', () => {
     const tour = getTour('induction');
-    const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+    const assertion = tour.assertions.find((a) => a.id === 'no-js-errors');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('induction should have cli-completes assertion', () => {
     const tour = getTour('induction');
-    const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+    const assertion = tour.assertions.find((a) => a.id === 'cli-completes');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('contradiction should have no-js-errors assertion', () => {
     const tour = getTour('contradiction');
-    const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+    const assertion = tour.assertions.find((a) => a.id === 'no-js-errors');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('contradiction should have cli-completes assertion', () => {
     const tour = getTour('contradiction');
-    const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+    const assertion = tour.assertions.find((a) => a.id === 'cli-completes');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('drift should have no-js-errors assertion', () => {
     const tour = getTour('drift');
-    const assertion = tour.assertions.find(a => a.id === 'no-js-errors');
+    const assertion = tour.assertions.find((a) => a.id === 'no-js-errors');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('drift should have cli-completes assertion', () => {
     const tour = getTour('drift');
-    const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+    const assertion = tour.assertions.find((a) => a.id === 'cli-completes');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });
 
   it('observe should have no-console-errors assertion', () => {
     const tour = getTour('observe');
-    const assertion = tour.assertions.find(a => a.id === 'no-console-errors');
+    const assertion = tour.assertions.find((a) => a.id === 'no-console-errors');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('warning');
   });
 
   it('observe should have cli-completes assertion', () => {
     const tour = getTour('observe');
-    const assertion = tour.assertions.find(a => a.id === 'cli-completes');
+    const assertion = tour.assertions.find((a) => a.id === 'cli-completes');
     expect(assertion).toBeDefined();
     expect(assertion?.severity).toBe('error');
   });

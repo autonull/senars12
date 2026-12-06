@@ -18,8 +18,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
-import { ROOT } from './lib/core/root.ts';
 import { scanSubject } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 import { collector, report } from './lib/core/verdicts.ts';
 
 /** The source roots to scan — everything under src/ except exempt paths. */
@@ -54,7 +54,11 @@ interface Violation {
   readonly lines: readonly number[];
 }
 
-const RULES: readonly { readonly pattern: string; readonly regex: RegExp; readonly detail: string }[] = [
+const RULES: readonly {
+  readonly pattern: string;
+  readonly regex: RegExp;
+  readonly detail: string;
+}[] = [
   {
     pattern: 'fetch',
     regex: /\bfetch\s*\(/,
@@ -95,7 +99,9 @@ const measure = (): Violation[] => {
       if (count > 0) violations.push({ path: relPath, pattern, count, lines });
     }
   }
-  return violations.sort((a, b) => a.path.localeCompare(b.path) || a.pattern.localeCompare(b.pattern));
+  return violations.sort(
+    (a, b) => a.path.localeCompare(b.path) || a.pattern.localeCompare(b.pattern)
+  );
 };
 
 const toBaseline = (violations: readonly Violation[]): Record<string, number> => {
@@ -122,7 +128,8 @@ if (update) {
 
 const baseline = readBaseline();
 const findings = collector();
-const ruleOf = (v: Violation): (typeof RULES)[number] => RULES.find((rule) => rule.pattern === v.pattern)!;
+const ruleOf = (v: Violation): (typeof RULES)[number] =>
+  RULES.find((rule) => rule.pattern === v.pattern)!;
 
 for (const violation of violations) {
   const key = `${violation.path}:${violation.pattern}`;
@@ -134,7 +141,9 @@ for (const violation of violations) {
       `${violation.count} occurrence(s) at line(s) ${violation.lines.join(', ')}, ${allowed} allowed — ${ruleOf(violation).detail}`
     );
   } else if (violation.count < allowed) {
-    console.warn(`one:oracle slack — ${key} ${allowed} → ${violation.count}; re-record the baseline`);
+    console.warn(
+      `one:oracle slack — ${key} ${allowed} → ${violation.count}; re-record the baseline`
+    );
   }
 }
 

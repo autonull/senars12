@@ -1,46 +1,46 @@
-import type { ChatOptions, ChatStreamEvent } from './chat';
-import type { CortexSynthesizeRequest, PromptBuilder } from '@senars/cortex';
-import type { Derivation } from '@senars/types';
-import { Agent } from './Agent';
-import { createLogStore, LogStoreEventLog } from '@senars/log';
-import { createCortexFromLM } from '@senars/cortex';
-import type { PersistableSessionManager } from '@senars/memory';
-import { registerAgentTools } from '@senars/motor';
-import type { ToolFeedbackObserver } from '@senars/feedback';
-import { DefaultToolFeedbackObserver } from '@senars/feedback';
-import { clamp } from '@senars/util/numeric';
-import { createLogger, silentLogger } from '@senars/util/logger';
-import { deadline } from '@senars/util/async';
-import { errMsg } from '@senars/util/error';
-import { makeId } from '@senars/util/id';
-import { parseJsonOr } from '@senars/util/fs';
-import { serializeTruth } from '@senars/types/truth';
-import { NAREngine } from '../engine/NAREngine';
-import type { EpisodicMemory, LMService, NAR } from '../index';
-import { dispatchNarseseIntent, type NarseseIntent } from '../nl/narsese-intent';
-import type { ThreadScope } from '../kernel/thread-scope';
-import { evaluateQuery } from '../lm/system-one/head-ontology';
-import { createSystemOneBudget } from '../lm/system-one/types';
-import { TrajectoryStore } from '../rlfp/trajectory-store';
-import { CoreToolRegistryAdapter } from '../tools';
-import { createCompactionPromptBuilder } from './compaction';
-import type { CreateAgentConfig } from './config';
-import { recallEpisodes } from './recall';
-import { WSConnection } from '@senars/io/connections/ws';
-import type { ConnectionConfig } from '@senars/types/transport';
-import { handleDelegationMessage, createDelegation } from '../cooperation/delegation';
-import type {
-  DelegationPeer,
-  CognitiveTaskDelegation,
-  CognitiveTaskResult,
-} from '../cooperation/delegation';
-import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas';
-import { Truth } from '../terms';
-import { WebSocket } from 'ws';
 import { mkdtempSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { CortexSynthesizeRequest, PromptBuilder } from '@senars/cortex';
+import { createCortexFromLM } from '@senars/cortex';
+import type { ToolFeedbackObserver } from '@senars/feedback';
+import { DefaultToolFeedbackObserver } from '@senars/feedback';
+import { WSConnection } from '@senars/io/connections/ws';
+import { createLogStore, LogStoreEventLog } from '@senars/log';
+import type { PersistableSessionManager } from '@senars/memory';
+import { registerAgentTools } from '@senars/motor';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas';
+import type { Derivation } from '@senars/types';
+import type { ConnectionConfig } from '@senars/types/transport';
+import { serializeTruth } from '@senars/types/truth';
+import { deadline } from '@senars/util/async';
+import { errMsg } from '@senars/util/error';
+import { parseJsonOr } from '@senars/util/fs';
+import { makeId } from '@senars/util/id';
+import { createLogger, silentLogger } from '@senars/util/logger';
+import { clamp } from '@senars/util/numeric';
+import { WebSocket } from 'ws';
+import type {
+  CognitiveTaskDelegation,
+  CognitiveTaskResult,
+  DelegationPeer,
+} from '../cooperation/delegation';
+import { createDelegation, handleDelegationMessage } from '../cooperation/delegation';
+import { NAREngine } from '../engine/NAREngine';
+import type { EpisodicMemory, LMService, NAR } from '../index';
+import type { ThreadScope } from '../kernel/thread-scope';
+import { evaluateQuery } from '../lm/system-one/head-ontology';
+import { createSystemOneBudget } from '../lm/system-one/types';
+import { dispatchNarseseIntent, type NarseseIntent } from '../nl/narsese-intent';
+import { TrajectoryStore } from '../rlfp/trajectory-store';
+import { Truth } from '../terms';
+import { CoreToolRegistryAdapter } from '../tools';
+import { Agent } from './Agent';
+import type { ChatOptions, ChatStreamEvent } from './chat';
+import { createCompactionPromptBuilder } from './compaction';
+import type { CreateAgentConfig } from './config';
+import { recallEpisodes } from './recall';
 
 const logger = createLogger({ scope: 'nar-agent', level: 'warn' });
 
@@ -201,7 +201,12 @@ const assignMethods = <T extends object>(target: T, methods: Record<string, unkn
   }
 };
 
-function extendAgent(agent: Agent, config: CreateAgentConfig, narInstance: NAR, narEngine: NAREngine): ExtendedAgent {
+function extendAgent(
+  agent: Agent,
+  config: CreateAgentConfig,
+  narInstance: NAR,
+  narEngine: NAREngine
+): ExtendedAgent {
   let throttle = config.throttle ?? 0;
 
   const know = new Map<string, string>();
@@ -211,9 +216,13 @@ function extendAgent(agent: Agent, config: CreateAgentConfig, narInstance: NAR, 
     know: (key: string, value: string) => void know.set(key, value),
     knowGet: (key: string) => know.get(key),
     knowList: () => Array.from(know.entries()).map(([key, value]) => ({ key, value })),
-    believe: async (text: string) => { await narInstance.believe(text); },
+    believe: async (text: string) => {
+      await narInstance.believe(text);
+    },
     recall: (query?: string, limit?: number) => recallEpisodes(config as any, query, limit),
-    setThrottle: (n: number) => { throttle = clamp(n, 0, 100); },
+    setThrottle: (n: number) => {
+      throttle = clamp(n, 0, 100);
+    },
     getThrottle: () => throttle,
     getNAR: () => narEngine?.nar,
     getEpisodicMemory: () => config.episodicMemory,

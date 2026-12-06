@@ -1,9 +1,9 @@
 # TODO13.md — Test Resolution & Packaging Integrity
 
 **Status**: In Progress (Phases 0-3 complete)
-**Goal**: Make `pnpm test` green or *explicitly* red-by-design, and package the system so consumers (external users, CI, CI-like local runs) can actually import every declared subpath.
+**Goal**: Make `pnpm test` green or _explicitly_ red-by-design, and package the system so consumers (external users, CI, CI-like local runs) can actually import every declared subpath.
 
-**Philosophy**: AGENTS.md + *Zero noise* — a failing test either points at a real bug or is removed/asserted-out. No grey.
+**Philosophy**: AGENTS.md + _Zero noise_ — a failing test either points at a real bug or is removed/asserted-out. No grey.
 
 ---
 
@@ -14,7 +14,7 @@ Test Files  15 failed | 379 passed (394)
 Tests       3658 passed | 22 skipped (3680)
 ```
 
-All 15 failing test files fail **before any executed test runs** — i.e. at *module resolution* time, not inside `it(...)` blocks. This is not a logic bug: it is a *packaging* bug.
+All 15 failing test files fail **before any executed test runs** — i.e. at _module resolution_ time, not inside `it(...)` blocks. This is not a logic bug: it is a _packaging_ bug.
 
 ---
 
@@ -45,6 +45,7 @@ Added `@senars/util/builder` alias for `src/agent/builder.ts` imports.
 Updated each package's `package.json` "exports":
 
 **`ui/package.json`** — added:
+
 ```json
 "./framework":  { "types": "./src/client/framework/index.ts", "import": "./src/client/framework/index.ts" },
 "./server":     { "types": "./src/server/index.ts",            "import": "./src/server/index.ts" },
@@ -54,11 +55,13 @@ Updated each package's `package.json` "exports":
 ```
 
 **`packages/ui-components/package.json`** — added:
+
 ```json
 "./framework": { "types": "./src/framework/index.ts", "import": "./src/framework/index.ts" }
 ```
 
 **`observe/package.json`** — added wildcard `.js` variant entries:
+
 ```json
 "./*.js": { "types": "./src/*.ts", "import": "./src/*.ts" }
 ```
@@ -70,6 +73,7 @@ Updated each package's `package.json` "exports":
 ## ✅ Phase 3 — Kill the grey area — DONE (2026-12-06)
 
 Extended `scripts/exports-audit.ts` with two modes:
+
 1. **Default (`--check-imports`)**: Verify every `@senars/*` import in test/src files has a corresponding export in the target package's `package.json`.
 2. **`--strict`**: Also verify every export in `package.json` has at least one in-repo consumer (PUBLIC_API allowlist).
 
@@ -78,7 +82,8 @@ Wired as `pretest` hook in `package.json` — runs on every `pnpm test:unit`.
 Added missing exports to `lm` and `nar` packages (wildcards for deep subpaths like `./system-one/*`, `./kernel/*`, `./*.js`).
 Fixed incorrect `@senars/nar/terms` imports in `scaffold-capability.ts` → `@senars/terms`.
 
-**Acceptance**: 
+**Acceptance**:
+
 - ✅ Default mode passes — all imports have exports
 - ✅ Strict mode passes — all exports have consumers (via PUBLIC_API)
 - ✅ Pre-test hook runs automatically
@@ -103,42 +108,42 @@ Tests       3745 passed | 22 skipped (3767)
 
 ### 1. The `exports` in `package.json` do not cover the subpaths tests import
 
-| Package | Imported subpath in test | Declared in `package.json`? |
-|---------|--------------------------|---------------------------|
-| `@senars/ui`              | `./server`, `./server/config-schema`, `./server/event-reducers`, `./server/UnifiedGraphProjection` | ✅ FIXED |
-| `@senars/ui`              | `./scenarios` | ✅ FIXED |
-| `@senars/ui`              | `./webllm` | ✅ FIXED |
-| `@senars/ui`              | `./framework` | ✅ FIXED |
-| `@senars/ui-components`   | `./framework` | ✅ FIXED |
-| `@senars/observe`         | `./bundle.js`, `./programs.js`, `./run.js` | ✅ FIXED (wildcard) |
-| `@senars/agent`           | `./builder` | ✅ FIXED (alias) |
+| Package                 | Imported subpath in test                                                                           | Declared in `package.json`? |
+| ----------------------- | -------------------------------------------------------------------------------------------------- | --------------------------- |
+| `@senars/ui`            | `./server`, `./server/config-schema`, `./server/event-reducers`, `./server/UnifiedGraphProjection` | ✅ FIXED                    |
+| `@senars/ui`            | `./scenarios`                                                                                      | ✅ FIXED                    |
+| `@senars/ui`            | `./webllm`                                                                                         | ✅ FIXED                    |
+| `@senars/ui`            | `./framework`                                                                                      | ✅ FIXED                    |
+| `@senars/ui-components` | `./framework`                                                                                      | ✅ FIXED                    |
+| `@senars/observe`       | `./bundle.js`, `./programs.js`, `./run.js`                                                         | ✅ FIXED (wildcard)         |
+| `@senars/agent`         | `./builder`                                                                                        | ✅ FIXED (alias)            |
 
 ### 2. `tsconfigPaths: true` is a no-op
 
-`vitest.config.ts` declared `resolve.tsconfigPaths: true` but this is a **Vite 6+ option for browsers**, **not** the Vitest `tsconfigPaths` plugin. Vitest only honours the `vitest-tsconfig-paths` plugin via `plugins: [...]`. So `@senars/ui/*` wildcard aliases from `tsconfig.root.json` are **not applied** at Vitest runtime. This is why tests that *used to* work under `pnpm test:unit` (which used `tsconfigPaths` plugin) broke after the resolution change.
+`vitest.config.ts` declared `resolve.tsconfigPaths: true` but this is a **Vite 6+ option for browsers**, **not** the Vitest `tsconfigPaths` plugin. Vitest only honours the `vitest-tsconfig-paths` plugin via `plugins: [...]`. So `@senars/ui/*` wildcard aliases from `tsconfig.root.json` are **not applied** at Vitest runtime. This is why tests that _used to_ work under `pnpm test:unit` (which used `tsconfigPaths` plugin) broke after the resolution change.
 
 **Fix applied**: Use explicit `tsconfig: 'tsconfig.root.json'` + explicit aliases.
 
 ### 3. CI never sees these failures
 
-The CI gate is *partial*: `pnpm test:unit` with a long `--exclude` list. These 15 files are on that exclude list (or covered by `exclude` in `vitest.config.ts`). So the "reds" are known-and-hidden, and no consumer/package gate catches missing exports.
+The CI gate is _partial_: `pnpm test:unit` with a long `--exclude` list. These 15 files are on that exclude list (or covered by `exclude` in `vitest.config.ts`). So the "reds" are known-and-hidden, and no consumer/package gate catches missing exports.
 
 ### 4. Dead code was hidden behind one of the reds
 
 `tests/framework/prompt-perception.test.ts` — deleted in `5e4abd5a` — tested `perceivePrompt`, `heuristicFormalize`, `resolveTurn`, `turnCellFromPerceived` from `ui/src/client/framework/prompt-perception.ts`. Grep across `src/` and `packages/` shows **zero consumers** outside the test itself. So it is valid to remove the test; the plan should encode "delete dead tests" as an explicit decision, not an accident.
 
-The following are *independent* improvements that help integrate and package the system, each in its own commit.
+The following are _independent_ improvements that help integrate and package the system, each in its own commit.
 
 #### 4a. Publishable package shape
 
 Make `ui`, `packages/ui-components`, and `observe` consumable as npm packages.
 
-| Problem | Fix |
-|---------|-----|
-| `"main": "./dist/index.js"` not present on `@senars/ui` | Add `"main"` and `"files": ["dist"]` |
-| `@senars/observe` package builds "skipped (run via tsx)" | Either publish TS source (`"publishConfig": { "types": "./src/...", "import": "./src/..." }`) or build `dist/` via `tsdown` |
-| Missing peer deps (`@senars/core`, `@senars/nar`, `@senars/agent`) | Add them as `peerDependencies` on `@senars/ui` |
-| `@senars/ui` owns `webllm.ts`, `server/*`, `client/*` — three engines in one | Consider `./webllm` → own package `@senars/ui-webllm` |
+| Problem                                                                      | Fix                                                                                                                         |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `"main": "./dist/index.js"` not present on `@senars/ui`                      | Add `"main"` and `"files": ["dist"]`                                                                                        |
+| `@senars/observe` package builds "skipped (run via tsx)"                     | Either publish TS source (`"publishConfig": { "types": "./src/...", "import": "./src/..." }`) or build `dist/` via `tsdown` |
+| Missing peer deps (`@senars/core`, `@senars/nar`, `@senars/agent`)           | Add them as `peerDependencies` on `@senars/ui`                                                                              |
+| `@senars/ui` owns `webllm.ts`, `server/*`, `client/*` — three engines in one | Consider `./webllm` → own package `@senars/ui-webllm`                                                                       |
 
 #### 4b. tsconfig unification
 
@@ -179,6 +184,7 @@ Move each current test file to the right tier. `mcp/`, `mcp-dialogue-tools`, `mc
 #### 4f. Dead code
 
 Grep uncovered zero consumers for:
+
 - `ui/src/client/framework/prompt-perception.ts` — everything `perceivePrompt`, `heuristicFormalize`, `resolveTurn`, `turnCellFromPerceived`.
 
 Decision: **delete** `ui/src/client/framework/prompt-perception.ts` after the test removal commit, and run `pnpm exports:audit --strict` to confirm zero-consumer exports.
@@ -222,21 +228,21 @@ If we want to skip: mark the six `unit/server/*` files with `describe.skipIf` un
 
 ## 📊 Effort Estimate (actuals)
 
-| Phase | Files touched | LOC diff | Risk | Status |
-|-------|---------------|----------|------|--------|
-| 0 | 1 file (delete) | -237 | none | ✅ Done |
-| 1 | 1 file (`vitest.config.ts`) | +15 lines | low | ✅ Done |
-| 2 | 3 `package.json` | ~40 lines | low (export-only) | ✅ Done |
-| 3 | 2 scripts, 4 package.json, 1 src | ~500 lines | low | ✅ Done |
-| 4a/4c/4f/4g | 6 files | ~350 lines | low | ✅ Done |
-| 4b | 11 files | ~230 lines | med | ✅ Done |
-| 4d/4e | 9 files | ~1100 lines | med | ✅ Done |
+| Phase       | Files touched                    | LOC diff    | Risk              | Status  |
+| ----------- | -------------------------------- | ----------- | ----------------- | ------- |
+| 0           | 1 file (delete)                  | -237        | none              | ✅ Done |
+| 1           | 1 file (`vitest.config.ts`)      | +15 lines   | low               | ✅ Done |
+| 2           | 3 `package.json`                 | ~40 lines   | low (export-only) | ✅ Done |
+| 3           | 2 scripts, 4 package.json, 1 src | ~500 lines  | low               | ✅ Done |
+| 4a/4c/4f/4g | 6 files                          | ~350 lines  | low               | ✅ Done |
+| 4b          | 11 files                         | ~230 lines  | med               | ✅ Done |
+| 4d/4e       | 9 files                          | ~1100 lines | med               | ✅ Done |
 
 **Total**: ~2500 LOC diff across ~35 files. All reversible. No production code changes.
 
 ---
 
-## 🔒 What this plan does *not* touch
+## 🔒 What this plan does _not_ touch
 
 - Behaviour of any test logic.
 - Any `src/` implementation.
@@ -321,14 +327,14 @@ The following items are **not** part of TODO13's original scope (test resolution
 
 ### 1. Typecheck Fixes (blocks `pnpm check`)
 
-| File | Error | Fix |
-|------|-------|-----|
-| `scripts/exports-audit.ts:263` | `string \| undefined` not assignable to `string` | Add null check or fallback |
-| `scripts/fundamentals-bench.ts` (4 locations) | `'Stamp' only refers to a type, but is being used as a value` | Import `Stamp` as value, not type-only |
-| `src/client-safe.ts` | Duplicate `TruthValue`, `ConsumedBudget` identifiers | Remove duplicate exports from `src/protocol/index.ts` |
-| `src/client-safe.ts` | Module `"./protocol/index"` has no exported member `TruthValue`/`ConsumedBudget` | Export from `src/schemas` instead |
-| `src/deck/surfaces.ts` | Cannot find module `'@senars/ui-shell/framework'` | Fix path or remove dependency |
-| `src/index.ts` (5 locations) | Ambiguous re-exports (`CapabilityRisk`, `RulePattern`, `Stamp`, `AUTONOMY_MODES`, `AutonomyMode`) | Use explicit re-exports with `export { X } from` |
+| File                                          | Error                                                                                             | Fix                                                   |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| `scripts/exports-audit.ts:263`                | `string \| undefined` not assignable to `string`                                                  | Add null check or fallback                            |
+| `scripts/fundamentals-bench.ts` (4 locations) | `'Stamp' only refers to a type, but is being used as a value`                                     | Import `Stamp` as value, not type-only                |
+| `src/client-safe.ts`                          | Duplicate `TruthValue`, `ConsumedBudget` identifiers                                              | Remove duplicate exports from `src/protocol/index.ts` |
+| `src/client-safe.ts`                          | Module `"./protocol/index"` has no exported member `TruthValue`/`ConsumedBudget`                  | Export from `src/schemas` instead                     |
+| `src/deck/surfaces.ts`                        | Cannot find module `'@senars/ui-shell/framework'`                                                 | Fix path or remove dependency                         |
+| `src/index.ts` (5 locations)                  | Ambiguous re-exports (`CapabilityRisk`, `RulePattern`, `Stamp`, `AUTONOMY_MODES`, `AutonomyMode`) | Use explicit re-exports with `export { X } from`      |
 
 ### 2. Lint Fixes (blocks `pnpm check`)
 
@@ -343,12 +349,12 @@ The following items are **not** part of TODO13's original scope (test resolution
 
 ### 4. Package Publishing
 
-| Task | Status |
-|------|--------|
-| `pnpm pack:nars` script | ❌ Not implemented — creates tarballs for `ui`, `ui-components`, `observe` |
-| `@senars/observe` build via `tsdown` | ⚠️ Currently "skipped (run via tsx)" |
-| `pnpm-workspace.yaml` `onlyBuiltDependencies` | ❌ Missing — add native packages to prevent rebuilds |
-| `tsconfig.bin.json` consolidation | ⚠️ Still exists; unify with root |
+| Task                                          | Status                                                                     |
+| --------------------------------------------- | -------------------------------------------------------------------------- |
+| `pnpm pack:nars` script                       | ❌ Not implemented — creates tarballs for `ui`, `ui-components`, `observe` |
+| `@senars/observe` build via `tsdown`          | ⚠️ Currently "skipped (run via tsx)"                                       |
+| `pnpm-workspace.yaml` `onlyBuiltDependencies` | ❌ Missing — add native packages to prevent rebuilds                       |
+| `tsconfig.bin.json` consolidation             | ⚠️ Still exists; unify with root                                           |
 
 ### 5. Optional: `@senars/ui-webllm` Split
 
@@ -378,13 +384,13 @@ pnpm check       # → red (typecheck + lint errors)
 
 ## 🎯 Suggested TODO14 Plan
 
-| Phase | Description | Est. Effort |
-|-------|-------------|-------------|
-| 1 | Fix typecheck errors (15+ files) | Low |
-| 2 | Fix lint errors (`pnpm lint:fix` + manual) | Medium |
-| 3 | Implement `pack:nars` script + `tsdown` for observe | Low |
-| 4 | Wire `.github/workflows/ci.yml` with `pnpm check` | Low |
-| 5 | Add `onlyBuiltDependencies` to `pnpm-workspace.yaml` | Low |
-| 6 | Optional: `@senars/ui-webllm` package split | Medium |
+| Phase | Description                                          | Est. Effort |
+| ----- | ---------------------------------------------------- | ----------- |
+| 1     | Fix typecheck errors (15+ files)                     | Low         |
+| 2     | Fix lint errors (`pnpm lint:fix` + manual)           | Medium      |
+| 3     | Implement `pack:nars` script + `tsdown` for observe  | Low         |
+| 4     | Wire `.github/workflows/ci.yml` with `pnpm check`    | Low         |
+| 5     | Add `onlyBuiltDependencies` to `pnpm-workspace.yaml` | Low         |
+| 6     | Optional: `@senars/ui-webllm` package split          | Medium      |
 
 **Total**: ~6 focused commits, each reversible. No test logic changes.

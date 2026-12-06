@@ -6,12 +6,19 @@
  * under pressure (AIKR); processing is interruptible via AbortSignal and
  * deterministic under an injected RandomSource.
  */
-import { ambientRng, type RandomSource, type Weighted, weightedSample, weightedSampleBy } from '@senars/util/random';
+
+import type { Bag, BagItem, BagOptions } from '@senars/bag';
+import { createBag } from '@senars/bag';
 import { incrementCount, selectTopN } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { invTemperature, softmax, softmaxWeights } from '@senars/util/numeric';
-import type { Bag, BagItem, BagOptions } from '@senars/bag';
-import { createBag } from '@senars/bag';
+import {
+  ambientRng,
+  type RandomSource,
+  type Weighted,
+  weightedSample,
+  weightedSampleBy,
+} from '@senars/util/random';
 
 /**
  * One answer for the AIKR pressure gate. A process that declares a different
@@ -293,7 +300,11 @@ export class AikrShell<TIn extends BagItem, TOut, TView = TOut, TAdmit = TIn> {
       bag,
       pressureThreshold: options.pressureThreshold,
       rng: options.rng,
-      samplingStrategy: { name: options.samplingStrategy, description: options.samplingStrategy, select: options.select },
+      samplingStrategy: {
+        name: options.samplingStrategy,
+        description: options.samplingStrategy,
+        select: options.select,
+      },
       process: options.process,
     });
   }

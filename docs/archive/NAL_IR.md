@@ -1,12 +1,12 @@
 Verification result: **not yet — directionally right, but incomplete as stated.**
 
-The previous “JSON semantic graph” idea is the right move away from asking small LLMs to emit raw Narsese. But if that graph is treated as the *only* intermediate representation, it will fail the three criteria:
+The previous “JSON semantic graph” idea is the right move away from asking small LLMs to emit raw Narsese. But if that graph is treated as the _only_ intermediate representation, it will fail the three criteria:
 
-| Criterion | Verdict | Reason |
-|---|---:|---|
-| **Complete** | ❌ | A shallow semantic graph does not by itself cover full NAL: variables/scoping, images, products, sets, term-level conjunctions, temporal operators, goals/operations, truth/desire/stamps, and lossless round-tripping. |
-| **Effective** | ⚠️ | It can be effective for small models, but only if the schema is constrained, candidate-based, and model-adaptive. A too-rich graph schema will overwhelm a 0.8B–2B model. |
-| **Efficient** | ⚠️ | JSON graphs can become token-heavy and structurally redundant. Efficiency requires bounded graphs, node sharing, canonical hashing, and strict output budgets. |
+| Criterion     | Verdict | Reason                                                                                                                                                                                                                  |
+| ------------- | ------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Complete**  |      ❌ | A shallow semantic graph does not by itself cover full NAL: variables/scoping, images, products, sets, term-level conjunctions, temporal operators, goals/operations, truth/desire/stamps, and lossless round-tripping. |
+| **Effective** |      ⚠️ | It can be effective for small models, but only if the schema is constrained, candidate-based, and model-adaptive. A too-rich graph schema will overwhelm a 0.8B–2B model.                                               |
+| **Efficient** |      ⚠️ | JSON graphs can become token-heavy and structurally redundant. Efficiency requires bounded graphs, node sharing, canonical hashing, and strict output budgets.                                                          |
 
 The corrected design is:
 
@@ -20,22 +20,22 @@ A full NAL intermediate representation must cover at least these patterns:
 
 ### Missing term patterns
 
-| NAL feature | Example | Why a simple semantic graph may miss it |
-|---|---|---|
-| Atomic terms | `cat` | Easy. |
-| Variables | `?x`, `#x`, `$x` | Need binding, scope, and variable-kind distinction. |
-| Inheritance | `(cat --> animal)` | Easy. |
-| Similarity | `(cat <-> dog)` | Needs symmetric relation, not just subject/predicate. |
-| Instance / property / instance-property | `A {-- B`, `A --] B`, `A {-] B` | Need explicit copula kinds. |
-| Implication / equivalence | `(A ==> B)`, `(A <=> B)` | Need higher-order term composition. |
-| Temporal implication | predictive / retrospective / concurrent | Need tense, order, and event linkage. |
-| Conjunction / disjunction / negation | `(A & B)`, `(A | B)`, `(- A)` | These are term constructors, not merely sentence contexts. |
-| Extensional/intensional sets | `{A B}`, `[A B]` | Need set literal constructors. |
-| Products | `(*, A, B)` | Need ordered n-ary argument structure. |
-| Images | `(/, R, _, B)`, `(\, R, A, _)` | Need role position and hole/placeholders. |
-| Sequences / parallel events | `(A; B)`, parallel composition | Need temporal ordering and event structure. |
-| Operations / goals | `^op(args)!` | Need operator terms, desire values, achievement context. |
-| Truth/desire/stamp | `%f;c%`, desire values, evidence stamps | Needed for kernel admission, revision, and evidence independence. |
+| NAL feature                             | Example                                 | Why a simple semantic graph may miss it                           |
+| --------------------------------------- | --------------------------------------- | ----------------------------------------------------------------- |
+| Atomic terms                            | `cat`                                   | Easy.                                                             |
+| Variables                               | `?x`, `#x`, `$x`                        | Need binding, scope, and variable-kind distinction.               |
+| Inheritance                             | `(cat --> animal)`                      | Easy.                                                             |
+| Similarity                              | `(cat <-> dog)`                         | Needs symmetric relation, not just subject/predicate.             |
+| Instance / property / instance-property | `A {-- B`, `A --] B`, `A {-] B`         | Need explicit copula kinds.                                       |
+| Implication / equivalence               | `(A ==> B)`, `(A <=> B)`                | Need higher-order term composition.                               |
+| Temporal implication                    | predictive / retrospective / concurrent | Need tense, order, and event linkage.                             |
+| Conjunction / disjunction / negation    | `(A & B)`, `(A                          | B)`, `(- A)`                                                      | These are term constructors, not merely sentence contexts. |
+| Extensional/intensional sets            | `{A B}`, `[A B]`                        | Need set literal constructors.                                    |
+| Products                                | `(*, A, B)`                             | Need ordered n-ary argument structure.                            |
+| Images                                  | `(/, R, _, B)`, `(\, R, A, _)`          | Need role position and hole/placeholders.                         |
+| Sequences / parallel events             | `(A; B)`, parallel composition          | Need temporal ordering and event structure.                       |
+| Operations / goals                      | `^op(args)!`                            | Need operator terms, desire values, achievement context.          |
+| Truth/desire/stamp                      | `%f;c%`, desire values, evidence stamps | Needed for kernel admission, revision, and evidence independence. |
 
 So a semantic graph that only says:
 
@@ -168,12 +168,7 @@ This should be the representation given to the LLM.
 A compact version:
 
 ```typescript
-type Quantifier =
-  | 'specific'
-  | 'all'
-  | 'some'
-  | 'none'
-  | 'query';
+type Quantifier = 'specific' | 'all' | 'some' | 'none' | 'query';
 
 type Modality =
   | 'actual'
@@ -184,10 +179,7 @@ type Modality =
   | 'predicted'
   | 'reported';
 
-type Polarity =
-  | 'positive'
-  | 'negative'
-  | 'unknown';
+type Polarity = 'positive' | 'negative' | 'unknown';
 
 interface FrameEntity {
   id: string;
@@ -279,8 +271,8 @@ type TermRef = string;
 
 type VariableKind =
   | 'independent' // ?x
-  | 'dependent'   // #x
-  | 'query';      // $x
+  | 'dependent' // #x
+  | 'query'; // $x
 
 type StatementKind =
   | 'inheritance'
@@ -358,11 +350,7 @@ interface CanonicalTermGraph {
 Then the task envelope:
 
 ```typescript
-type TaskKind =
-  | 'belief'
-  | 'goal'
-  | 'question'
-  | 'quest';
+type TaskKind = 'belief' | 'goal' | 'question' | 'quest';
 
 interface CanonicalTaskJson {
   task: TaskKind;
@@ -382,13 +370,7 @@ interface CanonicalTaskJson {
 
   stamp?: {
     evidenceIds: string[];
-    sourceQuality:
-      | 'PRIMARY'
-      | 'SECONDARY'
-      | 'GENERAL'
-      | 'TERTIARY'
-      | 'LLM_PRIOR'
-      | 'PEER_AGENT';
+    sourceQuality: 'PRIMARY' | 'SECONDARY' | 'GENERAL' | 'TERTIARY' | 'LLM_PRIOR' | 'PEER_AGENT';
     createdAt?: string;
   };
 
@@ -455,9 +437,7 @@ The small model can plausibly produce:
           "id": "run",
           "name": "run",
           "kind": "event",
-          "args": [
-            { "role": "agent", "ref": "m", "order": 0 }
-          ]
+          "args": [{ "role": "agent", "ref": "m", "order": 0 }]
         }
       ],
       "contexts": [
@@ -572,9 +552,7 @@ Frame:
       "id": "offline_state",
       "name": "offline",
       "kind": "state",
-      "args": [
-        { "role": "theme", "ref": "s", "order": 0 }
-      ],
+      "args": [{ "role": "theme", "ref": "s", "order": 0 }],
       "modality": "desired"
     }
   ],
@@ -679,11 +657,7 @@ type Representation =
   | 'goal-text'
   | 'question-text';
 
-type TranslationMode =
-  | 'exact'
-  | 'lossless'
-  | 'probabilistic'
-  | 'lossy-semantic';
+type TranslationMode = 'exact' | 'lossless' | 'probabilistic' | 'lossy-semantic';
 
 interface TranslationEdge {
   from: Representation;
@@ -701,18 +675,18 @@ interface TranslationEdge {
 
 Example edges:
 
-| From | To | Mode | LM required? |
-|---|---|---|---:|
-| `nl` | `semantic-frame-json` | probabilistic | yes |
-| `semantic-frame-json` | `nal-ast` | deterministic | no |
-| `nal-ast` | `canonical-term-json` | lossless | no |
-| `canonical-term-json` | `nal-ast` | lossless | no |
-| `nal-ast` | `narsese-text` | lossless | no |
-| `narsese-text` | `nal-ast` | lossless | no |
-| `nal-ast` | `semantic-frame-json` | lossy-semantic | no |
-| `semantic-frame-json` | `nl` | probabilistic | yes |
-| `nal-ast` | `goal-text` | deterministic | no |
-| `goal-text` | `nal-ast` | deterministic/probabilistic | maybe |
+| From                  | To                    | Mode                        | LM required? |
+| --------------------- | --------------------- | --------------------------- | -----------: |
+| `nl`                  | `semantic-frame-json` | probabilistic               |          yes |
+| `semantic-frame-json` | `nal-ast`             | deterministic               |           no |
+| `nal-ast`             | `canonical-term-json` | lossless                    |           no |
+| `canonical-term-json` | `nal-ast`             | lossless                    |           no |
+| `nal-ast`             | `narsese-text`        | lossless                    |           no |
+| `narsese-text`        | `nal-ast`             | lossless                    |           no |
+| `nal-ast`             | `semantic-frame-json` | lossy-semantic              |           no |
+| `semantic-frame-json` | `nl`                  | probabilistic               |          yes |
+| `nal-ast`             | `goal-text`           | deterministic               |           no |
+| `goal-text`           | `nal-ast`             | deterministic/probabilistic |        maybe |
 
 Path selection should consider:
 
@@ -856,7 +830,7 @@ const requiredConstructors = [
   'intensionalImage',
   'sequence',
   'parallel',
-  'operation'
+  'operation',
 ];
 ```
 
@@ -894,16 +868,16 @@ Benchmark the LLM on frame extraction, not Narsese validity.
 
 Metrics:
 
-| Metric | Meaning |
-|---|---|
-| Entity F1 | Did it extract the right entities? |
-| Role F1 | Did it assign agent/patient/theme correctly? |
-| Modality accuracy | actual / possible / desired / necessary |
-| Polarity accuracy | positive / negative |
-| Context accuracy | condition / unless / cause / before / after |
-| Candidate recall | Did ambiguous inputs produce multiple candidates? |
-| Compile success rate | Did extracted frames compile into valid NAL? |
-| Downstream answer accuracy | Did NAR answer the intended question? |
+| Metric                     | Meaning                                           |
+| -------------------------- | ------------------------------------------------- |
+| Entity F1                  | Did it extract the right entities?                |
+| Role F1                    | Did it assign agent/patient/theme correctly?      |
+| Modality accuracy          | actual / possible / desired / necessary           |
+| Polarity accuracy          | positive / negative                               |
+| Context accuracy           | condition / unless / cause / before / after       |
+| Candidate recall           | Did ambiguous inputs produce multiple candidates? |
+| Compile success rate       | Did extracted frames compile into valid NAL?      |
+| Downstream answer accuracy | Did NAR answer the intended question?             |
 
 This separates model capability from compiler correctness.
 
@@ -994,7 +968,7 @@ So the answer is:
 
 > **JSON is sufficient, but only if JSON encodes a two-layer architecture: a bounded semantic frame graph for System 1 extraction, and a canonical NAL term DAG for System 2 truth.**
 
-----
+---
 
 The direction is strong, but I would treat this document as an **architectural proposal**, not yet a verified design. The two-layer split is the right central idea:
 
@@ -1312,4 +1286,3 @@ I agree with the central conclusion:
 > JSON is sufficient as a boundary format, but a single LLM-facing semantic graph is not sufficient as the complete NAL representation.
 
 The proposal is architecturally sound, especially the extraction/compiler boundary. But I would not yet claim that the proposed DAG is complete or that the compiler can deterministically cover the listed NAL features. The next step should be a narrow vertical slice built on the repository’s existing `Term` and `KernelPerceptionGate` implementations, with round-trip and admission tests proving that the new representation does not create a second, inconsistent symbolic system.
-

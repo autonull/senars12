@@ -6,10 +6,9 @@ import { spawn } from 'child_process';
 import { createHash, randomUUID } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from '../oracle';
-import { OraclePinStore } from '../pins';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for MiniSat SAT solving. */
 export interface MiniSatInput extends OracleInput {
@@ -88,7 +87,7 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
   async call(input: MiniSatInput): Promise<OracleOutput<MiniSatResult>> {
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: MiniSatResult;
 
@@ -96,7 +95,13 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -118,7 +123,14 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -165,8 +177,12 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
         let stdout = '';
         let stderr = '';
 
-        child.stdout.on('data', (data) => { stdout += data.toString(); });
-        child.stderr.on('data', (data) => { stderr += data.toString(); });
+        child.stdout.on('data', (data) => {
+          stdout += data.toString();
+        });
+        child.stderr.on('data', (data) => {
+          stderr += data.toString();
+        });
 
         child.on('error', (err) => {
           reject(new SenarsError(`MiniSat spawn error: ${err.message}`, 'OPERATION_ERROR'));
@@ -175,7 +191,14 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
         child.on('close', async (code) => {
           const durationMs = Date.now() - startTs;
           try {
-            const result = await this.parseOutput(cnfFile, outFile, stdout, stderr, code ?? -1, durationMs);
+            const result = await this.parseOutput(
+              cnfFile,
+              outFile,
+              stdout,
+              stderr,
+              code ?? -1,
+              durationMs
+            );
             resolve(result);
           } catch (e) {
             reject(e);
@@ -199,7 +222,14 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
     }
   }
 
-  private async parseOutput(cnfFile: string, outFile: string, stdout: string, stderr: string, exitCode: number, durationMs: number): Promise<MiniSatResult> {
+  private async parseOutput(
+    cnfFile: string,
+    outFile: string,
+    stdout: string,
+    stderr: string,
+    exitCode: number,
+    durationMs: number
+  ): Promise<MiniSatResult> {
     const result: MiniSatResult = {
       result: 'UNKNOWN',
       stdout,
@@ -215,7 +245,7 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
         const outContent = await fs.readFile(outFile, 'utf-8');
         const model = this.parseModel(outContent);
         result.model = model;
-        result.modelArray = Array.from(model.entries()).map(([var_, val]) => val ? var_ : -var_);
+        result.modelArray = Array.from(model.entries()).map(([var_, val]) => (val ? var_ : -var_));
       } catch {
         // Model parsing failed
       }
@@ -247,9 +277,7 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -271,7 +299,9 @@ export class MiniSatOracle implements Oracle<MiniSatInput, MiniSatResult> {
 }
 
 /** Create a MiniSat oracle. */
-export function createMiniSatOracle(config: Partial<Omit<MiniSatOracleConfig, 'operation'>> = {}): MiniSatOracle {
+export function createMiniSatOracle(
+  config: Partial<Omit<MiniSatOracleConfig, 'operation'>> = {}
+): MiniSatOracle {
   return new MiniSatOracle({
     operation: 'engine.minisat',
     provider: 'minisat',

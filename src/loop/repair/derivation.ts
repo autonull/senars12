@@ -2,11 +2,21 @@
  * Derivation Repair — repairs for derivation anomalies.
  */
 
-import type { RepairContext, RepairAction, Anomaly, RepairPolicy, AnomalyType, AnomalySeverity } from './types';
+import type {
+  Anomaly,
+  AnomalySeverity,
+  AnomalyType,
+  RepairAction,
+  RepairContext,
+  RepairPolicy,
+} from './types';
 import { REPAIR_ACTIONS } from './types';
 
 /** Generate derivation repair actions. */
-export function generateDerivationRepairs(context: RepairContext, anomaly: Anomaly): RepairAction[] {
+export function generateDerivationRepairs(
+  context: RepairContext,
+  anomaly: Anomaly
+): RepairAction[] {
   const actions: RepairAction[] = [];
 
   // Verify premises

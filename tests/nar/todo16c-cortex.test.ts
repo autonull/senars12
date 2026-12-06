@@ -1,13 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { NAR } from '@senars/agent';
-import { createNAR } from '@senars/agent';
-import type { LMService } from '@senars/lm';
+import { createNAR, type NAR } from '@senars/agent';
+import type { CognitiveContext, LMService, ReasoningBudget, SynthesisQuery } from '@senars/lm';
 import { createLMServiceCortex } from '@senars/lm';
-import type {
-  CognitiveContext,
-  SynthesisQuery,
-  ReasoningBudget,
-} from '@senars/lm';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Bench 16 — Cortex Ladder

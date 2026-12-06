@@ -11,19 +11,18 @@
  * The per-workstream suites assert the details; this asserts the pieces compose.
  */
 
+import { mkdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import { mkdir, rm } from 'node:fs/promises';
-import { join } from 'node:path';
-import { SeededRNG, sequentialIdSource, stableStringify } from '@senars/utils';
-import { createNAR, Truth, createLogStore } from '@senars/agent';
 import type { NARConfig } from '@senars/agent';
-import { NAR } from '@senars/agent';
+import { createLogStore, createNAR, NAR, Truth } from '@senars/agent';
 import { NarEventBus } from '@senars/types';
+import { SeededRNG, sequentialIdSource, stableStringify } from '@senars/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { runOneShot } from '../../../src/bin/lib/oneshot';
 import { registerMCPResources } from '../../../src/bin/lib/mcp';
+import { runOneShot } from '../../../src/bin/lib/oneshot';
 import { e2eNARConfig } from '../../e2e/fixtures';
 
 interface Captured {
@@ -53,7 +52,9 @@ const stripTimestamps = (value: unknown): unknown => {
 };
 
 const normalize = (events: readonly Captured[]): string =>
-  stableStringify(events.map(({ channel, payload }) => ({ channel, payload: stripTimestamps(payload) })));
+  stableStringify(
+    events.map(({ channel, payload }) => ({ channel, payload: stripTimestamps(payload) }))
+  );
 
 const stateDir = join(process.cwd(), '.cache', 'test-core19-acceptance');
 
@@ -140,7 +141,9 @@ describe('CORE.19 §8 — acceptance walkthrough', () => {
     bus2.on('restore:state', (event) => restored.push(event));
     const logStore2 = createLogStore({ dir: join(stateDir, 'log') });
     await logStore2.open();
-    const resumed = new NAR(e2eNARConfig({ eventBus: bus2, persistState: true, statePath: stateDir, logStore: logStore2 }));
+    const resumed = new NAR(
+      e2eNARConfig({ eventBus: bus2, persistState: true, statePath: stateDir, logStore: logStore2 })
+    );
     stopped.push(resumed);
     await resumed.start();
 
@@ -227,7 +230,9 @@ describe('CORE.19 §8 — acceptance walkthrough', () => {
 
   it('reaches the same round-trip with no browser, via the CLI one-shot and MCP', async () => {
     const lines: string[] = [];
-    const log = vi.spyOn(console, 'log').mockImplementation((...args) => lines.push(args.join(' ')));
+    const log = vi
+      .spyOn(console, 'log')
+      .mockImplementation((...args) => lines.push(args.join(' ')));
     try {
       const result = await runOneShot({
         inputs: ['(cat-->animal).', '(animal-->living).', '(cat-->living)?'],

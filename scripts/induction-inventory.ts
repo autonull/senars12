@@ -26,8 +26,8 @@ import {
   CYCLE_PATH_PREFIXES,
   IN_CYCLE_EDGE_ATTRIBUTIONS,
   IN_CYCLE_INVENTORY,
+  PROVIDER_SEAMS,
 } from '@senars/lm';
-import { PROVIDER_SEAMS } from '@senars/lm';
 import { witnessFiles } from '@senars/util/witness';
 import { importEdges } from './lib/codegen/imports.ts';
 import {
@@ -36,8 +36,8 @@ import {
   isTypeOnlyImport,
   lineOf,
 } from './lib/codegen/induction-inventory.ts';
-import { ROOT } from './lib/core/root.ts';
 import { sourceFiles } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';
 
 const NAR_SRC = join(ROOT, 'src');

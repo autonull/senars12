@@ -1,5 +1,4 @@
-import { v4 as uuidv4 } from 'uuid';
-import { describe, expect, it } from 'vitest';
+import { verifyRecord } from '@senars/agent';
 import { CapabilitySpace } from '@senars/capability/space';
 import { Focus } from '@senars/focus/Focus';
 import { FocusBag } from '@senars/focus/FocusBag';
@@ -12,12 +11,13 @@ import {
   TermBuilder,
   Truth,
 } from '@senars/index';
-import { createTimestamp } from '@senars/types';
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { KernelRewardGate } from '@senars/kernel/KernelRewardGate';
 import { toFormalizationBatch } from '@senars/nl/understanding';
-import { verifyRecord } from '@senars/agent';
+import { createTimestamp } from '@senars/types';
+import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 
 describe('TODO7 validation benchmarks', () => {
   it('1. evidence laundering: looped reinforcement cannot inflate confidence', () => {

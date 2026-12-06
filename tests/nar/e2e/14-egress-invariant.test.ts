@@ -12,12 +12,12 @@
  * `abstained`, `null` — is stated rather than stubbed.
  */
 
-import { describe, expect, it } from 'vitest';
-import { createNAR } from '@senars/nar-presets';
-import { termKey, Truth } from '@senars/terms';
-import { NO_DECISION_PORT } from '@senars/ports/decision';
-import type { DecisionResult } from '@senars/ports/decision';
 import { systemOneDefaults, systemOneSchema } from '@senars/config';
+import { createNAR } from '@senars/nar-presets';
+import type { DecisionResult } from '@senars/ports/decision';
+import { NO_DECISION_PORT } from '@senars/ports/decision';
+import { Truth, termKey } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 
 /**
  * The port serves both cycle call sites, so a test about egress must select its

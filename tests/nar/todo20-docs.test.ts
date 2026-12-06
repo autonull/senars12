@@ -1,5 +1,5 @@
 /** Bench 70 — Documentation & Knowledge Transfer (TODO20 Phase 9: K2 diagrams, K3 guides, K4 runbook). ADRs removed. */
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 

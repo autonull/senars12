@@ -1,6 +1,5 @@
-import { SOURCE_QUALITY_CONFIDENCE, validateCognitiveEvent } from '@senars/agent';
 import type { ReasoningBudget } from '@senars/agent';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SOURCE_QUALITY_CONFIDENCE, validateCognitiveEvent } from '@senars/agent';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import {
   createDispatcher,
@@ -16,6 +15,7 @@ import {
   SandboxedHeadRuntime,
   verifyModelDigest,
 } from '@senars/lm/system-one/wasi-runtime';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockBudget: ReasoningBudget = {
   maxCycles: 100,

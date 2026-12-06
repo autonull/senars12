@@ -1,13 +1,11 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { EpisodicMemory } from '@senars/agent';
 import { retrospect } from '@senars/dialogue';
 import { Memory } from '@senars/memory';
-import { createQueryAPI } from '@senars/query';
-import { EpisodicMemory } from '@senars/agent';
-import { episodeQualitySurface, MemoryQuery } from '@senars/query';
-import { TermBuilder } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { createQueryAPI, episodeQualitySurface, MemoryQuery } from '@senars/query';
+import { TermBuilder, Truth } from '@senars/terms';
 import { type Episode, fixedClock } from '@senars/utils';
 import { afterAll, describe, expect, it } from 'vitest';
 

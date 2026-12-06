@@ -1,3 +1,10 @@
+export {
+  AIKRProcessor,
+  type AikrBagOptions,
+  type AikrShellOptions,
+  createAikrBag,
+  type ProcessOptions,
+} from './aikr-processor';
 export type { DomainLearningEvent, LearnerDomain } from './domain-learners';
 export {
   ConfigOptimizer,
@@ -11,4 +18,3 @@ export {
 } from './domain-learners';
 export type { InductionResult, SchemaInductionConfig, SchemaPattern } from './schema-induction';
 export { createSchemaInductor, SchemaInductor } from './schema-induction';
-export { AIKRProcessor, createAikrBag, type AikrBagOptions, type AikrShellOptions, type ProcessOptions } from './aikr-processor';

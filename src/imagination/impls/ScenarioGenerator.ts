@@ -1,6 +1,6 @@
 import { mulberry32, nextInt } from '@senars/util/random';
-import { Truth } from '../../terms/impls/Truth';
 import { type Term, termParser } from '../../terms';
+import { Truth } from '../../terms/impls/Truth';
 import type { Task } from '../../types/core';
 import { createTask, createTaskWeight, NEUTRAL_BUDGET } from '../../types/core';
 import type { GeneratorConfig, HiddenRule, Scenario, ScenarioProfile } from '../types';

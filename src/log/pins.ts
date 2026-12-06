@@ -5,10 +5,10 @@
  * engine queries, external APIs) so that replay is byte-identical.
  */
 
+import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import { createHash } from 'crypto';
-import type { UUID, TimestampMs } from '../generated/schemas';
+import type { TimestampMs, UUID } from '../generated/schemas';
 import { createLogger } from '../util/logger';
 
 const logger = createLogger({ scope: 'log:pins' });
@@ -86,12 +86,15 @@ export class PinStore {
   private async loadIndex(): Promise<void> {
     try {
       const files = await fs.readdir(this.config.dir);
-      const pinFiles = files.filter(f => f.startsWith('pins-') && f.endsWith('.jsonl')).sort();
+      const pinFiles = files.filter((f) => f.startsWith('pins-') && f.endsWith('.jsonl')).sort();
 
       for (const file of pinFiles) {
         const path = join(this.config.dir, file);
         const content = await fs.readFile(path, 'utf-8');
-        const lines = content.trim().split('\n').filter(l => l);
+        const lines = content
+          .trim()
+          .split('\n')
+          .filter((l) => l);
 
         let offset = 0;
         for (const line of lines) {
@@ -134,11 +137,7 @@ export class PinStore {
   }
 
   /** Get or create a pin for an operation. */
-  async getOrPin<T>(
-    operation: string,
-    args: unknown[],
-    compute: () => Promise<T>
-  ): Promise<T> {
+  async getOrPin<T>(operation: string, args: unknown[], compute: () => Promise<T>): Promise<T> {
     const inputHash = this.hashInput(operation, args);
     const key = `${operation}:${inputHash}`;
 
@@ -275,11 +274,11 @@ export function createPinStore(config?: Partial<PinStoreConfig>): PinStore {
  * Usage: @pin('operation-name') async method(...args) { ... }
  */
 export function pin(operation: string) {
-  return function (
+  return (
     target: Object,
     propertyKey: string | symbol,
     descriptor: TypedPropertyDescriptor<(...args: unknown[]) => Promise<unknown>>
-  ) {
+  ) => {
     const originalMethod = descriptor.value!;
     const store = createPinStore();
     let initialized = false;

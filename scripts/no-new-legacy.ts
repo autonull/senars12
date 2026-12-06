@@ -10,7 +10,7 @@
  * in the same commit that intentionally adds a file (e.g. a shim that will be
  * deleted in the same milestone).
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { globSync } from 'glob';
 import { ROOT } from './lib/core/root.ts';
@@ -21,7 +21,9 @@ const BASELINE_PATH = join(ROOT, '.github', 'legacy-file-baseline.json');
 function collectFiles(pkg: string): string[] {
   const srcDir = join(ROOT, pkg, 'src');
   if (!existsSync(srcDir)) return [];
-  return globSync('**/*.ts', { cwd: srcDir, absolute: false }).map((f: string) => `${pkg}/src/${f}`);
+  return globSync('**/*.ts', { cwd: srcDir, absolute: false }).map(
+    (f: string) => `${pkg}/src/${f}`
+  );
 }
 
 function loadBaseline(): Record<string, string[]> {

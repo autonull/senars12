@@ -5,8 +5,8 @@
  * standard RL evaluation metrics.
  */
 
-import type { BaselineArmConfig } from '../baselines';
 import { clamp01 } from '@senars/util/numeric';
+import type { BaselineArmConfig } from '../baselines';
 
 /** Configuration for metric computation. */
 export interface MetricsConfig {
@@ -101,9 +101,10 @@ function proportionCI(wins: number, total: number, confidence = 0.95): [number, 
   if (total === 0) return [0, 0];
   const p = wins / total;
   const z = confidence >= 0.95 ? 1.96 : 1.645;
-  const denominator = 1 + z * z / total;
-  const centre = (p + z * z / (2 * total)) / denominator;
-  const halfWidth = (z * Math.sqrt(p * (1 - p) / total + z * z / (4 * total * total))) / denominator;
+  const denominator = 1 + (z * z) / total;
+  const centre = (p + (z * z) / (2 * total)) / denominator;
+  const halfWidth =
+    (z * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total))) / denominator;
   return [centre - halfWidth, centre + halfWidth];
 }
 
@@ -140,13 +141,13 @@ export function calibrationError(predictions: number[], outcomes: number[], bins
     const lower = b * binSize;
     const upper = (b + 1) * binSize;
     const binIndices = predictions
-      .map((p, i) => (p >= lower && p < upper) ? i : -1)
-      .filter(i => i >= 0);
+      .map((p, i) => (p >= lower && p < upper ? i : -1))
+      .filter((i) => i >= 0);
 
     if (binIndices.length === 0) continue;
 
-    const avgPrediction = mean(binIndices.map(i => predictions[i] ?? 0));
-    const avgOutcome = mean(binIndices.map(i => outcomes[i] ?? 0));
+    const avgPrediction = mean(binIndices.map((i) => predictions[i] ?? 0));
+    const avgOutcome = mean(binIndices.map((i) => outcomes[i] ?? 0));
     totalError += Math.abs(avgPrediction - avgOutcome) * binIndices.length;
     totalCount += binIndices.length;
   }
@@ -157,7 +158,7 @@ export function calibrationError(predictions: number[], outcomes: number[], bins
 /** Compute win rate. */
 export function winRate(rewards: number[]): number {
   if (rewards.length === 0) return 0;
-  const wins = rewards.filter(r => r > 0).length;
+  const wins = rewards.filter((r) => r > 0).length;
   return wins / rewards.length;
 }
 
@@ -167,22 +168,26 @@ export function computeArmMetrics(
   optimalReward: number,
   config: MetricsConfig = {}
 ): ArmMetrics {
-  const rewards = results.map(r => r.reward);
-  const wins = results.filter(r => r.win).length;
+  const rewards = results.map((r) => r.reward);
+  const wins = results.filter((r) => r.win).length;
   const totalEpisodes = results.length;
   const avgReward = mean(rewards);
   const wr = wins / totalEpisodes;
   const std = stdDev(rewards);
   const [rewardCILower, rewardCIUpper] = meanCI(rewards, config.confidenceLevel);
-  const [winRateCILower, winRateCIUpper] = proportionCI(wins, totalEpisodes, config.confidenceLevel);
+  const [winRateCILower, winRateCIUpper] = proportionCI(
+    wins,
+    totalEpisodes,
+    config.confidenceLevel
+  );
   const bs = brierScore(
-    rewards.map(r => clamp01(r)), // Normalize rewards to [0,1] for Brier
-    rewards.map(r => r > 0 ? 1 : 0)
+    rewards.map((r) => clamp01(r)), // Normalize rewards to [0,1] for Brier
+    rewards.map((r) => (r > 0 ? 1 : 0))
   );
   const reg = cumulativeRegret(rewards, optimalReward);
   const cal = calibrationError(
-    rewards.map(r => clamp01(r)),
-    rewards.map(r => r > 0 ? 1 : 0)
+    rewards.map((r) => clamp01(r)),
+    rewards.map((r) => (r > 0 ? 1 : 0))
   );
 
   const fallbackConfig: BaselineArmConfig = {
@@ -217,8 +222,8 @@ export function compareArms(
   const metricsA = computeArmMetrics(resultsA, optimalReward, config);
   const metricsB = computeArmMetrics(resultsB, optimalReward, config);
 
-  const rewardsA = resultsA.map(r => r.reward);
-  const rewardsB = resultsB.map(r => r.reward);
+  const rewardsA = resultsA.map((r) => r.reward);
+  const rewardsB = resultsB.map((r) => r.reward);
 
   // Two-sample t-test (simplified)
   const meanA = mean(rewardsA);
@@ -271,7 +276,7 @@ function studentTCdf(t: number, df: number): number {
       const a5 = 1.061405429;
       const p = 0.3275911;
       const t = 1 / (1 + p * x);
-      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
       return sign * y;
     };
     return 0.5 * (1 + erf(t / Math.sqrt(2)));
@@ -281,5 +286,5 @@ function studentTCdf(t: number, df: number): number {
   const a = df / 2;
   const b = 0.5;
   // Use symmetry and incomplete beta approximation
-  return 1 - 0.5 * Math.pow(x, a) * (1 + a * (1 - x) / (b + 1));
+  return 1 - 0.5 * x ** a * (1 + (a * (1 - x)) / (b + 1));
 }

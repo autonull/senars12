@@ -1,9 +1,7 @@
-import { CLIConnection } from '@senars/transport';
-import { WSConnection } from '@senars/transport';
-import { createTestNAR } from '@senars/agent';
-import { createAgent } from '@senars/agent';
-import type { ConnectionConfig, ConnectionDeps } from '@senars/utils';
 import type { CognitiveEvent } from '@senars/agent';
+import { createAgent, createTestNAR } from '@senars/agent';
+import { CLIConnection, WSConnection } from '@senars/transport';
+import type { ConnectionConfig, ConnectionDeps } from '@senars/utils';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const noopLogger = {

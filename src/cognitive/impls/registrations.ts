@@ -9,12 +9,12 @@
 
 import { z } from 'zod';
 import { createStrategy } from '../../reason/strategies/base';
-import { CompositeAttention } from '../../strategies/attention/CompositeAttention';
 import {
   GoalRelevanceAttention,
   SimpleAttention,
   SpreadingActivation,
 } from '../../strategies/attention';
+import { CompositeAttention } from '../../strategies/attention/CompositeAttention';
 import type { AttentionModel } from '../../strategies/types';
 
 /**

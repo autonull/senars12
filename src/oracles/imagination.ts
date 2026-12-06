@@ -4,17 +4,21 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import { createScenarioGenTools, type ScenarioGenDeps, type ScenarioResult, type ScenarioSpec } from '../tools/adapters/scenario-gen';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import { SenarsError } from '../errors/senars-error';
 import type { ILMService } from '../lm/interfaces';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';
-import { SenarsError } from '../errors/senars-error';
+import {
+  createScenarioGenTools,
+  type ScenarioGenDeps,
+  type ScenarioResult,
+  type ScenarioSpec,
+} from '../tools/adapters/scenario-gen';
 import { createLogger } from '../util/logger';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 const logger = createLogger({ scope: 'oracles:imagination' });
-
 
 /** Input for generating scenarios. */
 export interface ImaginationGenerateInput extends OracleInput {
@@ -44,10 +48,24 @@ export interface ImaginationOracleConfig extends OracleConfig {
 }
 
 /** Imagination Oracle implementation. */
-export class ImaginationOracle implements Oracle<
-  ImaginationGenerateInput | ImaginationRunInput | ImaginationProfilesInput,
-  { success: boolean; seed: string; profile: string; scenarios_generated: number; scenarios_executed: number; specs: ScenarioSpec[]; results: ScenarioResult[]; summary: { passed: number; failed: number; avg_reward: number } } | ScenarioResult | string[]
-> {
+export class ImaginationOracle
+  implements
+    Oracle<
+      ImaginationGenerateInput | ImaginationRunInput | ImaginationProfilesInput,
+      | {
+          success: boolean;
+          seed: string;
+          profile: string;
+          scenarios_generated: number;
+          scenarios_executed: number;
+          specs: ScenarioSpec[];
+          results: ScenarioResult[];
+          summary: { passed: number; failed: number; avg_reward: number };
+        }
+      | ScenarioResult
+      | string[]
+    >
+{
   public readonly operation: ImaginationOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -103,7 +121,22 @@ export class ImaginationOracle implements Oracle<
   async call(
     input: ImaginationGenerateInput | ImaginationRunInput | ImaginationProfilesInput,
     budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<{ success: boolean; seed: string; profile: string; scenarios_generated: number; scenarios_executed: number; specs: ScenarioSpec[]; results: ScenarioResult[]; summary: { passed: number; failed: number; avg_reward: number } } | ScenarioResult | string[]>> {
+  ): Promise<
+    OracleOutput<
+      | {
+          success: boolean;
+          seed: string;
+          profile: string;
+          scenarios_generated: number;
+          scenarios_executed: number;
+          specs: ScenarioSpec[];
+          results: ScenarioResult[];
+          summary: { passed: number; failed: number; avg_reward: number };
+        }
+      | ScenarioResult
+      | string[]
+    >
+  > {
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
       const { consume } = await import('../budget/budget');
@@ -116,28 +149,61 @@ export class ImaginationOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
-    let value: { success: boolean; seed: string; profile: string; scenarios_generated: number; scenarios_executed: number; specs: ScenarioSpec[]; results: ScenarioResult[]; summary: { passed: number; failed: number; avg_reward: number } } | ScenarioResult | string[];
+    let value:
+      | {
+          success: boolean;
+          seed: string;
+          profile: string;
+          scenarios_generated: number;
+          scenarios_executed: number;
+          specs: ScenarioSpec[];
+          results: ScenarioResult[];
+          summary: { passed: number; failed: number; avg_reward: number };
+        }
+      | ScenarioResult
+      | string[];
 
     this.stats.totalCalls++;
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -146,7 +212,14 @@ export class ImaginationOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -159,20 +232,50 @@ export class ImaginationOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
   private async execute(
     input: ImaginationGenerateInput | ImaginationRunInput | ImaginationProfilesInput
-  ): Promise<{ success: boolean; seed: string; profile: string; scenarios_generated: number; scenarios_executed: number; specs: ScenarioSpec[]; results: ScenarioResult[]; summary: { passed: number; failed: number; avg_reward: number } } | ScenarioResult | string[]> {
+  ): Promise<
+    | {
+        success: boolean;
+        seed: string;
+        profile: string;
+        scenarios_generated: number;
+        scenarios_executed: number;
+        specs: ScenarioSpec[];
+        results: ScenarioResult[];
+        summary: { passed: number; failed: number; avg_reward: number };
+      }
+    | ScenarioResult
+    | string[]
+  > {
     switch (this.operation) {
       case 'imagination.generate': {
         const args = input.args as [string, string?, number?];
         const [seed, profile = 'auto', count = 1] = args;
-        if (!this.scenarioTools) throw new SenarsError('Scenario tools not initialized (missing dependencies)', 'VALIDATION_ERROR');
+        if (!this.scenarioTools)
+          throw new SenarsError(
+            'Scenario tools not initialized (missing dependencies)',
+            'VALIDATION_ERROR'
+          );
         // The tool's execute method returns a Promise
-        const result = await (this.scenarioTools.generate_scenarios.execute as any)({ seed, profile, count, injectEpisodes: true });
+        const result = await (this.scenarioTools.generate_scenarios.execute as any)({
+          seed,
+          profile,
+          count,
+          injectEpisodes: true,
+        });
         return result as any;
       }
 
@@ -180,7 +283,9 @@ export class ImaginationOracle implements Oracle<
         const args = input.args as [ScenarioSpec];
         const [spec] = args;
         if (!this.nar) throw new SenarsError('NAR instance not configured', 'CONFIGURATION_ERROR');
-        const { runScenario, calculateScenarioReward, validators } = await import('../tools/adapters/scenario-execute');
+        const { runScenario, calculateScenarioReward, validators } = await import(
+          '../tools/adapters/scenario-execute'
+        );
         const result = await runScenario(this.nar, spec);
         const reward = calculateScenarioReward(result, spec);
         result.criteria_results = validators.reduce(
@@ -235,12 +340,15 @@ export class ImaginationOracle implements Oracle<
       }
 
       default:
-        throw new SenarsError(`Unknown imagination operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown imagination operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -259,7 +367,12 @@ export function createImaginationGenerateOracle(
   episodicMemory: EpisodicMemory | undefined,
   lmService: ILMService | undefined,
   rlfpLearner: ImaginationOracleConfig['rlfpLearner'],
-  config: Partial<Omit<ImaginationOracleConfig, 'operation' | 'nar' | 'episodicMemory' | 'lmService' | 'rlfpLearner'>> = {}
+  config: Partial<
+    Omit<
+      ImaginationOracleConfig,
+      'operation' | 'nar' | 'episodicMemory' | 'lmService' | 'rlfpLearner'
+    >
+  > = {}
 ): ImaginationOracle {
   return new ImaginationOracle({
     operation: 'imagination.generate',
@@ -277,7 +390,9 @@ export function createImaginationRunOracle(
   nar: any,
   episodicMemory: EpisodicMemory | undefined,
   rlfpLearner: ImaginationOracleConfig['rlfpLearner'],
-  config: Partial<Omit<ImaginationOracleConfig, 'operation' | 'nar' | 'episodicMemory' | 'rlfpLearner'>> = {}
+  config: Partial<
+    Omit<ImaginationOracleConfig, 'operation' | 'nar' | 'episodicMemory' | 'rlfpLearner'>
+  > = {}
 ): ImaginationOracle {
   return new ImaginationOracle({
     operation: 'imagination.run',

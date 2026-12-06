@@ -1,14 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import type {
   EmbeddingPointer,
   JudgmentProposition,
   ReasoningBudget,
 } from '@senars/lm/system-one/types';
-import {
-  consensusFanout,
-  fanoutWithinBudget,
-  verifyCascade,
-} from '@senars/lm/system-one/verify';
+import { consensusFanout, fanoutWithinBudget, verifyCascade } from '@senars/lm/system-one/verify';
+import { describe, expect, it } from 'vitest';
 
 /**
  * P2 (TODO19): SDE-style verify cascade + consensus fan-out budget knob.

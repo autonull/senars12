@@ -2,8 +2,8 @@
  * NAL Truth Tests — test the truth algebra operations.
  */
 
-import { describe, it, expect } from 'vitest';
 import { Truth } from '@senars/kernel';
+import { describe, expect, it } from 'vitest';
 
 describe('Truth Algebra', () => {
   describe('Constants', () => {

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { CodeComponent, codeSpec, codePropsSchema, codeStateSchema } from './code.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { CodeComponent, codePropsSchema, codeSpec, codeStateSchema } from './code.js';
 
 describe('code component', () => {
   describe('schemas', () => {

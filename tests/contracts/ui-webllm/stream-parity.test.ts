@@ -8,13 +8,13 @@
  * Runs in <1s, no WebGPU required.
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import type {
   LanguageModelV4CallOptions,
+  LanguageModelV4FinishReason,
   LanguageModelV4StreamPart,
   LanguageModelV4TextPart,
-  LanguageModelV4FinishReason,
 } from '@ai-sdk/provider';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Empty async iterable for resetting mock
 const emptyAsyncIterable: AsyncIterable<any> = {

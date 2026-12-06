@@ -1,7 +1,6 @@
-import { createLogger } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import { BaseComponent } from '@senars/agent';
-import { EventBus } from '@senars/utils';
+import { createLogger, EventBus } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 class TestComponent extends BaseComponent {
   public initializeCount = 0;

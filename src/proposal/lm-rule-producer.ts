@@ -30,13 +30,11 @@
  */
 
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
-import type {
-  ContentProposal,
-  RuleProposal,
-} from '@senars/schemas/proposal';
-import type { RuleDeclaration } from '@senars/schemas/rule-table';
+import type { ContentProposal, RuleProposal } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
+import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { SerialQueue } from '@senars/util/async';
+import { SenarsError } from '../errors/senars-error';
 import { createDerivedTask } from '../reason/inference-utils';
 import type {
   ModelRuleWork,
@@ -47,8 +45,6 @@ import type {
 import type { LMBackend, StreamReasoner, StreamReasonerStats } from '../stream/reasoner';
 import type { Task } from '../types';
 import { ProposalLifecycle } from './lifecycle';
-import { SenarsError } from '../errors/senars-error';
-
 
 /** Applies one staged unit of work. Structurally `RuleProcessor`. */
 export interface ModelRuleWorkApplicator {

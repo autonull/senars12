@@ -1,5 +1,5 @@
-import { registry } from '../src/core/registry.js';
 import { createAISystem } from '../src/core/ai.js';
+import { registry } from '../src/core/registry.js';
 
 const componentName = process.argv[2];
 const detail = (process.argv[3] as 'brief' | 'full') ?? 'brief';
@@ -13,7 +13,12 @@ const component = registry.getComponent(componentName);
 
 if (!component) {
   console.error(`Component not found: ${componentName}`);
-  console.error(`Available: ${registry.getAllComponents().map((c) => c.name).join(', ')}`);
+  console.error(
+    `Available: ${registry
+      .getAllComponents()
+      .map((c) => c.name)
+      .join(', ')}`
+  );
   process.exit(1);
 }
 

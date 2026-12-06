@@ -1,10 +1,10 @@
 import { cachePath } from '@senars/config/paths';
-import { clamp, clampSigned, flooredRatio, roundTo } from '@senars/util/numeric';
-import { createLogger } from '@senars/util/logger';
-import { ensureArray } from '@senars/util/guards';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
+import { ensureArray } from '@senars/util/guards';
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
+import { createLogger } from '@senars/util/logger';
+import { clamp, clampSigned, flooredRatio, roundTo } from '@senars/util/numeric';
 import { z } from 'zod';
 import { buildDefaults, type CognitiveParameters } from '../config/cognitive-parameters';
 import type { ParameterLedger } from '../config/parameter-ledger';
@@ -91,8 +91,7 @@ export interface TaskRewardMetrics {
  */
 const extrinsicReward = (m: TaskRewardMetrics): number => {
   const speedScore = flooredRatio(m.baselineDuration ?? m.avgTestDuration, m.avgTestDuration, 0.1);
-  const reward =
-    0.5 * m.passRate + 0.3 * (clamp(speedScore, 0, 2) / 2) + 0.2 * m.coverageDelta;
+  const reward = 0.5 * m.passRate + 0.3 * (clamp(speedScore, 0, 2) / 2) + 0.2 * m.coverageDelta;
   return Math.max(0, reward - (0.5 * m.memoryOverage + 0.1 * m.cpuThrottleTime));
 };
 

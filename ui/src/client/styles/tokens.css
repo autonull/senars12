@@ -68,7 +68,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1.0;
+  --colors-confidence-opacity-max: 1;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;
@@ -235,7 +235,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1.0;
+  --colors-confidence-opacity-max: 1;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;
@@ -402,7 +402,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1.0;
+  --colors-confidence-opacity-max: 1;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;

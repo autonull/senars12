@@ -1,12 +1,12 @@
 process.env.LM_PROVIDER = 'mock';
 
-import { afterEach, describe, expect, it } from 'vitest';
-import { createAgent } from '@senars/agent/index';
 import type { ExtendedAgent } from '@senars/agent/index';
+import { createAgent } from '@senars/agent/index';
 import { LMService, LMUnavailableError } from '@senars/lm/lm-service';
-import { consolidateEpisodes } from '@senars/memory/retrieval-verified';
 import type { ConsolidatorDeps } from '@senars/memory/retrieval-verified';
+import { consolidateEpisodes } from '@senars/memory/retrieval-verified';
 import type { Episode } from '@senars/utils';
+import { afterEach, describe, expect, it } from 'vitest';
 
 /**
  * Bench 37 — Async Honesty (TODO17b Phase A)
@@ -51,9 +51,7 @@ describe('Bench 37 — Async Honesty', () => {
   });
 
   it('D5 — stream records spend for the served provider', async () => {
-    const service = new LMService(
-      (await import('@senars/lm/index')).createSeNARSRegistry()
-    );
+    const service = new LMService((await import('@senars/lm/index')).createSeNARSRegistry());
     if (!service.hasModel()) return; // no provider in this environment — skip
     let chunks = 0;
     for await (const _chunk of service.stream('Say anything.')) chunks++;
@@ -62,9 +60,7 @@ describe('Bench 37 — Async Honesty', () => {
   });
 
   it('D5 — repeated stream of the same prompt is cache-served', async () => {
-    const service = new LMService(
-      (await import('@senars/lm/index')).createSeNARSRegistry()
-    );
+    const service = new LMService((await import('@senars/lm/index')).createSeNARSRegistry());
     if (!service.hasModel()) return;
     let first = '';
     for await (const c of service.stream('cache probe xyz')) first += c;

@@ -1,19 +1,19 @@
-import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { ParameterScopeError } from '@senars/config/parameter-table';
+import { GameFocus } from '@senars/focus/GameFocus';
+import type { Game, GameOutcome, Perception } from '@senars/game/Game';
 import {
   createReasoningGame,
   generateEvalTasks,
-  ReasoningGame,
+  REASONING_SPECS,
+  type ReasoningGame,
   type ReasoningGameOptions,
 } from '@senars/game/impls/ReasoningGame';
 import { ReasoningMetaGame } from '@senars/game/impls/ReasoningMetaGame';
-import { REASONING_SPECS } from '@senars/game/impls/ReasoningGame';
 import { DEFAULT_ACTIONS, DEFAULT_REWARDS } from '@senars/game/index';
-import { ParameterScopeError } from '@senars/config/parameter-table';
-import { GameFocus } from '@senars/focus/GameFocus';
 import { createArcadeRegistry, registerReasoningGames } from '@senars/game/registry';
-import type { Game, GameOutcome, Perception } from '@senars/game/Game';
+import { createGateRegistry } from '@senars/kernel/GateRegistry';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 44 — ReasoningGame Falsification (TODO19 Phase B, R4)

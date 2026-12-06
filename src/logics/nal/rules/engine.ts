@@ -1,7 +1,6 @@
-import type { StepExecutor } from '../../../kernel/step';
-import type { Premise, StepResult, RuleCategory, RuleId } from '../../../kernel/step';
-import { Stamp } from '../../../kernel/stamp';
-import { Term } from '../../../kernel/terms/intern';
+import type { Stamp } from '../../../kernel/stamp';
+import type { Premise, RuleCategory, RuleId, StepExecutor, StepResult } from '../../../kernel/step';
+import type { Term } from '../../../kernel/terms/intern';
 import { NAL_RULES } from './table';
 
 /** Rule application engine. */
@@ -32,13 +31,20 @@ export class NALRuleEngine {
   }
 
   /** Apply all applicable rules to premises. */
-  applyRules(premises: Premise[], options?: { categories?: RuleCategory[]; limit?: number }): StepResult[] {
+  applyRules(
+    premises: Premise[],
+    options?: { categories?: RuleCategory[]; limit?: number }
+  ): StepResult[] {
     return this.executor.applyAllRules(premises, options);
   }
 
   /** Generate steps from a bag. */
   generateSteps(
-    bagEntries: Array<{ term: Term; truth: import('../../../kernel/truth').TruthValue; stamp: Stamp }>,
+    bagEntries: Array<{
+      term: Term;
+      truth: import('../../../kernel/truth').TruthValue;
+      stamp: Stamp;
+    }>,
     options?: { maxPairs?: number; categories?: RuleCategory[] }
   ): StepResult[] {
     return this.executor.generateSteps(bagEntries, options);

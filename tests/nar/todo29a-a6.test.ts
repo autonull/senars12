@@ -1,16 +1,15 @@
-import { describe, expect, it } from 'vitest';
-
+import { createTimestamp } from '@senars/agent';
+import type { InferenceTable, RegisteredRule } from '@senars/rules';
 import {
   BUILTIN_DECLARATIONS,
+  createRulePattern,
   loadBuiltinTable,
   RuleIndex,
   RuleProcessor,
 } from '@senars/rules';
-import { createRulePattern } from '@senars/rules';
-import type { InferenceTable, RegisteredRule } from '@senars/rules';
+import { OPERATORS, Stamp, type Term, TermBuilder, Truth } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 import { bucketCensus, kindViolations } from '../../scripts/lib/core/dispatch-table.js';
-import { OPERATORS, Stamp, TermBuilder, Truth, type Term } from '@senars/terms';
-import { createTimestamp } from '@senars/agent';
 
 const rule = (id: string, priority: number, ops: [Term['kind'], Term['kind']]): RegisteredRule => ({
   id,

@@ -4,11 +4,11 @@
  * Implements multiple selection strategies: utility-based, VoI-based, epsilon-greedy, etc.
  */
 
+import type { FacultyOutput } from '../faculties/specs';
+import type { Clock, RNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
 import type { Task, TimestampMs } from '../kernel/types';
-import type { FacultyOutput } from '../faculties/specs';
-import type { RNG, Clock } from '../kernel/env';
 
 /** Selection strategies. */
 export const SELECTION_STRATEGIES = [
@@ -179,15 +179,22 @@ export class ActionSelector {
   private readonly rng: RNG;
   private readonly clock: Clock;
 
-  constructor(
-    config: Partial<SelectorConfig> = {},
-    options: { rng?: RNG; clock?: Clock } = {}
-  ) {
+  constructor(config: Partial<SelectorConfig> = {}, options: { rng?: RNG; clock?: Clock } = {}) {
     this.config = { ...defaultSelectorConfig, ...config };
     this.currentEpsilon = config.epsilon ?? 0.1;
     this.currentTemperature = config.temperature ?? 1.0;
-    this.rng = options.rng ?? { next: () => Math.random(), nextInt: (max: number) => Math.floor(Math.random() * max), nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)), setSeed: () => {}, getSeed: () => 0 };
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
+    this.rng = options.rng ?? {
+      next: () => Math.random(),
+      nextInt: (max: number) => Math.floor(Math.random() * max),
+      nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+      setSeed: () => {},
+      getSeed: () => 0,
+    };
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
   }
 
   /** Select an action. */
@@ -195,7 +202,7 @@ export class ActionSelector {
     const startTs = this.clock.now();
 
     // Filter candidates by budget
-    const affordable = context.candidates.filter(c => c.cost <= context.budget);
+    const affordable = context.candidates.filter((c) => c.cost <= context.budget);
     const candidates = affordable.length > 0 ? affordable : context.candidates;
 
     if (candidates.length === 0) {
@@ -220,8 +227,12 @@ export class ActionSelector {
         candidatesConsidered: candidates.length,
         durationMs: this.clock.now() - startTs,
         explored: strategy !== 'utility' && strategy !== 'priority',
-        explorationParam: strategy === 'epsilon_greedy' ? this.currentEpsilon :
-                         strategy === 'softmax' ? this.currentTemperature : 0,
+        explorationParam:
+          strategy === 'epsilon_greedy'
+            ? this.currentEpsilon
+            : strategy === 'softmax'
+              ? this.currentTemperature
+              : 0,
       },
     };
   }
@@ -287,9 +298,12 @@ export class ActionSelector {
 
   /** Apply softmax transformation. */
   private applySoftmax(scored: ScoredCandidate[]): ScoredCandidate[] {
-    const utilities = scored.map(s => s.score);
+    const utilities = scored.map((s) => s.score);
     const maxU = Math.max(...utilities);
-    const expSum = utilities.reduce((sum, u) => sum + Math.exp((u - maxU) / this.currentTemperature), 0);
+    const expSum = utilities.reduce(
+      (sum, u) => sum + Math.exp((u - maxU) / this.currentTemperature),
+      0
+    );
 
     for (const s of scored) {
       s.score = Math.exp((s.score - maxU) / this.currentTemperature) / expSum;
@@ -328,7 +342,7 @@ export class ActionSelector {
     }
 
     const avgReward = (this.rewardSums.get(id) ?? 0) / count;
-    const exploration = Math.sqrt(2 * Math.log(iteration) / count);
+    const exploration = Math.sqrt((2 * Math.log(iteration)) / count);
     return avgReward + exploration;
   }
 
@@ -343,7 +357,7 @@ export class ActionSelector {
   /** Sample from Gamma distribution (Marsaglia's method). */
   private sampleGamma(shape: number, scale: number): number {
     if (shape >= 1) {
-      const d = shape - 1/3;
+      const d = shape - 1 / 3;
       const c = 1 / Math.sqrt(9 * d);
       while (true) {
         let x: number, v: number;
@@ -357,13 +371,14 @@ export class ActionSelector {
         if (Math.log(u) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v * scale;
       }
     } else {
-      return this.sampleGamma(shape + 1, scale) * Math.pow(this.rng.next(), 1 / shape);
+      return this.sampleGamma(shape + 1, scale) * this.rng.next() ** (1 / shape);
     }
   }
 
   /** Generate normal random (Box-Muller). */
   private normalRandom(): number {
-    let u = 0, v = 0;
+    let u = 0,
+      v = 0;
     while (u === 0) u = this.rng.next();
     while (v === 0) v = this.rng.next();
     return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
@@ -391,7 +406,10 @@ export class ActionSelector {
   }
 
   /** Epsilon-greedy selection. */
-  private epsilonGreedySelect(scored: ScoredCandidate[], _context: SelectionContext): SelectionCandidate {
+  private epsilonGreedySelect(
+    scored: ScoredCandidate[],
+    _context: SelectionContext
+  ): SelectionCandidate {
     if (this.rng.next() < this.currentEpsilon) {
       // Explore: pick randomly (weighted by score)
       const total = scored.reduce((sum, s) => sum + s.score, 0);
@@ -492,11 +510,7 @@ export const actionSelector = createActionSelector();
 /** VoI (Value of Information) calculator. */
 export class VoICalculator {
   /** Calculate VoI for a candidate. */
-  static calculate(
-    candidate: SelectionCandidate,
-    beliefs: Task[],
-    goals: Task[]
-  ): number {
+  static calculate(candidate: SelectionCandidate, beliefs: Task[], goals: Task[]): number {
     let voi = 0;
 
     // VoI from reducing uncertainty about goals

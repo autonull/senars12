@@ -8,14 +8,14 @@
  * could ever reach.)
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
+import { createGateRegistry } from '@senars/kernel';
 import { TaskManager, TermBuilder, Truth } from '@senars/nar';
 import { NARIO } from '@senars/nar-io';
 import { NARLM } from '@senars/nar-lm';
 import type { InferenceController } from '@senars/reason/inference-controller';
 import { createTask } from '@senars/types/index';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { NAR } from '../../../src';
-import { createGateRegistry } from '@senars/kernel';
 
 describe('InferenceController', () => {
   let nar: NAR;

@@ -8,14 +8,22 @@
  * - Query answering
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
-import { TermFactory, Term } from '@senars/kernel';
-import { Truth, type TruthValue } from '@senars/kernel';
-import { Stamp } from '@senars/kernel';
-import { createStepExecutor, StepExecutor, type Premise } from '@senars/kernel';
+import {
+  type Bag,
+  createBag,
+  createGateRegistry,
+  createStepExecutor,
+  type GateRegistry,
+  type Premise,
+  type Stamp,
+  type StepExecutor,
+  Term,
+  TermFactory,
+  Truth,
+  type TruthValue,
+} from '@senars/kernel';
 import { NALRuleEngine } from '@senars/rules';
-import { Bag, createBag } from '@senars/kernel';
-import { GateRegistry, createGateRegistry } from '@senars/kernel';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 describe('Demo D1: Basic NAL Reasoning', () => {
   let factory: TermFactory;
@@ -70,8 +78,14 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     expect(gateResult2.passed).toBe(true);
 
     // Put in bag
-    bag.put(socratesMan, { f: 1.0, c: 0.9 }, createStamp(0), { taskType: 'belief', sourceQuality: 'PRIMARY' });
-    bag.put(manMortal, { f: 1.0, c: 0.9 }, createStamp(0), { taskType: 'belief', sourceQuality: 'PRIMARY' });
+    bag.put(socratesMan, { f: 1.0, c: 0.9 }, createStamp(0), {
+      taskType: 'belief',
+      sourceQuality: 'PRIMARY',
+    });
+    bag.put(manMortal, { f: 1.0, c: 0.9 }, createStamp(0), {
+      taskType: 'belief',
+      sourceQuality: 'PRIMARY',
+    });
 
     expect(bag.has(socratesMan)).toBe(true);
     expect(bag.has(manMortal)).toBe(true);
@@ -93,7 +107,7 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const results = ruleEngine.applyRules(premises);
     expect(results.length).toBeGreaterThan(0);
 
-    const deduction = results.find(r => r.ruleId === 'deduction');
+    const deduction = results.find((r) => r.ruleId === 'deduction');
     expect(deduction).toBeDefined();
     expect(deduction!.conclusion).toEqual(factory.inheritance(socrates, mortal));
     expect(deduction!.truth.f).toBe(1.0);
@@ -109,10 +123,16 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const stamp2 = createStamp(1, ['observation']);
 
     // First belief from deduction
-    bag.put(socratesMortal, { f: 1.0, c: 0.81 }, stamp1, { taskType: 'belief', sourceQuality: 'GENERAL' });
+    bag.put(socratesMortal, { f: 1.0, c: 0.81 }, stamp1, {
+      taskType: 'belief',
+      sourceQuality: 'GENERAL',
+    });
 
     // New direct observation
-    bag.put(socratesMortal, { f: 1.0, c: 0.9 }, stamp2, { taskType: 'belief', sourceQuality: 'PRIMARY' });
+    bag.put(socratesMortal, { f: 1.0, c: 0.9 }, stamp2, {
+      taskType: 'belief',
+      sourceQuality: 'PRIMARY',
+    });
 
     const entry = bag.get(socratesMortal);
     expect(entry).toBeDefined();
@@ -126,11 +146,14 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const socratesMortal = factory.inheritance(socrates, mortal);
 
     // Ensure belief is in bag
-    bag.put(socratesMortal, { f: 1.0, c: 0.95 }, createStamp(0), { taskType: 'belief', sourceQuality: 'PRIMARY' });
+    bag.put(socratesMortal, { f: 1.0, c: 0.95 }, createStamp(0), {
+      taskType: 'belief',
+      sourceQuality: 'PRIMARY',
+    });
 
     // Query
     const results = bag.getByExpectation(10);
-    const match = results.find(e => e.term === socratesMortal);
+    const match = results.find((e) => e.term === socratesMortal);
 
     expect(match).toBeDefined();
     expect(match!.expectation).toBeGreaterThan(0.9);
@@ -144,8 +167,14 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const tweetyBird = factory.inheritance(tweety, bird);
     const birdFly = factory.inheritance(bird, fly);
 
-    bag.put(tweetyBird, { f: 1.0, c: 0.9 }, createStamp(0), { taskType: 'belief', sourceQuality: 'PRIMARY' });
-    bag.put(birdFly, { f: 0.8, c: 0.8 }, createStamp(0), { taskType: 'belief', sourceQuality: 'GENERAL' });
+    bag.put(tweetyBird, { f: 1.0, c: 0.9 }, createStamp(0), {
+      taskType: 'belief',
+      sourceQuality: 'PRIMARY',
+    });
+    bag.put(birdFly, { f: 0.8, c: 0.8 }, createStamp(0), {
+      taskType: 'belief',
+      sourceQuality: 'GENERAL',
+    });
 
     const premises: Premise[] = [
       { term: tweetyBird, truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
@@ -153,7 +182,7 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     ];
 
     const results = ruleEngine.applyRules(premises);
-    const deduction = results.find(r => r.ruleId === 'deduction');
+    const deduction = results.find((r) => r.ruleId === 'deduction');
 
     expect(deduction).toBeDefined();
     expect(deduction!.conclusion).toEqual(factory.inheritance(tweety, fly));
@@ -175,7 +204,7 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     ];
 
     const results = ruleEngine.applyRules(premises);
-    const induction = results.find(r => r.ruleId === 'induction');
+    const induction = results.find((r) => r.ruleId === 'induction');
 
     expect(induction).toBeDefined();
     expect(induction!.conclusion).toEqual(factory.inheritance(swan1, swan2));
@@ -195,7 +224,7 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     ];
 
     const results = ruleEngine.applyRules(premises);
-    const abduction = results.find(r => r.ruleId === 'abduction');
+    const abduction = results.find((r) => r.ruleId === 'abduction');
 
     expect(abduction).toBeDefined();
     expect(abduction!.conclusion).toEqual(factory.inheritance(rain, sprinkler));
@@ -205,12 +234,10 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const a = factory.constant('A');
     const notA = factory.negation(a);
 
-    const premises: Premise[] = [
-      { term: a, truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
-    ];
+    const premises: Premise[] = [{ term: a, truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) }];
 
     const results = ruleEngine.applyRules(premises);
-    const negation = results.find(r => r.ruleId === 'negation');
+    const negation = results.find((r) => r.ruleId === 'negation');
 
     expect(negation).toBeDefined();
     expect(negation!.conclusion).toEqual(notA);
@@ -223,12 +250,10 @@ describe('Demo D1: Basic NAL Reasoning', () => {
     const b = factory.constant('B');
     const aInhB = factory.inheritance(a, b);
 
-    const premises: Premise[] = [
-      { term: aInhB, truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
-    ];
+    const premises: Premise[] = [{ term: aInhB, truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) }];
 
     const results = ruleEngine.applyRules(premises);
-    const conversion = results.find(r => r.ruleId === 'conversion_inheritance');
+    const conversion = results.find((r) => r.ruleId === 'conversion_inheritance');
 
     expect(conversion).toBeDefined();
     expect(conversion!.conclusion).toEqual(factory.inheritance(b, a));

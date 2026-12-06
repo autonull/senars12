@@ -7,15 +7,18 @@
  * 3. Verifier Table (transcribed, independent) - src/rules/verifier-truth-table.ts
  */
 
-import { describe, it, expect } from 'vitest';
 import { Truth } from '@senars/kernel';
-import { NAL_RULES_AST } from '@senars/logics/nal/rules-ast';
-import { interpretRule, interpretAllRules, createNALInterpreter } from '@senars/logics/nal/interpreter';
-import { BINARY_TRUTH, UNARY_TRUTH, resolveTruthFn } from '@senars/rules/verifier-truth-table';
-import { termInterner } from '@senars/kernel/terms/intern';
-import { Stamp } from '@senars/kernel/stamp';
+import type { Stamp } from '@senars/kernel/stamp';
+import { TermOp, termInterner } from '@senars/kernel/terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
-import { TermOp } from '@senars/kernel/terms/intern';
+import {
+  createNALInterpreter,
+  interpretAllRules,
+  interpretRule,
+} from '@senars/logics/nal/interpreter';
+import { NAL_RULES_AST } from '@senars/logics/nal/rules-ast';
+import { BINARY_TRUTH, resolveTruthFn, UNARY_TRUTH } from '@senars/rules/verifier-truth-table';
+import { describe, expect, it } from 'vitest';
 
 /** Create a test stamp. */
 function makeStamp(id: string): Stamp {
@@ -23,7 +26,12 @@ function makeStamp(id: string): Stamp {
 }
 
 /** Create test premises with proper term structure for each truthFn. */
-function makeBinaryPremises(op: string, t1: TruthValue, t2: TruthValue, stamp: Stamp): Array<{ term: any; truth: TruthValue; stamp: Stamp; role: string }> {
+function makeBinaryPremises(
+  op: string,
+  t1: TruthValue,
+  t2: TruthValue,
+  stamp: Stamp
+): Array<{ term: any; truth: TruthValue; stamp: Stamp; role: string }> {
   const S1 = termInterner.constant('S1');
   const S2 = termInterner.constant('S2');
   const P1 = termInterner.constant('P1');
@@ -81,7 +89,11 @@ function makeBinaryPremises(op: string, t1: TruthValue, t2: TruthValue, stamp: S
   }
 }
 
-function makeUnaryPremises(op: string, t: TruthValue, stamp: Stamp): Array<{ term: any; truth: TruthValue; stamp: Stamp; role: string }> {
+function makeUnaryPremises(
+  op: string,
+  t: TruthValue,
+  stamp: Stamp
+): Array<{ term: any; truth: TruthValue; stamp: Stamp; role: string }> {
   const S = termInterner.constant('S');
   const P = termInterner.constant('P');
 
@@ -153,7 +165,7 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
         }
 
         // Interpreter result (via rule application with proper premises)
-        const rule = NAL_RULES_AST.find(r => r.truthFn === op);
+        const rule = NAL_RULES_AST.find((r) => r.truthFn === op);
         let interpreterResult: TruthValue | null = null;
         if (rule) {
           const premises = makeBinaryPremises(op, t1, t2, stamp);
@@ -167,8 +179,13 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
         expect(truthClose(verifierResult, interpreterResult)).toBe(true);
 
         // Log for debugging if they differ
-        if (!truthClose(engineResult, verifierResult) || !truthClose(engineResult, interpreterResult)) {
-          console.log(`${op}: engine=${JSON.stringify(engineResult)}, verifier=${JSON.stringify(verifierResult)}, interpreter=${JSON.stringify(interpreterResult)}`);
+        if (
+          !truthClose(engineResult, verifierResult) ||
+          !truthClose(engineResult, interpreterResult)
+        ) {
+          console.log(
+            `${op}: engine=${JSON.stringify(engineResult)}, verifier=${JSON.stringify(verifierResult)}, interpreter=${JSON.stringify(interpreterResult)}`
+          );
         }
       });
     }
@@ -192,7 +209,7 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
         }
 
         // Interpreter result
-        const rule = NAL_RULES_AST.find(r => r.truthFn === op);
+        const rule = NAL_RULES_AST.find((r) => r.truthFn === op);
         let interpreterResult: TruthValue | null = null;
         if (rule) {
           const premises = makeUnaryPremises(op, t, stamp);
@@ -223,7 +240,7 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
         { term: termInterner.inheritance(P, P2), truth: t2, stamp, role: 'minor' },
       ];
 
-      const rule = NAL_RULES_AST.find(r => r.id === 'deduction');
+      const rule = NAL_RULES_AST.find((r) => r.id === 'deduction');
       expect(rule).toBeDefined();
 
       const engineResult = Truth.deduction(t1, t2);
@@ -251,7 +268,7 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
         { term, truth: t2, stamp, role: 'minor' },
       ];
 
-      const rule = NAL_RULES_AST.find(r => r.id === 'revision');
+      const rule = NAL_RULES_AST.find((r) => r.id === 'revision');
       expect(rule).toBeDefined();
 
       const engineResult = Truth.revision(t1, t2);
@@ -277,11 +294,11 @@ describe('Cross-Witness Agreement — Engine vs Interpreter vs Verifier Table', 
 
       const results = interpretAllRules(NAL_RULES_AST, premises, stamp);
 
-      const deductionRule = NAL_RULES_AST.find(r => r.id === 'deduction');
+      const deductionRule = NAL_RULES_AST.find((r) => r.id === 'deduction');
       const singleResult = interpretRule(deductionRule!, premises, stamp);
 
       expect(results.length).toBeGreaterThan(0);
-      const deductionResult = results.find(r => r.conclusion === singleResult?.conclusion);
+      const deductionResult = results.find((r) => r.conclusion === singleResult?.conclusion);
       expect(deductionResult).toBeDefined();
       expect(truthClose(deductionResult!.truth, singleResult!.truth)).toBe(true);
     });

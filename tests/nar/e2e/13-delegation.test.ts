@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { mkdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/agent';
 import { createAgent } from '@senars/agent/index';
 import { createNAR } from '@senars/nar-presets';
-import { SOURCE_QUALITY_CONFIDENCE } from '@senars/agent';
 import { Truth } from '@senars/terms';
-import { rm, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-delegation');
 

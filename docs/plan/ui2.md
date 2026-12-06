@@ -1,7 +1,7 @@
 # **SeNARS Desktop UI Experiments: Actionable Prototype Plan**
 
 > **Objective**: Develop **two minimal, self-contained prototypes** in parallel within the monorepo to evaluate *
-> *webview-based** and **native widget-based** desktop UIs.  
+> _webview-based_* and **native widget-based** desktop UIs.  
 > Both connect to the local SeNARS engine via WebSocket and implement **core functionality**:
 > - Snapshot-based graph view
 > - Live update toggle
@@ -43,17 +43,20 @@ Reuse **100% of `ui/` codebase** in a native desktop binary using system webview
 ### Steps
 
 1. **Initialize Tauri Project**
+
    ```bash
    cd exp
    npm create tauri-app@latest tauri -- --template vanilla
    ```
 
 2. **Copy Web UI Build Output**
+
    ```bash
    cp -r ../ui/dist/* tauri/src-tauri/resources/
    ```
 
 3. **Configure `tauri.conf.json`**
+
    ```json
    {
      "productName": "SeNARS-Tauri",
@@ -76,6 +79,7 @@ Reuse **100% of `ui/` codebase** in a native desktop binary using system webview
    ```
 
 4. **Add Engine Launch Command (`src-tauri/src/main.rs`)**
+
    ```rust
    #[tauri::command]
    fn launch_engine() -> Result<(), String> {
@@ -94,6 +98,7 @@ Reuse **100% of `ui/` codebase** in a native desktop binary using system webview
    ```
 
 5. **Modify `ui/src/App.jsx` (Add Native Button)**
+
    ```jsx
    {window.__TAURI__ && (
      <button onClick={() => window.__TAURI__.invoke('launch_engine')}>
@@ -103,6 +108,7 @@ Reuse **100% of `ui/` codebase** in a native desktop binary using system webview
    ```
 
 6. **Build & Test**
+
    ```bash
    cd exp/tauri
    npm run tauri dev    # Hot-reload dev
@@ -110,12 +116,12 @@ Reuse **100% of `ui/` codebase** in a native desktop binary using system webview
    ```
 
 7. **Verification Checklist**
-    - [ ] App launches with SeNARS UI
-    - [ ] WebSocket connects to `ws://127.0.0.1:8080`
-    - [ ] "Refresh View" loads snapshot
-    - [ ] "Live Update" toggle works
-    - [ ] Graph renders ≥ 100 nodes
-    - [ ] No console errors
+   - [ ] App launches with SeNARS UI
+   - [ ] WebSocket connects to `ws://127.0.0.1:8080`
+   - [ ] "Refresh View" loads snapshot
+   - [ ] "Live Update" toggle works
+   - [ ] Graph renders ≥ 100 nodes
+   - [ ] No console errors
 
 ---
 
@@ -128,6 +134,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
 ### Steps
 
 1. **Scaffold NodeGUI + React**
+
    ```bash
    cd exp
    npx create-nodegui-app@latest nodegui --template react
@@ -135,11 +142,13 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 2. **Install WebSocket Client**
+
    ```bash
    npm install ws zustand
    ```
 
 3. **Create Minimal State Store (`src/store.js`)**
+
    ```js
    import { create } from 'zustand';
    export const useStore = create((set) => ({
@@ -154,6 +163,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 4. **Implement WebSocket Service (`src/nar-service.js`)**
+
    ```js
    import WebSocket from 'ws';
    import { useStore } from './store';
@@ -173,6 +183,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 5. **Build `GraphPanel` with Canvas (`src/GraphPanel.tsx`)**
+
    ```tsx
    import { Canvas, View } from '@nodegui/react-nodegui';
    import { useStore } from './store';
@@ -209,6 +220,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 6. **Assemble `App.tsx`**
+
    ```tsx
    import { Window, View, Text, Button, TextInput } from '@nodegui/react-nodegui';
    import { GraphPanel } from './GraphPanel';
@@ -237,6 +249,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 7. **Build & Test**
+
    ```bash
    npm run start     # Dev mode
    npm run build
@@ -244,19 +257,19 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
    ```
 
 8. **Verification Checklist**
-    - [ ] Native window opens
-    - [ ] WebSocket connects
-    - [ ] "Refresh" loads graph
-    - [ ] Live toggle pauses updates
-    - [ ] Canvas renders nodes/edges
-    - [ ] No webview, no browser engine
+   - [ ] Native window opens
+   - [ ] WebSocket connects
+   - [ ] "Refresh" loads graph
+   - [ ] Live toggle pauses updates
+   - [ ] Canvas renders nodes/edges
+   - [ ] No webview, no browser engine
 
 ---
 
 ## Final Deliverables
 
 | Path            | Output                                           |
-|-----------------|--------------------------------------------------|
+| --------------- | ------------------------------------------------ |
 | `exp/tauri/`    | `senars-tauri.exe`, `.dmg`, `.AppImage`          |
 | `exp/nodegui/`  | `senars-nodegui.exe`                             |
 | `comparison.md` | Bundle size, cold start, FPS, memory, code reuse |
@@ -266,7 +279,7 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
 ## Success Criteria (Both Prototypes)
 
 | Feature                           | Required |
-|-----------------------------------|----------|
+| --------------------------------- | -------- |
 | Connect to `ws://127.0.0.1:8080`  | Yes      |
 | Render ≥ 100 nodes + edges        | Yes      |
 | "Live Update" toggle              | Yes      |
@@ -279,4 +292,3 @@ Build a **minimal native UI** using Qt6 widgets and canvas, **without webview**,
 **Next Step**: Run both, measure, decide.  
 **No shared code between `exp/tauri` and `exp/nodegui`** — pure isolation.  
 **All code self-contained** — delete either folder without impact.
-

@@ -24,7 +24,17 @@ const linked = () =>
   applyWorkspaceOps(emptyWorkspaceGraph(), [
     { op: 'block.add', block: block('p', 'premise') },
     { op: 'block.add', block: block('c', 'conclusion') },
-    { op: 'link.add', link: { id: 'l1', source: 'c', target: 'p', kind: 'derived-from', createdBy: 'reasoner', eventRefs: ['e1'] } },
+    {
+      op: 'link.add',
+      link: {
+        id: 'l1',
+        source: 'c',
+        target: 'p',
+        kind: 'derived-from',
+        createdBy: 'reasoner',
+        eventRefs: ['e1'],
+      },
+    },
     { op: 'roots.set', roots: ['p', 'c'] },
   ] satisfies WorkspaceOp[]);
 
@@ -105,7 +115,9 @@ describe('explain subjects', () => {
   it('joins an event to the links that cite it', () => {
     const event = explainEventModel(linked(), [entry], 'e1');
     expect(event?.entry.source).toBe('derivation');
-    expect(event?.citing).toMatchObject([{ id: 'l1', label: 'derived from', sourceLabel: 'conclusion', targetLabel: 'premise' }]);
+    expect(event?.citing).toMatchObject([
+      { id: 'l1', label: 'derived from', sourceLabel: 'conclusion', targetLabel: 'premise' },
+    ]);
     expect(explainEventModel(linked(), [], 'e1')).toBeUndefined();
   });
 
@@ -131,7 +143,10 @@ describe('explain subjects', () => {
   it('renders the block body as the notebook would, not a JSON dump', async () => {
     $workspaceGraph.set(
       applyWorkspaceOps(emptyWorkspaceGraph(), [
-        { op: 'block.add', block: block('a', 'plan', { kind: 'list', data: { items: ['fly south', 'sing'] } }) },
+        {
+          op: 'block.add',
+          block: block('a', 'plan', { kind: 'list', data: { items: ['fly south', 'sing'] } }),
+        },
       ] satisfies WorkspaceOp[])
     );
     const el = await mount('a');

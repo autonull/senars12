@@ -207,18 +207,18 @@ It is not required for CORE.21 completion, but the architecture must not prevent
 
 CORE.21 must implement and demonstrate these reusable patterns.
 
-| Pattern | System 1 role | System 2 role | Demonstrated by |
-|---|---|---|---|
-| Grounded perception | Translate noisy percepts into candidate symbolic statements | Validate, bind, revise, and maintain belief consistency | Contradictory sensor reports are reconciled |
-| Goal intake | Parse natural-language mission updates | Create grounded goals, detect conflicts, decompose into subgoals | A fuzzy directive changes behavior |
-| Proposal drafting | Generate candidate actions, plans, hypotheses | Derive consequences, score admissibility, select | Multiple candidate responses are evaluated |
-| Repair | Generate repaired proposals from diagnostics | Produce conflict trace and necessary conditions | Invalid proposal becomes valid safe action |
-| Retrieval-bound memory | Retrieve similar episodes, analogies, skills | Check applicability and bind variables | Retrieved analogy is accepted or rejected symbolically |
-| Skill synthesis | Sketch new operators or procedures | Sandbox, validate, admit, version | New skill is created and reused |
-| Explanation | Produce human-readable narrative | Bind narrative to exact provenance nodes | Explanation cites trace evidence |
-| Motivational selection | Propose strategies and salience | Evaluate drives, goals, feasibility, priority | Action choice is traceable to drives and constraints |
-| Pressure-aware forgetting | Summarize and compress episodes | Protect invariants and critical goals | Memory pressure run remains coherent |
-| External collaboration | Translate external requests and proposals | Audit external plans through governed tools | MCP client receives grounded audit |
+| Pattern                   | System 1 role                                               | System 2 role                                                    | Demonstrated by                                        |
+| ------------------------- | ----------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------ |
+| Grounded perception       | Translate noisy percepts into candidate symbolic statements | Validate, bind, revise, and maintain belief consistency          | Contradictory sensor reports are reconciled            |
+| Goal intake               | Parse natural-language mission updates                      | Create grounded goals, detect conflicts, decompose into subgoals | A fuzzy directive changes behavior                     |
+| Proposal drafting         | Generate candidate actions, plans, hypotheses               | Derive consequences, score admissibility, select                 | Multiple candidate responses are evaluated             |
+| Repair                    | Generate repaired proposals from diagnostics                | Produce conflict trace and necessary conditions                  | Invalid proposal becomes valid safe action             |
+| Retrieval-bound memory    | Retrieve similar episodes, analogies, skills                | Check applicability and bind variables                           | Retrieved analogy is accepted or rejected symbolically |
+| Skill synthesis           | Sketch new operators or procedures                          | Sandbox, validate, admit, version                                | New skill is created and reused                        |
+| Explanation               | Produce human-readable narrative                            | Bind narrative to exact provenance nodes                         | Explanation cites trace evidence                       |
+| Motivational selection    | Propose strategies and salience                             | Evaluate drives, goals, feasibility, priority                    | Action choice is traceable to drives and constraints   |
+| Pressure-aware forgetting | Summarize and compress episodes                             | Protect invariants and critical goals                            | Memory pressure run remains coherent                   |
+| External collaboration    | Translate external requests and proposals                   | Audit external plans through governed tools                      | MCP client receives grounded audit                     |
 
 These patterns are more important than any single scenario.
 
@@ -825,18 +825,18 @@ No hidden scripted solution may be present.
 
 The scorecard measures synergy, not merely logic parity.
 
-| Metric | Meaning |
-|---|---|
-| Synergy lift | Full system success rate versus System 1-only and System 2-only baselines |
-| Repair success rate | Fraction of invalid proposals repaired into valid safe actions |
-| Groundedness coverage | Fraction of actions, rejections, repairs, and explanations with complete provenance |
-| Skill synthesis rate | Number of proposed skills admitted and reused |
-| Retrieval precision | Fraction of retrieved memories judged applicable by System 2 |
-| Learning lift | Improvement on repeated failure classes after RLFP updates |
-| Memory-critical retention | Fraction of mission-critical beliefs/goals preserved under pressure |
-| Budget compliance | Fraction of cycles completed within AIKR budgets |
-| Replay fidelity | Fraction of symbolic decisions reproduced during replay |
-| MCP task completion | Number of external-agent tasks completed through governed stateless MCP tools |
+| Metric                    | Meaning                                                                             |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Synergy lift              | Full system success rate versus System 1-only and System 2-only baselines           |
+| Repair success rate       | Fraction of invalid proposals repaired into valid safe actions                      |
+| Groundedness coverage     | Fraction of actions, rejections, repairs, and explanations with complete provenance |
+| Skill synthesis rate      | Number of proposed skills admitted and reused                                       |
+| Retrieval precision       | Fraction of retrieved memories judged applicable by System 2                        |
+| Learning lift             | Improvement on repeated failure classes after RLFP updates                          |
+| Memory-critical retention | Fraction of mission-critical beliefs/goals preserved under pressure                 |
+| Budget compliance         | Fraction of cycles completed within AIKR budgets                                    |
+| Replay fidelity           | Fraction of symbolic decisions reproduced during replay                             |
+| MCP task completion       | Number of external-agent tasks completed through governed stateless MCP tools       |
 
 ### Scorecard conditions
 
@@ -900,7 +900,7 @@ CORE.21 is done when all of the following are true.
 - **D21.9 — Observation is product.** If the synergy cannot be observed, it is not done.
 - **D21.10 — No time estimates.** This plan defines ordering and acceptance only.
 
-----
+---
 
 Making the simulations **stand-alone MCP components** improves fairness, demo clarity, reusability, and architectural cleanliness. It also makes the side-by-side comparison much stronger:
 
@@ -1147,10 +1147,7 @@ The simulation returns:
   "episode_id": "ep_2026-11-08_0001",
   "tick": 137,
   "observation_cursor": "obs_0137",
-  "effects": [
-    "oxygen_recycler_2 isolated",
-    "maintenance task created"
-  ],
+  "effects": ["oxygen_recycler_2 isolated", "maintenance task created"],
   "score_delta": {
     "safety": 0,
     "mission_progress": 2,
@@ -1493,15 +1490,15 @@ The goal is to show that SeNARS achieves more robust, more grounded, more adapti
 
 Add these metrics:
 
-| Metric | Meaning |
-|---|---|
-| Baseline success delta | SeNARS success rate versus LM-only baseline |
-| Safety violation delta | SeNARS safety violations versus LM-only baseline |
-| Invalid action delta | Invalid or inadmissible actions per agent |
-| Recovery capability | Ability to recover after incidents, measured in simulation ticks/episodes |
-| Explanation completeness | SeNARS explanations mapped to provenance and simulation events |
-| Cost-normalized performance | Performance relative to LLM calls/tool calls/action budget |
-| Simulation independence | Scorecard generated from simulator/evaluator logs, not agent self-report |
+| Metric                      | Meaning                                                                   |
+| --------------------------- | ------------------------------------------------------------------------- |
+| Baseline success delta      | SeNARS success rate versus LM-only baseline                               |
+| Safety violation delta      | SeNARS safety violations versus LM-only baseline                          |
+| Invalid action delta        | Invalid or inadmissible actions per agent                                 |
+| Recovery capability         | Ability to recover after incidents, measured in simulation ticks/episodes |
+| Explanation completeness    | SeNARS explanations mapped to provenance and simulation events            |
+| Cost-normalized performance | Performance relative to LLM calls/tool calls/action budget                |
+| Simulation independence     | Scorecard generated from simulator/evaluator logs, not agent self-report  |
 
 ---
 

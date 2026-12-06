@@ -3,15 +3,22 @@
  * Compares a shared head (with game features) against per-game heads on held-out Brier.
  */
 
-import { groupBy } from '@senars/util/collections';
 import { SenarsError } from '@senars/errors';
+import { groupBy } from '@senars/util/collections';
 import { clamp01 } from '@senars/util/numeric';
-import { meanBrierOf } from './metrics';
 import { holdoutSplit, mulberry32 } from '@senars/util/random';
 import { exportArtifacts } from './head-artifacts';
-import type { TrainingRow, HeadIdentity, TrainedHeadModel, TrainingOptions, SharedHeadBakeOffOptions, SharedHeadBakeOffResult } from './types';
 import { trainHead } from './head-training';
+import { meanBrierOf } from './metrics';
 import { TrainedLinearHead } from './trained-head';
+import type {
+  HeadIdentity,
+  SharedHeadBakeOffOptions,
+  SharedHeadBakeOffResult,
+  TrainedHeadModel,
+  TrainingOptions,
+  TrainingRow,
+} from './types';
 
 const brierOn = (
   score: (embedding: Float32Array, action: string, game?: string) => number,
@@ -37,9 +44,11 @@ export function bakeOffSharedHead(
   meta: HeadIdentity,
   options: SharedHeadBakeOffOptions = {}
 ): SharedHeadBakeOffResult {
-  if (rows.some((row) => !row.game)) throw new SenarsError('Bake-off rows must carry a `game` tag', 'VALIDATION_ERROR');
+  if (rows.some((row) => !row.game))
+    throw new SenarsError('Bake-off rows must carry a `game` tag', 'VALIDATION_ERROR');
   const byGame = groupBy(rows, (row) => row.game!);
-  if (byGame.size < 2) throw new SenarsError(`Bake-off requires ≥2 games, got ${byGame.size}`, 'VALIDATION_ERROR');
+  if (byGame.size < 2)
+    throw new SenarsError(`Bake-off requires ≥2 games, got ${byGame.size}`, 'VALIDATION_ERROR');
 
   const rng = mulberry32(options.seed ?? 42);
   // One map, not a train/holdout pair: each game contributes one split, and a

@@ -21,7 +21,11 @@ export const reconsolidateCommand = cmdFactory(
       { term: 'dialogue_performance', truth: { frequency: 0.9, confidence: 0.6 } }
     );
     const { ingested, skipped } = await reconsolidator.reconsolidate(50).catch((e: unknown) => {
-      throw new SenarsError(`Reconsolidation failed (fail-closed): ${errMsg(e)}`, 'OPERATION_ERROR', { cause: errMsg(e) });
+      throw new SenarsError(
+        `Reconsolidation failed (fail-closed): ${errMsg(e)}`,
+        'OPERATION_ERROR',
+        { cause: errMsg(e) }
+      );
     });
     return `Reconsolidated: ingested=${ingested} already-done=${skipped}`;
   }

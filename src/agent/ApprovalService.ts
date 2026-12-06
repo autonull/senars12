@@ -1,12 +1,11 @@
+import { envBool } from '@senars/config';
 import { deferred, withTimeout } from '@senars/util/async';
+import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
-import { envBool } from '@senars/config';
-import { APPROVAL_TIMEOUT_MS } from './constants';
-import type { Verdict } from '../schemas/gate-io';
-import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { SenarsError } from '../errors/senars-error';
-
+import type { Verdict } from '../schemas/gate-io';
+import { APPROVAL_TIMEOUT_MS } from './constants';
 
 /** A question put to whoever holds the gate, and the one way it is answered.
  *  There is no rejection channel: a request nobody answered and a request that was

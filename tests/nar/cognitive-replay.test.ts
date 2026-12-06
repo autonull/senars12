@@ -1,13 +1,15 @@
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { GateRegistry } from '@senars/kernel';
 import { validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import { v4 as uuidv4 } from 'uuid';
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  createLogStoreGateEventLedger,
+  type LogStoreGateEventLedger,
+} from '../../src/log/GateEventLedger';
 import { createLogStore } from '../../src/log/store';
-import { LogStoreGateEventLedger, createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
-import { GateRegistry } from '@senars/kernel';
-import { rmSync } from 'node:fs';
 
 const driveAllGates = (): GateRegistry => {
   const registry = new GateRegistry();

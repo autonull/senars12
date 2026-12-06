@@ -87,24 +87,24 @@ that SeNARS treats as constitutional tasks to guide the project's development.
 const projectConfiguration = {
   constitutionTasks: [
     // Goals extracted from user's project plan
-    "implement user-defined framework",
-    "enable user-specified interaction mechanisms",
-    "establish user-required monitoring capabilities",
-    "create user-requested learning systems"
+    'implement user-defined framework',
+    'enable user-specified interaction mechanisms',
+    'establish user-required monitoring capabilities',
+    'create user-requested learning systems',
   ],
   initialPriorities: {
-    "projectGoals": 100,
-    "userRequirements": 95,
-    "qualityStandards": 90,
-    "deliveryTimeline": 85
+    projectGoals: 100,
+    userRequirements: 95,
+    qualityStandards: 90,
+    deliveryTimeline: 85,
   },
   developmentPathways: [
     // Implementation phases from user project plan
-    "basic project understanding",
-    "cognitive processing of requirements",
-    "active development execution",
-    "quality assurance and delivery"
-  ]
+    'basic project understanding',
+    'cognitive processing of requirements',
+    'active development execution',
+    'quality assurance and delivery',
+  ],
 };
 ```
 
@@ -116,30 +116,30 @@ const memoryStructure = {
   goals: {
     // User project-specific objectives
     projectManagement: {
-      requirementAnalysis: "Implement comprehensive requirement analysis system",
-      milestoneTracking: "Maintain milestone status and dependencies",
-      deliverableManagement: "Manage project deliverables and quality"
+      requirementAnalysis: 'Implement comprehensive requirement analysis system',
+      milestoneTracking: 'Maintain milestone status and dependencies',
+      deliverableManagement: 'Manage project deliverables and quality',
     },
     // Architecture or domain-specific capabilities
     implementation: {
-      coreFeatures: "Implement required core project features",
+      coreFeatures: 'Implement required core project features',
       integrationSystems: "Connect with user's existing systems",
-      userInterface: "Create interface according to user specifications"
-    }
+      userInterface: 'Create interface according to user specifications',
+    },
   },
   processes: {
     // Project development procedures
     development: {
-      phase1: "Project understanding and initial planning",
-      phase2: "Detailed requirement analysis and design",
-      phase3: "Active implementation execution",
-      phase4: "Testing and quality assurance"
-    }
+      phase1: 'Project understanding and initial planning',
+      phase2: 'Detailed requirement analysis and design',
+      phase3: 'Active implementation execution',
+      phase4: 'Testing and quality assurance',
+    },
   },
   domains: {
     // User project domain-specific systems
     // Based on user's domain (finance, healthcare, education, etc.)
-  }
+  },
 };
 ```
 
@@ -150,29 +150,29 @@ const memoryStructure = {
 const cognitiveAdjustments = {
   perception: {
     // Enhanced awareness of project objectives
-    projectMonitoring: "Continuously track project document changes",
-    goalRelevance: "Assess new information against project goals"
+    projectMonitoring: 'Continuously track project document changes',
+    goalRelevance: 'Assess new information against project goals',
   },
   prioritization: {
     // Project-driven task ranking
-    strategicAlignment: "Rank tasks by alignment with project objectives",
-    projectImpact: "Prioritize tasks with highest project value"
+    strategicAlignment: 'Rank tasks by alignment with project objectives',
+    projectImpact: 'Prioritize tasks with highest project value',
   },
   reasoning: {
     // Project-guided decision making
-    goalConsistency: "Ensure decisions support project achievement",
-    projectStrategy: "Apply project-suggested development approaches"
+    goalConsistency: 'Ensure decisions support project achievement',
+    projectStrategy: 'Apply project-suggested development approaches',
   },
   metaCognition: {
     // Project-aware self-reflection
-    progressAssessment: "Evaluate progress against project milestones",
-    strategyEffectiveness: "Assess approach effectiveness vs. project goals"
+    progressAssessment: 'Evaluate progress against project milestones',
+    strategyEffectiveness: 'Assess approach effectiveness vs. project goals',
   },
   enrichment: {
     // Project-integrated learning
-    capabilityGrowth: "Develop capabilities as outlined in project",
-    knowledgeExpansion: "Acquire domain knowledge relevant to project"
-  }
+    capabilityGrowth: 'Develop capabilities as outlined in project',
+    knowledgeExpansion: 'Acquire domain knowledge relevant to project',
+  },
 };
 ```
 

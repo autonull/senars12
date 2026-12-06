@@ -6,10 +6,16 @@
  * TermFactory which interns all created terms.
  */
 
-import { TermFactory, Term, VariableTerm, ConstantTerm, CompoundTerm } from './term-internal';
+import type { Confidence, Frequency, TruthLike } from '../types';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  TermFactory,
+  type VariableTerm,
+} from './term-internal';
+import { formatTerm, fromNarsese } from './term-internal/canonical';
 import { TermOp } from './term-ops';
-import type { Frequency, Confidence, TruthLike } from '../types';
-import { fromNarsese, formatTerm } from './term-internal/canonical';
 
 /** Interning statistics. */
 export interface InternStats {
@@ -123,19 +129,28 @@ export class TermInterner {
   getStats(): InternStats {
     const allTerms = this.getAllTerms();
     const byOp: Record<string, number> = {};
-    let variables = 0, constants = 0, compounds = 0;
+    let variables = 0,
+      constants = 0,
+      compounds = 0;
 
     for (const term of allTerms) {
       byOp[term.op] = (byOp[term.op] ?? 0) + 1;
       switch (term.op) {
-        case TermOp.VARIABLE: variables++; break;
-        case TermOp.CONSTANT: constants++; break;
-        default: compounds++; break;
+        case TermOp.VARIABLE:
+          variables++;
+          break;
+        case TermOp.CONSTANT:
+          constants++;
+          break;
+        default:
+          compounds++;
+          break;
       }
     }
 
     // Rough memory estimate: 64 bytes per term + string data
-    const memoryEstimate = allTerms.length * 64 +
+    const memoryEstimate =
+      allTerms.length * 64 +
       allTerms.reduce((sum: number, t: Term) => sum + JSON.stringify(t).length, 0);
 
     return {
@@ -164,17 +179,26 @@ export class TermInterner {
 export const termInterner = new TermInterner();
 
 /** Convenience methods for common compound terms. */
-termInterner.conjunction = (...terms: Term[]) => termInterner.compound(TermOp.CONJUNCTION, ...terms);
-termInterner.disjunction = (...terms: Term[]) => termInterner.compound(TermOp.DISJUNCTION, ...terms);
+termInterner.conjunction = (...terms: Term[]) =>
+  termInterner.compound(TermOp.CONJUNCTION, ...terms);
+termInterner.disjunction = (...terms: Term[]) =>
+  termInterner.compound(TermOp.DISJUNCTION, ...terms);
 termInterner.negation = (term: Term) => termInterner.compound(TermOp.NEGATION, term);
-termInterner.implication = (antecedent: Term, consequent: Term) => termInterner.compound(TermOp.IMPLICATION, antecedent, consequent);
-termInterner.equivalence = (left: Term, right: Term) => termInterner.compound(TermOp.EQUIVALENCE, left, right);
+termInterner.implication = (antecedent: Term, consequent: Term) =>
+  termInterner.compound(TermOp.IMPLICATION, antecedent, consequent);
+termInterner.equivalence = (left: Term, right: Term) =>
+  termInterner.compound(TermOp.EQUIVALENCE, left, right);
 termInterner.product = (...terms: Term[]) => termInterner.compound(TermOp.PRODUCT, ...terms);
-termInterner.inheritance = (subject: Term, predicate: Term) => termInterner.compound(TermOp.INHERITANCE, subject, predicate);
-termInterner.similarity = (subject: Term, predicate: Term) => termInterner.compound(TermOp.SIMILARITY, subject, predicate);
-termInterner.extensionalImage = (term: Term, image: Term) => termInterner.compound(TermOp.EXTENSIONAL_IMAGE, term, image);
-termInterner.intensionalImage = (term: Term, image: Term) => termInterner.compound(TermOp.INTENSIONAL_IMAGE, term, image);
-termInterner.prediction = (term: Term, predicted: Term) => termInterner.compound(TermOp.PREDICTION, term, predicted);
+termInterner.inheritance = (subject: Term, predicate: Term) =>
+  termInterner.compound(TermOp.INHERITANCE, subject, predicate);
+termInterner.similarity = (subject: Term, predicate: Term) =>
+  termInterner.compound(TermOp.SIMILARITY, subject, predicate);
+termInterner.extensionalImage = (term: Term, image: Term) =>
+  termInterner.compound(TermOp.EXTENSIONAL_IMAGE, term, image);
+termInterner.intensionalImage = (term: Term, image: Term) =>
+  termInterner.compound(TermOp.INTENSIONAL_IMAGE, term, image);
+termInterner.prediction = (term: Term, predicted: Term) =>
+  termInterner.compound(TermOp.PREDICTION, term, predicted);
 termInterner.concurrent = (...terms: Term[]) => termInterner.compound(TermOp.CONCURRENT, ...terms);
 termInterner.sequential = (...terms: Term[]) => termInterner.compound(TermOp.SEQUENTIAL, ...terms);
 termInterner.parallel = (...terms: Term[]) => termInterner.compound(TermOp.PARALLEL, ...terms);
@@ -230,10 +254,7 @@ export function termFromJSON(json: TermJSON): Term {
     case 'const':
       return termInterner.constant(json.value!);
     default:
-      return termInterner.compound(
-        json.op as TermOp,
-        ...(json.args ?? []).map(termFromJSON)
-      );
+      return termInterner.compound(json.op as TermOp, ...(json.args ?? []).map(termFromJSON));
   }
 }
 
@@ -279,7 +300,7 @@ export function visitTerm<T>(term: Term, visitor: TermVisitor<T>): T {
     case TermOp.CONSTANT:
       return visitor.visitConstant(term);
     default: {
-      const children = (term as CompoundTerm).args.map(arg => visitTerm(arg, visitor));
+      const children = (term as CompoundTerm).args.map((arg) => visitTerm(arg, visitor));
       return visitor.visitCompound(term as CompoundTerm, children);
     }
   }
@@ -297,7 +318,7 @@ export function mapTerm(term: Term, mapper: (term: Term) => Term): Term {
   }
 
   const compound = term as CompoundTerm;
-  const newArgs = compound.args.map(arg => mapTerm(arg, mapper));
+  const newArgs = compound.args.map((arg) => mapTerm(arg, mapper));
   if (newArgs === compound.args) return term;
 
   return termInterner.compound(compound.op, ...newArgs);
@@ -309,9 +330,18 @@ export function mapTerm(term: Term, mapper: (term: Term) => Term): Term {
 export function findSubterms(term: Term, predicate: (term: Term) => boolean): Term[] {
   const results: Term[] = [];
   visitTerm(term, {
-    visitVariable: (t) => { if (predicate(t)) results.push(t); return undefined as never; },
-    visitConstant: (t) => { if (predicate(t)) results.push(t); return undefined as never; },
-    visitCompound: (t, children) => { if (predicate(t)) results.push(t); return undefined as never; },
+    visitVariable: (t) => {
+      if (predicate(t)) results.push(t);
+      return undefined as never;
+    },
+    visitConstant: (t) => {
+      if (predicate(t)) results.push(t);
+      return undefined as never;
+    },
+    visitCompound: (t, children) => {
+      if (predicate(t)) results.push(t);
+      return undefined as never;
+    },
   });
   return results;
 }
@@ -320,21 +350,21 @@ export function findSubterms(term: Term, predicate: (term: Term) => boolean): Te
  * Get all variables in a term.
  */
 export function getVariables(term: Term): VariableTerm[] {
-  return findSubterms(term, t => t.op === TermOp.VARIABLE) as VariableTerm[];
+  return findSubterms(term, (t) => t.op === TermOp.VARIABLE) as VariableTerm[];
 }
 
 /**
  * Get all constants in a term.
  */
 export function getConstants(term: Term): ConstantTerm[] {
-  return findSubterms(term, t => t.op === TermOp.CONSTANT) as ConstantTerm[];
+  return findSubterms(term, (t) => t.op === TermOp.CONSTANT) as ConstantTerm[];
 }
 
 /**
  * Substitute variables in a term.
  */
 export function substitute(term: Term, substitution: Map<VariableTerm, Term>): Term {
-  return mapTerm(term, t => {
+  return mapTerm(term, (t) => {
     if (t.op === TermOp.VARIABLE) {
       return substitution.get(t) ?? t;
     }
@@ -344,14 +374,16 @@ export function substitute(term: Term, substitution: Map<VariableTerm, Term>): T
 
 /** Get args of a compound term. */
 function getArgs(term: Term): readonly Term[] | null {
-  return term.op !== TermOp.VARIABLE && term.op !== TermOp.CONSTANT ? (term as CompoundTerm).args : null;
+  return term.op !== TermOp.VARIABLE && term.op !== TermOp.CONSTANT
+    ? (term as CompoundTerm).args
+    : null;
 }
 
 /**
  * Check if a term contains a variable.
  */
 export function containsVariable(term: Term, variable: VariableTerm): boolean {
-  return findSubterms(term, t => t === variable).length > 0;
+  return findSubterms(term, (t) => t === variable).length > 0;
 }
 
 /**
@@ -368,7 +400,7 @@ export function renameVariables(term: Term, prefix = '_v'): Term {
   const mapping = new Map<VariableTerm, VariableTerm>();
   let counter = 0;
 
-  return mapTerm(term, t => {
+  return mapTerm(term, (t) => {
     if (t.op === TermOp.VARIABLE) {
       let newVar = mapping.get(t);
       if (!newVar) {
@@ -409,5 +441,5 @@ export function isUnifiable(a: Term, b: Term): boolean {
 }
 
 // Re-export shared types (types only; term-internal is the primary export)
-export type { Term, VariableTerm, ConstantTerm, CompoundTerm } from './term-internal';
-export { TermOp, TermFactory, isCompound, isAtomic } from './term-internal';
+export type { CompoundTerm, ConstantTerm, Term, VariableTerm } from './term-internal';
+export { isAtomic, isCompound, TermFactory, TermOp } from './term-internal';

@@ -1,11 +1,11 @@
-import { Term } from '../../kernel/terms/intern';
-import { DerivationRecord } from '../record';
+import type { Term } from '../../kernel/terms/intern';
+import type { DerivationRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 13: Term Identity (Interning) */
 export function verifyTermIdentity(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     const seen = new Map<Term, string>();

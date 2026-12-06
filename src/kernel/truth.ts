@@ -8,20 +8,20 @@
  * All operations saturate at boundaries; no operation throws on valid input.
  */
 
-import type { Frequency, Confidence, TruthLike, TruthValue } from './types';
 import { clamp, clamp01, safeDiv } from '@senars/util/numeric';
 import { weakenConfidence } from '@senars/util/truth-algebra';
 import { SenarsError } from '../errors/senars-error';
 import {
-  MAX_CONFIDENCE,
-  WEAKENING_FACTOR,
   CONFIRM_GAIN,
   CONTRADICT_DECAY,
-  OUTCOME_GAIN,
-  weakenSquash,
   confidenceToWeight,
+  MAX_CONFIDENCE,
+  OUTCOME_GAIN,
+  WEAKENING_FACTOR,
+  weakenSquash,
   weightToConfidence,
 } from './truth-constants';
+import type { Confidence, Frequency, TruthLike, TruthValue } from './types';
 
 // Re-export TruthValue from types
 export type { TruthValue } from './types';
@@ -45,7 +45,10 @@ export const normalize = normalizeTruth;
 /** Create a truth value with validation. */
 export const createTruth = (f: number, c: number): Truth => {
   if (c > MAX_CONFIDENCE) {
-    throw new SenarsError(`Confidence ${c} exceeds maximum ${MAX_CONFIDENCE}`, 'VALIDATION_ERROR', { confidence: c, maxConfidence: MAX_CONFIDENCE });
+    throw new SenarsError(`Confidence ${c} exceeds maximum ${MAX_CONFIDENCE}`, 'VALIDATION_ERROR', {
+      confidence: c,
+      maxConfidence: MAX_CONFIDENCE,
+    });
   }
   return normalizeTruth(f, c);
 };
@@ -94,8 +97,18 @@ export const Truth: {
   readonly equals: (t1: Truth, t2: Truth, epsilon?: number) => boolean;
   readonly compare: (t1: Truth, t2: Truth) => number;
   readonly deductionChain: (t1: Truth, t2: Truth, steps: number) => Truth;
-  readonly inductionChain: (t1: Truth, t2: Truth, steps: number, independence?: 'independent' | 'dependent' | 'unknown') => Truth;
-  readonly abductionChain: (t1: Truth, t2: Truth, steps: number, independence?: 'independent' | 'dependent' | 'unknown') => Truth;
+  readonly inductionChain: (
+    t1: Truth,
+    t2: Truth,
+    steps: number,
+    independence?: 'independent' | 'dependent' | 'unknown'
+  ) => Truth;
+  readonly abductionChain: (
+    t1: Truth,
+    t2: Truth,
+    steps: number,
+    independence?: 'independent' | 'dependent' | 'unknown'
+  ) => Truth;
   readonly conversionChain: (t: Truth, steps: number) => Truth;
 } = {
   TRUE: Object.freeze({ f: 1.0 as Frequency, c: 0.9 as Confidence }) as Truth,
@@ -170,8 +183,7 @@ export const Truth: {
     normalizeTruth(t1.f, weakenSquash(t1.f * t1.c * t2.c)),
 
   /** Detachment: (f2, f1*c1*c2). */
-  detachment: (t1: Truth, t2: Truth): Truth =>
-    normalizeTruth(t2.f, t1.f * t1.c * t2.c),
+  detachment: (t1: Truth, t2: Truth): Truth => normalizeTruth(t2.f, t1.f * t1.c * t2.c),
 
   /** Revision (evidence merging): weighted by confidence. */
   revision: (t1: Truth, t2: Truth): Truth => {
@@ -199,28 +211,23 @@ export const Truth: {
     Truth.expectation(t1) > Truth.expectation(t2) ? t1 : t2,
 
   /** Structural deduction: (f*f, weakenSquash(c)*c). */
-  structuralDeduction: (t: Truth): Truth =>
-    normalizeTruth(t.f * t.f, weakenSquash(t.c) * t.c),
+  structuralDeduction: (t: Truth): Truth => normalizeTruth(t.f * t.f, weakenSquash(t.c) * t.c),
 
   /** Structural reduction: (f, weakenSquash(c)). */
   structuralReduction: (t: Truth): Truth =>
     normalizeTruth(t.f, weakenSquash(t.c, WEAKENING_FACTOR)),
 
   /** Confidence decay. */
-  damp: (t: Truth, factor: number): Truth =>
-    normalizeTruth(t.f, t.c * factor),
+  damp: (t: Truth, factor: number): Truth => normalizeTruth(t.f, t.c * factor),
 
   /** Reinforce from positive feedback. */
-  reinforce: (t: Truth): Truth =>
-    normalizeTruth(t.f * CONFIRM_GAIN, t.c + OUTCOME_GAIN),
+  reinforce: (t: Truth): Truth => normalizeTruth(t.f * CONFIRM_GAIN, t.c + OUTCOME_GAIN),
 
   /** Contradict from negative feedback. */
-  contradict: (t: Truth): Truth =>
-    normalizeTruth(t.f * CONTRADICT_DECAY, t.c + OUTCOME_GAIN),
+  contradict: (t: Truth): Truth => normalizeTruth(t.f * CONTRADICT_DECAY, t.c + OUTCOME_GAIN),
 
   /** Check if t1 is stronger than t2. */
-  isStronger: (t1: Truth, t2: Truth): boolean =>
-    Truth.expectation(t1) > Truth.expectation(t2),
+  isStronger: (t1: Truth, t2: Truth): boolean => Truth.expectation(t1) > Truth.expectation(t2),
 
   /** Weakening function: c / (c + WEAKENING_FACTOR). */
   weak: (c: number): number => weakenConfidence(c, WEAKENING_FACTOR),
@@ -335,10 +342,14 @@ export type TruthOp =
   | 'contradict';
 
 /** Get truth operation by name. */
-export function getTruthOp(name: TruthOp): (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number {
+export function getTruthOp(
+  name: TruthOp
+): (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number {
   const op = Truth[name];
   if (typeof op !== 'function') {
-    throw new SenarsError(`Unknown truth operation: ${name}`, 'VALIDATION_ERROR', { operation: name });
+    throw new SenarsError(`Unknown truth operation: ${name}`, 'VALIDATION_ERROR', {
+      operation: name,
+    });
   }
   return op as (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number;
 }
@@ -368,18 +379,42 @@ export function generateTruthTable(op: TruthOp, steps = 5): TruthTableEntry[] {
     for (const t2 of values) {
       let result: Truth | null = null;
       switch (op) {
-        case 'analogy': result = Truth.analogy(t1, t2); break;
-        case 'resemblance': result = Truth.resemblance(t1, t2); break;
-        case 'intersection': result = Truth.intersection(t1, t2); break;
-        case 'union': result = Truth.union(t1, t2); break;
-        case 'deduction': result = Truth.deduction(t1, t2); break;
-        case 'deductionWeak': result = Truth.deductionWeak(t1, t2); break;
-        case 'induction': result = Truth.induction(t1, t2); break;
-        case 'abduction': result = Truth.abduction(t1, t2); break;
-        case 'detachment': result = Truth.detachment(t1, t2); break;
-        case 'revision': result = Truth.revision(t1, t2); break;
-        case 'revisionWeak': result = Truth.revisionWeak(t1, t2); break;
-        case 'choice': result = Truth.choice(t1, t2); break;
+        case 'analogy':
+          result = Truth.analogy(t1, t2);
+          break;
+        case 'resemblance':
+          result = Truth.resemblance(t1, t2);
+          break;
+        case 'intersection':
+          result = Truth.intersection(t1, t2);
+          break;
+        case 'union':
+          result = Truth.union(t1, t2);
+          break;
+        case 'deduction':
+          result = Truth.deduction(t1, t2);
+          break;
+        case 'deductionWeak':
+          result = Truth.deductionWeak(t1, t2);
+          break;
+        case 'induction':
+          result = Truth.induction(t1, t2);
+          break;
+        case 'abduction':
+          result = Truth.abduction(t1, t2);
+          break;
+        case 'detachment':
+          result = Truth.detachment(t1, t2);
+          break;
+        case 'revision':
+          result = Truth.revision(t1, t2);
+          break;
+        case 'revisionWeak':
+          result = Truth.revisionWeak(t1, t2);
+          break;
+        case 'choice':
+          result = Truth.choice(t1, t2);
+          break;
       }
       entries.push({ op, t1, t2, result });
     }
@@ -400,7 +435,11 @@ export function verifyTruthLaws(): { law: string; holds: boolean; counterexample
       const r2 = Truth.revision(t2, t1);
       if (!Truth.equals(r1, r2)) {
         holds = false;
-        results.push({ law: 'revision_commutativity', holds: false, counterexample: { t1, t2, r1, r2 } });
+        results.push({
+          law: 'revision_commutativity',
+          holds: false,
+          counterexample: { t1, t2, r1, r2 },
+        });
         break;
       }
     }
@@ -416,7 +455,11 @@ export function verifyTruthLaws(): { law: string; holds: boolean; counterexample
         const r2 = Truth.revision(t1, Truth.revision(t2, t3));
         if (!Truth.equals(r1, r2)) {
           holds = false;
-          results.push({ law: 'revision_associativity', holds: false, counterexample: { t1, t2, t3, r1, r2 } });
+          results.push({
+            law: 'revision_associativity',
+            holds: false,
+            counterexample: { t1, t2, t3, r1, r2 },
+          });
           break;
         }
       }
@@ -426,12 +469,22 @@ export function verifyTruthLaws(): { law: string; holds: boolean; counterexample
 
   // Negation involution
   holds = true;
-  for (const t of [Truth.TRUE, Truth.FALSE, Truth.NEUTRAL, { f: 0.8, c: 0.9 }, { f: 0.3, c: 0.7 }]) {
+  for (const t of [
+    Truth.TRUE,
+    Truth.FALSE,
+    Truth.NEUTRAL,
+    { f: 0.8, c: 0.9 },
+    { f: 0.3, c: 0.7 },
+  ]) {
     const neg = Truth.negation(t);
     const negNeg = Truth.negation(neg);
     if (!Truth.equals(t, negNeg)) {
       holds = false;
-      results.push({ law: 'negation_involution', holds: false, counterexample: { t, neg, negNeg } });
+      results.push({
+        law: 'negation_involution',
+        holds: false,
+        counterexample: { t, neg, negNeg },
+      });
       break;
     }
   }
@@ -444,7 +497,11 @@ export function verifyTruthLaws(): { law: string; holds: boolean; counterexample
     const convConv = Truth.conversion(conv);
     if (!Truth.equals(conv, convConv)) {
       holds = false;
-      results.push({ law: 'conversion_idempotence', holds: false, counterexample: { t, conv, convConv } });
+      results.push({
+        law: 'conversion_idempotence',
+        holds: false,
+        counterexample: { t, conv, convConv },
+      });
       break;
     }
   }

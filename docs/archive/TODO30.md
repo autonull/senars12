@@ -6,7 +6,7 @@ landed** (§8's `answer:no-fabrication` gate with them) ·
 unblocked by it) · **Successor:** none yet.
 
 **Scope: usefulness first, then truth of representation, then cost.** TODO29.a made the runtime
-*well-bounded*. It did not make it *useful*, and the difference is not a matter of degree. Three
+_well-bounded_. It did not make it _useful_, and the difference is not a matter of degree. Three
 inputs produce 130 committed beliefs and exactly one of them is the answer; the question-answering
 path will confidently tell you a `dog` is mortal because a `cat` is.
 
@@ -31,32 +31,32 @@ out of is not a system yet.**
 >
 > ### Status
 >
-> | | item | state |
-> |---|---|---|
-> | landed | §1.5 `maxTasks` → `Infinity`, with `ResourceContract.unbounded` so a declared absence is distinguishable from an accidental one | in the tree, gated |
-> | **landed** | §1.4 `stop()` on a never-started component is a no-op — a lifecycle that throws on a legal call sequence teaches every caller to avoid it | `core/src/Lifecycle.ts`, `tests/nar/unit/lifecycle.test.ts` |
-> | **landed** | §1.1 `ask()` answers the asked term, a **ground instance of it** when the asked term carries variables, or nothing — and hands adjacency back as `evidence` | `nar/src/query/api.ts`, gate `answer:no-fabrication`, `tests/nar/todo30-u1.test.ts` |
-> | **landed** | §1.2 `relevance:measured` — read-path ranking by structural relevance, store unchanged | `nar/src/query/relevance.ts`, gate `relevance:measured`, `tests/nar/todo30-u2.test.ts` |
-> | **landed** | §1.3 `control-budgets` extended — `candidate-derivations` scope declared, charged per rule application in `RuleProcessor.applySyncRules`, default 16384/cycle | `core/src/schemas/reasoning-budget.ts`, `nar/src/kernel/budget-scopes.ts`, `nar/src/rules/impls/processor.ts`, gate `control-budgets` |
-> | **landed** | §2.1 `terms:canonical` — product arity 0/1 reachable, folds scoped to reference kinds | `nar/src/terms/impls/intern.ts`, gate `terms:canonical`, `tests/nar/todo30-t1.test.ts` |
-> | **landed** | §2.2 `terms:no-bool-task` — Bool atoms (TRUE/FALSE/NULL) cannot name a Task; cascade makes it total | `nar/src/terms/reduce.ts`, `nar/src/terms/impls/validation.ts`, gate `terms:no-bool-task` |
-> | **landed** | §2.3 `narsese:literals` — parens canonical, `<>` deprecated; 243 legacy literals converted | `nar/src/**`, gate `narsese:literals` |
-> | **landed** | §3.1 `resource:policy` extended — `rule-table.revisions` retention row added | `nar/src/resources/contracts.ts`, gate `resource:policy` |
-> | **landed** | §2.4 `terms:canonical` extended — reducer admissibility rule, general test | `nar/src/terms/reduce.ts`, gate `terms:canonical` |
-> | **landed** | §3.2 R2 — `Forgetting` policies reduced to used ones (`fifo`, `lowest-priority`); unused removed | `nar/src/memory/lifecycle/forgetting.ts`, gate `resource:policy` |
-> | **landed** | §3.3 R3 (A10) — `failed-schema` recorded rejection not throw | `core/src/schemas/proposal.ts`, `nar/src/proposal/lifecycle.ts`, gate `proposal:protocol` |
-> | **landed** | §3.3 R3 (A10) — `symbolicFallback` split into `body` (NAL body) and `symbolicFallback` (LM fallback) | `core/src/schemas/proposal.ts`, `nar/src/proposal/lm-rule-producer.ts`, gate `proposal:protocol` |
-> | **landed** | §3.3 R3 (A6) — `RuleDependency` removed (no production callers) | `nar/src/rules/impls/RuleIndex.ts`, gate `dispatch:no-wildcard` |
-> | **landed** | §3.3 R3 (A9) — `replay:proposal` promoted from `slow` to `gate` tier | `scripts/lib/gates.ts`, gate `replay:proposal` |
-> | **landed** | §3.3 R3 (A11) — `DECISION_CALL_SITES.at` now uses `file:line` + `contains` | `nar/src/decision/call-sites.ts`, gate `config:model-matrix` |
-> | **landed** | §3.3 R3 (A10: content/rule revision counter) — scope table owns the vocabulary | `nar/src/kernel/budget-scopes.ts`, gate `control-budgets` |
-> | **landed (mechanism)** | §4.1 T-Q3 `--seeds n` — runs the matrix n times (seeds `seed..seed+n-1`), prints per-seed macroBrier plus mean ± sd per arm | `scripts/arcade.ts`, smoke-verified `--seeds 2` on `random` (0.1863±0.0084) |
-> | **run 2026-10-02** | §4.1 experiment — snake,bandit,tictactoe × nal,manifold,lm × 5 seeds (embedded Qwen3.5-0.8B): macro lm 0.3452±0.0154 / manifold 0.2565±0.0078 / **nal 0.2292±0.0173** — thesis macro-falsified, micro disagrees (manifold 0.113 best); numbers appended to `docs/thesis-hypothesis.md` | full outcome + confounds in the hypothesis doc; rerun needs fitted J (§4.3) + symmetric arms |
-> | **measured** | §1.3 U3 acceptance — candidates-examined vs derivations-accepted at 1/3/10 cycles on the §0.2 transcript: 84/6, 1428/193, 28665/893 | throwaway probe (deleted), numbers in §9 |
-> | **profiled** | §5.1 first cut — 2000-cycle cpu-prof of `profile-scenario`: GC 7%, id generation ~10%, `applySyncRules` ~6%, telemetry+prom-client ~4% | `scripts/profile-scenario.ts` + `analyze-profile.ts`, numbers in §9 |
-> | **landed** | RL baseline arms `qlearning` (tabular Q) + `policygradient` (REINFORCE) in the arcade matrix — coverage, not thesis (Reframe 2026-10-02) | `scripts/lib/rl-arms.ts`, `scripts/arcade.ts`, smoke bandit q 0.19/pg 0.26/random 0.28 |
+> |                        | item                                                                                                                                                                                                                                                                                   | state                                                                                                                                 |
+> | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+> | landed                 | §1.5 `maxTasks` → `Infinity`, with `ResourceContract.unbounded` so a declared absence is distinguishable from an accidental one                                                                                                                                                        | in the tree, gated                                                                                                                    |
+> | **landed**             | §1.4 `stop()` on a never-started component is a no-op — a lifecycle that throws on a legal call sequence teaches every caller to avoid it                                                                                                                                              | `core/src/Lifecycle.ts`, `tests/nar/unit/lifecycle.test.ts`                                                                           |
+> | **landed**             | §1.1 `ask()` answers the asked term, a **ground instance of it** when the asked term carries variables, or nothing — and hands adjacency back as `evidence`                                                                                                                            | `nar/src/query/api.ts`, gate `answer:no-fabrication`, `tests/nar/todo30-u1.test.ts`                                                   |
+> | **landed**             | §1.2 `relevance:measured` — read-path ranking by structural relevance, store unchanged                                                                                                                                                                                                 | `nar/src/query/relevance.ts`, gate `relevance:measured`, `tests/nar/todo30-u2.test.ts`                                                |
+> | **landed**             | §1.3 `control-budgets` extended — `candidate-derivations` scope declared, charged per rule application in `RuleProcessor.applySyncRules`, default 16384/cycle                                                                                                                          | `core/src/schemas/reasoning-budget.ts`, `nar/src/kernel/budget-scopes.ts`, `nar/src/rules/impls/processor.ts`, gate `control-budgets` |
+> | **landed**             | §2.1 `terms:canonical` — product arity 0/1 reachable, folds scoped to reference kinds                                                                                                                                                                                                  | `nar/src/terms/impls/intern.ts`, gate `terms:canonical`, `tests/nar/todo30-t1.test.ts`                                                |
+> | **landed**             | §2.2 `terms:no-bool-task` — Bool atoms (TRUE/FALSE/NULL) cannot name a Task; cascade makes it total                                                                                                                                                                                    | `nar/src/terms/reduce.ts`, `nar/src/terms/impls/validation.ts`, gate `terms:no-bool-task`                                             |
+> | **landed**             | §2.3 `narsese:literals` — parens canonical, `<>` deprecated; 243 legacy literals converted                                                                                                                                                                                             | `nar/src/**`, gate `narsese:literals`                                                                                                 |
+> | **landed**             | §3.1 `resource:policy` extended — `rule-table.revisions` retention row added                                                                                                                                                                                                           | `nar/src/resources/contracts.ts`, gate `resource:policy`                                                                              |
+> | **landed**             | §2.4 `terms:canonical` extended — reducer admissibility rule, general test                                                                                                                                                                                                             | `nar/src/terms/reduce.ts`, gate `terms:canonical`                                                                                     |
+> | **landed**             | §3.2 R2 — `Forgetting` policies reduced to used ones (`fifo`, `lowest-priority`); unused removed                                                                                                                                                                                       | `nar/src/memory/lifecycle/forgetting.ts`, gate `resource:policy`                                                                      |
+> | **landed**             | §3.3 R3 (A10) — `failed-schema` recorded rejection not throw                                                                                                                                                                                                                           | `core/src/schemas/proposal.ts`, `nar/src/proposal/lifecycle.ts`, gate `proposal:protocol`                                             |
+> | **landed**             | §3.3 R3 (A10) — `symbolicFallback` split into `body` (NAL body) and `symbolicFallback` (LM fallback)                                                                                                                                                                                   | `core/src/schemas/proposal.ts`, `nar/src/proposal/lm-rule-producer.ts`, gate `proposal:protocol`                                      |
+> | **landed**             | §3.3 R3 (A6) — `RuleDependency` removed (no production callers)                                                                                                                                                                                                                        | `nar/src/rules/impls/RuleIndex.ts`, gate `dispatch:no-wildcard`                                                                       |
+> | **landed**             | §3.3 R3 (A9) — `replay:proposal` promoted from `slow` to `gate` tier                                                                                                                                                                                                                   | `scripts/lib/gates.ts`, gate `replay:proposal`                                                                                        |
+> | **landed**             | §3.3 R3 (A11) — `DECISION_CALL_SITES.at` now uses `file:line` + `contains`                                                                                                                                                                                                             | `nar/src/decision/call-sites.ts`, gate `config:model-matrix`                                                                          |
+> | **landed**             | §3.3 R3 (A10: content/rule revision counter) — scope table owns the vocabulary                                                                                                                                                                                                         | `nar/src/kernel/budget-scopes.ts`, gate `control-budgets`                                                                             |
+> | **landed (mechanism)** | §4.1 T-Q3 `--seeds n` — runs the matrix n times (seeds `seed..seed+n-1`), prints per-seed macroBrier plus mean ± sd per arm                                                                                                                                                            | `scripts/arcade.ts`, smoke-verified `--seeds 2` on `random` (0.1863±0.0084)                                                           |
+> | **run 2026-10-02**     | §4.1 experiment — snake,bandit,tictactoe × nal,manifold,lm × 5 seeds (embedded Qwen3.5-0.8B): macro lm 0.3452±0.0154 / manifold 0.2565±0.0078 / **nal 0.2292±0.0173** — thesis macro-falsified, micro disagrees (manifold 0.113 best); numbers appended to `docs/thesis-hypothesis.md` | full outcome + confounds in the hypothesis doc; rerun needs fitted J (§4.3) + symmetric arms                                          |
+> | **measured**           | §1.3 U3 acceptance — candidates-examined vs derivations-accepted at 1/3/10 cycles on the §0.2 transcript: 84/6, 1428/193, 28665/893                                                                                                                                                    | throwaway probe (deleted), numbers in §9                                                                                              |
+> | **profiled**           | §5.1 first cut — 2000-cycle cpu-prof of `profile-scenario`: GC 7%, id generation ~10%, `applySyncRules` ~6%, telemetry+prom-client ~4%                                                                                                                                                 | `scripts/profile-scenario.ts` + `analyze-profile.ts`, numbers in §9                                                                   |
+> | **landed**             | RL baseline arms `qlearning` (tabular Q) + `policygradient` (REINFORCE) in the arcade matrix — coverage, not thesis (Reframe 2026-10-02)                                                                                                                                               | `scripts/lib/rl-arms.ts`, `scripts/arcade.ts`, smoke bandit q 0.19/pg 0.26/random 0.28                                                |
 | not started | §4.2 (explicitly not next), §4.3 (decision-gated), §5.6 experiment, §5.9 (experiment specified) | — |
->
+
 > §1 and §2 are independent of each other and of §5. §3 is bookkeeping on the predecessor's debt and
 > can be done at any point. §4 is the thesis and needs no §1–§3.
 
@@ -66,13 +66,13 @@ out of is not a system yet.**
 
 ### 0.1 The two-minute answer
 
-| question | answer | where |
-|---|---|---|
-| **What am I changing?** | Whether a user gets a true answer; whether the term layer means one thing per claim; two unbounded containers; and — last — what any of it costs | §1, §2, §3, §5 |
-| **What must result?** | A system that answers what was asked and refuses what it does not know; a term layer that round-trips and does not conflate products with Booleans; every growth bounded by a *measured* number | §1, §2, §3 |
-| **What must not change?** | NAL parity on the four suites, determinism, `test:hermetic`, the epistemic firewall, and the thirteen gates TODO29.a landed | §8 |
-| **How do I know it worked?** | Every item below lands a gate *and* a test that proves the gate can fail, which is TODO29.a §10.1's rule and not a new idea | §9 |
-| **What is explicitly not next?** | A rule miner. The consumer half of learnability is built and gated; the producer is not, and nothing in §1–§3 needs it | §4.2 |
+| question                         | answer                                                                                                                                                                                          | where          |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **What am I changing?**          | Whether a user gets a true answer; whether the term layer means one thing per claim; two unbounded containers; and — last — what any of it costs                                                | §1, §2, §3, §5 |
+| **What must result?**            | A system that answers what was asked and refuses what it does not know; a term layer that round-trips and does not conflate products with Booleans; every growth bounded by a _measured_ number | §1, §2, §3     |
+| **What must not change?**        | NAL parity on the four suites, determinism, `test:hermetic`, the epistemic firewall, and the thirteen gates TODO29.a landed                                                                     | §8             |
+| **How do I know it worked?**     | Every item below lands a gate _and_ a test that proves the gate can fail, which is TODO29.a §10.1's rule and not a new idea                                                                     | §9             |
+| **What is explicitly not next?** | A rule miner. The consumer half of learnability is built and gated; the producer is not, and nothing in §1–§3 needs it                                                                          | §4.2           |
 
 ### 0.2 What changed the plan: one measurement
 
@@ -89,7 +89,7 @@ facts=3  cycles=10  → beliefs=133  answer=1.00
 **The reasoning is correct — `(kitty-->mortal)` is derived, at f=0.74 by transitivity.** What is wrong
 is everything around it. 125 of those 133 beliefs are `(?cause-->(cat-->animal))` at f=0.50 and
 exhaustive `(cat-->(animal&/mortal))`-shaped intersections that nobody asked about and that no
-mechanism can remove. The store is *truncating* — `rankDerivations`' `maxAdmissions: 100` — but it
+mechanism can remove. The store is _truncating_ — `rankDerivations`' `maxAdmissions: 100` — but it
 truncates by truth-decisiveness × confidence, **which is not relevance**. In ten cycles the system
 answers the same question, with the same confidence, having committed 16× more.
 
@@ -102,7 +102,7 @@ ask((whale-->mortal).) → answer=(animal-->mortal) conf=0.871   ← FABRICATED
 ```
 
 **The system has never heard of a dog, and it answers about one at 0.871 confidence.** That is
-`QueryAPI.tryAnswer` returning `concept.term` for a *similar* concept it found via
+`QueryAPI.tryAnswer` returning `concept.term` for a _similar_ concept it found via
 `findSimilarConcepts` — the fallback echoes a neighbour rather than declining
 (`nar/src/query/api.ts:105-118`). **A reasoning system's worst failure is a confident answer it made
 up**, and this is its default path for any question that is not already an exact concept.
@@ -112,9 +112,9 @@ answers "yes, the dog is mortal" is a cost model for a liar.
 
 ### 0.3 What is landed already
 
-| change | why | where |
-|---|---|---|
-| **`maxTasks` is `Infinity` by default**, and a resource contract may declare itself unbounded *with a reason* | a `maxTasks` too low begins evicting healthy concepts at exactly the moment the store grows enough to be worth having; pressure is the `max` over bounds, so the damage is real and it lands early | `nar/src/memory/config.ts`, `ResourceContract.unbounded`, `resource:policy` |
+| change                                                                                                        | why                                                                                                                                                                                                | where                                                                       |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **`maxTasks` is `Infinity` by default**, and a resource contract may declare itself unbounded _with a reason_ | a `maxTasks` too low begins evicting healthy concepts at exactly the moment the store grows enough to be worth having; pressure is the `max` over bounds, so the damage is real and it lands early | `nar/src/memory/config.ts`, `ResourceContract.unbounded`, `resource:policy` |
 
 ### 0.4 Reproduce the measurements, and two traps to avoid
 
@@ -127,20 +127,20 @@ number with no commit in it is not evidence, and the cheapest fix is to re-run.
 ```ts
 // examples/_probe.mts, run with `pnpm tsx examples/_probe.mts`, then deleted
 import { createNAR, Truth } from '@senars/nar';
-const nar = createNAR({ maxConcepts: 100000 });          // large, so nothing is evicted
+const nar = createNAR({ maxConcepts: 100000 }); // large, so nothing is evicted
 await nar.initialize();
 const t = Truth.create(0.9, 0.9);
 for (const f of ['(cat --> animal).', '(kitty --> cat).', '(animal --> mortal).'])
   await nar.input(f, 'belief', t);
 await nar.input('(kitty --> mortal).', 'question');
 for (let i = 0; i < 10; i++) await nar.run(1);
-console.log(nar.query.getBeliefs().length);              // 133
-console.log(await nar.query.ask('(dog-->mortal).'));      // { answer: '(animal-->mortal)', confidence: 0.871 }
+console.log(nar.query.getBeliefs().length); // 133
+console.log(await nar.query.ask('(dog-->mortal).')); // { answer: '(animal-->mortal)', confidence: 0.871 }
 ```
 
 Note `maxConcepts: 100000`. The default is 1000 and eviction will mask the explosion — **the number
 that matters is the one with the store large enough to hold everything**, because §1.2 is about what
-is *committed*, not what survives a cap.
+is _committed_, not what survives a cap.
 
 **The validity probe** — the table in §2.2 uses `validateTaskTerm` over `termParser.parse(...)`.
 
@@ -151,7 +151,7 @@ is *committed*, not what survives a cap.
    recorded this — injectivity holds of `termKey`, not the grammar — and the cheap reader is the one
    that lies. **Use `termKey` for every structural claim.**
 2. **`Bool` atoms are not NAL `Truth`.** Checking `(a & TRUE) = a` against the truth functions answers a
-   question nobody asked: the identity is about *terms*, and `Truth.TRUE = {f: 1.0, c: 0.9}` is a
+   question nobody asked: the identity is about _terms_, and `Truth.TRUE = {f: 1.0, c: 0.9}` is a
    different object with a different meaning. I raised that objection before being corrected.
    **`docs/java/Op.java` is authoritative and it is worth twenty minutes** — its `Args` table, its
    `DISJ` fold, `EmptyProduct`, and the `@Deprecated OLD_STATEMENT_OPENER` between them answer, in one
@@ -167,18 +167,18 @@ equality is `=/>` and `=|`, negation is `--`, and a trailing comma is a parse er
 
 ## 1. Usability — the system must answer, and refuse
 
-*For §0.2's two measurements. This is the item that makes the rest of the repository matter.*
+_For §0.2's two measurements. This is the item that makes the rest of the repository matter._
 
 ### 1.1 U1 — A query must not answer a different question
 
 **The defect.** `QueryAPI.ask` finds no concept for the question, falls back to
 `findSimilarConcepts`, and returns **that concept's term** as the answer, with the neighbour's
-confidence. The `Answer.answer` field is supposed to be *this question's* answer; for the fallback path
+confidence. The `Answer.answer` field is supposed to be _this question's_ answer; for the fallback path
 it is a different claim entirely.
 
-- The fix is small and is a **type-level** one: a fallback may contribute *evidence* and *ranking*, and
+- The fix is small and is a **type-level** one: a fallback may contribute _evidence_ and _ranking_, and
   may never supply `answer`. `Answer.answer` must equal the asked term or be absent.
-- A second, subtler defect rides along: `confidence` is `f × c` of the *neighbour*, so it is not even
+- A second, subtler defect rides along: `confidence` is `f × c` of the _neighbour_, so it is not even
   the confidence of the answer being returned. An absent answer is `confidence: 0` with empty evidence
   — already the shape `ask` returns when it declines, so the honest path exists and is unused.
 
@@ -189,14 +189,14 @@ it is a different claim entirely.
 - `Answer.evidence` may be non-empty on a refusal — "I have nothing, but here is what is adjacent" is
   useful, and **useful is not the same as true**;
 - the existing exact-match and `findConceptByTerm` paths are unchanged, and `tests/nar/unit/diagnostic.test.ts`
-  — which asserts `(dog-->animal)` resolves — still passes for the case where the dog *is* known.
+  — which asserts `(dog-->animal)` resolves — still passes for the case where the dog _is_ known.
 
-**Landed, with one addition the plan did not foresee.** A *variable* question — `(cat --> ?what)?`,
+**Landed, with one addition the plan did not foresee.** A _variable_ question — `(cat --> ?what)?`,
 which `nar.ask` is asked by `cognitive-agent.ts` and by `AgentV6` — has no single asked term, so
 "the answer is the asked term or absent" would have emptied it. The rule that generalises without
 emptying it: **an answer is the asked term, or a ground instance of it when the asked term carries
 variables, or absent.** The instance is found by `unify` against the same neighbours, so
-`(cat-->?what)` is answered `(cat-->animal)` because it *is* one, and never because it is similar.
+`(cat-->?what)` is answered `(cat-->animal)` because it _is_ one, and never because it is similar.
 `hasVariable` moved out of `lm/rule-templates/fallbacks.ts` — where it was a regex over
 `term.toString()`, i.e. a spelling test — into `terms/impls/accessors.ts` as a structural walk over
 the cached term facts. That is the plan's own rule ("use `termKey` for every structural claim")
@@ -219,11 +219,11 @@ asked for, and `getBeliefs()` returns all of them.
 
 Three options, and the plan does **not** choose yet, because §0.2 shows the choice is a measurement:
 
-| option | what it does | cost | risk |
-|---|---|---|---|
-| **A — goal-directed** | admit only derivations that touch a question or goal term | smallest store; changes what `S` derives, so NAL parity needs re-establishing | **breaks §7 invariant 1** if the goal set is empty, which it usually is |
-| **B — bounded relevance** | keep deriving everything, but *rank* by relevance to the open questions and goals at read time | no change to derivation; changes only what a reader sees | a query with no goal has no relevance signal and falls back to today |
-| **C — truth-threshold** | drop derivations below an f and a c floor | one parameter, monotone, obvious | f below 0.5 is a guess; NAL's low-f derivations are the ones that later become useful under evidence |
+| option                    | what it does                                                                                   | cost                                                                          | risk                                                                                                 |
+| ------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **A — goal-directed**     | admit only derivations that touch a question or goal term                                      | smallest store; changes what `S` derives, so NAL parity needs re-establishing | **breaks §7 invariant 1** if the goal set is empty, which it usually is                              |
+| **B — bounded relevance** | keep deriving everything, but _rank_ by relevance to the open questions and goals at read time | no change to derivation; changes only what a reader sees                      | a query with no goal has no relevance signal and falls back to today                                 |
+| **C — truth-threshold**   | drop derivations below an f and a c floor                                                      | one parameter, monotone, obvious                                              | f below 0.5 is a guess; NAL's low-f derivations are the ones that later become useful under evidence |
 
 **Recommendation: B, then C.** B is purely a read-path change and so cannot move what is committed
 (TODO29.a §1.2's constraint, which survives into this plan), which makes it safe to land first and
@@ -234,13 +234,13 @@ structural, declared inputs, no truth value consulted — and `byRelevance(tasks
 `QueryAPI.getRelevantBeliefs(focus, options?)` is the read path; the committed store is untouched,
 which is the acceptance test and not a claim.
 
-**The measurement §1.2 asks for: 1 of 133, and the *reason* is the finding.** Three bands —
+**The measurement §1.2 asks for: 1 of 133, and the _reason_ is the finding.** Three bands —
 exact (`termKey` equality), containment (`containsSubterm`), vocabulary (shared `atomicSymbols`) — and
 the first attempt at the score put vocabulary on the same footing as containment. It kept **129 of
-133**, because §0.2's 125 `(?cause-->(cat-->animal))`-shaped and intersection terms share *every
-word* with the question and none of its structure. **A relevance score that blends structure with
+133**, because §0.2's 125 `(?cause-->(cat-->animal))`-shaped and intersection terms share _every
+word_ with the question and none of its structure. **A relevance score that blends structure with
 vocabulary is a filter wearing a ranking** — §10's risk row, measured. Vocabulary is therefore capped
-strictly below containment and is a *rank*, not a *floor*: `minScore` defaults to
+strictly below containment and is a _rank_, not a _floor_: `minScore` defaults to
 `RELEVANCE_CONTAINMENT` (0.75), and `minScore: 0` keeps all 133 in score order for a reader that
 wants them.
 
@@ -253,16 +253,16 @@ U3 either way. The store still holds 133 beliefs and still spent the derivations
 invariance (a ranked read leaves `listConcepts()` identical) — and was flipped once: lifting the
 vocabulary ceiling fails it at 129/133.
 
-**What this changed about U3.** §1.3 wanted a declared budget for *candidate derivations examined per
-cycle*. Relevance now supplies the number that makes it choosable: `premises` × candidate rules is
+**What this changed about U3.** §1.3 wanted a declared budget for _candidate derivations examined per
+cycle_. Relevance now supplies the number that makes it choosable: `premises` × candidate rules is
 what fills the 125, and 129 of the 133 are vocabulary-only, i.e. **derivable from a premise pair the
 question does not mention.** A goal-directed cap (option A) or a candidate budget that stops the
-exhaustive intersection expansion is the lever; a better relevance *score* is not.
+exhaustive intersection expansion is the lever; a better relevance _score_ is not.
 
 **Acceptance**
 
 - a relevance score exists as a named function, its inputs are declared, and it is pure;
-- `getBeliefs()`/`query()` can be asked for relevance-ranked output and the ranking is *asserted*, not
+- `getBeliefs()`/`query()` can be asked for relevance-ranked output and the ranking is _asserted_, not
   eyeballed;
 - **the derivation count is unchanged by the read path** — a test that commits the same episode with
   and without relevance ranking and compares `listConcepts()`;
@@ -271,12 +271,12 @@ exhaustive intersection expansion is the lever; a better relevance *score* is no
 
 ### 1.3 U3 — Cap the derivations at the source, not at admission
 
-`maxAdmissions: 100` is a truncation applied *after* derivation. The 133 concepts already exist, were
+`maxAdmissions: 100` is a truncation applied _after_ derivation. The 133 concepts already exist, were
 interned, had `Stamp`s, went through `addTask`, and were ranked. **Truncating at admission is not
 capping the work.**
 
 The cheap, honest version: `maxConcepts` is already a declared bound (`memory.concepts`) and admission
-already sheds at capacity through `Forgetting` — so the *store* is bounded. What is unbounded is the
+already sheds at capacity through `Forgetting` — so the _store_ is bounded. What is unbounded is the
 **derivation attempt count** per cycle, which is `derivations` scope's `maxLMCalls`… no, `derivations`
 spends `cycles`. The number of candidate derivations examined per cycle is `premises` (64) times the
 number of candidate rules, and that product is not declared anywhere.
@@ -306,14 +306,14 @@ disposes without starting pays it; every caller that does the obvious thing gets
 - `dispose()` must be safe on a never-started component, and `stop()` on one should be a no-op rather
   than a throw. A lifecycle that throws on a legal call sequence is a lifecycle every caller must be
   taught to avoid.
-- Cheap, isolated, and it is the *first* thing a new user of this API meets.
+- Cheap, isolated, and it is the _first_ thing a new user of this API meets.
 
 **Acceptance** — `stop()` twice is a no-op; `dispose()` without `start()` is a no-op; a NAR built,
 initialised, queried and disposed without ever started, in a test named for exactly that.
 
 **Landed.** `stop()` returns early unless the component is `started`; everything else is untouched,
 and the three lifecycle rows plus the NAR row live in `tests/nar/todo30-u1.test.ts` and
-`tests/nar/unit/lifecycle.test.ts`. **Note for the record:** the second `stop()` still *calls* the
+`tests/nar/unit/lifecycle.test.ts`. **Note for the record:** the second `stop()` still _calls_ the
 subclass's `stop()` override, so an override with a side effect runs twice — the no-op is on the
 state transition, which is what the acceptance asked for and not a claim about idempotence of
 arbitrary overrides.
@@ -331,8 +331,8 @@ from an accidental one**: `resource:policy` fails on `Infinity` with no stated r
 
 ## 2. The term layer: one claim, one form, one meaning
 
-*Backed by `docs/java/Op.java`, which is authoritative for Narsese and which TODO29.a §0.8.2 already
-read once.*
+_Backed by `docs/java/Op.java`, which is authoritative for Narsese and which TODO29.a §0.8.2 already
+read once._
 
 ### 2.1 T1 — Two DISJ-specific folds were generalised to every kind
 
@@ -346,12 +346,12 @@ if (valid.length === 1 && NARY_OPS.has(kind)) return valid[0]!;                 
 Both are faithful to the reference **for disjunction and conjunction**, and neither is faithful for
 **product**:
 
-| reference | says | so |
-|---|---|---|
-| `Op.DISJ(b, x...)` | `case 0 -> True; case 1 -> x[0];` | the two folds are `DISJ`'s, and `DISJ`'s alone |
-| `CONJ("&&", true, 5, Args.GTETwo)` | a conjunction has **≥ 2** subterms | `(&,a)` must fold or be rejected — folding is right |
-| `PROD("*", 1, Args.GTEZero)` | a product has **≥ 0** subterms | **0- and 1-member products are real terms** |
-| `Op.EmptyProduct` | `CachedCompound.the(PROD, EmptySubterms)` | **a 0-member product exists and is not `True`** |
+| reference                          | says                                      | so                                                  |
+| ---------------------------------- | ----------------------------------------- | --------------------------------------------------- |
+| `Op.DISJ(b, x...)`                 | `case 0 -> True; case 1 -> x[0];`         | the two folds are `DISJ`'s, and `DISJ`'s alone      |
+| `CONJ("&&", true, 5, Args.GTETwo)` | a conjunction has **≥ 2** subterms        | `(&,a)` must fold or be rejected — folding is right |
+| `PROD("*", 1, Args.GTEZero)`       | a product has **≥ 0** subterms            | **0- and 1-member products are real terms**         |
+| `Op.EmptyProduct`                  | `CachedCompound.the(PROD, EmptySubterms)` | **a 0-member product exists and is not `True`**     |
 
 Measured today, and all three are wrong:
 
@@ -384,7 +384,7 @@ TODO29.a §0.8.3's `^name` retirement was written to close, and it did not close
 **`TRUE` and `FALSE` are special atoms — `nars.term.atom.Bool` — and they are a term-level thing,
 entirely separate from the f/c `Truth` a task carries.** `Op`'s constructor marks them
 `conceptualizable = false`, and `nar/src/terms/impls/validation.ts:8` already refuses them as task
-symbols. `Truth.TRUE = {f: 1.0, c: 0.9}` is a *different* object with a *different* meaning and must
+symbols. `Truth.TRUE = {f: 1.0, c: 0.9}` is a _different_ object with a _different_ meaning and must
 never be folded into the other.
 
 > **A note on the obvious wrong turn.** It is tempting to check these identities against the NAL truth
@@ -395,15 +395,15 @@ never be folded into the other.
 The identities, as term-level reducers alongside `flatten-nested` / `dedupe-args` /
 `double-negation` in `nar/src/terms/reduce.ts`:
 
-| identity | shape | note |
-|---|---|---|
-| `--TRUE = FALSE` | exact | symmetric with the existing `double-negation` |
-| `--FALSE = TRUE` | exact | |
-| `a & TRUE = a` | exact | TRUE is the identity for conjunction |
-| `a & FALSE = FALSE` | exact | FALSE absorbs conjunction |
-| `a \| TRUE = TRUE` | exact | TRUE absorbs disjunction |
-| `a \| FALSE = a` | exact | FALSE is the identity for disjunction |
-| `(a \| --a) \|= TRUE` | **equivalence, not identity** | the user writes `\|=`, and the difference is the whole point: `a \| --a` is *not* the term `TRUE`, it is **equivalent** to it. Collapsing it would be a lie; the existing `DIFF`/`EQ` HACKs in the reference are the precedent for treating it as a Bool-aware relation rather than a fold |
+| identity              | shape                         | note                                                                                                                                                                                                                                                                                       |
+| --------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `--TRUE = FALSE`      | exact                         | symmetric with the existing `double-negation`                                                                                                                                                                                                                                              |
+| `--FALSE = TRUE`      | exact                         |                                                                                                                                                                                                                                                                                            |
+| `a & TRUE = a`        | exact                         | TRUE is the identity for conjunction                                                                                                                                                                                                                                                       |
+| `a & FALSE = FALSE`   | exact                         | FALSE absorbs conjunction                                                                                                                                                                                                                                                                  |
+| `a \| TRUE = TRUE`    | exact                         | TRUE absorbs disjunction                                                                                                                                                                                                                                                                   |
+| `a \| FALSE = a`      | exact                         | FALSE is the identity for disjunction                                                                                                                                                                                                                                                      |
+| `(a \| --a) \|= TRUE` | **equivalence, not identity** | the user writes `\|=`, and the difference is the whole point: `a \| --a` is _not_ the term `TRUE`, it is **equivalent** to it. Collapsing it would be a lie; the existing `DIFF`/`EQ` HACKs in the reference are the precedent for treating it as a Bool-aware relation rather than a fold |
 
 **Three constants, not two.** `TRUE`, `FALSE` and `NULL` — `Op.java:271` declares `NullSym = '☢'`
 beside `NaN` and `Infinity`. `validation.ts`'s `INVALID_TASK_SYMBOLS` names only the first two, so a
@@ -428,25 +428,25 @@ NULL             VALID     <- not in INVALID_TASK_SYMBOLS at all
 
 So **a task whose predicate is a truth constant is created today**, and the only reason the check
 appears to work is that the one case it catches — a bare `TRUE` as the whole task — is the one case
-that can never be a task anyway. That is §0.8.5's shape again: *a filter that matches nothing and a
-filter that was removed look identical from the outside.*
+that can never be a task anyway. That is §0.8.5's shape again: _a filter that matches nothing and a
+filter that was removed look identical from the outside._
 
 **The cascade is what makes the check total, tautologically.** If the Boolean identities run at
 construction — T1's job, since both are rewrites inside `compoundOf` — then every one of those rows
 resolves without a new case:
 
-| term | cascade reduces it to | then |
-|---|---|---|
-| `(a-->TRUE)` | unchanged — the predicate *is* the constant | invalid: a task term contains a `Bool` |
-| `(a-->(b\|TRUE))` | `(a-->TRUE)` | invalid, having said so itself |
-| `(a-->(b&FALSE))` | `(a-->FALSE)` | invalid, having said so itself |
-| `(a-->(b&TRUE))` | **`(a-->b)`** | **valid — and correctly so** |
-| `(--TRUE)` | `FALSE` | invalid |
+| term              | cascade reduces it to                       | then                                   |
+| ----------------- | ------------------------------------------- | -------------------------------------- |
+| `(a-->TRUE)`      | unchanged — the predicate _is_ the constant | invalid: a task term contains a `Bool` |
+| `(a-->(b\|TRUE))` | `(a-->TRUE)`                                | invalid, having said so itself         |
+| `(a-->(b&FALSE))` | `(a-->FALSE)`                               | invalid, having said so itself         |
+| `(a-->(b&TRUE))`  | **`(a-->b)`**                               | **valid — and correctly so**           |
+| `(--TRUE)`        | `FALSE`                                     | invalid                                |
 
 **That last row is the point.** `(a-->(b&TRUE))` is a claim about `b`, not about truth: the cascade
-*reduces the constant away* and the meaningful task is created, with no special case, no denylist
+_reduces the constant away_ and the meaningful task is created, with no special case, no denylist
 entry, and no rule that says "if a term mentions TRUE, reject it". The invalid cases stop being
-*detected* and start being *unrepresentable* — the difference between a filter and a type.
+_detected_ and start being _unrepresentable_ — the difference between a filter and a type.
 
 So the invariant T2 establishes is one line:
 
@@ -460,15 +460,15 @@ So the invariant T2 establishes is one line:
   fixed-point and injectivity properties A12 built are what makes these safe, and this is their first
   real use;
 - the excluded-middle case is **not** a reducer; it is at most a `Bool`-aware comparison, and if it is
-  implemented at all it is asserted as an *equivalence*, never as an equality;
+  implemented at all it is asserted as an _equivalence_, never as an equality;
 - **`isInvalidTaskTerm` walks the term, not `.symbol`** — `INVALID_TASK_SYMBOLS` is deleted rather than
   extended, because a denylist of symbols is the thing that could not see `(a-->TRUE)`;
 - `NULL` joins the constants, and a `NULL`-bearing task is refused;
 - the six measured rows above are a test table, **with the five that are wrongly `VALID` today as the
   failures** — so the gate is written before the fix, and the fix is what turns it green;
 - `(a-->(b&TRUE))` creates a task for `(a-->b)`, asserted by `termKey` on the resulting task: the
-  short-circuit is the deliverable, and "it is rejected" would be the *wrong* outcome;
-- `f(TRUE)` remains a valid operation **argument** — the rule is about naming a *task*, and T1 depends
+  short-circuit is the deliverable, and "it is rejected" would be the _wrong_ outcome;
+- `f(TRUE)` remains a valid operation **argument** — the rule is about naming a _task_, and T1 depends
   on the distinction surviving;
 - the four NAL parity suites, re-run.
 
@@ -484,7 +484,7 @@ public static final char COMPOUND_CLOSE = ')';
 ```
 
 **The reference has already deprecated the spelling this repository still teaches.** And it is not a
-matter of taste — the legacy form is *strictly weaker*, because a `Term` reaches a statement only
+matter of taste — the legacy form is _strictly weaker_, because a `Term` reaches a statement only
 through `Statement` (TODO29.a §0.8.4):
 
 ```text
@@ -496,8 +496,8 @@ through `Statement` (TODO29.a §0.8.4):
 
 Measured: **243 legacy literals remain across 32 files** (81 `nar/src`, 144 tests, 10 `scripts`, 8
 `core/src`, 3 examples, 5 `src`). A12's densification sweep missed them, which is exactly the hazard
-§0.8.2 recorded: *any remaining hand-built Narsese in `src/` is a place the dense form has to be
-remembered by hand.*
+§0.8.2 recorded: _any remaining hand-built Narsese in `src/` is a place the dense form has to be
+remembered by hand._
 
 **Acceptance**
 
@@ -515,7 +515,7 @@ remembered by hand.*
 ### 2.4 T4 — A reducer must be admissible, and the test is general
 
 T1 and T2 both add rewrites to a registry whose stated contract is "one NAL rewrite, declared and
-enumerable". The contract has never had a rule for *which* rewrites belong.
+enumerable". The contract has never had a rule for _which_ rewrites belong.
 
 - **Proposed admissibility rule:** a term reducer may fire only when the two terms are **the same
   claim** — same readback, same injectivity class, and for T2's Boolean laws, an exact structural
@@ -537,8 +537,8 @@ preserves; `terms:canonical` fails on a reducer that changes a term's readback.
 `nar/src/rules/impls/rule-table.ts:341` pushes one full artifact per revision onto `history`, with no
 cap; only a `revert` clears it (`:178`). TODO29.a §0.8.11 named this exactly and handed it to A8:
 
-> *"Bounding it is A8's resource-policy work, and it is not bounded yet — the one place this item added
-> an unbounded structure, which §7 invariant 4 makes A8's to own."*
+> _"Bounding it is A8's resource-policy work, and it is not bounded yet — the one place this item added
+> an unbounded structure, which §7 invariant 4 makes A8's to own."_
 
 **A8 landed and did not claim it.** `grep history nar/src/resources/contracts.ts` finds only the
 proposal log's own ring. So this is a gap in work this plan's predecessor shipped, and the reason it
@@ -546,13 +546,13 @@ survived is the reason TODO29.a §13 states plainly: **the inventory is a floor,
 unbounded container in `nar/src` is caught by nothing.**
 
 - The bound is a **retention question with a real answer**: how many past revisions must be restorable?
-  "All of them" is unbounded; "the last *N*" is a product decision, and *N* is small (the rule table is
+  "All of them" is unbounded; "the last _N_" is a product decision, and _N_ is small (the rule table is
   55 rules; ten revisions is ten artifact copies).
-- Until *N* is chosen, this is a declared-unbounded row like `memory.tasks` — **declared, with the
+- Until _N_ is chosen, this is a declared-unbounded row like `memory.tasks` — **declared, with the
   reason, so the gate sees it** rather than the gate being satisfied by its absence from a list.
 
 **Acceptance** — a `rule-table.revisions` row in `RESOURCE_CONTRACTS`; `resource:policy` green with it;
-a test that admits *N+1* revisions and asserts the retention policy's observable consequence (either the
+a test that admits _N+1_ revisions and asserts the retention policy's observable consequence (either the
 oldest is dropped, or the refusal is recorded) — **not merely that the array did not grow**, which is
 the assertion that made TODO28's ledger worthless.
 
@@ -578,24 +578,24 @@ deleted, so "declared" stays true rather than nominal.
 TODO29.a left small, named items that are not worth their own sections. They are listed here so the
 next session does not re-derive them:
 
-| from | item |
-|---|---|
-| A7 | `SystemOneDispatcher.budgetGate` should not be optional — the third "an option nothing supplies"; a general rule (*every `DispatcherOptions` field is read at least once in `src/`*) would have caught it and `enableLMRules` with one predicate |
-| A7 | `'default'` is still a `scopeId` the tree can mint; `BudgetGateInput.scopeId` is `string` while `BudgetScopeId` is a union and nothing joins them |
-| A10 | `failed-schema` is a **throw**, not a recorded rejection — more pressing now that an untrusted producer is the point |
-| A10 | `symbolicFallback` does two jobs (the fallback body *and* the NAL body name) and should be two fields |
-| A10 | content and rule admissions share one revision counter |
-| A6 | `RuleDependency` (`addDependency` / `getRuleDependencies`) has no production caller and is not gated; `processors.getTable()` should become `register(rule)` |
-| A9 | no snapshot-version check on read; `replay:proposal` is a `slow` tier for no reason and promoting it is free |
-| A11 | `DECISION_ASK_TIMEOUT_MS` is a flat 500 ms with no per-site variance |
-| A11 | `DECISION_CALL_SITES.at` should be `file:line` + substring like `ProviderSeam.callSites`, which caught real rot during A9 |
+| from | item                                                                                                                                                                                                                                             |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A7   | `SystemOneDispatcher.budgetGate` should not be optional — the third "an option nothing supplies"; a general rule (_every `DispatcherOptions` field is read at least once in `src/`_) would have caught it and `enableLMRules` with one predicate |
+| A7   | `'default'` is still a `scopeId` the tree can mint; `BudgetGateInput.scopeId` is `string` while `BudgetScopeId` is a union and nothing joins them                                                                                                |
+| A10  | `failed-schema` is a **throw**, not a recorded rejection — more pressing now that an untrusted producer is the point                                                                                                                             |
+| A10  | `symbolicFallback` does two jobs (the fallback body _and_ the NAL body name) and should be two fields                                                                                                                                            |
+| A10  | content and rule admissions share one revision counter                                                                                                                                                                                           |
+| A6   | `RuleDependency` (`addDependency` / `getRuleDependencies`) has no production caller and is not gated; `processors.getTable()` should become `register(rule)`                                                                                     |
+| A9   | no snapshot-version check on read; `replay:proposal` is a `slow` tier for no reason and promoting it is free                                                                                                                                     |
+| A11  | `DECISION_ASK_TIMEOUT_MS` is a flat 500 ms with no per-site variance                                                                                                                                                                             |
+| A11  | `DECISION_CALL_SITES.at` should be `file:line` + substring like `ProviderSeam.callSites`, which caught real rot during A9                                                                                                                        |
 
 ---
 
 ## 4. The thesis, completed
 
 **None of §1–§3 needs any of this.** It is here because TODO29.a §11.1 named these as the remaining
-gaps in the *claim*, and closing the plan without naming them would be the same overclaim TODO29.a
+gaps in the _claim_, and closing the plan without naming them would be the same overclaim TODO29.a
 §12's kill criteria were written against.
 
 ### 4.1 T-Q3 — Run the experiment the hypothesis was written for
@@ -605,7 +605,7 @@ run has not happened, and §0.8.14 recorded why: **the harness has no seed varia
 
 - `arcade.ts` takes one `--seed`. The hypothesis's third falsification condition is "the gap does not
   survive seeds", which needs `--seeds n` and a spread.
-- **Acceptance** — `--seeds n` runs the matrix *n* times, the aggregate reports mean ± sd per arm, and
+- **Acceptance** — `--seeds n` runs the matrix _n_ times, the aggregate reports mean ± sd per arm, and
   the number is appended below the hypothesis's rule that forbids editing what is above it.
 - **Mechanism landed 2026-10-02** (`scripts/arcade.ts`): `--seeds n` loops seeds `seed..seed+n-1`
   through a `runSeed` extraction, prints per-seed macroBrier plus `mean ± sd` of macro/microBrier per
@@ -619,7 +619,7 @@ run has not happened, and §0.8.14 recorded why: **the harness has no seed varia
 
 **Explicitly not next, and the reason is a measurement rather than a preference.** The user has it
 right: the 55 built-in rules are what make the system reason at all, and §0.2 shows they reason
-correctly. A rule miner would widen what the system can conclude; it would not make it *answer better*,
+correctly. A rule miner would widen what the system can conclude; it would not make it _answer better_,
 because the answering defects in §1 are upstream of the rule set entirely.
 
 - What exists and is gated: `submitRule` / `admitRule` accept any declaration from any producer;
@@ -664,17 +664,17 @@ about, and the manifest (`DECISION_CALL_SITES`) is where the new binding must be
 a measurement this plan does not yet have, and §0.2 is the reason to collect them before ordering
 anything.
 
-| # | question | blocked on |
-|---|---|---|
-| 5.1 | a fresh profile of the *final* shape — TODO29.a §4 row 15 showed the old ordering came from a profile of the fused system | §1 landing, so the profile is of a system that answers. **First cut 2026-10-02**: 2000-cycle `node --cpu-prof` of `scripts/profile-scenario.ts` (5 beliefs + 1 question). Top exclusive: GC 7.0%, id generation (`util/src/utils/id.ts`) ~10% combined, `applySyncRules` ~5.7%, telemetry `recordGateDecision` + prom-client `setValue`/`fastHashObject` ~4.5%, `Stamp.derive` ~2.5%. No single bottleneck — the shape is death by a thousand allocations, which is what §5.2–§5.6 now order against |
-| 5.2 | which attention structure maintains the order `topK` reads, and at what population size | 5.1 — **first cut 2026-10-02**: `selectTopN` (bounded buffer) sub-ms to N=100k (0.61ms at K=20/100); full `sortByDesc` 45ms at 100k (70× — never full-sort); per-concept sorted-insert admit quadratic (0.05ms/100, 0.58ms/1k, 56ms/10k fill). Verdict: `selectTopN` stays the memory-level structure; Bag caps (100/50/20) are two orders below where splice-insert bites (~1k). §5.4's `k` now has a ceiling to work under |
-| 5.3 | which index answers similarity recall, and whether admission stays quadratic below some threshold | 5.1 + U1 — **first cut 2026-10-02: no index answers recall.** `findSimilarConcepts` is a full-population O(N·S) scan either way (N=1k: 1.52ms indexed / 0.33ms raw; N=10k: 7.51 / 4.37 — the index only dedups the candidate source, at extra cost; `getByAtomic`/`getBySubterm` exist and are never consulted). Admission ~20µs/concept below cap, **7× per-admit at cap** (500 admits: 76.2ms at cap=500 vs 11.2ms below — `applyForgetting`'s full scan + `minBy` per admission). The quadratic threshold *is* `maxConcepts`: a full store pays N per admission. Fix direction is consulting the existing atomic index as a prefilter, not a new structure |
-| 5.4 | what `k` is — the working-set size — before anyone claims O(k) anything | 5.2 — **answered 2026-10-02, declared constants only.** Per-cycle pipeline: `premises` 64 → fan-out ~2.9k examined (U3) → `maxAdmissions`/`derivations` 100 admitted → per-concept bags 100/50/20; guardrails that never bind: `candidate-derivations` 16384, `proposal-application` 64, `control-work` 16, `decision-derivations` 8; store bounds: `maxConcepts` 1000, `consolidationInterval` 10, focus `taskCapacity` 1000. **Rule: every O(k) claim names its k from this row or it is not a claim** |
-| 5.5 | the dispatch structure chosen from the measured candidate count after winnowing (trie, DAG, decision tree, or the union kept) | 5.1 — **answered 2026-10-02: the union is kept.** Dispatch is an exact kind-pair `Map` lookup (`RuleIndex.candidates`, O(1) cell + linear bucket scan; 55 rules in 22 cells, hottest bucket 21) and costs 5.7% of the cycle (§5.1). No trie/DAG pays for itself at this rule count — revisit at 10× rules or when `applySyncRules` exceeds 15% of profile |
+| #   | question                                                                                                                         | blocked on                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 5.1 | a fresh profile of the _final_ shape — TODO29.a §4 row 15 showed the old ordering came from a profile of the fused system        | §1 landing, so the profile is of a system that answers. **First cut 2026-10-02**: 2000-cycle `node --cpu-prof` of `scripts/profile-scenario.ts` (5 beliefs + 1 question). Top exclusive: GC 7.0%, id generation (`util/src/utils/id.ts`) ~10% combined, `applySyncRules` ~5.7%, telemetry `recordGateDecision` + prom-client `setValue`/`fastHashObject` ~4.5%, `Stamp.derive` ~2.5%. No single bottleneck — the shape is death by a thousand allocations, which is what §5.2–§5.6 now order against                                                                                                                                                                                                                                                                                             |
+| 5.2 | which attention structure maintains the order `topK` reads, and at what population size                                          | 5.1 — **first cut 2026-10-02**: `selectTopN` (bounded buffer) sub-ms to N=100k (0.61ms at K=20/100); full `sortByDesc` 45ms at 100k (70× — never full-sort); per-concept sorted-insert admit quadratic (0.05ms/100, 0.58ms/1k, 56ms/10k fill). Verdict: `selectTopN` stays the memory-level structure; Bag caps (100/50/20) are two orders below where splice-insert bites (~1k). §5.4's `k` now has a ceiling to work under                                                                                                                                                                                                                                                                                                                                                                     |
+| 5.3 | which index answers similarity recall, and whether admission stays quadratic below some threshold                                | 5.1 + U1 — **first cut 2026-10-02: no index answers recall.** `findSimilarConcepts` is a full-population O(N·S) scan either way (N=1k: 1.52ms indexed / 0.33ms raw; N=10k: 7.51 / 4.37 — the index only dedups the candidate source, at extra cost; `getByAtomic`/`getBySubterm` exist and are never consulted). Admission ~20µs/concept below cap, **7× per-admit at cap** (500 admits: 76.2ms at cap=500 vs 11.2ms below — `applyForgetting`'s full scan + `minBy` per admission). The quadratic threshold _is_ `maxConcepts`: a full store pays N per admission. Fix direction is consulting the existing atomic index as a prefilter, not a new structure                                                                                                                                    |
+| 5.4 | what `k` is — the working-set size — before anyone claims O(k) anything                                                          | 5.2 — **answered 2026-10-02, declared constants only.** Per-cycle pipeline: `premises` 64 → fan-out ~2.9k examined (U3) → `maxAdmissions`/`derivations` 100 admitted → per-concept bags 100/50/20; guardrails that never bind: `candidate-derivations` 16384, `proposal-application` 64, `control-work` 16, `decision-derivations` 8; store bounds: `maxConcepts` 1000, `consolidationInterval` 10, focus `taskCapacity` 1000. **Rule: every O(k) claim names its k from this row or it is not a claim**                                                                                                                                                                                                                                                                                         |
+| 5.5 | the dispatch structure chosen from the measured candidate count after winnowing (trie, DAG, decision tree, or the union kept)    | 5.1 — **answered 2026-10-02: the union is kept.** Dispatch is an exact kind-pair `Map` lookup (`RuleIndex.candidates`, O(1) cell + linear bucket scan; 55 rules in 22 cells, hottest bucket 21) and costs 5.7% of the cycle (§5.1). No trie/DAG pays for itself at this rule count — revisit at 10× rules or when `applySyncRules` exceeds 15% of profile                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | 5.6 | the eviction container and **the retention weights** — the one `+1` constant in `conceptValue` stands in for this whole question | U2 — **answered 2026-10-02 (§9).** `conceptValue = priority + (totalTasks>0 ? 1 : 0)` (`consolidation.ts:52-53`); eviction orders by `lastAccessedAt` then `conceptValue`. Ablation on the §0.2 transcript under `maxConcepts` pressure: **recall is non-monotonic in capacity** — cap 50 keeps the answer (36 beliefs, conf 0.49–0.68 across runs), cap 100 drops it (76 beliefs, refused), cap ≥200 full (133, 0.721). Victim choice dominates capacity. The `+1` task credit **never discriminates here** (40/40 concepts hold tasks); age-first vs value-only orderings disagree on ~1/3 of the top-10 victims (overlap 6–7/10, stable across runs). Verdict: weights matter, and the credit is dead weight at this scale — the ablation to run next is a workload where idle concepts exist |
-| 5.7 | which `J` call sites are worth their budget, in what order, and what each costs | 4.1's run — **answered 2026-10-02: there is one.** `authorize.admission-order` (`call-sites.ts:62-75`), budget `decision-derivations`, cap 8 judgments/cycle. Worth-it test: arcade run with the site disabled vs enabled on Brier — not run; until then the single site stays because its ceiling (8/cycle) is two orders below derivation fan-out (2.9k/cycle) |
-| 5.8 | the population-scaling matrix and `cost:cycle` | 5.1–5.7 — **first cut 2026-10-02 (§9 matrix).** Per-cycle cost at population N (store below cap): derivations ~2.9k examined → ≤100 admitted (N-independent) + recall 0.75µs×N per query + topK sub-ms to N=100k + admission 20µs×admits. At cap: +N-scan per admission (quadratic fill). Dominant N-term is recall, and only on queries that miss exact match |
-| 5.9 | **`maxTasks`** — the number U5 leaves open | 5.8 — **measured 2026-10-02, still open (§9).** Sweep at fixed `maxConcepts: 100000` on the §0.2 transcript (10 cycles): `maxTasks` 100 → 100k → `Infinity` all give **identical** 133 beliefs / 137 concepts / answer 0.721. The transcript's live task population never reaches even the lowest cap, so no cap binds and none can be chosen. `Infinity` stays. The experiment that would choose needs a workload with >100 live tasks — e.g. sustained multi-question input under a fixed concept cap |
+| 5.7 | which `J` call sites are worth their budget, in what order, and what each costs                                                  | 4.1's run — **answered 2026-10-02: there is one.** `authorize.admission-order` (`call-sites.ts:62-75`), budget `decision-derivations`, cap 8 judgments/cycle. Worth-it test: arcade run with the site disabled vs enabled on Brier — not run; until then the single site stays because its ceiling (8/cycle) is two orders below derivation fan-out (2.9k/cycle)                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 5.8 | the population-scaling matrix and `cost:cycle`                                                                                   | 5.1–5.7 — **first cut 2026-10-02 (§9 matrix).** Per-cycle cost at population N (store below cap): derivations ~2.9k examined → ≤100 admitted (N-independent) + recall 0.75µs×N per query + topK sub-ms to N=100k + admission 20µs×admits. At cap: +N-scan per admission (quadratic fill). Dominant N-term is recall, and only on queries that miss exact match                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 5.9 | **`maxTasks`** — the number U5 leaves open                                                                                       | 5.8 — **measured 2026-10-02, still open (§9).** Sweep at fixed `maxConcepts: 100000` on the §0.2 transcript (10 cycles): `maxTasks` 100 → 100k → `Infinity` all give **identical** 133 beliefs / 137 concepts / answer 0.721. The transcript's live task population never reaches even the lowest cap, so no cap binds and none can be chosen. `Infinity` stays. The experiment that would choose needs a workload with >100 live tasks — e.g. sustained multi-question input under a fixed concept cap                                                                                                                                                                                                                                                                                          |
 
 ---
 
@@ -682,40 +682,40 @@ anything.
 
 ### What's Landed (this session)
 
-| item | status | gate |
-|---|---|---|
-| §1.4 U4 — lifecycle stop/dispose no-op on never-started | ✅ landed | (structural, no gate) |
-| §1.1 U1 — ask() answers asked term, ground instance, or refuses | ✅ landed | `answer:no-fabrication` |
-| §1.2 U2 — relevance ranking at read path, pure, store unchanged | ✅ landed | `relevance:measured` |
-| **§1.3 U3 — candidate-derivations budget scope declared and enforced** | ✅ **landed** | **`control-budgets` (extended)** |
-| §2.1 T1 — product arity 0/1 reachable; folds scoped correctly | ✅ landed | `terms:canonical` |
-| §2.2 T2 — Bool atoms at term level, identities, isInvalidTaskTerm walks term | ✅ landed | `terms:no-bool-task` |
-| **§2.3 T3 — parens canonical, `<>` deprecated; `narsese:literals` gate** | ✅ **landed** | **`narsese:literals`** |
-| **§3.1 R1 — `rule-table.history` retention row in `RESOURCE_CONTRACTS`** | ✅ **landed** | **`resource:policy` (extended)** |
-| **§2.4 T4 — reducer admissibility rule, general test** | ✅ **landed** | **`terms:canonical` (extended)** |
-| **§3.3 R3 (A7) — `BudgetGateInput.scopeId` now uses `BudgetScopeId` union** | ✅ **landed** | **`control-budgets`** |
-| **§3.2 R2 — `Forgetting` policies reduced to used ones (fifo, lowest-priority); unused removed** | ✅ **landed** | **`resource:policy`** |
-| **§3.3 R3 (A10) — `failed-schema` is a recorded rejection, not a throw** | ✅ **landed** | **`proposal:protocol`** |
-| **§3.3 R3 (A10) — `symbolicFallback` split into `body` (NAL body) and `symbolicFallback` (LM fallback)** | ✅ **landed** | **`proposal:protocol`** |
-| **§3.3 R3 (A6) — `RuleDependency` removed (no production callers)** | ✅ **landed** | **`dispatch:no-wildcard`** |
-| **§3.3 R3 (A9) — `replay:proposal` promoted from `slow` to `gate` tier** | ✅ **landed** | **`replay:proposal`** |
-| **§3.3 R3 (A11) — `DECISION_CALL_SITES.at` now uses `file:line` + `contains` substring** | ✅ **landed** | **`config:model-matrix`** |
-| **§1.3 U3 acceptance — candidates/accepted measured 84/6, 1428/193, 28665/893** | ✅ **measured** | **`control-budgets` (numbers in §9)** |
-| **§5.1 first profile — 2000-cycle cpu-prof, no single bottleneck (§9)** | ✅ **profiled** | **(measurement, no gate)** |
-| **§4.1 Q3 run — 5 seeds, thesis macro-falsified (nal 0.229 < manifold 0.257 < lm 0.345)** | ✅ **run + recorded** | **hypothesis doc Result 2026-10-02** |
-| **arcade harness: adapters forward `prefetch` awaitably; recording outermost; llama disposed at end (natural exit)** | ✅ **fixed** | **todo19-learning (11 tests)** |
-| **R3 closed: per-site `timeoutMs` + `ask-timeout` rule; snapshot-version already enforced by `StateCodec`** | ✅ **landed** | **`config:model-matrix` (todo29a-a11: 32 tests across 3 files)** |
-| **O2: `decisionSpan` early-returns with no provider; O7 llama `dispose()` releases handles** | ✅ **landed** | **llama-runtime-dispose (2 tests), otel suites green** |
-| **§5.6 retention ablation — non-monotonic recall, credit never discriminates** | ✅ **measured** | **(§9)** |
-| **§5.9 maxTasks sweep — no cap binds on §0.2 scale** | ✅ **measured** | **(§9)** |
-| **O1: ActionGate lazy-mint correlationId** | ✅ **landed** | **kernel-gates + memory-pressure green** |
-| **O3: `limitConclusionGrowth` gate — 133→21 beliefs, answer kept, NAL parity green** | ✅ **landed** | **RuleProcessor config, 700 tests green** |
+| item                                                                                                                 | status                | gate                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------- |
+| §1.4 U4 — lifecycle stop/dispose no-op on never-started                                                              | ✅ landed             | (structural, no gate)                                            |
+| §1.1 U1 — ask() answers asked term, ground instance, or refuses                                                      | ✅ landed             | `answer:no-fabrication`                                          |
+| §1.2 U2 — relevance ranking at read path, pure, store unchanged                                                      | ✅ landed             | `relevance:measured`                                             |
+| **§1.3 U3 — candidate-derivations budget scope declared and enforced**                                               | ✅ **landed**         | **`control-budgets` (extended)**                                 |
+| §2.1 T1 — product arity 0/1 reachable; folds scoped correctly                                                        | ✅ landed             | `terms:canonical`                                                |
+| §2.2 T2 — Bool atoms at term level, identities, isInvalidTaskTerm walks term                                         | ✅ landed             | `terms:no-bool-task`                                             |
+| **§2.3 T3 — parens canonical, `<>` deprecated; `narsese:literals` gate**                                             | ✅ **landed**         | **`narsese:literals`**                                           |
+| **§3.1 R1 — `rule-table.history` retention row in `RESOURCE_CONTRACTS`**                                             | ✅ **landed**         | **`resource:policy` (extended)**                                 |
+| **§2.4 T4 — reducer admissibility rule, general test**                                                               | ✅ **landed**         | **`terms:canonical` (extended)**                                 |
+| **§3.3 R3 (A7) — `BudgetGateInput.scopeId` now uses `BudgetScopeId` union**                                          | ✅ **landed**         | **`control-budgets`**                                            |
+| **§3.2 R2 — `Forgetting` policies reduced to used ones (fifo, lowest-priority); unused removed**                     | ✅ **landed**         | **`resource:policy`**                                            |
+| **§3.3 R3 (A10) — `failed-schema` is a recorded rejection, not a throw**                                             | ✅ **landed**         | **`proposal:protocol`**                                          |
+| **§3.3 R3 (A10) — `symbolicFallback` split into `body` (NAL body) and `symbolicFallback` (LM fallback)**             | ✅ **landed**         | **`proposal:protocol`**                                          |
+| **§3.3 R3 (A6) — `RuleDependency` removed (no production callers)**                                                  | ✅ **landed**         | **`dispatch:no-wildcard`**                                       |
+| **§3.3 R3 (A9) — `replay:proposal` promoted from `slow` to `gate` tier**                                             | ✅ **landed**         | **`replay:proposal`**                                            |
+| **§3.3 R3 (A11) — `DECISION_CALL_SITES.at` now uses `file:line` + `contains` substring**                             | ✅ **landed**         | **`config:model-matrix`**                                        |
+| **§1.3 U3 acceptance — candidates/accepted measured 84/6, 1428/193, 28665/893**                                      | ✅ **measured**       | **`control-budgets` (numbers in §9)**                            |
+| **§5.1 first profile — 2000-cycle cpu-prof, no single bottleneck (§9)**                                              | ✅ **profiled**       | **(measurement, no gate)**                                       |
+| **§4.1 Q3 run — 5 seeds, thesis macro-falsified (nal 0.229 < manifold 0.257 < lm 0.345)**                            | ✅ **run + recorded** | **hypothesis doc Result 2026-10-02**                             |
+| **arcade harness: adapters forward `prefetch` awaitably; recording outermost; llama disposed at end (natural exit)** | ✅ **fixed**          | **todo19-learning (11 tests)**                                   |
+| **R3 closed: per-site `timeoutMs` + `ask-timeout` rule; snapshot-version already enforced by `StateCodec`**          | ✅ **landed**         | **`config:model-matrix` (todo29a-a11: 32 tests across 3 files)** |
+| **O2: `decisionSpan` early-returns with no provider; O7 llama `dispose()` releases handles**                         | ✅ **landed**         | **llama-runtime-dispose (2 tests), otel suites green**           |
+| **§5.6 retention ablation — non-monotonic recall, credit never discriminates**                                       | ✅ **measured**       | **(§9)**                                                         |
+| **§5.9 maxTasks sweep — no cap binds on §0.2 scale**                                                                 | ✅ **measured**       | **(§9)**                                                         |
+| **O1: ActionGate lazy-mint correlationId**                                                                           | ✅ **landed**         | **kernel-gates + memory-pressure green**                         |
+| **O3: `limitConclusionGrowth` gate — 133→21 beliefs, answer kept, NAL parity green**                                 | ✅ **landed**         | **RuleProcessor config, 700 tests green**                        |
 
 ### Remaining Failures (T1/T2 ripple)
 
-| test | failure | fix |
-|---|---|---|
-| *(all fixed this session)* | — | — |
+| test                       | failure | fix |
+| -------------------------- | ------- | --- |
+| _(all fixed this session)_ | —       | —   |
 
 ### Concrete Next Steps
 
@@ -743,16 +743,16 @@ anything.
 
 ### New improvement opportunities (from the 2026-10-02 measurements)
 
-| # | opportunity | evidence | shape of fix |
-|---|---|---|---|
-| O1 | **ID volume, not ID cost** — counting probe over the §0.2 transcript: **31,447 IDs / 10 cycles (~3.1k/cycle), 95% from `KernelBudgetGate.decideBudget` minting a correlation ID per check and discarding it on the granted path** | throwaway counting source (deleted) | **FIXED 2026-10-02**: mint moved into the `!granted` branch (the only consumer) — 31,447 → 1,546 (−95%), remaining 155/cycle all legitimate (admitted task IDs, per-concept Bag construction). Earlier A/B had already shown native `randomUUID` unbeatable from JS, so the minter stays; the fix is fewer mints. **Same fix applied to `KernelActionGate.decideAuthorization`** (minted unconditionally, consumed only on the three denial paths that record violations; `authorizeScoped` took an unused `_correlationId` — parameter removed) |
-| O2 | **Telemetry on the cycle path** — `decisionSpan` now early-returns when no provider is registered (the Noop-tracer churn is gone) ✅ 2026-10-02; remaining measured cost is prom-client label hashing (`inc` per verdict), which feeds `/status` and stays | §5.1 cpu-prof | if a future profile still shows it hot, the lever is fewer label values, not sampling (sampling breaks counters) |
-| O3 | **Acceptance yield 3% at 10 cycles** — 28.6k candidates examined for 893 accepted, 133 committed | U3 measurement §9 | **FIXED 2026-10-02**: `limitConclusionGrowth` gate in `RuleProcessor.applySyncRules` — skips conclusions structurally deeper than both premises. §0.2 transcript: 133 → **21 beliefs** at 10 cycles; answer `(kitty-->mortal)` still derived (conf 0.733); dog/whale refused. 700 NAL parity tests green. Gate is off by default (`limitConclusionGrowth: false`), enabling it is a **behavioural** change that lands alone with baselines. The stamp's `DEPTH_MAX=10` already bounds derivation *chains*; this bounds term *growth* from binary composition rules (`intersectionComposition`, `unionComposition`, `difference`, `sequenceIntroduction`, `parallelIntroduction`, `conjunctionIntro`) which were the 6 rules producing only `grow` conclusions. |
-| O4 | **R3 leftovers**: per-site ask timeout ✅ 2026-10-02 (`DecisionCallSite.timeoutMs` + `ask-timeout` manifest rule, caller reads `ADMISSION_ORDER_CALL_SITE`); snapshot-version check ✅ already satisfied — `StateCodec.decodeState` fails loudly on version mismatch, and `CognitiveStateSnapshot.version` has no file-read path (nothing reads it from disk) | §3.3 table | R3 fully closed |
-| O7 | **llama hang — root-caused and fixed 2026-10-02**: `llama-runtime.dispose()` dropped references without releasing native handles, so the embedded session kept the loop alive after reports were written (arcade idled on GPU power indefinitely). Now releases context→model→llama; arcade disposes at end and exits naturally (verified: 28s bandit run returns). Regression: `tests/nar/llama-runtime-dispose.test.ts` | §4.1 | the `process.exit(0)` band-aid was removed again once disposal proved sufficient |
-| O5 | **Q3 rerun preconditions (2026-10-02 run retired the falsification framing — coverage, not thesis)** | hypothesis doc Reframe 2026-10-02 | fit J (§4.3) before rerunning `manifold`; run all arms in the same mode (today `nal` alone gets cognitive veto); consider a larger model than 0.8B; RL baselines `qlearning`/`policygradient` now in the matrix (`scripts/lib/rl-arms.ts`, smoke-verified on bandit). A losing row is a repair ticket, not a verdict |
-| O6 | **Distillation claim needs re-verification** — "distilled student matches teacher" was measured while the `lm` arm never served an LM decision (prefetch bug, now fixed); the teacher was epsilon-greedy | `fix(arcade)` commit | rerun `demo:arcade -- --distill` and check the student learns anything beyond the incumbent |
-| O8 | **Retention is non-monotonic + confidence unstable under pressure (§5.6, 2026-10-02)** — cap 50 keeps the §0.2 answer, cap 100 drops it; at cap 50 the kept answer's confidence varies 0.49–0.68 across identical runs (cap ≥200 stable at 0.721). Victim *choice* dominates capacity, and pressure makes confidence a noisy signal. Any consumer that thresholds on confidence (J floors, relevance cutoffs) inherits this noise exactly when the store is under pressure | §5.6 probe | needs the idle-concept workload ablation first; then decide whether eviction should protect question-touching concepts (goal-directed retention — the storage twin of §1.2 option A) |
+| #   | opportunity                                                                                                                                                                                                                                                                                                                                                                                                                                                                | evidence                            | shape of fix                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O1  | **ID volume, not ID cost** — counting probe over the §0.2 transcript: **31,447 IDs / 10 cycles (~3.1k/cycle), 95% from `KernelBudgetGate.decideBudget` minting a correlation ID per check and discarding it on the granted path**                                                                                                                                                                                                                                          | throwaway counting source (deleted) | **FIXED 2026-10-02**: mint moved into the `!granted` branch (the only consumer) — 31,447 → 1,546 (−95%), remaining 155/cycle all legitimate (admitted task IDs, per-concept Bag construction). Earlier A/B had already shown native `randomUUID` unbeatable from JS, so the minter stays; the fix is fewer mints. **Same fix applied to `KernelActionGate.decideAuthorization`** (minted unconditionally, consumed only on the three denial paths that record violations; `authorizeScoped` took an unused `_correlationId` — parameter removed)                                                                                                                                                                                                               |
+| O2  | **Telemetry on the cycle path** — `decisionSpan` now early-returns when no provider is registered (the Noop-tracer churn is gone) ✅ 2026-10-02; remaining measured cost is prom-client label hashing (`inc` per verdict), which feeds `/status` and stays                                                                                                                                                                                                                 | §5.1 cpu-prof                       | if a future profile still shows it hot, the lever is fewer label values, not sampling (sampling breaks counters)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| O3  | **Acceptance yield 3% at 10 cycles** — 28.6k candidates examined for 893 accepted, 133 committed                                                                                                                                                                                                                                                                                                                                                                           | U3 measurement §9                   | **FIXED 2026-10-02**: `limitConclusionGrowth` gate in `RuleProcessor.applySyncRules` — skips conclusions structurally deeper than both premises. §0.2 transcript: 133 → **21 beliefs** at 10 cycles; answer `(kitty-->mortal)` still derived (conf 0.733); dog/whale refused. 700 NAL parity tests green. Gate is off by default (`limitConclusionGrowth: false`), enabling it is a **behavioural** change that lands alone with baselines. The stamp's `DEPTH_MAX=10` already bounds derivation _chains_; this bounds term _growth_ from binary composition rules (`intersectionComposition`, `unionComposition`, `difference`, `sequenceIntroduction`, `parallelIntroduction`, `conjunctionIntro`) which were the 6 rules producing only `grow` conclusions. |
+| O4  | **R3 leftovers**: per-site ask timeout ✅ 2026-10-02 (`DecisionCallSite.timeoutMs` + `ask-timeout` manifest rule, caller reads `ADMISSION_ORDER_CALL_SITE`); snapshot-version check ✅ already satisfied — `StateCodec.decodeState` fails loudly on version mismatch, and `CognitiveStateSnapshot.version` has no file-read path (nothing reads it from disk)                                                                                                              | §3.3 table                          | R3 fully closed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| O7  | **llama hang — root-caused and fixed 2026-10-02**: `llama-runtime.dispose()` dropped references without releasing native handles, so the embedded session kept the loop alive after reports were written (arcade idled on GPU power indefinitely). Now releases context→model→llama; arcade disposes at end and exits naturally (verified: 28s bandit run returns). Regression: `tests/nar/llama-runtime-dispose.test.ts`                                                  | §4.1                                | the `process.exit(0)` band-aid was removed again once disposal proved sufficient                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| O5  | **Q3 rerun preconditions (2026-10-02 run retired the falsification framing — coverage, not thesis)**                                                                                                                                                                                                                                                                                                                                                                       | hypothesis doc Reframe 2026-10-02   | fit J (§4.3) before rerunning `manifold`; run all arms in the same mode (today `nal` alone gets cognitive veto); consider a larger model than 0.8B; RL baselines `qlearning`/`policygradient` now in the matrix (`scripts/lib/rl-arms.ts`, smoke-verified on bandit). A losing row is a repair ticket, not a verdict                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| O6  | **Distillation claim needs re-verification** — "distilled student matches teacher" was measured while the `lm` arm never served an LM decision (prefetch bug, now fixed); the teacher was epsilon-greedy                                                                                                                                                                                                                                                                   | `fix(arcade)` commit                | rerun `demo:arcade -- --distill` and check the student learns anything beyond the incumbent                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| O8  | **Retention is non-monotonic + confidence unstable under pressure (§5.6, 2026-10-02)** — cap 50 keeps the §0.2 answer, cap 100 drops it; at cap 50 the kept answer's confidence varies 0.49–0.68 across identical runs (cap ≥200 stable at 0.721). Victim _choice_ dominates capacity, and pressure makes confidence a noisy signal. Any consumer that thresholds on confidence (J floors, relevance cutoffs) inherits this noise exactly when the store is under pressure | §5.6 probe                          | needs the idle-concept workload ablation first; then decide whether eviction should protect question-touching concepts (goal-directed retention — the storage twin of §1.2 option A)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ### Invariant Checklist (per §7)
 
@@ -823,7 +823,7 @@ free.**
 6. **A rule may not change the rule set mid-cycle**, and admission is one committed transition.
 7. **A `Bool` atom cannot name a Task.** `TRUE`, `FALSE` and `NULL` are term-level constants, not NAL
    `Truth` values, and a task term that reduces to or contains one is not created — while a term that
-   *absorbs* one (`(a-->(b&TRUE))` → `(a-->b)`) is created, tautologically, with no special case (§2.2).
+   _absorbs_ one (`(a-->(b&TRUE))` → `(a-->b)`) is created, tautologically, with no special case (§2.2).
 8. **Absence is a value, not a disabled state.** An unbound decision port, an unloaded rule table and a
    **refused answer** are all states the core runs in. **U1 adds the third, and it is the one a user
    meets first.**
@@ -832,18 +832,18 @@ free.**
 
 ## 8. Gates
 
-Each lands with its item, in `scripts/lib/gates.ts` *and* `ci.yml`, in the same commit — the rule is
+Each lands with its item, in `scripts/lib/gates.ts` _and_ `ci.yml`, in the same commit — the rule is
 TODO29.a §10.1's and it exists because a gate in only one of the two places sat red for a whole pass
 without anyone noticing.
 
-| gate | asserts | lands with | tier |
-|---|---|---|---|
-| `answer:no-fabrication` | `Answer.answer` is the asked term or absent; a term the system has never seen yields no answer; a fabricated fallback fails | U1 | `gate` |
-| `narsese:literals` | every narsese string literal under `nar/src`, `src/`, `scripts/`, `examples/` parses **and** re-serialises to itself | T3 | `gate` |
-| `terms:canonical` **(extended)** | a reducer that changes a term preserves its readback; `product` admits 0- and 1-member forms; the Boolean laws hold and the excluded-middle case is an equivalence | T1, T2, T4 | `gate` |
-| `terms:no-bool-task` | **a `Bool` atom cannot name a Task.** `(a-->TRUE)`, `(a-->FALSE)`, `(a-->(b\|TRUE))`, `(--TRUE)` and `NULL` all create no task; `(a-->(b&TRUE))` creates a task for `(a-->b)` | T2 | `gate` |
-| `resource:policy` **(extended)** | gains `rule-table.revisions`, so a declared-unbounded row exists for it | R1 | `gate` |
-| `relevance:measured` | the read path does not change the committed derivation count; relevance ranking is asserted, not eyeballed | U2 | `gate` |
+| gate                             | asserts                                                                                                                                                                       | lands with | tier   |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| `answer:no-fabrication`          | `Answer.answer` is the asked term or absent; a term the system has never seen yields no answer; a fabricated fallback fails                                                   | U1         | `gate` |
+| `narsese:literals`               | every narsese string literal under `nar/src`, `src/`, `scripts/`, `examples/` parses **and** re-serialises to itself                                                          | T3         | `gate` |
+| `terms:canonical` **(extended)** | a reducer that changes a term preserves its readback; `product` admits 0- and 1-member forms; the Boolean laws hold and the excluded-middle case is an equivalence            | T1, T2, T4 | `gate` |
+| `terms:no-bool-task`             | **a `Bool` atom cannot name a Task.** `(a-->TRUE)`, `(a-->FALSE)`, `(a-->(b\|TRUE))`, `(--TRUE)` and `NULL` all create no task; `(a-->(b&TRUE))` creates a task for `(a-->b)` | T2         | `gate` |
+| `resource:policy` **(extended)** | gains `rule-table.revisions`, so a declared-unbounded row exists for it                                                                                                       | R1         | `gate` |
+| `relevance:measured`             | the read path does not change the committed derivation count; relevance ranking is asserted, not eyeballed                                                                    | U2         | `gate` |
 
 **Every one of these is written so that it can fail, and each is flipped once before it is trusted** —
 TODO29.a's §10.1 rule applied to the gates themselves, which is the only way to know a green tick
@@ -855,56 +855,56 @@ means anything.
 
 **A number with no commit in it is not evidence — and a number from one machine is not a
 constant.** Every ms below was taken on a single uncontrolled host. What transfers across
-hardware is the *shape* (linear vs quadratic, which term dominates) and the *ratios* (70×,
+hardware is the _shape_ (linear vs quadratic, which term dominates) and the _ratios_ (70×,
 7×); absolute thresholds in decision rows ("revisit at N rules / M% of profile") are
 re-measure conditions, not constants — re-run the kept probe on the new host before acting.
 
-| measurement | value | taken at | reproduced by |
-|---|---|---|---|
-| **U2: relevance narrows 133 → 1** | §0.2's transcript at 10 cycles: 133 committed beliefs; `getRelevantBeliefs('(kitty-->mortal)')` returns **1** — the answer at relevance 1.000; at `minScore: 0` all 133 rank. A blended structure+vocabulary score kept **129**, which is why vocabulary is a rank and not a floor | this commit | `pnpm relevance:measured` |
-| **U1 fixed; the transcript reproduces** | 133 beliefs; `ask((kitty-->mortal).)` → `(kitty-->mortal)` conf **0.721**; `ask((dog-->mortal).)` → **refused**, conf 0, evidence 5; `ask((whale-->mortal).)` → **refused**, evidence 5; `ask((kitty-->?what).)` → `(kitty-->cat)` conf **0.779**, evidence 5 | this commit | `pnpm answer:no-fabrication` |
-| facts → beliefs → answer | **3 facts / 1 cycle → 8 beliefs, answer 1.00 · 3 cycles → 65 · 10 cycles → 133, answer 1.00 throughout** | `a2661c54` | `examples/` probe against `createNAR`, `maxConcepts: 100000` |
-| NAL transitivity is correct | `(kitty-->mortal)` derived at **f=0.74, c=0.94** from `cat→animal, kitty→cat, animal→mortal` | `a2661c54` | same probe |
-| **the query path fabricates** | `ask((dog-->mortal).)` → **answer `(animal-->mortal)`, confidence 0.871**; same for `(whale-->mortal).` | `a2661c54` | `nar.query.ask`, §1.1's failing test |
-| `Truth.TRUE` is not certainty | `{f: 1.0, c: 0.9}`; `MAX_CONFIDENCE` is `0.999` — **there is no c=1.0 truth value** | `a2661c54` | `nar/src/terms/impls/Truth.ts:67` |
-| legacy `<>` literals | **243 across 32 files** — 81 `nar/src`, 144 tests, 10 `scripts`, 8 `core/src`, 5 `src`, 3 examples | `a2661c54` | `grep -rE '<[a-zA-Z_][^<>]*-->[^<>]*>'` |
-| `<>` cannot nest | `<<a-->b>>` and `{<(a-->b)>}` are **PARSE FAIL**; `{(a-->b)}` is `setExt` | `a2661c54` | `termParser` |
-| product arity is unreachable | `(a)==a` true · `()==TRUE` true · `(a,)` **PARSE FAIL** | `a2661c54` | `termKey` |
-| reference arity table | `PROD("*",1,Args.GTEZero)` · `CONJ("&&",true,5,Args.GTETwo)` · `Op.DISJ` `case 0->True; case 1->x[0]` · `Op.EmptyProduct` exists | `docs/java/Op.java:110,126,611-616,287` | read, not inferred |
-| `<>` is deprecated upstream | `COMPOUND_OPEN='('` with `@Deprecated OLD_STATEMENT_OPENER='<'` | `docs/java/Op.java:250-255` | read |
-| **T3: legacy syntax eliminated from source** | 5 legacy `<...>` literals in `meta-rules.ts` converted to `(...)`; `narsese:literals` gate passes with 13 canonical literals round-tripping, 0 legacy | this commit | `pnpm narsese:literals` |
-| **R1: rule-table.history bounded** | `RULE_TABLE_MAX_HISTORY=50` declared; `rule-table.revisions` added to `RESOURCE_CONTRACTS` with `drop-oldest` retention; `resource:policy` green | this commit | `pnpm resource:policy` |
-| **task validity is a symbol check that misses every nesting** | `(a-->TRUE)` **VALID** · `(a-->FALSE)` **VALID** · `(a-->(b\|TRUE))` **VALID** · `(--TRUE)` **VALID** · `NULL` **VALID** — while `TRUE` alone is INVALID, the one case that can never be a task | `a2661c54` | `validateTaskTerm`, §2.2's test table |
-| the cascade makes it total | `(a-->(b\|TRUE))` → `(a-->TRUE)` invalid · `(a-->(b&FALSE))` → `(a-->FALSE)` invalid · **`(a-->(b&TRUE))` → `(a-->b)` valid** · `(--TRUE)` → `FALSE` invalid | follows from §2.1's two folds | by construction, once T1 lands |
-| `maxTasks` now unbounded | pressure contributes `{concepts:1, tasks:0}` at 400 concepts / `maxConcepts:50` | this commit | `Memory.pressureBreakdown()` |
-| **U3: candidates vs accepted** | **1c: 84/6 · 3c: 1428/193 · 10c: 28665/893** (§0.2 transcript, beliefs 8/65/133; yield 7%→13.5%→3%; ~2.9k candidates/cycle at 10c vs 16384 cap) | 2026-10-02 | throwaway `ControlBudgets.charge`-counting probe, deleted; belief counts reproduce §0.2 exactly |
-| **§5.1 first profile** | 2000-cycle cpu-prof: **GC 7.0% · id.ts ~10% · applySyncRules ~5.7% · telemetry+prom-client ~4.5% · Stamp.derive ~2.5%** | 2026-10-02 | `scripts/profile-scenario.ts` + `analyze-profile.ts` |
-| **§5.3 recall/admission sweep** | recall: **N=1k 1.52/0.33ms (indexed/raw) · N=10k 7.51/4.37ms** — linear, index never prunes; admission: **~20µs below cap · 7× at cap** (500 admits 76.2ms at cap=500 vs 11.2ms below) | 2026-10-02 | `scripts/bench-similarity.ts` (kept) |
-| **§5.8 scaling matrix (first cut)** | cost/cycle below cap: **2.9k candidates examined → ≤100 admitted (N-independent) + recall ~0.75µs×N/query + topK sub-ms to 100k + admission ~20µs×admits**; at cap: +N-scan/admission; dispatch O(1) cell + ≤21-bucket scan (5.7% of cycle); J ≤8 judgments/cycle | 2026-10-02 | composes §5.1–§5.3 + U3 probes, no new run |
-| **§5.6 retention ablation** | `maxConcepts` 50 → 36 beliefs, answer kept (conf 0.49–0.68, varies by run); 100 → 76 beliefs, **answer refused**; ≥200 → full 133, 0.721. Task credit never discriminates (40/40 hold tasks); age-first vs value-only top-10 victim overlap 6–7/10 | 2026-10-02 | throwaway probe (deleted); 100-cap refusal stable across 4 runs, 50-cap conf varies |
-| **§5.9 maxTasks sweep** | `maxTasks` 100/1k/10k/100k/`Infinity` at fixed `maxConcepts: 100000` → identical 133/137/0.721 everywhere; no cap binds on this transcript | 2026-10-02 | throwaway probe (deleted) |
+| measurement                                                   | value                                                                                                                                                                                                                                                                              | taken at                                | reproduced by                                                                                   |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **U2: relevance narrows 133 → 1**                             | §0.2's transcript at 10 cycles: 133 committed beliefs; `getRelevantBeliefs('(kitty-->mortal)')` returns **1** — the answer at relevance 1.000; at `minScore: 0` all 133 rank. A blended structure+vocabulary score kept **129**, which is why vocabulary is a rank and not a floor | this commit                             | `pnpm relevance:measured`                                                                       |
+| **U1 fixed; the transcript reproduces**                       | 133 beliefs; `ask((kitty-->mortal).)` → `(kitty-->mortal)` conf **0.721**; `ask((dog-->mortal).)` → **refused**, conf 0, evidence 5; `ask((whale-->mortal).)` → **refused**, evidence 5; `ask((kitty-->?what).)` → `(kitty-->cat)` conf **0.779**, evidence 5                      | this commit                             | `pnpm answer:no-fabrication`                                                                    |
+| facts → beliefs → answer                                      | **3 facts / 1 cycle → 8 beliefs, answer 1.00 · 3 cycles → 65 · 10 cycles → 133, answer 1.00 throughout**                                                                                                                                                                           | `a2661c54`                              | `examples/` probe against `createNAR`, `maxConcepts: 100000`                                    |
+| NAL transitivity is correct                                   | `(kitty-->mortal)` derived at **f=0.74, c=0.94** from `cat→animal, kitty→cat, animal→mortal`                                                                                                                                                                                       | `a2661c54`                              | same probe                                                                                      |
+| **the query path fabricates**                                 | `ask((dog-->mortal).)` → **answer `(animal-->mortal)`, confidence 0.871**; same for `(whale-->mortal).`                                                                                                                                                                            | `a2661c54`                              | `nar.query.ask`, §1.1's failing test                                                            |
+| `Truth.TRUE` is not certainty                                 | `{f: 1.0, c: 0.9}`; `MAX_CONFIDENCE` is `0.999` — **there is no c=1.0 truth value**                                                                                                                                                                                                | `a2661c54`                              | `nar/src/terms/impls/Truth.ts:67`                                                               |
+| legacy `<>` literals                                          | **243 across 32 files** — 81 `nar/src`, 144 tests, 10 `scripts`, 8 `core/src`, 5 `src`, 3 examples                                                                                                                                                                                 | `a2661c54`                              | `grep -rE '<[a-zA-Z_][^<>]*-->[^<>]*>'`                                                         |
+| `<>` cannot nest                                              | `<<a-->b>>` and `{<(a-->b)>}` are **PARSE FAIL**; `{(a-->b)}` is `setExt`                                                                                                                                                                                                          | `a2661c54`                              | `termParser`                                                                                    |
+| product arity is unreachable                                  | `(a)==a` true · `()==TRUE` true · `(a,)` **PARSE FAIL**                                                                                                                                                                                                                            | `a2661c54`                              | `termKey`                                                                                       |
+| reference arity table                                         | `PROD("*",1,Args.GTEZero)` · `CONJ("&&",true,5,Args.GTETwo)` · `Op.DISJ` `case 0->True; case 1->x[0]` · `Op.EmptyProduct` exists                                                                                                                                                   | `docs/java/Op.java:110,126,611-616,287` | read, not inferred                                                                              |
+| `<>` is deprecated upstream                                   | `COMPOUND_OPEN='('` with `@Deprecated OLD_STATEMENT_OPENER='<'`                                                                                                                                                                                                                    | `docs/java/Op.java:250-255`             | read                                                                                            |
+| **T3: legacy syntax eliminated from source**                  | 5 legacy `<...>` literals in `meta-rules.ts` converted to `(...)`; `narsese:literals` gate passes with 13 canonical literals round-tripping, 0 legacy                                                                                                                              | this commit                             | `pnpm narsese:literals`                                                                         |
+| **R1: rule-table.history bounded**                            | `RULE_TABLE_MAX_HISTORY=50` declared; `rule-table.revisions` added to `RESOURCE_CONTRACTS` with `drop-oldest` retention; `resource:policy` green                                                                                                                                   | this commit                             | `pnpm resource:policy`                                                                          |
+| **task validity is a symbol check that misses every nesting** | `(a-->TRUE)` **VALID** · `(a-->FALSE)` **VALID** · `(a-->(b\|TRUE))` **VALID** · `(--TRUE)` **VALID** · `NULL` **VALID** — while `TRUE` alone is INVALID, the one case that can never be a task                                                                                    | `a2661c54`                              | `validateTaskTerm`, §2.2's test table                                                           |
+| the cascade makes it total                                    | `(a-->(b\|TRUE))` → `(a-->TRUE)` invalid · `(a-->(b&FALSE))` → `(a-->FALSE)` invalid · **`(a-->(b&TRUE))` → `(a-->b)` valid** · `(--TRUE)` → `FALSE` invalid                                                                                                                       | follows from §2.1's two folds           | by construction, once T1 lands                                                                  |
+| `maxTasks` now unbounded                                      | pressure contributes `{concepts:1, tasks:0}` at 400 concepts / `maxConcepts:50`                                                                                                                                                                                                    | this commit                             | `Memory.pressureBreakdown()`                                                                    |
+| **U3: candidates vs accepted**                                | **1c: 84/6 · 3c: 1428/193 · 10c: 28665/893** (§0.2 transcript, beliefs 8/65/133; yield 7%→13.5%→3%; ~2.9k candidates/cycle at 10c vs 16384 cap)                                                                                                                                    | 2026-10-02                              | throwaway `ControlBudgets.charge`-counting probe, deleted; belief counts reproduce §0.2 exactly |
+| **§5.1 first profile**                                        | 2000-cycle cpu-prof: **GC 7.0% · id.ts ~10% · applySyncRules ~5.7% · telemetry+prom-client ~4.5% · Stamp.derive ~2.5%**                                                                                                                                                            | 2026-10-02                              | `scripts/profile-scenario.ts` + `analyze-profile.ts`                                            |
+| **§5.3 recall/admission sweep**                               | recall: **N=1k 1.52/0.33ms (indexed/raw) · N=10k 7.51/4.37ms** — linear, index never prunes; admission: **~20µs below cap · 7× at cap** (500 admits 76.2ms at cap=500 vs 11.2ms below)                                                                                             | 2026-10-02                              | `scripts/bench-similarity.ts` (kept)                                                            |
+| **§5.8 scaling matrix (first cut)**                           | cost/cycle below cap: **2.9k candidates examined → ≤100 admitted (N-independent) + recall ~0.75µs×N/query + topK sub-ms to 100k + admission ~20µs×admits**; at cap: +N-scan/admission; dispatch O(1) cell + ≤21-bucket scan (5.7% of cycle); J ≤8 judgments/cycle                  | 2026-10-02                              | composes §5.1–§5.3 + U3 probes, no new run                                                      |
+| **§5.6 retention ablation**                                   | `maxConcepts` 50 → 36 beliefs, answer kept (conf 0.49–0.68, varies by run); 100 → 76 beliefs, **answer refused**; ≥200 → full 133, 0.721. Task credit never discriminates (40/40 hold tasks); age-first vs value-only top-10 victim overlap 6–7/10                                 | 2026-10-02                              | throwaway probe (deleted); 100-cap refusal stable across 4 runs, 50-cap conf varies             |
+| **§5.9 maxTasks sweep**                                       | `maxTasks` 100/1k/10k/100k/`Infinity` at fixed `maxConcepts: 100000` → identical 133/137/0.721 everywhere; no cap binds on this transcript                                                                                                                                         | 2026-10-02                              | throwaway probe (deleted)                                                                       |
 
 **What was read of the reference versus inferred.** Read and quoted: `Op.java`'s `Args` table, `DISJ`
 fold, `EmptyProduct`, `Bool` handling in `EQ`/`DIFF`, and the deprecated statement delimiters. **Not
 read, and therefore not claimed:** NARchy's winnowing (still TODO29.a §13's standing obligation),
 `Compound`'s actual `compound(...)` implementation, and whether `MultiInterningTermBuilder` folds a
 one-member product independently of `TermBuilder`. **The last of those is load-bearing for T1** — if
-the reference's builder also folds, then `PROD Args.GTEZero` is about *parsing* arity and not about
-*construction*, and T1's acceptance needs re-reading before it is implemented.
+the reference's builder also folds, then `PROD Args.GTEZero` is about _parsing_ arity and not about
+_construction_, and T1's acceptance needs re-reading before it is implemented.
 
 ---
 
 ## 10. Risks, and what would make this plan wrong
 
-| risk | likelihood | signal | response |
-|---|---|---|---|
-| **U1's fix breaks a caller that relied on the fallback** | medium — the fabrication may have become a de-facto feature | a test somewhere asserts a *neighbouring* term as an answer | the honest fix is the breaking one: a caller that wanted adjacency wanted `evidence`, which is the field that carries it |
-| **T1 moves parity** | **medium-high, and it is the item most likely to** | the four NAL suites shift | T1 lands alone with baselines committed in the same change, per §6's rule. It is also *unfixable by not doing it*: the product/atom conflation is a live defect with a reachable symptom (`f(a) == f((a))`) |
-| **U2's relevance is a filter wearing a ranking** | medium | relevance is applied at read time but the derivation set is unchanged, and §1.2's measurement shows almost nothing survives | that is what §1.2's measurement is *for* — it is a number, decided before the mechanism, and if 3 of 133 survive then U2 has failed and the answer is U3, not a better score |
-| **§5 is started before §1 lands and profiles a system that lies** | **high, and this plan's main failure mode** | a cost model whose accuracy is measured on fabricated answers | the ordering is the whole argument, and §0.2 is the evidence for it. A cost profile of a system that answers "yes, the dog is mortal" is a profile of a liar |
-| **The term layer keeps growing special cases** | medium | `intern.ts` accumulating folds one per identity | T4's admissibility rule is the counter: a reducer that is not "the same claim" does not go in `TERM_REDUCERS` |
-| **The cascade is too clever, and starts deleting claims** | **medium — and §2.2 is where it happens** | a derived term that was previously valid and committable is no longer constructible | the excluded middle is the test case and is deliberately **excluded from the cascade** for exactly this reason: `a \| --a` is equivalent to `TRUE`, not equal to it, and collapsing it would discard the claim that produced it. T4's admissibility rule plus one narrow rule — *a Boolean fold fires only when the constant is an argument, never when it is the whole result being kept* |
-| **The inventory stays a floor** | **already happened once** | `RuleTableStore.history` is R1's whole content | R1 adds a row and the reason it escaped is written down: §13's coverage limit, unchanged in kind by TODO29.a's A8 |
+| risk                                                              | likelihood                                                  | signal                                                                                                                      | response                                                                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **U1's fix breaks a caller that relied on the fallback**          | medium — the fabrication may have become a de-facto feature | a test somewhere asserts a _neighbouring_ term as an answer                                                                 | the honest fix is the breaking one: a caller that wanted adjacency wanted `evidence`, which is the field that carries it                                                                                                                                                                                                                                                                   |
+| **T1 moves parity**                                               | **medium-high, and it is the item most likely to**          | the four NAL suites shift                                                                                                   | T1 lands alone with baselines committed in the same change, per §6's rule. It is also _unfixable by not doing it_: the product/atom conflation is a live defect with a reachable symptom (`f(a) == f((a))`)                                                                                                                                                                                |
+| **U2's relevance is a filter wearing a ranking**                  | medium                                                      | relevance is applied at read time but the derivation set is unchanged, and §1.2's measurement shows almost nothing survives | that is what §1.2's measurement is _for_ — it is a number, decided before the mechanism, and if 3 of 133 survive then U2 has failed and the answer is U3, not a better score                                                                                                                                                                                                               |
+| **§5 is started before §1 lands and profiles a system that lies** | **high, and this plan's main failure mode**                 | a cost model whose accuracy is measured on fabricated answers                                                               | the ordering is the whole argument, and §0.2 is the evidence for it. A cost profile of a system that answers "yes, the dog is mortal" is a profile of a liar                                                                                                                                                                                                                               |
+| **The term layer keeps growing special cases**                    | medium                                                      | `intern.ts` accumulating folds one per identity                                                                             | T4's admissibility rule is the counter: a reducer that is not "the same claim" does not go in `TERM_REDUCERS`                                                                                                                                                                                                                                                                              |
+| **The cascade is too clever, and starts deleting claims**         | **medium — and §2.2 is where it happens**                   | a derived term that was previously valid and committable is no longer constructible                                         | the excluded middle is the test case and is deliberately **excluded from the cascade** for exactly this reason: `a \| --a` is equivalent to `TRUE`, not equal to it, and collapsing it would discard the claim that produced it. T4's admissibility rule plus one narrow rule — _a Boolean fold fires only when the constant is an argument, never when it is the whole result being kept_ |
+| **The inventory stays a floor**                                   | **already happened once**                                   | `RuleTableStore.history` is R1's whole content                                                                              | R1 adds a row and the reason it escaped is written down: §13's coverage limit, unchanged in kind by TODO29.a's A8                                                                                                                                                                                                                                                                          |
 
 **The kill criterion, stated so it is checkable.** If U1's fix and U2's relevance ranking together
 leave a user unable to get a correct, supported answer from the built-in rules on ordinary

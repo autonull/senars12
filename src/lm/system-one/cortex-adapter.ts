@@ -9,7 +9,7 @@ import type {
   SynthesisProposition,
   SynthesisQuery,
 } from './types';
-import { candidateSlots, nextCandidateSlot, NO_COST, synthesisCandidateCount } from './types';
+import { candidateSlots, NO_COST, nextCandidateSlot, synthesisCandidateCount } from './types';
 
 export interface LMServiceCortexConfig {
   lmService: LMService;

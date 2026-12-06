@@ -8,12 +8,17 @@
  * - SMT-LIB (if implemented)
  */
 
-import { describe, it, expect } from 'vitest';
-import { decodeNarsese, encodeNarsese, serializeTerm, deserializeTerm } from '@senars/kernel/terms/codec/narsese';
+import {
+  decodeNarsese,
+  deserializeTerm,
+  encodeNarsese,
+  serializeTerm,
+} from '@senars/kernel/terms/codec/narsese';
 import { Term, TermOp, termInterner } from '@senars/kernel/terms/intern';
 import { Truth } from '@senars/kernel/truth';
+import { ConvertTarget, convert } from '@senars/logic/commands';
 import { TermBuilder } from '@senars/nar';
-import { convert, ConvertTarget } from '@senars/logic/commands';
+import { describe, expect, it } from 'vitest';
 
 describe('Format Round-Trip Gate', () => {
   describe('Narsese ↔ JSON Round-Trip', () => {
@@ -58,7 +63,7 @@ describe('Format Round-Trip Gate', () => {
       const parsed = decodeNarsese(narsese);
       expect(parsed.truth).toBeDefined();
       expect(parsed.truth?.f).toBeCloseTo(0.85, 2);
-      expect(parsed.truth?.c).toBeCloseTo(0.90, 2);
+      expect(parsed.truth?.c).toBeCloseTo(0.9, 2);
 
       const json = serializeTerm(parsed.term);
       const reparsed = deserializeTerm(json);
@@ -141,10 +146,7 @@ describe('Format Round-Trip Gate', () => {
     });
 
     it.skip('should serialize inheritance terms - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(
-        TermBuilder.atom('A'),
-        TermBuilder.atom('B')
-      )!;
+      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
       const json = serializeTerm(term);
       const parsed = deserializeTerm(json);
       expect(parsed.op).toBe(TermOp.INHERITANCE);
@@ -153,10 +155,7 @@ describe('Format Round-Trip Gate', () => {
     });
 
     it.skip('should serialize compound terms - serialization needs fix', () => {
-      const term = TermBuilder.product([
-        TermBuilder.atom('A'),
-        TermBuilder.atom('B'),
-      ])!;
+      const term = TermBuilder.product([TermBuilder.atom('A'), TermBuilder.atom('B')])!;
       const json = serializeTerm(term);
       const parsed = deserializeTerm(json);
       expect(parsed.op).toBe(TermOp.PRODUCT);
@@ -188,10 +187,10 @@ describe('Format Round-Trip Gate', () => {
   describe('Narsese Parser Edge Cases', () => {
     it.skip('should handle punctuation marks - parser needs fix', () => {
       const cases = [
-        '<A --> B>.',  // judgment
-        '<A --> B>!',  // goal
-        '<A --> B>?',  // question
-        '<A --> B>;',  // quest
+        '<A --> B>.', // judgment
+        '<A --> B>!', // goal
+        '<A --> B>?', // question
+        '<A --> B>;', // quest
       ];
 
       for (const narsese of cases) {
@@ -278,10 +277,7 @@ describe('Format Round-Trip Gate', () => {
 
   describe('Deterministic Serialization', () => {
     it.skip('should produce identical JSON for same term across runs - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(
-        TermBuilder.atom('A'),
-        TermBuilder.atom('B')
-      )!;
+      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
 
       const json1 = serializeTerm(term);
       const json2 = serializeTerm(term);
@@ -289,10 +285,7 @@ describe('Format Round-Trip Gate', () => {
     });
 
     it.skip('should produce identical Narsese for same term across runs - serialization needs fix', () => {
-      const term = TermBuilder.inheritance(
-        TermBuilder.atom('A'),
-        TermBuilder.atom('B')
-      )!;
+      const term = TermBuilder.inheritance(TermBuilder.atom('A'), TermBuilder.atom('B'))!;
 
       const narsese1 = encodeNarsese(term);
       const narsese2 = encodeNarsese(term);

@@ -24,15 +24,15 @@ the configuration a user may pass, and how the instance is built.
 `config/` and `cognitive/` can both depend on the contract without joining the strategies→lm→nar
 SCC.
 
-| Field | Meaning |
-|---|---|
-| `name` | The string a slot may hold |
-| `description` | What the strategy does; shown by `registry.list` |
-| `stateful` | `true` ⇒ one instance per process, `config` rejected |
-| `defaultConfig` | The tier-0 configuration, derived from the schema |
-| `schema?` | Validates and defaults a user-supplied config |
-| `validate?` | Cross-field checks a schema cannot express (see below) |
-| `factory` | Builds an instance from a *parsed* config plus `StrategyFactoryDeps` |
+| Field           | Meaning                                                              |
+| --------------- | -------------------------------------------------------------------- |
+| `name`          | The string a slot may hold                                           |
+| `description`   | What the strategy does; shown by `registry.list`                     |
+| `stateful`      | `true` ⇒ one instance per process, `config` rejected                 |
+| `defaultConfig` | The tier-0 configuration, derived from the schema                    |
+| `schema?`       | Validates and defaults a user-supplied config                        |
+| `validate?`     | Cross-field checks a schema cannot express (see below)               |
+| `factory`       | Builds an instance from a _parsed_ config plus `StrategyFactoryDeps` |
 
 Three constructors, all in the same module:
 
@@ -44,8 +44,8 @@ Three constructors, all in the same module:
 
 ```ts
 interface StrategyFactoryDeps {
-  resolve<T>(type: StrategyType, name: string): T;   // tier 0, by name
-  rng: RandomSource;                                 // the registry's stream
+  resolve<T>(type: StrategyType, name: string): T; // tier 0, by name
+  rng: RandomSource; // the registry's stream
 }
 ```
 
@@ -54,13 +54,18 @@ config pins a `seed`. `createDefaultRegistry({ rng })` is what makes a NAR repro
 — the same stream reaches the memory bags, the link layer and every strategy factory, so
 `NARConfig.rng` is the single determinism knob.
 
-`composite` attention is the built-in that needs `resolve`: its config *names* other attention models and
+`composite` attention is the built-in that needs `resolve`: its config _names_ other attention models and
 weights them, so the factory resolves each name through the registry.
 
 ```ts
 strategies.attention = {
   type: 'composite',
-  config: { models: [{ name: 'simple', weight: 1 }, { name: 'goal-relevance', weight: 3 }] },
+  config: {
+    models: [
+      { name: 'simple', weight: 1 },
+      { name: 'goal-relevance', weight: 3 },
+    ],
+  },
 };
 ```
 
@@ -109,17 +114,17 @@ resolve<T>(type: StrategyType, spec: StrategySpec, config?: StrategyConfig): T
 type StrategySpec = string | string[] | StrategyExpression
 ```
 
-| Tier | Input | Behaviour | Identity |
-|---|---|---|---|
-| 0 | a bare name, no `config` | the registered default instance | `toBe()` the same object every time |
-| 1 | a bare name plus `config` | `schema.parse(config)` → `factory(parsed)`, memoized by digest | stable per digest |
-| 2 | a list or an expression | composed, memoized by a deterministic label | stable per label |
+| Tier | Input                     | Behaviour                                                      | Identity                            |
+| ---- | ------------------------- | -------------------------------------------------------------- | ----------------------------------- |
+| 0    | a bare name, no `config`  | the registered default instance                                | `toBe()` the same object every time |
+| 1    | a bare name plus `config` | `schema.parse(config)` → `factory(parsed)`, memoized by digest | stable per digest                   |
+| 2    | a list or an expression   | composed, memoized by a deterministic label                    | stable per label                    |
 
 **Tier 0 is the parity guarantee.** With no `config` — every default, every preset, every existing
 test — resolution is reference-identical to the pre-TODO27 `registry.get`.
 
 **The digest** is `sha256(name ‖ canonicalJson(parsed))`, where `canonicalJson` sorts object keys
-recursively *and* array elements: order is not semantic in a config bag, so `{a,b}` ≡ `{b,a}` and
+recursively _and_ array elements: order is not semantic in a config bag, so `{a,b}` ≡ `{b,a}` and
 `['x','y']` ≡ `['y','x']`.
 
 `get(type, name)` is tier 0 under a second name, kept because it is the recall-hot path and
@@ -140,16 +145,16 @@ already bounded by the catalogue.
 
 Every slot accepts `string | string[] | StrategyExpression` and routes it to its own composite:
 
-| Slot | `string[]` composes as | `StrategyExpression` |
-|---|---|---|
-| sampling | `CompositeSampling` — union, deduped by term, top `count` by priority | rejected |
-| premise | `CompositeStrategy(…, 'dedup')` — highest-priority claim per term | rejected |
-| derivation | the algebra's `sequence` | `composeStrategy` |
-| lm-rule | `CompositeLMRuleSelector` — union, deduped by rule id, capped by `maxRules` | rejected |
-| attention | `CompositeAttention` — equal weights | rejected |
+| Slot       | `string[]` composes as                                                      | `StrategyExpression` |
+| ---------- | --------------------------------------------------------------------------- | -------------------- |
+| sampling   | `CompositeSampling` — union, deduped by term, top `count` by priority       | rejected             |
+| premise    | `CompositeStrategy(…, 'dedup')` — highest-priority claim per term           | rejected             |
+| derivation | the algebra's `sequence`                                                    | `composeStrategy`    |
+| lm-rule    | `CompositeLMRuleSelector` — union, deduped by rule id, capped by `maxRules` | rejected             |
+| attention  | `CompositeAttention` — equal weights                                        | rejected             |
 
 A `StrategyExpression` is **derivation-only** (decision D4): `conditional`, `loop` and `timeout`
-are meaningless for a synchronous, total slot. A premise *list* is the one spelling of premise
+are meaningless for a synchronous, total slot. A premise _list_ is the one spelling of premise
 composition (D7) — there is no second way to spell it.
 
 A single-element list resolves to the strategy itself: a composite of one is an indirection with no
@@ -161,7 +166,7 @@ it with a config instead — see "A factory that composes by name" above.
 ### The premise primitives' whole pipeline is configuration
 
 `PREMISE_PRIMITIVES` declares each primitive's source, scorer, filters and `minScore`; those fields
-are the *defaults* of the primitive's schema, not hidden constants. `premiseSampleShape(spec)`
+are the _defaults_ of the primitive's schema, not hidden constants. `premiseSampleShape(spec)`
 projects the three registries (`PREMISE_SOURCES`, `PREMISE_SCORER_REGISTRY`, `PREMISE_FILTER_REGISTRY`)
 into zod enums, so the knobs are user-configurable and **a typo'd scorer is a validation error at
 the boundary** rather than a strategy that silently returns nothing.
@@ -177,7 +182,7 @@ strategies.premise = {
 nothing, and it is both the sample-time default and the schema default — so a table entry, an
 exported singleton and a user config cannot drift.
 
-A name the registries do not hold is an error at *both* layers. The schema rejects it with the
+A name the registries do not hold is an error at _both_ layers. The schema rejects it with the
 slot-qualified message; `resolveScorer`/`resolveFilters` throw for a caller that bypasses the
 schema. Neither degrades: an unknown scorer used to yield `undefined`, which
 `samplePremisesFromConfig` turned into an empty premise set. A bare `highConfidence` — a curried
@@ -223,7 +228,7 @@ emitStrategySelection({ strategyType, strategyName, configDigest?, context: { ti
 ```
 
 - **Tier 0** (`get`) emits on every call — the recall path, unchanged.
-- **Tiers 1–2** emit when a *new* instance is built, i.e. once per distinct configuration.
+- **Tiers 1–2** emit when a _new_ instance is built, i.e. once per distinct configuration.
 
 The `strategy_selected` counter therefore means "a strategy was chosen", not "a strategy was
 consulted" — which is what the OTel span and the `.status` governance section assume. A memo hit
@@ -239,25 +244,33 @@ import { configurable, configSchema } from '@senars/nar/strategies/registration'
 import { z } from 'zod';
 
 export const MY_REGISTRATIONS = [
-  ['premise', configurable({
-    name: 'my-strategy',
-    description: 'What it does, in one line',
-    schema: configSchema({ depth: z.number().int().min(1).default(3) }),
-    factory: (config) => new MyStrategy({ depth: config.depth as number }),
-  })],
+  [
+    'premise',
+    configurable({
+      name: 'my-strategy',
+      description: 'What it does, in one line',
+      schema: configSchema({ depth: z.number().int().min(1).default(3) }),
+      factory: (config) => new MyStrategy({ depth: config.depth as number }),
+    }),
+  ],
 ] as const;
 ```
 
 Then, for a runtime-added strategy:
 
 ```ts
-registry.register('premise', configurable({ /* … */ }));
+registry.register(
+  'premise',
+  configurable({
+    /* … */
+  })
+);
 ```
 
 `initializeDefaults()` registers everything in `DEFAULT_REGISTRATIONS`. A name that is not
 registered is a validation error with the candidate list attached — there is no silent fallback.
 
-### What a plugin author does *not* need to do
+### What a plugin author does _not_ need to do
 
 Nothing else in the system learns a strategy's name. The controller resolves five slots through one
 call; premise selection, sampling, derivation, LM-rule selection and attention each read their slot
@@ -267,8 +280,8 @@ from `CognitiveParameters` and never construct a strategy.
 
 ## 7. The bag slot is a contract, not a registry
 
-`strategies.bag` is the one parameter slot that names no strategy. A bag is constructed *per
-concept*, so there is no instance for the registry to hold or memoize — the slot has a name and a
+`strategies.bag` is the one parameter slot that names no strategy. A bag is constructed _per
+concept_, so there is no instance for the registry to hold or memoize — the slot has a name and a
 configuration bag, and those are what `nar/src/bag/registration.ts` validates.
 
 ```ts
@@ -289,7 +302,7 @@ is no `?? 'priority'` fallback left — the resolution is the validation.
 interface AssociativeMemory {
   readonly name: string;
   recall(term: Term, options?: RecallOptions): RecallHit[];
-  associate?(from: Term, to: Term, options?: AssociateOptions): boolean;  // optional write verb
+  associate?(from: Term, to: Term, options?: AssociateOptions): boolean; // optional write verb
 }
 ```
 
@@ -302,17 +315,17 @@ same port it reads through — no `LinkManager` import.
 
 ## Benches
 
-| Bench | File | Falsifies |
-|---|---|---|
-| 100 | `todo27-dead-composition.test.ts` | No second composition surface; defaults stay valid |
-| 101 | `todo27-resolution.test.ts` | Tier-0 identity; digest memoization; key-order stability; stateful rejection; telemetry cardinality; per-slot behavioural config |
-| 102 | `todo27-validation.test.ts` | Unknown name / bad config / empty list / composed config, all with an actionable message |
-| 103 | `todo27-composition.test.ts` | A list composes on all five slots; one spelling per concept |
-| 104 | `todo27-associative-write.test.ts` | Associate/recall round-trip; read-only degrades to `false`; no document store |
-| 105 | `todo27-premise-config.test.ts` | `source`/`scorer`/`filters`/`minScore` change the premise set; a typo is a boundary error; the table is the default |
-| 106 | `todo27-bounded-memo.test.ts` | Repeated digests stay identical; 500 configs do not grow the cache; eviction costs identity, not correctness |
-| 107 | `todo27-bag-slot.test.ts` | The bag slot validates its name and config, and both reach the bag it builds |
-| 108 | `todo27-weighted-attention.test.ts` | A composite is a named strategy with config; a weight is a ratio; a typo'd part is a boundary error |
-| 109 | `todo27-north-star.test.ts` | Nothing outside the catalogue constructs a strategy or imports an attention implementation |
-| 110 | `todo27-seeded-sampling.test.ts` | One seed fixes the whole stochastic path: bags, link layer, stochastic factories |
-| 111 | `todo27-fundamentals-gate.test.ts` | The seven capability scenarios run in the unit tier, and none of them silently stopped running |
+| Bench | File                                | Falsifies                                                                                                                        |
+| ----- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 100   | `todo27-dead-composition.test.ts`   | No second composition surface; defaults stay valid                                                                               |
+| 101   | `todo27-resolution.test.ts`         | Tier-0 identity; digest memoization; key-order stability; stateful rejection; telemetry cardinality; per-slot behavioural config |
+| 102   | `todo27-validation.test.ts`         | Unknown name / bad config / empty list / composed config, all with an actionable message                                         |
+| 103   | `todo27-composition.test.ts`        | A list composes on all five slots; one spelling per concept                                                                      |
+| 104   | `todo27-associative-write.test.ts`  | Associate/recall round-trip; read-only degrades to `false`; no document store                                                    |
+| 105   | `todo27-premise-config.test.ts`     | `source`/`scorer`/`filters`/`minScore` change the premise set; a typo is a boundary error; the table is the default              |
+| 106   | `todo27-bounded-memo.test.ts`       | Repeated digests stay identical; 500 configs do not grow the cache; eviction costs identity, not correctness                     |
+| 107   | `todo27-bag-slot.test.ts`           | The bag slot validates its name and config, and both reach the bag it builds                                                     |
+| 108   | `todo27-weighted-attention.test.ts` | A composite is a named strategy with config; a weight is a ratio; a typo'd part is a boundary error                              |
+| 109   | `todo27-north-star.test.ts`         | Nothing outside the catalogue constructs a strategy or imports an attention implementation                                       |
+| 110   | `todo27-seeded-sampling.test.ts`    | One seed fixes the whole stochastic path: bags, link layer, stochastic factories                                                 |
+| 111   | `todo27-fundamentals-gate.test.ts`  | The seven capability scenarios run in the unit tier, and none of them silently stopped running                                   |

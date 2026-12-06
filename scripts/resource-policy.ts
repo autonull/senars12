@@ -13,8 +13,8 @@
  */
 
 import { RESOURCE_CONTRACTS } from '@senars/resources';
-import { resourceViolations } from './lib/protocol/resource-policy.js';
 import { report, verdictLines } from './lib/core/verdicts.ts';
+import { resourceViolations } from './lib/protocol/resource-policy.js';
 
 const contracts = RESOURCE_CONTRACTS;
 

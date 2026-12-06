@@ -1,11 +1,11 @@
+import { withDefaults } from '@senars/config';
 import { ConnectionError } from '@senars/errors';
+import { Signal } from '@senars/events/signal';
+import { SerialLanes } from '@senars/util/async';
 import { errMsg, toError } from '@senars/util/error';
 import { generateId } from '@senars/util/id';
-import { SerialLanes } from '@senars/util/async';
-import { Signal } from '@senars/events/signal';
-import { withRetry } from '@senars/util/retry';
-import { withDefaults } from '@senars/config';
 import type { Logger } from '@senars/util/logger';
+import { withRetry } from '@senars/util/retry';
 import type {
   Connection,
   ConnectionConfig,

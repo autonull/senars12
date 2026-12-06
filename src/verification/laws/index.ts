@@ -6,17 +6,17 @@
  * against derivation records.
  */
 
-export { verifyAllLaws, criticalLawsPass, summarizeLawResults } from './entry';
-export { verifyTruthAlgebraLaws } from './truth-algebra';
-export { verifyDerivationDeterminism } from './derivation-determinism';
-export { verifyRevisionCommutativity, verifyRevisionAssociativity } from './revision-laws';
-export { verifyNegationInvolution } from './negation-laws';
-export { verifyDeductionPreservesTruth } from './deduction-laws';
-export { verifyInductionAbductionBounds } from './induction-abduction-bounds';
-export { verifyConversionSymmetry } from './conversion-symmetry';
-export { verifyTemporalConsistency } from './temporal-consistency';
-export { verifyGateFailClosed } from './gate-fail-closed';
 export { verifyBudgetConservation } from './budget-conservation';
+export { verifyConversionSymmetry } from './conversion-symmetry';
+export { verifyDeductionPreservesTruth } from './deduction-laws';
+export { verifyDerivationDeterminism } from './derivation-determinism';
+export { criticalLawsPass, summarizeLawResults, verifyAllLaws } from './entry';
+export { verifyGateFailClosed } from './gate-fail-closed';
+export { verifyInductionAbductionBounds } from './induction-abduction-bounds';
+export { verifyNegationInvolution } from './negation-laws';
+export { verifyRevisionAssociativity, verifyRevisionCommutativity } from './revision-laws';
 export { verifyStampCausality } from './stamp-causality';
+export { verifyTemporalConsistency } from './temporal-consistency';
 export { verifyTermIdentity } from './term-identity';
+export { verifyTruthAlgebraLaws } from './truth-algebra';
 export type { LawResult } from './types';

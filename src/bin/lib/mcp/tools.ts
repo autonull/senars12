@@ -4,25 +4,30 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import type { ChatStreamEvent } from '../../../agent/index';
-import { withinWorkspace } from '../../../motor/index';
-import type { NAR } from '@senars/nar';
-import { Truth } from '../../../kernel/truth';
-import type { ExtendedAgent as Agent } from '../../../agent/index';
-import { resetDemotions } from '../../../lm/index';
-import { filterFolded } from '@senars/util/text';
-import { takeLast, unique } from '@senars/util/collections';
 import { positiveInt } from '@senars/config';
-import { evaluateExpression } from '@senars/util/eval';
-import { z } from 'zod';
-import type { JobManager } from './jobs';
-import { registerNARRegistryTools, ANNOTATIONS, createMCPResponse, formatBeliefsForMCP, stringifyMCP } from './core';
-import { SenarsError } from '../../../errors/senars-error';
+import type { NAR } from '@senars/nar';
 import type { EpisodicMemory } from '@senars/nar/memory/episodic';
+import type { ReadOnlyLookup } from '@senars/util/collections';
+import { takeLast, unique } from '@senars/util/collections';
+import { evaluateExpression } from '@senars/util/eval';
+import { parseJsonOr } from '@senars/util/fs';
+import { filterFolded } from '@senars/util/text';
+import { z } from 'zod';
+import type { ExtendedAgent as Agent, ChatStreamEvent } from '../../../agent/index';
 import type { DialogueCapture as DialogueCaptureType } from '../../../dialogue/index';
 import { retrospect, selectProbes } from '../../../dialogue/index';
-import { parseJsonOr } from '@senars/util/fs';
-import type { ReadOnlyLookup } from '@senars/util/collections';
+import { SenarsError } from '../../../errors/senars-error';
+import { Truth } from '../../../kernel/truth';
+import { resetDemotions } from '../../../lm/index';
+import { withinWorkspace } from '../../../motor/index';
+import {
+  ANNOTATIONS,
+  createMCPResponse,
+  formatBeliefsForMCP,
+  registerNARRegistryTools,
+  stringifyMCP,
+} from './core';
+import type { JobManager } from './jobs';
 
 /* ============================================================================
  * NAR Tools (from mcp-tools.ts)
@@ -429,10 +434,16 @@ export function registerNARTools(
           case 'nar-cycles':
             return nar.run(steps ?? 10);
           case 'question':
-            if (!content) throw new SenarsError('run_job kind=question requires content', 'VALIDATION_ERROR', { kind });
+            if (!content)
+              throw new SenarsError('run_job kind=question requires content', 'VALIDATION_ERROR', {
+                kind,
+              });
             return nar.question(content);
           default:
-            if (!content) throw new SenarsError('run_job kind=belief requires content', 'VALIDATION_ERROR', { kind });
+            if (!content)
+              throw new SenarsError('run_job kind=belief requires content', 'VALIDATION_ERROR', {
+                kind,
+              });
             return nar.believe(content);
         }
       };
@@ -648,12 +659,12 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { getObserveProgram } = await import('@senars/observe/programs.js');
         const { observeRun } = await import('@senars/observe/run.js');
-        
+
         const observeProgram = getObserveProgram(program as any, `mcp-${Date.now()}`);
         observeProgram.observe.lane = live ? 'live' : 'hermetic';
-        
+
         const result = await observeRun({ program: observeProgram, deps, runReview: true });
-        
+
         return createMCPResponse(
           `Run ${result.runId} completed: ${result.verdict.overall} (${result.verdict.findings.length} findings)`,
           {
@@ -665,12 +676,15 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Observe run failed: ${error instanceof Error ? error.message : String(error)}`, {
-          runId: '',
-          verdict: 'error',
-          findings: 0,
-          bundleDir: '',
-        });
+        return createMCPResponse(
+          `Observe run failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            runId: '',
+            verdict: 'error',
+            findings: 0,
+            bundleDir: '',
+          }
+        );
       }
     }
   );
@@ -695,13 +709,13 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { promises: fs } = await import('node:fs');
         const { join } = await import('node:path');
-        
+
         const bundleDir = join(process.cwd(), '.cache', 'observations', runId);
         const taskPath = join(bundleDir, 'repair-task.json');
-        
+
         const taskContent = await fs.readFile(taskPath, 'utf-8');
         const task = JSON.parse(taskContent);
-        
+
         return createMCPResponse(
           `Task ${task.taskId} for run ${runId}: ${task.acceptance.resolve.length} signatures to resolve`,
           {
@@ -712,12 +726,15 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`No task found for run ${runId}: ${error instanceof Error ? error.message : String(error)}`, {
-          taskId: undefined,
-          taskPath: undefined,
-          findings: 0,
-          signatures: [],
-        });
+        return createMCPResponse(
+          `No task found for run ${runId}: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            taskId: undefined,
+            taskPath: undefined,
+            findings: 0,
+            signatures: [],
+          }
+        );
       }
     }
   );
@@ -747,9 +764,9 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
     async ({ taskPath, worktreePath }) => {
       try {
         const { verifyTask } = await import('@senars/observe/verify.js');
-        
+
         const result = await verifyTask(taskPath, worktreePath);
-        
+
         return createMCPResponse(
           `Verification ${result.accepted ? 'ACCEPTED' : 'REJECTED'}: ${result.runId}`,
           {
@@ -760,12 +777,15 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Verification failed: ${error instanceof Error ? error.message : String(error)}`, {
-          accepted: false,
-          runId: '',
-          criteria: { resolve: {}, noNewFindings: false, checksPass: false, durationOk: false },
-          details: [String(error)],
-        });
+        return createMCPResponse(
+          `Verification failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            accepted: false,
+            runId: '',
+            criteria: { resolve: {}, noNewFindings: false, checksPass: false, durationOk: false },
+            details: [String(error)],
+          }
+        );
       }
     }
   );
@@ -798,7 +818,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { diffRuns } = await import('@senars/observe/diff.js');
         const diff = await diffRuns(runA, runB);
-        
+
         return createMCPResponse(
           `Diff ${runA} vs ${runB}: eventDigestMatch=${diff.eventDigestMatch}, verdict ${diff.verdictDelta.overallA}->${diff.verdictDelta.overallB}`,
           {
@@ -816,12 +836,21 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Diff failed: ${error instanceof Error ? error.message : String(error)}`, {
-          eventDigestMatch: false,
-          verdictDelta: { overallA: '', overallB: '', findingsAdded: 0, findingsRemoved: 0, findingsChanged: 0 },
-          frameHashDeltas: 0,
-          gateSnapshotDeltas: -1,
-        });
+        return createMCPResponse(
+          `Diff failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            eventDigestMatch: false,
+            verdictDelta: {
+              overallA: '',
+              overallB: '',
+              findingsAdded: 0,
+              findingsRemoved: 0,
+              findingsChanged: 0,
+            },
+            frameHashDeltas: 0,
+            gateSnapshotDeltas: -1,
+          }
+        );
       }
     }
   );
@@ -845,20 +874,20 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { promoteRun } = await import('@senars/observe/promote.js');
         const result = await promoteRun(runId);
-        
+
+        return createMCPResponse(`Promoted ${runId} to fixture: ${result.profileName}`, {
+          fixturePath: result.fixturePath,
+          profileName: result.profileName,
+          hardeningSuggestion: result.hardeningSuggestion,
+        });
+      } catch (error) {
         return createMCPResponse(
-          `Promoted ${runId} to fixture: ${result.profileName}`,
+          `Promote failed: ${error instanceof Error ? error.message : String(error)}`,
           {
-            fixturePath: result.fixturePath,
-            profileName: result.profileName,
-            hardeningSuggestion: result.hardeningSuggestion,
+            fixturePath: '',
+            profileName: '',
           }
         );
-      } catch (error) {
-        return createMCPResponse(`Promote failed: ${error instanceof Error ? error.message : String(error)}`, {
-          fixturePath: '',
-          profileName: '',
-        });
       }
     }
   );
@@ -886,7 +915,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { runDriftGate } = await import('@senars/observe/drift.js');
         const result = await runDriftGate(runId);
-        
+
         return createMCPResponse(
           `Drift check for ${runId}: ${result.passed ? 'PASSED' : 'FAILED'} (similarity: ${(result.frameSimilarity * 100).toFixed(1)}%)`,
           {
@@ -900,15 +929,18 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Drift check failed: ${error instanceof Error ? error.message : String(error)}`, {
-          passed: false,
-          baselineRunId: '',
-          currentRunId: '',
-          eventDigestMatch: false,
-          frameSimilarity: 0,
-          gateStateMatch: false,
-          details: [String(error)],
-        });
+        return createMCPResponse(
+          `Drift check failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            passed: false,
+            baselineRunId: '',
+            currentRunId: '',
+            eventDigestMatch: false,
+            frameSimilarity: 0,
+            gateStateMatch: false,
+            details: [String(error)],
+          }
+        );
       }
     }
   );
@@ -920,7 +952,10 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       description: 'Generate a narrative tour from an observation run',
       inputSchema: {
         runId: z.string().describe('Run ID to generate tour for'),
-        format: z.enum(['json', 'markdown']).optional().describe('Output format (default: markdown)'),
+        format: z
+          .enum(['json', 'markdown'])
+          .optional()
+          .describe('Output format (default: markdown)'),
       },
       outputSchema: {
         runId: z.string(),
@@ -933,20 +968,22 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
     },
     async ({ runId, format }) => {
       try {
-        const { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } = await import('@senars/observe/tour.js');
+        const { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } = await import(
+          '@senars/observe/tour.js'
+        );
         const { Paths } = await import('@senars/observe/bundle.js');
-        
+
         const tour = await generateTour(runId);
         const outputFormat = format ?? 'markdown';
         let outputPath: string | undefined;
-        
+
         if (outputFormat === 'json') {
           outputPath = await saveTour(tour);
         } else {
           const markdown = await renderTourMarkdown(tour);
           outputPath = await saveTourMarkdown(markdown, tour.runId);
         }
-        
+
         return createMCPResponse(
           `Tour generated for ${runId}: ${tour.steps.length} steps, ${outputPath}`,
           {
@@ -958,12 +995,15 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Tour generation failed: ${error instanceof Error ? error.message : String(error)}`, {
-          runId: '',
-          programName: '',
-          steps: 0,
-          summary: '',
-        });
+        return createMCPResponse(
+          `Tour generation failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            runId: '',
+            programName: '',
+            steps: 0,
+            summary: '',
+          }
+        );
       }
     }
   );
@@ -988,12 +1028,12 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         const { promises: fs } = await import('node:fs');
         const { join } = await import('node:path');
         const { findBundle, Paths } = await import('@senars/observe/bundle.js');
-        
+
         const bundleDir = findBundle(runId);
         if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
-        
+
         const outputPath = output || join(Paths.generatedObservations, `${runId}.${format}`);
-        
+
         if (format === 'gif') {
           const { createGifFromFrames } = await import('@senars/observe/export.js');
           await createGifFromFrames(bundleDir, outputPath);
@@ -1004,15 +1044,15 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         } else if (format === 'report') {
           await fs.cp(join(bundleDir, 'report.md'), outputPath);
         }
-        
-        return createMCPResponse(
-          `Exported ${runId} as ${format} to ${outputPath}`,
-          { outputPath }
-        );
+
+        return createMCPResponse(`Exported ${runId} as ${format} to ${outputPath}`, { outputPath });
       } catch (error) {
-        return createMCPResponse(`Export failed: ${error instanceof Error ? error.message : String(error)}`, {
-          outputPath: '',
-        });
+        return createMCPResponse(
+          `Export failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            outputPath: '',
+          }
+        );
       }
     }
   );
@@ -1038,12 +1078,12 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         const { findBundle } = await import('@senars/observe/bundle.js');
         const bundleDir = findBundle(runId);
         if (!bundleDir) throw new Error(`Bundle not found: ${runId}`);
-        
+
         if (serve) {
           const { createServer } = await import('node:http');
           const { createReadStream, statSync } = await import('node:fs');
           const { join, extname } = await import('node:path');
-          
+
           const servePort = port ?? 8080;
           const mimeTypes: Record<string, string> = {
             '.webm': 'video/webm',
@@ -1053,23 +1093,29 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
             '.jpg': 'image/jpeg',
             '.jsonl': 'application/json',
           };
-          
+
           const server = createServer(async (req, res) => {
             const url = new URL(req.url ?? '/', `http://localhost:${servePort}`);
             let filePath = join(bundleDir, url.pathname.slice(1));
-            if (!filePath.startsWith(bundleDir)) { res.writeHead(403); res.end('Forbidden'); return; }
+            if (!filePath.startsWith(bundleDir)) {
+              res.writeHead(403);
+              res.end('Forbidden');
+              return;
+            }
             try {
               const stat = statSync(filePath);
               if (stat.isDirectory()) filePath = join(filePath, 'index.html');
             } catch {
-              res.writeHead(404); res.end('Not found'); return;
+              res.writeHead(404);
+              res.end('Not found');
+              return;
             }
             const ext = extname(filePath);
             const contentType = mimeTypes[ext] || 'application/octet-stream';
             res.writeHead(200, { 'Content-Type': contentType });
             createReadStream(filePath).pipe(res);
           });
-          
+
           server.listen(servePort);
           return createMCPResponse(
             `Serving ${runId} at http://localhost:${servePort} (UI video, console cast, report)`,
@@ -1078,15 +1124,17 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         } else {
           const { replayCast } = await import('@senars/observe/replay.js');
           await replayCast(join(bundleDir, 'console.cast'), speed ?? '1x');
-          return createMCPResponse(
-            `Replayed ${runId} cast at ${speed ?? '1x'} speed`,
-            { message: 'Replay complete' }
-          );
+          return createMCPResponse(`Replayed ${runId} cast at ${speed ?? '1x'} speed`, {
+            message: 'Replay complete',
+          });
         }
       } catch (error) {
-        return createMCPResponse(`Replay failed: ${error instanceof Error ? error.message : String(error)}`, {
-          message: String(error),
-        });
+        return createMCPResponse(
+          `Replay failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            message: String(error),
+          }
+        );
       }
     }
   );
@@ -1097,9 +1145,14 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       title: 'Observe Run Batch',
       description: 'Run multiple observe programs in batch and return aggregated results',
       inputSchema: {
-        programs: z.array(z.string()).describe('Array of program IDs (e.g., ["contradictory_sensors", "temporal_reasoning"])'),
+        programs: z
+          .array(z.string())
+          .describe('Array of program IDs (e.g., ["contradictory_sensors", "temporal_reasoning"])'),
         live: z.boolean().optional().describe('Use live lane (non-deterministic)'),
-        surfaces: z.array(z.enum(['console', 'ui'])).optional().describe('Surfaces to record'),
+        surfaces: z
+          .array(z.enum(['console', 'ui']))
+          .optional()
+          .describe('Surfaces to record'),
       },
       outputSchema: {
         total: z.number(),
@@ -1109,33 +1162,40 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         uncertain: z.number(),
         totalFindings: z.number(),
         totalDurationMs: z.number(),
-        results: z.array(z.object({
-          runId: z.string(),
-          program: z.string(),
-          verdict: z.string(),
-          findings: z.number(),
-          bundleDir: z.string(),
-        })),
+        results: z.array(
+          z.object({
+            runId: z.string(),
+            program: z.string(),
+            verdict: z.string(),
+            findings: z.number(),
+            bundleDir: z.string(),
+          })
+        ),
       },
       annotations: ANNOTATIONS.run,
     },
     async ({ programs, live, surfaces }) => {
       try {
-        const { getObserveProgram, listObservePrograms } = await import('@senars/observe/programs.js');
+        const { getObserveProgram, listObservePrograms } = await import(
+          '@senars/observe/programs.js'
+        );
         const { observeRunBatch } = await import('@senars/observe/run.js');
-        
+
         const allPrograms = await listObservePrograms();
-        const programMap = new Map(allPrograms.map(p => [p.name, p]));
-        
-        const observePrograms = programs.map(name => {
+        const programMap = new Map(allPrograms.map((p) => [p.name, p]));
+
+        const observePrograms = programs.map((name) => {
           const base = programMap.get(name) ?? allPrograms[0];
-          const p = { ...base, observe: { ...base.observe, lane: live ? 'live' : 'hermetic' as const } };
+          const p = {
+            ...base,
+            observe: { ...base.observe, lane: live ? 'live' : ('hermetic' as const) },
+          };
           if (surfaces) p.observe.surfaces = surfaces;
           return p;
         });
-        
+
         const result = await observeRunBatch({ programs: observePrograms, deps, runReview: true });
-        
+
         return createMCPResponse(
           `Batch run completed: ${result.summary.passed}/${result.summary.total} passed`,
           {
@@ -1146,7 +1206,7 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
             uncertain: result.summary.uncertain,
             totalFindings: result.summary.totalFindings,
             totalDurationMs: result.summary.totalDurationMs,
-            results: result.results.map(r => ({
+            results: result.results.map((r) => ({
               runId: r.runId,
               program: r.manifest.program?.name ?? 'unknown',
               verdict: r.verdict.overall,
@@ -1156,16 +1216,19 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Batch run failed: ${error instanceof Error ? error.message : String(error)}`, {
-          total: 0,
-          passed: 0,
-          warned: 0,
-          failed: 0,
-          uncertain: 0,
-          totalFindings: 0,
-          totalDurationMs: 0,
-          results: [],
-        });
+        return createMCPResponse(
+          `Batch run failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            total: 0,
+            passed: 0,
+            warned: 0,
+            failed: 0,
+            uncertain: 0,
+            totalFindings: 0,
+            totalDurationMs: 0,
+            results: [],
+          }
+        );
       }
     }
   );
@@ -1177,16 +1240,18 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       description: 'List all available observe programs with their configurations',
       inputSchema: {},
       outputSchema: {
-        programs: z.array(z.object({
-          name: z.string(),
-          description: z.string(),
-          durationSteps: z.number(),
-          successCriteria: z.record(z.unknown()),
-          keyframeMarks: z.array(z.string()),
-          surfaces: z.array(z.string()),
-          maxFrames: z.number(),
-          lane: z.string(),
-        })),
+        programs: z.array(
+          z.object({
+            name: z.string(),
+            description: z.string(),
+            durationSteps: z.number(),
+            successCriteria: z.record(z.unknown()),
+            keyframeMarks: z.array(z.string()),
+            surfaces: z.array(z.string()),
+            maxFrames: z.number(),
+            lane: z.string(),
+          })
+        ),
       },
       annotations: ANNOTATIONS.read,
     },
@@ -1194,26 +1259,26 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
       try {
         const { listObservePrograms } = await import('@senars/observe/programs.js');
         const programs = await listObservePrograms();
-        
+
+        return createMCPResponse(`Found ${programs.length} observe programs`, {
+          programs: programs.map((p) => ({
+            name: p.name,
+            description: p.description,
+            durationSteps: p.duration_steps,
+            successCriteria: p.success_criteria,
+            keyframeMarks: p.observe.keyframeMarks,
+            surfaces: p.observe.surfaces,
+            maxFrames: p.observe.maxFrames,
+            lane: p.observe.lane,
+          })),
+        });
+      } catch (error) {
         return createMCPResponse(
-          `Found ${programs.length} observe programs`,
+          `Failed to list programs: ${error instanceof Error ? error.message : String(error)}`,
           {
-            programs: programs.map(p => ({
-              name: p.name,
-              description: p.description,
-              durationSteps: p.duration_steps,
-              successCriteria: p.success_criteria,
-              keyframeMarks: p.observe.keyframeMarks,
-              surfaces: p.observe.surfaces,
-              maxFrames: p.observe.maxFrames,
-              lane: p.observe.lane,
-            })),
+            programs: [],
           }
         );
-      } catch (error) {
-        return createMCPResponse(`Failed to list programs: ${error instanceof Error ? error.message : String(error)}`, {
-          programs: [],
-        });
       }
     }
   );
@@ -1231,21 +1296,23 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
         succeeded: z.number(),
         failed: z.number(),
         totalHardeningSuggestions: z.number(),
-        results: z.array(z.object({
-          runId: z.string(),
-          profileName: z.string(),
-          fixturePath: z.string(),
-          hasHardeningSuggestion: z.boolean(),
-        })),
+        results: z.array(
+          z.object({
+            runId: z.string(),
+            profileName: z.string(),
+            fixturePath: z.string(),
+            hasHardeningSuggestion: z.boolean(),
+          })
+        ),
       },
       annotations: ANNOTATIONS.write,
     },
     async ({ runIds }) => {
       try {
         const { promoteRunBatch } = await import('@senars/observe/promote.js');
-        
+
         const result = await promoteRunBatch({ runIds });
-        
+
         return createMCPResponse(
           `Batch promote completed: ${result.summary.succeeded}/${result.summary.total} succeeded`,
           {
@@ -1262,13 +1329,16 @@ export function registerObserveTools(server: McpServer, options: ObserveToolsOpt
           }
         );
       } catch (error) {
-        return createMCPResponse(`Batch promote failed: ${error instanceof Error ? error.message : String(error)}`, {
-          total: 0,
-          succeeded: 0,
-          failed: 0,
-          totalHardeningSuggestions: 0,
-          results: [],
-        });
+        return createMCPResponse(
+          `Batch promote failed: ${error instanceof Error ? error.message : String(error)}`,
+          {
+            total: 0,
+            succeeded: 0,
+            failed: 0,
+            totalHardeningSuggestions: 0,
+            results: [],
+          }
+        );
       }
     }
   );

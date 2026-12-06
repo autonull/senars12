@@ -1,5 +1,5 @@
-import { BoundedMap } from '@senars/util/bounded-map';
 import { deadline } from '@senars/util/async';
+import { BoundedMap } from '@senars/util/bounded-map';
 import { maxBy, rankBy } from '@senars/util/collections';
 
 import type { GateRegistry } from '../kernel/GateRegistry';

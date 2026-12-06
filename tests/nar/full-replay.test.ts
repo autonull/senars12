@@ -1,26 +1,22 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateCognitiveEvent, validateDerivationRecord } from '@senars/agent';
-import { v4 as uuidv4 } from 'uuid';
 import {
   type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,
   mergeParameters,
 } from '@senars/config/cognitive-parameters';
-import { GateRegistry } from '@senars/kernel';
-import {
-  replayIntoMemory,
-  serializeReplayResult,
-} from '@senars/kernel';
+import type { CognitiveEvent, DerivationRecord } from '@senars/core/schemas';
+import { GateRegistry, replayIntoMemory, serializeReplayResult } from '@senars/kernel';
 import { Memory } from '@senars/memory';
 import { termParser } from '@senars/terms';
-import { createLogStore } from '../../src/log/store';
-import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
+import { v4 as uuidv4 } from 'uuid';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLogStoreDerivationLedger } from '../../src/log/DerivationLedger';
+import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
 import type { LogStore } from '../../src/log/store';
-import type { CognitiveEvent, DerivationRecord } from '@senars/core/schemas';
+import { createLogStore } from '../../src/log/store';
 
 const mkTaskAdmitted = (
   overrides: Partial<{

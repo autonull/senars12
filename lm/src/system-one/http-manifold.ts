@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { resourceCostSchema, scoreDistributionSchema } from '@senars/decision/types';
+import { z } from 'zod';
 import { createRemoteManifold } from './remote-manifold';
 import type { BackendId, EmbeddingCache, JudgmentManifold, JudgmentProposition } from './types';
 

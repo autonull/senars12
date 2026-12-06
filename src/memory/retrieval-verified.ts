@@ -1,8 +1,8 @@
 import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
-import { parseJsonOr } from '@senars/util/fs';
 import { takeFirst } from '@senars/util/collections';
-import type { TextGenerator } from '../ports';
+import { parseJsonOr } from '@senars/util/fs';
 import { cosineUnit, l2Normalize } from '@senars/util/similarity';
+import type { TextGenerator } from '../ports';
 import type { EpisodicMemory } from './EpisodicMemory';
 import type { EmbeddingGenerator } from './embedding';
 

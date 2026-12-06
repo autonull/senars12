@@ -5,10 +5,10 @@
  * New tool = 1 spec entry; new resource = 1 spec entry.
  */
 
-import { z } from 'zod';
-import { nonEmpty, positiveInt } from '@senars/config/boundary';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult, ReadResourceResult } from '@modelcontextprotocol/sdk/types.js';
+import { nonEmpty, positiveInt } from '@senars/config/boundary';
+import type { z } from 'zod';
 import { SenarsError } from '../../errors/senars-error';
 
 /** Tool specification for declarative registration. */
@@ -83,7 +83,9 @@ export class MCPRegistry {
   /** Register a tool. */
   registerTool<Input extends z.ZodSchema<any>>(spec: ToolSpec<Input>): this {
     if (this.tools.has(spec.name)) {
-      throw new SenarsError(`Tool already registered: ${spec.name}`, 'VALIDATION_ERROR', { toolName: spec.name });
+      throw new SenarsError(`Tool already registered: ${spec.name}`, 'VALIDATION_ERROR', {
+        toolName: spec.name,
+      });
     }
     this.tools.set(spec.name, {
       spec,
@@ -95,7 +97,11 @@ export class MCPRegistry {
   /** Register a resource. */
   registerResource(spec: ResourceSpec): this {
     if (this.resources.has(spec.uriTemplate)) {
-      throw new SenarsError(`Resource already registered: ${spec.uriTemplate}`, 'VALIDATION_ERROR', { uriTemplate: spec.uriTemplate });
+      throw new SenarsError(
+        `Resource already registered: ${spec.uriTemplate}`,
+        'VALIDATION_ERROR',
+        { uriTemplate: spec.uriTemplate }
+      );
     }
     this.resources.set(spec.uriTemplate, { spec });
     return this;
@@ -179,7 +185,9 @@ export class MCPRegistry {
               description: 'Success',
               content: {
                 'application/json': {
-                  schema: tool.outputSchema ? this.zodToOpenAPI(tool.outputSchema) : { type: 'object' },
+                  schema: tool.outputSchema
+                    ? this.zodToOpenAPI(tool.outputSchema)
+                    : { type: 'object' },
                 },
               },
             },

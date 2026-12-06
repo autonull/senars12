@@ -2,7 +2,7 @@ import type { Migration } from './extension-points.js';
 
 /**
  * Schema migrations for observe data structures.
- * 
+ *
  * Version history:
  * - v1: Initial schema
  * - v2: Added `status` field to RepairTask (open/verified/promoted/rejected)
@@ -85,7 +85,9 @@ export const verdictMigrations: Migration[] = [
 /**
  * Register all observe schema migrations with the extension registry.
  */
-export function registerObserveMigrations(registry: { registerMigrations: (name: string, migrations: Migration[]) => void }): void {
+export function registerObserveMigrations(registry: {
+  registerMigrations: (name: string, migrations: Migration[]) => void;
+}): void {
   registry.registerMigrations('RepairTask', repairTaskMigrations);
   registry.registerMigrations('ProgramConfig', programConfigMigrations);
   registry.registerMigrations('Manifest', manifestMigrations);

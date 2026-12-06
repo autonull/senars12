@@ -1,3 +1,6 @@
+export { BrierHarness, loadSession, saveSession, startArcadeTickSpan } from '../eval/index';
+export { SchemaInductor } from '../learning/index';
+export { SeededRNG } from '../util/random';
 export { admitTasks } from './admit';
 export type { ContextBeliefOptions } from './context';
 export { topBeliefTasks } from './context';
@@ -40,7 +43,6 @@ export {
   type InCycleDisposition,
 } from './in-cycle-inventory';
 export type { ILMService } from './interfaces';
-export { isGpuBackend } from './runtime/llama-runtime';
 export type {
   LMContext,
   LMRuleConfigV2,
@@ -70,21 +72,12 @@ export {
 } from './lm-service';
 export { getProviderRuntime, type ProviderHealth, ProviderRuntime } from './provider-runtime';
 export { PROVIDER_SEAMS, type ProviderSeam } from './provider-seams';
-export { probeEmbeddedLlama } from './providers/embedded-llamacpp';
-export { resetCircuitBreakers } from './providers/health';
-export {
-  createLlamaCppFetch,
-  LLAMACPP_HOST_DEFAULT,
-  probeLlamaCpp,
-  runWithGrammar,
-} from './providers/llamacpp';
-export { endpointPath, fetchBounded, probeJson, probeModelsEndpoint } from './providers/probe';
 export type {
   CandidateScore,
-  ModelReliability,
   CircuitBreakerSettings,
   LMTask,
   ModelCapability,
+  ModelReliability,
   QualityObjective,
   RoutingDecision,
   RoutingObjective,
@@ -95,8 +88,8 @@ export type {
 } from './providers';
 export {
   configureLM,
-  createSeNARSRegistry,
   createLazySeNARSRegistry,
+  createSeNARSRegistry,
   demoteModel,
   disableRoutingTelemetry,
   enableRoutingTelemetry,
@@ -126,16 +119,23 @@ export {
   setActiveProvider,
   setRouting,
 } from './providers';
+export { probeEmbeddedLlama } from './providers/embedded-llamacpp';
+export { resetCircuitBreakers } from './providers/health';
+export {
+  createLlamaCppFetch,
+  LLAMACPP_HOST_DEFAULT,
+  probeLlamaCpp,
+  runWithGrammar,
+} from './providers/llamacpp';
+export { endpointPath, fetchBounded, probeJson, probeModelsEndpoint } from './providers/probe';
+export { RepairJudge } from './repair-judge';
+export { isGpuBackend } from './runtime/llama-runtime';
+export type { RepairJudgeOutput } from './schemas/repair-judge';
 export type {
   ShadowCheckOptions,
   ShadowSystemOneDeps,
   ShadowValidationResult,
 } from './shadow-validation';
 export { ShadowValidator, shadowValidator } from './shadow-validation';
-export * from './system-one/index';
-export { BrierHarness, loadSession, startArcadeTickSpan, saveSession } from '../eval/index';
 export { MiningBag, type MiningBagOptions, mineHardNegatives } from './system-one/hard-negatives';
-export { SeededRNG } from '../util/random';
-export { SchemaInductor } from '../learning/index';
-export { RepairJudge } from './repair-judge';
-export type { RepairJudgeOutput } from './schemas/repair-judge';
+export * from './system-one/index';

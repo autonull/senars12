@@ -1,18 +1,17 @@
 import { join } from 'node:path';
+import { PriorityBag } from '@senars/bag';
+import { envBool } from '@senars/config';
 import type { DerivationRecord, ReasoningBudget } from '@senars/schemas';
 import { asBeliefTruth } from '@senars/types/truth';
+import { type Clock, systemClock } from '@senars/util/clock';
 import { BoundedRing, maxBy } from '@senars/util/collections';
-import { clamp, clampSigned, safeRatio, sumBy } from '@senars/util/numeric';
-import { envBool } from '@senars/config';
 import { ensureDirSync } from '@senars/util/fs';
 import { makeId } from '@senars/util/id';
-import { systemClock, type Clock } from '@senars/util/clock';
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
+import { clamp, clampSigned, safeRatio, sumBy } from '@senars/util/numeric';
 import { z } from 'zod';
-import { PriorityBag } from '@senars/bag';
 import { FOCUS_DEFAULTS } from '../constants';
-import type { TermTruth } from '../types/truth';
-import { type Game, type GameOutcome, perceptionKey, type Perception } from '../game/Game';
+import { type Game, type GameOutcome, type Perception, perceptionKey } from '../game/Game';
 import type { GateRegistry } from '../kernel/index';
 import type { ConfidenceRouter } from '../lm/system-one/policy';
 import type { EmbeddingCache, EmbeddingPointer, JudgmentManifold } from '../lm/system-one/types';
@@ -23,8 +22,9 @@ import {
   Negotiator,
 } from '../reflex/Negotiator';
 import { type ActionProposal, LearningEvent, type Reflex } from '../reflex/Reflex';
-import { recordBagPressure, recordHandover, pressureToNumber } from '../telemetry/index';
+import { pressureToNumber, recordBagPressure, recordHandover } from '../telemetry/index';
 import type { NarEventBus } from '../types/events';
+import type { TermTruth } from '../types/truth';
 import { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';
 import { induceEpisodeSchemas, type PromotedSchema } from './episode-schemas';
 import { Focus, type FocusOptions } from './Focus';

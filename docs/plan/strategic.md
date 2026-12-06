@@ -19,18 +19,18 @@ To build a successful product, we must be obsessed with our user. Everything flo
 
 **Key Strategic Question:** Who is our primary user, and what "superpower" does SeNARS give them?
 
-* **Persona A: The XAI Researcher:** Wants to publish novel papers on AI safety, explainability, and neuro-symbolic
+- **Persona A: The XAI Researcher:** Wants to publish novel papers on AI safety, explainability, and neuro-symbolic
   architectures.
-    * **Superpower:** The ability to conduct repeatable, observable experiments on a live reasoning system and generate
-      verifiable traces that form the basis of their research.
-* **Persona B: The Cognitive Architect / Agent Developer:** Is building complex autonomous agents and is frustrated by
+  - **Superpower:** The ability to conduct repeatable, observable experiments on a live reasoning system and generate
+    verifiable traces that form the basis of their research.
+- **Persona B: The Cognitive Architect / Agent Developer:** Is building complex autonomous agents and is frustrated by
   the unpredictability and debugging challenges of pure LLM systems.
-    * **Superpower:** The ability to "set a breakpoint in the thought process" of their agent. They can debug faulty
-      reasoning, enforce logical constraints, and build more reliable, predictable agentic workflows.
-* **Persona C: The Technical Investor / CTO:** Is looking for foundational technology that solves the enterprise
+  - **Superpower:** The ability to "set a breakpoint in the thought process" of their agent. They can debug faulty
+    reasoning, enforce logical constraints, and build more reliable, predictable agentic workflows.
+- **Persona C: The Technical Investor / CTO:** Is looking for foundational technology that solves the enterprise
   adoption problem for AI: risk, compliance, and reliability.
-    * **Superpower:** The confidence that comes from seeing a system that doesn't just give answers, but *shows its
-      work*, providing an audit trail for every conclusion.
+  - **Superpower:** The confidence that comes from seeing a system that doesn't just give answers, but _shows its
+      work_, providing an audit trail for every conclusion.
 
 **Decision:** For Phases 1 and 2, we will focus relentlessly on **Persona B (The Cognitive Architect)**, as their needs
 for debugging and control are the most tangible and provide the clearest path to both a compelling open-source tool and
@@ -54,13 +54,13 @@ thought?
 2. **"Debugger" Controls:** Implement a persistent toolbar with controls for `[ Run | Pause | Step-Forward ]`. This is
    non-negotiable and central to the "IDE" concept.
 3. **Linked Panels:** Ensure panels are deeply interconnected. Clicking a node in the graph should:
-    * Highlight the relevant tasks in the **Task List Panel**.
-    * Filter the **Reasoning Trace Panel** to only show inferences involving that concept.
-    * Display all its properties and relationships in an **Inspector Panel**.
+   - Highlight the relevant tasks in the **Task List Panel**.
+   - Filter the **Reasoning Trace Panel** to only show inferences involving that concept.
+   - Display all its properties and relationships in an **Inspector Panel**.
 4. **Visual Language:** Develop a clear visual language.
-    * Beliefs are solid lines, Goals are dashed lines.
-    * Node size represents priority/activation.
-    * Color indicates source (e.g., Blue for NAL-derived, Green for LM-injected).
+   - Beliefs are solid lines, Goals are dashed lines.
+   - Node size represents priority/activation.
+   - Color indicates source (e.g., Blue for NAL-derived, Green for LM-injected).
 
 ### Pillar 2: Demos & Benchmarks - The "Agent Debugging" Narrative
 
@@ -71,20 +71,20 @@ thought?
 **Sub-goals:**
 
 1. **The Scenario:**
-    * **Setup:** An agent's goal is to `achieve(safety)`. It is given two facts: `<water --> extinguishes_fire>.` and
-      `<gasoline --> flammable>.`. It is then given the faulty belief `<gasoline --> is_a_liquid>.` and
-      `<water --> is_a_liquid>.`.
-    * **The Flaw:** The agent is given a simple (and wrong) heuristic from an LLM:
-      `"liquids are good for putting out fires"`.
-    * **The Failure:** The agent incorrectly concludes it should use gasoline on a fire.
+   - **Setup:** An agent's goal is to `achieve(safety)`. It is given two facts: `<water --> extinguishes_fire>.` and
+     `<gasoline --> flammable>.`. It is then given the faulty belief `<gasoline --> is_a_liquid>.` and
+     `<water --> is_a_liquid>.`.
+   - **The Flaw:** The agent is given a simple (and wrong) heuristic from an LLM:
+     `"liquids are good for putting out fires"`.
+   - **The Failure:** The agent incorrectly concludes it should use gasoline on a fire.
 2. **The SeNARS Solution (The Demo Flow):**
-    * **Step 1 (Observe):** We run the scenario in SeNARS. We watch on the Graph UI as the faulty logic connects
-      `gasoline` to `extinguishes_fire` via the `is_a_liquid` concept. The Reasoning Trace explicitly shows the flawed
-      inference.
-    * **Step 2 (Intervene):** We **pause** the reasoner. We manually select the belief linking the LLM heuristic to the
-      system's goals and **reduce its priority/confidence to zero**.
-    * **Step 3 (Correct):** We **resume** the reasoner. We watch as the system re-evaluates, discards the faulty path,
-      and correctly concludes that only `water` should be used.
+   - **Step 1 (Observe):** We run the scenario in SeNARS. We watch on the Graph UI as the faulty logic connects
+     `gasoline` to `extinguishes_fire` via the `is_a_liquid` concept. The Reasoning Trace explicitly shows the flawed
+     inference.
+   - **Step 2 (Intervene):** We **pause** the reasoner. We manually select the belief linking the LLM heuristic to the
+     system's goals and **reduce its priority/confidence to zero**.
+   - **Step 3 (Correct):** We **resume** the reasoner. We watch as the system re-evaluates, discards the faulty path,
+     and correctly concludes that only `water` should be used.
 3. **Outcome:** This demo is a powerful narrative that is instantly understandable to anyone building complex AI
    systems. It directly showcases the value of transparency and control.
 
@@ -115,10 +115,10 @@ conduct their own experiments.
 
 **Alternatives:**
 
-* **Path A (Session Management - Recommended):** Implement a "Session" feature. Users can save the current state of the
+- **Path A (Session Management - Recommended):** Implement a "Session" feature. Users can save the current state of the
   reasoner's memory, load previous sessions, and share them with others (as JSON files). This is crucial for repeatable
   experiments.
-* **Path B (Visual Knowledge Editor):** Allow users to create and edit concepts and beliefs directly in the Graph UI
+- **Path B (Visual Knowledge Editor):** Allow users to create and edit concepts and beliefs directly in the Graph UI
   using a right-click context menu (`Create Concept`, `Link Belief`). This is more ambitious but offers a true "no-code"
   experience for knowledge engineering.
 
@@ -130,14 +130,14 @@ conduct their own experiments.
 
 **Sub-goals:**
 
-1. **Benchmark Design:** The TRB will not be about getting the right answer, but about *showing how* the answer was
+1. **Benchmark Design:** The TRB will not be about getting the right answer, but about _showing how_ the answer was
    reached. It will consist of a set of logic puzzles where the system must output both the answer and a verifiable
    reasoning trace.
 2. **SeNARS as the Gold Standard:** Implement the TRB benchmark runner. SeNARS, by its nature, should score perfectly on
    the "transparency" metric.
 3. **Comparative Analysis:** Run the same puzzles through leading LLMs (e.g., GPT-4 with Chain-of-Thought prompting).
-   The resulting blog post/paper will be titled: *"Can You Trust Your AI's Reasoning? A Comparative Analysis on the
-   TRB."* This positions SeNARS as the thought leader in verifiable AI.
+   The resulting blog post/paper will be titled: _"Can You Trust Your AI's Reasoning? A Comparative Analysis on the
+   TRB."_ This positions SeNARS as the thought leader in verifiable AI.
 
 ### Pillar 3: Outreach & Documentation - Building a Community Hub
 
@@ -145,14 +145,14 @@ conduct their own experiments.
 
 **Alternatives:**
 
-* **Path A (GitHub-centric - Recommended):** Use GitHub Discussions as the primary community forum. It's low-friction
+- **Path A (GitHub-centric - Recommended):** Use GitHub Discussions as the primary community forum. It's low-friction
   and keeps the community close to the code.
-* **Path B (Discord/Slack):** Create a dedicated chat server. This offers more real-time interaction but can fragment
+- **Path B (Discord/Slack):** Create a dedicated chat server. This offers more real-time interaction but can fragment
   the community and requires more moderation effort.
 
 **Action:** Regardless of the platform, start a technical blog series.
 
-* **Content Strategy:** Write deep dives on SeNARS's architecture, comparisons with other systems (e.g., "SeNARS vs.
+- **Content Strategy:** Write deep dives on SeNARS's architecture, comparisons with other systems (e.g., "SeNARS vs.
   LangChain Agents"), and tutorials for advanced use cases.
 
 ---
@@ -181,11 +181,11 @@ conduct their own experiments.
 
 **Alternatives to Explore:**
 
-* **Open Core:** The SeNARS engine is free and open-source. A commercial "SeNARS Enterprise" product offers features
+- **Open Core:** The SeNARS engine is free and open-source. A commercial "SeNARS Enterprise" product offers features
   like persistent, multi-user knowledge bases, advanced security/compliance features, and priority support.
-* **Managed Service (SeNARS Cloud):** A hosted API that allows companies to use the reasoning engine without managing
+- **Managed Service (SeNARS Cloud):** A hosted API that allows companies to use the reasoning engine without managing
   the infrastructure.
-* **Consulting & Professional Services:** Offer expert services to help enterprises integrate SeNARS into their own
+- **Consulting & Professional Services:** Offer expert services to help enterprises integrate SeNARS into their own
   applications.
 
 ### Pillar 3: Outreach & Ecosystem - The Flywheel

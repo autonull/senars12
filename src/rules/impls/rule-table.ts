@@ -38,6 +38,7 @@ export const RULE_TABLE_MAX_HISTORY = 50;
  * body it names.
  */
 
+import { SenarsError } from '@senars/errors';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type {
   RuleArtifactEntry,
@@ -53,7 +54,6 @@ import {
   validateRuleTable,
 } from '@senars/schemas/rule-table';
 import { indexBy, maxScore, pushCapped } from '@senars/util/collections';
-import { SenarsError } from '@senars/errors';
 
 import { type Term, Truth } from '../../terms';
 import type { InferenceTable, RegisteredRule, RuleFn, TruthFn } from '../types';

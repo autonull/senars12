@@ -17,7 +17,12 @@ const block = (id: string, patch: Partial<SemanticBlock> = {}): SemanticBlock =>
   ...patch,
 });
 
-const link = (id: string, source: string, target: string, kind: SemanticLink['kind']): SemanticLink => ({
+const link = (
+  id: string,
+  source: string,
+  target: string,
+  kind: SemanticLink['kind']
+): SemanticLink => ({
   id,
   source,
   target,
@@ -39,9 +44,18 @@ describe('workspace graph projection', () => {
         [link('l1', 'a', 'b', 'supports')]
       )
     );
-    expect(nodes.get('a')).toMatchObject({ label: 'Robins are birds.', nodeType: 'workspace', kind: 'claim' });
+    expect(nodes.get('a')).toMatchObject({
+      label: 'Robins are birds.',
+      nodeType: 'workspace',
+      kind: 'claim',
+    });
     expect(nodes.get('b')).toMatchObject({ label: 'Bird' });
-    expect(edges.get('l1')).toMatchObject({ source: 'a', target: 'b', type: 'supports', label: 'supports' });
+    expect(edges.get('l1')).toMatchObject({
+      source: 'a',
+      target: 'b',
+      type: 'supports',
+      label: 'supports',
+    });
   });
 
   it('falls back to the first line then the kind label', () => {
@@ -66,7 +80,9 @@ describe('workspace graph projection', () => {
   });
 
   it('drops links whose endpoints are not blocks', () => {
-    const { edges } = projectWorkspaceGraph(graphOf([block('a')], [link('l1', 'a', 'ghost', 'references')]));
+    const { edges } = projectWorkspaceGraph(
+      graphOf([block('a')], [link('l1', 'a', 'ghost', 'references')])
+    );
     expect(edges.size).toBe(0);
   });
 });

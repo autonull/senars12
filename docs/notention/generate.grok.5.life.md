@@ -35,10 +35,11 @@ To achieve this, I enhance the unified Netention design with features tailored f
 
 - **Role**: Orchestrates life-wide optimization by managing a network of Personal Life Notes.
 - **New Features**:
-    - **Life Context**: Tracks user state (e.g., location, time, mood) via a `context` property.
-    - **Optimization Queue**: Prioritizes Notes based on life impact (`lifePriority`).
-    - **Global Learning**: Aggregates insights across Notes for system-wide improvements.
+  - **Life Context**: Tracks user state (e.g., location, time, mood) via a `context` property.
+  - **Optimization Queue**: Prioritizes Notes based on life impact (`lifePriority`).
+  - **Global Learning**: Aggregates insights across Notes for system-wide improvements.
 - **Structure**:
+
   ```typescript
   const SystemNote: Note = {
     id: "system",
@@ -61,6 +62,7 @@ To achieve this, I enhance the unified Netention design with features tailored f
 
 - **Role**: Represent specific life domains (e.g., "Health", "Work", "Hobbies") with optimization goals.
 - **Enhanced Structure**:
+
   ```typescript
   type PersonalLifeNote = {
     id: string;
@@ -84,42 +86,42 @@ To achieve this, I enhance the unified Netention design with features tailored f
 
 - **Role**: Drive autonomy by predicting needs and optimizing Plans.
 - **New Features**:
-    - **Life Prediction**: Uses LLM to forecast user needs (e.g., "You’ll need rest after work").
-    - **Goal Alignment**: Adjusts Plans to align with user-defined life goals (e.g., "Balance work and leisure").
-    - **Feedback Loop**: Learns from Memory to refine predictions and actions.
+  - **Life Prediction**: Uses LLM to forecast user needs (e.g., "You’ll need rest after work").
+  - **Goal Alignment**: Adjusts Plans to align with user-defined life goals (e.g., "Balance work and leisure").
+  - **Feedback Loop**: Learns from Memory to refine predictions and actions.
 - **Unification**: Embeds life optimization logic in every Note’s Agent.
 
 ### 4. Plans (Anticipatory)
 
 - **Role**: Define dynamic, life-optimizing workflows.
 - **Enhancements**:
-    - **Anticipatory Steps**: Include proactive actions (e.g., "Schedule break before meeting").
-    - **Optimization Metrics**: Steps tagged with life impact (e.g., `energyGain: 3`).
+  - **Anticipatory Steps**: Include proactive actions (e.g., "Schedule break before meeting").
+  - **Optimization Metrics**: Steps tagged with life impact (e.g., `energyGain: 3`).
 - **Unification**: Plans become the backbone of autonomous life management.
 
 ### 5. Tools (Life-Specific)
 
 - **Role**: Execute actions tailored to personal optimization.
 - **New Tools**:
-    - `predictNeed`: Forecasts user needs (e.g., "Sleep soon?").
-    - `optimizeSchedule`: Reorganizes tasks for efficiency.
-    - `trackMetric`: Monitors life metrics (e.g., energy, productivity).
+  - `predictNeed`: Forecasts user needs (e.g., "Sleep soon?").
+  - `optimizeSchedule`: Reorganizes tasks for efficiency.
+  - `trackMetric`: Monitors life metrics (e.g., energy, productivity).
 - **Unification**: Tools extend autonomy across life domains.
 
 ### 6. UI (Life-Centric)
 
 - **Role**: Reflects and interacts with the optimized life state.
 - **Enhancements**:
-    - **Dashboard**: Displays life domains (e.g., Health, Work) with status and suggestions.
-    - **Suggestions**: Proactive prompts (e.g., "Take a walk now?").
+  - **Dashboard**: Displays life domains (e.g., Health, Work) with status and suggestions.
+  - **Suggestions**: Proactive prompts (e.g., "Take a walk now?").
 - **Unification**: Ties user experience to system autonomy.
 
 ### 7. Database (Contextual Graph)
 
 - **Role**: Stores Notes and their life-related relationships.
 - **Enhancements**:
-    - **Life Edges**: Links Notes by impact (e.g., "Work" → "Stress").
-    - **Context Indexing**: Fast retrieval of life state.
+  - **Life Edges**: Links Notes by impact (e.g., "Work" → "Stress").
+  - **Context Indexing**: Fast retrieval of life state.
 - **Unification**: Persists the optimized life network.
 
 ---
@@ -129,30 +131,30 @@ To achieve this, I enhance the unified Netention design with features tailored f
 Here’s how Netention achieves ubiquitous autonomy:
 
 1. **Initialization**:
-    - User inputs a seed goal (e.g., `create goal "Optimize my life"`).
-    - System Note spawns Personal Life Notes (e.g., "Health", "Work").
+   - User inputs a seed goal (e.g., `create goal "Optimize my life"`).
+   - System Note spawns Personal Life Notes (e.g., "Health", "Work").
 
 2. **Context Gathering**:
-    - System Note updates `context` (e.g., time, location) via Tools like `trackMetric`.
+   - System Note updates `context` (e.g., time, location) via Tools like `trackMetric`.
 
 3. **Prediction & Planning**:
-    - Agents in each Note use `predictNeed` to anticipate needs (e.g., "Exercise after sitting 4 hours").
-    - Plans are generated with anticipatory steps (e.g., "Plan workout at 6 PM").
+   - Agents in each Note use `predictNeed` to anticipate needs (e.g., "Exercise after sitting 4 hours").
+   - Plans are generated with anticipatory steps (e.g., "Plan workout at 6 PM").
 
 4. **Execution**:
-    - System Note queues Notes by `lifePriority`.
-    - Agents execute Plans using Tools (e.g., `optimizeSchedule` reorders tasks).
+   - System Note queues Notes by `lifePriority`.
+   - Agents execute Plans using Tools (e.g., `optimizeSchedule` reorders tasks).
 
 5. **Feedback & Learning**:
-    - Results (e.g., "Workout done") update Memory.
-    - Agents reflect, refining Plans (e.g., "User prefers evening workouts").
+   - Results (e.g., "Workout done") update Memory.
+   - Agents reflect, refining Plans (e.g., "User prefers evening workouts").
 
 6. **UI Interaction**:
-    - Dashboard shows optimized life state (e.g., "Health: 80%").
-    - Suggestions prompt user (e.g., "Rest now?").
+   - Dashboard shows optimized life state (e.g., "Health: 80%").
+   - Suggestions prompt user (e.g., "Rest now?").
 
 7. **Continuous Loop**:
-    - System runs indefinitely, adapting to new data (e.g., user feedback, context changes).
+   - System runs indefinitely, adapting to new data (e.g., user feedback, context changes).
 
 ---
 
@@ -162,23 +164,21 @@ Here’s how Netention achieves ubiquitous autonomy:
 
 ```typescript
 const MetaNote: Note = {
-  id: "system",
-  type: "System",
-  title: "Life Optimization Hub",
+  id: 'system',
+  type: 'System',
+  title: 'Life Optimization Hub',
   content: {
     notes: new Map<string, Note>(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 5,
-    llm: new ChatOpenAI({ modelName: "gpt-4", temperature: 0.7 }),
-    context: { time: new Date().toISOString(), location: "home", mood: "neutral" },
+    llm: new ChatOpenAI({ modelName: 'gpt-4', temperature: 0.7 }),
+    context: { time: new Date().toISOString(), location: 'home', mood: 'neutral' },
     lifePriority: 100,
-    tools: [
-      "predictNeed", "optimizeSchedule", "trackMetric", "callLLM", "saveMemory"
-    ]
+    tools: ['predictNeed', 'optimizeSchedule', 'trackMetric', 'callLLM', 'saveMemory'],
   },
-  status: "active",
-  priority: 100
+  status: 'active',
+  priority: 100,
 };
 ```
 
@@ -196,32 +196,32 @@ class SystemNote {
         if (noteId) await this.runNote(noteId);
       }
       await this.updateContext();
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
   }
 
   initializeLifeNotes() {
-    const domains = ["Health", "Work", "Learning"];
-    domains.forEach(domain => {
+    const domains = ['Health', 'Work', 'Learning'];
+    domains.forEach((domain) => {
       const note: PersonalLifeNote = {
         id: crypto.randomUUID(),
         type: domain,
         title: `${domain} Optimization`,
         content: { goal: `Optimize ${domain.toLowerCase()}`, metrics: {}, preferences: [] },
-        status: "active",
+        status: 'active',
         priority: 50,
         lifePriority: 75,
         memory: [],
-        tools: this.data.content.tools
+        tools: this.data.content.tools,
       };
       this.addNote(note);
     });
   }
 
   dequeueLifeNote() {
-    this.data.content.activeQueue.sort((a, b) => 
-      this.data.content.notes.get(b).lifePriority - 
-      this.data.content.notes.get(a).lifePriority
+    this.data.content.activeQueue.sort(
+      (a, b) =>
+        this.data.content.notes.get(b).lifePriority - this.data.content.notes.get(a).lifePriority
     );
     return this.data.content.activeQueue.shift();
   }
@@ -233,7 +233,7 @@ class SystemNote {
   }
 
   async updateContext() {
-    const contextUpdate = await tools.trackMetric.execute({ metric: "userState" });
+    const contextUpdate = await tools.trackMetric.execute({ metric: 'userState' });
     this.data.content.context = { ...this.data.content.context, ...contextUpdate };
   }
 }
@@ -242,12 +242,12 @@ class LifeAgent {
   constructor(public note: PersonalLifeNote) {}
 
   async optimize() {
-    this.note.status = "running";
+    this.note.status = 'running';
     const prediction = await tools.predictNeed.execute({ context: system.data.content.context });
     const plan = await this.generatePlan(prediction);
     await this.executePlan(plan);
     this.updateMetrics();
-    this.note.status = "active";
+    this.note.status = 'active';
     system.addNote(this.note);
   }
 
@@ -261,7 +261,10 @@ class LifeAgent {
   async executePlan(plan: { steps: { tool: string; args: any }[] }) {
     for (const step of plan.steps) {
       const result = await tools[step.tool].execute(step.args);
-      this.note.memory.push({ event: `${step.tool}: ${result}`, timestamp: new Date().toISOString() });
+      this.note.memory.push({
+        event: `${step.tool}: ${result}`,
+        timestamp: new Date().toISOString(),
+      });
     }
   }
 
@@ -271,11 +274,11 @@ class LifeAgent {
 }
 
 const tools = {
-  predictNeed: { execute: async (args) => "Rest soon" }, // LLM-based prediction
-  optimizeSchedule: { execute: async (args) => "Scheduled" },
-  trackMetric: { execute: async (args) => ({ mood: "happy" }) },
-  callLLM: { execute: async (args) => "LLM response" },
-  saveMemory: { execute: async (args) => "Saved" }
+  predictNeed: { execute: async (args) => 'Rest soon' }, // LLM-based prediction
+  optimizeSchedule: { execute: async (args) => 'Scheduled' },
+  trackMetric: { execute: async (args) => ({ mood: 'happy' }) },
+  callLLM: { execute: async (args) => 'LLM response' },
+  saveMemory: { execute: async (args) => 'Saved' },
 };
 
 const system = new SystemNote(MetaNote);
@@ -311,20 +314,20 @@ system.start();
 ## Practical Roadmap
 
 1. **Seed Deployment**:
-    - Implement `SystemNote`, `LifeAgent`, and core Tools (~300 LOC).
-    - Deploy with initial domains (Health, Work).
+   - Implement `SystemNote`, `LifeAgent`, and core Tools (~300 LOC).
+   - Deploy with initial domains (Health, Work).
 
 2. **Context Integration**:
-    - Add `trackMetric` hooks for real-world data (e.g., time via system clock).
+   - Add `trackMetric` hooks for real-world data (e.g., time via system clock).
 
 3. **Tool Expansion**:
-    - Develop `predictNeed` (LLM-driven), `optimizeSchedule` (algorithmic).
+   - Develop `predictNeed` (LLM-driven), `optimizeSchedule` (algorithmic).
 
 4. **UI Evolution**:
-    - Start with console, evolve to dashboard with Cytoscape.js for graph visualization.
+   - Start with console, evolve to dashboard with Cytoscape.js for graph visualization.
 
 5. **Persistence**:
-    - Integrate LevelGraph for scalable Note storage.
+   - Integrate LevelGraph for scalable Note storage.
 
 ---
 

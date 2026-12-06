@@ -34,11 +34,12 @@ export type ToggleReflexSpec = {
 
 import type { SubHandler } from '../args';
 
-export const makeToggleReflex = (
-  reflexes: readonly ReflexView[],
-  disable: (id: string) => void,
-  spec: ToggleReflexSpec
-): SubHandler =>
+export const makeToggleReflex =
+  (
+    reflexes: readonly ReflexView[],
+    disable: (id: string) => void,
+    spec: ToggleReflexSpec
+  ): SubHandler =>
   ([state]) => {
     const attached = reflexes.some((r) => r.id === spec.id);
     if (state === 'on') return attached ? `${spec.label} already active` : spec.onMissing;

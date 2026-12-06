@@ -2,8 +2,8 @@
  * Atomic Term Operations — utilities for variable and constant terms.
  */
 
-import type { Term, VariableTerm, ConstantTerm } from './types';
 import { TermOp } from '../term-ops';
+import type { ConstantTerm, Term, VariableTerm } from './types';
 
 /** Check if term is a variable. */
 export function isVariable(term: Term): term is VariableTerm {

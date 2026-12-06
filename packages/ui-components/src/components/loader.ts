@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
 import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const loaderPropsSchema = z.object({
   variant: z.enum(['spinner', 'dots', 'pulse', 'bar', 'skeleton']).default('spinner'),
@@ -38,7 +38,8 @@ export const loaderSpec = defineSpec({
   state: loaderStateSchema,
   events: loaderEventsSchema,
   derived: {
-    isIndeterminate: (state: any, props: any) => props.indeterminate && props.progress === undefined,
+    isIndeterminate: (state: any, props: any) =>
+      props.indeterminate && props.progress === undefined,
     showProgress: (props: any) => props.progress !== undefined,
     isOverlay: (props: any) => props.overlay,
     isInline: (props: any) => props.inline,
@@ -162,7 +163,12 @@ export const LoaderComponent = composeComponent({
     related: ['progress', 'skeleton', 'placeholder'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['status', 'progressbar'], ariaAttributes: ['label', 'live', 'valuenow', 'valuemin', 'valuemax'], keyboardSupport: false, screenReaderSupport: true },
+    accessibility: {
+      roles: ['status', 'progressbar'],
+      ariaAttributes: ['label', 'live', 'valuenow', 'valuemin', 'valuemax'],
+      keyboardSupport: false,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const loaderProps = props as z.infer<typeof loaderPropsSchema>;
@@ -209,9 +215,13 @@ export const LoaderComponent = composeComponent({
           ${renderLoader()}
         </div>
         ${loaderProps.label ? html`<span class=${theme.classes({ variant: 'loader-label' })}>${loaderProps.label}</span>` : nothing}
-        ${loaderProps.overlay && !loaderProps.inline ? html`
+        ${
+          loaderProps.overlay && !loaderProps.inline
+            ? html`
           <div class=${theme.classes({ variant: 'loader-overlay' })} @click=${() => emit('cancel')}></div>
-        ` : nothing}
+        `
+            : nothing
+        }
       </div>
     `;
   },

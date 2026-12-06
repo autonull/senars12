@@ -1,12 +1,12 @@
-import type { CLICommand } from '../io/index';
-import { QUIT_SENTINEL } from '../io/index';
-import type { NAR, ExtendedAgent } from '../agent/index';
-import type { LMTask, LMExecutionStats } from '@senars/types/llm';
-import { degrade, errMsg } from '@senars/util/error';
-import { splitWords, truncate } from '@senars/util/text';
+import type { LMExecutionStats, LMTask } from '@senars/types/llm';
 import type { ConversationSession, SessionManager } from '@senars/types/memory';
 import { type Flags, parseFlags } from '@senars/util/cli';
+import { degrade, errMsg } from '@senars/util/error';
+import { splitWords, truncate } from '@senars/util/text';
+import type { ExtendedAgent, NAR } from '../agent/index';
 import type { BotRuntime } from '../bin/commands/context';
+import type { CLICommand } from '../io/index';
+import { QUIT_SENTINEL } from '../io/index';
 
 export type { CLICommand } from '../io/index';
 export { QUIT_SENTINEL } from '../io/index';
@@ -27,15 +27,17 @@ export const cmd = (
 ): CLICommand => ({ name, description, execute });
 
 /** CLI command factory — for commands that need access to BotRuntime at registration time. */
-export const cmdFactory = (
-  name: string,
-  description: string,
-  factory: (rt: BotRuntime) => (args?: string) => string | Promise<string>
-) => (rt: BotRuntime): CLICommand => ({
-  name,
-  description,
-  execute: factory(rt)
-});
+export const cmdFactory =
+  (
+    name: string,
+    description: string,
+    factory: (rt: BotRuntime) => (args?: string) => string | Promise<string>
+  ) =>
+  (rt: BotRuntime): CLICommand => ({
+    name,
+    description,
+    execute: factory(rt),
+  });
 
 /**
  * A command whose failure is a line of output rather than a crash.

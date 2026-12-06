@@ -2,11 +2,14 @@
  * Shared bin lifecycle utilities — agent startup, shutdown, env-based creation.
  */
 
-import type { Agent as CoreAgent } from '../../agent/index';
-import { JsonlSessionManager } from '../../memory/index';
-import type { NARConfig } from '../../agent/index';
-import type { ExtendedAgent } from '../../agent/index';
+import { cachePath, envStr } from '@senars/config';
+import { EpisodicMemory } from '@senars/nar/memory/episodic';
+import { consolidateEpisodes, type PromotionResult } from '@senars/nar/memory/retrieval-verified';
+import { createLogger } from '@senars/util/logger';
+import { setupGracefulShutdown } from '@senars/util/shutdown';
+import type { Agent as CoreAgent, ExtendedAgent, NARConfig } from '../../agent/index';
 import { NARBuilder } from '../../agent/index';
+import { type AppConfig, loadConfig } from '../../config/index';
 import { threadScope } from '../../kernel/index';
 import {
   configureLM,
@@ -16,12 +19,7 @@ import {
   resolveEmbeddingGenerator,
   setRouting,
 } from '../../lm/index';
-import { EpisodicMemory } from '@senars/nar/memory/episodic';
-import { type PromotionResult, consolidateEpisodes } from '@senars/nar/memory/retrieval-verified';
-import { cachePath, envStr } from '@senars/config';
-import { createLogger } from '@senars/util/logger';
-import { setupGracefulShutdown } from '@senars/util/shutdown';
-import { type AppConfig, loadConfig } from '../../config/index';
+import { JsonlSessionManager } from '../../memory/index';
 import { readEpisodicConfig } from './env-config';
 import { mettaPort } from './metta';
 

@@ -1,5 +1,9 @@
-import { describe, it, expect } from 'vitest';
-import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES } from '../../observe/src/programs.js';
+import { describe, expect, it } from 'vitest';
+import {
+  getObserveProgram,
+  listObservePrograms,
+  SCENARIO_PROFILES,
+} from '../../observe/src/programs.js';
 
 describe('observe programs', () => {
   it('lists all scenario profiles', () => {
@@ -79,7 +83,7 @@ describe('observe programs', () => {
   it('lists all observe programs', async () => {
     const programs = await listObservePrograms();
     expect(programs.length).toBe(18);
-    expect(programs.map(p => p.name)).toEqual([
+    expect(programs.map((p) => p.name)).toEqual([
       'contradictory_sensors',
       'temporal_reasoning',
       'resource_pressure',

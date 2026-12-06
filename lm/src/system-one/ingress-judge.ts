@@ -1,7 +1,7 @@
-import type { CeilingReputation, ReasoningBudget, SourceQuality } from '@senars/schemas';
-import { confidenceCeiling } from '@senars/schemas/truth';
 import type { IngressJudge, IngressJudgmentRequest, IngressVerdict } from '@senars/kernel/ingress';
 import { providerKey } from '@senars/kernel/reputation-keys';
+import type { CeilingReputation, ReasoningBudget, SourceQuality } from '@senars/schemas';
+import { confidenceCeiling } from '@senars/schemas/truth';
 import type { TaskTypeName } from '@senars/terms';
 import { ingressQueries } from './head-specs';
 import { type ConfidenceBands, ConfidenceRouter } from './policy';

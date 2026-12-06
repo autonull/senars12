@@ -1,5 +1,5 @@
-import { flooredRatio, normalizeToSum } from '@senars/util/numeric';
 import { maxBy } from '@senars/util/collections';
+import { flooredRatio, normalizeToSum } from '@senars/util/numeric';
 import type {
   JudgmentProposition,
   JudgmentQuery,

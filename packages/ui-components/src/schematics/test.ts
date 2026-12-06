@@ -15,7 +15,8 @@ export interface TestCase {
 
 export function generateTest(spec: TestSpec): string {
   const testCases = spec.testCases
-    .map((tc) => `
+    .map(
+      (tc) => `
   it('${tc.name}', () => {
     const { container } = render(${spec.componentName}Component.render({
       props: ${JSON.stringify({ ...spec.props, ...tc.props })},
@@ -28,7 +29,9 @@ export function generateTest(spec: TestSpec): string {
     ${tc.snapshot ? `expect(container).toMatchSnapshot();` : ''}
     ${tc.a11y ? `expect(container).toHaveNoViolations();` : ''}
     ${tc.expect ? tc.expect : ''}
-  });`).join('');
+  });`
+    )
+    .join('');
 
   return `import { describe, it, expect } from 'vitest';
 import { ${spec.componentName}Component } from './${spec.componentName}';

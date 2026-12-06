@@ -1,7 +1,6 @@
+import { createWasiSandbox } from '@senars/capability/wasi-sandbox';
 import { SenarsError } from '@senars/errors';
 import { SHA256_PINNED, sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
-
-import { createWasiSandbox } from '@senars/capability/wasi-sandbox';
 import type {
   ConsensusResult,
   EmbeddingPointer,

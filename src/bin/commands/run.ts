@@ -2,16 +2,15 @@
  * `senars run` — Run agent with profile (default command).
  */
 
+import { AUTONOMY_MODES } from '@senars/autonomy';
+import { createLogger } from '@senars/util/logger';
+import type { CommandModule } from '../lib/cli';
 import type { CommonFlags, HelpSection } from '../lib/cli-utils';
-import { runCLI, standardSections } from '../lib/cli-utils';
-import { getProfileRegistry } from '../lib/cli-utils';
-import { createAgentFromEnv, runAgent } from '../lib/lifecycle';
+import { getProfileRegistry, runCLI, standardSections } from '../lib/cli-utils';
 import { maybeStartWebUI } from '../lib/entrypoint-base';
 import { readAppEnvConfig } from '../lib/env-config';
-import { createLogger } from '@senars/util/logger';
 import { runEntrypoint } from '../lib/fatal-error';
-import type { CommandModule } from '../lib/cli';
-import { AUTONOMY_MODES } from '@senars/autonomy';
+import { createAgentFromEnv, runAgent } from '../lib/lifecycle';
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars run', 'Run agent with profile (default)'),
@@ -60,7 +59,9 @@ export async function main(flags: CommonFlags): Promise<void> {
 
   console.log(`Starting SeNARS with profile: ${profile.name} (${profile.kind})`);
   if (autoEnabled) {
-    console.log(`  Autonomous mode: ENABLED (${autoMode} @ ${autoHz}Hz, max ${autoMaxCycles} cycles/window)`);
+    console.log(
+      `  Autonomous mode: ENABLED (${autoMode} @ ${autoHz}Hz, max ${autoMaxCycles} cycles/window)`
+    );
   }
   if (safeMode) {
     console.log(`  Safe mode: ENABLED (LM/autonomy disabled)`);
@@ -69,7 +70,9 @@ export async function main(flags: CommonFlags): Promise<void> {
   if (profile.requiresLM && !safeMode) {
     const envConfig = readAppEnvConfig();
     if (!envConfig.enableWebUI) {
-      console.warn('Warning: Profile requires LM but no LM configured. Set LM_API_KEY or LM_ENDPOINT.');
+      console.warn(
+        'Warning: Profile requires LM but no LM configured. Set LM_API_KEY or LM_ENDPOINT.'
+      );
     }
   }
 

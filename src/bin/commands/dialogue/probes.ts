@@ -1,8 +1,8 @@
 /** Show curriculum probes selected from flywheel-graded data */
 
 import { cmdFactory } from '@senars/cli';
-import { systemOneOf } from '../context';
 import type { BotRuntime } from '../context';
+import { systemOneOf } from '../context';
 
 export const probesCommand = cmdFactory(
   'probes',

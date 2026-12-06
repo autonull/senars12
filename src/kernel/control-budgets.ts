@@ -12,8 +12,14 @@
  * cannot drift into two budgets — §7 invariant 12.
  */
 
-import { ALL_RESOURCES, BUDGET_TYPES, BUDGET_TYPES_MAP, type BudgetResource, budgetLimit } from '../budget/index';
-import type { ReasoningBudget, ConsumedBudget } from '../schemas/index';
+import {
+  ALL_RESOURCES,
+  BUDGET_TYPES,
+  BUDGET_TYPES_MAP,
+  type BudgetResource,
+  budgetLimit,
+} from '../budget/index';
+import type { ConsumedBudget, ReasoningBudget } from '../schemas/index';
 import { BUDGET_SCOPE_IDS, type BudgetScopeId, scopeBudget, scopeSpec } from './budget-scopes';
 import type { KernelBudgetGate } from './KernelBudgetGate';
 

@@ -1,7 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { DEFAULT_CONFIG, type Term, TermBuilder } from '@senars/nar';
 import { BanditGame } from '@senars/game/impls/BanditGame';
-import { NAR } from '@senars/nar';
+import { DEFAULT_CONFIG, NAR, type Term, TermBuilder } from '@senars/nar';
 import {
   BeliefPerceptionAdapter,
   GoalActionAdapter,
@@ -9,6 +7,7 @@ import {
   RewardBeliefAdapter,
 } from '@senars/rl/index';
 import { operationNameOf, operationTerm } from '@senars/terms/index';
+import { describe, expect, test } from 'vitest';
 import { EpsilonGreedy } from '../baselines/bandit';
 
 describe('RL Parity - Bandit Epsilon-Greedy @load-sensitive', () => {

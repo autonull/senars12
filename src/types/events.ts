@@ -1,7 +1,12 @@
 import type { BudgetEventMap } from '../budget/budget-events';
-import type { AmbiguityReport, DerivationRecord, DerivationStep, KernelControlState } from '../schemas/index';
-import type { TermTruth } from '../types/truth';
+import type {
+  AmbiguityReport,
+  DerivationRecord,
+  DerivationStep,
+  KernelControlState,
+} from '../schemas/index';
 import type { Term, Truth } from '../terms';
+import type { TermTruth } from '../types/truth';
 
 /**
  * Event channel taxonomy (B5).
@@ -324,10 +329,16 @@ export class NarEventBus extends EventBus<NAREventMap> implements EventPublisher
   }
 
   override on(event: string, handler: (data: unknown) => void): () => void {
-    return super.on(event as keyof NAREventMap & string, handler as (data: NAREventMap[keyof NAREventMap]) => void);
+    return super.on(
+      event as keyof NAREventMap & string,
+      handler as (data: NAREventMap[keyof NAREventMap]) => void
+    );
   }
 
   override off(event: string, handler: (data: unknown) => void): void {
-    super.off(event as keyof NAREventMap & string, handler as (data: NAREventMap[keyof NAREventMap]) => void);
+    super.off(
+      event as keyof NAREventMap & string,
+      handler as (data: NAREventMap[keyof NAREventMap]) => void
+    );
   }
 }

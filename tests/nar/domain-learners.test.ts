@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { Focus } from '@senars/focus/Focus';
 import { FocusBag } from '@senars/focus/FocusBag';
-import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
 import {
   ConfigOptimizer,
   CrossDomainError,
@@ -12,6 +11,7 @@ import {
   ReflexLearner,
   SchedulerAdapter,
 } from '@senars/learning/domain-learners';
+import { describe, expect, it } from 'vitest';
 
 const focusBagWith = (id: string, weight: number): FocusBag => {
   const bag = new FocusBag({ capacity: 10 });

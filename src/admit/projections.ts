@@ -5,11 +5,14 @@
  * against the transcribed truth table (verifier-truth-table.ts).
  */
 
-import { termFactory } from '../kernel/terms';
 import type { Term } from '../kernel/terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Truth } from '../kernel/truth';
-import { VERIFIER_TRUTH_TABLE, BINARY_TRUTH, UNARY_TRUTH } from '../rules/verifier-truth-table';
+import { termFactory } from '../kernel/terms';
+import type { Truth, TruthValue } from '../kernel/truth';
+import {
+  type BINARY_TRUTH,
+  type UNARY_TRUTH,
+  VERIFIER_TRUTH_TABLE,
+} from '../rules/verifier-truth-table';
 
 /** Projection kind. */
 export const PROJECTION_KINDS = [
@@ -99,7 +102,7 @@ export class VerifierProjectionEngine {
 
   /** Get rules by kind. */
   getRulesByKind(kind: ProjectionKind): ProjectionRule[] {
-    return Array.from(this.rules.values()).filter(r => r.kind === kind);
+    return Array.from(this.rules.values()).filter((r) => r.kind === kind);
   }
 
   /** Apply projection rule to premises. */
@@ -117,7 +120,12 @@ export class VerifierProjectionEngine {
         premises,
         conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
         verified: false,
-        verification: { expectedTruth: { f: 0, c: 0 }, actualTruth: { f: 0, c: 0 }, drift: true, driftDetails: 'Rule not verified' },
+        verification: {
+          expectedTruth: { f: 0, c: 0 },
+          actualTruth: { f: 0, c: 0 },
+          drift: true,
+          driftDetails: 'Rule not verified',
+        },
       };
     }
 
@@ -131,7 +139,12 @@ export class VerifierProjectionEngine {
           premises,
           conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
           verified: false,
-          verification: { expectedTruth: { f: 0, c: 0 }, actualTruth: { f: 0, c: 0 }, drift: true, driftDetails: `Unknown binary truth function: ${rule.truthFn}` },
+          verification: {
+            expectedTruth: { f: 0, c: 0 },
+            actualTruth: { f: 0, c: 0 },
+            drift: true,
+            driftDetails: `Unknown binary truth function: ${rule.truthFn}`,
+          },
         };
       }
       const [f, c] = binaryFn(
@@ -149,7 +162,12 @@ export class VerifierProjectionEngine {
           premises,
           conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
           verified: false,
-          verification: { expectedTruth: { f: 0, c: 0 }, actualTruth: { f: 0, c: 0 }, drift: true, driftDetails: `Unknown unary truth function: ${rule.truthFn}` },
+          verification: {
+            expectedTruth: { f: 0, c: 0 },
+            actualTruth: { f: 0, c: 0 },
+            drift: true,
+            driftDetails: `Unknown unary truth function: ${rule.truthFn}`,
+          },
         };
       }
       const [f, c] = unaryFn(premises[0]!.truth.f, premises[0]!.truth.c);
@@ -186,7 +204,10 @@ export class VerifierProjectionEngine {
         verified.push(rule.id);
       } else {
         rule.verified = false;
-        failed.push({ id: rule.id, reason: `Truth function ${rule.truthFn} not in verifier table` });
+        failed.push({
+          id: rule.id,
+          reason: `Truth function ${rule.truthFn} not in verifier table`,
+        });
       }
     }
 
@@ -196,7 +217,7 @@ export class VerifierProjectionEngine {
   /** Find applicable rules for premises. */
   findApplicableRules(premises: { term: Term; truth: TruthValue }[]): ProjectionRule[] {
     return Array.from(this.rules.values())
-      .filter(r => r.verified)
+      .filter((r) => r.verified)
       .sort((a, b) => b.priority - a.priority);
   }
 }
@@ -287,7 +308,10 @@ export function createVerifierProjectionEngine(): VerifierProjectionEngine {
       id: 'proj-contraposition',
       kind: 'contraposition',
       premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: termFactory.implication(termFactory.negation(varB), termFactory.negation(varA)),
+      conclusionPattern: termFactory.implication(
+        termFactory.negation(varB),
+        termFactory.negation(varA)
+      ),
       truthFn: 'contraposition',
       priority: 70,
       description: 'NAL contraposition: (A ==> B) |- (~B ==> ~A)',
@@ -387,7 +411,7 @@ export function verifyProjection(
   result: ProjectionResult,
   engineTruthFn: (premises: TruthValue[]) => TruthValue
 ): { verified: boolean; drift: boolean; details: string } {
-  const premises = result.premises.map(p => p.truth);
+  const premises = result.premises.map((p) => p.truth);
   const engineResult = engineTruthFn(premises);
   const expected = result.verification?.expectedTruth ?? result.conclusion.truth;
 

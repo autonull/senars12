@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
 import type { ToolCall } from '@senars/util';
+import { describe, expect, it } from 'vitest';
+import { setCapability } from '../../src/client/core/capabilities';
+import { activeCommands, paletteCommands } from '../../src/client/core/commands';
+import { overlayDescriptor } from '../../src/client/core/overlay-registry';
 import {
   approveCurrent,
   currentApproval,
@@ -7,9 +10,6 @@ import {
   registerTool,
   rejectCurrent,
 } from '../../src/client/core/tool-registry';
-import { overlayDescriptor } from '../../src/client/core/overlay-registry';
-import { activeCommands, paletteCommands } from '../../src/client/core/commands';
-import { setCapability } from '../../src/client/core/capabilities';
 // Registering the overlay modules is what the palette derives from.
 import '../../src/client/components/overlays/index';
 

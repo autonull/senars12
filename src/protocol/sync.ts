@@ -1,12 +1,13 @@
 /**
  * Synchronization, viewport, telemetry, focus, cognitive events schemas
  */
+
+import { nonNegativeInt } from '@senars/config';
 import { z } from 'zod';
+import type { CognitiveEvent } from '../schemas/cognitive-events';
 import { ConfigField } from './config';
 import { msg } from './envelope';
 import { Lens } from './graph-view';
-import type { CognitiveEvent } from '../schemas/cognitive-events';
-import { nonNegativeInt } from '@senars/config';
 
 export const SyncRequest = msg('sync.request', { lastSeqId: z.number().nullable() });
 

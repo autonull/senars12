@@ -1,6 +1,6 @@
 import { BoundedMap } from '@senars/util/bounded-map';
-import { lerp, safeRatio } from '@senars/util/numeric';
 import { maxScore, sortBy, trimCapped } from '@senars/util/collections';
+import { lerp, safeRatio } from '@senars/util/numeric';
 import { headRubrics } from './head-ontology';
 import { weightedAbsoluteError } from './metrics';
 import type { CalibrationVersion, RubricId } from './types';

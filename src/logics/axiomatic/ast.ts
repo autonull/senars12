@@ -5,7 +5,13 @@
  * with support for classical and non-classical logics.
  */
 
-import { Term, TermOp, VariableTerm, ConstantTerm, CompoundTerm } from '../../kernel/terms/intern';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  TermOp,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
 
 /** Logical connectives. */
 export enum Connective {
@@ -236,11 +242,11 @@ export function freeVariables(formula: Formula): Set<VariableTerm> {
 export function formulaToString(formula: Formula): string {
   if (isAtom(formula)) {
     const prefix = formula.negated ? '~' : '';
-    const args = formula.args.map(t => termToString(t)).join(', ');
+    const args = formula.args.map((t) => termToString(t)).join(', ');
     return `${prefix}${formula.predicate}(${args})`;
   }
   if (isQuantified(formula)) {
-    const vars = formula.variables.map(v => v.name).join(', ');
+    const vars = formula.variables.map((v) => v.name).join(', ');
     const sym = formula.quantifier === Connective.FORALL ? '∀' : '∃';
     return `${sym}${vars}. ${formulaToString(formula.body)}`;
   }

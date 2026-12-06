@@ -7,11 +7,13 @@ test('keyboard navigation reaches the composer and controls are named @critical'
 }) => {
   await waitConnected(testApi);
 
-  const unnamedControls = await page.locator('graph-toolbar button').evaluateAll((buttons) =>
-    buttons.filter(
-      (b) => !(b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent?.trim())
-    )
-  );
+  const unnamedControls = await page
+    .locator('graph-toolbar button')
+    .evaluateAll((buttons) =>
+      buttons.filter(
+        (b) => !(b.getAttribute('aria-label') || b.getAttribute('title') || b.textContent?.trim())
+      )
+    );
   expect(unnamedControls).toHaveLength(0);
 
   const textarea = page.locator('bottom-bar textarea');

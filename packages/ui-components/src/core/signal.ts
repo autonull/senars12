@@ -1,4 +1,5 @@
 import type { Signal, Store, Unsubscribe } from './types.js';
+
 export type { Signal, Store, Unsubscribe } from './types.js';
 
 export function createSignal<T>(initialValue: T): Signal<T> {
@@ -99,7 +100,11 @@ export function createSignal<T>(initialValue: T): Signal<T> {
   return signal;
 }
 
-export function state<T>(initial: T): { readonly value: Signal<T>; set: (v: T) => void; update: (fn: (v: T) => T) => void } {
+export function state<T>(initial: T): {
+  readonly value: Signal<T>;
+  set: (v: T) => void;
+  update: (fn: (v: T) => T) => void;
+} {
   const signal = createSignal(initial);
   return {
     get value(): Signal<T> {
@@ -115,8 +120,14 @@ export function state<T>(initial: T): { readonly value: Signal<T>; set: (v: T) =
 }
 
 export function derived<T>(fn: () => T): Signal<T>;
-export function derived<T, D extends unknown[]>(deps: Signal<D[number]>[], fn: (...values: D) => T): Signal<T>;
-export function derived<T>(depsOrFn: (() => T) | Signal<unknown>[], fn?: (...values: unknown[]) => T): Signal<T> {
+export function derived<T, D extends unknown[]>(
+  deps: Signal<D[number]>[],
+  fn: (...values: D) => T
+): Signal<T>;
+export function derived<T>(
+  depsOrFn: (() => T) | Signal<unknown>[],
+  fn?: (...values: unknown[]) => T
+): Signal<T> {
   if (typeof depsOrFn === 'function') {
     const initial = depsOrFn();
     const signal = createSignal(initial);
@@ -155,7 +166,9 @@ export function derived<T>(depsOrFn: (() => T) | Signal<unknown>[], fn?: (...val
   }
 }
 
-export function createStore<TShape extends Record<string, unknown>>(initial: TShape): Store<TShape> {
+export function createStore<TShape extends Record<string, unknown>>(
+  initial: TShape
+): Store<TShape> {
   const stateSignal = createSignal(initial);
   const actions: Record<string, (...args: unknown[]) => void> = {};
 

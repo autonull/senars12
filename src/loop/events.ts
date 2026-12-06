@@ -3,14 +3,18 @@
  */
 
 import type { Clock } from '../kernel/env';
-import { LOOP_EVENTS } from './types';
 import type { LoopEvent, LoopEventType } from './types';
+import { LOOP_EVENTS } from './types';
 
 /** Event listener map. */
 type ListenerMap = Map<LoopEventType, Set<(event: LoopEvent) => void>>;
 
 /** Creates a new event emitter for loop events. */
-export function createLoopEventEmitter(clock: Clock, defaultIteration = 0, defaultCorrelationId = ''): {
+export function createLoopEventEmitter(
+  clock: Clock,
+  defaultIteration = 0,
+  defaultCorrelationId = ''
+): {
   emit: (type: LoopEventType, data: Record<string, unknown>) => void;
   on: (type: LoopEventType, listener: (event: LoopEvent) => void) => () => void;
   getListeners: () => ListenerMap;

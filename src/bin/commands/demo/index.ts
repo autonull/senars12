@@ -4,16 +4,16 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { demoPlaygroundModule } from './playground';
 import { demoArcadeModule } from './arcade';
 import { demoBenchmarkModule } from './benchmark';
-import { demoImagineModule } from './imagine';
-import { demoRecordModule } from './record';
-import { demoEditModule } from './edit';
-import { demoDiffModule } from './diff';
-import { demoReplayModule } from './replay';
-import { demoListModule } from './list';
 import { demoCreateModule } from './create';
+import { demoDiffModule } from './diff';
+import { demoEditModule } from './edit';
+import { demoImagineModule } from './imagine';
+import { demoListModule } from './list';
+import { demoPlaygroundModule } from './playground';
+import { demoRecordModule } from './record';
+import { demoReplayModule } from './replay';
 
 // Register demo subcommands
 registerCommand('demo playground', demoPlaygroundModule);
@@ -29,13 +29,17 @@ registerCommand('demo create', demoCreateModule);
 
 export const demoModule: CommandModule = {
   main: async () => {
-    console.error('Usage: senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create>');
+    console.error(
+      'Usage: senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create>'
+    );
     process.exit(1);
   },
   sections: [
     {
       title: 'Usage',
-      lines: ['senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create> [options]'],
+      lines: [
+        'senars demo <playground|arcade|benchmark|imagine|record|edit|diff|replay|list|create> [options]',
+      ],
     },
     {
       title: 'Subcommands',

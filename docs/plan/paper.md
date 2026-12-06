@@ -35,42 +35,42 @@ Abstract (180–220 words)
 - End with: “This preprint serves as both technical documentation and an open call for collaborators.”
 
 1. Introduction and Motivation (1–1.5 pages)
-    - Current tension: symbolic AI (transparent but brittle) vs neural AI (powerful but opaque)
-    - Limitations of pure OpenNARS/NARS and pure LLMs
-    - SeNARS goal: bridge the divide while preserving real-time reasoning under incomplete knowledge
-    - Brief history (respectful nod to Pei Wang’s foundational work)
+   - Current tension: symbolic AI (transparent but brittle) vs neural AI (powerful but opaque)
+   - Limitations of pure OpenNARS/NARS and pure LLMs
+   - SeNARS goal: bridge the divide while preserving real-time reasoning under incomplete knowledge
+   - Brief history (respectful nod to Pei Wang’s foundational work)
 
 2. Background
-    - Non-Axiomatic Logic (NAL) and OpenNARS in 4–5 paragraphs
-    - Relevant LLM reasoning advancements (Chain-of-Thought, Reflexion, STaR, ReAct, etc.)
+   - Non-Axiomatic Logic (NAL) and OpenNARS in 4–5 paragraphs
+   - Relevant LLM reasoning advancements (Chain-of-Thought, Reflexion, STaR, ReAct, etc.)
 
 3. SeNARS Architecture (core technical section, ~2–3 pages)
-    - High-level dataflow diagram description (textual or suggest TikZ)
-    - Dual memory system, belief/goal split
-    - Continuous premise stream → inference → truth-value update loop
-    - Exact role of the LLM component vs symbolic NAL component
-    - Non-blocking execution model
-    - Detail the reasoning system
-    - Table of NAL Rules
-    - Table of LM Rules
+   - High-level dataflow diagram description (textual or suggest TikZ)
+   - Dual memory system, belief/goal split
+   - Continuous premise stream → inference → truth-value update loop
+   - Exact role of the LLM component vs symbolic NAL component
+   - Non-blocking execution model
+   - Detail the reasoning system
+   - Table of NAL Rules
+   - Table of LM Rules
 
 4. Prototype Implementation and Current Status
-    - Tech stack, test coverage (87 passing tests), web-based visualization interface
-    - Screenshots or example traces encouraged (describe if no figures)
-    - What works end-to-end today
+   - Tech stack, test coverage (87 passing tests), web-based visualization interface
+   - Screenshots or example traces encouraged (describe if no figures)
+   - What works end-to-end today
 
 5. Deliberate Incompleteness as Design Principle
-    - Argue that finished, monolithic systems calcify research
-    - Explicit extension points the prototype leaves open
-    - Vision of multiple competing completions sharing the same formal core
+   - Argue that finished, monolithic systems calcify research
+   - Explicit extension points the prototype leaves open
+   - Vision of multiple competing completions sharing the same formal core
 
 6. Future Directions and Open Challenges
-    - Embodiment, lifelong learning, scaling laws, alternative LLM backends, formal verification, etc.
-    - Invite specific kinds of contributions
+   - Embodiment, lifelong learning, scaling laws, alternative LLM backends, formal verification, etc.
+   - Invite specific kinds of contributions
 
 7. Conclusion
-    - Recap + explicit call: “We release SeNARS as a public good and actively seek collaborators, forks, and alternative
-      completions.”
+   - Recap + explicit call: “We release SeNARS as a public good and actively seek collaborators, forks, and alternative
+     completions.”
 
 References
 

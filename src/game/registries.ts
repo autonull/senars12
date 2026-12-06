@@ -1,5 +1,5 @@
-import { KeyedRegistry } from '@senars/util/keyed-collection';
 import { assertDefined } from '@senars/util/assert';
+import { KeyedRegistry } from '@senars/util/keyed-collection';
 import type { CognitionAction, CognitionContext, Reward, Sensor } from './types';
 
 /**

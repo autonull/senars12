@@ -4,15 +4,15 @@
 - Consolidated
 - Consistent
 - Organized
-- Deeply deduplicated: Don't repeat yourself (*DRY*)
+- Deeply deduplicated: Don't repeat yourself (_DRY_)
 - Abstract
 - Modularized
 - Parameterized
 
 - Terse syntax
-    - Ternary, switch, nullish coalescing (`??`), optional chaining (`?.`), template literals
-    - Destructuring for cleaner object/array access
-    - Consider **latest** language version: syntax, tools, configuration, etc...
+  - Ternary, switch, nullish coalescing (`??`), optional chaining (`?.`), template literals
+  - Destructuring for cleaner object/array access
+  - Consider **latest** language version: syntax, tools, configuration, etc...
 
 - Few comments: rely on self-documenting code. Do not remove JSDocs containing essential Type details
 
@@ -42,4 +42,3 @@
   and run `pnpm readme`
 
 - No backwards compatibility / legacy is necessary, since there are no users yet; full-speed ahead
-

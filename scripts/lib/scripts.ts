@@ -2,11 +2,15 @@
  * Shared utilities for demo scripts.
  */
 
-import { join, resolve, dirname } from 'node:path';
+import { spawn } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from '@senars/util/cli';
-import { spawn } from 'node:child_process';
-import { getDemoRoot, getDemoRunsDir, getDemoBaselinesDir } from '../../src/bin/commands/demo/lib/paths';
+import {
+  getDemoBaselinesDir,
+  getDemoRoot,
+  getDemoRunsDir,
+} from '../../src/bin/commands/demo/lib/paths';
 
 export function getScriptRoot(importMetaUrl: string): string {
   const __filename = fileURLToPath(importMetaUrl);
@@ -37,13 +41,22 @@ export async function runCommand(
     let stdout = '';
     let stderr = '';
 
-    child.stdout?.on('data', (data) => { stdout += data.toString(); });
-    child.stderr?.on('data', (data) => { stderr += data.toString(); });
+    child.stdout?.on('data', (data) => {
+      stdout += data.toString();
+    });
+    child.stderr?.on('data', (data) => {
+      stderr += data.toString();
+    });
 
     const timeout = options.timeout ?? 300000;
     const timer = setTimeout(() => {
       child.kill('SIGKILL');
-      resolve({ stdout, stderr: stderr + '\nTimeout after ' + timeout + 'ms', code: 124, error: 'Timeout' });
+      resolve({
+        stdout,
+        stderr: stderr + '\nTimeout after ' + timeout + 'ms',
+        code: 124,
+        error: 'Timeout',
+      });
     }, timeout);
 
     child.on('close', (code) => {
@@ -59,7 +72,7 @@ export async function runCommand(
 }
 
 export function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 export interface DemoTourConfig {
@@ -112,7 +125,12 @@ export async function diffDemoTours(
 
 export async function validateDemoArtifacts(
   root: string,
-  options: { baseline?: string; tour?: string; checkManifests?: boolean; checkAssertions?: boolean } = {}
+  options: {
+    baseline?: string;
+    tour?: string;
+    checkManifests?: boolean;
+    checkAssertions?: boolean;
+  } = {}
 ): Promise<RunCommandResult> {
   const args = ['demo:validate'];
   if (options.baseline) args.push('--baseline', options.baseline);

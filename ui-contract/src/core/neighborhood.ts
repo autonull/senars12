@@ -6,7 +6,13 @@
  * chat block, an artifact and an engine claim navigate identically.
  */
 
-import { linksTouching, type Ref, type SemanticBlock, type SemanticLink, type WorkspaceGraph } from './workspace-graph.js';
+import {
+  linksTouching,
+  type Ref,
+  type SemanticBlock,
+  type SemanticLink,
+  type WorkspaceGraph,
+} from './workspace-graph.js';
 
 export interface Neighbor {
   block: SemanticBlock;
@@ -38,7 +44,12 @@ export function neighborhood(graph: WorkspaceGraph, ref: Ref, depth = 1): Neighb
         const other = graph.blocks.get(otherId);
         if (!other || seen.has(otherId)) continue;
         seen.add(otherId);
-        neighbors.push({ block: other, link, direction: link.source === id ? 'out' : 'in', depth: hop });
+        neighbors.push({
+          block: other,
+          link,
+          direction: link.source === id ? 'out' : 'in',
+          depth: hop,
+        });
         next.push(otherId);
       }
     }

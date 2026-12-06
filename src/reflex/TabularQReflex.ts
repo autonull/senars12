@@ -1,11 +1,11 @@
-import { ambientRng, shuffleInPlace } from '@senars/util/random';
-import { anneal } from '@senars/util/numeric';
+import { lerpUpdate, type QEntry, QTable, rampConfidence } from '@senars/util/bandit';
 import { maxScore } from '@senars/util/collections';
-import { lerpUpdate, QTable, rampConfidence, type QEntry } from '@senars/util/bandit';
+import { anneal } from '@senars/util/numeric';
+import type { RandomSource } from '@senars/util/random';
+import { ambientRng, shuffleInPlace } from '@senars/util/random';
 import type { Perception } from '../game/Game';
 import type { ActionProposal, LearningEvent, Reflex } from './Reflex';
 import { byExpectedValue } from './Reflex';
-import type { RandomSource } from '@senars/util/random';
 
 interface TabularQReflexOptions {
   alpha?: number;

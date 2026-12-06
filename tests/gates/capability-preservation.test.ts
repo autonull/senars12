@@ -5,11 +5,15 @@
  * no capabilities are missing without an approved disposition.
  */
 
-import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildCapabilityManifest, runPreservationGate, PreservationGateResult } from '@senars/scripts/capability-manifest-core';
+import {
+  buildCapabilityManifest,
+  PreservationGateResult,
+  runPreservationGate,
+} from '@senars/scripts/capability-manifest-core';
+import { describe, expect, it } from 'vitest';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
@@ -39,11 +43,26 @@ describe('Capability Preservation Gate', () => {
   });
 
   it('should have all capability categories represented', () => {
-    const categories = new Set(manifest.capabilities.map(c => c.category));
+    const categories = new Set(manifest.capabilities.map((c) => c.category));
     const expectedCategories = [
-      'perception', 'reasoning', 'learning', 'planning',
-      'evaluation', 'communication', 'governance', 'memory', 'coordination',
-      'games', 'rl', 'analysis', 'self-mod', 'focus', 'nl', 'schema', 'transport', 'mining'
+      'perception',
+      'reasoning',
+      'learning',
+      'planning',
+      'evaluation',
+      'communication',
+      'governance',
+      'memory',
+      'coordination',
+      'games',
+      'rl',
+      'analysis',
+      'self-mod',
+      'focus',
+      'nl',
+      'schema',
+      'transport',
+      'mining',
     ];
 
     for (const cat of expectedCategories) {
@@ -60,8 +79,8 @@ describe('Capability Preservation Gate', () => {
 
   it('should have valid dispositions for all capabilities', () => {
     // All missing capabilities should have approved dispositions
-    const unapprovedMissing = gateResult.missing.filter(c =>
-      gateResult.dispositions[c.id] === 'unknown'
+    const unapprovedMissing = gateResult.missing.filter(
+      (c) => gateResult.dispositions[c.id] === 'unknown'
     );
     expect(unapprovedMissing.length).toBe(0);
   });
@@ -82,7 +101,7 @@ describe('Capability Preservation Gate', () => {
   });
 
   it('should have unique capability IDs', () => {
-    const ids = manifest.capabilities.map(c => c.id);
+    const ids = manifest.capabilities.map((c) => c.id);
     const uniqueIds = new Set(ids);
     expect(uniqueIds.size).toBe(ids.length);
   });
@@ -115,9 +134,7 @@ describe('Capability Preservation Gate', () => {
     const modifiedManifest = {
       ...manifest,
       capabilities: manifest.capabilities.slice(0, -1), // Remove last capability
-      byId: Object.fromEntries(
-        manifest.capabilities.slice(0, -1).map(c => [c.id, c])
-      ),
+      byId: Object.fromEntries(manifest.capabilities.slice(0, -1).map((c) => [c.id, c])),
     };
 
     const result = await runPreservationGate(modifiedManifest, undefined);

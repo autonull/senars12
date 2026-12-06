@@ -1,10 +1,4 @@
-import {
-  DetectedIntentSchema,
-  DETECTED_INTENTS,
-  TASK_BAG_KINDS,
-  TASK_TYPES,
-} from '@senars/agent';
-import { describe, expect, it } from 'vitest';
+import { DETECTED_INTENTS, DetectedIntentSchema, TASK_BAG_KINDS, TASK_TYPES } from '@senars/agent';
 import {
   asRubricId,
   COGNITIVE_AXES,
@@ -15,8 +9,9 @@ import {
   rubricIdSchema,
   SYNTHESIS_AXIS,
 } from '@senars/decision/index';
-import { ALL_HEAD_SPECS, HEAD_SPECS } from '@senars/lm/system-one/head-ontology';
 import { TaskBatchSchema } from '@senars/lm/rule-templates/schemas';
+import { ALL_HEAD_SPECS, HEAD_SPECS } from '@senars/lm/system-one/head-ontology';
+import { describe, expect, it } from 'vitest';
 
 /**
  * A vocabulary that is declared twice is a vocabulary that has already drifted.

@@ -1,7 +1,7 @@
-import { clamp01 } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import { ProposalRouter } from '@senars/governance/pipeline';
 import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
+import { clamp01 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 describe('todo7: proposal routing', () => {
   it('submit queues; drain empties', () => {

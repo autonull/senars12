@@ -45,7 +45,11 @@ export function FluentBuilderMixin<Config, Step = never>() {
       return this;
     }
 
-    getSteps(): ReadonlyArray<{ step: string; present: boolean; detail?: Record<string, unknown> }> {
+    getSteps(): ReadonlyArray<{
+      step: string;
+      present: boolean;
+      detail?: Record<string, unknown>;
+    }> {
       return this.steps;
     }
 
@@ -65,8 +69,6 @@ export type BuilderConfig<T> = T extends FluentBuilder<infer Config> ? Config : 
  */
 export type BuilderStep<T> = T extends FluentBuilder<any, infer Step> ? Step : never;
 
-
-
 /**
  * Standard step record for builders.
  */
@@ -77,7 +79,9 @@ export interface BuilderStepRecord {
 }
 
 /** Internal mixin instance type. */
-type MixinInstance<Config, Step> = InstanceType<ReturnType<typeof FluentBuilderMixin<Config, Step>>>;
+type MixinInstance<Config, Step> = InstanceType<
+  ReturnType<typeof FluentBuilderMixin<Config, Step>>
+>;
 
 /**
  * Base builder class with common functionality.
@@ -164,11 +168,12 @@ export function validateSteps<T extends BaseBuilder<any, any>>(
   builder: T,
   requiredSteps: string[]
 ): StepValidationResult {
-  const presentSteps = new Set(builder.getSteps().map(s => s.step));
-  const missing = requiredSteps.filter(step => !presentSteps.has(step));
-  const unexpected = builder.getSteps()
-    .filter(s => !requiredSteps.includes(s.step))
-    .map(s => s.step);
+  const presentSteps = new Set(builder.getSteps().map((s) => s.step));
+  const missing = requiredSteps.filter((step) => !presentSteps.has(step));
+  const unexpected = builder
+    .getSteps()
+    .filter((s) => !requiredSteps.includes(s.step))
+    .map((s) => s.step);
 
   return {
     valid: missing.length === 0 && unexpected.length === 0,

@@ -1,6 +1,6 @@
 import type { SelfImprovementProposal } from '@senars/agent';
-import { type MinedNegative, MiningBag } from '@senars/lm';
 import { ProposalBag } from '@senars/agent';
+import { type MinedNegative, MiningBag } from '@senars/lm';
 import { describe, expect, it } from 'vitest';
 
 const proposal = (

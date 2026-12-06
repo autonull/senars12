@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import { sha256Hex } from '@senars/util/hash';
 import { rankBy } from '@senars/util/collections';
+import { sha256Hex } from '@senars/util/hash';
 import type { Perception } from '../../game/Game';
 import type { ActionProposal, LearningEvent, Reflex } from '../../reflex/Reflex';
 import { type JudgmentProvenance, stageProvenance } from './decide';

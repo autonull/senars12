@@ -4,10 +4,10 @@
  * TODO: Implement REST API server for SeNARS.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
 import { createStubModule } from '../../lib/command-base';
+import { runEntrypoint } from '../../lib/fatal-error';
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars serve http', 'Start REST API server'),
@@ -27,7 +27,10 @@ export const sections: HelpSection[] = [
   ]),
 ];
 
-export const serveHttpModule: CommandModule = createStubModule('serve http', 'https://github.com/senars/senars/issues/XXX');
+export const serveHttpModule: CommandModule = createStubModule(
+  'serve http',
+  'https://github.com/senars/senars/issues/XXX'
+);
 
 // For direct execution (testing)
 if (import.meta.url === `file://${process.argv[1]}`) {

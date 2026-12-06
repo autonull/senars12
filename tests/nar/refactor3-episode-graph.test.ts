@@ -1,10 +1,9 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { causalConnections, EpisodicMemory, episodeSalience } from '@senars/agent';
 import { DialogueCapture } from '@senars/dialogue';
 import { Memory } from '@senars/memory';
-import { EpisodicMemory } from '@senars/agent';
-import { causalConnections, episodeSalience } from '@senars/agent';
 import { MemoryQuery } from '@senars/query';
 import { fixedClock } from '@senars/utils';
 import { afterAll, describe, expect, it } from 'vitest';

@@ -6,15 +6,20 @@
  * to the cascade's learned judge after trained parity is achieved.
  */
 
-import type { JudgmentCandidate, JudgmentContext, JudgmentResult } from './cascade';
-import { createJudge, type JudgeEnsemble, type JudgeModel, type JudgeTrainingExample, type IsotonicCalibrator } from './judge';
-import type { CalibrationManager } from './calibration';
-import type { TelemetryCollector } from './telemetry';
-import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
-import { createCalibrationManager } from './calibration';
-import { createTelemetryCollector } from './telemetry';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
+import type { CalibrationManager } from './calibration';
+import { createCalibrationManager } from './calibration';
+import type { JudgmentCandidate, JudgmentContext, JudgmentResult } from './cascade';
+import {
+  createJudge,
+  type IsotonicCalibrator,
+  type JudgeEnsemble,
+  type JudgeModel,
+  type JudgeTrainingExample,
+} from './judge';
+import type { TelemetryCollector } from './telemetry';
+import { createTelemetryCollector } from './telemetry';
 
 /** Parity status for a judgment path. */
 export interface ParityStatus {
@@ -79,9 +84,17 @@ export class JudgmentConsolidation {
     } = {}
   ) {
     this.config = config;
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
-    this.ids = options.ids ?? { uuid: () => crypto.randomUUID(), short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
-    this.calibrationManager = options.calibrationManager ?? createCalibrationManager({ method: 'isotonic' });
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
+    this.ids = options.ids ?? {
+      uuid: () => crypto.randomUUID(),
+      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
+    this.calibrationManager =
+      options.calibrationManager ?? createCalibrationManager({ method: 'isotonic' });
     this.telemetry = options.telemetry ?? createTelemetryCollector();
 
     // Create the learned judge as the consolidation target
@@ -149,7 +162,8 @@ export class JudgmentConsolidation {
     // Compute ECE
     for (const [, { correct, total }] of bins) {
       if (total > 0) {
-        const predicted = Array.from(bins.keys()).find(k => Math.abs(k - (correct / total)) < 0.05) ?? 0;
+        const predicted =
+          Array.from(bins.keys()).find((k) => Math.abs(k - correct / total) < 0.05) ?? 0;
         eceSum += Math.abs(predicted - correct / total) * (total / samples);
       }
     }
@@ -159,7 +173,8 @@ export class JudgmentConsolidation {
       path,
       brierScore,
       ece,
-      parityAchieved: brierScore <= this.config.brierThreshold &&
+      parityAchieved:
+        brierScore <= this.config.brierThreshold &&
         ece <= this.config.eceThreshold &&
         this.trainingBuffer.length >= this.config.minTrainingExamples,
       evaluatedAt: this.clock.now(),

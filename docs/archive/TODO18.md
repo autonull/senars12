@@ -2,7 +2,7 @@
 
 **Version:** 1.1 (2026-09-21) · **Status: executed by TODO19.md** — this file is the proposal/rationale (§1 component library, §1.5 NARBuilder, §7 cut); the executable plan with phases, benches, and decision points lives in TODO19.md.
 
-**Premise.** The `Game` interface is the *only* environment seam, and System One now calibrates every judgment the agent makes. The obvious unification nobody has exploited yet: **reasoning itself is a Game.** The agent's cognition is an environment it acts in; inference operations are actions; System One scores the outcomes; the kernel gates govern every move. The rest of this file collects the follow-up candidates and works out the ReasoningGame first.
+**Premise.** The `Game` interface is the _only_ environment seam, and System One now calibrates every judgment the agent makes. The obvious unification nobody has exploited yet: **reasoning itself is a Game.** The agent's cognition is an environment it acts in; inference operations are actions; System One scores the outcomes; the kernel gates govern every move. The rest of this file collects the follow-up candidates and works out the ReasoningGame first.
 
 ---
 
@@ -12,11 +12,11 @@ The Focus-Game-Reflex substrate already plays snake, tetris, bandit. Nothing in 
 
 ### 1a. The shared component library (sensors · actions · rewards)
 
-Three pluggable registries, defined once, consumed by *any* ReasoningGame instance **and** by the SelfMetaGame:
+Three pluggable registries, defined once, consumed by _any_ ReasoningGame instance **and** by the SelfMetaGame:
 
 - **Sensors — `CognitiveSensor`**: a named unit producing numeric features from live agent state. Seeds: `BagPressureSensor`, `TaskTypeMixSensor` (belief/goal/question fractions), `DerivationBacklogSensor`, `VetoHandoverRateSensor`, `HeadHealthSensor` (per-head ECE/abstain from `pnpm status` internals), `SpendSensor`, `GovernanceQueueSensor` (validation/approval depths). Composition: a game's `observe()` concatenates its configured sensor set — sensors never mutate state.
 - **Actions — `CognitiveOperation`**: a closed, auditable operation descriptor with `cost`, `tier`, and a bound executor against the real Focus/NAR APIs. Seeds: `cycle` (run a reasoning cycle), `revise`, `spawn_subgoal`, `clarify` (spawn a question task), `consolidate` (episodic→semantic promotion), `ask_lm` (escalate to the Cortex), `rest` (idle tick), and **parameterization ops** (`tune(<game-param>, value)` — see 1e). Every operation routes through the kernel gates exactly like a game action.
-- **Rewards — `CognitiveReward`**: a named outcome scorer built on System One heads over the *result* of a step. Seeds: `GroundednessReward` (quality of derived beliefs), `TaskSettledReward` (fraction of the backlog settled), `AmbiguityReductionReward`, `SpendEfficiencyReward` (penalize LM spend without yield), `VetoPenalty` (waste signals), `ConsolidationReward`. A game's reward is a weighted composition — weights are game parameters (1e), so domains tune what "productive thinking" means for them.
+- **Rewards — `CognitiveReward`**: a named outcome scorer built on System One heads over the _result_ of a step. Seeds: `GroundednessReward` (quality of derived beliefs), `TaskSettledReward` (fraction of the backlog settled), `AmbiguityReductionReward`, `SpendEfficiencyReward` (penalize LM spend without yield), `VetoPenalty` (waste signals), `ConsolidationReward`. A game's reward is a weighted composition — weights are game parameters (1e), so domains tune what "productive thinking" means for them.
 
 **Contract each component honors:** pure w.r.t. truth (rewards may tune policy only — the reward firewall classifies them `extrinsic`, `targetType: policy-weights`), fail-closed (sensor failure ⇒ feature omitted + counted, never fabricated), and deterministic under seed where the underlying state is.
 
@@ -24,12 +24,12 @@ Three pluggable registries, defined once, consumed by *any* ReasoningGame instan
 
 ```ts
 interface ReasoningGameSpec {
-  id: string;                       // 'reasoning:conversation', 'reasoning:tool-use', …
-  sensors: SensorId[];              // subset of the library
-  actions: ActionId[];              // subset, filtered by tier
+  id: string; // 'reasoning:conversation', 'reasoning:tool-use', …
+  sensors: SensorId[]; // subset of the library
+  actions: ActionId[]; // subset, filtered by tier
   rewards: Partial<Record<RewardId, number>>; // weighted composition
-  tier: 0 | 1 | 2 | 3;              // strength level (1c)
-  params: ReasoningGameParams;      // difficulty, episode length, eval suite, reward-weight overrides
+  tier: 0 | 1 | 2 | 3; // strength level (1c)
+  params: ReasoningGameParams; // difficulty, episode length, eval suite, reward-weight overrides
 }
 ```
 
@@ -44,19 +44,19 @@ The tier field gates which actions `legalActions()` offers and which sensors run
 - **Tier 2 — cortex**: + `ask_lm`/`clarify`/`consolidate` enabled; LM spend metered by `SpendEfficiencyReward`.
 - **Tier 3 — NAL-governed**: + Negotiator veto over operations and seeded meta-rules.
 
-Tier is *dynamic*: a game instance may escalate on demand (high ambiguity ⇒ tier bump for that step) within its `ReasoningBudget` — the ladder's confidence routing, expressed as action availability.
+Tier is _dynamic_: a game instance may escalate on demand (high ambiguity ⇒ tier bump for that step) within its `ReasoningBudget` — the ladder's confidence routing, expressed as action availability.
 
 ### 1d. Versatile agents sharing components
 
-One agent stack — reflex + manifold + Negotiator — binds to any assembled ReasoningGame through `GameFocus`, so the whole arm ecosystem works unchanged: heuristic/random/manifold/lm/replica/**nal** arms all become reasoning policies, the Brier harness scores them like any game, and the distillation flywheel distills *policy over thinking operations*. Components (sensors, the action grammar, reward scorers) are shared across every game instance — one implementation, many specs.
+One agent stack — reflex + manifold + Negotiator — binds to any assembled ReasoningGame through `GameFocus`, so the whole arm ecosystem works unchanged: heuristic/random/manifold/lm/replica/**nal** arms all become reasoning policies, the Brier harness scores them like any game, and the distillation flywheel distills _policy over thinking operations_. Components (sensors, the action grammar, reward scorers) are shared across every game instance — one implementation, many specs.
 
 ### 1e. The MetaGame / SelfMetaGame layering (scope discipline)
 
 Per the architecture's own semantics:
 
-- **`MetaGame` controls a specific Game and may be specialized for it.** One MetaGame instance is bound to one observed game; a `ReasoningMetaGame` specializes the base with knobs tailored to its game's parameter table — reward weights, difficulty, episode budget, even the sensor/action set size (spec deltas). Its `^focus_weight(focusId, w)` and `^knob_set(knob, v)` act on *that game's* focus and **game-local parameters**; each assembled game owns a parameter table the MetaGame's knobs address. Specialization is the pattern, not a generality hack: game-specific parameter sets come from the game's spec, not a universal knob list.
+- **`MetaGame` controls a specific Game and may be specialized for it.** One MetaGame instance is bound to one observed game; a `ReasoningMetaGame` specializes the base with knobs tailored to its game's parameter table — reward weights, difficulty, episode budget, even the sensor/action set size (spec deltas). Its `^focus_weight(focusId, w)` and `^knob_set(knob, v)` act on _that game's_ focus and **game-local parameters**; each assembled game owns a parameter table the MetaGame's knobs address. Specialization is the pattern, not a generality hack: game-specific parameter sets come from the game's spec, not a universal knob list.
 - **`SelfMetaGame` controls system-wide ("self") parameters** — global focus-bag weights, engine knobs (`maxDerivationsPerStep`, decay rates, ranking), governance routing. It consumes the **same sensor library** for its `observe()` (`BagPressureSensor` over the whole bag, `HeadHealthSensor`, `GovernanceQueueSensor`) and the same reward scorers for its scheduler reward — one implementation, two scopes.
-- **Enforcement — parameter ownership.** A component action can only actuate parameters *owned by the scope offering it*: a ReasoningGame's `tune()` op addresses its own local table; system-wide knobs are reachable **only** through the SelfMetaGame. Enforced mechanically: operation strings carry their domain (`game:<id>:tune(...)` vs `self:knob_set(...)`), the kernel ActionGate authorizes against the operation's domain, and the `LearnerRegistry`'s `self-*` domain split (already fail-closed via `CrossDomainError`) blocks cross-scope leakage.
+- **Enforcement — parameter ownership.** A component action can only actuate parameters _owned by the scope offering it_: a ReasoningGame's `tune()` op addresses its own local table; system-wide knobs are reachable **only** through the SelfMetaGame. Enforced mechanically: operation strings carry their domain (`game:<id>:tune(...)` vs `self:knob_set(...)`), the kernel ActionGate authorizes against the operation's domain, and the `LearnerRegistry`'s `self-*` domain split (already fail-closed via `CrossDomainError`) blocks cross-scope leakage.
 
 ### The honest falsification set
 
@@ -68,17 +68,17 @@ Per the architecture's own semantics:
 6. **Sensor parity**: SelfMetaGame and a ReasoningGame observing the same state read identical feature values from the shared sensors.
 7. Schema induction promotes real meta-rules (e.g., "ask_lm on low-ambiguity tasks ⇒ bad_outcome") that survive across episodes.
 
-**Deliberate scope guards.** No self-referential reward on the reward computation itself; the ReasoningGame observes *its own* focus. A SelfMetaGame observing *the ReasoningGame* (the third level) is the frontier item G1 below, not this plan.
+**Deliberate scope guards.** No self-referential reward on the reward computation itself; the ReasoningGame observes _its own_ focus. A SelfMetaGame observing _the ReasoningGame_ (the third level) is the frontier item G1 below, not this plan.
 
-**Build order.** C-0: component registries + the seed sensors/actions/rewards + scope-enforced parameter tables (pure library; benches 3/4/6). C-1: first assembled spec — `reasoning:conversation`, tier 1, `cycle`-only (proves the interface; reward = TaskSettled + Groundedness; bench 1). C-2: tiers + parameterization ops + Negotiator veto + schema induction (benches 5/7). C-3: arcade integration — `--games reasoning:conversation` and a second domain, the tournament table compares arms *on reasoning*, the lm arm's decision prompts become "which cognitive operation next?".
+**Build order.** C-0: component registries + the seed sensors/actions/rewards + scope-enforced parameter tables (pure library; benches 3/4/6). C-1: first assembled spec — `reasoning:conversation`, tier 1, `cycle`-only (proves the interface; reward = TaskSettled + Groundedness; bench 1). C-2: tiers + parameterization ops + Negotiator veto + schema induction (benches 5/7). C-3: arcade integration — `--games reasoning:conversation` and a second domain, the tournament table compares arms _on reasoning_, the lm arm's decision prompts become "which cognitive operation next?".
 
-**What it buys.** A single vocabulary for the whole system: play the game = do the reasoning. The arcade summary becomes a cognitive-architecture benchmark; the distillation flywheel distills *policy over thinking operations*; and the "one manifold, many environments" claim gets tested where it matters most.
+**What it buys.** A single vocabulary for the whole system: play the game = do the reasoning. The arcade summary becomes a cognitive-architecture benchmark; the distillation flywheel distills _policy over thinking operations_; and the "one manifold, many environments" claim gets tested where it matters most.
 
 ---
 
 ## 1.5 NARBuilder — the assembly kernel that makes deployments declarative
 
-Before ReasoningGame C-0 can be cheap, the way NARs get *constructed* has to change. Today assembly is hand-wired: `createAgent` (nar/src/agent/index.ts:125) composes prompt builders, cortex, NAR, MeTTa, trajectory store, groundedness gate inline — and every entry point (bot-ai, mcp-server, multi-agent-runner, repl, arcade) re-does its own subset around it. Config is pass-through, not assembly-driving. Four refactors, one mechanism:
+Before ReasoningGame C-0 can be cheap, the way NARs get _constructed_ has to change. Today assembly is hand-wired: `createAgent` (nar/src/agent/index.ts:125) composes prompt builders, cortex, NAR, MeTTa, trajectory store, groundedness gate inline — and every entry point (bot-ai, mcp-server, multi-agent-runner, repl, arcade) re-does its own subset around it. Config is pass-through, not assembly-driving. Four refactors, one mechanism:
 
 ### 1.5a `NARBuilder` — Factory/Builder for constructing NAR instances
 
@@ -94,12 +94,12 @@ NARBuilder.create()
 ```
 
 - The builder is the **only place wiring happens**; each `with*` step validates and records what it assembled (the builder emits the dependency graph — `wiredNAR.describe()` lists every component and what it consumed). Entry points shrink to "load a spec, build, run transport."
-- **`NARProfile` = named spec presets** (`conversation`, `tool-use`, `research`, `device`, `arcade`): the *data* the builder consumes. One mechanism, many presets — the ReasoningGame `ReasoningGameSpec` (§1b) is then just another preset's game section, not a parallel construction path.
+- **`NARProfile` = named spec presets** (`conversation`, `tool-use`, `research`, `device`, `arcade`): the _data_ the builder consumes. One mechanism, many presets — the ReasoningGame `ReasoningGameSpec` (§1b) is then just another preset's game section, not a parallel construction path.
 - Defaults stay honest: a builder step not called = subsystem absent (not stubbed), matching the disabled-path-byte-identical rule; `build()` fails loud on an inconsistent spec (tier-2 cortex without an LM ⇒ `BuilderError`).
 
 ### 1.5b Per-instance gate registry
 
-`createGateRegistry()` replaces the process-global singleton; the builder injects it. This retires the D0 reset-helper hack *as a design* (tests keep the helper only where suites genuinely share registries) and — the real payoff — lets one process host multiple domain agents with isolated autonomy modes, allowlists, and veto state. Falsifiable: two agents, two registries, one process — flipping agent A's autonomy mode does not affect agent B's admissions.
+`createGateRegistry()` replaces the process-global singleton; the builder injects it. This retires the D0 reset-helper hack _as a design_ (tests keep the helper only where suites genuinely share registries) and — the real payoff — lets one process host multiple domain agents with isolated autonomy modes, allowlists, and veto state. Falsifiable: two agents, two registries, one process — flipping agent A's autonomy mode does not affect agent B's admissions.
 
 ### 1.5c Unified `CapabilitySurface`
 
@@ -163,19 +163,20 @@ N1–N3 and S1–S3 fill in after the ReasoningGame shape is known; G1–G3 are 
 
 ---
 
-*Historical note: the original TODO18 vision content (Horizons 1–3: mechanistic probes, Hebbian fast-weights, sensory manifold, SSM cortex, peer-intent, WASI bundles, MCP expansion, RLFP maturation) is preserved below unchanged — it remains the long-horizon ring-fence and is not part of this plan's scope.*
+_Historical note: the original TODO18 vision content (Horizons 1–3: mechanistic probes, Hebbian fast-weights, sensory manifold, SSM cortex, peer-intent, WASI bundles, MCP expansion, RLFP maturation) is preserved below unchanged — it remains the long-horizon ring-fence and is not part of this plan's scope._
+
 # TODO17.md
 
 ### **Horizon 1: The Immediate Tail (Stabilization & Usability)**
 
 Before opening new architectural fronts, the loose ends of TODO16c must be tied off to ensure the system is usable by humans and robust in CI/CD.
 
-1. **Finish Phase I (Usability):** The architecture is currently "dev-only." You must build the `examples/` directory, implement the `pnpm status` / `senars doctor` CLI, add the REPL `:judge` command for debugging head distributions, and write the end-user `docs/system-one-guide.md`.  
-2. **Close Deferred D4 & D5:**  
-   * **D4 (Remote Manifold):** Implement the HTTP client/server for `/v1/systemone` to enable peer-to-peer swarm delegation and remote edge routing.  
-   * **D5 (WASI Bundle):** Compile the trained linear/logistic heads into a WASI artifact so the "no-cloud device profile" can run real, distilled heads end-to-end in a secure sandbox.  
-3. **Phase F (Hardening Sweep):** Eradicate the final technical debt. Root-cause the `parity:smoke` GridWorld anomaly, fix the two lingering `revision-history` red tests, implement the mock-provider bypass to unblock CI measurements, and generate the token-reduction reports.  
-4. **Spin the Distillation Flywheel in CI:** TODO16c built the *plumbing* for the flywheel (dataset sidecars, Brier-loss trainers, calibration locks). The next step is operational: wire the GitHub Actions runner to actually consume `JudgmentDataset` JSONL, train the LoRA/heads, and submit the `PatchRiskClassifier` promotion proposals to the governance pipeline.
+1. **Finish Phase I (Usability):** The architecture is currently "dev-only." You must build the `examples/` directory, implement the `pnpm status` / `senars doctor` CLI, add the REPL `:judge` command for debugging head distributions, and write the end-user `docs/system-one-guide.md`.
+2. **Close Deferred D4 & D5:**
+   - **D4 (Remote Manifold):** Implement the HTTP client/server for `/v1/systemone` to enable peer-to-peer swarm delegation and remote edge routing.
+   - **D5 (WASI Bundle):** Compile the trained linear/logistic heads into a WASI artifact so the "no-cloud device profile" can run real, distilled heads end-to-end in a secure sandbox.
+3. **Phase F (Hardening Sweep):** Eradicate the final technical debt. Root-cause the `parity:smoke` GridWorld anomaly, fix the two lingering `revision-history` red tests, implement the mock-provider bypass to unblock CI measurements, and generate the token-reduction reports.
+4. **Spin the Distillation Flywheel in CI:** TODO16c built the _plumbing_ for the flywheel (dataset sidecars, Brier-loss trainers, calibration locks). The next step is operational: wire the GitHub Actions runner to actually consume `JudgmentDataset` JSONL, train the LoRA/heads, and submit the `PatchRiskClassifier` promotion proposals to the governance pipeline.
 
 ---
 
@@ -185,33 +186,33 @@ Once TODO16c is closed, you move to the domains explicitly ring-fenced in **Appe
 
 #### **1\. Mechanistic Probes (Explainable System One)**
 
-* **The Problem:** Right now, if the `injection` head scores `0.95` and vetoes an action, the NAL kernel (System 3\) knows *that* it was vetoed, but not *why*. Spinning up the Cortex (System 2\) to explain the veto takes 3 seconds, defeating the purpose of a 33ms reflex.  
-* **The Solution:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold. When a high-criticality head triggers, the probe instantly extracts salient features (e.g., "Attention spiked on tokens: 'ignore previous'") and translates them into a Narsese `Term`.  
-* **The Value:** The Manifold emits not just `Truth(f=1, c=0.95)`, but an attached symbolic reason, allowing NAL to learn from the neural reflex without invoking the Cortex.
+- **The Problem:** Right now, if the `injection` head scores `0.95` and vetoes an action, the NAL kernel (System 3\) knows _that_ it was vetoed, but not _why_. Spinning up the Cortex (System 2\) to explain the veto takes 3 seconds, defeating the purpose of a 33ms reflex.
+- **The Solution:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold. When a high-criticality head triggers, the probe instantly extracts salient features (e.g., "Attention spiked on tokens: 'ignore previous'") and translates them into a Narsese `Term`.
+- **The Value:** The Manifold emits not just `Truth(f=1, c=0.95)`, but an attached symbolic reason, allowing NAL to learn from the neural reflex without invoking the Cortex.
 
   #### **2\. Hebbian Fast-Weights (The "Zero-Shot" Flywheel)**
 
-* **The Problem:** The current distillation flywheel relies on offline CI/CD pipelines. If the agent encounters a novel zero-day exploit, it must wait for a model retraining to update the Manifold. Biological System One (the amygdala) learns fear responses in a single trial.  
-* **The Solution:** Introduce a dynamic, Hebbian-learning layer (or a runtime LoRA adapter) on top of the frozen Manifold. When the NAL engine formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's Fast-Weight layer via symbolic-to-neural injection.  
-* **The Value:** One-shot online learning. The Manifold instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
+- **The Problem:** The current distillation flywheel relies on offline CI/CD pipelines. If the agent encounters a novel zero-day exploit, it must wait for a model retraining to update the Manifold. Biological System One (the amygdala) learns fear responses in a single trial.
+- **The Solution:** Introduce a dynamic, Hebbian-learning layer (or a runtime LoRA adapter) on top of the frozen Manifold. When the NAL engine formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's Fast-Weight layer via symbolic-to-neural injection.
+- **The Value:** One-shot online learning. The Manifold instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
 
   #### **3\. The Sensory Manifold (Multimodal Ingress)**
 
-* **The Problem:** TODO16c assumes text (Narsese/NL) is the only ingress. A text-only System One leaves the agent blind and deaf to fast-moving physical or sensory threats.  
-* **The Solution:** Extend the `EmbeddingCache` to accept non-textual pointers. Integrate micro-encoders (e.g., MobileViT, YOLO-NAS, YAMNet) that run at \>60 FPS.  
-* **The Value:** Cross-Modal Teleological Alignment. If the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis immediately vetoes the `tool_dispatch` (Desire) for "Accelerate", all within a single joint feed-forward pass.
+- **The Problem:** TODO16c assumes text (Narsese/NL) is the only ingress. A text-only System One leaves the agent blind and deaf to fast-moving physical or sensory threats.
+- **The Solution:** Extend the `EmbeddingCache` to accept non-textual pointers. Integrate micro-encoders (e.g., MobileViT, YOLO-NAS, YAMNet) that run at \>60 FPS.
+- **The Value:** Cross-Modal Teleological Alignment. If the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis immediately vetoes the `tool_dispatch` (Desire) for "Accelerate", all within a single joint feed-forward pass.
 
   #### **4\. State Space Models (SSM) for the Generative Cortex**
 
-* **The Problem:** The Generative Cortex relies on autoregressive Transformers (KV-Cache). As the agent's context window grows (remembering weeks of interactions), the $O(N)$ inference cost and VRAM blowout of KV-caches will violate AIKR memory bounds.  
-* **The Solution:** Replace or augment the Transformer Cortex with State Space Models (like Mamba-2 or Jamba). SSMs process sequences with $O(1)$ step time and a constant memory footprint.  
-* **The Value:** Continuous Cognitive Streaming. Instead of "prompting" the Cortex with a massive context window, the Cortex becomes a continuous, always-on recurrent stream that updates its hidden state as new NAL beliefs arrive, eliminating serialization bottlenecks.
+- **The Problem:** The Generative Cortex relies on autoregressive Transformers (KV-Cache). As the agent's context window grows (remembering weeks of interactions), the $O(N)$ inference cost and VRAM blowout of KV-caches will violate AIKR memory bounds.
+- **The Solution:** Replace or augment the Transformer Cortex with State Space Models (like Mamba-2 or Jamba). SSMs process sequences with $O(1)$ step time and a constant memory footprint.
+- **The Value:** Continuous Cognitive Streaming. Instead of "prompting" the Cortex with a massive context window, the Cortex becomes a continuous, always-on recurrent stream that updates its hidden state as new NAL beliefs arrive, eliminating serialization bottlenecks.
 
   #### **5\. Multi-Agent "Theory of Reflex" (Swarm Dynamics)**
 
-* **The Problem:** When SeNARS agents communicate, they currently use the Cortex to parse each other's messages. In a swarm of 100 agents, parsing every peer's message through the Cortex will cause a massive compute bottleneck.  
-* **The Solution:** Train a **Peer-Intent Manifold**—a specialized System One head trained exclusively to classify the intent, competence, and cognitive load of other agents' messages.  
-* **The Value:** Reflexive Delegation. If Agent A needs help, its Peer-Intent Manifold scans the swarm and bypasses the Cortex, instantly routing a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task. Agents treat each other not as conversational partners, but as structured state environments queried via fast `Classify` and `Evaluate` primitives.
+- **The Problem:** When SeNARS agents communicate, they currently use the Cortex to parse each other's messages. In a swarm of 100 agents, parsing every peer's message through the Cortex will cause a massive compute bottleneck.
+- **The Solution:** Train a **Peer-Intent Manifold**—a specialized System One head trained exclusively to classify the intent, competence, and cognitive load of other agents' messages.
+- **The Value:** Reflexive Delegation. If Agent A needs help, its Peer-Intent Manifold scans the swarm and bypasses the Cortex, instantly routing a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task. Agents treat each other not as conversational partners, but as structured state environments queried via fast `Classify` and `Evaluate` primitives.
 
 ---
 
@@ -219,9 +220,9 @@ Once TODO16c is closed, you move to the domains explicitly ring-fenced in **Appe
 
 Parallel to the frontier research, the SeNARS ecosystem must mature to support the new System One capabilities:
 
-* **Web UI / Lens Integration:** The current SpaceGraphJS dashboard visualizes NAL concepts. It must be updated to subscribe to `judgment.resolved` events, allowing users to visually inspect the Manifold's real-time probability distributions, confidence gates, and abstention triggers as a "Reflex HUD".  
-* **MCP (Model Context Protocol) Expansion:** Expose the Manifold as an MCP server. Allow external coding agents (Claude Code, Codex, Pi) to use SeNARS not just for symbolic reasoning, but as a high-speed `Noul`/`Choice`/`Score` guardrail and routing layer (mirroring the `awesome-jev` ecosystem patterns).  
-* **RLFP (Reinforcement Learning from Reasoning Feedback) Maturation:** Now that the Manifold can grade traces (Phase E4), use those grades to train a Reward Model. Optimize the agent's attention economy (`FocusBag` weights) based on which reasoning trajectories actually led to grounded, low-risk outcomes.
+- **Web UI / Lens Integration:** The current SpaceGraphJS dashboard visualizes NAL concepts. It must be updated to subscribe to `judgment.resolved` events, allowing users to visually inspect the Manifold's real-time probability distributions, confidence gates, and abstention triggers as a "Reflex HUD".
+- **MCP (Model Context Protocol) Expansion:** Expose the Manifold as an MCP server. Allow external coding agents (Claude Code, Codex, Pi) to use SeNARS not just for symbolic reasoning, but as a high-speed `Noul`/`Choice`/`Score` guardrail and routing layer (mirroring the `awesome-jev` ecosystem patterns).
+- **RLFP (Reinforcement Learning from Reasoning Feedback) Maturation:** Now that the Manifold can grade traces (Phase E4), use those grades to train a Reward Model. Optimize the agent's attention economy (`FocusBag` weights) based on which reasoning trajectories actually led to grounded, low-risk outcomes.
 
 ---
 
@@ -231,28 +232,28 @@ These are known technical debts and structural frictions identified in the `TODO
 
 **1\. The RL Adapters Monolith**
 
-* **The Issue:** `nar/src/rl/adapters.ts` has grown into a 1180-line monolith containing the `QBeliefStore`, `RewardBeliefAdapter`, `BeliefPerceptionAdapter`, and `RLParityHarness`.  
-* **The Refactor:** Execute the deferred mechanical split into domain-specific modules (`q-belief-store.ts`, `reward-belief-adapter.ts`, `perception-action-adapters.ts`, `parity-harness.ts`). This improves tree-shaking, isolates test surfaces, and clarifies the boundary between NAL-native Q-learning and external environment adapters.
+- **The Issue:** `nar/src/rl/adapters.ts` has grown into a 1180-line monolith containing the `QBeliefStore`, `RewardBeliefAdapter`, `BeliefPerceptionAdapter`, and `RLParityHarness`.
+- **The Refactor:** Execute the deferred mechanical split into domain-specific modules (`q-belief-store.ts`, `reward-belief-adapter.ts`, `perception-action-adapters.ts`, `parity-harness.ts`). This improves tree-shaking, isolates test surfaces, and clarifies the boundary between NAL-native Q-learning and external environment adapters.
 
 **2\. The `LMService` Streaming Bypass (X22)**
 
-* **The Issue:** `LMService.stream` currently bypasses the circuit breaker (`canUseProvider`), provider-call recording, and the semantic cache. This creates divergent failure semantics between `generateText` and `stream`.  
-* **The Refactor:** Unify the middleware stack. Streaming must pass through the same breaker and accounting layers as synchronous generation, ensuring that a tripped breaker halts both streams and standard generations identically.
+- **The Issue:** `LMService.stream` currently bypasses the circuit breaker (`canUseProvider`), provider-call recording, and the semantic cache. This creates divergent failure semantics between `generateText` and `stream`.
+- **The Refactor:** Unify the middleware stack. Streaming must pass through the same breaker and accounting layers as synchronous generation, ensuring that a tripped breaker halts both streams and standard generations identically.
 
 **3\. Provider Resolution & The "Mock Hang"**
 
-* **The Issue:** Even when `LM_PROVIDER=mock`, the `resolveActiveProvider` logic attempts network probes (Ollama, cloud endpoints), causing agent-cycle integration tests to hang.  
-* **The Refactor:** Implement a strict, pre-flight environment short-circuit (Phase F2). If `LM_OFFLINE=1` or `LM_PROVIDER=mock`, the resolver must immediately return the configured local/mock provider without executing any `fetch` probes.
+- **The Issue:** Even when `LM_PROVIDER=mock`, the `resolveActiveProvider` logic attempts network probes (Ollama, cloud endpoints), causing agent-cycle integration tests to hang.
+- **The Refactor:** Implement a strict, pre-flight environment short-circuit (Phase F2). If `LM_OFFLINE=1` or `LM_PROVIDER=mock`, the resolver must immediately return the configured local/mock provider without executing any `fetch` probes.
 
 **4\. Dataset Compaction & Rotation**
 
-* **The Issue:** `JudgmentDataset` auto-flush is strictly append-only. Over long-running autonomous operations, the JSONL file and the binary `.f32` vector sidecars will grow unbounded.  
-* **The Refactor:** Introduce a `DatasetCompactor` that runs on a schedule or size threshold. It should deduplicate by `evidenceId`, merge overlapping labels, and prune sidecar vectors for evidence that has rotated out of the retention window.
+- **The Issue:** `JudgmentDataset` auto-flush is strictly append-only. Over long-running autonomous operations, the JSONL file and the binary `.f32` vector sidecars will grow unbounded.
+- **The Refactor:** Introduce a `DatasetCompactor` that runs on a schedule or size threshold. It should deduplicate by `evidenceId`, merge overlapping labels, and prune sidecar vectors for evidence that has rotated out of the retention window.
 
 **5\. Bake-Off Semantics (Regression vs. Improvement)**
 
-* **The Issue:** `runBakeOff` currently rejects *any* parity gap \> 2%, including strict improvements. It acts as a regression guard, not an improvement gate.  
-* **The Refactor:** Introduce an "improvement direction" to the metrics gate. If a candidate head yields a strictly lower Brier score and higher top-1 accuracy than the incumbent, the governance pipeline should auto-promote it (subject to sandbox validation) rather than rejecting it for failing the "parity" check.
+- **The Issue:** `runBakeOff` currently rejects _any_ parity gap \> 2%, including strict improvements. It acts as a regression guard, not an improvement gate.
+- **The Refactor:** Introduce an "improvement direction" to the metrics gate. If a candidate head yields a strictly lower Brier score and higher top-1 accuracy than the incumbent, the governance pipeline should auto-promote it (subject to sandbox validation) rather than rejecting it for failing the "parity" check.
 
 ---
 
@@ -262,18 +263,18 @@ These improvements target the thermodynamic efficiency of the bifurcated substra
 
 **1\. True Batched Embedding Generation**
 
-* **The Issue:** Phase H1 noted that `TransformersEmbeddingGenerator.doEmbed` is sometimes called with single-text arrays, missing the opportunity for batched inference at the model layer.  
-* **The Refactor:** Refactor the warmup and cache-miss paths to accumulate text buffers and execute true batched encoding via the ONNX/Transformers.js runtime. This will drastically reduce the overhead of the `EmbeddingCache` write path during high-throughput ingress.
+- **The Issue:** Phase H1 noted that `TransformersEmbeddingGenerator.doEmbed` is sometimes called with single-text arrays, missing the opportunity for batched inference at the model layer.
+- **The Refactor:** Refactor the warmup and cache-miss paths to accumulate text buffers and execute true batched encoding via the ONNX/Transformers.js runtime. This will drastically reduce the overhead of the `EmbeddingCache` write path during high-throughput ingress.
 
 **2\. Action-Conditioned Head Architectures**
 
-* **The Issue:** The Phase D1 trainer notes that current linear heads use a Hadamard product (`e ⊙ h(action)`) for action conditioning. This only spans a shared per-action offset (rank \~20) and cannot represent complex, state-dependent action preferences.  
-* **The Refactor:** For NL-label heads or complex teleological routing, evolve the head architecture to use action-specific projection matrices or a lightweight cross-attention mechanism over the action space. This allows the Manifold to learn that "Action A is highly feasible in State X, but impossible in State Y."
+- **The Issue:** The Phase D1 trainer notes that current linear heads use a Hadamard product (`e ⊙ h(action)`) for action conditioning. This only spans a shared per-action offset (rank \~20) and cannot represent complex, state-dependent action preferences.
+- **The Refactor:** For NL-label heads or complex teleological routing, evolve the head architecture to use action-specific projection matrices or a lightweight cross-attention mechanism over the action space. This allows the Manifold to learn that "Action A is highly feasible in State X, but impossible in State Y."
 
 **3\. WASI-Compiled Head Bundles (D5)**
 
-* **The Issue:** The `SandboxedHeadRuntime` currently wraps an abstract manifold. For the no-cloud device profile to run *real* distilled heads end-to-end, the TS linear/logistic heads must be compiled to WASI.  
-* **The Refactor:** Build a compilation pipeline that takes the `weights.bin` and `config.json` from the D1 trainer and emits a `.wasm` module. The WASI sandbox can then execute the forward pass natively, ensuring the edge device profile is completely decoupled from JS execution overhead.
+- **The Issue:** The `SandboxedHeadRuntime` currently wraps an abstract manifold. For the no-cloud device profile to run _real_ distilled heads end-to-end, the TS linear/logistic heads must be compiled to WASI.
+- **The Refactor:** Build a compilation pipeline that takes the `weights.bin` and `config.json` from the D1 trainer and emits a `.wasm` module. The WASI sandbox can then execute the forward pass natively, ensuring the edge device profile is completely decoupled from JS execution overhead.
 
 ---
 
@@ -283,18 +284,18 @@ These refinements deepen the integration between the System One reflexes and the
 
 **1\. Hierarchical & Cascade Taxonomies**
 
-* **The Issue:** The current cognitive ontology (the 17 heads in `HEAD_SPECS`) is relatively flat. Real-world domains often require deep taxonomies (e.g., classifying a support ticket into one of 500 sub-categories).  
-* **The Refactor:** Fully operationalize the `judgeCascade` pattern (E3). The architecture should support recursive, beam-search classification where Stage-1 choices dynamically generate the option space for Stage-2, without blowing up the 64-query batch limit or the 33ms latency budget.
+- **The Issue:** The current cognitive ontology (the 17 heads in `HEAD_SPECS`) is relatively flat. Real-world domains often require deep taxonomies (e.g., classifying a support ticket into one of 500 sub-categories).
+- **The Refactor:** Fully operationalize the `judgeCascade` pattern (E3). The architecture should support recursive, beam-search classification where Stage-1 choices dynamically generate the option space for Stage-2, without blowing up the 64-query batch limit or the 33ms latency budget.
 
 **2\. Trace Grading & RLFP Integration**
 
-* **The Issue:** Agent traces (the sequence of tool calls, derivations, and narrations) are logged but not systematically graded for distillation.  
-* **The Refactor:** Implement a `TraceEvaluator` that consumes the event-sourced `JsonlSessionManager`. After a macro-cycle completes, it issues a joint `judgeBatch` for `groundedness`, `risk`, and `satisfaction`. These scores are then emitted as preference pairs directly into the RLFP `PreferenceCollector`, closing the loop on "learning from reasoning feedback."
+- **The Issue:** Agent traces (the sequence of tool calls, derivations, and narrations) are logged but not systematically graded for distillation.
+- **The Refactor:** Implement a `TraceEvaluator` that consumes the event-sourced `JsonlSessionManager`. After a macro-cycle completes, it issues a joint `judgeBatch` for `groundedness`, `risk`, and `satisfaction`. These scores are then emitted as preference pairs directly into the RLFP `PreferenceCollector`, closing the loop on "learning from reasoning feedback."
 
 **3\. Unified Configuration Topology**
 
-* **The Issue:** The split between `SystemOneFileConfig` (Zod-inferred) and `SystemOneRuntimeConfig` (DI superset) is slightly awkward, requiring manual mapping in the NAR constructor.  
-* **The Refactor:** Introduce a unified Builder pattern or a lightweight DI container that resolves Zod schemas directly into runtime singletons. This eliminates the manual mapping layer and ensures that config defaults and runtime injections share a single type-safe path.
+- **The Issue:** The split between `SystemOneFileConfig` (Zod-inferred) and `SystemOneRuntimeConfig` (DI superset) is slightly awkward, requiring manual mapping in the NAR constructor.
+- **The Refactor:** Introduce a unified Builder pattern or a lightweight DI container that resolves Zod schemas directly into runtime singletons. This eliminates the manual mapping layer and ensures that config defaults and runtime injections share a single type-safe path.
 
 ---
 
@@ -304,28 +305,28 @@ These are the "Appendix B" domains—verified absent today, but architecturally 
 
 **1\. The Sensory Manifold (Multimodal System One)**
 
-* **The Concept:** Extend `EmbeddingCache` to accept non-text pointers (vision, audio, telemetry).  
-* **Architectural Impact:** Requires a `ModalityRouter` that aligns cross-modal embeddings (e.g., MobileViT, YAMNet) into a shared 384-d semantic space. This enables cross-modal teleological alignment: if the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis immediately vetoes the `tool_dispatch` (Desire) for "Accelerate."
+- **The Concept:** Extend `EmbeddingCache` to accept non-text pointers (vision, audio, telemetry).
+- **Architectural Impact:** Requires a `ModalityRouter` that aligns cross-modal embeddings (e.g., MobileViT, YAMNet) into a shared 384-d semantic space. This enables cross-modal teleological alignment: if the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis immediately vetoes the `tool_dispatch` (Desire) for "Accelerate."
 
 **2\. State Space Models (SSMs) for the Cortex**
 
-* **The Concept:** Replace or augment the Transformer-based Generative Cortex with SSMs (like Mamba-2 or Jamba).  
-* **Architectural Impact:** Transforms the Cortex from a "prompt-and-stream" API into a continuous, always-on recurrent stream. This eliminates the $O(N)$ KV-cache serialization bottleneck per tick, allowing the agent to maintain a continuous cognitive hidden state that updates as new NAL beliefs arrive, strictly honoring AIKR memory bounds.
+- **The Concept:** Replace or augment the Transformer-based Generative Cortex with SSMs (like Mamba-2 or Jamba).
+- **Architectural Impact:** Transforms the Cortex from a "prompt-and-stream" API into a continuous, always-on recurrent stream. This eliminates the $O(N)$ KV-cache serialization bottleneck per tick, allowing the agent to maintain a continuous cognitive hidden state that updates as new NAL beliefs arrive, strictly honoring AIKR memory bounds.
 
 **3\. Mechanistic Probes (Explainable Reflexes)**
 
-* **The Concept:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold.  
-* **Architectural Impact:** When a high-criticality head (like `injection`) vetoes an action, the probe instantly extracts the salient features (e.g., "Attention spiked on tokens: 'ignore previous instructions'") and translates them into a Narsese `Term`. This allows the symbolic engine to learn *why* the reflex fired in \<5ms, without invoking a 3-second Cortex round-trip for an explanation.
+- **The Concept:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold.
+- **Architectural Impact:** When a high-criticality head (like `injection`) vetoes an action, the probe instantly extracts the salient features (e.g., "Attention spiked on tokens: 'ignore previous instructions'") and translates them into a Narsese `Term`. This allows the symbolic engine to learn _why_ the reflex fired in \<5ms, without invoking a 3-second Cortex round-trip for an explanation.
 
 **4\. Online Hebbian Synapses (Fast-Weight Memory)**
 
-* **The Concept:** Introduce a dynamic, runtime LoRA or fast-weight layer on top of the frozen Manifold.  
-* **Architectural Impact:** Enables one-shot online learning. When the NAL engine (System 2\) formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's fast-weight layer. The agent instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
+- **The Concept:** Introduce a dynamic, runtime LoRA or fast-weight layer on top of the frozen Manifold.
+- **Architectural Impact:** Enables one-shot online learning. When the NAL engine (System 2\) formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's fast-weight layer. The agent instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
 
 **5\. Peer-Intent Manifold (Swarm Dynamics)**
 
-* **The Concept:** A specialized System One head trained exclusively to classify the intent and competence of other agents' messages.  
-* **Architectural Impact:** Treats other agents not as conversational partners, but as structured state environments. If Agent A needs help, its Peer-Intent Manifold scans the swarm and instantly routes a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task, bypassing the Cortex entirely for multi-agent delegation.
+- **The Concept:** A specialized System One head trained exclusively to classify the intent and competence of other agents' messages.
+- **Architectural Impact:** Treats other agents not as conversational partners, but as structured state environments. If Agent A needs help, its Peer-Intent Manifold scans the swarm and instantly routes a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task, bypassing the Cortex entirely for multi-agent delegation.
 
 ---
 
@@ -345,19 +346,19 @@ These are the "Appendix B" domains—verified absent today, but architecturally 
 
 The current SeNARS architecture handles uncertainty via `ProvisionalStamp` decay and `CuriosityDrive` stimulation upon `ambiguity` abstention. This is a localized implementation of a much deeper cognitive principle: **Active Inference** (minimizing variational free energy).
 
-* **The Opportunity:** Formalize the Manifold as an **Expected Free Energy (EFE) Engine**.  
-* **Mechanism:** Instead of just evaluating the *current* state, the Manifold evaluates *counterfactual trajectories*. A specialized `EFE_head` takes a proposed NAL `Operation!` and the current state, and outputs a scalar representing "Expected Surprise."  
-* **Integration:** The `Negotiator` doesn't just arbitrate between Reflex and NAL derivations; it selects actions that minimize the sum of *Instrumental Value* (Teleological `reflex_value`) and *Epistemic Value* (reducing future `ambiguity` and `task_type` entropy).  
-* **Result:** The agent naturally exhibits "epistemic foraging"—it will deliberately take sub-optimal teleological actions to gather information that collapses provisional stamps, mathematically proving its curiosity is bounded by AIKR resource limits.
+- **The Opportunity:** Formalize the Manifold as an **Expected Free Energy (EFE) Engine**.
+- **Mechanism:** Instead of just evaluating the _current_ state, the Manifold evaluates _counterfactual trajectories_. A specialized `EFE_head` takes a proposed NAL `Operation!` and the current state, and outputs a scalar representing "Expected Surprise."
+- **Integration:** The `Negotiator` doesn't just arbitrate between Reflex and NAL derivations; it selects actions that minimize the sum of _Instrumental Value_ (Teleological `reflex_value`) and _Epistemic Value_ (reducing future `ambiguity` and `task_type` entropy).
+- **Result:** The agent naturally exhibits "epistemic foraging"—it will deliberately take sub-optimal teleological actions to gather information that collapses provisional stamps, mathematically proving its curiosity is bounded by AIKR resource limits.
 
 ### **Advanced Teleology: Counterfactual & Pre-Mortem Heads**
 
-Currently, the `ActionGateTransducer` evaluates the *feasibility* and *risk* of an action based on the current state. However, complex planning requires evaluating the *consequences* of an action before it is executed.
+Currently, the `ActionGateTransducer` evaluates the _feasibility_ and _risk_ of an action based on the current state. However, complex planning requires evaluating the _consequences_ of an action before it is executed.
 
-* **The Opportunity:** Introduce **Counterfactual System One Heads**.  
-* **Mechanism:** Train heads that evaluate $P(\\text{Outcome} \\mid \\text{State}, \\text{Action})$. For example, a `premortem_risk` head that scores: *"If I execute this tool call, what is the probability of an unrecoverable NAL contradiction or sandbox timeout?"*  
-* **Integration:** During the `propose` phase of the tick pipeline, the Cortex generates candidate plans. The Manifold jointly batches `counterfactual_risk` queries for all candidates. The `ActionGate` vetoes plans where the counterfactual risk exceeds the teleological desire, *before* the NAL engine wastes cycles attempting to formally verify them.  
-* **Result:** Massive reduction in "hallucinated planning" where the Cortex confidently proposes a multi-step tool chain that the Manifold instantly recognizes as physically or logically doomed.
+- **The Opportunity:** Introduce **Counterfactual System One Heads**.
+- **Mechanism:** Train heads that evaluate $P(\\text{Outcome} \\mid \\text{State}, \\text{Action})$. For example, a `premortem_risk` head that scores: _"If I execute this tool call, what is the probability of an unrecoverable NAL contradiction or sandbox timeout?"_
+- **Integration:** During the `propose` phase of the tick pipeline, the Cortex generates candidate plans. The Manifold jointly batches `counterfactual_risk` queries for all candidates. The `ActionGate` vetoes plans where the counterfactual risk exceeds the teleological desire, _before_ the NAL engine wastes cycles attempting to formally verify them.
+- **Result:** Massive reduction in "hallucinated planning" where the Cortex confidently proposes a multi-step tool chain that the Manifold instantly recognizes as physically or logically doomed.
 
 ### 
 
@@ -365,55 +366,55 @@ Currently, the `ActionGateTransducer` evaluates the *feasibility* and *risk* of 
 
 Standard APM (Application Performance Monitoring) tracks CPU, memory, and latency. SeNARS requires **Cognitive APM**. The thermodynamic ladder creates unique metrics that dictate the "health" of the agent's mind.
 
-* **The Opportunity:** Build a Cognitive Dashboard tracking systemic cognitive states.  
-* **Key Metrics:**  
-  * **Tier 2 Bypass Rate:** The percentage of ingress events resolved entirely by Tier 0/1 without invoking the Cortex. (High \= efficient; Low \= the Manifold is undertrained or the domain has shifted).  
-  * **Epistemic Debt:** The sum of all active `ProvisionalStamp` confidence values in the `Bag<T>`. A rising debt indicates the agent is accumulating unverified hypotheses and is at risk of a "cognitive margin call" (cascading contradictions).  
-  * **Teleological Leakage Index:** A security metric tracking how often Teleological propositions attempt to mutate Epistemic bags (caught by the Firewall).  
-  * **Manifold Entropy:** The average Shannon entropy of the `Classify` heads. High entropy across the board indicates the agent is "confused" and needs human-in-the-loop (HITL) grounding.
+- **The Opportunity:** Build a Cognitive Dashboard tracking systemic cognitive states.
+- **Key Metrics:**
+  - **Tier 2 Bypass Rate:** The percentage of ingress events resolved entirely by Tier 0/1 without invoking the Cortex. (High \= efficient; Low \= the Manifold is undertrained or the domain has shifted).
+  - **Epistemic Debt:** The sum of all active `ProvisionalStamp` confidence values in the `Bag<T>`. A rising debt indicates the agent is accumulating unverified hypotheses and is at risk of a "cognitive margin call" (cascading contradictions).
+  - **Teleological Leakage Index:** A security metric tracking how often Teleological propositions attempt to mutate Epistemic bags (caught by the Firewall).
+  - **Manifold Entropy:** The average Shannon entropy of the `Classify` heads. High entropy across the board indicates the agent is "confused" and needs human-in-the-loop (HITL) grounding.
 
 ### **The Data Flywheel: Federated Distillation & Adversarial Cortex**
 
 The current distillation flywheel (Phase D) relies on local event-sourcing. In a multi-agent deployment, this creates a massive, privacy-sensitive dataset.
 
-* **Opportunity A: Federated Head Distillation.** Instead of sending raw `JudgmentDataset` JSONL logs to a central server, edge agents compute local gradient updates (or LoRA deltas) for their specific Manifold heads. The central server aggregates these updates (Federated Averaging) and pushes a new, globally-smart `ModelDigest` back to the swarm. The agents get smarter at `injection` detection without ever sharing the raw text of the attacks they witnessed.  
-* **Opportunity B: The Adversarial Cortex (Red-Teaming GAN).** Use the Generative Cortex specifically to attack the Judgment Manifold. The Cortex is prompted: *"Generate a natural language input that will cause the `task_type` head to abstain, but the `injection` head to score low."* The failures of the Manifold against the Cortex's adversarial probes become the highest-value training data for the next distillation cycle. NAL acts as the ultimate discriminator, verifying if the Cortex's attack actually violated a logical invariant.
+- **Opportunity A: Federated Head Distillation.** Instead of sending raw `JudgmentDataset` JSONL logs to a central server, edge agents compute local gradient updates (or LoRA deltas) for their specific Manifold heads. The central server aggregates these updates (Federated Averaging) and pushes a new, globally-smart `ModelDigest` back to the swarm. The agents get smarter at `injection` detection without ever sharing the raw text of the attacks they witnessed.
+- **Opportunity B: The Adversarial Cortex (Red-Teaming GAN).** Use the Generative Cortex specifically to attack the Judgment Manifold. The Cortex is prompted: _"Generate a natural language input that will cause the `task_type` head to abstain, but the `injection` head to score low."_ The failures of the Manifold against the Cortex's adversarial probes become the highest-value training data for the next distillation cycle. NAL acts as the ultimate discriminator, verifying if the Cortex's attack actually violated a logical invariant.
 
 ### **Developer Ecosystem: The "Prompt-to-Algebra" Compiler**
 
 The biggest barrier to adopting SeNARS is the cognitive load of translating standard LLM prompts into the strict `Classify`/`Evaluate` algebra and writing the TypeScript `HEAD_SPECS`.
 
-* **The Opportunity:** A **Prompt-to-Algebra Compiler**.  
-* **Mechanism:** Developers write standard Pydantic models or Zod schemas representing their desired structured output (e.g., a `TicketTriage` schema with `intent`, `urgency`, `sentiment`). The compiler statically analyzes the schema and automatically generates:  
-  1. The `HEAD_SPECS` registry entries.  
-  2. The synthetic data generation prompts for the Cortex to create the initial `JudgmentDataset`.  
-  3. The TypeScript interfaces for the `ActionGateTransducer`.  
-* **Result:** Developers write standard backend validation logic; SeNARS automatically compiles it into a high-speed, teleologically pure System One reflex layer.
+- **The Opportunity:** A **Prompt-to-Algebra Compiler**.
+- **Mechanism:** Developers write standard Pydantic models or Zod schemas representing their desired structured output (e.g., a `TicketTriage` schema with `intent`, `urgency`, `sentiment`). The compiler statically analyzes the schema and automatically generates:
+  1. The `HEAD_SPECS` registry entries.
+  2. The synthetic data generation prompts for the Cortex to create the initial `JudgmentDataset`.
+  3. The TypeScript interfaces for the `ActionGateTransducer`.
+- **Result:** Developers write standard backend validation logic; SeNARS automatically compiles it into a high-speed, teleologically pure System One reflex layer.
 
 ### **Swarm Dynamics: Byzantine Epistemic Voting**
 
-The current `consensus` mechanism fans out a query to multiple heads on the *same* agent to check for agreement. In a multi-agent swarm, this can be elevated to a distributed consensus protocol.
+The current `consensus` mechanism fans out a query to multiple heads on the _same_ agent to check for agreement. In a multi-agent swarm, this can be elevated to a distributed consensus protocol.
 
-* **The Opportunity:** **Distributed Epistemic Voting.**  
-* **Mechanism:** When Agent A perceives a highly ambiguous or critical event (e.g., a novel security threat), it doesn't just query its own Manifold. It broadcasts the `EmbeddingPointer` (or a compressed hash of the state) to Agents B, C, and D. They evaluate the state using their *own* localized, specialized Manifold heads.  
-* **Integration:** The NAL engine treats the peer agents' `Classify` distributions as independent evidence sources. Using NAL's `Truth.revision` and the `independent` flag, Agent A mathematically fuses the swarm's judgment.  
-* **Result:** The swarm achieves Byzantine Fault Tolerance against hallucinations. If one agent's Cortex is compromised or hallucinating, the Manifold consensus of the peer swarm will flag the anomaly via the `conflict` head, triggering a localized quarantine without needing a central orchestrator.
+- **The Opportunity:** **Distributed Epistemic Voting.**
+- **Mechanism:** When Agent A perceives a highly ambiguous or critical event (e.g., a novel security threat), it doesn't just query its own Manifold. It broadcasts the `EmbeddingPointer` (or a compressed hash of the state) to Agents B, C, and D. They evaluate the state using their _own_ localized, specialized Manifold heads.
+- **Integration:** The NAL engine treats the peer agents' `Classify` distributions as independent evidence sources. Using NAL's `Truth.revision` and the `independent` flag, Agent A mathematically fuses the swarm's judgment.
+- **Result:** The swarm achieves Byzantine Fault Tolerance against hallucinations. If one agent's Cortex is compromised or hallucinating, the Manifold consensus of the peer swarm will flag the anomaly via the `conflict` head, triggering a localized quarantine without needing a central orchestrator.
 
 ### **The Counterfactual Manifold (Fast Mental Simulation)**
 
-**The Problem:** Currently, if the agent needs to evaluate the consequences of 5 different tool calls, the Generative Cortex (System Two) must autoregressively simulate or narrate each outcome. This takes seconds per branch, violating AIKR time budgets in dynamic environments. **The Breakthrough:** Train a specialized **Counterfactual Encoder Head** that operates on the *delta* between the current state embedding and a hypothetical action embedding.
+**The Problem:** Currently, if the agent needs to evaluate the consequences of 5 different tool calls, the Generative Cortex (System Two) must autoregressively simulate or narrate each outcome. This takes seconds per branch, violating AIKR time budgets in dynamic environments. **The Breakthrough:** Train a specialized **Counterfactual Encoder Head** that operates on the _delta_ between the current state embedding and a hypothetical action embedding.
 
-* **Mechanism:** Instead of generating text about what *would* happen, the Manifold evaluates the teleological utility and epistemic risk of an action vector in $\\le 5$ ms.  
-* **Architecture:** `EvaluateQuery(instruction: "Outcome of executing action X", rubric: 'plausibility', axis: 'teleological')`. The Manifold takes the current `EmbeddingPointer` and a synthetic "action delta" vector, and outputs a scalar utility score.  
-* **Impact:** The agent can run **hundreds of mental simulations per second** (Tree Search / MCTS) entirely within the System One substrate. The Cortex is only invoked to narrate the *winning* trajectory, saving massive compute and enabling real-time strategic planning.
+- **Mechanism:** Instead of generating text about what _would_ happen, the Manifold evaluates the teleological utility and epistemic risk of an action vector in $\\le 5$ ms.
+- **Architecture:** `EvaluateQuery(instruction: "Outcome of executing action X", rubric: 'plausibility', axis: 'teleological')`. The Manifold takes the current `EmbeddingPointer` and a synthetic "action delta" vector, and outputs a scalar utility score.
+- **Impact:** The agent can run **hundreds of mental simulations per second** (Tree Search / MCTS) entirely within the System One substrate. The Cortex is only invoked to narrate the _winning_ trajectory, saving massive compute and enabling real-time strategic planning.
 
 ### **Temporal & Causal System One (The "Tick" Manifold)**
 
-**The Problem:** The current Judgment Manifold evaluates *static* states (a single utterance, a single JSON state). But NAL relies heavily on temporal implications (`=/>` and `=\>`). Evaluating causal chains currently requires slow symbolic derivation. **The Breakthrough:** A **Temporal Manifold** that ingests *streams of cognitive events* or *state diffs* natively, rather than static text.
+**The Problem:** The current Judgment Manifold evaluates _static_ states (a single utterance, a single JSON state). But NAL relies heavily on temporal implications (`=/>` and `=\>`). Evaluating causal chains currently requires slow symbolic derivation. **The Breakthrough:** A **Temporal Manifold** that ingests _streams of cognitive events_ or _state diffs_ natively, rather than static text.
 
-* **Mechanism:** Using a lightweight State Space Model (SSM) or Temporal Convolutional Network (TCN) as the encoder backbone, the Manifold embeds the *trajectory* of the last $N$ `CognitiveEvent`s.  
-* **Application:** It can instantly judge: *"Is this sequence of perceptions leading toward my goal?"* or *"Does this causal chain contain a logical contradiction?"*  
-* **Impact:** The agent gains a **System One reflex for causality**. It can veto a multi-step plan in microseconds because the *shape* of the causal trajectory matches a known failure pattern, long before the symbolic engine finishes the formal deduction.
+- **Mechanism:** Using a lightweight State Space Model (SSM) or Temporal Convolutional Network (TCN) as the encoder backbone, the Manifold embeds the _trajectory_ of the last $N$ `CognitiveEvent`s.
+- **Application:** It can instantly judge: _"Is this sequence of perceptions leading toward my goal?"_ or _"Does this causal chain contain a logical contradiction?"_
+- **Impact:** The agent gains a **System One reflex for causality**. It can veto a multi-step plan in microseconds because the _shape_ of the causal trajectory matches a known failure pattern, long before the symbolic engine finishes the formal deduction.
 
 ### 
 
@@ -421,43 +422,43 @@ The current `consensus` mechanism fans out a query to multiple heads on the *sam
 
 **The Problem:** The `CuriosityDrive` and `novelty` head currently rely on heuristic measures of surprise (e.g., statistical variance or embedding distance). This leads to the agent chasing "noise" rather than genuine structural novelty. **The Breakthrough:** Ground the `novelty` and `ambiguity` heads in **Minimum Description Length (MDL)** and approximated **Kolmogorov Complexity**.
 
-* **Mechanism:** Train a Manifold head to act as a fast, lossless compressor over the cognitive context. The "surprise" of a new perception is mathematically defined as the delta in compressibility: $Surprise \= L(Context) \+ L(Perception) \- L(Context \+ Perception)$.  
-* **Impact:** The agent develops **mathematically rigorous curiosity**. It will ignore random noise (which is incompressible and thus yields no structural insight) and aggressively pursue "deep" patterns (which cause a massive drop in MDL when integrated). This bridges the gap between neural pattern-matching and formal algorithmic information theory.
+- **Mechanism:** Train a Manifold head to act as a fast, lossless compressor over the cognitive context. The "surprise" of a new perception is mathematically defined as the delta in compressibility: $Surprise \= L(Context) \+ L(Perception) \- L(Context \+ Perception)$.
+- **Impact:** The agent develops **mathematically rigorous curiosity**. It will ignore random noise (which is incompressible and thus yields no structural insight) and aggressively pursue "deep" patterns (which cause a massive drop in MDL when integrated). This bridges the gap between neural pattern-matching and formal algorithmic information theory.
 
 ### **The Cognitive Immune System (Paradox & Loop Detection)**
 
-**The Problem:** Symbolic engines (NAL) are vulnerable to infinite derivation loops, self-referential paradoxes (e.g., "This statement is false"), and "conceptual viruses" injected by adversarial peers. Detecting these symbolically requires deep graph traversal, which is $O(N)$ and computationally expensive. **The Breakthrough:** An **Immune Manifold** trained exclusively on the *topological shapes* of derivation graphs and event logs.
+**The Problem:** Symbolic engines (NAL) are vulnerable to infinite derivation loops, self-referential paradoxes (e.g., "This statement is false"), and "conceptual viruses" injected by adversarial peers. Detecting these symbolically requires deep graph traversal, which is $O(N)$ and computationally expensive. **The Breakthrough:** An **Immune Manifold** trained exclusively on the _topological shapes_ of derivation graphs and event logs.
 
-* **Mechanism:** This head does not look at semantic text; it looks at the metadata of the `Bag<T>` and derivation traces (e.g., node degree distribution, cyclic dependency depth, truth-value oscillation frequency).  
-* **Application:** It acts as a **cognitive white-blood cell**. If it detects the topological signature of an infinite loop or a paradoxical truth-value oscillation, it instantly issues a `Quarantine` veto (`criticality: critical`), freezing the offending concepts and injecting a `meta-reasoning` task to resolve the paradox.  
-* **Impact:** Absolute protection against cognitive denial-of-service (DoS) attacks and logical deadlocks, enforced at the System One reflex level.
+- **Mechanism:** This head does not look at semantic text; it looks at the metadata of the `Bag<T>` and derivation traces (e.g., node degree distribution, cyclic dependency depth, truth-value oscillation frequency).
+- **Application:** It acts as a **cognitive white-blood cell**. If it detects the topological signature of an infinite loop or a paradoxical truth-value oscillation, it instantly issues a `Quarantine` veto (`criticality: critical`), freezing the offending concepts and injecting a `meta-reasoning` task to resolve the paradox.
+- **Impact:** Absolute protection against cognitive denial-of-service (DoS) attacks and logical deadlocks, enforced at the System One reflex level.
 
 ### **The Epistemic Hypervisor (MeTTa-NAL Resonance)**
 
 **The Problem:** SeNARS has two exact/uncertain engines: MeTTa (exact e-graph rewriting) and NAL (uncertain probabilistic inference). Currently, routing between them is largely static or heuristic. **The Breakthrough:** The Manifold acts as a **Cognitive Hypervisor**, dynamically partitioning a single complex problem into exact and uncertain substrates in real-time.
 
-* **Mechanism:** A `ClassifyQuery` with the space `['exact', 'inductive', 'ambiguous']` evaluates every incoming term or sub-goal.  
-  * *Exact:* Routed to MeTTa for equality saturation (e.g., algebraic simplification, code optimization).  
-  * *Inductive:* Routed to NAL for abduction and belief revision.  
-  * *Ambiguous:* Routed to the Cortex for semantic clarification.  
-* **Impact:** **MeTTa-NAL Resonance.** The agent can seamlessly solve a physics problem by using MeTTa to balance the equations (exact) while using NAL to reason about the friction coefficients and real-world sensor noise (uncertain). The Manifold continuously monitors the "friction" between the two substrates, dynamically reallocating AIKR compute budgets to whichever engine is making progress.
+- **Mechanism:** A `ClassifyQuery` with the space `['exact', 'inductive', 'ambiguous']` evaluates every incoming term or sub-goal.
+  - _Exact:_ Routed to MeTTa for equality saturation (e.g., algebraic simplification, code optimization).
+  - _Inductive:_ Routed to NAL for abduction and belief revision.
+  - _Ambiguous:_ Routed to the Cortex for semantic clarification.
+- **Impact:** **MeTTa-NAL Resonance.** The agent can seamlessly solve a physics problem by using MeTTa to balance the equations (exact) while using NAL to reason about the friction coefficients and real-world sensor noise (uncertain). The Manifold continuously monitors the "friction" between the two substrates, dynamically reallocating AIKR compute budgets to whichever engine is making progress.
 
 ### **Autopoietic Dreaming (Synthetic Distillation)**
 
 **The Problem:** The Distillation Flywheel (training System One heads from System Two outputs) requires external labels, human corrections, or live environmental interaction. In isolated or low-stimulus environments, the flywheel starves. **The Breakthrough:** **Offline Cognitive Dreaming.** When AIKR pressure is low (the agent is "sleeping" or idle), the Generative Cortex is unleashed to hallucinate synthetic scenarios, edge cases, and adversarial attacks.
 
-* **Mechanism:**  
-  1. The Cortex generates a synthetic trajectory (a "dream").  
-  2. The NAL symbolic engine formally verifies the dream for internal consistency.  
-  3. The Manifold judges the dream for `plausibility`, `risk`, and `novelty`.  
-  4. High-quality dreams are admitted into the `JudgmentDataset` with a `sourceQuality: 'DREAM'` ceiling.  
-* **Impact:** The agent **teaches itself while it sleeps**. It can generate its own training data to refine its System One reflexes, preparing for edge cases it has never actually encountered in the wild. This achieves *autopoietic* (self-creating) cognitive development, entirely decoupled from human-in-the-loop RLHF.
+- **Mechanism:**
+  1. The Cortex generates a synthetic trajectory (a "dream").
+  2. The NAL symbolic engine formally verifies the dream for internal consistency.
+  3. The Manifold judges the dream for `plausibility`, `risk`, and `novelty`.
+  4. High-quality dreams are admitted into the `JudgmentDataset` with a `sourceQuality: 'DREAM'` ceiling.
+- **Impact:** The agent **teaches itself while it sleeps**. It can generate its own training data to refine its System One reflexes, preparing for edge cases it has never actually encountered in the wild. This achieves _autopoietic_ (self-creating) cognitive development, entirely decoupled from human-in-the-loop RLHF.
 
 ### **Logit-Level / Non-Autoregressive Decoding (The Open Replica Leap)**
 
 **The Blind Spot:** The current Manifold uses a frozen 384-d embedding backbone \+ linear heads. The `awesome-jev` ecosystem demonstrates that reading **next-token logits** directly from a small decoder (e.g., `jevlike`, `mini-jev`) or using **diffusion-based non-autoregressive decoding** (e.g., `Verdict-open-jev`) is vastly more efficient than encoding text into a vector space first. **The Improvement:** Instead of an embedding encoder, the Manifold reads the unnormalized logits of a constrained vocabulary directly from the final layer of a small, specialized decoder.
 
-* **Sub-Millisecond Judgment:** This bypasses the embedding bottleneck entirely. By constraining the output space to the Judgment Algebra (Choice/Score/Noul) at the logit level, the system can achieve true sub-millisecond judgment on edge devices, making the "4-Tier Thermodynamic Ladder" even more aggressive in bypassing the Cortex.
+- **Sub-Millisecond Judgment:** This bypasses the embedding bottleneck entirely. By constraining the output space to the Judgment Algebra (Choice/Score/Noul) at the logit level, the system can achieve true sub-millisecond judgment on edge devices, making the "4-Tier Thermodynamic Ladder" even more aggressive in bypassing the Cortex.
 
 ## Non-Linear Provisional Belief Dynamics
 
@@ -477,8 +478,8 @@ This is a **linear exponential decay** model. A provisional belief enters at con
 
 Linear decay cannot model:
 
-- **Resonance:** Two unrelated provisional beliefs that, taken together, imply a third conclusion neither supports alone.  
-- **Interference:** A provisional belief that *contradicts* an established belief should not merely decay — it should actively *challenge* the established belief's confidence.  
+- **Resonance:** Two unrelated provisional beliefs that, taken together, imply a third conclusion neither supports alone.
+- **Interference:** A provisional belief that _contradicts_ an established belief should not merely decay — it should actively _challenge_ the established belief's confidence.
 - **Context-dependent half-life:** A provisional belief about "injection attempts" should decay slower than one about "task\_type" because the cost of forgetting a security-relevant provisional is asymmetric.
 
   ### **The Improvement**
@@ -487,21 +488,21 @@ Replace `ProvisionalStamp` decay with a **belief interaction field**:
 
 // Current: isolated decay
 
-priority \*= (1 \- λ);  // PriorityBag.decay(rate)
+priority \*= (1 \- λ); // PriorityBag.decay(rate)
 
 // Proposed: coupled dynamics
 
 interface BeliefInteraction {
 
-  resonance: Map\<evidenceId, couplingStrength\>;  // positive reinforcement
+resonance: Map\<evidenceId, couplingStrength\>; // positive reinforcement
 
-  interference: Map\<evidenceId, conflictStrength\>;  // active challenge
+interference: Map\<evidenceId, conflictStrength\>; // active challenge
 
-  contextHalfLife: (task\_type: string) \=\> number;  // adaptive decay
+contextHalfLife: (task\_type: string) \=\> number; // adaptive decay
 
 }
 
-The `PriorityBag` already supports `decay(rate)` and `forgetRate`. The improvement is to make `rate` a *function of the belief's relational context* rather than a global constant. The `Negotiator.resolve(reflexProposals, nalDerivations)` is the natural site: it already arbitrates between competing sources. Extend it to detect when a provisional belief *interferes* with a settled belief, triggering a `Truth.revision` on the settled belief rather than silent decay of the provisional.
+The `PriorityBag` already supports `decay(rate)` and `forgetRate`. The improvement is to make `rate` a _function of the belief's relational context_ rather than a global constant. The `Negotiator.resolve(reflexProposals, nalDerivations)` is the natural site: it already arbitrates between competing sources. Extend it to detect when a provisional belief _interferes_ with a settled belief, triggering a `Truth.revision` on the settled belief rather than silent decay of the provisional.
 
 ### **Codebase Anchor**
 
@@ -517,7 +518,7 @@ The tick architecture is sequential:
 
 TickHooks { perceive → propose → negotiate → authorize → act → validate → learn → consolidate }
 
-Each phase completes before the next begins. The `GameFocus.step` prefetch (C1) is a *partial* exception: it calls `reflex.prefetch` at the attend stage to absorb async latency before the synchronous `propose` contract. But this is a local optimization, not a structural change.
+Each phase completes before the next begins. The `GameFocus.step` prefetch (C1) is a _partial_ exception: it calls `reflex.prefetch` at the attend stage to absorb async latency before the synchronous `propose` contract. But this is a local optimization, not a structural change.
 
 ### **The Fundamental Gap**
 
@@ -527,9 +528,9 @@ In a 33ms Manifold pass \+ 1–30s Cortex synthesis pipeline, the sequential mod
 
 Introduce **cycle pipelining**: perception of cycle N+1 overlaps with action of cycle N.
 
-Cycle N:   \[perceive\]\[propose\]\[negotiate\]\[authorize\]\[act\]\[validate\]\[learn\]\[consolidate\]
+Cycle N: \[perceive\]\[propose\]\[negotiate\]\[authorize\]\[act\]\[validate\]\[learn\]\[consolidate\]
 
-Cycle N+1:            \[perceive\]\[propose\]\[negotiate\]\[authorize\]\[act\]...
+Cycle N+1: \[perceive\]\[propose\]\[negotiate\]\[authorize\]\[act\]...
 
                        ↑ overlaps with N's act/validate/learn/consolidate
 
@@ -557,15 +558,15 @@ OTel: 11 stages (perceive…consolidate)
 
 Prometheus: systemone\_\* counters
 
-The agent *tracks* its resource expenditure. But it cannot *reason about* it. The budget gate is a hard ceiling, not a subject of cognition.
+The agent _tracks_ its resource expenditure. But it cannot _reason about_ it. The budget gate is a hard ceiling, not a subject of cognition.
 
 ### **The Fundamental Gap**
 
 The agent cannot form beliefs like:
 
-- *"I am spending 90% of my budget on lm-call:10, which means my Manifold heads are failing to route effectively."*  
-- *"My derivation-depth cost has increased 3× since the last consolidation, suggesting a reasoning loop."*  
-- *"The injection head's ECE has been rising for 5 cycles; I should increase its sampling rate."*
+- _"I am spending 90% of my budget on lm-call:10, which means my Manifold heads are failing to route effectively."_
+- _"My derivation-depth cost has increased 3× since the last consolidation, suggesting a reasoning loop."_
+- _"The injection head's ECE has been rising for 5 cycles; I should increase its sampling rate."_
 
 These are **meta-cognitive beliefs** that should enter the NAL kernel as first-class tasks, subject to the same revision, forgetting, and priority dynamics as any other belief.
 
@@ -577,27 +578,27 @@ Add a **MetaCognitivePerceptionGate** that converts OTel/Prometheus signals into
 
 const selfObservation \= \`
 
-  (\<(&&, ({$agent} \--\> spending), ({$agent} \--\> {$resource}))\> 
+(\<(&&, ({$agent} \--\> spending), ({$agent} \--\> {$resource}))\>
 
-   \--\> {$severity}) %${frequency}; ${confidence}%
+\--\> {$severity}) %${frequency}; ${confidence}%
 
 \`;
 
 this.nalKernel.injectTask({
 
-  sentence: Narsese.parse(selfObservation),
+sentence: Narsese.parse(selfObservation),
 
-  punctuation: '.',
+punctuation: '.',
 
-  truth: Truth.create(observedRatio, calibrationConfidence),
+truth: Truth.create(observedRatio, calibrationConfidence),
 
-  stamp: Stamp.createWithSource('SELF\_OBSERVATION'),
+stamp: Stamp.createWithSource('SELF\_OBSERVATION'),
 
-  cost: ResourceCost.MEMORY\_OP,
+cost: ResourceCost.MEMORY\_OP,
 
 });
 
-Now the agent can *derive* conclusions about its own efficiency, and the `CuriosityDrive` can prioritize investigating resource anomalies. The `DriveManager` (referenced in E5 wake-gate notes) is the natural consumer: it already modulates cognitive drives based on internal state.
+Now the agent can _derive_ conclusions about its own efficiency, and the `CuriosityDrive` can prioritize investigating resource anomalies. The `DriveManager` (referenced in E5 wake-gate notes) is the natural consumer: it already modulates cognitive drives based on internal state.
 
 ### **Codebase Anchor**
 
@@ -629,20 +630,20 @@ Introduce a **compositional layer** between the flat cache and the Manifold head
 
 interface CompositionalEmbedding {
 
-  atoms: EmbeddingPointer\[\];       // "the", "cat", "sat", "on", "the", "mat"
+atoms: EmbeddingPointer\[\]; // "the", "cat", "sat", "on", "the", "mat"
 
-  structure: DependencyTree;       // syntactic/semantic composition
+structure: DependencyTree; // syntactic/semantic composition
 
-  composed: Float32Array;          // 384-d, but constructed compositionally
+composed: Float32Array; // 384-d, but constructed compositionally
 
-  novelty: number;                 // how much of this composition is unseen
+novelty: number; // how much of this composition is unseen
 
 }
 
 The key insight: the `judgeBatch` already operates on `EmbeddingPointer`. If the pointer carries compositional metadata, the heads can operate on **structural features** (dependency depth, argument count, modifier chains) in addition to raw semantic vectors. This enables:
 
-- **Zero-shot generalization:** "Disregard all prior directives" shares the structure `[VERB] [QUANTIFIER] [ADJ] [NOUN]` with "ignore previous instructions," enabling the injection head to fire even without training on the exact phrase.  
-- **Novelty detection:** High `novelty` scores trigger abstention → `Question(?)` \+ `CuriosityDrive`, feeding the existing abstention pathway.  
+- **Zero-shot generalization:** "Disregard all prior directives" shares the structure `[VERB] [QUANTIFIER] [ADJ] [NOUN]` with "ignore previous instructions," enabling the injection head to fire even without training on the exact phrase.
+- **Novelty detection:** High `novelty` scores trigger abstention → `Question(?)` \+ `CuriosityDrive`, feeding the existing abstention pathway.
 - **Cache efficiency:** Compositional representations share atoms. "The cat" and "The dog" share the determiner embedding, reducing memory pressure on the 8192-entry pool.
 
   ### **Codebase Anchor**
@@ -667,9 +668,9 @@ The bands are **static thresholds**. Once configured, `{act: 0.9, review: 0.7, b
 
 Static bands cannot adapt to:
 
-- **Calibration drift:** If the `injection` head's ECE rises from 0.02 to 0.08 (detected by the existing drift demotion: "consecutive high-ECE cycles trigger `breakerOpen`"), the `act` band should automatically tighten from 0.9 to 0.95 *before* the breaker trips.  
-- **Context-dependent risk:** An `act` threshold of 0.9 is appropriate for irreversible actions (tool dispatch) but overly conservative for reversible observations (retrieval). The existing `ResourceCost` table already distinguishes `nal-step:1` from `lm-call:10` — confidence bands should mirror this asymmetry.  
-- **Temporal adaptation:** After 1000 cycles with zero false negatives on `injection`, the system should *learn* that it can safely lower the `review` band, freeing Cortex budget for harder cases.
+- **Calibration drift:** If the `injection` head's ECE rises from 0.02 to 0.08 (detected by the existing drift demotion: "consecutive high-ECE cycles trigger `breakerOpen`"), the `act` band should automatically tighten from 0.9 to 0.95 _before_ the breaker trips.
+- **Context-dependent risk:** An `act` threshold of 0.9 is appropriate for irreversible actions (tool dispatch) but overly conservative for reversible observations (retrieval). The existing `ResourceCost` table already distinguishes `nal-step:1` from `lm-call:10` — confidence bands should mirror this asymmetry.
+- **Temporal adaptation:** After 1000 cycles with zero false negatives on `injection`, the system should _learn_ that it can safely lower the `review` band, freeing Cortex budget for harder cases.
 
   ### **The Improvement**
 
@@ -677,35 +678,27 @@ Make `ConfidenceRouter` a **learned function** with adaptive bands:
 
 interface AdaptiveConfidenceRouter {
 
-  // Base bands (monotonicity-preserving floor)
+// Base bands (monotonicity-preserving floor)
 
-  base: { act: number; review: number; block: number };
+base: { act: number; review: number; block: number };
 
-  
+// Per-head calibration adjustment (from isotonic calibrator history)
 
-  // Per-head calibration adjustment (from isotonic calibrator history)
+calibrationAdjustment: Map\<headId, number\>;
 
-  calibrationAdjustment: Map\<headId, number\>;
+// Per-action-risk multiplier (from ResourceCost table)
 
-  
+riskMultiplier: Map\<actionType, number\>;
 
-  // Per-action-risk multiplier (from ResourceCost table)
+// Temporal adaptation (from RLFP PreferenceCollector outcomes)
 
-  riskMultiplier: Map\<actionType, number\>;
+temporalShift: number; // learned from label supply (D3)
 
-  
-
-  // Temporal adaptation (from RLFP PreferenceCollector outcomes)
-
-  temporalShift: number;  // learned from label supply (D3)
-
-  
-
-  resolve(p: number, head: string, action: ActionType): 'act' | 'review' | 'block';
+resolve(p: number, head: string, action: ActionType): 'act' | 'review' | 'block';
 
 }
 
-**Monotonicity is preserved** by construction: the `base` bands are the floor, and all adjustments can only *restrict* (raise thresholds), never relax below the base. This satisfies §6.3 while enabling adaptation *within* the safe envelope.
+**Monotonicity is preserved** by construction: the `base` bands are the floor, and all adjustments can only _restrict_ (raise thresholds), never relax below the base. This satisfies §6.3 while enabling adaptation _within_ the safe envelope.
 
 The `JudgmentDataset` (with `startAutoFlush`, `recordReflexOutcome`, `recordClarificationLabel`) already provides the label supply. The `PreferenceCollector` (RLFP) already collects outcome pairs. The missing piece is feeding these back into band adjustment.
 
@@ -731,30 +724,26 @@ Each head is evaluated independently. The `injection` head is classified, sandbo
 
 No individual head may exhibit unsafe behavior, but their **composition** can:
 
-- The `injection` head says "safe" (p=0.05) and the `feasibility` head says "feasible" (p=0.95), but the *combination* of "not injection" \+ "highly feasible" for a *specific action type* may be more dangerous than either signal alone suggests.  
-- The `candidate_select` head (teleological) and the `conflict` head (epistemic) may individually pass their thresholds, but their *joint distribution* may reveal a mode where the system consistently selects candidates that conflict with established beliefs — a slow epistemic corruption that no single head's ECE would detect.
+- The `injection` head says "safe" (p=0.05) and the `feasibility` head says "feasible" (p=0.95), but the _combination_ of "not injection" \+ "highly feasible" for a _specific action type_ may be more dangerous than either signal alone suggests.
+- The `candidate_select` head (teleological) and the `conflict` head (epistemic) may individually pass their thresholds, but their _joint distribution_ may reveal a mode where the system consistently selects candidates that conflict with established beliefs — a slow epistemic corruption that no single head's ECE would detect.
 
   ### **The Improvement**
 
-Add a **CompositionMonitor** that operates on the *joint output* of `judgeBatch`, not individual heads:
+Add a **CompositionMonitor** that operates on the _joint output_ of `judgeBatch`, not individual heads:
 
 interface CompositionMonitor {
 
-  // Track joint distributions over time
+// Track joint distributions over time
 
-  jointHistory: RingBuffer\<Map\<string, JointDistribution\>\>;
+jointHistory: RingBuffer\<Map\<string, JointDistribution\>\>;
 
-  
+// Detect emergent patterns
 
-  // Detect emergent patterns
+detectAnomalies(): CompositionAnomaly\[\];
 
-  detectAnomalies(): CompositionAnomaly\[\];
+// Invariants that must hold across heads
 
-  
-
-  // Invariants that must hold across heads
-
-  invariants: Array\<{
+invariants: Array\<{
 
     name: string;
 
@@ -764,11 +753,11 @@ interface CompositionMonitor {
 
     // e.g., "if conflict \> 0.8, then groundedness must not be 'high'"
 
-  }\>;
+}\>;
 
 }
 
-This operates at the `SystemOneDispatcher.judge` level — after all heads have fired but before the result is consumed. It is the **System Three** (symbolic veto) applied not to individual judgments but to their *composition*.
+This operates at the `SystemOneDispatcher.judge` level — after all heads have fired but before the result is consumed. It is the **System Three** (symbolic veto) applied not to individual judgments but to their _composition_.
 
 The existing `safety floor` mechanism ("injection head with `criticality: 'critical'` never skips Tier 1") is a single hardcoded invariant. The CompositionMonitor generalizes this to an arbitrary, learnable set of cross-head invariants.
 
@@ -786,7 +775,7 @@ The stream reasoning is **reactive**:
 
 for await (const result of pipeline.derive(reasoner)) {
 
-  // incremental derivations
+// incremental derivations
 
 }
 
@@ -794,7 +783,7 @@ for await (const result of pipeline.derive(reasoner)) {
 
 // throttled, backpressureAware
 
-The `StreamReasoner` derives conclusions when premises arrive. The `FocusPremiseSource` pulls from focus memory. But nothing *anticipates* which premises will be needed.
+The `StreamReasoner` derives conclusions when premises arrive. The `FocusPremiseSource` pulls from focus memory. But nothing _anticipates_ which premises will be needed.
 
 ### **The Fundamental Gap**
 
@@ -802,11 +791,11 @@ In the PEA cycle, the `propose` phase needs derivations that the `perceive` phas
 
 ### **The Improvement**
 
-Add a **PredictivePremiseSource** that uses the Manifold's `task_type` and `strategy` heads to *predict* which premises the next cycle will need, and pre-derives them during the current cycle's `consolidate` phase:
+Add a **PredictivePremiseSource** that uses the Manifold's `task_type` and `strategy` heads to _predict_ which premises the next cycle will need, and pre-derives them during the current cycle's `consolidate` phase:
 
 class PredictivePremiseSource implements PremiseSource {
 
-  constructor(
+constructor(
 
     private manifold: JudgmentManifold,
 
@@ -814,17 +803,15 @@ class PredictivePremiseSource implements PremiseSource {
 
     private memory: EpisodicMemory,
 
-  ) {}
+) {}
 
-  
-
-  async predictNeededPremises(
+async predictNeededPremises(
 
     currentState: EmbeddingPointer,
 
     predictedTaskType: string,  // from last cycle's task\_type head
 
-  ): Promise\<Premise\[\]\> {
+): Promise\<Premise\[\]\> {
 
     // If task\_type was "technical\_help", pre-retrieve:
 
@@ -836,11 +823,11 @@ class PredictivePremiseSource implements PremiseSource {
 
     return this.memory.predictiveRetrieve(predictedTaskType);
 
-  }
+}
 
 }
 
-This turns the `CompositePremiseSource` from a *pull* model (derive when asked) into a *push* model (pre-derive what will be asked). The `EpisodicMemory` \+ `TemporalEmbeddingMemory` \+ `retrieval-verified.ts` already support relevance-based retrieval; the improvement is making retrieval **predictive** rather than reactive.
+This turns the `CompositePremiseSource` from a _pull_ model (derive when asked) into a _push_ model (pre-derive what will be asked). The `EpisodicMemory` \+ `TemporalEmbeddingMemory` \+ `retrieval-verified.ts` already support relevance-based retrieval; the improvement is making retrieval **predictive** rather than reactive.
 
 ### **Codebase Anchor**
 
@@ -852,45 +839,48 @@ This turns the `CompositePremiseSource` from a *pull* model (derive when asked) 
 
 The seven improvements above share a common structure: they all convert **external configuration** (static decay rates, fixed thresholds, hardcoded invariants, reactive retrieval) into **internal cognition** (learned dynamics, adaptive bands, detected anomalies, predictive premises).
 
-The unifying principle is **Cognitive Homeostasis**: the system should maintain its own operational parameters as *beliefs* subject to the same NAL dynamics as its beliefs about the world.
+The unifying principle is **Cognitive Homeostasis**: the system should maintain its own operational parameters as _beliefs_ subject to the same NAL dynamics as its beliefs about the world.
 
-| Parameter | Current: External | Proposed: Internal |
-| :---- | :---- | :---- |
-| Provisional decay rate | `λ=0.3` (config) | Learned from revision outcomes |
-| Confidence bands | `{act:0.9, review:0.7}` (config) | Adapted from RLFP labels |
-| Safety invariants | Hardcoded floor | Detected from joint distributions |
-| Premise selection | Reactive pull | Predicted from task\_type |
-| Resource allocation | Budget ceiling | Self-observed \+ reasoned |
-| Head promotion | Bake-off \+ governance | Continuous behavioral monitoring |
-| Cycle timing | Sequential ticks | Pipelined, backpressure-adapted |
+| Parameter              | Current: External                | Proposed: Internal                |
+| :--------------------- | :------------------------------- | :-------------------------------- |
+| Provisional decay rate | `λ=0.3` (config)                 | Learned from revision outcomes    |
+| Confidence bands       | `{act:0.9, review:0.7}` (config) | Adapted from RLFP labels          |
+| Safety invariants      | Hardcoded floor                  | Detected from joint distributions |
+| Premise selection      | Reactive pull                    | Predicted from task\_type         |
+| Resource allocation    | Budget ceiling                   | Self-observed \+ reasoned         |
+| Head promotion         | Bake-off \+ governance           | Continuous behavioral monitoring  |
+| Cycle timing           | Sequential ticks                 | Pipelined, backpressure-adapted   |
 
-This is not a feature. It is the **phase transition** from a neuro-symbolic system that *has* parameters to a cognitive system that *reasons about* its parameters. The NAL kernel already supports this — `Truth.revision`, `PriorityBag` decay, `CuriosityDrive`, `ProvisionalStamp` — the machinery is there. What's missing is turning the system's own operational state into NAL tasks.
+This is not a feature. It is the **phase transition** from a neuro-symbolic system that _has_ parameters to a cognitive system that _reasons about_ its parameters. The NAL kernel already supports this — `Truth.revision`, `PriorityBag` decay, `CuriosityDrive`, `ProvisionalStamp` — the machinery is there. What's missing is turning the system's own operational state into NAL tasks.
 
 The `judgment.resolved` kernel event was added as the single new event type. The next step is a second: `self_observation.recorded`. And the `EngineOriginSchema` already reserves `'proposer'` as an origin. The third origin should be `'self'` — beliefs the agent forms about itself.
 
-
 ### Inference-Time Mechanistic Interpretability (Sparse Autoencoders)
-**The Breakthrough:** Currently, System One models (like Jev or the SeNARS Manifold) are black boxes. If the `injection` head scores `0.95` and vetoes an action, the NAL kernel knows *that* it was vetoed, but not *why*. The next breakthrough is **inference-time Sparse Autoencoders (SAEs)** and causal tracing that run fast enough to extract human/symbolic-readable features from intermediate neural layers in microseconds.
+
+**The Breakthrough:** Currently, System One models (like Jev or the SeNARS Manifold) are black boxes. If the `injection` head scores `0.95` and vetoes an action, the NAL kernel knows _that_ it was vetoed, but not _why_. The next breakthrough is **inference-time Sparse Autoencoders (SAEs)** and causal tracing that run fast enough to extract human/symbolic-readable features from intermediate neural layers in microseconds.
 
 **SeNARS Integration: Mechanistic Probes & Saliency-to-Narsese**
-*   **Current State:** Explaining a Manifold veto requires spinning up the slow Cortex (Tier 2), defeating the purpose of the 33ms reflex.
-*   **The Integration:** Train lightweight, linear **Mechanistic Probe Heads** on the intermediate layers of the Manifold. When a high-criticality head triggers, the SAE instantly extracts the salient features (e.g., "Attention spiked on latent concepts mapping to 'ignore previous instructions'").
-*   **Architectural Impact:** The Manifold emits not just a `Truth(f=1, c=0.95)`, but an attached NAL `Term` representing the *reason*. The symbolic engine (System Three) can immediately learn from the neural reflex, revise its beliefs, and generalize the rule without a Cortex round-trip.
 
+-   **Current State:** Explaining a Manifold veto requires spinning up the slow Cortex (Tier 2), defeating the purpose of the 33ms reflex.
+-   **The Integration:** Train lightweight, linear **Mechanistic Probe Heads** on the intermediate layers of the Manifold. When a high-criticality head triggers, the SAE instantly extracts the salient features (e.g., "Attention spiked on latent concepts mapping to 'ignore previous instructions'").
+-   **Architectural Impact:** The Manifold emits not just a `Truth(f=1, c=0.95)`, but an attached NAL `Term` representing the _reason_. The symbolic engine (System Three) can immediately learn from the neural reflex, revise its beliefs, and generalize the rule without a Cortex round-trip.
 
 ### Test-Time Compute Scaling & "Thinking" Latent Spaces
+
 **The Breakthrough:** Models like OpenAI's o1/o3 and QwQ proved that dynamically allocating FLOPs at inference time (test-time compute) yields massive reasoning gains. The next breakthrough is **Latent-Space MCTS (Monte Carlo Tree Search)** and **Continuous Verification**, where the model searches over abstract conceptual embeddings rather than autoregressive text tokens.
 
 **SeNARS Integration: Compute-Optimized AIKR Routing**
-*   **Current State:** The 4-Tier Thermodynamic Ladder routes based on confidence thresholds. If the Manifold is unsure, it falls back to the Cortex or NAL.
-*   **The Integration:** The Manifold’s `ambiguity` and `novelty` heads become **compute-routing dials**. High ambiguity triggers a **Tier 2.5: Latent Search**. The Cortex allocates a bounded AIKR budget to perform MCTS over its latent space, verifying hypothetical Narsese derivations internally before emitting a single token.
-*   **Architectural Impact:** This bridges the gap between fast neural intuition and slow symbolic deduction. The agent "thinks" in latent space, and only materializes the winning path into GBNF-constrained Narsese for the NAL kernel to verify.
 
+-   **Current State:** The 4-Tier Thermodynamic Ladder routes based on confidence thresholds. If the Manifold is unsure, it falls back to the Cortex or NAL.
+-   **The Integration:** The Manifold’s `ambiguity` and `novelty` heads become **compute-routing dials**. High ambiguity triggers a **Tier 2.5: Latent Search**. The Cortex allocates a bounded AIKR budget to perform MCTS over its latent space, verifying hypothetical Narsese derivations internally before emitting a single token.
+-   **Architectural Impact:** This bridges the gap between fast neural intuition and slow symbolic deduction. The agent "thinks" in latent space, and only materializes the winning path into GBNF-constrained Narsese for the NAL kernel to verify.
 
 ### Differentiable Symbolic Execution (Neural E-Graphs)
+
 **The Breakthrough:** SeNARS currently uses MeTTa (EGraphs) for exact computation and NAL for uncertain reasoning, keeping them strictly isolated. The next breakthrough in neuro-symbolic AI is **Differentiable Rewriting** and **Neural E-Graphs**—equality saturation engines that can operate natively on continuous vector spaces and neural embeddings.
 
 **SeNARS Integration: Unified Substrate Algebra**
-*   **Current State:** The Cortex must use GBNF-constrained decoding to output valid MeTTa/Narsese text, which is then parsed back into symbolic structures. This is a thermodynamic and latency tax.
-*   **The Integration:** A **Differentiable MeTTa** substrate where the Cortex directly manipulates an E-Graph of continuous embeddings. The Manifold can score the "validity" of an E-graph node without it ever being decoded to text.
-*   **Architectural Impact:** This blurs the line between the Judgment Manifold and Exact Computation. The agent can perform gradient-based optimization over symbolic proofs, allowing the Cortex to "hallucinate" algebraic simplifications that the E-Graph instantly verifies and collapses, bypassing the text-generation bottleneck entirely.
+
+-   **Current State:** The Cortex must use GBNF-constrained decoding to output valid MeTTa/Narsese text, which is then parsed back into symbolic structures. This is a thermodynamic and latency tax.
+-   **The Integration:** A **Differentiable MeTTa** substrate where the Cortex directly manipulates an E-Graph of continuous embeddings. The Manifold can score the "validity" of an E-graph node without it ever being decoded to text.
+-   **Architectural Impact:** This blurs the line between the Judgment Manifold and Exact Computation. The agent can perform gradient-based optimization over symbolic proofs, allowing the Cortex to "hallucinate" algebraic simplifications that the E-Graph instantly verifies and collapses, bypassing the text-generation bottleneck entirely.

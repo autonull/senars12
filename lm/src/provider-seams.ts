@@ -61,9 +61,7 @@ export const PROVIDER_SEAMS: readonly ProviderSeam[] = [
   {
     id: 'ingress-judge',
     call: 'IngressJudge.judge',
-    callSites: [
-      { file: 'src/kernel/KernelPerceptionGate.ts', contains: 'await withDeadline(' },
-    ],
+    callSites: [{ file: 'src/kernel/KernelPerceptionGate.ts', contains: 'await withDeadline(' }],
     onCyclePath: true,
     bounded: true,
     bound:

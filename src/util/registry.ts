@@ -24,7 +24,8 @@ export abstract class BaseRegistry<K, V> {
   constructor(options: RegistryOptions<K> = {}) {
     this.options = {
       unique: options.unique ?? true,
-      duplicateError: options.duplicateError ?? ((key) => `Duplicate registration for key: ${String(key)}`),
+      duplicateError:
+        options.duplicateError ?? ((key) => `Duplicate registration for key: ${String(key)}`),
     };
   }
 
@@ -32,7 +33,9 @@ export abstract class BaseRegistry<K, V> {
   register(value: V): void {
     const key = this.getKey(value);
     if (this.options.unique && this.map.has(key)) {
-      throw new SenarsError(this.options.duplicateError(key), 'VALIDATION_ERROR', { key: String(key) });
+      throw new SenarsError(this.options.duplicateError(key), 'VALIDATION_ERROR', {
+        key: String(key),
+      });
     }
     this.map.set(key, value);
   }

@@ -1,12 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { runScenario } from './harness';
-import { beliefDerivationAskScenario } from './scenarios/belief-derivation-ask.scenario';
-import { goalToolFeedbackScenario } from './scenarios/goal-tool-feedback.scenario';
-import { contradictionDriveAdaptationScenario } from './scenarios/contradiction-drive-adaptation.scenario';
-import { questionPrologResolutionScenario } from './scenarios/question-prolog-resolution.scenario';
-import { lmRuleFallbackScenario } from './scenarios/lm-rule-fallback.scenario';
 import { autonomySteppingScenario } from './scenarios/autonomy-stepping.scenario';
+import { beliefDerivationAskScenario } from './scenarios/belief-derivation-ask.scenario';
 import { consolidationGovernanceScenario } from './scenarios/consolidation-governance.scenario';
+import { contradictionDriveAdaptationScenario } from './scenarios/contradiction-drive-adaptation.scenario';
+import { goalToolFeedbackScenario } from './scenarios/goal-tool-feedback.scenario';
+import { lmRuleFallbackScenario } from './scenarios/lm-rule-fallback.scenario';
+import { questionPrologResolutionScenario } from './scenarios/question-prolog-resolution.scenario';
 import { systemOneDecideScenario } from './scenarios/system-one-decide.scenario';
 
 const GOLDEN_SCENARIOS = [

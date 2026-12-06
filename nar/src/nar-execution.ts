@@ -1,14 +1,8 @@
-import type { KernelControlState } from '@senars/schemas';
-import { BoundedRing, indexBy, keyedBy, rankBy } from '@senars/util/collections';
-import { createLogger } from '@senars/util/logger';
-import { mean, roundTo } from '@senars/util/numeric';
-import { errMsg } from '@senars/util/error';
-import { envBool } from '@senars/config';
-import type { EventBus as NarEventBus } from '@senars/events';
 import type { CognitiveController } from '@senars/cognitive';
+import { envBool } from '@senars/config';
 import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from '@senars/decision/call-sites';
 import type { DriveManager } from '@senars/drives';
-import type { NARConfig } from './config';
+import type { EventBus as NarEventBus } from '@senars/events';
 import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { GateRegistry } from '@senars/kernel/GateRegistry';
@@ -24,6 +18,7 @@ import {
   type RankingOptions,
   rankDerivations,
 } from '@senars/rules/impls/ranking';
+import type { KernelControlState } from '@senars/schemas';
 import type { ReasoningAboutReasoning } from '@senars/self';
 import type { TaskManager } from '@senars/task';
 import { classifyTask, type TaskSignal } from '@senars/task';
@@ -32,6 +27,11 @@ import { Truth } from '@senars/terms/impls/Truth';
 import { type PhaseTimerSummary, summarizeRegions } from '@senars/trace';
 import type { Task } from '@senars/types';
 import { createTask } from '@senars/types';
+import { BoundedRing, indexBy, keyedBy, rankBy } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { mean, roundTo } from '@senars/util/numeric';
+import type { NARConfig } from './config';
 
 /** Cognitive state summary for observability */
 export interface CognitiveStateSummary {
@@ -458,7 +458,11 @@ export class NARExecution {
     // Restricted to the terms the decision was shown and the symbolic ranking
     // already admitted, so an invented option cannot widen the set — only the
     // order of the set that was on offer.
-    const weight = indexBy(answer.distribution, ({ option }) => option, ({ p }) => p);
+    const weight = indexBy(
+      answer.distribution,
+      ({ option }) => option,
+      ({ p }) => p
+    );
     return rankBy(ranked, (task) => weight.get(task.term.toString()) ?? 0);
   }
 

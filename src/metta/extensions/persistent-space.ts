@@ -1,10 +1,10 @@
-import { ArraySpace } from '../core/space';
-import type { MeTTaAtom } from '../types/ast';
-import { errMsg } from '@senars/util/error';
 import { periodic } from '@senars/util/async';
+import { errMsg } from '@senars/util/error';
 import { writeJsonFile } from '@senars/util/fs';
 import { SenarsError } from '../../errors/senars-error';
 import { createLogger } from '../../util/logger';
+import { ArraySpace } from '../core/space';
+import type { MeTTaAtom } from '../types/ast';
 
 const logger = createLogger({ scope: 'metta:extensions:persistent-space' });
 
@@ -62,7 +62,10 @@ export class PersistentSpace extends ArraySpace {
       // the process nor hold the event loop open.
       this.stopSaveTimer = periodic(() => {
         this.persist().catch((error) => {
-          logger.error(`[metta] PersistentSpace '${this.id}' auto-save failed:`, error instanceof Error ? error : undefined);
+          logger.error(
+            `[metta] PersistentSpace '${this.id}' auto-save failed:`,
+            error instanceof Error ? error : undefined
+          );
           PersistentSpace.failedSaves++;
         });
       }, this.opts.saveInterval);
@@ -74,7 +77,10 @@ export class PersistentSpace extends ArraySpace {
     this.stopSaveTimer = undefined;
     // D9: final flush — dispose must not lose up to saveInterval of writes.
     void this.persist().catch((error) => {
-      logger.error(`[metta] PersistentSpace '${this.id}' final save failed:`, error instanceof Error ? error : undefined);
+      logger.error(
+        `[metta] PersistentSpace '${this.id}' final save failed:`,
+        error instanceof Error ? error : undefined
+      );
       PersistentSpace.failedSaves++;
     });
   }

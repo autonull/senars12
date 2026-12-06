@@ -1,11 +1,10 @@
 import { existsSync } from 'node:fs';
 import { envFirst, envNumOr, envSet, envStr, isTruthy } from '@senars/config/env';
+import { SenarsError } from '@senars/errors';
 import type { CircuitBreakerSettings, CircuitState } from '@senars/util/circuit-breaker';
+import { LM_PROVIDER_NAMES, type LMProviderName } from './providers/constants';
 import { endpointPath } from './providers/probe';
 import { type GpuSetting, gpuSettingFrom } from './runtime/llama-runtime';
-import { SenarsError } from '@senars/errors';
-import { LM_PROVIDER_NAMES, type LMProviderName } from './providers/constants';
-
 
 export type { CircuitState, LMProviderName };
 export { LM_PROVIDER_NAMES };
@@ -162,8 +161,11 @@ export const resolveLMSettings = (file?: LMSettingsInput): LMSettings => {
   const aliasedOllama = rawProvider === 'ollama' || profile === 'ollama';
   const normalized = aliasedOllama && rawProvider === 'ollama' ? 'openai-compatible' : rawProvider;
   if (!isResolvedProvider(normalized)) {
-    throw new SenarsError(`Invalid LM provider "${rawProvider}". Must be one of: ${PROVIDERS.join(', ')}.` +
-        (rawProvider === 'ollama' ? " ('ollama' is now LM_PROVIDER=openai-compatible)" : ''), 'VALIDATION_ERROR');
+    throw new SenarsError(
+      `Invalid LM provider "${rawProvider}". Must be one of: ${PROVIDERS.join(', ')}.` +
+        (rawProvider === 'ollama' ? " ('ollama' is now LM_PROVIDER=openai-compatible)" : ''),
+      'VALIDATION_ERROR'
+    );
   }
   const provider = normalized as LMProviderName;
   const cloudCredentialEnv = credentialEnvFor(provider);

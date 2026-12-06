@@ -1,10 +1,10 @@
-import type { Flags } from '@senars/util/cli';
-import { promises as fs, createReadStream, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { createReadStream, promises as fs, statSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { extname, join } from 'node:path';
+import type { Flags } from '@senars/util/cli';
 import { findBundle, Paths } from '../bundle.js';
-import { observeRun, type ObserveRunResult } from '../run/index.js';
 import { getLogger } from '../logger.js';
+import { type ObserveRunResult, observeRun } from '../run/index.js';
 
 const logger = getLogger('CommandHelpers');
 
@@ -21,8 +21,13 @@ export function requireBundle(runId: string, _flags: Flags): string {
 
 export function applySurfaceOptions(program: any, flags: Flags): void {
   program.observe.lane = flags.has('--live') ? 'live' : 'hermetic';
-  program.observe.surfaces = (flags.str('--surfaces', '') || flags.str('-s', '') || 'console').split(',') as ('console' | 'ui')[];
-  if (flags.str('--ui-url', '') || flags.str('-u', '')) program.observe.uiUrl = flags.str('--ui-url', '') || flags.str('-u', '');
+  program.observe.surfaces = (
+    flags.str('--surfaces', '') ||
+    flags.str('-s', '') ||
+    'console'
+  ).split(',') as ('console' | 'ui')[];
+  if (flags.str('--ui-url', '') || flags.str('-u', ''))
+    program.observe.uiUrl = flags.str('--ui-url', '') || flags.str('-u', '');
 }
 
 export async function publishRun(result: ObserveRunResult): Promise<void> {
@@ -45,12 +50,18 @@ export async function serveBundle(bundleDir: string, port: number): Promise<numb
   const server = createServer(async (req: any, res: any) => {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
     let filePath = join(bundleDir, url.pathname.slice(1));
-    if (!filePath.startsWith(bundleDir)) { res.writeHead(403); res.end('Forbidden'); return; }
+    if (!filePath.startsWith(bundleDir)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
     try {
       const stat = statSync(filePath);
       if (stat.isDirectory()) filePath = join(filePath, 'index.html');
     } catch {
-      res.writeHead(404); res.end('Not found'); return;
+      res.writeHead(404);
+      res.end('Not found');
+      return;
     }
     const ext = extname(filePath);
     const contentType = mimeTypes[ext] || 'application/octet-stream';
@@ -64,6 +75,8 @@ export async function serveBundle(bundleDir: string, port: number): Promise<numb
     console.log(`  Report: http://localhost:${port}/report.md`);
     console.log('  Press Ctrl+C to stop');
   });
-  await new Promise<void>((resolve) => { process.on('SIGINT', () => server.close(() => resolve())); });
+  await new Promise<void>((resolve) => {
+    process.on('SIGINT', () => server.close(() => resolve()));
+  });
   return 0;
 }

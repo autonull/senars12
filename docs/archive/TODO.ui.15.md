@@ -2,30 +2,30 @@
 
 > **Supersedes `TODO.ui.14.md`** for direction. `ui.14`'s Phase A–C (green the gate) is
 > effectively **done** (`pnpm ui:gate`: typecheck ✓ · unit **801/801** ✓ · golden e2e ✓) and
-> its Phase D–F slices are **parked**: they polish/appify *one* shape at a time. This file
+> its Phase D–F slices are **parked**: they polish/appify _one_ shape at a time. This file
 > replaces that with a different strategy: **stop picking a shape — generate many and let
 > the operator choose.**
 
-> **North star (the operator's words):** *"Make dozens of potential apps that use these
+> **North star (the operator's words):** _"Make dozens of potential apps that use these
 > components, populate them with example data, and let me pick and choose what UI metaphors
 > to keep. Throw everything at the wall. Don't polish one turd at a time. Invent the
-> multidimensional space of applications we can interpolate between."*
+> multidimensional space of applications we can interpolate between."_
 
 ---
 
 ## The strategy
 
-**An app is data, not a codebase.** Every view is a *widget* (a surface tag). An *app* is a
+**An app is data, not a codebase.** Every view is a _widget_ (a surface tag). An _app_ is a
 composition: an ordered set of widgets, a layout template, and global controls (graph
 mode/shape, lens, layer). This is the `ui.13` framework's payoff — `defineSurface` parts
 placed by a `defineApp`/bundle — generalized into a browsable, generative space.
 
-**The one rule:** to explore, *add data* (a widget, a layout, a preset) — never fork a view.
+**The one rule:** to explore, _add data_ (a widget, a layout, a preset) — never fork a view.
 The lab is one page; every point in the space is a URL.
 
 **The workflow:** open the lab → browse/se randomize compositions → pick the metaphors that
 read well → **promote a winner** into a real `apps/<name>/` entry (a `defineApp` whose bundle
-*is* that composition). Promotion is copy-the-data, not copy-the-code.
+_is_ that composition). Promotion is copy-the-data, not copy-the-code.
 
 ---
 
@@ -33,15 +33,16 @@ read well → **promote a winner** into a real `apps/<name>/` entry (a `defineAp
 
 **`ui/src/client/apps/lab/`** — the exploration surface (route `/apps/lab/`):
 
-| File | Role |
-|---|---|
-| `variants.ts` | `Variant` data (grid areas/columns/rows + region→tags + optional mode/shape). **~47 named presets.** |
-| `compose.ts` | The parameter space: `WIDGETS` (23), `LAYOUTS` (auto/h/v/grid/hero/rail), `MODES`/`SHAPES`/`LENSES`/`LAYERS`; `specToVariant`, `parseSpec`, `specToSearch`, `randomSpec`. |
-| `lab-app.ts` | `<lab-surface>`: renders the menu (`/apps/lab/`), a preset (`?v=<id>`), or the composer (`?compose=1&...`). Applies mode/shape/lens/layer atoms; fills the grid imperatively (`cell.replaceChildren(...)`). |
-| `main.ts` | Boots: `connect()` + `mountWorkspaceProjection()`, imports every surface, seeds example conversation. |
-| `index.html` | Mounts `<lab-surface>`. |
+| File          | Role                                                                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `variants.ts` | `Variant` data (grid areas/columns/rows + region→tags + optional mode/shape). **~47 named presets.**                                                                                                        |
+| `compose.ts`  | The parameter space: `WIDGETS` (23), `LAYOUTS` (auto/h/v/grid/hero/rail), `MODES`/`SHAPES`/`LENSES`/`LAYERS`; `specToVariant`, `parseSpec`, `specToSearch`, `randomSpec`.                                   |
+| `lab-app.ts`  | `<lab-surface>`: renders the menu (`/apps/lab/`), a preset (`?v=<id>`), or the composer (`?compose=1&...`). Applies mode/shape/lens/layer atoms; fills the grid imperatively (`cell.replaceChildren(...)`). |
+| `main.ts`     | Boots: `connect()` + `mountWorkspaceProjection()`, imports every surface, seeds example conversation.                                                                                                       |
+| `index.html`  | Mounts `<lab-surface>`.                                                                                                                                                                                     |
 
 **Routes**
+
 - `/apps/lab/` — the menu (cards, one link per preset) + a **Composer** card.
 - `/apps/lab/?v=<id>` — a preset; **separate page load**, header has prev/next/all.
 - `/apps/lab/?compose=1&layout=h&w=chat,graph&mode=2d&shape=graph&lens=belief&layer=both` —
@@ -49,6 +50,7 @@ read well → **promote a winner** into a real `apps/<name>/` entry (a `defineAp
   **clear**, and a permalink readout. State is URL-encoded; each point is shareable.
 
 **The dimensions (the space)**
+
 - **Widgets** (23): projections `chat · graph · notebook · console · goals · explore · hud`;
   chrome `inspector · metrics · telemetry · history · timeline · toolbar · minimap · legend ·
   lenses · designer · config`; views `toc · events · nodes · related · explain`.
@@ -57,15 +59,16 @@ read well → **promote a winner** into a real `apps/<name>/` entry (a `defineAp
   **layer** `both·conversation·concepts` — applied per page.
 
 **Framework changes made to enable this** (these are real fixes, keep them):
+
 - `kernel/index.ts` exports `mountWorkspaceProjection`; **`s-app-shell` mounts it once** — this
   fixes the earlier bug where every shell-based app (`notebook`, `explore`, …) had a **blank
   workspace** because the projection was never mounted.
 - **`graph-viewport` gained a `ResizeObserver`** that re-fits on host resize — so a graph in a
   grid/split cell re-settles when its box changes.
 - **`goals-app`** now scopes its projection to `kind === 'goal'` blocks (it previously reacted
-  to *any* node, so its "No goals yet" state was unreachable).
+  to _any_ node, so its "No goals yet" state was unreachable).
 - **Default theme = `dark`** (`config-schema.ts` + `config-catalog.ts`). Under the old `auto`,
-  light-scheme captures rendered the graph as blank cyan boxes — this is *why* screenshots
+  light-scheme captures rendered the graph as blank cyan boxes — this is _why_ screenshots
   looked empty.
 - Notebook e2e rewritten to assert real behavior (renders the seeded workspace; a submitted
   belief becomes a `claim:` block; breadcrumb follows focus). Per-app e2e **10/10**.
@@ -80,10 +83,10 @@ read well → **promote a winner** into a real `apps/<name>/` entry (a `defineAp
 ### Next (in order)
 
 1. ✅ **Fix graph legibility in small cells (done this session).** Rather than fork a
-   view, the *policy* became data: `settleZoom(zoom, count, area, fit)` in
+   view, the _policy_ became data: `settleZoom(zoom, count, area, fit)` in
    `graph-scaling.ts` selects between `'legible'` (lift to the node floor — the old
-   behaviour, kept as the *default*) and `'fit'` (cap at the ceiling only, so a graph
-   in a small cell shows *all* of it). The policy is one atom, `$graphFit`
+   behaviour, kept as the _default_) and `'fit'` (cap at the ceiling only, so a graph
+   in a small cell shows _all_ of it). The policy is one atom, `$graphFit`
    (`core/store.ts`, exported via `kernel/index.ts` and `core/index.ts`); `graph-viewport`
    reads it in `settleView` (renamed from `enforceLegibleView`) and re-settles on change.
    **The Lab sets `$graphFit = 'fit'` for every page** (`lab-app.ts#applyGlobals`), so the
@@ -104,7 +107,7 @@ whole graphs), the composer respects the explicit choice. Default remains `'legi
 so promoted apps inherit the legible policy unless they override.
 
 **Density-factor inversion fixed** — `settleZoom` in `'legible'` mode no longer raises
-the fit zoom above what fitting needs. The floor is a *desired* minimum, but if fitting
+the fit zoom above what fitting needs. The floor is a _desired_ minimum, but if fitting
 all content requires lower zoom, we obey fit (show everything, accept smaller nodes)
 instead of cropping. Small cells now compromise rather than crop; the `'fit'` policy
 behaves identically. Default path unchanged for sparse graphs (they still lift to floor).
@@ -117,6 +120,7 @@ own.
 
 **Shared app-shell components** — new `src/client/apps/shared/` module with reusable
 building blocks:
+
 - `BaseAppSurface` — common app layout (header, toolbar, viewport, empty state, stats)
 - `GraphViewportWrapper` — standardized `<graph-viewport>` integration
 - `createGraphProjector` — reactive workspace graph projection with kind filtering
@@ -140,15 +144,15 @@ lab/compose ↔ shared component cycle. `GraphToolbar` now imports from kernel.
    `/apps/lab/?v=chat-graph` and the composer URL and asserts the grid mounts both surfaces.
 
 5. **Only then** revisit `ui.14` Phase D/E (cognitive translation, chat-as-default) — each is
-   now *one composition*, not a phase. Superseded by TODO.ui.16.md.
+   now _one composition_, not a phase. Superseded by TODO.ui.16.md.
 
 ### New opportunities (found this session)
 
 - **The composer does not expose the fit policy.** `$graphFit` is set globally by the Lab; a
   `fit` control in the composer toolbar (or a `?fit=` query dimension) would let a single
   page compare legible vs fit on the same composition. Low cost, one `select`.
-- **`nodeSize`/`zoomFloor` are area-inverted for small cells.** `densityFactor` *shrinks*
-  world node size when the viewport is small (`sqrt(area/refArea)`), which *raises* the legible
+- **`nodeSize`/`zoomFloor` are area-inverted for small cells.** `densityFactor` _shrinks_
+  world node size when the viewport is small (`sqrt(area/refArea)`), which _raises_ the legible
   floor — the opposite of what a small cell needs. `'fit'` sidesteps this, but the legible
   policy would read better if the floor were bounded by the current fit zoom, so a graph that
   genuinely cannot fit legibly settles at the best legible-and-whole compromise instead of a crop.
@@ -156,6 +160,7 @@ lab/compose ↔ shared component cycle. `GraphToolbar` now imports from kernel.
   keepers, so the space explored is the space that might ship.
 
 **Commands** (repo root unless noted)
+
 - serve: `NODE_NO_WARNINGS=1 tsx scripts/agent-server.ts 3456` (cwd `ui/`) — loads the
   bootstrap scenario; the lab is `/apps/lab/`.
 - screenshot a variant: `pnpm exec playwright screenshot -b chromium --wait-for-timeout=5000
@@ -199,6 +204,7 @@ from ui.13, `overlay-settings` dark-by-default, `overlay-telemetry` flaky). Suit
 lab `@app` e2e 2/2 ✓ · visual 62/62 ✓. Ran chromium only, per the process rules below.
 
 **Active plan:** `TODO.ui.16.md` — The Composition Framework (one shell · dumb surfaces · data-driven apps).
+
 - Phase 0: generalize the Lab composer into `framework/{composition,layout}.ts` + shell pieces
 - Phase 1: `apps/studio/` renders `?preset=chat-graph` (usable day 1)
 - Phase 2: strip chrome from surfaces; apps become composition registrations

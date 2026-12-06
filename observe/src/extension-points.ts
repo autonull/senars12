@@ -1,9 +1,16 @@
-import type { CheckContext, CheckResult, CheckKind } from './schema.js';
-import type { RepairTask, RepairContext, PatchProposal } from './schema.js';
-import type { ObserveProgram, ScenarioProfile } from './programs.js';
-import type { Manifest, Artifacts } from './schema.js';
 import type { Page } from 'playwright-core';
-import { ExtensionRegistry } from './extension-registry.js';
+import type { ExtensionRegistry } from './extension-registry.js';
+import type { ObserveProgram, ScenarioProfile } from './programs.js';
+import type {
+  Artifacts,
+  CheckContext,
+  CheckKind,
+  CheckResult,
+  Manifest,
+  PatchProposal,
+  RepairContext,
+  RepairTask,
+} from './schema.js';
 
 /**
  * Extension Points for the Observe System
@@ -25,7 +32,11 @@ export interface CheckExtension {
 
 const checkExtensions = new Map<string, CheckExtension>();
 
-function getCheckRegistry(registry?: ExtensionRegistry): { register: (ext: CheckExtension) => void; get: (kind: string, id: string) => CheckExtension | undefined; all: () => CheckExtension[] } {
+function getCheckRegistry(registry?: ExtensionRegistry): {
+  register: (ext: CheckExtension) => void;
+  get: (kind: string, id: string) => CheckExtension | undefined;
+  all: () => CheckExtension[];
+} {
   if (registry) {
     return {
       register: (ext) => registry.registerCheck(ext),
@@ -34,7 +45,9 @@ function getCheckRegistry(registry?: ExtensionRegistry): { register: (ext: Check
     };
   }
   return {
-    register: (ext) => { checkExtensions.set(`${ext.kind}:${ext.expectationId}`, ext); },
+    register: (ext) => {
+      checkExtensions.set(`${ext.kind}:${ext.expectationId}`, ext);
+    },
     get: (kind, id) => checkExtensions.get(`${kind}:${id}`),
     all: () => Array.from(checkExtensions.values()),
   };
@@ -44,7 +57,11 @@ export function registerCheck(extension: CheckExtension, registry?: ExtensionReg
   getCheckRegistry(registry).register(extension);
 }
 
-export function getCheckExtension(kind: CheckKind, expectationId: string, registry?: ExtensionRegistry): CheckExtension | undefined {
+export function getCheckExtension(
+  kind: CheckKind,
+  expectationId: string,
+  registry?: ExtensionRegistry
+): CheckExtension | undefined {
   return getCheckRegistry(registry).get(kind, expectationId);
 }
 
@@ -56,14 +73,21 @@ export function getAllCheckExtensions(registry?: ExtensionRegistry): CheckExtens
 
 export interface RecorderExtension {
   name: string;
-  start: (bundleDir: string, options: { surfaces: string[]; keyframeMarks: string[]; maxFrames: number; lane: string }) => Promise<void>;
+  start: (
+    bundleDir: string,
+    options: { surfaces: string[]; keyframeMarks: string[]; maxFrames: number; lane: string }
+  ) => Promise<void>;
   stop: () => Promise<Artifacts>;
   frame?: (page: Page) => Promise<Buffer>;
 }
 
 const recorderExtensions = new Map<string, RecorderExtension>();
 
-function getRecorderRegistry(registry?: ExtensionRegistry): { register: (ext: RecorderExtension) => void; get: (name: string) => RecorderExtension | undefined; all: () => RecorderExtension[] } {
+function getRecorderRegistry(registry?: ExtensionRegistry): {
+  register: (ext: RecorderExtension) => void;
+  get: (name: string) => RecorderExtension | undefined;
+  all: () => RecorderExtension[];
+} {
   if (registry) {
     return {
       register: (ext) => registry.registerRecorder(ext),
@@ -72,7 +96,9 @@ function getRecorderRegistry(registry?: ExtensionRegistry): { register: (ext: Re
     };
   }
   return {
-    register: (ext) => { recorderExtensions.set(ext.name, ext); },
+    register: (ext) => {
+      recorderExtensions.set(ext.name, ext);
+    },
     get: (name) => recorderExtensions.get(name),
     all: () => Array.from(recorderExtensions.values()),
   };
@@ -82,7 +108,10 @@ export function registerRecorder(extension: RecorderExtension, registry?: Extens
   getRecorderRegistry(registry).register(extension);
 }
 
-export function getRecorderExtension(name: string, registry?: ExtensionRegistry): RecorderExtension | undefined {
+export function getRecorderExtension(
+  name: string,
+  registry?: ExtensionRegistry
+): RecorderExtension | undefined {
   return getRecorderRegistry(registry).get(name);
 }
 
@@ -93,13 +122,17 @@ export function getAllRecorderExtensions(registry?: ExtensionRegistry): Recorder
 // ============ REPAIR GENERATOR EXTENSIONS ============
 
 export interface RepairGenerator {
-  signature: string;           // Matches finding signature (e.g., "unmet-expectation:validator:my_check")
+  signature: string; // Matches finding signature (e.g., "unmet-expectation:validator:my_check")
   generate: (task: RepairTask, ctx: RepairContext) => Promise<PatchProposal[]> | PatchProposal[];
 }
 
 const repairGenerators = new Map<string, RepairGenerator>();
 
-function getRepairRegistry(registry?: ExtensionRegistry): { register: (ext: RepairGenerator) => void; get: (sig: string) => RepairGenerator | undefined; all: () => RepairGenerator[] } {
+function getRepairRegistry(registry?: ExtensionRegistry): {
+  register: (ext: RepairGenerator) => void;
+  get: (sig: string) => RepairGenerator | undefined;
+  all: () => RepairGenerator[];
+} {
   if (registry) {
     return {
       register: (ext) => registry.registerRepairGenerator(ext),
@@ -108,17 +141,25 @@ function getRepairRegistry(registry?: ExtensionRegistry): { register: (ext: Repa
     };
   }
   return {
-    register: (ext) => { repairGenerators.set(ext.signature, ext); },
+    register: (ext) => {
+      repairGenerators.set(ext.signature, ext);
+    },
     get: (sig) => repairGenerators.get(sig),
     all: () => Array.from(repairGenerators.values()),
   };
 }
 
-export function registerRepairGenerator(generator: RepairGenerator, registry?: ExtensionRegistry): void {
+export function registerRepairGenerator(
+  generator: RepairGenerator,
+  registry?: ExtensionRegistry
+): void {
   getRepairRegistry(registry).register(generator);
 }
 
-export function getRepairGenerator(signature: string, registry?: ExtensionRegistry): RepairGenerator | undefined {
+export function getRepairGenerator(
+  signature: string,
+  registry?: ExtensionRegistry
+): RepairGenerator | undefined {
   return getRepairRegistry(registry).get(signature);
 }
 
@@ -135,7 +176,11 @@ export interface ProgramGenerator {
 
 const programGenerators = new Map<string, ProgramGenerator>();
 
-function getProgramRegistry(registry?: ExtensionRegistry): { register: (ext: ProgramGenerator) => void; get: (profile: string) => ProgramGenerator | undefined; all: () => ProgramGenerator[] } {
+function getProgramRegistry(registry?: ExtensionRegistry): {
+  register: (ext: ProgramGenerator) => void;
+  get: (profile: string) => ProgramGenerator | undefined;
+  all: () => ProgramGenerator[];
+} {
   if (registry) {
     return {
       register: (ext) => registry.registerProgramGenerator(ext),
@@ -144,17 +189,25 @@ function getProgramRegistry(registry?: ExtensionRegistry): { register: (ext: Pro
     };
   }
   return {
-    register: (ext) => { programGenerators.set(ext.profile, ext); },
+    register: (ext) => {
+      programGenerators.set(ext.profile, ext);
+    },
     get: (profile) => programGenerators.get(profile),
     all: () => Array.from(programGenerators.values()),
   };
 }
 
-export function registerProgramGenerator(generator: ProgramGenerator, registry?: ExtensionRegistry): void {
+export function registerProgramGenerator(
+  generator: ProgramGenerator,
+  registry?: ExtensionRegistry
+): void {
   getProgramRegistry(registry).register(generator);
 }
 
-export function getProgramGenerator(profile: string, registry?: ExtensionRegistry): ProgramGenerator | undefined {
+export function getProgramGenerator(
+  profile: string,
+  registry?: ExtensionRegistry
+): ProgramGenerator | undefined {
   return getProgramRegistry(registry).get(profile);
 }
 
@@ -176,7 +229,11 @@ export interface ObserveProgramWithCapabilities extends ObserveProgram {
 
 const capabilityRegistry = new Map<string, { version: string; provider: () => any }>();
 
-function getCapabilityRegistry(registry?: ExtensionRegistry): { register: (name: string, provider: () => any, version: string) => void; get: (name: string) => { version: string; provider: () => any } | undefined; validate: (program: ObserveProgramWithCapabilities) => { valid: boolean; missing: string[] } } {
+function getCapabilityRegistry(registry?: ExtensionRegistry): {
+  register: (name: string, provider: () => any, version: string) => void;
+  get: (name: string) => { version: string; provider: () => any } | undefined;
+  validate: (program: ObserveProgramWithCapabilities) => { valid: boolean; missing: string[] };
+} {
   if (registry) {
     return {
       register: (name, provider, version) => registry.registerCapability(name, provider, version),
@@ -185,7 +242,9 @@ function getCapabilityRegistry(registry?: ExtensionRegistry): { register: (name:
     };
   }
   return {
-    register: (name, provider, version) => { capabilityRegistry.set(name, { version, provider }); },
+    register: (name, provider, version) => {
+      capabilityRegistry.set(name, { version, provider });
+    },
     get: (name) => capabilityRegistry.get(name),
     validate: (program) => {
       const missing: string[] = [];
@@ -197,15 +256,26 @@ function getCapabilityRegistry(registry?: ExtensionRegistry): { register: (name:
   };
 }
 
-export function registerCapability(name: string, provider: () => any, version: string = '1.0.0', registry?: ExtensionRegistry): void {
+export function registerCapability(
+  name: string,
+  provider: () => any,
+  version: string = '1.0.0',
+  registry?: ExtensionRegistry
+): void {
   getCapabilityRegistry(registry).register(name, provider, version);
 }
 
-export function getCapability(name: string, registry?: ExtensionRegistry): { version: string; provider: () => any } | undefined {
+export function getCapability(
+  name: string,
+  registry?: ExtensionRegistry
+): { version: string; provider: () => any } | undefined {
   return getCapabilityRegistry(registry).get(name);
 }
 
-export function validateCapabilities(program: ObserveProgramWithCapabilities, registry?: ExtensionRegistry): { valid: boolean; missing: string[] } {
+export function validateCapabilities(
+  program: ObserveProgramWithCapabilities,
+  registry?: ExtensionRegistry
+): { valid: boolean; missing: string[] } {
   return getCapabilityRegistry(registry).validate(program);
 }
 
@@ -219,7 +289,10 @@ export interface Migration {
 
 const migrations = new Map<string, Migration[]>();
 
-function getMigrationRegistry(registry?: ExtensionRegistry): { register: (name: string, migs: Migration[]) => void; migrate: (name: string, data: any, target?: number) => any } {
+function getMigrationRegistry(registry?: ExtensionRegistry): {
+  register: (name: string, migs: Migration[]) => void;
+  migrate: (name: string, data: any, target?: number) => any;
+} {
   if (registry) {
     return {
       register: (name, migs) => registry.registerMigrations(name, migs),
@@ -236,7 +309,7 @@ function getMigrationRegistry(registry?: ExtensionRegistry): { register: (name: 
       const schemaMigrations = migrations.get(name) || [];
       let result = data;
       const currentVersion = data._version || 0;
-      const t = target ?? Math.max(...schemaMigrations.map(m => m.version), currentVersion);
+      const t = target ?? Math.max(...schemaMigrations.map((m) => m.version), currentVersion);
       for (const m of schemaMigrations) {
         if (m.version > currentVersion && m.version <= t) result = m.up(result);
       }
@@ -246,10 +319,19 @@ function getMigrationRegistry(registry?: ExtensionRegistry): { register: (name: 
   };
 }
 
-export function registerMigrations(schemaName: string, schemaMigrations: Migration[], registry?: ExtensionRegistry): void {
+export function registerMigrations(
+  schemaName: string,
+  schemaMigrations: Migration[],
+  registry?: ExtensionRegistry
+): void {
   getMigrationRegistry(registry).register(schemaName, schemaMigrations);
 }
 
-export function migrate(schemaName: string, data: any, targetVersion?: number, registry?: ExtensionRegistry): any {
+export function migrate(
+  schemaName: string,
+  data: any,
+  targetVersion?: number,
+  registry?: ExtensionRegistry
+): any {
   return getMigrationRegistry(registry).migrate(schemaName, data, targetVersion);
 }

@@ -1,12 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { GateRegistry } from '@senars/kernel';
 import { replayTaskAdmissions } from '@senars/log';
-import { createLogStore } from '../../src/log/store';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
 import type { LogStore } from '../../src/log/store';
+import { createLogStore } from '../../src/log/store';
 
 describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
   let logStore: LogStore;

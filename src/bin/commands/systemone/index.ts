@@ -3,11 +3,13 @@
  */
 
 import type { CommandModule } from '../../lib/cli';
-import { registerCommand } from '../../lib/cli';
-import { createStubCommand } from '../../lib/cli';
+import { createStubCommand, registerCommand } from '../../lib/cli';
 
 // Register systemone subcommands as stubs for now
-registerCommand('systemone', createStubCommand('systemone', 'https://github.com/senars/senars/issues/XXX'));
+registerCommand(
+  'systemone',
+  createStubCommand('systemone', 'https://github.com/senars/senars/issues/XXX')
+);
 
 export const systemOneModule: CommandModule = {
   main: async () => {
@@ -21,9 +23,7 @@ export const systemOneModule: CommandModule = {
     },
     {
       title: 'Options',
-      lines: [
-        '--help    Show help',
-      ],
+      lines: ['--help    Show help'],
     },
   ],
 };

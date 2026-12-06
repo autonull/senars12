@@ -24,13 +24,13 @@
  * but a package naming a package above it is the layering claim being made,
  * and the tree needs no exemption from one.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { importEdges } from './lib/codegen/imports.ts';
 import { coreLayerRemedy, scanCoreLayer } from './lib/codegen/layer-boundary.ts';
 import { readPackageJson } from './lib/codegen/pkg.ts';
-import { ROOT } from './lib/core/root.ts';
 import { lineAt, sourceFiles } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';
 
 /** Bottom of the stack first. A package may import anything at or below itself. */
@@ -96,16 +96,12 @@ for (const pkg of LAYERS) {
 // runs on its own, reported here so one gate owns the whole layering.
 const coreLayer = scanCoreLayer();
 
-report(
-  'deps:direction',
-  [...violations, ...coreLayer.map((v) => `${v.at} — ${v.specifier}`)],
-  {
-    remedy:
-      `${LAYERS.join(' < ')}. Fix the import, or — if the seam is genuinely not ready — record\n` +
-      'the edge in ALLOWED_UPWARD with the reason it cannot be broken yet.' +
-      (coreLayer.length > 0 ? `\n\n${coreLayerRemedy(coreLayer)}` : ''),
-  }
-);
+report('deps:direction', [...violations, ...coreLayer.map((v) => `${v.at} — ${v.specifier}`)], {
+  remedy:
+    `${LAYERS.join(' < ')}. Fix the import, or — if the seam is genuinely not ready — record\n` +
+    'the edge in ALLOWED_UPWARD with the reason it cannot be broken yet.' +
+    (coreLayer.length > 0 ? `\n\n${coreLayerRemedy(coreLayer)}` : ''),
+});
 
 const ledger = Object.entries(ALLOWED_UPWARD);
 console.log(

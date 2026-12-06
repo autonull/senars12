@@ -1,6 +1,5 @@
-import { createTestNAR } from '@senars/agent';
-import { createAgent } from '@senars/agent';
 import type { CognitiveEvent } from '@senars/agent';
+import { createAgent, createTestNAR } from '@senars/agent';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 describe('Core Agent with MettaEngine - Conversational Scenarios', () => {

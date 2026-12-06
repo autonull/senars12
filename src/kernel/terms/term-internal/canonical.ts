@@ -2,9 +2,9 @@
  * Canonical Term Operations — Narsese parsing and formatting.
  */
 
-import type { Term, ConstantTerm, CompoundTerm } from './types';
 import { TermOp } from '../term-ops';
 import { termFactory } from './factory';
+import type { CompoundTerm, ConstantTerm, Term } from './types';
 
 /** Escape a constant value for Narsese. */
 export function escapeConstant(value: string): string {
@@ -15,36 +15,58 @@ export function escapeConstant(value: string): string {
 /** Get operator symbol for Narsese. */
 export function getOperatorSymbol(op: TermOp): string {
   switch (op) {
-    case TermOp.INHERITANCE: return '-->';
-    case TermOp.SIMILARITY: return '<->';
-    case TermOp.IMPLICATION: return '==>';
-    case TermOp.PREDICTIVE_IMPLICATION: return '=/>'; // or '/=>'
-    case TermOp.PREDICTION: return '|>';
-    case TermOp.CONJUNCTION: return '&';
-    case TermOp.DISJUNCTION: return '|';
-    case TermOp.NEGATION: return '-';
-    case TermOp.EQUIVALENCE: return '=<=>';
-    case TermOp.SEQUENTIAL: return ';';
-    case TermOp.PARALLEL: return '||';
-    case TermOp.PRODUCT: return '#';
-    case TermOp.EXTENSIONAL_IMAGE: return '^';
-    case TermOp.INTENSIONAL_IMAGE: return '_';
-    default: return op;
+    case TermOp.INHERITANCE:
+      return '-->';
+    case TermOp.SIMILARITY:
+      return '<->';
+    case TermOp.IMPLICATION:
+      return '==>';
+    case TermOp.PREDICTIVE_IMPLICATION:
+      return '=/>'; // or '/=>'
+    case TermOp.PREDICTION:
+      return '|>';
+    case TermOp.CONJUNCTION:
+      return '&';
+    case TermOp.DISJUNCTION:
+      return '|';
+    case TermOp.NEGATION:
+      return '-';
+    case TermOp.EQUIVALENCE:
+      return '=<=>';
+    case TermOp.SEQUENTIAL:
+      return ';';
+    case TermOp.PARALLEL:
+      return '||';
+    case TermOp.PRODUCT:
+      return '#';
+    case TermOp.EXTENSIONAL_IMAGE:
+      return '^';
+    case TermOp.INTENSIONAL_IMAGE:
+      return '_';
+    default:
+      return op;
   }
 }
 
 /** Get operator precedence for formatting. */
 export function getPrecedence(op: TermOp): number {
   switch (op) {
-    case TermOp.CONJUNCTION: return 1;
-    case TermOp.DISJUNCTION: return 2;
+    case TermOp.CONJUNCTION:
+      return 1;
+    case TermOp.DISJUNCTION:
+      return 2;
     case TermOp.IMPLICATION:
-    case TermOp.PREDICTIVE_IMPLICATION: return 3;
-    case TermOp.EQUIVALENCE: return 4;
+    case TermOp.PREDICTIVE_IMPLICATION:
+      return 3;
+    case TermOp.EQUIVALENCE:
+      return 4;
     case TermOp.INHERITANCE:
-    case TermOp.SIMILARITY: return 5;
-    case TermOp.NEGATION: return 6;
-    default: return 10;
+    case TermOp.SIMILARITY:
+      return 5;
+    case TermOp.NEGATION:
+      return 6;
+    default:
+      return 10;
   }
 }
 
@@ -77,8 +99,14 @@ export function formatTerm(term: Term, options: FormatOptions = {}): string {
 
   // Binary operators
   if (args.length === 2) {
-    const left = formatTerm(args[0]!, { ...options, fullParens: fullParens || getPrecedence(args[0]!.op) < getPrecedence(term.op) });
-    const right = formatTerm(args[1]!, { ...options, fullParens: fullParens || getPrecedence(args[1]!.op) <= getPrecedence(term.op) });
+    const left = formatTerm(args[0]!, {
+      ...options,
+      fullParens: fullParens || getPrecedence(args[0]!.op) < getPrecedence(term.op),
+    });
+    const right = formatTerm(args[1]!, {
+      ...options,
+      fullParens: fullParens || getPrecedence(args[1]!.op) <= getPrecedence(term.op),
+    });
     return `(${left} ${opSymbol} ${right})`;
   }
 
@@ -173,12 +201,12 @@ class NarseseParser {
     }
 
     // Parse the operator or constant
-    if (this.peek() === '\'') {
+    if (this.peek() === "'") {
       return this.parseQuotedConstant();
     }
 
     let value = '';
-    while (this.pos < this.input.length && !/\s|[()&|;<>=\-]/.test(this.peek())) {
+    while (this.pos < this.input.length && !/\s|[()&|;<>=-]/.test(this.peek())) {
       value += this.consume();
     }
 
@@ -209,8 +237,8 @@ class NarseseParser {
     let value = '';
     while (this.pos < this.input.length) {
       const ch = this.consume();
-      if (ch === '\'') {
-        if (this.peek() === '\'') {
+      if (ch === "'") {
+        if (this.peek() === "'") {
           value += this.consume(); // escaped quote
         } else {
           break; // closing quote
@@ -235,7 +263,7 @@ class NarseseParser {
     // Check if next token is an operator (infix notation: (left op right))
     const opStart = this.pos;
     let opStr = '';
-    while (this.pos < this.input.length && !/\s|[()]/ .test(this.peek())) {
+    while (this.pos < this.input.length && !/\s|[()]/.test(this.peek())) {
       opStr += this.consume();
     }
 
@@ -260,7 +288,7 @@ class NarseseParser {
 
     // Parse operator (prefix notation: (op arg1 arg2 ...))
     let prefixOpStr = '';
-    while (this.pos < this.input.length && !/\s|[()]/ .test(this.peek())) {
+    while (this.pos < this.input.length && !/\s|[()]/.test(this.peek())) {
       prefixOpStr += this.consume();
     }
 
@@ -313,7 +341,7 @@ class NarseseParser {
       '*': TermOp.PRODUCT,
       '#': TermOp.PRODUCT,
       '^': TermOp.EXTENSIONAL_IMAGE,
-      '_': TermOp.INTENSIONAL_IMAGE,
+      _: TermOp.INTENSIONAL_IMAGE,
     };
     return map[str] ?? null;
   }

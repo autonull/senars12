@@ -1,7 +1,6 @@
 import { type BoundSpec, cognitiveBounds } from '@senars/config';
-import { describe, expect, it } from 'vitest';
-
 import { KNOB_SPECS } from '@senars/rlfp/knobs';
+import { describe, expect, it } from 'vitest';
 
 /**
  * The RLFP tuner and `SelfMetaGame` both hand-tune cognitive parameters, and both used to

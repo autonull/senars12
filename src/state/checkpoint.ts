@@ -16,7 +16,7 @@
 import { BoundedRing } from '@senars/util/collections';
 import { currentIdCount, primeIdCount } from '@senars/util/id';
 import type { ConceptWriter } from '../memory/ports/index';
-import { deserialize, serialize, type SerializedMemory } from '../memory/state/serialization';
+import { deserialize, type SerializedMemory, serialize } from '../memory/state/serialization';
 import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '../task/record';
 import type { Task } from '../types/index';
 import type { ConsistencyBoundary } from './boundary';
@@ -100,7 +100,11 @@ export class KernelCheckpointRing {
   readonly #ring = new BoundedRing<KernelCheckpoint>(CHECKPOINT_RING_CAP);
 
   /** Snapshot the graph and boundary at `cycle`; returns the checkpoint kept. */
-  capture(cycle: number, snapshot: SerializedMemory, boundary: ConsistencyBoundary): KernelCheckpoint {
+  capture(
+    cycle: number,
+    snapshot: SerializedMemory,
+    boundary: ConsistencyBoundary
+  ): KernelCheckpoint {
     const checkpoint: KernelCheckpoint = { cycle, memory: snapshot, boundary };
     this.#ring.push(checkpoint);
     return checkpoint;

@@ -1,6 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import { clamp } from '@senars/util/numeric';
+import type { AgentTrace } from '@senars/types/cognitive';
 import { sha256HexParts } from '@senars/util/hash';
+import { clamp } from '@senars/util/numeric';
 import type { ContrastiveMemory } from './contrastive';
 import type { DistillationLabel, JudgmentDataset } from './distill';
 import { HEAD_SPECS, specToQuery } from './head-ontology';
@@ -13,7 +14,6 @@ import type {
   JudgmentQuery,
 } from './types';
 import { createSystemOneBudget } from './types';
-import type { AgentTrace } from '@senars/types/cognitive';
 
 /** The graded cycle. `AgentTrace` is `util`'s record; the grader adds no fields. */
 export type TraceGradeInput = AgentTrace;

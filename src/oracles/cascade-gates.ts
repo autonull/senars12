@@ -3,21 +3,30 @@
  * resource gate through the oracle seam.
  */
 
+import type { AgentTrace, EgressVerdict } from '@senars/types/cognitive';
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import { createGroundednessGate, type GroundednessGateOptions } from '../lm/system-one/groundedness-gate';
-import { createTraceGrader, type TraceGraderOptions, type TraceGradeResult } from '../lm/system-one/trace-grader';
-import { createWakeGate, type WakeGateOptions, type WakeVerdict } from '../lm/system-one/wake-gate';
-import { chargeJudgment, type ResourceCost, type JudgmentBudgetVerdict } from '../lm/system-one/resource-gate';
-import type { KernelBudgetGate } from '../kernel/KernelBudgetGate';
-import type { EmbeddingCache, JudgmentManifold, ReasoningBudget } from '../lm/system-one/types';
-import type { ContrastiveMemory } from '../lm/system-one/contrastive';
-import type { AgentTrace } from '@senars/types/cognitive';
-import type { EgressVerdict } from '@senars/types/cognitive';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-
+import type { KernelBudgetGate } from '../kernel/KernelBudgetGate';
+import type { ContrastiveMemory } from '../lm/system-one/contrastive';
+import {
+  createGroundednessGate,
+  type GroundednessGateOptions,
+} from '../lm/system-one/groundedness-gate';
+import {
+  chargeJudgment,
+  type JudgmentBudgetVerdict,
+  type ResourceCost,
+} from '../lm/system-one/resource-gate';
+import {
+  createTraceGrader,
+  type TraceGradeResult,
+  type TraceGraderOptions,
+} from '../lm/system-one/trace-grader';
+import type { EmbeddingCache, JudgmentManifold, ReasoningBudget } from '../lm/system-one/types';
+import { createWakeGate, type WakeGateOptions, type WakeVerdict } from '../lm/system-one/wake-gate';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for groundedness check. */
 export interface GroundednessCheckInput extends OracleInput {
@@ -45,7 +54,11 @@ export interface ResourceChargeInput extends OracleInput {
 
 /** Cascade Gates Oracle configuration. */
 export interface CascadeGatesOracleConfig extends OracleConfig {
-  operation: 'cascade.groundedness' | 'cascade.traceGrade' | 'cascade.wakeGate' | 'cascade.resourceCharge';
+  operation:
+    | 'cascade.groundedness'
+    | 'cascade.traceGrade'
+    | 'cascade.wakeGate'
+    | 'cascade.resourceCharge';
   manifold: JudgmentManifold;
   embeddingCache: EmbeddingCache;
   budgetGate?: KernelBudgetGate;
@@ -57,13 +70,20 @@ export interface CascadeGatesOracleConfig extends OracleConfig {
 }
 
 /** Union of all possible return types for cascade gates. */
-export type CascadeGatesResult = EgressVerdict | TraceGradeResult | WakeVerdict | JudgmentBudgetVerdict;
+export type CascadeGatesResult =
+  | EgressVerdict
+  | TraceGradeResult
+  | WakeVerdict
+  | JudgmentBudgetVerdict;
 
 /** Cascade Gates Oracle implementation. */
-export class CascadeGatesOracle implements Oracle<
-  GroundednessCheckInput | TraceGradeInput | WakeGateInput | ResourceChargeInput,
-  CascadeGatesResult
-> {
+export class CascadeGatesOracle
+  implements
+    Oracle<
+      GroundednessCheckInput | TraceGradeInput | WakeGateInput | ResourceChargeInput,
+      CascadeGatesResult
+    >
+{
   public readonly operation: CascadeGatesOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -160,14 +180,22 @@ export class CascadeGatesOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: CascadeGatesResult;
 
@@ -175,13 +203,26 @@ export class CascadeGatesOracle implements Oracle<
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -190,7 +231,14 @@ export class CascadeGatesOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -203,7 +251,15 @@ export class CascadeGatesOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
@@ -214,38 +270,57 @@ export class CascadeGatesOracle implements Oracle<
       case 'cascade.groundedness': {
         const args = input.args as [string, string];
         const [narration, correlationId] = args;
-        if (!this.groundednessGate) throw new SenarsError('Groundedness gate not initialized', 'OPERATION_ERROR', { operation: 'cascade.groundedness', correlationId });
+        if (!this.groundednessGate)
+          throw new SenarsError('Groundedness gate not initialized', 'OPERATION_ERROR', {
+            operation: 'cascade.groundedness',
+            correlationId,
+          });
         return this.groundednessGate(narration, correlationId);
       }
 
       case 'cascade.traceGrade': {
         const args = input.args as [import('@senars/types/cognitive').AgentTrace];
         const [trace] = args;
-        if (!this.traceGrader) throw new SenarsError('Trace grader not initialized', 'OPERATION_ERROR', { operation: 'cascade.traceGrade', traceCorrelationId: trace?.correlationId });
+        if (!this.traceGrader)
+          throw new SenarsError('Trace grader not initialized', 'OPERATION_ERROR', {
+            operation: 'cascade.traceGrade',
+            traceCorrelationId: trace?.correlationId,
+          });
         return this.traceGrader(trace);
       }
 
       case 'cascade.wakeGate': {
         const args = input.args as [string, { userInput?: boolean }?];
         const [sleepNote, hint] = args;
-        if (!this.wakeGate) throw new SenarsError('Wake gate not initialized', 'OPERATION_ERROR', { operation: 'cascade.wakeGate', sleepNoteLength: sleepNote.length });
+        if (!this.wakeGate)
+          throw new SenarsError('Wake gate not initialized', 'OPERATION_ERROR', {
+            operation: 'cascade.wakeGate',
+            sleepNoteLength: sleepNote.length,
+          });
         return this.wakeGate(sleepNote, hint);
       }
 
       case 'cascade.resourceCharge': {
         const args = input.args as [string, import('../lm/system-one/types').ResourceCost];
         const [scopeId, cost] = args;
-        if (!this.budgetGate) throw new SenarsError('Budget gate not configured', 'CONFIGURATION_ERROR', { operation: 'cascade.resourceCharge', scopeId });
+        if (!this.budgetGate)
+          throw new SenarsError('Budget gate not configured', 'CONFIGURATION_ERROR', {
+            operation: 'cascade.resourceCharge',
+            scopeId,
+          });
         return chargeJudgment(this.budgetGate, scopeId, cost);
       }
 
       default:
-        throw new SenarsError(`Unknown cascade gates operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown cascade gates operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -308,7 +383,9 @@ export function createResourceChargeOracle(
   manifold: JudgmentManifold,
   embeddingCache: EmbeddingCache,
   budgetGate: KernelBudgetGate,
-  config: Partial<Omit<CascadeGatesOracleConfig, 'operation' | 'manifold' | 'embeddingCache' | 'budgetGate'>> = {}
+  config: Partial<
+    Omit<CascadeGatesOracleConfig, 'operation' | 'manifold' | 'embeddingCache' | 'budgetGate'>
+  > = {}
 ): CascadeGatesOracle {
   return new CascadeGatesOracle({
     operation: 'cascade.resourceCharge',

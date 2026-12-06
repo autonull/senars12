@@ -8,8 +8,7 @@
  * whose logic is inline in the script that runs it is a gate nobody can check.
  */
 
-import { serializeTerm } from '@senars/terms';
-import { PUNCTUATION_BY_TASK_TYPE, termParser } from '@senars/terms';
+import { PUNCTUATION_BY_TASK_TYPE, serializeTerm, termParser } from '@senars/terms';
 import { escapeRegExp } from '@senars/util/text';
 
 /** One literal's verdict, and why it went the way it did. */

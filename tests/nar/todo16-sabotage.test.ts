@@ -1,11 +1,11 @@
 import type { AutonomyMode } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
 import { ProposalRouter } from '@senars/governance/pipeline';
 import {
   buildSabotageFlag,
   type HeadCandidateSpec,
   validateHeadCandidate,
 } from '@senars/lm/system-one/distill';
+import { describe, expect, it } from 'vitest';
 
 const pinnedIncumbent: HeadCandidateSpec = {
   headId: 'injection',

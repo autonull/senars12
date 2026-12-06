@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { Memory } from '@senars/memory';
-import { PRESSURE } from '@senars/util/config';
+import { evictUnderPressure, Memory } from '@senars/memory';
 import { atom, TermBuilder } from '@senars/terms';
-import { evictUnderPressure } from '@senars/memory';
+import { PRESSURE } from '@senars/util/config';
+import { describe, expect, it } from 'vitest';
 
 /**
  * A concept carrying no tasks — the only kind **archiving** may shed. Forgetting

@@ -2,68 +2,68 @@
  * Tests for iteration artifact schemas.
  */
 
-import { describe, it, expect } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 import {
-  // Selection
-  SelectionResultSchema,
-  SelectionCandidateSchema,
-  SelectionContextSchema,
-  SelectionEvidenceSchema,
-  ScoredCandidateSchema,
-  SelectionMetadataSchema,
-  SelectionStrategySchema,
-  SelectionRecordSchema,
+  type ActionResult,
   // Action
   ActionResultSchema,
-  EffectResultSchema,
-  // Judgment
-  JudgmentResultSchema,
+  type Anomaly,
+  AnomalySchema,
+  AnomalySeveritySchema,
+  AnomalyTypeSchema,
+  AnyIterationArtifactSchema,
+  AppraisalConfigSchema,
+  AppraisalDimensionSchema,
+  AppraisalEvidenceSchema,
+  AppraisalMetricsSchema,
+  type ContractCheckResult,
   // Contract
   ContractCheckResultSchema,
+  type ContractContext,
   ContractContextSchema,
-  LoopContractSchema,
-  IterContractTypeSchema,
-  IterContractSeveritySchema,
-  // Repair
-  RepairResultSchema,
-  AnomalySchema,
-  RepairContextSchema,
-  RepairActionSchema,
-  RepairPolicySchema,
-  AnomalyTypeSchema,
-  AnomalySeveritySchema,
-  RepairActionTypeSchema,
-  ResourceUsageSchema,
-  OracleHealthSchema,
-  GateStateSchema,
-  // Appraisal
-  LoopAppraisalSchema,
   DimensionAppraisalSchema,
-  AppraisalEvidenceSchema,
-  AppraisalConfigSchema,
-  AppraisalMetricsSchema,
-  AppraisalDimensionSchema,
+  EffectResultSchema,
   EvidenceSourceSchema,
-  TrendSchema,
+  GateStateSchema,
+  getIterationArtifactSchema,
   // Registry
   ITERATION_ARTIFACT_SCHEMAS,
-  AnyIterationArtifactSchema,
-  getIterationArtifactSchema,
-  validateIterationArtifact,
-  safeValidateIterationArtifact,
-  validateIterationResult,
-  type SelectionResult,
-  type SelectionCandidate,
-  type SelectionContext,
-  type ActionResult,
+  IterContractSeveritySchema,
+  IterContractTypeSchema,
   type JudgmentResult,
-  type ContractCheckResult,
-  type ContractContext,
-  type RepairResult,
-  type Anomaly,
-  type RepairContext,
+  // Judgment
+  JudgmentResultSchema,
   type LoopAppraisal,
+  // Appraisal
+  LoopAppraisalSchema,
+  LoopContractSchema,
+  OracleHealthSchema,
+  RepairActionSchema,
+  RepairActionTypeSchema,
+  type RepairContext,
+  RepairContextSchema,
+  RepairPolicySchema,
+  type RepairResult,
+  // Repair
+  RepairResultSchema,
+  ResourceUsageSchema,
+  ScoredCandidateSchema,
+  type SelectionCandidate,
+  SelectionCandidateSchema,
+  type SelectionContext,
+  SelectionContextSchema,
+  SelectionEvidenceSchema,
+  SelectionMetadataSchema,
+  SelectionRecordSchema,
+  type SelectionResult,
+  // Selection
+  SelectionResultSchema,
+  SelectionStrategySchema,
+  safeValidateIterationArtifact,
+  TrendSchema,
+  validateIterationArtifact,
+  validateIterationResult,
 } from '../../../src/loop/contracts/iteration-schemas';
 
 // ============================================================================
@@ -80,7 +80,9 @@ const mockTaskRef = {
 const mockTermRef = { term: '<test --> belief>', hash: 'abc123' };
 const mockTruthRef = { frequency: 0.9, confidence: 0.8 };
 
-function createMockSelectionCandidate(overrides: Partial<SelectionCandidate> = {}): SelectionCandidate {
+function createMockSelectionCandidate(
+  overrides: Partial<SelectionCandidate> = {}
+): SelectionCandidate {
   return {
     id: uuidv4(),
     action: mockTaskRef,
@@ -135,7 +137,9 @@ function createMockJudgmentResult(overrides: Partial<JudgmentResult> = {}): Judg
   };
 }
 
-function createMockContractCheckResult(overrides: Partial<ContractCheckResult> = {}): ContractCheckResult {
+function createMockContractCheckResult(
+  overrides: Partial<ContractCheckResult> = {}
+): ContractCheckResult {
   return {
     contractId: 'safety.budget_positive',
     type: 'safety',
@@ -151,7 +155,14 @@ function createMockRepairResult(overrides: Partial<RepairResult> = {}): RepairRe
   return {
     anomalyId: uuidv4(),
     actions: [
-      { type: 'clear_cache', target: 'faculty', params: {}, priority: 10, estimatedRecoveryMs: 100, safe: true },
+      {
+        type: 'clear_cache',
+        target: 'faculty',
+        params: {},
+        priority: 10,
+        estimatedRecoveryMs: 100,
+        safe: true,
+      },
     ],
     success: true,
     durationMs: 150,
@@ -408,7 +419,13 @@ describe('Repair Schemas', () => {
         recentTasks: [],
         beliefs: [],
         goals: [],
-        resources: { cpu: 0.1, memory: 1e6, tokensUsed: 100, tokensRemaining: 900, wallTimeMs: 5000 },
+        resources: {
+          cpu: 0.1,
+          memory: 1e6,
+          tokensUsed: 100,
+          tokensRemaining: 900,
+          wallTimeMs: 5000,
+        },
         oracleHealth: [],
         gateStates: [],
       },
@@ -445,7 +462,14 @@ describe('Repair Schemas', () => {
       anomalyType: 'stall',
       minSeverity: 'medium',
       actions: [
-        { type: 'clear_cache', target: 'faculty', params: {}, priority: 10, estimatedRecoveryMs: 100, safe: true },
+        {
+          type: 'clear_cache',
+          target: 'faculty',
+          params: {},
+          priority: 10,
+          estimatedRecoveryMs: 100,
+          safe: true,
+        },
       ],
       maxRetries: 3,
       cooldownMs: 30000,

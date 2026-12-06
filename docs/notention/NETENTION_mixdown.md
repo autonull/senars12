@@ -17,9 +17,9 @@ guidance, and occasional oversight, allowing Netention to largely build and refi
 3. **Automation First**: Automate testing, code evaluation, deployment, and documentation to eliminate repetitive human
    tasks.
 4. **Minimal Human Touchpoints**: Limit human involvement to:
-    - Defining the initial seed (Primordial Note).
-    - Writing a small, hardcoded Ur-Agent.
-    - Providing occasional feedback or corrections when the system requests clarification or encounters critical issues.
+   - Defining the initial seed (Primordial Note).
+   - Writing a small, hardcoded Ur-Agent.
+   - Providing occasional feedback or corrections when the system requests clarification or encounters critical issues.
 5. **Iterative Growth**: Start with core functionality and let the system incrementally expand its capabilities.
 6. **Self-Reflection**: Embed self-assessment and improvement mechanisms from the outset, enabling the system to learn
    and adapt autonomously.
@@ -36,30 +36,30 @@ guidance, and occasional oversight, allowing Netention to largely build and refi
 - **Objective**: Create the Primordial Note and Ur-Agent with just enough functionality to start self-evolution.
 - **Duration**: 1-2 days (human effort: \~8-12 hours total).
 - **Tasks**:
-    1. **Define Primordial Note Content (Human, \~4 hours)**
-        - Craft a concise JSON-based `seedDescription` including:
-            - **Purpose**: "A self-evolving personal knowledge and task management system based on active notes."
-            - **Core Concepts**: Simplified schemas for `Note`, `Plan`, `Agent`, `Tool`, `Memory` (e.g., `id`, `type`,
-              `content`, `status`, `priority`).
-            - **Initial Tools**: Descriptions for `code_generation`, `file_write`, `self_reflection`,
-              `user_interaction`.
-            - **Initial Plan**: "Evolve Netention" with basic steps: "Define schemas," "Implement core classes," "Set up
-              storage."
-            - **Constraints**: "Minimize dependencies," "Run on Node.js," "Optimize LLM token use."
-        - Output: A single JSON file (`primordial.json`).
-    2. **Hardcode Ur-Agent (Human, \~6 hours)**
-        - Write a minimal JavaScript script (`ur-agent.js`) with:
-            - Parsing of `primordial.json`.
-            - Basic LLM interaction (e.g., via OpenAI API with a hardcoded key).
-            - Execution of initial tools (mock implementations: `code_generation` calls LLM, `file_write` uses `fs`,
-              `self_reflection` logs analysis, `user_interaction` logs prompts).
-            - Simple loop: Read plan, execute next step, update memory.
-        - Dependencies: Node.js, `axios` (for LLM calls), minimal error logging.
-    3. **Setup Environment (Human, \~2 hours)**
-        - Initialize a Node.js project (`npm init`).
-        - Install minimal dependencies (`axios`, `uuid`).
-        - Create a basic directory structure (`core/`, `tools/`).
-        - Output: A runnable script that logs "Netention initialized" and executes one plan step.
+  1. **Define Primordial Note Content (Human, \~4 hours)**
+     - Craft a concise JSON-based `seedDescription` including:
+       - **Purpose**: "A self-evolving personal knowledge and task management system based on active notes."
+       - **Core Concepts**: Simplified schemas for `Note`, `Plan`, `Agent`, `Tool`, `Memory` (e.g., `id`, `type`,
+         `content`, `status`, `priority`).
+       - **Initial Tools**: Descriptions for `code_generation`, `file_write`, `self_reflection`,
+         `user_interaction`.
+       - **Initial Plan**: "Evolve Netention" with basic steps: "Define schemas," "Implement core classes," "Set up
+         storage."
+       - **Constraints**: "Minimize dependencies," "Run on Node.js," "Optimize LLM token use."
+     - Output: A single JSON file (`primordial.json`).
+  2. **Hardcode Ur-Agent (Human, \~6 hours)**
+     - Write a minimal JavaScript script (`ur-agent.js`) with:
+       - Parsing of `primordial.json`.
+       - Basic LLM interaction (e.g., via OpenAI API with a hardcoded key).
+       - Execution of initial tools (mock implementations: `code_generation` calls LLM, `file_write` uses `fs`,
+         `self_reflection` logs analysis, `user_interaction` logs prompts).
+       - Simple loop: Read plan, execute next step, update memory.
+     - Dependencies: Node.js, `axios` (for LLM calls), minimal error logging.
+  3. **Setup Environment (Human, \~2 hours)**
+     - Initialize a Node.js project (`npm init`).
+     - Install minimal dependencies (`axios`, `uuid`).
+     - Create a basic directory structure (`core/`, `tools/`).
+     - Output: A runnable script that logs "Netention initialized" and executes one plan step.
 - **Human Effort**: Writing concise code and JSON; no complex logic or extensive testing required.
 - **System Effort**: None yet; this stage sets the stage for automation.
 
@@ -68,22 +68,22 @@ guidance, and occasional oversight, allowing Netention to largely build and refi
 - **Objective**: Enable the system to generate its core components autonomously.
 - **Duration**: 1-2 weeks (human effort: \~4-6 hours total, spread as oversight).
 - **Tasks**:
-    1. **Run Ur-Agent (Human, \~1 hour)**
-        - Execute `node ur-agent.js`, monitor initial output, and provide an API key if needed.
-    2. **Generate Core Schemas (System)**
-        - Ur-Agent prompts LLM: "Generate Zod schemas for Note, Plan, Agent, Tool, Memory based on \[seedDescription\].
-          Save to core/schemas.js."
-        - Ur-Agent evaluates syntax and writes file.
-    3. **Implement Core Classes (System)**
-        - Sequential prompts: "Generate a minimal Note class with methods for create/update," "Generate Plan class with
-          step management," etc.
-        - Files saved to `core/note.js`, `core/plan.js`, etc.
-    4. **Enhance Tools (System)**
-        - Refine `code_generation` to handle multi-file outputs, `self_reflection` to use LLM for code critique, etc.
-    5. **Basic Storage (System)**
-        - Prompt: "Generate LevelGraph integration for saving/loading Notes and Plans in core/database.js."
-    6. **Self-Reflection Loop (System)**
-        - Prompt: "Improve Ur-Agent’s run loop to reflect on generated code, update plan, and log progress."
+  1. **Run Ur-Agent (Human, \~1 hour)**
+     - Execute `node ur-agent.js`, monitor initial output, and provide an API key if needed.
+  2. **Generate Core Schemas (System)**
+     - Ur-Agent prompts LLM: "Generate Zod schemas for Note, Plan, Agent, Tool, Memory based on \[seedDescription\].
+       Save to core/schemas.js."
+     - Ur-Agent evaluates syntax and writes file.
+  3. **Implement Core Classes (System)**
+     - Sequential prompts: "Generate a minimal Note class with methods for create/update," "Generate Plan class with
+       step management," etc.
+     - Files saved to `core/note.js`, `core/plan.js`, etc.
+  4. **Enhance Tools (System)**
+     - Refine `code_generation` to handle multi-file outputs, `self_reflection` to use LLM for code critique, etc.
+  5. **Basic Storage (System)**
+     - Prompt: "Generate LevelGraph integration for saving/loading Notes and Plans in core/database.js."
+  6. **Self-Reflection Loop (System)**
+     - Prompt: "Improve Ur-Agent’s run loop to reflect on generated code, update plan, and log progress."
 - **Human Effort**: Monitor logs (\~2-3 hours), tweak prompts or fix syntax errors if LLM output fails (\~2-3 hours).
 - **System Effort**: Executes plan steps, generates \~80% of core code, learns from errors via self-reflection.
 
@@ -92,18 +92,18 @@ guidance, and occasional oversight, allowing Netention to largely build and refi
 - **Objective**: Expand functionality to a usable system with basic features.
 - **Duration**: 2-4 weeks (human effort: \~4-8 hours total).
 - **Tasks**:
-    1. **Refine Core Components (System)**
-        - Prompt: "Refactor Note, Plan, Agent classes for full functionality (e.g., async execution, prioritization)."
-    2. **Add New Tools (System)**
-        - Prompt: "Create tools: search (web), summarize (text), read\_file; save to tools/."
-    3. **Implement Memory Management (System)**
-        - Prompt: "Generate MemoryManager with summarization and archiving in core/memory.js."
-    4. **Basic UI (System)**
-        - Prompt: "Create a CLI UI for listing and editing Notes in ui/cli.js."
-    5. **Testing Framework (System)**
-        - Prompt: "Generate unit tests for core components using Jest; save to tests/."
-    6. **Plan Enhancement (System)**
-        - Prompt: "Update Evolve Netention plan to include prioritization, error handling."
+  1. **Refine Core Components (System)**
+     - Prompt: "Refactor Note, Plan, Agent classes for full functionality (e.g., async execution, prioritization)."
+  2. **Add New Tools (System)**
+     - Prompt: "Create tools: search (web), summarize (text), read\_file; save to tools/."
+  3. **Implement Memory Management (System)**
+     - Prompt: "Generate MemoryManager with summarization and archiving in core/memory.js."
+  4. **Basic UI (System)**
+     - Prompt: "Create a CLI UI for listing and editing Notes in ui/cli.js."
+  5. **Testing Framework (System)**
+     - Prompt: "Generate unit tests for core components using Jest; save to tests/."
+  6. **Plan Enhancement (System)**
+     - Prompt: "Update Evolve Netention plan to include prioritization, error handling."
 - **Human Effort**: Review major outputs (\~2-4 hours), answer system queries via `user_interaction` (\~2-4 hours).
 - **System Effort**: Generates \~90% of code, begins testing and refining itself.
 
@@ -112,16 +112,16 @@ guidance, and occasional oversight, allowing Netention to largely build and refi
 - **Objective**: Achieve a self-improving system that evolves independently.
 - **Duration**: Ongoing (human effort: \~1-2 hours/week initially, decreasing to near-zero).
 - **Tasks**:
-    1. **Code Optimization (System)**
-        - Prompt: "Analyze and refactor codebase for performance and clarity."
-    2. **Feature Development (System)**
-        - Prompt: "Propose and implement new features (e.g., graphical UI, multi-user support)."
-    3. **Security & Robustness (System)**
-        - Prompt: "Identify vulnerabilities and harden system security."
-    4. **Documentation (System)**
-        - Prompt: "Generate documentation as Notes in core/docs/."
-    5. **Metamodel Adaptation (System)**
-        - Prompt: "Suggest and implement metamodel improvements within constraints."
+  1. **Code Optimization (System)**
+     - Prompt: "Analyze and refactor codebase for performance and clarity."
+  2. **Feature Development (System)**
+     - Prompt: "Propose and implement new features (e.g., graphical UI, multi-user support)."
+  3. **Security & Robustness (System)**
+     - Prompt: "Identify vulnerabilities and harden system security."
+  4. **Documentation (System)**
+     - Prompt: "Generate documentation as Notes in core/docs/."
+  5. **Metamodel Adaptation (System)**
+     - Prompt: "Suggest and implement metamodel improvements within constraints."
 - **Human Effort**: Monitor via logs (\~1-2 hours/week), intervene only for critical failures or strategic direction.
 - **System Effort**: Fully autonomous, iteratively enhancing itself based on internal goals and user interactions.
 
@@ -206,76 +206,61 @@ all driven by a seamless interplay of human guidance and AI autonomy.
 
 - **Definition**: A single, self-describing note that encapsulates the system’s essence and initiates its evolution.
 - **Components**:
-    - **Content**: A structured JSON metamodel defining core schemas (Note, Agent, Plan, Tool, etc.), evolutionary
-      rules, initial prompt templates, and a high-level system description.
-    - **Agent**: The Ur-Agent, a minimal, hardcoded entity with basic LLM interaction, code generation, and
-      self-reflection capabilities.
-    - **Plan**: The "Evolve Netention" plan, starting with bootstrapping tasks and dynamically expanding.
-    - **Memory**: Initially empty, it grows to store the system’s history and context.
-    - **Type**: "Domain" with name "Netention-Self".
+  - **Content**: A structured JSON metamodel defining core schemas (Note, Agent, Plan, Tool, etc.), evolutionary
+    rules, initial prompt templates, and a high-level system description.
+  - **Agent**: The Ur-Agent, a minimal, hardcoded entity with basic LLM interaction, code generation, and
+    self-reflection capabilities.
+  - **Plan**: The "Evolve Netention" plan, starting with bootstrapping tasks and dynamically expanding.
+  - **Memory**: Initially empty, it grows to store the system’s history and context.
+  - **Type**: "Domain" with name "Netention-Self".
 - **Role**: Acts as the root node in a graph database (LevelGraph), from which all other components emerge.
 
   #### **Core Components**
 
 1. **Note**
-
-    - **Structure**:
-      `{ id, type, title, content, status, createdAt, updatedAt, planId, agentId, priority, deadline, memoryUsage, domain }`
-    - **Types**: Regular notes (user tasks), CodeNotes (system code), ToolNotes (tool definitions), PlanNotes (plans),
-      etc.
-    - **Behavior**: Each note has an optional agent and plan, making it "active" and capable of autonomous action.
-
+   - **Structure**:
+     `{ id, type, title, content, status, createdAt, updatedAt, planId, agentId, priority, deadline, memoryUsage, domain }`
+   - **Types**: Regular notes (user tasks), CodeNotes (system code), ToolNotes (tool definitions), PlanNotes (plans),
+     etc.
+   - **Behavior**: Each note has an optional agent and plan, making it "active" and capable of autonomous action.
 
 2. **Agent**
-
-    - **Structure**: `{ id, noteId, config, tools, memory, think(), act(), run() }`
-    - **Functionality**: Interprets note content, manages plans, selects tools, and adapts based on memory and user
-      feedback.
-    - **Unified Behavior**: All agents (including the Ur-Agent) share a common lifecycle: think (reason via LLM), act
-      (execute tools), and run (continuous loop).
-
+   - **Structure**: `{ id, noteId, config, tools, memory, think(), act(), run() }`
+   - **Functionality**: Interprets note content, manages plans, selects tools, and adapts based on memory and user
+     feedback.
+   - **Unified Behavior**: All agents (including the Ur-Agent) share a common lifecycle: think (reason via LLM), act
+     (execute tools), and run (continuous loop).
 
 3. **Plan**
-
-    - **Structure**: `{ id, type, noteId, goals, constraints, status, priority, deadline }`
-    - **Steps**: `{ id, type, planId, stepNumber, description, status, tool, args, result, dependencies, priority }`
-    - **Nature**: A directed graph of steps, dynamically generated by agents with implicit and explicit dependencies.
-
+   - **Structure**: `{ id, type, noteId, goals, constraints, status, priority, deadline }`
+   - **Steps**: `{ id, type, planId, stepNumber, description, status, tool, args, result, dependencies, priority }`
+   - **Nature**: A directed graph of steps, dynamically generated by agents with implicit and explicit dependencies.
 
 4. **Tool**
-
-    - **Structure**: `{ name, description, inputSchema, outputSchema, execute, isAsync }`
-    - **Registry**: A dynamic collection of tools, starting with `code_generation`, `file_write`, `user_interaction`,
-      `self_reflection`, and expanding autonomously.
-    - **Execution**: Managed by a unified Executor, supporting both synchronous and asynchronous operations.
-
+   - **Structure**: `{ name, description, inputSchema, outputSchema, execute, isAsync }`
+   - **Registry**: A dynamic collection of tools, starting with `code_generation`, `file_write`, `user_interaction`,
+     `self_reflection`, and expanding autonomously.
+   - **Execution**: Managed by a unified Executor, supporting both synchronous and asynchronous operations.
 
 5. **Memory**
-
-    - **Structure**: Distributed across notes as a history of messages (`{ id, role, content, toolCalls, timestamp }`).
-    - **Management**: Handled by a `MemoryManager` with summarization, archiving, and forgetting mechanisms.
-
+   - **Structure**: Distributed across notes as a history of messages (`{ id, role, content, toolCalls, timestamp }`).
+   - **Management**: Handled by a `MemoryManager` with summarization, archiving, and forgetting mechanisms.
 
 6. **User Interface (Flow Note)**
-
-    - **Design**: A visually iconic, note-centric interface with:
-        - **Note List View**: Displays prioritized notes with status and metadata.
-        - **Note Flow View**: Visualizes plans as interactive graphs.
-        - **Note Editor View**: Edits content and interacts with agents.
-    - **Integration**: System tray for implicit notifications; evolves from a minimal CLI to a full GUI.
-
+   - **Design**: A visually iconic, note-centric interface with:
+     - **Note List View**: Displays prioritized notes with status and metadata.
+     - **Note Flow View**: Visualizes plans as interactive graphs.
+     - **Note Editor View**: Edits content and interacts with agents.
+   - **Integration**: System tray for implicit notifications; evolves from a minimal CLI to a full GUI.
 
 7. **Data Storage**
-
-    - **Implementation**: LevelGraph (on LevelDB) for persistent graph storage, initialized and managed by the system.
-    - **Content**: Stores all notes, plans, steps, and relationships as nodes and edges.
-
+   - **Implementation**: LevelGraph (on LevelDB) for persistent graph storage, initialized and managed by the system.
+   - **Content**: Stores all notes, plans, steps, and relationships as nodes and edges.
 
 8. **LLM Interface**
-
-    - **Design**: A provider-agnostic abstraction (`LLMInterface`) for flexible LLM integration (e.g., OpenAI,
-      Anthropic).
-    - **Features**: Treats prompts as notes and LLM calls as graph actions, enabling self-optimization.
+   - **Design**: A provider-agnostic abstraction (`LLMInterface`) for flexible LLM integration (e.g., OpenAI,
+     Anthropic).
+   - **Features**: Treats prompts as notes and LLM calls as graph actions, enabling self-optimization.
 
 ---
 
@@ -290,26 +275,26 @@ all driven by a seamless interplay of human guidance and AI autonomy.
   #### **Stage 1: Core Bootstrap**
 
 - **Milestones**:
-    - Generate schemas (`Note`, `Agent`, `Plan`, `Tool`).
-    - Implement minimal core classes and tools.
-    - Integrate LevelGraph and basic UI (CLI).
+  - Generate schemas (`Note`, `Agent`, `Plan`, `Tool`).
+  - Implement minimal core classes and tools.
+  - Integrate LevelGraph and basic UI (CLI).
 - **Mechanism**: LLM-driven code generation with human oversight for critical corrections.
 
   #### **Stage 2: Capability Expansion**
 
 - **Milestones**:
-    - Enhance agents with full functionality.
-    - Implement dynamic plan execution with prioritization.
-    - Add diverse tools (e.g., `search`, `summarize`).
-    - Develop Flow Note UI (initially minimal).
+  - Enhance agents with full functionality.
+  - Implement dynamic plan execution with prioritization.
+  - Add diverse tools (e.g., `search`, `summarize`).
+  - Develop Flow Note UI (initially minimal).
 - **Mechanism**: System takes over most development, refining itself iteratively.
 
   #### **Stage 3: Autonomous Evolution**
 
 - **Milestones**:
-    - Continuous refactoring and optimization.
-    - Autonomous feature development (e.g., multi-user support).
-    - Adaptive metamodel modifications within constraints.
+  - Continuous refactoring and optimization.
+  - Autonomous feature development (e.g., multi-user support).
+  - Adaptive metamodel modifications within constraints.
 - **Mechanism**: Fully self-driven, with users guiding via notes and priorities.
 
 ---
@@ -317,39 +302,28 @@ all driven by a seamless interplay of human guidance and AI autonomy.
 ### **Ultimate Features**
 
 1. **Self-Describing Evolution**
-
-    - The system grows from the Primordial Note, using its own tools and plans to define and extend itself.
-    - The metamodel enforces safety (e.g., "no infinite loops") while allowing flexibility.
-
+   - The system grows from the Primordial Note, using its own tools and plans to define and extend itself.
+   - The metamodel enforces safety (e.g., "no infinite loops") while allowing flexibility.
 
 2. **Intelligent Prioritization**
-
-    - Priority scores (`priority`) dynamically adjust based on deadlines, dependencies, user input, and system needs.
-    - A `Scheduler` optimizes task execution under resource constraints.
-
+   - Priority scores (`priority`) dynamically adjust based on deadlines, dependencies, user input, and system needs.
+   - A `Scheduler` optimizes task execution under resource constraints.
 
 3. **Resource Efficiency**
-
-    - **Memory**: `MemoryManager` summarizes or archives low-priority data, tracking `memoryUsage`.
-    - **LLM Usage**: Token budgets and smaller models for less critical tasks.
-    - **Execution**: Asynchronous tools and CPU limits ensure responsiveness.
-
+   - **Memory**: `MemoryManager` summarizes or archives low-priority data, tracking `memoryUsage`.
+   - **LLM Usage**: Token budgets and smaller models for less critical tasks.
+   - **Execution**: Asynchronous tools and CPU limits ensure responsiveness.
 
 4. **Flow Note UI**
-
-    - Seamlessly integrates with the graph structure, offering intuitive control and visualization.
-    - Evolves autonomously based on user interactions and system capabilities.
-
+   - Seamlessly integrates with the graph structure, offering intuitive control and visualization.
+   - Evolves autonomously based on user interactions and system capabilities.
 
 5. **Tool Ecosystem**
-
-    - Starts with essentials, expands via LLM-generated tools (e.g., `code_execution`, `graph_analysis`).
-    - Plugins emerge as ToolNotes, dynamically integrated.
-
+   - Starts with essentials, expands via LLM-generated tools (e.g., `code_execution`, `graph_analysis`).
+   - Plugins emerge as ToolNotes, dynamically integrated.
 
 6. **Implicit Assistance**
-
-    - Agents anticipate user needs, subtly prompting via the UI or refining plans without explicit commands.
+   - Agents anticipate user needs, subtly prompting via the UI or refining plans without explicit commands.
 
 ---
 
@@ -512,19 +486,19 @@ Note).
 #### **Core Components**
 
 - **Note**: The universal building block with subtypes:
-    - **RegularNote**: User tasks or data.
-    - **PlanNote**: Contains a graph of StepNotes.
-    - **StepNote**: Individual plan actions.
-    - **ToolNote**: Executable functions.
-    - **MemoryNote**: Interaction history.
-    - **ViewNote**: UI representations.
-    - **LLMNote**: LLM interaction hub.
-    - **GenesisNote**: The system’s origin.
+  - **RegularNote**: User tasks or data.
+  - **PlanNote**: Contains a graph of StepNotes.
+  - **StepNote**: Individual plan actions.
+  - **ToolNote**: Executable functions.
+  - **MemoryNote**: Interaction history.
+  - **ViewNote**: UI representations.
+  - **LLMNote**: LLM interaction hub.
+  - **GenesisNote**: The system’s origin.
 - **CoreMind**: A lightweight agent within each Note (fully featured in GenesisNote), handling:
-    - LLM interaction.
-    - Plan execution.
-    - Tool use.
-    - Self-reflection.
+  - LLM interaction.
+  - Plan execution.
+  - Tool use.
+  - Self-reflection.
 - **Graph Database**: Stores all Notes and their relationships, using LevelGraph initially.
 
   #### **Execution Loop**
@@ -540,52 +514,43 @@ Note).
 ### **How It Simplifies Without Sacrificing Functionality**
 
 1. **Unified Note Model**:
-
-    - **Simplification**: Eliminates separate classes (Plan, Agent, Tool) by making everything a Note subtype, reducing
-      conceptual overhead.
-    - **Functionality**: Retains all capabilities (planning, tool use, memory) within a flexible, extensible framework.
-
+   - **Simplification**: Eliminates separate classes (Plan, Agent, Tool) by making everything a Note subtype, reducing
+     conceptual overhead.
+   - **Functionality**: Retains all capabilities (planning, tool use, memory) within a flexible, extensible framework.
 
 2. **Emergent Features**:
-
-    - **Simplification**: Features like task interpretation and UI emerge from CoreMind’s LLM-driven actions, avoiding
-      predefined implementations.
-    - **Functionality**: Preserves detailed functionality (Doc 2\) through dynamic generation, enhanced by
-      self-evolution (Doc 3).
-
+   - **Simplification**: Features like task interpretation and UI emerge from CoreMind’s LLM-driven actions, avoiding
+     predefined implementations.
+   - **Functionality**: Preserves detailed functionality (Doc 2\) through dynamic generation, enhanced by
+     self-evolution (Doc 3).
 
 3. **Minimal Bootstrap**:
-
-    - **Simplification**: Starts with a single GenesisNote and CoreMind, reducing initial complexity compared to Doc 2’s
-      full architecture.
-    - **Functionality**: Grows into a complete system (Docs 1, 2\) via self-unification (Doc 3).
-
+   - **Simplification**: Starts with a single GenesisNote and CoreMind, reducing initial complexity compared to Doc 2’s
+     full architecture.
+   - **Functionality**: Grows into a complete system (Docs 1, 2\) via self-unification (Doc 3).
 
 4. **Streamlined Tools**:
-
-    - **Simplification**: Tools as Notes remove the need for a separate registry, relying on graph traversal for
-      discovery.
-    - **Functionality**: Maintains extensibility (Docs 1, 2\) and self-creation (Doc 3).
-
+   - **Simplification**: Tools as Notes remove the need for a separate registry, relying on graph traversal for
+     discovery.
+   - **Functionality**: Maintains extensibility (Docs 1, 2\) and self-creation (Doc 3).
 
 5. **Intrinsic Resource Management**:
-
-    - **Simplification**: Priority and memory limits are Note properties, managed naturally by CoreMind, avoiding
-      complex schedulers.
-    - **Functionality**: Ensures efficiency (Doc 3\) across all features (Docs 1, 2).
+   - **Simplification**: Priority and memory limits are Note properties, managed naturally by CoreMind, avoiding
+     complex schedulers.
+   - **Functionality**: Ensures efficiency (Doc 3\) across all features (Docs 1, 2).
 
 ---
 
 ### **Development Plan**
 
 - **Stage 0: Seed**:
-    - Human crafts GenesisNote with minimal metamodel and CoreMind (Node.js, LLM access).
+  - Human crafts GenesisNote with minimal metamodel and CoreMind (Node.js, LLM access).
 - **Stage 1: Bootstrap**:
-    - CoreMind generates core Note subtypes and basic tools.
+  - CoreMind generates core Note subtypes and basic tools.
 - **Stage 2: Expansion**:
-    - System evolves detailed features and UI, guided by user input and implicit assistance goals.
+  - System evolves detailed features and UI, guided by user input and implicit assistance goals.
 - **Stage 3: Autonomy**:
-    - Continuous self-improvement refines all aspects, adapting technologies as needed.
+  - Continuous self-improvement refines all aspects, adapting technologies as needed.
 
 ---
 
@@ -664,7 +629,7 @@ expanded upon.
   relationships: z.array (z.object ({
 
       targetId: z.string().uuid(),  
-    
+
       type: z.enum(\["parent", "child", "dependency", "tool", "domain"\]), // Graph edges  
 
   })),
@@ -674,7 +639,7 @@ expanded upon.
   resources: z.object ({
 
       tokenUsage: z.number().int().default(0), // LLM token tracking  
-    
+
       memoryUsage: z.number().int().default(0), // Memory size in bytes  
 
   }).optional (),
@@ -682,18 +647,18 @@ expanded upon.
   });
 
 - **Simplification**:
-    - No separate `Agent`, `Plan`, or `PlanStep` classes—everything is a Note with a `type`. A "Plan" Note has "Step"
-      Notes as children, linked via `relationships`.
-    - Behavior (thinking, acting) is intrinsic to each Note, implemented via a shared `execute()` method, reducing
-      duplication.
+  - No separate `Agent`, `Plan`, or `PlanStep` classes—everything is a Note with a `type`. A "Plan" Note has "Step"
+    Notes as children, linked via `relationships`.
+  - Behavior (thinking, acting) is intrinsic to each Note, implemented via a shared `execute()` method, reducing
+    duplication.
 - **Benefit**: Unified data model simplifies storage, querying, and manipulation in the graph database (LevelGraph).
 
   #### **2\. Root Note**
 
 - **Role**: The Root Note (type: "Root") is the system's origin, containing:
-    - The metamodel (system description and evolutionary rules).
-    - Initial tools (e.g., `code_generate`, `file_write`, `reflect`).
-    - The "Evolve Netention" goal as a child "Plan" Note.
+  - The metamodel (system description and evolutionary rules).
+  - Initial tools (e.g., `code_generate`, `file_write`, `reflect`).
+  - The "Evolve Netention" goal as a child "Plan" Note.
 - **Content**: Structured JSON defining core schemas, tools, and initial tasks.
 - **Behavior**: Continuously executes its plan to bootstrap and improve the system, spawning new Notes as needed.
 - **Simplification**: Renaming to "Root Note" aligns it with the graph metaphor (root of a tree) and avoids implying a
@@ -702,10 +667,10 @@ expanded upon.
   #### **3\. Recursive Self-Evolution**
 
 - **Mechanism**: Every Note has an `execute()` method that:
-    1. Reflects on its state (content, memory, relationships).
-    2. Updates its plan (child "Plan" Notes) using the LLM.
-    3. Executes tools or spawns child "Step" Notes.
-    4. Records results in `memory`.
+  1. Reflects on its state (content, memory, relationships).
+  2. Updates its plan (child "Plan" Notes) using the LLM.
+  3. Executes tools or spawns child "Step" Notes.
+  4. Records results in `memory`.
 - **Integration**: Combines Document 3’s self-evolving loop with Document 2’s detailed execution logic, but simplifies
   it by embedding behavior in Notes.
 - **Benefit**: The system evolves itself from the Root Note, reducing the need for external orchestration.
@@ -715,9 +680,9 @@ expanded upon.
 - **Implementation**: Plans are "Plan" Notes with "Step" Notes as children, linked via `relationships` (e.g.,
   `dependency` edges). The graph structure is inherent in the Note model.
 - **Features**:
-    - **Anticipatory**: LLM infers steps and dependencies dynamically.
-    - **Hierarchical**: Steps can be Plans with their own Steps.
-    - **Prioritized**: `priority` propagates from parent to child Notes.
+  - **Anticipatory**: LLM infers steps and dependencies dynamically.
+  - **Hierarchical**: Steps can be Plans with their own Steps.
+  - **Prioritized**: `priority` propagates from parent to child Notes.
 - **Simplification**: No separate `PlanExecutor`—execution is handled by each Note’s `execute()` method, leveraging the
   graph database for dependency resolution.
 - **Benefit**: Retains Document 1 and 2’s graph-based planning while aligning with Document 3’s recursive unity.
@@ -785,12 +750,10 @@ Root Note ("Evolve Netention")
 ├── Domain Notes (Categories)
 
 - **Execution Flow**:
-
-    1. Root Note starts, executes its "Evolve Netention" Plan Note.
-    2. Spawns Tool Notes (e.g., `code_generate`) and builds core functionality.
-    3. User creates Task Notes; each Note self-manages via `execute()`.
-    4. System evolves UI, tools, and features as child Notes.
-
+  1. Root Note starts, executes its "Evolve Netention" Plan Note.
+  2. Spawns Tool Notes (e.g., `code_generate`) and builds core functionality.
+  3. User creates Task Notes; each Note self-manages via `execute()`.
+  4. System evolves UI, tools, and features as child Notes.
 
 - **Dependencies**: LevelGraph handles graph storage; external libraries (LangChain.js, Cytoscape.js) offload complex
   tasks.
@@ -800,22 +763,17 @@ Root Note ("Evolve Netention")
 ### **Development Plan**
 
 1. **Stage 0: Seed** (Human Effort)
-
-    - Define Root Note content (metamodel, initial tools).
-    - Write minimal `execute()` method with LLM integration.
-    - Set up Node.js, LevelGraph, and LangChain.js.
-
+   - Define Root Note content (metamodel, initial tools).
+   - Write minimal `execute()` method with LLM integration.
+   - Set up Node.js, LevelGraph, and LangChain.js.
 
 2. **Stage 1: Bootstrap** (Mixed Effort)
-
-    - Root Note generates core Note types and tools.
-    - Human reviews and corrects critical outputs.
-
+   - Root Note generates core Note types and tools.
+   - Human reviews and corrects critical outputs.
 
 3. **Stage 2: Autonomy** (System-Driven)
-
-    - System refines itself, builds UI, and adds features.
-    - Human provides high-level feedback.
+   - System refines itself, builds UI, and adds features.
+   - Human provides high-level feedback.
 
 ---
 
@@ -881,10 +839,10 @@ structure changes, dependency leveraging, and metalinguistic refactorings.
 - **Description**: The Root Note is the system's origin, containing the initial description, plan, and tools to
   bootstrap Netention (from Doc 3). It integrates Doc 2's detailed seed content and Doc 1's visionary principles.
 - **Content**: Includes:
-    - System goals and constraints (Doc 2: design principles).
-    - Initial tools (Doc 3: minimal set).
-    - Metamodel (Doc 3: rules for evolution).
-    - Example tasks (Doc 2: feature set inspiration).
+  - System goals and constraints (Doc 2: design principles).
+  - Initial tools (Doc 3: minimal set).
+  - Metamodel (Doc 3: rules for evolution).
+  - Example tasks (Doc 2: feature set inspiration).
 - **Role**: Continuously evolves the system, balancing self-improvement (Doc 3\) with user-driven tasks (Doc 2).
 
   #### **3\. Graph-Based Anticipatory Planning**
@@ -892,9 +850,9 @@ structure changes, dependency leveraging, and metalinguistic refactorings.
 - **Description**: Plans are Notes with a `type: "Plan"`, containing a graph of steps (also Notes). Combines Doc 1's
   innovative planning, Doc 2's detailed implementation, and Doc 3's recursive integration.
 - **Simplification**:
-    - Eliminate separate `Plan` and `PlanStep` classes; use a single `Note` type with `relationships` to define step
-      dependencies.
-    - Use LevelGraph's native graph capabilities to manage relationships, reducing custom code.
+  - Eliminate separate `Plan` and `PlanStep` classes; use a single `Note` type with `relationships` to define step
+    dependencies.
+  - Use LevelGraph's native graph capabilities to manage relationships, reducing custom code.
 - **Dynamic Features**: Plans adapt via LLM-driven step generation (Doc 2), with prioritization scores (Doc 3\) for
   resource management.
 
@@ -903,8 +861,8 @@ structure changes, dependency leveraging, and metalinguistic refactorings.
 - **Description**: Tools are Notes (`type: "Tool"`) with executable logic, integrating Doc 1's extensible schema, Doc
   2's Tool Registry, and Doc 3's self-generated tools.
 - **Simplification**:
-    - Remove the separate `Executor` class; Notes execute their own tools using a shared `runTool()` method.
-    - Use Zod schemas embedded in Tool Notes, validated at runtime, reducing external validation code.
+  - Remove the separate `Executor` class; Notes execute their own tools using a shared `runTool()` method.
+  - Use Zod schemas embedded in Tool Notes, validated at runtime, reducing external validation code.
 - **Leverage**: Offload complex tool logic to external libraries (e.g., Axios for web requests), minimizing custom
   implementation.
 
@@ -918,34 +876,34 @@ structure changes, dependency leveraging, and metalinguistic refactorings.
 
 - **Description**: Integrates Doc 2's detailed UI specification with Doc 3's emergent evolution.
 - **Simplification**:
-    - UI is a collection of Notes (`type: "UIView"`) that render themselves using a lightweight framework (e.g.,
-      Svelte).
-    - Leverage Cytoscape.js for graph visualization, reducing custom UI code.
+  - UI is a collection of Notes (`type: "UIView"`) that render themselves using a lightweight framework (e.g.,
+    Svelte).
+  - Leverage Cytoscape.js for graph visualization, reducing custom UI code.
 - **Evolution**: Root Note generates initial UI Notes, which evolve based on user interaction and system needs.
 
   #### **7\. Memory and Persistence**
 
 - **Description**: Combines Doc 2's persistent memory with Doc 3's distributed approach.
 - **Simplification**:
-    - Memory is a list of Notes (`type: "Message"`) linked to their parent Note via LevelGraph edges.
-    - Use `MemoryManager` as a Note (`type: "System"`) to handle summarization and forgetting, reducing external logic.
+  - Memory is a list of Notes (`type: "Message"`) linked to their parent Note via LevelGraph edges.
+  - Use `MemoryManager` as a Note (`type: "System"`) to handle summarization and forgetting, reducing external logic.
 - **Forgetting**: Prioritization scores guide summarization/archiving (Doc 3).
 
   #### **8\. LLM Integration**
 
 - **Description**: Merges Doc 1's abstraction, Doc 2's provider flexibility, and Doc 3's central role in evolution.
 - **Simplification**:
-    - `LLMInterface` is a Tool Note, called by other Notes as needed.
-    - Prompts are Notes (`type: "Prompt"`) with versioning and self-improvement logic (Doc 1's prompt-as-note).
+  - `LLMInterface` is a Tool Note, called by other Notes as needed.
+  - Prompts are Notes (`type: "Prompt"`) with versioning and self-improvement logic (Doc 1's prompt-as-note).
 - **Leverage**: Use existing LLM SDKs (e.g., OpenAI Node.js) to minimize custom API code.
 
   #### **9\. Self-Evolution**
 
 - **Description**: From Doc 3, the system evolves itself starting from the Root Note.
 - **Simplification**:
-    - All evolution logic (reflection, code generation) is embedded in Notes' `run()` method, eliminating separate
-      bootstrapping agents.
-    - Use a single `self_reflection` Tool Note to analyze and improve the system.
+  - All evolution logic (reflection, code generation) is embedded in Notes' `run()` method, eliminating separate
+    bootstrapping agents.
+  - Use a single `self_reflection` Tool Note to analyze and improve the system.
 - **Process**: Root Note continuously refines its plan, generating new Notes (code, tools, UI) via LLM.
 
 ---
@@ -988,55 +946,44 @@ logic: z.string ().optional (), // JavaScript code for Tools or self-behavior (e
 });
 
 - **Why Simplified**:
-    - Single schema replaces `Note`, `Plan`, `PlanStep`, `Tool`, `Agent`, etc., reducing code duplication.
-    - `relationships` field uses LevelGraph edges, eliminating custom dependency management.
-    - `logic` embeds executable behavior, removing the need for separate classes.
+  - Single schema replaces `Note`, `Plan`, `PlanStep`, `Tool`, `Agent`, etc., reducing code duplication.
+  - `relationships` field uses LevelGraph edges, eliminating custom dependency management.
+  - `logic` embeds executable behavior, removing the need for separate classes.
 
 ---
 
 ### **Key Simplifications and Refactorings**
 
 1. **Eliminate Note-Agent Distinction**:
-
-    - **Benefit**: Reduces complexity by merging two concepts into one. Notes act directly via their `run()` logic,
-      preserving Doc 2's agent functionality without a separate entity.
-    - **Implementation**: Each Note’s `logic` field defines its behavior (e.g., planning, tool execution), executed when
-      `run()` is called.
-
+   - **Benefit**: Reduces complexity by merging two concepts into one. Notes act directly via their `run()` logic,
+     preserving Doc 2's agent functionality without a separate entity.
+   - **Implementation**: Each Note’s `logic` field defines its behavior (e.g., planning, tool execution), executed when
+     `run()` is called.
 
 2. **Root Note Rename**:
-
-    - **Benefit**: Clarifies its role as the system’s origin without implying a distinct "primordial" phase, aligning
-      with Doc 3’s recursive vision.
-    - **Implementation**: Root Note (`type: "System"`) contains the initial seed and drives evolution.
-
+   - **Benefit**: Clarifies its role as the system’s origin without implying a distinct "primordial" phase, aligning
+     with Doc 3’s recursive vision.
+   - **Implementation**: Root Note (`type: "System"`) contains the initial seed and drives evolution.
 
 3. **Unified Execution**:
-
-    - **Change**: Remove `Executor` and `PlanExecutor`; Notes call tools directly via a `runTool()` method.
-    - **Benefit**: Simplifies the execution pipeline, leveraging JavaScript’s async capabilities (Promises) and reducing
-      classes.
-    - **Dependency**: Use `async/await` natively, avoiding custom wrappers.
-
+   - **Change**: Remove `Executor` and `PlanExecutor`; Notes call tools directly via a `runTool()` method.
+   - **Benefit**: Simplifies the execution pipeline, leveraging JavaScript’s async capabilities (Promises) and reducing
+     classes.
+   - **Dependency**: Use `async/await` natively, avoiding custom wrappers.
 
 4. **Leverage LevelGraph**:
-
-    - **Change**: Offload all graph operations (dependencies, relationships) to LevelGraph, removing custom graph logic.
-    - **Benefit**: Reduces code by using a mature library, maintaining Doc 2’s persistence with less effort.
-
+   - **Change**: Offload all graph operations (dependencies, relationships) to LevelGraph, removing custom graph logic.
+   - **Benefit**: Reduces code by using a mature library, maintaining Doc 2’s persistence with less effort.
 
 5. **Svelte for UI**:
-
-    - **Change**: Use Svelte to compile UI Notes into reactive components, replacing Doc 2’s broader framework options.
-    - **Benefit**: Simplifies UI development with a lightweight, compile-time approach, aligning with Doc 3’s emergent
-      UI.
-
+   - **Change**: Use Svelte to compile UI Notes into reactive components, replacing Doc 2’s broader framework options.
+   - **Benefit**: Simplifies UI development with a lightweight, compile-time approach, aligning with Doc 3’s emergent
+     UI.
 
 6. **Metalinguistic Refactoring**:
-
-    - **Change**: Define all system components (tools, UI, plans) as Notes, with `logic` fields for behavior.
-    - **Benefit**: Enables recursive self-definition (Doc 3\) while supporting Doc 2’s detailed features, reducing
-      external code.
+   - **Change**: Define all system components (tools, UI, plans) as Notes, with `logic` fields for behavior.
+   - **Benefit**: Enables recursive self-definition (Doc 3\) while supporting Doc 2’s detailed features, reducing
+     external code.
 
 ---
 
@@ -1055,16 +1002,16 @@ logic: z.string ().optional (), // JavaScript code for Tools or self-behavior (e
 ### **Development Plan (Minimal Effort)**
 
 - **Stage 0: Seed Setup**:
-    - Human writes Root Note content and minimal `run()` logic for Notes.
-    - Hardcode initial tools as Notes (`code_generation`, `file_write`, `self_reflection`).
+  - Human writes Root Note content and minimal `run()` logic for Notes.
+  - Hardcode initial tools as Notes (`code_generation`, `file_write`, `self_reflection`).
 - **Stage 1: Bootstrap**:
-    - Root Note generates core schemas and basic Note logic via LLM.
-    - Implements LevelGraph integration and UI skeleton.
+  - Root Note generates core schemas and basic Note logic via LLM.
+  - Implements LevelGraph integration and UI skeleton.
 - **Stage 2: Expansion**:
-    - System generates additional tools, UI Notes, and detailed plans.
-    - Refines memory and prioritization.
+  - System generates additional tools, UI Notes, and detailed plans.
+  - Refines memory and prioritization.
 - **Stage 3: Autonomy**:
-    - System autonomously improves itself, guided by Root Note’s evolving plan.
+  - System autonomously improves itself, guided by Root Note’s evolving plan.
 
 ---
 
@@ -1095,7 +1042,7 @@ strategic dependencies. Here’s the approach:
 
 #### **Guiding Principles**
 
-1. **Simplify through Unification**: Merge Notes and Agents into a single entity—Notes *are* agents, inherently active
+1. **Simplify through Unification**: Merge Notes and Agents into a single entity—Notes _are_ agents, inherently active
    and capable of "doing stuff." This eliminates redundancy and clarifies behavior.
 2. **Rename Primordial Note to Root Note**: Reflects its role as the foundational entity without implying a separate "
    primordial" phase.
@@ -1157,9 +1104,9 @@ strategic dependencies. Here’s the approach:
 - **Concept**: The Root Note is the seed from which the system grows, embodying Document 3’s self-evolution while
   integrating Documents 1 and 2’s detailed functionality. It’s a special Note with `type: "Root"`.
 - **Content**:
-    - A metamodel defining schemas, rules, and initial tools.
-    - An initial plan to bootstrap Netention.
-    - Core behaviors (reflection, planning, execution) as embedded code or prompts.
+  - A metamodel defining schemas, rules, and initial tools.
+  - An initial plan to bootstrap Netention.
+  - Core behaviors (reflection, planning, execution) as embedded code or prompts.
 - **Role**: Continuously evolves the system, serving as both the origin and the orchestrator.
 
   #### **3\. Graph-Based Flow (Simplified Planning)**
@@ -1168,12 +1115,12 @@ strategic dependencies. Here’s the approach:
   `type: "PlanStep"` linked via the `plan` field. This simplifies Document 2’s hierarchical planning while retaining
   Document 1’s anticipatory graph-based approach.
 - **Implementation**:
-    - Each Note’s `plan` array contains IDs of other Notes (PlanSteps). Dependencies are inferred from the graph
-      structure (edges in LevelGraph).
-    - LLMs dynamically generate and refine this graph, as in Document 3, but with Document 2’s detailed execution
-      features (e.g., tool invocation, status tracking).
+  - Each Note’s `plan` array contains IDs of other Notes (PlanSteps). Dependencies are inferred from the graph
+    structure (edges in LevelGraph).
+  - LLMs dynamically generate and refine this graph, as in Document 3, but with Document 2’s detailed execution
+    features (e.g., tool invocation, status tracking).
 
-      #### **4\. Tools as Notes**
+    #### **4\. Tools as Notes**
 
 - **Concept**: Tools are Notes with `type: "Tool"`, containing executable code or LLM prompts in their `content`. This
   unifies Document 2’s Tool Registry with Document 3’s self-generated tools, leveraging Document 1’s extensibility.
@@ -1185,20 +1132,20 @@ strategic dependencies. Here’s the approach:
 - **Concept**: Integrate Document 1’s implicit assistance and Document 2’s Flow Note UI into a minimalist, emergent
   interface that evolves from the Root Note.
 - **Implementation**:
-    - **UI as Notes**: UI components (e.g., Note List View, Flow View) are Notes with `type: "UI"`, rendered dynamically
-      by a lightweight framework (e.g., Svelte).
-    - **Implicit Help**: Notes monitor their own state and user interactions, subtly adjusting `priority` or triggering
-      `user_interaction` Tools when needed (e.g., notifications via system tray).
-- **Simplification**: No separate UI layer; the graph of Notes *is* the UI, visualized with a library like Cytoscape.js.
+  - **UI as Notes**: UI components (e.g., Note List View, Flow View) are Notes with `type: "UI"`, rendered dynamically
+    by a lightweight framework (e.g., Svelte).
+  - **Implicit Help**: Notes monitor their own state and user interactions, subtly adjusting `priority` or triggering
+    `user_interaction` Tools when needed (e.g., notifications via system tray).
+- **Simplification**: No separate UI layer; the graph of Notes _is_ the UI, visualized with a library like Cytoscape.js.
 
   #### **6\. Self-Evolution Loop**
 
 - **Concept**: Refine Document 3’s recursive loop into a streamlined "Think-Act-Reflect" cycle, executed by every Note
   based on its `type` and `content`.
 - **Cycle**:
-    1. **Think**: Use LLM to interpret `content`, update `plan`, and set `priority` (e.g., "What’s my next step?").
-    2. **Act**: Execute Tools or delegate to linked Notes (via `Executor`).
-    3. **Reflect**: Update `memory` with outcomes, adjust `status`, and refine `plan` or `content` using LLM analysis.
+  1. **Think**: Use LLM to interpret `content`, update `plan`, and set `priority` (e.g., "What’s my next step?").
+  2. **Act**: Execute Tools or delegate to linked Notes (via `Executor`).
+  3. **Reflect**: Update `memory` with outcomes, adjust `status`, and refine `plan` or `content` using LLM analysis.
 - **Root Note’s Role**: Orchestrates global evolution by spawning and refining other Notes, ensuring system-wide
   coherence.
 
@@ -1206,21 +1153,21 @@ strategic dependencies. Here’s the approach:
 
 - **Concept**: Enhance Document 3’s prioritization and forgetting with a unified approach embedded in every Note.
 - **Implementation**:
-    - **Priority**: Dynamically updated based on deadlines, dependencies, recency, and LLM-assessed relevance. Notes
-      with low priority become `dormant` or `archived`.
-    - **Forgetting**: `MemoryManager` (a Tool Note) summarizes or archives `memory` when a configurable limit is
-      reached, preserving key insights.
-    - **Token Budget**: Each Note tracks LLM token usage in `memory`, deferring low-priority tasks if limits are
-      approached.
+  - **Priority**: Dynamically updated based on deadlines, dependencies, recency, and LLM-assessed relevance. Notes
+    with low priority become `dormant` or `archived`.
+  - **Forgetting**: `MemoryManager` (a Tool Note) summarizes or archives `memory` when a configurable limit is
+    reached, preserving key insights.
+  - **Token Budget**: Each Note tracks LLM token usage in `memory`, deferring low-priority tasks if limits are
+    approached.
 
-      #### **8\. Metalinguistic Refactoring**
+    #### **8\. Metalinguistic Refactoring**
 
 - **Concept**: Treat Netention as a self-describing language where Notes are "statements" and the graph is the "syntax."
   This unifies all functionality into a single paradigm.
 - **Examples**:
-    - `content` as "code": A Tool Note’s `content` is JavaScript or a prompt.
-    - `plan` as "control flow": Links between Notes define execution order.
-    - `memory` as "state": Tracks runtime history and learning.
+  - `content` as "code": A Tool Note’s `content` is JavaScript or a prompt.
+  - `plan` as "control flow": Links between Notes define execution order.
+  - `memory` as "state": Tracks runtime history and learning.
 
 ---
 
@@ -1253,25 +1200,25 @@ strategic dependencies. Here’s the approach:
   Flow Note UI is bootstrapped.
 - **From Document 3**: Self-evolution is preserved and simplified; prioritization and forgetting are universal.
 - **New Additions**:
-    - **Collaborative Notes**: Notes can spawn "child" Notes with shared `domain`, enabling multi-user workflows.
-    - **Natural Language Control**: Users interact via text, interpreted by LLM into Note updates.
-    - **Adaptive Learning**: Notes refine their own `content` (e.g., prompts, code) based on `memory`.
+  - **Collaborative Notes**: Notes can spawn "child" Notes with shared `domain`, enabling multi-user workflows.
+  - **Natural Language Control**: Users interact via text, interpreted by LLM into Note updates.
+  - **Adaptive Learning**: Notes refine their own `content` (e.g., prompts, code) based on `memory`.
 
 ---
 
 ### **Development Plan**
 
 1. **Stage 0: Seed the Root Note**
-    - Human writes minimal Root Note with metamodel, basic tools, and initial plan.
-    - Hardcode a tiny `Executor` and LLM interface.
+   - Human writes minimal Root Note with metamodel, basic tools, and initial plan.
+   - Hardcode a tiny `Executor` and LLM interface.
 2. **Stage 1: Bootstrap Core**
-    - Root Note generates schema, core Note logic, and initial Tools (e.g., `code_generation`).
-    - Establishes LevelGraph and basic UI Notes.
+   - Root Note generates schema, core Note logic, and initial Tools (e.g., `code_generation`).
+   - Establishes LevelGraph and basic UI Notes.
 3. **Stage 2: Emergent Growth**
-    - Notes spawn UI, additional Tools, and user-facing features via LLM.
-    - Implements prioritization and forgetting.
+   - Notes spawn UI, additional Tools, and user-facing features via LLM.
+   - Implements prioritization and forgetting.
 4. **Stage 3: Autonomy**
-    - System refines itself, adds collaborative features, and optimizes performance.
+   - System refines itself, adds collaborative features, and optimizes performance.
 
 ---
 
@@ -1323,7 +1270,7 @@ complexity and code through external dependencies, and enhancing self-evolution 
 ### **Elimination of Note-Agent Distinction**
 
 - **Old Model**: Notes were passive data containers with separate Agents providing intelligence and action.
-- **New Model**: Notes are inherently active, embedding their own logic, plans, and execution capabilities. A Note *is*
+- **New Model**: Notes are inherently active, embedding their own logic, plans, and execution capabilities. A Note _is_
   its own agent, reducing conceptual overhead and unifying behavior under a single entity.
 - **Implication**: Simplifies the system by removing the `Agent` class, merging its responsibilities (`think()`,
   `act()`, `run()`) into the `Note` class. Every Note can interpret, plan, and execute autonomously.
@@ -1334,7 +1281,7 @@ complexity and code through external dependencies, and enhancing self-evolution 
   system.
 - **Role**: The Root Note contains the initial metamodel, plan, and minimal tools, serving as the seed from which
   Netention evolves. It is a special Note with a `type` of `"system"`, but structurally identical to other Notes.
-- **Metalinguistic Shift**: The Root Note describes *how to describe Notes*, embedding a recursive definition of the
+- **Metalinguistic Shift**: The Root Note describes _how to describe Notes_, embedding a recursive definition of the
   system within itself.
 
   ### **Metamodel as a Recursive Blueprint**
@@ -1365,19 +1312,19 @@ complexity and code through external dependencies, and enhancing self-evolution 
   plan: z.array (z.object ({ // Embedded plan as a graph of steps
 
       id: z.string().uuid(),  
-    
+
       description: z.string(),  
-    
+
       status: z.enum(\["pending", "running", "completed", "failed", "waiting"\]),  
-    
+
       tool: z.string().optional(), // Tool name  
-    
+
       args: z.record(z.any()).optional(),  
-    
+
       result: z.any().optional(),  
-    
+
       dependencies: z.array(z.string().uuid()),  
-    
+
       priority: z.number().int().default(0),  
 
   })).default (\[\]),
@@ -1399,11 +1346,11 @@ complexity and code through external dependencies, and enhancing self-evolution 
   });
 
 - **Meaning**:
-    - **Plan**: Now embedded directly within the Note as an array of steps, forming a graph via `dependencies`.
-      Eliminates the separate `Plan` class.
-    - **Tools**: A local registry of tools specific to this Note, reducing reliance on a global `ToolRegistry`.
-    - **Memory**: Embedded history, managed locally with forgetting mechanisms.
-    - **No Agent Fields**: Behavior is intrinsic; `think()` and `act()` are methods of the `Note` class.
+  - **Plan**: Now embedded directly within the Note as an array of steps, forming a graph via `dependencies`.
+    Eliminates the separate `Plan` class.
+  - **Tools**: A local registry of tools specific to this Note, reducing reliance on a global `ToolRegistry`.
+  - **Memory**: Embedded history, managed locally with forgetting mechanisms.
+  - **No Agent Fields**: Behavior is intrinsic; `think()` and `act()` are methods of the `Note` class.
 
   ### **Root Note**
 
@@ -1418,23 +1365,23 @@ complexity and code through external dependencies, and enhancing self-evolution 
   content: {
 
       metamodel: NoteSchema, // Recursive definition  
-    
+
       description: "Netention: A self-evolving system of active notes.",  
-    
+
       initialPlan: \[  
-    
+
         { id: "step-1", description: "Initialize core functionality", status: "pending", priority: 10 },  
-    
+
         { id: "step-2", description: "Expand toolset", status: "pending", priority: 8, dependencies: \["step-1"\] },  
-    
+
       \],  
-    
+
       initialTools: {  
-    
+
         "code\_generate": { description: "Generate JS code", execute: async (args) \=\> {/\* LLM call \*/} },  
-    
+
         "file\_write": { description: "Write to file", execute: async (args) \=\> {/\* FS operation \*/} },  
-    
+
       },  
 
   },
@@ -1468,72 +1415,65 @@ complexity and code through external dependencies, and enhancing self-evolution 
 ### **Leveraging LangChain.js**
 
 - **LM Interaction**:
+  - Use `LangChain.js`’s `ChatPromptTemplate` and `ChatModel` for structured LLM interactions, replacing the custom
+    `LLMInterface`.
+  - Example:
 
-    - Use `LangChain.js`’s `ChatPromptTemplate` and `ChatModel` for structured LLM interactions, replacing the custom
-      `LLMInterface`.
-    - Example:
+    import { ChatPromptTemplate } from "langchain/prompts";
 
-      import { ChatPromptTemplate } from "langchain/prompts";
+    import { ChatOpenAI } from "langchain/chat\_models/openai";
 
-      import { ChatOpenAI } from "langchain/chat\_models/openai";
+    const llm \= new ChatOpenAI ({ apiKey: process.env.OPENAI\_API\_KEY });
 
-      const llm \= new ChatOpenAI ({ apiKey: process.env.OPENAI\_API\_KEY });
+    const prompt \= ChatPromptTemplate.fromMessages (\[
 
-      const prompt \= ChatPromptTemplate.fromMessages (\[
+    \["system", "You are a code generator for Netention."\],
 
-      \["system", "You are a code generator for Netention."\],
+    \["human", "Generate a JS function: {description}"\],
 
-      \["human", "Generate a JS function: {description}"\],
+    \]);
 
-      \]);
-
-    - **Benefit**: Reduces custom LLM code, handles provider abstraction, and optimizes token usage.
-
+  - **Benefit**: Reduces custom LLM code, handles provider abstraction, and optimizes token usage.
 
 - **Tool Use**:
+  - Utilize `LangChain.js`’s `Tool` and `AgentExecutor` for tool invocation and execution workflows.
+  - Example:
 
-    - Utilize `LangChain.js`’s `Tool` and `AgentExecutor` for tool invocation and execution workflows.
-    - Example:
+    import { Tool } from "langchain/tools";
 
-      import { Tool } from "langchain/tools";
+    class CodeGenerateTool extends Tool {
 
-      class CodeGenerateTool extends Tool {
+    name \= "code\_generate";
 
-      name \= "code\_generate";
+    description \= "Generates JavaScript code";
 
-      description \= "Generates JavaScript code";
+    async \_call (input) {
 
-      async \_call (input) {
+        const response \= await llm.invoke(prompt.format({ description: input }));  
 
-          const response \= await llm.invoke(prompt.format({ description: input }));  
-        
           return response.content;  
 
-      }
+    }
 
-      }
+    }
 
-    - **Benefit**: Eliminates the custom `Executor` class, leveraging LangChain’s robust tool management.
-
+  - **Benefit**: Eliminates the custom `Executor` class, leveraging LangChain’s robust tool management.
 
 - **Memory/Context Management**:
+  - Use `LangChain.js`’s `Memory` module (e.g., `BufferMemory`) for note-specific memory, replacing `MemoryManager`.
+  - Example:
 
-    - Use `LangChain.js`’s `Memory` module (e.g., `BufferMemory`) for note-specific memory, replacing `MemoryManager`.
-    - Example:
+    import { BufferMemory } from "langchain/memory";
 
-      import { BufferMemory } from "langchain/memory";
+    const memory \= new BufferMemory ();
 
-      const memory \= new BufferMemory ();
+    await memory.saveContext ({ input: "Generated code" }, { output: "Success" });
 
-      await memory.saveContext ({ input: "Generated code" }, { output: "Success" });
-
-    - **Benefit**: Offloads memory handling, summarization, and context pruning to LangChain.
-
+  - **Benefit**: Offloads memory handling, summarization, and context pruning to LangChain.
 
 - **Code Reduction**:
-
-    - Removes custom implementations of LLM orchestration, tool execution, and memory management (\~50% of core code).
-    - Simplifies bootstrapping by relying on LangChain’s pre-built abstractions.
+  - Removes custom implementations of LLM orchestration, tool execution, and memory management (\~50% of core code).
+  - Simplifies bootstrapping by relying on LangChain’s pre-built abstractions.
 
 ---
 
@@ -1645,27 +1585,20 @@ updatePlan (llmResponse) {
 ## **Evolution Process**
 
 1. **Stage 0: Seed (Root Note)**
-
-    - Human writes minimal Root Note with metamodel, initial tools, and plan.
-    - System starts with LangChain.js dependencies.
-
+   - Human writes minimal Root Note with metamodel, initial tools, and plan.
+   - System starts with LangChain.js dependencies.
 
 2. **Stage 1: Core Bootstrap**
-
-    - Root Note generates core functionality (e.g., plan execution, tool creation) using `code_generate`.
-    - Leverages LangChain for LLM and tool interactions.
-
+   - Root Note generates core functionality (e.g., plan execution, tool creation) using `code_generate`.
+   - Leverages LangChain for LLM and tool interactions.
 
 3. **Stage 2: Expansion**
-
-    - Adds tools (e.g., `search`, `summarize`) and refines plan execution.
-    - Implements memory management via LangChain’s `BufferMemory`.
-
+   - Adds tools (e.g., `search`, `summarize`) and refines plan execution.
+   - Implements memory management via LangChain’s `BufferMemory`.
 
 4. **Stage 3: Autonomous Evolution**
-
-    - System self-refactors, optimizes prompts, and develops UI/features autonomously.
-    - Prioritizes tasks based on `priority` and forgets low-priority memory.
+   - System self-refactors, optimizes prompts, and develops UI/features autonomously.
+   - Prioritizes tasks based on `priority` and forgets low-priority memory.
 
 ---
 
@@ -1723,11 +1656,11 @@ constraints.
 ### **Elimination of Note-Agent Distinction**
 
 - **Old Model**: Notes were data containers with separate Agents as their "intelligent engines."
-- **New Model**: Notes are self-contained, active entities with intrinsic behavior. A Note *is* its own agent, capable
+- **New Model**: Notes are self-contained, active entities with intrinsic behavior. A Note _is_ its own agent, capable
   of thinking, planning, and acting. This:
-    - Simplifies the architecture by removing a layer of abstraction.
-    - Reduces code by merging Agent logic into the Note class.
-    - Enhances conceptual coherence: Notes are no longer passive but inherently active.
+  - Simplifies the architecture by removing a layer of abstraction.
+  - Reduces code by merging Agent logic into the Note class.
+  - Enhances conceptual coherence: Notes are no longer passive but inherently active.
 
   ### **Root Note as the Seed**
 
@@ -1740,8 +1673,8 @@ constraints.
 
 - Everything in the system—data, code, plans, tools, memory—is represented as a Note or within a Note. This recursive
   unification:
-    - Enables the system to reason about itself using the same mechanisms it uses for user tasks.
-    - Supports self-modification at all levels (e.g., modifying its own metamodel or tools).
+  - Enables the system to reason about itself using the same mechanisms it uses for user tasks.
+  - Supports self-modification at all levels (e.g., modifying its own metamodel or tools).
 
 ---
 
@@ -1780,7 +1713,7 @@ constraints.
   resourceUsage: z.object ({ // Tracks resource consumption
 
       tokens: z.number().int().default(0), // LLM token usage  
-    
+
       memoryBytes: z.number().int().default(0), // Memory usage  
 
   }),
@@ -1788,25 +1721,25 @@ constraints.
   });
 
 - **Behavior**:
-    - `think()`: Uses LangChain.js to interpret `content`, update `plan`, and adjust `priority`.
-    - `act()`: Executes the next step in the `plan` using tools via LangChain.js.
-    - `run()`: Continuous loop of `think()` and `act()`, with resource checks.
+  - `think()`: Uses LangChain.js to interpret `content`, update `plan`, and adjust `priority`.
+  - `act()`: Executes the next step in the `plan` using tools via LangChain.js.
+  - `run()`: Continuous loop of `think()` and `act()`, with resource checks.
 - **Changes**:
-    - Removed `agentId` (Agents are now intrinsic to Notes).
-    - Added `type` to differentiate Root, Task, Tool, Plan, Memory, and Domain Notes.
-    - Integrated resource tracking directly into the schema.
+  - Removed `agentId` (Agents are now intrinsic to Notes).
+  - Added `type` to differentiate Root, Task, Tool, Plan, Memory, and Domain Notes.
+  - Integrated resource tracking directly into the schema.
 
   ### **Root Note**
 
 - **Description**: The singular starting point, containing the metamodel and initial tools, with a plan to evolve
   Netention.
 - **Special Properties**:
-    - `type: "Root"`
-    - `content`: Includes:
-        - Metamodel (schemas and evolutionary rules).
-        - Initial tools (e.g., `code_generation`, `file_write`, `self_reflection`).
-        - Initial plan ("Evolve Netention").
-    - Always `status: "running"`.
+  - `type: "Root"`
+  - `content`: Includes:
+    - Metamodel (schemas and evolutionary rules).
+    - Initial tools (e.g., `code_generation`, `file_write`, `self_reflection`).
+    - Initial plan ("Evolve Netention").
+  - Always `status: "running"`.
 - **Role**: Bootstraps the system and oversees its evolution.
 
   ### **Plan (as a Note)**
@@ -1823,9 +1756,9 @@ constraints.
   content: z.object ({
 
       goals: z.array(z.string()),  
-    
+
       constraints: z.record(z.any()),  
-    
+
       steps: z.array(z.string().uuid()), // IDs of PlanStep Notes  
 
   }),
@@ -1855,13 +1788,13 @@ constraints.
   content: z.object ({
 
       description: z.string(),  
-    
+
       tool: z.string().nullable(), // Tool name  
-    
+
       args: z.record(z.any()).nullable(),  
-    
+
       result: z.string().nullable(),  
-    
+
       dependencies: z.array(z.string().uuid()), // IDs of dependent PlanStep Notes  
 
   }),
@@ -1890,13 +1823,13 @@ constraints.
   content: z.object ({
 
       name: z.string(),  
-    
+
       description: z.string(),  
-    
+
       inputSchema: z.any(), // JSON Schema  
-    
+
       outputSchema: z.any(),  
-    
+
       execute: z.string(), // JavaScript code as a string  
 
   }),
@@ -1963,26 +1896,26 @@ LangChain.js is leveraged to reduce custom code and enhance functionality:
 
 ### **Root Note Bootstrap**
 
-1. **Initialization**: The Root Note is created with a hardcoded minimal `run()` loop:
+1.  **Initialization**: The Root Note is created with a hardcoded minimal `run()` loop:
 
-   async function run (note) {
+    async function run (note) {
 
-   while (note.status \=== "running") {
+    while (note.status \=== "running") {
 
-       await note.think();  
-     
-       await note.act();  
-     
-       await checkResources(note);  
+        await note.think();  
 
-   }
+    await note.act();
 
-   }
+    await checkResources(note);
+
+    }
+
+    }
 
 2. **Self-Expansion**: The Root Note’s plan evolves the system:
-    - Generate schemas and core Note logic.
-    - Create initial Tool Notes (e.g., `code_generation`).
-    - Build UI and database integration.
+   - Generate schemas and core Note logic.
+   - Create initial Tool Notes (e.g., `code_generation`).
+   - Build UI and database integration.
 
    ### **Life Cycle**
 
@@ -2003,13 +1936,13 @@ LangChain.js is leveraged to reduce custom code and enhance functionality:
 ## **Development Plan**
 
 1. **Stage 0: Seed Setup** (Human Effort)
-    - Define Root Note content (metamodel, initial tools).
-    - Write minimal Note class with LangChain.js integration.
+   - Define Root Note content (metamodel, initial tools).
+   - Write minimal Note class with LangChain.js integration.
 2. **Stage 1: Core Bootstrap** (Mixed Effort)
-    - System generates schemas and basic Note behaviors.
-    - Human reviews critical outputs.
+   - System generates schemas and basic Note behaviors.
+   - Human reviews critical outputs.
 3. **Stage 2: Autonomous Growth** (System Effort)
-    - Expands tools, UI, and features autonomously.
+   - Expands tools, UI, and features autonomously.
 
 ---
 
@@ -2033,13 +1966,13 @@ and dripping with detail—here we go.
 
 ## **Conceptual Leap**
 
-- **Notes as Universes**: A `Note` isn’t just an agent or context—it’s a self-contained *universe*, recursively
+- **Notes as Universes**: A `Note` isn’t just an agent or context—it’s a self-contained _universe_, recursively
   embedding sub-universes. Each Note is a root, a fractal seed of infinite potential, blurring code, data, and reality.
 - **No Root Note**: Drop the "Root Note" concept entirely—every Note is implicitly a root in its own instantiation. The
   system is a flat, infinite graph of co-equal universes, linked by context edges.
-- **Metamodel Dissolved**: The metamodel isn’t a static spec—it’s a *living process*, encoded as Notes that evolve
+- **Metamodel Dissolved**: The metamodel isn’t a static spec—it’s a _living process_, encoded as Notes that evolve
   themselves. No fixed schemas; structure emerges from recursive self-description.
-- **Reality as Substrate**: Notes don’t just manage tasks—they *define reality*, encompassing physical systems,
+- **Reality as Substrate**: Notes don’t just manage tasks—they _define reality_, encompassing physical systems,
   simulations, and external processes via tools.
 
 ## **Core Principles**
@@ -2055,65 +1988,65 @@ and dripping with detail—here we go.
 ## **Data Structure: Note**
 
 - **Fields**:
-    - `id`: UUIDv7 (time-ordered, collision-proof).
-    - `content`: Arbitrary JSON, self-defining (e.g., `{ "type": "Task", "data": "x" }` or
-      `{ "type": "Code", "src": "fn()" }`).
-    - `graph`: Array of `{ target: Note.id, rel: String }` (e.g., `depends`, `embeds`, `tools`), infinite-depth edges.
-    - `state`: JSON `{ status: String, priority: Int, entropy: Float }`, self-regulating lifecycle.
-    - `memory`: Array of Note IDs (externalized as sub-Notes), self-pruning.
-    - `tools`: Map of Note IDs, dynamically scoped.
-    - `context`: Array of Note IDs (multi-parent), defines embedding.
-    - `ts`: Nanosecond timestamp, sync key.
+  - `id`: UUIDv7 (time-ordered, collision-proof).
+  - `content`: Arbitrary JSON, self-defining (e.g., `{ "type": "Task", "data": "x" }` or
+    `{ "type": "Code", "src": "fn()" }`).
+  - `graph`: Array of `{ target: Note.id, rel: String }` (e.g., `depends`, `embeds`, `tools`), infinite-depth edges.
+  - `state`: JSON `{ status: String, priority: Int, entropy: Float }`, self-regulating lifecycle.
+  - `memory`: Array of Note IDs (externalized as sub-Notes), self-pruning.
+  - `tools`: Map of Note IDs, dynamically scoped.
+  - `context`: Array of Note IDs (multi-parent), defines embedding.
+  - `ts`: Nanosecond timestamp, sync key.
 - **Meaning**: A Note is a quantum of intent—data, behavior, and relations fused into a self-evolving entity. No fixed
   `type`; roles emerge from `content`.
 
 ## **Dependencies Unleashed**
 
 - **LangChain.js**:
-    - **Full Stack**: Replaces *all* custom LM logic—agents (`AgentExecutor`), tools (`Tool`), memory (`VectorStore`),
-      prompts (`ChatPromptTemplate`), chains (`RunnableSequence`).
-    - **Self-Optimization**: Notes use LangChain’s `RetrievalQAChain` to refine their own prompts/tools.
-    - **Cut**: \~80% of prior LM code, replaced by \~100 LOC config.
+  - **Full Stack**: Replaces _all_ custom LM logic—agents (`AgentExecutor`), tools (`Tool`), memory (`VectorStore`),
+    prompts (`ChatPromptTemplate`), chains (`RunnableSequence`).
+  - **Self-Optimization**: Notes use LangChain’s `RetrievalQAChain` to refine their own prompts/tools.
+  - **Cut**: \~80% of prior LM code, replaced by \~100 LOC config.
 - **Deno**:
-    - **Runtime**: Swaps Node.js for Deno—sandboxed by default, TypeScript native, `Deno.watchFs` for filesystem sync.
-    - **Benefit**: Zero-config security, \~30% less boilerplate.
+  - **Runtime**: Swaps Node.js for Deno—sandboxed by default, TypeScript native, `Deno.watchFs` for filesystem sync.
+  - **Benefit**: Zero-config security, \~30% less boilerplate.
 - **IPFS**:
-    - **Persistence**: Replaces filesystem with IPFS for distributed storage. Notes are IPLD objects, pinned/unpinned
-      dynamically.
-    - **Benefit**: Global replication, tamper-proof, \~10x scalability boost.
+  - **Persistence**: Replaces filesystem with IPFS for distributed storage. Notes are IPLD objects, pinned/unpinned
+    dynamically.
+  - **Benefit**: Global replication, tamper-proof, \~10x scalability boost.
 - **Hono**:
-    - **API**: Lightweight HTTP server for Note-to-Note comms (REST/WebSocket), runs on Deno.
-    - **Benefit**: \~50 LOC for network sync, replaces Git complexity.
+  - **API**: Lightweight HTTP server for Note-to-Note comms (REST/WebSocket), runs on Deno.
+  - **Benefit**: \~50 LOC for network sync, replaces Git complexity.
 - **Esbuild**:
-    - **Build**: Bundles Note `content` code on-the-fly, \~100x faster than Webpack.
-    - **Benefit**: Instant execution, no dev-time lag.
+  - **Build**: Bundles Note `content` code on-the-fly, \~100x faster than Webpack.
+  - **Benefit**: Instant execution, no dev-time lag.
 - **Three.js**:
-    - **UI**: Augments Cytoscape.js with 3D graph rendering, immersive zooming.
-    - **Benefit**: Scales to millions of nodes, visually epic.
+  - **UI**: Augments Cytoscape.js with 3D graph rendering, immersive zooming.
+  - **Benefit**: Scales to millions of nodes, visually epic.
 
 ## **Persistence: IPFS \+ Memory**
 
 - **IPFS**:
-    - Notes stored as JSON IPLD blocks, linked by `graph`. CID (content ID) replaces UUID for deduplication.
-    - Sync via `ipfs.add`/`ipfs.get`, pinned by priority.
-    - External edits via IPFS pubsub, auto-replicated.
+  - Notes stored as JSON IPLD blocks, linked by `graph`. CID (content ID) replaces UUID for deduplication.
+  - Sync via `ipfs.add`/`ipfs.get`, pinned by priority.
+  - External edits via IPFS pubsub, auto-replicated.
 - **Memory**:
-    - In-memory `WeakMap<CID, Note>` for active Notes, garbage-collected when dormant.
-    - Cache \~100k Notes on 16GB RAM, spills to IPFS.
+  - In-memory `WeakMap<CID, Note>` for active Notes, garbage-collected when dormant.
+  - Cache \~100k Notes on 16GB RAM, spills to IPFS.
 - **Revisioning**:
-    - Native via IPFS immutability; history tracked as Note subgraphs (`{ rel: "prev", target: oldCID }`).
-    - No Git—IPFS does it better, distributed.
+  - Native via IPFS immutability; history tracked as Note subgraphs (`{ rel: "prev", target: oldCID }`).
+  - No Git—IPFS does it better, distributed.
 
 ## **Hyper-Recursive Contexts**
 
 - **Design**:
-    - Every Note is a root when isolated (no `context`) or spawned (new IPFS root).
-    - Embedding: `context` links to parent Notes, forming a poly-hierarchy.
-    - Instantiation: `deno run note.js <CID>` spins up a sub-system, inheriting tools/memory.
+  - Every Note is a root when isolated (no `context`) or spawned (new IPFS root).
+  - Embedding: `context` links to parent Notes, forming a poly-hierarchy.
+  - Instantiation: `deno run note.js <CID>` spins up a sub-system, inheriting tools/memory.
 - **Simplification**:
-    - No central root—\~30% less code (no bootstrapper).
-    - Uniform behavior: every Note runs LangChain’s `AgentExecutor` on its `content`.
-    - Self-replication: Notes spawn via `tools.spawn` (IPFS publish \+ Hono signal).
+  - No central root—\~30% less code (no bootstrapper).
+  - Uniform behavior: every Note runs LangChain’s `AgentExecutor` on its `content`.
+  - Self-replication: Notes spawn via `tools.spawn` (IPFS publish \+ Hono signal).
 
 ## **Execution Flow**
 
@@ -2121,8 +2054,8 @@ and dripping with detail—here we go.
 2. **Interpret**: LangChain `AgentExecutor` parses `content`, builds `plan` via `RetrievalQAChain`.
 3. **Prioritize**: `state.priority = f(urgency, relevance, entropy)`, sorts sub-Notes/steps.
 4. **Execute**:
-    - `tools` run via `Tool.run`, sandboxed in Deno.
-    - Async via `Promise.all`, capped by `constraints`.
+   - `tools` run via `Tool.run`, sandboxed in Deno.
+   - Async via `Promise.all`, capped by `constraints`.
 5. **Reflect**: `tools.reflect` (LLM) updates `content`, spawns sub-Notes.
 6. **Sync**: Push to IPFS, broadcast via Hono WebSocket.
 7. **Repeat**: Infinite loop, throttled by `entropy` (chaos metric).
@@ -2130,50 +2063,50 @@ and dripping with detail—here we go.
 ## **Tools**
 
 - **Built-ins**:
-    - `spawn`: Creates sub-Note, publishes to IPFS.
-    - `reflect`: LLM-analyzes self, mutates `content`.
-    - `fetch`: Pulls external data (web, IoT).
-    - `render`: Generates Three.js/UI fragment.
+  - `spawn`: Creates sub-Note, publishes to IPFS.
+  - `reflect`: LLM-analyzes self, mutates `content`.
+  - `fetch`: Pulls external data (web, IoT).
+  - `render`: Generates Three.js/UI fragment.
 - **Self-Generated**: Notes define new tools via `content.code`, validated by LangChain schema.
 
 ## **GUI: 3D Zooming Hyper-Space**
 
 - **Stack**:
-    - Three.js (3D graph), Hono (real-time sync), React (HTML fragments).
+  - Three.js (3D graph), Hono (real-time sync), React (HTML fragments).
 - **Design**:
-    - Nodes as glowing spheres, edges as pulsing lines.
-    - Zoom:
-        - Far: Clusters of Notes (domains).
-        - Mid: Individual Notes, `state` colors.
-        - Close: `content`, editable via React forms.
-    - HTML overlays on nodes (e.g., `<input>` for `content`), CSS-scaled.
+  - Nodes as glowing spheres, edges as pulsing lines.
+  - Zoom:
+    - Far: Clusters of Notes (domains).
+    - Mid: Individual Notes, `state` colors.
+    - Close: `content`, editable via React forms.
+  - HTML overlays on nodes (e.g., `<input>` for `content`), CSS-scaled.
 - **Features**:
-    - Drag to rewire `graph`.
-    - Click to spawn sub-context.
-    - Real-time `plan` execution visuals (e.g., pulsing steps).
+  - Drag to rewire `graph`.
+  - Click to spawn sub-context.
+  - Real-time `plan` execution visuals (e.g., pulsing steps).
 - **Evolution**: Notes generate UI fragments (`content.ui`), specialize into any interface (e.g., VR dashboard, 2D
   kanban).
 
 ## **Scalability & Resilience**
 
 - **Scale**:
-    - IPFS: Billions of Notes, distributed.
-    - Memory: \~1M active Notes on 64GB, weak refs.
-    - Network: Hono scales to \~10k peers via WebSocket.
+  - IPFS: Billions of Notes, distributed.
+  - Memory: \~1M active Notes on 64GB, weak refs.
+  - Network: Hono scales to \~10k peers via WebSocket.
 - **Resource**:
-    - `priority`: `100 * (urgency + relevance) / entropy`, caps execution.
-    - `memory`: Prune `< 0.1 relevance`, archive to IPFS.
-    - Tokens: LangChain caps at 1M/day, throttles via `constraints`.
+  - `priority`: `100 * (urgency + relevance) / entropy`, caps execution.
+  - `memory`: Prune `< 0.1 relevance`, archive to IPFS.
+  - Tokens: LangChain caps at 1M/day, throttles via `constraints`.
 - **Fault Tolerance**:
-    - Notes self-heal via replication.
-    - Crashes restart from IPFS snapshot.
+  - Notes self-heal via replication.
+  - Crashes restart from IPFS snapshot.
 
 ## **Implementation**
 
 - **Tech**: Deno, LangChain.js, IPFS, Hono, Three.js, Esbuild, React.
 - **Bootstrap**:
-    - \~150 LOC: Load IPFS, spawn first Note, run `AgentExecutor`.
-    - Seed Note: `{ "content": { "desc": "Build v5", "code": "spawn()" }, "graph": [] }`.
+  - \~150 LOC: Load IPFS, spawn first Note, run `AgentExecutor`.
+  - Seed Note: `{ "content": { "desc": "Build v5", "code": "spawn()" }, "graph": [] }`.
 - **Size**: \~500 LOC initial, explodes via self-replication.
 - **Time**: 1 week human, then autonomous.
 
@@ -2215,7 +2148,7 @@ and dripping with detail—here we go.
 
 ## **Beyond 11**
 
-- **Reality Warp**: Tools bridge physical (IoT), virtual (sims), human (cognition) domains—Notes *are* reality.
+- **Reality Warp**: Tools bridge physical (IoT), virtual (sims), human (cognition) domains—Notes _are_ reality.
 - **Self-Replication**: Spreads across devices/networks like a virus, self-optimizing.
 - **Infinite UI**: 3D space morphs into any interface, VR/AR-ready.
 - **No Limits**: No fixed metamodel—pure emergence, constrained only by physics.
@@ -2227,4 +2160,4 @@ and dripping with detail—here we go.
 - **Payoff**: A self-sustaining, universe-defining fabric.
 
 **Netention v5** is a relentless, recursive juggernaut—code as life, Notes as gods, reality as canvas. Feasible, yet it
-dares the impossible.  
+dares the impossible.

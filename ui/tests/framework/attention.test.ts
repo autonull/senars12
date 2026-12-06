@@ -169,9 +169,7 @@ describe('the attention field handles non-block foci', () => {
     const drive = focus.drive('intent');
     field.attend(mind, 'ambient', 1);
     field.attend(drive, 'ambient', 1);
-    const tiers = new Map(
-      field.allocate().map((a) => [focusKey(a.focus), a.tier])
-    );
+    const tiers = new Map(field.allocate().map((a) => [focusKey(a.focus), a.tier]));
     // ambient class ceiling is 'glyph'
     expect(tiers.get('mind')).toBe('glyph');
     expect(tiers.get('drive:intent')).toBe('glyph');

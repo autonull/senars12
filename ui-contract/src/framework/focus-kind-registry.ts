@@ -6,8 +6,8 @@
  * extensions add their own. This replaces the closed `FocusKind` union.
  */
 
-import type { FocusRef, TaskType } from './coordinates.js';
 import { createRegistry } from '../core/registry-factory.js';
+import type { FocusRef, TaskType } from './coordinates.js';
 
 /** A focus kind descriptor — how to address, serialize, and render a kind. */
 export interface FocusKindDescriptor {
@@ -20,34 +20,59 @@ export interface FocusKindDescriptor {
 }
 
 /** Type guards for FocusRef variants. */
-const isConceptRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'concept'; readonly term: string } =>
-  ref.kind === 'concept';
-const isTaskRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'task'; readonly term: string; readonly taskType: TaskType } =>
-  ref.kind === 'task';
-const isGoalRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'goal'; readonly term: string } =>
-  ref.kind === 'goal';
-const isDerivationRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'derivation'; readonly id: string } =>
+const isConceptRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'concept'; readonly term: string } => ref.kind === 'concept';
+const isTaskRef = (
+  ref: FocusRef
+): ref is FocusRef & {
+  readonly kind: 'task';
+  readonly term: string;
+  readonly taskType: TaskType;
+} => ref.kind === 'task';
+const isGoalRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'goal'; readonly term: string } => ref.kind === 'goal';
+const isDerivationRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'derivation'; readonly id: string } =>
   ref.kind === 'derivation';
-const isStepRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'step'; readonly derivationId: string; readonly index: number } =>
-  ref.kind === 'step';
-const isProposalRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'proposal'; readonly id: string } =>
-  ref.kind === 'proposal';
-const isJudgmentRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'judgment'; readonly id: string } =>
-  ref.kind === 'judgment';
-const isTurnRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'turn'; readonly id: string } =>
-  ref.kind === 'turn';
-const isEventRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'event'; readonly id: string } =>
-  ref.kind === 'event';
-const isCycleRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'cycle'; readonly id: string } =>
-  ref.kind === 'cycle';
-const isTraceRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'trace'; readonly correlationId: string } =>
+const isStepRef = (
+  ref: FocusRef
+): ref is FocusRef & {
+  readonly kind: 'step';
+  readonly derivationId: string;
+  readonly index: number;
+} => ref.kind === 'step';
+const isProposalRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'proposal'; readonly id: string } => ref.kind === 'proposal';
+const isJudgmentRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'judgment'; readonly id: string } => ref.kind === 'judgment';
+const isTurnRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'turn'; readonly id: string } => ref.kind === 'turn';
+const isEventRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'event'; readonly id: string } => ref.kind === 'event';
+const isCycleRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'cycle'; readonly id: string } => ref.kind === 'cycle';
+const isTraceRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'trace'; readonly correlationId: string } =>
   ref.kind === 'trace';
-const isTimeRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'time'; readonly time: { readonly kind: string } } =>
+const isTimeRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'time'; readonly time: { readonly kind: string } } =>
   ref.kind === 'time';
-const isDriveRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'drive'; readonly name: string } =>
-  ref.kind === 'drive';
-const isSpaceRef = (ref: FocusRef): ref is FocusRef & { readonly kind: 'space'; readonly id: string } =>
-  ref.kind === 'space';
+const isDriveRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'drive'; readonly name: string } => ref.kind === 'drive';
+const isSpaceRef = (
+  ref: FocusRef
+): ref is FocusRef & { readonly kind: 'space'; readonly id: string } => ref.kind === 'space';
 
 /** The core focus kind descriptors SeNARS registers by default. */
 export const CORE_FOCUS_KINDS: readonly FocusKindDescriptor[] = [
@@ -106,9 +131,7 @@ export const CORE_FOCUS_KINDS: readonly FocusKindDescriptor[] = [
       const [, rest] = value.split(':', 2);
       const [derivationId, indexStr] = (rest ?? '').split('#', 2);
       const index = Number(indexStr);
-      return derivationId && !Number.isNaN(index)
-        ? { kind: 'step', derivationId, index }
-        : null;
+      return derivationId && !Number.isNaN(index) ? { kind: 'step', derivationId, index } : null;
     },
     label: (ref) => (isStepRef(ref) ? `Step ${ref.index}: ${ref.derivationId}` : 'Step'),
     icon: () => 'chevronRight',
@@ -269,7 +292,7 @@ export const {
 } = focusKindRegistry;
 
 // Re-export extra queries
-export { focusKindsForSubstrate, encodeFocusRef, decodeFocusRef, labelFocusRef, iconFocusRef };
+export { decodeFocusRef, encodeFocusRef, focusKindsForSubstrate, iconFocusRef, labelFocusRef };
 
 /** Register the core SeNARS focus kinds. */
 export const registerCoreFocusKinds = (): void => {

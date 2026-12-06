@@ -174,11 +174,20 @@ describe('notebook surface', () => {
   it('embeds a derived view under the block that asked for it', async () => {
     $workspaceGraph.set(
       applyWorkspaceOps(emptyWorkspaceGraph(), [
-        { op: 'block.add', block: block('agent-1', { kind: 'claim', role: 'assistant', createdBy: 'lm' }) },
+        {
+          op: 'block.add',
+          block: block('agent-1', { kind: 'claim', role: 'assistant', createdBy: 'lm' }),
+        },
         { op: 'block.add', block: block('record') },
         {
           op: 'link.add',
-          link: { id: 'l1', source: 'record', target: 'agent-1', kind: 'derived-from', createdBy: 'reasoner' },
+          link: {
+            id: 'l1',
+            source: 'record',
+            target: 'agent-1',
+            kind: 'derived-from',
+            createdBy: 'reasoner',
+          },
         },
       ] satisfies WorkspaceOp[])
     );
@@ -187,7 +196,9 @@ describe('notebook surface', () => {
     document.body.appendChild(el);
     await el.updateComplete;
     const embed = el.shadowRoot?.querySelector('.embed[data-embed="derivation"]');
-    const host = embed?.querySelector('s-view') as (HTMLElement & { updateComplete: Promise<unknown> }) | null;
+    const host = embed?.querySelector('s-view') as
+      | (HTMLElement & { updateComplete: Promise<unknown> })
+      | null;
     expect(embed?.querySelector('.embed-label')?.textContent).toBe('Derivation');
     expect(host).toBeTruthy();
     await host!.updateComplete;

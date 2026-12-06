@@ -31,7 +31,7 @@ export function generateProposalEventSchemas(): string[] {
   lines.push('    ruleId: nonEmpty(),');
   lines.push('    name: nonEmpty(),');
   lines.push('    pattern: RulePatternSchema,');
-  lines.push("    truthFn: nonEmpty(),");
+  lines.push('    truthFn: nonEmpty(),');
   lines.push('    priority: unitInterval(),');
   lines.push('    body: z.string().optional(),');
   lines.push('    symbolicFallback: z.string().optional(),');
@@ -39,7 +39,9 @@ export function generateProposalEventSchemas(): string[] {
   lines.push('});');
   lines.push('');
 
-  lines.push('export const ProposalSchema = z.discriminatedUnion(\'kind\', [ContentProposalSchema, RuleProposalSchema]);');
+  lines.push(
+    "export const ProposalSchema = z.discriminatedUnion('kind', [ContentProposalSchema, RuleProposalSchema]);"
+  );
   lines.push('export type ContentProposal = z.infer<typeof ContentProposalSchema>;');
   lines.push('export type RuleProposal = z.infer<typeof RuleProposalSchema>;');
   lines.push('export type Proposal = z.infer<typeof ProposalSchema>;');

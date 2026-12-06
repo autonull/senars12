@@ -5,14 +5,13 @@
  * an external runner validates; human approves; then merge.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus, AdmissionEvent } from './repertoire';
+import { SenarsError } from '../errors/senars-error';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import { ShadowWorktreeManager, type TestRunResult } from '../tools/adapters/shadow-worktree';
-import { runCodemod, type CodemodResult } from '../tools/adapters/codemod';
+import { type CodemodResult, runCodemod } from '../tools/adapters/codemod';
 import { runProcess } from '../tools/adapters/proc';
-import { SenarsError } from '../errors/senars-error';
-
+import { ShadowWorktreeManager, type TestRunResult } from '../tools/adapters/shadow-worktree';
+import type { AdmissionEvent, Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 
 /** Admission proposal. */
 export interface AdmissionProposal {
@@ -51,9 +50,13 @@ export interface AdmissionProposal {
 /** External runner interface. */
 export interface ExternalRunner {
   /** Validate a proposal. */
-  validate(proposal: AdmissionProposal): Promise<{ passed: boolean; reason: string; evidence: Record<string, unknown> }>;
+  validate(
+    proposal: AdmissionProposal
+  ): Promise<{ passed: boolean; reason: string; evidence: Record<string, unknown> }>;
   /** Get validation history. */
-  getHistory(proposalId: string): Promise<{ passed: boolean; reason: string; timestamp: TimestampMs }[]>;
+  getHistory(
+    proposalId: string
+  ): Promise<{ passed: boolean; reason: string; timestamp: TimestampMs }[]>;
 }
 
 /** Human approval interface. */
@@ -61,7 +64,9 @@ export interface HumanApproval {
   /** Request approval. */
   request(proposal: AdmissionProposal): Promise<{ approved: boolean; feedback?: string }>;
   /** Get approval status. */
-  getStatus(proposalId: string): Promise<{ approved: boolean; feedback?: string; timestamp: TimestampMs } | null>;
+  getStatus(
+    proposalId: string
+  ): Promise<{ approved: boolean; feedback?: string; timestamp: TimestampMs } | null>;
 }
 
 /** Admission machinery config. */
@@ -163,7 +168,11 @@ export class AdmissionMachinery {
     const worktreePath = await this.shadowManager.createWorktree(worktreeId);
 
     // Apply codemod
-    const codemodResult = await runCodemod(worktreePath, { pattern, replacement, scope, lang }, false);
+    const codemodResult = await runCodemod(
+      worktreePath,
+      { pattern, replacement, scope, lang },
+      false
+    );
 
     // Run tests
     const testResult = await this.shadowManager.runTestsInWorktree(worktreePath);
@@ -246,7 +255,9 @@ export class AdmissionMachinery {
   }
 
   /** Request human approval. */
-  async requestHumanApproval(proposalId: string): Promise<{ approved: boolean; feedback?: string }> {
+  async requestHumanApproval(
+    proposalId: string
+  ): Promise<{ approved: boolean; feedback?: string }> {
     const proposal = this.proposals.get(proposalId);
     if (!proposal) throw new SenarsError(`Proposal not found: ${proposalId}`, 'VALIDATION_ERROR');
 
@@ -283,7 +294,10 @@ export class AdmissionMachinery {
   }
 
   /** Rollback a merged proposal. */
-  async rollbackProposal(proposalId: string, reason: string): Promise<{ rolledBack: boolean; reason: string }> {
+  async rollbackProposal(
+    proposalId: string,
+    reason: string
+  ): Promise<{ rolledBack: boolean; reason: string }> {
     const proposal = this.proposals.get(proposalId);
     if (!proposal) throw new SenarsError(`Proposal not found: ${proposalId}`, 'VALIDATION_ERROR');
 
@@ -296,7 +310,9 @@ export class AdmissionMachinery {
     const rollbackPath = await this.shadowManager.createWorktree(rollbackWorktreeId);
 
     // Apply reverse diff (simplified - in practice would use git revert)
-    const { code } = await runProcess('git', ['revert', '--no-commit', 'HEAD'], { cwd: rollbackPath });
+    const { code } = await runProcess('git', ['revert', '--no-commit', 'HEAD'], {
+      cwd: rollbackPath,
+    });
 
     if (code !== 0) {
       await this.shadowManager.cleanupWorktree(rollbackWorktreeId);
@@ -333,7 +349,7 @@ export class AdmissionMachinery {
 
   /** Get proposals by status. */
   getProposalsByStatus(status: AdmissionProposal['status']): AdmissionProposal[] {
-    return Array.from(this.proposals.values()).filter(p => p.status === status);
+    return Array.from(this.proposals.values()).filter((p) => p.status === status);
   }
 
   /** Clean up expired proposals. */
@@ -399,7 +415,9 @@ export class DefaultExternalRunner implements ExternalRunner {
     this.shadowManager = shadowManager;
   }
 
-  async validate(proposal: AdmissionProposal): Promise<{ passed: boolean; reason: string; evidence: Record<string, unknown> }> {
+  async validate(
+    proposal: AdmissionProposal
+  ): Promise<{ passed: boolean; reason: string; evidence: Record<string, unknown> }> {
     // Re-run tests in the worktree to validate
     const worktreePath = this.shadowManager.getWorktreePath(proposal.worktreeId);
     if (!worktreePath) {
@@ -410,7 +428,9 @@ export class DefaultExternalRunner implements ExternalRunner {
 
     return {
       passed: testResult.success,
-      reason: testResult.success ? 'All tests passed' : `Tests failed: ${testResult.failed}/${testResult.total}`,
+      reason: testResult.success
+        ? 'All tests passed'
+        : `Tests failed: ${testResult.failed}/${testResult.total}`,
       evidence: {
         testPassed: testResult.testPassed,
         typecheckPassed: testResult.typecheckPassed,
@@ -422,7 +442,9 @@ export class DefaultExternalRunner implements ExternalRunner {
     };
   }
 
-  async getHistory(proposalId: string): Promise<{ passed: boolean; reason: string; timestamp: TimestampMs }[]> {
+  async getHistory(
+    proposalId: string
+  ): Promise<{ passed: boolean; reason: string; timestamp: TimestampMs }[]> {
     // In a real implementation, this would query a persistent log
     return [];
   }
@@ -430,7 +452,8 @@ export class DefaultExternalRunner implements ExternalRunner {
 
 /** Default human approval (requires manual intervention). */
 export class DefaultHumanApproval implements HumanApproval {
-  private approvals: Map<string, { approved: boolean; feedback?: string; timestamp: TimestampMs }> = new Map();
+  private approvals: Map<string, { approved: boolean; feedback?: string; timestamp: TimestampMs }> =
+    new Map();
   private clock: Clock;
 
   constructor(clock?: Clock) {
@@ -449,7 +472,9 @@ export class DefaultHumanApproval implements HumanApproval {
     return { approved: false, feedback: 'Awaiting human review' };
   }
 
-  async getStatus(proposalId: string): Promise<{ approved: boolean; feedback?: string; timestamp: TimestampMs } | null> {
+  async getStatus(
+    proposalId: string
+  ): Promise<{ approved: boolean; feedback?: string; timestamp: TimestampMs } | null> {
     return this.approvals.get(proposalId) ?? null;
   }
 

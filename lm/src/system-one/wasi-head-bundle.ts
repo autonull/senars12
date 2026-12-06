@@ -1,11 +1,10 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { assertWasmPathContained, withSandboxTimeout } from '@senars/capability/wasi-sandbox';
+import { SenarsError } from '@senars/errors';
 import { ensureDir } from '@senars/util/fs';
 import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
-import { assertWasmPathContained, withSandboxTimeout } from '@senars/capability/wasi-sandbox';
 import { DigestMismatchError } from './wasi-runtime';
-import { SenarsError } from '@senars/errors';
-
 
 /**
  * D5/X27: WASI encoder-head bundle artifact. Compiles a trained linear head
@@ -194,7 +193,10 @@ export async function loadHeadBundle(options: {
 
   const module = await globalThis.WebAssembly.compile(wasm);
   if (WebAssembly.Module.imports(module).length > 0) {
-    throw new SenarsError('Head bundle must be a zero-import module (deny-by-default sandbox)', 'VALIDATION_ERROR');
+    throw new SenarsError(
+      'Head bundle must be a zero-import module (deny-by-default sandbox)',
+      'VALIDATION_ERROR'
+    );
   }
   const instance = (await globalThis.WebAssembly.instantiate(module, {})) as {
     exports: { memory: WebAssembly.Memory; evalHead: (ptr: number) => number };
@@ -204,7 +206,10 @@ export async function loadHeadBundle(options: {
   return {
     async evaluate(embedding: Float32Array): Promise<number> {
       if (embedding.length !== dimension) {
-        throw new SenarsError(`Head bundle expects ${dimension} inputs, got ${embedding.length}`, 'OPERATION_ERROR');
+        throw new SenarsError(
+          `Head bundle expects ${dimension} inputs, got ${embedding.length}`,
+          'OPERATION_ERROR'
+        );
       }
       new Float32Array(memory.buffer, 0, dimension).set(embedding);
       return await withSandboxTimeout(

@@ -4,8 +4,8 @@
  * HEAD_SPECS already declarative; pipeline adds composition + digest, does not replace the table.
  */
 
-import { shortSha256Hex } from '@senars/util/hash';
 import type { HeadResult } from '@senars/decision/types';
+import { shortSha256Hex } from '@senars/util/hash';
 import { HEAD_SPECS, headSpecsInGroup } from './head-ontology';
 import {
   type CalibrationVersion,

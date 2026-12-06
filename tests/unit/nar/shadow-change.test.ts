@@ -1,17 +1,14 @@
-import { ApprovalService, InMemoryApprovalManager } from '@senars/agent';
-import { mkdtemp, mkdir, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { ApprovalService, InMemoryApprovalManager } from '@senars/agent';
 import {
   type SelfToolsContext,
   shadowChange,
   writeAndValidate,
 } from '@senars/tools/adapters/self/context';
-import {
-  ShadowWorktreeManager,
-  type TestRunResult,
-} from '@senars/tools/adapters/shadow-worktree';
+import { ShadowWorktreeManager, type TestRunResult } from '@senars/tools/adapters/shadow-worktree';
+import { afterEach, describe, expect, it } from 'vitest';
 
 const PASSING: TestRunResult = {
   success: true,

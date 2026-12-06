@@ -6,61 +6,61 @@
  * replay, snapshot, and verification.
  */
 
-import type { UUID, TimestampMs } from '../generated/schemas';
+import { nonEmpty, nonNegativeInt, timestamp, uuid } from '@senars/config';
 import { z } from 'zod';
+import type { TimestampMs, UUID } from '../generated/schemas';
 import {
-  TaskTypeSchema,
-  type TaskType,
-  TaskBagKindSchema,
-  type TaskBagKind,
-} from '../schemas/task';
-import {
-  CognitiveEventSchema,
-  type CognitiveEvent,
-  TruthValueSchema,
-  type TruthValue,
-  TermSchema,
-  type Term,
-  StampSchema,
-  type Stamp,
-  SourceQualitySchema,
-  type SourceQuality,
-  BudgetScopeIdSchema,
   type BudgetScopeId,
-  TerminationReasonSchema,
-  type TerminationReason,
-  type DerivationStep,
+  BudgetScopeIdSchema,
+  type CognitiveEvent,
+  CognitiveEventSchema,
   type DerivationRecord,
+  type DerivationStep,
+  type SourceQuality,
+  SourceQualitySchema,
+  type Stamp,
+  StampSchema,
+  type Term,
+  type TerminationReason,
+  TerminationReasonSchema,
+  TermSchema,
+  type TruthValue,
+  TruthValueSchema,
 } from '../generated/schemas';
-import { uuid, nonNegativeInt, timestamp, nonEmpty } from '@senars/config';
+import {
+  type TaskBagKind,
+  TaskBagKindSchema,
+  type TaskType,
+  TaskTypeSchema,
+} from '../schemas/task';
 
 export type {
-  UUID,
-  TimestampMs,
-  CognitiveEvent,
-  TruthValue,
-  Term,
-  Stamp,
-  TaskType,
-  TaskBagKind,
-  SourceQuality,
   BudgetScopeId,
-  TerminationReason,
-  DerivationStep,
+  CognitiveEvent,
   DerivationRecord,
+  DerivationStep,
+  SourceQuality,
+  Stamp,
+  TaskBagKind,
+  TaskType,
+  Term,
+  TerminationReason,
+  TimestampMs,
+  TruthValue,
+  UUID,
 };
 
 // Re-export schemas for consumers
 export {
-  CognitiveEventSchema,
-  TruthValueSchema,
-  TermSchema,
-  StampSchema,
-  TaskTypeSchema,
-  TaskBagKindSchema,
-  SourceQualitySchema,
   BudgetScopeIdSchema,
+  CognitiveEventSchema,
+  SourceQualitySchema,
+  StampSchema,
+  TaskBagKindSchema,
+  TaskTypeSchema,
   TerminationReasonSchema,
+  TermSchema,
+  TruthValueSchema,
 };
 
 /** Envelope for a log entry: event + metadata. */
@@ -90,7 +90,7 @@ export const hashEntry = (entry: Omit<LogEntry, 'id' | 'seq' | 'hash'>): string 
   });
   let hash = 0;
   for (let i = 0; i < canon.length; i++) {
-    hash = ((hash << 5) - hash) + canon.charCodeAt(i);
+    hash = (hash << 5) - hash + canon.charCodeAt(i);
     hash |= 0;
   }
   return `h${Math.abs(hash).toString(16).padStart(8, '0')}`;
@@ -107,56 +107,83 @@ export const createLogEntry = (
 };
 
 /** Event type guards for pattern matching. */
-export const isTaskAdmittedEvent = (e: CognitiveEvent): e is CognitiveEvent & { type: 'task.admitted' } =>
-  e.type === 'task.admitted';
+export const isTaskAdmittedEvent = (
+  e: CognitiveEvent
+): e is CognitiveEvent & { type: 'task.admitted' } => e.type === 'task.admitted';
 
-export const isDerivationAcceptedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'derivation.accepted' }> =>
+export const isDerivationAcceptedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'derivation.accepted' }> =>
   e.type === 'derivation.accepted';
 
-export const isGatePassedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'gate.passed' }> =>
-  e.type === 'gate.passed';
+export const isGatePassedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'gate.passed' }> => e.type === 'gate.passed';
 
-export const isGateFailedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'gate.failed' }> =>
-  e.type === 'gate.failed';
+export const isGateFailedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'gate.failed' }> => e.type === 'gate.failed';
 
-export const isGateEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'gate.passed' | 'gate.failed' }> =>
+export const isGateEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'gate.passed' | 'gate.failed' }> =>
   e.type === 'gate.passed' || e.type === 'gate.failed';
 
-export const isBudgetConsumedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'budget.consumed' }> =>
-  e.type === 'budget.consumed';
+export const isBudgetConsumedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'budget.consumed' }> => e.type === 'budget.consumed';
 
-export const isBudgetExhaustedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'budget.exhausted' }> =>
-  e.type === 'budget.exhausted';
+export const isBudgetExhaustedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'budget.exhausted' }> => e.type === 'budget.exhausted';
 
-export const isBudgetEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'budget.consumed' | 'budget.exhausted' }> =>
+export const isBudgetEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'budget.consumed' | 'budget.exhausted' }> =>
   e.type === 'budget.consumed' || e.type === 'budget.exhausted';
 
-export const isProposalSubmittedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'proposal.submitted' }> =>
-  e.type === 'proposal.submitted';
+export const isProposalSubmittedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'proposal.submitted' }> => e.type === 'proposal.submitted';
 
-export const isProposalAdmittedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'proposal.admitted' }> =>
-  e.type === 'proposal.admitted';
+export const isProposalAdmittedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'proposal.admitted' }> => e.type === 'proposal.admitted';
 
-export const isProposalRejectedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'proposal.rejected' }> =>
+export const isProposalRejectedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'proposal.rejected' }> => e.type === 'proposal.rejected';
+
+export const isProposalEvent = (
+  e: CognitiveEvent
+): e is Extract<
+  CognitiveEvent,
+  { type: 'proposal.submitted' | 'proposal.admitted' | 'proposal.rejected' }
+> =>
+  e.type === 'proposal.submitted' ||
+  e.type === 'proposal.admitted' ||
   e.type === 'proposal.rejected';
 
-export const isProposalEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'proposal.submitted' | 'proposal.admitted' | 'proposal.rejected' }> =>
-  e.type === 'proposal.submitted' || e.type === 'proposal.admitted' || e.type === 'proposal.rejected';
+export const isSnapshotCreatedEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'snapshot.created' }> => e.type === 'snapshot.created';
 
-export const isSnapshotCreatedEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'snapshot.created' }> =>
-  e.type === 'snapshot.created';
+export const isSnapshotRestoredEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'snapshot.restored' }> => e.type === 'snapshot.restored';
 
-export const isSnapshotRestoredEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'snapshot.restored' }> =>
-  e.type === 'snapshot.restored';
-
-export const isSnapshotEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'snapshot.created' | 'snapshot.restored' }> =>
+export const isSnapshotEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'snapshot.created' | 'snapshot.restored' }> =>
   e.type === 'snapshot.created' || e.type === 'snapshot.restored';
 
-export const isDerivationMadeEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'derivation.made' }> =>
-  e.type === 'derivation.made';
+export const isDerivationMadeEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'derivation.made' }> => e.type === 'derivation.made';
 
-export const isDerivationRecordEvent = (e: CognitiveEvent): e is Extract<CognitiveEvent, { type: 'derivation.record' }> =>
-  e.type === 'derivation.record';
+export const isDerivationRecordEvent = (
+  e: CognitiveEvent
+): e is Extract<CognitiveEvent, { type: 'derivation.record' }> => e.type === 'derivation.record';
 
 /**
  * EventLog interface for the unified log store.

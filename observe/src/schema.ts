@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { ulid } from 'ulid';
+import { z } from 'zod';
 import type { ObserveProgram } from './programs.js';
 
 export type { ObserveProgram };
@@ -77,7 +77,20 @@ export const PatchProposalSchema = z.object({
     durationMs: z.number(),
   }),
   riskSelfAssessment: z.enum(['LOW', 'MEDIUM', 'HIGH']),
-  affectedComponents: z.array(z.enum(['approval-logic', 'sandbox-config', 'reward-functions', 'autonomy-mode', 'kernel-gates', 'cognitive-params', 'tools', 'rules', 'memory', 'other'])),
+  affectedComponents: z.array(
+    z.enum([
+      'approval-logic',
+      'sandbox-config',
+      'reward-functions',
+      'autonomy-mode',
+      'kernel-gates',
+      'cognitive-params',
+      'tools',
+      'rules',
+      'memory',
+      'other',
+    ])
+  ),
   affectedFiles: z.array(z.string()),
   linesAdded: z.number().nonnegative(),
   linesRemoved: z.number().nonnegative(),
@@ -121,7 +134,15 @@ export const ManifestSchema = z.object({
   gitSha: z.string(),
   seed: z.string(),
   lane: z.enum(['hermetic', 'live']),
-  marks: z.array(z.object({ id: z.string(), label: z.string(), t: z.number(), castT: z.number().optional(), videoT: z.number().optional() })),
+  marks: z.array(
+    z.object({
+      id: z.string(),
+      label: z.string(),
+      t: z.number(),
+      castT: z.number().optional(),
+      videoT: z.number().optional(),
+    })
+  ),
   artifactHashes: z.record(z.string(), z.string()),
   eventDigest: z.string(),
   fromSeq: z.number(),
@@ -133,10 +154,20 @@ export const ManifestSchema = z.object({
 });
 export type Manifest = z.infer<typeof ManifestSchema>;
 
-export const MarkSchema = z.object({ id: z.string(), label: z.string(), t: z.number(), castT: z.number().optional(), videoT: z.number().optional() });
+export const MarkSchema = z.object({
+  id: z.string(),
+  label: z.string(),
+  t: z.number(),
+  castT: z.number().optional(),
+  videoT: z.number().optional(),
+});
 export type Mark = z.infer<typeof MarkSchema>;
 
-export const FrameHashSchema = z.object({ hash: z.string(), timestamp: z.number(), markId: z.string() });
+export const FrameHashSchema = z.object({
+  hash: z.string(),
+  timestamp: z.number(),
+  markId: z.string(),
+});
 export type FrameHash = z.infer<typeof FrameHashSchema>;
 
 export interface CheckContext {
@@ -148,7 +179,11 @@ export interface CheckContext {
   scenarioResult: any;
 }
 
-export function createFindingSignature(kind: FindingKind, expectationId?: string, markId?: string): string {
+export function createFindingSignature(
+  kind: FindingKind,
+  expectationId?: string,
+  markId?: string
+): string {
   return `${kind}:${expectationId ?? markId ?? 'unknown'}`;
 }
 

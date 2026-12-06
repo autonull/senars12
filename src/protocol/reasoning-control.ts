@@ -3,9 +3,10 @@
  * These messages allow the UI to steer the reasoning engine (submit/step/run)
  * and perform authoring actions (retract/revise/add goal/adjust budget/provider).
  */
+
+import { intBetween, nonEmpty, positiveInt, unitInterval } from '@senars/config';
 import { z } from 'zod';
 import { msg } from './envelope';
-import { nonEmpty, unitInterval, intBetween, positiveInt } from '@senars/config';
 
 /**
  * The correlation the client stamps on every control request and the engine

@@ -7,11 +7,11 @@ in one run, with LM-optional and budget-in-bounds assertions. The gate `e2e:pipe
 
 ## Variants
 
-| Variant | What it proves | Gate behavior |
-|---------|----------------|---------------|
-| **A** — LM off | Byte-identical symbolic path with no LM credentials (`lmProvider: 'none'`, System One off). Every cognitive function has a symbolic path; none depends on LM availability. | Always runs (CI default). |
-| **B** — LM fills KB gaps | With `lmProvider: 'llamacpp-embedded'`, the LM formalizes a missing premise (`water --> wet`) that NAL then derives from; trace shows `lm-narsese-translation` → `LLM_PRIOR` (≤ 0.5 ceiling) → revision/deduction. | `skipIf` unless `LM_PROVIDER=llamacpp-embedded`. |
-| **C** — System One heads adjudicate | With System One on, an ambiguous input (`The bank is closed.`) yields a clarification Question + curiosity drive, not a malformed belief. | `skipIf` unless `LM_PROVIDER=llamacpp-embedded`. |
+| Variant                             | What it proves                                                                                                                                                                                                     | Gate behavior                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| **A** — LM off                      | Byte-identical symbolic path with no LM credentials (`lmProvider: 'none'`, System One off). Every cognitive function has a symbolic path; none depends on LM availability.                                         | Always runs (CI default).                        |
+| **B** — LM fills KB gaps            | With `lmProvider: 'llamacpp-embedded'`, the LM formalizes a missing premise (`water --> wet`) that NAL then derives from; trace shows `lm-narsese-translation` → `LLM_PRIOR` (≤ 0.5 ceiling) → revision/deduction. | `skipIf` unless `LM_PROVIDER=llamacpp-embedded`. |
+| **C** — System One heads adjudicate | With System One on, an ambiguous input (`The bank is closed.`) yields a clarification Question + curiosity drive, not a malformed belief.                                                                          | `skipIf` unless `LM_PROVIDER=llamacpp-embedded`. |
 
 ## Verified status (2026-10-03)
 

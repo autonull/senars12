@@ -4,13 +4,12 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import { SenarsError } from '../errors/senars-error';
 import { actionGrammar } from '../lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';
-import { SenarsError } from '../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for generating GBNF grammar. */
 export interface GbnfGenerateGrammarInput extends OracleInput {
@@ -21,7 +20,11 @@ export interface GbnfGenerateGrammarInput extends OracleInput {
 /** Input for constrained generation with GBNF. */
 export interface GbnfConstrainedGenerateInput extends OracleInput {
   operation: 'gbnf.constrainedGenerate';
-  args: [prompt: string, grammar: string, options?: { task?: string; temperature?: number; maxTokens?: number }];
+  args: [
+    prompt: string,
+    grammar: string,
+    options?: { task?: string; temperature?: number; maxTokens?: number },
+  ];
 }
 
 /** Input for getting available actions. */
@@ -38,10 +41,13 @@ export interface GbnfOracleConfig extends OracleConfig {
 }
 
 /** GBNF Oracle implementation. */
-export class GbnfOracle implements Oracle<
-  GbnfGenerateGrammarInput | GbnfConstrainedGenerateInput | GbnfGetActionsInput,
-  string | { text: string; grammar: string } | readonly string[]
-> {
+export class GbnfOracle
+  implements
+    Oracle<
+      GbnfGenerateGrammarInput | GbnfConstrainedGenerateInput | GbnfGetActionsInput,
+      string | { text: string; grammar: string } | readonly string[]
+    >
+{
   public readonly operation: GbnfOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -95,14 +101,22 @@ export class GbnfOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: string | { text: string; grammar: string } | readonly string[];
 
@@ -110,13 +124,26 @@ export class GbnfOracle implements Oracle<
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -125,7 +152,14 @@ export class GbnfOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -138,7 +172,15 @@ export class GbnfOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
@@ -153,9 +195,22 @@ export class GbnfOracle implements Oracle<
       }
 
       case 'gbnf.constrainedGenerate': {
-        const args = input.args as [string, string, { task?: 'compact' | 'fast' | 'quality' | 'structured'; temperature?: number; maxTokens?: number }?];
+        const args = input.args as [
+          string,
+          string,
+          {
+            task?: 'compact' | 'fast' | 'quality' | 'structured';
+            temperature?: number;
+            maxTokens?: number;
+          }?,
+        ];
         const [prompt, grammar, options] = args;
-        if (!this.lmService) throw new SenarsError('LM service not configured for constrained generation', 'CONFIGURATION_ERROR', { operation: 'gbnf.constrainedGenerate' });
+        if (!this.lmService)
+          throw new SenarsError(
+            'LM service not configured for constrained generation',
+            'CONFIGURATION_ERROR',
+            { operation: 'gbnf.constrainedGenerate' }
+          );
 
         const { generateObject } = await import('ai');
         const { zodSchema } = await import('ai');
@@ -163,7 +218,11 @@ export class GbnfOracle implements Oracle<
 
         const task = options?.task ?? 'structured';
         const model = this.lmService.getModel(task);
-        if (!model) throw new SenarsError(`No model available for task: ${task}`, 'OPERATION_ERROR', { task, hasModel: this.lmService.hasModel() });
+        if (!model)
+          throw new SenarsError(`No model available for task: ${task}`, 'OPERATION_ERROR', {
+            task,
+            hasModel: this.lmService.hasModel(),
+          });
 
         // Use the grammar as a constraint - we parse it to extract allowed values
         // For GBNF, we use a schema that matches the grammar's root rule
@@ -183,17 +242,23 @@ export class GbnfOracle implements Oracle<
       case 'gbnf.getActions': {
         const args = input.args as [unknown];
         const [state] = args;
-        if (!this.actionProvider) throw new SenarsError('Action provider not configured', 'CONFIGURATION_ERROR', { operation: 'gbnf.getActions' });
+        if (!this.actionProvider)
+          throw new SenarsError('Action provider not configured', 'CONFIGURATION_ERROR', {
+            operation: 'gbnf.getActions',
+          });
         return this.actionProvider(state);
       }
 
       default:
-        throw new SenarsError(`Unknown GBNF operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown GBNF operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -250,9 +315,7 @@ export function registerGbnfOracles(
   actionProvider: ((state: unknown) => readonly string[]) | undefined,
   pinStore?: OraclePinStore
 ): GbnfOracle[] {
-  const oracles: GbnfOracle[] = [
-    createGbnfGrammarOracle(),
-  ];
+  const oracles: GbnfOracle[] = [createGbnfGrammarOracle()];
 
   if (lmService) {
     oracles.push(createGbnfConstrainedOracle(lmService));

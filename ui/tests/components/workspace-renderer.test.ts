@@ -6,15 +6,12 @@ import {
   rendererSupports,
   renderersForKind,
   WORKSPACE_INTERACTIONS,
+  type WorkspaceRenderer,
   workspaceRenderer,
   workspaceRendererIds,
-  type WorkspaceRenderer,
 } from '../../src/client/core/workspace-renderer';
 
-const fakeRenderer = (
-  id: string,
-  blockKinds: readonly BlockKind[] | 'all'
-): WorkspaceRenderer => ({
+const fakeRenderer = (id: string, blockKinds: readonly BlockKind[] | 'all'): WorkspaceRenderer => ({
   id,
   label: id,
   capabilities: () => ({ interactions: ['compose', 'explain'], blockKinds, parity: 'full' }),
@@ -39,7 +36,9 @@ describe('workspace renderer registry', () => {
   it('registers renderers and exposes them in order', () => {
     registerRenderer(fakeRenderer('notebook', 'all'));
     registerRenderer(fakeRenderer('graph-2d', ['claim', 'derivation']));
-    expect(workspaceRendererIds()).toEqual(expect.arrayContaining(['notebook', 'graph-2d', 'graph-3d']));
+    expect(workspaceRendererIds()).toEqual(
+      expect.arrayContaining(['notebook', 'graph-2d', 'graph-3d'])
+    );
     expect(workspaceRenderer('notebook')?.label).toBe('notebook');
     expect(workspaceRenderer('missing')).toBeUndefined();
   });

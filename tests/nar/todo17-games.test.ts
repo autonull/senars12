@@ -1,23 +1,29 @@
-import { SeededRNG } from '@senars/focus';
-import { createGame2048, Game2048 } from '@senars/focus';
-import { createGridWorldGame } from '@senars/focus';
-import { createSnakeGame, SnakeGame } from '@senars/focus';
-import { createTetrisGame, TetrisGame } from '@senars/focus';
-import { createTicTacToeGame, TicTacToeGame } from '@senars/focus';
-import { game2048HeuristicAction } from './rl/baselines/2048';
-import { snakeHeuristicAction } from './rl/baselines/snake';
-import { tetrisHeuristicPlacement } from './rl/baselines/tetris';
-import { ticTacToeHeuristicAction } from './rl/baselines/tictactoe';
-import { EpsilonGreedyReflex } from '@senars/reflex';
-import { GameFocus } from '@senars/focus';
+import {
+  createGame2048,
+  createGridWorldGame,
+  createSnakeGame,
+  createTetrisGame,
+  createTicTacToeGame,
+  type Game2048,
+  GameFocus,
+  SeededRNG,
+  type SnakeGame,
+  type TetrisGame,
+  type TicTacToeGame,
+} from '@senars/focus';
+import { createGateRegistry } from '@senars/kernel';
 import {
   createEmbeddingCache,
   createManifold,
   PlacementCascadeReflex,
   type SystemOneManifold,
 } from '@senars/lm';
+import { EpsilonGreedyReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel';
+import { game2048HeuristicAction } from './rl/baselines/2048';
+import { snakeHeuristicAction } from './rl/baselines/snake';
+import { tetrisHeuristicPlacement } from './rl/baselines/tetris';
+import { ticTacToeHeuristicAction } from './rl/baselines/tictactoe';
 
 const EPISODES = 50;
 const MAX_STEPS = 120;

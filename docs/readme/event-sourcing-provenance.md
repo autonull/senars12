@@ -9,7 +9,9 @@ Every logical step is recorded as a derivation trace. If the agent concludes "Th
 ```typescript
 import { NAR, createNAR } from '@senars/nar';
 
-const nar = createNAR({ /* ... */ });
+const nar = createNAR({
+  /* ... */
+});
 nar.getRuleProcessor().setConfig({ recorderEnabled: true });
 
 // Run reasoning — recorder captures derivation records

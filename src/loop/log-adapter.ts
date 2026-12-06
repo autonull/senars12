@@ -5,12 +5,12 @@
  * to the log store for deterministic replay and auditability.
  */
 
-import type { LogStore } from '../log/store';
-import type { LogEntry } from '../log/events';
 import type { CognitiveEvent } from '../generated/schemas';
-import type { LoopEvent, LoopEventType } from './types';
 import type { Env } from '../kernel/env';
+import type { LogEntry } from '../log/events';
+import type { LogStore } from '../log/store';
 import { createLogger } from '../util/logger';
+import type { LoopEvent, LoopEventType } from './types';
 
 const logger = createLogger({ scope: 'loop:log-adapter' });
 
@@ -70,7 +70,7 @@ export class LoopLogAdapter {
         return {
           ...base,
           payload: {
-            taskId: event.data.taskId as string ?? `task-${event.iteration}`,
+            taskId: (event.data.taskId as string) ?? `task-${event.iteration}`,
             term: String(event.data.term ?? ''),
             taskType: event.data.taskType ?? 'belief',
             truth: event.data.truth,
@@ -86,7 +86,7 @@ export class LoopLogAdapter {
             derivationId: `deriv-${event.iteration}-${event.type}`,
             ruleId: event.data.rule ?? 'loop',
             ruleCategory: event.data.ruleCategory,
-            premises: (event.data.premises as any[] ?? []).map(String),
+            premises: ((event.data.premises as any[]) ?? []).map(String),
             conclusion: String(event.data.conclusion ?? ''),
             truth: event.data.truth ?? { frequency: 0.5, confidence: 0.5 },
             premiseTruths: event.data.premiseTruths,
@@ -112,7 +112,7 @@ export class LoopLogAdapter {
         return {
           ...base,
           payload: {
-            queryId: event.data.judgmentId as string ?? `judgment-${event.iteration}`,
+            queryId: (event.data.judgmentId as string) ?? `judgment-${event.iteration}`,
             shape: event.data.shape ?? 'propositional',
             axis: event.data.axis ?? 'truth',
             premiseTerms: event.data.premiseTerms ?? [],
@@ -168,7 +168,11 @@ export class LoopLogAdapter {
 }
 
 /** Create a loop log adapter. */
-export function createLoopLogAdapter(logStore: LogStore, env: Env, correlationId: string): LoopLogAdapter {
+export function createLoopLogAdapter(
+  logStore: LogStore,
+  env: Env,
+  correlationId: string
+): LoopLogAdapter {
   return new LoopLogAdapter(logStore, env, correlationId);
 }
 

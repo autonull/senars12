@@ -2,9 +2,9 @@
  * Verification — barrel export.
  */
 
-export * from './record';
+export * from './cross-engine';
 export * from './interpreter';
 export * from './laws';
+export * from './record';
 export * from './vectors';
-export * from './cross-engine';
-export { verifyRecord, type VerificationResult, type VerifyOptions } from './verify-derivation';
+export { type VerificationResult, type VerifyOptions, verifyRecord } from './verify-derivation';

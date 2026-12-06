@@ -10,10 +10,9 @@ import { resolve } from 'node:path';
 import type { CognitiveParameters } from '@senars/config';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
 import { createKnobSet, RLFPLearner, type TaskRewardMetrics } from '@senars/rlfp';
-import { formatDuration, section } from '@senars/util/format';
-import { parseFlags } from '@senars/util/cli';
-import { pct } from '@senars/util/format';
 import { sleep } from '@senars/util/async';
+import { parseFlags } from '@senars/util/cli';
+import { formatDuration, pct, section } from '@senars/util/format';
 import { thaw } from '@senars/util/object';
 import { runEntrypoint } from './fatal-error';
 

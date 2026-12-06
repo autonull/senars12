@@ -131,7 +131,12 @@ export function recordNarCycle(durationSeconds: number, activeTasks: number): vo
 }
 
 /** Record memory stats. */
-export function recordMemoryStats(concepts: number, tasks: number, pressure: number, utilization: number): void {
+export function recordMemoryStats(
+  concepts: number,
+  tasks: number,
+  pressure: number,
+  utilization: number
+): void {
   memoryConceptsTotal.add(concepts);
   memoryTasksTotal.add(tasks);
   // For gauge-like metrics, we'd need to track state and add deltas
@@ -141,13 +146,22 @@ export function recordMemoryStats(concepts: number, tasks: number, pressure: num
 }
 
 /** Record kernel gate decision. */
-export function recordKernelGateDecision(gateName: string, granted: boolean, latencySeconds: number): void {
+export function recordKernelGateDecision(
+  gateName: string,
+  granted: boolean,
+  latencySeconds: number
+): void {
   kernelGateLatency.record(latencySeconds, { gate: gateName, granted: granted.toString() });
   kernelGateDecisions.add(1, { gate: gateName, granted: granted.toString() });
 }
 
 /** Record RL episode result. */
-export function recordRlEpisode(reward: number, win: boolean, brierScore?: number, regret?: number): void {
+export function recordRlEpisode(
+  reward: number,
+  win: boolean,
+  brierScore?: number,
+  regret?: number
+): void {
   rlEpisodeReward.record(reward);
   if (brierScore !== undefined) rlBrierScore.add(brierScore);
   if (regret !== undefined) rlRegret.add(regret);
@@ -155,7 +169,11 @@ export function recordRlEpisode(reward: number, win: boolean, brierScore?: numbe
 }
 
 /** Record codec operation. */
-export function recordCodecOperation(operation: 'encode' | 'decode', format: string, durationSeconds: number): void {
+export function recordCodecOperation(
+  operation: 'encode' | 'decode',
+  format: string,
+  durationSeconds: number
+): void {
   if (operation === 'encode') {
     codecEncodeDuration.record(durationSeconds, { format });
   } else {
@@ -164,7 +182,12 @@ export function recordCodecOperation(operation: 'encode' | 'decode', format: str
 }
 
 /** Record LM call. */
-export function recordLmCall(model: string, inputTokens: number, outputTokens: number, durationSeconds: number): void {
+export function recordLmCall(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+  durationSeconds: number
+): void {
   lmCallsTotal.add(1, { model });
   lmTokensTotal.add(inputTokens + outputTokens, { model });
   lmCallDuration.record(durationSeconds, { model });

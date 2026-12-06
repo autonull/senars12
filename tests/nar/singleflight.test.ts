@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { SingleFlight } from '@senars/nl/singleflight';
+import { describe, expect, it } from 'vitest';
 
 const deferred = <T>() => {
   let resolve!: (v: T) => void;

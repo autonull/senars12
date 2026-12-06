@@ -13,7 +13,7 @@ Enable SENARS to autonomously test, tune, and evolve its own codebase through ne
 ## ✅ Phase 0: Unblock Automation — COMPLETED
 
 | Task                     | Files                                                                                 |
-|--------------------------|---------------------------------------------------------------------------------------|
+| ------------------------ | ------------------------------------------------------------------------------------- |
 | 0.1 Test Runner Fix      | `vitest.config.ts`, `tests/setup/vitest-setup.ts`, `package.json`                     |
 | 0.2 ApprovalManager Tool | `core/src/ApprovalService.ts`, `core/src/motor/builtin-tools.ts`, `core/src/Agent.ts` |
 | 0.3 RLFP Knob Protocol   | `nar/src/rlfp/knobs.ts`, `nar/src/rlfp/RLFPLearner.ts`, `nar/src/rlfp/index.ts`       |
@@ -26,7 +26,7 @@ Enable SENARS to autonomously test, tune, and evolve its own codebase through ne
 ## ✅ Phase 1: Self-Testing Loop — COMPLETED
 
 | Capability                                  | Tool                 | Key Files                                             |
-|---------------------------------------------|----------------------|-------------------------------------------------------|
+| ------------------------------------------- | -------------------- | ----------------------------------------------------- |
 | Test Generation from Zod Schemas            | `generate_tests`     | `external-tools.ts`, `schemas.ts`, `tests/generated/` |
 | Background Test Runner + Episodic Injection | `run_tests`          | `external-tools.ts`                                   |
 | Coverage → Concept Priority                 | `coverage_concepts`  | `external-tools.ts`                                   |
@@ -42,7 +42,7 @@ Enable SENARS to autonomously test, tune, and evolve its own codebase through ne
 ## ✅ Phase 2: Self-Tuning Loop — COMPLETED
 
 | Task                    | Implementation                                                                                                                                               |
-|-------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 2.1 Expanded Knob Set   | 8 knobs: `maxDerivationsPerStep`, `maxDerivationDepth`, `maxRulesPerCycle`, `callTimeoutMs`, `decayRate`, `cpuThrottleMs`, `maxLoops`, `activationDecayRate` |
 | 2.2 Normalized Reward   | `0.5 * passRate + 0.3 * clamp(baseline/current, 0, 2)/2 + 0.2 * coverageDelta - AIKR penalties`                                                              |
 | 2.3 Persist Best Config | `nar tune` CLI (`src/bin/tune.ts`) — live dashboard, writes `senars.config.json` on >5% improvement                                                          |
@@ -56,7 +56,7 @@ Enable SENARS to autonomously test, tune, and evolve its own codebase through ne
 ## ✅ Phase 2.5: Imagination Engine (Cognitive Treadmill) — COMPLETED
 
 | Component                                 | File                                                | Description                                                                      |
-|-------------------------------------------|-----------------------------------------------------|----------------------------------------------------------------------------------|
+| ----------------------------------------- | --------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Template Generators + Hidden-Model Oracle | `imagination/generator.ts`, `oracle.ts`, `types.ts` | 6 deterministic profiles with analytical ground truth                            |
 | CognitiveTreadmill                        | `imagination/treadmill.ts`                          | Rate control, burst events, stress metrics, overload sweep                       |
 | ArchitectureDriver                        | `self/architecture-driver.ts`                       | Stress analysis → self-beliefs → proposals to `docs/proposals/`                  |
@@ -70,7 +70,7 @@ regressions
 ## ✅ Phase 3.1: Codemod Tool (AST-Grep First) — COMPLETED
 
 | Aspect  | Details                                                  |
-|---------|----------------------------------------------------------|
+| ------- | -------------------------------------------------------- |
 | Tool    | `codemod` in `external-tools.ts`                         |
 | Engine  | `ast-grep` (Rust) via `findAstGrep()` auto-detection     |
 | API     | `codemod(pattern, replacement, { dryRun, scope, lang })` |
@@ -187,11 +187,12 @@ Extend `RuleRegistry` with self-reasoning rules **with hard bounds**:
 ```
 
 **AIKR Bounds (enforced in RuleProcessor for meta-rules):**
-| Bound | Value | Rationale |
-|-------|-------|-----------|
-| `maxMetaDerivationDepth` | 2 | Prevent infinite regress |
-| `maxMetaDerivationsPerStep` | 5 | Limit compute on self-reasoning |
-| `metaRulePriority` | 0.1 (base) | Lower than world beliefs |
+
+| Bound                         | Value                 | Rationale                       |
+| ----------------------------- | --------------------- | ------------------------------- |
+| `maxMetaDerivationDepth`      | 2                     | Prevent infinite regress        |
+| `maxMetaDerivationsPerStep`   | 5                     | Limit compute on self-reasoning |
+| `metaRulePriority`            | 0.1 (base)            | Lower than world beliefs        |
 | `metaRuleActivationThreshold` | drive_intensity > 0.6 | Only fire when drives demand it |
 
 **File**: `nar/src/rules/meta-rules.ts` (new) + `RuleProcessor` config for meta-bounds
@@ -201,13 +202,14 @@ Extend `RuleRegistry` with self-reasoning rules **with hard bounds**:
 ### 3.4 Homeostatic Drives (Decay + Replenishment)
 
 **Existing drives** (in `drives/builtin.ts`):
-| Drive | Generates Goal | Property | Decay Rate | Replenished By |
-|-------|----------------|----------|------------|----------------|
-| `curiosity` | `(self --> curious)!` | `curious` | 0.02/cycle | `generate_scenarios`, `coverage_concepts` on
-low-coverage areas |
-| `competence` | `(self --> competent)!` | `competent` | 0.015/cycle | `run_tests` (green), `tune_knob` (reward ↑) |
-| `coherence` | `(self --> coherent)!` | `coherent` | 0.01/cycle | `resolve_contradiction`, schema promotion |
-| `social` | `(self --> social)!` | `social` | 0.05/cycle | Human interaction (CLI/IRC) |
+
+| Drive              | Generates Goal          | Property    | Decay Rate  | Replenished By                               |
+| ------------------ | ----------------------- | ----------- | ----------- | -------------------------------------------- |
+| `curiosity`        | `(self --> curious)!`   | `curious`   | 0.02/cycle  | `generate_scenarios`, `coverage_concepts` on |
+| low-coverage areas |
+| `competence`       | `(self --> competent)!` | `competent` | 0.015/cycle | `run_tests` (green), `tune_knob` (reward ↑)  |
+| `coherence`        | `(self --> coherent)!`  | `coherent`  | 0.01/cycle  | `resolve_contradiction`, schema promotion    |
+| `social`           | `(self --> social)!`    | `social`    | 0.05/cycle  | Human interaction (CLI/IRC)                  |
 
 **Connect stimulation to events** (in `nar-execution.ts`):
 
@@ -235,7 +237,7 @@ driveManager.stimulate('curiosity', 0.05);
 ### 3.5 Self-Tools (Semantic Interface, Syntax in Tool Layer)
 
 | Tool                  | Self-Operation (NAR Goal)             | Tool-Layer Implementation                                 |
-|-----------------------|---------------------------------------|-----------------------------------------------------------|
+| --------------------- | ------------------------------------- | --------------------------------------------------------- |
 | `register_rule`       | `(^promote_rule($schema_id))!`        | Add schema to `RuleRegistry`, register in `RuleProcessor` |
 | `register_tool`       | `(^add_capability($cap_id))!`         | `ToolManager.register()` with descriptor                  |
 | `scaffold_capability` | `(^scaffold($template_id, $cap_id))!` | Fill template → `codemod` write in **shadow worktree**    |
@@ -267,19 +269,26 @@ Extend `RLFPLearner.calculateReward()` to accept generic task outcomes:
 
 ```typescript
 interface TaskOutcome {
-  taskType: 'test' | 'scenario' | 'contradiction' | 'schema' | 'capability' | 'knob_tune' | 'meta_reasoning';
+  taskType:
+    | 'test'
+    | 'scenario'
+    | 'contradiction'
+    | 'schema'
+    | 'capability'
+    | 'knob_tune'
+    | 'meta_reasoning';
   success: boolean;
-  metrics: Record<string, number>;  // passRate, latency, coverage, derivationDepth, selfModelAccuracy
+  metrics: Record<string, number>; // passRate, latency, coverage, derivationDepth, selfModelAccuracy
 }
 
 // Extrinsic rewards (existing)
 reward_extrinsic = 0.5 * passRate + 0.3 * speedScore + 0.2 * coverageDelta - aikrPenalty;
 
 // Intrinsic rewards (new)
-reward_intrinsic = 
-  0.4 * derivationDepthReduction +    // schema promotion → fewer steps
-  0.3 * selfModelAccuracy +           // predicted vs actual capability
-  0.3 * contradictionReduction;       // coherence improvement
+reward_intrinsic =
+  0.4 * derivationDepthReduction + // schema promotion → fewer steps
+  0.3 * selfModelAccuracy + // predicted vs actual capability
+  0.3 * contradictionReduction; // coherence improvement
 
 reward = clamp(reward_extrinsic + 0.3 * reward_intrinsic, -1, 1);
 ```
@@ -321,7 +330,7 @@ async executeToolGoal(goalTerm: Term): Promise<ToolResult> {
 ## What This Replaces (No More Hardcoded Pipelines)
 
 | Old (Hardcoded Pipeline)               | New (Unified Reasoning)                                               |
-|----------------------------------------|-----------------------------------------------------------------------|
+| -------------------------------------- | --------------------------------------------------------------------- |
 | 3.2: lint→belief→codemod→approval→test | `fix_test_goal` → meta-rule → `apply_fix` → shadow test → reward      |
 | 3.3: NL→goal→plan→MeTTa→codemod→test   | `add_capability_goal` → meta-rule → `scaffold` → shadow test → reward |
 | 2.x: tune knobs via CLI                | `tune_knob_goal` → meta-rule → `tune_knob` → reward                   |
@@ -367,7 +376,7 @@ The system **must** emit structured cognitive state for human oversight during `
 ## Phase 4: Full Observability (Deferred)
 
 | Endpoint               | Data                                                          | Consumer     |
-|------------------------|---------------------------------------------------------------|--------------|
+| ---------------------- | ------------------------------------------------------------- | ------------ |
 | `GET /metrics`         | Prometheus: derivations/sec, contradiction rate, tool latency | Grafana      |
 | `WS /cognitive-stream` | Real-time `CognitiveEvent`                                    | UI dashboard |
 | `CLI .self-report`     | Top 5 beliefs, contradictions, stalled goals                  | Human        |
@@ -377,7 +386,7 @@ The system **must** emit structured cognitive state for human oversight during `
 ## Minimal File List per Capability
 
 | Capability           | Files (≤5 each)                                                                                                                                                                                       |
-|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Test runner          | `vitest.config.ts`, `tests/setup/vitest-setup.ts`, `package.json`                                                                                                                                     |
 | Test gen             | `external-tools.ts`, `schemas.ts`                                                                                                                                                                     |
 | Scenario gen         | `external-tools.ts`, `nl/understanding.ts`                                                                                                                                                            |
@@ -416,7 +425,7 @@ The system **must** emit structured cognitive state for human oversight during `
 ## Milestone Definition of Done
 
 | Milestone                 | Demo Script                                                                                                                                  | Status |
-|---------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|--------|
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | M0: Green CI              | `pnpm test && pnpm typecheck`                                                                                                                | ✅     |
 | M1: Self-test             | `nar test-loop --once` → generates + runs 10 tests                                                                                           | ✅     |
 | M1.5: Cognitive scenarios | `nar scenario-gen --seed "contradictory sensors" --count 5` → 5 pass                                                                         | ✅     |
@@ -431,7 +440,7 @@ The system **must** emit structured cognitive state for human oversight during `
 ## ✅ Phase 3.2-3.8: Unified Self-Improvement + Observability — COMPLETED
 
 | Task                              | Implementation                                                                                                                                                                                                                                     |
-|-----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 3.2 Self-concept vocabulary       | `nar/src/tools/self-concept.ts` — 30 semantic Narsese beliefs + fix pattern mappings                                                                                                                                                               |
 | 3.3 Meta-rules + AIKR bounds      | `nar/src/rules/meta-rules.ts` — 5 meta-rules with depth=2, budget=5, priority=0.1, threshold=0.6                                                                                                                                                   |
 | 3.4 Homeostatic drive hooks       | `nar/src/nar-execution.ts` — `stimulateDrives()` on test_failed, test_passed, contradiction_detected, low_coverage, scenario_passed, schema_promoted, capability_added, knob_tuned                                                                 |
@@ -473,7 +482,7 @@ pass
 ## ✅ Phase 3.8+ Hardening: Test Infra, Circuit Breaker, Meta-Goals, Shadow Cleanup, Approval — COMPLETED
 
 | Task                        | Implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Files                                                                                                                                                                    |
-|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Fix test infrastructure     | Root cause was missing `experimentalDecorators` in `tsconfig.base.json` (codebase uses `@tool` decorators). Added `experimentalDecorators: true` + `emitDecoratorMetadata: true`. Removed the conflicting `vitest.config.mjs` (duplicate root config); consolidated to `vitest.config.ts` with `oxc: false`. Fixed `tests/setup/vitest-setup.ts` typing. Added `isRunning()` to `nar.ts` (needed by engine-lifecycle test). Realigned `tests/nar/unit/lifecycle.test.ts` to the actual `NarBaseComponent` API (test was written against non-existent `created/initialized/disposed` states). | `tsconfig.base.json`, `vitest.config.ts`, `nar/src/nar.ts`, `tests/setup/vitest-setup.ts`, `tests/nar/unit/lifecycle.test.ts`, `tests/unit/nar/engine-lifecycle.test.ts` |
 | LM circuit breaker handling | Added `quiet` option to `CircuitBreaker` (downgrades routine state-change/rejection logs to debug for graceful degradation). `LMRule` constructs its breaker with `quiet: true`.                                                                                                                                                                                                                                                                                                                                                                                                             | `nar/src/utils/circuit-breaker.ts`, `nar/src/lm/LMRule.ts`                                                                                                               |
 | Meta-goal generation        | Drive-triggered goal injection: `NARExecution.injectMetaGoals()` checks drive intensities each cycle; when a drive drops below threshold, injects a tool goal (e.g. competence < 0.3 → `^switch_strategy(strategy:focused, strategyType:derivation)`; curiosity < 0.3 → `^run_scenario_shadow(profile:induction)`). Duplicate-injection guarded via memory goals + pending task. Meta-goal term built with `atom('^tool(args)')` so `toString()` matches `executeToolGoal`'s `^name(args)` parser.                                                                                           | `nar/src/nar-execution.ts`, `tests/nar/unit/nar-execution.test.ts`                                                                                                       |
@@ -497,7 +506,7 @@ syllogisms; `executeToolGoal()` uses brittle regex.
 **Required Fix:** Operation `^f(x, y)` → `Inheritance` AST: subject=`Product(*, x, y)`, predicate=`Atom(^f)`.
 
 | Task                          | Implementation                                                            | Files                                             |
-|-------------------------------|---------------------------------------------------------------------------|---------------------------------------------------|
+| ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------- |
 | Update Narsese grammar        | `operator` rule → construct `Inheritance(Product(args...), Atom('^op'))`  | `nar/src/terms/narsese.peggy`                     |
 | Rewrite `executeToolGoal`     | AST traversal: extract operator from predicate, args from Product subject | `nar/src/tools/tool-registry.ts`                  |
 | Add `parseNarseseArgs` helper | Map Product elements → tool param objects                                 | `nar/src/tools/tool-registry.ts`                  |
@@ -517,7 +526,7 @@ injected.
 `TaskManager`.
 
 | Task                         | Implementation                                                                                                                | Files                                                   |
-|------------------------------|-------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Implement `MetaRule.apply()` | Return derived `Term` (goal operation) instead of `undefined`                                                                 | `nar/src/rules/meta-rules.ts`                           |
 | Goal punctuation handling    | `RuleProcessor` detects `!` in conclusion → wraps in `Task` with `punctuation: '!'`                                           | `nar/src/rules/processor.ts`                            |
 | Task injection               | New `Task` pushed to `TaskManager` via `addTask()`                                                                            | `nar/src/rules/processor.ts`, `nar/src/task/manager.ts` |
@@ -537,7 +546,7 @@ broken diffs.
 **Required Fix:** `runTestsInWorktree` executes full CI suite; RLFP penalizes type/lint failures heavily.
 
 | Task                        | Implementation                                                                                 | Files                                      |
-|-----------------------------|------------------------------------------------------------------------------------------------|--------------------------------------------|
+| --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Full CI in shadow           | `runTestsInWorktree` runs `pnpm test && pnpm typecheck && pnpm lint`                           | `nar/src/tools/adapters/external-tools.ts` |
 | RLFP penalty for CI failure | `calculateRewardFromTask`: if `typecheck` or `lint` fails → heavy negative reward (e.g., -0.8) | `nar/src/rlfp/RLFPLearner.ts`              |
 | Tool result propagation     | Shadow tool returns `{ success, typecheckPassed, lintPassed, testPassed }`                     | `nar/src/tools/adapters/external-tools.ts` |
@@ -556,7 +565,7 @@ Causes state-machine bugs (component thinks `running`, engine thinks `initialize
 `core/src/Lifecycle.ts` (`created → initialized → started → stopped → disposed`).
 
 | Task                              | Implementation                                                     | Files                                                                                     |
-|-----------------------------------|--------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| --------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | Audit `NarBaseComponent` usage    | Find all classes extending `NarBaseComponent`                      | `nar/src/lifecycle/BaseComponent.ts`                                                      |
 | Migrate to `BaseComponent` (core) | Update `NAREngine`, self-tools, drives to use unified lifecycle    | `nar/src/nar.ts`, `nar/src/tools/adapters/external-tools.ts`, `nar/src/drives/manager.ts` |
 | Align state checks                | Replace `isRunning()`/`state` checks with unified API              | All migrated files                                                                        |
@@ -583,22 +592,23 @@ pnpm nar run --auto
 ```
 
 **Milestone Update:**
-| Milestone | Demo Script | Status |
-|-----------|-------------|--------|
-| **M3: Self-improve** | `nar run --auto` → pursues fix_test_goals, promotes schemas, adds capabilities autonomously |
-**IN PROGRESS** (All 4 P0/P1 items completed; meta-rules produce goal tasks; integration testing needed for end-to-end
-sabotage→fix flow) |
+
+| Milestone                                                                                                              | Demo Script                                                                                 | Status |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------ |
+| **M3: Self-improve**                                                                                                   | `nar run --auto` → pursues fix_test_goals, promotes schemas, adds capabilities autonomously |
+| **IN PROGRESS** (All 4 P0/P1 items completed; meta-rules produce goal tasks; integration testing needed for end-to-end |
+| sabotage→fix flow)                                                                                                     |
 
 ---
 
 ### Immediate Improvements (Post-M3 Commissioning)
 
 | Task                       | Description                                                                  | Files                                                                     | Status                                          |
-|----------------------------|------------------------------------------------------------------------------|---------------------------------------------------------------------------|-------------------------------------------------|
+| -------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------- |
 | Test validation in shadow  | Run full test suite (not just vitest) in shadow worktrees                    | `nar/src/tools/adapters/external-tools.ts`                                | ✅ **DONE** (M3 P0 #3)                          |
 | Rollback on failure        | Auto-revert knob/strategy changes if tests fail                              | `nar/src/tools/adapters/external-tools.ts`, `nar/src/rlfp/RLFPLearner.ts` | ✅ **DONE** (switch_strategy + tune_knob)       |
 | Shadow worktree reuse      | Reuse worktrees for sequential operations to avoid git overhead              | `nar/src/tools/adapters/external-tools.ts`                                | ✅ **DONE** (all self-tools support worktreeId) |
-| Drive update batching      | Batch drive stimuli per cycle to reduce overhead (opt-in, preserve contract) | `nar/src/nar-execution.ts`, `nar/src/drives/manager.ts`                   | ⏸️ DEFERRED                                      |
+| Drive update batching      | Batch drive stimuli per cycle to reduce overhead (opt-in, preserve contract) | `nar/src/nar-execution.ts`, `nar/src/drives/manager.ts`                   | ⏸️ DEFERRED                                     |
 | CLI `.self-report` command | Pretty-print cognitive state summary on demand                               | `src/bin/self-report.ts`, `nar/src/nar-execution.ts`                      | ✅ **DONE**                                     |
 
 ---
@@ -609,7 +619,7 @@ sabotage→fix flow) |
 reached the self-tools. The autonomous loop was inert.
 
 | Task                                     | Implementation                                                                                                                                                                                                                                                                                                                                                                                    | Files                         |
-|------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------|
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | Wire goal→tool dispatch                  | `NARExecution.dispatchToolGoals()` drains pending `^tool(...)` goals **before** `processPending` (so they are executed, not re-added as plain memory goals), invokes the injected `toolGoalExecutor` → `ToolManager.executeToolGoal()`, then records RLFP reward + stimulates `competence` on success/failure. `NARExecution.run()` also has a new optional `toolGoalExecutor` constructor param. | `nar/src/nar-execution.ts`    |
 | TaskManager drain API                    | Added `getPending()` (priority-sorted) + `removePending(id)` (clean removal without failed/expired marking) so dispatched tool-goals leave the queue.                                                                                                                                                                                                                                             | `nar/src/task/manager.ts`     |
 | Self-tool registration                   | `nar.ts.initializeTools()` now registers `createSelfTools()` output (8 tools) into `nar.tools` when `enableSelf` is on. `ai`-style tools carry no `.name`, so the registry key is injected: `{ ...tool, name }`.                                                                                                                                                                                  | `nar/src/nar.ts`              |
@@ -639,7 +649,7 @@ reports Tunable knobs: 8, Self-assessment quality: 0.62, all 8 self-tools presen
 
 - **`pnpm typecheck` fails with ~361 errors** at HEAD (pre-existing; my changes reduced 395→361 by enabling decorators).
   Concentrated in `ui/src/server/index.ts`, `tests/unit/core/eventlog/`, `tests/unit/core/plugin-loader.test.ts`.
-  High-leverage, low-risk to fix but out of TODO scope. *(Note: the `nar` package itself now typechecks 100% clean.)*
+  High-leverage, low-risk to fix but out of TODO scope. _(Note: the `nar` package itself now typechecks 100% clean.)_
 - **Operation-term parser bug** → **PROMOTED TO M3 P0 #1**: `termParser.parse('^tool(args)')` produces malformed term.
   Fix in `nar/src/terms/narsese.peggy` to build proper `Inheritance(Product, Atom)` AST.
 - **Two divergent `BaseComponent` impls** → **PROMOTED TO M3 P1 #4**: `core/src/Lifecycle.ts` vs
@@ -651,7 +661,7 @@ reports Tunable knobs: 8, Self-assessment quality: 0.62, all 8 self-tools presen
 CLI `.self-report` command; enforce meta-reasoning AIKR bounds in RuleProcessor.
 
 | Task                                            | Implementation                                                                                                                                                                                                                                                                                  | Files                                                                                   |
-|-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Type `SelfToolsDeps`                            | Replaced `any` on all 6 deps with real interfaces: `NAR`, `RLFPLearner`, `CognitiveController`, `ToolManager`, `RuleProcessor`, `ApprovalManager`. This forced surfacing of two latent API-misuse bugs.                                                                                         | `nar/src/tools/adapters/external-tools.ts`                                              |
 | `switch_strategy` real API                      | Tool previously used non-existent `getRegistry?.()` + `setStrategy?(type, instance)`. Added `CognitiveController.getRegistry()` accessor; tool now uses `getRegistry().has()` + `setStrategy(type, name)`. Fixed `strategyType` enum mismatch (`lmRule` schema value → `lm-rule` StrategyType). | `nar/src/tools/adapters/external-tools.ts`, `nar/src/cognitive/controller.ts`           |
 | `tune_knob` reward bug                          | Passed a `TaskOutcome`-shaped object (`{taskType, success, metrics}`) to `calculateReward` (which expects flat `{testPassRate,...}`). Now calls `calculateRewardFromTask` → exercises the intrinsic+extrinsic reward path.                                                                      | `nar/src/tools/adapters/external-tools.ts`                                              |
@@ -687,7 +697,7 @@ it must be opt-in and added to the `DriveManager` API surface with test updates.
 ## Phase 4: Full Observability (Deferred)
 
 | Endpoint               | Data                                                          | Consumer     |
-|------------------------|---------------------------------------------------------------|--------------|
+| ---------------------- | ------------------------------------------------------------- | ------------ |
 | `GET /metrics`         | Prometheus: derivations/sec, contradiction rate, tool latency | Grafana      |
 | `WS /cognitive-stream` | Real-time `CognitiveEvent`                                    | UI dashboard |
 | `CLI .self-report`     | Top 5 beliefs, contradictions, stalled goals                  | Human        |
@@ -697,25 +707,25 @@ it must be opt-in and added to the `DriveManager` API surface with test updates.
 ## Integration Test Coverage Needed
 
 - [x] Self-concept beliefs persist across restarts (persistence via `saveState`/`loadState` incl. `drives.json`;
-  beliefs/goals persistence ✅ FIXED — `state-persistence.test.ts` now active)
+      beliefs/goals persistence ✅ FIXED — `state-persistence.test.ts` now active)
 - [x] **M3 P0 #2** Meta-rules fire when drives exceed threshold (meta-rules are structural shells; `apply` returns
-  `undefined` — needs real rule bodies) ✅ **COMPLETED**
+      `undefined` — needs real rule bodies) ✅ **COMPLETED**
 - [x] **M3 P0 #1 + #3** Fix pattern → codemod mapping works end-to-end (`getFixPatternMapping` unit-tested indirectly;
-  end-to-end needs shadow worktree + native AST parsing) ✅ **COMPLETED**
+      end-to-end needs shadow worktree + native AST parsing) ✅ **COMPLETED**
 - [x] **M3 P0 #3** Shadow worktree test validation catches regressions (`runTestsInWorktree` runs vitest only, not full
-  CI) ✅ **COMPLETED**
+      CI) ✅ **COMPLETED**
 - [ ] RLFP intrinsic reward improves policy over extrinsic-only (reward math unit-testable; policy benefit unproven)
 - [x] Goal→Tool wiring handles all 8 self-tools — `tests/nar/unit/factory.test.ts` asserts registration of all 8;
-  `tests/nar/unit/nar-execution.test.ts` dispatch suite proves the `^tool(...)` → `executeToolGoal` path with a real
-  `ToolManager` + real tool
+      `tests/nar/unit/nar-execution.test.ts` dispatch suite proves the `^tool(...)` → `executeToolGoal` path with a real
+      `ToolManager` + real tool
 - [x] Observability events emitted at correct intervals (emission every 10 cycles present; **unit-tested** in
-  `state-persistence.test.ts`)
+      `state-persistence.test.ts`)
 - [x] Approval flow blocks unapproved changes — `tests/unit/core/approval-service.test.ts` (deny, allow, headless
-  auto-reject)
+      auto-reject)
 - [x] Meta-goal generation fires on drive pressure — `tests/nar/unit/nar-execution.test.ts` (inject on low competence;
-  no-inject when healthy)
+      no-inject when healthy)
 - [x] Feature flags forwarded by `SeNARSFactory.createDefault` — `tests/nar/unit/factory.test.ts`
-  (enableSelf/Tools/RLFP/maxConcepts)
+      (enableSelf/Tools/RLFP/maxConcepts)
 
 ---
 
@@ -724,7 +734,7 @@ it must be opt-in and added to the `DriveManager` API surface with test updates.
 **Scope**: Complete the 4 critical P0/P1 items blocking the M3 autonomous self-improvement loop.
 
 | Task                                             | Implementation                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Files                                                                                                                                                                                                   |
-|--------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **M3 P0 #1: Narsese Operations (Native AST)**    | Updated Peggy grammar to parse `^tool(args)` as `Inheritance(Product(args...), Atom('^tool'))`; rewrote `executeToolGoal()` to use AST traversal instead of regex; added compact inheritance support in operation args (`a:b` → `(b --> a)`). Fixed termFactory cache key collision for Product terms with compound args.                                                                                                                                                   | `nar/src/terms/narsese.peggy`, `nar/src/terms/factory.ts`, `nar/src/tools/tool-registry.ts`, `nar/src/nar-execution.ts` (isToolGoal)                                                                    |
 | **M3 P0 #2: Animating Meta-Rules**               | Implemented `apply()` for all 5 meta-rules (strategy select, knob tune, test repair, schema promote, capability scaffold) returning proper operation-term AST goals. Meta-rules extract variable bindings from premises and construct `Inheritance(Product, Atom('^tool'))` goals.                                                                                                                                                                                          | `nar/src/rules/meta-rules.ts` (buildMetaRules, extractVariableBinding, buildOperationTerm), `nar/src/rules/processor.ts` (meta-rule activation)                                                         |
 | **M3 P0 #3: Shadow Gauntlet (Full CI Parity)**   | Extended `runTestsInWorktree` to run full CI (`pnpm test && pnpm typecheck && pnpm lint`); added `typecheckPassed`/`lintPassed` to test results; updated RLFP `calculateRewardFromTask` with heavy penalties (-0.8 each) for typecheck/lint failures.                                                                                                                                                                                                                       | `nar/src/tools/adapters/external-tools.ts` (runTestsInWorktree, runCommandInWorktree), `nar/src/rlfp/RLFPLearner.ts` (ciPenalty), `nar/src/tools/adapters/external-tools.ts` (tune_knob reward metrics) |
@@ -748,20 +758,21 @@ it must be opt-in and added to the `DriveManager` API surface with test updates.
 - Updated RLFP reward with CI penalties (typecheck/lint failure = -0.8 each)
 
 **✅ M3 Integration Testing — COMPLETED**:
-| Task | Implementation | Files |
-|------|----------------|-------|
-| End-to-end self-improvement verification | New integration test suite verifying all self-improvement components are
-wired correctly | `tests/nar/integration/self-improvement-litmus.test.ts` |
-| Meta-goal → tool dispatch with native AST | Tests verify goal→tool dispatch works with proper Inheritance(Product,
-Atom) AST structure | `tests/nar/integration/self-improvement-litmus.test.ts` |
-| Fix pattern → codemod mapping | Tests verify all 8 semantic fix patterns map to valid ast-grep patterns |
-`tests/nar/integration/self-improvement-litmus.test.ts` |
-| Homeostatic drive stimulation | Tests verify drive stimulation events properly update drive intensities |
-`tests/nar/integration/self-improvement-litmus.test.ts` |
-| Meta-reasoning AIKR bounds | Tests verify meta-derivation budget enforcement (max 5/step, depth 2) |
-`tests/nar/integration/self-improvement-litmus.test.ts` |
-| Observability emission | Tests verify cognitive state summary emitted every 10 cycles |
-`tests/nar/unit/state-persistence.test.ts` (existing) |
+
+| Task                                                    | Implementation                                                           | Files |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ | ----- |
+| End-to-end self-improvement verification                | New integration test suite verifying all self-improvement components are |
+| wired correctly                                         | `tests/nar/integration/self-improvement-litmus.test.ts`                  |
+| Meta-goal → tool dispatch with native AST               | Tests verify goal→tool dispatch works with proper Inheritance(Product,   |
+| Atom) AST structure                                     | `tests/nar/integration/self-improvement-litmus.test.ts`                  |
+| Fix pattern → codemod mapping                           | Tests verify all 8 semantic fix patterns map to valid ast-grep patterns  |
+| `tests/nar/integration/self-improvement-litmus.test.ts` |
+| Homeostatic drive stimulation                           | Tests verify drive stimulation events properly update drive intensities  |
+| `tests/nar/integration/self-improvement-litmus.test.ts` |
+| Meta-reasoning AIKR bounds                              | Tests verify meta-derivation budget enforcement (max 5/step, depth 2)    |
+| `tests/nar/integration/self-improvement-litmus.test.ts` |
+| Observability emission                                  | Tests verify cognitive state summary emitted every 10 cycles             |
+| `tests/nar/unit/state-persistence.test.ts` (existing)   |
 
 **Verification**: `pnpm test` ✅ 1109 passed / 4 skipped (93 test files), `pnpm exec tsc --noEmit -p nar/tsconfig.json` ✅
 (0 errors)
@@ -788,7 +799,7 @@ A complete end-to-end sabotage test is deferred until:
 pattern matching.
 
 | Task                           | Implementation                                                                                                                                                                            | Files                                                                                                                                                                |
-|--------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Fix engine lifecycle test      | NAREngine.doShutdown() checked `getState() === 'running'` but state is 'started'; changed to `isRunning()`                                                                                | `nar/src/engine/NAREngine.ts`                                                                                                                                        |
 | Meta-rules produce goal tasks  | Added `taskType?: 'goal'` to `RegisteredRule`; meta-rules now specify `taskType: 'goal'`; RuleProcessor passes taskType in RuleResult; InferenceController uses it in `createDerivedTask` | `nar/src/rules/types.ts`, `nar/src/rules/meta-rules.ts`, `nar/src/rules/processor.ts`, `nar/src/reason/inference-utils.ts`, `nar/src/reason/inference-controller.ts` |
 | Fix meta-rule pattern matching | Meta-rule patterns used `implication` but premises are `inheritance` terms; changed all 5 meta-rules to use `inheritance` pattern                                                         | `nar/src/rules/meta-rules.ts`                                                                                                                                        |
@@ -810,7 +821,7 @@ but require additional infrastructure to inject/activate their premises.
 persistence and observability emission intervals.
 
 | Task                                      | Implementation                                                                                                                                                                                              | Files                                      |
-|-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------|
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Rollback on failure for `switch_strategy` | Save previous strategy before switch; revert if tests fail or error occurs                                                                                                                                  | `nar/src/tools/adapters/external-tools.ts` |
 | Rollback on failure for `tune_knob`       | Already had rollback; improved to save previous value before applying change                                                                                                                                | `nar/src/tools/adapters/external-tools.ts` |
 | Worktree reuse for all self-tools         | Added optional `worktreeId` parameter to all 8 self-tools (`register_rule`, `register_tool`, `scaffold_capability`, `apply_fix`, `tune_knob`, `switch_strategy`, `run_tests_shadow`, `run_scenario_shadow`) | `nar/src/tools/adapters/external-tools.ts` |
@@ -841,7 +852,7 @@ persistence and observability emission intervals.
 correctly.
 
 | Task                                   | Implementation                                                                                                                                                                                   | Files                                                   |
-|----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------|
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
 | Self-improvement component wiring test | Verifies all 8 self-tools registered, drives initialized, RLFP active, cognitive controller available, meta-rules registered                                                                     | `tests/nar/integration/self-improvement-litmus.test.ts` |
 | Goal→Tool dispatch with native AST     | Tests verify `^tool(args)` goals parsed as Inheritance(Product, Atom) AST and dispatched to tool layer                                                                                           | `tests/nar/integration/self-improvement-litmus.test.ts` |
 | Fix pattern → codemod mapping          | Tests verify all 8 semantic fix patterns (null_check, type_annotation, boundary_check, assertion, undefined_check, empty_check, division_by_zero, async_handling) map to valid ast-grep patterns | `tests/nar/integration/self-improvement-litmus.test.ts` |
@@ -876,12 +887,12 @@ for end-to-end demonstration.
 **Scope**: Remove two code-smells from the worktree-reuse/rollback work; delete 13 unreferenced scratch debug files; add
 focused accessor tests. Pure refactor — no behavior change, no new features.
 
-| Task                          | Implementation                                                                                                                                                                                                                                                                                                                                                 | Files                                                                                                                                                                                                                                                       |
-|-------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Encapsulate `activeWorktrees` | Added public `ShadowWorktreeManager.getWorktreePath(id)` accessor; replaced all 8 `shadowManager['activeWorktrees'].get(existingId)` private-field bracket accesses in self-tools with the accessor. Private `Map` is no longer pierced from outside the class.                                                                                                | `nar/src/tools/adapters/external-tools.ts`                                                                                                                                                                                                                  |
-| Type-safe strategy readback   | Added `CognitiveController.getStrategy(type): string                                                                                                                                                                                                                                                                                                           | undefined` (normalizes `lm-rule`→`lmRule` key, mirroring `setStrategy`). Removed the `(deps.cognitiveController as any).currentParams` cast in `switch_strategy` rollback — now reads `getStrategy(strategyTypeKey)`. No more `any` in the self-tool layer. | `nar/src/cognitive/controller.ts`, `nar/src/tools/adapters/external-tools.ts` |
-| Remove scratch files          | Deleted 13 unreferenced root-level debug scripts (`test-failing.ts`, `test-isolation.ts`, `test-dispatch-debug*.ts`, `test-echo-*.ts`, `test-drive-manager.ts`, `test-operation-parser.ts`, `test-parsed-term.ts`, `test-similarity.ts`, `test-hyphenated.ts`, `test-tostring.ts`, `test-compact-inheritance.ts`). Verified zero references in committed code. | repo root                                                                                                                                                                                                                                                   |
-| Accessor coverage             | New `tests/nar/unit/controller-accessors.test.ts` (3 tests): `getStrategy` returns current type, tracks `setStrategy` updates, normalizes `lm-rule` key.                                                                                                                                                                                                       | `tests/nar/unit/controller-accessors.test.ts`                                                                                                                                                                                                               |
+| Task                          | Implementation                                                                                                                                                                                                                                                                                                                                                 | Files                                                                                                                                                                                                                                               |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Encapsulate `activeWorktrees` | Added public `ShadowWorktreeManager.getWorktreePath(id)` accessor; replaced all 8 `shadowManager['activeWorktrees'].get(existingId)` private-field bracket accesses in self-tools with the accessor. Private `Map` is no longer pierced from outside the class.                                                                                                | `nar/src/tools/adapters/external-tools.ts`                                                                                                                                                                                                          |
+| Type-safe strategy readback   | Added `CognitiveController.getStrategy(type): string                                                                                                                                                                                                                                                                                                           | undefined`(normalizes`lm-rule`→`lmRule`key, mirroring`setStrategy`). Removed the `(deps.cognitiveController as any).currentParams`cast in`switch_strategy`rollback — now reads`getStrategy(strategyTypeKey)`. No more `any` in the self-tool layer. | `nar/src/cognitive/controller.ts`, `nar/src/tools/adapters/external-tools.ts` |
+| Remove scratch files          | Deleted 13 unreferenced root-level debug scripts (`test-failing.ts`, `test-isolation.ts`, `test-dispatch-debug*.ts`, `test-echo-*.ts`, `test-drive-manager.ts`, `test-operation-parser.ts`, `test-parsed-term.ts`, `test-similarity.ts`, `test-hyphenated.ts`, `test-tostring.ts`, `test-compact-inheritance.ts`). Verified zero references in committed code. | repo root                                                                                                                                                                                                                                           |
+| Accessor coverage             | New `tests/nar/unit/controller-accessors.test.ts` (3 tests): `getStrategy` returns current type, tracks `setStrategy` updates, normalizes `lm-rule` key.                                                                                                                                                                                                       | `tests/nar/unit/controller-accessors.test.ts`                                                                                                                                                                                                       |
 
 **Verification**:
 
@@ -918,7 +929,7 @@ focused accessor tests. Pure refactor — no behavior change, no new features.
 architecturally sound.
 
 | Task                                         | Status       | Details                                                                                                                |
-|----------------------------------------------|--------------|------------------------------------------------------------------------------------------------------------------------|
+| -------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------- |
 | M3 P0 #1: Narsese Operations (Native AST)    | ✅ COMPLETED | Peggy grammar parses `^tool(args)` as `Inheritance(Product, Atom)`; `executeToolGoal` uses AST traversal               |
 | M3 P0 #2: Animating Meta-Rules               | ✅ COMPLETED | All 5 meta-rules implement `apply()` returning goal-typed tasks; RuleProcessor injects via TaskManager                 |
 | M3 P0 #3: Shadow Gauntlet (Full CI Parity)   | ✅ COMPLETED | `runTestsInWorktree` runs `pnpm test && pnpm typecheck && pnpm lint`; RLFP penalizes type/lint failures (-0.8 each)    |
@@ -935,15 +946,16 @@ architecturally sound.
 - `pnpm exec tsx src/bin/self-report.ts` ✅ (full cognitive state report)
 
 **All M3 Milestones Achieved**:
-| Milestone | Status |
-|-----------|--------|
-| M0: Green CI | ✅ |
-| M1: Self-test | ✅ |
-| M1.5: Cognitive scenarios | ✅ |
-| M2: Self-tune | ✅ |
-| M2.5: Imagination | ✅ |
-| **M3: Self-improve** | ✅ **COMPLETE** |
-| M4: Production loop | ⏳ (deferred) |
+
+| Milestone                 | Status          |
+| ------------------------- | --------------- |
+| M0: Green CI              | ✅              |
+| M1: Self-test             | ✅              |
+| M1.5: Cognitive scenarios | ✅              |
+| M2: Self-tune             | ✅              |
+| M2.5: Imagination         | ✅              |
+| **M3: Self-improve**      | ✅ **COMPLETE** |
+| M4: Production loop       | ⏳ (deferred)   |
 
 ---
 
@@ -953,7 +965,7 @@ architecturally sound.
 100% clean.
 
 | Task                                       | Implementation                                                                                                       | Files                                                                                          |
-|--------------------------------------------|----------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | Fix test truth literals → `Truth.create()` | Bulk replace `{ f, c }` raw objects with branded `Truth.create(f, c)`                                                | `strategies.test.ts`, `reasoner-nario.test.ts`, `query-trace.test.ts`, `concept.test.ts`       |
 | Fix TermBuilder undefined returns          | Add `!` to `TermBuilder.inheritance()`, `sequence()`, `parallel()`, `predictive()`, `instance()`, `property()` calls | `strategies.test.ts`, `reasoner-nario.test.ts`, `nal7-temporal.test.ts`, `nal2-copula.test.ts` |
 | Fix `createTask` mock tasks                | Replace manual `Task` objects with `createTask()` helper                                                             | `strategies.test.ts`, `reasoner-nario.test.ts`, `concept.test.ts`                              |
@@ -984,7 +996,7 @@ package 100% clean.
 serialization (was emitting malformed/unbalanced Narsese).
 
 | Task                                    | Implementation                                                                                                                                                                                         | Files                                                                               |
-|-----------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------|
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
 | Persistence `rehydrateTask` punctuation | Added punctuation per task type (`.`/`!`/`?`) before `termParser.parse()` so persisted task terms parse.                                                                                               | `nar/src/nar.ts`                                                                    |
 | Persistence `loadState` target          | Restored tasks via `memory.addTask()` (concept bags) instead of `taskManager.addTask()` — `getBeliefs()`/`getGoals()` read concept bags, so tasks were previously invisible after load.                | `nar/src/nar.ts`                                                                    |
 | Persistence `serializeTask` type        | Now persists the `type` field (belief/goal/question) so rehydration doesn't rely on file-name guess.                                                                                                   | `nar/src/nar.ts`                                                                    |
@@ -1013,7 +1025,7 @@ serialization (was emitting malformed/unbalanced Narsese).
 ## 📋 Remaining Deferred Items (Post-M3 / Phase 4)
 
 | Item                                            | Priority | Blockers                                                                                                                                                                                                              | Notes                                                                                                                                                                                                                                                                               |
-|-------------------------------------------------|----------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ----------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **M3 end-to-end sabotage→auto-fix litmus test** | Medium   | Needs realistic bug matching fix pattern + auto-approved ApprovalManager for testing                                                                                                                                  | Test exists as `.skip` in `self-improvement-litmus.test.ts`; architecturally complete                                                                                                                                                                                               |
 | **RLFP intrinsic reward policy benefit**        | Low      | Requires A/B experiment; reward math unit-tested but policy improvement unproven                                                                                                                                      | `RLFPLearner.calculateRewardFromTask` logs extrinsic/intrinsic/weighted breakdown                                                                                                                                                                                                   |
 | **Drive-stimuli batching**                      | Low      | Must be opt-in; preserves immediate-apply contract for existing tests                                                                                                                                                 | Consider adding `DriveManager.stimulateBatch()` with separate test updates                                                                                                                                                                                                          |

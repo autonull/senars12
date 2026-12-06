@@ -3,10 +3,22 @@
  * Trained weights behind a digest-pinned runtime with feature caching.
  */
 
-import { clamp01, sigmoid } from '@senars/util/numeric';
 import { BoundedMap, getOrInsert } from '@senars/util/collections';
-import { actionFeatures, ACTION_FEATURE_SEED, GAME_FEATURE_SEED, parseActionFromInstruction } from './features';
-import type { HeadArtifactConfig, HeadArtifactBundle, JudgmentHead, JudgmentQuery, RubricId, CognitiveAxis } from './types';
+import { clamp01, sigmoid } from '@senars/util/numeric';
+import {
+  ACTION_FEATURE_SEED,
+  actionFeatures,
+  GAME_FEATURE_SEED,
+  parseActionFromInstruction,
+} from './features';
+import type {
+  CognitiveAxis,
+  HeadArtifactBundle,
+  HeadArtifactConfig,
+  JudgmentHead,
+  JudgmentQuery,
+  RubricId,
+} from './types';
 
 // Re-export for consumers
 export type { JudgmentHead };

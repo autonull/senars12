@@ -6,42 +6,43 @@ import {
   ChatAgentComplete,
   ChatAgentStream,
   ChatUserMsg,
-  LMSwitchMsg,
   LMStatusMsg,
   LMStatusRequest,
+  LMSwitchMsg,
 } from './chat';
 import { type ConfigField, ConfigSchemaMsg, ConfigSetMsg } from './config';
 import { ServerError } from './error';
 import { CognitiveDelta } from './graph-ops';
 import { NodeHistoryMsg, NodeHistoryRequestMsg } from './history';
 import { LensDefinedMsg, LensDefineMsg, LensFieldsMsg, LensListMsg } from './lens-msgs';
-import { ObjectSetMsg } from './object-patch';import { UiCommandMsg } from './ui-command';
+import { ObjectSetMsg } from './object-patch';
 import {
-  ReasoningSubmitMsg,
-  ReasoningAskMsg,
-  ReasoningStepMsg,
-  ReasoningRunMsg,
   ReasoningAbortMsg,
-  ReasoningRetractMsg,
-  ReasoningReviseMsg,
   ReasoningAddGoalMsg,
   ReasoningAdjustBudgetMsg,
   ReasoningAdjustProviderMsg,
+  ReasoningAskMsg,
   ReasoningControlResponse,
+  ReasoningRetractMsg,
+  ReasoningReviseMsg,
+  ReasoningRunMsg,
+  ReasoningStepMsg,
+  ReasoningSubmitMsg,
 } from './reasoning-control';
 import {
   CognitiveEventsMsg,
+  CyclePauseMsg,
+  CycleResumeMsg,
+  CycleRewindMsg,
+  CycleStateMsg,
+  CycleStepMsg,
   FocusSet,
   LensSet,
   StateSnapshot,
   SyncRequest,
   TelemetryMsg,
-  CycleStateMsg,
-  CycleStepMsg,
-  CyclePauseMsg,
-  CycleResumeMsg,
-  CycleRewindMsg,
 } from './sync';
+import { UiCommandMsg } from './ui-command';
 
 export const IncomingFromClient = z.discriminatedUnion('type', [
   ChatUserMsg,

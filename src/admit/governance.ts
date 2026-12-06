@@ -5,10 +5,15 @@
  * Governance writes are external, audited, and versioned.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
-import type { AdmissionEvent, AdmissionEventType } from './repertoire';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type {
+  AdmissionEvent,
+  AdmissionEventType,
+  Artifact,
+  ArtifactKind,
+  ArtifactStatus,
+} from './repertoire';
 
 /** Governance policy. */
 export interface GovernancePolicy {
@@ -125,7 +130,7 @@ export class GovernanceEngine {
 
   /** Get active policies. */
   getActivePolicies(): GovernancePolicy[] {
-    return Array.from(this.policies.values()).filter(p => p.active);
+    return Array.from(this.policies.values()).filter((p) => p.active);
   }
 
   /** Evaluate artifact against all active policies. */
@@ -133,16 +138,18 @@ export class GovernanceEngine {
     const activePolicies = this.getActivePolicies();
     const now = this.clock.now();
     if (activePolicies.length === 0) {
-      return [{
-        id: `dec-${now}`,
-        artifactId: artifact.id,
-        policyId: 'none',
-        ruleId: 'none',
-        verdict: 'allow',
-        reason: 'No active policies',
-        timestamp: now,
-        decidedBy: actor,
-      }];
+      return [
+        {
+          id: `dec-${now}`,
+          artifactId: artifact.id,
+          policyId: 'none',
+          ruleId: 'none',
+          verdict: 'allow',
+          reason: 'No active policies',
+          timestamp: now,
+          decidedBy: actor,
+        },
+      ];
     }
 
     if (!this.runner) {
@@ -173,7 +180,11 @@ export class GovernanceEngine {
 
         // Simple condition evaluation (in production, use a proper expression evaluator)
         const verdict = this.evaluateCondition(rule.condition, artifact)
-          ? rule.action === 'reject' ? 'deny' : rule.action === 'quarantine' ? 'quarantine' : 'audit'
+          ? rule.action === 'reject'
+            ? 'deny'
+            : rule.action === 'quarantine'
+              ? 'quarantine'
+              : 'audit'
           : 'allow';
 
         if (verdict !== 'allow') {
@@ -217,7 +228,7 @@ export class GovernanceEngine {
     // In production, use a proper expression language
     try {
       // Replace artifact properties in condition
-      let expr = condition
+      const expr = condition
         .replace(/\btruth\.c\b/g, artifact.truth.c.toString())
         .replace(/\btruth\.f\b/g, artifact.truth.f.toString())
         .replace(/\bmetrics\.usageCount\b/g, artifact.metrics.usageCount.toString())
@@ -237,7 +248,7 @@ export class GovernanceEngine {
       id: `log-${decision.id}`,
       decision,
       artifactSnapshot: { ...artifact },
-      policySnapshot: this.policies.get(decision.policyId) ?? {} as GovernancePolicy,
+      policySnapshot: this.policies.get(decision.policyId) ?? ({} as GovernancePolicy),
     };
     this.log.push(entry);
   }
@@ -245,7 +256,7 @@ export class GovernanceEngine {
   /** Get governance log. */
   getLog(artifactId?: string): GovernanceLogEntry[] {
     if (artifactId) {
-      return this.log.filter(e => e.decision.artifactId === artifactId);
+      return this.log.filter((e) => e.decision.artifactId === artifactId);
     }
     return [...this.log];
   }

@@ -1,53 +1,51 @@
+// W3: Governance-Owned Artifacts & Mission Overlays
+export {
+  createMissionOverlay,
+  GOVERNANCE_ARTIFACT_KINDS,
+  type GovernanceArtifact,
+  type GovernanceArtifactKind,
+  GovernanceArtifactRegistry,
+  GovernanceArtifactSchema,
+  governanceArtifactRegistry,
+  type MissionOverlay,
+  MissionOverlayRegistry,
+  MissionOverlaySchema,
+  missionOverlayRegistry,
+} from './artifacts';
 export type {
+  AdaptationRecord,
   ProposalActuators,
   ProposalRoute,
-  ValidationVerdict,
   SelfMetaGameEvidence,
-  AdaptationRecord,
+  ValidationVerdict,
 } from './pipeline';
 export {
   GovernancePolicyEngine,
+  GovernanceResolver,
   PatchRiskClassifier,
   ProposalRouter,
   SandboxValidator,
-  GovernanceResolver,
 } from './pipeline';
-
 // W3: Risk–Verdict Gate Matrix
 export {
-  RISK_CLASSES,
-  type RiskClass,
-  GATE_DECISIONS,
-  type GateDecision,
-  type RiskVerdict,
-  riskClassOf,
   evaluateGate,
   evaluateGateFromRisk,
+  GATE_DECISIONS,
+  type GateDecision,
   isPermitted,
+  RISK_CLASSES,
+  type RiskClass,
+  type RiskVerdict,
   requiredExplanation,
+  riskClassOf,
 } from './risk-verdict';
-
-// W3: Governance-Owned Artifacts & Mission Overlays
-export {
-  GOVERNANCE_ARTIFACT_KINDS,
-  type GovernanceArtifactKind,
-  GovernanceArtifactSchema,
-  type GovernanceArtifact,
-  GovernanceArtifactRegistry,
-  governanceArtifactRegistry,
-  MissionOverlaySchema,
-  type MissionOverlay,
-  MissionOverlayRegistry,
-  missionOverlayRegistry,
-  createMissionOverlay,
-} from './artifacts';
 
 // W3: Governance Spine — unified autonomy/governance/decision/capability
 export {
-  GovernanceSpine,
-  governanceSpine,
-  evaluateThroughSpine,
-  getCurrentAutonomyMode,
   createOverlayThroughSpine,
+  evaluateThroughSpine,
+  GovernanceSpine,
+  getCurrentAutonomyMode,
   getOverlayDeltaThroughSpine,
+  governanceSpine,
 } from './spine';

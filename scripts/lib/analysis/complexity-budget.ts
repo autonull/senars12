@@ -33,11 +33,11 @@ import { execFile } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { ACCUMULATOR_LEDGER } from './accumulator-ledger.js';
-import { circularChainsAsync } from '../rl/dpdm.js';
 import { readExports } from '../codegen/pkg.js';
-import { ROOT } from '../core/root.js';
 import { productionSources, WORKSPACE_SOURCE_ROOTS } from '../codegen/source-scan.js';
+import { ROOT } from '../core/root.js';
+import { circularChainsAsync } from '../rl/dpdm.js';
+import { ACCUMULATOR_LEDGER } from './accumulator-ledger.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -237,16 +237,22 @@ const RULES: readonly Rule[] = [
 ];
 
 /** The `mustNotIncrease` / `mustNotDecrease` / fixed comparison each rule name declares. */
-const makePasses = (rules: BudgetConfig['rules']): Record<RuleName, (baseline: number, current: number) => boolean> => ({
-  exportSubpaths: (b, c) => rules.exportSubpaths === 'mustNotIncrease' ? c <= b : c >= b,
-  productionLOC: (b, c) => rules.productionLOC === 'mustNotIncrease' ? c <= b : c >= b,
-  appendOnlyPersistenceSites: (b, c) => rules.appendOnlyPersistenceSites === 'mustNotIncrease' ? c <= b : c >= b,
-  aikrProcessorCoverage: (b, c) => rules.aikrProcessorCoverage === 'mustNotDecrease' ? c >= b : c <= b,
-  unboundedAccumulatorSites: (b, c) => rules.unboundedAccumulatorSites === 'mustNotIncrease' ? c <= b : c === 0,
-  accumulatorsAudited: (b, c) => rules.accumulatorsAudited === 'mustNotDecrease' ? c >= b : c <= b,
-  circularChains: (b, c) => rules.circularChains === 'mustNotIncrease' ? c <= b : c >= b,
-  typecheckBinErrors: (b, c) => rules.typecheckBinErrors === 'mustNotIncrease' ? c <= b : c === 0,
-  workspaceCount: (b, c) => rules.workspaceCount === 'fixed' ? c === b : c <= b,
+const makePasses = (
+  rules: BudgetConfig['rules']
+): Record<RuleName, (baseline: number, current: number) => boolean> => ({
+  exportSubpaths: (b, c) => (rules.exportSubpaths === 'mustNotIncrease' ? c <= b : c >= b),
+  productionLOC: (b, c) => (rules.productionLOC === 'mustNotIncrease' ? c <= b : c >= b),
+  appendOnlyPersistenceSites: (b, c) =>
+    rules.appendOnlyPersistenceSites === 'mustNotIncrease' ? c <= b : c >= b,
+  aikrProcessorCoverage: (b, c) =>
+    rules.aikrProcessorCoverage === 'mustNotDecrease' ? c >= b : c <= b,
+  unboundedAccumulatorSites: (b, c) =>
+    rules.unboundedAccumulatorSites === 'mustNotIncrease' ? c <= b : c === 0,
+  accumulatorsAudited: (b, c) =>
+    rules.accumulatorsAudited === 'mustNotDecrease' ? c >= b : c <= b,
+  circularChains: (b, c) => (rules.circularChains === 'mustNotIncrease' ? c <= b : c >= b),
+  typecheckBinErrors: (b, c) => (rules.typecheckBinErrors === 'mustNotIncrease' ? c <= b : c === 0),
+  workspaceCount: (b, c) => (rules.workspaceCount === 'fixed' ? c === b : c <= b),
 });
 
 /**

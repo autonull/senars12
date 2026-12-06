@@ -1,17 +1,17 @@
-import { DerivationRecord } from '../record';
-import { verifyTruthAlgebraLaws } from './truth-algebra';
-import { verifyDerivationDeterminism } from './derivation-determinism';
-import { verifyRevisionCommutativity, verifyRevisionAssociativity } from './revision-laws';
-import { verifyNegationInvolution } from './negation-laws';
-import { verifyDeductionPreservesTruth } from './deduction-laws';
-import { verifyInductionAbductionBounds } from './induction-abduction-bounds';
-import { verifyConversionSymmetry } from './conversion-symmetry';
-import { verifyTemporalConsistency } from './temporal-consistency';
-import { verifyGateFailClosed } from './gate-fail-closed';
+import type { DerivationRecord } from '../record';
 import { verifyBudgetConservation } from './budget-conservation';
+import { verifyConversionSymmetry } from './conversion-symmetry';
+import { verifyDeductionPreservesTruth } from './deduction-laws';
+import { verifyDerivationDeterminism } from './derivation-determinism';
+import { verifyGateFailClosed } from './gate-fail-closed';
+import { verifyInductionAbductionBounds } from './induction-abduction-bounds';
+import { verifyNegationInvolution } from './negation-laws';
+import { verifyRevisionAssociativity, verifyRevisionCommutativity } from './revision-laws';
 import { verifyStampCausality } from './stamp-causality';
+import { criticalLawsPass, summarizeLawResults } from './summary';
+import { verifyTemporalConsistency } from './temporal-consistency';
 import { verifyTermIdentity } from './term-identity';
-import { summarizeLawResults, criticalLawsPass } from './summary';
+import { verifyTruthAlgebraLaws } from './truth-algebra';
 import type { LawResult } from './types';
 
 /** Verify all laws against a set of derivations. */
@@ -64,4 +64,4 @@ export function verifyAllLaws(
   return results;
 }
 
-export { summarizeLawResults, criticalLawsPass };
+export { criticalLawsPass, summarizeLawResults };

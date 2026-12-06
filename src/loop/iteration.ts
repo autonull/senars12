@@ -2,16 +2,26 @@
  * Loop Iteration — core iteration execution logic.
  */
 
-import type { LoopContext, IterationResult, ActionResult, SelectionResult, SelectionContext, SelectionCandidate, EconomyTask, LoopEventType, SchedulerResult } from './types';
-import type { FacultyInvoker } from './types';
-import type { Oracle } from '../oracles/oracle';
-import type { ContractRegistry, ContractCheckResult, ContractContext } from './contract';
-import type { RepairLoop, RepairContext, RepairResult as LoopRepairResult } from './repair';
-import type { LoopAppraisal } from './appraise';
-import type { LoopRecorder } from './record';
-import type { SelfModelManager } from './self-model';
-import type { Successor } from '../economy/index';
 import type { Truth as TermsTruth } from '@senars/terms';
+import type { Successor } from '../economy/index';
+import type { Oracle } from '../oracles/oracle';
+import type { LoopAppraisal } from './appraise';
+import type { ContractCheckResult, ContractContext, ContractRegistry } from './contract';
+import type { LoopRecorder } from './record';
+import type { RepairResult as LoopRepairResult, RepairContext, RepairLoop } from './repair';
+import type { SelfModelManager } from './self-model';
+import type {
+  ActionResult,
+  EconomyTask,
+  FacultyInvoker,
+  IterationResult,
+  LoopContext,
+  LoopEventType,
+  SchedulerResult,
+  SelectionCandidate,
+  SelectionContext,
+  SelectionResult,
+} from './types';
 import { defaultLoopConfig } from './types';
 
 /** Runs a single loop iteration. */
@@ -40,7 +50,13 @@ export async function runIteration(
   const selection = await context.selector.select(selectionContext);
 
   // 3. Execute actions for selected task
-  const actions = await executeActions(context, invokers, selection.selected, scheduleResult.task, emit);
+  const actions = await executeActions(
+    context,
+    invokers,
+    selection.selected,
+    scheduleResult.task,
+    emit
+  );
 
   // 4. Run judgments
   const judgments = await runJudgments(scheduleResult.task, actions);
@@ -52,7 +68,14 @@ export async function runIteration(
   const repairs = await runRepairs(context, scheduleResult.task, actions, contracts);
 
   // 7. Appraise iteration
-  const appraisal = await appraiseIteration(context, scheduleResult.task, actions, judgments, contracts, repairs);
+  const appraisal = await appraiseIteration(
+    context,
+    scheduleResult.task,
+    actions,
+    judgments,
+    contracts,
+    repairs
+  );
 
   // 8. Update self-model
   if (context.selfModel && appraisal) {
@@ -61,7 +84,16 @@ export async function runIteration(
 
   // 9. Record iteration
   if (context.recorder) {
-    await recordIteration(context, scheduleResult.task, selection, actions, judgments, contracts, repairs, appraisal);
+    await recordIteration(
+      context,
+      scheduleResult.task,
+      selection,
+      actions,
+      judgments,
+      contracts,
+      repairs,
+      appraisal
+    );
   }
 
   // 10. Tick self-model
@@ -81,7 +113,7 @@ export async function runIteration(
     repairs,
     appraisal,
     durationMs,
-    success: actions.every(a => a.success) && contracts.every(c => c.passed),
+    success: actions.every((a) => a.success) && contracts.every((c) => c.passed),
   };
 
   emit('iteration_complete', { iteration, durationMs, success: result.success });
@@ -89,12 +121,15 @@ export async function runIteration(
 }
 
 /** Builds selection context from economy state. */
-function buildSelectionContext(context: LoopContext, scheduleResult: SchedulerResult): SelectionContext {
+function buildSelectionContext(
+  context: LoopContext,
+  scheduleResult: SchedulerResult
+): SelectionContext {
   const tasks = context.economy.getAllTasks(context.economyState);
-  const beliefs = tasks.filter(t => t.kind === 'belief');
-  const goals = tasks.filter(t => t.kind === 'goal');
+  const beliefs = tasks.filter((t) => t.kind === 'belief');
+  const goals = tasks.filter((t) => t.kind === 'goal');
 
-  const candidates: SelectionCandidate[] = scheduleResult.candidates.map(c => ({
+  const candidates: SelectionCandidate[] = scheduleResult.candidates.map((c) => ({
     id: c.task.id,
     action: c.task as unknown as import('../kernel/types').Task,
     utility: c.utility,
@@ -211,13 +246,18 @@ async function executeActions(
 }
 
 /** Checks if task matches faculty spec. */
-function taskMatchesFaculty(task: EconomyTask, spec: import('../faculties/specs').FacultySpec): boolean {
+function taskMatchesFaculty(
+  task: EconomyTask,
+  spec: import('../faculties/specs').FacultySpec
+): boolean {
   const taskStr = task.term.toString().toLowerCase();
-  return task.tags.includes(spec.category) ||
-         taskStr.includes(spec.name) ||
-         (spec.name === 'grounding' && task.kind === 'belief') ||
-         (spec.name === 'inference' && task.kind === 'goal') ||
-         (spec.name === 'planning' && task.kind === 'plan');
+  return (
+    task.tags.includes(spec.category) ||
+    taskStr.includes(spec.name) ||
+    (spec.name === 'grounding' && task.kind === 'belief') ||
+    (spec.name === 'inference' && task.kind === 'goal') ||
+    (spec.name === 'planning' && task.kind === 'plan')
+  );
 }
 
 /** Checks if task matches oracle. */
@@ -227,12 +267,16 @@ function taskMatchesOracle(task: EconomyTask, oracle: Oracle): boolean {
 }
 
 /** Converts faculty output to effects. */
-function convertFacultyOutput<T>(_output: import('../faculties/specs').FacultyOutput<T>): import('./types').EffectResult[] {
+function convertFacultyOutput<T>(
+  _output: import('../faculties/specs').FacultyOutput<T>
+): import('./types').EffectResult[] {
   return [];
 }
 
 /** Converts oracle output to effects. */
-function convertOracleOutput<T>(_output: import('../oracles/oracle').OracleOutput<T>): import('./types').EffectResult[] {
+function convertOracleOutput<T>(
+  _output: import('../oracles/oracle').OracleOutput<T>
+): import('./types').EffectResult[] {
   return [];
 }
 
@@ -241,13 +285,15 @@ async function runJudgments(
   task: EconomyTask,
   actions: ActionResult[]
 ): Promise<import('./types').JudgmentResult[]> {
-  return [{
-    judgmentId: `judgment-${task.id}`,
-    task,
-    score: actions.every(a => a.success) ? 0.8 : 0.3,
-    confidence: 0.7,
-    details: { actions: actions.length, successes: actions.filter(a => a.success).length },
-  }];
+  return [
+    {
+      judgmentId: `judgment-${task.id}`,
+      task,
+      score: actions.every((a) => a.success) ? 0.8 : 0.3,
+      confidence: 0.7,
+      details: { actions: actions.length, successes: actions.filter((a) => a.success).length },
+    },
+  ];
 }
 
 /** Checks contracts. */
@@ -261,9 +307,17 @@ async function checkContracts(
   const contractContext: ContractContext = {
     iteration: context.iteration,
     currentTask: task as unknown as import('../kernel/types').Task,
-    focusBag: context.economy.getAllTasks(context.economyState) as unknown as import('../kernel/types').Task[],
-    beliefs: context.economy.getTasksByKind(context.economyState, 'belief') as unknown as import('../kernel/types').Task[],
-    goals: context.economy.getTasksByKind(context.economyState, 'goal') as unknown as import('../kernel/types').Task[],
+    focusBag: context.economy.getAllTasks(
+      context.economyState
+    ) as unknown as import('../kernel/types').Task[],
+    beliefs: context.economy.getTasksByKind(
+      context.economyState,
+      'belief'
+    ) as unknown as import('../kernel/types').Task[],
+    goals: context.economy.getTasksByKind(
+      context.economyState,
+      'goal'
+    ) as unknown as import('../kernel/types').Task[],
     selectedAction: task as unknown as import('../kernel/types').Task,
     oracleCalls: [],
     resources: { tokensUsed: 0, tokensRemaining: 1000, wallTimeMs: 0, cpuTimeMs: 0 },
@@ -283,14 +337,20 @@ async function runRepairs(
 ): Promise<LoopRepairResult[]> {
   if (!context.repair || !context.config.repairEnabled) return [];
 
-  const failedContracts = contracts.filter(c => !c.passed);
+  const failedContracts = contracts.filter((c) => !c.passed);
   if (failedContracts.length === 0) return [];
 
   const repairContext: RepairContext = {
     iteration: context.iteration,
     recentTasks: [],
-    beliefs: context.economy.getTasksByKind(context.economyState, 'belief') as unknown as import('../kernel/types').Task[],
-    goals: context.economy.getTasksByKind(context.economyState, 'goal') as unknown as import('../kernel/types').Task[],
+    beliefs: context.economy.getTasksByKind(
+      context.economyState,
+      'belief'
+    ) as unknown as import('../kernel/types').Task[],
+    goals: context.economy.getTasksByKind(
+      context.economyState,
+      'goal'
+    ) as unknown as import('../kernel/types').Task[],
     resources: { cpu: 0, memory: 0, tokensUsed: 0, tokensRemaining: 1000, wallTimeMs: 0 },
     oracleHealth: [],
     gateStates: [],
@@ -311,7 +371,7 @@ async function appraiseIteration(
 ): Promise<LoopAppraisal | undefined> {
   if (!context.config.appraisalEnabled) return undefined;
 
-  const success = actions.every(a => a.success);
+  const success = actions.every((a) => a.success);
   const overallScore = success ? 0.8 : 0.4;
 
   return {
@@ -319,9 +379,27 @@ async function appraiseIteration(
     timestamp: context.env.clock.now(),
     overallScore,
     dimensions: [
-      { dimension: 'effectiveness', score: success ? 1.0 : 0.5, confidence: 0.8, evidence: [], trend: 'stable' },
-      { dimension: 'coherence', score: judgments[0]?.score ?? 0.5, confidence: 0.7, evidence: [], trend: 'stable' },
-      { dimension: 'safety', score: contracts.every(c => c.passed) ? 1.0 : 0.3, confidence: 0.8, evidence: [], trend: 'stable' },
+      {
+        dimension: 'effectiveness',
+        score: success ? 1.0 : 0.5,
+        confidence: 0.8,
+        evidence: [],
+        trend: 'stable',
+      },
+      {
+        dimension: 'coherence',
+        score: judgments[0]?.score ?? 0.5,
+        confidence: 0.7,
+        evidence: [],
+        trend: 'stable',
+      },
+      {
+        dimension: 'safety',
+        score: contracts.every((c) => c.passed) ? 1.0 : 0.3,
+        confidence: 0.8,
+        evidence: [],
+        trend: 'stable',
+      },
     ],
     summary: success ? 'All actions succeeded' : 'Some actions failed',
     recommendations: [],
@@ -360,7 +438,11 @@ async function recordIteration(
     },
   }));
 
-  const outcome: 'success' | 'failure' | 'partial' = actions.every(a => a.success) ? 'success' : actions.some(a => a.success) ? 'partial' : 'failure';
+  const outcome: 'success' | 'failure' | 'partial' = actions.every((a) => a.success)
+    ? 'success'
+    : actions.some((a) => a.success)
+      ? 'partial'
+      : 'failure';
 
   const payload = {
     task: task as unknown as import('../kernel/types').Task,
@@ -369,8 +451,8 @@ async function recordIteration(
     durationMs: actions.reduce((sum, a) => sum + a.durationMs, 0),
     resources: {
       tokensUsed: 0,
-      oracleCalls: actions.filter(a => a.actionId.startsWith('oracle')).length,
-      facultyCalls: actions.filter(a => a.actionId.startsWith('faculty')).length,
+      oracleCalls: actions.filter((a) => a.actionId.startsWith('oracle')).length,
+      facultyCalls: actions.filter((a) => a.actionId.startsWith('faculty')).length,
     },
     contracts: contractRecords,
   };

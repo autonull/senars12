@@ -1,12 +1,12 @@
 import type { CognitiveEvent } from '@senars/schemas';
-import { ambientRng, nextInt } from '@senars/util/random';
-import { BoundedRing } from '@senars/util/collections';
-import { clamp, clamp01, flooredRatio, perSecond, stdDev } from '@senars/util/numeric';
-import { percentile } from '@senars/util/format';
 import { sleep, stopwatch } from '@senars/util/async';
+import { BoundedRing } from '@senars/util/collections';
+import { percentile } from '@senars/util/format';
+import { clamp, clamp01, flooredRatio, perSecond, stdDev } from '@senars/util/numeric';
+import { ambientRng, nextInt } from '@senars/util/random';
 import type { NAR } from '../../nar/core';
-import { Truth } from '../../terms/impls/Truth';
 import { termParser } from '../../terms';
+import { Truth } from '../../terms/impls/Truth';
 import type { Task } from '../../types/core';
 import { createTask, NEUTRAL_BUDGET } from '../../types/core';
 import type {

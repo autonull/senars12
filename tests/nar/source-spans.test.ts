@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { locateSpan, toFormalizationBatch } from '@senars/nl/understanding';
+import { describe, expect, it } from 'vitest';
 
 const meta = {
   detectedIntent: 'learning' as const,

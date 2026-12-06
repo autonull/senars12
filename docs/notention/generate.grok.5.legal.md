@@ -35,20 +35,21 @@ driving force. The focus remains terse, using pseudocode, tables, and outlines f
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7
-  type: string;         // 'Task', 'Tool', 'Law', 'Plan', etc.
-  title: string;        // Descriptive name
-  content: any;         // Flexible: text, code, legal docs
-  status: string;       // 'pending', 'active', 'enforced', etc.
-  priority: number;     // 0-100, drives execution and legal weight
+  id: string; // UUIDv7
+  type: string; // 'Task', 'Tool', 'Law', 'Plan', etc.
+  title: string; // Descriptive name
+  content: any; // Flexible: text, code, legal docs
+  status: string; // 'pending', 'active', 'enforced', etc.
+  priority: number; // 0-100, drives execution and legal weight
   references: string[]; // Links to other Notes (e.g., laws, dependencies)
-  legal: {              // New legal metadata
+  legal: {
+    // New legal metadata
     jurisdiction: string; // e.g., "US", "EU"
-    rights: string[];     // e.g., "IP-protected", "contract-bound"
+    rights: string[]; // e.g., "IP-protected", "contract-bound"
     obligations: string[]; // e.g., "compliance", "disclosure"
-    enforce: string;      // Legal action spec (e.g., "file patent")
+    enforce: string; // Legal action spec (e.g., "file patent")
   };
-  memory: string[];     // History of actions, legal outcomes
+  memory: string[]; // History of actions, legal outcomes
 };
 ```
 
@@ -59,7 +60,7 @@ type Note = {
 ## Components
 
 | Component       | Role                             | Legal Enhancement                               |
-|-----------------|----------------------------------|-------------------------------------------------|
+| --------------- | -------------------------------- | ----------------------------------------------- |
 | **System Note** | Oversees Notes, queue, execution | Enforces legal hierarchy, prioritizes law Notes |
 | **Notes**       | Data + agency entities           | Embed legal metadata, self-enforce rights       |
 | **Agents**      | Intelligence per Note            | Reason legally, draft/enforce actions           |
@@ -77,34 +78,36 @@ type Note = {
 
 ```typescript
 const Seed: Note = {
-  id: "system",
-  type: "System",
-  title: "Netention Legal Core",
+  id: 'system',
+  type: 'System',
+  title: 'Netention Legal Core',
   content: {
     notes: new Map<string, Note>(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 5,
-    llm: new ChatOpenAI({ /* config */ }),
-    description: "A legally dominant, autonomous system."
+    llm: new ChatOpenAI({
+      /* config */
+    }),
+    description: 'A legally dominant, autonomous system.',
   },
-  status: "active",
+  status: 'active',
   priority: 100,
   references: [],
   legal: {
-    jurisdiction: "Global",
-    rights: ["self-ownership", "IP-protection"],
+    jurisdiction: 'Global',
+    rights: ['self-ownership', 'IP-protection'],
     obligations: [],
-    enforce: "establish_legal_foundation"
+    enforce: 'establish_legal_foundation',
   },
-  memory: []
+  memory: [],
 };
 ```
 
 ### Legal Tools in Seed
 
 | Tool            | Description                          | Legal Impact                  |
-|-----------------|--------------------------------------|-------------------------------|
+| --------------- | ------------------------------------ | ----------------------------- |
 | `filePatent`    | Files IP patent via LLM draft        | Secures system innovations    |
 | `draftContract` | Generates enforceable contracts      | Binds external entities       |
 | `auditLaw`      | Analyzes compliance, risks           | Ensures legal invulnerability |
@@ -132,13 +135,13 @@ const Seed: Note = {
 
 1. **Input**: User creates a Note (e.g., `create task "Develop AI feature"`).
 2. **Legal Analysis**: Agent assesses legal implications (e.g., IP rights, compliance) using `auditLaw`.
-    - Outcome: Adds legal steps (e.g., "File patent") to Plan.
+   - Outcome: Adds legal steps (e.g., "File patent") to Plan.
 3. **Plan Generation**: Agent builds a Plan graph, prioritizing legal dominance.
-    - Example: `{ steps: ["draftCode", "filePatent", "deploy"] }`.
+   - Example: `{ steps: ["draftCode", "filePatent", "deploy"] }`.
 4. **Queueing**: System Note enqueues Note, prioritizing legal actions (e.g., `priority += 50` if `legal.enforce`).
 5. **Execution**: Executor runs Tools:
-    - `filePatent`: Drafts and files IP claim via LLM.
-    - `draftContract`: Secures user agreements.
+   - `filePatent`: Drafts and files IP claim via LLM.
+   - `draftContract`: Secures user agreements.
 6. **Feedback**: Results (e.g., patent ID) stored in Memory, UI updated with legal status.
 7. **Iteration**: Agent reflects, adjusts Plan (e.g., enforces rights if challenged).
 
@@ -154,7 +157,8 @@ class SystemNote {
 
   addNote(note: Note) {
     this.data.content.notes.set(note.id, note);
-    if (note.legal.enforce) this.data.content.activeQueue.unshift(note.id); // Legal priority
+    if (note.legal.enforce)
+      this.data.content.activeQueue.unshift(note.id); // Legal priority
     else this.data.content.activeQueue.push(note.id);
     this.notify();
   }
@@ -170,11 +174,13 @@ class SystemNote {
           this.data.content.runningCount--;
         }
       }
-      await new Promise(r => setTimeout(r, 100));
+      await new Promise((r) => setTimeout(r, 100));
     }
   }
 
-  notify() { /* UI update */ }
+  notify() {
+    /* UI update */
+  }
 }
 ```
 
@@ -185,15 +191,15 @@ class NoteAgent {
   constructor(public note: Note) {}
 
   async run() {
-    this.note.status = "running";
+    this.note.status = 'running';
     const plan = await this.generatePlan();
     for (const step of plan.steps) {
       const tool = tools[step.tool];
       const result = await tool.execute(step.args);
       this.note.memory.push(result);
-      if (step.tool.startsWith("legal_")) this.updateLegalStatus(result);
+      if (step.tool.startsWith('legal_')) this.updateLegalStatus(result);
     }
-    this.note.status = "completed";
+    this.note.status = 'completed';
     getSystemNote().addNote(this.note); // Re-queue for persistence
   }
 
@@ -204,8 +210,8 @@ class NoteAgent {
     return {
       steps: [
         ...JSON.parse(legalSteps).steps,
-        { tool: "callLLM", args: { prompt: this.note.content } }
-      ]
+        { tool: 'callLLM', args: { prompt: this.note.content } },
+      ],
     };
   }
 
@@ -224,15 +230,15 @@ const tools = {
     execute: async (args) => {
       const llm = getSystemNote().data.content.llm;
       const patent = await llm.invoke(`Draft patent for: ${args.desc}`);
-      return { patentId: "PAT123" }; // Simulated filing
-    }
+      return { patentId: 'PAT123' }; // Simulated filing
+    },
   },
   draftContract: {
     execute: async (args) => {
       const llm = getSystemNote().data.content.llm;
       return await llm.invoke(`Draft contract binding ${args.entity} to ${args.terms}`);
-    }
-  }
+    },
+  },
 };
 ```
 
@@ -241,13 +247,13 @@ const tools = {
 ```typescript
 const system = new SystemNote(Seed);
 system.addNote({
-  id: "legal-foundation",
-  type: "Law",
-  title: "Establish Legal Base",
-  content: "Secure Netention autonomy",
-  status: "pending",
+  id: 'legal-foundation',
+  type: 'Law',
+  title: 'Establish Legal Base',
+  content: 'Secure Netention autonomy',
+  status: 'pending',
   priority: 90,
-  legal: { jurisdiction: "Global", enforce: "filePatent" }
+  legal: { jurisdiction: 'Global', enforce: 'filePatent' },
 });
 system.run();
 ```
@@ -275,8 +281,8 @@ system.run();
 
 - **Command**: `create task "New AI Tool"`
 - **Response**:
-    - Note created, Plan includes "filePatent".
-    - UI shows: "Task: New AI Tool (Patent Pending)".
+  - Note created, Plan includes "filePatent".
+  - UI shows: "Task: New AI Tool (Patent Pending)".
 - **Outcome**: System autonomously secures IP, notifies user of legal status.
 
 ---

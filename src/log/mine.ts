@@ -8,17 +8,22 @@
  */
 
 import { createHash } from 'crypto';
-import type { LogEntry, CognitiveEvent } from './events';
-import type { LogStore } from './store';
-import { isGateFailedEvent, isDerivationAcceptedEvent, isDerivationMadeEvent } from './events';
+import type { CognitiveEvent, LogEntry } from './events';
+import { isDerivationAcceptedEvent, isDerivationMadeEvent, isGateFailedEvent } from './events';
 import { query } from './query';
+import type { LogStore } from './store';
 
 /** A surprise event detected in the log. */
 export interface SurpriseEvent {
   /** Sequence number of the surprising event. */
   seq: number;
   /** Type of surprise. */
-  kind: 'unexpected-derivation' | 'gate-failure' | 'confidence-violation' | 'novel-term' | 'pattern-break';
+  kind:
+    | 'unexpected-derivation'
+    | 'gate-failure'
+    | 'confidence-violation'
+    | 'novel-term'
+    | 'pattern-break';
   /** Human-readable description. */
   description: string;
   /** The event that triggered the surprise. */
@@ -115,7 +120,13 @@ export async function mineSurprises(
   for (const entry of derivations.results) {
     if (isDerivationAcceptedEvent(entry.event)) {
       const truth = entry.event.payload.truth;
-      if (truth && (truth.frequency > 0.99 || truth.frequency < 0.01 || truth.confidence > 0.99 || truth.confidence < 0.01)) {
+      if (
+        truth &&
+        (truth.frequency > 0.99 ||
+          truth.frequency < 0.01 ||
+          truth.confidence > 0.99 ||
+          truth.confidence < 0.01)
+      ) {
         const context = await getContext(store, entry.seq, contextWindow);
         surprises.push({
           seq: entry.seq,
@@ -123,7 +134,12 @@ export async function mineSurprises(
           description: `Extreme truth value: f=${truth.frequency}, c=${truth.confidence}`,
           trigger: entry,
           context,
-          score: Math.max(truth.frequency, 1 - truth.frequency, truth.confidence, 1 - truth.confidence),
+          score: Math.max(
+            truth.frequency,
+            1 - truth.frequency,
+            truth.confidence,
+            1 - truth.confidence
+          ),
         });
       }
     }
@@ -160,7 +176,7 @@ export async function mineSurprises(
   }
 
   // Filter by threshold
-  return surprises.filter(s => s.score >= surpriseThreshold);
+  return surprises.filter((s) => s.score >= surpriseThreshold);
 }
 
 /** Get context events around a sequence. */
@@ -182,7 +198,8 @@ function getTermStructure(term: unknown): string {
   if (Array.isArray(term)) return term.map(getTermStructure).join(',');
   if (term && typeof term === 'object') {
     const obj = term as Record<string, unknown>;
-    if (obj.operator) return `${obj.operator}(${Object.values(obj).map(getTermStructure).join(',')})`;
+    if (obj.operator)
+      return `${obj.operator}(${Object.values(obj).map(getTermStructure).join(',')})`;
     return JSON.stringify(term);
   }
   return String(term);
@@ -221,14 +238,26 @@ export async function mineProceduralSchemas(
     if (!firstEntry || !isDerivationAcceptedEvent(firstEntry.event)) continue;
     const premises = firstEntry.event.payload.premises;
     const conclusion = firstEntry.event.payload.conclusion;
-    const premiseTemplates = premises.map((p, i) => createTemplate(p, entries.map(e => {
-      if (isDerivationAcceptedEvent(e.event)) return e.event.payload.premises[i];
-      return null;
-    }).filter(Boolean)));
-    const conclusionTemplate = createTemplate(conclusion, entries.map(e => {
-      if (isDerivationAcceptedEvent(e.event)) return e.event.payload.conclusion;
-      return null;
-    }).filter(Boolean));
+    const premiseTemplates = premises.map((p, i) =>
+      createTemplate(
+        p,
+        entries
+          .map((e) => {
+            if (isDerivationAcceptedEvent(e.event)) return e.event.payload.premises[i];
+            return null;
+          })
+          .filter(Boolean)
+      )
+    );
+    const conclusionTemplate = createTemplate(
+      conclusion,
+      entries
+        .map((e) => {
+          if (isDerivationAcceptedEvent(e.event)) return e.event.payload.conclusion;
+          return null;
+        })
+        .filter(Boolean)
+    );
 
     // Compute confidence (success rate - all accepted derivations are "successful" by definition)
     // In a more sophisticated version, we'd track failed attempts too
@@ -273,7 +302,7 @@ function generalizeTerm(example: unknown, instances: unknown[]): string {
   if (instances.length <= 1) return exampleStr;
 
   // Simple generalization: find common structure
-  const instanceStrs = instances.map(v => JSON.stringify(v));
+  const instanceStrs = instances.map((v) => JSON.stringify(v));
   if (instanceStrs.length === 0) return exampleStr;
   let common: string = instanceStrs[0]!;
   for (let i = 1; i < instanceStrs.length; i++) {
@@ -408,7 +437,7 @@ export async function mineCausalChains(
 
     for (let len = 1; len < maxLength; len++) {
       const nextDerivations = termToDerivations.get(getTermStructure(current)) ?? [];
-      const next = nextDerivations.find(d => {
+      const next = nextDerivations.find((d) => {
         if (!isDerivationAcceptedEvent(d.event)) return false;
         return d.seq > currentSeq;
       });

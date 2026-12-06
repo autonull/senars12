@@ -29,12 +29,7 @@ export abstract class Strategy implements WithMetadata {
 export abstract class ConfigurableStrategy<Config> extends Strategy {
   readonly config: Readonly<Config>;
 
-  constructor(
-    name: string,
-    description: string,
-    config: Config,
-    version?: string
-  ) {
+  constructor(name: string, description: string, config: Config, version?: string) {
     super(name, description, version);
     this.config = config;
   }

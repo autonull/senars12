@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import { LruCache } from '@senars/util/lru-cache';
 import { rankBy } from '@senars/util/collections';
+import { LruCache } from '@senars/util/lru-cache';
 import type { Perception } from '../../game/Game';
 import type { ActionProposal, LearningEvent, Reflex } from '../../reflex/Reflex';
 import type { Truth } from '../../terms/impls/Truth';

@@ -1,8 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { createAgent } from '@senars/agent';
+import { createAgent, DEFAULT_CONFIG, NAR } from '@senars/agent';
 import { createMettaPort } from '@senars/metta-runtime';
-import { NAR } from '@senars/agent';
-import { DEFAULT_CONFIG } from '@senars/agent';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO28 Bench — the MeTTa seam is a seam.

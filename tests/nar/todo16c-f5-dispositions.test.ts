@@ -1,12 +1,8 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { NAR } from '@senars/agent';
-import { createNAR } from '@senars/agent';
-import { admitTasks } from '@senars/lm';
+import { createNAR, type NAR } from '@senars/agent';
 import type { LMService } from '@senars/lm';
-import { createSystemOneLMRuleAdapter } from '@senars/lm';
-import { ProactiveEnricher } from '@senars/lm';
-import { termParser } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { admitTasks, createSystemOneLMRuleAdapter, ProactiveEnricher } from '@senars/lm';
+import { Truth, termParser } from '@senars/terms';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * F5 — §8 dispositions with real consumers:

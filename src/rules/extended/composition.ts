@@ -1,15 +1,13 @@
 import { TermBuilder, termsEqual } from '../../terms';
-import { conjunctionIntro } from '../nal/propositional';
 import { buildBinaryInhRule } from '../impls/rule-builder';
+import { conjunctionIntro } from '../nal/propositional';
 import type { RuleFn } from '../types';
 
 /** `S--P1, S--P2 ⊢ S--(P1 & P2)` — NAL's `conjunctionIntro`, re-exported. */
 export const intersectionComposition: RuleFn = conjunctionIntro;
 
 export const unionComposition: RuleFn = buildBinaryInhRule(([s1, p1], [s2, p2]) =>
-  termsEqual(p1, p2)
-    ? TermBuilder.inheritance(TermBuilder.disjunction(s1, s2), p1)
-    : undefined
+  termsEqual(p1, p2) ? TermBuilder.inheritance(TermBuilder.disjunction(s1, s2), p1) : undefined
 );
 
 export const difference: RuleFn = buildBinaryInhRule(([s1, p1], [s2, p2]) =>

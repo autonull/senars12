@@ -5,11 +5,10 @@
  * explicit state transitions, and verifiable outcomes.
  */
 
+import { SenarsError } from '../errors/senars-error';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Task, TaskType } from '../kernel/types';
-import { SenarsError } from '../errors/senars-error';
-
 
 /** Habitat identifier. */
 export type HabitatId = string & { readonly __brand: unique symbol };
@@ -165,15 +164,21 @@ export class HabitatRegistry {
   constructor() {
     this.transitions = new KeyedRegistry<FunctionRegistration<TransitionFn>>({
       keyOf: (r) => r.name,
-      onDuplicate: (name) => { throw new SenarsError(`Transition '${name}' already registered`, 'VALIDATION_ERROR'); },
+      onDuplicate: (name) => {
+        throw new SenarsError(`Transition '${name}' already registered`, 'VALIDATION_ERROR');
+      },
     });
     this.rewards = new KeyedRegistry<FunctionRegistration<RewardFn>>({
       keyOf: (r) => r.name,
-      onDuplicate: (name) => { throw new SenarsError(`Reward '${name}' already registered`, 'VALIDATION_ERROR'); },
+      onDuplicate: (name) => {
+        throw new SenarsError(`Reward '${name}' already registered`, 'VALIDATION_ERROR');
+      },
     });
     this.terminations = new KeyedRegistry<FunctionRegistration<TerminationFn>>({
       keyOf: (r) => r.name,
-      onDuplicate: (name) => { throw new SenarsError(`Termination '${name}' already registered`, 'VALIDATION_ERROR'); },
+      onDuplicate: (name) => {
+        throw new SenarsError(`Termination '${name}' already registered`, 'VALIDATION_ERROR');
+      },
     });
   }
 
@@ -259,7 +264,10 @@ export function stepHabitat(
   const termination = registry.getTermination(config.termination.custom ?? 'default');
 
   if (!transition) {
-    throw new SenarsError(`Transition function not found: ${config.transition}`, 'CONFIGURATION_ERROR');
+    throw new SenarsError(
+      `Transition function not found: ${config.transition}`,
+      'CONFIGURATION_ERROR'
+    );
   }
   if (!rewardFn) {
     throw new SenarsError(`Reward function not found: ${config.reward}`, 'CONFIGURATION_ERROR');
@@ -316,10 +324,12 @@ export function deserializeState(data: string): HabitatState {
   return {
     step: obj.step,
     episode: obj.episode,
-    entities: new Map(Object.entries(obj.entities).map(([k, v]: [string, any]) => [
-      k,
-      { ...v, properties: new Map(Object.entries(v.properties ?? {})) },
-    ])),
+    entities: new Map(
+      Object.entries(obj.entities).map(([k, v]: [string, any]) => [
+        k,
+        { ...v, properties: new Map(Object.entries(v.properties ?? {})) },
+      ])
+    ),
     agent: { ...obj.agent, internal: new Map(Object.entries(obj.agent.internal ?? {})) },
     env: new Map(Object.entries(obj.env)),
     rngState: obj.rngState,
@@ -347,7 +357,7 @@ export function createHabitatPack(
   return {
     id,
     habitats,
-    order: order ?? habitats.map(h => h.id),
+    order: order ?? habitats.map((h) => h.id),
     metadata: {},
   };
 }

@@ -1,8 +1,8 @@
-import { mergeConfig } from 'vite';
 import baseConfig from 'file:///home/me/senars12/packages/vite-config/base.ts';
-import tailwindcss from '@tailwindcss/vite';
-import { resolve, dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import { mergeConfig } from 'vite';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nodeBuiltinShim = resolve(__dirname, 'src/client/shims/node-builtins.ts');
@@ -33,7 +33,10 @@ export default mergeConfig(baseConfig, {
   resolve: {
     alias: [
       ...nodeBuiltinAliases,
-      { find: '@senars/ui-server', replacement: resolve(__dirname, '../../packages/ui-server/src') },
+      {
+        find: '@senars/ui-server',
+        replacement: resolve(__dirname, '../../packages/ui-server/src'),
+      },
     ],
   },
   build: {
@@ -60,8 +63,14 @@ export default mergeConfig(baseConfig, {
             if (id.includes('cytoscape')) return 'cytoscape';
             if (id.includes('gsap')) return 'gsap';
             if (id.includes('chart.js')) return 'chartjs';
-            if (id.includes('marked') || id.includes('dompurify') || id.includes('katex')) return 'vendor';
-            if (id.includes('@preact/signals') || id.includes('@tanstack/store') || id.includes('zod')) return 'state';
+            if (id.includes('marked') || id.includes('dompurify') || id.includes('katex'))
+              return 'vendor';
+            if (
+              id.includes('@preact/signals') ||
+              id.includes('@tanstack/store') ||
+              id.includes('zod')
+            )
+              return 'state';
             if (id.includes('@lit/')) return 'lit';
             return 'vendor';
           }
@@ -77,14 +86,35 @@ export default mergeConfig(baseConfig, {
         if (id.includes('/nar/src/')) return true;
 
         const heavyDeps = [
-          'lit', 'lit/', 'cytoscape', 'three', 'three/', 'gsap', 'gsap/', 'chart.js', 'katex',
-          'onnxruntime-web', 'onnxruntime-web/', 'three-mesh-bvh', 'three-mesh-bvh/',
-          '@mlc-ai/web-llm', '@mlc-ai/web-llm/', '@monaco-editor/loader', '@monaco-editor/loader/',
-          'marked', 'marked-highlight', 'highlight.js', 'dompurify', 'mime-types',
-          '@spacegraphjs/turn-map', '@spacegraphjs/svg-renderer', '@spacegraphjs/shared',
-          'spacegraphjs', 'spacegraphjs/',
+          'lit',
+          'lit/',
+          'cytoscape',
+          'three',
+          'three/',
+          'gsap',
+          'gsap/',
+          'chart.js',
+          'katex',
+          'onnxruntime-web',
+          'onnxruntime-web/',
+          'three-mesh-bvh',
+          'three-mesh-bvh/',
+          '@mlc-ai/web-llm',
+          '@mlc-ai/web-llm/',
+          '@monaco-editor/loader',
+          '@monaco-editor/loader/',
+          'marked',
+          'marked-highlight',
+          'highlight.js',
+          'dompurify',
+          'mime-types',
+          '@spacegraphjs/turn-map',
+          '@spacegraphjs/svg-renderer',
+          '@spacegraphjs/shared',
+          'spacegraphjs',
+          'spacegraphjs/',
         ];
-        if (heavyDeps.some(dep => id === dep || id.startsWith(dep))) return true;
+        if (heavyDeps.some((dep) => id === dep || id.startsWith(dep))) return true;
 
         if (id.includes('node-llama-cpp')) return true;
         if (id.includes('@node-llama-cpp')) return true;

@@ -1,11 +1,10 @@
-import type { NARConfig } from '@senars/agent';
+import type { NARConfig, Task } from '@senars/agent';
 import { NAR } from '@senars/agent';
-import type { StrategyRegistry } from '@senars/strategies';
-import type { Task } from '@senars/agent';
 import type { DecideResult } from '@senars/lm';
 import { createSystemOneBudget, type JudgmentQuery } from '@senars/lm';
-import { NarEventBus } from '@senars/types';
+import type { StrategyRegistry } from '@senars/strategies';
 import { Truth } from '@senars/terms';
+import { NarEventBus } from '@senars/types';
 import { type Clock, fixedClock, SeededRNG, sequentialIdSource, systemClock } from '@senars/util';
 import { e2eNARConfig } from './fixtures';
 

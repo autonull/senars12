@@ -10,31 +10,37 @@
  * lives in `src/bin/commands/*`; non-interactive runners in `src/bin/lib/*`.
  */
 
-import { parseFlags, type Flags } from '@senars/util/cli';
-import { isOneShot, readOneShot, runOneShot } from '../lib/oneshot';
+import { AuthManager, CLIConnection, type Connection, ConnectionManager } from '@senars/io';
+import { type Flags, parseFlags } from '@senars/util/cli';
+import { ensureDir } from '@senars/util/fs';
+import { createLogger, envBool, setupGracefulShutdown } from '@senars/util/logger';
+import { runDoctor } from '../lib/doctor-report';
+import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
 import { runEntrypoint } from '../lib/fatal-error';
 import { createAgentFromEnv, runAgent } from '../lib/lifecycle';
-import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
-import { createLogger, setupGracefulShutdown, envBool } from '@senars/util/logger';
-import { ensureDir } from '@senars/util/fs';
-import { createConnectionFactories, registerConnectionFactories, createBindTo, autoConnect } from './connections';
+import { isOneShot, readOneShot, runOneShot } from '../lib/oneshot';
+import { runStatus } from '../lib/status-report';
+import { runTune } from '../lib/tune-runner';
 import {
-  createRemoteRegistry,
-  buildRuntimeState,
+  autoConnect,
+  createBindTo,
+  createConnectionFactories,
+  registerConnectionFactories,
+} from './connections';
+import { runMultiAgentEntry } from './multi-agent';
+import {
   attachGameAndRebuild,
+  buildRuntimeState,
   createBotRuntime,
-  setupCLIConnection,
-  startAutoConnections,
-  startAgentAndUI,
-  setupShutdown,
+  createRemoteRegistry,
   printBanner,
   serveHttpRoutes,
+  setupCLIConnection,
+  setupShutdown,
+  startAgentAndUI,
+  startAutoConnections,
 } from './wiring';
-import { AuthManager, CLIConnection, ConnectionManager, type Connection } from '@senars/io';
-import { runMultiAgentEntry } from './multi-agent';
-import { runStatus } from '../lib/status-report';
-import { runDoctor } from '../lib/doctor-report';
-import { runTune } from '../lib/tune-runner';
+
 // runArcade is dynamically imported to avoid circular dependencies
 const runArcade = () => import('../../../scripts/arcade');
 
@@ -101,8 +107,8 @@ async function main(): Promise<void> {
   const factories = createConnectionFactories(logger);
   registerConnectionFactories(cm, factories);
 
-  let currentSession = sessionManager.getOrCreate('default');
-  let tier: import('@senars/cli').ChatTier = profile.narrateTier;
+  const currentSession = sessionManager.getOrCreate('default');
+  const tier: import('@senars/cli').ChatTier = profile.narrateTier;
 
   // Build runtime state (groundedness, trace, enrich, dialogue, memory, strategy)
   const runtimeState = await buildRuntimeState(wired);
@@ -113,7 +119,10 @@ async function main(): Promise<void> {
   // Rebuild runtime state with actual conversationGame
   const runtimeStateWithGame = await buildRuntimeState(wired);
   runtimeStateWithGame.conversationGame = conversationGame;
-  const { enrich: enrichWithGame, dialogue: dialogueWithGame } = await attachGameAndRebuild(wired, runtimeStateWithGame);
+  const { enrich: enrichWithGame, dialogue: dialogueWithGame } = await attachGameAndRebuild(
+    wired,
+    runtimeStateWithGame
+  );
 
   // Parameter ledger and strategy adapter (already in runtimeState)
   const { parameterLedger, strategyAdapter } = runtimeState;
@@ -172,4 +181,5 @@ async function main(): Promise<void> {
 }
 
 export { main };
+
 runEntrypoint(main);

@@ -5,9 +5,9 @@
  * experimental design and analysis.
  */
 
-import type { BaselineArmConfig, BaselineAlgorithm } from '../baselines';
-import type { EpisodeResult, ArmMetrics, MetricsConfig } from './Metrics';
-import { computeArmMetrics, compareArms } from './Metrics';
+import type { BaselineAlgorithm, BaselineArmConfig } from '../baselines';
+import type { ArmMetrics, EpisodeResult, MetricsConfig } from './Metrics';
+import { compareArms, computeArmMetrics } from './Metrics';
 import { BaselineTracker } from './Tracker';
 
 /** Experiment configuration. */
@@ -129,7 +129,12 @@ export class ExperimentRunner {
         const episodesA = results.get(armA.name)!;
         const episodesB = results.get(armB.name)!;
         const optimalReward = Math.max(this.getOptimalReward(armA), this.getOptimalReward(armB));
-        const comparison = compareArms(episodesA, episodesB, optimalReward, this.config.metricsConfig);
+        const comparison = compareArms(
+          episodesA,
+          episodesB,
+          optimalReward,
+          this.config.metricsConfig
+        );
 
         comparisons.push({
           armA: armA.name,
@@ -244,11 +249,26 @@ export class ExperimentFactory {
       const baseConfig = { numArms, seed: seed + i };
       switch (algo) {
         case 'epsilon-greedy':
-          return { algorithm: 'epsilon-greedy' as const, config: { ...baseConfig, epsilon: 0.1 }, habitatType: 'bandit' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'epsilon-greedy' as const,
+            config: { ...baseConfig, epsilon: 0.1 },
+            habitatType: 'bandit' as const,
+            name: `${algo}-${i}`,
+          };
         case 'ucb1':
-          return { algorithm: 'ucb1' as const, config: { ...baseConfig, c: 2.0 }, habitatType: 'bandit' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'ucb1' as const,
+            config: { ...baseConfig, c: 2.0 },
+            habitatType: 'bandit' as const,
+            name: `${algo}-${i}`,
+          };
         default:
-          return { algorithm: 'epsilon-greedy' as const, config: { ...baseConfig, epsilon: 0.1 }, habitatType: 'bandit' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'epsilon-greedy' as const,
+            config: { ...baseConfig, epsilon: 0.1 },
+            habitatType: 'bandit' as const,
+            name: `${algo}-${i}`,
+          };
       }
     });
 
@@ -271,11 +291,26 @@ export class ExperimentFactory {
       const baseConfig = { alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed: seed + i };
       switch (algo) {
         case 'q-learning':
-          return { algorithm: 'q-learning' as const, config: { ...baseConfig, initialQ: 0 }, habitatType: 'gridworld' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'q-learning' as const,
+            config: { ...baseConfig, initialQ: 0 },
+            habitatType: 'gridworld' as const,
+            name: `${algo}-${i}`,
+          };
         case 'sarsa':
-          return { algorithm: 'sarsa' as const, config: { ...baseConfig, initialQ: 0 }, habitatType: 'gridworld' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'sarsa' as const,
+            config: { ...baseConfig, initialQ: 0 },
+            habitatType: 'gridworld' as const,
+            name: `${algo}-${i}`,
+          };
         default:
-          return { algorithm: 'q-learning' as const, config: { ...baseConfig, initialQ: 0 }, habitatType: 'gridworld' as const, name: `${algo}-${i}` };
+          return {
+            algorithm: 'q-learning' as const,
+            config: { ...baseConfig, initialQ: 0 },
+            habitatType: 'gridworld' as const,
+            name: `${algo}-${i}`,
+          };
       }
     });
 

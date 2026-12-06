@@ -1,7 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * SeNARS Demo Montage — Showcases the self-observation & repair loop
- * 
+ *
  * This script demonstrates:
  * 1. Running observe programs (contradictory_sensors, temporal_reasoning, etc.)
  * 2. Batch runs with aggregated summary
@@ -11,7 +11,7 @@
  * 6. Drift detection between runs
  * 7. Promoting verified fixes to regression fixtures
  * 8. MCP tools for programmatic access
- * 
+ *
  * Usage:
  *   pnpm demo:montage
  *   pnpm demo:montage --program contradictory_sensors --output ./demo-output
@@ -21,16 +21,25 @@
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { createAgentFromEnv } from '../src/bin/lib/lifecycle';
-import { getObserveProgram, listObservePrograms, SCENARIO_PROFILES } from '@senars/observe/programs';
-import { observeRun, observeRecord, observeRunBatch, renderBatchSummaryReport } from '@senars/observe/run';
-import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour';
-import { createGifFromFrames } from '@senars/observe/export';
-import { replayCast } from '@senars/observe/replay';
-import { runDriftGate } from '@senars/observe/drift';
-import { promoteRun, promoteRunBatch } from '@senars/observe/promote';
 import { findBundle, Paths } from '@senars/observe/bundle';
+import { runDriftGate } from '@senars/observe/drift';
+import { createGifFromFrames } from '@senars/observe/export';
+import {
+  getObserveProgram,
+  listObservePrograms,
+  SCENARIO_PROFILES,
+} from '@senars/observe/programs';
+import { promoteRun, promoteRunBatch } from '@senars/observe/promote';
+import { replayCast } from '@senars/observe/replay';
+import {
+  observeRecord,
+  observeRun,
+  observeRunBatch,
+  renderBatchSummaryReport,
+} from '@senars/observe/run';
+import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour';
 import { parseFlags } from '@senars/util/cli';
+import { createAgentFromEnv } from '../src/bin/lib/lifecycle';
 
 interface DemoOptions {
   program: string;
@@ -53,7 +62,7 @@ function log(msg: string, quiet = false) {
 async function main() {
   const argv = process.argv.slice(2);
   const flags = parseFlags(argv);
-  
+
   const options: DemoOptions = {
     program: flags.str('program', 'contradictory_sensors'),
     allPrograms: flags.has('all-programs') || flags.has('all'),
@@ -123,7 +132,9 @@ async function main() {
       baseBundleDir: join(options.outputDir, 'batches'),
       runReview: true,
       onProgress: (completed, total, result) => {
-        log(`  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+        log(
+          `  [${completed}/${total}] ${result.manifest.program?.name ?? 'unknown'}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`
+        );
       },
     });
 
@@ -133,7 +144,9 @@ async function main() {
     log('');
     log('Batch Summary:');
     log(`  Total: ${batchResult.summary.total}`);
-    log(`  Passed: ${batchResult.summary.passed}, Warned: ${batchResult.summary.warned}, Failed: ${batchResult.summary.failed}, Uncertain: ${batchResult.summary.uncertain}`);
+    log(
+      `  Passed: ${batchResult.summary.passed}, Warned: ${batchResult.summary.warned}, Failed: ${batchResult.summary.failed}, Uncertain: ${batchResult.summary.uncertain}`
+    );
     log(`  Total Findings: ${batchResult.summary.totalFindings}`);
     log(`  Duration: ${(batchResult.summary.totalDurationMs / 1000).toFixed(1)}s`);
     console.log('');
@@ -158,7 +171,9 @@ async function main() {
       runResults.push(result);
       runIds.push(result.runId);
 
-      log(`✅ ${program.name}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`);
+      log(
+        `✅ ${program.name}: ${result.verdict.overall.toUpperCase()} (${result.verdict.findings.length} findings)`
+      );
       log(`   Bundle: ${result.bundleDir}`);
       log(`   Report: ${result.reportPath}`);
       console.log('');
@@ -239,7 +254,9 @@ async function processRun(result: Awaited<ReturnType<typeof observeRun>>, option
   // Export GIF from frames
   const framesDir = join(bundleDir, 'frames');
   try {
-    const frameFiles = (await fs.readdir(framesDir)).filter(f => f.endsWith('.jpg') || f.endsWith('.png'));
+    const frameFiles = (await fs.readdir(framesDir)).filter(
+      (f) => f.endsWith('.jpg') || f.endsWith('.png')
+    );
     if (frameFiles.length > 0) {
       const gifOut = join(options.outputDir, `${runId}.gif`);
       await createGifFromFrames(bundleDir, gifOut);
@@ -284,7 +301,9 @@ async function processPromotion(runIds: string[], options: DemoOptions) {
       const batchResult = await promoteRunBatch({
         runIds,
         onProgress: (completed, total, result) => {
-          log(`  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`);
+          log(
+            `  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`
+          );
         },
       });
       log('');
@@ -314,17 +333,26 @@ async function processCustomRecording(options: DemoOptions, deps: any) {
   console.log('');
 
   // Process the recording too
-  await processRun({
-    runId: recordResult.runId,
-    bundleDir: recordResult.bundleDir,
-    manifest: recordResult.manifest,
-    verdict: { runId: recordResult.runId, programId: 'ad-hoc', overall: 'pass', perception: 'text', findings: [] },
-    reportPath: '',
-    taskPath: undefined,
-    checks: [],
-    scenarioResult: null as any,
-    eventDigest: '',
-  } as any, options);
+  await processRun(
+    {
+      runId: recordResult.runId,
+      bundleDir: recordResult.bundleDir,
+      manifest: recordResult.manifest,
+      verdict: {
+        runId: recordResult.runId,
+        programId: 'ad-hoc',
+        overall: 'pass',
+        perception: 'text',
+        findings: [],
+      },
+      reportPath: '',
+      taskPath: undefined,
+      checks: [],
+      scenarioResult: null as any,
+      eventDigest: '',
+    } as any,
+    options
+  );
 }
 
 function showMCPToolsInfo() {
@@ -363,7 +391,9 @@ function printFinalSummary(runIds: string[], outputDir: string) {
   log('  • View tour: cat demo-output/*-tour.md');
   log('  • View report: cat demo-output/*-report.md');
   log('  • View batch summary: cat demo-output/batch-summary.md');
-  log('  • Replay cast: pnpm tsx -e "import {replayCast} from \'@senars/observe/replay.js\'; await replayCast(\'demo-output/*.cast\')"');
+  log(
+    "  • Replay cast: pnpm tsx -e \"import {replayCast} from '@senars/observe/replay.js'; await replayCast('demo-output/*.cast')\""
+  );
   log('  • Serve video: senars observe replay <runId> --serve --port 8080');
   log('  • MCP server: senars serve mcp --transport http --port 8766');
 }

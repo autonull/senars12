@@ -5,13 +5,13 @@
  * Codecs are the single serialization path — no inline JSON.stringify calls.
  */
 
+import type { Episode } from '@senars/types/episodic-memory';
+import type { Stamp } from '../kernel/stamp';
+import type { Truth } from '../kernel/truth';
 import type { Concept } from '../memory/concept';
+import type { Belief } from '../memory/view';
 import type { Term } from '../terms/index';
 import type { Task } from '../types/index';
-import type { Truth } from '../kernel/truth';
-import type { Stamp } from '../kernel/stamp';
-import type { Belief } from '../memory/view';
-import type { Episode } from '@senars/types/episodic-memory';
 
 /** Codec interface for any type T. */
 export interface Codec<T> {

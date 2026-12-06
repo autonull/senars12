@@ -1,12 +1,13 @@
 #!/usr/bin/env tsx
+
 /**
  * Validate demo artifacts - check manifests, hashes, and assertions.
  */
 
-import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, validateManifestFile, findManifests } from './lib/demo-utils';
 import { join } from 'node:path';
-import { getDemoRunsDir, getDemoBaselinesDir } from '../src/bin/commands/demo/lib/paths';
+import { parseFlags } from '@senars/util/cli';
+import { getDemoBaselinesDir, getDemoRunsDir } from '../src/bin/commands/demo/lib/paths';
+import { findManifests, getScriptRoot, validateManifestFile } from './lib/demo-utils';
 
 const ROOT = getScriptRoot(import.meta.url);
 
@@ -65,7 +66,7 @@ async function main(): Promise<void> {
 
       if (checkAssertions || (!checkManifests && !checkAssertions)) {
         const manifest = JSON.parse(readFileSync(manifestPath, 'utf-8')) as Manifest;
-        const failedAssertions = manifest.assertions.filter(a => !a.pass);
+        const failedAssertions = manifest.assertions.filter((a) => !a.pass);
         if (failedAssertions.length > 0) {
           console.log(`  ✗ ${failedAssertions.length} assertion(s) failed:`);
           for (const a of failedAssertions) {
@@ -91,7 +92,7 @@ async function main(): Promise<void> {
 }
 
 // Import at bottom to avoid circular dependency
-import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { Manifest } from '../src/bin/commands/demo/lib/types';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import type { Manifest } from '../src/bin/commands/demo/lib/types';
 
 main().catch(console.error);

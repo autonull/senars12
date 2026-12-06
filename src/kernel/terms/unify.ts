@@ -7,7 +7,17 @@
  * - Most general unifier (MGU)
  */
 
-import { Term, TermOp, VariableTerm, ConstantTerm, CompoundTerm, termInterner, getVariables, substitute, standardizeApart } from './intern';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  getVariables,
+  standardizeApart,
+  substitute,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from './intern';
 
 /** Substitution mapping variables to terms. */
 export type Substitution = Map<VariableTerm, Term>;
@@ -45,13 +55,9 @@ export const defaultUnifyOptions: UnifyOptions = {
  * Unify two terms.
  * Returns the most general unifier (MGU) if successful.
  */
-export function unify(
-  a: Term,
-  b: Term,
-  options: Partial<UnifyOptions> = {}
-): UnifyResult {
+export function unify(a: Term, b: Term, options: Partial<UnifyOptions> = {}): UnifyResult {
   const opts = { ...defaultUnifyOptions, ...options };
-  let depth = 0;
+  const depth = 0;
 
   // Standardize apart to avoid variable capture
   let termA = a;
@@ -105,7 +111,10 @@ function unifyTerms(
   if (a.op === TermOp.CONSTANT && b.op === TermOp.CONSTANT) {
     return (a as ConstantTerm).value === (b as ConstantTerm).value
       ? { success: true }
-      : { success: false, error: `Constants differ: ${(a as ConstantTerm).value} !== ${(b as ConstantTerm).value}` };
+      : {
+          success: false,
+          error: `Constants differ: ${(a as ConstantTerm).value} !== ${(b as ConstantTerm).value}`,
+        };
   }
 
   // Both compounds
@@ -150,7 +159,10 @@ function unifyVariable(
 
   // Occurs check
   if (options.occursCheck && occursCheck(v, term, subst)) {
-    return { success: false, error: `Occurs check failed: ${v.name} occurs in ${termInterner.format(term)}` };
+    return {
+      success: false,
+      error: `Occurs check failed: ${v.name} occurs in ${termInterner.format(term)}`,
+    };
   }
 
   // Bind variable
@@ -268,7 +280,7 @@ export interface AntiUnifyResult {
 export function antiUnify(a: Term, b: Term): AntiUnifyResult {
   const subst1 = new Map<VariableTerm, Term>();
   const subst2 = new Map<VariableTerm, Term>();
-  let varCounter = 0;
+  const varCounter = 0;
 
   const gen = antiUnifyTerms(a, b, subst1, subst2, varCounter);
   return { generalization: gen.term, subst1: gen.subst1, subst2: gen.subst2 };
@@ -341,7 +353,13 @@ function antiUnifyTerms(
       const newArgs: Term[] = [];
 
       for (let i = 0; i < ca.arity; i++) {
-        const argResult = antiUnifyTerms(ca.args[i]!, cb.args[i]!, result.subst1, result.subst2, result.varCounter);
+        const argResult = antiUnifyTerms(
+          ca.args[i]!,
+          cb.args[i]!,
+          result.subst1,
+          result.subst2,
+          result.varCounter
+        );
         newArgs.push(argResult.term);
         result = argResult;
       }
@@ -381,7 +399,11 @@ export function match(pattern: Term, term: Term): MatchResult {
   return { success: true, substitution: subst };
 }
 
-function matchTerms(pattern: Term, term: Term, subst: Substitution): { success: boolean; error?: string } {
+function matchTerms(
+  pattern: Term,
+  term: Term,
+  subst: Substitution
+): { success: boolean; error?: string } {
   pattern = applySubst(pattern, subst);
 
   if (pattern === term) return { success: true };

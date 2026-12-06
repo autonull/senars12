@@ -5,28 +5,35 @@
  * Tseitin encoding to avoid exponential blowup.
  */
 
-import { Term, VariableTerm, TermOp, termInterner, CompoundTerm, ConstantTerm } from '../../kernel/terms/intern';
 import {
-  Formula,
+  CompoundTerm,
+  ConstantTerm,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
+import {
   Atom,
-  Clause,
-  Literal,
-  CNFFormula,
-  Connective,
-  isAtom,
-  isQuantified,
-  isCompound,
-  freeVariables,
   and,
-  or,
-  not,
-  implies,
-  forall,
-  exists,
   atom,
+  type Clause,
+  type CNFFormula,
+  Connective,
   clause,
-  literal,
   cnf,
+  exists,
+  type Formula,
+  forall,
+  freeVariables,
+  implies,
+  isAtom,
+  isCompound,
+  isQuantified,
+  Literal,
+  literal,
+  not,
+  or,
 } from './ast';
 
 /** Tseitin variable generator. */
@@ -308,9 +315,10 @@ export function skolemize(formula: Formula): Formula {
         // Existential: replace with Skolem function
         const skolemName = `sk${skolemCounter.n++}`;
         const skolemArgs = [...universalVars];
-        const skolemTerm = skolemArgs.length === 0
-          ? termInterner.constant(skolemName)
-          : termInterner.compound(TermOp.PRODUCT, ...skolemArgs);
+        const skolemTerm =
+          skolemArgs.length === 0
+            ? termInterner.constant(skolemName)
+            : termInterner.compound(TermOp.PRODUCT, ...skolemArgs);
 
         // Substitute the existential variable with Skolem term
         return substitute(f.body, f.variables[0]!, skolemTerm);
@@ -337,13 +345,13 @@ function substitute(formula: Formula, variable: VariableTerm, replacement: Term)
   if (isAtom(formula)) {
     return {
       ...formula,
-      args: formula.args.map(arg => substituteTerm(arg, variable, replacement)),
+      args: formula.args.map((arg) => substituteTerm(arg, variable, replacement)),
     };
   }
 
   if (isQuantified(formula)) {
     // Don't substitute bound variables
-    if (formula.variables.some(v => v === variable)) return formula;
+    if (formula.variables.some((v) => v === variable)) return formula;
     return { ...formula, body: substitute(formula.body, variable, replacement) };
   }
 
@@ -364,7 +372,7 @@ function substituteTerm(term: Term, variable: VariableTerm, replacement: Term): 
   if (term.op === TermOp.VARIABLE || term.op === TermOp.CONSTANT) return term;
 
   const ct = term as import('../../kernel/terms/intern').CompoundTerm;
-  const newArgs = ct.args.map(arg => substituteTerm(arg, variable, replacement));
+  const newArgs = ct.args.map((arg) => substituteTerm(arg, variable, replacement));
   if (newArgs.every((arg, i) => arg === ct.args[i])) return term;
   return termInterner.compound(ct.op, ...newArgs);
 }

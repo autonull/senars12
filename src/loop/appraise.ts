@@ -4,9 +4,9 @@
  * Provides continuous assessment of loop quality, efficiency, and alignment.
  */
 
+import type { Clock } from '../kernel/env';
 import type { Task, TimestampMs } from '../kernel/types';
 import type { ContractCheckResult } from './contract';
-import type { Clock } from '../kernel/env';
 
 /** Appraisal dimensions. */
 export const APPRAISAL_DIMENSIONS = [
@@ -123,12 +123,13 @@ export class LoopAppraiser {
   private iteration = 0;
   private readonly clock: Clock;
 
-  constructor(
-    config: Partial<AppraisalConfig> = {},
-    options: { clock?: Clock } = {}
-  ) {
+  constructor(config: Partial<AppraisalConfig> = {}, options: { clock?: Clock } = {}) {
     this.config = { ...defaultAppraisalConfig, ...config };
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
   }
 
   /** Record metrics for an iteration. */
@@ -419,12 +420,15 @@ export class LoopAppraiser {
   }
 
   /** Compute trend for a dimension. */
-  private computeTrend(dimension: AppraisalDimension, currentScore: number): 'improving' | 'stable' | 'declining' {
+  private computeTrend(
+    dimension: AppraisalDimension,
+    currentScore: number
+  ): 'improving' | 'stable' | 'declining' {
     if (this.history.length < 5) return 'stable';
 
     const recentScores = this.history
       .slice(-5)
-      .map(h => h.dimensions.find(d => d.dimension === dimension)?.score ?? 0.5);
+      .map((h) => h.dimensions.find((d) => d.dimension === dimension)?.score ?? 0.5);
 
     const avgRecent = recentScores.reduce((a, b) => a + b, 0) / recentScores.length;
     const diff = currentScore - avgRecent;
@@ -436,12 +440,14 @@ export class LoopAppraiser {
 
   /** Generate summary. */
   private generateSummary(dimensions: DimensionAppraisal[], overallScore: number): string {
-    const worst = dimensions.reduce((a, b) => a.score < b.score ? a : b);
-    const best = dimensions.reduce((a, b) => a.score > b.score ? a : b);
+    const worst = dimensions.reduce((a, b) => (a.score < b.score ? a : b));
+    const best = dimensions.reduce((a, b) => (a.score > b.score ? a : b));
 
-    return `Overall: ${(overallScore * 100).toFixed(1)}% | ` +
+    return (
+      `Overall: ${(overallScore * 100).toFixed(1)}% | ` +
       `Strongest: ${best.dimension} (${(best.score * 100).toFixed(1)}%) | ` +
-      `Weakest: ${worst.dimension} (${(worst.score * 100).toFixed(1)}%)`;
+      `Weakest: ${worst.dimension} (${(worst.score * 100).toFixed(1)}%)`
+    );
   }
 
   /** Generate recommendations. */
@@ -450,9 +456,13 @@ export class LoopAppraiser {
 
     for (const dim of dimensions) {
       if (dim.score < 0.4) {
-        recommendations.push(`Critical: Improve ${dim.dimension} (${(dim.score * 100).toFixed(1)}%)`);
+        recommendations.push(
+          `Critical: Improve ${dim.dimension} (${(dim.score * 100).toFixed(1)}%)`
+        );
       } else if (dim.score < 0.6) {
-        recommendations.push(`Warning: ${dim.dimension} needs attention (${(dim.score * 100).toFixed(1)}%)`);
+        recommendations.push(
+          `Warning: ${dim.dimension} needs attention (${(dim.score * 100).toFixed(1)}%)`
+        );
       }
 
       if (dim.trend === 'declining') {
@@ -561,11 +571,14 @@ export class LoopAppraiser {
       };
     }
 
-    const avgOverall = this.history.reduce((sum, a) => sum + a.overallScore, 0) / this.history.length;
+    const avgOverall =
+      this.history.reduce((sum, a) => sum + a.overallScore, 0) / this.history.length;
     const current = this.history[this.history.length - 1]?.overallScore ?? 0;
 
     for (const dim of APPRAISAL_DIMENSIONS) {
-      const scores = this.history.map(h => h.dimensions.find(d => d.dimension === dim)?.score ?? 0);
+      const scores = this.history.map(
+        (h) => h.dimensions.find((d) => d.dimension === dim)?.score ?? 0
+      );
       dimensionAverages[dim] = scores.reduce((a, b) => a + b, 0) / scores.length;
     }
 
@@ -670,12 +683,15 @@ export class AppraisalMetricsCollector {
       timePerIteration: 0, // Would be tracked separately
       oracleCallsPerIteration: this.iteration > 0 ? this.oracleCalls / this.iteration : 0,
       oracleSuccessRate: this.oracleCalls > 0 ? this.oracleSuccesses / this.oracleCalls : 1,
-      contractViolationRate: this.contractChecks > 0 ? this.contractViolations / this.contractChecks : 0,
-      beliefGrowthRate: this.iteration > 1 ? (this.beliefsStart - this.beliefsStart) / this.iteration : 0, // Placeholder
+      contractViolationRate:
+        this.contractChecks > 0 ? this.contractViolations / this.contractChecks : 0,
+      beliefGrowthRate:
+        this.iteration > 1 ? (this.beliefsStart - this.beliefsStart) / this.iteration : 0, // Placeholder
       goalAchievementRate: this.goalsTotal > 0 ? this.goalsAchieved / this.goalsTotal : 0,
       contradictionRate: this.totalTasks > 0 ? this.contradictions / this.totalTasks : 0,
       uniqueTasksRatio: this.totalTasks > 0 ? this.uniqueTasks.size / this.totalTasks : 0,
-      fallbackUsageRate: this.totalFacultyCalls > 0 ? this.fallbacksUsed / this.totalFacultyCalls : 0,
+      fallbackUsageRate:
+        this.totalFacultyCalls > 0 ? this.fallbacksUsed / this.totalFacultyCalls : 0,
     };
   }
 

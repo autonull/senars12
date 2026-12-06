@@ -5,12 +5,18 @@
  * widen their own admission boundary.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus, AdmissionEvent, AdmissionEventType } from './repertoire';
+import type { Clock, TimestampMs } from '../kernel/env';
+import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type {
+  AdmissionEvent,
+  AdmissionEventType,
+  Artifact,
+  ArtifactKind,
+  ArtifactStatus,
+} from './repertoire';
 
 /** Lifecycle phase. */
 export const LIFECYCLE_PHASES = [
@@ -87,7 +93,7 @@ async function runGates(
   context: VerifierContext,
   options: RunGatesOptions
 ): Promise<{ passed: boolean; results: GateResult[] }> {
-  const filteredGates = Array.from(gates.values()).filter(g => options.kinds.includes(g.kind));
+  const filteredGates = Array.from(gates.values()).filter((g) => options.kinds.includes(g.kind));
   const results: GateResult[] = [];
 
   for (const gate of filteredGates) {
@@ -274,7 +280,7 @@ export function createLifecycleManager(clock?: Clock): LifecycleManager {
     description: 'All dependencies are admitted',
     verifier: async (artifact, context) => {
       const missing = artifact.dependencies.filter(
-        dep => !context.repertoire.some(a => a.id === dep && a.status === 'admitted')
+        (dep) => !context.repertoire.some((a) => a.id === dep && a.status === 'admitted')
       );
       if (missing.length > 0) {
         return {
@@ -326,7 +332,10 @@ export function createLifecycleManager(clock?: Clock): LifecycleManager {
         verdict: 'pass',
         gate: 'performanceReview',
         reason: 'Performance review passed',
-        evidence: { usageCount: artifact.metrics.usageCount, successRate: artifact.metrics.successRate },
+        evidence: {
+          usageCount: artifact.metrics.usageCount,
+          successRate: artifact.metrics.successRate,
+        },
         timestamp: getTime(),
       };
     },

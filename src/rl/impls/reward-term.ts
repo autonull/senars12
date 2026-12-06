@@ -1,6 +1,5 @@
-import { TermBuilder, type Term } from '../../index';
 import { SenarsError } from '../../errors/senars-error';
-
+import { type Term, TermBuilder } from '../../index';
 
 export type RewardLevel = 'high' | 'neutral' | 'low';
 
@@ -14,6 +13,7 @@ export const rewardBeliefTerm = (reward: number): Term => {
     TermBuilder.atom(`reward_${level}`),
     TermBuilder.atom('achieved')
   );
-  if (!term) throw new SenarsError(`Invalid inheritance: reward_${level} --> achieved`, 'VALIDATION_ERROR');
+  if (!term)
+    throw new SenarsError(`Invalid inheritance: reward_${level} --> achieved`, 'VALIDATION_ERROR');
   return term;
 };

@@ -1,32 +1,11 @@
-import { BaseComponent } from '../agent/Lifecycle';
-import type {
-  CognitiveEvent,
-  DerivationRecord,
-  DerivationStep,
-  KernelControlState,
-  TaskAdmittedEvent,
-} from '../schemas/index';
-import type { ReasoningBudget } from '../schemas/index';
-import {
-  ambientRng,
-  type BeliefTruth,
-  cachePath,
-  currentIdCount,
-  type Episode,
-  errMsg,
-  installIdSource,
-  primeIdCount,
-  selectTopN,
-} from '../util/index';
-import { BoundedRing } from '../util/collections';
-import { createLogger } from '../util/logger';
 import type { EventBus } from '@senars/events';
+import { BaseComponent } from '../agent/Lifecycle';
 import {
-  AutonomyHeartbeat,
   type AutonomyConfig,
+  type AutonomyHeartbeat,
+  type AutonomyTickReport,
   createAutonomyHeartbeat,
   resolveAutonomyConfig,
-  type AutonomyTickReport,
 } from '../autonomy/index';
 import { resolveBagSlot } from '../bag/registration';
 import { CognitiveController, createDefaultRegistry } from '../cognitive';
@@ -34,7 +13,7 @@ import type { CognitiveParameters } from '../config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '../config/cognitive-parameters';
 import type { ParameterLedger } from '../config/parameter-ledger';
 import { createBootstrapTasks, DriveManager } from '../drives';
-import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';
+import { SenarsError } from '../errors/senars-error';
 import { type GameAttachOptions, GameManager } from '../facade/games';
 import {
   askNaturalLanguage,
@@ -53,10 +32,6 @@ import {
   perceive,
 } from '../facade/index';
 import { createOptionalSubsystems } from '../facade/optional-subsystems';
-import { LogStoreStatePersister } from '../log/StatePersister';
-import type { LogStore } from '../log/store';
-import { KernelLedger } from '../kernel/KernelLedger';
-import { createKernelRewind, type KernelRewind, type RewindReport } from '../state/checkpoint';
 import type { SystemOneRuntime } from '../facade/system-one';
 import type { FocusBag } from '../focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '../focus/GameFocus';
@@ -68,7 +43,7 @@ import { ControlBudgets } from '../kernel/control-budgets';
 import { driveCycles } from '../kernel/cycle-driver';
 import { createGateRegistry, type GateRegistry } from '../kernel/GateRegistry';
 import { createDefaultReasoningBudget, type KernelBudgetGate } from '../kernel/KernelBudgetGate';
-
+import { KernelLedger } from '../kernel/KernelLedger';
 import { SchemaInductor } from '../learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
 import { LMRules } from '../lm';
@@ -79,6 +54,8 @@ import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
 import { createNarTelemetrySinks, createTelemetryEmitter } from '../lm/system-one/telemetry';
 import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-grader';
 import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
+import { LogStoreStatePersister } from '../log/StatePersister';
+import type { LogStore } from '../log/store';
 import type { Concept } from '../memory';
 import { Memory } from '../memory';
 import type { EmbeddingGenerator } from '../memory/embedding';
@@ -88,35 +65,56 @@ import { MetricsCollector, updateCognitiveStateMetrics } from '../metrics';
 import { NARExecution } from '../nar-execution';
 import { NARIO } from '../nar-io';
 import { NARLM } from '../nar-lm';
+import type { ConflictExplanation, Explanation } from '../nl/explanation';
+import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
+import type { NLContext } from '../nl/understanding';
 import { PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
 import { LMProposalProducer } from '../proposal/lm-rule-producer';
 import { type Answer, QueryAPI, ReasoningTrace } from '../query';
 import type { Reflex } from '../reflex/Reflex';
-import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
-import type { Explanation, ConflictExplanation } from '../nl/explanation';
-import type { NLContext } from '../nl/understanding';
 import type { RLFPLearner } from '../rlfp';
 import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '../rules';
 import { ProofStreamRing } from '../rules/impls/recorder';
+import type {
+  CognitiveEvent,
+  DerivationRecord,
+  DerivationStep,
+  KernelControlState,
+  ReasoningBudget,
+  TaskAdmittedEvent,
+} from '../schemas/index';
 import { ReasoningAboutReasoning } from '../self';
+import { createKernelRewind, type KernelRewind, type RewindReport } from '../state/checkpoint';
 import { StreamReasoner } from '../stream/reasoner';
 import { wireSystemOne } from '../system-one-wiring';
 import { TaskManager } from '../task';
 import { rehydrateTask } from '../task/record';
 import type { Term } from '../terms';
-import {
-  fromNarsese,
-  getSubject,
-  Truth,
-  type TruthType,
-  termsEqual,
-} from '../terms';
+import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '../terms';
 import type { Tool, ToolResult } from '../tools';
 import { discoverTools, ToolManager } from '../tools';
-import { ConfigurationError, DEFAULT_CONFIG, NarEventBus, type Task, type TaskType } from '../types';
+import {
+  ConfigurationError,
+  DEFAULT_CONFIG,
+  NarEventBus,
+  type Task,
+  type TaskType,
+} from '../types';
 import type { RandomSource } from '../types/primitives';
-import { SenarsError } from '../errors/senars-error';
-
+import { BoundedRing } from '../util/collections';
+import {
+  ambientRng,
+  type BeliefTruth,
+  cachePath,
+  currentIdCount,
+  type Episode,
+  errMsg,
+  installIdSource,
+  primeIdCount,
+  selectTopN,
+} from '../util/index';
+import { createLogger } from '../util/logger';
+import { type NARConfig, resolveRng, rngBoundaryPort, validateNarConfig } from './config';
 
 /** Bounded derivation-chain ring per AIKR (no I/O on the hot path). */
 const DERIVATION_RING_CAP = 256;
@@ -124,6 +122,7 @@ const DERIVATION_RING_CAP = 256;
 /** Cycles between runtime gate-log flushes (CORE.19 C3.3) — the interval half. */
 const GATE_LOG_FLUSH_CYCLES = 50;
 
+export { NarEventBus } from '../types/events';
 export type {
   NARConfig,
   RLFPConfig,
@@ -131,7 +130,6 @@ export type {
   SystemOneFileConfig,
   SystemOneRuntimeConfig,
 } from './config';
-export { NarEventBus } from '../types/events';
 
 export class NAR extends BaseComponent {
   readonly id = 'nar';
@@ -427,7 +425,10 @@ export class NAR extends BaseComponent {
       },
     });
     this.#rewind = createKernelRewind(
-      this.memory, this.taskManager, this.execution, this.config.checkpointInterval
+      this.memory,
+      this.taskManager,
+      this.execution,
+      this.config.checkpointInterval
     );
     this.lm = new NARLM(
       this.memory,
@@ -460,7 +461,10 @@ export class NAR extends BaseComponent {
     this.processor.getRecorder().setClock(() => this.config.clock?.() ?? Date.now());
     if (this.config.persistState && !this.#ledgers) {
       if (!this.config.logStore) {
-        throw new SenarsError('persistState requires logStore to be configured', 'CONFIGURATION_ERROR');
+        throw new SenarsError(
+          'persistState requires logStore to be configured',
+          'CONFIGURATION_ERROR'
+        );
       }
       // Open the logStore before using it
       await this.config.logStore.open();
@@ -585,7 +589,8 @@ export class NAR extends BaseComponent {
    * stopping on abort, refusing while an autonomous mode owns the clock so an
    * external loop cannot race the heartbeat (C5.2).
    */
-  runCycles = (cycles: number, signal?: AbortSignal): Promise<number> => driveCycles(this.run.bind(this), cycles, this.getAutonomyConfig(), signal);
+  runCycles = (cycles: number, signal?: AbortSignal): Promise<number> =>
+    driveCycles(this.run.bind(this), cycles, this.getAutonomyConfig(), signal);
 
   /**
    * Advance exactly one cycle through the kernel control plane (CORE.19
@@ -758,10 +763,14 @@ export class NAR extends BaseComponent {
   }
 
   /** Capture the pre-pass consolidation checkpoint the loop can recover from (CORE.19 C5.5). */
-  checkpointConsolidation(cycle: number): void { this.#rewind.captureConsolidation(cycle); }
+  checkpointConsolidation(cycle: number): void {
+    this.#rewind.captureConsolidation(cycle);
+  }
 
   /** Undo the last consolidation pass by restoring its pre-pass checkpoint (CORE.19 C5.5). */
-  recoverConsolidation(): Promise<RewindReport | null> { return this.#rewind.recover(); }
+  recoverConsolidation(): Promise<RewindReport | null> {
+    return this.#rewind.recover();
+  }
 
   /** The instance's randomness — the one stream memory bags, link layers and strategies draw from. */
   get rng(): RandomSource {
@@ -883,9 +892,7 @@ export class NAR extends BaseComponent {
   }
 
   /** Refresh CLM contrastive exemplars from live state (hard negatives + calibration). */
-  refreshSystemOneContrastive(
-    episodic?: import('../memory').EpisodicMemory
-  ): Promise<void> {
+  refreshSystemOneContrastive(episodic?: import('../memory').EpisodicMemory): Promise<void> {
     return this.systemOne.refreshContrastive(this, episodic);
   }
 

@@ -74,22 +74,46 @@ import { z } from 'zod';
 
 // Define Zod schema for Note type
 export const NoteSchema = z.object({
-    id: z.string().uuid(),
-    type: z.enum([
-        "Root", "Task", "Plan", "Step", "Tool", "Memory",
-        "System", "Data", "Prompt", "Config" // Even fewer, more generic types
-    ]).default("Task"),
-    title: z.string().default("Untitled Note"),
-    content: z.any().optional(),
-    logic: z.string().optional(), // LangChain Runnable spec (JSON).
-    status: z.enum(["pending", "active", "running", "completed", "failed", "dormant", "bypassed", "pendingRefinement"]).default("pending"),
-    priority: z.number().int().default(0),
-    createdAt: z.string().datetime().default(() => new Date().toISOString()),
-    updatedAt: z.string().datetime().nullable(),
-    inputSchema: z.any().optional(), // Zod schema for input (Tools)
-    outputSchema: z.any().optional(), // Zod schema for output (Tools)
-    references: z.array(z.string().uuid()).default([]), // Unified references (memory, tools, etc.)
-    config: z.record(z.any()).optional() // Type-specific configurations
+  id: z.string().uuid(),
+  type: z
+    .enum([
+      'Root',
+      'Task',
+      'Plan',
+      'Step',
+      'Tool',
+      'Memory',
+      'System',
+      'Data',
+      'Prompt',
+      'Config', // Even fewer, more generic types
+    ])
+    .default('Task'),
+  title: z.string().default('Untitled Note'),
+  content: z.any().optional(),
+  logic: z.string().optional(), // LangChain Runnable spec (JSON).
+  status: z
+    .enum([
+      'pending',
+      'active',
+      'running',
+      'completed',
+      'failed',
+      'dormant',
+      'bypassed',
+      'pendingRefinement',
+    ])
+    .default('pending'),
+  priority: z.number().int().default(0),
+  createdAt: z
+    .string()
+    .datetime()
+    .default(() => new Date().toISOString()),
+  updatedAt: z.string().datetime().nullable(),
+  inputSchema: z.any().optional(), // Zod schema for input (Tools)
+  outputSchema: z.any().optional(), // Zod schema for output (Tools)
+  references: z.array(z.string().uuid()).default([]), // Unified references (memory, tools, etc.)
+  config: z.record(z.any()).optional(), // Type-specific configurations
 });
 
 // Define TypeScript type 'Note' based on the schema
@@ -355,55 +379,75 @@ const systemNoteFunctions = {
 // systemLog.ts
 
 class SystemLog {
-    private logBuffer: string[] = [];
-    private maxHistory = 1000; // Maximum log history to keep
-    private listeners: ((logHistory: string[]) => void)[] = []; //Listeners array
+  private logBuffer: string[] = [];
+  private maxHistory = 1000; // Maximum log history to keep
+  private listeners: ((logHistory: string[]) => void)[] = []; //Listeners array
 
+  log(level: 'info' | 'warning' | 'error' | 'debug', message: string, source?: string) {
+    const timestamp = new Date().toISOString();
+    let formattedMessage = `[${timestamp}] - ${level.toUpperCase()} - `;
+    if (source) formattedMessage += `[${source}] `;
+    formattedMessage += message;
 
-    log(level: "info" | "warning" | "error" | "debug", message: string, source?: string) {
-        const timestamp = new Date().toISOString();
-        let formattedMessage = `[${timestamp}] - ${level.toUpperCase()} - `;
-        if (source) formattedMessage += `[${source}] `;
-        formattedMessage += message;
-
-        // Color-coding (example - adjust for your terminal/UI)
-        let coloredMessage = formattedMessage;
-        switch (level) {
-            case "error": coloredMessage = `\x1b[31m${formattedMessage}\x1b[0m`; break; // Red
-            case "warning": coloredMessage = `\x1b[33m${formattedMessage}\x1b[0m`; break; // Yellow
-            case "debug": coloredMessage = `\x1b[34m${formattedMessage}\x1b[0m`; break; // Blue
-            case "info": coloredMessage = `\x1b[37m${formattedMessage}\x1b[0m`; break; // White (or no color change)
-        }
-
-        console.log(coloredMessage); // Output to console (for now - adapt for UI later)
-        this.logBuffer.push(formattedMessage); // Add to buffer
-
-        if (this.logBuffer.length > this.maxHistory) {
-            this.logBuffer.shift(); // Remove oldest entry if buffer is full
-        }
-        this.notifyListeners(); // Notify listeners about log update
+    // Color-coding (example - adjust for your terminal/UI)
+    let coloredMessage = formattedMessage;
+    switch (level) {
+      case 'error':
+        coloredMessage = `\x1b[31m${formattedMessage}\x1b[0m`;
+        break; // Red
+      case 'warning':
+        coloredMessage = `\x1b[33m${formattedMessage}\x1b[0m`;
+        break; // Yellow
+      case 'debug':
+        coloredMessage = `\x1b[34m${formattedMessage}\x1b[0m`;
+        break; // Blue
+      case 'info':
+        coloredMessage = `\x1b[37m${formattedMessage}\x1b[0m`;
+        break; // White (or no color change)
     }
 
-    onLogUpdate = (listener: (logHistory: string[]) => void): (() => void) => {
-        this.listeners.push(listener);
-        return () => {
-            const index = this.listeners.indexOf(listener);
-            if (index > -1) {
-                this.listeners.splice(index, 1);
-            }
-        };
-    };
+    console.log(coloredMessage); // Output to console (for now - adapt for UI later)
+    this.logBuffer.push(formattedMessage); // Add to buffer
 
-    private notifyListeners = () => {
-        this.listeners.forEach(listener => listener([...this.logBuffer])); // Pass a copy
-    };
+    if (this.logBuffer.length > this.maxHistory) {
+      this.logBuffer.shift(); // Remove oldest entry if buffer is full
+    }
+    this.notifyListeners(); // Notify listeners about log update
+  }
 
-    getInfo(message: string, source?: string) { this.log("info", message, source); }
-    warn(message: string, source?: string) { this.log("warning", message, source); }
-    error(message: string, source?: string) { this.log("error", message, source); }
-    debug(message: string, source?: string) { this.log("debug", message, source); }
-    getLogHistory(): string[] { return [...this.logBuffer]; } //Return copy
-    clearLogHistory() { this.logBuffer = []; this.notifyListeners();} //Clear and notify
+  onLogUpdate = (listener: (logHistory: string[]) => void): (() => void) => {
+    this.listeners.push(listener);
+    return () => {
+      const index = this.listeners.indexOf(listener);
+      if (index > -1) {
+        this.listeners.splice(index, 1);
+      }
+    };
+  };
+
+  private notifyListeners = () => {
+    this.listeners.forEach((listener) => listener([...this.logBuffer])); // Pass a copy
+  };
+
+  getInfo(message: string, source?: string) {
+    this.log('info', message, source);
+  }
+  warn(message: string, source?: string) {
+    this.log('warning', message, source);
+  }
+  error(message: string, source?: string) {
+    this.log('error', message, source);
+  }
+  debug(message: string, source?: string) {
+    this.log('debug', message, source);
+  }
+  getLogHistory(): string[] {
+    return [...this.logBuffer];
+  } //Return copy
+  clearLogHistory() {
+    this.logBuffer = [];
+    this.notifyListeners();
+  } //Clear and notify
 }
 
 export const systemLog = new SystemLog(); // Singleton instance
@@ -420,87 +464,102 @@ import { systemLog } from './systemLog';
 
 // NoteImpl class - Encapsulates Note data and behavior - Functional with system messages and update/schedule
 export class NoteImpl {
-    constructor(public data: Note) { }
+  constructor(public data: Note) {}
 
-    // Core run logic for a Note - Functional with simulated async task + system messages
-    run = async () => {
-        if (this.data.status !== 'active') return; // Only run active notes
-        this.data.status = 'running';
-        this.update(); // Update status to 'running' in SystemNote
-        systemLog.info(`🚀 Running Note ${this.data.id}: ${this.data.title}`, this.data.type); // Log note run start
-        getSystemNote().incrementRunning(); // Increment running count
+  // Core run logic for a Note - Functional with simulated async task + system messages
+  run = async () => {
+    if (this.data.status !== 'active') return; // Only run active notes
+    this.data.status = 'running';
+    this.update(); // Update status to 'running' in SystemNote
+    systemLog.info(`🚀 Running Note ${this.data.id}: ${this.data.title}`, this.data.type); // Log note run start
+    getSystemNote().incrementRunning(); // Increment running count
 
-        try {
-            // *** SIMULATED ASYNC TASK - REPLACE WITH ACTUAL NOTE LOGIC (Think-Act-Reflect Loop, LangChain calls) ***
-            await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate work - 1.5 seconds
-            if (Math.random() < 0.2) throw new Error('Simulated task failure!'); // Simulate occasional errors (20% chance)
+    try {
+      // *** SIMULATED ASYNC TASK - REPLACE WITH ACTUAL NOTE LOGIC (Think-Act-Reflect Loop, LangChain calls) ***
+      await new Promise((resolve) => setTimeout(resolve, 1500)); // Simulate work - 1.5 seconds
+      if (Math.random() < 0.2) throw new Error('Simulated task failure!'); // Simulate occasional errors (20% chance)
 
-            this.data.status = 'completed';
-            systemLog.info(`✅ Note ${this.data.id}: ${this.data.title} completed.`, this.data.type); // Log note completion
+      this.data.status = 'completed';
+      systemLog.info(`✅ Note ${this.data.id}: ${this.data.title} completed.`, this.data.type); // Log note completion
 
-            // Simulate adding a system message to ChatView on completion
-            if (this.data.type === 'Task') {
-                this.addSystemMessage(`Task completed successfully at ${new Date().toLocaleTimeString()} 🎉`); // Added emoji
-            }
+      // Simulate adding a system message to ChatView on completion
+      if (this.data.type === 'Task') {
+        this.addSystemMessage(
+          `Task completed successfully at ${new Date().toLocaleTimeString()} 🎉`
+        ); // Added emoji
+      }
+    } catch (e: any) {
+      systemLog.error(`🔥 Error in Note ${this.data.id}: ${e.message}`, this.data.type); // Log error
+      this.data.status = 'failed';
 
-        } catch (e: any) {
-            systemLog.error(`🔥 Error in Note ${this.data.id}: ${e.message}`, this.data.type); // Log error
-            this.data.status = 'failed';
+      //Simulate adding a system message to ChatView on failure
+      if (this.data.type === 'Task') {
+        this.addSystemMessage(
+          `Task failed with error: ${e.message} ❌ at ${new Date().toLocaleTimeString()}.`,
+          'error'
+        ); // Added emoji
+      }
+    } finally {
+      getSystemNote().decrementRunning(); // Decrement running count
+      this.update(); // Update status in SystemNote
+      this.schedule(); // Schedule next run (enqueue in active queue)
+    }
+  };
 
-            //Simulate adding a system message to ChatView on failure
-            if (this.data.type === 'Task') {
-                this.addSystemMessage(`Task failed with error: ${e.message} ❌ at ${new Date().toLocaleTimeString()}.`, 'error'); // Added emoji
-            }
+  // Simulate adding system messages to ChatView - DRY function
+  private addSystemMessage = (content: string, messageType: 'system' | 'error' = 'system') => {
+    if (
+      this.data.type === 'Task' &&
+      typeof this.data.content === 'object' &&
+      Array.isArray(this.data.content.messages)
+    ) {
+      this.data.content.messages = [
+        ...this.data.content.messages,
+        {
+          type: messageType,
+          content: content,
+          timestamp: new Date().toISOString(),
+        },
+      ];
+      this.update(); // Update Note to persist messages
+    }
+  };
 
-        } finally {
-            getSystemNote().decrementRunning(); // Decrement running count
-            this.update(); // Update status in SystemNote
-            this.schedule(); // Schedule next run (enqueue in active queue)
-        }
-    };
+  // Scheduling - Enqueue note for future execution (identical)
+  private schedule = () => getSystemNote().enqueueNote(this.data.id);
+  // Update - Persist Note data to SystemNote (identical)
+  private update = () => getSystemNote().updateNote(this.data);
 
-    // Simulate adding system messages to ChatView - DRY function
-    private addSystemMessage = (content: string, messageType: 'system' | 'error' = 'system') => {
-        if (this.data.type === 'Task' && typeof this.data.content === 'object' && Array.isArray(this.data.content.messages)) {
-            this.data.content.messages = [...this.data.content.messages, {
-                type: messageType,
-                content: content,
-                timestamp: new Date().toISOString()
-            }];
-            this.update(); // Update Note to persist messages
-        }
-    };
-
-
-    // Scheduling - Enqueue note for future execution (identical)
-    private schedule = () => getSystemNote().enqueueNote(this.data.id);
-    // Update - Persist Note data to SystemNote (identical)
-    private update = () => getSystemNote().updateNote(this.data);
-
-    // Static factory method for creating Root Note (identical)
-    static createRootNote = async (llm: any): Promise<NoteImpl> => new NoteImpl({
-        id: 'root',
-        type: 'Root',
-        title: 'Netention Root',
-        content: 'System root note',
-        status: 'active',
-        priority: 100,
-        createdAt: new Date().toISOString(),
-        updatedAt: null,
-        references: [],
+  // Static factory method for creating Root Note (identical)
+  static createRootNote = async (llm: any): Promise<NoteImpl> =>
+    new NoteImpl({
+      id: 'root',
+      type: 'Root',
+      title: 'Netention Root',
+      content: 'System root note',
+      status: 'active',
+      priority: 100,
+      createdAt: new Date().toISOString(),
+      updatedAt: null,
+      references: [],
     });
 
-    // Static factory method for creating Task Notes (identical)
-    static createTaskNote = async (title: string, content: string, priority = 50): Promise<NoteImpl> => new NoteImpl({
-        id: crypto.randomUUID(),
-        type: 'Task',
-        title,
-        content: { messages: [], text: content }, // Initialize messages array for ChatView
-        priority,
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        updatedAt: null,
-        references: [],
+  // Static factory method for creating Task Notes (identical)
+  static createTaskNote = async (
+    title: string,
+    content: string,
+    priority = 50
+  ): Promise<NoteImpl> =>
+    new NoteImpl({
+      id: crypto.randomUUID(),
+      type: 'Task',
+      title,
+      content: { messages: [], text: content }, // Initialize messages array for ChatView
+      priority,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      updatedAt: null,
+      references: [],
     });
 }
 ```
@@ -626,78 +685,77 @@ export const TaskList: React.FC<{ onTaskSelect: (id: string | null) => void; onE
 /* TaskList.module.css */
 
 .taskList {
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    background-color: #f9f9f9;
-    border-right: 1px solid #ddd;
-    width: 300px; /* Fixed width for sidebar */
-    height: 100%;
-    overflow-y: auto; /* Scroll if tasks overflow */
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-right: 1px solid #ddd;
+  width: 300px; /* Fixed width for sidebar */
+  height: 100%;
+  overflow-y: auto; /* Scroll if tasks overflow */
 }
 
 .taskList h2 {
-    margin-top: 0;
-    margin-Bottom: 15px;
-    color: #333;
-    font-size: 1.5em;
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #333;
+  font-size: 1.5em;
 }
 
 .taskListActions {
-    margin-bottom: 15px;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-start; /* Align buttons to start */
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-start; /* Align buttons to start */
 }
 
 .taskListActions button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 4px;
-    background-color: #007bff;
-    color: white;
-    cursor: pointer;
-    font-size: 0.9em;
-    transition: background-color 0.3s ease;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: background-color 0.3s ease;
 }
 
 .taskListActions button:hover {
-    background-color: #0056b3;
+  background-color: #0056b3;
 }
 
 .taskListActions button.deleteButton {
-    background-color: #dc3545; /* Red color for delete button */
+  background-color: #dc3545; /* Red color for delete button */
 }
 
 .taskListActions button.deleteButton:hover {
-    background-color: #c82333; /* Darker red on hover */
+  background-color: #c82333; /* Darker red on hover */
 }
 
-
 .taskListFilters {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 15px;
 }
 
 .taskListFilters select {
-    padding: 8px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-    font-size: 0.9em;
-    appearance: none; /* Remove default dropdown arrow */
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: url('data:image/svg+xml;utf8,<svg fill="black" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
-    background-repeat: no-repeat;
-    background-position-x: 100%;
-    background-position-y: 5px;
-    padding-right: 20px; /* Space for dropdown arrow */
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  font-size: 0.9em;
+  appearance: none; /* Remove default dropdown arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="black" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+  background-repeat: no-repeat;
+  background-position-x: 100%;
+  background-position-y: 5px;
+  padding-right: 20px; /* Space for dropdown arrow */
 }
 
 .taskListItems {
-    flex-grow: 1;
-    overflow-y: auto; /* Make task list scrollable */
+  flex-grow: 1;
+  overflow-y: auto; /* Make task list scrollable */
 }
 
 /* Styles for TaskListItem will be in TaskListItem.module.css */
@@ -848,135 +906,133 @@ export const ChatView: React.FC<{ selectedTaskId: string | null }> = ({ selected
 /* ChatView.module.css */
 
 .chatView {
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1; /* ChatView takes remaining space */
-    padding: 20px;
-    background-color: #fff;
-    border-left: 1px solid #ddd;
-    height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; /* ChatView takes remaining space */
+  padding: 20px;
+  background-color: #fff;
+  border-left: 1px solid #ddd;
+  height: 100%;
 }
 
 .chatHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 
 .chatHeader h2 {
-    margin: 0;
-    color: #333;
-    font-size: 1.5em;
+  margin: 0;
+  color: #333;
+  font-size: 1.5em;
 }
 
 .chatActions button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 4px;
-    background-color: #007bff;
-    color: white;
-    cursor: pointer;
-    font-size: 0.9em;
-    transition: background-color 0.3s ease;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: background-color 0.3s ease;
 }
 
 .chatActions button:hover {
-    background-color: #0056b3;
+  background-color: #0056b3;
 }
 
-
 .messagesContainer {
-    flex-grow: 1;
-    overflow-y: auto; /* Scrollable message area */
-    padding-bottom: 10px; /* Space for last message to be visible */
+  flex-grow: 1;
+  overflow-y: auto; /* Scrollable message area */
+  padding-bottom: 10px; /* Space for last message to be visible */
 }
 
 .inputArea {
-    display: flex;
-    margin-top: 15px;
+  display: flex;
+  margin-top: 15px;
 }
 
 .inputArea input {
-    flex-grow: 1;
-    padding: 10px;
-    border: 1px solid #ccc;
-    border-radius: 4px 0 0 4px; /* Rounded left corners */
-    font-size: 1em;
-    border-right: none; /* Remove right border to join with button */
+  flex-grow: 1;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px 0 0 4px; /* Rounded left corners */
+  font-size: 1em;
+  border-right: none; /* Remove right border to join with button */
 }
 
 .inputArea input:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
 }
 
-
 .inputArea button {
-    padding: 10px 15px;
-    border: none;
-    border-radius: 0 4px 4px 0; /* Rounded right corners */
-    background-color: #007bff;
-    color: white;
-    cursor: pointer;
-    font-size: 1em;
-    transition: background-color 0.3s ease;
-    border-left: none; /* Remove left border to join with input */
+  padding: 10px 15px;
+  border: none;
+  border-radius: 0 4px 4px 0; /* Rounded right corners */
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  font-size: 1em;
+  transition: background-color 0.3s ease;
+  border-left: none; /* Remove left border to join with input */
 }
 
 .inputArea button:hover {
-    background-color: #0056b3;
+  background-color: #0056b3;
 }
 
 .placeholder {
-    color: #999;
-    text-align: center;
-    padding: 20px;
+  color: #999;
+  text-align: center;
+  padding: 20px;
 }
 
 .noteEditorInline {
-    margin-top: 20px;
-    border: 1px solid #ddd;
-    border-radius: 5px;
-    padding: 15px;
-    background-color: #f9f9f9;
+  margin-top: 20px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  padding: 15px;
+  background-color: #f9f9f9;
 }
 
 .noteEditorInline h3 {
-    margin-top: 0;
-    margin-bottom: 10px;
-    font-size: 1.2em;
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 1.2em;
 }
 
 .inlineEditorActions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-    gap: 10px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+  gap: 10px;
 }
 
 .inlineEditorActions button {
-    padding: 8px 12px;
-    border: none;
-    border-radius: 4px;
-    background-color: #6c757d; /* Gray button color */
-    color: white;
-    cursor: pointer;
-    font-size: 0.9em;
-    transition: background-color 0.3s ease;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background-color: #6c757d; /* Gray button color */
+  color: white;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: background-color 0.3s ease;
 }
 
 .inlineEditorActions button:hover {
-    background-color: #5a6268; /* Darker gray on hover */
+  background-color: #5a6268; /* Darker gray on hover */
 }
 
 .inlineEditorActions button:first-child {
-    background-color: #28a745; /* Green for Save button */
+  background-color: #28a745; /* Green for Save button */
 }
 
 .inlineEditorActions button:first-child:hover {
-    background-color: #218838; /* Darker green on hover */
+  background-color: #218838; /* Darker green on hover */
 }
 ```
 
@@ -1109,80 +1165,79 @@ export const SystemLog: React.FC = () => {
 /* SystemLog.module.css */
 
 .systemLogContainer {
-    position: fixed; /* Fixed to the bottom of the viewport */
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background-color: #333; /* Dark background for status bar */
-    color: #f0f0f0; /* Light text color */
-    font-family: monospace;
-    font-size: 0.9em;
-    overflow: hidden; /* Initially hide expanded log */
-    border-top: 1px solid #555; /* Slightly lighter border */
+  position: fixed; /* Fixed to the bottom of the viewport */
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background-color: #333; /* Dark background for status bar */
+  color: #f0f0f0; /* Light text color */
+  font-family: monospace;
+  font-size: 0.9em;
+  overflow: hidden; /* Initially hide expanded log */
+  border-top: 1px solid #555; /* Slightly lighter border */
 }
 
 .statusBar {
-    padding: 10px 15px;
-    cursor: pointer;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  padding: 10px 15px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .statusBar:hover {
-    background-color: #444; /* Darker on hover */
+  background-color: #444; /* Darker on hover */
 }
 
-
 .expandedLog {
-    max-height: 300px; /* Limit expanded log height */
-    overflow-y: auto; /* Scrollable log entries */
-    background-color: #222; /* Even darker background for expanded log */
-    padding: 10px 15px;
+  max-height: 300px; /* Limit expanded log height */
+  overflow-y: auto; /* Scrollable log entries */
+  background-color: #222; /* Even darker background for expanded log */
+  padding: 10px 15px;
 }
 
 .logControls {
-    display: flex;
-    justify-content: flex-end;
-    gap: 10px;
-    margin-bottom: 10px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
-.logControls select, .logControls button {
-    padding: 6px 10px;
-    border-radius: 4px;
-    border: 1px solid #777;
-    background-color: #444;
-    color: #f0f0f0;
-    font-size: 0.9em;
-    cursor: pointer;
-    appearance: none; /* Remove default dropdown arrow */
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
-    background-repeat: no-repeat;
-    background-position-x: 100%;
-    background-position-y: 2px;
-    padding-right: 20px; /* Space for dropdown arrow */
+.logControls select,
+.logControls button {
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid #777;
+  background-color: #444;
+  color: #f0f0f0;
+  font-size: 0.9em;
+  cursor: pointer;
+  appearance: none; /* Remove default dropdown arrow */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="white" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+  background-repeat: no-repeat;
+  background-position-x: 100%;
+  background-position-y: 2px;
+  padding-right: 20px; /* Space for dropdown arrow */
 }
 
 .logControls button:hover {
-    background-color: #555;
+  background-color: #555;
 }
 
-
 .logEntries {
-    white-space: pre-wrap; /* Preserve formatting and wrap text */
+  white-space: pre-wrap; /* Preserve formatting and wrap text */
 }
 
 .logEntry {
-    line-height: 1.4;
-    border-bottom: 1px dotted #555; /* Separator for log entries */
-    padding-Bottom: 4px;
-    margin-bottom: 4px;
+  line-height: 1.4;
+  border-bottom: 1px dotted #555; /* Separator for log entries */
+  padding-bottom: 4px;
+  margin-bottom: 4px;
 }
 .logEntry:last-child {
-    border-bottom: none; /* No border for the last entry */
+  border-bottom: none; /* No border for the last entry */
 }
 ```
 
@@ -1264,61 +1319,60 @@ export const NoteEditor: React.FC<{ noteId: string | null; onClose: () => void; 
 /* NoteEditor.module.css */
 
 .noteEditor {
-    display: flex;
-    flex-direction: column;
-    padding: 15px;
-    border-radius: 5px;
-    background-color: #f0f0f0;
-    border: 1px solid #ccc;
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  border-radius: 5px;
+  background-color: #f0f0f0;
+  border: 1px solid #ccc;
 }
 
 .editorTextArea {
-    font-family: monospace;
-    font-size: 1em;
-    padding: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    margin-bottom: 10px;
-    min-height: 150px; /* Minimum height for editor */
-    resize: vertical; /* Allow vertical resizing */
-    width: 100%; /* Take full width of container */
-    box-sizing: border-box; /* Padding and border within element's total width */
+  font-family: monospace;
+  font-size: 1em;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  min-height: 150px; /* Minimum height for editor */
+  resize: vertical; /* Allow vertical resizing */
+  width: 100%; /* Take full width of container */
+  box-sizing: border-box; /* Padding and border within element's total width */
 }
 
 .editorTextArea:focus {
-    outline: none;
-    border-color: #007bff;
-    box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
 }
 
-
 .editorActions {
-    display: flex;
-    justify-content: flex-end; /* Align buttons to the right */
-    gap: 10px; /* Spacing between buttons */
+  display: flex;
+  justify-content: flex-end; /* Align buttons to the right */
+  gap: 10px; /* Spacing between buttons */
 }
 
 .editorActions button {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 4px;
-    background-color: #007bff; /* Primary button color */
-    color: white;
-    cursor: pointer;
-    font-size: 0.9em;
-    transition: background-color 0.3s ease;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  background-color: #007bff; /* Primary button color */
+  color: white;
+  cursor: pointer;
+  font-size: 0.9em;
+  transition: background-color 0.3s ease;
 }
 
 .editorActions button:hover {
-    background-color: #0056b3; /* Darker shade on hover */
+  background-color: #0056b3; /* Darker shade on hover */
 }
 
 .editorActions button:last-child {
-    background-color: #6c757d; /* Gray for cancel button */
+  background-color: #6c757d; /* Gray for cancel button */
 }
 
 .editorActions button:last-child:hover {
-    background-color: #5a6268; /* Darker gray on hover */
+  background-color: #5a6268; /* Darker gray on hover */
 }
 ```
 
@@ -1407,61 +1461,62 @@ export default App;
 /* App.css */
 
 .appContainer {
-    display: flex;
-    flex-direction: column;
-    height: 100vh; /* Full viewport height */
-    width: 100vw; /* Full viewport width */
-    font-family: sans-serif;
-    color: #333;
-    background-color: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  font-family: sans-serif;
+  color: #333;
+  background-color: #f0f0f0;
 }
 
 .appHeader {
-    background-color: #fff;
-    padding: 20px;
-    border-bottom: 1px solid #ddd;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  background-color: #fff;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .appHeader h1 {
-    margin: 0;
-    font-size: 2em;
-    color: #333;
+  margin: 0;
+  font-size: 2em;
+  color: #333;
 }
 
 .appNav button {
-    padding: 10px 15px;
-    margin-left: 10px;
-    border: none;
-    border-radius: 5px;
-    background-color: #eee;
-    color: #555;
-    cursor: pointer;
-    font-size: 1em;
-    transition: background-color 0.3s ease, color 0.3s ease;
+  padding: 10px 15px;
+  margin-left: 10px;
+  border: none;
+  border-radius: 5px;
+  background-color: #eee;
+  color: #555;
+  cursor: pointer;
+  font-size: 1em;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.appNav button:hover, .appNav button.activeViewButton {
-    background-color: #007bff;
-    color: white;
+.appNav button:hover,
+.appNav button.activeViewButton {
+  background-color: #007bff;
+  color: white;
 }
 .appNav button.activeViewButton {
-    font-weight: bold;
+  font-weight: bold;
 }
-
 
 .appBody {
-    display: flex;
-    flex-grow: 1; /* Body takes remaining vertical space */
-    overflow: hidden; /* Prevent scrollbars on body, let components handle scrolling */
+  display: flex;
+  flex-grow: 1; /* Body takes remaining vertical space */
+  overflow: hidden; /* Prevent scrollbars on body, let components handle scrolling */
 }
-
 
 /* Ensure TaskList and ChatView take full height of appBody */
 .appBody > div {
-    height: 100%; /* Let TaskList and ChatView take full height */
+  height: 100%; /* Let TaskList and ChatView take full height */
 }
 ```
 
@@ -1495,9 +1550,9 @@ export const GraphView: React.FC = () => {
 /* GraphView.module.css */
 
 .graphView {
-    padding: 20px;
-    text-align: center;
-    color: #777;
+  padding: 20px;
+  text-align: center;
+  color: #777;
 }
 ```
 
@@ -1537,21 +1592,21 @@ export default UIContainer;
 /* UI.module.css */
 
 .uiContainer {
-    padding: 20px;
-    background-color: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .uiContainer h2 {
-    color: #333;
-    margin-top: 0;
-    margin-bottom: 15px;
-    font-size: 1.8em;
+  color: #333;
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 1.8em;
 }
 
 .content {
-    padding: 10px 0;
+  padding: 10px 0;
 }
 ```
 
@@ -1585,9 +1640,9 @@ export const SettingsView: React.FC = () => {
 /* SettingsView.module.css */
 
 .settingsView {
-    padding: 20px;
-    text-align: center;
-    color: #777;
+  padding: 20px;
+  text-align: center;
+  color: #777;
 }
 ```
 
@@ -1621,9 +1676,9 @@ export const TemplatesView: React.FC = () => {
 /* TemplatesView.module.css */
 
 .templatesView {
-    padding: 20px;
-    text-align: center;
-    color: #777;
+  padding: 20px;
+  text-align: center;
+  color: #777;
 }
 ```
 
@@ -1665,19 +1720,20 @@ reportWebVitals();
 
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell",
+    "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%; /* Make sure html, body and root take full height */
   margin: 0; /* Reset default margins to ensure full height */
 }
@@ -1691,61 +1747,62 @@ html, body, #root {
 /* App.css */
 
 .appContainer {
-    display: flex;
-    flex-direction: column;
-    height: 100vh; /* Full viewport height */
-    width: 100vw; /* Full viewport width */
-    font-family: sans-serif;
-    color: #333;
-    background-color: #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* Full viewport height */
+  width: 100vw; /* Full viewport width */
+  font-family: sans-serif;
+  color: #333;
+  background-color: #f0f0f0;
 }
 
 .appHeader {
-    background-color: #fff;
-    padding: 20px;
-    border-bottom: 1px solid #ddd;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  background-color: #fff;
+  padding: 20px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .appHeader h1 {
-    margin: 0;
-    font-size: 2em;
-    color: #333;
+  margin: 0;
+  font-size: 2em;
+  color: #333;
 }
 
 .appNav button {
-    padding: 10px 15px;
-    margin-left: 10px;
-    border: none;
-    border-radius: 5px;
-    background-color: #eee;
-    color: #555;
-    cursor: pointer;
-    font-size: 1em;
-    transition: background-color 0.3s ease, color 0.3s ease;
+  padding: 10px 15px;
+  margin-left: 10px;
+  border: none;
+  border-radius: 5px;
+  background-color: #eee;
+  color: #555;
+  cursor: pointer;
+  font-size: 1em;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 
-.appNav button:hover, .appNav button.activeViewButton {
-    background-color: #007bff;
-    color: white;
+.appNav button:hover,
+.appNav button.activeViewButton {
+  background-color: #007bff;
+  color: white;
 }
 .appNav button.activeViewButton {
-    font-weight: bold;
+  font-weight: bold;
 }
-
 
 .appBody {
-    display: flex;
-    flex-grow: 1; /* Body takes remaining vertical space */
-    overflow: hidden; /* Prevent scrollbars on body, let components handle scrolling */
+  display: flex;
+  flex-grow: 1; /* Body takes remaining vertical space */
+  overflow: hidden; /* Prevent scrollbars on body, let components handle scrolling */
 }
-
 
 /* Ensure TaskList and ChatView take full height of appBody */
 .appBody > div {
-    height: 100%; /* Let TaskList and ChatView take full height */
+  height: 100%; /* Let TaskList and ChatView take full height */
 }
 ```
 
@@ -1780,22 +1837,11 @@ html, body, #root {
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
+    "extends": ["react-app", "react-app/jest"]
   },
   "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "production": [">0.2%", "not dead", "not op_mini all"],
+    "development": ["last 1 chrome version", "last 1 firefox version", "last 1 safari version"]
   }
 }
 ```
@@ -1808,11 +1854,7 @@ html, body, #root {
 {
   "compilerOptions": {
     "target": "es5",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,
@@ -1827,12 +1869,8 @@ html, body, #root {
     "noEmit": true,
     "jsx": "react-jsx"
   },
-  "include": [
-    "src"
-, "src/lib/note.ts"  ],
-  "exclude": [
-    "node_modules"
-  ]
+  "include": ["src", "src/lib/note.ts"],
+  "exclude": ["node_modules"]
 }
 ```
 

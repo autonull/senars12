@@ -26,11 +26,14 @@ export interface AppConfig {
     disableThinking?: boolean;
     quantized?: boolean;
     cacheDir?: string;
-    circuitBreaker?: Record<string, {
-      failureThreshold?: number;
-      resetTimeoutMs?: number;
-      successThreshold?: number;
-    }>;
+    circuitBreaker?: Record<
+      string,
+      {
+        failureThreshold?: number;
+        resetTimeoutMs?: number;
+        successThreshold?: number;
+      }
+    >;
     enabled?: boolean;
   };
   production?: {
@@ -70,11 +73,14 @@ export interface AppConfig {
       disableThinking?: boolean;
       quantized?: boolean;
       cacheDir?: string;
-      circuitBreaker?: Record<string, {
-        failureThreshold?: number;
-        resetTimeoutMs?: number;
-        successThreshold?: number;
-      }>;
+      circuitBreaker?: Record<
+        string,
+        {
+          failureThreshold?: number;
+          resetTimeoutMs?: number;
+          successThreshold?: number;
+        }
+      >;
       enabled?: boolean;
     };
     senars?: {
@@ -132,11 +138,14 @@ export interface AppConfig {
     channels?: string[];
   };
   routing?: {
-    objectives?: Record<unknown, {
-      quality?: unknown;
-      maxLatencyMs?: number;
-      offlineOnly?: boolean;
-    }>;
+    objectives?: Record<
+      unknown,
+      {
+        quality?: unknown;
+        maxLatencyMs?: number;
+        offlineOnly?: boolean;
+      }
+    >;
     candidates?: string[];
     offlineOnly?: boolean;
     maxLatencyMs?: number;
@@ -200,12 +209,15 @@ export interface AppConfig {
         modelId?: string;
         dimension?: number;
       };
-      heads?: Record<string, {
-        modelDigest: string;
-        calibrationVersion: string;
-        abstainThreshold: number;
-        enabled: boolean;
-      }>;
+      heads?: Record<
+        string,
+        {
+          modelDigest: string;
+          calibrationVersion: string;
+          abstainThreshold: number;
+          enabled: boolean;
+        }
+      >;
       consensus?: {
         criticalityFloor?: unknown;
         fanout?: number;
@@ -328,11 +340,14 @@ export interface LmConfig {
   disableThinking?: boolean;
   quantized?: boolean;
   cacheDir?: string;
-  circuitBreaker?: Record<string, {
-    failureThreshold?: number;
-    resetTimeoutMs?: number;
-    successThreshold?: number;
-  }>;
+  circuitBreaker?: Record<
+    string,
+    {
+      failureThreshold?: number;
+      resetTimeoutMs?: number;
+      successThreshold?: number;
+    }
+  >;
   enabled?: boolean;
 }
 
@@ -390,11 +405,14 @@ export interface IrcConfig {
 }
 
 export interface RoutingConfig {
-  objectives?: Record<unknown, {
-    quality?: unknown;
-    maxLatencyMs?: number;
-    offlineOnly?: boolean;
-  }>;
+  objectives?: Record<
+    unknown,
+    {
+      quality?: unknown;
+      maxLatencyMs?: number;
+      offlineOnly?: boolean;
+    }
+  >;
   candidates?: string[];
   offlineOnly?: boolean;
   maxLatencyMs?: number;
@@ -434,12 +452,15 @@ export interface SystemOneConfig {
       modelId?: string;
       dimension?: number;
     };
-    heads?: Record<string, {
-      modelDigest: string;
-      calibrationVersion: string;
-      abstainThreshold: number;
-      enabled: boolean;
-    }>;
+    heads?: Record<
+      string,
+      {
+        modelDigest: string;
+        calibrationVersion: string;
+        abstainThreshold: number;
+        enabled: boolean;
+      }
+    >;
     consensus?: {
       criticalityFloor?: unknown;
       fanout?: number;

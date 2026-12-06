@@ -6,12 +6,12 @@
  */
 
 import type { Episode } from '@senars/types/episodic-memory';
+import { flooredRatio } from '@senars/util/numeric';
 import type { Term } from '../kernel/terms';
 import { fromNarsese } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
-import type { Concept } from '../memory/concept';
 import type { ModelRuleStats } from '../lm';
-import { flooredRatio } from '@senars/util/numeric';
+import type { Concept } from '../memory/concept';
 
 // ============================================================================
 // Types
@@ -108,7 +108,13 @@ export async function getCapabilitySnapshotFold(
     activeRules: [...rulesSet],
     activeTools: [...toolsSet],
     lmProviders: [...providersSet],
-    pipelineStages: ['InputNormalizer', 'AuthChecker', 'SeNARSProcessor', 'LMResponder', 'ResponseComposer'],
+    pipelineStages: [
+      'InputNormalizer',
+      'AuthChecker',
+      'SeNARSProcessor',
+      'LMResponder',
+      'ResponseComposer',
+    ],
     memoryState: {
       concepts: concepts.length,
       beliefs: beliefs.length,
@@ -118,7 +124,12 @@ export async function getCapabilitySnapshotFold(
 
   return {
     data: snapshot,
-    meta: { queryName: 'capabilitySnapshot', timestamp: Date.now(), logVersion: log.length, entriesScanned: log.length },
+    meta: {
+      queryName: 'capabilitySnapshot',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: log.length,
+    },
   };
 }
 
@@ -129,13 +140,15 @@ export async function diffCapabilitiesFold(
   beforeConcepts: Concept[],
   afterConcepts: Concept[],
   beforeBeliefs: Array<{ term: Term; truth: Truth }>,
-  afterBeliefs: Array<{ term: Term; truth: Truth }>,
+  afterBeliefs: Array<{ term: Term; truth: Truth }>
 ): Promise<CapabilityDiff> {
   const beforeRules = new Set<string>();
   const afterRules = new Set<string>();
 
-  for (const entry of beforeLog) if (entry.type === 'rule_applied') beforeRules.add(entry.payload.rule as string);
-  for (const entry of afterLog) if (entry.type === 'rule_applied') afterRules.add(entry.payload.rule as string);
+  for (const entry of beforeLog)
+    if (entry.type === 'rule_applied') beforeRules.add(entry.payload.rule as string);
+  for (const entry of afterLog)
+    if (entry.type === 'rule_applied') afterRules.add(entry.payload.rule as string);
 
   const added: string[] = [];
   const removed: string[] = [];
@@ -146,10 +159,18 @@ export async function diffCapabilitiesFold(
   const changed: Array<{ name: string; before: string; after: string }> = [];
 
   if (afterConcepts.length !== beforeConcepts.length) {
-    changed.push({ name: 'concepts', before: String(beforeConcepts.length), after: String(afterConcepts.length) });
+    changed.push({
+      name: 'concepts',
+      before: String(beforeConcepts.length),
+      after: String(afterConcepts.length),
+    });
   }
   if (afterBeliefs.length !== beforeBeliefs.length) {
-    changed.push({ name: 'beliefs', before: String(beforeBeliefs.length), after: String(afterBeliefs.length) });
+    changed.push({
+      name: 'beliefs',
+      before: String(beforeBeliefs.length),
+      after: String(afterBeliefs.length),
+    });
   }
 
   return { added, removed, changed };
@@ -190,7 +211,7 @@ export async function analyzePerformancePatternsFold(
   if (memEntries > 0) memoryUsage /= memEntries;
 
   // Throughput: entries per iteration
-  const iterations = new Set(log.map(e => e.iteration));
+  const iterations = new Set(log.map((e) => e.iteration));
   const throughput = iterations.size > 0 ? log.length / iterations.size : 0;
 
   const patterns: PerformancePatterns = {
@@ -201,7 +222,12 @@ export async function analyzePerformancePatternsFold(
 
   return {
     data: patterns,
-    meta: { queryName: 'performancePatterns', timestamp: Date.now(), logVersion: log.length, entriesScanned: log.length },
+    meta: {
+      queryName: 'performancePatterns',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: log.length,
+    },
   };
 }
 
@@ -214,15 +240,20 @@ export async function identifySuccessfulStrategiesFold(
 
   if (ruleStats?.length) {
     strategies = ruleStats
-      .filter(r => r.stats.successfulCalls > 0)
+      .filter((r) => r.stats.successfulCalls > 0)
       .sort((a, b) => b.stats.successRate - a.stats.successRate)
       .slice(0, 5)
-      .map(r => r.id);
+      .map((r) => r.id);
   }
 
   return {
     data: strategies,
-    meta: { queryName: 'successfulStrategies', timestamp: Date.now(), logVersion: ruleStats?.length ?? 0, entriesScanned: ruleStats?.length ?? 0 },
+    meta: {
+      queryName: 'successfulStrategies',
+      timestamp: Date.now(),
+      logVersion: ruleStats?.length ?? 0,
+      entriesScanned: ruleStats?.length ?? 0,
+    },
   };
 }
 
@@ -233,21 +264,27 @@ export async function analyzeTaskPatternsFold(
   const log = context.getLog();
 
   // Find task events
-  const taskEvents = log.filter(e => e.type === 'task_processed' || e.type === 'task_dropped');
-  const processed = taskEvents.filter(e => e.type === 'task_processed');
-  const dropped = taskEvents.filter(e => e.type === 'task_dropped');
+  const taskEvents = log.filter((e) => e.type === 'task_processed' || e.type === 'task_dropped');
+  const processed = taskEvents.filter((e) => e.type === 'task_processed');
+  const dropped = taskEvents.filter((e) => e.type === 'task_dropped');
 
   let avgProcessingTime = 0;
   if (processed.length > 0) {
-    avgProcessingTime = processed.reduce((sum, e) => sum + (e.payload.duration as number), 0) / processed.length;
+    avgProcessingTime =
+      processed.reduce((sum, e) => sum + (e.payload.duration as number), 0) / processed.length;
   }
 
-  const queueDepth = log.filter(e => e.type === 'task_queued').length;
+  const queueDepth = log.filter((e) => e.type === 'task_queued').length;
   const dropRate = taskEvents.length > 0 ? dropped.length / taskEvents.length : 0;
 
   return {
     data: { avgProcessingTime, queueDepth, dropRate },
-    meta: { queryName: 'taskPatterns', timestamp: Date.now(), logVersion: log.length, entriesScanned: taskEvents.length },
+    meta: {
+      queryName: 'taskPatterns',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: taskEvents.length,
+    },
   };
 }
 
@@ -268,23 +305,30 @@ export async function analyzeResourceUsageFold(
   context: FoldQueryContext
 ): Promise<AnalyzerResult<ResourceUsage>> {
   const concepts = context.getConcepts();
-  const priorities = concepts.map(c => c.priority);
+  const priorities = concepts.map((c) => c.priority);
 
-  const memUsage = typeof process !== 'undefined' && process.memoryUsage
-    ? process.memoryUsage()
-    : { heapUsed: 0, heapTotal: 0 };
+  const memUsage =
+    typeof process !== 'undefined' && process.memoryUsage
+      ? process.memoryUsage()
+      : { heapUsed: 0, heapTotal: 0 };
 
   const result: ResourceUsage = {
     conceptCount: concepts.length,
-    avgConceptPriority: priorities.length > 0 ? priorities.reduce((a, b) => a + b, 0) / priorities.length : 0,
+    avgConceptPriority:
+      priorities.length > 0 ? priorities.reduce((a, b) => a + b, 0) / priorities.length : 0,
     memoryUsage: (memUsage.heapUsed + memUsage.heapTotal) / 2,
-    highPriorityConcepts: concepts.filter(c => c.priority > 0.7).length,
-    lowPriorityConcepts: concepts.filter(c => c.priority < 0.3).length,
+    highPriorityConcepts: concepts.filter((c) => c.priority > 0.7).length,
+    lowPriorityConcepts: concepts.filter((c) => c.priority < 0.3).length,
   };
 
   return {
     data: result,
-    meta: { queryName: 'resourceUsage', timestamp: Date.now(), logVersion: concepts.length, entriesScanned: concepts.length },
+    meta: {
+      queryName: 'resourceUsage',
+      timestamp: Date.now(),
+      logVersion: concepts.length,
+      entriesScanned: concepts.length,
+    },
   };
 }
 
@@ -306,11 +350,18 @@ export async function analyzeTermPatternsFold(
 ): Promise<AnalyzerResult<TermPattern[]>> {
   const concepts = context.getConcepts();
 
-  const termFreq = new Map<string, { count: number; priorities: number[]; coOccurrences: Map<string, number> }>();
+  const termFreq = new Map<
+    string,
+    { count: number; priorities: number[]; coOccurrences: Map<string, number> }
+  >();
 
   for (const concept of concepts) {
     const termStr = concept.term.toString();
-    const entry = termFreq.get(termStr) ?? { count: 0, priorities: [], coOccurrences: new Map<string, number>() };
+    const entry = termFreq.get(termStr) ?? {
+      count: 0,
+      priorities: [],
+      coOccurrences: new Map<string, number>(),
+    };
     entry.count++;
     entry.priorities.push(concept.priority);
     termFreq.set(termStr, entry);
@@ -351,7 +402,12 @@ export async function analyzeTermPatternsFold(
 
   return {
     data: results.slice(0, 50),
-    meta: { queryName: 'termPatterns', timestamp: Date.now(), logVersion: log.length, entriesScanned: concepts.length },
+    meta: {
+      queryName: 'termPatterns',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: concepts.length,
+    },
   };
 }
 
@@ -384,10 +440,12 @@ export async function detectInefficientChainsFold(
   const log = context.getLog();
 
   // Look for derivation events with long durations
-  const derivationEvents = log.filter(e => e.type === 'derivation' && (e.payload.duration as number) > maxDuration);
+  const derivationEvents = log.filter(
+    (e) => e.type === 'derivation' && (e.payload.duration as number) > maxDuration
+  );
 
   const chains: InferenceChain[] = derivationEvents
-    .map(e => ({
+    .map((e) => ({
       startTerm: e.payload.startTerm as string,
       endTerm: e.payload.endTerm as string,
       length: e.payload.length as number,
@@ -398,7 +456,12 @@ export async function detectInefficientChainsFold(
 
   return {
     data: chains,
-    meta: { queryName: 'inefficientChains', timestamp: Date.now(), logVersion: log.length, entriesScanned: derivationEvents.length },
+    meta: {
+      queryName: 'inefficientChains',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: derivationEvents.length,
+    },
   };
 }
 
@@ -406,14 +469,7 @@ export async function detectInefficientChainsFold(
 export async function analyzeReasoningPatternsFold(
   context: FoldQueryContext
 ): Promise<AnalyzerResult<PatternAnalysis>> {
-  const [
-    patterns,
-    chains,
-    strategies,
-    performance,
-    resources,
-    tasks,
-  ] = await Promise.all([
+  const [patterns, chains, strategies, performance, resources, tasks] = await Promise.all([
     analyzeTermPatternsFold(context),
     detectInefficientChainsFold(context),
     identifySuccessfulStrategiesFold(context),
@@ -431,7 +487,12 @@ export async function analyzeReasoningPatternsFold(
       resourceUsage: resources.data,
       taskProcessingPatterns: tasks.data,
     },
-    meta: { queryName: 'patternAnalysis', timestamp: Date.now(), logVersion: context.getLog().length, entriesScanned: context.getLog().length },
+    meta: {
+      queryName: 'patternAnalysis',
+      timestamp: Date.now(),
+      logVersion: context.getLog().length,
+      entriesScanned: context.getLog().length,
+    },
   };
 }
 
@@ -462,9 +523,15 @@ export async function recomputePolicyFold(
 
   for (const entry of recentLog) {
     if (entry.type === 'route_selected') {
-      routeCounts.set(entry.payload.kind as string, (routeCounts.get(entry.payload.kind as string) ?? 0) + 1);
+      routeCounts.set(
+        entry.payload.kind as string,
+        (routeCounts.get(entry.payload.kind as string) ?? 0) + 1
+      );
     } else if (entry.type === 'tool_called') {
-      toolCounts.set(entry.payload.tool as string, (toolCounts.get(entry.payload.tool as string) ?? 0) + 1);
+      toolCounts.set(
+        entry.payload.tool as string,
+        (toolCounts.get(entry.payload.tool as string) ?? 0) + 1
+      );
     }
   }
 
@@ -473,10 +540,12 @@ export async function recomputePolicyFold(
   const totalTools = [...toolCounts.values()].reduce((a, b) => a + b, 0);
 
   const routingWeights: Record<string, number> = {};
-  for (const [kind, count] of routeCounts) routingWeights[kind] = count * flooredRatio(1, totalRoutes);
+  for (const [kind, count] of routeCounts)
+    routingWeights[kind] = count * flooredRatio(1, totalRoutes);
 
   const toolSelectionBias: Record<string, number> = {};
-  for (const [tool, count] of toolCounts) toolSelectionBias[tool] = count * flooredRatio(1, totalTools);
+  for (const [tool, count] of toolCounts)
+    toolSelectionBias[tool] = count * flooredRatio(1, totalTools);
 
   // Adjust by rule performance if available
   if (ruleStats) {
@@ -496,7 +565,12 @@ export async function recomputePolicyFold(
       recencyEpisodes,
       updatedAt: Date.now(),
     },
-    meta: { queryName: 'recomputePolicy', timestamp: Date.now(), logVersion: log.length, entriesScanned: recentLog.length },
+    meta: {
+      queryName: 'recomputePolicy',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: recentLog.length,
+    },
   };
 }
 
@@ -522,7 +596,7 @@ export async function assessQualityFold(
   const log = context.getLog();
 
   // Coherence: contradiction events
-  const contradictionEvents = log.filter(e => e.type === 'contradiction_detected').length;
+  const contradictionEvents = log.filter((e) => e.type === 'contradiction_detected').length;
   const coherence = Math.max(0, 1 - contradictionEvents * 0.1);
 
   // Relevance: belief-goal alignment
@@ -533,7 +607,7 @@ export async function assessQualityFold(
       const goalSubject = extractSubject(goal.term);
       if (goalSubject) {
         const subjectTerm = fromNarsese(goalSubject);
-        if (subjectTerm && beliefs.some(b => containsSubterm(b.term, subjectTerm))) {
+        if (subjectTerm && beliefs.some((b) => containsSubterm(b.term, subjectTerm))) {
           relevant++;
         }
       }
@@ -546,7 +620,7 @@ export async function assessQualityFold(
   if (questions.length > 0) {
     let answered = 0;
     for (const q of questions) {
-      if (beliefs.some(b => containsSubterm(b.term, q.term))) answered++;
+      if (beliefs.some((b) => containsSubterm(b.term, q.term))) answered++;
     }
     completeness = answered / questions.length;
   }
@@ -555,7 +629,12 @@ export async function assessQualityFold(
 
   return {
     data: { overall, coherence, relevance, completeness, timestamp: Date.now() },
-    meta: { queryName: 'qualityAssessment', timestamp: Date.now(), logVersion: log.length, entriesScanned: log.length },
+    meta: {
+      queryName: 'qualityAssessment',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: log.length,
+    },
   };
 }
 
@@ -585,7 +664,8 @@ export async function identifyIssuesFold(
   };
 
   // Resource issues
-  const lowPriorityRatio = concepts.filter(c => c.priority < 0.2).length * flooredRatio(1, concepts.length);
+  const lowPriorityRatio =
+    concepts.filter((c) => c.priority < 0.2).length * flooredRatio(1, concepts.length);
   if (lowPriorityRatio > 0.5) {
     issues.resourceIssues.push({
       type: 'high_low_priority_ratio',
@@ -607,7 +687,8 @@ export async function identifyIssuesFold(
   // Performance issues
   const ruleStats = context.getRuleStats();
   if (ruleStats) {
-    const avgDuration = ruleStats.reduce((sum, r) => sum + r.stats.averageDuration, 0) / ruleStats.length;
+    const avgDuration =
+      ruleStats.reduce((sum, r) => sum + r.stats.averageDuration, 0) / ruleStats.length;
     if (avgDuration > 5000) {
       issues.performanceIssues.push({
         type: 'high_avg_duration',
@@ -630,19 +711,24 @@ export async function identifyIssuesFold(
   }
 
   // Contradictions from log
-  const contradictionEvents = log.filter(e => e.type === 'contradiction_detected');
+  const contradictionEvents = log.filter((e) => e.type === 'contradiction_detected');
   for (const e of contradictionEvents) {
     issues.contradictions.push({
       type: 'contradiction',
       severity: 'high',
       value: 1,
-      description: e.payload.description as string ?? 'Contradiction detected',
+      description: (e.payload.description as string) ?? 'Contradiction detected',
     });
   }
 
   return {
     data: issues,
-    meta: { queryName: 'identifyIssues', timestamp: Date.now(), logVersion: log.length, entriesScanned: log.length },
+    meta: {
+      queryName: 'identifyIssues',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: log.length,
+    },
   };
 }
 
@@ -674,7 +760,7 @@ export async function generateCounterfactualsFold(
 
   // Extract relevant concepts for the premise
   const relevantConcepts = concepts
-    .filter(c => c.term.toString().includes(premise) || premise.includes(c.term.toString()))
+    .filter((c) => c.term.toString().includes(premise) || premise.includes(c.term.toString()))
     .slice(0, 10);
 
   // Generate scenarios by exploring alternative paths in the log
@@ -682,12 +768,14 @@ export async function generateCounterfactualsFold(
 
   // Find similar past situations
   const similarEpisodes = log
-    .filter(e => e.type === 'episode' && JSON.stringify(e.payload).includes(premise))
+    .filter((e) => e.type === 'episode' && JSON.stringify(e.payload).includes(premise))
     .slice(0, maxScenarios);
 
   for (let i = 0; i < Math.min(maxScenarios, similarEpisodes.length); i++) {
     const episode = similarEpisodes[i]!;
-    const outcomes = (episode.payload.outcomes as Array<{ term: string; probability: number; utility: number }>) ?? [];
+    const outcomes =
+      (episode.payload.outcomes as Array<{ term: string; probability: number; utility: number }>) ??
+      [];
 
     scenarios.push({
       id: `cf-${Date.now()}-${i}`,
@@ -714,7 +802,12 @@ export async function generateCounterfactualsFold(
 
   return {
     data: scenarios,
-    meta: { queryName: 'counterfactuals', timestamp: Date.now(), logVersion: log.length, entriesScanned: log.length },
+    meta: {
+      queryName: 'counterfactuals',
+      timestamp: Date.now(),
+      logVersion: log.length,
+      entriesScanned: log.length,
+    },
   };
 }
 

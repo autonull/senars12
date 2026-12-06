@@ -1,7 +1,7 @@
-import { createLogger } from '@senars/util/logger';
 import { assertDefined } from '@senars/util/assert';
-import type { Connection, ConnectionConfig, ConnectionDeps, ConnectionFactory } from './types';
+import { createLogger } from '@senars/util/logger';
 import { SenarsError } from '../errors/senars-error';
+import type { Connection, ConnectionConfig, ConnectionDeps, ConnectionFactory } from './types';
 
 export class ConnectionManager {
   private connections: Map<string, Connection> = new Map();
@@ -16,11 +16,17 @@ export class ConnectionManager {
   async addConnection(config: ConnectionConfig, deps: ConnectionDeps): Promise<Connection> {
     const factory = this.factories.get(config.type);
     if (!factory) {
-      throw new SenarsError(`No factory registered for connection type: ${config.type}`, 'CONFIGURATION_ERROR', { type: config.type });
+      throw new SenarsError(
+        `No factory registered for connection type: ${config.type}`,
+        'CONFIGURATION_ERROR',
+        { type: config.type }
+      );
     }
 
     if (this.connections.has(config.id)) {
-      throw new SenarsError(`Connection with id ${config.id} already exists`, 'VALIDATION_ERROR', { id: config.id });
+      throw new SenarsError(`Connection with id ${config.id} already exists`, 'VALIDATION_ERROR', {
+        id: config.id,
+      });
     }
 
     const connection = factory.create(config, deps);

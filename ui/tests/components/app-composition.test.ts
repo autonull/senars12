@@ -6,7 +6,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { appFor, appSurfaces, defineApp } from '../../src/client/framework/app';
 import { defineBundle, resetBundles } from '../../src/client/framework/bundle';
-import { surfaceFor, type Placement } from '../../src/client/framework/surface';
+import { type Placement, surfaceFor } from '../../src/client/framework/surface';
 
 const surface = (id: string, placement: Placement) => ({
   id,

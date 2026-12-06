@@ -1,12 +1,11 @@
+import { withDefaults } from '@senars/config';
+import { deadline, periodic } from '@senars/util/async';
 import { BoundedRing, removeBy } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
-import { deadline, periodic } from '@senars/util/async';
 import irc, { type Client as IRCClient } from 'irc';
-import { withDefaults } from '@senars/config';
+import { SenarsError } from '../../errors/senars-error';
 import type { ConnectionConfig, ConnectionDeps } from '../types';
 import { BaseConnection } from './base';
-import { SenarsError } from '../../errors/senars-error';
-
 
 export interface IRCConnectionConfig {
   server: string;

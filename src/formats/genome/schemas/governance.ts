@@ -37,7 +37,9 @@ export function generateGovernanceSchemas(): string[] {
   lines.push('    durationMs: positiveInt(),');
   lines.push('  }),');
   lines.push('  riskSelfAssessment: z.enum(RISK_LEVELS),');
-  lines.push('  affectedComponents: z.array(z.enum([\'approval-logic\', \'sandbox-config\', \'reward-functions\', \'autonomy-mode\', \'kernel-gates\', \'cognitive-params\', \'tools\', \'rules\', \'memory\', \'other\'])),');
+  lines.push(
+    "  affectedComponents: z.array(z.enum(['approval-logic', 'sandbox-config', 'reward-functions', 'autonomy-mode', 'kernel-gates', 'cognitive-params', 'tools', 'rules', 'memory', 'other'])),"
+  );
   lines.push('  affectedFiles: z.array(z.string()),');
   lines.push('  linesAdded: nonNegativeInt(),');
   lines.push('  linesRemoved: nonNegativeInt(),');
@@ -58,10 +60,14 @@ export function generateGovernanceSchemas(): string[] {
   lines.push('  rewardDomain: RewardDomainSchema,');
   lines.push('  correlationId: z.string().optional(),');
   lines.push('});');
-  lines.push('export type SelfImprovementProposal = z.infer<typeof SelfImprovementProposalSchema>;');
+  lines.push(
+    'export type SelfImprovementProposal = z.infer<typeof SelfImprovementProposalSchema>;'
+  );
   lines.push('');
 
-  lines.push('export const proposalRisk = (kind: SelfImprovementProposal[\'kind\']): SelfImprovementProposal[\'riskTier\'] => PROPOSAL_RISK[kind];');
+  lines.push(
+    "export const proposalRisk = (kind: SelfImprovementProposal['kind']): SelfImprovementProposal['riskTier'] => PROPOSAL_RISK[kind];"
+  );
   lines.push('');
 
   lines.push('export const RiskAssessmentSchema = z.object({');

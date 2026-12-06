@@ -5,8 +5,8 @@
  * freshly-parsed terms address the same entry.
  */
 
-import { TermCollection } from './term-collection';
 import type { Term } from '../types';
+import { TermCollection } from './term-collection';
 
 export class TermSet extends TermCollection<Term> {
   add(term: Term): this {

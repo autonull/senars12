@@ -2,15 +2,14 @@
  * Loop Act — action execution and effect handling for the cognitive loop.
  */
 
+import { isRetryableError, SenarsError } from '../errors/senars-error';
+import type { Clock } from '../kernel/env';
+import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
 import type { Task, TaskType } from '../kernel/types';
-import type { SelectionResult, SelectionCandidate } from './select';
-import type { Clock } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
-import { SenarsError, isRetryableError } from '../errors/senars-error';
 import { sleep } from '../util/async';
-
+import type { SelectionCandidate, SelectionResult } from './select';
 
 /** Action types. */
 export const ACTION_TYPES = [
@@ -25,13 +24,7 @@ export const ACTION_TYPES = [
 export type ActionType = (typeof ACTION_TYPES)[number];
 
 /** Action status. */
-export const ACTION_STATUS = [
-  'pending',
-  'executing',
-  'completed',
-  'failed',
-  'cancelled',
-] as const;
+export const ACTION_STATUS = ['pending', 'executing', 'completed', 'failed', 'cancelled'] as const;
 
 export type ActionStatus = (typeof ACTION_STATUS)[number];
 
@@ -70,7 +63,14 @@ export interface ActionPrecondition {
 /** Action effect. */
 export interface ActionEffect {
   /** Effect type. */
-  type: 'belief_add' | 'belief_remove' | 'belief_update' | 'goal_add' | 'goal_remove' | 'goal_update' | 'external';
+  type:
+    | 'belief_add'
+    | 'belief_remove'
+    | 'belief_update'
+    | 'goal_add'
+    | 'goal_remove'
+    | 'goal_update'
+    | 'external';
   /** Target term. */
   term: Term;
   /** New truth value (for updates). */
@@ -216,11 +216,15 @@ export class ActionExecutor {
         this.activeActions.delete(action.id);
         return result;
       } catch (error) {
-        lastError = error instanceof Error ? error : new SenarsError(String(error), 'OPERATION_ERROR');
+        lastError =
+          error instanceof Error ? error : new SenarsError(String(error), 'OPERATION_ERROR');
         attempt++;
 
         // Only retry if error is retryable (based on SenarsError.code or message fallback)
-        if (attempt <= (action.retry?.maxAttempts ?? defaultRetryPolicy.maxAttempts) && isRetryableError(lastError)) {
+        if (
+          attempt <= (action.retry?.maxAttempts ?? defaultRetryPolicy.maxAttempts) &&
+          isRetryableError(lastError)
+        ) {
           const delay = this.computeDelay(attempt, action.retry ?? defaultRetryPolicy);
           await sleep(delay);
         } else {
@@ -253,7 +257,7 @@ export class ActionExecutor {
 
     switch (action.type) {
       case 'internal':
-        effects.push(...await this.executeInternal(action));
+        effects.push(...(await this.executeInternal(action)));
         break;
       case 'oracle': {
         const oracleResult = await this.executeOracle(action);
@@ -262,37 +266,39 @@ export class ActionExecutor {
         break;
       }
       case 'motor':
-        effects.push(...await this.executeMotor(action));
+        effects.push(...(await this.executeMotor(action)));
         break;
       case 'communication':
-        effects.push(...await this.executeCommunication(action));
+        effects.push(...(await this.executeCommunication(action)));
         break;
       case 'memory':
-        effects.push(...await this.executeMemory(action));
+        effects.push(...(await this.executeMemory(action)));
         break;
       case 'meta':
-        effects.push(...await this.executeMeta(action));
+        effects.push(...(await this.executeMeta(action)));
         break;
     }
 
     // Apply effects to memory
     await this.applyEffects(effects);
 
-    const allSucceeded = effects.every(e => e.succeeded);
+    const allSucceeded = effects.every((e) => e.succeeded);
 
     return {
       actionId: action.id,
       status: allSucceeded ? 'completed' : 'failed',
       effects,
       durationMs: this.clock.now() - startTs,
-      error: allSucceeded ? undefined : effects.find(e => !e.succeeded)?.error,
+      error: allSucceeded ? undefined : effects.find((e) => !e.succeeded)?.error,
       oracleResults,
       needsCompensation: !allSucceeded && this.needsCompensation(action),
     };
   }
 
   /** Check preconditions. */
-  private async checkPreconditions(action: Action): Promise<{ passed: boolean; failed?: ActionPrecondition }> {
+  private async checkPreconditions(
+    action: Action
+  ): Promise<{ passed: boolean; failed?: ActionPrecondition }> {
     for (const pre of action.preconditions) {
       try {
         const ok = await pre.check(this.context);
@@ -381,7 +387,9 @@ export class ActionExecutor {
   }
 
   /** Execute oracle action. */
-  private async executeOracle(action: Action): Promise<{ effects: ActionEffectResult[]; oracleResults: any[] }> {
+  private async executeOracle(
+    action: Action
+  ): Promise<{ effects: ActionEffectResult[]; oracleResults: any[] }> {
     const effects: ActionEffectResult[] = [];
     const oracleResults: any[] = [];
 
@@ -512,18 +520,16 @@ export class ActionExecutor {
   /** Check if action needs compensation. */
   private needsCompensation(action: Action): boolean {
     // Actions with external effects or belief modifications need compensation
-    return action.effects.some(e =>
-      e.type === 'external' || e.type.startsWith('belief_') || e.type.startsWith('goal_')
+    return action.effects.some(
+      (e) => e.type === 'external' || e.type.startsWith('belief_') || e.type.startsWith('goal_')
     );
   }
 
   /** Compute retry delay. */
   private computeDelay(attempt: number, policy: RetryPolicy): number {
-    const delay = policy.baseDelayMs * Math.pow(policy.backoffMultiplier, attempt - 1);
+    const delay = policy.baseDelayMs * policy.backoffMultiplier ** (attempt - 1);
     return Math.min(delay, policy.maxDelayMs);
   }
-
-  
 
   /** Record execution result. */
   private recordResult(result: ActionResult): void {
@@ -573,18 +579,17 @@ export class ActionExecutor {
     }
 
     const total = this.executionHistory.length;
-    const successful = this.executionHistory.filter(r => r.status === 'completed').length;
+    const successful = this.executionHistory.filter((r) => r.status === 'completed').length;
 
     return {
       totalExecuted: total,
       successRate: total > 0 ? successful / total : 0,
-      avgDurationMs: total > 0
-        ? this.executionHistory.reduce((sum, r) => sum + r.durationMs, 0) / total
-        : 0,
+      avgDurationMs:
+        total > 0 ? this.executionHistory.reduce((sum, r) => sum + r.durationMs, 0) / total : 0,
       byType: Object.fromEntries(
         Object.entries(byType).map(([k, v]) => [
           k,
-          { count: v.count, successRate: v.count > 0 ? v.success / v.count : 0 }
+          { count: v.count, successRate: v.count > 0 ? v.success / v.count : 0 },
         ])
       ) as Record<ActionType, { count: number; successRate: number }>,
     };

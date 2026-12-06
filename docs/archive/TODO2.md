@@ -5,6 +5,7 @@ This adopts the repair-task bridge from the draft and perfects two things that w
 ## 📋 Implementation Progress
 
 **Phase 1 — Core Loop (No LM)** — ✅ **COMPLETE**
+
 - [x] `observe/` package created with package.json and workspace integration
 - [x] `schema.ts` — Finding, Verdict, RepairTask, CheckResult, EvidenceRef (Zod)
 - [x] `programs.ts` — ObserveProgram type + 5 seed program adapters
@@ -21,12 +22,14 @@ This adopts the repair-task bridge from the draft and perfects two things that w
 - [x] Tests: `schema.test.ts`, `programs.test.ts` passing
 
 **Phase 2 — Intelligence** — ✅ **COMPLETE**
+
 - [x] LM review integration testing (test 2: Sensitivity, test 4: Grounding + fail-closed)
 - [x] MCP tools (observe_run, observe_task, observe_verify) in `src/bin/lib/mcp/tools.ts`
 - [x] Failure-bundle hook in `observe/src/hooks.ts` + integrated in `run.ts`
 - [x] Auto scenario registration in `promote.ts`
 
 **Phase 3 — Polish** — ✅ **COMPLETE**
+
 - [x] diff.ts full implementation (frame hash comparison, gate snapshot deltas, findings changed)
 - [x] bisect.ts full implementation (git bisect + replay with event digest comparison)
 - [x] export/replay CLI (GIF generation via ffmpeg, webm serving, HTTP server for replay)
@@ -54,17 +57,17 @@ Builds on what exists: event-sourced log + replay, `LM_PROVIDER=mock`, Playwrigh
 
 ## 🚀 Implementation Efficiency: Reuse Strategy
 
-| Observe Module | Reuses / Delegates To | New Code |
-|----------------|----------------------|----------|
-| `run.ts` | `runScenario()` + recorder wrapper | ~150 LOC |
-| `record.ts` | `EventBus` + Playwright CDP + `node-pty` | ~200 LOC |
-| `checks.ts` | `ScenarioValidator[]` + `BudgetExhaustedEvent` | ~100 LOC |
-| `review.ts` | `SystemOneManifold.judgeBatch()` + prompt template | ~150 LOC |
-| `task.ts` | `GovernanceArtifactRegistry` (kind: `self-improvement-task`) | ~80 LOC |
-| `verify.ts` | `replay()` + `PatchRiskClassifier.classify()` + `git diff` | ~200 LOC |
-| `diff.ts` | `replayCognitiveState()` + frame hash comparison | ~120 LOC |
-| `promote.ts` | `scenario-profiles.ts` registry + `GovernanceArtifactRegistry` | ~100 LOC |
-| `cli.ts` | Existing `senars` command router | ~100 LOC |
+| Observe Module | Reuses / Delegates To                                          | New Code |
+| -------------- | -------------------------------------------------------------- | -------- |
+| `run.ts`       | `runScenario()` + recorder wrapper                             | ~150 LOC |
+| `record.ts`    | `EventBus` + Playwright CDP + `node-pty`                       | ~200 LOC |
+| `checks.ts`    | `ScenarioValidator[]` + `BudgetExhaustedEvent`                 | ~100 LOC |
+| `review.ts`    | `SystemOneManifold.judgeBatch()` + prompt template             | ~150 LOC |
+| `task.ts`      | `GovernanceArtifactRegistry` (kind: `self-improvement-task`)   | ~80 LOC  |
+| `verify.ts`    | `replay()` + `PatchRiskClassifier.classify()` + `git diff`     | ~200 LOC |
+| `diff.ts`      | `replayCognitiveState()` + frame hash comparison               | ~120 LOC |
+| `promote.ts`   | `scenario-profiles.ts` registry + `GovernanceArtifactRegistry` | ~100 LOC |
+| `cli.ts`       | Existing `senars` command router                               | ~100 LOC |
 
 **Total new code: ~1,200 LOC** across 10 files. Zero kernel changes. Deps: `playwright-core`, `node-pty`, `sharp`, `zod`, `ulid`.
 
@@ -97,6 +100,7 @@ repair-task.json ──▶ apply_fix / external agent (MCP) ──▶ shadow wor
 ```
 
 **Loop invariants:**
+
 - **Same behavior on replay** → `replay()` with same `fromSeq`/`toSeq` + `eventDigest` match
 - **Grader immutability** → `PatchRiskClassifier` (HIGH risk on `GUARDRAIL_FRAGMENTS`) + `git diff` in `verify`
 - **Task deduplication** → `GovernanceArtifactRegistry` keyed by signature; `observe run` queries before emit
@@ -135,6 +139,7 @@ generated/observations/      # committed GIFs/casts/reports (small)
 ```
 
 Integrates with existing paths:
+
 - `src/tools/adapters/self/` — self-tools (`apply_fix`, `run_tests_shadow`, `run_scenario_shadow`)
 - `src/tools/adapters/shadow-worktree.ts` — `ShadowWorktreeManager`
 - `src/governance/pipeline.ts` — `PatchRiskClassifier`, `GovernancePolicyEngine`, `ProposalRouter`, `SandboxValidator`
@@ -147,33 +152,34 @@ Integrates with existing paths:
 
 ## 4. Programs (Scenario-based)
 
-**Reuses existing `ScenarioSpec`** — no new program schema. Observe programs *are* scenarios with added observation metadata.
+**Reuses existing `ScenarioSpec`** — no new program schema. Observe programs _are_ scenarios with added observation metadata.
 
 ```ts
 export interface ObserveProgram extends ScenarioSpec {
   observe: {
     surfaces: ('console' | 'ui')[];
-    keyframeMarks: string[];           // mark IDs to capture as keyframes
-    maxFrames: number;                 // cap for LM review
-    reviewerPrompt?: string;           // optional override
-    lane: 'hermetic' | 'live';         // hermetic = deterministic replay; live = real-time
+    keyframeMarks: string[]; // mark IDs to capture as keyframes
+    maxFrames: number; // cap for LM review
+    reviewerPrompt?: string; // optional override
+    lane: 'hermetic' | 'live'; // hermetic = deterministic replay; live = real-time
   };
 }
 ```
 
 **Seed programs (5, adapting existing profiles):**
 
-| Program | Profile | Observes | Key Assertions |
-|---------|---------|----------|----------------|
-| `contradictory-sensors` | `contradictory_sensors` | Contradiction detection | `contradiction_detected_within` |
-| `temporal-reasoning` | `temporal_reasoning` | Sequence derivation | `specific_belief_derived: event_A ==> event_C` |
-| `resource-pressure` | `resource_pressure` | AIKR graceful degradation | `response_latency_p95`, `min_derivations` |
-| `belief-revision` | `belief_revision` | Revision under conflicting evidence | `contradiction_detected_within` |
-| `cross-engine-sync` | `cross_engine_sync` | NAR↔MeTTa coordination | `specific_belief_derived: nar_fact <-> metta_atom` |
+| Program                 | Profile                 | Observes                            | Key Assertions                                     |
+| ----------------------- | ----------------------- | ----------------------------------- | -------------------------------------------------- |
+| `contradictory-sensors` | `contradictory_sensors` | Contradiction detection             | `contradiction_detected_within`                    |
+| `temporal-reasoning`    | `temporal_reasoning`    | Sequence derivation                 | `specific_belief_derived: event_A ==> event_C`     |
+| `resource-pressure`     | `resource_pressure`     | AIKR graceful degradation           | `response_latency_p95`, `min_derivations`          |
+| `belief-revision`       | `belief_revision`       | Revision under conflicting evidence | `contradiction_detected_within`                    |
+| `cross-engine-sync`     | `cross_engine_sync`     | NAR↔MeTTa coordination              | `specific_belief_derived: nar_fact <-> metta_atom` |
 
 **Mark IDs** = `inject_<index>` (from scenario inject events) + `success_criteria` keys — stable strings that anchor finding signatures across runs. No new DSL.
 
 **Ad-hoc recording (no program needed):**
+
 ```bash
 # Record any command for debugging/education/promotion
 senars observe record --command "pnpm senars run --profile agent" --name my-debug-session
@@ -203,6 +209,7 @@ Produces the same bundle (`.cache/observations/<name>/`) without checks/review/t
 ## 6. Review
 
 **Checks (deterministic, always, blocking in CI):**
+
 - `ScenarioValidator[]` failures (from `success_criteria`)
 - Literal scans: `NaN`/`undefined`/`[object Object]` in events
 - Stall: no events for N steps while stream open
@@ -212,6 +219,7 @@ Produces the same bundle (`.cache/observations/<name>/`) without checks/review/t
 Each check result has stable `checkId` = `checkKind:expectationId`.
 
 **LM Review (one `judgeBatch()` call):**
+
 - Input: narrative + rubric claims + timed transcript + event summary (gate decisions, derivation finals, tool executions) + ≤12 keyframes
 - Prompt rules: events outrank narration; every finding cites evidence; `uncertain` allowed; minimal repair hypothesis only
 - One retry on invalid JSON, then `uncertain`
@@ -311,11 +319,13 @@ senars observe replay <runId> [--speed 2x] [--surfaces console,ui]
 **MCP tools** (thin wrappers in `src/bin/lib/mcp/tools.ts`): `observe_run`, `observe_findings`, `observe_task`, `observe_verify`, `observe_diff`, `observe_record`, `observe_export`, `observe_replay`. External agent: run → read task → patch via `apply_fix` → verify.
 
 **CI:**
+
 - PR smoke: `LM_PROVIDER=mock`, checks only, <90s; failures emit `repair-task.json`
 - Nightly: full catalog with System One review; promoted fixtures run in `test:cognitive`
 - `--publish`: GIF (≤2MB) + cast + report → `generated/observations/<id>/`; drift gates catch staleness
 
 **Recording features for education/promotion:**
+
 - `observe record` — captures any command (not just scenarios) with same Recorder infrastructure
 - `observe export` — converts bundle to GIF (idle-trimmed, ≤2MB), webm, asciicast, or markdown report
 - `observe replay` — plays back console cast in terminal or serves webm via local HTTP for browser viewing
@@ -326,15 +336,15 @@ senars observe replay <runId> [--speed 2x] [--surfaces console,ui]
 
 ## 12. Safety
 
-| Layer | Mechanism | Blocks |
-|-------|-----------|--------|
-| Capture | Read-only `EventBus` + Playwright CDP | Kernel mutation during observation |
-| Task | `GovernanceArtifactRegistry` (immutableByAgent=true) | Agent editing its own tasks |
-| Grader | `PatchRiskClassifier` + `git diff` in `verify` | Grader weakening (tests, prompts, schemas) |
-| Verify | `replay()` + signature matching | Fake fixes that pass CI but not behavior |
-| Governance | `GovernancePolicyEngine` + `ApprovalManager` | Unauthorized merges |
-| Rewards | `RewardGate` epistemic firewall | Reward hacking (belief corruption) |
-| Autonomy | `AutonomyMode` state machine | Escalation beyond configured level |
+| Layer      | Mechanism                                            | Blocks                                     |
+| ---------- | ---------------------------------------------------- | ------------------------------------------ |
+| Capture    | Read-only `EventBus` + Playwright CDP                | Kernel mutation during observation         |
+| Task       | `GovernanceArtifactRegistry` (immutableByAgent=true) | Agent editing its own tasks                |
+| Grader     | `PatchRiskClassifier` + `git diff` in `verify`       | Grader weakening (tests, prompts, schemas) |
+| Verify     | `replay()` + signature matching                      | Fake fixes that pass CI but not behavior   |
+| Governance | `GovernancePolicyEngine` + `ApprovalManager`         | Unauthorized merges                        |
+| Rewards    | `RewardGate` epistemic firewall                      | Reward hacking (belief corruption)         |
+| Autonomy   | `AutonomyMode` state machine                         | Escalation beyond configured level         |
 
 **Grader files** (auto-derived in `task.ts`): program file, `checks.ts`, `review.ts`, `schema.ts`, `scenario-profiles.ts`. Any patch → HIGH risk → human review → `verify` rejects.
 
@@ -356,40 +366,41 @@ Located at `tests/observe/` (vitest, `pnpm test`):
 
 ## 14. Build Plan (3 Phases — Optimized)
 
-| Phase | Ships | Done When | Effort |
-|-------|-------|-----------|--------|
+| Phase                      | Ships                                                                                                                                                                                              | Done When                                                                                                                    | Effort            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------- |
 | **P1 — Core Loop (No LM)** | `observe/` package, `ObserveProgram`, recorders, marks/manifest, **deterministic checks only**, `repair-task.json`, CLI `observe run`, **`verify` (replay + `doNotEdit` + `PatchRiskClassifier`)** | 2 programs record → task → verify accept/reject; tests 1, 3, 5, 6, 7 pass. **Works with `LM_PROVIDER=mock`, zero LM calls.** | ~600 LOC, 2 weeks |
-| **P2 — Intelligence** | `judgeBatch()` review, `promote` (fixture write + manual scenario registration), MCP tools (`observe_run`, `observe_task`, `observe_verify`), failure-bundle hook | Tests 2, 4 pass; LM findings produce tasks; promoted fixtures run in `test:cognitive` (manual registration). | ~400 LOC, 1 week |
-| **P3 — Polish** | `diff`/`bisect`, `observe export`/`replay`, generated tours, `--publish`, drift gate, auto scenario registration | Tutorials regenerate drift-free; full recording UX for debugging/education/promotion. | ~200 LOC, 1 week |
+| **P2 — Intelligence**      | `judgeBatch()` review, `promote` (fixture write + manual scenario registration), MCP tools (`observe_run`, `observe_task`, `observe_verify`), failure-bundle hook                                  | Tests 2, 4 pass; LM findings produce tasks; promoted fixtures run in `test:cognitive` (manual registration).                 | ~400 LOC, 1 week  |
+| **P3 — Polish**            | `diff`/`bisect`, `observe export`/`replay`, generated tours, `--publish`, drift gate, auto scenario registration                                                                                   | Tutorials regenerate drift-free; full recording UX for debugging/education/promotion.                                        | ~200 LOC, 1 week  |
 
 ### 🎯 Efficiency Principles Applied
 
-1. **Defer LM review** — Core loop (run → check → task → verify) works with deterministic checks only. LM review is an *enhancement*, not a blocker.
-2. **Verify in P1** — The acceptance test (`replay()` + `doNotEdit` + `PatchRiskClassifier`) is the *hardest part* and *most valuable*. Build it first.
+1. **Defer LM review** — Core loop (run → check → task → verify) works with deterministic checks only. LM review is an _enhancement_, not a blocker.
+2. **Verify in P1** — The acceptance test (`replay()` + `doNotEdit` + `PatchRiskClassifier`) is the _hardest part_ and _most valuable_. Build it first.
 3. **Manual promote first** — Write fixture file in P2; automate `scenario-profiles.ts` registration in P3.
 4. **MCP minimal in P2** — Only 3 tools needed for external agent loop: `run`, `task`, `verify`.
 5. **Export/replay last** — Pure UX for debugging/education; doesn't affect self-improvement loop.
-6. **Consolidated tests** — P1 validates the *entire loop* (tests 1, 3, 5, 6, 7). P2 adds LM-specific tests (2, 4).
+6. **Consolidated tests** — P1 validates the _entire loop_ (tests 1, 3, 5, 6, 7). P2 adds LM-specific tests (2, 4).
 
 ### 📋 Phase 1 Detail (Core Loop — 2 weeks)
 
-| Week | Deliverables |
-|------|--------------|
-| 1 | `observe/` package, `schema.ts`, `programs.ts` (5 adapters), `record.ts` (Recorder), `run.ts` (`observeRun`), `checks.ts` (deterministic validators + literal/stall/ui/budget) |
-| 2 | `task.ts` (emit + dedup + governance artifact), `verify.ts` (replay + `doNotEdit` git diff + `PatchRiskClassifier`), `cli.ts` (`observe run`, `observe list`), **integration test: full loop** |
+| Week | Deliverables                                                                                                                                                                                   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | `observe/` package, `schema.ts`, `programs.ts` (5 adapters), `record.ts` (Recorder), `run.ts` (`observeRun`), `checks.ts` (deterministic validators + literal/stall/ui/budget)                 |
+| 2    | `task.ts` (emit + dedup + governance artifact), `verify.ts` (replay + `doNotEdit` git diff + `PatchRiskClassifier`), `cli.ts` (`observe run`, `observe list`), **integration test: full loop** |
 
 **P1 Tests (5/7 passing):**
+
 1. Non-perturbation ✅
-3. Specificity ✅
-5. Verify accepts real fix ✅
-6. Verify rejects grader tampering ✅
-7. Verify rejects fake fix ✅
+2. Specificity ✅
+3. Verify accepts real fix ✅
+4. Verify rejects grader tampering ✅
+5. Verify rejects fake fix ✅
 
 ### 📋 Phase 2 Detail (Intelligence — 1 week)
 
-| Week | Deliverables |
-|------|--------------|
-| 3 | `review.ts` (`judgeBatch()` integration), `promote.ts` (fixture write + hardening suggestion), MCP tools (3 tools), failure-bundle hook |
+| Week | Deliverables                                                                                                                            |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 3    | `review.ts` (`judgeBatch()` integration), `promote.ts` (fixture write + hardening suggestion), MCP tools (3 tools), failure-bundle hook |
 
 **P2 Tests (2/7):**
 2. Sensitivity (LM findings) ✅
@@ -397,9 +408,9 @@ Located at `tests/observe/` (vitest, `pnpm test`):
 
 ### 📋 Phase 3 Detail (Polish — 1 week)
 
-| Week | Deliverables |
-|------|--------------|
-| 4 | `diff.ts` (`diffRuns`, `bisect`), `export`/`replay` CLI, generated tours, `--publish`, auto scenario registration, drift gate |
+| Week | Deliverables                                                                                                                  |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 4    | `diff.ts` (`diffRuns`, `bisect`), `export`/`replay` CLI, generated tours, `--publish`, auto scenario registration, drift gate |
 
 **Total: 4 weeks, ~1,200 LOC** — but **working self-improvement loop at end of Week 2**.
 
@@ -410,6 +421,7 @@ Located at `tests/observe/` (vitest, `pnpm test`):
 LM cassettes / exact live replay; trained anomaly head + calibration/reputation; PerceptionGate/RewardGate admission and drive wiring; formal confirmation-correlate table; flight recorder + watchdog; held-out probe rotation; redaction/secret-scrubbing. Each earns its place only at unattended-autonomy scale; the task → verify → promote loop already closes the self-improvement cycle without them.
 
 **Already exist (not built by observe):**
+
 - Event log + replay (`LogStore`, `replay()`, `replayCognitiveState()`)
 - Shadow worktree + CI (`ShadowWorktreeManager`, `runTestsInWorktree()`)
 - Governance (`PatchRiskClassifier`, `GovernancePolicyEngine`, `ProposalRouter`, `SandboxValidator`)
@@ -429,20 +441,20 @@ Observe is **~1,200 LOC of glue** connecting these 11 existing subsystems.
 
 ### File → Function Map
 
-| File | Exports | Reuses |
-|------|---------|--------|
-| `schema.ts` | `Finding`, `Verdict`, `RepairTask`, `CheckResult`, `EvidenceRef` | `zod`, `ulid` |
-| `programs.ts` | `ObserveProgram`, 5 seed adapters | `ScenarioSpec` |
-| `run.ts` | `observeRun(program, options)` | `runScenario()`, `Recorder` |
-| `record.ts` | `Recorder` class | `EventBus`, `Playwright`, `node-pty` |
-| `checks.ts` | `runChecks(bundle, spec)` | `ScenarioValidator[]`, `BudgetExhaustedEvent` |
-| `review.ts` | `reviewBundle(bundle, spec, checks)` | `SystemOneManifold.judgeBatch()` |
-| `report.ts` | `renderReport(bundle, verdict, checks)` | — |
-| `task.ts` | `emitTask(bundle, verdict, checks)` | `GovernanceArtifactRegistry`, `PatchRiskClassifier` |
-| `verify.ts` | `verifyTask(taskPath, worktree)` | `replay()`, `PatchRiskClassifier`, `git diff` |
-| `diff.ts` | `diffRuns(a, b)`, `bisect(program, good, bad)` | `replayCognitiveState()`, frame hashes |
-| `promote.ts` | `promoteRun(runId)` | `scenario-profiles.ts`, `GovernanceArtifactRegistry` |
-| `cli.ts` | `observeCLI(argv)` | `senars` command router |
+| File          | Exports                                                          | Reuses                                               |
+| ------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| `schema.ts`   | `Finding`, `Verdict`, `RepairTask`, `CheckResult`, `EvidenceRef` | `zod`, `ulid`                                        |
+| `programs.ts` | `ObserveProgram`, 5 seed adapters                                | `ScenarioSpec`                                       |
+| `run.ts`      | `observeRun(program, options)`                                   | `runScenario()`, `Recorder`                          |
+| `record.ts`   | `Recorder` class                                                 | `EventBus`, `Playwright`, `node-pty`                 |
+| `checks.ts`   | `runChecks(bundle, spec)`                                        | `ScenarioValidator[]`, `BudgetExhaustedEvent`        |
+| `review.ts`   | `reviewBundle(bundle, spec, checks)`                             | `SystemOneManifold.judgeBatch()`                     |
+| `report.ts`   | `renderReport(bundle, verdict, checks)`                          | —                                                    |
+| `task.ts`     | `emitTask(bundle, verdict, checks)`                              | `GovernanceArtifactRegistry`, `PatchRiskClassifier`  |
+| `verify.ts`   | `verifyTask(taskPath, worktree)`                                 | `replay()`, `PatchRiskClassifier`, `git diff`        |
+| `diff.ts`     | `diffRuns(a, b)`, `bisect(program, good, bad)`                   | `replayCognitiveState()`, frame hashes               |
+| `promote.ts`  | `promoteRun(runId)`                                              | `scenario-profiles.ts`, `GovernanceArtifactRegistry` |
+| `cli.ts`      | `observeCLI(argv)`                                               | `senars` command router                              |
 
 ### Signature Format
 
@@ -457,9 +469,9 @@ MarkIds: inject_0, inject_1, ... | contradiction_detected_within | min_derivatio
 
 ### Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| 0 | Pass / accept |
-| 1 | Findings ≥ warn or reject |
-| 2 | Check failure (deterministic) |
-| 3 | Uncertain (reviewer unavailable) |
+| Code | Meaning                          |
+| ---- | -------------------------------- |
+| 0    | Pass / accept                    |
+| 1    | Findings ≥ warn or reject        |
+| 2    | Check failure (deterministic)    |
+| 3    | Uncertain (reviewer unavailable) |

@@ -1,10 +1,6 @@
 import { html } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import {
-  defineSurface,
-  SurfaceComponent,
-  type SurfaceState,
-} from '../../src/client/core/surface';
+import { defineSurface, SurfaceComponent, type SurfaceState } from '../../src/client/core/surface';
 
 const listeners = new Set<() => void>();
 const binding = {

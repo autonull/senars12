@@ -5,16 +5,22 @@
  */
 
 import type { Term } from '../kernel/terms';
+import {
+  fromNarsese,
+  getArgs,
+  isConjunction,
+  isDisjunction,
+  isInheritance,
+  visitTerms,
+} from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
+import { createTruth, Truth as TruthOps } from '../kernel/truth';
 import type { Task } from '../kernel/types';
-import type { FacultyInput, FacultyOutput, FacultyFallback, FacultyRegistry } from './specs';
-import { Truth as TruthOps, createTruth } from '../kernel/truth';
-import { fromNarsese, getArgs, isInheritance, isConjunction, isDisjunction, visitTerms } from '../kernel/terms';
 import { createTask, type TaskType } from '../kernel/types';
+import type { FacultyFallback, FacultyInput, FacultyOutput, FacultyRegistry } from './specs';
 
 /** Extract Term from Term | Task. */
-const asTerm = (value: Term | Task): Term =>
-  'term' in value ? value.term : value;
+const asTerm = (value: Term | Task): Term => ('term' in value ? value.term : value);
 
 /** Extract Task from Term | Task, throwing if not a Task. */
 const asTask = (value: Term | Task): Task => {
@@ -50,9 +56,9 @@ export const groundingFallback: FacultyFallback = async (input): Promise<Faculty
 
   // Can only ground terms that are already somewhat concrete
   const groundings = terms
-    .filter(t => t.toString().length < 20) // Heuristic: short terms might be groundable
+    .filter((t) => t.toString().length < 20) // Heuristic: short terms might be groundable
     .slice(0, context?.maxResults ?? 5)
-    .map(t => ({
+    .map((t) => ({
       term: t,
       referent: `grounded:${t.toString()}`,
       confidence: 0.3,
@@ -62,7 +68,9 @@ export const groundingFallback: FacultyFallback = async (input): Promise<Faculty
     faculty: 'grounding',
     result: { groundings },
     confidence: 0.15,
-    evidence: [{ source: 'fallback', description: 'No perceptual grounding available', strength: 0.15 }],
+    evidence: [
+      { source: 'fallback', description: 'No perceptual grounding available', strength: 0.15 },
+    ],
     fallbackUsed: true,
     durationMs: 0,
   };
@@ -78,7 +86,7 @@ export const inferenceFallback: FacultyFallback = async (input): Promise<Faculty
     return null;
   }
 
-  const inferenceType = context?.metadata?.inferenceType as string ?? 'deduction';
+  const inferenceType = (context?.metadata?.inferenceType as string) ?? 'deduction';
   const conclusions: any[] = [];
 
   // Simple NAL-style inference based on term structure
@@ -88,7 +96,15 @@ export const inferenceFallback: FacultyFallback = async (input): Promise<Faculty
   if (isInheritance(primaryTerm) && isInheritance(secondaryTerm)) {
     const primaryArgs = getArgs(primaryTerm);
     const secondaryArgs = getArgs(secondaryTerm);
-    if (primaryArgs.length < 2 || secondaryArgs.length < 2) return { faculty: 'inference', result: { conclusions: [] }, confidence: 0, evidence: [], fallbackUsed: true, durationMs: 0 };
+    if (primaryArgs.length < 2 || secondaryArgs.length < 2)
+      return {
+        faculty: 'inference',
+        result: { conclusions: [] },
+        confidence: 0,
+        evidence: [],
+        fallbackUsed: true,
+        durationMs: 0,
+      };
     const s1 = primaryArgs[0]!;
     const p1 = primaryArgs[1]!;
     const s2 = secondaryArgs[0]!;
@@ -141,7 +157,7 @@ export const abductionFallback: FacultyFallback = async (input): Promise<Faculty
     term: fromNarsese(`(?x${i} --> ${term})`),
     truth: createTruth(0.4, 0.2),
     explanation: `Hypothesis ${i + 1}: possible cause for ${term}`,
-  })).filter(h => h.term);
+  })).filter((h) => h.term);
 
   return {
     faculty: 'abduction',
@@ -158,7 +174,7 @@ export const inductionFallback: FacultyFallback = async (input): Promise<Faculty
   const { primary, secondary, context } = input;
   const pattern = asTerm(primary);
   const examples = asTerm(secondary!);
-  const minExamples = context?.metadata?.minExamples as number ?? 2;
+  const minExamples = (context?.metadata?.minExamples as number) ?? 2;
 
   // Simple generalization: find common structure
   const patternTerms = extractTerms(pattern);
@@ -169,17 +185,19 @@ export const inductionFallback: FacultyFallback = async (input): Promise<Faculty
   if (patternTerms.length > 0 && exampleTerms.length >= minExamples) {
     // Find common predicate
     const patternPredicates = patternTerms
-      .filter(t => isInheritance(t))
-      .map(t => getArgs(t))
-      .filter(args => args.length >= 2)
-      .map(args => args[1]);
+      .filter((t) => isInheritance(t))
+      .map((t) => getArgs(t))
+      .filter((args) => args.length >= 2)
+      .map((args) => args[1]);
     const examplePredicates = exampleTerms
-      .filter(t => isInheritance(t))
-      .map(t => getArgs(t))
-      .filter(args => args.length >= 2)
-      .map(args => args[1]);
+      .filter((t) => isInheritance(t))
+      .map((t) => getArgs(t))
+      .filter((args) => args.length >= 2)
+      .map((args) => args[1]);
 
-    const common = patternPredicates.filter(p => examplePredicates.some(ep => ep!.toString() === p!.toString()));
+    const common = patternPredicates.filter((p) =>
+      examplePredicates.some((ep) => ep!.toString() === p!.toString())
+    );
 
     for (const pred of common.slice(0, 3)) {
       generalizations.push({
@@ -242,7 +260,7 @@ export const revisionFallback: FacultyFallback = async (input): Promise<FacultyO
   const belief = asTask(primary);
   const evidence = asTask(secondary!);
 
-  const strategy = context?.metadata?.revisionStrategy as string ?? 'conservative';
+  const strategy = (context?.metadata?.revisionStrategy as string) ?? 'conservative';
   let revisedTruth: Truth;
 
   switch (strategy) {
@@ -333,10 +351,12 @@ export const evaluationFallback: FacultyFallback = async (input): Promise<Facult
 };
 
 /** Communication Fallback - template-based. */
-export const communicationFallback: FacultyFallback = async (input): Promise<FacultyOutput | null> => {
+export const communicationFallback: FacultyFallback = async (
+  input
+): Promise<FacultyOutput | null> => {
   const { primary, context } = input;
   const term = asTerm(primary);
-  const direction = context?.metadata?.direction as string ?? 'to-natural';
+  const direction = (context?.metadata?.direction as string) ?? 'to-natural';
 
   let translation = '';
   const termStr = term.toString();
@@ -347,7 +367,7 @@ export const communicationFallback: FacultyFallback = async (input): Promise<Fac
       const [s, p] = getArgs(term);
       translation = `${s} is a kind of ${p}`;
     } else if (isConjunction(term)) {
-      const args = getArgs(term).map(a => a.toString());
+      const args = getArgs(term).map((a) => a.toString());
       translation = args.join(' and ');
     } else {
       translation = termStr;
@@ -375,7 +395,7 @@ export const communicationFallback: FacultyFallback = async (input): Promise<Fac
 /** Governance Fallback - permissive. */
 export const governanceFallback: FacultyFallback = async (input): Promise<FacultyOutput | null> => {
   const { primary, context } = input;
-  const strictMode = context?.metadata?.strictMode as boolean ?? false;
+  const strictMode = (context?.metadata?.strictMode as boolean) ?? false;
 
   // Permissive by default, strict mode adds basic checks
   const violations: any[] = [];
@@ -405,11 +425,13 @@ export const governanceFallback: FacultyFallback = async (input): Promise<Facult
       recommendations,
     },
     confidence: 0.6,
-    evidence: [{ source: 'fallback', description: 'Permissive governance fallback', strength: 0.6 }],
+    evidence: [
+      { source: 'fallback', description: 'Permissive governance fallback', strength: 0.6 },
+    ],
     fallbackUsed: true,
     durationMs: 0,
   };
-}
+};
 
 /** All fallbacks indexed by faculty name. */
 export const facultyFallbacks: Record<string, FacultyFallback> = {

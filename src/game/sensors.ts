@@ -1,5 +1,5 @@
-import { clamp01, flooredRatio, mean, safeRatio, sumBy } from '@senars/util/numeric';
 import type { PressureLevel } from '@senars/util/bag';
+import { clamp01, flooredRatio, mean, safeRatio, sumBy } from '@senars/util/numeric';
 
 import { type CognitionContext, failClosed, type Sensor, type SensorReading } from './types';
 

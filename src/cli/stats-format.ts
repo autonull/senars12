@@ -3,11 +3,11 @@
  * Shared formatting for NAR, LM, and Agent statistics
  */
 
-import type { NAR, ExtendedAgent } from '../agent/index';
 import type { LMExecutionStats } from '@senars/types/llm';
+import { formatTruth } from '@senars/types/truth';
 import { formatDuration } from '@senars/util/format';
 import { limitList } from '@senars/util/text';
-import { formatTruth } from '@senars/types/truth';
+import type { ExtendedAgent, NAR } from '../agent/index';
 import type { LMHandle } from './commands';
 
 export interface FormattedStats {

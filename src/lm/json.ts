@@ -9,7 +9,6 @@ import type { ZodType } from 'zod';
 import { z } from 'zod';
 import { SenarsError } from '../errors/senars-error';
 
-
 export { extractJsonObject, parseJsonObject };
 
 /** Parse the first JSON object in `text` and validate it; null on any failure. */

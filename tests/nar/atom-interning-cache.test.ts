@@ -1,4 +1,3 @@
-import { beforeEach, describe, expect, it } from 'vitest';
 import { atomKey } from '@senars/terms/impls/accessors';
 import {
   atomOf,
@@ -7,8 +6,9 @@ import {
   evictTerm,
   termCacheSize,
 } from '@senars/terms/impls/intern';
-import { assertDefined } from '@senars/utils';
 import { TermBuilder } from '@senars/terms/index';
+import { assertDefined } from '@senars/utils';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * The atom cache is read *before* the grammar checks, on the reasoning hot

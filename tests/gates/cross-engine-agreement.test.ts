@@ -6,20 +6,47 @@
  * the different reasoning backends.
  */
 
-import { describe, it, expect } from 'vitest';
-import { NAL_LOGIC, createExtendedNALLogic, type NALPremise, type NALStepResult } from '@senars/logics/nal/logic';
-import { NALInterpreter } from '@senars/logics/nal/interpreter';
-import { NAL_RULES_AST, type NALTerm } from '@senars/logics/nal/rules-ast';
+import { createDerivedStamp, createRootStamp, type Stamp } from '@senars/kernel/stamp';
 import { Term, TermOp, termInterner } from '@senars/kernel/terms/intern';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
-import { createRootStamp, createDerivedStamp, type Stamp } from '@senars/kernel/stamp';
-import type { Logic, Premise, StepResult } from '@senars/logics/port';
-import { AXIOMATIC_LOGIC } from '@senars/logics/axiomatic/logic';
-import { Formula, Atom, Clause, Literal, implies, and, or, not, isAtom, Term as AxiomaticTerm } from '@senars/logics/axiomatic/ast';
-import { SLDResolver, createSLDResolver } from '@senars/logics/axiomatic/sld';
 import { parseProgram } from '@senars/logic/parse';
-import { ModelFinder, createModelFinder } from '@senars/logics/axiomatic/models';
-import { FuzzyTruth, createFuzzyTruth, fromTruth, toTruth, TNorm, TConorm, fuzzyNegation, fuzzyConjunction, fuzzyDisjunction, fuzzyImplication } from '@senars/logics/fuzzy';
+import {
+  type Atom,
+  Term as AxiomaticTerm,
+  and,
+  type Clause,
+  type Formula,
+  implies,
+  isAtom,
+  Literal,
+  not,
+  or,
+} from '@senars/logics/axiomatic/ast';
+import { AXIOMATIC_LOGIC } from '@senars/logics/axiomatic/logic';
+import { createModelFinder, ModelFinder } from '@senars/logics/axiomatic/models';
+import { createSLDResolver, SLDResolver } from '@senars/logics/axiomatic/sld';
+import {
+  createFuzzyTruth,
+  type FuzzyTruth,
+  fromTruth,
+  fuzzyConjunction,
+  fuzzyDisjunction,
+  fuzzyImplication,
+  fuzzyNegation,
+  TConorm,
+  TNorm,
+  toTruth,
+} from '@senars/logics/fuzzy';
+import { NALInterpreter } from '@senars/logics/nal/interpreter';
+import {
+  createExtendedNALLogic,
+  NAL_LOGIC,
+  type NALPremise,
+  type NALStepResult,
+} from '@senars/logics/nal/logic';
+import { NAL_RULES_AST, type NALTerm } from '@senars/logics/nal/rules-ast';
+import type { Logic, Premise, StepResult } from '@senars/logics/port';
+import { describe, expect, it } from 'vitest';
 
 // Test corpus: shared inference problems
 interface InferenceProblem {
@@ -61,10 +88,7 @@ const INFERENCE_CORPUS: InferenceProblem[] = [
     axiomaticClauses: [],
     axiomaticGoal: { predicate: 'B', args: [], negated: false },
     axiomaticExpectedProof: true,
-    fuzzyPremises: [
-      createFuzzyTruth(0.8, 0.1),
-      createFuzzyTruth(0.9, 0.05),
-    ],
+    fuzzyPremises: [createFuzzyTruth(0.8, 0.1), createFuzzyTruth(0.9, 0.05)],
     fuzzyOperation: 'implication',
     fuzzyExpectedResult: undefined,
   },
@@ -78,10 +102,7 @@ const INFERENCE_CORPUS: InferenceProblem[] = [
     axiomaticClauses: [],
     axiomaticGoal: { predicate: 'C', args: [], negated: false },
     axiomaticExpectedProof: true,
-    fuzzyPremises: [
-      createFuzzyTruth(0.7, 0.1),
-      createFuzzyTruth(0.8, 0.1),
-    ],
+    fuzzyPremises: [createFuzzyTruth(0.7, 0.1), createFuzzyTruth(0.8, 0.1)],
     fuzzyOperation: 'conjunction',
     fuzzyExpectedResult: undefined,
   },
@@ -95,9 +116,7 @@ const INFERENCE_CORPUS: InferenceProblem[] = [
     axiomaticClauses: [],
     axiomaticGoal: { predicate: 'A', args: [], negated: false },
     axiomaticExpectedProof: false,
-    fuzzyPremises: [
-      createFuzzyTruth(0.9, 0.05),
-    ],
+    fuzzyPremises: [createFuzzyTruth(0.9, 0.05)],
     fuzzyOperation: 'negation',
     fuzzyExpectedResult: createFuzzyTruth(0.1, 0.05),
   },
@@ -111,10 +130,7 @@ const INFERENCE_CORPUS: InferenceProblem[] = [
     axiomaticClauses: [],
     axiomaticGoal: { predicate: 'A', args: [], negated: false },
     axiomaticExpectedProof: true,
-    fuzzyPremises: [
-      createFuzzyTruth(0.6, 0.2),
-      createFuzzyTruth(0.4, 0.3),
-    ],
+    fuzzyPremises: [createFuzzyTruth(0.6, 0.2), createFuzzyTruth(0.4, 0.3)],
     fuzzyOperation: 'disjunction',
     fuzzyExpectedResult: undefined,
   },

@@ -5,7 +5,6 @@ import {
   type SemanticBlock,
   type SemanticLink,
 } from '../../src/client/core/workspace-graph';
-import { blockToFocusRef } from '../../src/client/kernel/state';
 import {
   ASPECTS,
   atTime,
@@ -13,6 +12,9 @@ import {
   cellKey,
   clampDepth,
   DEFAULT_ASPECT,
+  decodeFocusFragment,
+  encodeFocusFragment,
+  FOCUS_FRAGMENT_PREFIX,
   FOCUS_KINDS,
   focus,
   focusKey,
@@ -23,12 +25,10 @@ import {
   MIND_FOCUS,
   timeKey,
   timeRange,
-  FOCUS_FRAGMENT_PREFIX,
-  encodeFocusFragment,
-  decodeFocusFragment,
 } from '../../src/client/framework/coordinates';
 import { createFocusStack } from '../../src/client/framework/focus-stack';
 import { aspectSlice, hasSlice, resolveFocus } from '../../src/client/framework/resolver';
+import { blockToFocusRef } from '../../src/client/kernel/state';
 
 const block = (id: string, patch: Partial<SemanticBlock> = {}): SemanticBlock => ({
   id,
@@ -213,8 +213,11 @@ describe('the resolver', () => {
 });
 
 describe('blockToFocusRef maps every BlockKind to a FocusRef', () => {
-  const b = (id: string, kind: SemanticBlock['kind'], patch: Partial<SemanticBlock> = {}): SemanticBlock =>
-    block(id, { kind, ...patch });
+  const b = (
+    id: string,
+    kind: SemanticBlock['kind'],
+    patch: Partial<SemanticBlock> = {}
+  ): SemanticBlock => block(id, { kind, ...patch });
 
   it('maps conversation/structural kinds', () => {
     expect(blockToFocusRef(b('t1', 'turn'))).toEqual(focus.turn('t1'));
@@ -333,7 +336,10 @@ describe('trace focus resolution', () => {
       { op: 'block.add', block: block('evt1', { kind: 'event', eventRefs: ['corr-123'] }) },
       { op: 'block.add', block: block('evt2', { kind: 'gate-decision', eventRefs: ['corr-123'] }) },
       { op: 'block.add', block: block('evt3', { kind: 'event' }) },
-      { op: 'link.add', link: link('l1', 'evt1', 'evt2', 'admitted-by-gate', { eventRefs: ['corr-123'] }) },
+      {
+        op: 'link.add',
+        link: link('l1', 'evt1', 'evt2', 'admitted-by-gate', { eventRefs: ['corr-123'] }),
+      },
     ]);
     const resolution = resolveFocus(focus.trace('corr-123'), { graph: g, depth: 1 });
     expect(resolution.content).toBeDefined();

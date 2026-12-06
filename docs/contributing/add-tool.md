@@ -50,8 +50,8 @@ which wraps a `Registry` (`nar/src/tools/registry.ts`):
 export interface Tool {
   readonly name: string;
   readonly description: string;
-  readonly parameters: Schema;   // JSON-Schema-shaped: { type: 'object', properties, required? }
-  capabilities?: ToolCapabilities;  // pure?, readOnly?, requiresPermissions?, timeout?...
+  readonly parameters: Schema; // JSON-Schema-shaped: { type: 'object', properties, required? }
+  capabilities?: ToolCapabilities; // pure?, readOnly?, requiresPermissions?, timeout?...
   tags?: string[];
   execute(args: Record<string, unknown>, context?: ToolContext): Promise<ToolResult>;
 }

@@ -1,8 +1,8 @@
 /** Raw-token access for CLI commands — the single argv-shape toolkit. */
 
-import { getNested } from '@senars/util/object';
 import { parseEnvValue } from '@senars/config';
-import { parseFlags, type Flags, jsonMode } from '@senars/util/cli';
+import { type Flags, jsonMode, parseFlags } from '@senars/util/cli';
+import { getNested } from '@senars/util/object';
 import { splitWords } from '@senars/util/text';
 
 export { jsonMode };
@@ -77,11 +77,8 @@ export const onOff = (
  * logs, so a caller that must log (`doctor`) and one that must return
  * (`status`, surfaced through the bot) read the same way.
  */
-export const renderReport = <T>(
-  value: T,
-  render: (value: T) => string,
-  args?: string
-): string => (jsonMode(args) ? JSON.stringify(value, null, 2) : render(value));
+export const renderReport = <T>(value: T, render: (value: T) => string, args?: string): string =>
+  jsonMode(args) ? JSON.stringify(value, null, 2) : render(value);
 
 /**
  * Table-driven subcommand dispatch: a bare invocation resolves to the first

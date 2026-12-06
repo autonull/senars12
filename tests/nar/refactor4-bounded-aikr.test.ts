@@ -11,37 +11,38 @@
  * 7. PlacementCascadeReflex proposals include JudgmentProvenance
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { SourceReputation } from '@senars/kernel';
-import { QBeliefStore } from '@senars/rl/impls/QBeliefStore';
+import { createHash } from 'node:crypto';
+import type { NAR, Task } from '@senars/agent';
 import {
   AIKRProcessor,
-  AikrBagOptions,
-  ProcessOptions,
+  type AikrBagOptions,
   BagPrioritySampling,
+  type EpisodeConsolidatorOptions,
+  type ProcessOptions,
+  type ProposalBagOptions,
 } from '@senars/agent';
-import { PriorityBag } from '@senars/kernel';
-import { shadowValidator, ShadowValidationResult } from '@senars/lm';
-import { verifyCascade } from '@senars/lm';
-import { PlacementCascadeReflex } from '@senars/lm';
-import { createHash } from 'node:crypto';
-import type { JudgmentProvenance } from '@senars/lm';
-import type { Term, Truth } from '@senars/terms';
-import { atom, Truth as TruthClass, TermBuilder } from '@senars/terms';
-import type { Memory } from '@senars/memory';
-import type { NAR } from '@senars/agent';
 import type { GateRegistry } from '@senars/kernel';
-import type { Task } from '@senars/agent';
-import { EpisodeConsolidatorOptions } from '@senars/agent';
-import { ProposalBagOptions } from '@senars/agent';
-import { MiningBagOptions } from '@senars/lm';
-import { SchemaInductionConfig } from '@senars/lm';
+import { PriorityBag, SourceReputation } from '@senars/kernel';
 import type {
-  ModelDigest,
   BackendId,
-  QueryId,
   CalibrationVersion,
+  JudgmentProvenance,
+  ModelDigest,
+  QueryId,
 } from '@senars/lm';
+import {
+  type MiningBagOptions,
+  PlacementCascadeReflex,
+  type SchemaInductionConfig,
+  ShadowValidationResult,
+  shadowValidator,
+  verifyCascade,
+} from '@senars/lm';
+import type { Memory } from '@senars/memory';
+import { QBeliefStore } from '@senars/rl/impls/QBeliefStore';
+import type { Term, Truth } from '@senars/terms';
+import { atom, TermBuilder, Truth as TruthClass } from '@senars/terms';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const MODEL_DIGEST = 'model-sha256' as ModelDigest;
 const BACKEND_ID = 'b1' as BackendId;

@@ -32,26 +32,28 @@ Each Note is a fully autonomous agent with the following enhanced capabilities:
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7 for time-ordered uniqueness
-  type: string;         // 'Task', 'Tool', 'UI', 'Memory', 'System', etc.
-  content: any;         // Flexible payload (text, code, JSON)
-  status: string;       // 'pending', 'active', 'running', 'completed', 'failed', 'dormant'
-  priority: number;     // Self-adjusted (0-100)
-  memory: string[];     // IDs of Memory Notes
-  tools: string[];      // IDs of Tool Notes
-  graph: { target: string, rel: string }[]; // Edges: 'depends', 'embeds', 'references'
-  resources: {          // Self-managed resource budget
-    tokens: number;     // LLM tokens
-    cycles: number;     // CPU cycles
-    memoryBytes: number;// Memory limit
+  id: string; // UUIDv7 for time-ordered uniqueness
+  type: string; // 'Task', 'Tool', 'UI', 'Memory', 'System', etc.
+  content: any; // Flexible payload (text, code, JSON)
+  status: string; // 'pending', 'active', 'running', 'completed', 'failed', 'dormant'
+  priority: number; // Self-adjusted (0-100)
+  memory: string[]; // IDs of Memory Notes
+  tools: string[]; // IDs of Tool Notes
+  graph: { target: string; rel: string }[]; // Edges: 'depends', 'embeds', 'references'
+  resources: {
+    // Self-managed resource budget
+    tokens: number; // LLM tokens
+    cycles: number; // CPU cycles
+    memoryBytes: number; // Memory limit
   };
-  logic: string;        // Self-contained behavior (JS code or LangChain spec)
-  config: {             // Self-tuning parameters
+  logic: string; // Self-contained behavior (JS code or LangChain spec)
+  config: {
+    // Self-tuning parameters
     retryLimit: number; // Max retries on failure
-    decayRate: number;  // Priority decay over time
+    decayRate: number; // Priority decay over time
     reflectionFreq: number; // How often to self-reflect
   };
-  ts: string;           // Last update timestamp
+  ts: string; // Last update timestamp
 };
 ```
 
@@ -98,7 +100,9 @@ class NoteImpl {
   }
 
   async reflect(result: any) {
-    const analysis = await this.llm.invoke(`Analyze: ${JSON.stringify(this.data)} with result: ${result}`);
+    const analysis = await this.llm.invoke(
+      `Analyze: ${JSON.stringify(this.data)} with result: ${result}`
+    );
     this.updateFromReflection(analysis);
   }
 
@@ -121,7 +125,7 @@ class NoteImpl {
       status: 'pending',
       priority: 80,
       tools: ['test_gen', 'test_run'],
-      config: { target: this.data.id }
+      config: { target: this.data.id },
     };
     await db.put(testNote);
   }
@@ -143,7 +147,13 @@ class NoteImpl {
 
   async saveMemory(result: any): Promise<string> {
     const memoryId = crypto.randomUUID();
-    await db.put({ id: memoryId, type: 'Memory', content: result, status: 'completed', priority: 10 });
+    await db.put({
+      id: memoryId,
+      type: 'Memory',
+      content: result,
+      status: 'completed',
+      priority: 10,
+    });
     return memoryId;
   }
 }
@@ -157,6 +167,7 @@ class NoteImpl {
 - **Role**: Persists Notes and their relationships as a unified graph.
 - **Structure**: Triples (`subject-predicate-object`), e.g., `note1-depends-note2`.
 - **Implementation**:
+
   ```typescript
   const db = levelgraph(level('netention_db'));
   async function put(note: Note) {
@@ -178,6 +189,7 @@ class NoteImpl {
 - **Role**: Extend Note capabilities as self-contained Notes.
 - **Implementation**: Stored as `type: 'Tool'` Notes with `logic` defining their behavior.
 - **Example**:
+
   ```typescript
   const tools = {
     callLLM: async (args: { prompt: string }) => {
@@ -196,6 +208,7 @@ class NoteImpl {
 
 - **Role**: A Note-driven interface reflecting system state and enabling user interaction.
 - **Implementation**: A `type: 'UI'` Note renders the system via React:
+
   ```typescript
   const UINote: Note = {
     id: 'ui-main',
@@ -220,6 +233,7 @@ class NoteImpl {
 
 - **Role**: The initial Note that bootstraps the system with self-mastery.
 - **Definition**:
+
   ```typescript
   const SeedNote: Note = {
     id: 'seed',
@@ -251,23 +265,23 @@ class NoteImpl {
 ## Operational Flow: Ubiquitous Autonomy
 
 1. **Initialization**:
-    - The Seed Note is loaded and runs its `logic`, spawning core Notes (tools, UI, etc.).
-    - Each Note self-schedules via `scheduleNextRun()`.
+   - The Seed Note is loaded and runs its `logic`, spawning core Notes (tools, UI, etc.).
+   - Each Note self-schedules via `scheduleNextRun()`.
 
 2. **Execution**:
-    - Notes independently execute their `logic`, invoking Tools and updating their state.
-    - No central scheduler—autonomy is ubiquitous as each Note decides its next action.
+   - Notes independently execute their `logic`, invoking Tools and updating their state.
+   - No central scheduler—autonomy is ubiquitous as each Note decides its next action.
 
 3. **Reflection and Growth**:
-    - Notes periodically reflect, adjusting `priority`, refining `logic`, or creating sub-Notes (e.g., unit tests).
-    - Self-mastery ensures continuous improvement without external prompts.
+   - Notes periodically reflect, adjusting `priority`, refining `logic`, or creating sub-Notes (e.g., unit tests).
+   - Self-mastery ensures continuous improvement without external prompts.
 
 4. **Interaction**:
-    - Notes communicate via the graph (e.g., updating `references`), triggering dependent Notes autonomously.
-    - The UI Note reflects changes, mastering its own display.
+   - Notes communicate via the graph (e.g., updating `references`), triggering dependent Notes autonomously.
+   - The UI Note reflects changes, mastering its own display.
 
 5. **Persistence**:
-    - Each Note saves itself to the graph database, maintaining system state without centralized control.
+   - Each Note saves itself to the graph database, maintaining system state without centralized control.
 
 ---
 

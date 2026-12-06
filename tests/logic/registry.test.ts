@@ -8,11 +8,16 @@
 
 import { describe, expect, it } from 'vitest';
 import { createFacultyRegistry, FacultyEngine } from '../../src/faculties/index';
-import { createOracleRegistry, type Oracle, type OracleInput, type OracleOutput } from '../../src/oracles/oracle';
 import { createJudge } from '../../src/faculties/judgment/judge';
 import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
-import { createCognitiveLoop } from '../../src/loop/index';
 import { termInterner } from '../../src/kernel/terms/intern';
+import { createCognitiveLoop } from '../../src/loop/index';
+import {
+  createOracleRegistry,
+  type Oracle,
+  type OracleInput,
+  type OracleOutput,
+} from '../../src/oracles/oracle';
 
 const makeOracle = (operation: Oracle['operation']): Oracle => ({
   operation,
@@ -22,7 +27,13 @@ const makeOracle = (operation: Oracle['operation']): Oracle => ({
     meta: { callId: 'x' as never, ts: 0 as never, durationMs: 0, provider: 'test', pinned: false },
   }),
   isAvailable: async () => true,
-  getStats: () => ({ totalCalls: 0, successfulCalls: 0, failedCalls: 0, pinnedCalls: 0, totalDurationMs: 0 }),
+  getStats: () => ({
+    totalCalls: 0,
+    successfulCalls: 0,
+    failedCalls: 0,
+    pinnedCalls: 0,
+    totalDurationMs: 0,
+  }),
 });
 
 const makeTask = (id: string, term: string, createdAt: number) => ({
@@ -78,13 +89,20 @@ describe('W1 — per-instance registries', () => {
       faculties: createFacultyRegistry(),
     });
     const task1 = makeTask('task-1', 'agent1-grounding', env1.clock.now());
-    const loop1 = createCognitiveLoop(env1, null as any, null as any, createFacultyRegistry(), createOracleRegistry(), {
-      maxIterations: 2,
-      recordEnabled: false,
-      contractsEnabled: false,
-      repairEnabled: false,
-      selfModelEnabled: false,
-    });
+    const loop1 = createCognitiveLoop(
+      env1,
+      null as any,
+      null as any,
+      createFacultyRegistry(),
+      createOracleRegistry(),
+      {
+        maxIterations: 2,
+        recordEnabled: false,
+        contractsEnabled: false,
+        repairEnabled: false,
+        selfModelEnabled: false,
+      }
+    );
     // Add task via context economy
     loop1.getContext().economy.addTask(loop1.getContext().economyState, task1);
 
@@ -96,13 +114,20 @@ describe('W1 — per-instance registries', () => {
       faculties: createFacultyRegistry(),
     });
     const task2 = makeTask('task-2', 'agent2-grounding', env2.clock.now());
-    const loop2 = createCognitiveLoop(env2, null as any, null as any, createFacultyRegistry(), createOracleRegistry(), {
-      maxIterations: 2,
-      recordEnabled: false,
-      contractsEnabled: false,
-      repairEnabled: false,
-      selfModelEnabled: false,
-    });
+    const loop2 = createCognitiveLoop(
+      env2,
+      null as any,
+      null as any,
+      createFacultyRegistry(),
+      createOracleRegistry(),
+      {
+        maxIterations: 2,
+        recordEnabled: false,
+        contractsEnabled: false,
+        repairEnabled: false,
+        selfModelEnabled: false,
+      }
+    );
     loop2.getContext().economy.addTask(loop2.getContext().economyState, task2);
 
     // Register a custom oracle in agent 1 only
@@ -118,7 +143,14 @@ describe('W1 — per-instance registries', () => {
       inputSchema: { type: 'object', properties: {} },
       outputSchema: { type: 'object', properties: {} },
       oracleOperation: 'engine.custom' as const,
-      fallback: async () => ({ faculty: 'custom-faculty', result: {}, confidence: 0.5, evidence: [], fallbackUsed: true, durationMs: 0 }),
+      fallback: async () => ({
+        faculty: 'custom-faculty',
+        result: {},
+        confidence: 0.5,
+        evidence: [],
+        fallbackUsed: true,
+        durationMs: 0,
+      }),
       enabled: true,
       priority: 0.5,
       budgetCost: 0.1,

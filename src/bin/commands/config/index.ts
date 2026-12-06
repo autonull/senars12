@@ -4,10 +4,10 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { configValidateModule } from './validate';
 import { configGetModule } from './get';
-import { configSetModule } from './set';
 import { configListModule } from './list';
+import { configSetModule } from './set';
+import { configValidateModule } from './validate';
 
 // Register config subcommands
 registerCommand('config validate', configValidateModule);

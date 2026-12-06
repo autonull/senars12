@@ -1,25 +1,32 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { InternationalizingCapability } from '../capabilities/internationalizing.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InternationalizingCapability } from '../capabilities/internationalizing.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const placeholderPropsSchema = z.object({
-  variant: z.enum(['text', 'card', 'table', 'list', 'chart', 'code', 'image', 'custom']).default('text'),
+  variant: z
+    .enum(['text', 'card', 'table', 'list', 'chart', 'code', 'image', 'custom'])
+    .default('text'),
   lines: z.number().int().positive().default(3),
   lineHeight: z.enum(['sm', 'md', 'lg']).default('md'),
   showAnimation: z.boolean().default(true),
   animation: z.enum(['pulse', 'wave', 'shimmer', 'none']).default('pulse'),
   title: z.string().optional(),
   description: z.string().optional(),
-  action: z.object({ label: z.string(), variant: z.enum(['primary', 'secondary', 'ghost']).default('primary') }).optional(),
+  action: z
+    .object({
+      label: z.string(),
+      variant: z.enum(['primary', 'secondary', 'ghost']).default('primary'),
+    })
+    .optional(),
   ariaLabel: z.string().optional(),
   ariaDescribedBy: z.string().optional(),
 });
@@ -87,13 +94,23 @@ export const PlaceholderComponent = composeComponent({
     related: ['skeleton', 'loader', 'empty-state'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: true, bundleSize: 'small' },
-    accessibility: { roles: ['status', 'img', 'text'], ariaAttributes: ['label', 'describedby', 'live', 'busy'], keyboardSupport: false, screenReaderSupport: true },
+    accessibility: {
+      roles: ['status', 'img', 'text'],
+      ariaAttributes: ['label', 'describedby', 'live', 'busy'],
+      keyboardSupport: false,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const placeholderProps = props as PlaceholderProps;
     const placeholderState = state as PlaceholderState;
-    const variantStyles = theme.classes({ variant: 'placeholder', subVariant: placeholderProps.variant });
-    const animationClass = placeholderState.isAnimating ? theme.classes({ variant: 'placeholder-animation', animation: placeholderProps.animation }) : '';
+    const variantStyles = theme.classes({
+      variant: 'placeholder',
+      subVariant: placeholderProps.variant,
+    });
+    const animationClass = placeholderState.isAnimating
+      ? theme.classes({ variant: 'placeholder-animation', animation: placeholderProps.animation })
+      : '';
 
     const renderLines = () => {
       const lines = [];
@@ -127,22 +144,28 @@ export const PlaceholderComponent = composeComponent({
               <div class=${theme.classes({ variant: 'placeholder-header', animation: animationClass })}>
                 ${Array.from({ length: 4 }, (_, i) => html`<div class=${theme.classes({ variant: 'placeholder-cell', animation: animationClass })}></div>`)}
               </div>
-              ${Array.from({ length: 5 }, () => html`
+              ${Array.from(
+                { length: 5 },
+                () => html`
                 <div class=${theme.classes({ variant: 'placeholder-row', animation: animationClass })}>
                   ${Array.from({ length: 4 }, () => html`<div class=${theme.classes({ variant: 'placeholder-cell', animation: animationClass })}></div>`)}
                 </div>
-              `)}
+              `
+              )}
             </div>
           `;
         case 'list':
           return html`
             <div class=${theme.classes({ variant: 'placeholder-list' })}>
-              ${Array.from({ length: placeholderProps.lines }, () => html`
+              ${Array.from(
+                { length: placeholderProps.lines },
+                () => html`
                 <div class=${theme.classes({ variant: 'placeholder-item', animation: animationClass })}>
                   <div class=${theme.classes({ variant: 'placeholder-avatar', animation: animationClass })}></div>
                   <div class=${theme.classes({ variant: 'placeholder-text', animation: animationClass })}></div>
                 </div>
-              `)}
+              `
+              )}
             </div>
           `;
         case 'chart':
@@ -183,7 +206,9 @@ export const PlaceholderComponent = composeComponent({
         ${placeholderProps.title ? html`<div class=${theme.classes({ variant: 'placeholder-title', animation: animationClass })}>${placeholderProps.title}</div>` : nothing}
         ${placeholderProps.description ? html`<div class=${theme.classes({ variant: 'placeholder-description' })}>${placeholderProps.description}</div>` : nothing}
         ${renderVariant()}
-        ${placeholderProps.action ? html`
+        ${
+          placeholderProps.action
+            ? html`
           <sg-action
             variant=${placeholderProps.action.variant}
             size="sm"
@@ -191,7 +216,9 @@ export const PlaceholderComponent = composeComponent({
           >
             ${placeholderProps.action.label}
           </sg-action>
-        ` : nothing}
+        `
+            : nothing
+        }
       </div>
     `;
   },

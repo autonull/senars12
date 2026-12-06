@@ -1,11 +1,9 @@
-import { Agent } from '@senars/agent';
-import { NAREngine } from '@senars/agent';
-import { createLogStore } from '@senars/agent';
+import { Agent, createLogStore, NAREngine } from '@senars/agent';
 import { startAgentUI, type TestServer } from '@senars/ui/server';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { join } from 'path';
-import { tmpdir } from 'os';
 import { mkdtempSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 describe('Multi-Engine Agent Integration', () => {
   let server: TestServer;

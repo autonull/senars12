@@ -6,11 +6,11 @@
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
 import type { Term } from '../../terms';
-import { applySubstitution, getArgs, unify, type Substitution } from '../../terms';
+import { applySubstitution, getArgs, type Substitution, unify } from '../../terms';
 import type { Task, TaskType } from '../../types';
 import { createSecondaryTask } from '../../types';
-import type { ComponentMetadata, Strategy } from '../types';
 import { Strategy as BaseStrategy } from '../base';
+import type { ComponentMetadata, Strategy } from '../types';
 
 interface PrologConfig {
   maxDepth?: number;
@@ -113,7 +113,10 @@ export class PrologResolutionStrategy extends BaseStrategy implements Strategy {
   readonly limit = 5;
 
   constructor(private readonly config: PrologConfig = {}) {
-    super('prolog-resolution', 'SLD resolution with unification, Horn clause backward chaining, occurs-check, depth-bounded search');
+    super(
+      'prolog-resolution',
+      'SLD resolution with unification, Horn clause backward chaining, occurs-check, depth-bounded search'
+    );
   }
 
   selectSecondary(task: Task, memory: MemoryView): Task[] {

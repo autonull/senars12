@@ -6,11 +6,14 @@ import type { ViewDataset } from '../../src/client/core/view-spec';
 describe('view source', () => {
   it('projects the atom value into a dataset and forwards notifications', () => {
     const values = atom<number[]>([1, 2, 3]);
-    const source = viewSource<number[]>(values, (items): ViewDataset => ({
-      kind: 'table',
-      columns: [{ id: 'v', label: 'V' }],
-      rows: items.map((v, index) => ({ id: String(index), v })),
-    }));
+    const source = viewSource<number[]>(
+      values,
+      (items): ViewDataset => ({
+        kind: 'table',
+        columns: [{ id: 'v', label: 'V' }],
+        rows: items.map((v, index) => ({ id: String(index), v })),
+      })
+    );
 
     expect(source.get().kind).toBe('table');
     expect((source.get() as { rows: unknown[] }).rows).toHaveLength(3);

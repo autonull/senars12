@@ -11,15 +11,15 @@ export function summarizeLawResults(results: LawResult[]): {
 } {
   return {
     total: results.length,
-    passed: results.filter(r => r.holds).length,
-    failed: results.filter(r => !r.holds).length,
-    criticalFailed: results.filter(r => !r.holds && r.severity === 'critical').length,
-    majorFailed: results.filter(r => !r.holds && r.severity === 'major').length,
-    minorFailed: results.filter(r => !r.holds && r.severity === 'minor').length,
+    passed: results.filter((r) => r.holds).length,
+    failed: results.filter((r) => !r.holds).length,
+    criticalFailed: results.filter((r) => !r.holds && r.severity === 'critical').length,
+    majorFailed: results.filter((r) => !r.holds && r.severity === 'major').length,
+    minorFailed: results.filter((r) => !r.holds && r.severity === 'minor').length,
   };
 }
 
 /** Check if all critical laws pass. */
 export function criticalLawsPass(results: LawResult[]): boolean {
-  return results.filter(r => r.severity === 'critical').every(r => r.holds);
+  return results.filter((r) => r.severity === 'critical').every((r) => r.holds);
 }

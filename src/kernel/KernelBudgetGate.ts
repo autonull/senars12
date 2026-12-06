@@ -1,3 +1,4 @@
+import { BUDGET_TYPES_MAP } from '@senars/schemas';
 import {
   ALL_RESOURCES,
   BUDGET_TYPES,
@@ -21,25 +22,14 @@ import {
   snapshotBudget,
   zeroConsumed,
 } from '../budget/index';
-import type {
-  BudgetExhaustedEvent,
-  CognitiveEvent,
-} from '../schemas/cognitive-events';
-import type {
-  BudgetGateInput,
-  BudgetGateOutput,
-  GateOutcome,
-} from '../schemas/gate-io';
-import type {
-  ReasoningBudget,
-  TerminationReason,
-} from '../schemas/reasoning-budget';
+import type { BudgetExhaustedEvent, CognitiveEvent } from '../schemas/cognitive-events';
 import { mintCognitiveEvent } from '../schemas/cognitive-events';
+import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '../schemas/gate-io';
+import type { ReasoningBudget, TerminationReason } from '../schemas/reasoning-budget';
 import { validateReasoningBudget } from '../schemas/reasoning-budget';
 import { keyedBy, mapValues } from '../util/collections';
 import { BUDGET_SCOPES, withBudgetId } from './budget-scopes';
 import { KernelGate, projectOutcome } from './gate-base';
-import { BUDGET_TYPES_MAP } from '@senars/schemas';
 
 export interface KernelBudgetGateConfig {
   defaultBudget: ReasoningBudget;
@@ -136,7 +126,10 @@ export class KernelBudgetGate extends KernelGate<BudgetExhaustedEvent> {
     amount: number,
     budget: ReasoningBudget
   ): void {
-    this.eventBus?.emit('budget:slice:consumed', sliceConsumedPayload(sliceId, resource, amount, budget));
+    this.eventBus?.emit(
+      'budget:slice:consumed',
+      sliceConsumedPayload(sliceId, resource, amount, budget)
+    );
   }
 
   /** Emit a budget slice exhausted event. */

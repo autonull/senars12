@@ -1,15 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { AssociativeRegistry, LinkLayerMemory } from '@senars/agent';
-import { LINK_LAYER } from '@senars/agent';
-import { Layer } from '@senars/memory/links/Layer';
+import { AssociativeRegistry, LINK_LAYER, LinkLayerMemory, TermLinkStrategy } from '@senars/agent';
 import { Memory } from '@senars/memory';
-import { atom } from '@senars/terms/index';
-import { createBeliefTask, createTaskWeight } from '@senars/types/index';
-import { Truth } from '@senars/terms/index';
-import { TermLinkStrategy } from '@senars/agent';
+import { Layer } from '@senars/memory/links/Layer';
 import type { Strategy } from '@senars/strategies/types';
+import { atom, Truth } from '@senars/terms/index';
+import { createBeliefTask, createTaskWeight } from '@senars/types/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 104 — the associative port can write, and the memory path holds
@@ -73,10 +70,7 @@ describe('Bench 104 — the associative port is read-write', () => {
   });
 
   it('the embedding layer keeps no document store', () => {
-    const source = readFileSync(
-      join(process.cwd(), 'src/memory/links/EmbeddingLayer.ts'),
-      'utf8'
-    );
+    const source = readFileSync(join(process.cwd(), 'src/memory/links/EmbeddingLayer.ts'), 'utf8');
     expect(source).not.toContain('storedEntries');
     expect(source).not.toContain('StoredEntry');
   });

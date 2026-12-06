@@ -1,5 +1,5 @@
-import { mean } from '@senars/util/numeric';
 import { appendJsonlRowAsync, readJsonlAsync } from '@senars/util/fs';
+import { mean } from '@senars/util/numeric';
 import type { TrajectoryStep } from './ReasoningTrajectoryLogger';
 
 /** Grades from one completed agent cycle (E4 trace grading). */

@@ -8,23 +8,22 @@
 
 // Re-export everything from generated schemas (single source of truth)
 export * from '@senars/generated';
-
-// Explicit re-exports for task vocabulary items that the generated schemas may not include
-export {
-  TASK_TYPES,
-  TASK_BAG_KINDS,
-  TASK_PUNCTUATIONS,
-  TOLERANT_PUNCTUATIONS,
-  TASK_PUNCTUATION,
-  taskTypeForPunctuation,
-  TaskTypeSchema,
-  TaskBagKindSchema,
-  TaskPunctuationSchema,
-  TolerantPunctuationSchema,
-} from './task';
 export type {
-  TaskType,
   TaskBagKind,
   TaskPunctuation,
+  TaskType,
   TolerantPunctuation,
+} from './task';
+// Explicit re-exports for task vocabulary items that the generated schemas may not include
+export {
+  TASK_BAG_KINDS,
+  TASK_PUNCTUATION,
+  TASK_PUNCTUATIONS,
+  TASK_TYPES,
+  TaskBagKindSchema,
+  TaskPunctuationSchema,
+  TaskTypeSchema,
+  TOLERANT_PUNCTUATIONS,
+  TolerantPunctuationSchema,
+  taskTypeForPunctuation,
 } from './task';

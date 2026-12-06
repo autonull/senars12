@@ -8,10 +8,10 @@
  * pure functions over `CycleTrace.regions()`.
  */
 
-import { flooredRatio } from '@senars/util/numeric';
 import { maxScore, minScore, removeBy } from '@senars/util/collections';
-import { weightedMean } from '@senars/util/stats';
 import { pct } from '@senars/util/format';
+import { flooredRatio } from '@senars/util/numeric';
+import { weightedMean } from '@senars/util/stats';
 import type { CycleStageEvent, TraceRegion } from '../proposal/cycle-trace';
 
 export interface PhaseEntry {

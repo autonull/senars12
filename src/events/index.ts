@@ -2,15 +2,14 @@
  * Events — unified event taxonomy and emission.
  */
 
-// New unified event system
-export * from './taxonomy';
+export { MAPPED_NAR_EVENTS, narEventToCognitive } from './bridge';
+export * from './domain-event-taxonomy';
 export * from './emitter';
-
 // Legacy EventBus for backward compatibility
 export { EventBus } from './event-bus';
 export { ListenerBag } from './listener-bag';
-export type { EventReceiver, EventUnsubscribe } from './types';
-export { Signal } from './signal';
 export { PushQueue } from './push-queue';
-export { narEventToCognitive, MAPPED_NAR_EVENTS } from './bridge';
-export * from './domain-event-taxonomy';
+export { Signal } from './signal';
+// New unified event system
+export * from './taxonomy';
+export type { EventReceiver, EventUnsubscribe } from './types';

@@ -13,7 +13,19 @@ import { channelIds, registerCoreChannels } from './channel-registry.js';
 export type Channel = string;
 
 /** The core channel IDs as a const tuple for exhaustiveness checking. */
-export const CHANNELS = ['color', 'opacity', 'size', 'label', 'stroke.dash', 'stroke.width', 'z', 'flow.enable', 'line-style', 'width', 'edge-color'] as const;
+export const CHANNELS = [
+  'color',
+  'opacity',
+  'size',
+  'label',
+  'stroke.dash',
+  'stroke.width',
+  'z',
+  'flow.enable',
+  'line-style',
+  'width',
+  'edge-color',
+] as const;
 
 /** Narrow a string to a Channel (core channels only — use for exhaustiveness). */
 export const asChannel = (id: string): Channel => id;

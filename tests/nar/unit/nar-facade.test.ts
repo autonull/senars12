@@ -1,9 +1,9 @@
-import { describe, expect, test } from 'vitest';
-import { createTask, createTaskWeight, Memory, TermBuilder, Truth } from '@senars/nar';
 import { MetricsCollector } from '@senars/metrics';
+import { createTask, createTaskWeight, Memory, TermBuilder, Truth } from '@senars/nar';
 import { QueryAPI, ReasoningTrace } from '@senars/query';
 import type { Tool } from '@senars/tools';
 import { ToolManager } from '@senars/tools';
+import { describe, expect, test } from 'vitest';
 
 const createMockTool = (
   name: string,

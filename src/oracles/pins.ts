@@ -5,12 +5,12 @@
  * This is a simplified version that integrates with the log/pins.ts implementation.
  */
 
+import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import { createHash } from 'crypto';
-import type { UUID, TimestampMs } from '../generated/schemas';
-import type { OracleOperation } from './oracle';
+import type { TimestampMs, UUID } from '../generated/schemas';
 import { createLogger } from '../util/logger';
+import type { OracleOperation } from './oracle';
 
 const logger = createLogger({ scope: 'oracles:pins' });
 
@@ -61,9 +61,7 @@ interface OraclePinEntry<T = unknown> extends OraclePin<T> {
 
 /** Compute query digest from args. */
 function computeQueryDigest(args: unknown[]): string {
-  const json = JSON.stringify(args, (_, v) =>
-    typeof v === 'bigint' ? v.toString() : v
-  );
+  const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
   return createHash('sha256').update(json).digest('hex').substring(0, 32);
 }
 
@@ -131,18 +129,27 @@ export class OraclePinStore {
   private async loadIndex(): Promise<void> {
     try {
       const files = await fs.readdir(this.config.dir);
-      const pinFiles = files.filter(f => f.startsWith('pins-') && f.endsWith('.jsonl')).sort();
+      const pinFiles = files.filter((f) => f.startsWith('pins-') && f.endsWith('.jsonl')).sort();
 
       for (const file of pinFiles) {
         const path = join(this.config.dir, file);
         const content = await fs.readFile(path, 'utf-8');
-        const lines = content.trim().split('\n').filter(l => l);
+        const lines = content
+          .trim()
+          .split('\n')
+          .filter((l) => l);
 
         let offset = 0;
         for (const line of lines) {
           try {
             const pin = JSON.parse(line) as OraclePinEntry;
-            const key = serializeIndexKey(pin.operation, pin.queryDigest, pin.provider, pin.version, pin.context);
+            const key = serializeIndexKey(
+              pin.operation,
+              pin.queryDigest,
+              pin.provider,
+              pin.version,
+              pin.context
+            );
             this.index.set(key, {
               id: pin.id,
               operation: pin.operation,
@@ -175,9 +182,7 @@ export class OraclePinStore {
 
   /** Compute query digest from args only. */
   hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -204,7 +209,13 @@ export class OraclePinStore {
       const lines = content.trim().split('\n');
       for (const line of lines) {
         const pin = JSON.parse(line) as OraclePinEntry<T>;
-        if (pin.queryDigest === queryDigest && pin.operation === operation && pin.provider === provider && pin.version === version && JSON.stringify(pin.context ?? {}) === JSON.stringify(context ?? {})) {
+        if (
+          pin.queryDigest === queryDigest &&
+          pin.operation === operation &&
+          pin.provider === provider &&
+          pin.version === version &&
+          JSON.stringify(pin.context ?? {}) === JSON.stringify(context ?? {})
+        ) {
           return pin.output;
         }
       }
@@ -270,14 +281,26 @@ export class OraclePinStore {
   }
 
   /** Check if a pin exists. */
-  hasPin(operation: OracleOperation, args: unknown[], provider: string, version?: string, context?: Record<string, unknown>): boolean {
+  hasPin(
+    operation: OracleOperation,
+    args: unknown[],
+    provider: string,
+    version?: string,
+    context?: Record<string, unknown>
+  ): boolean {
     const queryDigest = this.hashInput(args);
     const key = serializeIndexKey(operation, queryDigest, provider, version, context);
     return this.index.has(key);
   }
 
   /** Get a pinned value without computing. */
-  async getPin<T>(operation: OracleOperation, args: unknown[], provider: string, version?: string, context?: Record<string, unknown>): Promise<T | null> {
+  async getPin<T>(
+    operation: OracleOperation,
+    args: unknown[],
+    provider: string,
+    version?: string,
+    context?: Record<string, unknown>
+  ): Promise<T | null> {
     const queryDigest = this.hashInput(args);
     const key = serializeIndexKey(operation, queryDigest, provider, version, context);
     const existing = this.index.get(key);
@@ -287,7 +310,13 @@ export class OraclePinStore {
     const content = await fs.readFile(path, 'utf-8');
     for (const line of content.trim().split('\n')) {
       const pin = JSON.parse(line) as OraclePinEntry<T>;
-      if (pin.queryDigest === queryDigest && pin.operation === operation && pin.provider === provider && pin.version === version && JSON.stringify(pin.context ?? {}) === JSON.stringify(context ?? {})) {
+      if (
+        pin.queryDigest === queryDigest &&
+        pin.operation === operation &&
+        pin.provider === provider &&
+        pin.version === version &&
+        JSON.stringify(pin.context ?? {}) === JSON.stringify(context ?? {})
+      ) {
         return pin.output;
       }
     }
@@ -349,11 +378,11 @@ export function oraclePin(
   version?: string,
   context?: Record<string, unknown>
 ) {
-  return function (
+  return (
     target: Object,
     propertyKey: string | symbol,
     descriptor: TypedPropertyDescriptor<(...args: unknown[]) => Promise<unknown>>
-  ) {
+  ) => {
     const originalMethod = descriptor.value!;
     const store = createOraclePinStore();
     let initialized = false;
@@ -363,7 +392,9 @@ export function oraclePin(
         await store.open();
         initialized = true;
       }
-      return store.getOrPin(operation, args, provider, version, context, () => originalMethod.apply(this, args));
+      return store.getOrPin(operation, args, provider, version, context, () =>
+        originalMethod.apply(this, args)
+      );
     };
 
     return descriptor;

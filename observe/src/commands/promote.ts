@@ -1,9 +1,9 @@
-import type { Flags } from '@senars/util/cli';
 import { readFile, writeFile } from 'node:fs/promises';
-import { promoteRun } from '../promote/index.js';
+import type { Flags } from '@senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
-import { fail } from './helpers.js';
 import { getLogger } from '../logger.js';
+import { promoteRun } from '../promote/index.js';
+import { fail } from './helpers.js';
 
 const logger = getLogger('ObservePromote');
 

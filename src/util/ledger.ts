@@ -7,6 +7,7 @@
 import { existsSync, promises as fs, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { z } from 'zod';
+import { SenarsError } from '../errors/senars-error';
 import { BoundedMap } from './bounded-map';
 import { collectUpTo, lastByKey, takeFirst } from './collections';
 import { errMsg } from './error';
@@ -19,8 +20,6 @@ import {
   readJsonlAsync,
   writeJsonl,
 } from './fs';
-import { SenarsError } from '../errors/senars-error';
-
 
 /**
  * Ledger entry schema — all entries carry a timestamp and correlation context.

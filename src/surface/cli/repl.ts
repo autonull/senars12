@@ -2,8 +2,8 @@
  * CLI REPL — interactive read-eval-print loop.
  */
 
-import type { CLIApp, CLIContext, CLICommand } from './types';
-import { parseArgs, executeCLI } from './entry';
+import { executeCLI, parseArgs } from './entry';
+import type { CLIApp, CLICommand, CLIContext } from './types';
 
 /** REPL state. */
 export interface REPLState {
@@ -129,9 +129,10 @@ export async function createReadline(): Promise<ReadlineInterface> {
   });
 
   return {
-    question: (prompt: string) => new Promise<string>((resolve) => {
-      rl.question(prompt, resolve);
-    }),
+    question: (prompt: string) =>
+      new Promise<string>((resolve) => {
+        rl.question(prompt, resolve);
+      }),
     close: () => rl.close(),
   };
 }

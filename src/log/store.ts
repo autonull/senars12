@@ -8,13 +8,12 @@
 
 import { promises as fs } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
 import { createHash } from 'crypto';
-import type { LogEntry, CognitiveEvent, UUID, TimestampMs } from './events';
-import { hashEntry, createLogEntry } from './events';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 import { SenarsError } from '../errors/senars-error';
-
+import type { CognitiveEvent, LogEntry, TimestampMs, UUID } from './events';
+import { createLogEntry, hashEntry } from './events';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_LOG_DIR = join(__dirname, '..', '..', 'data', 'log');
@@ -153,14 +152,23 @@ export class LogStore {
 
   /** Open the current write segment. */
   private async openCurrentSegment(): Promise<void> {
-    const path = join(this.config.dir, `segment-${this.currentSegment.toString().padStart(6, '0')}.log`);
+    const path = join(
+      this.config.dir,
+      `segment-${this.currentSegment.toString().padStart(6, '0')}.log`
+    );
     const fd = await fs.open(path, 'a+');
     this.segments.push({ fd, path, size: 0, entryCount: 0 });
   }
 
   /** Append an event to the log. Returns the assigned sequence number. */
-  async append(event: CognitiveEvent, options: { parents?: UUID[]; ts?: TimestampMs } = {}): Promise<number> {
-    if (this.closed) throw new SenarsError('Log store is closed', 'VALIDATION_ERROR', { storeDir: this.config.dir });
+  async append(
+    event: CognitiveEvent,
+    options: { parents?: UUID[]; ts?: TimestampMs } = {}
+  ): Promise<number> {
+    if (this.closed)
+      throw new SenarsError('Log store is closed', 'VALIDATION_ERROR', {
+        storeDir: this.config.dir,
+      });
 
     const entryBase = createLogEntry(event, options);
     const seq = ++this.currentSeq;
@@ -172,7 +180,11 @@ export class LogStore {
     const buffer = Buffer.from(line, 'utf-8');
 
     const segment = this.segments[this.currentSegment];
-    if (!segment) throw new SenarsError('No current segment', 'VALIDATION_ERROR', { currentSegment: this.currentSegment, segmentCount: this.segments.length });
+    if (!segment)
+      throw new SenarsError('No current segment', 'VALIDATION_ERROR', {
+        currentSegment: this.currentSegment,
+        segmentCount: this.segments.length,
+      });
     await segment.fd.write(buffer, 0, buffer.length);
     segment.size += buffer.length;
     segment.entryCount++;
@@ -191,7 +203,10 @@ export class LogStore {
     }
 
     // Check rotation
-    if (segment.size >= this.config.segmentSize || segment.entryCount >= this.config.maxEntriesPerSegment) {
+    if (
+      segment.size >= this.config.segmentSize ||
+      segment.entryCount >= this.config.maxEntriesPerSegment
+    ) {
       await this.rotateSegment();
     }
 
@@ -201,7 +216,10 @@ export class LogStore {
   /** Rotate to a new segment. */
   private async rotateSegment(): Promise<void> {
     const oldSegment = this.segments[this.currentSegment];
-    if (!oldSegment) throw new SenarsError('No current segment to rotate', 'VALIDATION_ERROR', { currentSegment: this.currentSegment });
+    if (!oldSegment)
+      throw new SenarsError('No current segment to rotate', 'VALIDATION_ERROR', {
+        currentSegment: this.currentSegment,
+      });
     await oldSegment.fd.datasync();
     await oldSegment.fd.close();
     // Reopen the rotated segment in read mode so it remains readable
@@ -334,8 +352,12 @@ export class InMemoryLogStore extends LogStore {
     }
   }
 
-  override async append(event: CognitiveEvent, options: { parents?: UUID[]; ts?: TimestampMs } = {}): Promise<number> {
-    if (this.memoryClosed) throw new SenarsError('Log store is closed', 'VALIDATION_ERROR', { storeDir: ':memory:' });
+  override async append(
+    event: CognitiveEvent,
+    options: { parents?: UUID[]; ts?: TimestampMs } = {}
+  ): Promise<number> {
+    if (this.memoryClosed)
+      throw new SenarsError('Log store is closed', 'VALIDATION_ERROR', { storeDir: ':memory:' });
 
     const entryBase = createLogEntry(event, options);
     const seq = ++this.memorySeq;
@@ -362,7 +384,10 @@ export class InMemoryLogStore extends LogStore {
 
     // No sync needed for in-memory
     // Check rotation (simplified - just create new segment if over size)
-    if (newSegment.length >= this.config.segmentSize || this.memoryIndex.length >= this.config.maxEntriesPerSegment) {
+    if (
+      newSegment.length >= this.config.segmentSize ||
+      this.memoryIndex.length >= this.config.maxEntriesPerSegment
+    ) {
       this.memorySegments.push(Buffer.alloc(0));
     }
 
@@ -390,7 +415,9 @@ export class InMemoryLogStore extends LogStore {
     return results;
   }
 
-  async query(options: { fromSeq?: number; toSeq?: number; limit?: number; types?: string[] } = {}): Promise<LogEntry[]> {
+  async query(
+    options: { fromSeq?: number; toSeq?: number; limit?: number; types?: string[] } = {}
+  ): Promise<LogEntry[]> {
     const { fromSeq = 1, toSeq = this.memorySeq, limit = 1000, types } = options;
     const results: LogEntry[] = [];
     for (let seq = fromSeq; seq <= toSeq && results.length < limit; seq++) {

@@ -1,11 +1,11 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { validateCognitiveEvent } from '@senars/agent';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const budget: ReasoningBudget = {
   maxCycles: 100,

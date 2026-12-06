@@ -1,8 +1,6 @@
 {
   "baseObserve": {
-    "surfaces": [
-      "console"
-    ],
+    "surfaces": ["console"],
     "maxFrames": 12,
     "lane": "hermetic"
   },
@@ -38,11 +36,7 @@
         "response_latency_p95": 100,
         "min_derivations": 5
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "contradiction_detected_within"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "contradiction_detected_within"]
     },
     {
       "name": "temporal_reasoning",
@@ -69,11 +63,7 @@
         "min_derivations": 3,
         "specific_belief_derived": "event_A ==> event_C"
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "specific_belief_derived:event_A==>event_C"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "specific_belief_derived:event_A==>event_C"]
     },
     {
       "name": "resource_pressure",
@@ -100,11 +90,7 @@
         "response_latency_p95": 50,
         "min_derivations": 10
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"]
     },
     {
       "name": "belief_revision",
@@ -132,11 +118,7 @@
         "contradiction_detected_within": 15,
         "min_derivations": 5
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "contradiction_detected_within"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "contradiction_detected_within"]
     },
     {
       "name": "cross_engine_sync",
@@ -164,11 +146,7 @@
         "min_derivations": 3,
         "specific_belief_derived": "nar_fact <-> metta_atom"
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "specific_belief_derived:nar_fact<->metta_atom"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "specific_belief_derived:nar_fact<->metta_atom"]
     },
     {
       "name": "multi_engine",
@@ -211,11 +189,7 @@
         "specific_belief_derived": "nar_fact <-> metta_atom",
         "response_latency_p95": 100
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "specific_belief_derived:nar_fact<->metta_atom"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "specific_belief_derived:nar_fact<->metta_atom"]
     },
     {
       "name": "long_run",
@@ -258,11 +232,7 @@
         "contradiction_detected_within": 15,
         "response_latency_p95": 150
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "contradiction_detected_within"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "contradiction_detected_within"]
     },
     {
       "name": "lm_integration",
@@ -300,11 +270,7 @@
         "specific_belief_derived": "narsese --> nl_response",
         "response_latency_p95": 100
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "specific_belief_derived:narsese==>nl_response"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "specific_belief_derived:narsese==>nl_response"]
     },
     {
       "name": "metta_integration",
@@ -384,11 +350,7 @@
         "contradiction_detected_within": 10,
         "response_latency_p95": 100
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "contradiction_detected_within"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "contradiction_detected_within"]
     },
     {
       "name": "resource_exhaustion",
@@ -420,11 +382,7 @@
         "min_derivations": 10,
         "response_latency_p95": 200
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"]
     },
     {
       "name": "concept_drift",
@@ -462,11 +420,7 @@
         "contradiction_detected_within": 20,
         "response_latency_p95": 100
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "contradiction_detected_within"
-      ]
+      "keyframeMarks": ["inject_0", "inject_1", "contradiction_detected_within"]
     },
     {
       "name": "auto",
@@ -513,11 +467,7 @@
         "response_latency_p95": 100,
         "min_derivations": 10
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ],
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"],
       "metadata": {
         "profile": "performance",
         "metrics": ["latency_p50", "latency_p95", "latency_p99", "latency_max", "hdr_histogram"]
@@ -553,11 +503,7 @@
         "response_latency_p95": 500,
         "min_derivations": 50
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ],
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"],
       "metadata": {
         "profile": "performance",
         "metrics": ["throughput_ops_sec", "derivations_per_sec", "saturation_point"]
@@ -588,11 +534,7 @@
         "response_latency_p95": 200,
         "min_derivations": 20
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ],
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"],
       "metadata": {
         "profile": "performance",
         "metrics": ["heap_used_mb", "heap_total_mb", "rss_mb", "gc_count", "gc_duration_ms"]
@@ -628,14 +570,16 @@
         "response_latency_p95": 100,
         "min_derivations": 30
       },
-      "keyframeMarks": [
-        "inject_0",
-        "inject_1",
-        "response_latency_p95"
-      ],
+      "keyframeMarks": ["inject_0", "inject_1", "response_latency_p95"],
       "metadata": {
         "profile": "performance",
-        "metrics": ["cpu_user_pct", "cpu_system_pct", "cycle_time_p50", "cycle_time_p95", "cycle_time_p99"]
+        "metrics": [
+          "cpu_user_pct",
+          "cpu_system_pct",
+          "cycle_time_p50",
+          "cycle_time_p95",
+          "cycle_time_p99"
+        ]
       }
     }
   ]

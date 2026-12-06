@@ -11,11 +11,11 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Memory } from '@senars/memory';
-import { describe, expect, it } from 'vitest';
 import { Concept } from '@senars/memory/concept';
 import { NullAttentionModel } from '@senars/strategies/attention/NullAttentionModel';
 import { SimpleAttention } from '@senars/strategies/attention/SimpleAttention';
 import { TermBuilder } from '@senars/terms/impls/factory';
+import { describe, expect, it } from 'vitest';
 import {
   ATTENTION_OWNER,
   ATTENTION_REASONS,
@@ -124,9 +124,7 @@ describe('A4 — reads are observational', () => {
     expect(
       rulesOf(
         surfaceViolations({
-          files: [
-            { path: MEMORY_OWNER, source: '  sample(limit: number) { return []; }' },
-          ],
+          files: [{ path: MEMORY_OWNER, source: '  sample(limit: number) { return []; }' }],
         })
       )
     ).toContain('no-decay-sweep');

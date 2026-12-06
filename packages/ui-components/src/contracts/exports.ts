@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { PackageExports } from '../core/registry.js';
+import type { ComponentRegistry, PackageExports } from '../core/registry.js';
 
 export function generatePackageExports(registry: ComponentRegistry): PackageExports {
   return registry.generateExports();

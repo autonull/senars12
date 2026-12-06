@@ -1,6 +1,6 @@
 import type { FocusStepReport } from '../../focus/Focus';
-import { describeMetaGameActions } from '../meta-spec';
 import type { Game, GameOutcome, Perception } from '../Game';
+import { describeMetaGameActions } from '../meta-spec';
 
 export interface MetaGameState {
   focusReports: Map<string, FocusStepReport>;

@@ -2,8 +2,6 @@ import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReasoningBudget } from '@senars/agent';
-import { SeededRNG } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import type { GridWorldState } from '@senars/game/impls/GridWorldGame';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
@@ -11,6 +9,8 @@ import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldRLAgent } from '@senars/lm/system-one/manifold-rl-agent';
 import { recordReflexOutcome } from '@senars/lm/system-one/reflex-label-source';
 import type { JudgmentHead, JudgmentQuery } from '@senars/lm/system-one/types';
+import { SeededRNG } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 import { QLearning } from './rl/baselines/gridworld';
 
 const budget: ReasoningBudget = {

@@ -1,7 +1,5 @@
-import { test, expect } from 'vitest';
-import { createGroundednessGate } from '@senars/lm';
-import { createManifold } from '@senars/lm';
-import { createEmbeddingCache } from '@senars/lm';
+import { createEmbeddingCache, createGroundednessGate, createManifold } from '@senars/lm';
+import { expect, test } from 'vitest';
 
 test.skip('createGroundednessGate returns a function — M0 quarantine: M2 owns mechanism rewrite', async () => {
   const cache = createEmbeddingCache({ maxSize: 100 });

@@ -1,10 +1,10 @@
-import { degrade } from '@senars/util/error';
-import { BoundedRing } from '@senars/util/collections';
-import { clamp01 } from '@senars/util/numeric';
-import { createLogger } from '@senars/util/logger';
-import { formatTruth } from '@senars/types/truth';
-import { TermTruthSchema } from '@senars/util/truth-schema';
 import type { TermTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/types/truth';
+import { BoundedRing } from '@senars/util/collections';
+import { degrade } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { clamp01 } from '@senars/util/numeric';
+import { TermTruthSchema } from '@senars/util/truth-schema';
 import { type ZodSchema, z } from 'zod';
 import type { GateRegistry } from '../kernel/index';
 import type { Memory } from '../memory';

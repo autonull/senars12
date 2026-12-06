@@ -2,10 +2,10 @@
  * Tests for baseline management and diff functionality.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compareManifests } from '../../src/bin/commands/demo/diff';
 import { loadManifest } from '../../src/bin/commands/demo/lib/manifest';
 
@@ -21,14 +21,16 @@ afterEach(() => {
   }
 });
 
-function createManifest(overrides: Partial<{
-  tourId: string;
-  runId: string;
-  durationMs: number;
-  gitSha: string;
-  artifacts: Record<string, string | undefined>;
-  assertions: Array<{ id: string; pass: boolean; details: string; severity: string }>;
-}> = {}) {
+function createManifest(
+  overrides: Partial<{
+    tourId: string;
+    runId: string;
+    durationMs: number;
+    gitSha: string;
+    artifacts: Record<string, string | undefined>;
+    assertions: Array<{ id: string; pass: boolean; details: string; severity: string }>;
+  }> = {}
+) {
   return {
     tourId: 'arcade',
     runId: 'arcade-1234567890',
@@ -64,8 +66,8 @@ describe('Baseline Diff', () => {
 
     const report = compareManifests(baseline, current);
 
-    expect(report.assertions.every(a => !a.changed)).toBe(true);
-    expect(report.artifacts.every(a => !a.changed)).toBe(true);
+    expect(report.assertions.every((a) => !a.changed)).toBe(true);
+    expect(report.artifacts.every((a) => !a.changed)).toBe(true);
     expect(report.durationDeltaMs).toBe(0);
   });
 
@@ -74,14 +76,19 @@ describe('Baseline Diff', () => {
     const current = createManifest({
       assertions: [
         { id: 'leaderboard-all-arms', pass: false, details: 'Only 2 arms', severity: 'error' },
-        { id: 'decision-overlay-visible', pass: true, details: 'Overlay visible', severity: 'error' },
+        {
+          id: 'decision-overlay-visible',
+          pass: true,
+          details: 'Overlay visible',
+          severity: 'error',
+        },
         { id: 'no-console-errors', pass: true, details: 'No errors', severity: 'warning' },
       ],
     });
 
     const report = compareManifests(baseline, current);
 
-    const leaderboardAssertion = report.assertions.find(a => a.id === 'leaderboard-all-arms');
+    const leaderboardAssertion = report.assertions.find((a) => a.id === 'leaderboard-all-arms');
     expect(leaderboardAssertion).toBeDefined();
     expect(leaderboardAssertion?.baseline).toBe(true);
     expect(leaderboardAssertion?.current).toBe(false);
@@ -92,7 +99,12 @@ describe('Baseline Diff', () => {
     const baseline = createManifest({
       assertions: [
         { id: 'leaderboard-all-arms', pass: false, details: 'Only 2 arms', severity: 'error' },
-        { id: 'decision-overlay-visible', pass: true, details: 'Overlay visible', severity: 'error' },
+        {
+          id: 'decision-overlay-visible',
+          pass: true,
+          details: 'Overlay visible',
+          severity: 'error',
+        },
         { id: 'no-console-errors', pass: true, details: 'No errors', severity: 'warning' },
       ],
     });
@@ -100,7 +112,7 @@ describe('Baseline Diff', () => {
 
     const report = compareManifests(baseline, current);
 
-    const leaderboardAssertion = report.assertions.find(a => a.id === 'leaderboard-all-arms');
+    const leaderboardAssertion = report.assertions.find((a) => a.id === 'leaderboard-all-arms');
     expect(leaderboardAssertion?.baseline).toBe(false);
     expect(leaderboardAssertion?.current).toBe(true);
     expect(leaderboardAssertion?.changed).toBe(true);
@@ -119,12 +131,12 @@ describe('Baseline Diff', () => {
 
     const report = compareManifests(baseline, current);
 
-    const castArtifact = report.artifacts.find(a => a.name === 'cast');
+    const castArtifact = report.artifacts.find((a) => a.name === 'cast');
     expect(castArtifact?.baseline).toBe('hash1');
     expect(castArtifact?.current).toBe('newhash1');
     expect(castArtifact?.changed).toBe(true);
 
-    const webmArtifact = report.artifacts.find(a => a.name === 'webm');
+    const webmArtifact = report.artifacts.find((a) => a.name === 'webm');
     expect(webmArtifact?.changed).toBe(false);
   });
 
@@ -148,7 +160,7 @@ describe('Baseline Diff', () => {
 
     const report = compareManifests(baseline, current);
 
-    const missingAssertion = report.assertions.find(a => a.id === 'decision-overlay-visible');
+    const missingAssertion = report.assertions.find((a) => a.id === 'decision-overlay-visible');
     expect(missingAssertion).toBeDefined();
     expect(missingAssertion?.baseline).toBe(true);
     expect(missingAssertion?.current).toBe(false);
@@ -160,7 +172,12 @@ describe('Baseline Diff', () => {
     const current = createManifest({
       assertions: [
         { id: 'leaderboard-all-arms', pass: true, details: '3 arms visible', severity: 'error' },
-        { id: 'decision-overlay-visible', pass: true, details: 'Overlay visible', severity: 'error' },
+        {
+          id: 'decision-overlay-visible',
+          pass: true,
+          details: 'Overlay visible',
+          severity: 'error',
+        },
         { id: 'no-console-errors', pass: true, details: 'No errors', severity: 'warning' },
         { id: 'new-assertion', pass: true, details: 'New check', severity: 'error' },
       ],
@@ -168,7 +185,7 @@ describe('Baseline Diff', () => {
 
     const report = compareManifests(baseline, current);
 
-    const newAssertion = report.assertions.find(a => a.id === 'new-assertion');
+    const newAssertion = report.assertions.find((a) => a.id === 'new-assertion');
     expect(newAssertion).toBeDefined();
     expect(newAssertion?.baseline).toBe(false);
     expect(newAssertion?.current).toBe(true);

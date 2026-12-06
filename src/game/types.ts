@@ -6,10 +6,11 @@
  * - rewards score outcomes and are firewall-classified (`extrinsic` rewards
  *   may only update policy-weights, `intrinsic` may shape attention).
  */
-import type { FocusBag } from '../focus/FocusBag';
-import type { FocusStepReport } from '../focus/Focus';
-import type { ParameterTable } from '../config/parameter-table';
+
 import type { CapabilityTier } from '../agent/profiles';
+import type { ParameterTable } from '../config/parameter-table';
+import type { FocusStepReport } from '../focus/Focus';
+import type { FocusBag } from '../focus/FocusBag';
 import type { MemoryStatistics } from '../memory/ports/index';
 
 /** Structural NAR subset sensors may read (never mutate). */

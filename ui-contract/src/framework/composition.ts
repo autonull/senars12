@@ -18,16 +18,16 @@ import type {
   RegisteredArrangement,
 } from './arrangement-registry.js';
 import {
-  registerArrangement,
+  arrangementIds,
+  arrangementsForLayout,
+  arrangementsForShape,
+  CORE_ARRANGEMENTS,
   getArrangement,
   getArrangements,
   hasArrangement,
-  arrangementIds,
-  resetArrangements,
-  CORE_ARRANGEMENTS,
+  registerArrangement,
   registerCoreArrangements,
-  arrangementsForLayout,
-  arrangementsForShape,
+  resetArrangements,
 } from './arrangement-registry.js';
 
 /** How a composition's cells are arranged. */
@@ -91,18 +91,18 @@ export const cellSurface = (cell: Cell): string | undefined =>
 
 // Re-export arrangement registry
 export {
-  registerArrangement,
+  type Arrangement,
+  type ArrangementContext,
+  arrangementIds,
+  arrangementsForLayout,
+  arrangementsForShape,
+  CORE_ARRANGEMENTS,
   getArrangement,
   getArrangements,
   hasArrangement,
-  arrangementIds,
-  resetArrangements,
-  CORE_ARRANGEMENTS,
-  registerCoreArrangements,
-  type Arrangement,
-  type ArrangementContext,
   type Layout,
   type RegisteredArrangement,
-  arrangementsForLayout,
-  arrangementsForShape,
+  registerArrangement,
+  registerCoreArrangements,
+  resetArrangements,
 };

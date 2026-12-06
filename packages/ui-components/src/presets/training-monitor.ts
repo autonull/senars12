@@ -25,9 +25,15 @@ export const trainingMonitorPreset: PresetConfig = {
     'ai-enabling': { copilot: true, hints: true },
   },
   components: {
-    header: { component: 'action-bar', capabilities: { layouting: { groups: ['control', 'config', 'export'] } } },
+    header: {
+      component: 'action-bar',
+      capabilities: { layouting: { groups: ['control', 'config', 'export'] } },
+    },
     metrics: { component: 'micro-chart', capabilities: { rendering: { backend: 'sparkline' } } },
-    charts: { component: 'chart', capabilities: { rendering: { backend: 'chartjs', projection: '2d', lod: true } } },
+    charts: {
+      component: 'chart',
+      capabilities: { rendering: { backend: 'chartjs', projection: '2d', lod: true } },
+    },
     logs: { component: 'text', capabilities: { exporting: { formats: ['txt', 'json'] } } },
   },
   plugins: ['analytics', 'export', 'a11y', 'error-boundary', 'real-time'],

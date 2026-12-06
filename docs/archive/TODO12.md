@@ -8,39 +8,41 @@ This document revises the original TODO12.md to align with the **actual SeNARS12
 
 ### ✅ IMPLEMENTED & VERIFIED — Mock Provider
 
-| Scenario | Status | What Was Verified |
-|----------|--------|-------------------|
+| Scenario                         | Status  | What Was Verified                                                                                                                                                                     |
+| -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **1. Multi-Candidate Ambiguity** | ✅ PASS | NLUnderstandingService returns 4 candidates for ambiguous "unless"; PerceptionGate admits all 4 provisionally; NAR processes without error; **disjunctive syllogism rule registered** |
-| **2. Multi-Input Processing** | ✅ PASS | Three separate inputs formalized and admitted; PerceptionGate routes each correctly; NAR processes 600+ derivations; **LM rule derivations recorded in trace** |
-| **3. Epistemic Firewall** | ✅ PASS | Belief and Goal correctly separated at admission; PerceptionGate admits 1 belief + 1 goal; Firewall enforces type separation |
+| **2. Multi-Input Processing**    | ✅ PASS | Three separate inputs formalized and admitted; PerceptionGate routes each correctly; NAR processes 600+ derivations; **LM rule derivations recorded in trace**                        |
+| **3. Epistemic Firewall**        | ✅ PASS | Belief and Goal correctly separated at admission; PerceptionGate admits 1 belief + 1 goal; Firewall enforces type separation                                                          |
 
 **Commands Verified:**
+
 ```bash
 pnpm bench:fundamentals:mock          # ✅ All 3 scenarios pass
 ```
 
 ### ✅ NEW FIXES APPLIED (2026-09-15 Session)
 
-| Fix | Description | Files |
-|-----|-------------|-------|
-| **Disjunctive Syllogism** | Added classical NAL rule `(A | B), (-A) ⊢ B` for Scenario 1 ambiguity resolution | `nar/src/rules/extended/classical.ts`, `nar/src/rules/registration.ts` |
-| **LM Rule Activation Context** | Added `truth` and `secondaryTruth` to rule context so `hasLowConfidence`/`isComplexGoal` work | `nar/src/rules/processor.ts:370-386` |
-| **LM Rule Derivation Recording** | LM rule steps now recorded in derivation trace for auditability | `nar/src/rules/processor.ts:424-430` |
-| **Routing Telemetry** | Enabled `enableRoutingTelemetry()` in benchmark for model selection audit | `scripts/fundamentals-bench.ts` |
-| **Progressive Model Ladder** | Documented offline ladder in `senars.config.json` with routing config | `senars.config.json` |
-| **Transformers.js Structured Model** | Fixed `builtin:structured` to use quality model (Qwen2.5-1.5B) instead of compact | `nar/src/lm/providers.ts:160` |
-| **Generation Timeout** | Added 30s timeout to fallback text generation to prevent hangs | `nar/src/nl/understanding.ts:199,219` |
+| Fix                                  | Description                                                                                   | Files                                             |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| **Disjunctive Syllogism**            | Added classical NAL rule `(A                                                                  | B), (-A) ⊢ B` for Scenario 1 ambiguity resolution | `nar/src/rules/extended/classical.ts`, `nar/src/rules/registration.ts` |
+| **LM Rule Activation Context**       | Added `truth` and `secondaryTruth` to rule context so `hasLowConfidence`/`isComplexGoal` work | `nar/src/rules/processor.ts:370-386`              |
+| **LM Rule Derivation Recording**     | LM rule steps now recorded in derivation trace for auditability                               | `nar/src/rules/processor.ts:424-430`              |
+| **Routing Telemetry**                | Enabled `enableRoutingTelemetry()` in benchmark for model selection audit                     | `scripts/fundamentals-bench.ts`                   |
+| **Progressive Model Ladder**         | Documented offline ladder in `senars.config.json` with routing config                         | `senars.config.json`                              |
+| **Transformers.js Structured Model** | Fixed `builtin:structured` to use quality model (Qwen2.5-1.5B) instead of compact             | `nar/src/lm/providers.ts:160`                     |
+| **Generation Timeout**               | Added 30s timeout to fallback text generation to prevent hangs                                | `nar/src/nl/understanding.ts:199,219`             |
 
 ### ✅ REAL transformers.js (SmolLM2-135M) — NON-HANGING EXECUTION
 
 **Critical fixes applied to enable real-model execution:**
 
-| Issue | Root Cause | Fix Applied | File |
-|-------|------------|-------------|------|
-| **Provider crash** | `getModelChain()` looked up `CHAINS['transformers-js']` (undefined) → `.fast` on undefined | Normalized provider in `LMService.provider` getter: `transformers-js` → `transformers` | `nar/src/lm/lm-service.ts:127-140` |
-| **Generation hangs** | transformers.js defaulted to 4096 max tokens on 135M CPU model (minutes per call) | Capped `maxOutputTokens: 120` in NLUnderstandingService fallback paths | `nar/src/nl/understanding.ts:196-229` |
+| Issue                | Root Cause                                                                                 | Fix Applied                                                                            | File                                  |
+| -------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | ------------------------------------- |
+| **Provider crash**   | `getModelChain()` looked up `CHAINS['transformers-js']` (undefined) → `.fast` on undefined | Normalized provider in `LMService.provider` getter: `transformers-js` → `transformers` | `nar/src/lm/lm-service.ts:127-140`    |
+| **Generation hangs** | transformers.js defaulted to 4096 max tokens on 135M CPU model (minutes per call)          | Capped `maxOutputTokens: 120` in NLUnderstandingService fallback paths                 | `nar/src/nl/understanding.ts:196-229` |
 
 **Result:** Benchmark now runs end-to-end with real SmolLM2-135M (already cached locally) without hanging:
+
 ```bash
 LM_PROVIDER=transformers \
 LM_MODEL=HuggingFaceTB/SmolLM2-135M-Instruct \
@@ -49,37 +51,40 @@ LM_COMPACT_MODEL=HuggingFaceTB/SmolLM2-135M-Instruct \
 pnpm bench:fundamentals      # Runs ~3-5 min, completes without hanging
 ```
 
-**Model quality caveat:** SmolLM2-135M produces low-quality structured output (malformed JSON, poor Narsese). Scenarios verify *pipeline structural invariants* (candidates admitted, gates separate belief/goal, NAR processes) rather than logical correctness.
+**Model quality caveat:** SmolLM2-135M produces low-quality structured output (malformed JSON, poor Narsese). Scenarios verify _pipeline structural invariants_ (candidates admitted, gates separate belief/goal, NAR processes) rather than logical correctness.
 
 ---
 
 ### ⚡ TRANSFORMERS.JS BACKEND BOTTLENECK (IDENTIFIED & PARTIALLY FIXED)
 
-| Issue | Root Cause | Fix Applied | Status |
-|-------|------------|-------------|--------|
+| Issue                   | Root Cause                                                                              | Fix Applied                                                                | Status                                |
+| ----------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------------------- |
 | **WASM backend (slow)** | `pnpm-workspace.yaml` had `onnxruntime-node: false` → transformers.js fell back to WASM | Enabled `onnxruntime-node: true` in `pnpm-workspace.yaml` + `pnpm install` | ✅ 7× speedup (496s → 70s/generation) |
-| **Still too slow** | 70s/call × benchmark call pattern = 30-60 min/scenario | **Need faster backend** — llama.cpp server or node-llama-cpp | ⏳ In progress |
+| **Still too slow**      | 70s/call × benchmark call pattern = 30-60 min/scenario                                  | **Need faster backend** — llama.cpp server or node-llama-cpp               | ⏳ In progress                        |
 
 ---
 
 ### 🦙 LLAMA.CPP SERVER INTEGRATION (IN PROGRESS)
 
 **Server running:** `llama-server` at `http://localhost:8080` (router mode, 6 models):
-| Model | Size | Quant | Status |
-|-------|------|-------|--------|
-| Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q4_K_M | 4B | Q4_K_M | ✅ **Best candidate** — 120 tok/s w/ thinking off |
-| Qwen3.5-9B... | 9B | Q4_K_M / Q6_K | Available but slower |
-| Gemma-4-E4B... | 4B | Q6_K_P | Available |
-| Gemma4-12B... | 12B | Q4_K_M | Available |
-| ornith-1.0-9b... | 9B | Q4_K_M | Available |
+
+| Model                                            | Size | Quant         | Status                                            |
+| ------------------------------------------------ | ---- | ------------- | ------------------------------------------------- |
+| Qwen3.5-4B-Uncensored-HauhauCS-Aggressive-Q4_K_M | 4B   | Q4_K_M        | ✅ **Best candidate** — 120 tok/s w/ thinking off |
+| Qwen3.5-9B...                                    | 9B   | Q4_K_M / Q6_K | Available but slower                              |
+| Gemma-4-E4B...                                   | 4B   | Q6_K_P        | Available                                         |
+| Gemma4-12B...                                    | 12B  | Q4_K_M        | Available                                         |
+| ornith-1.0-9b...                                 | 9B   | Q4_K_M        | Available                                         |
 
 **Critical finding:** Qwen3.5 is a **reasoning model** — outputs all tokens to `reasoning_content`, leaving `content` empty. **Must disable thinking** per-request:
+
 ```json
 "chat_template_kwargs": {"thinking": false}
 ```
 → 120 tok/s, clean JSON in ~2.6s.
 
 **Integration path:** Existing `openai-compatible` provider → set `LM_PROVIDER=openai-compatible LM_BASE_URL=http://localhost:8080/v1 LM_API_KEY=dummy LM_MODEL=Qwen3.5-4B...` but AI SDK adapter doesn't pass `chat_template_kwargs`. Need either:
+
 1. Server-level thinking disable (model preset config)
 2. Custom `llamacpp` provider (~120 lines, injects `chat_template_kwargs`)
 
@@ -91,14 +96,15 @@ pnpm bench:fundamentals      # Runs ~3-5 min, completes without hanging
 
 The codebase already implements a **unified LM configuration** (`docs/tech/lm-config.md`) with:
 
-| Provider | Role | Models | Use Case |
-|----------|------|--------|----------|
-| **transformers.js** | Primary local (offline) | Qwen2.5-1.5B, SmolLM2-360M, Qwen2.5-3B | Default `LM_PROVIDER=auto` → local when no cloud keys |
-| **ollama** | Local GPU-accelerated | qwen2.5:3b, llama3.2:3b, phi3:3.8b | `LM_PROVIDER=ollama` for GPU/Metal |
-| **openai-compatible** | Cloud frontier | gpt-4o-mini, claude-3.5-sonnet | `LM_PROVIDER=openai-compatible` + `LM_BASE_URL` + `LM_API_KEY` |
-| **mock** | Deterministic CI | N/A | `LM_PROVIDER=mock` for unit tests |
+| Provider              | Role                    | Models                                 | Use Case                                                       |
+| --------------------- | ----------------------- | -------------------------------------- | -------------------------------------------------------------- |
+| **transformers.js**   | Primary local (offline) | Qwen2.5-1.5B, SmolLM2-360M, Qwen2.5-3B | Default `LM_PROVIDER=auto` → local when no cloud keys          |
+| **ollama**            | Local GPU-accelerated   | qwen2.5:3b, llama3.2:3b, phi3:3.8b     | `LM_PROVIDER=ollama` for GPU/Metal                             |
+| **openai-compatible** | Cloud frontier          | gpt-4o-mini, claude-3.5-sonnet         | `LM_PROVIDER=openai-compatible` + `LM_BASE_URL` + `LM_API_KEY` |
+| **mock**              | Deterministic CI        | N/A                                    | `LM_PROVIDER=mock` for unit tests                              |
 
 ### Recommended Default: `transformers.js` (offline, zero-setup)
+
 ```bash
 # Zero-config: runs on CPU/WebGPU automatically
 LM_PROVIDER=auto  # default — picks transformers.js when no cloud keys
@@ -113,17 +119,17 @@ LM_MODEL=onnx-community/Qwen2.5-1.5B-Instruct
 {
   "lm": {
     "provider": "transformers",
-    "model": "onnx-community/Qwen2.5-1.5B-Instruct",      // quality tier
-    "fastModel": "HuggingFaceTB/SmolLM2-360M-Instruct",   // fast tier
+    "model": "onnx-community/Qwen2.5-1.5B-Instruct", // quality tier
+    "fastModel": "HuggingFaceTB/SmolLM2-360M-Instruct", // fast tier
     "compactModel": "HuggingFaceTB/SmolLM2-135M-Instruct", // compact tier
     "quantized": true,
     "cacheDir": ".cache/transformers"
   },
   "routing": {
     "objectives": {
-      "chat":       {"quality": "balanced", "maxLatencyMs": 2000},
-      "rules":      {"quality": "high",     "offlineOnly": true},
-      "structured": {"quality": "max"}
+      "chat": { "quality": "balanced", "maxLatencyMs": 2000 },
+      "rules": { "quality": "high", "offlineOnly": true },
+      "structured": { "quality": "max" }
     },
     "candidates": ["builtin:quality", "builtin:fast", "builtin:compact"],
     "offlineLadder": [
@@ -142,16 +148,17 @@ LM_MODEL=onnx-community/Qwen2.5-1.5B-Instruct
 
 Based on testing SmolLM2-135M (too weak for structured NL→Narsese):
 
-| Model | Size | Strengths | Status |
-|-------|------|-----------|--------|
-| **Qwen3 0.8B** | 0.8B | Better instruction-following, supports JSON mode | ⏳ Next candidate — `Qwen/Qwen3-0.8B-Instruct` (ONNX) |
-| **SmolLM2 360M** | 360M | 2.7× params vs 135M, better coherence | 📥 Cached in HF hub — needs ONNX conversion/download |
-| **Qwen2.5 1.5B** | 1.5B | Default quality tier, strong structured output | 📥 Default config — ONNX: `onnx-community/Qwen2.5-1.5B-Instruct` |
-| **SmolLM2 1.7B** | 1.7B | Best of SmolLM2 series, near-1.5B quality | 🔍 Check ONNX availability |
+| Model            | Size | Strengths                                        | Status                                                           |
+| ---------------- | ---- | ------------------------------------------------ | ---------------------------------------------------------------- |
+| **Qwen3 0.8B**   | 0.8B | Better instruction-following, supports JSON mode | ⏳ Next candidate — `Qwen/Qwen3-0.8B-Instruct` (ONNX)            |
+| **SmolLM2 360M** | 360M | 2.7× params vs 135M, better coherence            | 📥 Cached in HF hub — needs ONNX conversion/download             |
+| **Qwen2.5 1.5B** | 1.5B | Default quality tier, strong structured output   | 📥 Default config — ONNX: `onnx-community/Qwen2.5-1.5B-Instruct` |
+| **SmolLM2 1.7B** | 1.7B | Best of SmolLM2 series, near-1.5B quality        | 🔍 Check ONNX availability                                       |
 
 **Practical next step:** Test Qwen3 0.8B (smaller download than 1.5B, but Qwen3 series has better JSON/structured support). If ONNX unavailable, try SmolLM2-360M (already in HF cache, just needs ONNX).
 
 ### GPU Acceleration (optional, painless)
+
 ```bash
 # Ollama with GPU (Metal/CUDA/ROCm)
 LM_PROVIDER=ollama
@@ -165,12 +172,14 @@ LM_MODEL=qwen2.5:3b-instruct
 ## 2. Architecture Alignment: Existing Components
 
 ### 2.1 Multi-Candidate Formalization (Already Implemented)
+
 - **`NLUnderstandingService.understandCandidates()`** → returns `FormalizationBatch` with `FormalizationCandidate[]`
 - Each candidate has: `candidateId`, `narsese`, `taskType`, `confidence`, `sourceSpans`, `ambiguityFlags`
 - **`PerceptionGate`** admits candidates provisionally via `admitFormalization(batch)`
 - Kernel validates each candidate independently — no single authoritative parse
 
 ### 2.2 NAL Inference Rules (Already Implemented)
+
 - **Classical Logic**: `modus-ponens`, `modus-tollens`, `disjunctive-syllogism`, `hypothetical-syllogism`
 - **Core NAL**: `revision`, `choice`, `structural-syllogism`, `deduction`, `induction`, `abduction`
 - **Propositional**: `negation-intro`, `negation-elim`, `conjunction-intro`, `disjunction-elim`
@@ -178,16 +187,18 @@ LM_MODEL=qwen2.5:3b-instruct
 - **Meta-Cognitive**: `error-pattern-detection`, `metacognitive-revision`, `resource-allocation`
 
 ### 2.3 LM Rules (Already Implemented)
-| Rule ID | Purpose | Scenario Mapping |
-|---------|---------|------------------|
-| `lm-narsese-translation` | NL → Narsese candidates | Scenario 1, 3 |
-| `lm-hypothesis-generation` | Proposes bridging lemmas | Scenario 2 |
-| `lm-goal-decomposition` | Goal → subgoals | Scenario 3 |
-| `lm-analogical-reasoning` | Structural analogies | Scenario 2 |
-| `lm-belief-revision` | Context-aware confidence calibration | All |
-| `lm-explanation-generation` | Natural language explanations | Verification |
+
+| Rule ID                     | Purpose                              | Scenario Mapping |
+| --------------------------- | ------------------------------------ | ---------------- |
+| `lm-narsese-translation`    | NL → Narsese candidates              | Scenario 1, 3    |
+| `lm-hypothesis-generation`  | Proposes bridging lemmas             | Scenario 2       |
+| `lm-goal-decomposition`     | Goal → subgoals                      | Scenario 3       |
+| `lm-analogical-reasoning`   | Structural analogies                 | Scenario 2       |
+| `lm-belief-revision`        | Context-aware confidence calibration | All              |
+| `lm-explanation-generation` | Natural language explanations        | Verification     |
 
 ### 2.4 Epistemic Firewall (Already Enforced)
+
 - **`RewardGate`** throws on `targetType: 'truth-frequency' | 'truth-confidence'`
 - **`PerceptionGate`** validates Belief vs Goal routing via `taskType` enum
 - **`SymbolicFirewall`** clamps confidence, rejects malformed Narsese
@@ -201,6 +212,7 @@ LM_MODEL=qwen2.5:3b-instruct
 **Input**: "The server will crash unless the backup generator kicks in. The backup generator did not kick in."
 
 **Expected Pipeline**:
+
 ```
 NLUnderstandingService.understandCandidates(input)
   → FormalizationBatch with 2+ candidates:
@@ -221,6 +233,7 @@ NLUnderstandingService.understandCandidates(input)
 **Input**: "Alice is a senior developer. Senior developers have the same access privileges as lead engineers. Lead engineers can access the mainframe."
 
 **Expected Pipeline**:
+
 ```
 1. NLUnderstandingService → beliefs: (alice --> senior_developer), (senior_developer ==> lead_engineer), (lead_engineer ==> access_mainframe)
 2. NAR stalls (depth-budget or missing link)
@@ -239,6 +252,7 @@ NLUnderstandingService.understandCandidates(input)
 **Input**: "I want the database to be offline for maintenance. The database is currently online and processing 500 requests a second."
 
 **Expected Pipeline**:
+
 ```
 1. NLUnderstandingService → 1 Goal + 1 Belief:
    Goal: !(database_offline). %0.9; 0.8%
@@ -562,6 +576,7 @@ main().catch(err => {
 ## 5. Supporting Infrastructure
 
 ### 5.1 Package.json Scripts
+
 ```json
 {
   "scripts": {
@@ -574,6 +589,7 @@ main().catch(err => {
 ```
 
 ### 5.2 CI Integration (`.github/workflows/fundamentals.yml`)
+
 ```yaml
 name: Fundamentals Benchmark
 on: [push, pull_request]
@@ -593,7 +609,9 @@ jobs:
 ```
 
 ### 5.3 Doctor Command Enhancement
+
 The existing `pnpm doctor` already probes LM providers. Add benchmark validation:
+
 ```bash
 # In src/bin/doctor.ts - add:
 await runFundamentalsSmoke(); // Quick 3-scenario smoke test with mock provider
@@ -603,14 +621,15 @@ await runFundamentalsSmoke(); // Quick 3-scenario smoke test with mock provider
 
 ## 6. Progressive Model Validation Strategy
 
-| Phase | Provider | Models | Purpose |
-|-------|----------|--------|---------|
-| **0. CI** | `mock` | Deterministic | Schema validation, gate logic, type safety |
-| **1. Local CPU** | `transformers.js` | SmolLM2-135M → SmolLM2-360M → Qwen2.5-1.5B | Verify JSON schema adherence, Narsese syntax, multi-candidate |
-| **2. Local GPU** | `ollama` | qwen2.5:1.5b → qwen2.5:3b → qwen2.5:7b | Verify logic capabilities, hypothesis generation, latency budgets |
-| **3. Cloud** | `openai-compatible` | gpt-4o-mini → claude-3.5-sonnet | Stress-test with frontier models, richer hypotheses |
+| Phase            | Provider            | Models                                     | Purpose                                                           |
+| ---------------- | ------------------- | ------------------------------------------ | ----------------------------------------------------------------- |
+| **0. CI**        | `mock`              | Deterministic                              | Schema validation, gate logic, type safety                        |
+| **1. Local CPU** | `transformers.js`   | SmolLM2-135M → SmolLM2-360M → Qwen2.5-1.5B | Verify JSON schema adherence, Narsese syntax, multi-candidate     |
+| **2. Local GPU** | `ollama`            | qwen2.5:1.5b → qwen2.5:3b → qwen2.5:7b     | Verify logic capabilities, hypothesis generation, latency budgets |
+| **3. Cloud**     | `openai-compatible` | gpt-4o-mini → claude-3.5-sonnet            | Stress-test with frontier models, richer hypotheses               |
 
 **Auto-upgrade logic** (via routing config):
+
 ```jsonc
 "routing": {
   "objectives": { "rules": { "quality": "high", "offlineOnly": false } },
@@ -638,30 +657,32 @@ When `cloud:quality` fails (no key/quota), automatically falls down the ladder.
 
 ## 7.1 Known Gaps & Future Work
 
-| Gap | Description | Priority |
-|-----|-------------|----------|
-| ~~Classical logic rules~~ | ~~`modus-tollens`, `disjunctive-syllogism` not enabled by default~~ | ~~High~~ ✅ **FIXED** |
-| Deduction chaining | Implication chaining across multiple hops needs explicit rule registration | High |
-| ~~LM rule integration~~ | ~~`lm-hypothesis-generation`, `lm-goal-decomposition` not auto-triggering~~ | ~~Medium~~ ✅ **FIXED** (activation context fixed, derivations recorded) |
-| Belief retention | AIKR memory pressure evicts original beliefs during heavy derivation | Medium |
-| Model quality for structured NL | 135M too weak for JSON/Narsese generation; need ≥360M or Qwen3 | High |
-| `maxOutputTokens` parameterization | Hardcoded 120 in fallback paths; should be configurable per task | Medium |
-| `understand` retry loop | Default 3 attempts multiplies slow generations; make configurable | Medium |
-| LM rule mock support | Mock provider doesn't simulate LM rule execution for CI | Medium |
-| **llama.cpp thinking disable** | Qwen3.5 reasoning model burns tokens on `reasoning_content`; need `chat_template_kwargs: {thinking:false}` passed per-request | High |
-| **openai-compatible routing** | `LM_PROVIDER=openai-compatible` falls to mock when `hasCloudKey` logic not satisfied cleanly | High |
+| Gap                                | Description                                                                                                                   | Priority                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ~~Classical logic rules~~          | ~~`modus-tollens`, `disjunctive-syllogism` not enabled by default~~                                                           | ~~High~~ ✅ **FIXED**                                                    |
+| Deduction chaining                 | Implication chaining across multiple hops needs explicit rule registration                                                    | High                                                                     |
+| ~~LM rule integration~~            | ~~`lm-hypothesis-generation`, `lm-goal-decomposition` not auto-triggering~~                                                   | ~~Medium~~ ✅ **FIXED** (activation context fixed, derivations recorded) |
+| Belief retention                   | AIKR memory pressure evicts original beliefs during heavy derivation                                                          | Medium                                                                   |
+| Model quality for structured NL    | 135M too weak for JSON/Narsese generation; need ≥360M or Qwen3                                                                | High                                                                     |
+| `maxOutputTokens` parameterization | Hardcoded 120 in fallback paths; should be configurable per task                                                              | Medium                                                                   |
+| `understand` retry loop            | Default 3 attempts multiplies slow generations; make configurable                                                             | Medium                                                                   |
+| LM rule mock support               | Mock provider doesn't simulate LM rule execution for CI                                                                       | Medium                                                                   |
+| **llama.cpp thinking disable**     | Qwen3.5 reasoning model burns tokens on `reasoning_content`; need `chat_template_kwargs: {thinking:false}` passed per-request | High                                                                     |
+| **openai-compatible routing**      | `LM_PROVIDER=openai-compatible` falls to mock when `hasCloudKey` logic not satisfied cleanly                                  | High                                                                     |
 
 ---
 
 ## 8. Why This Proves the Architecture
 
 If the benchmark passes on **Qwen2.5-1.5B (transformers.js, CPU-only)**:
+
 1. **LLM is "dumb" translator** — generates valid JSON schemas, multi-candidate Narsese
 2. **Kernel Gates do heavy lifting** — PerceptionGate admits provisionally, RewardGate enforces firewall
 3. **NAL Truth Algebra ensures soundness** — disjunctive-syllogism, revision, deduction work correctly
 4. **Division of labor proven** — LLM proposes, Kernel disposes
 
 Upgrading to **Qwen2.5-3B (Ollama GPU)** or **Claude 3.5 Sonnet (cloud)** only yields:
+
 - Richer hypotheses (better `lm-hypothesis-generation`)
 - Better ambiguity resolution (more precise `ambiguityFlags`)
 - Better explanations (richer `lm-explanation-generation`)
@@ -704,13 +725,14 @@ pnpm run bench:fundamentals
 
 ---
 
-*SeNARS12 — The kernel decides. The LLM proposes. The truth algebra verifies.* 🧠✨
+_SeNARS12 — The kernel decides. The LLM proposes. The truth algebra verifies._ 🧠✨
 
 ---
 
 ## 10. Developer Notes — Practical Clues for Next Session
 
 ### Quick Model Test Commands
+
 ```bash
 # Test a specific model's generateText speed (should complete ~3-8s for full prompt)
 LM_PROVIDER=transformers LM_MODEL=HuggingFaceTB/SmolLM2-360M-Instruct \
@@ -728,25 +750,28 @@ console.log('Time:', (Date.now()-t0)/1000 + 's', 'Len:', out.length);
 ```
 
 ### Key Debugging Levers
-| Lever | Location | Effect |
-|-------|----------|--------|
-| `maxOutputTokens` in fallback | `nar/src/nl/understanding.ts:199,219` | Lower = faster, but may truncate JSON |
-| `maxRetries` in `understand()` | `nar/src/nl/understanding.ts:88` | Default 2 → 3 attempts × 3 sub-translations |
-| `structuredOnly` flag | `NLUnderstandingService` ctor | Forces generateObject (fails fast on transformers) |
-| Provider normalization map | `nar/src/lm/lm-service.ts:132-142` | Add new raw→SeNARS provider mappings |
-| **llama.cpp `chat_template_kwargs`** | Per-request in AI SDK call | Disable thinking for Qwen3 models |
-| **llama.cpp `reasoningEffort`** | `createOpenAICompatible` options | AI SDK v4 option for reasoning control |
+
+| Lever                                | Location                              | Effect                                             |
+| ------------------------------------ | ------------------------------------- | -------------------------------------------------- |
+| `maxOutputTokens` in fallback        | `nar/src/nl/understanding.ts:199,219` | Lower = faster, but may truncate JSON              |
+| `maxRetries` in `understand()`       | `nar/src/nl/understanding.ts:88`      | Default 2 → 3 attempts × 3 sub-translations        |
+| `structuredOnly` flag                | `NLUnderstandingService` ctor         | Forces generateObject (fails fast on transformers) |
+| Provider normalization map           | `nar/src/lm/lm-service.ts:132-142`    | Add new raw→SeNARS provider mappings               |
+| **llama.cpp `chat_template_kwargs`** | Per-request in AI SDK call            | Disable thinking for Qwen3 models                  |
+| **llama.cpp `reasoningEffort`**      | `createOpenAICompatible` options      | AI SDK v4 option for reasoning control             |
 
 ### Next Model Download Checklist
+
 1. Check ONNX availability: `https://huggingface.co/onnx-community/Qwen2.5-1.5B-Instruct/tree/main`
 2. Check `onnx-community/Qwen3-0.8B-Instruct` (better JSON support)
 3. Prefer q4 quantization for CPU: `dtype: 'q4'` in `providers.ts:64`
 4. **llama.cpp GGUF models**: Download Qwen3.5-4B Q4_K_M from HF (e.g., `Qwen/Qwen3.5-4B-Instruct-GGUF`)
 
 ### Pipeline Debugging
+
 - Enable `AI_SDK_LOG_WARNINGS=true` to see transformers-js capability warnings
 - Add `console.log` in `translateWithLM` to trace which fallback succeeds
 - Monitor `logs/routing-*.jsonl` for provider selection and latency
 - **llama.cpp**: Check `/v1/models` for loaded models; watch server logs for `predicted_per_second` timing
 
-*SeNARS12 — The kernel decides. The LLM proposes. The truth algebra verifies.* 🧠✨
+_SeNARS12 — The kernel decides. The LLM proposes. The truth algebra verifies._ 🧠✨

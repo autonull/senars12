@@ -1,6 +1,6 @@
+import type { ZodObject, ZodRawShape, ZodSchema, ZodTypeAny } from 'zod';
 import { z } from 'zod';
-import type { ZodSchema, ZodTypeAny, ZodObject, ZodRawShape } from 'zod';
-import type { Spec, DerivedFns } from './types.js';
+import type { DerivedFns, Spec } from './types.js';
 
 export { z };
 
@@ -60,7 +60,9 @@ export function createArraySchema<T extends ZodTypeAny>(itemSchema: T): ZodSchem
   return z.array(itemSchema);
 }
 
-export function createRecordSchema<T extends ZodTypeAny>(valueSchema: T): ZodSchema<Record<string, T['_output']>> {
+export function createRecordSchema<T extends ZodTypeAny>(
+  valueSchema: T
+): ZodSchema<Record<string, T['_output']>> {
   return z.record(z.string(), valueSchema);
 }
 
@@ -68,7 +70,10 @@ export function createNullableSchema<T extends ZodTypeAny>(schema: T): ZodSchema
   return schema.nullable();
 }
 
-export function createDefaultSchema<T extends ZodTypeAny>(schema: T, defaultValue: T['_output']): ZodSchema<unknown> {
+export function createDefaultSchema<T extends ZodTypeAny>(
+  schema: T,
+  defaultValue: T['_output']
+): ZodSchema<unknown> {
   const fn = () => defaultValue;
   return (schema as any).default(fn) as ZodSchema<unknown>;
 }
@@ -119,4 +124,4 @@ export function createComponentSchema<TProps, TState, TEvents, TDerived extends 
   return { props, state, events, derived };
 }
 
-export type { Spec, DerivedFns } from './types.js';
+export type { DerivedFns, Spec } from './types.js';

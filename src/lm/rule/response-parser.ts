@@ -2,8 +2,8 @@ import { errMsg } from '@senars/util/error';
 import type { Term } from '../../terms';
 import { Truth, termParser } from '../../terms';
 import type { Truth as TruthType } from '../../terms/impls/Truth';
-import { parseJsonObject } from '../json';
 import type { TermTruth } from '../../types/truth';
+import { parseJsonObject } from '../json';
 
 export interface ParsedLMResponse {
   term: Term;

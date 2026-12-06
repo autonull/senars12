@@ -1,6 +1,6 @@
 # TODO12.md — Complete UI Architecture & Generification (v3: Minimal Concepts, Maximum Power)
 
-**Goal**: Deliver a unified `@senars/ui-components` library with **minimal concepts** serving all SeNARS UIs. Every component is a `Component` — differences are *capabilities*, not categories.
+**Goal**: Deliver a unified `@senars/ui-components` library with **minimal concepts** serving all SeNARS UIs. Every component is a `Component` — differences are _capabilities_, not categories.
 
 **Philosophy**: AGENTS.md + **Concept Economy** — Fewer abstractions, more composition, zero drift, AI-native.
 
@@ -98,7 +98,7 @@
 ```
 
 **Concept Count**: 12 core + 19 capabilities + 29 components = **60 concepts** (vs 100+ in v2)
-**Key Insight**: Components are *capability compositions*, not class hierarchies.
+**Key Insight**: Components are _capability compositions_, not class hierarchies.
 
 ---
 
@@ -110,25 +110,25 @@ export interface Component<TSpec extends Spec = Spec> {
   // Identity
   readonly name: string;
   readonly version: string;
-  
+
   // Specification (Zod schema = single source of truth)
   readonly spec: TSpec;
-  
+
   // Capabilities this component provides/requires
   readonly capabilities: CapabilitySet;
-  
+
   // Default capability implementations (overridable)
   readonly defaults: Partial<CapabilityImpls>;
-  
+
   // Plugin slots (typed, hot-reloadable)
   readonly plugins: PluginSlots;
-  
+
   // AI metadata (built-in)
   readonly ai: AIHints;
-  
+
   // Render function (pure, testable)
   render(ctx: RenderContext<TSpec>): TemplateResult;
-  
+
   // Lifecycle (optional)
   onMount?(ctx: LifecycleContext): void | Promise<void>;
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
@@ -137,10 +137,10 @@ export interface Component<TSpec extends Spec = Spec> {
 
 // Spec = props + state + events + derived (all from Zod)
 export interface Spec {
-  props: ZodSchema;           // Component props (validated, defaulted)
-  state: ZodSchema;           // Internal state (reactive, derived)
-  events: ZodSchema;          // Emitted events (typed)
-  derived: DerivedFns;        // Computed values (cached, reactive)
+  props: ZodSchema; // Component props (validated, defaulted)
+  state: ZodSchema; // Internal state (reactive, derived)
+  events: ZodSchema; // Emitted events (typed)
+  derived: DerivedFns; // Computed values (cached, reactive)
 }
 ```
 
@@ -275,7 +275,11 @@ export function derived<T>(fn: () => T): Signal<T>;
 export function derived<T>(deps: Signal<any>[], fn: (...values: any[]) => T): Signal<T>;
 
 // State signals (writable)
-export function state<T>(initial: T): { readonly value: Signal<T>; set: (v: T) => void; update: (fn: (v: T) => T) => void };
+export function state<T>(initial: T): {
+  readonly value: Signal<T>;
+  set: (v: T) => void;
+  update: (fn: (v: T) => T) => void;
+};
 
 // Store = composed signals with actions
 export interface Store<TShape> {
@@ -289,28 +293,29 @@ export interface Store<TShape> {
 
 ## 🎯 Capabilities (19, Composable)
 
-| Capability | Config | API | Default Impl | Dependencies |
-|------------|--------|-----|--------------|--------------|
-| **interactive** | keyboard, drag, hover, focus | onClick, onHover, onFocus, onKeyDown, onDrag | DOM events → emit | emitting |
-| **data-driven** | schema, validation, transform | validate, transform, derive | Zod parse + derived signals | schema |
-| **rendering** | backend, projection, lod, layers | mount, update, patch, viewport | Strategy pattern (plug backends) | - |
-| **layouting** | grid, flex, split, tabs, responsive | layout, measure, breakpoint | CSS Grid/Flex + ResizeObserver | theming |
-| **theming** | tokens, dark/light/hc, CSS vars | token, cssVar, registerTheme | CSS custom properties + design tokens | - |
-| **internationalizing** | ICU keys, pluralization, locale | t, tPlural, locale, direction | i18next + type-safe keys | - |
-| **accessibilizing** | ARIA, roles, live, focus | announce, trapFocus, role | ARIA attributes + focus management | theming |
-| **analyzing** | event schemas, consent, sampling | track, identify, page, flush | Zod schemas + batched transport | config |
-| **erroring** | retry, fallback, recovery | capture, recover, boundary | ErrorBoundary + exponential backoff | - |
-| **performing** | lazy, virtual, skeleton, memo | Lazy, VirtualList, Skeleton, Memo | IntersectionObserver + requestIdleCallback | - |
-| **securing** | CSP, XSS, sanitization | sanitize, trustedTypes, nonce | DOMPurify + Trusted Types | - |
-| **ai-enabling** | toPrompt, explain, hints, copilot | toPrompt, explain, hints, copilot | LLM integration + context serialization | - |
-| **persisting** | snapshot, restore, sync, undo | snapshot, restore, undo, redo | Event sourcing + IndexedDB | - |
-| **collaborating** | presence, cursors, locks, CRDT | join, leave, cursor, lock | Yjs + WebRTC/WebSocket | persisting |
-| **animating** | spring, keyframe, stagger | animate, transition, stagger | Web Animations API + reduced-motion | theming |
-| **printing** | pagination, headers, footers | print, paginate, pdf | @page CSS + PDF generation | layouting |
-| **exporting** | CSV, JSON, PNG, SVG, PDF | exportCsv, exportJson, exportImage | Blob + FileSaver + canvas/svg | - |
-| **testing** | property, visual, a11y, contract | test, snapshot, a11y, contract | fast-check + Playwright + axe-core | - |
+| Capability             | Config                              | API                                          | Default Impl                               | Dependencies |
+| ---------------------- | ----------------------------------- | -------------------------------------------- | ------------------------------------------ | ------------ |
+| **interactive**        | keyboard, drag, hover, focus        | onClick, onHover, onFocus, onKeyDown, onDrag | DOM events → emit                          | emitting     |
+| **data-driven**        | schema, validation, transform       | validate, transform, derive                  | Zod parse + derived signals                | schema       |
+| **rendering**          | backend, projection, lod, layers    | mount, update, patch, viewport               | Strategy pattern (plug backends)           | -            |
+| **layouting**          | grid, flex, split, tabs, responsive | layout, measure, breakpoint                  | CSS Grid/Flex + ResizeObserver             | theming      |
+| **theming**            | tokens, dark/light/hc, CSS vars     | token, cssVar, registerTheme                 | CSS custom properties + design tokens      | -            |
+| **internationalizing** | ICU keys, pluralization, locale     | t, tPlural, locale, direction                | i18next + type-safe keys                   | -            |
+| **accessibilizing**    | ARIA, roles, live, focus            | announce, trapFocus, role                    | ARIA attributes + focus management         | theming      |
+| **analyzing**          | event schemas, consent, sampling    | track, identify, page, flush                 | Zod schemas + batched transport            | config       |
+| **erroring**           | retry, fallback, recovery           | capture, recover, boundary                   | ErrorBoundary + exponential backoff        | -            |
+| **performing**         | lazy, virtual, skeleton, memo       | Lazy, VirtualList, Skeleton, Memo            | IntersectionObserver + requestIdleCallback | -            |
+| **securing**           | CSP, XSS, sanitization              | sanitize, trustedTypes, nonce                | DOMPurify + Trusted Types                  | -            |
+| **ai-enabling**        | toPrompt, explain, hints, copilot   | toPrompt, explain, hints, copilot            | LLM integration + context serialization    | -            |
+| **persisting**         | snapshot, restore, sync, undo       | snapshot, restore, undo, redo                | Event sourcing + IndexedDB                 | -            |
+| **collaborating**      | presence, cursors, locks, CRDT      | join, leave, cursor, lock                    | Yjs + WebRTC/WebSocket                     | persisting   |
+| **animating**          | spring, keyframe, stagger           | animate, transition, stagger                 | Web Animations API + reduced-motion        | theming      |
+| **printing**           | pagination, headers, footers        | print, paginate, pdf                         | @page CSS + PDF generation                 | layouting    |
+| **exporting**          | CSV, JSON, PNG, SVG, PDF            | exportCsv, exportJson, exportImage           | Blob + FileSaver + canvas/svg              | -            |
+| **testing**            | property, visual, a11y, contract    | test, snapshot, a11y, contract               | fast-check + Playwright + axe-core         | -            |
 
 **Capability Composition = Component**:
+
 ```typescript
 // components/action.ts — Just compose capabilities!
 export const ActionComponent = composeComponent({
@@ -466,11 +471,11 @@ export const agentDashboardPreset: PresetConfig = {
 ```typescript
 // capabilities/ai-enabling.ts
 export interface AIHints {
-  purpose: string;                    // What this component does
-  variants: string[];                 // Common variants
-  patterns: string[];                 // Usage patterns
-  antiPatterns: string[];             // What to avoid
-  related: string[];                  // Related components
+  purpose: string; // What this component does
+  variants: string[]; // Common variants
+  patterns: string[]; // Usage patterns
+  antiPatterns: string[]; // What to avoid
+  related: string[]; // Related components
   complexity: 'simple' | 'medium' | 'complex';
   performance: PerformanceHints;
   accessibility: A11yHints;
@@ -479,16 +484,16 @@ export interface AIHints {
 export interface AISystem {
   // Convert component to LLM prompt
   toPrompt(component: Component, context?: any): string;
-  
+
   // Explain component behavior in natural language
   explain(component: Component, detail?: 'brief' | 'full'): string;
-  
+
   // Generate usage example
   generateExample(component: Component, variant?: string): string;
-  
+
   // Generate migration codemod
   generateCodemod(from: Component, to: Component): string;
-  
+
   // Suggest component for a task
   suggest(task: string, context?: any): Component[];
 }
@@ -518,6 +523,7 @@ export const AIEnablingCapability: Capability<AIConfig, AIApi> = {
 ```
 
 **CLI via Schematics**:
+
 ```bash
 # Generate component from natural language
 pnpm ui:generate "A button that confirms before deleting, with keyboard shortcut, loading state, and analytics tracking"
@@ -574,6 +580,7 @@ export const ComponentRegistry = {
 ```
 
 **Auto-generated artifacts** (never manually edited):
+
 - `package.json` exports
 - Storybook index + globals
 - TypeScript barrel files (`export * from './action'`)
@@ -612,26 +619,26 @@ export const ComponentRegistry = {
 
 ## 📅 Execution (5 Weeks, Parallel)
 
-| Week | Core Systems | Capabilities | Components | Presets | Contracts | Migration |
-|------|--------------|--------------|------------|---------|-----------|-----------|
-| 1 | ✅ component, capability, plugin, context, signal, schema, registry | ✅ interactive, data-driven, theming, i18n, a11y, ai-enabling | ✅ action, field, chip, loader | — | ✅ Registry design, validation | — |
-| 2 | ✅ renderer, layouting, performing, securing, erroring, persisting | ✅ rendering, layouting, performing, securing, erroring | ✅ popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph | — | ✅ Auto-gen exports, stories, barrels | — |
-| 3 | ✅ animating, printing, exporting, collaborating, testing | ✅ animating, printing, exporting, collaborating, testing | ✅ code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d | ✅ PresetRenderer + 4 presets | ✅ Docs, codemods, schematics | ⏳ Import rewrites start |
-| 4 | — | — | ✅ notebook, surface-overlay, focus, aspects, hud, fractal-workspace | ✅ Preset gallery, live editing | 🟡 CI contract validation; ⏳ visual regression | ⏳ Remove old packages |
-| 5 | — | — | — | — | ⏳ Final validation | ⏳ Old-package removal, full `check:ui` cleanup |
+| Week | Core Systems                                                        | Capabilities                                                  | Components                                                                         | Presets                         | Contracts                                       | Migration                                       |
+| ---- | ------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------- | ----------------------------------------------- |
+| 1    | ✅ component, capability, plugin, context, signal, schema, registry | ✅ interactive, data-driven, theming, i18n, a11y, ai-enabling | ✅ action, field, chip, loader                                                     | —                               | ✅ Registry design, validation                  | —                                               |
+| 2    | ✅ renderer, layouting, performing, securing, erroring, persisting  | ✅ rendering, layouting, performing, securing, erroring       | ✅ popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph | —                               | ✅ Auto-gen exports, stories, barrels           | —                                               |
+| 3    | ✅ animating, printing, exporting, collaborating, testing           | ✅ animating, printing, exporting, collaborating, testing     | ✅ code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d   | ✅ PresetRenderer + 4 presets   | ✅ Docs, codemods, schematics                   | ⏳ Import rewrites start                        |
+| 4    | —                                                                   | —                                                             | ✅ notebook, surface-overlay, focus, aspects, hud, fractal-workspace               | ✅ Preset gallery, live editing | 🟡 CI contract validation; ⏳ visual regression | ⏳ Remove old packages                          |
+| 5    | —                                                                   | —                                                             | —                                                                                  | —                               | ⏳ Final validation                             | ⏳ Old-package removal, full `check:ui` cleanup |
 
 ---
 
 ## 🎯 Definition of Done
 
-| Area | Criteria |
-|------|----------|
-| **Core** | ✅ 12 modules; `Component` composes capabilities; signals unified; context typed |
-| **Capabilities** | ✅ 20 capabilities; each has config/API/defaultImpl; composable; hot-reloadable plugins |
-| **Components** | ✅ 29/29 components = capability compositions; pure render fns; AI hints; property tests |
-| **Presets** | ✅ 4 base presets; `PresetRenderer` hydrates config; serializable; live editing |
-| **Contracts** | ✅ Registry → exports/Storybook/barrels/docs/codemods/schematics; `test:contract` validates |
-| **Migration** | 🟡 Codemods generated; old legacy components not removed; `pnpm build:ui:all` passes, `pnpm check:ui` still blocked by legacy type errors |
+| Area             | Criteria                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| **Core**         | ✅ 12 modules; `Component` composes capabilities; signals unified; context typed                                                          |
+| **Capabilities** | ✅ 20 capabilities; each has config/API/defaultImpl; composable; hot-reloadable plugins                                                   |
+| **Components**   | ✅ 29/29 components = capability compositions; pure render fns; AI hints; property tests                                                  |
+| **Presets**      | ✅ 4 base presets; `PresetRenderer` hydrates config; serializable; live editing                                                           |
+| **Contracts**    | ✅ Registry → exports/Storybook/barrels/docs/codemods/schematics; `test:contract` validates                                               |
+| **Migration**    | 🟡 Codemods generated; old legacy components not removed; `pnpm build:ui:all` passes, `pnpm check:ui` still blocked by legacy type errors |
 
 ---
 
@@ -650,7 +657,7 @@ export const ComponentRegistry = {
 
 ---
 
-*This v3 architecture achieves **maximum power with minimum concepts**. 60 concepts (12 core + 19 capabilities + 29 components) replace 100+ in v2. Every component is a capability composition. Schema drives everything. AI is native. Registry eliminates drift. Presets are pure config. Execute in 5 parallel weeks.*
+_This v3 architecture achieves **maximum power with minimum concepts**. 60 concepts (12 core + 19 capabilities + 29 components) replace 100+ in v2. Every component is a capability composition. Schema drives everything. AI is native. Registry eliminates drift. Presets are pure config. Execute in 5 parallel weeks._
 
 ---
 

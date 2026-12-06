@@ -5,33 +5,37 @@
  * Runs AIKR-bounded induction on derivation chains from the log.
  */
 
-import type { MiningContext, SchemaMiningConfig, MiningEvent, SchemaMiner } from '../mining/schema-mining';
-import { createSchemaMiner } from '../mining/schema-mining';
 import type { InductionResult } from '../learning/schema-induction';
+import type {
+  MiningContext,
+  MiningEvent,
+  SchemaMiner,
+  SchemaMiningConfig,
+} from '../mining/schema-mining';
+import { createSchemaMiner } from '../mining/schema-mining';
 import type { Task } from '../types/task';
 
 export {
-  SchemaMiner,
-  createSchemaMiner,
-  type MiningContext,
-  type SchemaMiningConfig,
-  type MiningEvent,
-  type SurpriseEvent,
-  type PatternEvent,
-  detectSurprise,
-  findPatterns,
-  createMiningProcessor,
-  type MiningAikrConfig,
-} from '../mining/schema-mining';
-
-export {
-  SchemaInductor,
   createSchemaInductor,
-  type SchemaPattern,
+  type DerivationChainItem,
   type InductionResult,
   type SchemaInductionConfig,
-  type DerivationChainItem,
+  SchemaInductor,
+  type SchemaPattern,
 } from '../learning/schema-induction';
+export {
+  createMiningProcessor,
+  createSchemaMiner,
+  detectSurprise,
+  findPatterns,
+  type MiningAikrConfig,
+  type MiningContext,
+  type MiningEvent,
+  type PatternEvent,
+  SchemaMiner,
+  type SchemaMiningConfig,
+  type SurpriseEvent,
+} from '../mining/schema-mining';
 
 /** Mining lane configuration for world packs. */
 export interface MiningLaneConfig {
@@ -75,9 +79,7 @@ export function createMiningLane(
 }
 
 /** Run a mining cycle. */
-export async function runMiningCycle(
-  miner: SchemaMiner
-): Promise<{
+export async function runMiningCycle(miner: SchemaMiner): Promise<{
   schemas: InductionResult[];
   events: MiningEvent[];
   surpriseCount: number;
@@ -86,9 +88,6 @@ export async function runMiningCycle(
 }
 
 /** Admit a derivation chain for induction. */
-export function admitDerivationChain(
-  miner: SchemaMiner,
-  chain: readonly Task[]
-): void {
+export function admitDerivationChain(miner: SchemaMiner, chain: readonly Task[]): void {
   miner.admitDerivationChain(chain);
 }

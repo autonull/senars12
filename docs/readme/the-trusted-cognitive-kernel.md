@@ -1,14 +1,14 @@
 ## The Trusted Cognitive Kernel
 
-SeNARS separates *how cognition is produced* from *how it becomes state*. Three layers, and the
+SeNARS separates _how cognition is produced_ from _how it becomes state_. Three layers, and the
 boundary between them is mechanical rather than a matter of trust:
 
 - **System 1 — statistical proposers.** LLM translation, the calibrated Judgment Manifold, and
   reflex policies. Pattern-matching subsystems; useful, but never a source of logical truth.
 - **System 2 — symbolic reasoning.** NAL inference and MeTTa exact computation. Conclusions are
-  *derived* under truth-value algebra, and every derivation carries a trace.
+  _derived_ under truth-value algebra, and every derivation carries a trace.
 - **Kernel gates — governance, neither system.** Perception, Action, Reward, and Budget gates
-  mediate *every* state mutation, from either system, and are the only writer to the event log.
+  mediate _every_ state mutation, from either system, and are the only writer to the event log.
 
 The rule that draws the line: **if it runs on embeddings, learned heads, Brier scores, or LM
 calls, it is System 1; if it runs on NAL truth-value algebra, inference rules, or MeTTa rewriting,
@@ -52,10 +52,10 @@ it is System 2; the gates are governance and belong to neither.**
 
 Two properties the diagram encodes deliberately:
 
-- **System 2 is not automatically trusted.** A derivation is only a *candidate*; it reaches the
+- **System 2 is not automatically trusted.** A derivation is only a _candidate_; it reaches the
   event log through the same gates a System 1 proposal does. The epistemic boundary is enforced by
   the gates, not by the producing subsystem's label.
 - **The Judgment Manifold is inside System 1.** It is the disciplined half of System 1 — calibrated,
   digested, and auditable, but built on embeddings and learned heads, so it scores meaning rather
-  than deriving it. It refines *what a proposal says*; it never becomes the reason a conclusion
+  than deriving it. It refines _what a proposal says_; it never becomes the reason a conclusion
   holds.

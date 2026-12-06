@@ -5,10 +5,10 @@
  * Each concrete composite defines how to combine results from its members.
  */
 
+import { SenarsError } from '../errors/senars-error';
+import type { Term } from '../terms/index';
 import { selectTopN } from '../util/collections';
 import { createLogger } from '../util/logger';
-import type { Term } from '../terms/index';
-import { SenarsError } from '../errors/senars-error';
 
 const logger = createLogger({ scope: 'strategies:composite' });
 
@@ -124,7 +124,10 @@ export function createWeightedMeanComposite<TInput>(
 ): CompositeBase<TInput, number, number> {
   const totalWeight = members.reduce((sum, m) => sum + m.weight, 0);
   if (totalWeight <= 0) {
-    throw new SenarsError('Weighted composite requires at least one positive weight', 'VALIDATION_ERROR');
+    throw new SenarsError(
+      'Weighted composite requires at least one positive weight',
+      'VALIDATION_ERROR'
+    );
   }
   // We need to adapt the members to return number[] instead of number
   const adaptedMembers: Composable<TInput, number[]>[] = members.map((m) => ({

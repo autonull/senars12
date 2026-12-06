@@ -14,8 +14,14 @@
  * `budget-otel.ts`, and the four dimensions both count in live in
  * `budget-resources.ts`; this module is the accounting and the typed bus.
  */
-import { clamp, occupancy } from '@senars/util/numeric';
+
+import type { EventBus } from '@senars/events';
 import { maxScore } from '@senars/util/collections';
+import { clamp, occupancy } from '@senars/util/numeric';
+import type { BudgetExhaustedEvent } from '../schemas/cognitive-events';
+import type { ReasoningBudget, TerminationReason } from '../schemas/reasoning-budget';
+import { zeroConsumed } from '../schemas/reasoning-budget';
+import type { BudgetEventMap } from './budget-events';
 import { announceBudgetTrace } from './budget-otel';
 import {
   ALL_RESOURCES,
@@ -24,13 +30,8 @@ import {
   type BudgetResource,
   type ConsumedBudget,
 } from './budget-resources';
-import type { BudgetExhaustedEvent } from '../schemas/cognitive-events';
-import type { ReasoningBudget, TerminationReason } from '../schemas/reasoning-budget';
-import { zeroConsumed } from '../schemas/reasoning-budget';
-import type { BudgetEventMap } from './budget-events';
-import type { EventBus } from '@senars/events';
 
-export type { BudgetExhaustedEvent, ReasoningBudget, TerminationReason, BudgetEventMap };
+export type { BudgetEventMap, BudgetExhaustedEvent, ReasoningBudget, TerminationReason };
 
 export { zeroConsumed };
 
@@ -162,8 +163,6 @@ function announce<K extends keyof BudgetEventMap>(
   announceBudgetTrace(event, payload);
 }
 
-export * from './budget-resources';
-
 /**
  * Each dimension's event-level name, re-exported from the schema that owns it —
  * it was declared here beside `BUDGET_RESOURCES`, which made two vocabularies for
@@ -174,6 +173,7 @@ export * from './budget-resources';
  * name are declared.
  */
 export { BUDGET_TYPES, BudgetTypeSchema } from '../schemas/index';
+export * from './budget-resources';
 
 /**
  * The four dimensions with their ceilings in one snapshot — the shape every
@@ -309,7 +309,11 @@ export function consume(
     return false;
   }
   chargeBudget(budget, resource, amount);
-  announce('budget:slice:consumed', sliceConsumedPayload(budget.id, resource, amount, budget), eventBus);
+  announce(
+    'budget:slice:consumed',
+    sliceConsumedPayload(budget.id, resource, amount, budget),
+    eventBus
+  );
   return true;
 }
 
@@ -413,11 +417,7 @@ export function mergeConsumption(
   if (child.terminationReason && !parent.terminationReason) {
     parent.terminationReason = child.terminationReason;
   }
-  announce(
-    'budget:slice:merged',
-    sliceMergedPayload(parent.id, child.id, child),
-    eventBus
-  );
+  announce('budget:slice:merged', sliceMergedPayload(parent.id, child.id, child), eventBus);
 }
 
 /**

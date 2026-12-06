@@ -25,22 +25,22 @@ The goal: a single compact model (target: Qwen3-0.8B or SmolLM2-360M) passes all
 
 Set `maxOutputTokens` precisely per rule. Small models burn cycles generating tokens nobody needs.
 
-| Rule | maxOutputTokens | Rationale |
-|---|---|---|
-| `lm-narsese-translation` | 128 | Multi-candidate JSON |
-| `lm-explanation-generation` | 64 | ≤20 words |
-| `lm-analogical-reasoning` | 8 | Single-word mask |
-| `lm-hypothesis-generation` | 64 | One Narsese term |
-| `lm-schema-induction` | 128 | Pattern + name JSON |
-| `lm-goal-decomposition` | 96 | 2–3 subgoals JSON |
-| `lm-belief-revision` | 32 | Confidence float |
-| `lm-meta-reasoning` | 32 | Strategy name |
-| `lm-curiosity-question` | 48 | One question |
-| `lm-interactive-clarification` | 48 | One question |
-| `lm-temporal-causal` | 96 | Temporal Narsese |
-| `lm-variable-grounding` | 64 | Grounding term |
-| `lm-concept-elaboration` | 96 | Property list |
-| `lm-uncertainty-calibration` | 32 | Confidence float |
+| Rule                           | maxOutputTokens | Rationale            |
+| ------------------------------ | --------------- | -------------------- |
+| `lm-narsese-translation`       | 128             | Multi-candidate JSON |
+| `lm-explanation-generation`    | 64              | ≤20 words            |
+| `lm-analogical-reasoning`      | 8               | Single-word mask     |
+| `lm-hypothesis-generation`     | 64              | One Narsese term     |
+| `lm-schema-induction`          | 128             | Pattern + name JSON  |
+| `lm-goal-decomposition`        | 96              | 2–3 subgoals JSON    |
+| `lm-belief-revision`           | 32              | Confidence float     |
+| `lm-meta-reasoning`            | 32              | Strategy name        |
+| `lm-curiosity-question`        | 48              | One question         |
+| `lm-interactive-clarification` | 48              | One question         |
+| `lm-temporal-causal`           | 96              | Temporal Narsese     |
+| `lm-variable-grounding`        | 64              | Grounding term       |
+| `lm-concept-elaboration`       | 96              | Property list        |
+| `lm-uncertainty-calibration`   | 32              | Confidence float     |
 
 ### 1.2 Prompt Minimisation
 
@@ -49,6 +49,7 @@ Set `maxOutputTokens` precisely per rule. Small models burn cycles generating to
 Audit every prompt template. Remove all preamble, persona instructions, and explanatory text. The Kernel provides structure; the prompt should state only the task.
 
 **Before (typical):**
+
 ```
 You are a logical reasoning assistant. Given the following beliefs and
 derivation trace, please generate a natural language explanation that
@@ -56,6 +57,7 @@ is clear, concise, and references the specific premises used...
 ```
 
 **After:**
+
 ```
 Explain: I believe {{conclusion}} because {{premise1}} and {{premise2}}.
 Rewrite naturally. Under 20 words.
@@ -113,6 +115,7 @@ This prevents the NAR cycle loop from hammering the LLM for low-priority backgro
 The constraint forces prompt quality. If a rule needs a 7B model to work, the prompt is too vague. Fix the prompt, not the model.
 
 ### Acceptance Criteria
+
 - [ ] All 14 rules have explicit `maxOutputTokens` set.
 - [ ] No prompt template exceeds 80 instruction tokens.
 - [ ] Semantic cache hit rate > 50% on repeated bench runs.
@@ -129,22 +132,22 @@ Every LM Rule gets three assertions: structural (format), semantic (content matc
 
 **File:** `scripts/fundamentals-bench.ts` (extend each scenario) and `tests/lm/rule-assertions.ts` (new shared helpers)
 
-| Rule | Direction | Structural | Semantic | Cognitive |
-|---|---|---|---|---|
-| `lm-narsese-translation` | NL→NAL | Passes `normalizeNarsese` | Candidates match source spans | Admitted via `PerceptionGate`, correct task type |
-| `lm-explanation-generation` | NAL→NL | Non-empty, ≤20 words | Contains each `CriticalPath` premise term and rule name | Attached to correct derivation record |
-| `lm-analogical-reasoning` | NAL→NAL | Single word or valid Narsese | Mask word creates valid mapping with skeleton | Shadow validation passes, belief admitted with `<->` |
-| `lm-hypothesis-generation` | NAL→NAL | Valid Narsese | Shares variables with both stalled terms | Shadow validation passes, derivation unblocks |
-| `lm-schema-induction` | NAL→NAL | Valid JSON: `narsese`, `name`, `confidence` | Pattern matches recurring derivation structure | Schema promoted to rule registry |
-| `lm-goal-decomposition` | NAL→NAL | Valid JSON array, ≥2 items | Subgoals are subterms or prerequisites of parent | Subgoals admitted as goals, priority < parent |
-| `lm-belief-revision` | NAL→NAL | Valid float in [0,1] | Differs from prior confidence | Truth updated, revision history logged |
-| `lm-meta-reasoning` | NAL→NAL | Strategy name in allowed set | Appropriate for detected failure pattern | `CognitiveController` strategy actually changes |
-| `lm-curiosity-question` | NAL→NL | Non-empty question | References the missing variable or unknown term | Admitted as `Question` task |
-| `lm-interactive-clarification` | NL→NL | Non-empty question | References the ambiguous source span | Routed to user, not admitted as belief |
-| `lm-temporal-causal` | NL→NAL | Valid Narsese with temporal copula | Sequence matches input temporal language | Admitted with temporal stamp |
-| `lm-variable-grounding` | NAL→NAL | Valid Narsese | Grounding term is a concrete instance of the variable | Admitted as belief |
-| `lm-concept-elaboration` | NAL→NL | Valid property list | Properties are plausible for the concept | Properties admitted as beliefs |
-| `lm-uncertainty-calibration` | NAL→NAL | Valid float in [0,1] | Calibration direction matches evidence quality | Truth confidence updated |
+| Rule                           | Direction | Structural                                  | Semantic                                                | Cognitive                                            |
+| ------------------------------ | --------- | ------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| `lm-narsese-translation`       | NL→NAL    | Passes `normalizeNarsese`                   | Candidates match source spans                           | Admitted via `PerceptionGate`, correct task type     |
+| `lm-explanation-generation`    | NAL→NL    | Non-empty, ≤20 words                        | Contains each `CriticalPath` premise term and rule name | Attached to correct derivation record                |
+| `lm-analogical-reasoning`      | NAL→NAL   | Single word or valid Narsese                | Mask word creates valid mapping with skeleton           | Shadow validation passes, belief admitted with `<->` |
+| `lm-hypothesis-generation`     | NAL→NAL   | Valid Narsese                               | Shares variables with both stalled terms                | Shadow validation passes, derivation unblocks        |
+| `lm-schema-induction`          | NAL→NAL   | Valid JSON: `narsese`, `name`, `confidence` | Pattern matches recurring derivation structure          | Schema promoted to rule registry                     |
+| `lm-goal-decomposition`        | NAL→NAL   | Valid JSON array, ≥2 items                  | Subgoals are subterms or prerequisites of parent        | Subgoals admitted as goals, priority < parent        |
+| `lm-belief-revision`           | NAL→NAL   | Valid float in [0,1]                        | Differs from prior confidence                           | Truth updated, revision history logged               |
+| `lm-meta-reasoning`            | NAL→NAL   | Strategy name in allowed set                | Appropriate for detected failure pattern                | `CognitiveController` strategy actually changes      |
+| `lm-curiosity-question`        | NAL→NL    | Non-empty question                          | References the missing variable or unknown term         | Admitted as `Question` task                          |
+| `lm-interactive-clarification` | NL→NL     | Non-empty question                          | References the ambiguous source span                    | Routed to user, not admitted as belief               |
+| `lm-temporal-causal`           | NL→NAL    | Valid Narsese with temporal copula          | Sequence matches input temporal language                | Admitted with temporal stamp                         |
+| `lm-variable-grounding`        | NAL→NAL   | Valid Narsese                               | Grounding term is a concrete instance of the variable   | Admitted as belief                                   |
+| `lm-concept-elaboration`       | NAL→NL    | Valid property list                         | Properties are plausible for the concept                | Properties admitted as beliefs                       |
+| `lm-uncertainty-calibration`   | NAL→NAL   | Valid float in [0,1]                        | Calibration direction matches evidence quality          | Truth confidence updated                             |
 
 ### 2.2 Prompt Assembly Validation
 
@@ -179,7 +182,7 @@ describe('prompt assembly', () => {
 
 **File:** `scripts/fundamentals-bench.ts` (extend)
 
-After each rule fires, assert the NAL state changed correctly. These are the assertions that prove the rule actually *did something*, not just that it returned a string.
+After each rule fires, assert the NAL state changed correctly. These are the assertions that prove the rule actually _did something_, not just that it returned a string.
 
 ```typescript
 // Scenario 4: Explanation
@@ -191,18 +194,19 @@ for (const premise of criticalPath.premises) {
 }
 
 // Scenario 6: Analogical Leap
-const analogicalBeliefs = nar.getBeliefs().filter(b =>
-  b.term.toString().includes('<->') && b.stamp.source.includes('LM_ANALOGY')
-);
+const analogicalBeliefs = nar
+  .getBeliefs()
+  .filter((b) => b.term.toString().includes('<->') && b.stamp.source.includes('LM_ANALOGY'));
 assert(analogicalBeliefs.length > 0, 'Analogical belief must be admitted');
 assert(analogicalBeliefs[0].truth.confidence < 0.5, 'Confidence must be discounted');
 
 // Goal Decomposition
-const subgoals = nar.getGoals().filter(g =>
-  g.stamp.source.includes('LM_DECOMPOSITION')
-);
+const subgoals = nar.getGoals().filter((g) => g.stamp.source.includes('LM_DECOMPOSITION'));
 assert(subgoals.length >= 2, 'Must produce at least 2 subgoals');
-assert(subgoals.every(g => g.priority < parentGoal.priority), 'Subgoals must have lower priority');
+assert(
+  subgoals.every((g) => g.priority < parentGoal.priority),
+  'Subgoals must have lower priority'
+);
 ```
 
 ### 2.4 Integration into Bench
@@ -218,6 +222,7 @@ Scenario 4: Socratic Explanation
 ```
 
 ### Acceptance Criteria
+
 - [ ] All 14 rules have structural, semantic, and cognitive assertions.
 - [ ] Prompt assembly tests cover every rule's template.
 - [ ] Bench reports per-rule assertion results, not just pass/fail.
@@ -236,16 +241,18 @@ Test every rule's failure path without a real LLM. The mock provider injects gar
 
 ```typescript
 const ADVERSARIAL_RESPONSES: Record<string, () => string | Error> = {
-  'lm-narsese-translation':    () => '(((BROKEN SYNTAX !!))',
-  'lm-explanation-generation': () => JSON.stringify({ explanation: '' }),  // empty
-  'lm-analogical-reasoning':   () => 'three words here',                   // violates single-word
-  'lm-hypothesis-generation':  () => '(cat --> fish). %1.0;0.9%',         // contradicts beliefs
-  'lm-goal-decomposition':     () => JSON.stringify({ subgoals: [] }),     // empty
-  'lm-meta-reasoning':         () => JSON.stringify({ strategy: 'fake' }), // invalid strategy
-  'lm-belief-revision':        () => JSON.stringify({ confidence: 2.5 }),  // out of range
-  'lm-schema-induction':       () => JSON.stringify({ confidence: 0.05 }), // too low
-  'lm-curiosity-question':     () => '',                                   // empty
-  'timeout':                   () => { throw new Error('LM_TIMEOUT'); },
+  'lm-narsese-translation': () => '(((BROKEN SYNTAX !!))',
+  'lm-explanation-generation': () => JSON.stringify({ explanation: '' }), // empty
+  'lm-analogical-reasoning': () => 'three words here', // violates single-word
+  'lm-hypothesis-generation': () => '(cat --> fish). %1.0;0.9%', // contradicts beliefs
+  'lm-goal-decomposition': () => JSON.stringify({ subgoals: [] }), // empty
+  'lm-meta-reasoning': () => JSON.stringify({ strategy: 'fake' }), // invalid strategy
+  'lm-belief-revision': () => JSON.stringify({ confidence: 2.5 }), // out of range
+  'lm-schema-induction': () => JSON.stringify({ confidence: 0.05 }), // too low
+  'lm-curiosity-question': () => '', // empty
+  timeout: () => {
+    throw new Error('LM_TIMEOUT');
+  },
 };
 ```
 
@@ -254,6 +261,7 @@ const ADVERSARIAL_RESPONSES: Record<string, () => string | Error> = {
 **File:** `scripts/fundamentals-bench.ts` (add `--adversarial` flag)
 
 For each rule, inject the adversarial response and assert:
+
 1. System does not crash.
 2. Symbolic fallback fires (derivation trace records `fallbackUsed: true`).
 3. NAL state remains consistent (no contradictions admitted, no invalid beliefs).
@@ -273,15 +281,19 @@ Property-based test: feed 10,000 mutated strings into `normalizeNarsense` + `par
 import fc from 'fast-check';
 
 test('firewall never crashes on arbitrary input', () => {
-  fc.assert(fc.property(fc.string(), (garbage) => {
-    const result = parseNarseseLenient(normalizeNarsese(garbage));
-    // Must return a valid Term or null. Must never throw.
-    return result === null || typeof result === 'object';
-  }), { numRuns: 10_000 });
+  fc.assert(
+    fc.property(fc.string(), (garbage) => {
+      const result = parseNarseseLenient(normalizeNarsese(garbage));
+      // Must return a valid Term or null. Must never throw.
+      return result === null || typeof result === 'object';
+    }),
+    { numRuns: 10_000 }
+  );
 });
 ```
 
 ### Acceptance Criteria
+
 - [ ] Every rule has an adversarial response defined.
 - [ ] `--adversarial` bench passes: all fallbacks fire, no crashes.
 - [ ] Fuzz test passes 10,000 iterations without exception.
@@ -322,11 +334,13 @@ MAX_CYCLES=5 LM_PROVIDER=llamacpp pnpm bench:fundamentals --scenario=4
 **File:** `nar/src/lm/context/` (directory)
 
 Expand `trace-abstractor.ts` into a proper `context/` module. Add:
+
 - `context/prompt-assertions.ts` (from Phase 2.2)
 - `context/context-budget.ts` (token counting, truncation for small models)
 - `context/index.ts` (barrel export)
 
 ### Acceptance Criteria
+
 - [ ] `core ↔ metta` cycle resolved; `metta` depends on `core` only.
 - [ ] `SourceQuality` has exactly one definition (in `kernel`).
 - [ ] Provider probes use a shared interface.
@@ -354,6 +368,7 @@ Run a goal-decomposition scenario. Verify subgoals are actually useful (not just
 ### 5.4 Iterate
 
 For each quality issue found:
+
 1. Identify the prompt template.
 2. Tighten the instruction or add a GBNF constraint.
 3. Re-run the scenario.
@@ -362,6 +377,7 @@ For each quality issue found:
 Do not add complexity to the Kernel to compensate for a weak prompt. Fix the prompt.
 
 ### Acceptance Criteria
+
 - [ ] Scenarios 4–6 produce semantically correct output with the compact model.
 - [ ] No explanation misses a premise.
 - [ ] No analogy mask-fill is structurally invalid.
@@ -386,10 +402,13 @@ wsServer.on('message', (data: Buffer) => {
   if (msg.type === 'cognitive.delegation') {
     handleDelegationMessage(msg.data, {
       nar: agent.nar,
-      respond: (result) => wsServer.send(JSON.stringify({
-        type: 'cognitive.delegation.result',
-        data: result,
-      })),
+      respond: (result) =>
+        wsServer.send(
+          JSON.stringify({
+            type: 'cognitive.delegation.result',
+            data: result,
+          })
+        ),
     });
   }
 });
@@ -420,7 +439,7 @@ await agentA.sendDelegation(delegation);
 
 // Assert: Agent A's belief space now contains the bridging hypothesis
 const beliefs = agentA.nar.getBeliefs();
-assert(beliefs.some(b => b.stamp.source.includes('PEER_AGENT')));
+assert(beliefs.some((b) => b.stamp.source.includes('PEER_AGENT')));
 ```
 
 ### 6.3 Run Over Real WebSocket
@@ -434,6 +453,7 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 ```
 
 ### Acceptance Criteria
+
 - [ ] Delegation handler wired into `io` WebSocket server.
 - [ ] Handshake script completes: Agent A delegates, Agent B responds, Agent A admits.
 - [ ] Admitted result has `PEER_AGENT` source quality.
@@ -445,6 +465,7 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 ## Master Checklist
 
 ### Phase 1: LM Call Efficiency
+
 - [ ] Per-rule `maxOutputTokens` set for all 14 rules
 - [ ] All prompt templates ≤ 80 instruction tokens
 - [ ] Semantic cache in `LMService` (hash-keyed, 60s TTL)
@@ -452,6 +473,7 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 - [ ] Common-denominator model identified and documented
 
 ### Phase 2: Omnidirectional Assertions
+
 - [ ] Assertion matrix implemented for all 14 rules
 - [ ] Prompt assembly tests for every rule template
 - [ ] Cognitive impact assertions in bench
@@ -459,12 +481,14 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 - [ ] All assertions pass with mock provider
 
 ### Phase 3: Adversarial & Fallback
+
 - [ ] Adversarial responses defined for every rule
 - [ ] `--adversarial` bench flag implemented and passing
 - [ ] Fuzz test on `normalizeNarsese` (10,000 iterations)
 - [ ] All fallback paths verified (no crashes, correct trace)
 
 ### Phase 4: TODO13 Remaining
+
 - [ ] `MettaCommandParser` moved to `core`, cycle resolved
 - [ ] `SourceQuality` unified (single source in `kernel`)
 - [ ] Shared provider-probe abstraction
@@ -472,12 +496,14 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 - [ ] `context/` module expanded
 
 ### Phase 5: Semantic Quality
+
 - [ ] Scenarios 4–6 tuned with compact model
 - [ ] Explanations reference all premises
 - [ ] Analogies produce valid structural mappings
 - [ ] Goal decompositions produce useful subgoals
 
 ### Phase 6: Multi-Agent E2E
+
 - [ ] Delegation handler wired into `io` WS transport
 - [ ] Handshake script written and passing
 - [ ] `PEER_AGENT` admission verified
@@ -485,4 +511,4 @@ pnpm exec tsx scripts/multi-agent-handshake.ts
 
 ---
 
-*One compact model. Tight prompts. Semantic cache. Every rule asserted in every direction. Every fallback proven. No replay harness, no test bloat—just fast, reliable calls and honest assertions.* 🧠⚡
+_One compact model. Tight prompts. Semantic cache. Every rule asserted in every direction. Every fallback proven. No replay harness, no test bloat—just fast, reliable calls and honest assertions._ 🧠⚡

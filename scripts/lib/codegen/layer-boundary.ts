@@ -18,11 +18,11 @@
  * read the same array.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { CYCLE_PATH_PREFIXES } from '../../../src/lm/in-cycle-inventory.ts';
-import { importEdges } from './imports.ts';
 import { ROOT } from '../core/root.ts';
+import { importEdges } from './imports.ts';
 import { lineAt, sourceFiles } from './source-scan.ts';
 
 const NAR_SRC = join(ROOT, 'src');

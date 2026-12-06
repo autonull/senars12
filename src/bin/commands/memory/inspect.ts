@@ -2,11 +2,11 @@
  * `senars memory inspect` — Inspect memory (concepts, beliefs, episodes).
  */
 
+import { jsonMode, parseFlags } from '@senars/util/cli';
+import { createLogger } from '@senars/util/logger';
+import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { createLogger } from '@senars/util/logger';
-import { parseFlags, jsonMode } from '@senars/util/cli';
 import { createAgentFromEnv } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'memory:inspect' });
@@ -45,14 +45,23 @@ export async function main(flags: CommonFlags): Promise<void> {
       const concepts = nar.listConcepts?.() ?? [];
       output.concepts = concepts
         .slice(0, limit)
-        .map((c: { term: unknown; truth: { f: number; c: number }; priority: number; usage: number }) => ({
-          term: c.term.toString(),
-          truth: c.truth,
-          priority: c.priority,
-          usage: c.usage,
-        }));
+        .map(
+          (c: {
+            term: unknown;
+            truth: { f: number; c: number };
+            priority: number;
+            usage: number;
+          }) => ({
+            term: c.term.toString(),
+            truth: c.truth,
+            priority: c.priority,
+            usage: c.usage,
+          })
+        );
       if (search) {
-        output.concepts = (output.concepts as Array<{ term: string }>).filter((c) => c.term.toLowerCase().includes(search.toLowerCase()));
+        output.concepts = (output.concepts as Array<{ term: string }>).filter((c) =>
+          c.term.toLowerCase().includes(search.toLowerCase())
+        );
       }
     }
 
@@ -68,14 +77,18 @@ export async function main(flags: CommonFlags): Promise<void> {
           confidence: c.truth.c,
         }));
       output.beliefs = search
-        ? beliefs.filter((b: { term: string }) => b.term.toLowerCase().includes(search.toLowerCase()))
+        ? beliefs.filter((b: { term: string }) =>
+            b.term.toLowerCase().includes(search.toLowerCase())
+          )
         : beliefs;
     }
 
     if (type === 'all' || type === 'episodes') {
-      const episodes = await nar.getEpisodes?.({ limit }) ?? [];
+      const episodes = (await nar.getEpisodes?.({ limit })) ?? [];
       output.episodes = search
-        ? episodes.filter((e: { content?: string }) => e.content?.toLowerCase().includes(search.toLowerCase()))
+        ? episodes.filter((e: { content?: string }) =>
+            e.content?.toLowerCase().includes(search.toLowerCase())
+          )
         : episodes;
     }
 
@@ -85,19 +98,33 @@ export async function main(flags: CommonFlags): Promise<void> {
       console.log('=== Memory Inspection ===\n');
       if (output.concepts) {
         console.log(`--- Concepts (${(output.concepts as Array<unknown>).length}) ---`);
-        for (const c of output.concepts as Array<{ term: string; truth: { f: number; c: number }; priority: number }>) {
-          console.log(`  ${c.term}  f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)} p=${c.priority.toFixed(2)}`);
+        for (const c of output.concepts as Array<{
+          term: string;
+          truth: { f: number; c: number };
+          priority: number;
+        }>) {
+          console.log(
+            `  ${c.term}  f=${c.truth.f.toFixed(2)} c=${c.truth.c.toFixed(2)} p=${c.priority.toFixed(2)}`
+          );
         }
       }
       if (output.beliefs) {
         console.log(`\n--- Beliefs (${(output.beliefs as Array<unknown>).length}) ---`);
-        for (const b of output.beliefs as Array<{ term: string; frequency: number; confidence: number }>) {
+        for (const b of output.beliefs as Array<{
+          term: string;
+          frequency: number;
+          confidence: number;
+        }>) {
           console.log(`  ${b.term}  f=${b.frequency.toFixed(2)} c=${b.confidence.toFixed(2)}`);
         }
       }
       if (output.episodes) {
         console.log(`\n--- Episodes (${(output.episodes as Array<unknown>).length}) ---`);
-        for (const e of output.episodes as Array<{ type?: string; content?: string; timestamp?: number }>) {
+        for (const e of output.episodes as Array<{
+          type?: string;
+          content?: string;
+          timestamp?: number;
+        }>) {
           const time = e.timestamp ? new Date(e.timestamp).toISOString() : 'unknown';
           console.log(`  [${e.type ?? '?'}] ${time}  ${String(e.content ?? '').slice(0, 80)}`);
         }

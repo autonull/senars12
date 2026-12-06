@@ -1,7 +1,6 @@
 import { discoverTools } from './impls/decorator';
 import { ExplainTool } from './impls/ExplainTool';
 import { SleepTool } from './impls/SleepTool';
-import { AgentOptionsSchema, ConnectionConfigSchema, type AgentOptions, type ConnectionConfig } from './schemas';
 import {
   FIX_PATTERN_MAPPINGS,
   type FixPatternMapping,
@@ -11,6 +10,12 @@ import {
   SELF_CONCEPT_BELIEFS,
 } from './impls/self-concept';
 import { CoreToolRegistryAdapter, Registry, ToolManager } from './impls/tool-registry';
+import {
+  type AgentOptions,
+  AgentOptionsSchema,
+  type ConnectionConfig,
+  ConnectionConfigSchema,
+} from './schemas';
 import { createToolEvent } from './types';
 
 // Type re-exports for TypeScript consumers
@@ -30,6 +35,10 @@ export type {
   ToolSchemaProperty,
 } from './types';
 export {
+  type AgentOptions,
+  AgentOptionsSchema,
+  type ConnectionConfig,
+  ConnectionConfigSchema,
   CoreToolRegistryAdapter,
   createToolEvent,
   discoverTools,
@@ -43,8 +52,4 @@ export {
   SELF_CONCEPT_BELIEFS,
   SleepTool,
   ToolManager,
-  AgentOptionsSchema,
-  ConnectionConfigSchema,
-  type AgentOptions,
-  type ConnectionConfig,
 };

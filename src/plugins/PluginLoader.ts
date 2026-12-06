@@ -1,11 +1,11 @@
-import { errMsg } from '@senars/util/error';
 import { SenarsError } from '@senars/errors';
+import { errMsg } from '@senars/util/error';
 import type { Agent } from '../agent/Agent';
 import type { Engine, EngineId } from '../engine/Engine';
-import type { LensSpec } from '../protocol/lens-schema';
 import type { ToolSpec } from '../motor/ToolRegistry';
-import type { SenarsPlugin, TransportFactory } from './Plugin';
+import type { LensSpec } from '../protocol/lens-schema';
 import type { CognitiveEvent } from '../schemas/index';
+import type { SenarsPlugin, TransportFactory } from './Plugin';
 
 /** Minimal surface of a connection manager that accepts plugin transports. */
 export interface TransportRegistry {
@@ -83,7 +83,10 @@ export class PluginLoader {
         const mod = (await import(spec)) as Record<string, unknown>;
         const candidate = (mod.plugin ?? mod.default) as SenarsPlugin | undefined;
         if (!candidate?.id) {
-          throw new SenarsError(`module "${spec}" does not export a SenarsPlugin`, 'OPERATION_ERROR');
+          throw new SenarsError(
+            `module "${spec}" does not export a SenarsPlugin`,
+            'OPERATION_ERROR'
+          );
         }
         plugins.push(candidate);
       } catch (e) {

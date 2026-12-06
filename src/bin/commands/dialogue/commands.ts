@@ -1,16 +1,16 @@
 /** Dialogue Flywheel commands barrel. */
 
 import type { BotRuntime } from '../context';
-import { reactCommand } from './react';
-import { turnsCommand } from './turns';
+import { adaptationsCommand } from './adaptations';
+import { lessonsCommand } from './lessons';
 import { parametersCommand } from './parameters';
+import { probesCommand } from './probes';
+import { reactCommand } from './react';
+import { reconsolidateCommand } from './reconsolidate';
 import { retrospectCommand } from './retrospect';
 import { retrospectivesCommand } from './retrospectives';
-import { lessonsCommand } from './lessons';
-import { reconsolidateCommand } from './reconsolidate';
-import { probesCommand } from './probes';
-import { adaptationsCommand } from './adaptations';
 import { schemasInduceCommand } from './schemas-induce';
+import { turnsCommand } from './turns';
 
 export const dialogueCommandsFor = (rt: BotRuntime) => [
   reactCommand(rt),

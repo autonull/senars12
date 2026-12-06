@@ -8,12 +8,11 @@
  * - Golden replay validation
  */
 
-import { Term, TermOp } from '../kernel/terms/intern';
-import { TruthValue } from '../kernel/truth';
-import { Truth } from '../kernel/truth';
-import type { RuleId, RuleCategory, Premise, StepResult } from '../kernel/step';
-import { DerivationRecord, DerivationStepRecord } from './record';
-import { Stamp } from '../kernel/stamp';
+import type { Stamp } from '../kernel/stamp';
+import type { Premise, RuleCategory, RuleId, StepResult } from '../kernel/step';
+import { type Term, TermOp } from '../kernel/terms/intern';
+import { Truth, type TruthValue } from '../kernel/truth';
+import { type DerivationRecord, DerivationStepRecord } from './record';
 
 /** A reference vector: input -> expected output. */
 export interface ReferenceVector {
@@ -198,8 +197,16 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'truth_algebra',
     description: 'Revision TRUE, TRUE',
     input: [
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0, ['deduction']) },
-      { term: createInheritance('A', 'B'), truth: Truth.TRUE, stamp: createStamp(0, ['induction']) },
+      {
+        term: createInheritance('A', 'B'),
+        truth: Truth.TRUE,
+        stamp: createStamp(0, ['deduction']),
+      },
+      {
+        term: createInheritance('A', 'B'),
+        truth: Truth.TRUE,
+        stamp: createStamp(0, ['induction']),
+      },
     ],
     ruleId: 'revision',
     ruleCategory: 'revision',
@@ -249,8 +256,16 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Classic syllogism: Socrates -> Man, Man -> Mortal => Socrates -> Mortal',
     input: [
-      { term: createInheritance('Socrates', 'Man'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
-      { term: createInheritance('Man', 'Mortal'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
+      {
+        term: createInheritance('Socrates', 'Man'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
+      {
+        term: createInheritance('Man', 'Mortal'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
     ],
     ruleId: 'deduction',
     ruleCategory: 'deduction',
@@ -266,7 +281,11 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Default reasoning: Tweety -> Bird, Bird -> Fly => Tweety -> Fly (with revision)',
     input: [
-      { term: createInheritance('Tweety', 'Bird'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
+      {
+        term: createInheritance('Tweety', 'Bird'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
       { term: createInheritance('Bird', 'Fly'), truth: { f: 0.8, c: 0.8 }, stamp: createStamp(0) },
     ],
     ruleId: 'deduction',
@@ -283,8 +302,16 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Induction: Swan1 -> White, Swan2 -> White => Swan1 -> Swan2',
     input: [
-      { term: createInheritance('Swan1', 'White'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
-      { term: createInheritance('Swan2', 'White'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
+      {
+        term: createInheritance('Swan1', 'White'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
+      {
+        term: createInheritance('Swan2', 'White'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
     ],
     ruleId: 'induction',
     ruleCategory: 'induction',
@@ -300,8 +327,16 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Abduction: WetGrass -> Rain, WetGrass -> Sprinkler => Rain -> Sprinkler',
     input: [
-      { term: createInheritance('WetGrass', 'Rain'), truth: { f: 0.7, c: 0.8 }, stamp: createStamp(0) },
-      { term: createInheritance('WetGrass', 'Sprinkler'), truth: { f: 0.6, c: 0.8 }, stamp: createStamp(0) },
+      {
+        term: createInheritance('WetGrass', 'Rain'),
+        truth: { f: 0.7, c: 0.8 },
+        stamp: createStamp(0),
+      },
+      {
+        term: createInheritance('WetGrass', 'Sprinkler'),
+        truth: { f: 0.6, c: 0.8 },
+        stamp: createStamp(0),
+      },
     ],
     ruleId: 'abduction',
     ruleCategory: 'abduction',
@@ -317,8 +352,16 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Multiple revisions of same belief',
     input: [
-      { term: createInheritance('A', 'B'), truth: { f: 0.8, c: 0.7 }, stamp: createStamp(0, ['obs1']) },
-      { term: createInheritance('A', 'B'), truth: { f: 0.7, c: 0.8 }, stamp: createStamp(0, ['obs2']) },
+      {
+        term: createInheritance('A', 'B'),
+        truth: { f: 0.8, c: 0.7 },
+        stamp: createStamp(0, ['obs1']),
+      },
+      {
+        term: createInheritance('A', 'B'),
+        truth: { f: 0.7, c: 0.8 },
+        stamp: createStamp(0, ['obs2']),
+      },
     ],
     ruleId: 'revision',
     ruleCategory: 'revision',
@@ -334,13 +377,21 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     category: 'full_derivation',
     description: 'Temporal: Cloudy -> Rain, Cloudy => Rain (prediction)',
     input: [
-      { term: createInheritance('Cloudy', 'Rain'), truth: { f: 0.8, c: 0.7 }, stamp: createStamp(0) },
-      { term: createInheritance('Now', 'Cloudy'), truth: { f: 1.0, c: 0.9 }, stamp: createStamp(0) },
+      {
+        term: createInheritance('Cloudy', 'Rain'),
+        truth: { f: 0.8, c: 0.7 },
+        stamp: createStamp(0),
+      },
+      {
+        term: createInheritance('Now', 'Cloudy'),
+        truth: { f: 1.0, c: 0.9 },
+        stamp: createStamp(0),
+      },
     ],
     ruleId: 'temporal_deduction',
     ruleCategory: 'temporal',
     expectedConclusion: createInheritance('Now', 'Rain'),
-    expectedTruth: { f: 0.8, c: 0.50 },
+    expectedTruth: { f: 0.8, c: 0.5 },
     expectedStamp: { evidence: 1, derivation: ['temporal_deduction'] },
     tolerance: 0.02,
   },
@@ -352,11 +403,23 @@ function createTerm(name: string): Term {
 }
 
 function createInheritance(subject: string, predicate: string): Term {
-  return { op: TermOp.INHERITANCE, args: [createTerm(subject), createTerm(predicate)], arity: 2, hash: 0, complexity: 2 } as any;
+  return {
+    op: TermOp.INHERITANCE,
+    args: [createTerm(subject), createTerm(predicate)],
+    arity: 2,
+    hash: 0,
+    complexity: 2,
+  } as any;
 }
 
 function createProduct(...terms: string[]): Term {
-  return { op: TermOp.PRODUCT, args: terms.map(createTerm), arity: terms.length, hash: 0, complexity: terms.length } as any;
+  return {
+    op: TermOp.PRODUCT,
+    args: terms.map(createTerm),
+    arity: terms.length,
+    hash: 0,
+    complexity: terms.length,
+  } as any;
 }
 
 function createStamp(evidence: number, derivation: string[] = []): Stamp {
@@ -371,12 +434,12 @@ function createStamp(evidence: number, derivation: string[] = []): Stamp {
 
 /** Get reference vectors by category. */
 export function getVectorsByCategory(category: VectorCategory): ReferenceVector[] {
-  return REFERENCE_VECTORS.filter(v => v.category === category);
+  return REFERENCE_VECTORS.filter((v) => v.category === category);
 }
 
 /** Get reference vector by ID. */
 export function getVectorById(id: string): ReferenceVector | undefined {
-  return REFERENCE_VECTORS.find(v => v.id === id);
+  return REFERENCE_VECTORS.find((v) => v.id === id);
 }
 
 /** Run a reference vector against an engine. */
@@ -401,7 +464,8 @@ export async function runReferenceVector(
     return { vectorId: vector.id, passed: false, error: 'Engine returned null' };
   }
 
-  const truthDiff = Math.abs(result.truth.f - vector.expectedTruth.f) +
+  const truthDiff =
+    Math.abs(result.truth.f - vector.expectedTruth.f) +
     Math.abs(result.truth.c - vector.expectedTruth.c);
   const tolerance = vector.tolerance ?? 1e-6;
 
@@ -414,24 +478,23 @@ export async function runReferenceVector(
     actualTruth: result.truth,
     actualConclusion: result.conclusion,
     diff: truthDiff,
-    error: (!truthMatch || !conclusionMatch)
-      ? `Truth diff: ${truthDiff}, conclusion match: ${conclusionMatch}`
-      : undefined,
+    error:
+      !truthMatch || !conclusionMatch
+        ? `Truth diff: ${truthDiff}, conclusion match: ${conclusionMatch}`
+        : undefined,
   };
 }
 
 /** Run all reference vectors. */
 export async function runAllReferenceVectors(
-  engine: { step: (ruleId: RuleId, premises: Premise[]) => StepResult | null; },
+  engine: { step: (ruleId: RuleId, premises: Premise[]) => StepResult | null },
   categories?: VectorCategory[]
 ): Promise<VectorTestResult[]> {
   const vectors = categories
-    ? categories.flatMap(c => getVectorsByCategory(c))
+    ? categories.flatMap((c) => getVectorsByCategory(c))
     : REFERENCE_VECTORS;
 
-  const results = await Promise.all(
-    vectors.map(v => runReferenceVector(v, engine))
-  );
+  const results = await Promise.all(vectors.map((v) => runReferenceVector(v, engine)));
 
   return results;
 }
@@ -484,8 +547,8 @@ export function summarizeVectorResults(results: VectorTestResult[]): VectorSuite
 
   return {
     total: results.length,
-    passed: results.filter(r => r.passed).length,
-    failed: results.filter(r => !r.passed).length,
+    passed: results.filter((r) => r.passed).length,
+    failed: results.filter((r) => !r.passed).length,
     byCategory,
     maxDiff,
     avgDiff: results.length > 0 ? totalDiff / results.length : 0,
@@ -502,9 +565,9 @@ export function generateVectorsFromCorpus(
 
   for (const record of records) {
     for (const step of record.steps) {
-      const key = `${step.ruleId}|${step.premises.map(p => p.term).join('|')}`;
+      const key = `${step.ruleId}|${step.premises.map((p) => p.term).join('|')}`;
       if (seen.has(key)) continue;
-      if (vectors.filter(v => v.ruleId === step.ruleId).length >= maxPerCategory) continue;
+      if (vectors.filter((v) => v.ruleId === step.ruleId).length >= maxPerCategory) continue;
 
       seen.add(key);
       vectors.push({

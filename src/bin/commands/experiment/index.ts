@@ -4,13 +4,13 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { experimentRunModule } from './run';
-import { experimentListModule } from './list';
-import { experimentShowModule } from './show';
-import { experimentCompareModule } from './compare';
 import { experimentAnalyzeModule } from './analyze';
-import { experimentSweepModule } from './sweep';
+import { experimentCompareModule } from './compare';
+import { experimentListModule } from './list';
 import { experimentNotebookModule } from './notebook';
+import { experimentRunModule } from './run';
+import { experimentShowModule } from './show';
+import { experimentSweepModule } from './sweep';
 
 // Register experiment subcommands
 registerCommand('experiment run', experimentRunModule);

@@ -1,28 +1,28 @@
 # TODO.ui.11.md — Deepen the Paradigm, Don't Widen It
 
-> **North Star:** *One substrate · many projections · recursively embeddable · LoD-scaled.*
+> **North Star:** _One substrate · many projections · recursively embeddable · LoD-scaled._
 >
-> **One-line test for every decision:** *Does it make the system's reasoning more visible, more legible, or more enjoyable — without adding a control the user must learn?*
+> **One-line test for every decision:** _Does it make the system's reasoning more visible, more legible, or more enjoyable — without adding a control the user must learn?_
 
-> **Reading order for a fresh session:** *Where We Are* → *Verification* →
-> *Typical User Experience* → *Tracks A–G* → *Fresh-Session Handoff* (critical
+> **Reading order for a fresh session:** _Where We Are_ → _Verification_ →
+> _Typical User Experience_ → _Tracks A–G_ → _Fresh-Session Handoff_ (critical
 > path, commands, file map). If short on time, read the Handoff first.
 
 ---
 
 ## Where We Are (v10 verified)
 
-| Capability | Lives in | State |
-|---|---|---|
-| One substrate (WorkspaceGraph + projections) | `core/workspace-graph.ts`, `core/*-projection.ts` | ✅ |
-| Conversation as graph nodes with real HTML bodies | `components/node-body.ts`, `utils/render-block.ts` | ✅ |
-| 4-tier LoD (glyph→label→card→full) | `utils/graph-scaling.ts` | ✅ (+ token-driven transitions, B2) |
-| Density-aware layout | `utils/layout-registry.ts` | ✅ |
-| Fractal: block's `full` tier renders nested `<s-view>` | `utils/render-block.ts:54` (`embedded`) | ✅ (depth guard at 2) |
-| Overlay system (popovers, registry, host, windows) | `core/overlay-*.ts` | ✅ (+ drill-down breadcrumbs, B1) |
-| Conversation layouts (5) + reasoning layouts (4) | `core/conversation-layout.ts`, `core/reasoning-layout.ts` | ✅ |
-| Depth budget + node budget + inert-until-engaged | `utils/render-block.ts`, `components/graph-viewport.ts`, `components/node-body.ts` | ✅ |
-| Two demo cells proving the paradigm | `tests/visual/matrix.ts` | ✅ (`embedded-view-demo`, `derivation-record-demo`) |
+| Capability                                             | Lives in                                                                           | State                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------- |
+| One substrate (WorkspaceGraph + projections)           | `core/workspace-graph.ts`, `core/*-projection.ts`                                  | ✅                                                  |
+| Conversation as graph nodes with real HTML bodies      | `components/node-body.ts`, `utils/render-block.ts`                                 | ✅                                                  |
+| 4-tier LoD (glyph→label→card→full)                     | `utils/graph-scaling.ts`                                                           | ✅ (+ token-driven transitions, B2)                 |
+| Density-aware layout                                   | `utils/layout-registry.ts`                                                         | ✅                                                  |
+| Fractal: block's `full` tier renders nested `<s-view>` | `utils/render-block.ts:54` (`embedded`)                                            | ✅ (depth guard at 2)                               |
+| Overlay system (popovers, registry, host, windows)     | `core/overlay-*.ts`                                                                | ✅ (+ drill-down breadcrumbs, B1)                   |
+| Conversation layouts (5) + reasoning layouts (4)       | `core/conversation-layout.ts`, `core/reasoning-layout.ts`                          | ✅                                                  |
+| Depth budget + node budget + inert-until-engaged       | `utils/render-block.ts`, `components/graph-viewport.ts`, `components/node-body.ts` | ✅                                                  |
+| Two demo cells proving the paradigm                    | `tests/visual/matrix.ts`                                                           | ✅ (`embedded-view-demo`, `derivation-record-demo`) |
 
 **v10 is complete. All `verify` gates green (typecheck, unit 673, design 11, visual 59, craft 202).**
 
@@ -41,7 +41,7 @@ bugs, not just DRY smells:
 - `EVENT_TYPE_LABELS` (`components/overlays/events.ts:17`) keys do not match the
   `EVENT_CATALOG` discriminants (stale duplicate).
 
-**Track D** below consolidates this, but only as *enablers* of Tracks A/B — each
+**Track D** below consolidates this, but only as _enablers_ of Tracks A/B — each
 refactor lands in the same commit as the feature that needs it (per the standing
 rule "no new subsystem without a visible payoff"). The one exception is D5, which
 is a correctness fix and may land standalone.
@@ -73,7 +73,7 @@ with D1. **Landed: `BlockKind` now derives from `BLOCK_DESCRIPTORS` (see D1);
 `Partial<Record<BuiltinLens, Modulation>>`, so the lookup after `isBuiltinLens`
 is checked and returns `Modulation | undefined` with no cast. The
 `$lensViewport`/`$lensLayer`/`$lensLayout` maps stay `Record<string, …>` on
-purpose: they are keyed by *custom* lens ids too (`setActiveLayout` writes
+purpose: they are keyed by _custom_ lens ids too (`setActiveLayout` writes
 `[$activeLens.get()]`), so `Partial<Record<BuiltinLens, …>>` would be unsound.
 `COMMAND_SCHEMAS` typing waits on F4's `CommandId`.
 
@@ -91,7 +91,7 @@ durable audit trail. `config-change-producer` pushes each diff there; the new
 coverage cell, a curated `overlay-config-log` visual cell seeded through the
 store, and its baseline.
 
-**Why the graph write stays (important).** The producer *also* mirrors the block
+**Why the graph write stays (important).** The producer _also_ mirrors the block
 into `$workspaceGraph`, exactly as before. Dropping that write is **not**
 behavior-neutral: `graph-viewport` re-syncs on every `$workspaceGraph` change
 (`graph-viewport.ts:209`), and config hydrates in **5 separate `$config.set`
@@ -104,15 +104,16 @@ stable; the durable trail no longer depends on it — it survives
 `syncWorkspaceGraph`, which replaces the graph wholesale.
 
 **Guard.** `tests/components/config-change-producer.test.ts` (+2): an adjustment
-lands in `$configChanges` *and* the live graph; the durable trail survives a graph
+lands in `$configChanges` _and_ the live graph; the durable trail survives a graph
 replacement.
 
 **Verified.** typecheck; ui unit **682** (was 680); design **11**; full visual
 **61/61** — no baseline move except the new `overlay-config-log`.
 
 **Findings → new opportunities.**
+
 - **Boot config churn is the root coupling.** Config hydrates in five separate
-  `$config.set` calls, producing five audit entries *and* five graph writes. Batch
+  `$config.set` calls, producing five audit entries _and_ five graph writes. Batch
   hydration to one set: the hydration burst and the four-cell coupling both
   disappear, and then A1's graph mirror can be dropped entirely (config truly out
   of the graph).
@@ -136,7 +137,7 @@ dangling edge is drawn.
 
 **A3 — demo density.** The `manyBodiesDemo` direct `$workspaceGraph` write is
 extracted to one `seedBlocks(page, blocks)` helper (`tests/visual/matrix.ts`)
-that documents *why* it bypasses the projection pipeline (deterministic density;
+that documents _why_ it bypasses the projection pipeline (deterministic density;
 it proves the **renderer**, not the projection). Any cell whose question is what
 the pipeline emits must project instead.
 
@@ -151,6 +152,7 @@ viewport already filtered dangling edges (`graph-viewport.ts:1110`), so A2
 changes no pixels and A3 emits byte-identical blocks.
 
 **Remaining (A1) + notes.**
+
 - **A1 landed** — see the entry above: a dedicated `$configChanges` store plus a
   `config-log` overlay, with the live graph write retained so the four auto-fit
   cells' baselines stay stable.
@@ -166,7 +168,7 @@ changes no pixels and A3 emits byte-identical blocks.
 
 ### B3 — descriptor-driven view states ✅ (`states: ViewStates` + `ViewSource.loading`)
 
-**What landed.** The view system now carries its own non-ready slots as *data*:
+**What landed.** The view system now carries its own non-ready slots as _data_:
 
 - `core/view-spec.ts` — `ViewSpec.states?: ViewStates` (`empty` / `loading` /
   `error`), each a `ViewStateSpec { icon?, heading, description? }`; plus
@@ -195,13 +197,14 @@ real `<s-view>` in its named empty state; baseline committed. Visual suite is no
 (5 conversation + 4 reasoning) are **graph layouts** — they arrange the shared
 graph viewport (`utils/layout-registry.ts` runs `preset`/`cytoscape` layouts over
 `$workspaceGraph`); they are **not** independent `<s-view>` surfaces. Their
-empty/loading/error experience is therefore the *graph surface's*, delivered by
+empty/loading/error experience is therefore the _graph surface's_, delivered by
 the shell's `app-layout` empty overlay plus `GRAPH_VIEW_SPEC.states`. Giving each
-layout a *distinct* state would require rendering layouts as separate view
+layout a _distinct_ state would require rendering layouts as separate view
 surfaces, which the modeless paradigm explicitly rejects — so B3 is complete as
 "the view system owns its states as descriptor data", not as 9 separate screens.
 
 **Remaining (facilitating the rest of B3's intent).**
+
 - No producer emits `ViewSource.loading` yet, so the loading slot is reachable
   but inert at runtime. The natural first consumer is the events overlay (or the
   graph surface): derive a boolean from `$connectionState` (`'connecting'` /
@@ -211,6 +214,7 @@ surfaces, which the modeless paradigm explicitly rejects — so B3 is complete a
   shape-appropriate `states` (e.g. the graph shape's "engine disconnected").
 
 **New improvement opportunities (found while landing B3).**
+
 - **`ViewStateSpec` wants an action.** Every real empty state ends with a verb
   ("Send a message"). The shell hardcodes that button in `app-layout`; a
   `ViewStateSpec.action?: { label; command }` would let a spec name its own
@@ -229,8 +233,7 @@ surfaces, which the modeless paradigm explicitly rejects — so B3 is complete a
 one `truthColor(frequency)`. `utils/graph-scaling.ts` and `utils/adapter-2d.ts`
 read every numeric token through `numericToken` (no more `TOKENS.dark[…]
 hardcoding dark); the three duplicated truth-hue scales — `adapter-2d`,
-`components/node-detail-drawer.ts`, `modulation/compile.ts` — all call
-`truthColor`. No `TOKENS.dark` read remains outside `theme.ts`.
+`components/node-detail-drawer.ts`, `modulation/compile.ts`— all call`truthColor`. No `TOKENS.dark`read remains outside`theme.ts`.
 
 **Guard.** `tests/theme.test.ts` (+1): `numericToken` reads a token and honours a
 fallback for an unknown path; `truthColor(0|0.5|1)` → `hsl(0|60|120, 70%, 50%)`.
@@ -239,9 +242,9 @@ fallback for an unknown path; `truthColor(0|0.5|1)` → `hsl(0|60|120, 70%, 50%)
 so the emitted strings are byte-identical; graph + node-detail cells verified.
 
 **Note for whoever continues D5/E7.** `NODE_SIZE`/`ZOOM`/… are still `const`s
-folded at *module import*, so a later `setTheme` does not re-read them. The
+folded at _module import_, so a later `setTheme` does not re-read them. The
 `numericToken` fix removes the hardcoded-dark choice; making the scales truly live
-is E7's job (or a `derived` atom, E5). This is why D5 is a *correctness* fix, not
+is E7's job (or a `derived` atom, E5). This is why D5 is a _correctness_ fix, not
 yet a theming feature.
 
 ### G1 — behavioral e2e gate ⚠️ blocked (groundwork landed)
@@ -257,7 +260,8 @@ parallel tests; a 4-worker run flipped already-green specs red).** `@critical` =
 **15 passed / 16 failed**. `@smoke`: `app-loads` green, `full-bot` red.
 
 **Remaining rot — three kinds:**
-- *Stale selectors / moved UI:* `switch-llm-provider` wants `lm-status-panel`,
+
+- _Stale selectors / moved UI:_ `switch-llm-provider` wants `lm-status-panel`,
   which is **defined but never mounted** (`app-layout` shows "LM: None" in the
   composer status strip instead); `adjust-parameters` wants
   `graph-toolbar button[title="Open settings dialog"]` (settings is now a
@@ -266,10 +270,10 @@ parallel tests; a 4-worker run flipped already-green specs red).** `@critical` =
   `$viewportMode === '3d'`, so the toggle just moved); `backpressure` /
   `high-throughput` assert `error-boundary .overlay` `toHaveCount(0)`, which
   reports `undefined`.
-- *Brittle absolute expectations:* metta `expect(count).toBeGreaterThanOrEqual(86)`
+- _Brittle absolute expectations:_ metta `expect(count).toBeGreaterThanOrEqual(86)`
   now receives 85; auto-link/timeline compare against hardcoded counts instead of
   a captured `before`.
-- *Behavior/environment:* multi-clause Narsese `<nova --> star>. ; <star -->
+- _Behavior/environment:_ multi-clause Narsese `<nova --> star>. ; <star -->
   celestial>.` yields **+1** node, not the +3 the test expects; NL inputs
   (`the cat is black`, `cats are animals…`) need an LLM provider — the test server
   runs `LM: None`; `full-bot` asserts `nars.maxConcepts` /
@@ -300,7 +304,7 @@ from the existing `#stack`.
 (the module singleton) for `stack()`/`pinned()`, but `app-layout`'s `OverlayHost`
 constructed its **own** `new OverlayManager(doc)` — so the header,
 `workspace-host`'s `overlayManager.stack()`, and `provider.ts`'s
-`overlayManager.setPinned` all read an empty manager *distinct* from the one the
+`overlayManager.setPinned` all read an empty manager _distinct_ from the one the
 shell opens overlays on. `OverlayHost` now defaults to the singleton
 (`getOverlayManager()`), so there is genuinely "one OverlayManager" as its own doc
 claims; a caller may still inject a manager (the host test passes a fresh one for
@@ -319,7 +323,8 @@ then `related` over `basic-derivation`) + its baseline.
 `ui/src`).
 
 **Findings → notes for whoever continues.**
-- **B1 did not need D3.** `overlay-header` is already the *one* shared header (14
+
+- **B1 did not need D3.** `overlay-header` is already the _one_ shared header (14
   overlays use it), so the trail lands once regardless. D3's remaining payoff is
   only the registration-tail collapse, not the breadcrumb.
 - **Capability-gated overlay cells capture nothing.** `overlay-explain` /
@@ -332,6 +337,7 @@ then `related` over `basic-derivation`) + its baseline.
   the baseline deleted when adding a cell.
 
 **New improvement opportunities.**
+
 - **Focus restoration is implicit.** Clicking a crumb relies on each closed
   overlay's `anchor`; an explicit "focus the target overlay's first focusable"
   (the manager could expose `focus(id)`) would make the "returns focus to that
@@ -348,6 +354,7 @@ then `related` over `basic-derivation`) + its baseline.
 **What landed.** The LoD motion is now one token-driven policy. `graph-scaling.ts`
 exports `LOD_TRANSITION` (`property`, `duration`, `easing`) read from `motion.*`
 tokens, and every LoD surface draws from it:
+
 - **Cytoscape** (`graph-viewport.ts`): the node selector's `transition-*` now comes
   from `LOD_TRANSITION`, replacing the magic `0.25s` with
   `motion.durations.normal` (200 ms) + `motion.easings.ease-out`.
@@ -372,6 +379,7 @@ recording is not applicable).
 unchanged.
 
 **Notes.**
+
 - Motion lives behind the `motion.*` / `transitions.*` tokens. The global
   reduced-motion block does **not** pierce shadow DOM, so any future component
   animation needs its own `@media (prefers-reduced-motion: reduce)` guard.
@@ -431,6 +439,7 @@ visual **62/62** (store patches are not on a boot path — no baseline moved);
 `complexity:budget` unchanged.
 
 **Blocked / notes.**
+
 - The dense-graph **e2e** spec (`high-throughput`, now requesting `perfMonitor`)
   cannot be exercised here: the `bootstrap` scenario yields no nodes in this
   environment, so the spec already times out at `getGraphNodeCount() > 0` — the
@@ -460,6 +469,7 @@ the new `keyboard` field. No runtime/rendering path changed (descriptors are dat
 so baselines are untouched — visual not rerun.
 
 **Notes / remaining.**
+
 - The **keyboard-walkthrough half** ("add it to G1's gate") rides the blocked G1
   e2e gate; the descriptor half is now gated in the unit suite.
 - Wiring each surface's rendered `role` / `aria-label` to read from its descriptor
@@ -506,6 +516,7 @@ kind (pins the stale-map fix).
 full visual **62/62** — **no baseline moved**.
 
 **Remaining / notes.**
+
 - The plan's `renderBody`/`artifactSpec` descriptor fields were **not** added:
   they would pull `lit` + `artifacts.ts` into `core/block-descriptors.ts` and risk
   a cycle for no current drift — the render/artifact if-chains are behavior, not
@@ -531,6 +542,7 @@ type keeps working. `PANEL_KINDS` (catalog order) and `panelKindsWhere(facet)` a
 the one way a partial set is read.
 
 Deleted the drifting copies and wired the consumers to the catalog:
+
 - `$panels` default state map (`store.ts`) → derived from `PANEL_DEFS`
 - `panelTabs()` (`store.ts`) → `PANEL_KINDS.map(kind => ({ id: kind, label: panelDef(kind).label }))`
 - `panel-dock.ts` hardcoded switch → dynamic `<${def.component}>`
@@ -555,6 +567,7 @@ visual **62/62** (4 panel baselines regenerated — `panel-search`, `panel-chat`
 element).
 
 **Remaining / notes.**
+
 - The plan's E9 spec sketches `PanelDescriptor extends Contribution { icon; scope; tag }`
   — the generic `Contribution` base (E1) and `createRegistry` (E2) are not yet
   landed; this is a concrete instance of that pattern. When E1/E2 land, this
@@ -584,10 +597,11 @@ consolidation tracks (D2–D7) all sit on:
 - **E3** `core/define-contribution.ts`: `defineContribution` — the one
   registration HOC. Binds descriptor to class, registers in domain registry,
   defines custom element. `createDefineTagged` convenience for the common
-  `tag ?? \`s-${id}\`` pattern. Domain wrappers: `defineSurface`,
-  `defineOverlay` (new `core/overlay.ts`).
+  `tag ?? \`s-${id}\``pattern. Domain wrappers:`defineSurface`,
+  `defineOverlay`(new`core/overlay.ts`).
 
 **Refactored onto the library:**
+
 - `surface-registry.ts` → `createIdRegistry()` + `defineSurface = createDefineTagged(...)`
 - `overlay-registry.ts` → `createIdRegistry()` + `defineOverlay = createDefineTagged(...)`
 - `tool-registry.ts` → `createRegistry((spec) => spec.name)` (tools key by `name`, not `id`)
@@ -601,6 +615,7 @@ order, duplicates, `unique` mode, iteration, `reset`. `tests/components/define-c
 — no baseline moved.
 
 **Remaining / notes.**
+
 - The 9 domain descriptors don't yet formally `extends Contribution` (TypeScript
   structural typing makes this work without explicit `extends`); a future session
   can add `extends` for documentation.
@@ -621,7 +636,7 @@ order, duplicates, `unique` mode, iteration, `reset`. `tests/components/define-c
 ### Offline-first multi-provider registry ✅
 
 **The gap.** WebLLM (`ui/src/webllm.ts`) was fully written but unreachable: the
-nar model factory consumed it only in the *engine process* (the Node server), and
+nar model factory consumed it only in the _engine process_ (the Node server), and
 `configureWebLLM` was never called. Separately, the dev/test engine was
 `new NAR(DEFAULT_CONFIG)` with **no `providerRegistry`**, so `LM: None` and no
 model was ever used — the config's `lm.provider: 'llamacpp-embedded'` was ignored
@@ -629,6 +644,7 @@ because the registry gated embedded on the **env** var only
 (`embeddedLlamaConfigured()`), not the config `llamacppModelPath`.
 
 **What landed.**
+
 - `createSeNARSRegistry` now builds **every configured provider**, not just the
   active one (`nar/src/lm/providers/model-factory.ts`): cloud when a key/base URL
   exists, llamacpp when a host is set, embedded when `s.llamacppModelPath` exists
@@ -637,15 +653,15 @@ because the registry gated embedded on the **env** var only
 - Runtime selection: `ProviderRuntime.setActiveProvider`/`getActiveProvider` (an
   override applied on top of `resolveLMSettings`), surfaced as `setActiveProvider`
   in the provider API; `LMService.selectProvider(provider, model?)` +
-  `LMService.getCatalog()` (per-provider availability). `lm.switch` now *applies*
+  `LMService.getCatalog()` (per-provider availability). `lm.switch` now _applies_
   (`server/index.ts`), and `lm.status` carries `available` per provider.
 - Offline live **in the app**: `senars.config.json` sets `provider: llamacpp-embedded`
-  + `llamacppModelPath`, and `lifecycle.createAgentFromEnv` already builds the
-  registry + LM service, so `pnpm bot` runs the repo GGUF. `lmSettingsShape`
-  (`util/src/config/lm-schema.ts`) gained the embedded-llama fields so the config
-  can name a GGUF. The **test/dev server stays LM-less on purpose** — loading a
-  0.5 GB model into the single-threaded engine blocks cycles and starves the WS,
-  so automated runs must remain fast and deterministic.
+  - `llamacppModelPath`, and `lifecycle.createAgentFromEnv` already builds the
+    registry + LM service, so `pnpm bot` runs the repo GGUF. `lmSettingsShape`
+    (`util/src/config/lm-schema.ts`) gained the embedded-llama fields so the config
+    can name a GGUF. The **test/dev server stays LM-less on purpose** — loading a
+    0.5 GB model into the single-threaded engine blocks cycles and starves the WS,
+    so automated runs must remain fast and deterministic.
 - UI: provider descriptors carry `available` (`core/lm-provider.ts`),
   `providerUsable` disables engine providers the engine reports unavailable, and
   the `s-provider` overlay shows an `unavailable` state (the stale "restart"
@@ -661,6 +677,7 @@ visual **60** (no baseline moves). `productionLOC` ledger ratcheted 72689 → 72
 (the workspace `src/` roots, not `ui/src`).
 
 **Known gap / next.**
+
 - **WebLLM browser bridge.** WebLLM still cannot run: the engine is Node-side and
   there is no in-browser NAR engine. To make it work, add a server↔browser
   generation bridge (server sends `lm.generate.request`, the browser runs WebLLM
@@ -673,7 +690,7 @@ visual **60** (no baseline moves). `productionLOC` ledger ratcheted 72689 → 72
 - **Model downloader/comparer.** A tool to fetch GGUFs and compare (quality/
   latency/size) so users can choose; local models are Qwen3.5-0.8B (fast, 0.56 GB)
   and gemma-4-E2B (quality, 3.35 GB).
-- Runtime switching across *cloud* variants shares one `cloud` registry entry, so
+- Runtime switching across _cloud_ variants shares one `cloud` registry entry, so
   its base URL is fixed at boot — revisit if cloud multi-select is needed.
 
 ---
@@ -798,6 +815,7 @@ engine exists (`entry-standalone` is engine-free). `configureWebLLM` is never
 called. The `kind: 'browser'` catalog entry (`ui/src/server/index.ts`) is the seam.
 
 **Design — a server↔browser generation bridge.**
+
 1. **Protocol** (`core/src/protocol/`, alongside `LMSwitchMsg`):
    `lm.generate.request { id, model, messages, temperature?, maxOutputTokens?,
    responseFormat? }` (server→client); `lm.generate.response { id, text, usage?,
@@ -842,6 +860,7 @@ reconnect mid-generation.
 size) so users choose well; eventually expose a picker in the UI.
 
 **Design.**
+
 - **Fetch** — `scripts/model-tool.ts`: `list` (a small recommended catalog:
   Qwen3.5-0.8B ~0.56 GB, gemma-4-E2B ~3.35 GB, and 1–4 GB alternates),
   `pull <repo>:<file>` → download from the HF resolve URL into `.models/` with
@@ -870,6 +889,7 @@ accepts `modelOverride`, and `setRouting({ candidates, objectives, offlineLadder
 exists; the registry now holds every provider.
 
 **Design.**
+
 1. **nar** — `LMService.setModelForTask(task, modelId | undefined)` (persist via
    `configureLM`/routing; the process-global default `ProviderRuntime` already
    carries routing). Expose assignments in `getRoutingStatus()` →
@@ -925,12 +945,12 @@ So the product is **substantially built** — well past the master plan
 
 ### Coverage matrix — v11 tracks × goals
 
-| Goal | A (bugs) | B (legibility) | C (spikes) | D/E/F (substrate) |
-|---|---|---|---|---|
-| Working | ✅ fixes 3 bugs | ✅ B1/B3 add affordances | ⚠️ deferred | ✅ enables |
-| Useful | ✅ A2 makes provenance visible | ✅ B1/B3 | ⚠️ | — |
-| Robust | ✅ A1/A3 | — | — | ✅ F5 compile guards |
-| Any-domain foundation | — | — | ⚠️ all no-Go-likely | ✅✅ |
+| Goal                  | A (bugs)                       | B (legibility)           | C (spikes)          | D/E/F (substrate)    |
+| --------------------- | ------------------------------ | ------------------------ | ------------------- | -------------------- |
+| Working               | ✅ fixes 3 bugs                | ✅ B1/B3 add affordances | ⚠️ deferred         | ✅ enables           |
+| Useful                | ✅ A2 makes provenance visible | ✅ B1/B3                 | ⚠️                  | —                    |
+| Robust                | ✅ A1/A3                       | —                        | —                   | ✅ F5 compile guards |
+| Any-domain foundation | —                              | —                        | ⚠️ all no-Go-likely | ✅✅                 |
 
 ### The three gaps that block the goals
 
@@ -938,8 +958,8 @@ So the product is **substantially built** — well past the master plan
 typecheck/unit/design/visual/craft but **not `test:e2e`**; the CI `ui:gate` is
 typecheck + unit only (`scripts/lib/gates.ts:120`). The 24 e2e specs — resilience,
 security, accessibility, spatial parity — can rot. Master-plan **11.4** ("scenario
-seeds + visual regression in `pnpm gates`") is unchecked. *A UI that passes
-`verify` can still be broken.*
+seeds + visual regression in `pnpm gates`") is unchecked. _A UI that passes
+`verify` can still be broken._
 
 **G2 — the performance harness is inert.** `PerfMonitor.assertWithinBudget`
 (`tests/framework/utils/perf.ts`) exists but **no spec calls it**; the
@@ -949,50 +969,50 @@ anywhere. Master-plan **11.1** is unstarted and absent from v11.
 
 **G3 — "any domain" is asserted, not proven.** Tracks C1–C4 are all "≤1 day,
 likely no-Go"; **no second domain** (a non-cognitive bundle) is built. E6 (bundles)
-enables product *variants*, but every ingredient still reads the cognitive stores.
+enables product _variants_, but every ingredient still reads the cognitive stores.
 The claim is architectural, not demonstrated.
 
 ### Verdict
 
-| Goal | Verdict |
-|---|---|
-| Working | ✅ already true; v11 preserves it (D5 fixes a real theme bug) |
-| Useful | ✅ already true; v11 adds B1/B3 marginally |
-| Robust | ✅ **stronger** — A fixes 3 bugs, F5 adds compile guards, G2/G3/G4 close the perf/a11y/error gaps; only the e2e gate (G1) remains blocked |
-| Any-domain foundation | ⚠️ **plausible, unproven** — D/E/F build the seams; no second domain demonstrates them (G3) |
+| Goal                  | Verdict                                                                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Working               | ✅ already true; v11 preserves it (D5 fixes a real theme bug)                                                                             |
+| Useful                | ✅ already true; v11 adds B1/B3 marginally                                                                                                |
+| Robust                | ✅ **stronger** — A fixes 3 bugs, F5 adds compile guards, G2/G3/G4 close the perf/a11y/error gaps; only the e2e gate (G1) remains blocked |
+| Any-domain foundation | ⚠️ **plausible, unproven** — D/E/F build the seams; no second domain demonstrates them (G3)                                               |
 
 **Conclusion: v11 is necessary but not sufficient.** It deepens the substrate
 (D/E/F) and fixes known bugs (A), but it is **not** a robustness plan (no
 perf/a11y/gating) and **not** a proof of domain-generality (no second bundle). To
-*ultimately achieve* both goals, add **Track G** and promote **G1** to a standing
+_ultimately achieve_ both goals, add **Track G** and promote **G1** to a standing
 rule.
 
 ---
 
 ## Typical User Experience (the acceptance target)
 
-> The plan is judged by one journey. Dana, a developer, asks *"Is the server
-> reachable?"* and must be able to **decide whether to trust the answer** — seeing
+> The plan is judged by one journey. Dana, a developer, asks _"Is the server
+> reachable?"_ and must be able to **decide whether to trust the answer** — seeing
 > real state and provenance, learning no new control. Each beat names the surface
 > and the track that makes it true. This is the concrete form of the north star.
 
-| # | Beat | Surface | Delivered by |
-|---|---|---|---|
-| 0 | Arrival: connected, non-blank, plain-language status | `app-layout`, `connection-banner`, `s-empty-state`, status strip | **B3**, G3, 5.3 |
-| 1 | Ask in natural language; the manifold judges before parsing | `bottom-bar`, ingress | exists; 6.4 |
-| 2 | The turn becomes a node; the graph grows live | `graph-viewport`, projection | Move 2.6 ✅ |
-| 3 | Select a claim → highlights in the graph | one `ViewSelection` | `chat-graph-context` ✅ |
-| 4 | Zoom through LoD; the body embeds its children (bounded) | `s-node-body`, `render-block` | **B2**, Move 2.1–2.5 ✅ |
-| 5 | Inspect: truth-history, revision diff, provenance | `s-inspector` | 6.1; **B1** breadcrumbs |
-| 6 | Follow provenance; verify independently | `s-explain`, verifier | 6.2 |
-| 7 | Watch System 1→2→gates; proposal ≠ conclusion | pipeline view | 6.4 |
-| 8 | Hit a limit: explicit `TerminationReason` | resource panel | 6.5 |
-| 9 | Filterable append-only event log; export | `s-events` | 6.6 |
-| 10 | Switch shape: graph/table/tree/text/code/diff | `<s-view>` | Phase 4 (partial) |
-| 11 | ⌘K palette indexes every registry | `s-palette` | 5.2 |
-| 12 | Disconnect → reconnect → resync; specific errors | banner, `error-boundary` | exists; G4 |
-| 13 | Run a seeded scenario against the real engine | Run view | **G6** |
-| 14 | A second product from a bundle, no forks | `applyBundle` | **G5**, E6 |
+| #   | Beat                                                        | Surface                                                          | Delivered by            |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------------------- | ----------------------- |
+| 0   | Arrival: connected, non-blank, plain-language status        | `app-layout`, `connection-banner`, `s-empty-state`, status strip | **B3**, G3, 5.3         |
+| 1   | Ask in natural language; the manifold judges before parsing | `bottom-bar`, ingress                                            | exists; 6.4             |
+| 2   | The turn becomes a node; the graph grows live               | `graph-viewport`, projection                                     | Move 2.6 ✅             |
+| 3   | Select a claim → highlights in the graph                    | one `ViewSelection`                                              | `chat-graph-context` ✅ |
+| 4   | Zoom through LoD; the body embeds its children (bounded)    | `s-node-body`, `render-block`                                    | **B2**, Move 2.1–2.5 ✅ |
+| 5   | Inspect: truth-history, revision diff, provenance           | `s-inspector`                                                    | 6.1; **B1** breadcrumbs |
+| 6   | Follow provenance; verify independently                     | `s-explain`, verifier                                            | 6.2                     |
+| 7   | Watch System 1→2→gates; proposal ≠ conclusion               | pipeline view                                                    | 6.4                     |
+| 8   | Hit a limit: explicit `TerminationReason`                   | resource panel                                                   | 6.5                     |
+| 9   | Filterable append-only event log; export                    | `s-events`                                                       | 6.6                     |
+| 10  | Switch shape: graph/table/tree/text/code/diff               | `<s-view>`                                                       | Phase 4 (partial)       |
+| 11  | ⌘K palette indexes every registry                           | `s-palette`                                                      | 5.2                     |
+| 12  | Disconnect → reconnect → resync; specific errors            | banner, `error-boundary`                                         | exists; G4              |
+| 13  | Run a seeded scenario against the real engine               | Run view                                                         | **G6**                  |
+| 14  | A second product from a bundle, no forks                    | `applyBundle`                                                    | **G5**, E6              |
 
 **The one-line test across the session:** every beat makes reasoning more visible
 and asks the user to learn **no new control** — chat, click, zoom, ⌘K are the only
@@ -1012,7 +1032,7 @@ verbs.
 
 Beats 2/3/4 are already true (v10); beats 5–9, 11, 13 are the master-plan Phases
 5–6/10 that v11 does **not** cover. So the experience target is **half-met**: the
-paradigm is proven, the *explorer* half (provenance, pipeline, resources, demo) is
+paradigm is proven, the _explorer_ half (provenance, pipeline, resources, demo) is
 future work. The fresh session should decide whether v11 stays a substrate plan
 (with G as the product bridge) or folds Phases 5–6 in.
 
@@ -1025,16 +1045,19 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** `config-change-producer.ts:65` writes `config-change` blocks directly to `$workspaceGraph`. The next `syncWorkspaceGraph()` (triggered by any chat/engine change) calls `projectWorkspace()` which creates a **new** `WorkspaceGraph`, wiping the audit blocks. A projection-based fix was attempted and reverted — two traps: (1) server config hydration bursts 5 `Config:` nodes on load; (2) projecting as graph roots perturbs auto-fit of 4 timed cells non-deterministically (`panel-search`, `overlay-toc`, `panel-lens-designer`, `layout-budget-resource`).
 
 **Files:**
+
 - `ui/src/client/core/config-change-producer.ts` — direct write to `$workspaceGraph`
 - `ui/src/client/core/workspace-bindings.ts:24` — `syncWorkspaceGraph` replaces entire graph
 - `ui/src/client/core/workspace-projection.ts:523` — `projectWorkspace` merges fragments
 
 **Solution:** Keep config diffs **out of the graph root set**. Options:
+
 - Dedicated `$configChanges` store + HUD overlay (not a graph projection)
 - Audit blocks with `role: 'audit'` that are filtered from `roots` in `projectWorkspace` (but still queryable)
 - Log panel in bottom bar (like a console for config)
 
 **Acceptance:**
+
 - Config changes persist across `syncWorkspaceGraph` calls
 - No graph perturbation (visual baselines stable)
 - Config hydration on load does not burst 5 nodes
@@ -1047,13 +1070,16 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** `workspace-projection.ts:484–505` creates `derived-from` links from derivation-record steps to `claim:<term>` refs. Those claim blocks **may not exist** (the terms aren't in the current engine snapshot), so the derivation-record node floats with invisible provenance edges.
 
 **Files:**
+
 - `ui/src/client/core/workspace-projection.ts:484–505` — `projectDerivationRecords` creates links to `claim:${premise}` / `claim:${conclusion}`
 
 **Solution:** Two paths, pick one:
+
 1. **Wire premises to real blocks:** In `projectDerivationRecords`, resolve each premise/conclusion term to an existing block in the merged graph (from `projectChat` + `projectReasoning`). If found, link to that block; if not, drop the link (don't create dangling refs).
 2. **Embed provenance in the block:** Store the term strings in `provenanceRefs` (already done at line 479) and render them in the derivation-record body via `renderBlockBody` — no graph links needed.
 
 **Acceptance:**
+
 - `derivation-record-demo` cell shows visible provenance (either graph edges or rendered in body)
 - No `derived-from` links to non-existent `claim:<term>` refs
 - `projectDerivationRecords` unit test asserts link targets exist in merged graph
@@ -1065,14 +1091,17 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** `tests/visual/matrix.ts:435–472` (`manyBodiesDemo`) seeds `$workspaceGraph` directly with synthetic blocks. It does not exercise the projection pipeline (`$chatMessages → syncWorkspaceGraph → projectChat → ...`), so a budget regression at the projection layer would not be caught visually.
 
 **Files:**
+
 - `ui/tests/visual/matrix.ts:435` — `manyBodiesDemo` prepare function
 - `ui/tests/visual/matrix.ts:667` — cell registration
 
 **Solution:** Create a shared `seedBlocks` helper that:
+
 - Documents the bypass (explicit comment: "Direct write for test density; does not exercise projection")
 - Or better: feeds the budget cell a synthetic projection via `projectWorkspace` with fabricated `ChatMessage[]` that segment into many blocks
 
 **Acceptance:**
+
 - `html-body-budget` cell still captures the budget badge
 - Cell either uses `seedBlocks` helper (documented bypass) or exercises real projection
 - If synthetic projection: `typecheck` + repeat capture confirms determinism
@@ -1086,17 +1115,20 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** Overlay system (`overlay-manager.ts`, `overlay-host.ts`, `overlay-registry.ts`) supports stacking, pinning, windowing — but no way to navigate "back" from a nested overlay (e.g., artifact viewer → explanation popover → related blocks). User loses context.
 
 **Files:**
+
 - `ui/src/client/core/overlay-manager.ts` — `OverlayManager` class, `#stack`, `open()`, `close()`, `stack()`
 - `ui/src/client/core/overlay-host.ts` — `OverlayHost` component
 - `ui/src/client/components/overlays/overlay-header.ts` — header with minimize/maximize/close
 
 **Solution:** Add a breadcrumb trail to `overlay-header` (or a dedicated breadcrumb bar):
+
 - Read `overlayManager.stack()` (bottom → top)
 - Render as clickable segments: `Graph → Artifact → Explanation → Related`
 - Clicking a segment closes all overlays above it (focus returns to that level)
 - Only show when stack depth > 1
 
 **Acceptance:**
+
 - Nested overlay stack shows breadcrumb trail in header
 - Clicking a crumb closes overlays above it, restores focus to that overlay
 - `Esc` still closes topmost; breadcrumb is an additional affordance
@@ -1109,18 +1141,21 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** Glyph→label→card→full works (`graph-scaling.ts:119–135`, `getLoDTier`) but transitions feel mechanical — no visual continuity, no easing, no "intention" feel.
 
 **Files:**
+
 - `ui/src/client/utils/graph-scaling.ts:119–135` — `getLoDTier` thresholds
 - `ui/src/client/components/node-body.ts` — `tier` property, `card`/`full` styles
 - `ui/src/client/utils/render-block.ts` — `cappedEmbed` vs `embedded`
 - Cytoscape style updates in `adapter-2d.ts` / graph renderer
 
 **Solution:** Add transition affordances:
+
 - CSS `transition` on node size/label opacity in Cytoscape styles (`adapter-2d.ts`)
 - `s-node-body` tier change uses `animation` (slide/fade) instead of instant swap
 - `embedded` ↔ `cappedEmbed` cross-fade (not pop)
 - Respect `prefers-reduced-motion`
 
 **Acceptance:**
+
 - Zooming through LoD tiers feels smooth, not jarring
 - Node size/label opacity animates (150–200ms)
 - Tier change in `s-node-body` animates
@@ -1134,6 +1169,7 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Problem:** Only the graph has an empty state (`app-layout.ts:222–238` — `<s-empty-state>`). Conversation layouts (`conversation-layout.ts`) and reasoning layouts (`reasoning-layout.ts`) render through `<s-view>` which has generic `renderEmpty()`/`renderError()` in `view-host.ts:65–71` ("No data", "No view adapter for this shape").
 
 **Files:**
+
 - `ui/src/client/components/app-layout.ts:222–238` — graph empty state
 - `ui/src/client/core/view-host.ts:65–71` — generic empty/error slots
 - `ui/src/client/core/conversation-layout.ts` — 5 conversation layouts
@@ -1141,12 +1177,14 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 - `ui/src/client/primitives/empty-state.ts` — `<s-empty-state>` component
 
 **Solution:** Each layout registers its own empty/loading/error template via the layout registry or view spec:
+
 - Conversation layouts: "No conversation yet — send a message", "Loading turns…", "Failed to load"
 - Reasoning layouts: "No reasoning trace", "Engine disconnected", "Budget exhausted"
 - Graph: keep existing (works)
 - Use `<s-empty-state>` with layout-specific icon/heading/description/action
 
 **Acceptance:**
+
 - Every layout (9 total) shows meaningful empty/loading/error state
 - States use shared `<s-empty-state>` component (consistent style)
 - Loading state shows while projection is in-flight (subscribe to source)
@@ -1163,12 +1201,14 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Question:** Can we demo **one** non-conversation source (e.g., file tree → graph) in <1 day?
 
 **Spike:**
+
 - Pick simplest source: filesystem tree (no parsing)
 - Write `projectFiles` in `workspace-projection.ts` style: `readonly FileNode[] → WorkspaceFragment`
 - Register as a backend in `workspace-bindings.ts` (like `narsBackend`/`mettaBackend`)
 - Visual cell: `file-tree-demo` showing directory as graph
 
 **Go/No-Go:**
+
 - ✅ Go if: spike works in <1 day, cell renders, projection is pure/deterministic
 - ❌ No-Go if: requires new substrate, or projection is not pure, or >1 day
 
@@ -1179,11 +1219,13 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Question:** Is there a shared coordinate space between Chat/Notebook/Graph?
 
 **Spike:**
+
 - Investigate: Do all three projections share a stable node ID space? (Yes: `turn:<msgId>`, `claim:<nodeId>`, `blk:<msgId>:<idx>`)
 - Can a zoom gesture in Graph morph to Notebook column position? (Notebook is flex-column, not zoomable)
 - Can a selection in Chat highlight in Graph? (Already works: `notebook.ts:424` calls `setWorkspaceSelection`)
 
 **Go/No-Go:**
+
 - ✅ Go if: shared coordinate space proven + concrete morph affordance designed
 - ❌ No-Go if: coordinate spaces are fundamentally different (likely)
 
@@ -1194,11 +1236,13 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 **Question:** Does a 5th renderer (timeline, chat, 3D) need the shared descriptor?
 
 **Spike:**
+
 - Inventory current renderers: `graph` (cytoscape), `series`, `tree`, `text`, `code`, `diff` (6 shapes in `view-adapter.ts`)
-- Check: Does any surface need to *dynamically* register a renderer? (No — all known at build)
+- Check: Does any surface need to _dynamically_ register a renderer? (No — all known at build)
 - Check: Would a timeline renderer share the `ViewSpec` descriptor? (Yes, but doesn't need a registry)
 
 **Go/No-Go:**
+
 - ✅ Go if: a concrete 5th renderer is requested and needs dynamic registration
 - ❌ No-Go if: current 4-tier `renderBlockBody` + `embedded` covers all cases (likely)
 
@@ -1206,15 +1250,17 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 
 ### C4. `graph3d` spike (3D-only affordance for fractal depth)
 
-**Question:** Does 3D do something 2D *cannot* for fractal depth (z-axis embedding)?
+**Question:** Does 3D do something 2D _cannot_ for fractal depth (z-axis embedding)?
 
 **Spike:**
+
 - Current: fractal depth = nested `<s-view>` in node body (2D, works)
 - 3D idea: embed depth → z-axis position, so you "fly into" a node
 - Check: Does `spacegraph` (three.js) support this? (`spacegraph-viewport.ts` exists)
 - Check: Is there a user need for spatial fractal navigation?
 
 **Go/No-Go:**
+
 - ✅ Go if: concrete 3D-only affordance designed (e.g., "fly into node" = z-zoom)
 - ❌ No-Go if: 2D nested view already solves it (likely)
 
@@ -1222,7 +1268,7 @@ future work. The fresh session should decide whether v11 stays a substrate plan
 
 ## Track D — Consolidation & SSOT (ride along with A/B/C; each lands with its enabler)
 
-> **Rule:** every refactor below is *justified by a feature it enables* — no pure
+> **Rule:** every refactor below is _justified by a feature it enables_ — no pure
 > cleanup for its own sake. Each lands in the same commit as the track that needs
 > it, so `verify` stays green and the diff stays legible. The payoff is the
 > paradigm's own rule generalised: **one descriptor, many consumers.**
@@ -1240,6 +1286,7 @@ A `BlockKind`'s facets live in 6+ partial maps and 3 if-chains that drift:
 (`utils/render-block.ts:142`, `core/artifacts.ts:143`).
 
 **Refactor — `core/block-descriptors.ts`:**
+
 ```ts
 interface BlockDescriptor {
   label: string;
@@ -1289,8 +1336,14 @@ correctness.
 `window: { draggable, resizable, minimize, persist }` literal.
 
 **Refactor — `core/overlay.ts`:**
+
 ```ts
-const WINDOW_DEFAULTS = { draggable: true, resizable: true, minimize: true, persist: true } as const;
+const WINDOW_DEFAULTS = {
+  draggable: true,
+  resizable: true,
+  minimize: true,
+  persist: true,
+} as const;
 export function defineOverlay(
   descriptor: SurfaceDescriptor & { window?: OverlayWindowOptions | 'standard' },
   ctor: CustomElementConstructor
@@ -1384,10 +1437,10 @@ types from `block-payload.ts`.
 
 ## Track E — The Ingredient Library (parameterized OOP primitives for any UI)
 
-> **Vision:** *A UI is a bundle of contributions over a small set of parameterized
-> ingredients.* The ingredients already exist, but each domain hand-rolls them.
+> **Vision:** _A UI is a bundle of contributions over a small set of parameterized
+> ingredients._ The ingredients already exist, but each domain hand-rolls them.
 > Track E extracts the **six reusable layers** so a new surface/overlay/view/
-> panel/command is *a descriptor + a body*, and a new product UI is *a bundle*.
+> panel/command is _a descriptor + a body_, and a new product UI is _a bundle_.
 
 ### The taxonomy (what an ingredient is)
 
@@ -1408,7 +1461,7 @@ Layer 6  Bundles             defineBundle / applyBundle    (ingredients → a UI
 
 Every layer reads only from the layer below; every domain descriptor narrows the
 one `Contribution` base. That is the library: **N domains, one shape.** Track D is
-the *first consumer* of this — D6 is E2's first instance, D3 is E3's first
+the _first consumer_ of this — D6 is E2's first instance, D3 is E3's first
 instance, D4 is E1+E3 applied to layouts. Track E names the general ingredients.
 
 ### E1. `Contribution` base descriptor (SSOT for the common fields)
@@ -1422,11 +1475,12 @@ Nine descriptors each re-declare `id`, `title|label`, `tag?`, `group?`,
 `PluginContribution` (`plugins.ts:24`).
 
 **Refactor:**
+
 ```ts
 interface Contribution {
   readonly id: string;
-  readonly title: string;   // `label` unified onto `title`
-  readonly tag?: string;    // derived from id when absent
+  readonly title: string; // `label` unified onto `title`
+  readonly tag?: string; // derived from id when absent
   readonly group?: string;
   readonly capability?: Capability;
 }
@@ -1448,6 +1502,7 @@ names (`registerSurface`/`surfaceFor`, `registerOverlay`/`overlayDescriptor`,
 `registerTool`/`getTool`, `layoutRegistry`, …). No shared factory exists.
 
 **Refactor — `core/registry.ts`:**
+
 ```ts
 interface Registry<K, V> {
   register(value: V): void;
@@ -1470,6 +1525,7 @@ Every domain repeats the tail: build descriptor → register → derive tag →
 (`surface.ts:102`) is the only one that exists.
 
 **Refactor:**
+
 ```ts
 function defineContribution<T extends Contribution>(
   registry: Registry<string, T>,
@@ -1493,6 +1549,7 @@ primitives/views, `SurfaceComponent` (state slots + bindings + test API,
 useful for **any** data-backed component.
 
 **Refactor:**
+
 - Promote `SurfaceComponent` to the one base; fold `BaseComponent.watch` in.
 - Parameterize `surfaceState()` with an optional descriptor field
   `state?: (self) => SurfaceState`, so a component is data-driven **without
@@ -1512,6 +1569,7 @@ ad-hoc subscriptions: `$selectedNodeIds` from `$workspaceGraph.selection`
 `$workspaceGraph.timeCursor` from `$view.timeline.t` (`store.ts:298`).
 
 **Refactor — `store.ts`:**
+
 ```ts
 function derived<D extends readonly Readable<unknown>[], T>(
   deps: D,
@@ -1520,7 +1578,7 @@ function derived<D extends readonly Readable<unknown>[], T>(
 ```
 Parameterized by the projection; value-compared like `$selectedNodeIds` already is.
 
-**Payoff:** reactivity is a *parameter*, not a pattern; fewer manual
+**Payoff:** reactivity is a _parameter_, not a pattern; fewer manual
 subscribe/unsubscribe pairs (a leak source).
 
 ### E6. `defineBundle` / `applyBundle` — package any ingredients into a UI
@@ -1530,6 +1588,7 @@ out (`applyPlugins`, `:67`), but the interface and the fan-out are hand-written 
 domain.
 
 **Refactor:** generalize over **any** registry:
+
 ```ts
 interface Bundle {
   readonly id: string;
@@ -1540,7 +1599,7 @@ interface Bundle {
   }>;
 }
 function defineBundle(bundle: Bundle): void;
-function applyBundle(id: string): void;   // fans out through defineContribution
+function applyBundle(id: string): void; // fans out through defineContribution
 ```
 `PluginContribution` becomes typed sugar over `defineBundle`. A product UI =
 `applyBundle('core')` + `applyBundle('reasoning')` + …
@@ -1550,10 +1609,8 @@ no shell edits (the existing plugin goal, generalized).
 
 ### E7. Style factory — tokens by name, composition over duplication
 
-Component styles are inline `css\`…\`` with hand-written `var(--…)` strings;
-`blockBodyStyles` (`render-block.ts:22`) is the only shared fragment. Tokens are
-read via `TOKENS.dark[…]` in two places (**D5 bug**) and `cssVar()` in
-`theme.ts:27`.
+Component styles are inline `css\`…\``with hand-written`var(--…)`strings;`blockBodyStyles` (`render-block.ts:22`) is the only shared fragment. Tokens are
+read via `TOKENS.dark[…]`in two places (**D5 bug**) and`cssVar()`in`theme.ts:27`.
 
 **Refactor:** a `styles(...fragments)` composer + `t('colors.semantic.accent-primary')`
 helper emitting `var(--colors-semantic-accent-primary)`, typed from the `TOKENS`
@@ -1588,27 +1645,27 @@ fan-out like every other ingredient.
 
 ### Track E — parameterization levers (the summary)
 
-| Lever | Today | Parameterized by |
-|---|---|---|
-| Registry | 9 hand-rolled closures | `keyOf` (E2) |
-| Descriptor | 9 overlapping interfaces | `Contribution` base (E1) |
-| Definition | 1 `defineSurface` + 15 hand-tails | `defineContribution` (E3) |
-| Component | 2 bases | one `SurfaceComponent` + `state` field (E4) |
-| Reactivity | ad-hoc subscriptions | `derived(deps, project)` (E5) |
-| Product | bespoke `PluginContribution` | `Bundle` (E6) |
-| Style | inline `var(--…)` strings | `styles`/`t` (E7) |
-| Concern | hand-wired | mixins (E8) |
-| Panel | no registry | `PanelDescriptor` (E9) |
+| Lever      | Today                             | Parameterized by                            |
+| ---------- | --------------------------------- | ------------------------------------------- |
+| Registry   | 9 hand-rolled closures            | `keyOf` (E2)                                |
+| Descriptor | 9 overlapping interfaces          | `Contribution` base (E1)                    |
+| Definition | 1 `defineSurface` + 15 hand-tails | `defineContribution` (E3)                   |
+| Component  | 2 bases                           | one `SurfaceComponent` + `state` field (E4) |
+| Reactivity | ad-hoc subscriptions              | `derived(deps, project)` (E5)               |
+| Product    | bespoke `PluginContribution`      | `Bundle` (E6)                               |
+| Style      | inline `var(--…)` strings         | `styles`/`t` (E7)                           |
+| Concern    | hand-wired                        | mixins (E8)                                 |
+| Panel      | no registry                       | `PanelDescriptor` (E9)                      |
 
-**Track E's one-line test:** each ingredient must make a *real* surface/overlay/
+**Track E's one-line test:** each ingredient must make a _real_ surface/overlay/
 view cheaper to add. A layer that no domain instantiates is deferred, not built.
 
 ---
 
 ## Track F — Type-Model Utilization (derive, don't declare)
 
-> **One principle:** *every vocabulary has exactly one source; every union, array,
-> map and schema derives from it.* The codebase already does this well in places —
+> **One principle:** _every vocabulary has exactly one source; every union, array,
+> map and schema derives from it._ The codebase already does this well in places —
 > `field-catalog.ts` (template literals), `block-payload.ts` (`PayloadOf<K>`),
 > `composer-modes.ts`/`graph-layer.ts` (`as const` + `(typeof X)[number]`),
 > `lens-catalog.ts` (`as const satisfies`). Track F applies that discipline to the
@@ -1617,18 +1674,18 @@ view cheaper to add. A layer that no domain instantiates is deferred, not built.
 
 ### The five derivation patterns (with the codebase's own good examples)
 
-| # | Pattern | Source → derived | Good example already in-tree |
-|---|---|---|---|
-| P1 | **`as const` tuple → union + list** | `const SHAPES = [...] as const` → `type Shape = (typeof SHAPES)[number]`; export the tuple for iteration | `composer-modes.ts:12`, `graph-layer.ts:8` |
-| P2 | **catalog object → union** | `const CATALOG = {…} as const` → `type K = keyof typeof CATALOG` | `link-catalog.ts:204`, `block-payload.ts:117` |
-| P3 | **`as const satisfies Record<Union, V>`** | exhaustive **and** literal values (no widening) | `block-labels.ts:35`, `lens-catalog.ts:124` |
-| P4 | **mapped type `{ [K in Union]: V }`** | one entry per key, compiler-enforced | `block-payload.ts:215` (`NORMALIZERS`) |
-| P5 | **conditional + template-literal types** | `PayloadOf<K>`, `FieldId = \`telemetry.${Field}\`` | `block-payload.ts:123`, `field-catalog.ts:47` |
+| #   | Pattern                                   | Source → derived                                                                                         | Good example already in-tree                  |
+| --- | ----------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| P1  | **`as const` tuple → union + list**       | `const SHAPES = [...] as const` → `type Shape = (typeof SHAPES)[number]`; export the tuple for iteration | `composer-modes.ts:12`, `graph-layer.ts:8`    |
+| P2  | **catalog object → union**                | `const CATALOG = {…} as const` → `type K = keyof typeof CATALOG`                                         | `link-catalog.ts:204`, `block-payload.ts:117` |
+| P3  | **`as const satisfies Record<Union, V>`** | exhaustive **and** literal values (no widening)                                                          | `block-labels.ts:35`, `lens-catalog.ts:124`   |
+| P4  | **mapped type `{ [K in Union]: V }`**     | one entry per key, compiler-enforced                                                                     | `block-payload.ts:215` (`NORMALIZERS`)        |
+| P5  | **conditional + template-literal types**  | `PayloadOf<K>`, `FieldId = \`telemetry.${Field}\``                                                       | `block-payload.ts:123`, `field-catalog.ts:47` |
 
 ### The three drift bugs the duplication hid
 
 - **`PanelTab` declared twice verbatim** (`store.ts:482` **and** `:487`) — TS
-  *merges* the two interfaces silently, so the duplicate is invisible and
+  _merges_ the two interfaces silently, so the duplicate is invisible and
   harmless until one is edited. **Fix (P2):** delete one; derive the shape from
   `panelTabs()`'s return or a `PANEL_DEFS` catalog.
 - **Two `Theme` vocabularies** — `config-schema.ts:9` (`'dark'|'light'|'auto'`) vs
@@ -1642,20 +1699,20 @@ view cheaper to add. A layer that no domain instantiates is deferred, not built.
 
 ### The "one source" table (what derives from what)
 
-| Vocabulary | Today | One source (fix) |
-|---|---|---|
-| `Shape`/`Budget`/`Disclosure`/`Interaction` | 4 hand unions; `Shape` re-listed (`view-projection.ts:134`), `Disclosure` re-listed (`explain.ts:38`) | `SHAPES`/`BUDGETS`/`DISCLOSURES`/`INTERACTIONS` tuples (P1) |
-| `BlockKind` | hand union (`workspace-graph.ts:34`) + re-spelled in `BLOCK_KIND_LABEL` | `keyof typeof BLOCK_DESCRIPTORS` (P2, rides **D1**) |
-| `ConversationLayoutId`/`ReasoningLayoutId` | union + `_IDS` array + `_CATALOG` keys (3×) | catalog keys (P2, rides **D4**) |
-| `LinkCategory`/`EventCategory` | union + `as const` array (2×) | the array is the source (P1) |
-| `TelemetryRange`/`LoDTier`/`PanelDock` | union + `Record` + `as` cast | `keyof typeof MAP` (P2) |
-| built-in lens (`'belief'\|'goal'\|'contradiction'`) | literal ×3 + array ×1 (`store.ts:577`, `:625`, `:693`) | `PRIMARY_LENSES` ids (P1) |
-| reasoning mode (`'belief'\|'goal'\|'question'`) | ×4 (`reasoning-backend.ts:70`, `commands.ts:221`/`:225`, `command-schemas.ts:72`) | `REASONING_MODES` tuple (P1) |
-| panel ids/labels | ×3 (`$panels` seed, `panelTabs()`, `PANEL_LABELS`) | `PANEL_DEFS` catalog (P2, rides **E9**) — ✅ folded |
-| lens-keyed maps (`$lensViewport`, `$lensLayer`, `$lensLayout`, `LENS_MODULATION_MAP`) | `Record<string, …>` | `Partial<Record<BuiltinLens, …>>` (P4) |
-| `COMMAND_SCHEMAS` | `Record<string, Zod>` | `Partial<Record<CommandId, Zod>>` (P4) |
-| `RendererParity` | re-declares `parity`/`interactions`/`controls` | `Pick<WorkspaceRendererCaps, …>` (utility type) |
-| `FIELD_CATALOG` | `satisfies` but not `as const` (values widen) | `as const satisfies` (P3) |
+| Vocabulary                                                                            | Today                                                                                                 | One source (fix)                                            |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Shape`/`Budget`/`Disclosure`/`Interaction`                                           | 4 hand unions; `Shape` re-listed (`view-projection.ts:134`), `Disclosure` re-listed (`explain.ts:38`) | `SHAPES`/`BUDGETS`/`DISCLOSURES`/`INTERACTIONS` tuples (P1) |
+| `BlockKind`                                                                           | hand union (`workspace-graph.ts:34`) + re-spelled in `BLOCK_KIND_LABEL`                               | `keyof typeof BLOCK_DESCRIPTORS` (P2, rides **D1**)         |
+| `ConversationLayoutId`/`ReasoningLayoutId`                                            | union + `_IDS` array + `_CATALOG` keys (3×)                                                           | catalog keys (P2, rides **D4**)                             |
+| `LinkCategory`/`EventCategory`                                                        | union + `as const` array (2×)                                                                         | the array is the source (P1)                                |
+| `TelemetryRange`/`LoDTier`/`PanelDock`                                                | union + `Record` + `as` cast                                                                          | `keyof typeof MAP` (P2)                                     |
+| built-in lens (`'belief'\|'goal'\|'contradiction'`)                                   | literal ×3 + array ×1 (`store.ts:577`, `:625`, `:693`)                                                | `PRIMARY_LENSES` ids (P1)                                   |
+| reasoning mode (`'belief'\|'goal'\|'question'`)                                       | ×4 (`reasoning-backend.ts:70`, `commands.ts:221`/`:225`, `command-schemas.ts:72`)                     | `REASONING_MODES` tuple (P1)                                |
+| panel ids/labels                                                                      | ×3 (`$panels` seed, `panelTabs()`, `PANEL_LABELS`)                                                    | `PANEL_DEFS` catalog (P2, rides **E9**) — ✅ folded         |
+| lens-keyed maps (`$lensViewport`, `$lensLayer`, `$lensLayout`, `LENS_MODULATION_MAP`) | `Record<string, …>`                                                                                   | `Partial<Record<BuiltinLens, …>>` (P4)                      |
+| `COMMAND_SCHEMAS`                                                                     | `Record<string, Zod>`                                                                                 | `Partial<Record<CommandId, Zod>>` (P4)                      |
+| `RendererParity`                                                                      | re-declares `parity`/`interactions`/`controls`                                                        | `Pick<WorkspaceRendererCaps, …>` (utility type)             |
+| `FIELD_CATALOG`                                                                       | `satisfies` but not `as const` (values widen)                                                         | `as const satisfies` (P3)                                   |
 
 ### F1. `as const` tuples for the view unions (rides D1/E1)
 
@@ -1683,20 +1740,23 @@ checked and the `as` casts at `store.ts:747`/`:757` disappear.
 
 `CommandArgs = Record<string, unknown>` (`commands.ts:31`) forces every command to
 re-cast inside `run`/`parse` (`:201`, `:221`, `:256`, `:266`) while
-`command-schemas.ts` already has a typed Zod schema per id. Make `Command<A>` 
+`command-schemas.ts` already has a typed Zod schema per id. Make `Command<A>`
 generic and derive `CommandArgs<K extends CommandId> = z.infer<(typeof
 COMMAND_SCHEMAS)[K]>`; a mapped `{ [K in CommandId]: Command<CommandArgs<K>> }`
 removes most `String(args.x ?? '')` guards. Also fix `ComposerFocusSchema`
 (`command-schemas.ts:14`) to `z.enum(COMPOSER_MODE_IDS)` — it hand-lists a
-*different* vocabulary than `composer-modes.ts`.
+_different_ vocabulary than `composer-modes.ts`.
 
 ### F5. Compile-time assertions + exhaustive `match`
 
 Add a zero-runtime helper to relate two unions and to exhaust a switch:
+
 ```ts
 type Assert<T extends true> = T;
 type _ArtifactKindsAreBlockKinds = Assert<ArtifactKind extends BlockKind ? true : false>;
-const assertNever = (x: never): never => { throw new Error(`unreachable: ${x}`); };
+const assertNever = (x: never): never => {
+  throw new Error(`unreachable: ${x}`);
+};
 ```
 Use `assertNever` in the discriminated-union switches (`render-block.ts:142`,
 `artifacts.ts:143`, `workspace-graph.ts:196`) so a new variant fails the build
@@ -1711,16 +1771,16 @@ instead of falling through — the runtime twin of `satisfies`.
 
 ### Track F — the payoff
 
-| Goal | Mechanism |
-|---|---|
-| **Elegance** | `satisfies`, `as const`, `assertNever` — intent visible, drift impossible |
-| **Flexibility** | generics (`Command<Args>`, `PayloadOf<K>`) + mapped types |
-| **Code sharing** | one source per vocabulary; template-literal namespaces (`FieldId`) |
-| **Less redundancy** | the "one source" table removes ~15 hand-maintained copies |
-| **Correctness** | the three drift bugs above become compile errors |
+| Goal                | Mechanism                                                                 |
+| ------------------- | ------------------------------------------------------------------------- |
+| **Elegance**        | `satisfies`, `as const`, `assertNever` — intent visible, drift impossible |
+| **Flexibility**     | generics (`Command<Args>`, `PayloadOf<K>`) + mapped types                 |
+| **Code sharing**    | one source per vocabulary; template-literal namespaces (`FieldId`)        |
+| **Less redundancy** | the "one source" table removes ~15 hand-maintained copies                 |
+| **Correctness**     | the three drift bugs above become compile errors                          |
 
 **Track F's guard:** a derivation must not lose type-safety. `as const satisfies`
-is the gold standard — it keeps literal values *and* proves exhaustiveness. If a
+is the gold standard — it keeps literal values _and_ proves exhaustiveness. If a
 derivation widens a type (e.g. `Object.keys()` → `string[]`), add the one cast
 back and document why.
 
@@ -1729,7 +1789,7 @@ back and document why.
 ## Track G — Product & Robustness Completion (closes the verification gaps)
 
 > The verification above found v11 necessary but not sufficient. Track G closes
-> G1–G3. Unlike D/E/F, these are *not* refactors — they are the product work the
+> G1–G3. Unlike D/E/F, these are _not_ refactors — they are the product work the
 > two goals require. Mapped to the master plan's phases so nothing is re-invented.
 
 ### G1. Wire the behavioral tests into the gate (master-plan 11.4)
@@ -1806,7 +1866,7 @@ control the user must learn.
 
 - **No new subsystem without a visible payoff.** A registry that changes no pixels fails the one-line test.
 - **Legibility before content.** Every capability ends with a cell/recording **and** a guard.
-- **A track is not done until its behavior gates.** A cell proves it *renders*; a gate proves it *cannot regress*. Promote v10's rule from "a cell" to "a cell in `verify`".
+- **A track is not done until its behavior gates.** A cell proves it _renders_; a gate proves it _cannot regress_. Promote v10's rule from "a cell" to "a cell in `verify`".
 - **No formatting / line-length / craft polish.** D is closed.
 - **No split, no renderer switch** — modeless is the paradigm.
 - **Keep `typecheck` + `test:unit` green; commit per Track.**
@@ -1868,60 +1928,65 @@ control the user must learn.
 
 ## Delete List (capability kept, complexity removed)
 
-| Remove | Keep capability via |
-|---|---|
-| Direct `$workspaceGraph` writes in producers | Projection pipeline (`$chatMessages → syncWorkspaceGraph → projectWorkspace`) |
-| Dangling `derived-from` links to non-existent refs | Resolved links or embedded provenance in block body |
-| Demo cells that bypass projection | `seedBlocks` helper (documented) or synthetic projection |
-| Generic "No data" / "No adapter" empty states | Layout-specific `<s-empty-state>` with action |
-| Mechanical LoD transitions | Animated transitions (size, opacity, tier) |
-| Overlay stack with no back-navigation | Breadcrumb trail in overlay header |
-| `BLOCK_KIND_LABEL` + `ARTIFACT_KINDS` + `GRAPH_BLOCK_KINDS` + `JSON_KINDS` + `TOC_KINDS` + `isContainer` + `isSection` | `BLOCK_DESCRIPTORS: Record<BlockKind, BlockDescriptor>` (D1) — ✅ folded |
-| `SYMMETRIC_LINK_KINDS` + `GATE_STAGES` | `linkMeta(kind).symmetric` / `.layoutStage` (D2) |
-| 16 overlay registration tails + 8 `window` literals | `defineOverlay` + `WINDOW_DEFAULTS` (D3) |
-| Two layout registration loops + duplicated `COLUMN`/`ROW`/`SOURCE_ORDER` | one `LayoutDescriptor` registry + `placeInLanes` (D4) |
-| `TOKENS.dark[…]` direct reads + 3 truth-hue copies | `numericToken` + one `truthColor` (D5) |
-| 4 near-identical registry closures | `createRegistry<K, V>` (D6) — ✅ folded into E2 |
-| 4× projection skeleton + 5× event block literal | `fragment()` + `systemEventBlock()` (D7) |
-| `EVENT_TYPE_LABELS`, `SIGN`/`DIFF_SIGN`, error-title map | read `EVENT_CATALOG`, one `DIFF_SIGN`, `error-taxonomy` (D8) |
-| 9 overlapping descriptor interfaces | `Contribution` base (E1) — ✅ folded |
-| 9 hand-rolled registry closures | `createRegistry(keyOf)` (E2) — ✅ folded |
-| 15 hand-written registration tails | `defineContribution` (E3) — ✅ folded |
-| 2 component bases (`BaseComponent`/`SurfaceComponent`) | one universal `SurfaceComponent` (E4) |
-| 3 ad-hoc derived-store subscriptions | `derived(deps, project)` (E5) |
-| bespoke `PluginContribution` fan-out | `Bundle` / `applyBundle` (E6) |
-| inline `var(--…)` style strings | `styles` + typed token helper (E7) |
-| hand-wired cross-cutting concerns | `withStore`/`withCapability`/`withCommands` (E8) |
-| panel labels hardcoded in `commands.ts` | `PanelDescriptor` + registry (E9) — ✅ folded |
-| `PanelTab` declared twice; 2 `Theme` vocabularies; `ArtifactKind⊄BlockKind` | derive from one source + compile-time assert (F1/F5/F6) |
-| `Shape`/`Disclosure`/lens/panel/category unions hand-copied | `as const` tuple / catalog is the source (F1/F2) |
-| lens-keyed maps + `COMMAND_SCHEMAS` typed `Record<string, …>` | `Partial<Record<Vocabulary, …>>` (F3) |
-| `CommandArgs = Record<string, unknown>` + per-command casts | generic `Command<Args>` (F4) |
-| e2e scenarios that gate nothing | `ui:verify` includes the scenario subset (G1) |
-| dead `PerfMonitor.assertWithinBudget`; whole-`Map` clones | frame-budget spec + patch-in-place (G2) — ✅ patch-in-place done; spec wired (e2e) |
-| hand-listed error-title map in the boundary | `error-taxonomy` title + recovery (G4) — ✅ folded |
+| Remove                                                                                                                 | Keep capability via                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Direct `$workspaceGraph` writes in producers                                                                           | Projection pipeline (`$chatMessages → syncWorkspaceGraph → projectWorkspace`)      |
+| Dangling `derived-from` links to non-existent refs                                                                     | Resolved links or embedded provenance in block body                                |
+| Demo cells that bypass projection                                                                                      | `seedBlocks` helper (documented) or synthetic projection                           |
+| Generic "No data" / "No adapter" empty states                                                                          | Layout-specific `<s-empty-state>` with action                                      |
+| Mechanical LoD transitions                                                                                             | Animated transitions (size, opacity, tier)                                         |
+| Overlay stack with no back-navigation                                                                                  | Breadcrumb trail in overlay header                                                 |
+| `BLOCK_KIND_LABEL` + `ARTIFACT_KINDS` + `GRAPH_BLOCK_KINDS` + `JSON_KINDS` + `TOC_KINDS` + `isContainer` + `isSection` | `BLOCK_DESCRIPTORS: Record<BlockKind, BlockDescriptor>` (D1) — ✅ folded           |
+| `SYMMETRIC_LINK_KINDS` + `GATE_STAGES`                                                                                 | `linkMeta(kind).symmetric` / `.layoutStage` (D2)                                   |
+| 16 overlay registration tails + 8 `window` literals                                                                    | `defineOverlay` + `WINDOW_DEFAULTS` (D3)                                           |
+| Two layout registration loops + duplicated `COLUMN`/`ROW`/`SOURCE_ORDER`                                               | one `LayoutDescriptor` registry + `placeInLanes` (D4)                              |
+| `TOKENS.dark[…]` direct reads + 3 truth-hue copies                                                                     | `numericToken` + one `truthColor` (D5)                                             |
+| 4 near-identical registry closures                                                                                     | `createRegistry<K, V>` (D6) — ✅ folded into E2                                    |
+| 4× projection skeleton + 5× event block literal                                                                        | `fragment()` + `systemEventBlock()` (D7)                                           |
+| `EVENT_TYPE_LABELS`, `SIGN`/`DIFF_SIGN`, error-title map                                                               | read `EVENT_CATALOG`, one `DIFF_SIGN`, `error-taxonomy` (D8)                       |
+| 9 overlapping descriptor interfaces                                                                                    | `Contribution` base (E1) — ✅ folded                                               |
+| 9 hand-rolled registry closures                                                                                        | `createRegistry(keyOf)` (E2) — ✅ folded                                           |
+| 15 hand-written registration tails                                                                                     | `defineContribution` (E3) — ✅ folded                                              |
+| 2 component bases (`BaseComponent`/`SurfaceComponent`)                                                                 | one universal `SurfaceComponent` (E4)                                              |
+| 3 ad-hoc derived-store subscriptions                                                                                   | `derived(deps, project)` (E5)                                                      |
+| bespoke `PluginContribution` fan-out                                                                                   | `Bundle` / `applyBundle` (E6)                                                      |
+| inline `var(--…)` style strings                                                                                        | `styles` + typed token helper (E7)                                                 |
+| hand-wired cross-cutting concerns                                                                                      | `withStore`/`withCapability`/`withCommands` (E8)                                   |
+| panel labels hardcoded in `commands.ts`                                                                                | `PanelDescriptor` + registry (E9) — ✅ folded                                      |
+| `PanelTab` declared twice; 2 `Theme` vocabularies; `ArtifactKind⊄BlockKind`                                            | derive from one source + compile-time assert (F1/F5/F6)                            |
+| `Shape`/`Disclosure`/lens/panel/category unions hand-copied                                                            | `as const` tuple / catalog is the source (F1/F2)                                   |
+| lens-keyed maps + `COMMAND_SCHEMAS` typed `Record<string, …>`                                                          | `Partial<Record<Vocabulary, …>>` (F3)                                              |
+| `CommandArgs = Record<string, unknown>` + per-command casts                                                            | generic `Command<Args>` (F4)                                                       |
+| e2e scenarios that gate nothing                                                                                        | `ui:verify` includes the scenario subset (G1)                                      |
+| dead `PerfMonitor.assertWithinBudget`; whole-`Map` clones                                                              | frame-budget spec + patch-in-place (G2) — ✅ patch-in-place done; spec wired (e2e) |
+| hand-listed error-title map in the boundary                                                                            | `error-taxonomy` title + recovery (G4) — ✅ folded                                 |
 
 ---
 
 ## Notes for Implementation
 
 ### Config-change audit (A1) — key insight
+
 The projection `projectWorkspace` is **pure** and creates a new graph every call. Any direct write to `$workspaceGraph` is inherently ephemeral. The fix **must not** write to the graph root set. A `$configChanges` store subscribed by a dedicated overlay/panel is the cleanest path — it sidesteps both traps (hydration burst + fit perturbation).
 
-**Revised after implementation (see Progress Log A1).** A store alone is *not* enough to keep the four auto-fit cells stable: config hydrates in **5 separate `$config.set` calls at boot**, and those five writes were driving extra layout runs the cells were calibrated to. The landed fix keeps the store (durable trail + overlay) **and** mirrors the block into the graph so baselines stay put. The clean removal is blocked on (a) batching boot config hydration to one set and (b) making the four cells deterministic without incidental graph writes.
+**Revised after implementation (see Progress Log A1).** A store alone is _not_ enough to keep the four auto-fit cells stable: config hydrates in **5 separate `$config.set` calls at boot**, and those five writes were driving extra layout runs the cells were calibrated to. The landed fix keeps the store (durable trail + overlay) **and** mirrors the block into the graph so baselines stay put. The clean removal is blocked on (a) batching boot config hydration to one set and (b) making the four cells deterministic without incidental graph writes.
 
 ### Derivation-record provenance (A2) — key insight
+
 The `provenanceRefs` array (line 479) already captures the evidence lineage as term strings. The cleanest fix: **render `provenanceRefs` in the derivation-record body** via `renderBlockBody` (which already handles `derivation-record` kind). No graph links needed — the tree viewer shows the step-by-step proof; the terms are displayed as evidence. This matches Move 2.7/2.9 intent.
 
 ### Overlay breadcrumbs (B1) — key insight
+
 `OverlayManager.stack()` already returns `string[]` (ids bottom→top). The header (`overlay-header.ts`) receives the overlay entry; it can read `overlayManager.stack()` and render crumbs. Click handler: `stack.slice(index + 1).forEach(id => overlayManager.close(id))`.
 
 ### LoD transitions (B2) — key insight
+
 The tier thresholds are pure (`graph-scaling.ts:112–117`). The visual change happens in:
+
 - Cytoscape: node size/label opacity (in `adapter-2d.ts` style updates)
 - `s-node-body`: `tier` attribute flip (CSS `max-height` change)
 - `renderBlockBody`: `embedded` vs `cappedEmbed` branch
-Add CSS `transition: all 150ms ease-out` on the changing properties; guard with `@media (prefers-reduced-motion: reduce)`.
+  Add CSS `transition: all 150ms ease-out` on the changing properties; guard with `@media (prefers-reduced-motion: reduce)`.
 
 ### Per-layout states (B3) — key insight (delivered as `states`)
 
@@ -1934,74 +1999,88 @@ baseline. `ViewSource.loading?()` is the loading seam
 graph layouts, not view surfaces — see the Progress Log note.
 
 ### Block descriptors (D1) — key insight
-`BLOCK_KIND_LABEL` is already exhaustive via `satisfies Record<BlockKind, string>` (`block-labels.ts:35`) — the pattern works. D1 is simply *widening that one record* to carry every facet and deleting the partial maps. The render if-chains (`render-block.ts:142`, `artifacts.ts:143`) become `descriptor.renderBody` / `descriptor.artifactSpec` fields, so `renderBlockBody` collapses to a lookup + fallback. **`satisfies` is the guard** — no test needed to prove exhaustiveness.
+
+`BLOCK_KIND_LABEL` is already exhaustive via `satisfies Record<BlockKind, string>` (`block-labels.ts:35`) — the pattern works. D1 is simply _widening that one record_ to carry every facet and deleting the partial maps. The render if-chains (`render-block.ts:142`, `artifacts.ts:143`) become `descriptor.renderBody` / `descriptor.artifactSpec` fields, so `renderBlockBody` collapses to a lookup + fallback. **`satisfies` is the guard** — no test needed to prove exhaustiveness.
 
 ### Registry factory (D6) — key insight
+
 All four registries (`surface`, `overlay`, `view-adapter`, renderer) are `Map<K, V>` + three closures. `createRegistry(keyOf)` is the metaprogramming seam: instantiate once, reuse everywhere, and the descriptor→registration helpers (`defineSurface`, `defineOverlay`) sit on top. This is composition over inheritance (AGENTS.md) — no base class, one factory.
 
 ### Sequencing — which refactor rides with which track
-| Feature track | Lands with | Why |
-|---|---|---|
-| A2 (provenance) | D7 (`fragment()`), D2 (`linkMeta.symmetric`) | provenance links are built through the accumulator and resolve via the catalog |
-| B1 (breadcrumbs) | D3 (`defineOverlay`), D6 (registry) | the breadcrumb is generated once in the overlay header |
-| B2 (LoD transitions) | D5 (`numericToken`, `truthColor`) | transition colors must be theme-aware |
-| B3 (per-layout states) | D4 (layout descriptor `states`), D1 (`descriptor.icon`) | states are descriptor data |
-| C1 (content adapter) | D7 (`fragment()`) | the new adapter reuses the builder |
+
+| Feature track          | Lands with                                              | Why                                                                            |
+| ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| A2 (provenance)        | D7 (`fragment()`), D2 (`linkMeta.symmetric`)            | provenance links are built through the accumulator and resolve via the catalog |
+| B1 (breadcrumbs)       | D3 (`defineOverlay`), D6 (registry)                     | the breadcrumb is generated once in the overlay header                         |
+| B2 (LoD transitions)   | D5 (`numericToken`, `truthColor`)                       | transition colors must be theme-aware                                          |
+| B3 (per-layout states) | D4 (layout descriptor `states`), D1 (`descriptor.icon`) | states are descriptor data                                                     |
+| C1 (content adapter)   | D7 (`fragment()`)                                       | the new adapter reuses the builder                                             |
 
 ### Track D — the one-line test
-Every D item must still pass: *does it make reasoning more visible/legible/enjoyable without a new control?* D1–D8 do not add controls — they remove drift and make the descriptor surface legible to **developers** (which is what keeps the paradigm's pixels honest). The one-line test applies to the **feature** each refactor enables; the refactor is the price of the feature, paid in the same commit.
+
+Every D item must still pass: _does it make reasoning more visible/legible/enjoyable without a new control?_ D1–D8 do not add controls — they remove drift and make the descriptor surface legible to **developers** (which is what keeps the paradigm's pixels honest). The one-line test applies to the **feature** each refactor enables; the refactor is the price of the feature, paid in the same commit.
 
 ### Track D ↔ Track E — consolidation vs. library
-D and E overlap by design; E is the general form, D is the first consumer:
-| Track D item | Is the first instance of |
-|---|---|
-| D3 `defineOverlay` | E3 `defineContribution` |
-| D4 layout descriptor registry | E1 `Contribution` + E3 `defineContribution` applied to layouts |
-| D6 `createRegistry` | E2 `createRegistry(keyOf)` |
-| D5 `numericToken`/`truthColor` | E7 style factory + E5 `derived` (theme is a store) |
 
-**Sequencing:** land E1+E2+E3 first (they are pure infrastructure, ~1 day), then D3/D4/D6 collapse to wrappers, then the remaining D items and E4–E9 proceed. If E proves too abstract for a domain, that domain keeps its hand-rolled form — the library grows by *absorption*, never by mandate. **E9 (panel registry) done early** as a concrete instance of the E1–E3 pattern; generic E1–E3 remain.
+D and E overlap by design; E is the general form, D is the first consumer:
+
+| Track D item                   | Is the first instance of                                       |
+| ------------------------------ | -------------------------------------------------------------- |
+| D3 `defineOverlay`             | E3 `defineContribution`                                        |
+| D4 layout descriptor registry  | E1 `Contribution` + E3 `defineContribution` applied to layouts |
+| D6 `createRegistry`            | E2 `createRegistry(keyOf)`                                     |
+| D5 `numericToken`/`truthColor` | E7 style factory + E5 `derived` (theme is a store)             |
+
+**Sequencing:** land E1+E2+E3 first (they are pure infrastructure, ~1 day), then D3/D4/D6 collapse to wrappers, then the remaining D items and E4–E9 proceed. If E proves too abstract for a domain, that domain keeps its hand-rolled form — the library grows by _absorption_, never by mandate. **E9 (panel registry) done early** as a concrete instance of the E1–E3 pattern; generic E1–E3 remain.
 
 ### Track E — the ingredient checklist (is a domain "in" the library?)
+
 A domain is fully an ingredient when it has: (1) a descriptor extending `Contribution`, (2) a `createRegistry` instance, (3) a `defineX` wrapper over `defineContribution`, (4) a `declare global` tag map, (5) a `surface-codegen` entry, (6) a bundle slot. Nine domains → nine rows; the checklist is the library's table of contents.
 
 ### Why this grows "versatile applicability"
-The current substrate proves *one* UI (the cognitive HUD). The ingredient library
-makes the *substrate itself* portable: because a UI is `applyBundle(...)` over
+
+The current substrate proves _one_ UI (the cognitive HUD). The ingredient library
+makes the _substrate itself_ portable: because a UI is `applyBundle(...)` over
 registries of `Contribution`s, a second product (a graph-only explorer, an
 event-log-only console, a docs site) is a different bundle over the same
 ingredients — no forking `app-layout`, no copy-pasted overlays. The paradigm
-"one substrate, many projections" generalizes from *data* projections to *UI*
+"one substrate, many projections" generalizes from _data_ projections to _UI_
 projections.
 
 ### Verification ↔ Tracks — the honest accounting
+
 The verification section found the two goals are **not yet reached by v11 alone**:
-- **Goal 1 (working/useful/robust)** — *working* and *useful* are already true
-  (the product is built and 24 e2e scenarios pass); *robust* is partial because
+
+- **Goal 1 (working/useful/robust)** — _working_ and _useful_ are already true
+  (the product is built and 24 e2e scenarios pass); _robust_ is partial because
   the behavioral tests don't gate (G1) and the perf harness is inert (G2).
-- **Goal 2 (any-domain foundation)** — *plausible but unproven*: D/E/F build the
+- **Goal 2 (any-domain foundation)** — _plausible but unproven_: D/E/F build the
   seams, but no second bundle demonstrates them (G3/G5).
 
 So the plan's own success criterion is: **A + B + G land the product goals; D + E
-+ F land the foundation goal; C is evaluated honestly.** The one-line test still
-holds — every track must make the system more visible, more legible, or more
-trustworthy without a control the user must learn.
+
+- F land the foundation goal; C is evaluated honestly.** The one-line test still
+  holds — every track must make the system more visible, more legible, or more
+  trustworthy without a control the user must learn.
 
 ### Track F — key insight
+
 The codebase already contains the **gold-standard pattern** in `lens-catalog.ts`
 and `block-labels.ts`: `as const satisfies Record<Union, V>`. It simultaneously
 (a) proves every key is present, (b) keeps each value's literal type, and
 (c) lets the union be derived back with `keyof typeof`. Every Track F fix is
 "apply this pattern where a union is still hand-written." The three drift bugs
 (`PanelTab` double-declare, two `Theme` vocabularies, `ArtifactKind ⊄ BlockKind`)
-are the *evidence* that hand-written duplication is not free — each is a latent
+are the _evidence_ that hand-written duplication is not free — each is a latent
 runtime bug the type system was told to ignore.
 
 ### Track F ↔ Track D/E — the third axis
+
 The plan now has three orthogonal axes over the same substrate:
-- **D** — data SSOT (one *value* per vocabulary)
-- **E** — ingredient library (one *shape* per contribution)
-- **F** — type SSOT (one *type* per vocabulary)
+
+- **D** — data SSOT (one _value_ per vocabulary)
+- **E** — ingredient library (one _shape_ per contribution)
+- **F** — type SSOT (one _type_ per vocabulary)
 
 They converge: D1's `BLOCK_DESCRIPTORS` **is** F2's `keyof typeof` source; E1's
 `Contribution` **is** F5's `Assert`-guarded base; E5's `derived` **is** F3's
@@ -2011,7 +2090,7 @@ mapped type made runtime. Land the shared source once, and D/E/F all read it.
 
 ## Fresh-Session Handoff
 
-**Start here.** The critical path is ordered by *user value × risk*, not by track
+**Start here.** The critical path is ordered by _user value × risk_, not by track
 number:
 
 1. **B3 + G1** — make beat 0 good (empty/loading/error for every layout) and make
@@ -2037,6 +2116,7 @@ number:
 8. **C1–C4** — evaluate honestly; close what fails its gate.
 
 **Commands** (from `ui/`):
+
 ```bash
 pnpm typecheck && pnpm test:unit        # fast gate
 pnpm test:design && pnpm test:craft     # qualitative + craft
@@ -2048,44 +2128,45 @@ Root: `pnpm ui:gate` (typecheck+unit) · `pnpm ui:verify` (full).
 
 **File map — where each track lives:**
 
-| Track | Primary files |
-|---|---|
-| A1 | `core/config-change-producer.ts`, `core/workspace-bindings.ts` |
-| A2 | `core/workspace-projection.ts` (`projectDerivationRecords`) |
-| A3 | `tests/visual/matrix.ts` (`manyBodiesDemo`) |
-| B1 | `core/overlay-manager.ts`, `components/overlays/overlay-header.ts` |
-| B2 | `utils/graph-scaling.ts`, `components/node-body.ts`, `utils/render-block.ts` |
-| B3 | `core/view-host.ts`, `utils/layout-registry.ts`, `components/primitives/empty-state.ts` |
-| D1 | `core/block-descriptors.ts` (new), `core/block-labels.ts`, `components/renderers/graph.ts` |
-| D2 | `core/conversation-layout.ts` (refactored), `tests/components/conversation-layout-defs.test.ts` (new) |
-| D3 | `utils/lens-catalog.ts` (refactored), `tests/components/lens-catalog-defs.test.ts` (new) |
-| D4 | `core/renderer-defs.ts` (new), `utils/renderer-capabilities.ts`, `tests/components/renderer-defs.test.ts` (new) |
-| D5/E7 | `utils/theme.ts`, `utils/graph-scaling.ts`, `utils/adapter-2d.ts` |
-| D6 | `core/graph-layer-defs.ts` (new), `core/graph-layer.ts`, `tests/components/graph-layer-defs.test.ts` (new) |
-| D7 | `core/composer-modes.ts` (refactored), `tests/components/composer-modes-defs.test.ts` (new) |
-| D3/E3 | `core/surface.ts`, `core/overlay-registry.ts`, 16 × `components/overlays/*` |
-| E1/E2 | `core/registry.ts` (new), `core/surface-registry.ts`, `core/view-adapter.ts` |
-| E4/E8 | `core/base-component.ts`, `core/surface.ts` |
-| E5/F3 | `core/store.ts` |
-| E6 | `core/plugins.ts` → `defineBundle` |
-| F1/F2 | `core/view-spec.ts`, `core/workspace-graph.ts`, `utils/link-catalog.ts` |
-| F4 | `core/commands.ts`, `core/command-schemas.ts` |
-| G1 | `ui/package.json`, `scripts/lib/gates.ts` |
-| G2 | `tests/framework/utils/perf.ts`, `core/store.ts` |
-| G4 | `components/error-boundary.ts`, `core/error-taxonomy.ts` |
-| G5 | `core/plugins.ts`, a new `bundles/` |
-| G6 | `tests/scenarios/*`, a new Run view |
+| Track | Primary files                                                                                                   |
+| ----- | --------------------------------------------------------------------------------------------------------------- |
+| A1    | `core/config-change-producer.ts`, `core/workspace-bindings.ts`                                                  |
+| A2    | `core/workspace-projection.ts` (`projectDerivationRecords`)                                                     |
+| A3    | `tests/visual/matrix.ts` (`manyBodiesDemo`)                                                                     |
+| B1    | `core/overlay-manager.ts`, `components/overlays/overlay-header.ts`                                              |
+| B2    | `utils/graph-scaling.ts`, `components/node-body.ts`, `utils/render-block.ts`                                    |
+| B3    | `core/view-host.ts`, `utils/layout-registry.ts`, `components/primitives/empty-state.ts`                         |
+| D1    | `core/block-descriptors.ts` (new), `core/block-labels.ts`, `components/renderers/graph.ts`                      |
+| D2    | `core/conversation-layout.ts` (refactored), `tests/components/conversation-layout-defs.test.ts` (new)           |
+| D3    | `utils/lens-catalog.ts` (refactored), `tests/components/lens-catalog-defs.test.ts` (new)                        |
+| D4    | `core/renderer-defs.ts` (new), `utils/renderer-capabilities.ts`, `tests/components/renderer-defs.test.ts` (new) |
+| D5/E7 | `utils/theme.ts`, `utils/graph-scaling.ts`, `utils/adapter-2d.ts`                                               |
+| D6    | `core/graph-layer-defs.ts` (new), `core/graph-layer.ts`, `tests/components/graph-layer-defs.test.ts` (new)      |
+| D7    | `core/composer-modes.ts` (refactored), `tests/components/composer-modes-defs.test.ts` (new)                     |
+| D3/E3 | `core/surface.ts`, `core/overlay-registry.ts`, 16 × `components/overlays/*`                                     |
+| E1/E2 | `core/registry.ts` (new), `core/surface-registry.ts`, `core/view-adapter.ts`                                    |
+| E4/E8 | `core/base-component.ts`, `core/surface.ts`                                                                     |
+| E5/F3 | `core/store.ts`                                                                                                 |
+| E6    | `core/plugins.ts` → `defineBundle`                                                                              |
+| F1/F2 | `core/view-spec.ts`, `core/workspace-graph.ts`, `utils/link-catalog.ts`                                         |
+| F4    | `core/commands.ts`, `core/command-schemas.ts`                                                                   |
+| G1    | `ui/package.json`, `scripts/lib/gates.ts`                                                                       |
+| G2    | `tests/framework/utils/perf.ts`, `core/store.ts`                                                                |
+| G4    | `components/error-boundary.ts`, `core/error-taxonomy.ts`                                                        |
+| G5    | `core/plugins.ts`, a new `bundles/`                                                                             |
+| G6    | `tests/scenarios/*`, a new Run view                                                                             |
 
 **Two invariants to carry in:**
-- *Derive, don't declare* (Track F) — one source per vocabulary.
-- *A track is not done until its behavior gates* (Standing Rule) — a cell proves
+
+- _Derive, don't declare_ (Track F) — one source per vocabulary.
+- _A track is not done until its behavior gates_ (Standing Rule) — a cell proves
   it renders; a gate proves it cannot regress.
 
-**Open decision for the fresh session:** does v11 stay a *substrate* plan (with
+**Open decision for the fresh session:** does v11 stay a _substrate_ plan (with
 Track G as the product bridge), or fold master-plan Phases 5–6 (observable
 reasoning: inspector 2.0, provenance surface, pipeline, resources, event log) into
 it? The experience table above shows beats 5–9 are the missing half of "useful."
 
 ---
 
-*Generated from v10 completion. Track A fixes bugs in the current paradigm; Track B deepens legibility; Track C evaluates v11 gates honestly; Track D consolidates the descriptor surface as enablers of A/B/C; Track E abstracts the ingredients into a reusable OOP library; Track F derives the type model from those same sources; Track G closes the verification gaps so the plan reaches both the product and the foundation goals.*
+_Generated from v10 completion. Track A fixes bugs in the current paradigm; Track B deepens legibility; Track C evaluates v11 gates honestly; Track D consolidates the descriptor surface as enablers of A/B/C; Track E abstracts the ingredients into a reusable OOP library; Track F derives the type model from those same sources; Track G closes the verification gaps so the plan reaches both the product and the foundation goals._

@@ -3,7 +3,6 @@
  * Tests for all 13 reasoning strategies in SeNARS12
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
 import { createDefaultRegistry } from '@senars/cognitive';
 import type { Strategy } from '@senars/reason';
 import { createStrategy } from '@senars/reason';
@@ -11,6 +10,7 @@ import { CompositeStrategy, DecompositionStrategy } from '@senars/strategies/pre
 import { TermBuilder } from '@senars/terms/impls/factory';
 import { Truth } from '@senars/terms/impls/Truth';
 import { createTask, type Task } from '@senars/types/index';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { NAR } from '../../../src';
 
 /** The premise slot, by name — the registry is the only way to get a strategy. */

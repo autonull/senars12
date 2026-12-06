@@ -1,14 +1,14 @@
-import { ambientRng, nextInt } from '@senars/util/random';
-import { BoundedRing, maxBy } from '@senars/util/collections';
-import { createLogger } from '@senars/util/logger';
-import { toolError } from '@senars/types/engine';
-import { errMsg } from '@senars/util/error';
-import { stopwatch } from '@senars/util/async';
 import { SenarsError } from '@senars/errors';
+import type { EventBus } from '@senars/events';
 import type { ToolFeedback, ToolFeedbackObserver } from '@senars/feedback';
 import { DefaultToolFeedbackObserver } from '@senars/feedback';
+import { toolError } from '@senars/types/engine';
+import { stopwatch } from '@senars/util/async';
+import { BoundedRing, maxBy } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { ambientRng, nextInt } from '@senars/util/random';
 import type { Term } from '../../terms';
-import type { EventBus } from '@senars/events';
 import type { NAREventMap } from '../../types';
 import type { RandomSource } from '../../types/primitives';
 import type {

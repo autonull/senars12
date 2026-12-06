@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   type OperationCall,
   operationNameOf,
@@ -7,6 +6,7 @@ import {
 } from '@senars/terms/impls/operation-term';
 import { termParser } from '@senars/terms/impls/parser-peggy';
 import { isCompound, TermBuilder } from '@senars/terms/index';
+import { describe, expect, it } from 'vitest';
 
 describe('operation-term convention', () => {
   it('round-trips a named argument record', () => {

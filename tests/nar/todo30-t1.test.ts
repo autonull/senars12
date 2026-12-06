@@ -16,15 +16,9 @@
  * Neither is an atom, and f(a) ≠ f((a)), f() ≠ f(TRUE).
  */
 
+import { atomOf, clearTerms, compoundOf, rawCompoundCtors } from '@senars/terms/impls/intern';
+import { isCompound, type Term, termKey, termParser } from '@senars/terms/index';
 import { describe, expect, it } from 'vitest';
-import {
-  compoundOf,
-  atomOf,
-  rawCompoundCtors,
-  clearTerms,
-} from '@senars/terms/impls/intern';
-import { termKey, isCompound } from '@senars/terms/index';
-import { termParser, type Term } from '@senars/terms/index';
 
 describe('T1 — product arity is reachable and distinct from atoms', () => {
   beforeEach(() => clearTerms());

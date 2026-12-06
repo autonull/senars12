@@ -8,8 +8,8 @@ import {
   pressure,
   remainingAll,
 } from '@senars/core/budget';
-import { describe, expect, it } from 'vitest';
 import { cosine, cosineNormalized, jaccard, normalize } from '@senars/util/similarity';
+import { describe, expect, it } from 'vitest';
 
 const slice = (cycles: number, depth: number, memoryOps: number, llmCalls: number) =>
   createBudgetSlice({

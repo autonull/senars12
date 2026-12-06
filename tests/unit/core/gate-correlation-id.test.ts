@@ -1,7 +1,4 @@
-import {
-  createDefaultReasoningBudget,
-  KernelBudgetGate,
-} from '@senars/kernel';
+import { createDefaultReasoningBudget, KernelBudgetGate } from '@senars/kernel';
 import { installIdSource } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
 

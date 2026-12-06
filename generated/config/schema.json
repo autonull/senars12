@@ -23,10 +23,7 @@
               "type": "boolean"
             }
           },
-          "required": [
-            "id",
-            "instructions"
-          ],
+          "required": ["id", "instructions"],
           "additionalProperties": false
         }
       },
@@ -85,9 +82,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "id"
-              ],
+              "required": ["id"],
               "additionalProperties": false
             }
           }
@@ -551,12 +546,7 @@
                   "type": "boolean"
                 }
               },
-              "required": [
-                "modelDigest",
-                "calibrationVersion",
-                "abstainThreshold",
-                "enabled"
-              ],
+              "required": ["modelDigest", "calibrationVersion", "abstainThreshold", "enabled"],
               "additionalProperties": false
             }
           },

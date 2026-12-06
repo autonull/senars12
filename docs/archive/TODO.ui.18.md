@@ -9,12 +9,12 @@ and the same contract as a generic library that grows beyond SeNARS.
 **Thesis.** SeNARS is not the product; the **contract** is. SeNARS is the first — and most demanding —
 consumer of a neutral UI substrate: a `Renderer` + modulation-channel + view-adapter contract over an
 arbitrary semantic graph. Cytoscape and SpaceGraphJS are two backends of that one contract. The contract
-is what makes SpaceGraphJS reusable by *every other application*; SeNARS is what proves it is real.
+is what makes SpaceGraphJS reusable by _every other application_; SeNARS is what proves it is real.
 
 > **One workspace, one contract, many renderers. A renderer is a projection; the workspace is the
 > invariant. Add a backend without touching the app; add an app without touching the backends.**
 
-**Delivers immediately.** Phase 1 ships the *vivisection bench* on the existing 2D backend — mounting
+**Delivers immediately.** Phase 1 ships the _vivisection bench_ on the existing 2D backend — mounting
 the already-built Instrument and re-homing UI.17's aspects — with **no SpaceGraphJS dependency**. The
 fractal backend and the ecosystem extraction grow behind the same stable seam.
 
@@ -30,13 +30,13 @@ not for the subset SeNARS happens to need today.
 
 **Five fusions** — each is a duplication or a closed door in today's code:
 
-| Fusion | Today (fragmented) | UI.18 (one thing) |
-|---|---|---|
-| **Fidelity axis** | `Budget` (full/embedded) · `Disclosure` (summary…raw) · LOD tiers (glyph…full) · `DEPTHS` (0–3) | **one `Fidelity` ladder**, allocated by attention, consumed by every backend |
-| **Cell** | `Composition.Cell` (surface \| composition) · `FocusCell` (focus·aspect·depth·time) | **one `Cell`** whose content is a surface, a composition, **or** a four-coordinate projection |
-| **Arrangement** | `LayoutId` (auto/h/v/grid…) · `ArrangementKind` (linear/outline/spatial…) · `Shape` (graph/table/tree…) | **one `Arrangement` registry**; a strategy is a layout, a shape is a projection |
-| **Patch stream** | structural `apply(WorkspaceOp)` **and** visual `Delta` (two pipelines) | **one `Patch`** carrying structure *and* channels |
-| **Resolution** | eager, fixed 5 slices; `origin`/`ambient`/`direct` return nothing | **lazy, budgeted, registered projectors** — every aspect resolves |
+| Fusion            | Today (fragmented)                                                                                      | UI.18 (one thing)                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| **Fidelity axis** | `Budget` (full/embedded) · `Disclosure` (summary…raw) · LOD tiers (glyph…full) · `DEPTHS` (0–3)         | **one `Fidelity` ladder**, allocated by attention, consumed by every backend                  |
+| **Cell**          | `Composition.Cell` (surface \| composition) · `FocusCell` (focus·aspect·depth·time)                     | **one `Cell`** whose content is a surface, a composition, **or** a four-coordinate projection |
+| **Arrangement**   | `LayoutId` (auto/h/v/grid…) · `ArrangementKind` (linear/outline/spatial…) · `Shape` (graph/table/tree…) | **one `Arrangement` registry**; a strategy is a layout, a shape is a projection               |
+| **Patch stream**  | structural `apply(WorkspaceOp)` **and** visual `Delta` (two pipelines)                                  | **one `Patch`** carrying structure _and_ channels                                             |
+| **Resolution**    | eager, fixed 5 slices; `origin`/`ambient`/`direct` return nothing                                       | **lazy, budgeted, registered projectors** — every aspect resolves                             |
 
 **Five openings** — each turns a closed union into a registry so an ecosystem can grow:
 
@@ -52,17 +52,17 @@ model) · `presence` (collaboration) · `timeline`/replay (time-travel) · `embe
 
 ## 1. Ground truth (what already exists — this is a consolidation, not a greenfield)
 
-| Contract | File | Today's shape |
-|---|---|---|
-| Renderer backend | `core/workspace-renderer.ts` | `mount · present · apply · focus · select · openComposer · openExplain · snapshot · restore · dispose` + `capabilities()` |
-| View content | `core/view-adapter.ts`, `core/view-spec.ts` | `shape → tag`, `budget`-aware, `capabilitiesFor(shape)` |
-| Modulation | `modulation/types.ts` | `CHANNELS`, `Delta`, `Item`, `View`, `Lens`, `Modulation` AST |
-| Channel capabilities | `utils/renderer-capabilities.ts` | `RENDERER_CAPABILITIES['2d'/'3d']`, `unsupportedChannels` |
-| Surface | `core/surface.ts` | `defineSurface`, `SurfaceComponent`, `SurfaceDescriptor`, `Placement`, `Presentation` |
-| Arrangement | `framework/composition.ts` | `Composition`, `Cell`, `Globals` (`mode '2d'\|'3d'`, `shape 'graph'\|'table'`) |
-| Dispatch | `core/intent-registry.ts`, `framework/intent.ts` | every palette command / shortcut / `ui.command` is an `Intent` |
-| Coordinates | `framework/coordinates.ts` | `FocusRef` (15 kinds), `Aspect` (7), `TimeRef`, `DEPTHS`, `FocusCell`, deep-link fragment |
-| Projection | `framework/resolver.ts` | `resolveFocus → { content, neighborhood, provenance, history, trace }` |
+| Contract             | File                                             | Today's shape                                                                                                             |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Renderer backend     | `core/workspace-renderer.ts`                     | `mount · present · apply · focus · select · openComposer · openExplain · snapshot · restore · dispose` + `capabilities()` |
+| View content         | `core/view-adapter.ts`, `core/view-spec.ts`      | `shape → tag`, `budget`-aware, `capabilitiesFor(shape)`                                                                   |
+| Modulation           | `modulation/types.ts`                            | `CHANNELS`, `Delta`, `Item`, `View`, `Lens`, `Modulation` AST                                                             |
+| Channel capabilities | `utils/renderer-capabilities.ts`                 | `RENDERER_CAPABILITIES['2d'/'3d']`, `unsupportedChannels`                                                                 |
+| Surface              | `core/surface.ts`                                | `defineSurface`, `SurfaceComponent`, `SurfaceDescriptor`, `Placement`, `Presentation`                                     |
+| Arrangement          | `framework/composition.ts`                       | `Composition`, `Cell`, `Globals` (`mode '2d'\|'3d'`, `shape 'graph'\|'table'`)                                            |
+| Dispatch             | `core/intent-registry.ts`, `framework/intent.ts` | every palette command / shortcut / `ui.command` is an `Intent`                                                            |
+| Coordinates          | `framework/coordinates.ts`                       | `FocusRef` (15 kinds), `Aspect` (7), `TimeRef`, `DEPTHS`, `FocusCell`, deep-link fragment                                 |
+| Projection           | `framework/resolver.ts`                          | `resolveFocus → { content, neighborhood, provenance, history, trace }`                                                    |
 
 **Registered today:** renderers `graph` (2D/Cytoscape, full), `graph3d` (3D/SpaceGraphJS, partial),
 `notebook` (full). Shapes `graph · series · table · tree · text · code · diff`. The flat↔graph continuum
@@ -75,11 +75,11 @@ model) · `presence` (collaboration) · `timeline`/replay (time-travel) · `embe
 
 ## 2. The three-layer law (protects both goals)
 
-| Layer | Owns | Reusable? | Rule |
-|---|---|---|---|
-| **Neutral** | `Renderer`, `Patch`, `Channel`/`Delta`, `ViewAdapter`, `Cell`, `FocusAddress`, `Intent`, `Fidelity` | **yes — published** | no domain vocabulary enters |
-| **Semantic** | SeNARS: block kinds → focus kinds, truth→color, attention→size, origin→dash, the projections | the adapter | no rendering decisions |
-| **Backend** | how zoom/depth/hit-testing work (Cytoscape compound; SpaceGraphJS fractal) | per backend | no semantics; declare honest capability |
+| Layer        | Owns                                                                                                | Reusable?           | Rule                                    |
+| ------------ | --------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------- |
+| **Neutral**  | `Renderer`, `Patch`, `Channel`/`Delta`, `ViewAdapter`, `Cell`, `FocusAddress`, `Intent`, `Fidelity` | **yes — published** | no domain vocabulary enters             |
+| **Semantic** | SeNARS: block kinds → focus kinds, truth→color, attention→size, origin→dash, the projections        | the adapter         | no rendering decisions                  |
+| **Backend**  | how zoom/depth/hit-testing work (Cytoscape compound; SpaceGraphJS fractal)                          | per backend         | no semantics; declare honest capability |
 
 **Semantics in SeNARS · rendering in backends · contract in neutral.** Enforced by review and by the fact
 that a neutral package that imports a SeNARS type fails CI.
@@ -90,12 +90,12 @@ that a neutral package that imports a SeNARS type fails CI.
 
 The coordinates stay the vocabulary; they stop being a closed, SeNARS-shaped, integer-capped tuple.
 
-| Coordinate | Neutral form (revised) | Why |
-|---|---|---|
-| **Focus** | `FocusAddress = { kind: string; … }` with **registered kind descriptors** | an app registers its own kinds; SeNARS registers its 15 |
-| **Aspect** | **registered projectors** (`{ id, project(resolution, ctx) }`) | `origin`/`ambient`/`direct` become real projections, not empty slots |
-| **Depth** | **continuous `number`**; `quantizeDepth(depth, fidelity)` for rung-based backends | the ladder is a *sampling policy*, not the type — continuity is free where a backend supports it |
-| **Time** | `TimeRef` unchanged (`live \| at \| range`) | already neutral and correct |
+| Coordinate | Neutral form (revised)                                                            | Why                                                                                              |
+| ---------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Focus**  | `FocusAddress = { kind: string; … }` with **registered kind descriptors**         | an app registers its own kinds; SeNARS registers its 15                                          |
+| **Aspect** | **registered projectors** (`{ id, project(resolution, ctx) }`)                    | `origin`/`ambient`/`direct` become real projections, not empty slots                             |
+| **Depth**  | **continuous `number`**; `quantizeDepth(depth, fidelity)` for rung-based backends | the ladder is a _sampling policy_, not the type — continuity is free where a backend supports it |
+| **Time**   | `TimeRef` unchanged (`live \| at \| range`)                                       | already neutral and correct                                                                      |
 
 ```ts
 // neutral — target contract
@@ -129,13 +129,13 @@ and is URL-addressable.
 ### Backend #1 — 2D / Cytoscape · the reference (full parity, ships now)
 
 **Not debt. The proof.** Two independent implementations of one contract is what makes a contract a
-*library* rather than an integration. Cytoscape is the guaranteed **full-parity** backend and the
+_library_ rather than an integration. Cytoscape is the guaranteed **full-parity** backend and the
 practical **vivisection bench**.
 
 ### Backend #2 — 3D / SpaceGraphJS · the fractal (partial → full)
 
 Already embeds via `ui/vite.aliases.ts:14-15` (`spacegraphjs` → `spacegraphjs7/src/index.ts`). Its growth
-path *is* the contract: map depth→fractal nest, focus→camera; expand declared channels as capability
+path _is_ the contract: map depth→fractal nest, focus→camera; expand declared channels as capability
 lands.
 
 ### Backend #3 — Notebook · content (full).
@@ -152,14 +152,14 @@ where it does not.
 
 UI.17 §10's grammar becomes the neutral negotiation; channels become **open**.
 
-| Channel (core) | Encodes (semantic layer) |
-|---|---|
-| `size` | attention / priority |
-| `color` | truth frequency / desire / conflict |
-| `opacity` | confidence |
+| Channel (core)               | Encodes (semantic layer)                |
+| ---------------------------- | --------------------------------------- |
+| `size`                       | attention / priority                    |
+| `color`                      | truth frequency / desire / conflict     |
+| `opacity`                    | confidence                              |
 | `stroke.dash` / `line-style` | **system origin** — proposed vs derived |
-| edge style | relation kind |
-| motion (`flow.enable`) | liveness |
+| edge style                   | relation kind                           |
+| motion (`flow.enable`)       | liveness                                |
 
 **Open registry** — an app or backend adds `rotation`, `texture`, `glow`, `shape`, `haptic`, …:
 
@@ -178,13 +178,13 @@ registerChannel(spec: ChannelSpec): void;
 
 ```ts
 interface Patch {
-  readonly upsert?: readonly ItemPatch[];   // new/changed nodes & edges
+  readonly upsert?: readonly ItemPatch[]; // new/changed nodes & edges
   readonly remove?: readonly Id[];
 }
 interface ItemPatch {
   readonly id: Id;
   readonly role?: 'node' | 'edge';
-  readonly data?: Readonly<Record<string, unknown>>;                    // structure / semantics
+  readonly data?: Readonly<Record<string, unknown>>; // structure / semantics
   readonly channels?: Readonly<Partial<Record<Channel, ChannelValue>>>; // visuals (modulation)
 }
 ```
@@ -207,7 +207,7 @@ type Fidelity = (typeof FIDELITY)[number];
 - **Attention** allocates a `Fidelity` to each focus (replacing bespoke LOD tiers).
 - A **`Shape`** declares the `Fidelity` range it can render (a sparkline is `glyph`; a table is `detail`).
 - A **`Cell`** carries an optional `Fidelity` override; a **backend** picks concrete LOD from it.
-- **`Budget`** is *not* fidelity — it is **`Context`** (`full | embedded | ambient`), orthogonal (where,
+- **`Budget`** is _not_ fidelity — it is **`Context`** (`full | embedded | ambient`), orthogonal (where,
   not how much).
 
 ```
@@ -223,7 +223,7 @@ concept** — and it is exactly UI.17 §0's "fidelity is a function of attention
 
 ## 7. The neutral API — target contract
 
-The revisions, as the types an external app implements against. (SeNARS types become *specializations*.)
+The revisions, as the types an external app implements against. (SeNARS types become _specializations_.)
 
 ```ts
 type Id = string;
@@ -342,28 +342,28 @@ and `WorkspaceAddress` replaces the split URL model (focus fragment ⊕ renderer
 
 Every seam between the layers, its support today, and the revision that closes it.
 
-| # | Integration point | Today | Gap | Revision |
-|---|---|---|---|---|
-| 1 | Backend ↔ substrate | `present(blocks,links)`/`apply(ops)` | SeNARS types (`SemanticBlock`, `WorkspaceOp`) | neutral `GraphSnapshot` / `Patch` |
-| 2 | Backend ↔ focus | `focus(ref)` | SeNARS `Ref` | `focus(FocusAddress)` |
-| 3 | Backend ↔ action | `openComposer`/`openExplain` | hard-coded verbs | `affordances()` + `invoke()` over `Intent` |
-| 4 | Backend ↔ channels | `RENDERER_CAPABILITIES['2d'/'3d']` | static literals; **name collides** with `capabilities.ts` `RENDERER_CAPABILITIES` | `RendererCaps.channels`; rename the gate set `RENDERER_GATE_CAPABILITIES` |
-| 5 | Backend ↔ theme/flags | — | not passed | `RendererContext.theme` + `.flags` |
-| 6 | Content ↔ shape | `ViewAdapter` | closed `Shape`, closed `ViewDataset` | registries: `registerShape`, `registerDatasetKind` |
-| 7 | Content ↔ detail | `Budget` + `Disclosure` | fragmented ladders | one `Fidelity` (§6) |
-| 8 | Cell (composition) ↔ cell (coordinates) | two types | divergent | one `Cell` (§7) |
-| 9 | Arrangement vocabulary | `LayoutId`, `ArrangementKind`, `Shape` | three names | one `Arrangement` registry |
-| 10 | Focus kinds | closed union (15) | not extensible | `registerFocusKind` |
-| 11 | Aspects | closed (7); 3 empty | not extensible, wart | `registerAspectProjection` |
-| 12 | Resolution | eager, fixed slices | cost unbudgeted | lazy `slice()`, `fidelity`-gated |
-| 13 | Depth | integer `[0..3]` | capped | continuous + `quantizeDepth` |
-| 14 | Channels | closed (11) | not extensible | `registerChannel` |
-| 15 | Serialization | focus fragment ⊕ renderer ⊕ selection | fragmented | `WorkspaceAddress` |
-| 16 | Affordances | `composer.ts` orphaned | unwired | `Intent.appliesTo` (§7) |
-| 17 | Collaboration | — | absent | `RendererContext.presence` |
-| 18 | Accessibility | `SurfaceA11y` only | not on renderers/views | a11y in `RendererCaps`/adapters + `flags` |
-| 19 | Time-travel | substrate event-sourced | no backend seam | `RendererContext.timeline` |
-| 20 | Embedding (fractal) | `ViewHost.depth` ad hoc | not a contract | `Renderer.embed(cell, host)` |
+| #   | Integration point                       | Today                                  | Gap                                                                               | Revision                                                                  |
+| --- | --------------------------------------- | -------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 1   | Backend ↔ substrate                     | `present(blocks,links)`/`apply(ops)`   | SeNARS types (`SemanticBlock`, `WorkspaceOp`)                                     | neutral `GraphSnapshot` / `Patch`                                         |
+| 2   | Backend ↔ focus                         | `focus(ref)`                           | SeNARS `Ref`                                                                      | `focus(FocusAddress)`                                                     |
+| 3   | Backend ↔ action                        | `openComposer`/`openExplain`           | hard-coded verbs                                                                  | `affordances()` + `invoke()` over `Intent`                                |
+| 4   | Backend ↔ channels                      | `RENDERER_CAPABILITIES['2d'/'3d']`     | static literals; **name collides** with `capabilities.ts` `RENDERER_CAPABILITIES` | `RendererCaps.channels`; rename the gate set `RENDERER_GATE_CAPABILITIES` |
+| 5   | Backend ↔ theme/flags                   | —                                      | not passed                                                                        | `RendererContext.theme` + `.flags`                                        |
+| 6   | Content ↔ shape                         | `ViewAdapter`                          | closed `Shape`, closed `ViewDataset`                                              | registries: `registerShape`, `registerDatasetKind`                        |
+| 7   | Content ↔ detail                        | `Budget` + `Disclosure`                | fragmented ladders                                                                | one `Fidelity` (§6)                                                       |
+| 8   | Cell (composition) ↔ cell (coordinates) | two types                              | divergent                                                                         | one `Cell` (§7)                                                           |
+| 9   | Arrangement vocabulary                  | `LayoutId`, `ArrangementKind`, `Shape` | three names                                                                       | one `Arrangement` registry                                                |
+| 10  | Focus kinds                             | closed union (15)                      | not extensible                                                                    | `registerFocusKind`                                                       |
+| 11  | Aspects                                 | closed (7); 3 empty                    | not extensible, wart                                                              | `registerAspectProjection`                                                |
+| 12  | Resolution                              | eager, fixed slices                    | cost unbudgeted                                                                   | lazy `slice()`, `fidelity`-gated                                          |
+| 13  | Depth                                   | integer `[0..3]`                       | capped                                                                            | continuous + `quantizeDepth`                                              |
+| 14  | Channels                                | closed (11)                            | not extensible                                                                    | `registerChannel`                                                         |
+| 15  | Serialization                           | focus fragment ⊕ renderer ⊕ selection  | fragmented                                                                        | `WorkspaceAddress`                                                        |
+| 16  | Affordances                             | `composer.ts` orphaned                 | unwired                                                                           | `Intent.appliesTo` (§7)                                                   |
+| 17  | Collaboration                           | —                                      | absent                                                                            | `RendererContext.presence`                                                |
+| 18  | Accessibility                           | `SurfaceA11y` only                     | not on renderers/views                                                            | a11y in `RendererCaps`/adapters + `flags`                                 |
+| 19  | Time-travel                             | substrate event-sourced                | no backend seam                                                                   | `RendererContext.timeline`                                                |
+| 20  | Embedding (fractal)                     | `ViewHost.depth` ad hoc                | not a contract                                                                    | `Renderer.embed(cell, host)`                                              |
 
 Every row is **either already supported once the neutral types land, or explicitly provided by a new
 seam**. No integration point is left to convention.
@@ -421,12 +421,12 @@ Each phase is independently shippable and leaves the system coherent.
 
 ### Phase 0 — Declare the seam (no visual change) — **landed (§17); addendum A0 open (§19.2.1)**
 
-| Action | Files |
-|---|---|
-| Write the neutral contract as the target types (§7) alongside the current ones | `core/workspace-renderer.ts`, `core/view-adapter.ts`, `modulation/types.ts` |
-| Re-home coordinates as a projection; keep `coordinates.ts` as **default descriptors** | `framework/coordinates.ts`, `kernel/state.ts` |
-| Retire the parallel render path | delete/park `framework/arrangement.ts`, `arrangement-strategies.ts`, `composer.ts` |
-| Reconcile naming | `RENDERER_CAPABILITIES` (channels) vs `RENDERER_CAPABILITIES` (gate) → disambiguate; `'2d'/'3d'` vs `'graph'/'graph3d'` |
+| Action                                                                                | Files                                                                                                                   |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Write the neutral contract as the target types (§7) alongside the current ones        | `core/workspace-renderer.ts`, `core/view-adapter.ts`, `modulation/types.ts`                                             |
+| Re-home coordinates as a projection; keep `coordinates.ts` as **default descriptors** | `framework/coordinates.ts`, `kernel/state.ts`                                                                           |
+| Retire the parallel render path                                                       | delete/park `framework/arrangement.ts`, `arrangement-strategies.ts`, `composer.ts`                                      |
+| Reconcile naming                                                                      | `RENDERER_CAPABILITIES` (channels) vs `RENDERER_CAPABILITIES` (gate) → disambiguate; `'2d'/'3d'` vs `'graph'/'graph3d'` |
 
 **Acceptance:** one way to register a backend, a shape, a channel, a focus kind, an arrangement; no third path.
 
@@ -439,6 +439,7 @@ attention-allocated fidelity — on the current backend.
 ### Phase 2 — Open the contract (the ecosystem enablement)
 
 **Part 1 (COMPLETED):** Open `Channel` registry, `Aspect` registry, `Patch` stream on 2D backend.
+
 - `modulation/channel-registry.ts` — `registerChannel`, `CORE_CHANNELS`, open `Channel = string`
 - `framework/aspect-registry.ts` — `registerAspectProjection`, `CORE_ASPECTS`, open `Aspect = string`
 - `core/workspace-renderer.ts` — `Patch`, `ItemPatch`, `Id` types; `applyPatch` on `WorkspaceRenderer`
@@ -475,15 +476,15 @@ Every prior iteration's failure mode was **modules merged and unit-tested but ne
 
 ## 14. What is retired / re-parented (the shelf-ware resolution)
 
-| Artifact | Today | UI.18 |
-|---|---|---|
-| `framework/arrangement.ts`, `arrangement-strategies.ts` | 0 consumers | **retired** — folded into the `Arrangement` registry |
-| `framework/composer.ts` | 0 consumers | **replaced** by `Intent.appliesTo` + `affordances()` |
-| `framework/prompt-perception.ts` | 0 consumers | **wired** into the `Patch` path (turn = perceived concept) |
-| `framework/resolver.ts` | orphaned | **load-bearing** — now lazy + budgeted |
-| `components/instrument/*` | 0 importers | **mounted** (Phase 1) |
-| `components/composer-focus.ts` | 0 importers | **reconciled** with the live `input-hud` prompt path |
-| `framework/coordinates.ts`, `link-kinds.ts` | partial | **kept** as the default registered descriptors |
+| Artifact                                                | Today       | UI.18                                                      |
+| ------------------------------------------------------- | ----------- | ---------------------------------------------------------- |
+| `framework/arrangement.ts`, `arrangement-strategies.ts` | 0 consumers | **retired** — folded into the `Arrangement` registry       |
+| `framework/composer.ts`                                 | 0 consumers | **replaced** by `Intent.appliesTo` + `affordances()`       |
+| `framework/prompt-perception.ts`                        | 0 consumers | **wired** into the `Patch` path (turn = perceived concept) |
+| `framework/resolver.ts`                                 | orphaned    | **load-bearing** — now lazy + budgeted                     |
+| `components/instrument/*`                               | 0 importers | **mounted** (Phase 1)                                      |
+| `components/composer-focus.ts`                          | 0 importers | **reconciled** with the live `input-hud` prompt path       |
+| `framework/coordinates.ts`, `link-kinds.ts`             | partial     | **kept** as the default registered descriptors             |
 
 ---
 
@@ -496,7 +497,7 @@ Every prior iteration's failure mode was **modules merged and unit-tested but ne
 3. **Semantics leak into the neutral layer.** → The three-layer law; a neutral package importing a SeNARS
    type fails CI.
 4. **Over-coupling distorts SpaceGraphJS toward SeNARS.** → The interface is the narrow `GraphSnapshot`
-   + channels; SpaceGraphJS keeps its own roadmap (SpaceGraphOS).
+   - channels; SpaceGraphJS keeps its own roadmap (SpaceGraphOS).
 5. **Opening every union costs type-safety.** → Keep core values as const tuples; registries return
    typed descriptors; SeNARS's kinds stay richly typed as specializations. Openness at the edge, types at
    the core.
@@ -510,8 +511,8 @@ Every prior iteration's failure mode was **modules merged and unit-tested but ne
 UI.16 built the plumbing. UI.17 said what it was for. **UI.18 makes it a substrate** — open, neutral, and
 unbounded.
 
-- **For SeNARS:** a vivisection bench on a complete backend *today*.
-- **For SpaceGraphJS:** a demanding reference application that drives its fractal primitive as a *generic*
+- **For SeNARS:** a vivisection bench on a complete backend _today_.
+- **For SpaceGraphJS:** a demanding reference application that drives its fractal primitive as a _generic_
   feature.
 - **For everyone else:** a neutral contract — renderer, patch, channel, cell, focus, intent, fidelity —
   that turns any semantic graph into a zoomable, multi-backend, attention-allocated workspace, reducible
@@ -535,27 +536,27 @@ Commit `ui18: Phase 0 — canonicalize renderer IDs, retire parallel path, disam
 Commit `ui18: Phase 1 — mount Instrument, re-home aspects, wire prompt perception, aspect switching`
 (12 files, +X/-Y).
 
-| Task | Files |
-|---|---|
-| 1. Introduce missing coordinates ($aspect, $depth, $time atoms) | Already present in `kernel/state.ts` (lines 216-223); exported via `kernel/index.ts` and `core/index.ts` |
-| 2. Thread projection (focus·aspect·depth·time + theme + flags) | Already in `components/workspace-host.ts` (#buildRendererContext) |
-| 3. Mount Instrument (s-cycle-controls, s-trace-viewer, s-gate-inspector) | `entry.ts` (imports); `apps/studio/presets.ts` (instrument composition with rail layout) |
-| 4. Re-home aspects (provenance, history, origin, ambient) | `components/aspect-panel.ts` (new surface `s-aspect-panel`); `apps/studio/presets.ts` (added to instrument) |
-| 5. Wire prompt perception (perceivePrompt) | `components/input-hud.ts` (sendMessage uses perceivePrompt + applyPerceivedPrompt) |
-| 6. Origin (ships empty, declares gap) | `components/aspect-panel.ts` (renderOrigin shows empty state with gap notice) |
-| Aspect switching UI | `components/app-layout.ts` (keyboard shortcuts 1-7); `apps/shared/graph-toolbar.ts` (aspect selector dropdown); `framework/coordinates.ts` (ASPECT_LABELS, ASPECT_ICONS exports) |
+| Task                                                                     | Files                                                                                                                                                                            |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Introduce missing coordinates ($aspect, $depth, $time atoms)          | Already present in `kernel/state.ts` (lines 216-223); exported via `kernel/index.ts` and `core/index.ts`                                                                         |
+| 2. Thread projection (focus·aspect·depth·time + theme + flags)           | Already in `components/workspace-host.ts` (#buildRendererContext)                                                                                                                |
+| 3. Mount Instrument (s-cycle-controls, s-trace-viewer, s-gate-inspector) | `entry.ts` (imports); `apps/studio/presets.ts` (instrument composition with rail layout)                                                                                         |
+| 4. Re-home aspects (provenance, history, origin, ambient)                | `components/aspect-panel.ts` (new surface `s-aspect-panel`); `apps/studio/presets.ts` (added to instrument)                                                                      |
+| 5. Wire prompt perception (perceivePrompt)                               | `components/input-hud.ts` (sendMessage uses perceivePrompt + applyPerceivedPrompt)                                                                                               |
+| 6. Origin (ships empty, declares gap)                                    | `components/aspect-panel.ts` (renderOrigin shows empty state with gap notice)                                                                                                    |
+| Aspect switching UI                                                      | `components/app-layout.ts` (keyboard shortcuts 1-7); `apps/shared/graph-toolbar.ts` (aspect selector dropdown); `framework/coordinates.ts` (ASPECT_LABELS, ASPECT_ICONS exports) |
 
 **Acceptance:** Step the cycle, watch a trace, stand at a gate, inspect provenance, see attention-allocated fidelity — on the current backend. Keyboard shortcuts (1-7) and toolbar dropdown switch aspects. Structured input (believe/goal modes) creates turn + formalizations + tasks via prompt perception.
 
-| Action | Files |
-|---|---|
-| Canonical renderer ids `graph-2d` · `graph-3d` · `notebook` | `core/renderer-defs.ts`, `kernel/state.ts`, `core/store.ts` |
-| `$viewportMode` / `$graphShape` **derived** from the renderer | `core/store.ts` |
-| Back-compat URL map (`graph`,`2d`→`graph-2d`; `3d`→`graph-3d`) | `core/store.ts` (`hydrateFromUrl`) |
-| Gate set renamed `RENDERER_CAPABILITIES` → `RENDERER_GATE_CAPABILITIES` | `core/capabilities.ts` |
-| Channel matrix keyed by canonical ids | `utils/renderer-capabilities.ts`, `utils/adapter-2d.ts`, `spacegraph/adapter-3d.ts` |
-| Parallel path retired | deleted `framework/{arrangement,arrangement-strategies,composer}.ts`; severed `coordinates.ts`→`ArrangementKind`; dropped `ASPECT_ARRANGEMENT`/`defaultArrangementFor`; pruned `framework/index.ts`; deleted `tests/framework/{arrangement,composer}.test.ts` |
-| Consumers updated | `renderers/{graph,graph3d}.ts`, `graph-surface.ts`, `app-layout.ts`, `display-popover.ts`, `artifact.ts`, `block-menu.ts`, `intent-registry.ts`, `view-presets.ts`, `config-sync.ts` |
+| Action                                                                  | Files                                                                                                                                                                                                                                                         |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Canonical renderer ids `graph-2d` · `graph-3d` · `notebook`             | `core/renderer-defs.ts`, `kernel/state.ts`, `core/store.ts`                                                                                                                                                                                                   |
+| `$viewportMode` / `$graphShape` **derived** from the renderer           | `core/store.ts`                                                                                                                                                                                                                                               |
+| Back-compat URL map (`graph`,`2d`→`graph-2d`; `3d`→`graph-3d`)          | `core/store.ts` (`hydrateFromUrl`)                                                                                                                                                                                                                            |
+| Gate set renamed `RENDERER_CAPABILITIES` → `RENDERER_GATE_CAPABILITIES` | `core/capabilities.ts`                                                                                                                                                                                                                                        |
+| Channel matrix keyed by canonical ids                                   | `utils/renderer-capabilities.ts`, `utils/adapter-2d.ts`, `spacegraph/adapter-3d.ts`                                                                                                                                                                           |
+| Parallel path retired                                                   | deleted `framework/{arrangement,arrangement-strategies,composer}.ts`; severed `coordinates.ts`→`ArrangementKind`; dropped `ASPECT_ARRANGEMENT`/`defaultArrangementFor`; pruned `framework/index.ts`; deleted `tests/framework/{arrangement,composer}.test.ts` |
+| Consumers updated                                                       | `renderers/{graph,graph3d}.ts`, `graph-surface.ts`, `app-layout.ts`, `display-popover.ts`, `artifact.ts`, `block-menu.ts`, `intent-registry.ts`, `view-presets.ts`, `config-sync.ts`                                                                          |
 
 **Verify (green):** `pnpm --dir ui test:unit` (872) · `pnpm deps:gate` (1 ≤ baseline 1) ·
 `pnpm exports:check` · `pnpm exports:barrels`.
@@ -571,12 +572,12 @@ combination now resolves deterministically). The rule that produced it is the **
 
 ### A0 — One renderer registry, honest capabilities, source rule — **COMPLETED**
 
-| Action | Files |
-|---|---|
-| A0.1: One renderer registry — `registerRenderer` single entry; `RENDERER_DEFS` and surfaces derive | `core/renderer-defs.ts`, `core/workspace-renderer.ts`, `utils/renderer-capabilities.ts` |
-| A0.2: Notebook declares empty channels; graph renderers declare actual capabilities | `components/renderers/notebook.ts`, `graph.ts`, `graph3d.ts`, `utils/renderer-capabilities.ts` |
-| A0.3: Source rule — writers of `$viewportMode`/`$graphShape` now write `$activeRenderer` | `apps/lab/lab-app.ts`, `apps/shared/graph-toolbar.ts` |
-| A0.4: Green baseline — UI package typecheck + test:unit pass; root known-red documented | (no files; verification only) |
+| Action                                                                                             | Files                                                                                          |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A0.1: One renderer registry — `registerRenderer` single entry; `RENDERER_DEFS` and surfaces derive | `core/renderer-defs.ts`, `core/workspace-renderer.ts`, `utils/renderer-capabilities.ts`        |
+| A0.2: Notebook declares empty channels; graph renderers declare actual capabilities                | `components/renderers/notebook.ts`, `graph.ts`, `graph3d.ts`, `utils/renderer-capabilities.ts` |
+| A0.3: Source rule — writers of `$viewportMode`/`$graphShape` now write `$activeRenderer`           | `apps/lab/lab-app.ts`, `apps/shared/graph-toolbar.ts`                                          |
+| A0.4: Green baseline — UI package typecheck + test:unit pass; root known-red documented            | (no files; verification only)                                                                  |
 
 **Acceptance status.** §19.2's "one way to register a backend … no third path" is **now met** —
 `registerRenderer` is the single entry; catalog and surfaces derive. All §19.6 verification battery
@@ -587,13 +588,13 @@ commands pass for the UI package.
 Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; WorkspaceAddress; Renderer.embed`
 (X files, +X/-Y).
 
-| Task | Files |
-|---|---|
-| 1. Open FocusKind registry | `framework/focus-kind-registry.ts` (new); `framework/coordinates.ts` (open `FocusKind = string`); `framework/index.ts` (exports) |
-| 2. Open Shape registry | `core/shape-registry.ts` (new); `core/view-spec.ts` (open `Shape = string`); `core/view-adapter.ts`; `core/index.ts` (exports) |
-| 3. Open Arrangement registry | `framework/arrangement-registry.ts` (new); `framework/composition.ts` (re-exports); `framework/index.ts` (exports) |
-| 4. WorkspaceAddress encoding/decoding | `core/workspace-address.ts` (new); `core/index.ts` (exports) |
-| 5. Renderer.embed capability | `components/renderers/graph.ts` (embed impl); `components/workspace-host.ts` (context delegate) |
+| Task                                        | Files                                                                                                                                   |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Open FocusKind registry                  | `framework/focus-kind-registry.ts` (new); `framework/coordinates.ts` (open `FocusKind = string`); `framework/index.ts` (exports)        |
+| 2. Open Shape registry                      | `core/shape-registry.ts` (new); `core/view-spec.ts` (open `Shape = string`); `core/view-adapter.ts`; `core/index.ts` (exports)          |
+| 3. Open Arrangement registry                | `framework/arrangement-registry.ts` (new); `framework/composition.ts` (re-exports); `framework/index.ts` (exports)                      |
+| 4. WorkspaceAddress encoding/decoding       | `core/workspace-address.ts` (new); `core/index.ts` (exports)                                                                            |
+| 5. Renderer.embed capability                | `components/renderers/graph.ts` (embed impl); `components/workspace-host.ts` (context delegate)                                         |
 | 6. Migrate SeNARS to register kinds/aspects | Auto-registered on import via `registerCoreFocusKinds()`, `registerCoreAspects()`, `registerCoreShapes()`, `registerCoreArrangements()` |
 
 **Acceptance:** All five registries open and functional; WorkspaceAddress encodes/decodes full UI state; 2D renderer embeds cells; SeNARS uses open contract.
@@ -607,6 +608,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
 ### Phase 3 — Grow Backend #2 to parity (the fractal ideal) — **COMPLETED**
 
 ### Phase 4 — Extract ecosystem packages (PRELIMINARY / in progress)
+
 - Created 4 new workspace packages: `ui-contract`, `ui-shell`, `ui-backend-2d`, `ui-backend-fractal`
 - Added them to pnpm-workspace.yaml (verified `pnpm install` succeeds)
 - `ui-contract` now contains the neutral contract: modulation (types + channel-registry),
@@ -620,6 +622,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
   contract types instead of redefining them
 
 ### Phase 4 slice — rewire UI to consume neutral contract types (first lossless slice)
+
 - Migrated domain-free neutral modules to be re-exports of `@senars/ui-contract`:
   `core/registry.ts`, `core/shape-registry.ts`, `core/workspace-address.ts`,
   `modulation/channel-registry.ts`, `modulation/types.ts`, `framework/aspect-registry.ts`,
@@ -639,6 +642,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
 `pnpm exports:barrels`.
 
 **New opportunities:**
+
 - Apply the same shim to `framework/coordinates.ts` only after its `FocusKind` is refined over the
   contract's open `string` (keep SeNARS kinds richly typed at the codec layer, per §18.3 D2)
 
@@ -652,6 +656,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
 - Verified: `pnpm --dir ui typecheck` · `pnpm --dir ui test:unit` (872) · `pnpm --dir ui-contract typecheck`.
 
 **Remaining refinement opportunities (additive, by design) — updated:**
+
 - [done] Refined `SemanticBlock`/`SemanticLink`/`WorkspaceGraph` to extend the contract's generic records
   instead of redeclaring them (UI kinds preserved via override: `BlockKind` union, `SemanticLinkKind` closed set).
   `WorkspaceOp` remains a SeNARS-specialized union over the refined block/link types.
@@ -687,6 +692,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
   `pnpm exports:check` · `pnpm exports:barrels`.
 
 **New improvement opportunities:**
+
 - Migrate `WorkspaceOp` to a contract-generic refinement once a second `SemanticBlock` specialization needs it
 - ✅ Moved small domain-free consumer `framework/catalog, contribution, facet` into `ui-shell` with import-path proof
 - ✅ Add a smoke test in `ui-backend-2d` exercising a minimal contract-based renderer
@@ -706,6 +712,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
 - Verified: `pnpm --dir ui-backend-2d typecheck` · `pnpm --dir ui-backend-2d test:unit` (2).
 
 **New improvement opportunities:**
+
 - Provide a cytoscape-backed factory in `ui-backend-2d` replacing the in-memory skeleton, behind the
   same `WorkspaceRenderer` interface
 - Move SeNARS's `graph.ts` renderer to consume `ui-backend-2d`'s export as its engine
@@ -735,6 +742,7 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
   (1 ≤ baseline 1) · `pnpm exports:check` · `pnpm exports:barrels`.
 
 **New improvement opportunities:**
+
 - `projector.ts` and `bundle.ts` (the plan's other relocation candidates) are **not** domain-free:
   `projector` depends on SeNARS `WorkspaceGraph`/`@senars/core`, and `bundle` on
   surface + backends + capabilities + config. Relocate them only after `WorkspaceFragment` /
@@ -750,19 +758,19 @@ Commit `ui18: Phase 2 Part 2 — open Shape, Arrangement, FocusKind registries; 
 Commit `ui18: Phase 3 — grow Backend #2 to parity: fractal LOD, semantic edge nav, depth→nest mapping, full parity`
 (X files, +X/-Y).
 
-| Task | Files |
-|---|---|
-| 1. Implement graph3d renderer: present/apply/applyPatch with block/link → SpaceGraph spec conversion | `components/renderers/graph3d.ts` (full rewrite) |
-| 2. Implement graph3d renderer: focus with camera fly-to, select with visual selection | `components/renderers/graph3d.ts` (focusAsync, selectAsync) |
-| 3. Implement graph3d renderer: snapshot/restore with camera/viewport state for 2D↔3D round-trips | `components/renderers/graph3d.ts` (snapshot, restore) |
-| 4. Implement graph3d renderer: embed for fractal nesting | `components/renderers/graph3d.ts` (embed) |
-| 5. Add SpaceGraphViewport getter for external access | `spacegraph/spacegraph-viewport.ts` (getSpaceGraphViewport, activeSpaceGraphViewport) |
-| 6. Semantic edge navigation: double-click edge → camera traverses to target | `spacegraph/spacegraph-viewport.ts` (edge:dblclick handler); `spacegraphjs7/src/plugins/InteractionPlugin.ts` (existing handleDblClick) |
-| 7. Fractal LOD zooming: GroupNode reveals nested sub-graph on zoom | `spacegraphjs7/src/plugins/FractalZoomPlugin.ts`, `LODPlugin.ts`, `nodes/GroupNode.ts` (existing); integrated via graph3d renderer |
-| 8. Map depth→nest, focus→camera in 3D renderer | `components/renderers/graph3d.ts` (onDepthChange, onFocusChange subscriptions) |
-| 9. Expand declared channels/fidelities to match graph-2d | `components/renderers/graph3d.ts` (capabilities) |
-| 10. Change graph3d parity from 'partial' to 'full' | `components/renderers/graph3d.ts` (capabilities) |
-| 11. Update tests to expect full parity | `tests/components/workspace-renderer.test.ts`, `tests/components/renderer-parity.test.ts` |
+| Task                                                                                                 | Files                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Implement graph3d renderer: present/apply/applyPatch with block/link → SpaceGraph spec conversion | `components/renderers/graph3d.ts` (full rewrite)                                                                                        |
+| 2. Implement graph3d renderer: focus with camera fly-to, select with visual selection                | `components/renderers/graph3d.ts` (focusAsync, selectAsync)                                                                             |
+| 3. Implement graph3d renderer: snapshot/restore with camera/viewport state for 2D↔3D round-trips     | `components/renderers/graph3d.ts` (snapshot, restore)                                                                                   |
+| 4. Implement graph3d renderer: embed for fractal nesting                                             | `components/renderers/graph3d.ts` (embed)                                                                                               |
+| 5. Add SpaceGraphViewport getter for external access                                                 | `spacegraph/spacegraph-viewport.ts` (getSpaceGraphViewport, activeSpaceGraphViewport)                                                   |
+| 6. Semantic edge navigation: double-click edge → camera traverses to target                          | `spacegraph/spacegraph-viewport.ts` (edge:dblclick handler); `spacegraphjs7/src/plugins/InteractionPlugin.ts` (existing handleDblClick) |
+| 7. Fractal LOD zooming: GroupNode reveals nested sub-graph on zoom                                   | `spacegraphjs7/src/plugins/FractalZoomPlugin.ts`, `LODPlugin.ts`, `nodes/GroupNode.ts` (existing); integrated via graph3d renderer      |
+| 8. Map depth→nest, focus→camera in 3D renderer                                                       | `components/renderers/graph3d.ts` (onDepthChange, onFocusChange subscriptions)                                                          |
+| 9. Expand declared channels/fidelities to match graph-2d                                             | `components/renderers/graph3d.ts` (capabilities)                                                                                        |
+| 10. Change graph3d parity from 'partial' to 'full'                                                   | `components/renderers/graph3d.ts` (capabilities)                                                                                        |
+| 11. Update tests to expect full parity                                                               | `tests/components/workspace-renderer.test.ts`, `tests/components/renderer-parity.test.ts`                                               |
 
 **Acceptance:** One workspace explorable as a fractal in 3D; `snapshot()/restore()` round-trips 2D↔3D losslessly; double-click edge navigates to target; depth coordinate controls fractal zoom level; focus coordinate sets semantic zoom target; all declared channels honored; graph-3d declares `parity: 'full'`.
 
@@ -775,25 +783,25 @@ Commit `ui18: Phase 3 — grow Backend #2 to parity: fractal LOD, semantic edge 
 ## 18. Feasibility & scope review (measured)
 
 **Verdict.** High feasibility for Phase 0–1; moderate for the openings; expensive for `Patch` and the
-`Fidelity` *fusion*. Nothing is architecturally blocked. Desirability of the ecosystem half is **gated on
+`Fidelity` _fusion_. Nothing is architecturally blocked. Desirability of the ecosystem half is **gated on
 one decision** (§18.4).
 
 ### 18.1 Blast radius (measured consumers)
 
-| Change | Consumers | Cost | Risk |
-|---|---|---|---|
-| Retire parallel path (`arrangement.ts`, `composer.ts`) | 0 each | trivial | none |
-| Mount Instrument | 3 comps, 0 importers | low | none |
-| Lazy/budgeted resolver | 2 — **both orphaned** | low *now* | low |
-| Fix `RENDERER_CAPABILITIES` collision | 4 files | trivial | none |
-| Open `Channel` | modulation (29 files), additive | medium | low |
-| Open `Aspect` | resolver + 7 (3 empty today) | medium | low |
-| Open `FocusKind` | `coordinates.ts` + ~14 | medium-high | type-safety |
-| Open `Shape` | view-spec + adapters + views | medium | low |
-| Open `Arrangement` | composition + layout + presets | medium | low |
-| Merge `Cell` | `composition.ts` + `coordinates.ts` | medium | semantic mismatch |
-| Unify `Patch` | modulation ⊕ projection ⊕ 2 adapters ⊕ 2 viewports | **high** | medium |
-| `Fidelity` *fusion* | attention ⊕ view-spec ⊕ graph-scaling ⊕ `DEPTHS` | **high** | medium |
+| Change                                                 | Consumers                                          | Cost        | Risk              |
+| ------------------------------------------------------ | -------------------------------------------------- | ----------- | ----------------- |
+| Retire parallel path (`arrangement.ts`, `composer.ts`) | 0 each                                             | trivial     | none              |
+| Mount Instrument                                       | 3 comps, 0 importers                               | low         | none              |
+| Lazy/budgeted resolver                                 | 2 — **both orphaned**                              | low _now_   | low               |
+| Fix `RENDERER_CAPABILITIES` collision                  | 4 files                                            | trivial     | none              |
+| Open `Channel`                                         | modulation (29 files), additive                    | medium      | low               |
+| Open `Aspect`                                          | resolver + 7 (3 empty today)                       | medium      | low               |
+| Open `FocusKind`                                       | `coordinates.ts` + ~14                             | medium-high | type-safety       |
+| Open `Shape`                                           | view-spec + adapters + views                       | medium      | low               |
+| Open `Arrangement`                                     | composition + layout + presets                     | medium      | low               |
+| Merge `Cell`                                           | `composition.ts` + `coordinates.ts`                | medium      | semantic mismatch |
+| Unify `Patch`                                          | modulation ⊕ projection ⊕ 2 adapters ⊕ 2 viewports | **high**    | medium            |
+| `Fidelity` _fusion_                                    | attention ⊕ view-spec ⊕ graph-scaling ⊕ `DEPTHS`   | **high**    | medium            |
 
 ### 18.2 Blocking gaps vs hygiene
 
@@ -806,14 +814,14 @@ one decision** (§18.4).
 
 1. **Terminology.** "Backend" collides with reasoning backends (`narsBackend`, `ReasoningBackend`). The
    contract noun is **Renderer**; never "backend" in code.
-2. **Open vs typed.** Open at the *registry edge*; keep `FocusRef`'s discriminated union as SeNARS's
+2. **Open vs typed.** Open at the _registry edge_; keep `FocusRef`'s discriminated union as SeNARS's
    **codec** (registered, richly typed) — do not replace it with a naked record.
 3. **`Item` neutrality.** Keep a typed base + generic extension; a naked record collapses
    `modulation/evaluate.ts` / `memo.ts` typing.
-4. **`Fidelity` is per *cell/focus*, not per node.** A focus gets its allocated fidelity; its ring/ambient
+4. **`Fidelity` is per _cell/focus_, not per node.** A focus gets its allocated fidelity; its ring/ambient
    get lower tiers via the existing sampling. This resolves "one fidelity, many nodes".
 5. **`Patch` is a target, migrated incrementally.** Visuals currently bypass the contract
-   (`graph-viewport.ts:210` `applyDelta`); `Patch` is what *brings them into* it. 2D first, 3D later.
+   (`graph-viewport.ts:210` `applyDelta`); `Patch` is what _brings them into_ it. 2D first, 3D later.
 6. **Reserved seams, not phases.** `presence` and `timeline` are documented seams, not scheduled work.
    Only `embed` is fractal-critical.
 7. **Package split (§11) waits for a second consumer.** Do not extract neutral packages speculatively.
@@ -822,7 +830,7 @@ one decision** (§18.4).
 
 The plan serves **(A)** a good SeNARS bench and **(B)** a generic ecosystem. (A) is cheap and near-term.
 (B) is worth its cost **only if a second real consumer will exist**. Until then: keep the contract neutral
-in *shape*, but implement **only** what SeNARS exercises, and make every opening **additive** (a registry
+in _shape_, but implement **only** what SeNARS exercises, and make every opening **additive** (a registry
 with one entry) rather than a migration.
 
 ### 18.5 The minimal coherent cut (recommended) — **COMPLETED (Phase 0 + 1 + 2 complete)**
@@ -844,24 +852,24 @@ Phase 0 was the plan's own feasibility test. Four findings amended the estimates
 
 - **"Retire the parallel path" was free; "canonicalize the renderer" was not.** §18.1 rated the identity
   change "trivial"; measured, it touched ~12 source files and ~10 test files. Each was small, but it is a
-  *cross-cutting* rename (a **medium** row), not a local one — and it exposed the next three findings.
+  _cross-cutting_ rename (a **medium** row), not a local one — and it exposed the next three findings.
   → **Addressed**: A0.1 consolidated three registries into one.
 - **There were three renderer registries, not one.** `RENDERER_DEFS` (catalog), the surface registry
   (`registerRenderers`), and the `workspace-renderer` registry (`registerRenderer`). Phase 0's own
   acceptance ("one way to register … no third path", §19.2) is therefore **unmet** until they collapse
-  (A0.1, §20.2). This is the first *structural* debt, and it was invisible before the code moved.
+  (A0.1, §20.2). This is the first _structural_ debt, and it was invisible before the code moved.
   → **Addressed**: A0.1 made `registerRenderer` the single entry; catalog and surfaces now derive.
-- **Deriving `$viewportMode`/`$graphShape` inverted a control-flow path.** The atoms were *writable*, and
+- **Deriving `$viewportMode`/`$graphShape` inverted a control-flow path.** The atoms were _writable_, and
   `config-sync` wrote them. Making them derived forces every writer to write the **source** (the renderer).
-  The *source rule* (§20.3) generalizes this to all four coordinates before Phase 1 multiplies the writers.
+  The _source rule_ (§20.3) generalizes this to all four coordinates before Phase 1 multiplies the writers.
   → **Addressed**: A0.3 audited and fixed `lab-app.ts` and `graph-toolbar.ts` to write `$activeRenderer`.
 - **Notebook is a renderer whose channels are honestly empty.** It was added to the catalog to complete the
-  "three backends" model, but as a *content* projection it declares **no** modulation channels; giving it the
+  "three backends" model, but as a _content_ projection it declares **no** modulation channels; giving it the
   graph channel set was a copy, not a capability (§20.4).
   → **Addressed**: A0.2 updated notebook to declare empty channels; graph-2d and graph-3d declare actual capabilities.
 
 **Revised view of §18.1.** The two expensive rows (`Patch` fusion, `Fidelity` fusion) were **not touched**,
-so their **high** cost/risk stands. The cheap rows carry one addition — *renderer identity* is medium — and
+so their **high** cost/risk stands. The cheap rows carry one addition — _renderer identity_ is medium — and
 the first structural task "three registries → one" is **done**.
 
 ---
@@ -891,7 +899,7 @@ Preconditions: read §1, §7, §8, §17, §18.7, §19.1, §20; confirm D1–D6 (
   `<spacegraph-viewport>` (3D), `<s-view>` (table); `graph-viewport` is also the shape-`graph` view
   adapter tag. Not a file merge — a selector unification.
 - **Modulation bypasses the contract:** `graph-viewport.ts:210` calls `applyDelta(cy, delta)` directly;
-  structural data goes through `present/apply`. `Patch` (§5) is what brings visuals *into* the contract.
+  structural data goes through `present/apply`. `Patch` (§5) is what brings visuals _into_ the contract.
 - **`spacegraphjs7` is a nested git repo** (a gitlink; root tracks one entry). Edits there are a separate
   commit; the Vite alias `spacegraphjs → spacegraphjs7/src/index.ts` (`ui/vite.aliases.ts:14-15`) makes
   local edits live in dev.
@@ -967,34 +975,34 @@ third path") was **not met**. A0 completed to remove the first structural debt.
 
 ### 19.4 Anticipated issues & mitigations
 
-| # | Issue | Mitigation |
-|---|---|---|
-| I0.1 | 4 overlapping renderer/shape/mode selectors | pick one canonical id; derive the rest; keep URL param stable |
-| I0.2 | `coordinates.ts` depends on `arrangement.ts` type | inline `ArrangementKind` or drop the table before deleting the module |
-| I0.3 | retiring modules breaks root tests | prune `arrangement`/`composer` tests in the same commit |
-| I0.4 | `RENDERER_CAPABILITIES` name collision | rename both; grep tests |
-| I0.5 | "two 2D paths" is really two hosts, one viewport | unify selectors, not files |
-| I0.6 | `graph-viewport.applyDelta` bypasses the contract | defer to Phase 2 (`Patch`), do **not** touch in Phase 0 |
-| I0.7 | three renderer registries; "one way" unmet | A0.1 — `registerRenderer` is the entry, the catalog derives |
-| I0.8 | derived coordinates had writers (`config-sync`) | source rule (§20.3); write the source; A0.3 audit |
-| I0.9 | `pnpm typecheck`/`test:unit` already red (unrelated) | fix or quarantine; the accepted-red ledger is empty (A0.4) |
-| I0.10 | a renderer and a content projection were given the same capability set | capability is **declared**, never copied (§20.4) |
-| I1.1 | Instrument controls are cosmetic without kernel support | kernel companion (§19.3) or `partial` parity |
-| I1.2 | no `$aspect`/`$depth`/`$time` | add them first (I1.1 depends on them for `Origin`) |
-| I1.3 | `origin` has no surface and needs manifold data | may ship empty without a Judgment Manifold; declare it |
-| I2.1 | opening `Channel` breaks `switch(ch)` exhaustiveness | add `default` in `adapter-2d`/`adapter-3d`; keep core `CHANNELS` tuple |
-| I2.2 | `Patch` spans projection ⊕ modulation ⊕ 2 adapters ⊕ 2 hosts | migrate 2D first; keep `spacegraph-viewport` compiling |
-| I2.3 | opening `Aspect` | convert `ASPECTS`/`ASPECT_SURFACES`/`aspectSlice` to registries |
-| I3.1 | `spacegraphjs7` is a nested repo (gitlink) | commit inside it; root records a pointer change; alias = source |
-| I3.2 | `GroupNode` has no true subgraph reveal | real library work (P1), with its own tests |
-| Ix.1 | barrel/exports gates | run `exports:check`, `exports:barrels`, `deps:gate` each phase |
-| Ix.2 | Definition of Done needs the visual gate | `test:visual:update` → `ui:gallery` |
+| #     | Issue                                                                  | Mitigation                                                             |
+| ----- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| I0.1  | 4 overlapping renderer/shape/mode selectors                            | pick one canonical id; derive the rest; keep URL param stable          |
+| I0.2  | `coordinates.ts` depends on `arrangement.ts` type                      | inline `ArrangementKind` or drop the table before deleting the module  |
+| I0.3  | retiring modules breaks root tests                                     | prune `arrangement`/`composer` tests in the same commit                |
+| I0.4  | `RENDERER_CAPABILITIES` name collision                                 | rename both; grep tests                                                |
+| I0.5  | "two 2D paths" is really two hosts, one viewport                       | unify selectors, not files                                             |
+| I0.6  | `graph-viewport.applyDelta` bypasses the contract                      | defer to Phase 2 (`Patch`), do **not** touch in Phase 0                |
+| I0.7  | three renderer registries; "one way" unmet                             | A0.1 — `registerRenderer` is the entry, the catalog derives            |
+| I0.8  | derived coordinates had writers (`config-sync`)                        | source rule (§20.3); write the source; A0.3 audit                      |
+| I0.9  | `pnpm typecheck`/`test:unit` already red (unrelated)                   | fix or quarantine; the accepted-red ledger is empty (A0.4)             |
+| I0.10 | a renderer and a content projection were given the same capability set | capability is **declared**, never copied (§20.4)                       |
+| I1.1  | Instrument controls are cosmetic without kernel support                | kernel companion (§19.3) or `partial` parity                           |
+| I1.2  | no `$aspect`/`$depth`/`$time`                                          | add them first (I1.1 depends on them for `Origin`)                     |
+| I1.3  | `origin` has no surface and needs manifold data                        | may ship empty without a Judgment Manifold; declare it                 |
+| I2.1  | opening `Channel` breaks `switch(ch)` exhaustiveness                   | add `default` in `adapter-2d`/`adapter-3d`; keep core `CHANNELS` tuple |
+| I2.2  | `Patch` spans projection ⊕ modulation ⊕ 2 adapters ⊕ 2 hosts           | migrate 2D first; keep `spacegraph-viewport` compiling                 |
+| I2.3  | opening `Aspect`                                                       | convert `ASPECTS`/`ASPECT_SURFACES`/`aspectSlice` to registries        |
+| I3.1  | `spacegraphjs7` is a nested repo (gitlink)                             | commit inside it; root records a pointer change; alias = source        |
+| I3.2  | `GroupNode` has no true subgraph reveal                                | real library work (P1), with its own tests                             |
+| Ix.1  | barrel/exports gates                                                   | run `exports:check`, `exports:barrels`, `deps:gate` each phase         |
+| Ix.2  | Definition of Done needs the visual gate                               | `test:visual:update` → `ui:gallery`                                    |
 
 ### 19.5 Decisions (resolved)
 
 - **D1 — Ecosystem: SOLO for now.** Build only what SeNARS exercises. Stop after Phase 1 + the `Channel`
   and `Aspect` openings; do **not** build the five registries or extract packages until a second real
-  consumer exists (§18.4). Every opening added is *additive* (a registry with one entry).
+  consumer exists (§18.4). Every opening added is _additive_ (a registry with one entry).
 - **D2 — Kernel cycle control: COSMETIC-FIRST.** Phase 1 mounts the Instrument and declares unsupported
   controls `partial`. Kernel `cycle.step`/`cycle.rewind`/pause is a **separate companion task**, not a
   Phase 1 blocker.
@@ -1038,14 +1046,14 @@ at Phase 0 onset for reasons unrelated to UI.18 — A0.4.)
 ### 20.2 One renderer registry
 
 A renderer is registered once (`registerRenderer`); the catalog, the viewport surfaces, the parity matrix
-and the palette all *read* that registry. Today three literals must agree (`RENDERER_DEFS`,
+and the palette all _read_ that registry. Today three literals must agree (`RENDERER_DEFS`,
 `registerRenderers`, the registration calls). The contract wants one. This is the literal meaning of
 Phase 0's "no third path" (A0.1, D5).
 
 ### 20.3 The source rule (coordinates are views)
 
 Focus · aspect · depth · time are the vocabulary; every UI projection of them — viewport/shape today,
-fidelity/depth-rung tomorrow — is **derived and read-only**. A writer writes the *source* (the renderer, the
+fidelity/depth-rung tomorrow — is **derived and read-only**. A writer writes the _source_ (the renderer, the
 coordinate), never the projection. This is what lets `snapshot()`/`restore()` and the URL be the single
 address (§7 `WorkspaceAddress`) rather than several partially-synced atoms (D4).
 
@@ -1053,7 +1061,7 @@ address (§7 `WorkspaceAddress`) rather than several partially-synced atoms (D4)
 
 A renderer declares exactly the channels/fidelities it honours (`RendererCaps`, §7). Capability is never
 copied from a peer because the peers "look alike": a content projection (notebook) and a spatial projection
-(graph) are the *same contract* with *different declared sets*. This keeps the parity matrix honest (§4) —
+(graph) are the _same contract_ with _different declared sets_. This keeps the parity matrix honest (§4) —
 the shell shows the gap where a backend does not honour a control, rather than a capability that silently
 no-ops (D6).
 

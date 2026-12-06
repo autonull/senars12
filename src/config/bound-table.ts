@@ -6,9 +6,9 @@
  */
 
 import { z } from 'zod';
-import { clamp } from '../util/numeric';
-import { keyedBy } from '../util/collections';
 import { SenarsError } from '../errors/senars-error';
+import { keyedBy } from '../util/collections';
+import { clamp } from '../util/numeric';
 
 /** One knob's admissible numbers: the range, the landing value, and the scan quantum. */
 export interface BoundRow {
@@ -332,7 +332,8 @@ export const cognitiveBounds = boundTables.cognitive;
  */
 
 /** A bound row's limits, never restated: `narCoreNumber('maxDerivationDepth')`. */
-export const narCoreNumber = (key: NarCoreBoundKey) => narCoreBound.schema(key, { defaulted: false });
+export const narCoreNumber = (key: NarCoreBoundKey) =>
+  narCoreBound.schema(key, { defaulted: false });
 
 /** The same row carrying its default — what a config-file field wants. */
 export const narCoreDefaultedNumber = (key: NarCoreBoundKey) => narCoreBound.schema(key);

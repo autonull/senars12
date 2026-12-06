@@ -4,14 +4,19 @@
  */
 
 import type { CognitiveRegistry } from './cognitive';
-import { createLMService, createSeNARSRegistry, createLazySeNARSRegistry, type SeNARSRegistry } from './lm';
+import {
+  createLazySeNARSRegistry,
+  createLMService,
+  createSeNARSRegistry,
+  type SeNARSRegistry,
+} from './lm';
 import type { LMService } from './lm/lm-service';
+import { createLogStore } from './log/store';
 import type { NARConfig, SystemOneConfig } from './nar/config';
 import { NAR } from './nar/core';
+import type { DecisionPort } from './ports/decision';
 import type { CoreConfig } from './types';
 import { DEFAULT_CONFIG, NarEventBus } from './types';
-import type { DecisionPort } from './ports/decision';
-import { createLogStore } from './log/store';
 
 export interface SeNARSOptions {
   core?: Partial<CoreConfig>;

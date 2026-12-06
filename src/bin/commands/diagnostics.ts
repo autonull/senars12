@@ -1,9 +1,9 @@
 /** Health, telemetry and micro-benchmark commands (`.doctor`, `.health`, `.spend`, `.benchmarks`, …). */
 
-import { resolveLMSettings } from '@senars/lm';
-import { clamp, finiteOr, perSecond } from '@senars/util/numeric';
-import { stopwatch } from '@senars/util/async';
 import { attempted, cmd } from '@senars/cli';
+import { resolveLMSettings } from '@senars/lm';
+import { stopwatch } from '@senars/util/async';
+import { clamp, finiteOr, perSecond } from '@senars/util/numeric';
 import { configValidity, credentialSummary, embeddedProbe } from '../lib/doctor-checks';
 import { jsonMode } from './args';
 import type { BotRuntime } from './context';

@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { CodemodFiles } from '../core/registry.js';
+import type { CodemodFiles, ComponentRegistry } from '../core/registry.js';
 
 export function generateCodemods(registry: ComponentRegistry): CodemodFiles {
   return registry.generateCodemods();

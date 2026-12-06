@@ -1,9 +1,8 @@
+import { SenarsError } from '../../errors/senars-error';
 import { equalAtoms } from '../core/hash';
 import { defineOp, registerOp } from '../core/ops';
 import type { ExpressionAtom, MeTTaAtom, NumberAtom } from '../types/ast';
 import { expr, num, str, sym } from '../types/ast';
-import { SenarsError } from '../../errors/senars-error';
-
 
 const toNumber = (a: MeTTaAtom): number | null => (a.kind === 2 ? (a as NumberAtom).value : null);
 

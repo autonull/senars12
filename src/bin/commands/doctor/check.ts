@@ -4,31 +4,31 @@
  */
 
 import { cpus } from 'node:os';
-import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
-import { runCLI, standardSections } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { resolveLMSettings, resolveLMConfig, cloudApiKey } from '@senars/lm';
-import { loadConfig, systemOneDefaults, systemOneSchema } from '../../../config/index';
-import { createLogger } from '@senars/util/logger';
-import { parseFlags, jsonMode } from '@senars/util/cli';
+import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm';
+import type { HealthReport } from '@senars/types/health';
+import { jsonMode, parseFlags } from '@senars/util/cli';
 import { keyedBy, mapValues } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { formatBytes } from '@senars/util/format';
+import { createLogger } from '@senars/util/logger';
+import { loadConfig, systemOneDefaults, systemOneSchema } from '../../../config/index';
+import type { CommandModule } from '../../lib/cli';
+import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
+import { runCLI, standardSections } from '../../lib/cli-utils';
 import {
   createDiagnosticNAR,
+  getCircuitBreakers,
+  getCredentials,
+  getRoutingInfo,
+  getRoutingLogStatus,
+  getRoutingMatrix,
   loadDiagnosticConfig,
-  readPersistedState,
-  probeOllama,
   probeEmbedded,
+  probeOllama,
+  readPersistedState,
   runDeepHealthChecks,
   runDerivationBenchmarks,
-  getRoutingMatrix,
-  getRoutingInfo,
-  getCircuitBreakers,
-  getRoutingLogStatus,
-  getCredentials,
 } from '../../lib/diagnostics';
-import type { HealthReport } from '@senars/types/health';
 
 const logger = createLogger({ scope: 'doctor:check' });
 
@@ -111,7 +111,9 @@ export async function main(flags: CommonFlags): Promise<void> {
   try {
     output.routingMatrix = await getRoutingMatrix();
     if (!jsonOutput) {
-      for (const [task, chain] of Object.entries(output.routingMatrix as Record<string, string[]>)) {
+      for (const [task, chain] of Object.entries(
+        output.routingMatrix as Record<string, string[]>
+      )) {
         console.log(`  ${task}: ${chain.join(' → ')}`);
       }
     }
@@ -121,7 +123,9 @@ export async function main(flags: CommonFlags): Promise<void> {
     output.demoted = demoted;
     if (!jsonOutput && offlineTier) console.log(`offline tier: ${offlineTier}`);
     if (!jsonOutput && demoted.length) {
-      console.log(`demoted: ${demoted.map((d: { id: string; reason: string }) => `${d.id} (${d.reason})`).join(', ')}`);
+      console.log(
+        `demoted: ${demoted.map((d: { id: string; reason: string }) => `${d.id} (${d.reason})`).join(', ')}`
+      );
     }
   } catch {
     /* routing info is best-effort */
@@ -140,12 +144,19 @@ export async function main(flags: CommonFlags): Promise<void> {
     output.degradation = {
       activeProvider: lmConfig.provider,
       effectiveChains: output.routingMatrix,
-      circuitBreakers: mapValues(output.circuitBreakers as Record<string, { state: string; failures: number }>, (v) => ({
-        state: v.state,
-        failures: v.failures,
-      })),
+      circuitBreakers: mapValues(
+        output.circuitBreakers as Record<string, { state: string; failures: number }>,
+        (v) => ({
+          state: v.state,
+          failures: v.failures,
+        })
+      ),
       offlineTier: output.offlineTier,
-      credentials: keyedBy(creds, (c) => c.key, (c) => c.present),
+      credentials: keyedBy(
+        creds,
+        (c) => c.key,
+        (c) => c.present
+      ),
     };
   }
 
@@ -203,17 +214,29 @@ export async function main(flags: CommonFlags): Promise<void> {
 
     if (showDegradation && output.degradation) {
       console.log('\n--- Degradation Posture ---');
-      console.log(`Active provider: ${(output.degradation as { activeProvider: string }).activeProvider}`);
+      console.log(
+        `Active provider: ${(output.degradation as { activeProvider: string }).activeProvider}`
+      );
       console.log(
         `Effective chain (quality): ${(output.degradation as { effectiveChains: Record<string, string[]> }).effectiveChains.quality?.join(' → ') ?? 'N/A'}`
       );
       console.log('Circuit breakers:');
-      for (const [p, v] of Object.entries((output.degradation as { circuitBreakers: Record<string, { state: string; failures: number }> }).circuitBreakers ?? {})) {
+      for (const [p, v] of Object.entries(
+        (
+          output.degradation as {
+            circuitBreakers: Record<string, { state: string; failures: number }>;
+          }
+        ).circuitBreakers ?? {}
+      )) {
         console.log(`  ${p}: ${v.state} (failures=${v.failures})`);
       }
-      console.log(`Offline tier: ${(output.degradation as { offlineTier: string | null }).offlineTier ?? 'none'}`);
       console.log(
-        `Credentials: ${Object.entries((output.degradation as { credentials: Record<string, boolean> }).credentials ?? {})
+        `Offline tier: ${(output.degradation as { offlineTier: string | null }).offlineTier ?? 'none'}`
+      );
+      console.log(
+        `Credentials: ${Object.entries(
+          (output.degradation as { credentials: Record<string, boolean> }).credentials ?? {}
+        )
           .map(([k, v]) => `${k} ${v ? '✓' : '·'}`)
           .join(', ')}`
       );
@@ -228,7 +251,13 @@ export async function main(flags: CommonFlags): Promise<void> {
 
     if (showBenchmarks && output.benchmarks) {
       console.log('\n--- Costly Derivations (measured rule fires) ---');
-      const benchmarks = output.benchmarks as Array<{ conclusion: string; rule: string; calls: number; cpuMs: number; durationMs: number }>;
+      const benchmarks = output.benchmarks as Array<{
+        conclusion: string;
+        rule: string;
+        calls: number;
+        cpuMs: number;
+        durationMs: number;
+      }>;
       if (!benchmarks.length) console.log('(no rule fires produced by the benchmark workload)');
       else
         for (const b of benchmarks)
@@ -238,8 +267,12 @@ export async function main(flags: CommonFlags): Promise<void> {
     }
 
     if (output.deep) {
-      console.log(`\n--- Deep Health (${(output.deep as { ready: boolean }).ready ? 'READY' : 'NOT READY'}) ---`);
-      for (const [name, v] of Object.entries((output.deep as { checks: Record<string, { ok: boolean; detail: string }> }).checks)) {
+      console.log(
+        `\n--- Deep Health (${(output.deep as { ready: boolean }).ready ? 'READY' : 'NOT READY'}) ---`
+      );
+      for (const [name, v] of Object.entries(
+        (output.deep as { checks: Record<string, { ok: boolean; detail: string }> }).checks
+      )) {
         console.log(`  ${name}: ${v.ok ? '✓' : '✗'} ${v.detail}`);
       }
     }

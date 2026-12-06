@@ -1,7 +1,7 @@
+import { isRetryableError, SenarsError } from '@senars/errors';
+import type { LMTask } from '@senars/types/llm';
 import { errMsg } from '@senars/util/error';
 import { withRetry as utilWithRetry } from '@senars/util/retry';
-import { type LMTask } from '@senars/types/llm';
-import { SenarsError, isRetryableError } from '@senars/errors';
 
 /** H6/X14: provider-specific remediation hints appended to LM failures. */
 const LADDER_HINTS: Partial<Record<string, string>> = {

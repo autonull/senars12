@@ -14,7 +14,9 @@ export function generateEnums(): string[] {
   // ENGINE_ORIGINS is imported from @senars/util/origins (canonical location)
   lines.push("import { ENGINE_ORIGINS, type EngineOrigin } from '@senars/util/origins';");
   // Task vocabulary imported from @senars/schemas/task (canonical location)
-  lines.push("import { TASK_TYPES, TASK_BAG_KINDS, TASK_PUNCTUATIONS, TOLERANT_PUNCTUATIONS, TASK_PUNCTUATION, taskTypeForPunctuation, TaskTypeSchema, TaskBagKindSchema, TaskPunctuationSchema, TolerantPunctuationSchema, type TaskType, type TaskBagKind, type TaskPunctuation, type TolerantPunctuation } from '@senars/schemas/task';");
+  lines.push(
+    "import { TASK_TYPES, TASK_BAG_KINDS, TASK_PUNCTUATIONS, TOLERANT_PUNCTUATIONS, TASK_PUNCTUATION, taskTypeForPunctuation, TaskTypeSchema, TaskBagKindSchema, TaskPunctuationSchema, TolerantPunctuationSchema, type TaskType, type TaskBagKind, type TaskPunctuation, type TolerantPunctuation } from '@senars/schemas/task';"
+  );
   lines.push('');
 
   for (const [name, values] of Object.entries(Defs.enums)) {

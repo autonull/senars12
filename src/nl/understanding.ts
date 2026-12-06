@@ -5,13 +5,13 @@ import type {
   FormalizationCandidate,
 } from '@senars/schemas/formalization';
 import { ambiguitySeverityOf, validateFormalizationBatch } from '@senars/schemas/formalization';
-import { asBeliefTruth } from '@senars/types/truth';
-import { errMsg } from '@senars/util/error';
-import { makeId } from '@senars/util/id';
-import { pct } from '@senars/util/format';
-import { stableKeyOf } from '@senars/util/json';
-import { withDeadline } from '@senars/util/async';
 import type { TermTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/types/truth';
+import { withDeadline } from '@senars/util/async';
+import { errMsg } from '@senars/util/error';
+import { pct } from '@senars/util/format';
+import { makeId } from '@senars/util/id';
+import { stableKeyOf } from '@senars/util/json';
 import type { ZodSchema } from 'zod';
 import { getModelForTask } from '../lm';
 import type { ILMService } from '../lm/interfaces';

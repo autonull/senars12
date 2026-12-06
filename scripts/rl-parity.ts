@@ -10,10 +10,6 @@
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { mean, stdDev } from '@senars/util/numeric';
-import { pct } from '@senars/util/format';
-import { mulberry32 } from '@senars/util/random';
-import { program } from 'commander';
 import { BanditGame } from '@senars/game/impls/BanditGame.js';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame.js';
 import { NAR, operationTerm, TermBuilder } from '@senars/nar';
@@ -31,6 +27,10 @@ import {
   meetsParityAcceptance,
   PER_SEED_RATIO_FLOOR,
 } from '@senars/rl/parity-acceptance.js';
+import { pct } from '@senars/util/format';
+import { mean, stdDev } from '@senars/util/numeric';
+import { mulberry32 } from '@senars/util/random';
+import { program } from 'commander';
 import { EpsilonGreedy, UCB1 } from '../tests/nar/rl/baselines/bandit.js';
 import { QLearning, SARSA } from '../tests/nar/rl/baselines/gridworld.js';
 

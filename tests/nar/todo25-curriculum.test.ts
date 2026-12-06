@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { selectProbes } from '@senars/dialogue';
 import type { CurriculumSource } from '@senars/dialogue';
+import { selectProbes } from '@senars/dialogue';
 import type { Episode } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO25 Bench 79 — Phase C falsifier: curriculum probe selection. Gate (N3):

@@ -27,9 +27,13 @@ import { join } from 'node:path';
 
 import { CYCLE_PATH_PREFIXES } from '@senars/lm';
 import { importEdges } from './lib/codegen/imports.ts';
-import { isCyclePath, resolveInNar, scanCoreLayerSourceFiles } from './lib/codegen/layer-boundary.ts';
-import { ROOT } from './lib/core/root.ts';
+import {
+  isCyclePath,
+  resolveInNar,
+  scanCoreLayerSourceFiles,
+} from './lib/codegen/layer-boundary.ts';
 import { lineAt } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 
 const FACADE = join(ROOT, 'src/memory/memory.ts');
 /** The barrel reaches the facade by re-export, so naming it is naming the facade. */

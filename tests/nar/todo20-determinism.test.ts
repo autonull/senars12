@@ -3,11 +3,12 @@
  * Falsifies: Bag sampling depends on module-load order; RandomSource injection
  * doesn't reproduce streams; RNG call sites regressed to bare Math.random.
  */
-import { describe, expect, it } from 'vitest';
+
 import { readFileSync } from 'node:fs';
-import { PriorityBag } from '@senars/bag';
 import type { BagItem } from '@senars/bag';
+import { PriorityBag } from '@senars/bag';
 import { Negotiator } from '@senars/reflex';
+import { describe, expect, it } from 'vitest';
 import { createLCG, pinDeterministicRNG, restoreRNG, withDeterministicRNG } from '../helpers/rng';
 
 interface Item extends BagItem {

@@ -1,22 +1,21 @@
-import { verifyRecord } from '@senars/verification';
 import { cachePath } from '@senars/config';
-import { createLogger } from '@senars/util/logger';
 import { createLogStore } from '@senars/log/store';
+import { createLogger } from '@senars/util/logger';
+import { verifyRecord } from '@senars/verification';
 import {
   type CognitiveParameters,
   FAST_COGNITIVE_CONFIG,
   mergeParameters,
   validateParameters,
 } from '../config/cognitive-parameters';
+import { SenarsError } from '../errors/senars-error';
 import type { NAR as NARType } from '../index';
 import { NAR } from '../nar/core';
 import { Truth, termParser } from '../terms/index';
 import type { Task } from '../types/index';
 import { DEFAULT_CONFIG } from '../types/index';
-import { type CreateAgentConfig, createAgent } from './create-agent';
 import type { TermTruth } from '../types/truth';
-import { SenarsError } from '../errors/senars-error';
-
+import { type CreateAgentConfig, createAgent } from './create-agent';
 
 const log = createLogger({ scope: 'CognitiveAgent' });
 
@@ -78,7 +77,10 @@ async function runBootSelfTest(nar: NARType): Promise<void> {
 
   const answer = await nar.ask(questionTerm);
   if (!answer?.answer || !answer.truth || Truth.expectation(answer.truth) <= 0.5) {
-    throw new SenarsError('Boot POST failed: syllogism derivation did not produce expected conclusion', 'VALIDATION_ERROR');
+    throw new SenarsError(
+      'Boot POST failed: syllogism derivation did not produce expected conclusion',
+      'VALIDATION_ERROR'
+    );
   }
 
   const records = recorder.drain();
@@ -95,12 +97,18 @@ async function runBootSelfTest(nar: NARType): Promise<void> {
   for (const record of records) {
     const result = verifyRecord(record);
     if (!result.ok) {
-      throw new SenarsError(`Boot POST failed: derivation verification failed - ${result.errors.join('; ')}`, 'VALIDATION_ERROR');
+      throw new SenarsError(
+        `Boot POST failed: derivation verification failed - ${result.errors.join('; ')}`,
+        'VALIDATION_ERROR'
+      );
     }
     proved += result.truthVerified;
   }
   if (proved === 0) {
-    throw new SenarsError('Boot POST failed: no step carried premise truths the verifier could prove', 'VALIDATION_ERROR');
+    throw new SenarsError(
+      'Boot POST failed: no step carried premise truths the verifier could prove',
+      'VALIDATION_ERROR'
+    );
   }
 
   log.info(`Boot POST passed: core logic verified (${proved} steps reproduced)`);
@@ -110,7 +118,10 @@ export async function createCognitiveAgent(config: CognitiveAgentConfig): Promis
   const presetParams = PRESET_PARAMS[config.preset] ?? {};
   const validation = validateParameters({ ...presetParams, ...config.cognitiveParams });
   if (!validation.valid) {
-    throw new SenarsError(`Invalid cognitive parameters: ${validation.errors.join(', ')}`, 'VALIDATION_ERROR');
+    throw new SenarsError(
+      `Invalid cognitive parameters: ${validation.errors.join(', ')}`,
+      'VALIDATION_ERROR'
+    );
   }
 
   const cognitiveParams = mergeParameters({ ...presetParams, ...config.cognitiveParams });

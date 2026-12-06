@@ -1,8 +1,8 @@
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
-import type { ComponentMetadata, SamplingStrategy } from '../types';
-import { createCappedUnionByTerm, type Composable } from '../composite';
 import { ConfigurableStrategy } from '../base';
+import { type Composable, createCappedUnionByTerm } from '../composite';
+import type { ComponentMetadata, SamplingStrategy } from '../types';
 
 interface CompositeSamplingConfig {
   samplers: SamplingStrategy[];
@@ -13,8 +13,10 @@ interface CompositeSamplingConfig {
  * union is deduped by term identity and the highest-priority claim per term
  * wins, then the whole union is cut back to `count`.
  */
-export class CompositeSampling extends ConfigurableStrategy<CompositeSamplingConfig>
-  implements SamplingStrategy {
+export class CompositeSampling
+  extends ConfigurableStrategy<CompositeSamplingConfig>
+  implements SamplingStrategy
+{
   constructor(samplers: SamplingStrategy[]) {
     super('composite', 'Union of several sampling strategies', { samplers });
   }
@@ -30,12 +32,10 @@ export class CompositeSampling extends ConfigurableStrategy<CompositeSamplingCon
         },
       })
     );
-    const composite = createCappedUnionByTerm(
-      composables,
-      (c) => c.priority,
-      count,
-      { name: 'composite', description: 'Capped union of sampling strategies' }
-    );
+    const composite = createCappedUnionByTerm(composables, (c) => c.priority, count, {
+      name: 'composite',
+      description: 'Capped union of sampling strategies',
+    });
     return composite.execute([memory, count]);
   }
 }

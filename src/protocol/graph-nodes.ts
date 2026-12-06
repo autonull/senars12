@@ -1,9 +1,10 @@
 /**
  * Graph node schemas (engine-specific)
  */
-import { z } from 'zod';
+
 import { TaskPunctuationSchema } from '@senars/schemas/task';
 import { BeliefTruthSchema as TruthValueSchema } from '@senars/util/truth-schema';
+import { z } from 'zod';
 import { variant } from './envelope';
 
 /** Optional UI lens attributes attached to any graph node. */

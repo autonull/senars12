@@ -3,8 +3,14 @@
  * Premise selection and formation strategies.
  */
 
-// Premise formation utilities
-export { samplePremisesFromConfig } from './primitives';
+export type { Strategy } from '../types';
+export type { PremiseOverrides, PremiseSampleSpec } from './config';
+export {
+  PREMISE_FILTER_NAMES,
+  PREMISE_SCORER_NAMES,
+  PREMISE_SOURCE_NAMES,
+  premiseSampleShape,
+} from './config';
 export type {
   FilterName,
   FilterSpec,
@@ -16,14 +22,9 @@ export type {
   ScorerName,
   SourceName,
 } from './primitives';
-export {
-  PREMISE_FILTER_NAMES,
-  PREMISE_SCORER_NAMES,
-  PREMISE_SOURCE_NAMES,
-  premiseSampleShape,
-} from './config';
-export type { PremiseOverrides, PremiseSampleSpec } from './config';
-
+// Premise formation utilities
+export { samplePremisesFromConfig } from './primitives';
+export type { PremisePrimitiveSpec } from './selection-strategies';
 // Premise selection strategies
 export {
   CompositeStrategy,
@@ -31,6 +32,4 @@ export {
   PREMISE_PRIMITIVES,
   PrologResolutionStrategy,
 } from './selection-strategies';
-export type { PremisePrimitiveSpec } from './selection-strategies';
 export { createLinkLayerStrategy, LinkLayerStrategy, TermLinkStrategy } from './term-link';
-export type { Strategy } from '../types';

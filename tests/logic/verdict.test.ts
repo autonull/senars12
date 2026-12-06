@@ -6,10 +6,10 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { atom } from '../../src/logics/axiomatic/ast';
+import { termInterner } from '../../src/kernel/terms/intern';
 import { check, convert, counterexample, model, prove } from '../../src/logic/commands';
 import { parseAtom, parseClause, parseProgram } from '../../src/logic/parse';
-import { termInterner } from '../../src/kernel/terms/intern';
+import { atom } from '../../src/logics/axiomatic/ast';
 
 const PROGRAM = [
   'parent(john, mary)',
@@ -42,7 +42,11 @@ describe('logic commands', () => {
     const certificate = result.verdict.certificate;
     const tampered = JSON.stringify({
       ...certificate,
-      theorem: { predicate: 'ancestor', args: [termInterner.constant('john'), termInterner.constant('mary')], negated: false },
+      theorem: {
+        predicate: 'ancestor',
+        args: [termInterner.constant('john'), termInterner.constant('mary')],
+        negated: false,
+      },
     });
     expect(check(tampered).verdict?.status).toBe('unknown');
   });

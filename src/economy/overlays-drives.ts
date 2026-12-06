@@ -9,12 +9,18 @@
  * This replaces the separate drive machinery with a single gradient view.
  */
 
-import type { Overlay, EconomyTaskBagKind, TaskSource, EconomyTask, SchedulerConfig } from './types';
-import type { Truth } from '../kernel/truth';
-import { calculateTaskUtility, calculateTotalUtility, KIND_UTILITY_WEIGHTS } from './utility-voi';
+import { clamp01 } from '@senars/util/numeric';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
-import { clamp01 } from '@senars/util/numeric';
+import type { Truth } from '../kernel/truth';
+import type {
+  EconomyTask,
+  EconomyTaskBagKind,
+  Overlay,
+  SchedulerConfig,
+  TaskSource,
+} from './types';
+import { calculateTaskUtility, calculateTotalUtility, KIND_UTILITY_WEIGHTS } from './utility-voi';
 
 // ============================================================================
 // Overlays
@@ -44,40 +50,88 @@ interface OverlayConfig {
 }
 
 /** Built-in overlay configurations. */
-const OVERLAY_CONFIGS: Record<typeof BUILTIN_OVERLAYS[keyof typeof BUILTIN_OVERLAYS], OverlayConfig> = {
+const OVERLAY_CONFIGS: Record<
+  (typeof BUILTIN_OVERLAYS)[keyof typeof BUILTIN_OVERLAYS],
+  OverlayConfig
+> = {
   [BUILTIN_OVERLAYS.TIME_PRESSURE]: {
     id: BUILTIN_OVERLAYS.TIME_PRESSURE,
     name: 'Time Pressure',
     kindWeights: { goal: 2.0, skill: 1.5, plan: 1.3, belief: 0.5, faculty: 0.7, rule: 0.3 },
-    sourceWeights: { reflex: 1.5, oracle: 1.3, perception: 1.2, derivation: 0.8, proposal: 0.7, curriculum: 0.5, growth: 0.3, repair: 1.0 },
+    sourceWeights: {
+      reflex: 1.5,
+      oracle: 1.3,
+      perception: 1.2,
+      derivation: 0.8,
+      proposal: 0.7,
+      curriculum: 0.5,
+      growth: 0.3,
+      repair: 1.0,
+    },
     tagWeights: { urgent: 2.0, critical: 2.5, deadline: 1.8 },
   },
   [BUILTIN_OVERLAYS.LEARNING]: {
     id: BUILTIN_OVERLAYS.LEARNING,
     name: 'Learning Mode',
     kindWeights: { skill: 2.0, belief: 1.5, goal: 1.2, faculty: 1.0, rule: 0.8, plan: 0.7 },
-    sourceWeights: { curriculum: 2.0, growth: 1.5, derivation: 1.2, oracle: 1.0, perception: 1.0, reflex: 0.8, proposal: 0.7, repair: 0.5 },
+    sourceWeights: {
+      curriculum: 2.0,
+      growth: 1.5,
+      derivation: 1.2,
+      oracle: 1.0,
+      perception: 1.0,
+      reflex: 0.8,
+      proposal: 0.7,
+      repair: 0.5,
+    },
     tagWeights: { learning: 2.0, practice: 1.5, experiment: 1.3, curiosity: 1.5 },
   },
   [BUILTIN_OVERLAYS.MAINTENANCE]: {
     id: BUILTIN_OVERLAYS.MAINTENANCE,
     name: 'Maintenance Mode',
     kindWeights: { belief: 1.8, rule: 1.5, faculty: 1.2, skill: 1.0, goal: 0.8, plan: 0.6 },
-    sourceWeights: { derivation: 1.5, repair: 1.3, oracle: 1.0, perception: 0.8, curriculum: 0.7, growth: 0.5, reflex: 0.5, proposal: 0.4 },
+    sourceWeights: {
+      derivation: 1.5,
+      repair: 1.3,
+      oracle: 1.0,
+      perception: 0.8,
+      curriculum: 0.7,
+      growth: 0.5,
+      reflex: 0.5,
+      proposal: 0.4,
+    },
     tagWeights: { maintenance: 2.0, cleanup: 1.5, verify: 1.3, consolidate: 1.2 },
   },
   [BUILTIN_OVERLAYS.CRISIS]: {
     id: BUILTIN_OVERLAYS.CRISIS,
     name: 'Crisis Mode',
     kindWeights: { goal: 3.0, plan: 1.5, skill: 1.0, belief: 0.3, faculty: 0.5, rule: 0.2 },
-    sourceWeights: { reflex: 2.0, oracle: 1.5, perception: 1.3, derivation: 0.5, repair: 1.0, proposal: 0.3, curriculum: 0.1, growth: 0.1 },
+    sourceWeights: {
+      reflex: 2.0,
+      oracle: 1.5,
+      perception: 1.3,
+      derivation: 0.5,
+      repair: 1.0,
+      proposal: 0.3,
+      curriculum: 0.1,
+      growth: 0.1,
+    },
     tagWeights: { emergency: 3.0, survival: 2.5, safety: 2.0, critical: 2.0 },
   },
   [BUILTIN_OVERLAYS.EXPLORATION]: {
     id: BUILTIN_OVERLAYS.EXPLORATION,
     name: 'Exploration Mode',
     kindWeights: { goal: 1.3, skill: 1.3, belief: 1.2, plan: 1.1, faculty: 1.0, rule: 0.9 },
-    sourceWeights: { proposal: 1.5, curriculum: 1.3, growth: 1.2, oracle: 1.1, derivation: 1.0, reflex: 1.0, perception: 1.0, repair: 0.8 },
+    sourceWeights: {
+      proposal: 1.5,
+      curriculum: 1.3,
+      growth: 1.2,
+      oracle: 1.1,
+      derivation: 1.0,
+      reflex: 1.0,
+      perception: 1.0,
+      repair: 0.8,
+    },
     tagWeights: { explore: 2.0, novel: 1.5, unknown: 1.3, experiment: 1.2 },
   },
 };
@@ -121,11 +175,11 @@ export function getBuiltinOverlays(): Overlay[] {
 /** Apply overlays to scheduler config. */
 export function applyOverlays(config: SchedulerConfig, overlayIds: string[]): SchedulerConfig {
   const builtins = getBuiltinOverlays();
-  const activeOverlays = builtins.filter(o => overlayIds.includes(o.id));
+  const activeOverlays = builtins.filter((o) => overlayIds.includes(o.id));
 
   return {
     ...config,
-    overlays: activeOverlays.map(o => ({ ...o, active: true })),
+    overlays: activeOverlays.map((o) => ({ ...o, active: true })),
   };
 }
 
@@ -167,12 +221,12 @@ export function calculateEffectiveWeight(task: EconomyTask, overlays: Overlay[])
 
 /** Get active overlay IDs from config. */
 export function getActiveOverlayIds(config: SchedulerConfig): string[] {
-  return config.overlays.filter(o => o.active).map(o => o.id);
+  return config.overlays.filter((o) => o.active).map((o) => o.id);
 }
 
 /** Check if any overlay is active. */
 export function hasActiveOverlays(config: SchedulerConfig): boolean {
-  return config.overlays.some(o => o.active);
+  return config.overlays.some((o) => o.active);
 }
 
 /** Merge multiple overlay configs. */
@@ -191,11 +245,17 @@ export function mergeOverlays(overlays: Overlay[], clock?: Clock): Overlay {
     if (!overlay.active) continue;
 
     // Multiply weights (combine multiplicatively)
-    for (const [kind, weight] of Object.entries(overlay.kindWeights) as [EconomyTaskBagKind, number][]) {
+    for (const [kind, weight] of Object.entries(overlay.kindWeights) as [
+      EconomyTaskBagKind,
+      number,
+    ][]) {
       merged.kindWeights[kind] = (merged.kindWeights[kind] ?? 1.0) * weight;
     }
 
-    for (const [source, weight] of Object.entries(overlay.sourceWeights) as [TaskSource, number][]) {
+    for (const [source, weight] of Object.entries(overlay.sourceWeights) as [
+      TaskSource,
+      number,
+    ][]) {
       merged.sourceWeights[source] = (merged.sourceWeights[source] ?? 1.0) * weight;
     }
 
@@ -213,12 +273,12 @@ export function mergeOverlays(overlays: Overlay[], clock?: Clock): Overlay {
 
 /** Drive type. */
 export const DRIVE_TYPES = [
-  'curiosity',      // Seek novel/uncertain beliefs
-  'competence',     // Achieve goals, improve skills
-  'consistency',    // Resolve contradictions
-  'efficiency',     // Minimize cost/risk
-  'social',         // Communicate, align with others
-  'survival',       // Avoid critical failures
+  'curiosity', // Seek novel/uncertain beliefs
+  'competence', // Achieve goals, improve skills
+  'consistency', // Resolve contradictions
+  'efficiency', // Minimize cost/risk
+  'social', // Communicate, align with others
+  'survival', // Avoid critical failures
 ] as const;
 
 export type DriveType = (typeof DRIVE_TYPES)[number];
@@ -247,7 +307,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'curiosity',
     weight: 0.2,
     kindWeights: { belief: 1.5, goal: 0.5, skill: 1.0, faculty: 0.8, rule: 0.5, plan: 0.5 },
-    sourceWeights: { perception: 1.2, reflex: 0.5, oracle: 1.0, derivation: 0.8, proposal: 1.0, curriculum: 0.8, growth: 1.0, repair: 0.5 },
+    sourceWeights: {
+      perception: 1.2,
+      reflex: 0.5,
+      oracle: 1.0,
+      derivation: 0.8,
+      proposal: 1.0,
+      curriculum: 0.8,
+      growth: 1.0,
+      repair: 0.5,
+    },
     tagWeights: { novel: 2.0, uncertain: 1.5, surprise: 1.5 },
     active: true,
   },
@@ -255,7 +324,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'competence',
     weight: 0.25,
     kindWeights: { belief: 0.8, goal: 2.0, skill: 2.0, faculty: 1.0, rule: 0.8, plan: 1.5 },
-    sourceWeights: { perception: 0.5, reflex: 1.0, oracle: 1.2, derivation: 1.0, proposal: 1.0, curriculum: 1.0, growth: 1.2, repair: 0.8 },
+    sourceWeights: {
+      perception: 0.5,
+      reflex: 1.0,
+      oracle: 1.2,
+      derivation: 1.0,
+      proposal: 1.0,
+      curriculum: 1.0,
+      growth: 1.2,
+      repair: 0.8,
+    },
     tagWeights: { goal: 2.0, skill: 1.5, progress: 1.5 },
     active: true,
   },
@@ -263,7 +341,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'consistency',
     weight: 0.15,
     kindWeights: { belief: 2.0, goal: 0.5, skill: 0.5, faculty: 0.5, rule: 1.5, plan: 0.5 },
-    sourceWeights: { perception: 0.8, reflex: 0.5, oracle: 0.8, derivation: 1.2, proposal: 0.5, curriculum: 0.5, growth: 0.5, repair: 1.5 },
+    sourceWeights: {
+      perception: 0.8,
+      reflex: 0.5,
+      oracle: 0.8,
+      derivation: 1.2,
+      proposal: 0.5,
+      curriculum: 0.5,
+      growth: 0.5,
+      repair: 1.5,
+    },
     tagWeights: { contradiction: 2.0, revision: 1.5 },
     active: true,
   },
@@ -271,7 +358,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'efficiency',
     weight: 0.15,
     kindWeights: { belief: 1.0, goal: 1.0, skill: 1.0, faculty: 1.0, rule: 1.0, plan: 0.8 },
-    sourceWeights: { perception: 1.0, reflex: 1.0, oracle: 0.8, derivation: 0.8, proposal: 0.8, curriculum: 0.8, growth: 0.8, repair: 1.2 },
+    sourceWeights: {
+      perception: 1.0,
+      reflex: 1.0,
+      oracle: 0.8,
+      derivation: 0.8,
+      proposal: 0.8,
+      curriculum: 0.8,
+      growth: 0.8,
+      repair: 1.2,
+    },
     tagWeights: { fast: 1.5, low_cost: 1.5, optimized: 1.3 },
     active: true,
   },
@@ -279,7 +375,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'social',
     weight: 0.1,
     kindWeights: { belief: 0.8, goal: 1.2, skill: 1.0, faculty: 1.2, rule: 0.5, plan: 1.0 },
-    sourceWeights: { perception: 1.0, reflex: 0.8, oracle: 1.0, derivation: 0.8, proposal: 1.0, curriculum: 1.2, growth: 1.0, repair: 0.8 },
+    sourceWeights: {
+      perception: 1.0,
+      reflex: 0.8,
+      oracle: 1.0,
+      derivation: 0.8,
+      proposal: 1.0,
+      curriculum: 1.2,
+      growth: 1.0,
+      repair: 0.8,
+    },
     tagWeights: { communication: 2.0, dialogue: 1.5, alignment: 1.5 },
     active: true,
   },
@@ -287,7 +392,16 @@ export const DEFAULT_DRIVES: Drive[] = [
     type: 'survival',
     weight: 0.15,
     kindWeights: { belief: 1.2, goal: 1.5, skill: 1.0, faculty: 1.0, rule: 1.5, plan: 1.2 },
-    sourceWeights: { perception: 1.5, reflex: 1.5, oracle: 1.0, derivation: 1.0, proposal: 0.5, curriculum: 0.5, growth: 0.8, repair: 2.0 },
+    sourceWeights: {
+      perception: 1.5,
+      reflex: 1.5,
+      oracle: 1.0,
+      derivation: 1.0,
+      proposal: 0.5,
+      curriculum: 0.5,
+      growth: 0.8,
+      repair: 2.0,
+    },
     tagWeights: { critical: 2.0, safety: 2.0, veto: 1.5 },
     active: true,
   },
@@ -321,7 +435,10 @@ export function computeGradientView(drives: Drive[]): GradientView {
     totalWeight += drive.weight;
 
     // Accumulate kind weights
-    for (const [kind, weight] of Object.entries(drive.kindWeights) as [EconomyTaskBagKind, number][]) {
+    for (const [kind, weight] of Object.entries(drive.kindWeights) as [
+      EconomyTaskBagKind,
+      number,
+    ][]) {
       kindWeights[kind] = (kindWeights[kind] ?? 1.0) * (1 + drive.weight * (weight - 1));
     }
 
@@ -378,7 +495,7 @@ export function computeUtilityGradient(
   // Perturb each drive weight slightly and measure change
   let gradientSum = 0;
   for (const driveType of gradient.activeDrives) {
-    const perturbedDrives = DEFAULT_DRIVES.map(d =>
+    const perturbedDrives = DEFAULT_DRIVES.map((d) =>
       d.type === driveType ? { ...d, weight: d.weight + epsilon } : d
     );
     const perturbedGradient = computeGradientView(perturbedDrives);
@@ -399,7 +516,10 @@ export function computeUtilityGradient(
 }
 
 /** Get drive contribution to task utility. */
-export function getDriveContribution(task: EconomyTask, drives: Drive[]): Record<DriveType, number> {
+export function getDriveContribution(
+  task: EconomyTask,
+  drives: Drive[]
+): Record<DriveType, number> {
   const contributions: Record<string, number> = {};
 
   for (const drive of drives) {
@@ -444,7 +564,7 @@ export function updateDrivesFromOutcomes(
   outcomes: Array<{ task: EconomyTask; utility: number; expectedUtility: number }>,
   learningRate = 0.01
 ): Drive[] {
-  return drives.map(drive => {
+  return drives.map((drive) => {
     if (!drive.active) return drive;
 
     // Compute gradient: sum of (actual - expected) * task features for this drive
@@ -465,7 +585,7 @@ export function updateDrivesFromOutcomes(
 /** Create a drive configuration from a gradient view (inverse). */
 export function drivesFromGradient(gradient: GradientView): Drive[] {
   // This is a simplified inverse; real implementation would use optimization
-  return DEFAULT_DRIVES.map(d => ({
+  return DEFAULT_DRIVES.map((d) => ({
     ...d,
     weight: gradient.activeDrives.includes(d.type) ? 1.0 / gradient.activeDrives.length : 0,
     active: gradient.activeDrives.includes(d.type),

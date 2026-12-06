@@ -1,6 +1,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'fs';
 import { resolve } from 'path';
-import { flattenTokens, resolveTheme, type TokenTree, type FlatTokens } from '../src/client/utils/token-utils.js';
+import {
+  type FlatTokens,
+  flattenTokens,
+  resolveTheme,
+  type TokenTree,
+} from '../src/client/utils/token-utils.js';
 
 const DEFAULT_THEME = 'dark';
 
@@ -35,7 +40,8 @@ function generate(filePath: string) {
   const themeNames = [DEFAULT_THEME, ...Object.keys((themes as TokenTree) ?? {})];
   const resolved: Record<string, FlatTokens> = {};
   for (const name of themeNames) {
-    const overrides = name === DEFAULT_THEME ? {} : flattenTokens((themes as TokenTree)[name] as TokenTree);
+    const overrides =
+      name === DEFAULT_THEME ? {} : flattenTokens((themes as TokenTree)[name] as TokenTree);
     resolved[name] = resolveTheme(baseFlat, overrides);
   }
 

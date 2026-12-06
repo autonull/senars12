@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vitest';
 import { NALExtendedRules, TermBuilder } from '@senars/nar';
+import { describe, expect, test } from 'vitest';
 
 describe('NAL9 Self/Control Rules', () => {
   const { inheritance, operation, predictive: _predictive, similarity, atom } = TermBuilder;

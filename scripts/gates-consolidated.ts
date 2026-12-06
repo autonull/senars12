@@ -35,23 +35,48 @@ interface GateGroup {
 const GATE_GROUPS: GateGroup[] = [
   {
     name: 'check',
-    scripts: ['typecheck', 'lint', 'env:grammar', 'primitives:grammar', 'schema:grammar', 'deps:gate', 'deps:direction'],
+    scripts: [
+      'typecheck',
+      'lint',
+      'env:grammar',
+      'primitives:grammar',
+      'schema:grammar',
+      'deps:gate',
+      'deps:direction',
+    ],
     description: 'Static analysis: types, lint, grammars, dependencies',
   },
   {
     name: 'architecture',
     scripts: [
-      'import:boundary', 'one:oracle', 'core:no-lm', 'memory:ports',
-      'attention:write-surface', 'proposal:protocol', 'dispatch:no-wildcard',
-      'rules:loaded-data', 'control-budgets', 'replay:proposal', 'resource:policy',
-      'cycle:no-provider', 'rule:has-fallback', 'gates:one-cycle-path',
-      'induction:inventory', 'config:model-matrix'
+      'import:boundary',
+      'one:oracle',
+      'core:no-lm',
+      'memory:ports',
+      'attention:write-surface',
+      'proposal:protocol',
+      'dispatch:no-wildcard',
+      'rules:loaded-data',
+      'control-budgets',
+      'replay:proposal',
+      'resource:policy',
+      'cycle:no-provider',
+      'rule:has-fallback',
+      'gates:one-cycle-path',
+      'induction:inventory',
+      'config:model-matrix',
     ],
     description: 'Core architecture invariants',
   },
   {
     name: 'terms',
-    scripts: ['terms:canonical', 'answer:no-fabrication', 'relevance:measured', 'terms:no-bool-task', 'narsese:literals'],
+    scripts: [
+      'terms:canonical',
+      'answer:no-fabrication',
+      'relevance:measured',
+      'terms:no-bool-task',
+      'narsese:literals',
+    ],
     description: 'Term system invariants',
   },
   {
@@ -61,7 +86,14 @@ const GATE_GROUPS: GateGroup[] = [
   },
   {
     name: 'e2e',
-    scripts: ['e2e:pipeline', 'persistence:replay', 'derivation:verifiable', 'reward:policy-only', 'derivation:clean', 'egress:invariant'],
+    scripts: [
+      'e2e:pipeline',
+      'persistence:replay',
+      'derivation:verifiable',
+      'reward:policy-only',
+      'derivation:clean',
+      'egress:invariant',
+    ],
     description: 'End-to-end integration milestones',
   },
   {
@@ -138,10 +170,10 @@ function main() {
   let allPassed = true;
 
   if (targetGroup) {
-    const group = GATE_GROUPS.find(g => g.name === targetGroup);
+    const group = GATE_GROUPS.find((g) => g.name === targetGroup);
     if (!group) {
       console.error(`Unknown gate group: ${targetGroup}`);
-      console.error(`Available groups: ${GATE_GROUPS.map(g => g.name).join(', ')}`);
+      console.error(`Available groups: ${GATE_GROUPS.map((g) => g.name).join(', ')}`);
       process.exit(1);
     }
     allPassed = runGroup(group);

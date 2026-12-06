@@ -11,12 +11,11 @@ function mean(values: readonly number[]): number {
 
 /** Simulated annealing schedule. */
 function anneal(temp: number, iter: number, coolingRate = 0.995): number {
-  return temp * Math.pow(coolingRate, iter);
+  return temp * coolingRate ** iter;
 }
-import { type Term, TermBuilder } from '@senars/terms';
-import { Truth } from '@senars/terms';
+
 import type { NAR } from '@senars/agent';
-import { operationNameOf, operationTerm } from '@senars/terms';
+import { operationNameOf, operationTerm, type Term, TermBuilder, Truth } from '@senars/terms';
 import type { QBeliefStore } from '../QBeliefStore';
 
 /**

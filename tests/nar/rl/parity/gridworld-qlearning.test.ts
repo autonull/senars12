@@ -1,13 +1,8 @@
-import { describe, expect, test } from 'vitest';
-import { DEFAULT_CONFIG, TermBuilder } from '@senars/nar';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
-import { NAR } from '@senars/nar';
-import {
-  BeliefPerceptionAdapter,
-  GoalActionAdapter,
-  RewardBeliefAdapter,
-} from '@senars/rl/index';
+import { DEFAULT_CONFIG, NAR, TermBuilder } from '@senars/nar';
+import { BeliefPerceptionAdapter, GoalActionAdapter, RewardBeliefAdapter } from '@senars/rl/index';
 import { operationTerm } from '@senars/terms/index';
+import { describe, expect, test } from 'vitest';
 import { QLearning } from '../baselines/gridworld';
 
 describe('RL Parity - GridWorld Q-Learning', () => {

@@ -55,34 +55,44 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
   name: 'layouting',
   version: '1.0.0',
   configSchema: z.object({
-    grid: z.object({
-      areas: z.record(z.string()).optional(),
-      rows: z.string().optional(),
-      cols: z.string().optional(),
-      gap: z.string().optional(),
-    }).optional(),
-    flex: z.object({
-      direction: z.enum(['row', 'column', 'row-reverse', 'column-reverse']).optional(),
-      wrap: z.enum(['nowrap', 'wrap', 'wrap-reverse']).optional(),
-      justify: z.enum(['start', 'center', 'end', 'between', 'around', 'evenly']).optional(),
-      align: z.enum(['start', 'center', 'end', 'stretch', 'baseline']).optional(),
-      gap: z.string().optional(),
-    }).optional(),
-    split: z.object({
-      orientation: z.enum(['horizontal', 'vertical']).optional(),
-      sizes: z.array(z.number()).optional(),
-      minSizes: z.array(z.number()).optional(),
-      maxSizes: z.array(z.number()).optional(),
-    }).optional(),
-    tabs: z.object({
-      variant: z.enum(['line', 'enclosed', 'soft']).optional(),
-      activation: z.enum(['auto', 'manual']).optional(),
-      orientation: z.enum(['horizontal', 'vertical']).optional(),
-    }).optional(),
-    responsive: z.object({
-      breakpoints: z.record(z.string()).optional(),
-      containerQueries: z.boolean().optional(),
-    }).optional(),
+    grid: z
+      .object({
+        areas: z.record(z.string()).optional(),
+        rows: z.string().optional(),
+        cols: z.string().optional(),
+        gap: z.string().optional(),
+      })
+      .optional(),
+    flex: z
+      .object({
+        direction: z.enum(['row', 'column', 'row-reverse', 'column-reverse']).optional(),
+        wrap: z.enum(['nowrap', 'wrap', 'wrap-reverse']).optional(),
+        justify: z.enum(['start', 'center', 'end', 'between', 'around', 'evenly']).optional(),
+        align: z.enum(['start', 'center', 'end', 'stretch', 'baseline']).optional(),
+        gap: z.string().optional(),
+      })
+      .optional(),
+    split: z
+      .object({
+        orientation: z.enum(['horizontal', 'vertical']).optional(),
+        sizes: z.array(z.number()).optional(),
+        minSizes: z.array(z.number()).optional(),
+        maxSizes: z.array(z.number()).optional(),
+      })
+      .optional(),
+    tabs: z
+      .object({
+        variant: z.enum(['line', 'enclosed', 'soft']).optional(),
+        activation: z.enum(['auto', 'manual']).optional(),
+        orientation: z.enum(['horizontal', 'vertical']).optional(),
+      })
+      .optional(),
+    responsive: z
+      .object({
+        breakpoints: z.record(z.string()).optional(),
+        containerQueries: z.boolean().optional(),
+      })
+      .optional(),
   }),
   defaultConfig: {
     grid: {},
@@ -93,7 +103,7 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
   },
   api: {} as LayoutingApi,
   defaultImpl: (config, emit) => {
-    let currentBreakpoint = 'desktop';
+    const currentBreakpoint = 'desktop';
 
     return {
       layout: (container: HTMLElement, layoutConfig: LayoutingConfig) => {
@@ -108,7 +118,14 @@ export const LayoutingCapability = createCapability<LayoutingConfig, LayoutingAp
         if (layoutConfig.grid?.gap) container.style.gap = layoutConfig.grid.gap;
       },
       measure: (element: HTMLElement) => element.getBoundingClientRect(),
-      breakpoint: { value: currentBreakpoint, subscribe: () => () => {}, map: () => ({ value: '', subscribe: () => () => {} }), filter: () => ({ value: '', subscribe: () => () => {} }), debounce: () => ({ value: '', subscribe: () => () => {} }), distinct: () => ({ value: '', subscribe: () => () => {} }) } as Signal<string>,
+      breakpoint: {
+        value: currentBreakpoint,
+        subscribe: () => () => {},
+        map: () => ({ value: '', subscribe: () => () => {} }),
+        filter: () => ({ value: '', subscribe: () => () => {} }),
+        debounce: () => ({ value: '', subscribe: () => () => {} }),
+        distinct: () => ({ value: '', subscribe: () => () => {} }),
+      } as Signal<string>,
       onResize: (callback: (size: { width: number; height: number }) => void) => {
         const ro = new ResizeObserver((entries) => {
           for (const entry of entries) {

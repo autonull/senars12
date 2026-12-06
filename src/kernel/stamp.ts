@@ -10,10 +10,10 @@
  */
 
 import { randomUUID } from 'crypto';
-import type { UUID } from './types';
+import { SenarsError } from '../errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
-import { SenarsError } from '../errors/senars-error';
+import type { UUID } from './types';
 
 /** Timestamp in milliseconds since epoch. */
 export type TimestampMs = number;
@@ -50,7 +50,9 @@ export interface StampOptions {
 }
 
 /** Create a new root stamp (observation/axiom). */
-export function createRootStamp(options: { ts?: TimestampMs; ruleId?: string; clock?: Clock } = {}): Stamp {
+export function createRootStamp(
+  options: { ts?: TimestampMs; ruleId?: string; clock?: Clock } = {}
+): Stamp {
   return {
     id: randomUUID(),
     ts: options.ts ?? nowOf(options.clock),
@@ -66,7 +68,7 @@ export function createDerivedStamp(
   ruleId: string,
   options: { ts?: TimestampMs; additionalRules?: readonly string[]; clock?: Clock } = {}
 ): Stamp {
-  const parentIds = parents.map(p => p.id);
+  const parentIds = parents.map((p) => p.id);
   const maxEvidence = parents.reduce((max, p) => Math.max(max, p.evidence), 0);
   const allRules = [ruleId, ...(options.additionalRules ?? [])];
 
@@ -99,13 +101,14 @@ export function createStampFromIds(
 
 /** Merge multiple stamps (for revision/confluence). */
 export function mergeStamps(stamps: readonly Stamp[], ruleId: string, clock?: Clock): Stamp {
-  if (stamps.length === 0) throw new SenarsError('Cannot merge empty stamp set', 'VALIDATION_ERROR');
+  if (stamps.length === 0)
+    throw new SenarsError('Cannot merge empty stamp set', 'VALIDATION_ERROR');
   if (stamps.length === 1) return stamps[0]!;
 
-  const allParents = stamps.flatMap(s => s.parents);
+  const allParents = stamps.flatMap((s) => s.parents);
   const uniqueParents = [...new Set(allParents)];
-  const maxEvidence = Math.max(...stamps.map(s => s.evidence));
-  const allDerivations = stamps.flatMap(s => s.derivation);
+  const maxEvidence = Math.max(...stamps.map((s) => s.evidence));
+  const allDerivations = stamps.flatMap((s) => s.derivation);
   const uniqueDerivations = [...new Set([...allDerivations, ruleId])];
 
   return {
@@ -123,7 +126,11 @@ export function isBefore(a: Stamp, b: Stamp): boolean {
 }
 
 /** Check if stamp A is causally ancestor of stamp B. */
-export function isAncestor(ancestor: Stamp, descendant: Stamp, allStamps: Map<UUID, Stamp>): boolean {
+export function isAncestor(
+  ancestor: Stamp,
+  descendant: Stamp,
+  allStamps: Map<UUID, Stamp>
+): boolean {
   if (ancestor.id === descendant.id) return false;
   const visited = new Set<UUID>();
   const queue = [...descendant.parents];
@@ -232,17 +239,17 @@ export class StampStore {
 
   /** Get stamps by rule ID. */
   getByRule(ruleId: string): Stamp[] {
-    return Array.from(this.stamps.values()).filter(s => s.derivation.includes(ruleId));
+    return Array.from(this.stamps.values()).filter((s) => s.derivation.includes(ruleId));
   }
 
   /** Get root stamps (no parents). */
   getRoots(): Stamp[] {
-    return Array.from(this.stamps.values()).filter(s => s.parents.length === 0);
+    return Array.from(this.stamps.values()).filter((s) => s.parents.length === 0);
   }
 
   /** Get stamps by evidence depth. */
   getByEvidence(evidence: number): Stamp[] {
-    return Array.from(this.stamps.values()).filter(s => s.evidence === evidence);
+    return Array.from(this.stamps.values()).filter((s) => s.evidence === evidence);
   }
 
   /** Get causal cone (stamp + all descendants). */
@@ -307,11 +314,14 @@ export function reconstructStampsFromLog(
     // For simplicity, assume single parent for now
     // In practice, would need to track premise stamps
     const parentIds = entry.stamp.parents;
-    const parentStamps = parentIds.map(id => store.get(id)).filter((s): s is Stamp => s !== undefined);
+    const parentStamps = parentIds
+      .map((id) => store.get(id))
+      .filter((s): s is Stamp => s !== undefined);
 
-    const newStamp = parentStamps.length > 0
-      ? createDerivedStamp(parentStamps, ruleId, { ts: entry.stamp.ts })
-      : createRootStamp({ ts: entry.stamp.ts, ruleId });
+    const newStamp =
+      parentStamps.length > 0
+        ? createDerivedStamp(parentStamps, ruleId, { ts: entry.stamp.ts })
+        : createRootStamp({ ts: entry.stamp.ts, ruleId });
 
     // Preserve the original ID from log
     const preservedStamp: Stamp = {

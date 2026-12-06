@@ -11,12 +11,12 @@
  * every existing importer is untouched and there is no second copy.
  */
 
+import { z } from 'zod';
 import { type BudgetLimits, createBudget } from '../budget/budget';
+import type { CriticalityLevel } from '../config/index';
 import type { ReasoningBudget } from '../schemas/reasoning-budget';
 import type { SourceQuality } from '../schemas/truth';
 import type { BandDecision, CognitiveAxis } from '../util/index';
-import type { CriticalityLevel } from '../config/index';
-import { z } from 'zod';
 import type { ProvisionalStamp } from './provisional-stamp';
 
 export type { CriticalityLevel, ReasoningBudget, SourceQuality };
@@ -85,9 +85,9 @@ export type AbstainReason =
 
 export {
   BANDS,
+  bandOrdinal,
   COGNITIVE_AXES,
   CognitiveAxisSchema as cognitiveAxisSchema,
-  bandOrdinal,
 } from '../util/index';
 export type { BandDecision, CognitiveAxis };
 

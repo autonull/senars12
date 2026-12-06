@@ -1,8 +1,9 @@
 /**
  * Question-oriented LM rule definitions (curiosity-driven).
  */
-import type { LMRuleDefinition } from './definition';
+
 import { hasHighCuriosity } from '../rule-selectors/confidence';
+import type { LMRuleDefinition } from './definition';
 import { clarificationFallback, curiosityQuestionFallback } from './fallbacks';
 import { QuestionGenerationSchema } from './schemas';
 

@@ -2,12 +2,16 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_THEME, THEME_NAMES, TOKENS } from '../src/client/styles/tokens.generated';
 import {
-  DEFAULT_THEME,
-  THEME_NAMES,
-  TOKENS,
-} from '../src/client/styles/tokens.generated';
-import { cssVar, getTheme, numericToken, setTheme, theme, token, truthColor } from '../src/client/utils/theme';
+  cssVar,
+  getTheme,
+  numericToken,
+  setTheme,
+  theme,
+  token,
+  truthColor,
+} from '../src/client/utils/theme';
 import { flattenTokens, resolveTheme, type TokenTree } from '../src/client/utils/token-utils.js';
 
 type Tree = Record<string, unknown>;
@@ -23,7 +27,8 @@ function expectedTokens(): Record<string, Record<string, string>> {
   const names = [DEFAULT_THEME, ...Object.keys((themes as TokenTree) ?? {})];
   return Object.fromEntries(
     names.map((name) => {
-      const overrides = name === DEFAULT_THEME ? {} : flattenTokens((themes as TokenTree)[name] as TokenTree);
+      const overrides =
+        name === DEFAULT_THEME ? {} : flattenTokens((themes as TokenTree)[name] as TokenTree);
       return [name, resolveTheme(baseFlat, overrides)];
     })
   );

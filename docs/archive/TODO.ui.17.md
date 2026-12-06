@@ -1,6 +1,6 @@
 # UI.17 — The Focus Model
 
-**Status:** vision (settled) · supersedes the *UI.16 composition framework* as the organising model.
+**Status:** vision (settled) · supersedes the _UI.16 composition framework_ as the organising model.
 UI.16 built the plumbing (surfaces are dumb, the shell owns chrome, compositions are data). UI.17
 decides **what the plumbing is for**: a single workspace that is simultaneously a document and a
 graph, addressed by one focus, reducible to any conventional UI, and never "a canvas with panels
@@ -25,9 +25,9 @@ for the log and the next step.
 
 ## 0. Why this model (the stake)
 
-SeNARS is not a dataset to visualise. It is a **live mind**: System 1 *proposes* (LM translation,
-the Judgment Manifold, reflexes), System 2 *derives* (NAL, MeTTa), four gates *admit and record*,
-an append-only log *remembers*, drives *pull*, and it is **always in motion and always ready to
+SeNARS is not a dataset to visualise. It is a **live mind**: System 1 _proposes_ (LM translation,
+the Judgment Manifold, reflexes), System 2 _derives_ (NAL, MeTTa), four gates _admit and record_,
+an append-only log _remembers_, drives _pull_, and it is **always in motion and always ready to
 react to new input**. A dataset sits still; a mind does not.
 
 The UI must therefore be a **window onto a running mind that responds to what you are doing** —
@@ -35,17 +35,17 @@ not a graph of nodes with panels bolted around it. Three things follow, and they
 document:
 
 1. **One focus.** The subject of everything. Time, concepts, derivations, goals, turns, events,
-   drives — all are just *things one can focus*.
+   drives — all are just _things one can focus_.
 2. **A continuum, not modes.** Flat content and graph are the same substrate at different depth.
    Conventional UI, graph UI, and every messy mixture are points on one line — not separate apps.
 3. **Input is perception.** A prompt is not decoration; it is **perceived**, admitted, formalised
    — it **becomes a concept** in the mind, with a term, a truth value, and links. The conversation
-   *is* graph growth.
+   _is_ graph growth.
 
 ### The interface is an attention economy — the UI spends attention the way the mind does
 
 The mind has no infinite canvas; it has a **budget** (AIKR): bounded attention, decay, sampling. The UI
-has the same constraints — finite pixels, finite frame time, finite *human* attention. So the UI must
+has the same constraints — finite pixels, finite frame time, finite _human_ attention. So the UI must
 not fake infinity. It must **allocate by the same mechanism the reasoner uses**: attention.
 
 - **Focus is the signal.** Where the user focuses, energy flows — exactly as the reasoner spends on
@@ -58,7 +58,7 @@ not fake infinity. It must **allocate by the same mechanism the reasoner uses**:
 - **Decay, not teardown.** As focus moves, previous foci decay — bodies unmount, glyphs simplify —
   just as concept priority decays without reinforcement.
 - **This resolves the performance problem by principle, not by engineering.** The UI degrades
-  gracefully under load *because* it is an attention economy — so its behaviour under pressure
+  gracefully under load _because_ it is an attention economy — so its behaviour under pressure
   **mirrors the mind's**, and that is why it "best reflects how it actually works."
 
 The UI's own expensive operations (deep provenance, replay, counterfactual) are **budgeted** like
@@ -71,15 +71,15 @@ record or render everything** — focus defines where the energy goes, and all r
 
 The entire UI state is four coordinates. There is no other state.
 
-| Coordinate | Meaning | Answers |
-|---|---|---|
-| **Focus** | *what* is the subject — a typed reference into the substrate | "what am I looking at?" |
-| **Aspect** | *how* it is projected — **this is the user's intent** | "what am I doing with it?" |
-| **Depth** | *how far into* the subject's containment (the fractal) | "at what scale?" |
-| **Time** | *when* — `live` \| `at(t)` \| `range(t₀,t₁)` | "at what time?" |
+| Coordinate | Meaning                                                      | Answers                    |
+| ---------- | ------------------------------------------------------------ | -------------------------- |
+| **Focus**  | _what_ is the subject — a typed reference into the substrate | "what am I looking at?"    |
+| **Aspect** | _how_ it is projected — **this is the user's intent**        | "what am I doing with it?" |
+| **Depth**  | _how far into_ the subject's containment (the fractal)       | "at what scale?"           |
+| **Time**   | _when_ — `live` \| `at(t)` \| `range(t₀,t₁)`                 | "at what time?"            |
 
 Every rendered thing is `render(focus, aspect, depth, time)`. Every interaction mutates exactly one
-coordinate. This is the connective tissue that makes *everything connect*.
+coordinate. This is the connective tissue that makes _everything connect_.
 
 ---
 
@@ -106,7 +106,7 @@ FocusRef =
 **Laws**
 
 1. **One focus.** A single `$focus`. Every surface reads it; no surface owns subject state.
-2. **Everything is focusable** — including *time*, a *drive*, a *proposal*, an *event*.
+2. **Everything is focusable** — including _time_, a _drive_, a _proposal_, an _event_.
 3. **Focus is a stack.** Navigation pushes history; back / forward / "return to context" always work.
 4. **Focus is native** — a term or a provenance id, so it round-trips with the kernel.
 
@@ -127,7 +127,7 @@ Cell = {
 ```
 
 A cell renders **anything**, because it renders `(focus, aspect, depth, time)`. A cell can be flat
-text, a graph, a table, a derivation, a form, an image, a chart — the *aspect* decides. A cell can
+text, a graph, a table, a derivation, a form, an image, a chart — the _aspect_ decides. A cell can
 **contain** other cells: its children are cells at `depth+1` (its containment). So the workspace is a
 **recursive collection of cells** — which is to say it is simultaneously a document (children in
 order) and a graph (children by relation).
@@ -141,13 +141,13 @@ ordered by time. They differ only in **arrangement**, not in kind.
 
 A workspace is a set of cells plus an **arrangement**:
 
-| Arrangement | Result | Conventional name |
-|---|---|---|
-| **Linear** (ordered) | cells in sequence | chat, transcript, article |
-| **Outline** (tree) | cells nested by containment | notebook, outliner, docs |
-| **Spatial** (graph) | cells placed by relation | concept graph, map |
-| **Grid** (tiles) | cells in a fixed matrix | dashboard |
-| **Mixed** | some cells linear, some spatial, some nested | *the real thing* |
+| Arrangement          | Result                                       | Conventional name         |
+| -------------------- | -------------------------------------------- | ------------------------- |
+| **Linear** (ordered) | cells in sequence                            | chat, transcript, article |
+| **Outline** (tree)   | cells nested by containment                  | notebook, outliner, docs  |
+| **Spatial** (graph)  | cells placed by relation                     | concept graph, map        |
+| **Grid** (tiles)     | cells in a fixed matrix                      | dashboard                 |
+| **Mixed**            | some cells linear, some spatial, some nested | _the real thing_          |
 
 Arrangement is itself a projection — you can switch a region from linear to spatial and the same
 foci re-lay-out. The old `composition`/`layout` machinery (UI.16) becomes one **arrangement
@@ -163,25 +163,25 @@ This is the central requirement.
 - **A graph** = the same focus at a depth that **hides its content** (a node and edges).
 - **The mixture** = per-cell depth: some cells flat, some graphs, some both.
 
-Because *every cell's content is itself nodes*, and *every node has content*, a message can
+Because _every cell's content is itself nodes_, and _every node has content_, a message can
 **contain a graph**, and a graph node can **contain a message**. The fractal guarantees the mixture
 is stable at every depth.
 
 > **Reducing to a conventional UI is just setting depth to 0 (flatten) for the relevant cells.**
 > Charting the graph is setting depth high and aspect to Neighborhood. There is no separate mode.
 
-### Worked reductions (all the *same* cells, different coordinates)
+### Worked reductions (all the _same_ cells, different coordinates)
 
-| You want | Focus | Aspect | Depth | Arrangement |
-|---|---|---|---|---|
-| **Standard LM chat** (no graph) | the `turn` list | Content | turn flat (0) | Linear by time |
-| **Simple concept graph** | a `concept` | Neighborhood | labels only | Spatial |
-| **A table of beliefs** | a `concept`/`query` | Content | rows (1) | Grid (table) |
-| **A form / prompt** | a `mind` action | Direct | 0 | Linear |
-| **A derivation view** | a `derivation` | Provenance | steps (1) | Tree |
-| **A dashboard** | several `concept`s | Content | tiles | Grid |
-| **A live debug console** | `mind` | Ambient | events (0) | Linear, streaming |
-| **Chat that *grows a graph*** | `turn` + induced `concept`s | Content ⊕ Neighborhood | mixed | Mixed |
+| You want                        | Focus                       | Aspect                 | Depth         | Arrangement       |
+| ------------------------------- | --------------------------- | ---------------------- | ------------- | ----------------- |
+| **Standard LM chat** (no graph) | the `turn` list             | Content                | turn flat (0) | Linear by time    |
+| **Simple concept graph**        | a `concept`                 | Neighborhood           | labels only   | Spatial           |
+| **A table of beliefs**          | a `concept`/`query`         | Content                | rows (1)      | Grid (table)      |
+| **A form / prompt**             | a `mind` action             | Direct                 | 0             | Linear            |
+| **A derivation view**           | a `derivation`              | Provenance             | steps (1)     | Tree              |
+| **A dashboard**                 | several `concept`s          | Content                | tiles         | Grid              |
+| **A live debug console**        | `mind`                      | Ambient                | events (0)    | Linear, streaming |
+| **Chat that _grows a graph_**   | `turn` + induced `concept`s | Content ⊕ Neighborhood | mixed         | Mixed             |
 
 The last row is the payoff: the conventional chat **and** the graph are one workspace, because the
 turn is a perceived concept and its edges to the concepts it induced are real.
@@ -207,7 +207,7 @@ you type  ──▶  PerceptionGate.admit(raw utterance)
 
 Consequences that make the UI cohere:
 
-- The **transcript is a graph of perceived inputs** — a chat rendered linearly *or* spatially is the
+- The **transcript is a graph of perceived inputs** — a chat rendered linearly _or_ spatially is the
   same data. Your words literally enter the mind, and the graph grows as you talk.
 - A turn-cell can render **itself as a concept** (its formalization, truth, links), so "message" and
   "node" are one object at different depths.
@@ -220,23 +220,23 @@ This is where SeNARS's LM capabilities live in the UI — **not everything is a 
 
 ---
 
-## 7. Aspect — the projection *is* the intent
+## 7. Aspect — the projection _is_ the intent
 
-Intent is not a separate mode to infer; the **aspect** you are viewing *is* the intent. The complete
+Intent is not a separate mode to infer; the **aspect** you are viewing _is_ the intent. The complete
 aspect set (uniform over any focus):
 
-| Aspect | Projects | Renders | Absorbs (UI.16 surface) |
-|---|---|---|---|
-| **Neighborhood** | the focus among its relations | graph (focus + context ring) | `graph-viewport`, `s-nodes`, `s-related`, `s-toc` |
-| **Content** | the focus's intrinsic substance | document / card / row | `s-node-body`, `s-notebook` |
-| **Provenance** | *how* the focus came to be | derivation DAG | `s-explain`, derivation viewer |
-| **Origin** | System-1 vs System-2 around it | proposed vs derived split + scores | *(new, from the firewall)* |
-| **History** | the focus over time | timeline / truth evolution | `s-timeline`, revision history |
-| **Ambient** | the mind with no focus | attention field, drives, live events | `s-events`, `s-telemetry`, HUD |
-| **Direct** | what you can *do* to it | affordances + kernel ops | `s-settings`, `lens-designer`, config |
+| Aspect           | Projects                        | Renders                              | Absorbs (UI.16 surface)                           |
+| ---------------- | ------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| **Neighborhood** | the focus among its relations   | graph (focus + context ring)         | `graph-viewport`, `s-nodes`, `s-related`, `s-toc` |
+| **Content**      | the focus's intrinsic substance | document / card / row                | `s-node-body`, `s-notebook`                       |
+| **Provenance**   | _how_ the focus came to be      | derivation DAG                       | `s-explain`, derivation viewer                    |
+| **Origin**       | System-1 vs System-2 around it  | proposed vs derived split + scores   | _(new, from the firewall)_                        |
+| **History**      | the focus over time             | timeline / truth evolution           | `s-timeline`, revision history                    |
+| **Ambient**      | the mind with no focus          | attention field, drives, live events | `s-events`, `s-telemetry`, HUD                    |
+| **Direct**       | what you can _do_ to it         | affordances + kernel ops             | `s-settings`, `lens-designer`, config             |
 
-**Origin is first-class** because the epistemic firewall is SeNARS's signature: at a glance, *proposed
-(uncertain, calibrated)* vs *derived (auditable)*.
+**Origin is first-class** because the epistemic firewall is SeNARS's signature: at a glance, _proposed
+(uncertain, calibrated)_ vs _derived (auditable)_.
 
 ---
 
@@ -254,13 +254,13 @@ mind
  event ──▶ { gate, reason, correlation }
 ```
 
-**Graph and content are the same object at different depths.** A concept is a *node* in its
-neighborhood (depth−1) and a *document* at center (depth 0); its beliefs are *rows* (depth+1); a
-belief's proof is a *DAG* (depth+2).
+**Graph and content are the same object at different depths.** A concept is a _node_ in its
+neighborhood (depth−1) and a _document_ at center (depth 0); its beliefs are _rows_ (depth+1); a
+belief's proof is a _DAG_ (depth+2).
 
 Rendering is **Focus + Context**: the focused cell is drawn richly at centre; its neighborhood is a
 ring around it; focusing a ring cell re-centres it and the old focus becomes ring. That transition
-*is* the fractal — self-similar at every depth, content and graph coexisting in one space
+_is_ the fractal — self-similar at every depth, content and graph coexisting in one space
 (SpaceGraph's principle, realised with Cytoscape + translucent overlays).
 
 ---
@@ -270,9 +270,9 @@ ring around it; focusing a ring cell re-centres it and the old focus becomes rin
 Every focus has a temporal extent. `$time` = `live` | `at(t)` | `range(t₀,t₁)`.
 
 - **Past** = projection of the event log (replay). **Present** = the live stream. **Future** = goals,
-  expectations, reflex predictions. All three are projections of the *same* substrate under `$time`.
+  expectations, reflex predictions. All three are projections of the _same_ substrate under `$time`.
 - **Time is focusable.** Focusing an `event`/`cycle`/`timepoint` centres the timeline; focusing a
-  `concept` gives *its* history. The "timeline scrubber" dissolves into the general model.
+  `concept` gives _its_ history. The "timeline scrubber" dissolves into the general model.
 - Scrubbing is just changing the time coordinate; the focused cell's projection recomputes.
 
 ---
@@ -281,19 +281,19 @@ Every focus has a temporal extent. `$time` = `live` | `at(t)` | `range(t₀,t₁
 
 Driven by the **existing Lens AST** (`belief`/`goal`/`contradiction`), never cyan-for-everything:
 
-| Channel | Encodes | Source |
-|---|---|---|
-| **Size** | attention / priority | `FocusBag` weight, concept `priority` |
-| **Color** | truth frequency (belief) / desire (goal) / conflict | Lens AST |
-| **Opacity** | confidence | Truth |
-| **Outline style** | **system origin** — proposed (dashed) vs derived (solid) | system/kernel |
-| **Edge style** | relation kind | inheritance / implication / derivation / link / thread |
-| **Motion** | liveness — pulses while reasoning, settles when idle | cycle activity |
+| Channel           | Encodes                                                  | Source                                                 |
+| ----------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| **Size**          | attention / priority                                     | `FocusBag` weight, concept `priority`                  |
+| **Color**         | truth frequency (belief) / desire (goal) / conflict      | Lens AST                                               |
+| **Opacity**       | confidence                                               | Truth                                                  |
+| **Outline style** | **system origin** — proposed (dashed) vs derived (solid) | system/kernel                                          |
+| **Edge style**    | relation kind                                            | inheritance / implication / derivation / link / thread |
+| **Motion**        | liveness — pulses while reasoning, settles when idle     | cycle activity                                         |
 
-**Overlays are translucent** (`color-mix(… 82%, transparent)`): drill-down draws *over* the
+**Overlays are translucent** (`color-mix(… 82%, transparent)`): drill-down draws _over_ the
 neighborhood so context reads through — **never blot out a whole box**.
 
-**Legibility by construction:** the default is a *focused neighborhood* (radial around focus, tens of
+**Legibility by construction:** the default is a _focused neighborhood_ (radial around focus, tens of
 nodes) at a guaranteed-legible zoom — never the whole store, never a centrality hairball. The
 LOD / label-budget machinery (UI.16) becomes unnecessary once we stop drawing everything.
 
@@ -355,20 +355,20 @@ else accumulates quietly. Motion in the field communicates liveness.
 
 ## 15. Arrangement — re-parenting existing surfaces (nothing is deleted)
 
-| UI.16 surface | UI.17 role |
-|---|---|
-| `composition-view` / layout | **an arrangement strategy** for cells (linear / spatial / grid) |
-| `app-chrome` | the workspace frame (focus breadcrumb, time, connection) |
-| `composer-controls` | `composer(focus, aspect)` — contextual, derived |
-| `graph-viewport` | `Neighborhood` aspect renderer |
-| `s-node-body` | `Content` at entity depth — **translucent** |
-| `s-notebook` | `Content` at document depth / outline arrangement |
-| `s-chat` / `ask-surface` | a **linear arrangement of `turn` cells** (perceived concepts) |
-| `s-explain` / derivation | `Provenance` aspect |
-| `s-timeline` | `History` under the time coordinate |
-| `s-events` / `s-telemetry` / HUD | `Ambient` aspect |
-| `s-settings` / `lens-designer` / config | `Direct` aspect |
-| `surface-registry`, `composition registry` | the registries of projections and arrangement presets |
+| UI.16 surface                              | UI.17 role                                                      |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| `composition-view` / layout                | **an arrangement strategy** for cells (linear / spatial / grid) |
+| `app-chrome`                               | the workspace frame (focus breadcrumb, time, connection)        |
+| `composer-controls`                        | `composer(focus, aspect)` — contextual, derived                 |
+| `graph-viewport`                           | `Neighborhood` aspect renderer                                  |
+| `s-node-body`                              | `Content` at entity depth — **translucent**                     |
+| `s-notebook`                               | `Content` at document depth / outline arrangement               |
+| `s-chat` / `ask-surface`                   | a **linear arrangement of `turn` cells** (perceived concepts)   |
+| `s-explain` / derivation                   | `Provenance` aspect                                             |
+| `s-timeline`                               | `History` under the time coordinate                             |
+| `s-events` / `s-telemetry` / HUD           | `Ambient` aspect                                                |
+| `s-settings` / `lens-designer` / config    | `Direct` aspect                                                 |
+| `surface-registry`, `composition registry` | the registries of projections and arrangement presets           |
 
 Every component is **retained** — re-parented onto the four coordinates, not discarded. A surface that
 does not fit a projection yet is parked behind a registry entry, not deleted: the substrate it was
@@ -386,7 +386,7 @@ principle, because it is what the whole thing rests on.
 consumer; get this shape right before building on it.
 
 1. **The four coordinates** — `$focus`, `$aspect` (per-cell), `$depth`, `$time`; the `FocusRef` type;
-   the focus stack; the `Cell` type. *(Spec already persisted as this file.)*
+   the focus stack; the `Cell` type. _(Spec already persisted as this file.)_
 2. **Attention governs fidelity** — one allocator mapping `(focus, attention weight) → fidelity tier`,
    with decay and reclaim. Fold the existing LOD/scaling numbers into it rather than discarding them.
    Build it on the **shared AIKR bag** (§22): rebase `framework/attention.ts` on `PriorityBag` once it
@@ -394,14 +394,14 @@ consumer; get this shape right before building on it.
 3. **Route every existing focus source** into `$focus` (graph tap → `concept`; chat submit → `turn`;
    node select → `task`; timeline → `time`; …).
 4. **Cell renderer + Focus+Context canvas** — centre = `Content(focus)`, ring = `Neighborhood(focus)`,
-   translucent `Provenance` / `History` / `Origin` overlays. *Discrete depth ladder first.*
+   translucent `Provenance` / `History` / `Origin` overlays. _Discrete depth ladder first._
 5. **Visual grammar** from the Lens AST + origin; translucent node bodies.
 6. **Perceive prompts** — a submitted utterance becomes a `turn` cell that is a concept.
 7. **Composer + affordances** derived from `(focus, aspect)`; wire to kernel ops (incl. `.react`).
 8. **Arrangement strategies** — linear / outline / spatial / grid / mixed over a cell set.
 9. **Ambient** — attention field, drives, vitals; noise budget.
 10. **Instrument, budgeted & opt-in** — Trace; cycle step; gates; breakpoints; intervention + diff;
-    counterfactual replay. Each is a *spend*, surfaced before it runs.
+    counterfactual replay. Each is a _spend_, surfaced before it runs.
 11. **The obsolete** — the whole-store hairball default and intent-mode hacks become unreachable; the
     LOD machinery is **absorbed** into the attention allocator, not deleted.
 
@@ -413,26 +413,26 @@ Because content and structure are one substrate:
 
 - **One workspace is every UI.** A chat, an outline, a graph, a table, a dashboard, a debugger — and
   every fluid mixture — are **coordinate settings**, not separate apps or modes.
-- **The conversation *is* the graph.** Your prompt becomes a perceived concept; the mind grows as you
+- **The conversation _is_ the graph.** Your prompt becomes a perceived concept; the mind grows as you
   talk; the transcript and the concept map are one artifact seen two ways.
 - **The system's nature is visible.** Proposals vs derivations (the firewall), attention (size), truth
   (colour), confidence (opacity), liveness (motion) — SeNARS's whole thesis, legible at a glance,
   and nothing else shows it.
-- **The UI *is* the cognition, projected.** Not a dashboard about the mind — a window that *is* the
+- **The UI _is_ the cognition, projected.** Not a dashboard about the mind — a window that _is_ the
   mind at whatever depth the user is thinking at.
 
 ---
 
-## 18. The Instrument — vivisection, intervention, and the UI as a channel *into* the mind
+## 18. The Instrument — vivisection, intervention, and the UI as a channel _into_ the mind
 
 §0–§17 are the **navigation** half (a window). This is the **instrument** half: what makes the UI a
-developer's vivisection bench on a *running* mind, seeing immediate responses to changes — not a
-viewer. **The UI is not a window onto the mind; it is a channel *into* it** — simply another transport
+developer's vivisection bench on a _running_ mind, seeing immediate responses to changes — not a
+viewer. **The UI is not a window onto the mind; it is a channel _into_ it** — simply another transport
 into the same live agent, alongside CLI / IRC / WS / MCP.
 
 ### 18.1 Trace — a unit of cognition
 
-A new `FocusRef` kind. Where *focus* is a **subject**, a **trace** is a **process instance**: one
+A new `FocusRef` kind. Where _focus_ is a **subject**, a **trace** is a **process instance**: one
 cognitive act threaded end-to-end by the kernel's `correlationId` —
 
 ```
@@ -450,24 +450,24 @@ cycle-relative, so "time" is grounded in the system's own beat, not wall-clock.
 
 ### 18.3 Gates as control points
 
-Perception / Action / Reward / Budget are the *only* writers. The UI stands **at** a gate: watch what
+Perception / Action / Reward / Budget are the _only_ writers. The UI stands **at** a gate: watch what
 arrives, **why it was admitted or refused**, and intercept — `observe → veto → inject`. **Adjudication
 is a first-class aspect**, not a log tab.
 
 ### 18.4 Breakpoints & watchpoints
 
-Halt when a condition holds — contradiction admitted, confidence exceeds *x*, budget exhausted,
+Halt when a condition holds — contradiction admitted, confidence exceeds _x_, budget exhausted,
 LM/gate failure, source-reputation clamp. At the break, inspect the whole four-coordinate state.
 **Watchpoints** are pinned traces / concepts that update live.
 
 ### 18.5 Intervention + diff
 
 Edit the mind at runtime — believe · retract · goal · tune · swap-strategy · attach-probe — and see
-the **diff**: which concepts / tasks / goals changed, with truth deltas. *Git diff for a mind.*
+the **diff**: which concepts / tasks / goals changed, with truth deltas. _Git diff for a mind._
 
 ### 18.6 Causal & counterfactual replay — the killer
 
-SeNARS is event-sourced, so this is *possible*, and no ordinary UI can do it. Trace causality **both
+SeNARS is event-sourced, so this is _possible_, and no ordinary UI can do it. Trace causality **both
 ways** (why it holds / what it caused); then **rewind to an event, alter one input or truth value,
 re-run, and see what the mind would have concluded.** This is the vivisection — **budgeted and opt-in**:
 a deliberate spend, surfaced before it runs, not a background recorder. Counterfactual replay is
@@ -475,7 +475,7 @@ expensive and attention is finite (§0).
 
 ### 18.7 Interaction as cognition
 
-Every focus, injection, and correction *can* be perceived: a cognitive event, and — via the Dialogue
+Every focus, injection, and correction _can_ be perceived: a cognitive event, and — via the Dialogue
 Flywheel — usable as training signal. The tool is **part of the mind it inspects**; a developer is
 another channel into the same running agent.
 
@@ -485,19 +485,19 @@ cost), not a background timeline of every keystroke. **Focus decides what is wor
 ### 18.8 The vitals layer
 
 Always-on, ambient, not a panel: attention heat, active foci, drives, budget pressure, LM spend, gate
-queue depths. *The mind at a glance.*
+queue depths. _The mind at a glance._
 
 ---
 
 ## 19. Risks & de-risking (honest limits)
 
-1. **Continuous fractal zoom.** Cytoscape is a *discrete* 2-D canvas; "a node becomes a document,
+1. **Continuous fractal zoom.** Cytoscape is a _discrete_ 2-D canvas; "a node becomes a document,
    continuously" needs a canvas + pinned-DOM hybrid with coordinated layout and hit-testing (the
-   problem SpaceGraph exists to solve). → *Ship a discrete **depth ladder** first; add continuity only
-   if it earns its keep.*
-2. **Global time-travel.** Projecting the *whole* UI at arbitrary `t` needs replay or snapshot+delta.
-   → *Time v1 = what the substrate already time-indexes — concept **revision history** and derivation
-   **provenance** — plus event-log navigation; whole-state rewind later.*
+   problem SpaceGraph exists to solve). → _Ship a discrete **depth ladder** first; add continuity only
+   if it earns its keep._
+2. **Global time-travel.** Projecting the _whole_ UI at arbitrary `t` needs replay or snapshot+delta.
+   → _Time v1 = what the substrate already time-indexes — concept **revision history** and derivation
+   **provenance** — plus event-log navigation; whole-state rewind later._
 3. **The Resolver is load-bearing.** Every `FocusRef` kind must resolve to
    `content · neighborhood · provenance · history · trace`. **Design this typed interface first** — it
    is most of the real cost.
@@ -507,13 +507,13 @@ queue depths. *The mind at a glance.*
 5. **Liveness & performance → resolved by principle.** A live mind emits continuously, but the UI is
    itself an attention economy (§0): fidelity is allocated by focus, sampled for the ring, aggregated
    for the ambient, reclaimed behind, and decayed over time. The **noise budget is the same budget the
-   reasoner runs on.** *This is the one risk that becomes the design's best feature.*
+   reasoner runs on.** _This is the one risk that becomes the design's best feature._
 
 ---
 
 ## 20. The stake, restated
 
-The UI is **not a dashboard about the mind — it is a projection that *is* the mind**, at whatever
+The UI is **not a dashboard about the mind — it is a projection that _is_ the mind**, at whatever
 depth the user is thinking, reducible to any conventional UI, mixing flat content and graph freely,
 where a prompt is a perceived concept and the conversation is graph growth — and, for a developer, a
 **vivisection bench**: step the cycle, stand at the gates, break on a condition, intervene, diff the
@@ -534,13 +534,13 @@ That is the stake. This document is the contract.
 Pure, tested, DOM-free foundation under `ui/src/client/framework/`, re-exported from the framework
 barrel. Nothing is deleted; this is additive.
 
-| Piece | File | What it is |
-|---|---|---|
-| Four coordinates + `FocusRef` + `FocusCell` | `framework/coordinates.ts` | `FocusRef` (14 typed kinds), `focus` constructors, `focusKey`/`focusEquals`, `Aspect` (+ `ASPECT_SURFACES`, the §7/§15 surface map), `TimeRef` (`live`/`at`/`range`), the `DEPTHS` ladder + `clampDepth`, `FocusCell` + `cellFor`/`cellKey`/`cellEquals` |
-| Focus stack | `framework/focus-stack.ts` | `createFocusStack` — reversible navigation (`set`/`replace`/`back`/`forward`/`reset`), bounded history, `subscribe` |
-| Resolver (Step 0) | `framework/resolver.ts` | `resolveFocus(FocusRef, {graph,depth}) → { content, neighborhood, provenance, history, trace }`, `workspaceResolver`, `aspectSlice`/`hasSlice` |
-| Attention allocator (Step 2) | `framework/attention.ts` | `AttentionField` — `(focus, weight) → fidelity tier` with `classify`/`tierFor` (per-class ceiling), `decayWeight` (half-life), `RECLAIM_THRESHOLD`, and `TIER_COST` budgeted richest-first |
-| Tests | `tests/framework/focus-model.test.ts`, `tests/framework/attention.test.ts` | 23 tests over keys, guards, ladder, stack, resolution slices, decay and budget allocation |
+| Piece                                       | File                                                                       | What it is                                                                                                                                                                                                                                               |
+| ------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Four coordinates + `FocusRef` + `FocusCell` | `framework/coordinates.ts`                                                 | `FocusRef` (14 typed kinds), `focus` constructors, `focusKey`/`focusEquals`, `Aspect` (+ `ASPECT_SURFACES`, the §7/§15 surface map), `TimeRef` (`live`/`at`/`range`), the `DEPTHS` ladder + `clampDepth`, `FocusCell` + `cellFor`/`cellKey`/`cellEquals` |
+| Focus stack                                 | `framework/focus-stack.ts`                                                 | `createFocusStack` — reversible navigation (`set`/`replace`/`back`/`forward`/`reset`), bounded history, `subscribe`                                                                                                                                      |
+| Resolver (Step 0)                           | `framework/resolver.ts`                                                    | `resolveFocus(FocusRef, {graph,depth}) → { content, neighborhood, provenance, history, trace }`, `workspaceResolver`, `aspectSlice`/`hasSlice`                                                                                                           |
+| Attention allocator (Step 2)                | `framework/attention.ts`                                                   | `AttentionField` — `(focus, weight) → fidelity tier` with `classify`/`tierFor` (per-class ceiling), `decayWeight` (half-life), `RECLAIM_THRESHOLD`, and `TIER_COST` budgeted richest-first                                                               |
+| Tests                                       | `tests/framework/focus-model.test.ts`, `tests/framework/attention.test.ts` | 23 tests over keys, guards, ladder, stack, resolution slices, decay and budget allocation                                                                                                                                                                |
 
 Design notes:
 
@@ -554,7 +554,7 @@ Design notes:
 - `origin`/`ambient`/`direct` aspects intentionally carry no graph slice yet — they project a split,
   a mind and verbs, not a focus's slices.
 - The allocator's ladder is the **existing LOD ladder** (`glyph`→`label`→`card`→`full`, from
-  `utils/graph-scaling.ts`) plus a `reclaimed` floor — it is imported as a *type only*, so the module
+  `utils/graph-scaling.ts`) plus a `reclaimed` floor — it is imported as a _type only_, so the module
   stays DOM-free (the tier→zoom thresholds live in `graph-scaling`, unchanged). A future adapter maps
   an allocated tier back to those thresholds; the allocator never duplicates the numbers.
 
@@ -563,13 +563,13 @@ Design notes:
 The UI's attention economy now runs on the **mind's own bag**, not a bespoke allocator. Nothing is
 deleted; the nar shim preserves the observable surface byte-for-byte.
 
-| Piece | File | What it is |
-|---|---|---|
-| AIKR bag (lifted) | `util/src/bag/{Bag,fenwick,types,index}.ts` | `PriorityBag` + `FenwickTree` + `BagItem`/`InternalEntry`, decoupled from `core`: the `bag.pressure.transition` sink is now an **injected `onPressure`**; `AIKRBudget` is replaced by the neutral `CyclesBudget` (`{ cycles }`); `PRESSURE` read from util config. `createBag` + `@senars/util/bag` subpath. |
-| PRESSURE ladder | `util/src/config/pressure.ts` | The one occupancy ladder (`NEUTRAL`/`HIGH`/`ARCHIVE`/`CRITICAL`), moved from `nar/src/constants.ts` (which now re-exports it). |
-| nar shim | `nar/src/bag/{Bag,index}.ts` | `Bag.ts` re-exports `@senars/util/bag` and **subclasses** `PriorityBag` to inject the domain-event sink (a caller's `onPressure` overrides); `index.ts`'s `createBag` builds the nar class. `nar/src/bag/{fenwick,types}.ts` deleted. |
-| UI field (rebased) | `ui/src/client/framework/attention.ts` | `AttentionField` is a thin projection over `Bag<AttentionItem>` (`id = focusKey`, `priority = weight`, `+ attentionClass`). Decay is **frame-driven** (`decay(rate)`, `decayRateFor(elapsed, halfLife)`), `forgetRate = RECLAIM_THRESHOLD` is the reclaim floor, and `bag.all()` (priority-descending) is `allocate()`. Adds `sample`/`sampleMany` for the ambient layer. `tierFor` / class ceiling / `TIER_COST` stay. |
-| Tests | `ui/tests/framework/attention.test.ts` | Rewritten to the frame-decay semantics (attend never lowers, decay ages the field, reclaim below the floor, budgeted allocate, class ceilings, ambient sampling). |
+| Piece              | File                                        | What it is                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AIKR bag (lifted)  | `util/src/bag/{Bag,fenwick,types,index}.ts` | `PriorityBag` + `FenwickTree` + `BagItem`/`InternalEntry`, decoupled from `core`: the `bag.pressure.transition` sink is now an **injected `onPressure`**; `AIKRBudget` is replaced by the neutral `CyclesBudget` (`{ cycles }`); `PRESSURE` read from util config. `createBag` + `@senars/util/bag` subpath.                                                                                                            |
+| PRESSURE ladder    | `util/src/config/pressure.ts`               | The one occupancy ladder (`NEUTRAL`/`HIGH`/`ARCHIVE`/`CRITICAL`), moved from `nar/src/constants.ts` (which now re-exports it).                                                                                                                                                                                                                                                                                          |
+| nar shim           | `nar/src/bag/{Bag,index}.ts`                | `Bag.ts` re-exports `@senars/util/bag` and **subclasses** `PriorityBag` to inject the domain-event sink (a caller's `onPressure` overrides); `index.ts`'s `createBag` builds the nar class. `nar/src/bag/{fenwick,types}.ts` deleted.                                                                                                                                                                                   |
+| UI field (rebased) | `ui/src/client/framework/attention.ts`      | `AttentionField` is a thin projection over `Bag<AttentionItem>` (`id = focusKey`, `priority = weight`, `+ attentionClass`). Decay is **frame-driven** (`decay(rate)`, `decayRateFor(elapsed, halfLife)`), `forgetRate = RECLAIM_THRESHOLD` is the reclaim floor, and `bag.all()` (priority-descending) is `allocate()`. Adds `sample`/`sampleMany` for the ambient layer. `tierFor` / class ceiling / `TIER_COST` stay. |
+| Tests              | `ui/tests/framework/attention.test.ts`      | Rewritten to the frame-decay semantics (attend never lowers, decay ages the field, reclaim below the floor, budgeted allocate, class ceilings, ambient sampling).                                                                                                                                                                                                                                                       |
 
 Design notes:
 
@@ -590,16 +590,16 @@ Design notes:
 
 Pure, tested, DOM-free foundation under `ui/src/client/framework/`, `ui/src/client/kernel/`, and `ui/src/client/components/`.
 
-| Piece | File | What it is |
-|---|---|---|
-| Focus stack + `$focus` atom | `kernel/state.ts` | `createFocusStack(MIND_FOCUS)`, `$focusStack`, `$focus` atom synced from stack |
-| Block→FocusRef mapping | `kernel/state.ts` | `blockToFocusRef()` maps 10+ block kinds (turn, claim, goal, question, answer, derivation, derivation-record, gate-decision, config-change, command, error, budget) to typed `FocusRef` kinds |
-| `setWorkspaceFocus` re-parented | `kernel/state.ts` | Now sets both legacy `workspaceGraph.focus` string and pushes `FocusRef` onto stack |
-| Exports | `kernel/index.ts`, `core/store.ts`, `core/index.ts` | `$focusStack`, `$focus`, `FocusRef`, `FocusStack` re-exported through kernel → core |
-| Attention runtime | `framework/attention-runtime.ts` | Singleton `AttentionField`, per-frame `decay()` loop via `requestAnimationFrame`, `attendFocus`/`releaseFocus`/`tierOf`/`tierToZoom`/`currentAllocations`/`resetAttentionField`/`attendMind` |
-| Graph viewport integration | `components/graph-viewport.ts` | Watches `$focus`, calls `attendFocus(focusRef, 'focus', 1.0)` on change, reads `tierOf` for LOD/zoom |
-| **Cell renderer integration (Step 4)** | `components/node-body.ts`, `utils/render-block.ts` | `s-node-body` attends its focus on mount, polls `tierOf` each frame, reflects `attention-tier` attribute, truncates content for `card` tier via `renderBlockBody(block, sources, depth, tier)` |
-| **Other renderers (Step 4)** | `components/renderers/notebook.ts`, `components/overlays/{chat,artifact,block-menu,related,toc}.ts` | All attend their focus on mount, read `tierOf` for LOD display, show tier badges |
+| Piece                                  | File                                                                                                | What it is                                                                                                                                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Focus stack + `$focus` atom            | `kernel/state.ts`                                                                                   | `createFocusStack(MIND_FOCUS)`, `$focusStack`, `$focus` atom synced from stack                                                                                                                 |
+| Block→FocusRef mapping                 | `kernel/state.ts`                                                                                   | `blockToFocusRef()` maps 10+ block kinds (turn, claim, goal, question, answer, derivation, derivation-record, gate-decision, config-change, command, error, budget) to typed `FocusRef` kinds  |
+| `setWorkspaceFocus` re-parented        | `kernel/state.ts`                                                                                   | Now sets both legacy `workspaceGraph.focus` string and pushes `FocusRef` onto stack                                                                                                            |
+| Exports                                | `kernel/index.ts`, `core/store.ts`, `core/index.ts`                                                 | `$focusStack`, `$focus`, `FocusRef`, `FocusStack` re-exported through kernel → core                                                                                                            |
+| Attention runtime                      | `framework/attention-runtime.ts`                                                                    | Singleton `AttentionField`, per-frame `decay()` loop via `requestAnimationFrame`, `attendFocus`/`releaseFocus`/`tierOf`/`tierToZoom`/`currentAllocations`/`resetAttentionField`/`attendMind`   |
+| Graph viewport integration             | `components/graph-viewport.ts`                                                                      | Watches `$focus`, calls `attendFocus(focusRef, 'focus', 1.0)` on change, reads `tierOf` for LOD/zoom                                                                                           |
+| **Cell renderer integration (Step 4)** | `components/node-body.ts`, `utils/render-block.ts`                                                  | `s-node-body` attends its focus on mount, polls `tierOf` each frame, reflects `attention-tier` attribute, truncates content for `card` tier via `renderBlockBody(block, sources, depth, tier)` |
+| **Other renderers (Step 4)**           | `components/renderers/notebook.ts`, `components/overlays/{chat,artifact,block-menu,related,toc}.ts` | All attend their focus on mount, read `tierOf` for LOD display, show tier badges                                                                                                               |
 
 | **Ambient layer (Step 4/§13)** | `components/ambient-layer.ts`, `framework/attention-runtime.ts` | `s-ambient-layer` samples `sampleAmbientMany(budget)` each 5s, renders block glyphs via `<s-icon>` at pseudo-random positions, re-attends at ambient weight |
 
@@ -609,14 +609,14 @@ Tests: `ui/tests/framework/focus-model.test.ts` (19 tests), `ui/tests/framework/
 
 Pure, tested, DOM-free foundation under `ui/src/client/framework/` and `tests/framework/`.
 
-| Piece | File | What it is |
-|---|---|---|
-| Arrangement strategies | `framework/arrangement.ts`, `framework/arrangement-strategies.ts` | Five strategies (linear, outline, spatial, grid, mixed) over `FocusCell` sets; `registerArrangement`/`getArrangementStrategy` registry; `defaultStrategyFor(aspect, depth)` mapping |
-| Arrangement tests | `tests/framework/arrangement.test.ts` | 17 tests covering registry, linear, outline, spatial, grid, mixed strategies, `defaultStrategyFor` |
-| Composer | `framework/composer.ts` | `composer(focus, aspect)` pure function; affordances per focus kind (concept, task, goal, derivation, proposal, judgment, turn, event) and aspect (neighborhood, provenance, origin, history, ambient, direct); kernel ops typed |
-| Composer tests | `tests/framework/composer.test.ts` | 15 tests covering universal, kind-specific, and aspect-specific affordances |
-| Prompt perception | `framework/prompt-perception.ts` | `perceivePrompt()` creates turn blocks with formalizations (claims), tasks, and links; `heuristicFormalize()` NL→Narsese; `turnCellFromPerceived()` for UI cells |
-| Prompt perception tests | `tests/framework/prompt-perception.test.ts` | 17 tests covering turn creation, formalizations, tasks, links, resolution, heuristic conversions |
+| Piece                   | File                                                              | What it is                                                                                                                                                                                                                       |
+| ----------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrangement strategies  | `framework/arrangement.ts`, `framework/arrangement-strategies.ts` | Five strategies (linear, outline, spatial, grid, mixed) over `FocusCell` sets; `registerArrangement`/`getArrangementStrategy` registry; `defaultStrategyFor(aspect, depth)` mapping                                              |
+| Arrangement tests       | `tests/framework/arrangement.test.ts`                             | 17 tests covering registry, linear, outline, spatial, grid, mixed strategies, `defaultStrategyFor`                                                                                                                               |
+| Composer                | `framework/composer.ts`                                           | `composer(focus, aspect)` pure function; affordances per focus kind (concept, task, goal, derivation, proposal, judgment, turn, event) and aspect (neighborhood, provenance, origin, history, ambient, direct); kernel ops typed |
+| Composer tests          | `tests/framework/composer.test.ts`                                | 15 tests covering universal, kind-specific, and aspect-specific affordances                                                                                                                                                      |
+| Prompt perception       | `framework/prompt-perception.ts`                                  | `perceivePrompt()` creates turn blocks with formalizations (claims), tasks, and links; `heuristicFormalize()` NL→Narsese; `turnCellFromPerceived()` for UI cells                                                                 |
+| Prompt perception tests | `tests/framework/prompt-perception.test.ts`                       | 17 tests covering turn creation, formalizations, tasks, links, resolution, heuristic conversions                                                                                                                                 |
 
 Tests: `tests/framework/arrangement.test.ts` (17), `tests/framework/composer.test.ts` (15), `tests/framework/prompt-perception.test.ts` (17) — all pass.
 
@@ -631,20 +631,20 @@ Tests: `tests/framework/arrangement.test.ts` (17), `tests/framework/composer.tes
 
 ### Landed — Improvement opportunities addressed (this session)
 
-| Piece | File | What it is |
-|---|---|---|
-| Complete `blockToFocusRef` mapping | `kernel/state.ts` | All 30+ `BlockKind` values now map to typed `FocusRef` kinds (turn, concept, goal, task, derivation, step, judgment, event) instead of falling back to `concept`. Tests: `tests/framework/focus-model.test.ts` (12 new tests). |
-| Attention policy in config | `core/config-schema.ts`, `framework/attention.ts`, `framework/attention-runtime.ts` | `UiConfig.attention` schema with `halfLifeMs`, `capacity`, `reclaimThreshold`, `tierCost`; `AttentionField.fromConfig()` reads policy; runtime re-creates field on config change. |
-| Cycle-driven attention decay | `framework/attention-runtime.ts`, `core/store-bindings.ts` | `decayAttentionField(cycleIntervalMs?)` called on each `cognitive.delta`; UI and reasoner attention age identically (§18.2). |
-| `focusKey` URL/fragment encoding | `framework/coordinates.ts` | `encodeFocusFragment(cell)` / `decodeFocusFragment(fragment)` serialize the four coordinates to a deep-linkable address. Tests: `tests/framework/focus-model.test.ts` (5 new tests). |
-| **`trace` FocusRef kind** | `framework/coordinates.ts` | Added `trace` kind with `correlationId` for process-instance focus (§18.1). Resolver updated to resolve trace by correlationId. Tests: `tests/framework/focus-model.test.ts` (2 new tests). |
-| **Cycle control state** | `kernel/state.ts`, `core/store.ts`, `core/protocol/sync.ts` | `CycleState` type (`running`/`paused`/`stepping`), `$cycleState`, `$cycleCount`, `$cycleSpeed` atoms, `setCycleState`/`stepCycle`/`rewindCycle` functions. Server protocol extended with `cycle.state` message. |
-| **Instrument components** | `components/instrument/` | Three new surfaces: `s-cycle-controls` (run/pause/step/rewind), `s-trace-viewer` (timeline of events by correlationId), `s-gate-inspector` (observe/veto/inject at kernel gates). Registered via surface registry. |
-| **`SemanticLinkKind` purpose table** | `framework/link-kinds.ts` | Unified `LINK_KIND_PURPOSES` table replacing ad-hoc sets; `purposesOf`, `servesPurpose`, `kindsForPurpose` helpers; typed sets for provenance/history/trace/containment/neighborhood/thread. Resolver updated. |
-| **Aspect → arrangement mapping** | `framework/coordinates.ts` | `ASPECT_ARRANGEMENT` table + `defaultArrangementFor(aspect, depth)`; one table drives both aspect projection and spatial arrangement. |
-| **Dynamic `tierToZoom`** | `framework/attention-runtime.ts` | `tierToZoom(tier, viewport?)` now accepts optional `{count, area}` and scales thresholds by `densityFactor` for legibility at different densities. |
-| **Graph-scaling legibility fix** | `utils/graph-scaling.ts`, `tests/components/graph-scaling.test.ts` | `settleZoom` enforces legibility floor (`Math.max(floor, …)`); test updated to match. |
-| **Circular dependency fix** | `core/intent-registry.ts` | Removed import of atoms from `core/index.ts` (which re-exports `ViewHost` depending on `SurfaceComponent`); now imports atoms directly from `kernel/state.ts`, `core/capabilities.ts`, `core/store.ts` to break the cycle. All 107 UI test files pass. |
+| Piece                                | File                                                                                | What it is                                                                                                                                                                                                                                             |
+| ------------------------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Complete `blockToFocusRef` mapping   | `kernel/state.ts`                                                                   | All 30+ `BlockKind` values now map to typed `FocusRef` kinds (turn, concept, goal, task, derivation, step, judgment, event) instead of falling back to `concept`. Tests: `tests/framework/focus-model.test.ts` (12 new tests).                         |
+| Attention policy in config           | `core/config-schema.ts`, `framework/attention.ts`, `framework/attention-runtime.ts` | `UiConfig.attention` schema with `halfLifeMs`, `capacity`, `reclaimThreshold`, `tierCost`; `AttentionField.fromConfig()` reads policy; runtime re-creates field on config change.                                                                      |
+| Cycle-driven attention decay         | `framework/attention-runtime.ts`, `core/store-bindings.ts`                          | `decayAttentionField(cycleIntervalMs?)` called on each `cognitive.delta`; UI and reasoner attention age identically (§18.2).                                                                                                                           |
+| `focusKey` URL/fragment encoding     | `framework/coordinates.ts`                                                          | `encodeFocusFragment(cell)` / `decodeFocusFragment(fragment)` serialize the four coordinates to a deep-linkable address. Tests: `tests/framework/focus-model.test.ts` (5 new tests).                                                                   |
+| **`trace` FocusRef kind**            | `framework/coordinates.ts`                                                          | Added `trace` kind with `correlationId` for process-instance focus (§18.1). Resolver updated to resolve trace by correlationId. Tests: `tests/framework/focus-model.test.ts` (2 new tests).                                                            |
+| **Cycle control state**              | `kernel/state.ts`, `core/store.ts`, `core/protocol/sync.ts`                         | `CycleState` type (`running`/`paused`/`stepping`), `$cycleState`, `$cycleCount`, `$cycleSpeed` atoms, `setCycleState`/`stepCycle`/`rewindCycle` functions. Server protocol extended with `cycle.state` message.                                        |
+| **Instrument components**            | `components/instrument/`                                                            | Three new surfaces: `s-cycle-controls` (run/pause/step/rewind), `s-trace-viewer` (timeline of events by correlationId), `s-gate-inspector` (observe/veto/inject at kernel gates). Registered via surface registry.                                     |
+| **`SemanticLinkKind` purpose table** | `framework/link-kinds.ts`                                                           | Unified `LINK_KIND_PURPOSES` table replacing ad-hoc sets; `purposesOf`, `servesPurpose`, `kindsForPurpose` helpers; typed sets for provenance/history/trace/containment/neighborhood/thread. Resolver updated.                                         |
+| **Aspect → arrangement mapping**     | `framework/coordinates.ts`                                                          | `ASPECT_ARRANGEMENT` table + `defaultArrangementFor(aspect, depth)`; one table drives both aspect projection and spatial arrangement.                                                                                                                  |
+| **Dynamic `tierToZoom`**             | `framework/attention-runtime.ts`                                                    | `tierToZoom(tier, viewport?)` now accepts optional `{count, area}` and scales thresholds by `densityFactor` for legibility at different densities.                                                                                                     |
+| **Graph-scaling legibility fix**     | `utils/graph-scaling.ts`, `tests/components/graph-scaling.test.ts`                  | `settleZoom` enforces legibility floor (`Math.max(floor, …)`); test updated to match.                                                                                                                                                                  |
+| **Circular dependency fix**          | `core/intent-registry.ts`                                                           | Removed import of atoms from `core/index.ts` (which re-exports `ViewHost` depending on `SurfaceComponent`); now imports atoms directly from `kernel/state.ts`, `core/capabilities.ts`, `core/store.ts` to break the cycle. All 107 UI test files pass. |
 
 ### New improvement opportunities
 
@@ -667,7 +667,7 @@ Tests: `tests/framework/arrangement.test.ts` (17), `tests/framework/composer.tes
 ## 22. The AIKR bag is the attention substrate (landed)
 
 > **Landed.** See §21 "Landed — §22" for the file-by-file record. The narrative below is the plan as
-> agreed; it is retained because the *why* still governs the shape, and because "The UI adapter"
+> agreed; it is retained because the _why_ still governs the shape, and because "The UI adapter"
 > subsection names the contract `framework/attention.ts` now honours.
 
 **Decision.** The UI's attention economy reuses the mind's one AIKR bag — `PriorityBag<T extends
@@ -718,12 +718,12 @@ tests deep-import `@senars/nar/bag/Bag.js`. The lift must be **non-breaking**:
 
 Once lifted, `framework/attention.ts` becomes a thin projection over `Bag<AttentionItem>`:
 
-| today | after |
-|---|---|
+| today                                        | after                                                                                                                                                                                                          |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AttentionField` + `decayWeight` + threshold | `PriorityBag<AttentionItem>` — `id` = `focusKey(focus)`, `priority` = weight, `+ attentionClass`; `decay(rate)` fed from the frame tick; `forgetRate` = the reclaim floor; `evict('LowestPriority')` = reclaim |
-| `allocate()` → ordered list | `bag.all()` (already priority-descending) |
-| — (absent today) | `bag.sample()` / `sampleMany(budget)` — the **ambient layer's** weighted pick (§11/§13) |
-| `tierFor` / class ceiling / `TIER_COST` | **stays** — fidelity tiers are a rendering projection the bag does not model |
+| `allocate()` → ordered list                  | `bag.all()` (already priority-descending)                                                                                                                                                                      |
+| — (absent today)                             | `bag.sample()` / `sampleMany(budget)` — the **ambient layer's** weighted pick (§11/§13)                                                                                                                        |
+| `tierFor` / class ceiling / `TIER_COST`      | **stays** — fidelity tiers are a rendering projection the bag does not model                                                                                                                                   |
 
 The client already depends on `@senars/util`, so this adds **no client → `nar` edge**.
 `FocusRef` stays immutable; the bag item wraps it: `{ id, priority, attentionClass, focus }`.
@@ -745,14 +745,14 @@ The client already depends on `@senars/util`, so this adds **no client → `nar`
 
 ## Session — visual gallery overhaul + composition showcase
 
-**Goal:** delete the stale gallery and generate a fresh, *explained* contact sheet of the GUI, then
+**Goal:** delete the stale gallery and generate a fresh, _explained_ contact sheet of the GUI, then
 extend it with new examples/variations (Lab/Studio compositions and standalone apps).
 
 ### Landed (this session)
 
 - **Reset + regenerate.** Removed the tracked baselines and generated gallery/report; rebuilt the
   deterministic test client. Baselines captured against the current GUI.
-- **Legibility fix (§T.4).** `settleZoom` in `ui/src/client/utils/graph-scaling.ts` now *enforces* the
+- **Legibility fix (§T.4).** `settleZoom` in `ui/src/client/utils/graph-scaling.ts` now _enforces_ the
   legibility floor (`Math.max(floor, …)`) instead of allowing a fit below it. The `legibility` assertion
   passes; nodes never settle unreadable.
 - **Composition showcase (new cells).** `ui/tests/visual/matrix.ts` gained `labPreset` / `studioPreset` /
@@ -761,12 +761,12 @@ extend it with new examples/variations (Lab/Studio compositions and standalone a
     graph-full-chrome, briefing, graph-chat-timeline, lens-desk, study, chat-notebook, graph-explain.
   - **Studio** (3): chat-graph, dashboard, study (recursive).
   - **Apps** (3): console, goals, notebook.
-  Each carries an `explain` caption; each group has an intro in the gallery.
+    Each carries an `explain` caption; each group has an intro in the gallery.
 - **Explained gallery.** `ui/scripts/build-gallery.ts` renders per-cell captions + group intros; the
   reporter (`ui/tests/visual/reporter.ts`) now carries the real `title`/`explain` and a `renderError`
   flag.
 - **Render-error guard.** `ui/tests/visual/visual.spec.ts` flags any tile whose page renders
-  "No view adapter for this shape"; the gallery *holds those back* into a listed section instead of
+  "No view adapter for this shape"; the gallery _holds those back_ into a listed section instead of
   shipping broken screenshots.
 - **App wiring fixes.** Lab/Studio/`s-app-shell` now import the view-adapter barrel (`views/index.js`),
   the view host, and `spacegraph-viewport` — fixing "No view adapter" on table/metrics/notebook bodies

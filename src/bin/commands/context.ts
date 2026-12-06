@@ -6,9 +6,11 @@
  * Mutable fields are exactly the ones the commands intentionally mutate.
  */
 
-import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
-import type { ParameterLedger } from '@senars/config';
+import type { ChatTier } from '@senars/cli';
+import type { AttachedGame } from '@senars/cli/conversation-game';
+import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
 import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
+import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
 import type {
   EmbeddingCache,
   JudgmentDataset,
@@ -17,9 +19,6 @@ import type {
 } from '@senars/lm/system-one';
 import type { MemoryQuery } from '@senars/query';
 import type { ReadOnlyLookup } from '@senars/util/collections';
-import type { ChatTier } from '@senars/cli';
-import type { AttachedGame } from '@senars/cli/conversation-game';
-import type { AppConfig, BotProfile } from '@senars/config';
 import type { AgentFromEnvResult } from '../lib/lifecycle';
 
 export interface GroundednessState {

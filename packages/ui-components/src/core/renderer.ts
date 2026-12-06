@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import type { ZodSchema } from 'zod';
+import { z } from 'zod';
 import type { Capability } from './capability.js';
 import { createCapability } from './capability.js';
 
@@ -92,7 +92,9 @@ export function registerBackend<TData, TConfig>(
   backendRegistry.set(name, backend);
 }
 
-export function getBackend<TData = unknown, TConfig = unknown>(name: string): RendererBackend<TData, TConfig> | undefined {
+export function getBackend<TData = unknown, TConfig = unknown>(
+  name: string
+): RendererBackend<TData, TConfig> | undefined {
   return backendRegistry.get(name) as RendererBackend<TData, TConfig> | undefined;
 }
 
@@ -102,7 +104,9 @@ export function createBackend<TData = unknown, TConfig = unknown>(
 ): RendererBackend<TData, TConfig> {
   const backend = getBackend<TData, TConfig>(name);
   if (!backend) {
-    throw new Error(`Renderer backend '${name}' not found. Available: ${Array.from(backendRegistry.keys()).join(', ')}`);
+    throw new Error(
+      `Renderer backend '${name}' not found. Available: ${Array.from(backendRegistry.keys()).join(', ')}`
+    );
   }
   return backend;
 }
@@ -115,13 +119,17 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
     projection: z.enum(['2d', '3d', 'fractal']).default('2d'),
     lod: z.boolean().default(true),
     physics: z.boolean().default(false),
-    layers: z.array(z.object({
-      id: z.string(),
-      type: z.enum(['nodes', 'edges', 'labels', 'overlays', 'custom']),
-      visible: z.boolean().default(true),
-      order: z.number().default(0),
-      config: z.record(z.string(), z.unknown()).default({}),
-    })).default([]),
+    layers: z
+      .array(
+        z.object({
+          id: z.string(),
+          type: z.enum(['nodes', 'edges', 'labels', 'overlays', 'custom']),
+          visible: z.boolean().default(true),
+          order: z.number().default(0),
+          config: z.record(z.string(), z.unknown()).default({}),
+        })
+      )
+      .default([]),
   }),
   defaultConfig: {
     backend: 'spacegraphjs',
@@ -132,9 +140,18 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
   },
   api: {} as RenderingApi,
   defaultImpl: (config, emit) => {
-    let backend: RendererBackend<unknown, RenderingConfig> = createBackend<unknown, RenderingConfig>(config.backend);
-    let mounted = false;
-    let mutableConfig: { backend: string; projection: '2d' | '3d' | 'fractal'; lod: boolean; physics: boolean; layers: LayerConfig[] } = { ...config, layers: [...config.layers] };
+    let backend: RendererBackend<unknown, RenderingConfig> = createBackend<
+      unknown,
+      RenderingConfig
+    >(config.backend);
+    const mounted = false;
+    const mutableConfig: {
+      backend: string;
+      projection: '2d' | '3d' | 'fractal';
+      lod: boolean;
+      physics: boolean;
+      layers: LayerConfig[];
+    } = { ...config, layers: [...config.layers] };
 
     return {
       setBackend: async (name: string) => {
@@ -171,9 +188,9 @@ export const RenderingCapability = createCapability<RenderingConfig, RenderingAp
   dependencies: ['layouting', 'interactive'],
 });
 
-export interface RendererFactory<TData = unknown, TConfig = unknown> {
-  (config: TConfig): RendererBackend<TData, TConfig>;
-}
+export type RendererFactory<TData = unknown, TConfig = unknown> = (
+  config: TConfig
+) => RendererBackend<TData, TConfig>;
 
 export const rendererFactories = new Map<string, RendererFactory<unknown, unknown>>();
 

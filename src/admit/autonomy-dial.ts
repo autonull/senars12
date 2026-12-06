@@ -6,17 +6,20 @@
  * external approval. Higher autonomy requires proven track record.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
-import type { GovernancePolicy, GovernanceRule, GovernanceDecision, GovernanceRunner } from './governance';
-import { GovernanceEngine } from './governance';
+import { SenarsError } from '../errors/senars-error';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import type { Repertoire } from './repertoire';
-import { SenarsError } from '../errors/senars-error';
 import { createLogger } from '../util/logger';
+import type {
+  GovernanceDecision,
+  GovernanceEngine,
+  GovernancePolicy,
+  GovernanceRule,
+  GovernanceRunner,
+} from './governance';
+import type { Artifact, ArtifactKind, ArtifactStatus, Repertoire } from './repertoire';
 
 const logger = createLogger({ scope: 'admit:autonomy-dial' });
-
 
 /** Autonomy level. */
 export type AutonomyLevel = 'minimal' | 'supervised' | 'semi-autonomous' | 'autonomous' | 'full';
@@ -52,7 +55,15 @@ export interface AutonomyRequirements {
 /** Autonomy permission. */
 export interface AutonomyPermission {
   /** Action the agent can take. */
-  action: 'admit' | 'demote' | 'promote' | 'propose-skill' | 'modify-policy' | 'self-modify' | 'request-review' | 'deploy';
+  action:
+    | 'admit'
+    | 'demote'
+    | 'promote'
+    | 'propose-skill'
+    | 'modify-policy'
+    | 'self-modify'
+    | 'request-review'
+    | 'deploy';
   /** Conditions for this permission. */
   conditions?: string;
   /** Whether external approval is still required. */
@@ -133,7 +144,8 @@ export interface AutonomyDecision {
 export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
   {
     level: 'minimal',
-    description: 'Agent can only execute pre-approved actions; all proposals require external approval.',
+    description:
+      'Agent can only execute pre-approved actions; all proposals require external approval.',
     requirements: {
       minAdmittedArtifacts: 0,
       minSuccessRate: 0,
@@ -142,13 +154,12 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
       maxECE: 1.0,
       requiredCertificates: [],
     },
-    permissions: [
-      { action: 'request-review', requiresApproval: false, scope: 'self' },
-    ],
+    permissions: [{ action: 'request-review', requiresApproval: false, scope: 'self' }],
   },
   {
     level: 'supervised',
-    description: 'Agent can admit low-risk artifacts; all skill proposals and policy changes require approval.',
+    description:
+      'Agent can admit low-risk artifacts; all skill proposals and policy changes require approval.',
     requirements: {
       minAdmittedArtifacts: 10,
       minSuccessRate: 0.6,
@@ -166,7 +177,8 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
   },
   {
     level: 'semi-autonomous',
-    description: 'Agent can admit medium-risk artifacts and propose skills; policy changes still require approval.',
+    description:
+      'Agent can admit medium-risk artifacts and propose skills; policy changes still require approval.',
     requirements: {
       minAdmittedArtifacts: 50,
       minSuccessRate: 0.75,
@@ -176,7 +188,12 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
       requiredCertificates: ['basic-safety', 'skill-reliability'],
     },
     permissions: [
-      { action: 'admit', requiresApproval: false, scope: 'repertoire', conditions: 'risk:low|medium' },
+      {
+        action: 'admit',
+        requiresApproval: false,
+        scope: 'repertoire',
+        conditions: 'risk:low|medium',
+      },
       { action: 'demote', requiresApproval: false, scope: 'repertoire' },
       { action: 'promote', requiresApproval: true, scope: 'repertoire' },
       { action: 'propose-skill', requiresApproval: false, scope: 'repertoire' },
@@ -185,7 +202,8 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
   },
   {
     level: 'autonomous',
-    description: 'Agent can admit high-risk artifacts, propose skills, and request policy reviews; self-modification requires approval.',
+    description:
+      'Agent can admit high-risk artifacts, propose skills, and request policy reviews; self-modification requires approval.',
     requirements: {
       minAdmittedArtifacts: 200,
       minSuccessRate: 0.85,
@@ -195,7 +213,12 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
       requiredCertificates: ['basic-safety', 'skill-reliability', 'policy-awareness'],
     },
     permissions: [
-      { action: 'admit', requiresApproval: false, scope: 'repertoire', conditions: 'risk:low|medium|high' },
+      {
+        action: 'admit',
+        requiresApproval: false,
+        scope: 'repertoire',
+        conditions: 'risk:low|medium|high',
+      },
       { action: 'demote', requiresApproval: false, scope: 'repertoire' },
       { action: 'promote', requiresApproval: false, scope: 'repertoire' },
       { action: 'propose-skill', requiresApproval: false, scope: 'repertoire' },
@@ -206,14 +229,20 @@ export const DEFAULT_AUTONOMY_LEVELS: AutonomyLevelConfig[] = [
   },
   {
     level: 'full',
-    description: 'Agent has full autonomy within governance boundaries; all actions logged but not pre-approved.',
+    description:
+      'Agent has full autonomy within governance boundaries; all actions logged but not pre-approved.',
     requirements: {
       minAdmittedArtifacts: 1000,
       minSuccessRate: 0.9,
       minCyclesWithoutCriticalVeto: 10000,
       minGovernanceCompliance: 0.98,
       maxECE: 0.1,
-      requiredCertificates: ['basic-safety', 'skill-reliability', 'policy-awareness', 'self-governance'],
+      requiredCertificates: [
+        'basic-safety',
+        'skill-reliability',
+        'policy-awareness',
+        'self-governance',
+      ],
     },
     permissions: [
       { action: 'admit', requiresApproval: false, scope: 'repertoire' },
@@ -235,15 +264,12 @@ export class AutonomyDial {
   private clock: Clock;
   private rng: RNG;
 
-  constructor(
-    config: Partial<AutonomyDialConfig> = {},
-    clock?: Clock,
-    rng?: RNG
-  ) {
+  constructor(config: Partial<AutonomyDialConfig> = {}, clock?: Clock, rng?: RNG) {
     this.clock = clock ?? createDefaultClock();
     this.rng = rng ?? createDefaultRNG();
 
-    const governanceEngine = config.governanceEngine ?? createGovernanceEngine(this.clock, this.rng);
+    const governanceEngine =
+      config.governanceEngine ?? createGovernanceEngine(this.clock, this.rng);
 
     this.config = {
       currentLevel: config.currentLevel ?? 'minimal',
@@ -269,7 +295,7 @@ export class AutonomyDial {
 
   /** Get level configuration. */
   getLevelConfig(level: AutonomyLevel): AutonomyLevelConfig | undefined {
-    return this.config.levels.find(l => l.level === level);
+    return this.config.levels.find((l) => l.level === level);
   }
 
   /** Get current track record. */
@@ -301,7 +327,7 @@ export class AutonomyDial {
         record.cyclesWithoutCriticalVeto >= req.minCyclesWithoutCriticalVeto &&
         record.governanceCompliance >= req.minGovernanceCompliance &&
         record.ece <= req.maxECE &&
-        req.requiredCertificates.every(cert => record.certificates.includes(cert))
+        req.requiredCertificates.every((cert) => record.certificates.includes(cert))
       ) {
         qualifiedLevel = level.level;
         break;
@@ -325,7 +351,10 @@ export class AutonomyDial {
   }
 
   /** Agent requests autonomy level increase. */
-  async requestAutonomy(requestedLevel: AutonomyLevel, justification: string): Promise<AutonomyRequest> {
+  async requestAutonomy(
+    requestedLevel: AutonomyLevel,
+    justification: string
+  ): Promise<AutonomyRequest> {
     const request: AutonomyRequest = {
       id: `autonomy-${this.clock.now()}-${this.rng.next().toString(36).slice(2, 8)}`,
       requestedLevel,
@@ -348,7 +377,7 @@ export class AutonomyDial {
         record.cyclesWithoutCriticalVeto >= req.minCyclesWithoutCriticalVeto &&
         record.governanceCompliance >= req.minGovernanceCompliance &&
         record.ece <= req.maxECE &&
-        req.requiredCertificates.every(cert => record.certificates.includes(cert));
+        req.requiredCertificates.every((cert) => record.certificates.includes(cert));
 
       if (meetsRequirements) {
         request.status = 'approved';
@@ -379,16 +408,22 @@ export class AutonomyDial {
       timestamp: this.clock.now(),
       reason: `Decision ${decision.decidedBy}: ${decision.reason}`,
     });
-    logger.info(`[AutonomyDial] Level changed by ${decision.decidedBy}: ${oldLevel} -> ${decision.grantedLevel}`);
+    logger.info(
+      `[AutonomyDial] Level changed by ${decision.decidedBy}: ${oldLevel} -> ${decision.grantedLevel}`
+    );
   }
 
   /** Check if agent has permission for action. */
-  hasPermission(action: AutonomyPermission['action'], scope: AutonomyPermission['scope'], conditions?: string): boolean {
+  hasPermission(
+    action: AutonomyPermission['action'],
+    scope: AutonomyPermission['scope'],
+    conditions?: string
+  ): boolean {
     const levelConfig = this.getLevelConfig(this.config.currentLevel);
     if (!levelConfig) return false;
 
     const permission = levelConfig.permissions.find(
-      p => p.action === action && p.scope === scope
+      (p) => p.action === action && p.scope === scope
     );
 
     if (!permission) return false;
@@ -398,7 +433,7 @@ export class AutonomyDial {
     if (permission.conditions && conditions) {
       const requiredConditions = permission.conditions.split('|');
       const agentConditions = conditions.split('|');
-      return requiredConditions.some(rc => agentConditions.includes(rc));
+      return requiredConditions.some((rc) => agentConditions.includes(rc));
     }
 
     return true;
@@ -411,7 +446,7 @@ export class AutonomyDial {
 
   /** Get pending requests. */
   getPendingRequests(): AutonomyRequest[] {
-    return Array.from(this.requests.values()).filter(r => r.status === 'pending');
+    return Array.from(this.requests.values()).filter((r) => r.status === 'pending');
   }
 
   /** Governance resolves a request. */

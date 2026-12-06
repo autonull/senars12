@@ -5,8 +5,15 @@
  * as a first-class view for stress testing and scenario generation.
  */
 
+import {
+  type CognitiveTreadmill,
+  createTreadmill,
+  type DegradationCurve,
+  type Scenario,
+  type StressMetrics,
+  type TreadmillConfig,
+} from '../imagination/index';
 import type { NAR } from '../nar/core';
-import { CognitiveTreadmill, createTreadmill, type TreadmillConfig, type Scenario, type StressMetrics, type DegradationCurve } from '../imagination/index';
 
 /**
  * Treadmill view mode for deck.
@@ -42,7 +49,10 @@ export interface DeckTreadmillState {
 /**
  * Create a deck treadmill state.
  */
-export function createDeckTreadmill(nar: NAR, config?: Partial<TreadmillConfig>): {
+export function createDeckTreadmill(
+  nar: NAR,
+  config?: Partial<TreadmillConfig>
+): {
   state: DeckTreadmillState;
   treadmill: CognitiveTreadmill;
   runScenario: (scenario: Scenario) => Promise<void>;
@@ -127,7 +137,8 @@ export function renderTreadmillMetrics(state: DeckTreadmillState): string {
   if (!r) return 'No metrics available';
 
   const m = r.metrics;
-  const bar = (val: number, width = 20) => '█'.repeat(Math.floor(val * width)) + '░'.repeat(width - Math.floor(val * width));
+  const bar = (val: number, width = 20) =>
+    '█'.repeat(Math.floor(val * width)) + '░'.repeat(width - Math.floor(val * width));
 
   return `
 ╔══════════════════════════════════════════════════════════════╗
@@ -164,7 +175,9 @@ export function renderTreadmillOverload(state: DeckTreadmillState): string {
   for (const point of c.points) {
     const qualityBar = '█'.repeat(Math.floor(point.quality * 15));
     const knee = point.isKnee ? ' ← KNEE' : '';
-    lines.push(`║ ${String(point.multiplier).padStart(4)}x │ Quality: ${qualityBar.padEnd(15)} ${(point.quality * 100).toFixed(1)}%${knee} ║`);
+    lines.push(
+      `║ ${String(point.multiplier).padStart(4)}x │ Quality: ${qualityBar.padEnd(15)} ${(point.quality * 100).toFixed(1)}%${knee} ║`
+    );
   }
 
   if (c.kneePoint) {

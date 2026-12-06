@@ -1,16 +1,16 @@
 import { promises as fs } from 'node:fs';
 import { resolve } from 'node:path';
-import { deepMerge } from '@senars/util/object';
 import { envStrOr } from '@senars/util/config';
-import { readEnvOverrides } from './index';
 import {
   CURRENT_CONFIG_VERSION,
   type MigrationOutcome,
   migrateConfigFile,
 } from '@senars/util/config-migrate';
+import { deepMerge } from '@senars/util/object';
+import { createLogger } from '../util/logger';
+import { readEnvOverrides } from './index';
 import type { AppConfig } from './schema';
 import { appConfigSchema } from './schema';
-import { createLogger } from '../util/logger';
 
 const logger = createLogger({ scope: 'config:loader' });
 
@@ -55,13 +55,17 @@ export const loadConfig = async (path?: string): Promise<AppConfig> => {
     const absolutePath = resolve(process.cwd(), filePath);
     outcome = await migrateConfigFile(absolutePath, fs.readFile.bind(fs), fs.writeFile.bind(fs));
     if (outcome.applied.length > 0) {
-      logger.warn(`[config] migrated ${filePath}: ${outcome.applied.join(', ')} (now configVersion ${outcome.config.configVersion})`);
+      logger.warn(
+        `[config] migrated ${filePath}: ${outcome.applied.join(', ')} (now configVersion ${outcome.config.configVersion})`
+      );
     }
     raw_config = outcome.config;
   } catch (e) {
     const err = e as NodeJS.ErrnoException;
     if (err.code !== 'ENOENT') {
-      logger.warn(`Failed to load config from ${filePath}: ${err.message}\nUsing default configuration`);
+      logger.warn(
+        `Failed to load config from ${filePath}: ${err.message}\nUsing default configuration`
+      );
     }
   }
   const warning = validateConfigVersion(raw_config.configVersion);

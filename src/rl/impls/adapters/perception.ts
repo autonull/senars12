@@ -1,9 +1,8 @@
-import { SeededRNG } from '@senars/util/random';
-import { Truth } from '@senars/terms';
 import type { NAR } from '@senars/agent';
-import { TermBuilder } from '@senars/terms';
-import { rewardBeliefTerm } from '../reward-term';
+import { TermBuilder, Truth } from '@senars/terms';
+import { SeededRNG } from '@senars/util/random';
 import { SenarsError } from '../../../errors/senars-error';
+import { rewardBeliefTerm } from '../reward-term';
 
 export interface RLObservation {
   stateId: string;
@@ -44,7 +43,12 @@ export class BeliefPerceptionAdapter {
     const stateTerm = TermBuilder.atom(sanitizedStateId);
     const selfTerm = TermBuilder.atom('self');
     const stateInheritance = TermBuilder.inheritance(selfTerm, stateTerm);
-    if (!stateInheritance) throw new SenarsError(`Invalid inheritance: ${selfTerm} --> ${stateTerm}`, 'VALIDATION_ERROR', { selfTerm, stateTerm });
+    if (!stateInheritance)
+      throw new SenarsError(
+        `Invalid inheritance: ${selfTerm} --> ${stateTerm}`,
+        'VALIDATION_ERROR',
+        { selfTerm, stateTerm }
+      );
     await this.nar.believe(stateInheritance, Truth.create(1.0, this.config.sensorConfidence));
 
     // Feature observations
@@ -54,7 +58,11 @@ export class BeliefPerceptionAdapter {
         const valueTerm = TermBuilder.atom(value > 0 ? 'present' : 'absent');
         const featureInheritance = TermBuilder.inheritance(featureTerm, valueTerm);
         if (!featureInheritance)
-          throw new SenarsError(`Invalid inheritance: ${featureTerm} --> ${valueTerm}`, 'VALIDATION_ERROR', { featureTerm, valueTerm });
+          throw new SenarsError(
+            `Invalid inheritance: ${featureTerm} --> ${valueTerm}`,
+            'VALIDATION_ERROR',
+            { featureTerm, valueTerm }
+          );
         await this.nar.believe(
           featureInheritance,
           Truth.create(1.0, this.config.featureConfidence)
@@ -75,7 +83,11 @@ export class BeliefPerceptionAdapter {
         TermBuilder.atom('state_terminal'),
         TermBuilder.atom('reached')
       );
-      if (!terminalTerm) throw new SenarsError(`Invalid inheritance: state:terminal --> reached`, 'VALIDATION_ERROR');
+      if (!terminalTerm)
+        throw new SenarsError(
+          `Invalid inheritance: state:terminal --> reached`,
+          'VALIDATION_ERROR'
+        );
       await this.nar.believe(terminalTerm, Truth.create(1.0, this.config.sensorConfidence));
     }
   }
@@ -89,7 +101,12 @@ export class BeliefPerceptionAdapter {
     const stateTerm = TermBuilder.atom(sanitizedStateId);
     const selfTerm = TermBuilder.atom('self');
     const stateInheritance = TermBuilder.inheritance(selfTerm, stateTerm);
-    if (!stateInheritance) throw new SenarsError(`Invalid inheritance: ${selfTerm} --> ${stateTerm}`, 'VALIDATION_ERROR', { selfTerm, stateTerm });
+    if (!stateInheritance)
+      throw new SenarsError(
+        `Invalid inheritance: ${selfTerm} --> ${stateTerm}`,
+        'VALIDATION_ERROR',
+        { selfTerm, stateTerm }
+      );
     await this.nar.believe(stateInheritance, Truth.create(1.0, noisyConfidence));
   }
 

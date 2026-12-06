@@ -59,18 +59,15 @@ export interface KnobsAction {
 }
 
 /** Union of all safe self-modification actions.
- * 
+ *
  * EXCLUDES (by design): register_rule, register_tool, scaffold_capability,
  * apply_fix, run_tests_shadow, run_scenario_shadow — these require governance
  * proposal pipeline and human approval.
- * 
+ *
  * Reflex toggling is excluded because reflexes are bound once and cannot be
  * re-enabled without re-binding (they're filtered out on disable).
  */
-export type SafeSelfAction =
-  | SelfModificationAction
-  | KnobAction
-  | KnobsAction;
+export type SafeSelfAction = SelfModificationAction | KnobAction | KnobsAction;
 
 /** Type guard for compile-time verification of safe actions. */
 export function isSafeSelfAction(action: unknown): action is SafeSelfAction {
@@ -93,7 +90,10 @@ export interface SelfMetaGame<S = unknown, A = unknown> extends MetaGame<S, A> {
   applySafeAction(action: SafeSelfAction): { applied: boolean; reason: string };
 
   /** Apply multiple safe actions atomically. */
-  applySafeActions(actions: SafeSelfAction[]): { applied: number; results: Array<{ applied: boolean; reason: string }> };
+  applySafeActions(actions: SafeSelfAction[]): {
+    applied: number;
+    results: Array<{ applied: boolean; reason: string }>;
+  };
 
   setFocusWeight(focusId: string, weight: number): void;
   setKnob(knob: string, value: number): void;

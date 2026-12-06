@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel/index';
-import { NAR } from '@senars/nar';
 import { GameFocus } from '@senars/focus/GameFocus';
 import { createArcadeRegistry } from '@senars/game/index';
+import { createGateRegistry } from '@senars/kernel/index';
+import { NAR } from '@senars/nar';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 42 — Gate Isolation (TODO19 F2)

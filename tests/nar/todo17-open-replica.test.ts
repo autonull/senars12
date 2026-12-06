@@ -1,10 +1,5 @@
-import { EmbeddingCache } from '@senars/lm';
-import {
-  canonicalState,
-  createOpenSystemOneManifold,
-} from '@senars/lm';
-import { seedTruth } from '@senars/lm';
 import type { JudgmentQuery, ReasoningBudget } from '@senars/lm';
+import { canonicalState, createOpenSystemOneManifold, EmbeddingCache, seedTruth } from '@senars/lm';
 import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {

@@ -7,18 +7,31 @@
  * the prover: verification is independent of the derivation that made it.
  */
 
+import { TermOp } from '../kernel/terms';
+import {
+  decodeNarsese,
+  deserializeTerm,
+  encodeNarsese,
+  serializeTerm,
+} from '../kernel/terms/codec/narsese';
 import type { Formula, ProofCertificate } from '../logics/axiomatic/ast';
 import { not } from '../logics/axiomatic/ast';
-import { CertificateGenerator, CertificateVerifier, verifyCertificate } from '../logics/axiomatic/certificates';
+import {
+  CertificateGenerator,
+  CertificateVerifier,
+  verifyCertificate,
+} from '../logics/axiomatic/certificates';
 import { createModelFinder } from '../logics/axiomatic/models';
 import { createSLDResolver } from '../logics/axiomatic/sld';
-import { decodeNarsese, encodeNarsese, serializeTerm, deserializeTerm } from '../kernel/terms/codec/narsese';
-import { TermOp } from '../kernel/terms';
 import { parseAtom, parseProgram } from './parse';
-import { proved, refuted, unknown, type CommandResult, type Verdict } from './verdict';
+import { type CommandResult, proved, refuted, unknown, type Verdict } from './verdict';
 
 /** Prove `goal` from `program` by SLD resolution; return a re-checkable certificate. */
-export const prove = (program: string, goal: string, options: { maxDepth?: number; maxSolutions?: number } = {}): CommandResult => {
+export const prove = (
+  program: string,
+  goal: string,
+  options: { maxDepth?: number; maxSolutions?: number } = {}
+): CommandResult => {
   const resolver = createSLDResolver(parseProgram(program), options);
   const goalAtom = parseAtom(goal);
   const result = resolver.resolve([goalAtom]);
@@ -27,16 +40,27 @@ export const prove = (program: string, goal: string, options: { maxDepth?: numbe
     return { command: 'prove', ok: false, verdict: unknown(result.error ?? 'no derivation') };
   }
 
-  const certificate = CertificateGenerator.fromSLDDerivation(goalAtom as unknown as Formula, result.steps, 'sld');
+  const certificate = CertificateGenerator.fromSLDDerivation(
+    goalAtom as unknown as Formula,
+    result.steps,
+    'sld'
+  );
   const verification = new CertificateVerifier(certificate).verify();
   if (!verification.valid) {
-    return { command: 'prove', ok: false, verdict: unknown(`invalid certificate: ${verification.errors.join('; ')}`) };
+    return {
+      command: 'prove',
+      ok: false,
+      verdict: unknown(`invalid certificate: ${verification.errors.join('; ')}`),
+    };
   }
   return { command: 'prove', ok: true, verdict: proved(certificate) };
 };
 
 /** Find a model of `formula` (JSON). `ok` is whether one exists; the model is the output. */
-export const model = (formula: Formula, options: { maxModels?: number; maxDomainSize?: number } = {}): CommandResult => {
+export const model = (
+  formula: Formula,
+  options: { maxModels?: number; maxDomainSize?: number } = {}
+): CommandResult => {
   const finder = createModelFinder(options);
   const result = finder.findModels(formula);
   if (!result.satisfiable) {
@@ -46,11 +70,18 @@ export const model = (formula: Formula, options: { maxModels?: number; maxDomain
 };
 
 /** Find a countermodel to `formula` — a model of its negation. */
-export const counterexample = (formula: Formula, options: { maxModels?: number; maxDomainSize?: number } = {}): CommandResult => {
+export const counterexample = (
+  formula: Formula,
+  options: { maxModels?: number; maxDomainSize?: number } = {}
+): CommandResult => {
   const finder = createModelFinder(options);
   const result = finder.findModels(not(formula));
   if (!result.satisfiable) {
-    return { command: 'counterexample', ok: false, verdict: unknown('no countermodel within the domain bound') };
+    return {
+      command: 'counterexample',
+      ok: false,
+      verdict: unknown('no countermodel within the domain bound'),
+    };
   }
   return { command: 'counterexample', ok: true, verdict: refuted(result.models[0]!) };
 };
@@ -84,16 +115,28 @@ export const convert = (input: string, to: ConvertTarget): CommandResult => {
       case 'prolog': {
         const atom = parseAtom(input);
         const args = atom.args.map(renderArg).join(', ');
-        return { command: 'convert', ok: true, output: `${atom.negated ? '\\+' : ''}${atom.predicate}(${args})` };
+        return {
+          command: 'convert',
+          ok: true,
+          output: `${atom.negated ? '\\+' : ''}${atom.predicate}(${args})`,
+        };
       }
       case 'tptp': {
         const atom = parseAtom(input);
         const args = atom.args.map(renderArg).join(',');
-        return { command: 'convert', ok: true, output: `fof(1, axiom, ${atom.negated ? '~' : ''}${atom.predicate}(${args})).` };
+        return {
+          command: 'convert',
+          ok: true,
+          output: `fof(1, axiom, ${atom.negated ? '~' : ''}${atom.predicate}(${args})).`,
+        };
       }
     }
   } catch (error) {
-    return { command: 'convert', ok: false, output: error instanceof Error ? error.message : String(error) };
+    return {
+      command: 'convert',
+      ok: false,
+      output: error instanceof Error ? error.message : String(error),
+    };
   }
 };
 

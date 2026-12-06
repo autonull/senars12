@@ -4,12 +4,12 @@ This document describes SeNARS behavior when various LLM providers become unavai
 
 ## Degradation Scenarios
 
-| Scenario | Detection | Behavior | Fallback Chain | User Impact |
-|----------|-----------|----------|----------------|-------------|
+| Scenario                                               | Detection                                              | Behavior                                     | Fallback Chain                                                                  | User Impact                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | **Cloud LM down** (Anthropic/OpenAI/OpenAI-Compatible) | HTTP 5xx, timeout, network error, circuit breaker open | Immediate failover to next provider in chain | `cloud:*` → `local:*` (Ollama) → `builtin:*` (Transformers.js) → `builtin:mock` | Latency increases, quality may degrade. Automatic recovery when cloud provider recovers. |
-| **Ollama down** | `/api/tags` probe fails, circuit breaker open | Skip Ollama models, use Transformers.js | `local:*` → `builtin:*` → `builtin:mock` | Local inference only. No GPU-accelerated local models. |
-| **Transformers.js model missing** | Model not in cache, download fails, WebGPU unavailable | Fall back to smaller cached model or mock | `builtin:quality` → `builtin:fast` → `builtin:compact` → `builtin:mock` | Quality degrades progressively. Mock mode provides structural responses only. |
-| **All providers unavailable** | All circuit breakers open, no cached models | Mock provider only | `builtin:mock` | System remains responsive but provides no semantic reasoning. |
+| **Ollama down**                                        | `/api/tags` probe fails, circuit breaker open          | Skip Ollama models, use Transformers.js      | `local:*` → `builtin:*` → `builtin:mock`                                        | Local inference only. No GPU-accelerated local models.                                   |
+| **Transformers.js model missing**                      | Model not in cache, download fails, WebGPU unavailable | Fall back to smaller cached model or mock    | `builtin:quality` → `builtin:fast` → `builtin:compact` → `builtin:mock`         | Quality degrades progressively. Mock mode provides structural responses only.            |
+| **All providers unavailable**                          | All circuit breakers open, no cached models            | Mock provider only                           | `builtin:mock`                                                                  | System remains responsive but provides no semantic reasoning.                            |
 
 ## Provider Chain Resolution
 
@@ -24,36 +24,36 @@ The effective model chain for each task is determined by:
 
 ```typescript
 // When provider = 'anthropic' (with credentials)
-quality: ['cloud:quality', 'local:quality', 'builtin:quality', 'builtin:mock']
-fast:    ['cloud:fast',    'local:fast',    'builtin:compact', 'builtin:mock']
-structured: ['cloud:structured', 'local:quality', 'builtin:compact', 'builtin:mock']
+quality: ['cloud:quality', 'local:quality', 'builtin:quality', 'builtin:mock'];
+fast: ['cloud:fast', 'local:fast', 'builtin:compact', 'builtin:mock'];
+structured: ['cloud:structured', 'local:quality', 'builtin:compact', 'builtin:mock'];
 
 // When provider = 'ollama'
-quality: ['local:quality', 'builtin:quality', 'builtin:compact', 'builtin:mock']
-fast:    ['local:fast',    'builtin:compact', 'builtin:mock']
-structured: ['local:quality', 'builtin:compact', 'builtin:mock']
+quality: ['local:quality', 'builtin:quality', 'builtin:compact', 'builtin:mock'];
+fast: ['local:fast', 'builtin:compact', 'builtin:mock'];
+structured: ['local:quality', 'builtin:compact', 'builtin:mock'];
 
 // When provider = 'transformers' (no cloud key)
-quality: ['builtin:quality']
-fast:    ['builtin:fast']
-structured: ['builtin:structured']
+quality: ['builtin:quality'];
+fast: ['builtin:fast'];
+structured: ['builtin:structured'];
 
 // When provider = 'mock'
-quality: ['builtin:mock']
-fast:    ['builtin:mock']
-structured: ['builtin:mock']
+quality: ['builtin:mock'];
+fast: ['builtin:mock'];
+structured: ['builtin:mock'];
 ```
 
 ## Circuit Breaker Behavior
 
-| Provider | Failure Threshold | Reset Timeout | Success Threshold |
-|----------|-------------------|---------------|-------------------|
-| Anthropic | 3 | 60s | 2 |
-| OpenAI | 3 | 60s | 2 |
-| OpenAI-Compatible | 5 | 30s | 2 |
-| Ollama | 10 | 15s | 3 |
-| Transformers | 20 | 5s | 5 |
-| Mock | 100 | 1s | 10 |
+| Provider          | Failure Threshold | Reset Timeout | Success Threshold |
+| ----------------- | ----------------- | ------------- | ----------------- |
+| Anthropic         | 3                 | 60s           | 2                 |
+| OpenAI            | 3                 | 60s           | 2                 |
+| OpenAI-Compatible | 5                 | 30s           | 2                 |
+| Ollama            | 10                | 15s           | 3                 |
+| Transformers      | 20                | 5s            | 5                 |
+| Mock              | 100               | 1s            | 10                |
 
 - **Closed**: Normal operation, calls allowed
 - **Open**: Calls blocked, failover immediate
@@ -62,10 +62,12 @@ structured: ['builtin:mock']
 ## Health Probes
 
 Background probes run every 60s (configurable) for:
+
 - **Cloud providers**: `GET /models` with auth headers
 - **Ollama**: `GET /api/tags`
 
 Probe results update circuit breaker state:
+
 - Success on open breaker → half-open
 - Failure on closed breaker → increment failure count
 

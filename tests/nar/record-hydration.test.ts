@@ -1,10 +1,10 @@
 import type { DerivationRecord } from '@senars/agent';
 import { validateDerivationRecord } from '@senars/agent';
-import { v4 as uuidv4 } from 'uuid';
-import { describe, expect, it } from 'vitest';
 import { Memory } from '@senars/memory/memory';
 import { hydrateRecord } from '@senars/rules/impls/hydration';
 import { termParser } from '@senars/terms/index';
+import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 
 const record = (conclusions: string[]): DerivationRecord =>
   validateDerivationRecord({

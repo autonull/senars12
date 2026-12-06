@@ -1,11 +1,10 @@
+import { SenarsError } from '../errors/senars-error';
 import type {
   BaseComponent as BaseComponentContract,
   ComponentContext,
   ComponentState,
   ScopedLogger,
 } from '../types/lifecycle';
-import { SenarsError } from '../errors/senars-error';
-
 
 const VALID_TRANSITIONS: Record<ComponentState, ComponentState[]> = {
   created: ['initialized', 'disposed'],
@@ -38,7 +37,10 @@ export abstract class BaseComponent implements BaseComponentContract {
 
   async initialize(): Promise<void> {
     if (this._state !== 'created') {
-      throw new SenarsError(`Cannot initialize component in state: ${this._state}`, 'VALIDATION_ERROR');
+      throw new SenarsError(
+        `Cannot initialize component in state: ${this._state}`,
+        'VALIDATION_ERROR'
+      );
     }
     this.setState('initialized');
   }
@@ -72,7 +74,10 @@ export abstract class BaseComponent implements BaseComponentContract {
   protected setState(state: ComponentState): void {
     const validTransitions = VALID_TRANSITIONS[this._state];
     if (!validTransitions.includes(state)) {
-      throw new SenarsError(`Invalid state transition from ${this._state} to ${state}. Valid transitions: ${validTransitions.join(', ')}`, 'VALIDATION_ERROR');
+      throw new SenarsError(
+        `Invalid state transition from ${this._state} to ${state}. Valid transitions: ${validTransitions.join(', ')}`,
+        'VALIDATION_ERROR'
+      );
     }
     this._state = state;
   }

@@ -3,18 +3,13 @@
  * Device profile imports zero LM.
  */
 
+import { SenarsError } from '../errors/senars-error';
 import type { Env } from '../kernel/env';
 import { unique } from '../util/collections';
 import { FunctionRegistry } from '../util/registry';
-import { SenarsError } from '../errors/senars-error';
 
 /** Profile kinds. */
-export const PROFILE_KINDS = [
-  'logic',
-  'coprocessor',
-  'agent',
-  'device',
-] as const;
+export const PROFILE_KINDS = ['logic', 'coprocessor', 'agent', 'device'] as const;
 
 export type ProfileKind = (typeof PROFILE_KINDS)[number];
 
@@ -53,7 +48,8 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
     this.register({
       kind: 'logic',
       name: 'Logic',
-      description: 'Pure logical reasoning engine. No LM required. Suitable for theorem proving, verification, and formal reasoning.',
+      description:
+        'Pure logical reasoning engine. No LM required. Suitable for theorem proving, verification, and formal reasoning.',
       requiresLM: false,
       faculties: ['inference', 'abduction', 'induction', 'revision'],
       oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta'],
@@ -73,7 +69,8 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
     this.register({
       kind: 'coprocessor',
       name: 'Coprocessor',
-      description: 'Logic engine with embedding oracle for semantic search. Lightweight LM for embeddings only.',
+      description:
+        'Logic engine with embedding oracle for semantic search. Lightweight LM for embeddings only.',
       requiresLM: true,
       faculties: ['inference', 'abduction', 'induction', 'revision', 'grounding', 'communication'],
       oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta', 'embedding'],
@@ -94,14 +91,32 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
     this.register({
       kind: 'agent',
       name: 'Agent',
-      description: 'Full autonomous agent with all faculties, LM, and self-modification capabilities.',
+      description:
+        'Full autonomous agent with all faculties, LM, and self-modification capabilities.',
       requiresLM: true,
       faculties: [
-        'inference', 'abduction', 'induction', 'revision',
-        'grounding', 'communication', 'planning', 'evaluation',
-        'analogy', 'governance'
+        'inference',
+        'abduction',
+        'induction',
+        'revision',
+        'grounding',
+        'communication',
+        'planning',
+        'evaluation',
+        'analogy',
+        'governance',
       ],
-      oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta', 'embedding', 'lm', 'simulation', 'retrieval'],
+      oracles: [
+        'z3',
+        'clingo',
+        'minisat',
+        'prolog',
+        'metta',
+        'embedding',
+        'lm',
+        'simulation',
+        'retrieval',
+      ],
       defaults: {
         maxDepth: 200,
         fuelBudget: 50000,
@@ -111,7 +126,16 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
         enableLearning: true,
         autonomyLevel: 'supervised',
       },
-      packs: ['core-logic', 'embeddings', 'retrieval', 'planning', 'learning', 'self-mod', 'games', 'dialogue'],
+      packs: [
+        'core-logic',
+        'embeddings',
+        'retrieval',
+        'planning',
+        'learning',
+        'self-mod',
+        'games',
+        'dialogue',
+      ],
       envOverrides: {
         // Full LM stack
       },
@@ -121,7 +145,8 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
     this.register({
       kind: 'device',
       name: 'Device',
-      description: 'Minimal profile for edge/embedded deployment. Zero LM. Only essential faculties.',
+      description:
+        'Minimal profile for edge/embedded deployment. Zero LM. Only essential faculties.',
       requiresLM: false,
       faculties: ['inference', 'grounding'],
       oracles: ['z3', 'minisat'], // Only WASM-compatible oracles
@@ -157,13 +182,14 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
 
   /** Get default profiles only. */
   getDefaults(): ProfileConfig[] {
-    return this.getAll().filter(p => PROFILE_KINDS.includes(p.kind));
+    return this.getAll().filter((p) => PROFILE_KINDS.includes(p.kind));
   }
 
   /** Create Env from profile. */
   createEnv(kind: ProfileKind | string, overrides: Partial<Env> = {}): Env {
     const profile = this.get(kind);
-    if (!profile) throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
+    if (!profile)
+      throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
 
     // This would be implemented with actual Env creation
     // For now, return a partial env
@@ -177,7 +203,7 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
   validate(profile: ProfileConfig): { valid: boolean; errors: string[] } {
     const errors: string[] = [];
 
-    if (profile.requiresLM && profile.faculties.some(f => f === 'governance')) {
+    if (profile.requiresLM && profile.faculties.some((f) => f === 'governance')) {
       // Governance requires LM for some operations
     }
 
@@ -185,7 +211,10 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
       errors.push('Device profile cannot require LM');
     }
 
-    if (profile.kind === 'device' && profile.oracles.some(o => !['z3', 'minisat', 'clingo'].includes(o))) {
+    if (
+      profile.kind === 'device' &&
+      profile.oracles.some((o) => !['z3', 'minisat', 'clingo'].includes(o))
+    ) {
       errors.push('Device profile only supports WASM-compatible oracles');
     }
 
@@ -195,7 +224,8 @@ export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, Prof
   /** Get profile as JSON schema. */
   toJSONSchema(kind: ProfileKind | string): object {
     const profile = this.get(kind);
-    if (!profile) throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
+    if (!profile)
+      throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
 
     return {
       $schema: 'http://json-schema.org/draft-07/schema#',
@@ -221,7 +251,7 @@ export function createProfileRegistry(): ProfileRegistry {
 
 /** CLI profile loader. */
 export async function loadProfileFromCLI(args: string[]): Promise<ProfileConfig | null> {
-  const profileArg = args.find(a => a.startsWith('--profile='));
+  const profileArg = args.find((a) => a.startsWith('--profile='));
   if (!profileArg) return null;
 
   const kind = profileArg.split('=')[1] as ProfileKind;
@@ -244,35 +274,35 @@ export function mergeProfiles(base: ProfileConfig, overlay: Partial<ProfileConfi
 
 /** Domain packs. */
 export const DOMAIN_PACKS = {
-  'math': {
+  math: {
     name: 'Mathematics',
     description: 'Mathematical reasoning pack',
     faculties: ['inference', 'induction', 'abduction'],
     oracles: ['z3', 'clingo'],
     schemas: ['arithmetic', 'algebra', 'calculus'],
   },
-  'verification': {
+  verification: {
     name: 'Verification',
     description: 'Formal verification pack',
     faculties: ['inference', 'revision', 'governance'],
     oracles: ['z3', 'clingo', 'minisat'],
     schemas: ['temporal-logic', 'model-checking', 'proof-certificates'],
   },
-  'embeddings': {
+  embeddings: {
     name: 'Embeddings',
     description: 'Semantic embeddings pack',
     faculties: ['grounding', 'communication'],
     oracles: ['embedding', 'retrieval'],
     schemas: ['vector-search', 'semantic-similarity'],
   },
-  'planning': {
+  planning: {
     name: 'Planning',
     description: 'Planning and execution pack',
     faculties: ['planning', 'evaluation', 'governance'],
     oracles: ['simulation', 'lm'],
     schemas: ['task-decomposition', 'plan-execution', 'replanning'],
   },
-  'learning': {
+  learning: {
     name: 'Learning',
     description: 'Learning and adaptation pack',
     faculties: ['evaluation', 'analogy', 'governance'],
@@ -286,14 +316,14 @@ export const DOMAIN_PACKS = {
     oracles: ['codemod', 'shadow-worktree'],
     schemas: ['admission-proposal', 'policy-evaluation', 'rollback'],
   },
-  'games': {
+  games: {
     name: 'Games',
     description: 'Game environments pack',
     faculties: ['planning', 'evaluation', 'inference'],
     oracles: ['simulation'],
     schemas: ['chess', 'go', 'atari', 'procgen'],
   },
-  'dialogue': {
+  dialogue: {
     name: 'Dialogue',
     description: 'Natural language dialogue pack',
     faculties: ['communication', 'grounding', 'inference'],
@@ -314,7 +344,7 @@ export const DOMAIN_PACKS = {
     oracles: ['z3', 'minisat'],
     schemas: ['nal-basic'],
   },
-  'retrieval': {
+  retrieval: {
     name: 'Retrieval',
     description: 'Information retrieval pack',
     faculties: ['grounding', 'communication'],
@@ -324,7 +354,9 @@ export const DOMAIN_PACKS = {
 } as const;
 
 /** Get domain pack. */
-export function getDomainPack(name: string): typeof DOMAIN_PACKS[keyof typeof DOMAIN_PACKS] | undefined {
+export function getDomainPack(
+  name: string
+): (typeof DOMAIN_PACKS)[keyof typeof DOMAIN_PACKS] | undefined {
   return DOMAIN_PACKS[name as keyof typeof DOMAIN_PACKS];
 }
 

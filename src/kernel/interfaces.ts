@@ -1,4 +1,13 @@
 import type {
+  AutonomyModeChangedEvent,
+  BudgetExhaustedEvent,
+  CognitiveEvent,
+  PolicyViolationEvent,
+  ShadowValidationDropEvent,
+  TaskAdmittedEvent,
+} from '@senars/schemas/cognitive-events';
+import type { FormalizationBatch } from '@senars/schemas/formalization';
+import type {
   ActionGateInput,
   ActionGateOutput,
   BudgetGateInput,
@@ -9,29 +18,11 @@ import type {
   RewardGateInput,
   RewardGateOutput,
 } from '@senars/schemas/gate-io';
-import type {
-  AutonomyModeChangedEvent,
-  BudgetExhaustedEvent,
-  CognitiveEvent,
-  PolicyViolationEvent,
-  ShadowValidationDropEvent,
-  TaskAdmittedEvent,
-} from '@senars/schemas/cognitive-events';
-import type {
-  AutonomyAuthority,
-  AutonomyMode,
-} from '@senars/schemas/governance';
-import type {
-  FormalizationBatch,
-} from '@senars/schemas/formalization';
-import type {
-  ReasoningBudget,
-} from '@senars/schemas/reasoning-budget';
-import type {
-  SourceQuality,
-} from '@senars/schemas/truth';
-import type { TruthLike } from '../types/truth';
+import type { AutonomyAuthority, AutonomyMode } from '@senars/schemas/governance';
+import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
+import type { SourceQuality } from '@senars/schemas/truth';
 import type { TaskTypeName, Term } from '../terms';
+import type { TruthLike } from '../types/truth';
 
 export interface IPerceptionGate extends GateEventLog<CognitiveEvent> {
   admit(input: PerceptionGateInput): Promise<PerceptionGateOutput>;

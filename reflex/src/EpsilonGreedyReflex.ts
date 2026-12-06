@@ -1,9 +1,9 @@
-import { ambientRng } from '@senars/util/random';
+import type { QEntry } from '@senars/util/bandit';
 import { isYoung } from '@senars/util/bandit';
+import type { RandomSource } from '@senars/util/random';
+import { ambientRng } from '@senars/util/random';
 import { BanditReflex } from './BanditReflex';
 import type { Reflex } from './Reflex';
-import type { RandomSource } from '@senars/util/random';
-import type { QEntry } from '@senars/util/bandit';
 
 interface EpsilonGreedyOptions {
   numArms: number;

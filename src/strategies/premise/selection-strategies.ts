@@ -2,19 +2,15 @@ import { createLogger } from '@senars/util/logger';
 import type { MemoryView } from '../../memory/view';
 import { createStrategy } from '../../reason/strategies/base';
 import type { Task } from '../../types';
+import { Strategy as BaseStrategy } from '../base';
+import { type Composable, createConcatenationComposite, createDedupeByTerm } from '../composite';
 import type { ComponentMetadata, Strategy } from '../types';
 import type { PremiseOverrides, PremiseSampleSpec } from './config';
-import { type FilterSpec } from './primitives';
-import {
-  createConcatenationComposite,
-  createDedupeByTerm,
-  type Composable,
-} from '../composite';
+import type { FilterSpec } from './primitives';
 import {
   EmbeddingLinkStrategy as RealEmbeddingLinkStrategy,
   TermLinkStrategy as RealTermLinkStrategy,
 } from './term-link';
-import { Strategy as BaseStrategy } from '../base';
 
 const logger = createLogger({ scope: 'Strategies' });
 

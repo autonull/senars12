@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
+import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { LayoutingCapability } from '../capabilities/layouting.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const actionBarPropsSchema = z.object({
   variant: z.enum(['toolbar', 'tabs', 'breadcrumb', 'pagination', 'header']).default('toolbar'),
@@ -84,7 +84,12 @@ export const ActionBarComponent = composeComponent({
     related: ['action', 'menu', 'tabs', 'breadcrumb'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['toolbar', 'tablist', 'navigation', 'group'], ariaAttributes: ['label', 'orientation', 'selected', 'controls', 'expanded'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['toolbar', 'tablist', 'navigation', 'group'],
+      ariaAttributes: ['label', 'orientation', 'selected', 'controls', 'expanded'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => html`
     <div
@@ -96,11 +101,13 @@ export const ActionBarComponent = composeComponent({
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
-      ${props.groups.map((group) => html`
+      ${props.groups.map(
+        (group) => html`
         <div class=${theme.classes({ variant: 'action-bar-group', group })}>
           <slot name=${group}></slot>
         </div>
-      `)}
+      `
+      )}
       ${!props.groups.length ? html`<slot></slot>` : nothing}
     </div>
   `,

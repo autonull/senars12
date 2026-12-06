@@ -1,10 +1,16 @@
 #!/usr/bin/env tsx
+
 /**
  * Generate the capability manifest and run the preservation gate.
  */
 
-import { buildCapabilityManifest, writeManifest, runPreservationGate, preservationGateCLI } from './capability-manifest-core.js';
 import { parseFlags } from '@senars/util/cli';
+import {
+  buildCapabilityManifest,
+  preservationGateCLI,
+  runPreservationGate,
+  writeManifest,
+} from './capability-manifest-core.js';
 
 async function main() {
   const flags = parseFlags();

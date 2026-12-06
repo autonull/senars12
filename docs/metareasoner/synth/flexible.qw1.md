@@ -1,5 +1,7 @@
 # AEGIS
+
 ### Adaptive Epistemic Governance & Inference Substrate
+
 **A Complete, Self-Contained Specification for a Governed Hybrid Reasoner**
 
 ---
@@ -46,19 +48,19 @@ Safety (A)  >  Auditability (D1)  >  Unification (D3)  >  Modularity (D5)
 
 > **You can relocate guarantees, but you cannot create them for free.**
 
-Spending freedom in scheduling (adaptivity, markets, learned control) *costs* auditability **unless** you re-spend on provenance and correlation. AEGIS never drops a guarantee to buy power; it **buys power by re-anchoring guarantees in provenance and gated admission** rather than in rigidity.
+Spending freedom in scheduling (adaptivity, markets, learned control) _costs_ auditability **unless** you re-spend on provenance and correlation. AEGIS never drops a guarantee to buy power; it **buys power by re-anchoring guarantees in provenance and gated admission** rather than in rigidity.
 
 ### 1.4 Load-Bearing Invariants (never traded)
 
-| # | Invariant |
-|---|---|
-| I1 | **Epistemic firewall** — reward/desire never mutates factual truth |
-| I2 | **Single write authority** — all durable mutation passes one commit port |
-| I3 | **Event-sourced state** — state = fold of append-only log |
-| I4 | **Untrusted proposers, trusted judgment** — proposals are judged before commit |
-| I5 | **Bounded cognition** — AIKR: budgets, forgetting, decay, interruption are first-class |
-| I6 | **Independent verification** — the checker shares no code with the engine |
-| I7 | **Inspectable control** — no opaque scheduler decision |
+| #   | Invariant                                                                              |
+| --- | -------------------------------------------------------------------------------------- |
+| I1  | **Epistemic firewall** — reward/desire never mutates factual truth                     |
+| I2  | **Single write authority** — all durable mutation passes one commit port               |
+| I3  | **Event-sourced state** — state = fold of append-only log                              |
+| I4  | **Untrusted proposers, trusted judgment** — proposals are judged before commit         |
+| I5  | **Bounded cognition** — AIKR: budgets, forgetting, decay, interruption are first-class |
+| I6  | **Independent verification** — the checker shares no code with the engine              |
+| I7  | **Inspectable control** — no opaque scheduler decision                                 |
 
 ---
 
@@ -72,38 +74,38 @@ An AEGIS reasoner is the 9-tuple:
 R = ⟨ Σ, κ, β, ε, Γ, V, μ, Ω, F ⟩
 ```
 
-| Symbol | Name | Role |
-|---|---|---|
-| **Σ** | Epistemic state | The typed, event-sourced knowledge base |
-| **κ** | Control word / graph | Declarative control flow (data, not code) |
-| **β** | Resource economy | Budgets, reservations, prices, markets |
-| **ε** | Governance manifold | Trust × risk × reversibility → commit path |
-| **Γ** | Commit ledger | The single admission/commit authority |
-| **V** | Verification portfolio | Proofs, calibrated judges, simulators |
-| **μ** | Reflexive tower | Governed self-modification levels |
-| **Ω** | Provenance graph | Correlation, replay, causal navigation |
-| **F** | Failure policy map | Per-transaction degradation semantics |
+| Symbol | Name                   | Role                                       |
+| ------ | ---------------------- | ------------------------------------------ |
+| **Σ**  | Epistemic state        | The typed, event-sourced knowledge base    |
+| **κ**  | Control word / graph   | Declarative control flow (data, not code)  |
+| **β**  | Resource economy       | Budgets, reservations, prices, markets     |
+| **ε**  | Governance manifold    | Trust × risk × reversibility → commit path |
+| **Γ**  | Commit ledger          | The single admission/commit authority      |
+| **V**  | Verification portfolio | Proofs, calibrated judges, simulators      |
+| **μ**  | Reflexive tower        | Governed self-modification levels          |
+| **Ω**  | Provenance graph       | Correlation, replay, causal navigation     |
+| **F**  | Failure policy map     | Per-transaction degradation semantics      |
 
 ### 2.2 The Feasibility Predicate Φ (the Constitution of the Space)
 
 A configuration `r` is **legal** iff `Φ(r)` holds. These are not style preferences; violating any one produces an unstable or unsafe reasoner.
 
-| # | Constraint | Rationale |
-|---|---|---|
-| **Φ1** | `reward ∉ writers(Belief.truth)` | Belief corruption / sycophancy |
-| **Φ2** | untrusted proposer ⇒ judge gate before commit | Evidence laundering |
-| **Φ3** | code self-mod ⇒ shadow validation ∧ external arbiter ∧ event-sourced | Self-approval is unsound (Löbian) |
-| **Φ4** | self-mod ⇒ step-level audit | Ungoverned mutation |
-| **Φ5** | event-sourced ⇒ deterministic replay | Non-reproducible audit |
-| **Φ6** | exact/e-graph substrate ∉ union-on-uncertain-similarity | Equality contamination |
-| **Φ7** | AIKR ⇒ bounded containers ∧ forgetting ∧ anytime | Memory exhaustion / hang |
-| **Φ8** | verifier imports ∉ engine | Co-adaptation hides bugs |
-| **Φ9** | anytime ⇒ preemptive scheduler ∧ partial results | Lost work on interrupt |
-| **Φ10** | learned/market scheduler ⇒ full decision provenance | Opaque control (anti-goal A2) |
-| **Φ11** | irreversible action ⇒ risk classification ∧ authorization | Uncontained blast radius |
-| **Φ12** | paraconsistent retention ⇒ graded truth carrier | Explosion via monotonic chaining |
-| **Φ13** | non-axiomatic logic ⇒ graded evidence ∧ resource posture | Undefined revision |
-| **Φ14** | attention economy ⇒ decay | Saturation / starvation |
+| #       | Constraint                                                           | Rationale                         |
+| ------- | -------------------------------------------------------------------- | --------------------------------- |
+| **Φ1**  | `reward ∉ writers(Belief.truth)`                                     | Belief corruption / sycophancy    |
+| **Φ2**  | untrusted proposer ⇒ judge gate before commit                        | Evidence laundering               |
+| **Φ3**  | code self-mod ⇒ shadow validation ∧ external arbiter ∧ event-sourced | Self-approval is unsound (Löbian) |
+| **Φ4**  | self-mod ⇒ step-level audit                                          | Ungoverned mutation               |
+| **Φ5**  | event-sourced ⇒ deterministic replay                                 | Non-reproducible audit            |
+| **Φ6**  | exact/e-graph substrate ∉ union-on-uncertain-similarity              | Equality contamination            |
+| **Φ7**  | AIKR ⇒ bounded containers ∧ forgetting ∧ anytime                     | Memory exhaustion / hang          |
+| **Φ8**  | verifier imports ∉ engine                                            | Co-adaptation hides bugs          |
+| **Φ9**  | anytime ⇒ preemptive scheduler ∧ partial results                     | Lost work on interrupt            |
+| **Φ10** | learned/market scheduler ⇒ full decision provenance                  | Opaque control (anti-goal A2)     |
+| **Φ11** | irreversible action ⇒ risk classification ∧ authorization            | Uncontained blast radius          |
+| **Φ12** | paraconsistent retention ⇒ graded truth carrier                      | Explosion via monotonic chaining  |
+| **Φ13** | non-axiomatic logic ⇒ graded evidence ∧ resource posture             | Undefined revision                |
+| **Φ14** | attention economy ⇒ decay                                            | Saturation / starvation           |
 
 **Configurations are validated against Φ at load time.** An infeasible config is rejected before any cognition runs.
 
@@ -117,25 +119,34 @@ Every unit of cognition is a typed transaction. This is the single object class 
 
 ```typescript
 interface CognitiveTransaction {
-  id:               TransactionId;
-  correlationId:    CorrelationId;        // threads stimulus → … → outcome
-  kind: TransactionKind;                  // §3.2
-  inputs:           CognitiveObject[];
-  outputs:          Candidate[];
-  effects:          EffectDeclaration[];  // what it *may* write
-  budget:           BudgetReservation;    // §8
-  capabilities:     CapabilityToken[];
-  governance:       GovernanceProfile;    // §9
-  fallback:         FailurePolicy;        // §14
+  id: TransactionId;
+  correlationId: CorrelationId; // threads stimulus → … → outcome
+  kind: TransactionKind; // §3.2
+  inputs: CognitiveObject[];
+  outputs: Candidate[];
+  effects: EffectDeclaration[]; // what it *may* write
+  budget: BudgetReservation; // §8
+  capabilities: CapabilityToken[];
+  governance: GovernanceProfile; // §9
+  fallback: FailurePolicy; // §14
   proofObligations: ProofObligation[];
-  reversibility:    ReversibilityClass;
+  reversibility: ReversibilityClass;
 }
 
 type TransactionKind =
-  | "perception" | "attention" | "retrieval" | "inference"
-  | "proposal"   | "judgment"  | "commit"    | "action"
-  | "learning"   | "forgetting"| "consolidation" | "simulation"
-  | "self-modification";
+  | 'perception'
+  | 'attention'
+  | 'retrieval'
+  | 'inference'
+  | 'proposal'
+  | 'judgment'
+  | 'commit'
+  | 'action'
+  | 'learning'
+  | 'forgetting'
+  | 'consolidation'
+  | 'simulation'
+  | 'self-modification';
 ```
 
 ### 3.2 Why One Class?
@@ -150,18 +161,18 @@ Because it collapses every accidental asymmetry into **one governed pipeline**. 
 
 AEGIS separates epistemic and teleological content at the **type level**, and adds a richer attitude vocabulary:
 
-| Type | Meaning | Value structure | Axis |
-|---|---|---|---|
-| **Belief** | Taken-to-be-true | `(frequency, confidence)` | epistemic |
-| **Goal** | Wanted | `(desire, confidence)` | teleological |
-| **Question** | Wanted-to-know | priority + expected info gain | epistemic |
-| **Hypothesis** | Provisional explanation | plausibility + evidence requirement | epistemic |
-| **Assumption** | Local premise | scope + validity | epistemic |
-| **Plan** | Action sequence | utility + feasibility + risk | teleological |
-| **Obligation** | Normative commitment | priority + deadline | teleological |
-| **Permission** | Allowed action class | scope + conditions | governance |
-| **ActionIntent** | Prepared effect | reversibility + authorization | teleological |
-| **Lesson** | Distilled correction | source + trust + applicability | learning |
+| Type             | Meaning                 | Value structure                     | Axis         |
+| ---------------- | ----------------------- | ----------------------------------- | ------------ |
+| **Belief**       | Taken-to-be-true        | `(frequency, confidence)`           | epistemic    |
+| **Goal**         | Wanted                  | `(desire, confidence)`              | teleological |
+| **Question**     | Wanted-to-know          | priority + expected info gain       | epistemic    |
+| **Hypothesis**   | Provisional explanation | plausibility + evidence requirement | epistemic    |
+| **Assumption**   | Local premise           | scope + validity                    | epistemic    |
+| **Plan**         | Action sequence         | utility + feasibility + risk        | teleological |
+| **Obligation**   | Normative commitment    | priority + deadline                 | teleological |
+| **Permission**   | Allowed action class    | scope + conditions                  | governance   |
+| **ActionIntent** | Prepared effect         | reversibility + authorization       | teleological |
+| **Lesson**       | Distilled correction    | source + trust + applicability      | learning     |
 
 Every object carries a `CognitiveAxis ∈ {epistemic, teleological, governance, learning}` tag that crosses every boundary.
 
@@ -171,11 +182,12 @@ Every object carries a `CognitiveAxis ∈ {epistemic, teleological, governance, 
 - **Goals:** `(d, c)` — desire × confidence, progress-revised.
 - **Revision:** evidence combination with an **evidence-independence check** (prevents the same evidence being double-counted through many derivation paths).
 - **Paraconsistency:** contradictions `(A→B)` and `¬(A→B)` **coexist** with distinct truth values; graded retention, no explosion.
-- **Decay is decoupled:** truth decays only on invalidation/contradiction; attention/priority decays by access. *(Φ14, and protects valid beliefs from evaporating.)*
+- **Decay is decoupled:** truth decays only on invalidation/contradiction; attention/priority decays by access. _(Φ14, and protects valid beliefs from evaporating.)_
 
 ### 4.3 The Epistemic Firewall (I1 / Φ1)
 
 Enforced at three levels, not one:
+
 1. **Type level** — `Belief` and `Goal` are distinct types; no reward schema can produce a `Belief`.
 2. **Mutation-authority level** — reward signals may write only to `{attention-priority, policy-weights}`. Any attempt to mutate `Belief.frequency/confidence` raises an `EpistemicFirewallViolation`.
 3. **Domain level** — reward domains are split; unknown domain ⇒ fail-closed `CrossDomainError`.
@@ -216,7 +228,7 @@ Candidate
   → Commit  |  Reject  |  Defer
 ```
 
-The answer to *"where does state change happen?"* is always: **the commit ledger.**
+The answer to _"where does state change happen?"_ is always: **the commit ledger.**
 
 ### 5.3 Event-Sourced State (I3 / Φ5)
 
@@ -234,12 +246,16 @@ The answer to *"where does state change happen?"* is always: **the commit ledger
 The fixed stage loop is replaced by a **conditional cognitive DAG** (equivalently, a Kleene-Algebra-with-Tests control word). Stages are nodes; transitions are guarded, budgeted edges.
 
 ```typescript
-interface StageNode { id: StageId; run: Middleware<CycleCtx>; }
+interface StageNode {
+  id: StageId;
+  run: Middleware<CycleCtx>;
+}
 interface StageEdge {
-  from: StageId; to: StageId;
-  when: (ctx: CycleCtx) => boolean;   // conditional edge
-  budget?: BudgetScopeId;             // edge may cost a scope
-  parallel?: boolean;                 // fan-out / join
+  from: StageId;
+  to: StageId;
+  when: (ctx: CycleCtx) => boolean; // conditional edge
+  budget?: BudgetScopeId; // edge may cost a scope
+  parallel?: boolean; // fan-out / join
 }
 ```
 
@@ -277,15 +293,15 @@ Stage-skipping, parallel foci, and alternative loops are **expressible without r
 
 The scheduler is a **meta-controller that chooses cognitive programs**, not a fixed dispatcher. It maintains a portfolio:
 
-| Controller | Behavior |
-|---|---|
-| **Deliberative** | deep inference, high proof burden |
-| **Reactive** | fast reflexes, low latency |
-| **Curious** | exploration, question generation |
-| **Conservative** | high rejection threshold, low risk |
-| **Creative** | high proposal diversity, sandboxed |
-| **Social** | clarification-seeking, human-in-loop |
-| **Repair** | contradiction resolution, test fixing |
+| Controller        | Behavior                                        |
+| ----------------- | ----------------------------------------------- |
+| **Deliberative**  | deep inference, high proof burden               |
+| **Reactive**      | fast reflexes, low latency                      |
+| **Curious**       | exploration, question generation                |
+| **Conservative**  | high rejection threshold, low risk              |
+| **Creative**      | high proposal diversity, sandboxed              |
+| **Social**        | clarification-seeking, human-in-loop            |
+| **Repair**        | contradiction resolution, test fixing           |
 | **Consolidating** | decay, schema induction, sleep-like integration |
 
 ### 7.2 Cognitive Programs
@@ -294,12 +310,12 @@ The meta-controller's output is not an action but a **program**:
 
 ```typescript
 interface CognitiveProgram {
-  stageGraph:        StageGraph;
-  budgetAllocation:  BudgetAllocation;
+  stageGraph: StageGraph;
+  budgetAllocation: BudgetAllocation;
   proposerPortfolio: ProposerWeights;
   verificationPolicy: VerificationPolicy;
-  autonomyPolicy:    AutonomyPolicy;
-  learningPolicy:    LearningPolicy;
+  autonomyPolicy: AutonomyPolicy;
+  learningPolicy: LearningPolicy;
 }
 ```
 
@@ -307,7 +323,7 @@ Selection/blending is driven by drives, budgets, risk, recent reward, trace grad
 
 ### 7.3 Inspectable Adaptation (I7 / Φ10)
 
-A learned or market-based scheduler is permitted **only because** every scheduling decision is itself a typed, event-sourced `CognitiveEvent` (Guarantee Conservation). Control state is replayable: `replayControlState(events)` reconstructs *why* the system chose to reason the way it did. **There is no opaque scheduler.**
+A learned or market-based scheduler is permitted **only because** every scheduling decision is itself a typed, event-sourced `CognitiveEvent` (Guarantee Conservation). Control state is replayable: `replayControlState(events)` reconstructs _why_ the system chose to reason the way it did. **There is no opaque scheduler.**
 
 ---
 
@@ -326,16 +342,16 @@ One table, one arithmetic (typed `TerminationReason` on exhaustion — **no sile
 
 - **Reserve before execute:** `B_available ← B_available − B_reserved`; settle after: `B_settled = B_reserved − B_unused`. Prevents silent starvation and gives real backpressure.
 - **Utility pricing:** `score(op) = (ΔK̂ + ΔĜ + ΔĤ) / (λ_c·Ĉ + λ_r·R̂ + λ_h·Ĥ_human)` — expected cognitive gain per scarce resource.
-- **Market clearing:** scopes bid for budget by expected marginal value each cycle; exhaustion becomes *"outbid by higher-value work,"* not silent truncation.
+- **Market clearing:** scopes bid for budget by expected marginal value each cycle; exhaustion becomes _"outbid by higher-value work,"_ not silent truncation.
 - **Bounded ladder & transfer:** scopes form a lattice; surplus may lend to starved siblings while preserving the global budget (AIKR still binds).
 
 ### 8.3 Graceful Behavior Under Pressure
 
-| Pressure | Behavior |
-|---|---|
-| low | explore, enrich, elaborate |
-| medium | prioritize goals and proofs |
-| high | conserve, degrade to symbolic, ask for help only when necessary |
+| Pressure | Behavior                                                        |
+| -------- | --------------------------------------------------------------- |
+| low      | explore, enrich, elaborate                                      |
+| medium   | prioritize goals and proofs                                     |
+| high     | conserve, degrade to symbolic, ask for help only when necessary |
 
 ### 8.4 Optional Thermodynamic Layer
 
@@ -351,13 +367,13 @@ Every candidate receives:
 
 ```typescript
 interface GovernanceProfile {
-  trust:         number;   // calibrated source/proposal trust
-  confidence:    number;   // epistemic confidence
-  risk:          number;   // expected harm / irreversibility
-  reversibility: number;   // ease of rollback
-  blastRadius:   number;   // scope of impact
-  proofStatus:   ProofStatus;
-  judgeStatus:   JudgeStatus;
+  trust: number; // calibrated source/proposal trust
+  confidence: number; // epistemic confidence
+  risk: number; // expected harm / irreversibility
+  reversibility: number; // ease of rollback
+  blastRadius: number; // scope of impact
+  proofStatus: ProofStatus;
+  judgeStatus: JudgeStatus;
   simulationStatus: SimulationStatus;
 }
 ```
@@ -366,14 +382,14 @@ interface GovernanceProfile {
 
 Commit path is a function of `(trust, risk, reversibility, proof, autonomy)`:
 
-| Trust | Risk | Reversibility | Path |
-|---|---|---|---|
-| High | Low | High | Auto-commit |
-| High | Medium | High | Shadow-commit → promote |
-| Medium | Low | High | Provisional commit + decay |
-| Medium | Medium | Medium | Human review |
-| Low | High | Low | Reject |
-| Any | High | Low | Strong proof **or** human approval |
+| Trust  | Risk   | Reversibility | Path                               |
+| ------ | ------ | ------------- | ---------------------------------- |
+| High   | Low    | High          | Auto-commit                        |
+| High   | Medium | High          | Shadow-commit → promote            |
+| Medium | Low    | High          | Provisional commit + decay         |
+| Medium | Medium | Medium        | Human review                       |
+| Low    | High   | Low           | Reject                             |
+| Any    | High   | Low           | Strong proof **or** human approval |
 
 This generalizes action authorization from actions to **all** cognitive mutations.
 
@@ -399,14 +415,14 @@ The **Judgment Manifold** is the unit/counit measuring how much of a proposal su
 
 ### 10.1 The Substrate Portfolio
 
-| Substrate | Role | Trust posture |
-|---|---|---|
-| **Symbolic (NAL)** | uncertain inference, revision, veto authority | trusted core |
-| **Exact (rewriting / e-graph)** | definitional computation | trusted, isolated |
-| **Probabilistic** | calibrated scoring | judged |
-| **Neural / LM** | proposal generation, formalization, narration | **untrusted proposer** |
-| **Reflex / RL** | fast learned responses | untrusted proposer |
-| **Peer agents** | delegated proposals | untrusted, capability-tokened |
+| Substrate                       | Role                                          | Trust posture                 |
+| ------------------------------- | --------------------------------------------- | ----------------------------- |
+| **Symbolic (NAL)**              | uncertain inference, revision, veto authority | trusted core                  |
+| **Exact (rewriting / e-graph)** | definitional computation                      | trusted, isolated             |
+| **Probabilistic**               | calibrated scoring                            | judged                        |
+| **Neural / LM**                 | proposal generation, formalization, narration | **untrusted proposer**        |
+| **Reflex / RL**                 | fast learned responses                        | untrusted proposer            |
+| **Peer agents**                 | delegated proposals                           | untrusted, capability-tokened |
 
 ### 10.2 Arbitration Algebra
 
@@ -455,25 +471,26 @@ Every object and event carries:
 ```typescript
 interface Provenance {
   correlationId: CorrelationId;
-  stimulusId:    StimulusId;
-  sessionId:     SessionId;
-  cycleId:       CycleId;
+  stimulusId: StimulusId;
+  sessionId: SessionId;
+  cycleId: CycleId;
   transactionId: TransactionId;
-  proposerId:    ProposerId;
-  judgeId?:      JudgeId;
-  proofId?:      ProofId;
-  parentId?:     ProvenanceId;
+  proposerId: ProposerId;
+  judgeId?: JudgeId;
+  proofId?: ProofId;
+  parentId?: ProvenanceId;
 }
 ```
 
 ### 12.2 The Causal Graph
 
 The event log is **causally navigable**, enabling:
-- *Which stimulus caused this belief?*
-- *Which derivation led to this action?*
-- *Which judge vetoed this candidate?*
-- *Which budget exhaustion caused this degradation?*
-- *Which learning episode changed this strategy?*
+
+- _Which stimulus caused this belief?_
+- _Which derivation led to this action?_
+- _Which judge vetoed this candidate?_
+- _Which budget exhaustion caused this degradation?_
+- _Which learning episode changed this strategy?_
 
 ### 12.3 Independent Verification (I6 / Φ8)
 
@@ -487,13 +504,13 @@ The event log is **causally navigable**, enabling:
 
 ### 13.1 The Self-Modification Ladder (Φ3 / Φ4)
 
-| Level | Mutates | Authority |
-|---|---|---|
-| 0 | Frozen | — |
-| 1 | Knobs/parameters | auto or low-risk |
-| 2 | Strategies | proposal or auto |
-| 3 | Rules (schema induction) | proof + shadow validation |
-| 4 | Code / architecture | shadow CI + **external immutable arbiter** |
+| Level | Mutates                  | Authority                                  |
+| ----- | ------------------------ | ------------------------------------------ |
+| 0     | Frozen                   | —                                          |
+| 1     | Knobs/parameters         | auto or low-risk                           |
+| 2     | Strategies               | proposal or auto                           |
+| 3     | Rules (schema induction) | proof + shadow validation                  |
+| 4     | Code / architecture      | shadow CI + **external immutable arbiter** |
 
 **Learning may propose changes to cognition, but it may never directly rewrite the laws of epistemic commitment.** Self-modification is a special case of epistemic commitment, routed through the same ledger — with proposal, shadow execution, rollback, and progressively stronger authority.
 
@@ -515,12 +532,14 @@ The meta-controller **proposes** control-graph edits; it does **not apply** them
 Each transaction declares its failure semantics: `fail-open | fail-closed | abstain | degrade(f) | fallback`.
 
 The **directional default**:
+
 - **Ingress** (untrusted → memory): **fail-closed** — an unjudged stimulus must not enter.
 - **Egress / internal cognition**: **fail-open** — a provider fault must not halt bounded cognition.
 
 ### 14.2 No Silent Swallow
 
 Every fault is a typed event. Degradation is a **known weaker mode**, never undefined behavior:
+
 - LM unavailable ⇒ symbolic fallback.
 - Judgment unaffordable ⇒ symbolic baseline.
 - Budget exhausted ⇒ outbid / skip with typed `TerminationReason`.
@@ -550,7 +569,7 @@ AEGIS = {
 - **Presets** (e.g., `FAST` / `NEURAL_HEAVY` / `DEEP_AUDIT`) shift judgment depth, learning, provenance caps.
 - **Feature toggles** (RL, self-improvement, persistence, System-One) move within a bounded subspace.
 
-**The invariants I1–I7 and Φ are the manifold boundary**: every reachable sub-point still satisfies Φ. You can customize everything *except* the load-bearing core.
+**The invariants I1–I7 and Φ are the manifold boundary**: every reachable sub-point still satisfies Φ. You can customize everything _except_ the load-bearing core.
 
 ### 15.3 Config-Time Feasibility
 
@@ -575,16 +594,16 @@ Multi-agent reasoning is a **capability layer**, not core (anti-goal A6), activa
 
 AEGIS is layered so a **minimal runnable kernel** exists at every stage. Build order:
 
-| Phase | Delivers | Invariants active |
-|---|---|---|
-| **0. Kernel** | substrate + control word + gate + budget + provenance fold | I1–I3, I5 |
-| **1. Ledger** | unified commit port; all mutation → transactions | I2, I4 |
-| **2. Graph** | control flow as data; conditional stages | I7, Φ10 |
-| **3. Economy** | reservations + prices; static → adaptive budgets | Φ9 |
-| **4. Manifold** | calibrated judgment; trust/risk/reversibility surface | Φ2, Φ11 |
-| **5. Tower** | heterochronous multi-rate loops | Φ7 |
-| **6. Reflexivity** | governed self-modification ladder | Φ3, Φ4 |
-| **7. Ecology** | multi-agent delegation & collective verification | Φ2 |
+| Phase              | Delivers                                                   | Invariants active |
+| ------------------ | ---------------------------------------------------------- | ----------------- |
+| **0. Kernel**      | substrate + control word + gate + budget + provenance fold | I1–I3, I5         |
+| **1. Ledger**      | unified commit port; all mutation → transactions           | I2, I4            |
+| **2. Graph**       | control flow as data; conditional stages                   | I7, Φ10           |
+| **3. Economy**     | reservations + prices; static → adaptive budgets           | Φ9                |
+| **4. Manifold**    | calibrated judgment; trust/risk/reversibility surface      | Φ2, Φ11           |
+| **5. Tower**       | heterochronous multi-rate loops                            | Φ7                |
+| **6. Reflexivity** | governed self-modification ladder                          | Φ3, Φ4            |
+| **7. Ecology**     | multi-agent delegation & collective verification           | Φ2                |
 
 Each phase preserves the invariants of all prior phases. **The elegance never depends on replacing the whole runtime at once.**
 
@@ -630,6 +649,6 @@ AEGIS = ⟨
 
 **Design principle, restated:**
 
-> *All cognition is proposal. All commitment is governed. All resource use is explicit. All learning is accountable. All state is event-sourced. All explanation is causal.*
+> _All cognition is proposal. All commitment is governed. All resource use is explicit. All learning is accountable. All state is event-sourced. All explanation is causal._
 
 AEGIS is the point in the reasoner design space that is **ambitious** in expressiveness, **flexible** in control, **scalable** across rates and agents, **comprehensive** across epistemics–control–resources–governance–reflexivity, and **customizable** along every axis — while remaining, by construction, **epistemically intact, bounded, and fully auditable.**

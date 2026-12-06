@@ -14,25 +14,27 @@
  * constant duplication while keeping implementations independent.
  */
 
-import type { Truth } from '../terms';
-import { Truth as EngineTruth } from '../terms';
 import { clamp, clamp01, safeDiv } from '@senars/util/numeric';
 import {
-  MAX_CONFIDENCE,
-  WEAKENING_FACTOR,
   CONFIRM_GAIN,
   CONTRADICT_DECAY,
-  OUTCOME_GAIN,
-  weakenSquash,
   confidenceToWeight,
-  weightToConfidence,
+  MAX_CONFIDENCE,
   normalizeTruth,
+  OUTCOME_GAIN,
+  WEAKENING_FACTOR,
+  weakenSquash,
+  weightToConfidence,
 } from '../kernel/truth-constants';
+import type { Truth } from '../terms';
+import { Truth as EngineTruth } from '../terms';
 
 type TruthFn = (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number;
 
 /** Binary truth functions as recorded by the verifier (exact copies from engine). */
-export const BINARY_TRUTH: Readonly<Record<string, (f1: number, f2: number, c1: number, c2: number) => [number, number]>> = {
+export const BINARY_TRUTH: Readonly<
+  Record<string, (f1: number, f2: number, c1: number, c2: number) => [number, number]>
+> = {
   comparison: (f1, f2, c1, c2) => {
     const fProd = f1 * f2;
     const [f, c] = [safeDiv(fProd, fProd + (1 - f1) * (1 - f2)), c1 * c2];

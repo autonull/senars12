@@ -1,5 +1,5 @@
-import { CHARS_PER_TOKEN, estimateTokens } from '@senars/util/numeric';
 import { rankBy } from '@senars/util/collections';
+import { CHARS_PER_TOKEN, estimateTokens } from '@senars/util/numeric';
 
 /**
  * Context budget utilities for LM prompt construction.

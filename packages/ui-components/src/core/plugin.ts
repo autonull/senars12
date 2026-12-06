@@ -1,4 +1,4 @@
-import type { CapabilitySet, Capability, ContextMap } from './types.js';
+import type { Capability, CapabilitySet, ContextMap } from './types.js';
 
 export interface PluginContext {
   readonly registry: PluginRegistry;
@@ -100,9 +100,7 @@ export class PluginManager {
     }
   }
 
-  applyToCapabilities<TCaps extends CapabilitySet>(
-    capabilities: TCaps
-  ): TCaps {
+  applyToCapabilities<TCaps extends CapabilitySet>(capabilities: TCaps): TCaps {
     const result = { ...capabilities };
     for (const plugin of this.getAll()) {
       for (const [capName, capOverride] of Object.entries(plugin.capabilities)) {
@@ -113,10 +111,18 @@ export class PluginManager {
             name: overrideCap.name ?? baseCap.name,
             version: overrideCap.version ?? baseCap.version,
             configSchema: overrideCap.configSchema ?? baseCap.configSchema,
-            defaultConfig: { ...(baseCap.defaultConfig as Record<string, unknown>), ...(overrideCap.defaultConfig as Record<string, unknown>) },
-            api: { ...(baseCap.api as Record<string, unknown>), ...(overrideCap.api as Record<string, unknown>) },
+            defaultConfig: {
+              ...(baseCap.defaultConfig as Record<string, unknown>),
+              ...(overrideCap.defaultConfig as Record<string, unknown>),
+            },
+            api: {
+              ...(baseCap.api as Record<string, unknown>),
+              ...(overrideCap.api as Record<string, unknown>),
+            },
             defaultImpl: overrideCap.defaultImpl ?? baseCap.defaultImpl,
-            dependencies: [...new Set([...baseCap.dependencies, ...(overrideCap.dependencies ?? [])])],
+            dependencies: [
+              ...new Set([...baseCap.dependencies, ...(overrideCap.dependencies ?? [])]),
+            ],
           } as Capability;
         } else if (capOverride) {
           (result as Record<string, Capability>)[capName] = capOverride as Capability;

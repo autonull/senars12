@@ -6,20 +6,20 @@
  * rejecting poisoned imports.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus, AdmissionEvent } from '../admit/repertoire';
 import type { Book, BookEntry, BookMetadata } from '../admit/book';
-import type { Term, ConstantTerm } from '../kernel/terms';
+import { createBookBuilder, createBookLibrary } from '../admit/book';
+import type { AdmissionEvent, Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
+import type { Clock, RNG, TimestampMs } from '../kernel/env';
+import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { ConstantTerm, Term } from '../kernel/terms';
 import { termFactory } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import type { OraclePin, OraclePinStore } from './pins';
-import { createOraclePinStore } from './pins';
 import type { LogStore } from '../log/store';
 import { createLogStore } from '../log/store';
-import { createBookBuilder, createBookLibrary } from '../admit/book';
 import { createLogger } from '../util/logger';
+import type { OraclePin, OraclePinStore } from './pins';
+import { createOraclePinStore } from './pins';
 
 const logger = createLogger({ scope: 'oracles:lemma-promotion' });
 
@@ -239,9 +239,10 @@ export class LemmaPromotionManager {
     const promoted: PromotedLemma[] = [];
 
     for (const [key, candidate] of this.candidates) {
-      if (candidate.useCount >= this.config.minUseCount &&
-          now - candidate.firstSeen >= this.config.minAgeMs) {
-
+      if (
+        candidate.useCount >= this.config.minUseCount &&
+        now - candidate.firstSeen >= this.config.minAgeMs
+      ) {
         // Create lemma term from oracle output
         const lemma = await this.createLemmaFromCandidate(candidate);
         if (lemma) {
@@ -302,14 +303,13 @@ export class LemmaPromotionManager {
     author = 'system',
     description = 'Exported lemmas and repertoire'
   ): Promise<FederationBook> {
-    const builder = createBookBuilder(this.clock, this.rng)
-      .setMetadata({
-        title: 'Federation Book',
-        description,
-        author,
-        version: `1.0.0-${this.clock.now()}`,
-        tags: ['federation', 'lemmas', 'export'],
-      });
+    const builder = createBookBuilder(this.clock, this.rng).setMetadata({
+      title: 'Federation Book',
+      description,
+      author,
+      version: `1.0.0-${this.clock.now()}`,
+      tags: ['federation', 'lemmas', 'export'],
+    });
 
     // Add repertoire artifacts
     for (const artifact of repertoire.values()) {
@@ -382,14 +382,15 @@ export class LemmaPromotionManager {
         // Reconstruct lemma from entry
         const lemma: PromotedLemma = {
           id: entry.artifactId,
-          sourcePins: entry.tags.filter(t => t.startsWith('pin-')),
+          sourcePins: entry.tags.filter((t) => t.startsWith('pin-')),
           term: entry.term,
           truth: entry.truth,
           promotedAt: entry.includedAt,
           useCountAtPromotion: 0,
-          operation: entry.tags.find(t => !t.startsWith('lemma') && !t.startsWith('pin-')) ?? 'unknown',
+          operation:
+            entry.tags.find((t) => !t.startsWith('lemma') && !t.startsWith('pin-')) ?? 'unknown',
           provider: 'imported',
-          version: entry.tags.find(t => t.startsWith('v')) ?? undefined,
+          version: entry.tags.find((t) => t.startsWith('v')) ?? undefined,
         };
 
         const verification = await verifyFn(lemma);
@@ -442,7 +443,10 @@ export class LemmaPromotionManager {
     promotedLemmas: number;
     totalUseCount: number;
   } {
-    const totalUseCount = Array.from(this.candidates.values()).reduce((sum, c) => sum + c.useCount, 0);
+    const totalUseCount = Array.from(this.candidates.values()).reduce(
+      (sum, c) => sum + c.useCount,
+      0
+    );
     return {
       candidates: this.candidates.size,
       promotedLemmas: this.promotedLemmas.length,

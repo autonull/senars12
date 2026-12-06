@@ -6,13 +6,21 @@
  * provides an independent execution path for cross-checking.
  */
 
-import { Term, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Truth, type TruthValue } from '../../kernel/truth';
-import { Stamp } from '../../kernel/stamp';
-import type { RuleAST, ConditionAST, ConclusionAST, TermRef, Premise, StepResult, Logic } from '../port';
-import type { NALTerm, NALPremise, NALStepResult } from './rules-ast';
-import { NAL_RULES_AST } from './rules-ast';
 import { SenarsError } from '../../errors/senars-error';
+import type { Stamp } from '../../kernel/stamp';
+import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
+import { Truth, type TruthValue } from '../../kernel/truth';
+import type {
+  ConclusionAST,
+  ConditionAST,
+  Logic,
+  Premise,
+  RuleAST,
+  StepResult,
+  TermRef,
+} from '../port';
+import type { NALPremise, NALStepResult, NALTerm } from './rules-ast';
+import { NAL_RULES_AST } from './rules-ast';
 
 /** Evaluation context for the interpreter. */
 interface EvalContext {
@@ -29,9 +37,9 @@ function evalCondition(cond: ConditionAST, ctx: EvalContext): boolean {
     case 'false':
       return false;
     case 'and':
-      return cond.args.every(arg => evalCondition(arg, ctx));
+      return cond.args.every((arg) => evalCondition(arg, ctx));
     case 'or':
-      return cond.args.some(arg => evalCondition(arg, ctx));
+      return cond.args.some((arg) => evalCondition(arg, ctx));
     case 'not':
       return !evalCondition(cond.arg, ctx);
     case 'eq': {
@@ -71,19 +79,28 @@ function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
   switch (ref.op) {
     case 'premise': {
       const premise = ctx.premises[ref.index];
-      if (!premise) throw new SenarsError(`Premise ${ref.index} not found`, 'OPERATION_ERROR', { premiseIndex: ref.index });
+      if (!premise)
+        throw new SenarsError(`Premise ${ref.index} not found`, 'OPERATION_ERROR', {
+          premiseIndex: ref.index,
+        });
       switch (ref.field) {
         case 'term':
           return premise.term;
         case 'subject': {
           if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', { term: premise.term.toString(), actualOp: premise.term.op });
+            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
+              term: premise.term.toString(),
+              actualOp: premise.term.op,
+            });
           }
           return premise.term.args[0]!;
         }
         case 'predicate': {
           if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', { term: premise.term.toString(), actualOp: premise.term.op });
+            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
+              term: premise.term.toString(),
+              actualOp: premise.term.op,
+            });
           }
           return premise.term.args[1]!;
         }
@@ -95,15 +112,24 @@ function evalTermRef(ref: TermRef, ctx: EvalContext): Term {
     case 'variable':
       return termInterner.variable(ref.name);
     case 'inheritance':
-      return termInterner.inheritance(evalTermRef(ref.subject, ctx), evalTermRef(ref.predicate, ctx));
+      return termInterner.inheritance(
+        evalTermRef(ref.subject, ctx),
+        evalTermRef(ref.predicate, ctx)
+      );
     case 'similarity':
-      return termInterner.similarity(evalTermRef(ref.subject, ctx), evalTermRef(ref.predicate, ctx));
+      return termInterner.similarity(
+        evalTermRef(ref.subject, ctx),
+        evalTermRef(ref.predicate, ctx)
+      );
     case 'product':
-      return termInterner.product(...ref.terms.map(t => evalTermRef(t, ctx)));
+      return termInterner.product(...ref.terms.map((t) => evalTermRef(t, ctx)));
     case 'negation':
       return termInterner.negation(evalTermRef(ref.term, ctx));
     case 'prediction':
-      return termInterner.prediction(evalTermRef(ref.antecedent, ctx), evalTermRef(ref.consequent, ctx));
+      return termInterner.prediction(
+        evalTermRef(ref.antecedent, ctx),
+        evalTermRef(ref.consequent, ctx)
+      );
     case 'sequential':
       return termInterner.sequential(evalTermRef(ref.first, ctx), evalTermRef(ref.second, ctx));
     case 'concurrent':
@@ -158,9 +184,9 @@ function deriveStamp(parents: readonly Stamp[], ruleId: string): Stamp {
   if (parents.length === 0) {
     return { id: '', ts: Date.now(), parents: [], derivation: [ruleId], evidence: 0 };
   }
-  const parentIds = parents.map(p => p.id);
-  const maxEvidence = Math.max(...parents.map(p => p.evidence));
-  const allDerivations = [...new Set([...parents.flatMap(p => p.derivation), ruleId])];
+  const parentIds = parents.map((p) => p.id);
+  const maxEvidence = Math.max(...parents.map((p) => p.evidence));
+  const allDerivations = [...new Set([...parents.flatMap((p) => p.derivation), ruleId])];
   return {
     id: '',
     ts: Date.now(),
@@ -192,7 +218,7 @@ export function interpretRule(
   if (!truth) return null;
 
   // Derive stamp
-  const parentStamps = premises.map(p => p.stamp);
+  const parentStamps = premises.map((p) => p.stamp);
   const derivedStamp = deriveStamp(parentStamps, rule.id);
 
   return {
@@ -226,8 +252,8 @@ export function interpretAllRules(
 
   // Sort by priority
   results.sort((a, b) => {
-    const ruleA = rules.find(r => r.id === a.ruleId);
-    const ruleB = rules.find(r => r.id === b.ruleId);
+    const ruleA = rules.find((r) => r.id === a.ruleId);
+    const ruleB = rules.find((r) => r.id === b.ruleId);
     return (ruleB?.priority ?? 0) - (ruleA?.priority ?? 0);
   });
 
@@ -244,7 +270,7 @@ export function interpretGenerateSteps(
   const results: NALStepResult[] = [];
 
   // Convert to premises
-  const premises: NALPremise[] = bagEntries.map(e => ({
+  const premises: NALPremise[] = bagEntries.map((e) => ({
     term: e.term,
     truth: e.truth,
     stamp: e.stamp,
@@ -270,8 +296,8 @@ export function interpretGenerateSteps(
 
   // Sort by priority
   results.sort((a, b) => {
-    const ruleA = rules.find(r => r.id === a.ruleId);
-    const ruleB = rules.find(r => r.id === b.ruleId);
+    const ruleA = rules.find((r) => r.id === a.ruleId);
+    const ruleB = rules.find((r) => r.id === b.ruleId);
     return (ruleB?.priority ?? 0) - (ruleA?.priority ?? 0);
   });
 
@@ -288,18 +314,25 @@ export class NALInterpreter {
 
   /** Apply a specific rule. */
   applyRule(ruleId: string, premises: readonly NALPremise[], stamp: Stamp): NALStepResult | null {
-    const rule = this.rules.find(r => r.id === ruleId);
+    const rule = this.rules.find((r) => r.id === ruleId);
     if (!rule) return null;
     return interpretRule(rule, premises, stamp);
   }
 
   /** Apply all applicable rules. */
-  applyAllRules(premises: readonly NALPremise[], stamp: Stamp, options?: { categories?: string[]; limit?: number }): NALStepResult[] {
+  applyAllRules(
+    premises: readonly NALPremise[],
+    stamp: Stamp,
+    options?: { categories?: string[]; limit?: number }
+  ): NALStepResult[] {
     return interpretAllRules(this.rules, premises, stamp, options);
   }
 
   /** Generate steps from bag. */
-  generateSteps(bagEntries: readonly { term: NALTerm; truth: TruthValue; stamp: Stamp }[], options?: { maxPairs?: number; categories?: string[] }): NALStepResult[] {
+  generateSteps(
+    bagEntries: readonly { term: NALTerm; truth: TruthValue; stamp: Stamp }[],
+    options?: { maxPairs?: number; categories?: string[] }
+  ): NALStepResult[] {
     return interpretGenerateSteps(this.rules, bagEntries, options);
   }
 
@@ -310,7 +343,7 @@ export class NALInterpreter {
 
   /** Get rule by ID. */
   getRule(id: string): RuleAST<NALTerm> | undefined {
-    return this.rules.find(r => r.id === id);
+    return this.rules.find((r) => r.id === id);
   }
 }
 

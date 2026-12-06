@@ -4,12 +4,12 @@
  * This makes the formalizer capability available as a faculty via the oracle system.
  */
 
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from './oracle';
-import { oracleRegistry } from './oracle';
-import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '../nl/formalizer';
 import type { ILMService } from '../lm/interfaces';
+import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '../nl/formalizer';
 import type { GenerationInput, GenerationOutput } from '../nl/generation';
 import type { NLContext } from '../nl/understanding';
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import { oracleRegistry } from './oracle';
 
 /** Input for nlToFormal oracle call. */
 export interface NLToFormalInput extends OracleInput {
@@ -30,7 +30,9 @@ export interface FormalizationOracleConfig extends OracleConfig {
 }
 
 /** Formalization oracle implementation. */
-export class FormalizationOracle implements Oracle<NLToFormalInput | FormalToNlInput, PerceivedInterpretation | GenerationOutput> {
+export class FormalizationOracle
+  implements Oracle<NLToFormalInput | FormalToNlInput, PerceivedInterpretation | GenerationOutput>
+{
   public readonly operation: 'formalization.nlToFormal' | 'formalization.formalToNl';
   public readonly provider: string;
   public readonly version?: string;
@@ -44,7 +46,9 @@ export class FormalizationOracle implements Oracle<NLToFormalInput | FormalToNlI
     this.formalizer = createFormalizer(config.lmService);
   }
 
-  async call(input: NLToFormalInput | FormalToNlInput): Promise<OracleOutput<PerceivedInterpretation | GenerationOutput>> {
+  async call(
+    input: NLToFormalInput | FormalToNlInput
+  ): Promise<OracleOutput<PerceivedInterpretation | GenerationOutput>> {
     const callId = crypto.randomUUID();
     const startTs = Date.now();
     let value: PerceivedInterpretation | GenerationOutput;
@@ -127,10 +131,7 @@ export function createFormalToNlOracle(
 export function registerFormalizationOracles(
   lmService: ILMService | null | undefined
 ): FormalizationOracle[] {
-  const oracles = [
-    createNLToFormalOracle(lmService),
-    createFormalToNlOracle(lmService),
-  ];
+  const oracles = [createNLToFormalOracle(lmService), createFormalToNlOracle(lmService)];
 
   for (const oracle of oracles) {
     oracleRegistry.register(oracle);

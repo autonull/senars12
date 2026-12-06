@@ -1,8 +1,3 @@
-import { createLogger } from '../util/logger';
-import { deepEqual, deepFreeze, deepMerge } from '../util/object';
-import { errMsg } from '../util/error';
-import { keyedBy } from '../util/collections';
-import { cognitiveBound, boundTables, COGNITIVE_DEFAULT_PATHS, validateAgainstBounds, buildDefaultsFromBounds } from './bound-table';
 import { type BagSlotParams, bagSlotErrors } from '../bag/registration';
 import {
   type StrategyCatalog,
@@ -11,6 +6,17 @@ import {
   type StrategyType,
   strategySpecErrors,
 } from '../strategies/registration';
+import { keyedBy } from '../util/collections';
+import { errMsg } from '../util/error';
+import { createLogger } from '../util/logger';
+import { deepEqual, deepFreeze, deepMerge } from '../util/object';
+import {
+  boundTables,
+  buildDefaultsFromBounds,
+  COGNITIVE_DEFAULT_PATHS,
+  cognitiveBound,
+  validateAgainstBounds,
+} from './bound-table';
 
 const log = createLogger({ scope: 'cognitive-params' });
 
@@ -242,10 +248,24 @@ export interface MemoryParams {
 /** Build default parameters from the shared cognitive bounds. */
 export function buildDefaults(): CognitiveParameters {
   const boundDefaults = buildDefaultsFromBounds(cognitiveBound, [...COGNITIVE_DEFAULT_PATHS]) as {
-    priority: { initialPriority: number; maxPriority: number; directMentionBoost: number; relatedConceptBoost: number; decayRate: number; propagationStrength: number };
+    priority: {
+      initialPriority: number;
+      maxPriority: number;
+      directMentionBoost: number;
+      relatedConceptBoost: number;
+      decayRate: number;
+      propagationStrength: number;
+    };
     lm: { maxRulesPerCycle: number; callTimeoutMs: number };
     attention: { primeBoost: number; relatedBoost: number; propagationIterations: number };
-    inference: { maxDerivationsPerStep: number; maxDerivationDepth: number; cpuThrottleMs: number; maxSampledConcepts: number; rankingMaxAdmissions: number; rankingMinScore: number };
+    inference: {
+      maxDerivationsPerStep: number;
+      maxDerivationDepth: number;
+      cpuThrottleMs: number;
+      maxSampledConcepts: number;
+      rankingMaxAdmissions: number;
+      rankingMinScore: number;
+    };
     modelRunner: { maxLoops: number };
     memory: { activationDecayRate: number };
   };
@@ -379,11 +399,15 @@ export function validateParameters(
   const errors: string[] = [];
 
   // Validate all numeric bounds using the shared utility
-  if (params.priority) errors.push(...validateAgainstBounds(params.priority, cognitiveBound, 'priority'));
+  if (params.priority)
+    errors.push(...validateAgainstBounds(params.priority, cognitiveBound, 'priority'));
   if (params.lm) errors.push(...validateAgainstBounds(params.lm, cognitiveBound, 'lm'));
-  if (params.attention) errors.push(...validateAgainstBounds(params.attention, cognitiveBound, 'attention'));
-  if (params.inference) errors.push(...validateAgainstBounds(params.inference, cognitiveBound, 'inference'));
-  if (params.modelRunner) errors.push(...validateAgainstBounds(params.modelRunner, cognitiveBound, 'modelRunner'));
+  if (params.attention)
+    errors.push(...validateAgainstBounds(params.attention, cognitiveBound, 'attention'));
+  if (params.inference)
+    errors.push(...validateAgainstBounds(params.inference, cognitiveBound, 'inference'));
+  if (params.modelRunner)
+    errors.push(...validateAgainstBounds(params.modelRunner, cognitiveBound, 'modelRunner'));
   if (params.memory) errors.push(...validateAgainstBounds(params.memory, cognitiveBound, 'memory'));
 
   if (params.lm?.selectionStrategy) {

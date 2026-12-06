@@ -2,48 +2,75 @@
  * Bot wiring — extracts the monolithic setup from bot/index.ts into focused, testable pieces.
  */
 
-import type { AuthManager, CommandRegistry, Connection, ConnectionManager } from '@senars/io';
-import { AuthManager as AuthManagerImpl, bindAgentToConnection, CLIConnection, ConnectionManager as ConnectionManagerImpl, createConnectionConfigsFromEnv } from '@senars/io';
-import { createReasoningRoute, handleMetricsRequest, type ReasoningHttpEngine } from '@senars/metrics';
-import { createLogger, type Logger } from '@senars/util/logger';
-import type { AgentFromEnvResult } from '../lib/lifecycle';
-import type { DialogueCapture } from '@senars/dialogue';
-import type { MemoryQuery } from '@senars/query';
-import type { RetrospectiveAdapter } from '@senars/dialogue';
-import type { ParameterLedger } from '@senars/config';
-import type { AttachedGame } from '@senars/cli/conversation-game';
-import type { AppConfig, BotProfile } from '@senars/config';
+import { createBudget, createCapturePhase, DEFAULT_MACRO_PIPELINE } from '@senars/budget';
 import type { ChatTier } from '@senars/cli';
-import { createConnectionFactories, registerConnectionFactories, createBindTo, autoConnect } from './connections';
-import { buildGroundednessState, buildTraceState, buildEnrich, buildDialogueCapture, attachConversationGame, systemOneOf } from './runtime';
-import { collectChat } from './chat';
 import { buildCommands } from '@senars/cli';
-import { buildBotCommands } from '../commands/index';
-import { resolveLMSettings, providerKey } from '@senars/lm';
-import { SourceReputation, DEFAULT_REPUTATION_PATH } from '@senars/kernel';
-import { DEFAULT_MACRO_PIPELINE, createBudget, createCapturePhase } from '@senars/budget';
+import type { AttachedGame } from '@senars/cli/conversation-game';
+import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
 import { DEFAULT_LEDGER_PATH } from '@senars/config/parameter-ledger';
-import { runSessionRetrospective } from '../commands/dialogue/retrospective';
-import { gpuSummary } from '../commands/lm';
+import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
+import type { AuthManager, CommandRegistry, Connection, ConnectionManager } from '@senars/io';
+import {
+  AuthManager as AuthManagerImpl,
+  bindAgentToConnection,
+  CLIConnection,
+  ConnectionManager as ConnectionManagerImpl,
+  createConnectionConfigsFromEnv,
+} from '@senars/io';
+import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
+import { providerKey, type resolveLMSettings } from '@senars/lm';
+import {
+  createReasoningRoute,
+  handleMetricsRequest,
+  type ReasoningHttpEngine,
+} from '@senars/metrics';
+import type { MemoryQuery } from '@senars/query';
+import { createLogger, type Logger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
+import type {
+  BotRuntime,
+  ConnectSpec,
+  GroundednessState,
+  ProvisionalState,
+  RoutingState,
+  SystemOneBag,
+  TraceState,
+} from '../commands/context';
+import { runSessionRetrospective } from '../commands/dialogue/retrospective';
+import { buildBotCommands } from '../commands/index';
+import { gpuSummary } from '../commands/lm';
 import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
-import type { SystemOneBag, GroundednessState, TraceState, ConnectSpec, BotRuntime, RoutingState, ProvisionalState } from '../commands/context';
+import type { AgentFromEnvResult } from '../lib/lifecycle';
+import { collectChat } from './chat';
+import {
+  autoConnect,
+  createBindTo,
+  createConnectionFactories,
+  registerConnectionFactories,
+} from './connections';
+import {
+  attachConversationGame,
+  buildDialogueCapture,
+  buildEnrich,
+  buildGroundednessState,
+  buildTraceState,
+  systemOneOf,
+} from './runtime';
 
 /** HTTP routes served ahead of auth. */
 let httpKernel: ReasoningHttpEngine | undefined;
 const reasoningRoute = createReasoningRoute(() => httpKernel);
 
-export const serveHttpRoutes = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse): Promise<boolean> =>
-  (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
+export const serveHttpRoutes = async (
+  req: import('node:http').IncomingMessage,
+  res: import('node:http').ServerResponse
+): Promise<boolean> => (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
 
 /** Build the command registry for remote connections. */
 export async function createRemoteRegistry(auth: AuthManager): Promise<CommandRegistry> {
   const { CommandRegistry, connectionCommands, createAuthCommands } = await import('@senars/io');
   const registry = new CommandRegistry();
-  for (const command of [
-    ...connectionCommands,
-    ...createAuthCommands(auth),
-  ]) {
+  for (const command of [...connectionCommands, ...createAuthCommands(auth)]) {
     registry.register(command);
   }
   return registry;
@@ -74,7 +101,7 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   nar.setSourceReputation(sourceReputation);
 
   // Conversation game (attached later, but we need a placeholder for enrich)
-  let conversationGame: AttachedGame | null = null;
+  const conversationGame: AttachedGame | null = null;
   const enrich = buildEnrich(wired, conversationGame, trace);
 
   // Dialogue capture
@@ -104,14 +131,28 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
     ? new RetrospectiveAdapter(narController as never, { ledger: parameterLedger })
     : undefined;
 
-  return { ground, trace, enrich, dialogue, conversationGame, memoryQuery, strategyAdapter, parameterLedger, sourceReputation };
+  return {
+    ground,
+    trace,
+    enrich,
+    dialogue,
+    conversationGame,
+    memoryQuery,
+    strategyAdapter,
+    parameterLedger,
+    sourceReputation,
+  };
 }
 
 /** Attach conversation game and rebuild enrich/dialogue with it. */
 export async function attachGameAndRebuild(
   wired: AgentFromEnvResult,
   runtimeState: ReturnType<typeof buildRuntimeState>
-): Promise<{ conversationGame: AttachedGame | null; enrich: ReturnType<typeof buildEnrich>; dialogue: DialogueCapture }> {
+): Promise<{
+  conversationGame: AttachedGame | null;
+  enrich: ReturnType<typeof buildEnrich>;
+  dialogue: DialogueCapture;
+}> {
   const conversationGame = await attachConversationGame(wired.nar, wired);
   const enrich = buildEnrich(wired, conversationGame, runtimeState.trace);
   const dialogue = buildDialogueCapture(wired, enrich, conversationGame);
@@ -161,11 +202,20 @@ export function createBotRuntime(
     appConfig: deps.appConfig,
     webuiHandle: null,
     attach: async (spec: ConnectSpec) => {
-      const conn = await deps.cm.addConnection({ ...spec, enabled: true }, { emit: () => undefined, logger: createLogger({ scope: 'bot-attach' }) });
+      const conn = await deps.cm.addConnection(
+        { ...spec, enabled: true },
+        { emit: () => undefined, logger: createLogger({ scope: 'bot-attach' }) }
+      );
       bindAgentToConnection(
         deps.wired.agent as never,
         conn as never,
-        { auth: deps.auth, commandRegistry: deps.registry, sessionManager: deps.wired.sessionManager, episodicMemory: deps.wired.episodicMemory, manager: deps.cm } as never
+        {
+          auth: deps.auth,
+          commandRegistry: deps.registry,
+          sessionManager: deps.wired.sessionManager,
+          episodicMemory: deps.wired.episodicMemory,
+          manager: deps.cm,
+        } as never
       );
       return `Connected ${spec.type} as ${spec.id}`;
     },
@@ -173,7 +223,10 @@ export function createBotRuntime(
 }
 
 /** Set up CLI connection with commands. */
-export function setupCLIConnection(rt: BotRuntime, sessionManager: AgentFromEnvResult['sessionManager']): CLIConnection {
+export function setupCLIConnection(
+  rt: BotRuntime,
+  sessionManager: AgentFromEnvResult['sessionManager']
+): CLIConnection {
   let currentSession = sessionManager.getOrCreate('default');
 
   const core = buildCommands(
@@ -182,10 +235,14 @@ export function setupCLIConnection(rt: BotRuntime, sessionManager: AgentFromEnvR
     rt.wired.lmService,
     sessionManager,
     () => currentSession,
-    (s) => { currentSession = s; },
+    (s) => {
+      currentSession = s;
+    },
     {
       get: () => rt.tier,
-      set: (t) => { rt.tier = t; },
+      set: (t) => {
+        rt.tier = t;
+      },
     }
   );
 
@@ -235,7 +292,9 @@ export async function startAgentAndUI(
   const appEnvConfig = readAppEnvConfig();
   if (appEnvConfig.enableWebUI) {
     const { startAgentUI } = await import('../../ui/src/server/index');
-    startAgentUI(agent as never).catch((err: unknown) => logger.error('Web UI failed to start', err as Error));
+    startAgentUI(agent as never).catch((err: unknown) =>
+      logger.error('Web UI failed to start', err as Error)
+    );
   }
 }
 
@@ -261,7 +320,10 @@ export function setupShutdown(
 }
 
 /** Print startup banner. */
-export async function printBanner(rt: BotRuntime, lmConfig: ReturnType<typeof resolveLMSettings>): Promise<void> {
+export async function printBanner(
+  rt: BotRuntime,
+  lmConfig: ReturnType<typeof resolveLMSettings>
+): Promise<void> {
   console.log(`\n${rt.profile.name} — CLI-first bot. Type .help for commands, or just chat!`);
   console.log(
     `LM: ${lmConfig.provider} ${lmConfig.model}${

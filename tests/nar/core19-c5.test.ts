@@ -1,18 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import type { NARConfig } from '@senars/agent';
 import {
   AUTONOMY_MODES,
   AUTONOMY_POLICIES,
+  type AutonomyConfigInput,
   createDriveMetaGoalPolicy,
   DEFAULT_AUTONOMY_CONFIG,
   DRIVE_META_GOAL_TABLE,
+  DriveManager,
+  NAR,
   resolveAutonomyConfig,
   Truth,
-  type AutonomyConfigInput,
 } from '@senars/agent';
-import type { NARConfig } from '@senars/agent';
-import { DriveManager } from '@senars/agent';
-import { NAR } from '@senars/agent';
 import { NarEventBus } from '@senars/nar';
+import { describe, expect, it } from 'vitest';
 import { e2eNARConfig } from '../e2e/fixtures';
 
 /**
@@ -29,9 +29,7 @@ interface Captured {
   payload: unknown;
 }
 
-const buildNar = (
-  autonomy: AutonomyConfigInput
-): { nar: NAR; events: Captured[] } => {
+const buildNar = (autonomy: AutonomyConfigInput): { nar: NAR; events: Captured[] } => {
   const bus = new NarEventBus();
   const events: Captured[] = [];
   const config: NARConfig = e2eNARConfig({ eventBus: bus, persistState: false, autonomy });
@@ -149,7 +147,10 @@ describe('CORE.19 C5 — curiosity policy', () => {
     const admitted = nar.gates
       .getPerceptionGate()
       .getEventLog()
-      .some((e) => e.type === 'task.admitted' && e.correlationId === `autonomy:curiosity:${payload.concept}`);
+      .some(
+        (e) =>
+          e.type === 'task.admitted' && e.correlationId === `autonomy:curiosity:${payload.concept}`
+      );
     expect(admitted).toBe(true);
 
     await stop(nar);
@@ -231,7 +232,10 @@ describe('CORE.19 C5.6 — drive→meta-goal policy (off by default)', () => {
     const states = driveStates();
     for (const s of states) s.currentIntensity = s.spec.id === 'competence' ? 0.1 : 0.9;
 
-    const goals = createDriveMetaGoalPolicy().plan({ drives: states, active: { has: () => false } });
+    const goals = createDriveMetaGoalPolicy().plan({
+      drives: states,
+      active: { has: () => false },
+    });
 
     expect(goals.map(String)).toEqual([goalFor('competence').toString()]);
   });

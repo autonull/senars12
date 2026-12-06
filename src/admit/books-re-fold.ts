@@ -5,13 +5,25 @@
  * reasoning and sharing. They re-fold through the lifecycle gates.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus, AdmissionEvent } from './repertoire';
-import type { Book, BookEntry, BookMetadata } from './book';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import { createAdmissionPolicyEngine, type AdmissionPolicyEngine, type PolicyEvaluation } from './policies';
-import { createVerifierProjectionEngine, type VerifierProjectionEngine, type ProjectionRule } from './projections';
-import { createAdmissionMachinery, type AdmissionMachinery, type AdmissionProposal } from './admission-machinery';
+import {
+  type AdmissionMachinery,
+  type AdmissionProposal,
+  createAdmissionMachinery,
+} from './admission-machinery';
+import type { Book, BookEntry, BookMetadata } from './book';
+import {
+  type AdmissionPolicyEngine,
+  createAdmissionPolicyEngine,
+  type PolicyEvaluation,
+} from './policies';
+import {
+  createVerifierProjectionEngine,
+  type ProjectionRule,
+  type VerifierProjectionEngine,
+} from './projections';
+import type { AdmissionEvent, Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 
 /** Re-fold configuration. */
 export interface RefoldConfig {
@@ -58,10 +70,7 @@ export class BookLifecycleManager {
   }
 
   /** Re-fold artifacts into a book. */
-  async refold(
-    artifacts: Artifact[],
-    metadata: Partial<BookMetadata> = {}
-  ): Promise<RefoldResult> {
+  async refold(artifacts: Artifact[], metadata: Partial<BookMetadata> = {}): Promise<RefoldResult> {
     const errors: string[] = [];
     const events: AdmissionEvent[] = [];
     const policyEvaluations: PolicyEvaluation[] = [];
@@ -78,14 +87,14 @@ export class BookLifecycleManager {
         policyEvaluations.push(...evaluations);
 
         // Check for denials
-        const denied = evaluations.some(e => e.action === 'deny');
+        const denied = evaluations.some((e) => e.action === 'deny');
         if (denied) {
           errors.push(`Artifact ${artifact.id} denied by policy`);
           continue;
         }
 
         // Check for quarantine
-        const quarantined = evaluations.some(e => e.action === 'quarantine');
+        const quarantined = evaluations.some((e) => e.action === 'quarantine');
         if (quarantined) {
           // In a real implementation, this would quarantine the artifact
           events.push({
@@ -102,20 +111,21 @@ export class BookLifecycleManager {
         }
 
         // Check for A/B trial
-        const trialEval = evaluations.find(e => e.action === 'a-b-trial');
+        const trialEval = evaluations.find((e) => e.action === 'a-b-trial');
         if (trialEval && trialEval.trialState) {
           // Trial logic handled in policy engine
         }
       }
 
       // 2. Apply projections to admitted artifacts
-      const admittedArtifacts = artifacts.filter(a => a.status === 'admitted');
+      const admittedArtifacts = artifacts.filter((a) => a.status === 'admitted');
       for (const artifact of admittedArtifacts) {
-        const applicableRules = this.config.projectionEngine.findApplicableRules(
-          [{ term: artifact.term, truth: artifact.truth }]
-        );
+        const applicableRules = this.config.projectionEngine.findApplicableRules([
+          { term: artifact.term, truth: artifact.truth },
+        ]);
 
-        for (const rule of applicableRules.slice(0, 3)) { // Limit projections
+        for (const rule of applicableRules.slice(0, 3)) {
+          // Limit projections
           const result = this.config.projectionEngine.applyRule(rule.id, [
             { term: artifact.term, truth: artifact.truth },
           ]);
@@ -129,15 +139,14 @@ export class BookLifecycleManager {
       let book: Book | undefined;
       if (this.config.autoBookOnAdmit && admittedArtifacts.length > 0) {
         const { createBookBuilder } = await import('./book');
-        const builder = createBookBuilder(this.clock, this.rng)
-          .setMetadata({
-            title: metadata.title ?? `Book ${this.clock.now()}`,
-            description: metadata.description ?? 'Auto-generated from admitted artifacts',
-            author: metadata.author ?? 'system',
-            version: `${this.config.bookVersionPrefix}.${this.rng.next().toString(36).slice(2, 6)}`,
-            tags: metadata.tags ?? ['auto', 'refold'],
-            parentId: metadata.parentId,
-          });
+        const builder = createBookBuilder(this.clock, this.rng).setMetadata({
+          title: metadata.title ?? `Book ${this.clock.now()}`,
+          description: metadata.description ?? 'Auto-generated from admitted artifacts',
+          author: metadata.author ?? 'system',
+          version: `${this.config.bookVersionPrefix}.${this.rng.next().toString(36).slice(2, 6)}`,
+          tags: metadata.tags ?? ['auto', 'refold'],
+          parentId: metadata.parentId,
+        });
 
         for (const artifact of admittedArtifacts) {
           builder.addArtifact(artifact);
@@ -149,7 +158,7 @@ export class BookLifecycleManager {
       // 4. Create admission proposals for artifacts that need review
       for (const artifact of artifacts) {
         const reviewEval = policyEvaluations.find(
-          e => e.artifactId === artifact.id && e.action === 'require-review'
+          (e) => e.artifactId === artifact.id && e.action === 'require-review'
         );
         if (reviewEval && artifact.status !== 'admitted') {
           // Create a proposal for admission
@@ -191,17 +200,16 @@ export class BookLifecycleManager {
     description: string,
     author = 'system'
   ): Promise<Book> {
-    const admittedArtifacts = artifacts.filter(a => a.status === 'admitted');
+    const admittedArtifacts = artifacts.filter((a) => a.status === 'admitted');
 
     const { createBookBuilder } = await import('./book');
-    const builder = createBookBuilder(this.clock, this.rng)
-      .setMetadata({
-        title,
-        description,
-        author,
-        version: `1.0.0`,
-        tags: ['refold', 'lifecycle'],
-      });
+    const builder = createBookBuilder(this.clock, this.rng).setMetadata({
+      title,
+      description,
+      author,
+      version: `1.0.0`,
+      tags: ['refold', 'lifecycle'],
+    });
 
     for (const artifact of admittedArtifacts) {
       builder.addArtifact(artifact);
@@ -220,23 +228,32 @@ export class BookLifecycleManager {
   ): Promise<Book | null> {
     // Validate additions through policy engine
     const evaluations = await this.config.policyEngine.evaluate(additions[0]!, 'admission', {
-      repertoire: [...additions, ...parentBook.entries.map(e => ({
-        id: e.artifactId,
-        kind: e.kind,
-        status: e.status as ArtifactStatus,
-        term: e.term,
-        truth: e.truth,
-        createdAt: e.includedAt,
-        modifiedAt: e.includedAt,
-        events: [],
-        dependencies: [],
-        tags: e.tags,
-        metrics: { usageCount: 0, successRate: 1, avgUtility: 0, lastUsed: e.includedAt, confidenceTrend: 0 },
-      }))],
+      repertoire: [
+        ...additions,
+        ...parentBook.entries.map((e) => ({
+          id: e.artifactId,
+          kind: e.kind,
+          status: e.status as ArtifactStatus,
+          term: e.term,
+          truth: e.truth,
+          createdAt: e.includedAt,
+          modifiedAt: e.includedAt,
+          events: [],
+          dependencies: [],
+          tags: e.tags,
+          metrics: {
+            usageCount: 0,
+            successRate: 1,
+            avgUtility: 0,
+            lastUsed: e.includedAt,
+            confidenceTrend: 0,
+          },
+        })),
+      ],
       external: {},
     });
 
-    const denied = evaluations.some(e => e.action === 'deny');
+    const denied = evaluations.some((e) => e.action === 'deny');
     if (denied) return null;
 
     const { createBookLibrary } = await import('./book');
@@ -272,11 +289,17 @@ export class BookLifecycleManager {
         events: [],
         dependencies: [],
         tags: entry.tags,
-        metrics: { usageCount: 0, successRate: 1, avgUtility: 0, lastUsed: entry.includedAt, confidenceTrend: 0 },
+        metrics: {
+          usageCount: 0,
+          successRate: 1,
+          avgUtility: 0,
+          lastUsed: entry.includedAt,
+          confidenceTrend: 0,
+        },
       };
 
       const evaluations = await this.config.policyEngine.evaluate(artifact, 'operation', {
-        repertoire: book.entries.map(e => ({
+        repertoire: book.entries.map((e) => ({
           id: e.artifactId,
           kind: e.kind,
           status: e.status as ArtifactStatus,
@@ -287,12 +310,18 @@ export class BookLifecycleManager {
           events: [],
           dependencies: [],
           tags: e.tags,
-          metrics: { usageCount: 0, successRate: 1, avgUtility: 0, lastUsed: e.includedAt, confidenceTrend: 0 },
+          metrics: {
+            usageCount: 0,
+            successRate: 1,
+            avgUtility: 0,
+            lastUsed: e.includedAt,
+            confidenceTrend: 0,
+          },
         })),
         external: {},
       });
 
-      const denied = evaluations.some(e => e.action === 'deny');
+      const denied = evaluations.some((e) => e.action === 'deny');
       if (denied) {
         errors.push(`Artifact ${entry.artifactId} violates operation policy`);
       }
@@ -312,13 +341,15 @@ export function createBookLifecycleManager(
 }
 
 /** Create default re-fold config. */
-export function createDefaultRefoldConfig(
-  workspaceRoot: string
-): RefoldConfig {
+export function createDefaultRefoldConfig(workspaceRoot: string): RefoldConfig {
   const policyEngine = createAdmissionPolicyEngine();
   const projectionEngine = createVerifierProjectionEngine();
   const { ShadowWorktreeManager } = require('../tools/adapters/shadow-worktree');
-  const { DefaultExternalRunner, DefaultHumanApproval, createAdmissionMachinery } = require('./admission-machinery');
+  const {
+    DefaultExternalRunner,
+    DefaultHumanApproval,
+    createAdmissionMachinery,
+  } = require('./admission-machinery');
   const { createDefaultClock } = require('../kernel/env');
 
   const clock = createDefaultClock();
@@ -334,7 +365,11 @@ export function createDefaultRefoldConfig(
   });
 
   // Register default policies
-  const { DEFAULT_FACULTY_POLICIES, DEFAULT_PROFILE_POLICIES, DEFAULT_ORACLE_POLICIES } = require('./policies');
+  const {
+    DEFAULT_FACULTY_POLICIES,
+    DEFAULT_PROFILE_POLICIES,
+    DEFAULT_ORACLE_POLICIES,
+  } = require('./policies');
   for (const policy of DEFAULT_FACULTY_POLICIES) {
     policyEngine.registerFacultyPolicy(policy);
   }

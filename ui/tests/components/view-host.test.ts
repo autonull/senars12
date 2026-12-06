@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/views/index';
 import '../../src/client/components/primitives/empty-state';
 import { $selectedNodeId, $viewSelection } from '../../src/client/core/store';
-import { ViewHost } from '../../src/client/core/view-host';
 import { surfaceFor } from '../../src/client/core/surface-registry';
+import { ViewHost } from '../../src/client/core/view-host';
 import type {
   SeriesDataset,
   TableDataset,
@@ -72,7 +72,12 @@ describe('view host', () => {
   };
 
   it('mounts the adapter for the default shape', async () => {
-    const el = await mount({ id: 't', title: 'Test', shapes: ['series', 'table'], source: source(series) });
+    const el = await mount({
+      id: 't',
+      title: 'Test',
+      shapes: ['series', 'table'],
+      source: source(series),
+    });
     expect(el.shadowRoot?.querySelector('s-series')).toBeTruthy();
   });
 
@@ -91,16 +96,24 @@ describe('view host', () => {
       ],
       rows: [{ id: 'r0', term: 'cat', priority: 0.5 }],
     };
-    const el = await mount({ id: 't', title: 'Test', shapes: ['table'], source: source(single) }, 'embedded');
+    const el = await mount(
+      { id: 't', title: 'Test', shapes: ['table'], source: source(single) },
+      'embedded'
+    );
     const kv = el.shadowRoot?.querySelector('s-table-mini')?.shadowRoot?.querySelector('dl');
     expect(kv?.querySelector('dt')?.textContent).toBe('Term');
   });
 
   it('switches shape through the chrome switcher', async () => {
-    const el = await mount({ id: 't', title: 'Test', shapes: ['series', 'table'], source: source(series) });
-    const button = [...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>('.shape-btn') ?? [])].find(
-      (btn) => btn.textContent?.trim() === 'table'
-    );
+    const el = await mount({
+      id: 't',
+      title: 'Test',
+      shapes: ['series', 'table'],
+      source: source(series),
+    });
+    const button = [
+      ...(el.shadowRoot?.querySelectorAll<HTMLButtonElement>('.shape-btn') ?? []),
+    ].find((btn) => btn.textContent?.trim() === 'table');
     button?.click();
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector('s-table')).toBeTruthy();

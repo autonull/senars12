@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'vitest';
-
 import { classify, dispatchNarseseIntent } from '@senars/nl';
 import { termParser } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 
 describe('the Narsese ingress router', () => {
   it('names the kind from the punctuation', () => {

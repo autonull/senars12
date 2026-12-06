@@ -20,7 +20,9 @@ console.log(`Docs: ${report.stats.docs}\n`);
 if (report.errors.length > 0) {
   console.log('Errors:');
   for (const error of report.errors) {
-    console.log(`  [${error.severity.toUpperCase()}] ${error.code}: ${error.message} (${error.path})`);
+    console.log(
+      `  [${error.severity.toUpperCase()}] ${error.code}: ${error.message} (${error.path})`
+    );
   }
   console.log('');
 }

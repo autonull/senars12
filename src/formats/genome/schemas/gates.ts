@@ -39,8 +39,12 @@ export function generateGateSchemas(): string[] {
   lines.push('export const RewardGateInputSchema = z.object({');
   lines.push('  eventId: uuid(),');
   lines.push('  rewardSignal: signedUnitInterval(),');
-  lines.push("  rewardType: z.enum(['extrinsic', 'intrinsic', 'derivation-depth-reduction', 'self-model-accuracy', 'contradiction-reduction']),");
-  lines.push("  targetType: z.enum(['attention-priority', 'policy-weights', 'truth-frequency', 'truth-confidence']),");
+  lines.push(
+    "  rewardType: z.enum(['extrinsic', 'intrinsic', 'derivation-depth-reduction', 'self-model-accuracy', 'contradiction-reduction']),"
+  );
+  lines.push(
+    "  targetType: z.enum(['attention-priority', 'policy-weights', 'truth-frequency', 'truth-confidence']),"
+  );
   lines.push('  targetId: z.string(),');
   lines.push('  domain: z.enum(REWARD_DOMAINS).optional(),');
   lines.push('  correlationId: z.string().optional(),');

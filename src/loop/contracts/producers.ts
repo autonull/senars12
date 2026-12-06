@@ -2,34 +2,34 @@
  * Contract Producers — factory functions for creating contract instances.
  */
 
-import { z } from 'zod';
+import { clamp01 } from '@senars/util/numeric';
 import { v4 as uuidv4 } from 'uuid';
+import type { z } from 'zod';
 import type { Term } from '../../kernel/terms';
 import type { Truth } from '../../kernel/truth';
-import { clamp01 } from '@senars/util/numeric';
 import {
-  CandidateSchema,
-  JudgmentSchema,
-  ConsequenceReportSchema,
-  ConflictSchema,
-  DiagnosticSchema,
-  RepairRequestSchema,
-  VerdictSchema,
-  OutcomeSchema,
-  LessonSchema,
-  WorkItemSchema,
   type Candidate,
-  type Judgment,
-  type ConsequenceReport,
+  CandidateSchema,
   type Conflict,
+  ConflictSchema,
+  type ConsequenceReport,
+  ConsequenceReportSchema,
   type Diagnostic,
-  type RepairRequest,
-  type Verdict,
-  type Outcome,
+  DiagnosticSchema,
+  type Judgment,
+  JudgmentSchema,
   type Lesson,
+  LessonSchema,
+  type Outcome,
+  OutcomeSchema,
+  type RepairRequest,
+  RepairRequestSchema,
+  type TermRefSchema,
+  type TruthRefSchema,
+  type Verdict,
+  VerdictSchema,
   type WorkItem,
-  TermRefSchema,
-  TruthRefSchema,
+  WorkItemSchema,
 } from './schemas';
 
 // ============================================================================
@@ -200,7 +200,9 @@ export interface CreateConsequenceReportOptions {
 }
 
 /** Create a new consequence report. */
-export function createConsequenceReport(options: CreateConsequenceReportOptions): ConsequenceReport {
+export function createConsequenceReport(
+  options: CreateConsequenceReportOptions
+): ConsequenceReport {
   return {
     id: uuidv4(),
     actionId: options.actionId,
@@ -237,11 +239,13 @@ export interface CreateConflictOptions {
 
 /** Create a new conflict. */
 export function createConflict(options: CreateConflictOptions): Conflict {
-  const resolutions = options.resolutions ?? options.candidateIds.map((id, i) => ({
-    type: i === 0 ? 'drop' : 'defer',
-    candidateId: id,
-    reason: `${options.type} resolution`,
-  }));
+  const resolutions =
+    options.resolutions ??
+    options.candidateIds.map((id, i) => ({
+      type: i === 0 ? 'drop' : 'defer',
+      candidateId: id,
+      reason: `${options.type} resolution`,
+    }));
   return {
     id: uuidv4(),
     candidateIds: options.candidateIds,

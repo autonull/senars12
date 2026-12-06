@@ -5,32 +5,48 @@
  * with SLD resolution, model checking, and MUS extraction.
  */
 
+import { Stamp } from '../../kernel/stamp';
+import type { Term as AxiomaticTerm } from '../../kernel/terms/intern';
 import {
-  Formula,
+  type CompoundTerm,
+  type ConstantTerm,
+  Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
+import { Truth, type TruthValue } from '../../kernel/truth';
+import type {
+  ConclusionAST,
+  ConditionAST,
+  Logic,
+  LogicCodec,
+  Premise,
+  RuleAST,
+  StepResult,
+  TermRef,
+} from '../port';
+import {
   Atom,
+  and,
   Clause,
-  Literal,
   Connective,
+  type Formula,
+  iff,
+  implies,
   isAtom,
   isCompound,
-  implies,
-  iff,
-  and,
-  or,
-  not,
+  Literal,
   Model,
   MUS,
+  not,
+  or,
   SymmetryGroup,
 } from './ast';
-import type { Term as AxiomaticTerm } from '../../kernel/terms/intern';
-import { SLDResolver, type SLDConfig, type SLDResult, type Substitution } from './sld';
 import { ModelFinder, type ModelResult } from './models';
 import { MUSExtractor } from './mus';
+import { type SLDConfig, SLDResolver, type SLDResult, type Substitution } from './sld';
 import { SymmetryDetector } from './symmetry';
-import { Term, VariableTerm, ConstantTerm, CompoundTerm, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Truth, type TruthValue } from '../../kernel/truth';
-import { Stamp } from '../../kernel/stamp';
-import type { Logic, LogicCodec, RuleAST, ConditionAST, ConclusionAST, TermRef, Premise, StepResult } from '../port';
 
 /** Axiomatic formula codec. */
 const AXIOMATIC_CODEC: LogicCodec<Formula> = {
@@ -60,11 +76,11 @@ const AXIOMATIC_TRUTH_CODEC: LogicCodec<TruthValue> = {
 /** Convert formula to string. */
 function formulaToString(f: Formula): string {
   if (isAtom(f)) {
-    const args = f.args.map(a => termToString(a)).join(', ');
+    const args = f.args.map((a) => termToString(a)).join(', ');
     return `${f.predicate}(${args})${f.negated ? ' (negated)' : ''}`;
   }
   if ('quantifier' in f) {
-    return `${f.quantifier} ${f.variables.map(v => v.name).join(', ')}. ${formulaToString(f.body)}`;
+    return `${f.quantifier} ${f.variables.map((v) => v.name).join(', ')}. ${formulaToString(f.body)}`;
   }
   const left = formulaToString(f.left!);
   const right = formulaToString(f.right!);
@@ -83,13 +99,20 @@ function termToString(t: AxiomaticTerm): string {
 /** Convert connective to string. */
 function connectiveToString(c: Connective): string {
   switch (c) {
-    case Connective.AND: return 'AND';
-    case Connective.OR: return 'OR';
-    case Connective.IMPLIES: return '->';
-    case Connective.IFF: return '<->';
-    case Connective.NOT: return 'NOT';
-    case Connective.FORALL: return 'FORALL';
-    case Connective.EXISTS: return 'EXISTS';
+    case Connective.AND:
+      return 'AND';
+    case Connective.OR:
+      return 'OR';
+    case Connective.IMPLIES:
+      return '->';
+    case Connective.IFF:
+      return '<->';
+    case Connective.NOT:
+      return 'NOT';
+    case Connective.FORALL:
+      return 'FORALL';
+    case Connective.EXISTS:
+      return 'EXISTS';
   }
 }
 
@@ -133,10 +156,12 @@ function axiomaticConf(formula: Formula): number {
 function axiomaticContradicts(a: Formula, b: Formula): boolean {
   // Contradiction if a implies not b or vice versa
   if (isAtom(a) && isAtom(b)) {
-    return a.predicate === b.predicate &&
-           a.args.length === b.args.length &&
-           a.negated !== b.negated &&
-           a.args.every((arg, i) => termEquals(arg, b.args[i]!));
+    return (
+      a.predicate === b.predicate &&
+      a.args.length === b.args.length &&
+      a.negated !== b.negated &&
+      a.args.every((arg, i) => termEquals(arg, b.args[i]!))
+    );
   }
   return false;
 }
@@ -149,8 +174,11 @@ function termEquals(a: AxiomaticTerm, b: AxiomaticTerm): boolean {
   // CompoundTerm
   const ca = a as CompoundTerm;
   const cb = b as CompoundTerm;
-  return ca.op === cb.op && ca.args.length === cb.args.length &&
-         ca.args.every((arg, i) => termEquals(arg, cb.args[i]!));
+  return (
+    ca.op === cb.op &&
+    ca.args.length === cb.args.length &&
+    ca.args.every((arg, i) => termEquals(arg, cb.args[i]!))
+  );
 }
 
 /** Axiomatic rules as formula-ASTs. */
@@ -167,8 +195,16 @@ const AXIOMATIC_RULES_AST: readonly RuleAST<Formula>[] = [
     condition: {
       op: 'and',
       args: [
-        { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: { op: 'constant', value: 'implies' } },
-        { op: 'eq', left: { op: 'premise', index: 1, field: 'term' }, right: { op: 'premise', index: 0, field: 'term' } },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 0, field: 'term' },
+          right: { op: 'constant', value: 'implies' },
+        },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 1, field: 'term' },
+          right: { op: 'premise', index: 0, field: 'term' },
+        },
       ],
     },
     conclusion: { op: 'premise', index: 0, field: 'term' },
@@ -186,8 +222,16 @@ const AXIOMATIC_RULES_AST: readonly RuleAST<Formula>[] = [
     condition: {
       op: 'and',
       args: [
-        { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: { op: 'constant', value: 'implies' } },
-        { op: 'eq', left: { op: 'premise', index: 1, field: 'term' }, right: { op: 'not', arg: { op: 'premise', index: 0, field: 'term' } } },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 0, field: 'term' },
+          right: { op: 'constant', value: 'implies' },
+        },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 1, field: 'term' },
+          right: { op: 'not', arg: { op: 'premise', index: 0, field: 'term' } },
+        },
       ] as const,
     } as ConditionAST,
     conclusion: { op: 'negation', term: { op: 'premise', index: 0, field: 'term' } },
@@ -215,7 +259,11 @@ const AXIOMATIC_RULES_AST: readonly RuleAST<Formula>[] = [
     premiseRoles: ['conjunction'],
     truthFn: 'andElim',
     priority: 90,
-    condition: { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: { op: 'constant', value: 'and' } },
+    condition: {
+      op: 'eq',
+      left: { op: 'premise', index: 0, field: 'term' },
+      right: { op: 'constant', value: 'and' },
+    },
     conclusion: { op: 'premise', index: 0, field: 'term' },
   },
 
@@ -244,8 +292,16 @@ const AXIOMATIC_RULES_AST: readonly RuleAST<Formula>[] = [
     condition: {
       op: 'and',
       args: [
-        { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: { op: 'constant', value: 'or' } },
-        { op: 'eq', left: { op: 'premise', index: 1, field: 'term' }, right: { op: 'constant', value: 'or' } },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 0, field: 'term' },
+          right: { op: 'constant', value: 'or' },
+        },
+        {
+          op: 'eq',
+          left: { op: 'premise', index: 1, field: 'term' },
+          right: { op: 'constant', value: 'or' },
+        },
       ],
     },
     conclusion: { op: 'constant', value: 'or' },

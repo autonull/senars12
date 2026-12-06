@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { MicroChartComponent, microChartSpec, microChartPropsSchema } from './micro-chart.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { MicroChartComponent, microChartPropsSchema, microChartSpec } from './micro-chart.js';
 
 describe('micro-chart component', () => {
   describe('schemas', () => {
@@ -41,7 +41,9 @@ describe('micro-chart component', () => {
     });
 
     it('coerces non-numeric values', () => {
-      expect(microChartSpec.derived.values({ data: [1, '2' as unknown as number, 3] })).toEqual([1, 2, 3]);
+      expect(microChartSpec.derived.values({ data: [1, '2' as unknown as number, 3] })).toEqual([
+        1, 2, 3,
+      ]);
     });
   });
 

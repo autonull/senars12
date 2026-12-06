@@ -1,8 +1,8 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { EmbeddingPointer, JudgmentQuery } from '@senars/lm/system-one/types';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 describe('System One — Zero-Copy Batching (Bench 2)', () => {
   let cache: EmbeddingCache;

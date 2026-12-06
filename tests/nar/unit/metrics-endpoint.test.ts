@@ -1,6 +1,5 @@
-import { describe, expect, it } from 'vitest';
-
 import { handleMetricsRequest, recordLmSpend } from '@senars/metrics';
+import { describe, expect, it } from 'vitest';
 
 const fakeRes = () => {
   const state = { status: 0, headers: {} as Record<string, string>, body: '' };

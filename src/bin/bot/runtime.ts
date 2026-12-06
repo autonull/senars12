@@ -2,27 +2,31 @@
  * BotRuntime construction — assembles the shared state for `.command` surface.
  */
 
-import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
-import type { ParameterLedger } from '@senars/config';
-import { DialogueCapture, type RetrospectiveAdapter } from '@senars/dialogue';
-import type { EmbeddingCache, JudgmentDataset, TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one';
-import { SourceReputation, DEFAULT_REPUTATION_PATH } from '@senars/kernel';
-import type { MemoryQuery } from '@senars/query';
-import type { ReadOnlyLookup } from '@senars/util/collections';
+import { createBudget, createCapturePhase, DEFAULT_MACRO_PIPELINE } from '@senars/budget';
 import type { ChatTier } from '@senars/cli';
 import type { AttachedGame } from '@senars/cli/conversation-game';
-import type { AppConfig, BotProfile } from '@senars/config';
-import type { AgentFromEnvResult } from '../lib/lifecycle';
-import { createLogger, type Logger } from '@senars/util/logger';
-import { createMeTTa, parseMeTTa } from '@senars/metta';
-import { MettaProposer } from '@senars/reflex';
 import { reflexesOf } from '@senars/cli/conversation-game';
-import { DEFAULT_MACRO_PIPELINE, createBudget, createCapturePhase } from '@senars/budget';
-import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
+import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
+import { DialogueCapture, type RetrospectiveAdapter } from '@senars/dialogue';
+import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
+import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
+import type {
+  EmbeddingCache,
+  JudgmentDataset,
+  TraceGradeInput,
+  TraceGradeResult,
+} from '@senars/lm/system-one';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
+import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
+import { createMeTTa, parseMeTTa } from '@senars/metta';
+import { NLUnderstandingService, TranslationCache } from '@senars/nl';
+import type { MemoryQuery } from '@senars/query';
+import { MettaProposer } from '@senars/reflex';
+import type { ReadOnlyLookup } from '@senars/util/collections';
 import { unique } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { NLUnderstandingService, TranslationCache } from '@senars/nl';
+import { createLogger, type Logger } from '@senars/util/logger';
+import type { AgentFromEnvResult } from '../lib/lifecycle';
 
 const logger = createLogger({ scope: 'bot-runtime' });
 
@@ -32,7 +36,12 @@ const DISTILL_CAPTURE_THRESHOLD = 0.7;
 export interface GroundednessState {
   enabled: boolean;
   threshold: number;
-  gate: ((text: string, reputationKeys: readonly string[]) => Promise<boolean | { grounded: boolean; score?: number }>) | undefined;
+  gate:
+    | ((
+        text: string,
+        reputationKeys: readonly string[]
+      ) => Promise<boolean | { grounded: boolean; score?: number }>)
+    | undefined;
 }
 
 export interface TraceState {
@@ -158,7 +167,8 @@ export function buildGroundednessState(wired: AgentFromEnvResult): GroundednessS
 export function buildTraceState(wired: AgentFromEnvResult): TraceState {
   const nar = wired.nar;
   const embeddingCache = nar.getSystemOneEmbeddingCache?.();
-  const systemOne: SystemOneBag | undefined = (nar as unknown as { systemOne?: SystemOneBag }).systemOne;
+  const systemOne: SystemOneBag | undefined = (nar as unknown as { systemOne?: SystemOneBag })
+    .systemOne;
 
   return {
     enabled: false,
@@ -179,9 +189,12 @@ export function buildEnrich(
   const decider = nar.getSystemOneDecider?.();
   const embeddingCache = nar.getSystemOneEmbeddingCache?.();
 
-  const understanding = wired.appConfig.dialogue?.captureAll === true
-    ? new NLUnderstandingService(wired.lmService, new TranslationCache(), { structuredOnly: true })
-    : undefined;
+  const understanding =
+    wired.appConfig.dialogue?.captureAll === true
+      ? new NLUnderstandingService(wired.lmService, new TranslationCache(), {
+          structuredOnly: true,
+        })
+      : undefined;
 
   if (!decider && !understanding) return undefined;
 
@@ -200,14 +213,20 @@ export function buildEnrich(
     const since = input.at ?? 0;
     const windowed = reflexesOf(conversationGame).flatMap(
       (r) =>
-        (r as { decisionsSince?(t: number): Array<{ proposed: string[]; selected?: unknown }> }).decisionsSince?.(since) ?? []
+        (
+          r as { decisionsSince?(t: number): Array<{ proposed: string[]; selected?: unknown }> }
+        ).decisionsSince?.(since) ?? []
     );
     const selected = windowed.at(-1)?.selected;
-    const vetoes = reflexesOf(conversationGame).find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
+    const vetoes =
+      reflexesOf(conversationGame).find((r) => r.id === 'lm-reflex')?.contrastiveVetoes ?? 0;
 
     return {
       ...(result
-        ? { judgment: { abstained: result.abstained, band: result.band }, provenance: result.provenance }
+        ? {
+            judgment: { abstained: result.abstained, band: result.band },
+            provenance: result.provenance,
+          }
         : {}),
       ...(batch?.candidates?.length ? { formalizations: batch.candidates } : {}),
       ...(windowed.length && selected
@@ -250,9 +269,11 @@ export async function attachConversationGame(
     if (conversationGame) logger.info('ConversationGameFocus attached (not stepped)');
 
     // Seed CLM contrastive exemplars from live state
-    nar.refreshSystemOneContrastive?.(wired.episodicMemory).catch((e) =>
-      logger.warn('Contrastive refresh failed at startup', { error: (e as Error).message })
-    );
+    nar
+      .refreshSystemOneContrastive?.(wired.episodicMemory)
+      .catch((e) =>
+        logger.warn('Contrastive refresh failed at startup', { error: (e as Error).message })
+      );
 
     return conversationGame;
   } catch (e) {
@@ -269,9 +290,12 @@ export function buildDialogueCapture(
 ): DialogueCapture {
   const nar = wired.nar;
 
-  const understanding = wired.appConfig.dialogue?.captureAll === true
-    ? new NLUnderstandingService(wired.lmService, new TranslationCache(), { structuredOnly: true })
-    : undefined;
+  const understanding =
+    wired.appConfig.dialogue?.captureAll === true
+      ? new NLUnderstandingService(wired.lmService, new TranslationCache(), {
+          structuredOnly: true,
+        })
+      : undefined;
 
   return new DialogueCapture({
     episodic: wired.episodicMemory,
@@ -292,7 +316,9 @@ export function buildDialogueCapture(
           formalize: (text: string) =>
             understanding
               .understandCandidates(text)
-              .then((b) => (b?.candidates ?? []).map((c) => ({ narsese: c.narsese, confidence: c.confidence }))),
+              .then((b) =>
+                (b?.candidates ?? []).map((c) => ({ narsese: c.narsese, confidence: c.confidence }))
+              ),
         }
       : {}),
     config: wired.appConfig.dialogue,

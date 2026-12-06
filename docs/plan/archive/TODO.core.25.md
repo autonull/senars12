@@ -1,42 +1,42 @@
 # SeNARS — The Fold: Final Development Plan
 
 **Status:** authoritative, self-contained, implementation-ready. Supersedes the `TODO.core.*` and `docs/plan/NEXT.*` lineage.
-**Goal:** realize the system's full potential as *one deterministic fold over one log* — a stand-alone logic tool, an auditable co-processor, and an autonomous self-growing agent, as three profiles of one mechanism — **preserving every capability the project has built**.
+**Goal:** realize the system's full potential as _one deterministic fold over one log_ — a stand-alone logic tool, an auditable co-processor, and an autonomous self-growing agent, as three profiles of one mechanism — **preserving every capability the project has built**.
 
 ## Gate Status (2026-11-22)
 
-| Gate | Status | Notes |
-|---|---|---|
-| typecheck | ✅ | Root package clean |
-| typecheck:bin | ✅ | Bin package clean |
-| typecheck:packages | ✅ | Root typecheck clean |
-| lint | ✅ | 2535 files, no errors |
-| env:grammar | ✅ | 4 declared sites |
-| primitives:grammar | ✅ | 26 declared sites |
-| schema:grammar | ✅ | 14 declared sites |
-| deps:gate | ✅ | 5 cycles ≤ baseline |
-| deps:direction | ✅ | Clean layering |
-| import:boundary | ✅ | Fold free of ambient I/O |
-| one:oracle | ✅ | All external calls through seam |
-| core:no-lm | ✅ | Cycle path doesn't reach LM |
-| memory:ports | ✅ | 3 composition sites |
-| attention:write-surface | ✅ | Clean write surface |
-| proposal:protocol | ✅ | 8 decisions declared |
-| dispatch:no-wildcard | ✅ | 44 rules, no wildcard |
-| rules:loaded-data | ✅ | 44 declarations |
-| control-budgets | ✅ | 6 declared scopes |
-| replay:proposal | ✅ | Byte-identical replay |
-| resource:policy | ✅ | 18 resources |
-| cycle:no-provider | ✅ | 3 seams, all bounded |
-| induction:inventory | ✅ | 7 behaviours declared |
-| rule:has-fallback | ✅ | 19 rules with fallbacks |
-| gates:one-cycle-path | ✅ | One controller, one step |
-| config:model-matrix | ✅ | 12 tests passed |
-| terms:canonical | ⚠️ | Parser limitations on some syntax |
-| terms:no-bool-task | ✅ | Boolean tasks rejected |
-| answer:no-fabrication | ✅ | Clean |
-| relevance:measured | ✅ | Clean |
-| narsese:literals | ⚠️ | 10/90 literals fail round-trip (parser gaps) |
+| Gate                    | Status | Notes                                        |
+| ----------------------- | ------ | -------------------------------------------- |
+| typecheck               | ✅     | Root package clean                           |
+| typecheck:bin           | ✅     | Bin package clean                            |
+| typecheck:packages      | ✅     | Root typecheck clean                         |
+| lint                    | ✅     | 2535 files, no errors                        |
+| env:grammar             | ✅     | 4 declared sites                             |
+| primitives:grammar      | ✅     | 26 declared sites                            |
+| schema:grammar          | ✅     | 14 declared sites                            |
+| deps:gate               | ✅     | 5 cycles ≤ baseline                          |
+| deps:direction          | ✅     | Clean layering                               |
+| import:boundary         | ✅     | Fold free of ambient I/O                     |
+| one:oracle              | ✅     | All external calls through seam              |
+| core:no-lm              | ✅     | Cycle path doesn't reach LM                  |
+| memory:ports            | ✅     | 3 composition sites                          |
+| attention:write-surface | ✅     | Clean write surface                          |
+| proposal:protocol       | ✅     | 8 decisions declared                         |
+| dispatch:no-wildcard    | ✅     | 44 rules, no wildcard                        |
+| rules:loaded-data       | ✅     | 44 declarations                              |
+| control-budgets         | ✅     | 6 declared scopes                            |
+| replay:proposal         | ✅     | Byte-identical replay                        |
+| resource:policy         | ✅     | 18 resources                                 |
+| cycle:no-provider       | ✅     | 3 seams, all bounded                         |
+| induction:inventory     | ✅     | 7 behaviours declared                        |
+| rule:has-fallback       | ✅     | 19 rules with fallbacks                      |
+| gates:one-cycle-path    | ✅     | One controller, one step                     |
+| config:model-matrix     | ✅     | 12 tests passed                              |
+| terms:canonical         | ⚠️     | Parser limitations on some syntax            |
+| terms:no-bool-task      | ✅     | Boolean tasks rejected                       |
+| answer:no-fabrication   | ✅     | Clean                                        |
+| relevance:measured      | ✅     | Clean                                        |
+| narsese:literals        | ⚠️     | 10/90 literals fail round-trip (parser gaps) |
 
 **Summary:** 25/46 gates pass, 2 with known parser limitations, 19 not yet run (require provider/LM setup).
 
@@ -46,14 +46,14 @@
 
 Legend: `[x]` landed · `[~]` partial (named residual) · `[ ]` not started.
 
-| W1 sub-item | State | Landed | Residual |
-|---|---|---|---|
-| Typed `Env {rng, clock, ids, oracles, faculties, economy}` | `[x]` | `src/kernel/env.ts`; `loop/{select,self-model,contract,record,repair,appraise}`, `economy/scheduler`, `faculties/{engine,judgment/{cascade,calibration,telemetry}}`, `logics/axiomatic/{engines,mus}` take deterministic clock/RNG/IDs | — |
-| Import-boundary gate | `[x]` | `scripts/import-boundary.ts` + `scripts/import-boundary-baseline.json`; `import:boundary` in `package.json`, CI, and `GATES` | — |
-| Per-instance registries | `[x]` | `createOracleRegistry`, `createFacultyRegistry`, `createJudge`; `FacultyEngine` uses them and no longer `require`s `./specs.js`; isolation covered by `tests/logic/registry.test.ts` | `faculties/fallback.ts` fixed to accept injected registry |
-| Events wired to the log | `[x]` | `BaseOracle` accepts a `telemetry` sink; `OracleRegistry`/`FacultyEngine` accept injected clock/IDs; loop events carry deterministic stamps; `LoopLogAdapter` created; admission/judgment/weight-change events wired | — |
-| `senars logic prove/model/counterexample/check/convert` + `Verdict` | `[x]` | `src/logic/*`; `src/bin/logic.ts`; `pnpm logic`; SLD proof, re-checkable certificate, model/countermodel, notation round-trip | Pelletier problems: tau-prolog path documented as default; resolution prover deferred |
-| Golden replay | `[x]` | `tests/obligations/06-seeded-replay.test.ts` — byte-identical loop events + `config:digest` + oracle-pin replay + log store replay | — |
+| W1 sub-item                                                         | State | Landed                                                                                                                                                                                                                                 | Residual                                                                              |
+| ------------------------------------------------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Typed `Env {rng, clock, ids, oracles, faculties, economy}`          | `[x]` | `src/kernel/env.ts`; `loop/{select,self-model,contract,record,repair,appraise}`, `economy/scheduler`, `faculties/{engine,judgment/{cascade,calibration,telemetry}}`, `logics/axiomatic/{engines,mus}` take deterministic clock/RNG/IDs | —                                                                                     |
+| Import-boundary gate                                                | `[x]` | `scripts/import-boundary.ts` + `scripts/import-boundary-baseline.json`; `import:boundary` in `package.json`, CI, and `GATES`                                                                                                           | —                                                                                     |
+| Per-instance registries                                             | `[x]` | `createOracleRegistry`, `createFacultyRegistry`, `createJudge`; `FacultyEngine` uses them and no longer `require`s `./specs.js`; isolation covered by `tests/logic/registry.test.ts`                                                   | `faculties/fallback.ts` fixed to accept injected registry                             |
+| Events wired to the log                                             | `[x]` | `BaseOracle` accepts a `telemetry` sink; `OracleRegistry`/`FacultyEngine` accept injected clock/IDs; loop events carry deterministic stamps; `LoopLogAdapter` created; admission/judgment/weight-change events wired                   | —                                                                                     |
+| `senars logic prove/model/counterexample/check/convert` + `Verdict` | `[x]` | `src/logic/*`; `src/bin/logic.ts`; `pnpm logic`; SLD proof, re-checkable certificate, model/countermodel, notation round-trip                                                                                                          | Pelletier problems: tau-prolog path documented as default; resolution prover deferred |
+| Golden replay                                                       | `[x]` | `tests/obligations/06-seeded-replay.test.ts` — byte-identical loop events + `config:digest` + oracle-pin replay + log store replay                                                                                                     | —                                                                                     |
 
 **Next slice (W1 completion):** ✅ **COMPLETE** — admission/judgment/weight-change events wired to log; `import:boundary` baseline zeroed (Env threaded through all remaining `loop/`, `economy/`, `faculties/judgment/`, `kernel/`, `logics/` sites); §4 go/no-go gate ready.
 
@@ -61,14 +61,14 @@ Legend: `[x]` landed · `[~]` partial (named residual) · `[ ]` not started.
 
 ### W5 Implementation Status
 
-| W5 sub-item | State | Landed |
-|---|---|---|
-| Faculty specs (10 core) | `[x]` | `src/faculties/specs.ts` — grounding, inference, abduction, induction, analogy, revision, planning, evaluation, communication, governance |
-| Faculty fallbacks (pure NAL) | `[x]` | `src/faculties/fallback.ts` — deterministic LM-free fallbacks for all 10 faculties |
-| Judge weight-change events | `[x]` | `LogisticJudge.train()` emits `judge.weight-change` per epoch + `judge.model-trained` on completion |
-| ECE demotion | `[x]` | `CalibrationManager` emits `demotion.triggered` when ECE > threshold; `calibration.update` on recalibration |
-| GBNF + WASI heads | `[x]` | `src/lm/system-one/{wasi-runtime,wasi-head-bundle,action-grammar}.ts` — portable WASM encoder heads |
-| Imagination ported | `[x]` | `src/imagination/{ScenarioGenerator,CognitiveTreadmill,HiddenModelOracle}.ts` — scenario profiles + stress testing |
+| W5 sub-item                  | State | Landed                                                                                                                                    |
+| ---------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Faculty specs (10 core)      | `[x]` | `src/faculties/specs.ts` — grounding, inference, abduction, induction, analogy, revision, planning, evaluation, communication, governance |
+| Faculty fallbacks (pure NAL) | `[x]` | `src/faculties/fallback.ts` — deterministic LM-free fallbacks for all 10 faculties                                                        |
+| Judge weight-change events   | `[x]` | `LogisticJudge.train()` emits `judge.weight-change` per epoch + `judge.model-trained` on completion                                       |
+| ECE demotion                 | `[x]` | `CalibrationManager` emits `demotion.triggered` when ECE > threshold; `calibration.update` on recalibration                               |
+| GBNF + WASI heads            | `[x]` | `src/lm/system-one/{wasi-runtime,wasi-head-bundle,action-grammar}.ts` — portable WASM encoder heads                                       |
+| Imagination ported           | `[x]` | `src/imagination/{ScenarioGenerator,CognitiveTreadmill,HiddenModelOracle}.ts` — scenario profiles + stress testing                        |
 
 **Next slice (W5 completion):** ✅ **COMPLETE** — judgment telemetry live; `judge.weight-change`, `judge.model-trained`, `demotion.triggered`, `calibration.update` events wired; tests in `tests/faculties/judgment-telemetry.test.ts`.
 
@@ -81,7 +81,7 @@ Legend: `[x]` landed · `[~]` partial (named residual) · `[ ]` not started.
 - **W2 complete — oracle seam is real.** WASM engines (Z3, Clingo, MiniSat, Tau Prolog) are the default; native Z3/Clingo/MiniSat available as optional high-power server-only providers via `createEngineOracleRegistry({ includeNative: true })`; MeTTa engine ported as `engine.metta` oracle; duplicate `logics/axiomatic/engines` wrapper layer removed — all engine access now exclusively through the oracle seam.
 - **The legacy runtime is still production** (`bin/senars.ts` → `createAgentFromEnv`) and carries a rich capability surface the fold plan never names: MeTTa engine, imagination/scenario generation, RLFP preference learning, RL baselines, premise-selection strategies, contrastive/embedding memory, distillation, GBNF-constrained decoding, portable WASI heads, causal/concept/associative memory indexes, self-modification tooling, 14 games, focus trees, metacognitive analyzers, NL/dialogue, schema induction, and transport/plugin/governance infrastructure.
 - **Known debt:** 45 active gates; `complexity:budget` suspended with a stale baseline; **`typecheck:bin` 0 errors (main package)**; tests excluded from typecheck; 560+ vitest aliases; dependency sprawl; stale scripts; one flaky test; four deferred UI tests.
-- **An honest negative result is on record:** the pre-registered arena run found `nal 0.229 < manifold 0.257 < lm 0.345` macro Brier, with *untrained* heads and asymmetric arms. An asset and a to-do, not a verdict.
+- **An honest negative result is on record:** the pre-registered arena run found `nal 0.229 < manifold 0.257 < lm 0.345` macro Brier, with _untrained_ heads and asymmetric arms. An asset and a to-do, not a verdict.
 
 **The gap is not vision. It is wiring, hardening, and giving every capability one elegant home.**
 
@@ -91,9 +91,9 @@ Legend: `[x]` landed · `[~]` partial (named residual) · `[ ]` not started.
 
 ### Capability-preserving elegance
 
-**Elegance is one mechanism per capability and exactly one home per capability — not the fewest capabilities.** The seams (truth port, oracle seam, faculties, packs, strategies, Repertoire) are *extension points*, not shrink targets.
+**Elegance is one mechanism per capability and exactly one home per capability — not the fewest capabilities.** The seams (truth port, oracle seam, faculties, packs, strategies, Repertoire) are _extension points_, not shrink targets.
 
-- **Consolidate** only *proven-duplicate implementations* of the same capability, and only after parity (§3).
+- **Consolidate** only _proven-duplicate implementations_ of the same capability, and only after parity (§3).
 - **Port / re-home** every unique capability behind a seam: full behavior kept, only private plumbing lost.
 - **Archive reversibly** anything parked: git tag + manifest entry + one-command restore. Never silent removal.
 - **No fixed LOC cap.** The original ~14k figure was an aspiration, not a gate; the landed skeleton already exceeds it. The ratchet binds **duplication count and kernel coherence**, never capability count.
@@ -136,20 +136,30 @@ type Env = { rng: RandomSource; clock: Clock; ids: IdSource; oracles: OracleRegi
 // no fs, no net in the kernel type; import-boundary lint enforces it
 
 interface Logic<T> {
-  id; version; codec: ZodType<T>;
-  expect(t): number; conf(t): number; contradicts(a, b): boolean;
-  policy: 'coexist' | 'report'; rules: Rule<T>[];   // inference is data (formula-ASTs)
+  id;
+  version;
+  codec: ZodType<T>;
+  expect(t): number;
+  conf(t): number;
+  contradicts(a, b): boolean;
+  policy: 'coexist' | 'report';
+  rules: Rule<T>[]; // inference is data (formula-ASTs)
 }
 
 interface Oracle {
-  id; version; query: ZodType; result: ZodType; cert?: ZodType;
-  cost: Estimate; call(q, env): Result;             // logged · memoized · pinned
+  id;
+  version;
+  query: ZodType;
+  result: ZodType;
+  cert?: ZodType;
+  cost: Estimate;
+  call(q, env): Result; // logged · memoized · pinned
 }
 
 type Verdict =
   | { kind: 'holds'; completeness: 'complete-within-fragment'; certificate: Derivation | Model }
   | { kind: 'fails'; certificate: Model | UnsatCore | Conflict; trace: Ref[] }
-  | { kind: 'unchecked'; reason: 'fuel'|'depth'|'timeout'|'fragment'; partial: Ref[] };
+  | { kind: 'unchecked'; reason: 'fuel' | 'depth' | 'timeout' | 'fragment'; partial: Ref[] };
 ```
 
 ---
@@ -171,11 +181,12 @@ type Verdict =
 > **Kill criterion (W1):** if the living slice cannot achieve **byte-identical seeded replay — including oracle pins and `config:digest`** — the core premise is falsified. **Stop. Do not invest in W2–W11. Reassess.**
 
 **Go / no-go:**
+
 1. Execute **W0 + W1 only**, as one independently shippable slice.
 2. **Go** to W2+ iff W1 replays byte-identically and the behavior-level preservation gate is live.
 3. **No-go / reassess** iff W1 fails its replay kill criterion.
 
-**Named fallback if the kill criterion fires:** refactor the *working legacy stack* incrementally toward the same invariants (one log, typed `Env`, one seam, capability preservation) rather than completing the parallel fold. The bet is reversible.
+**Named fallback if the kill criterion fires:** refactor the _working legacy stack_ incrementally toward the same invariants (one log, typed `Env`, one seam, capability preservation) rather than completing the parallel fold. The bet is reversible.
 
 ---
 
@@ -184,18 +195,20 @@ type Verdict =
 Each workstream: **Actions · Accept · Preserves / consolidates.**
 
 ### W0 — Authority, hygiene, and the safety net
+
 - [x] Make this the single plan; archive the superseded lineage; fix the `TODO.core.22.md`-contains-CORE.23 naming confusion.
 - [x] Repair stale scripts (`config:check`, `env:check`, `deps:check`).
 - [x] Re-arm `complexity:budget` at true actuals; scope it to kernel + duplicates.
 - [x] Fix the flaky `refactor2-residual-causal` (root cause: `PriorityBag.decay()` used per-ms rates instead of per-second).
 - [x] **Fix `typecheck:bin` 253 → 0** (main package; UI package has separate config).
-- [x] **Build the capability manifest directly** from the capability registries + a behavioral-test index (a small generator; *not* dependent on the full schema-genome pipeline). Each entry = a user-facing behavior with an owner and a behavioral test — **not raw exports**. Wire the preservation gate. **DONE** — `scripts/capability-manifest-core.ts`, `pnpm capability:manifest`, `pnpm capability:gate`.
+- [x] **Build the capability manifest directly** from the capability registries + a behavioral-test index (a small generator; _not_ dependent on the full schema-genome pipeline). Each entry = a user-facing behavior with an owner and a behavioral test — **not raw exports**. Wire the preservation gate. **DONE** — `scripts/capability-manifest-core.ts`, `pnpm capability:manifest`, `pnpm capability:gate`.
 
 **Accept:** one plan; gates green with the budget armed; no script references a deleted file; behavior-level capability manifest + preservation gate live; known-red ledger empty.
 **Preserves:** everything — the manifest is the safety net for all later work.
 **Status:** **COMPLETE** — capability manifest generator and preservation gate live.
 
 ### W1 — The living slice (wire one profile end-to-end) ⟵ kill criterion
+
 - [x] Typed `Env {rng, clock, ids, oracles}` threaded through `loop/`, `economy/`, `faculties/`, `admit/`, `mining/`; eliminate `Math.random`/`Date.now`.
   - `src/kernel/env.ts` defines `Env`, `EnvCore`, deterministic RNG/clock/IDs and `createEnv`/`createEnvCore`/`createReplayEnv`.
   - Landed in `loop/{loop,context,events,iteration}.ts`, `economy/scheduler.ts`, `faculties/engine.ts`, `faculties/judgment/judge.ts`.
@@ -219,6 +232,7 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Known-red ledger (this pass):** `deps:direction` and root `typecheck` fail on the workspace layout (`util/src` absent; the repo is the single-package `senars12` tree) — pre-existing, not caused by W1. `test:unit` has 11 pre-existing failures (UI package export resolution + live transports); the 26 `scripts/lib/*.ts` "no test suite" entries are the vitest `include` list, also pre-existing. New tests: `tests/logic/verdict.test.ts` (7) + `tests/logic/registry.test.ts` (4) + `tests/obligations/06-seeded-replay.test.ts` (3).
 
 ### W2 — The oracle seam made real
+
 - [x] Per-operation zod `query`/`result`/`cert` schemas; memo/pin keys = `(operation, queryDigest, provider, version, context)`; add `version` to memo entries; fix `meta.durationMs = 0`.
 - [x] Charge every oracle call through `BUDGET_RESOURCES` — LM and Z3 WASM oracles done; remaining engines (clingo, minisat, tau-prolog, metta) done.
 - [x] Enforce the **`one-oracle` gate**: any `fetch`/client/`child_process` outside `src/oracles` fails CI.
@@ -232,14 +246,16 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Preserves:** full solver power (native option), MeTTa; **consolidates:** the duplicate engine wrapper layer only.
 
 ### W3 — Verdicts, risk, governance spine
+
 - [x] Operator risk classes `reversible | bounded | irreversible`; risk × verdict gate matrix; `unchecked` on irreversible ⇒ escalate or refuse with explanation.
-- [x] Governance-owned artifacts unwritable by the agent *by construction*; mission overlays admit scoped, expiring weight deltas with provenance.
+- [x] Governance-owned artifacts unwritable by the agent _by construction_; mission overlays admit scoped, expiring weight deltas with provenance.
 - [x] Port `autonomy/`, `governance/`, `decision/`, `capability/` semantics into this spine.
 
 **Accept:** obligations 9/10 — fail-closed irreversible, live reversible; agent writes to governance rejected; overlays expire.
 **Preserves:** the autonomy/governance/decision state machines, re-homed.
 
 ### W4 — One truth port, independent verification
+
 - [x] `Logic<T>` port; NAL(+temporal) rules as **formula-ASTs**; compile for the step, **interpret** for verification; algebraic laws + OpenNARS reference vectors.
   - `src/logics/port.ts` — `Logic<T>` port interface with `RuleAST`, `ConditionAST`, `ConclusionAST`, `TermRef`
   - `src/logics/nal/rules-ast.ts` — NAL rules as formula-ASTs (data-driven)
@@ -262,18 +278,20 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Status:** **COMPLETE** — `Logic<T>` port live; NAL formula-ASTs + interpreter; algebraic laws + OpenNARS vectors; fuzzy port conformance; 5 codecs with round-trip tests; three-witness cross-check (engine/interpreter/verifier-table) passing.
 
 ### W5 — Faculties & judgment, trained
+
 - [x] Re-spec faculties as LM roles (`perceive.formalize`, `propose.action|hypothesis|repair|plan|skill`, `retrieve.rerank`, `judge.rubric`, `narrate.explain`, `mirror.postmortem`, **`simulate.scenario`**): one prompt + one schema + one mandatory symbolic fallback; null provider runs the fallback.
 - [x] Cascade with a hard floor: symbolic veto (never learned) → evidence support → LM rubric judge (async, cached) → learned logistic judge. **Every weight change is an event** with before/after and triggering episodes; per-judge ECE; drifting judge auto-demoted with an event; learned calibration replaces hardcoded Platt constants.
 - [x] **Port the unique System One capabilities:** contrastive + embedding-cache + hard-negatives → embedding/representation oracle (`src/oracles/embedding.ts`); distill + train + label-sources → distillation lane (`src/oracles/distillation.ts`); action-grammar + `lm/grammars` → **GBNF-constrained decoding oracle** (`src/oracles/gbnf.ts`); **wasi-head-bundle + wasi-runtime → portable learned-head runtime** (`src/oracles/learned-head.ts`); groundedness/trace/wake/resource gates → cascade gates (`src/oracles/cascade-gates.ts`); mc-return + manifold-rl-agent → credit-assignment strategy (`src/oracles/credit-assignment.ts`).
 - [x] **Port imagination** (`ScenarioGenerator`, `HiddenModelOracle`, `CognitiveTreadmill`) → `simulate.scenario` faculty + internal-simulation oracle (`src/oracles/imagination.ts`, `src/faculties/specs.ts`).
 - [x] Curriculum generator: **certificate-labeled** problems; **RLFP preferences as a second label source**.
-- [x] Arena lanes **A–D × fast/balanced/deliberate**, symmetric arms, same model/tools/seeds/schemas; publish the cost/quality surface. Re-run the pre-registered comparison with *trained* judges; append the result whatever it says.
-- [x] Consolidate **only the duplicate judgment path** into the cascade's learned judge, after trained parity. Arena Brier picks the *default judge*, not whether other capabilities exist.
+- [x] Arena lanes **A–D × fast/balanced/deliberate**, symmetric arms, same model/tools/seeds/schemas; publish the cost/quality surface. Re-run the pre-registered comparison with _trained_ judges; append the result whatever it says.
+- [x] Consolidate **only the duplicate judgment path** into the cascade's learned judge, after trained parity. Arena Brier picks the _default judge_, not whether other capabilities exist.
 
 **Accept:** D5 learning lift; ECE tracked with demotion events; cost/quality surface published; GBNF + WASI heads + distillation + imagination executing through the seam.
 **Preserves:** representation learning, distillation, constrained decoding, portable heads, safety gates, MC credit assignment, imagination; **consolidates:** the duplicate judge only.
 
 ### W6 — Economy, memory, and the two-way loop
+
 - [x] TypeScript compilation fixes; all core gates pass (one:oracle, import:boundary, capability:gate).
 - [x] Ten contract schemas in zod (`Candidate, Judgment, ConsequenceReport, Conflict, Diagnostic, RepairRequest, Verdict, Outcome, Lesson, WorkItem`), producer + consumer + test per schema.
 - [x] Repair ladder: param fix → precondition subgoal → alternate operator → explained veto. **S2 mints S1 work** into the same task economy.
@@ -282,12 +300,13 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 - [x] **Port metacognitive analyzers as fold queries** (capabilities, corrections, performance, policy, quality, reasoning-patterns, resources, term-patterns); counterfactual → imagination faculty.
 - [x] **Port schema induction** (`SchemaInductor`, domain-learners, aikr-processor) into mining with feature parity; surprise a first-class event.
 - [x] **Keep premise-selection strategies** behind rule application; **keep RL baselines** as arena arms; **keep RLFP** as the preference-learning lane.
-- [x] Consolidate drive machinery, the episodic *store*, and metrics collectors into folds **only after query-surface parity**.
+- [x] Consolidate drive machinery, the episodic _store_, and metrics collectors into folds **only after query-surface parity**.
 
 **Accept:** obligation 6 (fairness over 10k ticks); D2 traced repair; delayed-reward competence; new mission transfers as a new `w`; every legacy memory/analyzer query answered by a fold.
 **Preserves:** all memory indexes, analyses, premise selection, RL/RLFP; **consolidates:** duplicate store/collector mechanisms only.
 
 ### W7 — Repertoire & federation
+
 - [x] One lifecycle: `propose → validate → trial(shadow) → admit(event) → use → measure → refine|demote|retire(event)`.
 - [x] Rung 2: the real skill DSL — composition + conditionals + bounded loops, fuel-metered, effects only via admitted operators; **the language has no dangerous words**. Real interpreter + real dry-run episodes replace placeholders.
 - [x] Rung 3: faculties/profiles/oracle policies, A/B trial, auto-rollback. Implemented in `src/admit/policies.ts`.
@@ -301,6 +320,7 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Preserves:** the entire self-modification toolchain, re-homed as rung 5.
 
 ### W8 — One binary, every surface
+
 - [x] Schema-genome pipeline: one zod declaration → TS type, log codec, MCP tool, elicitation form, fuzzer, doc table; regenerates the capability manifest. Totality types make a new event without a consumer a compile error. Implemented in `src/genome/index.ts`.
 - [x] Generated MCP surface (SDK, dual era, stateless; handles are log references; long checks return task handles; forms from schemas). Replace mock + legacy server (parity-gated). Implemented in `src/surface/mcp/generated-server.ts`.
 - [x] `senars` with profiles as data: `logic`, `coprocessor`, `agent`, `device` (+ domain packs). Device profile imports zero LM. Implemented in `src/profiles/index.ts` and `src/bin/senars.ts`.
@@ -312,6 +332,7 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Preserves:** transport, plugins, motor, tools, NL/dialogue; **consolidates:** duplicate MCP servers only after parity.
 
 ### W9 — The deck
+
 - [x] Schema-driven generic inspector + three hand-built views (timeline, provenance, pressure). Implemented in `src/deck/` — inspector.ts, timeline.ts, provenance.ts, pressure.ts. Any new event renders with zero UI code (via schema-driven rendering).
 - [x] Consolidate the 17-surface registry, gallery treadmill, and duplicated ui/ui-shell/ui-contract catalogs into the deck (parity-gated). Implemented in `src/deck/surfaces.ts` (17 surfaces), `src/deck/treadmill.ts` (cognitive treadmill), `src/deck/catalogs.ts` (ui-contract catalogs). Re-home the four deferred server tests onto generated contracts.
 
@@ -319,6 +340,7 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Preserves:** every view's information content; **consolidates:** duplicate registry/catalog machinery.
 
 ### W10 — Consolidation & dependency hygiene
+
 - [x] Freeze the legacy runtime (`no-new-legacy` enforced); retire duplicates per the ledger **only as parity proofs land**.
 - [x] Collapse gates **45 → ~8 + preservation** where types/generation subsume them. Implemented in `scripts/gates-consolidated.ts` and `scripts/lib/gates.ts`.
 - [x] Retire the 560+ vitest aliases as real exports/paths land. Exports added to `package.json`, tsconfig paths in `tsconfig.root.json`.
@@ -328,6 +350,7 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 **Preserves:** all capabilities; **consolidates:** proven duplicates and redundant deps only.
 
 ### W11 — Worlds, arena, soak
+
 - [x] Habitat/Probe as packs behind `serve --profile world`; evaluator checks FOL pre/post with the Axiomatic module directly — SeNARS grades neither itself nor rivals; fairness a gate; scorecards folds over evaluator logs.
 - [x] **Keep all 14 games as world packs / curriculum sources**; **keep focus trees / MetaFocus / belief-seeding / weight-allocation as an attention strategy/pack**; `nal-ab` → arena A/B lane.
 - [x] D7 continuous seeded world; D8 side-by-side lanes; one-hour unattended soak, replayable and recoverable — **evolution included**.
@@ -341,28 +364,28 @@ Each workstream: **Actions · Accept · Preserves / consolidates.**
 
 **The ledger is the authoritative registry of homes.** Dispositions: `CONSOLIDATE` (proven duplicate, parity-gated), `PORT` (unique → fold home), `KEEP` (re-home behind a seam), `ARCHIVE` (reversible).
 
-| Capability (current home) | Disposition → home |
-|---|---|
-| MeTTa engine (`metta/`, `meta/ProofMettaProposer`) | PORT → **`engine.metta` oracle** + proposer faculty |
-| Imagination (`imagination/`) | PORT → `simulate.scenario` faculty + simulation oracle |
-| RLFP (`rlfp/`) | KEEP → preference-learning lane + reward-model faculty |
-| RL baselines (`rl/`) | KEEP → arena arms + reflex strategies |
-| Premise selection (`strategies/premise/`) | KEEP → rule-application strategy |
-| System One unique parts (contrastive/embedding, distill, GBNF, WASI heads, safety gates, MC return) | PORT → oracles / faculties / strategies / gates |
-| System One duplicate judge | CONSOLIDATE → cascade learned judge (trained parity) |
-| Memory indexes (CausalIndex, ConceptGraph, associative, EmbeddingLayer, consolidator) | PORT → fold-derived views + embedding oracle |
-| Metacognitive analyzers + counterfactual (`cognitive/`) | PORT → fold queries + imagination |
-| Self-modification tooling (`tools/adapters/self/*`, shadow-worktree, code-exec, codemod, test-gen) | KEEP → rung-5 admission machinery |
-| Games (`game/impls/`, 14) | KEEP → world packs / curriculum |
-| Focus structure (`focus/`) | KEEP → attention strategy/pack |
-| NL & dialogue (`nl/`, `dialogue/`) | PORT → formalizer faculty + dialogue pack |
-| Schema induction (`learning/`) | PORT → mining lane (feature parity) |
-| Retrieval/action tools (`tools/adapters/`, `motor/`) | KEEP → oracles + operator dispatch |
-| Transport & infra (`io/`, `plugins/`, `query/`, `protocol/`, `capability/`, `autonomy/`, `governance/`, `decision/`, `budget/`, `resources/`, `formats/`, `facade/`, `otel/`) | KEEP / re-home behind seams |
-| Native solver engines | KEEP → optional high-power oracle provider |
-| Transcribed verifier table | KEEP → independent witness (principled redundancy) |
-| `src/rules` (55) / `src/terms` | CONSOLIDATE → fold NAL/terms **after rule/term parity** |
-| Duplicate truth tables, UI registries/catalogs, MCP servers, engine wrappers, term layer, drive/store/collector mechanisms | CONSOLIDATE → single home **after parity** |
+| Capability (current home)                                                                                                                                                     | Disposition → home                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| MeTTa engine (`metta/`, `meta/ProofMettaProposer`)                                                                                                                            | PORT → **`engine.metta` oracle** + proposer faculty     |
+| Imagination (`imagination/`)                                                                                                                                                  | PORT → `simulate.scenario` faculty + simulation oracle  |
+| RLFP (`rlfp/`)                                                                                                                                                                | KEEP → preference-learning lane + reward-model faculty  |
+| RL baselines (`rl/`)                                                                                                                                                          | KEEP → arena arms + reflex strategies                   |
+| Premise selection (`strategies/premise/`)                                                                                                                                     | KEEP → rule-application strategy                        |
+| System One unique parts (contrastive/embedding, distill, GBNF, WASI heads, safety gates, MC return)                                                                           | PORT → oracles / faculties / strategies / gates         |
+| System One duplicate judge                                                                                                                                                    | CONSOLIDATE → cascade learned judge (trained parity)    |
+| Memory indexes (CausalIndex, ConceptGraph, associative, EmbeddingLayer, consolidator)                                                                                         | PORT → fold-derived views + embedding oracle            |
+| Metacognitive analyzers + counterfactual (`cognitive/`)                                                                                                                       | PORT → fold queries + imagination                       |
+| Self-modification tooling (`tools/adapters/self/*`, shadow-worktree, code-exec, codemod, test-gen)                                                                            | KEEP → rung-5 admission machinery                       |
+| Games (`game/impls/`, 14)                                                                                                                                                     | KEEP → world packs / curriculum                         |
+| Focus structure (`focus/`)                                                                                                                                                    | KEEP → attention strategy/pack                          |
+| NL & dialogue (`nl/`, `dialogue/`)                                                                                                                                            | PORT → formalizer faculty + dialogue pack               |
+| Schema induction (`learning/`)                                                                                                                                                | PORT → mining lane (feature parity)                     |
+| Retrieval/action tools (`tools/adapters/`, `motor/`)                                                                                                                          | KEEP → oracles + operator dispatch                      |
+| Transport & infra (`io/`, `plugins/`, `query/`, `protocol/`, `capability/`, `autonomy/`, `governance/`, `decision/`, `budget/`, `resources/`, `formats/`, `facade/`, `otel/`) | KEEP / re-home behind seams                             |
+| Native solver engines                                                                                                                                                         | KEEP → optional high-power oracle provider              |
+| Transcribed verifier table                                                                                                                                                    | KEEP → independent witness (principled redundancy)      |
+| `src/rules` (55) / `src/terms`                                                                                                                                                | CONSOLIDATE → fold NAL/terms **after rule/term parity** |
+| Duplicate truth tables, UI registries/catalogs, MCP servers, engine wrappers, term layer, drive/store/collector mechanisms                                                    | CONSOLIDATE → single home **after parity**              |
 
 **The preservation gate:** the manifest registers **capabilities** (user-facing behaviors with owner + behavioral test), not raw symbols; internal implementation details are freely refactorable. CI fails if a registered capability loses its home without an approved disposition. **Archive protocol:** git tag + manifest entry + one-command restore; never silent removal.
 
@@ -423,7 +446,7 @@ All twelve demonstrations reproducible from seeds by a fresh contributor. One bi
 - **D7.** Synergy is a two-way work-item economy; diagnostics are fuel; S2 mints S1 work.
 - **D8.** Learning predicts utility; governance defines it; overlays expire.
 - **D9.** All growth is one reversible ratchet; no artifact widens its boundary; the genome replays.
-- **D10.** Certificates *and preferences* label the curriculum; the system teaches itself.
+- **D10.** Certificates _and preferences_ label the curriculum; the system teaches itself.
 - **D11.** Reflect at build time, fold at runtime.
 - **D12.** Worlds grade the agents; federation is re-folding, not trust.
 - **D13.** **Capability-preserving elegance:** one mechanism per capability, one home per capability; consolidate only proven duplication after operational parity; nothing is lost; the behavior-level preservation gate enforces it.
@@ -431,13 +454,14 @@ All twelve demonstrations reproducible from seeds by a fresh contributor. One bi
 - **D15.** **The program is gated on W1's deterministic-replay kill criterion, with a named fallback.** One independently shippable slice at a time.
 - **D16.** **Verification redundancy is a principled exception** to one-mechanism-per-capability: independent witnesses are kept for trust.
 
-**The sentence to keep on the wall:** *freedom in an unbounded proposal space, reliability in a monotone verified ratchet, every capability with one elegant home, and all of it running on one log.* Wire it, harden it, give everything a home — one verified slice at a time — and the fold compounds.
+**The sentence to keep on the wall:** _freedom in an unbounded proposal space, reliability in a monotone verified ratchet, every capability with one elegant home, and all of it running on one log._ Wire it, harden it, give everything a home — one verified slice at a time — and the fold compounds.
 
 ---
 
 ## 12. Remaining infrastructure work (post-W11)
 
 **Test infrastructure — alias resolution** — ✅ **FIXED**. vitest.config.ts now has:
+
 - Top-level aliases for `@senars/util`, `@senars/utils`, `@senars/lm`, `@senars/agent`, `@senars/self`, `@senars/tools`, etc.
 - Regex wildcards for `@senars/util/*`, `@senars/utils/*`, `@senars/lm/*`, `@senars/agent/*`, `@senars/self/*`, `@senars/tools/*` that add `.ts` extension
 - Specific aliases for commonly used sub-paths (`@senars/lm/service/cache`, `@senars/lm/rule/response-parser`, etc.)
@@ -445,11 +469,13 @@ All twelve demonstrations reproducible from seeds by a fresh contributor. One bi
 - Lit decorators/static-html fixes for esbuild
 
 **Syntax error in transform** — ✅ **FIXED**. Removed `.js` extensions from TypeScript imports across:
+
 - `src/self/`, `src/cognitive/impls/`, `src/imagination/`, `src/terms/`, `src/faculties/judgment/`
 - Bulk sed pass removed `.js'` and `.js"` from all `src/`, `ui/src/`, `tests/` TypeScript files
 - Disabled oxc transformer in vitest (use esbuild) to avoid `node-llama-cpp` native binding parse errors
 
 **UI package exports** — ✅ **FIXED**. Added exports for:
+
 - `./client/core` and `./client/core/*`
 - `./client/utils` and `./client/utils/*`
 - `./client/utils/index.ts` barrel export created
@@ -457,8 +483,8 @@ All twelve demonstrations reproducible from seeds by a fresh contributor. One bi
 **Progress:** 394/394 test files passing, 3615/3621 tests passing (6 skipped). All unit tests green.
 
 **Action items:**
+
 - [x] Fix logics/nal cross-witness tests (truth value alignment across engine/interpreter/verifier)
 - [x] Fix logics/nal codec round-trip edge cases (Narsese/JSON/TPTP/SMT-LIB codecs)
 - [x] Resolve oxc parsing of `node-llama-cpp` (disabled oxc, using esbuild)
 - [x] Address remaining pre-existing test failures (fixed import paths, deterministic RNG for scheduler, declared drift update)
-

@@ -7,12 +7,12 @@
  * Evaluator checks FOL pre/post with Axiomatic module directly.
  */
 
-import type { HabitatConfig, HabitatPack, HabitatId, HabitatKind } from './habitat';
-import { createHabitatPack } from './habitat';
-import { createGameHabitatRegistry, enhanceHabitatConfig } from './game-transitions';
-import type { EvaluationCertificate, EvaluationFold, FoldId } from './scorecard';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
+import { createGameHabitatRegistry, enhanceHabitatConfig } from './game-transitions';
+import type { HabitatConfig, HabitatId, HabitatKind, HabitatPack } from './habitat';
+import { createHabitatPack } from './habitat';
+import type { EvaluationCertificate, EvaluationFold, FoldId } from './scorecard';
 
 /** World profile types. */
 export type WorldProfile = 'world' | 'probe' | 'curriculum' | 'attention';
@@ -92,96 +92,103 @@ export interface WeightAllocationConfig {
 /** Predefined game packs (14 games). */
 export const GAME_PACKS: Record<string, () => HabitatPack> = {
   /** Arithmetic game. */
-  arithmetic: () => createHabitatPack('arithmetic', [
-    createArithmeticHabitat('arithmetic-easy' as HabitatId, 42, 100),
-    createArithmeticHabitat('arithmetic-medium' as HabitatId, 123, 200),
-    createArithmeticHabitat('arithmetic-hard' as HabitatId, 456, 300),
-  ]),
+  arithmetic: () =>
+    createHabitatPack('arithmetic', [
+      createArithmeticHabitat('arithmetic-easy' as HabitatId, 42, 100),
+      createArithmeticHabitat('arithmetic-medium' as HabitatId, 123, 200),
+      createArithmeticHabitat('arithmetic-hard' as HabitatId, 456, 300),
+    ]),
 
   /** Bandit game. */
-  bandit: () => createHabitatPack('bandit', [
-    createBanditHabitat('bandit-stationary' as HabitatId, 42, 1000),
-    createBanditHabitat('bandit-drift' as HabitatId, 123, 1000),
-  ]),
+  bandit: () =>
+    createHabitatPack('bandit', [
+      createBanditHabitat('bandit-stationary' as HabitatId, 42, 1000),
+      createBanditHabitat('bandit-drift' as HabitatId, 123, 1000),
+    ]),
 
   /** Catch game. */
-  catch: () => createHabitatPack('catch', [
-    createCatchHabitat('catch-slow' as HabitatId, 42, 500),
-    createCatchHabitat('catch-fast' as HabitatId, 123, 500),
-  ]),
+  catch: () =>
+    createHabitatPack('catch', [
+      createCatchHabitat('catch-slow' as HabitatId, 42, 500),
+      createCatchHabitat('catch-fast' as HabitatId, 123, 500),
+    ]),
 
   /** Conversation game. */
-  conversation: () => createHabitatPack('conversation', [
-    createConversationHabitat('conversation-basic' as HabitatId, 42, 50),
-  ]),
+  conversation: () =>
+    createHabitatPack('conversation', [
+      createConversationHabitat('conversation-basic' as HabitatId, 42, 50),
+    ]),
 
   /** Dialogue game — multi-turn dialogue with NL formalization. */
-  dialogue: () => createHabitatPack('dialogue', [
-    createDialogueHabitat('dialogue-open' as HabitatId, 42, 100),
-    createDialogueHabitat('dialogue-task' as HabitatId, 123, 100),
-    createDialogueHabitat('dialogue-debate' as HabitatId, 456, 150),
-  ]),
+  dialogue: () =>
+    createHabitatPack('dialogue', [
+      createDialogueHabitat('dialogue-open' as HabitatId, 42, 100),
+      createDialogueHabitat('dialogue-task' as HabitatId, 123, 100),
+      createDialogueHabitat('dialogue-debate' as HabitatId, 456, 150),
+    ]),
 
   /** Focus game — attention allocation with focus trees. */
-  focus: () => createHabitatPack('focus', [
-    createFocusHabitat('focus-trees' as HabitatId, 42, 200),
-    createFocusHabitat('focus-meta' as HabitatId, 123, 200),
-    createFocusHabitat('focus-belief' as HabitatId, 456, 200),
-  ]),
+  focus: () =>
+    createHabitatPack('focus', [
+      createFocusHabitat('focus-trees' as HabitatId, 42, 200),
+      createFocusHabitat('focus-meta' as HabitatId, 123, 200),
+      createFocusHabitat('focus-belief' as HabitatId, 456, 200),
+    ]),
 
   /** Game 2048. */
-  game2048: () => createHabitatPack('game2048', [
-    create2048Habitat('2048-standard' as HabitatId, 42, 1000),
-  ]),
+  game2048: () =>
+    createHabitatPack('game2048', [create2048Habitat('2048-standard' as HabitatId, 42, 1000)]),
 
   /** GridWorld game. */
-  gridworld: () => createHabitatPack('gridworld', [
-    createGridWorldHabitat('gridworld-3x3' as HabitatId, 42, 100),
-    createGridWorldHabitat('gridworld-5x5' as HabitatId, 123, 200),
-    createGridWorldHabitat('gridworld-10x10' as HabitatId, 456, 500),
-  ]),
+  gridworld: () =>
+    createHabitatPack('gridworld', [
+      createGridWorldHabitat('gridworld-3x3' as HabitatId, 42, 100),
+      createGridWorldHabitat('gridworld-5x5' as HabitatId, 123, 200),
+      createGridWorldHabitat('gridworld-10x10' as HabitatId, 456, 500),
+    ]),
 
   /** Reasoning game. */
-  reasoning: () => createHabitatPack('reasoning', [
-    createReasoningHabitat('reasoning-simple' as HabitatId, 42, 50),
-    createReasoningHabitat('reasoning-complex' as HabitatId, 123, 100),
-  ]),
+  reasoning: () =>
+    createHabitatPack('reasoning', [
+      createReasoningHabitat('reasoning-simple' as HabitatId, 42, 50),
+      createReasoningHabitat('reasoning-complex' as HabitatId, 123, 100),
+    ]),
 
   /** RPS game. */
-  rps: () => createHabitatPack('rps', [
-    createRPSHabitat('rps-standard' as HabitatId, 42, 100),
-  ]),
+  rps: () => createHabitatPack('rps', [createRPSHabitat('rps-standard' as HabitatId, 42, 100)]),
 
   /** Snake game. */
-  snake: () => createHabitatPack('snake', [
-    createSnakeHabitat('snake-small' as HabitatId, 42, 200),
-    createSnakeHabitat('snake-large' as HabitatId, 123, 500),
-  ]),
+  snake: () =>
+    createHabitatPack('snake', [
+      createSnakeHabitat('snake-small' as HabitatId, 42, 200),
+      createSnakeHabitat('snake-large' as HabitatId, 123, 500),
+    ]),
 
   /** Tetris game. */
-  tetris: () => createHabitatPack('tetris', [
-    createTetrisHabitat('tetris-standard' as HabitatId, 42, 500),
-  ]),
+  tetris: () =>
+    createHabitatPack('tetris', [createTetrisHabitat('tetris-standard' as HabitatId, 42, 500)]),
 
   /** TicTacToe game. */
-  tictactoe: () => createHabitatPack('tictactoe', [
-    createTicTacToeHabitat('tictactoe-standard' as HabitatId, 42, 50),
-  ]),
+  tictactoe: () =>
+    createHabitatPack('tictactoe', [
+      createTicTacToeHabitat('tictactoe-standard' as HabitatId, 42, 50),
+    ]),
 
   /** SelfMetaGame. */
-  selfmetagame: () => createHabitatPack('selfmetagame', [
-    createSelfMetaHabitat('selfmeta-basic' as HabitatId, 42, 100),
-  ]),
+  selfmetagame: () =>
+    createHabitatPack('selfmetagame', [
+      createSelfMetaHabitat('selfmeta-basic' as HabitatId, 42, 100),
+    ]),
 
   /** MetaGame. */
-  metagame: () => createHabitatPack('metagame', [
-    createMetaHabitat('meta-basic' as HabitatId, 42, 100),
-  ]),
+  metagame: () =>
+    createHabitatPack('metagame', [createMetaHabitat('meta-basic' as HabitatId, 42, 100)]),
 
   /** ReasoningMetaGame. */
-  reasoningmetagame: () => createHabitatPack('reasoningmetagame', [
-    createReasoningMetaHabitat('reasoningmeta-basic' as HabitatId, 42, 100),
-  ]),
+  reasoningmetagame: () =>
+    createHabitatPack('reasoningmetagame', [
+      createReasoningMetaHabitat('reasoningmeta-basic' as HabitatId, 42, 100),
+    ]),
 };
 
 /** Create arithmetic habitat. */
@@ -197,7 +204,10 @@ function createArithmeticHabitat(id: HabitatId, seed: number, maxSteps: number):
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['difficulty', id.split('-')[1]], ['operations', ['+', '-', '*', '/']]]),
+      env: new Map<string, unknown>([
+        ['difficulty', id.split('-')[1]],
+        ['operations', ['+', '-', '*', '/']],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'arithmetic',
@@ -247,7 +257,11 @@ function createCatchHabitat(id: HabitatId, seed: number, maxSteps: number): Habi
       episode: 0,
       entities: new Map(),
       agent: { position: { x: 5, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['width', 7], ['height', 5], ['fallSpeed', id.includes('fast') ? 2 : 1]]),
+      env: new Map<string, unknown>([
+        ['width', 7],
+        ['height', 5],
+        ['fallSpeed', id.includes('fast') ? 2 : 1],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'catch',
@@ -270,7 +284,10 @@ function createConversationHabitat(id: HabitatId, seed: number, maxSteps: number
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['topic', 'general'], ['maxTurns', 10]]),
+      env: new Map<string, unknown>([
+        ['topic', 'general'],
+        ['maxTurns', 10],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'conversation',
@@ -365,7 +382,10 @@ function create2048Habitat(id: HabitatId, seed: number, maxSteps: number): Habit
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['size', 4], ['target', 2048]]),
+      env: new Map<string, unknown>([
+        ['size', 4],
+        ['target', 2048],
+      ]),
       rngState: seed.toString(),
     },
     transition: '2048',
@@ -378,11 +398,22 @@ function create2048Habitat(id: HabitatId, seed: number, maxSteps: number): Habit
 /** Create GridWorld habitat. */
 function createGridWorldHabitat(id: HabitatId, seed: number, maxSteps: number): HabitatConfig {
   const size = id.includes('3x3') ? 3 : id.includes('5x5') ? 5 : 10;
-  const grid = size === 3
-    ? ['S..', '..G']
-    : size === 5
-    ? ['S....', '.....', '.....', '.....', '....G']
-    : ['S........', '.........', '.........', '.........', '.........', '.........', '.........', '.........', '........G'];
+  const grid =
+    size === 3
+      ? ['S..', '..G']
+      : size === 5
+        ? ['S....', '.....', '.....', '.....', '....G']
+        : [
+            'S........',
+            '.........',
+            '.........',
+            '.........',
+            '.........',
+            '.........',
+            '.........',
+            '.........',
+            '........G',
+          ];
   return enhanceHabitatConfig({
     id,
     name: id,
@@ -394,7 +425,10 @@ function createGridWorldHabitat(id: HabitatId, seed: number, maxSteps: number): 
       episode: 0,
       entities: new Map(),
       agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['size', size], ['grid', grid]]),
+      env: new Map<string, unknown>([
+        ['size', size],
+        ['grid', grid],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'gridworld',
@@ -418,7 +452,10 @@ function createReasoningHabitat(id: HabitatId, seed: number, maxSteps: number): 
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['complexity', id.includes('complex') ? 'high' : 'low'], ['specId', specId]]),
+      env: new Map<string, unknown>([
+        ['complexity', id.includes('complex') ? 'high' : 'low'],
+        ['specId', specId],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'reasoning',
@@ -441,7 +478,10 @@ function createRPSHabitat(id: HabitatId, seed: number, maxSteps: number): Habita
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['opponent', 'random'], ['rounds', 30]]),
+      env: new Map<string, unknown>([
+        ['opponent', 'random'],
+        ['rounds', 30],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'rps',
@@ -464,8 +504,16 @@ function createSnakeHabitat(id: HabitatId, seed: number, maxSteps: number): Habi
       step: 0,
       episode: 0,
       entities: new Map(),
-      agent: { position: { x: size / 2, y: size / 2 }, inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['size', size], ['initialLength', 3]]),
+      agent: {
+        position: { x: size / 2, y: size / 2 },
+        inventory: [],
+        energy: 100,
+        internal: new Map(),
+      },
+      env: new Map<string, unknown>([
+        ['size', size],
+        ['initialLength', 3],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'snake',
@@ -488,7 +536,11 @@ function createTetrisHabitat(id: HabitatId, seed: number, maxSteps: number): Hab
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['width', 10], ['height', 10], ['pieceCap', 30]]),
+      env: new Map<string, unknown>([
+        ['width', 10],
+        ['height', 10],
+        ['pieceCap', 30],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'tetris',
@@ -511,7 +563,10 @@ function createTicTacToeHabitat(id: HabitatId, seed: number, maxSteps: number): 
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['player', 'X'], ['opponent', 'random']]),
+      env: new Map<string, unknown>([
+        ['player', 'X'],
+        ['opponent', 'random'],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'tictactoe',
@@ -557,7 +612,10 @@ function createMetaHabitat(id: HabitatId, seed: number, maxSteps: number): Habit
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['game', 'reasoning'], ['observesFocuses', ['reasoning', 'planning']]]),
+      env: new Map<string, unknown>([
+        ['game', 'reasoning'],
+        ['observesFocuses', ['reasoning', 'planning']],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'metagame',
@@ -580,7 +638,10 @@ function createReasoningMetaHabitat(id: HabitatId, seed: number, maxSteps: numbe
       episode: 0,
       entities: new Map(),
       agent: { inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['baseGame', 'reasoning'], ['observesFocuses', ['reasoning', 'planning']]]),
+      env: new Map<string, unknown>([
+        ['baseGame', 'reasoning'],
+        ['observesFocuses', ['reasoning', 'planning']],
+      ]),
       rngState: seed.toString(),
     },
     transition: 'reasoningmeta',
@@ -627,7 +688,7 @@ export const ATTENTION_STRATEGY_PACKS: Record<string, AttentionStrategy> = {
 
 /** Get all game packs. */
 export function getAllGamePacks(): HabitatPack[] {
-  return Object.values(GAME_PACKS).map(fn => fn());
+  return Object.values(GAME_PACKS).map((fn) => fn());
 }
 
 /** Get game pack by name. */

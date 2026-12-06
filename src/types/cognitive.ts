@@ -1,11 +1,4 @@
 import { z } from 'zod';
-import type { BeliefTruth } from './truth';
-import {
-  ENGINE_ORIGINS,
-  type EngineOrigin,
-  PROPOSER_ORIGIN,
-  NAR_ORIGIN,
-} from '../util/origins';
 import {
   BANDS,
   type BandDecision,
@@ -14,16 +7,27 @@ import {
   COGNITIVE_AXES,
   type CognitiveAxis,
   CognitiveAxisSchema,
+  type EgressVerdict,
+  egressVerdict,
   JUDGMENT_SHAPES,
   JudgmentShapeSchema,
-  egressVerdict,
-  type EgressVerdict,
 } from '../util/cognitive-schemas';
+import { ENGINE_ORIGINS, type EngineOrigin, NAR_ORIGIN, PROPOSER_ORIGIN } from '../util/origins';
+import type { BeliefTruth } from './truth';
 
-export { BANDS, type BandDecision, BandDecisionSchema, bandOrdinal };
-export { COGNITIVE_AXES, type CognitiveAxis, CognitiveAxisSchema };
-export { JUDGMENT_SHAPES, JudgmentShapeSchema };
-export { egressVerdict, type EgressVerdict };
+export {
+  BANDS,
+  type BandDecision,
+  BandDecisionSchema,
+  bandOrdinal,
+  COGNITIVE_AXES,
+  type CognitiveAxis,
+  CognitiveAxisSchema,
+  type EgressVerdict,
+  egressVerdict,
+  JUDGMENT_SHAPES,
+  JudgmentShapeSchema,
+};
 
 export interface CognitiveStimulus {
   text: string;

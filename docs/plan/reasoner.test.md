@@ -141,4 +141,3 @@ Pipeline-Centric Testing
 This refined plan ensures comprehensive testing of the complete hybrid NAL/LM pipeline while maintaining compatibility
 with the stream-based architecture specified in PLAN.reasoner.md. The approach focuses on end-to-end functionality
 verification rather than premature optimization, with minimal mock usage and emphasis on pipeline-level testing.
-

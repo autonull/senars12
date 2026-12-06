@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest';
-
 import { outcomeTasks, perceptionTasks, proposalTasks } from '@senars/focus/task';
 import { isValidAtomSymbol, toAtomSymbol } from '@senars/terms/impls/valid-atom';
 import { createTaskWeight } from '@senars/types/core';
+import { describe, expect, it } from 'vitest';
 
 /** A pinned clock: the projection reads it once per batch, so ids are reproducible. */
 const pinned = () => {

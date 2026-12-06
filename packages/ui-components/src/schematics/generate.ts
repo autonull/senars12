@@ -1,13 +1,13 @@
-import { generateComponent } from './component.js';
-import { generateTest } from './test.js';
-import { generateStory } from './story.js';
-import { generateCodemod } from './codemod.js';
-import { generateDocs } from './docs.js';
-import type { ComponentSpec } from './component.js';
-import type { TestSpec } from './test.js';
-import type { StorySpec } from './story.js';
 import type { CodemodSpec } from './codemod.js';
+import { generateCodemod } from './codemod.js';
+import type { ComponentSpec } from './component.js';
+import { generateComponent } from './component.js';
 import type { DocsSpec } from './docs.js';
+import { generateDocs } from './docs.js';
+import type { StorySpec } from './story.js';
+import { generateStory } from './story.js';
+import type { TestSpec } from './test.js';
+import { generateTest } from './test.js';
 
 export interface GenerateOptions {
   component?: ComponentSpec;
@@ -26,10 +26,7 @@ export async function generateAll(options: GenerateOptions): Promise<void> {
 
   if (options.component) {
     const componentCode = generateComponent(options.component);
-    await fs.writeFile(
-      path.join(options.outputDir, `${options.component.name}.ts`),
-      componentCode
-    );
+    await fs.writeFile(path.join(options.outputDir, `${options.component.name}.ts`), componentCode);
   }
 
   if (options.test) {
@@ -58,10 +55,7 @@ export async function generateAll(options: GenerateOptions): Promise<void> {
 
   if (options.docs) {
     const docsCode = generateDocs(options.docs);
-    await fs.writeFile(
-      path.join(options.outputDir, `${options.docs.componentName}.md`),
-      docsCode
-    );
+    await fs.writeFile(path.join(options.outputDir, `${options.docs.componentName}.md`), docsCode);
   }
 }
 

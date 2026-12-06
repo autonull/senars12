@@ -1,7 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
+import { monotonicNow, stopwatch } from '@senars/util/async';
 import { accumulate, indexBy, maxBy, rankBy } from '@senars/util/collections';
 import { clamp01, retain, safeRatio } from '@senars/util/numeric';
-import { monotonicNow, stopwatch } from '@senars/util/async';
 import { DECISION_DERIVATIONS_SCOPE } from '../../kernel/budget-scopes';
 import type { KernelBudgetGate } from '../../kernel/KernelBudgetGate';
 import { Stamp } from '../../terms/impls/Stamp';

@@ -6,13 +6,18 @@
  * central enforcement point.
  */
 
-import type { AutonomyMode, AutonomyAuthority } from '../schemas/governance';
-import type { CapabilityRisk } from '../util/capability-risk';
-import type { Verdict } from '../logic/verdict';
-import { riskClassOf, evaluateGate, evaluateGateFromRisk, RiskVerdict } from './risk-verdict';
-import { governanceArtifactRegistry, type GovernanceArtifact, type GovernanceArtifactKind } from './artifacts';
-import { missionOverlayRegistry, type MissionOverlay } from './artifacts';
 import { SenarsError } from '../errors/senars-error';
+import type { Verdict } from '../logic/verdict';
+import type { AutonomyAuthority, AutonomyMode } from '../schemas/governance';
+import type { CapabilityRisk } from '../util/capability-risk';
+import {
+  type GovernanceArtifact,
+  type GovernanceArtifactKind,
+  governanceArtifactRegistry,
+  type MissionOverlay,
+  missionOverlayRegistry,
+} from './artifacts';
+import { evaluateGate, evaluateGateFromRisk, type RiskVerdict, riskClassOf } from './risk-verdict';
 
 /** The governance spine — single entry point for all governance decisions. */
 export class GovernanceSpine {
@@ -40,7 +45,9 @@ export class GovernanceSpine {
    */
   setAutonomyMode(mode: AutonomyMode, authority: AutonomyAuthority, reason: string): void {
     if (authority !== 'system' && authority !== 'human' && authority !== 'external-governance') {
-      throw new SenarsError(`Invalid authority for mode change: ${authority}`, 'VALIDATION_ERROR', { authority });
+      throw new SenarsError(`Invalid authority for mode change: ${authority}`, 'VALIDATION_ERROR', {
+        authority,
+      });
     }
     const oldMode = this.autonomyMode;
     this.autonomyMode = mode;
@@ -60,14 +67,12 @@ export class GovernanceSpine {
    * Evaluate whether an operation may proceed.
    * This is the central enforcement point — all operations pass through here.
    */
-  evaluateOperation(
-    operation: {
-      id: string;
-      risk: CapabilityRisk;
-      verdict: Verdict;
-      requiresGovernanceArtifact?: GovernanceArtifactKind;
-    }
-  ): RiskVerdict {
+  evaluateOperation(operation: {
+    id: string;
+    risk: CapabilityRisk;
+    verdict: Verdict;
+    requiresGovernanceArtifact?: GovernanceArtifactKind;
+  }): RiskVerdict {
     // Check if operation requires a governance artifact
     if (operation.requiresGovernanceArtifact) {
       const artifact = this.artifactRegistry.getByKind(operation.requiresGovernanceArtifact)[0];
@@ -186,7 +191,8 @@ export const createOverlayThroughSpine = async (
   provenance: MissionOverlay['provenance'],
   expiresInMs?: number,
   scope?: MissionOverlay['scope']
-): Promise<MissionOverlay> => governanceSpine.createMissionOverlay(missionId, target, delta, provenance, expiresInMs, scope);
+): Promise<MissionOverlay> =>
+  governanceSpine.createMissionOverlay(missionId, target, delta, provenance, expiresInMs, scope);
 
 /**
  * Convenience function to get overlay delta through the spine.

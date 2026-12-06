@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { CognitiveRegistry } from '@senars/cognitive';
 import { ConfigurationError } from '@senars/agent';
+import { CognitiveRegistry } from '@senars/cognitive';
 import type { Strategy } from '@senars/strategies/types';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 106 — the instance caches are bounded, not a leak.

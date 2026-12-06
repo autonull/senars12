@@ -1,6 +1,5 @@
-import { safeRatio, sumBy } from '@senars/util/numeric';
+import { clamp01, safeRatio, sumBy } from '@senars/util/numeric';
 import { SATURATION_COUNT } from '../constants';
-import { clamp01 } from '@senars/util/numeric';
 import type { CognitionContext, Reward } from './types';
 
 /**

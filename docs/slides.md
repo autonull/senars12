@@ -1,10 +1,11 @@
 ---
+
 theme: dracula
 title: 'SeNARS'
 background: https://source.unsplash.com/1600x900/?circuit-board,ai
 highlighter:
-  engine: shiki
-  theme: 'dracula'
+engine: shiki
+theme: 'dracula'
 lineNumbers: false
 transition: slide
 css: ./custom.css
@@ -53,7 +54,7 @@ SeNARS addresses these fundamental limitations through principled design
 Neuro-symbolic AI combines the best of both worlds:
 
 | Approach            | Strengths                                                    | Limitations                               |
-|---------------------|--------------------------------------------------------------|-------------------------------------------|
+| ------------------- | ------------------------------------------------------------ | ----------------------------------------- |
 | **Neural Networks** | Pattern recognition, uncertainty handling, unstructured data | Opaque, unstable, poor abstract reasoning |
 | **Symbolic AI**     | Logical reasoning, knowledge representation, explainability  | Rigid, limited creativity, brittle        |
 
@@ -150,7 +151,7 @@ SeNARS is a **neuro-symbolic** architecture that delivers **explainable, robust,
 Explainable AI (XAI) is the key to unlocking high-value markets:
 
 | Market                         | Value | Why XAI Matters                                          |
-|--------------------------------|-------|----------------------------------------------------------|
+| ------------------------------ | ----- | -------------------------------------------------------- |
 | **Financial Services**         | $10B+ | Algorithmic trading, credit scoring, compliance          |
 | **Healthcare & Life Sciences** | $15B+ | Medical diagnosis, drug discovery, personalized medicine |
 | **Autonomous Systems**         | $20B+ | Self-driving vehicles, robotics, industrial automation   |
@@ -162,7 +163,7 @@ Explainable AI (XAI) is the key to unlocking high-value markets:
 ## SeNARS Competitive Edge
 
 | Feature            | Pure LLMs                  | Traditional Symbolic AI  | **SeNARS**                    |
-|--------------------|----------------------------|--------------------------|-------------------------------|
+| ------------------ | -------------------------- | ------------------------ | ----------------------------- |
 | **Explainability** | ⬛️ Low                     | ✅ High                  | ✅ **High**                   |
 | **Adaptability**   | 🟨 Medium                  | ⬛️ Low                   | ✅ **High**                   |
 | **Creativity**     | ✅ High                    | ⬛️ Low                   | ✅ **High**                   |
@@ -262,22 +263,22 @@ SeNARS is built on three fundamental immutable data structures:
 
 - **Examples**: `cat`, `(cat --> animal)`, `(cat ==> furry)`
 - **Key Properties**:
-    - Strict immutability with frozen objects
-    - Canonical normalization (e.g., `(&, A, B)` = `(&, B, A)`)
-    - Efficient caching in TermFactory
-    - Structural analysis with visitor/reducer patterns
+  - Strict immutability with frozen objects
+  - Canonical normalization (e.g., `(&, A, B)` = `(&, B, A)`)
+  - Efficient caching in TermFactory
+  - Structural analysis with visitor/reducer patterns
 
 ---
 
 ```javascript
 // Example Term structure
 const catTerm = new Term({
-    components: ['cat'],
-    operator: null
+  components: ['cat'],
+  operator: null,
 });
 const inheritanceTerm = new Term({
-    components: [catTerm, new Term({components: ['animal']})],
-    operator: '-->'
+  components: [catTerm, new Term({ components: ['animal'] })],
+  operator: '-->',
 });
 ```
 
@@ -296,29 +297,29 @@ Terms are the building blocks of all knowledge in SeNARS, providing:
 **Task** - Stateful cognitive atoms representing beliefs, goals, or questions:
 
 - **Structure**:
-    - `term`: Reference to a Term object
-    - `punctuation`: `.`, `!`, or `?` (Belief, Goal, Question)
-    - `truth`: Truth value object with frequency and confidence
-    - `stamp`: Evidence tracking with origin and derivation history
-    - `budget`: Attention allocation metrics (priority, durability, quality)
+  - `term`: Reference to a Term object
+  - `punctuation`: `.`, `!`, or `?` (Belief, Goal, Question)
+  - `truth`: Truth value object with frequency and confidence
+  - `stamp`: Evidence tracking with origin and derivation history
+  - `budget`: Attention allocation metrics (priority, durability, quality)
 - **Types**:
-    - **Belief (.):** What the system knows about the world
-    - **Goal (!):** What the system wants to achieve
-    - **Question (?):** What the system wants to know
+  - **Belief (.):** What the system knows about the world
+  - **Goal (!):** What the system wants to achieve
+  - **Question (?):** What the system wants to know
 
 ---
 
 ```javascript
 // Example Task structure
 const beliefTask = new Task({
-    term: inheritanceTerm,
-    punctuation: '.',
-    truth: new Truth(1.0, 0.9),
-    budget: { priority: 0.8, durability: 0.7, quality: 0.9 }
+  term: inheritanceTerm,
+  punctuation: '.',
+  truth: new Truth(1.0, 0.9),
+  budget: { priority: 0.8, durability: 0.7, quality: 0.9 },
 });
 ```
 
-----
+---
 
 Tasks represent the dynamic aspects of cognition:
 
@@ -334,11 +335,11 @@ Tasks represent the dynamic aspects of cognition:
 **Memory** - Concept-based knowledge graph managing Terms and Tasks:
 
 - **Dual Storage System**:
-    - Focus sets: Short-term memory with high-priority tasks
-    - Long-term storage: All concepts and tasks with adaptive consolidation
+  - Focus sets: Short-term memory with high-priority tasks
+  - Long-term storage: All concepts and tasks with adaptive consolidation
 - **Concept Management**:
-    - Each concept holds related tasks for the same term
-    - Specialized indexes for different term types (inheritance, implication, etc.)
+  - Each concept holds related tasks for the same term
+  - Specialized indexes for different term types (inheritance, implication, etc.)
 - **Forgetting Mechanisms**: Adaptive consolidation based on priority and activation
 
 ---
@@ -398,19 +399,19 @@ graph TD
 Think of SeNARS as a **digital brain** with distinct yet synergistic components:
 
 1. **The Logical "Conscious Mind" (RuleEngine)**
-    - Handles formal, step-by-step reasoning
-    - Analytical and auditable through event-based tracing
-    - Ensures every decision can be fully explained
+   - Handles formal, step-by-step reasoning
+   - Analytical and auditable through event-based tracing
+   - Ensures every decision can be fully explained
 
 2. **The Creative "Subconscious" (LM)**
-    - Provides intuition and semantic understanding
-    - Source of novel ideas and fluent language
-    - Grounds symbolic knowledge in meaning
+   - Provides intuition and semantic understanding
+   - Source of novel ideas and fluent language
+   - Grounds symbolic knowledge in meaning
 
 3. **The Self-Awareness (Meta-Cognition)**
-    - Constantly monitors reasoning performance
-    - Improves thinking through feedback loops
-    - Ensures consistency and coherence
+   - Constantly monitors reasoning performance
+   - Improves thinking through feedback loops
+   - Ensures consistency and coherence
 
 ---
 
@@ -454,7 +455,7 @@ focus | | **Quality** | Relevance and usefulness | Higher quality tasks receive 
 SeNARS implements rigorous, explainable reasoning through formal inference rules:
 
 | Rule             | Structure                          | Purpose                        |
-|------------------|------------------------------------|--------------------------------|
+| ---------------- | ---------------------------------- | ------------------------------ |
 | **Deduction**    | `(M --> P), (S --> M) ⊢ (S --> P)` | Classical logical deduction    |
 | **Induction**    | `(M --> P), (M --> S) ⊢ (S --> P)` | Evidence-based generalization  |
 | **Abduction**    | `(P --> M), (S --> M) ⊢ (S --> P)` | Hypothesis generation          |
@@ -504,7 +505,7 @@ SeNARS is designed for **adaptive self-improvement**:
 ---
 
 | Strategy                | Approach                      | Use Case                            |
-|-------------------------|-------------------------------|-------------------------------------|
+| ----------------------- | ----------------------------- | ----------------------------------- |
 | **Rule Effectiveness**  | Track success/failure rates   | Adapt rule selection and priorities |
 | **Performance Metrics** | Monitor execution times       | Optimize reasoning workflows        |
 | **Cognitive Load**      | Balance task complexity       | Maintain reasoning efficiency       |
@@ -557,11 +558,11 @@ SeNARS implements a robust component architecture with standardized interfaces:
 
 ```javascript
 class Memory extends BaseComponent {
-    constructor(config = {}) {
-        super(config, 'Memory');
-        this._config = {...this.config, ...config};
-        // Component-specific initialization
-    }
+  constructor(config = {}) {
+    super(config, 'Memory');
+    this._config = { ...this.config, ...config };
+    // Component-specific initialization
+  }
 }
 ```
 
@@ -574,7 +575,7 @@ This architecture ensures consistent behavior and maintainability across all sys
 SeNARS supports a comprehensive set of Narsese expressions:
 
 | Type                       | Syntax                     | Example                             |
-|----------------------------|----------------------------|-------------------------------------|
+| -------------------------- | -------------------------- | ----------------------------------- |
 | **Atomic Terms**           | Simple identifiers         | `cat`                               |
 | **Inheritance**            | `(subject --> predicate)`  | `(cat --> mammal)`                  |
 | **Implication**            | `(premise ==> conclusion)` | `(cat ==> furry)`                   |

@@ -1,11 +1,4 @@
-import {
-  createTaskWeight,
-  isAtomic,
-  Memory,
-  type Term,
-  TermBuilder,
-  Truth,
-} from '@senars/nar';
+import { createTaskWeight, isAtomic, Memory, type Term, TermBuilder, Truth } from '@senars/nar';
 
 describe('Memory', () => {
   let mem: Memory;

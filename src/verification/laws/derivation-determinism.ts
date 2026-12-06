@@ -1,14 +1,12 @@
-import { DerivationRecord, DerivationStepRecord } from '../record';
 import { Truth } from '../../kernel/truth';
 import { replayDerivation } from '../interpreter';
+import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 2: Derivation Determinism */
-export function verifyDerivationDeterminism(
-  records: DerivationRecord[]
-): LawResult {
+export function verifyDerivationDeterminism(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     // We need an engine to replay - this is a simplified check

@@ -1,5 +1,5 @@
-import { consumeCycles, createBudgetSlice } from '@senars/budget';
 import { setDomainEventSink } from '@senars/agent';
+import { consumeCycles, createBudgetSlice } from '@senars/budget';
 import { BudgetExhaustedEventSchema } from '@senars/schemas';
 import { afterEach, describe, expect, it } from 'vitest';
 

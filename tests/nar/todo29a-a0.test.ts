@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
 import {
   CYCLE_PATH_PREFIXES,
   IN_CYCLE_EDGE_ATTRIBUTIONS,
   IN_CYCLE_INVENTORY,
 } from '@senars/lm/in-cycle-inventory';
 import { PROVIDER_SEAMS } from '@senars/lm/provider-seams';
+import { type WitnessList, witnessFiles, witnessHolds } from '@senars/util/index';
+import { describe, expect, it } from 'vitest';
 import {
   checkInventory,
   type DiscoveredEdge,
@@ -12,7 +13,6 @@ import {
   lineOf,
 } from '../../scripts/lib/codegen/induction-inventory.js';
 import { checkSeams } from '../../scripts/lib/protocol/provider-dependency.js';
-import { type WitnessList, witnessFiles, witnessHolds } from '@senars/util/index';
 
 /**
  * TODO29.a A0 — the two gates' rules, and the declarations they read.

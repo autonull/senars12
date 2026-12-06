@@ -1,8 +1,7 @@
-import { appendTextDelta, collectText } from '@senars/util/text';
-import { estimateTokens } from '@senars/util/numeric';
 import { formatTruth } from '@senars/types/truth';
+import { estimateTokens } from '@senars/util/numeric';
+import { appendTextDelta, collectText } from '@senars/util/text';
 import type { ChatStreamEvent } from '../agent/chat';
-import type { CognitiveStimulus, Context, Derivation } from '../engine/Engine';
 import type {
   ComposedRequest,
   ModelEvent,
@@ -10,6 +9,7 @@ import type {
   ModelTier,
   ToolSet,
 } from '../agent/ModelRunner';
+import type { CognitiveStimulus, Context, Derivation } from '../engine/Engine';
 
 export interface CortexSynthesizeRequest {
   stimulus: CognitiveStimulus;

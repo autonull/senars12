@@ -1,14 +1,14 @@
 import type { ReadableSpan } from '@opentelemetry/sdk-trace-node';
-import { afterAll, describe, expect, it } from 'vitest';
 import { createLogger } from '@senars/agent';
-import { HTTPConnection } from '@senars/transport';
-import { emitEvent, initOtel, shutdownOtel, withSpan } from '@senars/otel';
-import { runHealthChecks } from '@senars/health';
-import { getMetricsAsJson } from '@senars/metrics';
-import { KernelActionGate, KernelBudgetGate, KernelPerceptionGate } from '@senars/kernel';
-import { Negotiator } from '@senars/reflex';
 import { SchemaStore } from '@senars/focus';
+import { runHealthChecks } from '@senars/health';
+import { KernelActionGate, KernelBudgetGate, KernelPerceptionGate } from '@senars/kernel';
+import { getMetricsAsJson } from '@senars/metrics';
 import { Truth } from '@senars/nar';
+import { emitEvent, initOtel, shutdownOtel, withSpan } from '@senars/otel';
+import { Negotiator } from '@senars/reflex';
+import { HTTPConnection } from '@senars/transport';
+import { afterAll, describe, expect, it } from 'vitest';
 import { CollectingProcessor } from '../helpers/otel';
 
 const collector = new CollectingProcessor();

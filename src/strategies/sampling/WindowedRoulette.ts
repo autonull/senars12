@@ -1,8 +1,8 @@
 import { ambientRng, type RandomSource, weightedSample } from '@senars/util/random';
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
-import type { SamplingStrategy } from '../types';
 import { ConfigurableStrategy } from '../base';
+import type { SamplingStrategy } from '../types';
 
 export interface WindowedRouletteConfig {
   windowSize?: number;
@@ -18,10 +18,16 @@ export interface WindowedRouletteConfig {
  * This provides cheap diversity with locality bias, distinct from global
  * priority-proportional sampling.
  */
-export class WindowedRouletteStrategy extends ConfigurableStrategy<WindowedRouletteConfig>
-  implements SamplingStrategy {
+export class WindowedRouletteStrategy
+  extends ConfigurableStrategy<WindowedRouletteConfig>
+  implements SamplingStrategy
+{
   constructor(config: WindowedRouletteConfig = {}) {
-    super('windowed-roulette', 'Positional-local roulette sampling within a sliding priority window', config);
+    super(
+      'windowed-roulette',
+      'Positional-local roulette sampling within a sliding priority window',
+      config
+    );
   }
 
   get windowSize(): number {

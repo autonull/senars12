@@ -139,14 +139,14 @@ The desired lifecycle is:
 const llama = await getLlama();
 
 const model = await llama.loadModel({
-  modelPath
+  modelPath,
 });
 
 const context = await model.createContext({
   contextSize,
   batchSize,
   flashAttention,
-  sequences
+  sequences,
 });
 ```
 
@@ -170,16 +170,16 @@ LlamaRuntimeManager
 
 Responsibilities:
 
-* model discovery
-* model loading
-* model lifetime
-* GPU configuration
-* context creation
-* context recycling
-* model replacement
-* runtime telemetry
-* graceful shutdown
-* VRAM budgeting
+- model discovery
+- model loading
+- model lifetime
+- GPU configuration
+- context creation
+- context recycling
+- model replacement
+- runtime telemetry
+- graceful shutdown
+- VRAM budgeting
 
 It should expose something like:
 
@@ -212,26 +212,26 @@ This is important to distinguish.
 
 These should be changeable without replacing the model:
 
-* temperature
-* top-k / top-p
-* token budget
-* grammar
-* stop sequences
-* sampling strategy
-* prompt
-* task priority
-* timeout
-* context selection
-* concurrency limits
+- temperature
+- top-k / top-p
+- token budget
+- grammar
+- stop sequences
+- sampling strategy
+- prompt
+- task priority
+- timeout
+- context selection
+- concurrency limits
 
 ### Context-level configurable
 
 Potentially requires creating/replacing a context:
 
-* context size
-* batch size
-* sequence count
-* KV-cache configuration
+- context size
+- batch size
+- sequence count
+- KV-cache configuration
 
 `node-llama-cpp` exposes context configuration including `contextSize`, `batchSize`, `sequences`, Flash Attention, threads, batching, and KV-cache options. ([node-llama-cpp][4])
 
@@ -239,10 +239,10 @@ Potentially requires creating/replacing a context:
 
 Requires controlled model lifecycle:
 
-* GGUF model
-* quantization
-* GPU layer allocation
-* LoRA adapters
+- GGUF model
+- quantization
+- GPU layer allocation
+- LoRA adapters
 
 Changing these should become a **runtime reconfiguration transaction**, rather than mutating a live context underneath an active generation.
 
@@ -341,22 +341,22 @@ interface LMTask {
   id: string;
 
   kind:
-    | "hypothesis"
-    | "analogy"
-    | "schema"
-    | "critique"
-    | "explanation"
-    | "causal"
-    | "planning"
-    | "question-generation"
-    | "formalization"
-    | "memory-enrichment"
-    | "debugging"
-    | "code-analysis"
-    | "patch-proposal"
-    | "test-generation"
-    | "meta-reasoning"
-    | "development";
+    | 'hypothesis'
+    | 'analogy'
+    | 'schema'
+    | 'critique'
+    | 'explanation'
+    | 'causal'
+    | 'planning'
+    | 'question-generation'
+    | 'formalization'
+    | 'memory-enrichment'
+    | 'debugging'
+    | 'code-analysis'
+    | 'patch-proposal'
+    | 'test-generation'
+    | 'meta-reasoning'
+    | 'development';
 
   priority: number;
 
@@ -443,39 +443,39 @@ Use specialized contexts:
 
 For:
 
-* hypothesis
-* analogy
-* classification
-* small inference assistance
+- hypothesis
+- analogy
+- classification
+- small inference assistance
 
 ### Persistent task context
 
 For:
 
-* debugging
-* development
-* multi-step investigation
-* long-running reasoning
+- debugging
+- development
+- multi-step investigation
+- long-running reasoning
 
 ### System context
 
 For:
 
-* architectural self-model
-* constitution
-* capabilities
-* current configuration
+- architectural self-model
+- constitution
+- capabilities
+- current configuration
 
 ### Evidence context
 
 Retrieved dynamically from:
 
-* NAR
-* event log
-* episodic memory
-* source files
-* test results
-* prior experiments
+- NAR
+- event log
+- episodic memory
+- source files
+- test results
+- prior experiments
 
 This prevents context growth from becoming the new bottleneck.
 
@@ -560,50 +560,50 @@ The system continuously observes:
 
 ### Runtime
 
-* derivation throughput
-* queue pressure
-* LM latency
-* token throughput
-* VRAM
-* RAM
-* CPU
-* dropped LM tasks
-* timeouts
-* backpressure
+- derivation throughput
+- queue pressure
+- LM latency
+- token throughput
+- VRAM
+- RAM
+- CPU
+- dropped LM tasks
+- timeouts
+- backpressure
 
 ### Cognition
 
-* successful derivations
-* failed derivations
-* contradictions
-* unresolved questions
-* low-confidence conclusions
-* repeated reasoning patterns
-* dead ends
-* redundant inference
+- successful derivations
+- failed derivations
+- contradictions
+- unresolved questions
+- low-confidence conclusions
+- repeated reasoning patterns
+- dead ends
+- redundant inference
 
 ### Development
 
-* failing tests
-* uncovered code
-* recurring failures
-* TODOs
-* stale implementations
-* performance regressions
-* type errors
-* lint failures
-* flaky tests
-* capability gaps
+- failing tests
+- uncovered code
+- recurring failures
+- TODOs
+- stale implementations
+- performance regressions
+- type errors
+- lint failures
+- flaky tests
+- capability gaps
 
 ### Learning
 
-* hypotheses that succeeded
-* hypotheses that failed
-* useful schemas
-* useless schemas
-* successful strategies
-* expensive strategies
-* false positives
+- hypotheses that succeeded
+- hypotheses that failed
+- useful schemas
+- useless schemas
+- successful strategies
+- expensive strategies
+- false positives
 
 ---
 
@@ -655,7 +655,7 @@ Experiment:
 The hypothesis itself becomes an event:
 
 ```ts
-HypothesisProposed
+HypothesisProposed;
 ```
 
 ---
@@ -738,16 +738,16 @@ experiment/
 
 The development agent may:
 
-* inspect source
-* search code
-* create tests
-* modify source
-* run typecheck
-* run lint
-* run unit tests
-* run experiments
-* inspect traces
-* inspect metrics
+- inspect source
+- search code
+- create tests
+- modify source
+- run typecheck
+- run lint
+- run unit tests
+- run experiments
+- inspect traces
+- inspect metrics
 
 It cannot directly mutate the canonical runtime.
 
@@ -839,10 +839,10 @@ Keep that principle.
 
 The system:
 
-* observes
-* analyzes
-* proposes experiments
-* produces patches
+- observes
+- analyzes
+- proposes experiments
+- produces patches
 
 No mutation.
 
@@ -850,11 +850,11 @@ No mutation.
 
 The system may:
 
-* create branches
-* modify code
-* generate tests
-* run arbitrary experiments inside the sandbox
-* retain successful experiments
+- create branches
+- modify code
+- generate tests
+- run arbitrary experiments inside the sandbox
+- retain successful experiments
 
 But canonical source remains untouched.
 
@@ -1351,7 +1351,7 @@ environment nondeterminism
 
 This is a subtle but important extension.
 
-The system shouldn't only improve *around* the model.
+The system shouldn't only improve _around_ the model.
 
 It should experiment with:
 
@@ -1432,65 +1432,65 @@ NodeLlamaCppLMService
 LMService
 ```
 
-* resident model
-* GPU detection
-* generation
-* streaming
-* grammar
-* abort
-* metrics
+- resident model
+- GPU detection
+- generation
+- streaming
+- grammar
+- abort
+- metrics
 
 ### Phase 2 — Llama Runtime Manager
 
 Add:
 
-* model lifecycle
-* contexts
-* resource accounting
-* reconfiguration
-* VRAM telemetry
+- model lifecycle
+- contexts
+- resource accounting
+- reconfiguration
+- VRAM telemetry
 
 ### Phase 3 — LM Broker
 
 Add:
 
-* asynchronous queue
-* priorities
-* deadlines
-* concurrency
-* deduplication
-* cancellation
-* backpressure
+- asynchronous queue
+- priorities
+- deadlines
+- concurrency
+- deduplication
+- cancellation
+- backpressure
 
 ### Phase 4 — Development Environment
 
 Add:
 
-* sandbox
-* experiment runner
-* repository observations
-* patch lifecycle
-* test execution
+- sandbox
+- experiment runner
+- repository observations
+- patch lifecycle
+- test execution
 
 ### Phase 5 — Development Memory
 
 Add:
 
-* hypotheses
-* experiments
-* outcomes
-* lessons
-* schemas
+- hypotheses
+- experiments
+- outcomes
+- lessons
+- schemas
 
 ### Phase 6 — Continuous Evaluator
 
 Add:
 
-* capability tests
-* regression corpus
-* generated tests
-* property tests
-* resource evaluation
+- capability tests
+- regression corpus
+- generated tests
+- property tests
+- resource evaluation
 
 ### Phase 7 — Autonomous Flywheel
 

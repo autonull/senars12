@@ -1,10 +1,10 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { validateEnv } from '@senars/util/env-validate';
 import { afterEach, describe, expect, it } from 'vitest';
 import { readAppEnvConfig } from '../../src/bin/lib/env-config';
 import { loadConfig } from '../../src/config/loader';
-import { validateEnv } from '@senars/util/env-validate';
 
 const MAPPED = [
   'SENARS_LM_ENABLED',

@@ -4,7 +4,7 @@
 
 **Goal**: Transform SeNARS from a single hard-coded control architecture into a **universal, modular control model framework** where the current SeNARS is one evaluation point, and the `synth/` flavors (ambitious, flexible, universal, meta, bio, math, thermodynamic, category, topological, cybernetic) are alternative evaluations — all sharing a common algebraic foundation.
 
-**Approach**: Implement the **Cognitive Control Algebra** (`space.a.1–3`) as a first-class, programmable configuration space. The existing dual-loop pipeline becomes a *default configuration* (`SeNARS₀`), not the architecture itself.
+**Approach**: Implement the **Cognitive Control Algebra** (`space.a.1–3`) as a first-class, programmable configuration space. The existing dual-loop pipeline becomes a _default configuration_ (`SeNARS₀`), not the architecture itself.
 
 ---
 
@@ -15,16 +15,16 @@
 
 ### 0.1 Define the Configuration Algebra (`core/control-algebra/`)
 
-| Primitive | Type | Key Operations |
-|-----------|------|----------------|
-| **Topology** `𝒯` | Directed hypergraph of loops/stages | `compose`, `parallel`, `nest`, `lift` |
-| **StageGraph** `𝒮` | Guarded DAG of stage nodes | `addNode`, `addEdge(guard)`, `restrict` |
-| **GateExpr** `𝒢` | Oriented lattice (interior/closure) | `meet`, `join`, `fallback`, `vote` |
-| **BudgetLattice** `ℬ` | Module over semiring with scopes | `reserve`, `settle`, `borrow`, `price` |
-| **StrategyProfile** `Θ` | Fiber bundle over slots | `compose`, `parameterize`, `adapt` |
-| **MemoryModel** `𝓜` | Port-based bounded comonad | `read`, `write`, `decay`, `snapshot` |
-| **TrustModel** `𝒯ᵣ` | Monad with propagation | `return`, `bind`, `aggregate` |
-| **FailurePolicy** `𝒫` | Natural transformation Id→Error | `degrade`, `retry`, `escalate` |
+| Primitive               | Type                                | Key Operations                          |
+| ----------------------- | ----------------------------------- | --------------------------------------- |
+| **Topology** `𝒯`        | Directed hypergraph of loops/stages | `compose`, `parallel`, `nest`, `lift`   |
+| **StageGraph** `𝒮`      | Guarded DAG of stage nodes          | `addNode`, `addEdge(guard)`, `restrict` |
+| **GateExpr** `𝒢`        | Oriented lattice (interior/closure) | `meet`, `join`, `fallback`, `vote`      |
+| **BudgetLattice** `ℬ`   | Module over semiring with scopes    | `reserve`, `settle`, `borrow`, `price`  |
+| **StrategyProfile** `Θ` | Fiber bundle over slots             | `compose`, `parameterize`, `adapt`      |
+| **MemoryModel** `𝓜`     | Port-based bounded comonad          | `read`, `write`, `decay`, `snapshot`    |
+| **TrustModel** `𝒯ᵣ`     | Monad with propagation              | `return`, `bind`, `aggregate`           |
+| **FailurePolicy** `𝒫`   | Natural transformation Id→Error     | `degrade`, `retry`, `escalate`          |
 
 **Invariant**: Every configuration `c : ReasonerConfig` must satisfy `Φ(c)` (H1–H10) at load time. Infeasible configs are rejected before instantiation.
 
@@ -75,13 +75,13 @@ export function evaluate(c: ReasonerConfig): Reasoner {
 interface CognitiveTransaction {
   id: TransactionId;
   correlationId: CorrelationId;
-  kind: TransactionKind;           // perception | inference | proposal | judgment | commit | action | learning | forgetting | consolidation | simulation | self-modification
-  axis: CognitiveAxis;             // epistemic | teleological | governance | learning
+  kind: TransactionKind; // perception | inference | proposal | judgment | commit | action | learning | forgetting | consolidation | simulation | self-modification
+  axis: CognitiveAxis; // epistemic | teleological | governance | learning
   inputs: CognitiveObject[];
   outputs: Candidate[];
   effects: EffectDeclaration[];
   budget: BudgetReservation;
-  proposer: ProposerProfile;       // LM | reflex | NAL | peer | self-mod
+  proposer: ProposerProfile; // LM | reflex | NAL | peer | self-mod
   trust: TrustProfile;
   risk: RiskProfile;
   reversibility: ReversibilityClass;
@@ -142,9 +142,9 @@ interface StageNode {
 interface StageEdge {
   from: StageId;
   to: StageId;
-  when: (ctx: CycleContext) => boolean;   // conditional
-  budget?: BudgetScopeId;                  // edge traversal cost
-  parallel?: boolean;                      // fan-out/join
+  when: (ctx: CycleContext) => boolean; // conditional
+  budget?: BudgetScopeId; // edge traversal cost
+  parallel?: boolean; // fan-out/join
 }
 
 interface ControlGraph {
@@ -166,13 +166,13 @@ perceive → attend → reason → authorize → propose → learn
 
 ### 2.3 Conditional Edges (First Flexibility Wins)
 
-| Edge | Guard | Effect |
-|------|-------|--------|
-| `reason → authorize` | `derivations.length > 0` | Skip admit when nothing derived |
-| `reason → learn` | `derivations.length === 0` | Fast-path to learning |
-| `propose → authorize` | `proposals.length > 0` | Skip when no producer |
-| `propose → learn` | `proposals.length === 0` | Fast-path |
-| `learn → perceive` | `dueForConsolidation()` | Heterochronous loop |
+| Edge                  | Guard                      | Effect                          |
+| --------------------- | -------------------------- | ------------------------------- |
+| `reason → authorize`  | `derivations.length > 0`   | Skip admit when nothing derived |
+| `reason → learn`      | `derivations.length === 0` | Fast-path to learning           |
+| `propose → authorize` | `proposals.length > 0`     | Skip when no producer           |
+| `propose → learn`     | `proposals.length === 0`   | Fast-path                       |
+| `learn → perceive`    | `dueForConsolidation()`    | Heterochronous loop             |
 
 ### 2.4 Graph Runner
 
@@ -184,7 +184,7 @@ async function runGraph(graph: ControlGraph, ctx: CycleContext): Promise<CycleRe
     const stage = graph.nodes.get(node);
     const txns = await stage.run(ctx);
     // Evaluate outgoing edges
-    for (const edge of graph.edges.filter(e => e.from === node)) {
+    for (const edge of graph.edges.filter((e) => e.from === node)) {
       if (await edge.when(ctx)) {
         // Charge edge budget, push next node
         node = edge.to;
@@ -226,7 +226,7 @@ interface ResourceEconomy {
 interface BudgetBid {
   transactionId: TransactionId;
   dimensions: CostVector;
-  priority: number;              // expected utility per unit cost
+  priority: number; // expected utility per unit cost
   deadline?: Timestamp;
 }
 ```
@@ -246,15 +246,16 @@ H  = human attention cost (approval, clarification)
 
 ### 3.4 Graceful Degradation Under Pressure
 
-| Pressure | Behavior |
-|----------|----------|
-| Low | Explore, enrich, elaborate |
-| Medium | Prioritize goals and proofs |
-| High | Conserve, degrade to symbolic, ask for help |
+| Pressure | Behavior                                    |
+| -------- | ------------------------------------------- |
+| Low      | Explore, enrich, elaborate                  |
+| Medium   | Prioritize goals and proofs                 |
+| High     | Conserve, degrade to symbolic, ask for help |
 
 ### 3.5 Thermodynamic Option (Configurable)
 
 Replace hard cutoffs with Boltzmann allocation:
+
 ```
 P(pursue) ∝ exp(−ΔE / T)
 ```
@@ -272,16 +273,16 @@ where `T` (cognitive temperature) interpolates exploration ↔ exploitation.
 
 ### 4.1 Controller Portfolio
 
-| Controller | Behavior |
-|------------|----------|
-| **Deliberative** | Deep inference, high proof burden |
-| **Reactive** | Fast reflexes, low latency |
-| **Curious** | Exploration, question generation |
-| **Conservative** | High rejection threshold, low risk |
-| **Creative** | High proposal diversity, sandboxed |
-| **Social** | Clarification-seeking, human-in-loop |
-| **Repair** | Contradiction resolution, test fixing |
-| **Consolidating** | Decay, schema induction, integration |
+| Controller        | Behavior                              |
+| ----------------- | ------------------------------------- |
+| **Deliberative**  | Deep inference, high proof burden     |
+| **Reactive**      | Fast reflexes, low latency            |
+| **Curious**       | Exploration, question generation      |
+| **Conservative**  | High rejection threshold, low risk    |
+| **Creative**      | High proposal diversity, sandboxed    |
+| **Social**        | Clarification-seeking, human-in-loop  |
+| **Repair**        | Contradiction resolution, test fixing |
+| **Consolidating** | Decay, schema induction, integration  |
 
 ### 4.2 CognitiveProgram Output
 
@@ -299,6 +300,7 @@ interface CognitiveProgram {
 ### 4.3 Inspectable Adaptation (Φ10)
 
 Every scheduling decision is a typed `CognitiveEvent`:
+
 - `control.decision {program, rationale, expectedUtility, correlationId}`
 - `control.hotSwap {from, to, preservedState, cycleBoundary}`
 
@@ -306,13 +308,13 @@ Every scheduling decision is a typed `CognitiveEvent`:
 
 ### 4.4 Self-Modification Filtration (Φ3, Φ4)
 
-| Level | Mutates | Authority |
-|-------|---------|-----------|
-| F₀ | Knobs/parameters | Auto or low-risk |
-| F₁ | Strategy selection | Proposal or auto |
-| F₂ | Rules (schema induction) | Proof + shadow validation |
-| F₃ | Code/config patches | Shadow CI + **external immutable arbiter** |
-| F₄ | Constitution/governance | Human + external audit |
+| Level | Mutates                  | Authority                                  |
+| ----- | ------------------------ | ------------------------------------------ |
+| F₀    | Knobs/parameters         | Auto or low-risk                           |
+| F₁    | Strategy selection       | Proposal or auto                           |
+| F₂    | Rules (schema induction) | Proof + shadow validation                  |
+| F₃    | Code/config patches      | Shadow CI + **external immutable arbiter** |
+| F₄    | Constitution/governance  | Human + external audit                     |
 
 **Invariant**: Truth (`𝒱`) sits **outside the tower entirely**. No level is self-approved.
 
@@ -341,30 +343,30 @@ export const Cybernetic: ReasonerConfig = { ... };   // Control-theoretic, PID l
 
 ### 5.2 Flavor Characteristics
 
-| Flavor | Control Graph | Economy | Governance | Substrate Bias |
-|--------|---------------|---------|------------|----------------|
-| **Ambitious** | Conditional DAG + heterochronous tower | Full pricing + markets | Full filtration F₀–F₄ | Hybrid NAL+MeTTa+LM |
-| **Flexible (AEGIS)** | Declarative DAG + portfolio controllers | Reservations + utility pricing | Trust-risk-reversibility manifold | Multi-substrate arbitration |
-| **Universal (Ω)** | KAT control word + claim queue | Module over semiring + thermodynamic | Oriented gate lattice + risk manifold | Multi-sorted algebra |
-| **Meta** | Recursive meta-controller | Self-pricing | Meta-governance | Reflective tower |
-| **Bio** | Cellular automata topology | Metabolic budgets | Homeostatic gates | Growing/evolving |
-| **Math** | Coalgebraic fixpoints | Graded resource monoid | Formal verification | Pure algebra |
-| **Thermodynamic** | Free-energy minimization | Temperature + Boltzmann | Variational bounds | Statistical physics |
-| **Category** | Functorial semantics | Enriched categories | Topos logic | Categorical |
-| **Topological** | Sheaf-theoretic stages | Persistent homology budgets | Stratified governance | Geometric |
-| **Cybernetic** | PID/loop control | Control-theoretic costs | Servo governance | Classical control |
+| Flavor               | Control Graph                           | Economy                              | Governance                            | Substrate Bias              |
+| -------------------- | --------------------------------------- | ------------------------------------ | ------------------------------------- | --------------------------- |
+| **Ambitious**        | Conditional DAG + heterochronous tower  | Full pricing + markets               | Full filtration F₀–F₄                 | Hybrid NAL+MeTTa+LM         |
+| **Flexible (AEGIS)** | Declarative DAG + portfolio controllers | Reservations + utility pricing       | Trust-risk-reversibility manifold     | Multi-substrate arbitration |
+| **Universal (Ω)**    | KAT control word + claim queue          | Module over semiring + thermodynamic | Oriented gate lattice + risk manifold | Multi-sorted algebra        |
+| **Meta**             | Recursive meta-controller               | Self-pricing                         | Meta-governance                       | Reflective tower            |
+| **Bio**              | Cellular automata topology              | Metabolic budgets                    | Homeostatic gates                     | Growing/evolving            |
+| **Math**             | Coalgebraic fixpoints                   | Graded resource monoid               | Formal verification                   | Pure algebra                |
+| **Thermodynamic**    | Free-energy minimization                | Temperature + Boltzmann              | Variational bounds                    | Statistical physics         |
+| **Category**         | Functorial semantics                    | Enriched categories                  | Topos logic                           | Categorical                 |
+| **Topological**      | Sheaf-theoretic stages                  | Persistent homology budgets          | Stratified governance                 | Geometric                   |
+| **Cybernetic**       | PID/loop control                        | Control-theoretic costs              | Servo governance                      | Classical control           |
 
 ### 5.3 Profiles, Presets, Tiers
 
 ```typescript
 // Config-time feasibility: all flavors satisfy Φ at load time
-type Tier = 'Ω₀' | 'Ω₁' | 'Ω₂' | 'Ω₃' | 'Ω₄';  // Kernel → Reasoner → Agent → Cognitive → Ecological
+type Tier = 'Ω₀' | 'Ω₁' | 'Ω₂' | 'Ω₃' | 'Ω₄'; // Kernel → Reasoner → Agent → Cognitive → Ecological
 
 const profiles = {
-  device:       { tier: 'Ω₁', substrate: 'NAL', neural: false },
+  device: { tier: 'Ω₁', substrate: 'NAL', neural: false },
   conversation: { tier: 'Ω₂', substrate: 'NAL', neural: true },
-  research:     { tier: 'Ω₃', substrate: 'hybrid', neural: true, rlfp: true },
-  arcade:       { tier: 'Ω₁', substrate: 'NAL', neural: false, games: true },
+  research: { tier: 'Ω₃', substrate: 'hybrid', neural: true, rlfp: true },
+  arcade: { tier: 'Ω₁', substrate: 'NAL', neural: false, games: true },
 };
 ```
 
@@ -377,17 +379,17 @@ const profiles = {
 
 ### 6.1 Package Extraction
 
-| Package | Contents | Port Contract |
-|---------|----------|---------------|
-| `@senars/substrate` | NAL rules, truth algebra, term ops | `TermAlgebra`, `TruthMonoid`, `RevisionOp` |
-| `@senars/memory` | Bags, concepts, links, episodic, ports | `MemoryPorts` (9 contracts) |
-| `@senars/budget` | BudgetLattice, ResourceEconomy, scopes | `BudgetPort`, `EconomyPort` |
-| `@senars/gates` | GateExpr, Perception/Action/Reward/Budget | `GatePort`, `Orientation` |
-| `@senars/strategies` | 5 slots + implementations + composition | `StrategyPort`, `SlotSignature` |
-| `@senars/provenance` | EventLog, CorrelationId, replay, verify | `EventPort`, `ReplayPort` |
-| `@senars/governance` | RiskProfile, AutonomyLadder, ProposalRouter | `GovernancePort`, `RiskClassifier` |
-| `@senars/learning` | RLFP, SchemaInduction, DistillationFlywheel | `LearningPort`, `ProposalPort` |
-| `@senars/control` | ControlGraph, Runner, CognitiveProgram | `ControllerPort`, `SchedulerPort` |
+| Package              | Contents                                    | Port Contract                              |
+| -------------------- | ------------------------------------------- | ------------------------------------------ |
+| `@senars/substrate`  | NAL rules, truth algebra, term ops          | `TermAlgebra`, `TruthMonoid`, `RevisionOp` |
+| `@senars/memory`     | Bags, concepts, links, episodic, ports      | `MemoryPorts` (9 contracts)                |
+| `@senars/budget`     | BudgetLattice, ResourceEconomy, scopes      | `BudgetPort`, `EconomyPort`                |
+| `@senars/gates`      | GateExpr, Perception/Action/Reward/Budget   | `GatePort`, `Orientation`                  |
+| `@senars/strategies` | 5 slots + implementations + composition     | `StrategyPort`, `SlotSignature`            |
+| `@senars/provenance` | EventLog, CorrelationId, replay, verify     | `EventPort`, `ReplayPort`                  |
+| `@senars/governance` | RiskProfile, AutonomyLadder, ProposalRouter | `GovernancePort`, `RiskClassifier`         |
+| `@senars/learning`   | RLFP, SchemaInduction, DistillationFlywheel | `LearningPort`, `ProposalPort`             |
+| `@senars/control`    | ControlGraph, Runner, CognitiveProgram      | `ControllerPort`, `SchedulerPort`          |
 
 ### 6.2 Dependency Direction (Enforced by CI)
 
@@ -408,14 +410,17 @@ util → substrate → memory → budget → gates → strategies → governance
 
 ### 7.1 Structure
 
-```markdown
+````markdown
 # SeNARS MetaReasoner
 
 ## What Is This?
+
 A universal control model framework for bounded, governed reasoners.
 
 ## The Core Idea
+
 Every reasoner is a point in a **Cognitive Control Algebra** — a structured design space where:
+
 - Control flow is **data** (conditional DAGs, not hard-coded loops)
 - Resources are an **economy** (reservations + prices, not static quotas)
 - All cognition is **transactional** (perception, inference, learning, action, self-mod — all CTs)
@@ -423,6 +428,7 @@ Every reasoner is a point in a **Cognitive Control Algebra** — a structured de
 - All state is **event-sourced** (append-only log, replayable, independently verifiable)
 
 ## Architecture Layers
+
 1. **Ω₀ Kernel** — 5 primitives (substrate, control word, gate, budget, provenance)
 2. **Ω₁ Reasoner** — Inference substrate, truth algebra, revision
 3. **Ω₂ Agent** — Full gate lattice, trust field, economy pricing, risk manifold
@@ -430,31 +436,36 @@ Every reasoner is a point in a **Cognitive Control Algebra** — a structured de
 5. **Ω₄ Ecological** — Peer delegation, collective calibration, provenance fusion
 
 ## Control Model Flavors
-| Flavor | Character | Best For |
-|--------|-----------|----------|
-| `SeNARS` (default) | Dual-loop, priority bags, NAL | Production neuro-symbolic agent |
-| `Ambitious` | Max enrichment, heterochronous tower | Research, maximum expressiveness |
-| `Flexible` (AEGIS) | Composable, configurable, safe | General deployment, customization |
-| `Universal` (Ω) | Terminal object, formal rigor | Analysis, verification, taxonomy |
-| `Meta` | Recursive, metaprogrammatic | Self-improving systems |
-| `Bio` | Cellular, autopoietic | Evolving, growing systems |
-| `Math` | Pure algebraic, coalgebraic | Formal verification, proofs |
-| `Thermodynamic` | Free-energy, Boltzmann | Continuous adaptation |
-| `Category` | Categorical, coalgebraic | Structural reasoning |
-| `Topological` | Geometric, fiber bundles | Spatial/temporal reasoning |
-| `Cybernetic` | PID, control loops | Real-time, embedded |
+
+| Flavor             | Character                            | Best For                          |
+| ------------------ | ------------------------------------ | --------------------------------- |
+| `SeNARS` (default) | Dual-loop, priority bags, NAL        | Production neuro-symbolic agent   |
+| `Ambitious`        | Max enrichment, heterochronous tower | Research, maximum expressiveness  |
+| `Flexible` (AEGIS) | Composable, configurable, safe       | General deployment, customization |
+| `Universal` (Ω)    | Terminal object, formal rigor        | Analysis, verification, taxonomy  |
+| `Meta`             | Recursive, metaprogrammatic          | Self-improving systems            |
+| `Bio`              | Cellular, autopoietic                | Evolving, growing systems         |
+| `Math`             | Pure algebraic, coalgebraic          | Formal verification, proofs       |
+| `Thermodynamic`    | Free-energy, Boltzmann               | Continuous adaptation             |
+| `Category`         | Categorical, coalgebraic             | Structural reasoning              |
+| `Topological`      | Geometric, fiber bundles             | Spatial/temporal reasoning        |
+| `Cybernetic`       | PID, control loops                   | Real-time, embedded               |
 
 ## Quick Start
+
 ```bash
 pnpm evaluate SeNARS        # Current SeNARS
 pnpm evaluate Flexible      # AEGIS
 pnpm evaluate Universal     # Ω-Calculus
 pnpm evaluate --tier=Ω₀     # Minimal kernel
 ```
+````
 
 ## Configuration
+
 Every deployment is a declarative literal validated against Φ (H1–H10) at load time.
-```
+
+````
 
 ---
 
@@ -528,4 +539,5 @@ The abstraction exposes these **independent axes** for customization:
 | Provenance | none, trace, event-sourced, causal | event-sourced | causal | causal |
 | Self-modification | none, governed, ungoverned | governed | filtration F₀–F₄ | filtration F₀–F₄ |
 
-**Every coordinate is a declarative field in `ReasonerConfig`. The algebra handles the rest.**
+**Every coordinate is a declarative field in `ReasonerConfig`. The algebra handles the rest.**```
+````

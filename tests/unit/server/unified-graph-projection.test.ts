@@ -1,5 +1,4 @@
-import type { GraphNodeData } from '@senars/agent';
-import type { IncomingFromServer } from '@senars/agent';
+import type { GraphNodeData, IncomingFromServer } from '@senars/agent';
 import { type GraphDelta, UnifiedGraphProjection } from '@senars/ui/server/UnifiedGraphProjection';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 

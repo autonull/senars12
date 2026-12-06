@@ -1,297 +1,297 @@
 **SeNARS Agent REPL – Hierarchical Design Menu**  
-*Modular, dependency-aware architecture. Select core → then enable compatible extensions.*  
+_Modular, dependency-aware architecture. Select core → then enable compatible extensions._  
 *Current time: November 11, 2025 10:18 AM EST | User: @S__e__H (US)*
 
 ---
 
 ## **Tier 0: Core Runtime (Required)**
 
-> *Always enabled. Foundation for all functionality.*
+> _Always enabled. Foundation for all functionality._
 
 - [x] **MCP Interface Layer (`src/mcp`)**
-    - Async, typed, event-rich bridge to SeNARS engine
-    - Tools: `input()`, `step()`, `query()`, `queryMemory()`, `getBelief()`, `expandWithLM()`
-    - Event bus: `on('inference'|'lm_call'|'focus_shift')`
-    - Dynamic tool registration: `registerTool(name, fn)`
+  - Async, typed, event-rich bridge to SeNARS engine
+  - Tools: `input()`, `step()`, `query()`, `queryMemory()`, `getBelief()`, `expandWithLM()`
+  - Event bus: `on('inference'|'lm_call'|'focus_shift')`
+  - Dynamic tool registration: `registerTool(name, fn)`
 
 - [x] **NAL Reasoning Engine**
-    - Non-axiomatic logic core with memory, cycle, and rule execution
-    - Narsese parser + truth value propagation
+  - Non-axiomatic logic core with memory, cycle, and rule execution
+  - Narsese parser + truth value propagation
 
 - [x] **LM Integration Layer (`LM.js`)**
-    - Bidirectional Narsese ↔ Natural Language translation
-    - Prompt templating, response parsing, confidence fusion
+  - Bidirectional Narsese ↔ Natural Language translation
+  - Prompt templating, response parsing, confidence fusion
 
 ---
 
 ## **Tier 1: Interface & Input (Choose 1+)**
 
-> *Requires Tier 0. Select primary interaction mode.*
+> _Requires Tier 0. Select primary interaction mode._
 
 - [ ] **Interactive CLI (TUI)**
-    - Real-time `>` prompt with history, syntax highlighting
-    - Multi-line input, tab completion (commands, terms, tools)
-    - Hotkeys: `F1` help, `F5` step, `Ctrl+R` search
+  - Real-time `>` prompt with history, syntax highlighting
+  - Multi-line input, tab completion (commands, terms, tools)
+  - Hotkeys: `F1` help, `F5` step, `Ctrl+R` search
 
 - [ ] **WebSocket Server**
-    - Bidirectional streaming for remote clients
-    - Session multiplexing, auth via API key
+  - Bidirectional streaming for remote clients
+  - Session multiplexing, auth via API key
 
 - [ ] **REST API Server**
-    - `POST /execute`, `GET /session/{id}`
-    - JSON schema validation, rate limiting
+  - `POST /execute`, `GET /session/{id}`
+  - JSON schema validation, rate limiting
 
 - [ ] **Batch File Processor**
-    - Load `.nars`, `.txt`, `.json` (facts, goals, queries)
-    - Watch mode for live file updates
+  - Load `.nars`, `.txt`, `.json` (facts, goals, queries)
+  - Watch mode for live file updates
 
 - [ ] **Voice Input (MCP Audio Tool)**
-    - Speech-to-text → natural language → Narsese
-    - Requires MCP audio server
+  - Speech-to-text → natural language → Narsese
+  - Requires MCP audio server
 
 ---
 
 ## **Tier 2: Operating Modes (Choose 1+)**
 
-> *Requires Tier 1 interface. Modes can run in parallel.*
+> _Requires Tier 1 interface. Modes can run in parallel._
 
 ### **2.1 User-Controlled Modes**
 
 - [ ] **Interactive Mode**
-    - Direct Narsese + natural language input
-    - Immediate output per command
+  - Direct Narsese + natural language input
+  - Immediate output per command
 
 - [ ] **Goal-Driven Agent Mode**
-    - User sets goal → agent decomposes → plans → executes
-    - Uses MCP tools autonomously
+  - User sets goal → agent decomposes → plans → executes
+  - Uses MCP tools autonomously
 
-### **2.2 Autonomous Modes** *(requires Agent Mode)*
+### **2.2 Autonomous Modes** _(requires Agent Mode)_
 
 - [ ] **Fully Autonomous Mode**
-    - Self-directed with meta-goals (e.g., “maximize truth”)
-    - Periodic self-questioning
+  - Self-directed with meta-goals (e.g., “maximize truth”)
+  - Periodic self-questioning
 
 - [ ] **Exploratory Mode**
-    - Auto-generates questions to reduce uncertainty
-    - Prioritizes high-evidence-gap concepts
+  - Auto-generates questions to reduce uncertainty
+  - Prioritizes high-evidence-gap concepts
 
-### **2.3 Multi-Agent Systems** *(requires Agent Mode + WebSocket or API)*
+### **2.3 Multi-Agent Systems** _(requires Agent Mode + WebSocket or API)_
 
 - [ ] **Multi-Agent Debate Mode**
-    - 2+ agents with opposing goals
-    - MCP moderates, logs arguments, resolves via evidence
+  - 2+ agents with opposing goals
+  - MCP moderates, logs arguments, resolves via evidence
 
 - [ ] **Metacognitive Mode**
-    - Self-reflection on strategy, rule success, LM cost
-    - Triggers Tier 4 self-optimization
+  - Self-reflection on strategy, rule success, LM cost
+  - Triggers Tier 4 self-optimization
 
 ---
 
 ## **Tier 3: Command System**
 
-> *Requires Tier 1. Extends input parsing.*
+> _Requires Tier 1. Extends input parsing._
 
 - [x] **Core Narsese Commands**
-    - `<A --> B>.`, `<goal>!`, `<query>?`
+  - `<A --> B>.`, `<goal>!`, `<query>?`
 
 - [ ] **Meta & Control Commands**
-    - `/step N`, `/trace on`, `/viz open`, `/pause`
+  - `/step N`, `/trace on`, `/viz open`, `/pause`
 
 - [ ] **Hybrid Reasoning Commands**
-    - `?explain <A --> B>`, `.lm "Why?"`, `verify_with_lm <term>`
+  - `?explain <A --> B>`, `.lm "Why?"`, `verify_with_lm <term>`
 
 - [ ] **Configuration Commands**
-    - `.config lm.provider=claude`, `.config rules=hybrid`
+  - `.config lm.provider=claude`, `.config rules=hybrid`
 
 - [ ] **Session Commands**
-    - `.save "demo"`, `.load "demo"`, `.export pdf`
+  - `.save "demo"`, `.load "demo"`, `.export pdf`
 
 ---
 
 ## **Tier 4: Observability & Visualization**
 
-> *Requires Tier 0. Optional UI layers.*
+> _Requires Tier 0. Optional UI layers._
 
 ### **4.1 Text-Based Observability**
 
 - [ ] **Live Reasoning Trace**
-    - Step-by-step log: `[NAL]`, `[LM]`, `[Hybrid]`
-    - Confidence, timestamps, task IDs
+  - Step-by-step log: `[NAL]`, `[LM]`, `[Hybrid]`
+  - Confidence, timestamps, task IDs
 
 - [ ] **Interactive Trace Explorer**
-    - Click to expand derivations
-    - Filter by source, confidence, depth
+  - Click to expand derivations
+  - Filter by source, confidence, depth
 
 - [ ] **Memory Inspector**
-    - `concepts`, `beliefs`, `focus`, `memory_stats`
-    - ASCII concept graph
+  - `concepts`, `beliefs`, `focus`, `memory_stats`
+  - ASCII concept graph
 
-### **4.2 TUI Dashboard** *(requires CLI interface)*
+### **4.2 TUI Dashboard** _(requires CLI interface)_
 
 - [ ] **Multi-Panel Layout**
-    - Input | Live Graph | Trace | Metrics
-    - Real-time updates via `blessed.js`
+  - Input | Live Graph | Trace | Metrics
+  - Real-time updates via `blessed.js`
 
 - [ ] **Progress & Status Bar**
-    - MCP status, LM provider, cycle count, memory
+  - MCP status, LM provider, cycle count, memory
 
-### **4.3 Web UI (React + Vite)** *(requires WebSocket or API)*
+### **4.3 Web UI (React + Vite)** _(requires WebSocket or API)_
 
 - [ ] **Force-Directed Concept Graph**
-    - Nodes = concepts, edges = inheritance/similarity
-    - Click to focus, drag to explore
+  - Nodes = concepts, edges = inheritance/similarity
+  - Click to focus, drag to explore
 
 - [ ] **Inference Timeline**
-    - Horizontal scroll of task lifecycle
+  - Horizontal scroll of task lifecycle
 
 - [ ] **Contribution Heatmap**
-    - % LM vs NAL per inference cluster
+  - % LM vs NAL per inference cluster
 
 - [ ] **Confidence Evolution Chart**
-    - Line graph of belief truth value over time
+  - Line graph of belief truth value over time
 
 - [ ] **Exportable Dashboard**
-    - PNG, SVG, interactive HTML
+  - PNG, SVG, interactive HTML
 
 ---
 
 ## **Tier 5: Metrics & Compound Intelligence**
 
-> *Requires Tier 4 observability.*
+> _Requires Tier 4 observability._
 
 - [ ] **Real-Time Metrics Panel**
-    - Belief count ↑↓, synergy score, inference depth
-    - Focus efficiency, hybrid agreement rate
+  - Belief count ↑↓, synergy score, inference depth
+  - Focus efficiency, hybrid agreement rate
 
 - [ ] **Self-Improvement Event Log**
-    - “LM provider switched: claude → gpt-4 (latency -42%)”
-    - “Rule priority boosted: induction (+0.15)”
+  - “LM provider switched: claude → gpt-4 (latency -42%)”
+  - “Rule priority boosted: induction (+0.15)”
 
 ---
 
 ## **Tier 6: Hybrid Reasoning Showcase**
 
-> *Requires Tier 0 + LM + observability.*
+> _Requires Tier 0 + LM + observability._
 
 - [ ] **Side-by-Side Rule Panel**
-    - LM suggestion vs NAL revision with diff
+  - LM suggestion vs NAL revision with diff
 
 - [ ] **Hallucination Correction Flow**
-    - LM claim → NAL conflict → correction → update
+  - LM claim → NAL conflict → correction → update
 
 - [ ] **Analogy Visualization**
-    - `<bird --> flyer>` → LM → `<bat --> flyer>?` → NAL induction
+  - `<bird --> flyer>` → LM → `<bat --> flyer>?` → NAL induction
 
 - [ ] **Confidence Fusion Indicator**
-    - `0.71 → 0.89 (LM validated)`
+  - `0.71 → 0.89 (LM validated)`
 
 ---
 
 ## **Tier 7: Session & State Management**
 
-> *Requires Tier 0.*
+> _Requires Tier 0._
 
 - [ ] **Conversation Memory**
-    - Full context across turns
+  - Full context across turns
 
 - [ ] **Checkpoint & Restore**
-    - Save/rollback to cycle N
+  - Save/rollback to cycle N
 
 - [ ] **Session Branching**
-    - Fork to test “what-if” scenarios
+  - Fork to test “what-if” scenarios
 
 - [ ] **Persistent Storage**
-    - Auto-save to `.senars/sessions/`
+  - Auto-save to `.senars/sessions/`
 
 - [ ] **Export Session Report**
-    - Full trace + metrics + graph
+  - Full trace + metrics + graph
 
 ---
 
 ## **Tier 8: Self-Improvement Engine**
 
-> *Requires Metacognitive Mode + Metrics.*
+> _Requires Metacognitive Mode + Metrics._
 
 - [ ] **Performance Monitor**
-    - Rule success rate, LM latency/accuracy, memory pressure
+  - Rule success rate, LM latency/accuracy, memory pressure
 
 - [ ] **Auto LM Provider Switching**
-    - Promote best performer based on cost/speed/accuracy
+  - Promote best performer based on cost/speed/accuracy
 
 - [ ] **Dynamic Rule Priority**
-    - Boost high-yield inference paths
+  - Boost high-yield inference paths
 
 - [ ] **Concept Pruning**
-    - Forget low-activation, low-confidence beliefs
+  - Forget low-activation, low-confidence beliefs
 
 - [ ] **Insight Emission**
-    - `<self_optimization --> achieved>! {0.9, 0.95}`
+  - `<self_optimization --> achieved>! {0.9, 0.95}`
 
 ---
 
 ## **Tier 9: Educational & Demo Layer**
 
-> *Requires Tier 4+.*
+> _Requires Tier 4+._
 
 - [ ] **Interactive Tutorial Mode**
-    - Guided lessons: pure NAL → pure LM → hybrid
+  - Guided lessons: pure NAL → pure LM → hybrid
 
 - [ ] **Built-in Demo Scripts**
-    - LM bootstraps NAL
-    - NAL corrects LM
-    - Goal-driven discovery
+  - LM bootstraps NAL
+  - NAL corrects LM
+  - Goal-driven discovery
 
 - [ ] **Modality Toggle**
-    - Disable LM or NAL for comparison
+  - Disable LM or NAL for comparison
 
 - [ ] **Truth Value Editor**
-    - Manual override → observe ripple effects
+  - Manual override → observe ripple effects
 
 - [ ] **Hypothesis Testing Mode**
-    - Propose `<X --> Y>` → validate/reject with evidence
+  - Propose `<X --> Y>` → validate/reject with evidence
 
 ---
 
 ## **Tier 10: Extensibility & Plugins**
 
-> *Requires Tier 0.*
+> _Requires Tier 0._
 
 - [ ] **Plugin API**
-    - `registerAgent()`, `registerTool()`, `registerVisualizer()`
+  - `registerAgent()`, `registerTool()`, `registerVisualizer()`
 
 - [ ] **Custom Agent Roles**
-    - Researcher, Critic, Planner, Debater
+  - Researcher, Critic, Planner, Debater
 
 - [ ] **Custom Visualizers**
-    - 3D UMAP, VR concept space, timeline slider
+  - 3D UMAP, VR concept space, timeline slider
 
 - [ ] **Rule Pack Importer**
-    - Load domain-specific NAL rule sets
+  - Load domain-specific NAL rule sets
 
 ---
 
 ## **Tier 11: Performance, Resilience & Testing**
 
-> *Requires Tier 0.*
+> _Requires Tier 0._
 
 - [ ] **<50ms Local Cycle Latency**
 - [ ] **LM Circuit Breaker** → fallback to pure NAL
 - [ ] **Graceful Error Handling** → suggestions, no crash
 - [ ] **Lazy-Loaded Traces**
 - [ ] **Multi-LM A/B Testing Mode**
-    - GPT-4 vs Claude vs Ollama
+  - GPT-4 vs Claude vs Ollama
 - [ ] **Structured Tool Output Parsing**
 
 ---
 
 ## **Tier 12: Accessibility & Export**
 
-> *Requires Tier 4+.*
+> _Requires Tier 4+._
 
 - [ ] **Screen Reader Compatible Output**
 - [ ] **High-Contrast Mode** (TUI + Web)
 - [ ] **Full Export Suite**
-    - JSON, PDF, HTML, Markdown, PNG
+  - JSON, PDF, HTML, Markdown, PNG
 - [ ] **Embeddable Trace Widgets**
 
 ---
@@ -299,7 +299,7 @@
 ## **Dependency Summary**
 
 | Tier | Depends On      | Enables     |
-|------|-----------------|-------------|
+| ---- | --------------- | ----------- |
 | 0    | —               | All         |
 | 1    | 0               | 2, 3        |
 | 2    | 1               | 8, 9        |
@@ -316,10 +316,10 @@
 
 ---
 
-*Select from **Tier 1+** to build your custom REPL. All modules are hot-swappable, MCP-integrated, and
-production-grade.*
+_Select from **Tier 1+** to build your custom REPL. All modules are hot-swappable, MCP-integrated, and
+production-grade._
 
-----
+---
 
 **Enhanced Prompt: Design a Production-Ready Agent REPL for SeNARS with MCP-Driven Hybrid Reasoning Showcase**
 
@@ -343,7 +343,7 @@ other** in real time — turning passive input/output into an **interactive labo
 ## 1. **Architectural Vision: Agent REPL as Intelligence Microscope**
 
 | Layer                     | Purpose                                                    | Inspiration                               |
-|---------------------------|------------------------------------------------------------|-------------------------------------------|
+| ------------------------- | ---------------------------------------------------------- | ----------------------------------------- |
 | **Input Layer**           | Multi-channel ingestion (CLI, WebSocket, API, file, voice) | LangChain Agents, BabyAGI                 |
 | **Agent Orchestrator**    | Autonomous task decomposition & tool routing               | AutoGPT, MetaGPT                          |
 | **MCP Interface**         | Standardized bridge to SeNARS core (`src/mcp`)             | OpenAI Function Calling, LlamaIndex Tools |
@@ -385,7 +385,7 @@ interface MCP {
 ## 3. **Agent REPL Modes (Progressive Complexity)**
 
 | Mode                      | Behavior                                            | Use Case             |
-|---------------------------|-----------------------------------------------------|----------------------|
+| ------------------------- | --------------------------------------------------- | -------------------- |
 | **1. Interactive REPL**   | Classic `> ` prompt with Narsese + natural language | Education, debugging |
 | **2. Agent Mode**         | User gives goal → agent decomposes → uses MCP tools | Decision support     |
 | **3. Autonomous Mode**    | Self-directed exploration with meta-goals           | Research demos       |
@@ -395,16 +395,16 @@ interface MCP {
 
 ## 4. **Key Features (Inspired by Leading Agentic Systems)**
 
-### A. **Tool-Equipped LLM Agent** *(like AutoGPT + LangChain)*
+### A. **Tool-Equipped LLM Agent** _(like AutoGPT + LangChain)_
 
 - LLM (via `LM.js`) has access to **MCP tools** as function calls
 - Can:
-    - `input("<bird --> flyer>")`
-    - `queryMemory("flyer")`
-    - `step(3)`
-    - `expandWithLM("What else flies?")`
+  - `input("<bird --> flyer>")`
+  - `queryMemory("flyer")`
+  - `step(3)`
+  - `expandWithLM("What else flies?")`
 
-### B. **Observable Reasoning Trace** *(like LangSmith + OpenNARS)*
+### B. **Observable Reasoning Trace** _(like LangSmith + OpenNARS)_
 
 ```text
 [Step 1] Input: <bird --> flyer>.
@@ -413,10 +413,10 @@ interface MCP {
 [Step 4] Focus Shift: <bird --> flyer> promoted to short-term memory
 ```
 
-### C. **Compound Intelligence Dashboard** *(real-time metrics)*
+### C. **Compound Intelligence Dashboard** _(real-time metrics)_
 
 | Metric               | Value | Trend |
-|----------------------|-------|-------|
+| -------------------- | ----- | ----- |
 | Belief Count         | 1,284 | ↑ 12% |
 | LM-NAL Synergy Score | 0.78  | ↑     |
 | Avg. Inference Depth | 4.3   | ↑     |
@@ -475,7 +475,7 @@ Agent uses LM to research → inputs axioms → NAL fails → LM finds Wiles pro
 
 ## 7. **UI/UX Requirements**
 
-### A. **Dual-Pane TUI** *(like existing TUIRepl.js + enhanced)*
+### A. **Dual-Pane TUI** _(like existing TUIRepl.js + enhanced)_
 
 ```
 ┌─ Input ──────────────────────┐ ┌─ Live Graph ─────────────────────┐
@@ -488,7 +488,7 @@ Agent uses LM to research → inputs axioms → NAL fails → LM finds Wiles pro
 └────────────────────────────────────────────────────────────────────┘
 ```
 
-### B. **Web UI (React + Vite)** *(in `/ui`)*
+### B. **Web UI (React + Vite)** _(in `/ui`)_
 
 - Force-directed graph of concepts
 - Timeline of task promotions
@@ -510,7 +510,7 @@ registerVisualizer("3D Concept Space", embedWithUMAP);
 ## 9. **Success Criteria**
 
 | Goal                            | Metric                                    |
-|---------------------------------|-------------------------------------------|
+| ------------------------------- | ----------------------------------------- |
 | **Observable Hybrid Reasoning** | 100% of inferences traceable to NAL or LM |
 | **Compound Growth**             | Intelligence metrics ↑ with usage         |
 | **User Empowerment**            | Non-experts run complex demos in <2 min   |
@@ -546,15 +546,15 @@ Compound Intelligence, and Self-Improving Interoperability**
 ### **Objective**
 
 Design and implement a **next-generation agentic REPL (Read-Eval-Print Loop)** for **SeNARS** that serves as a *
-*real-time, observable, self-improving hybrid reasoning sandbox**. The REPL must **leverage SeNARS’ MCP (
+_real-time, observable, self-improving hybrid reasoning sandbox_*. The REPL must **leverage SeNARS’ MCP (
 Memory-Cycle-Processing) interfaces** (`src/mcp/*`) to orchestrate **bidirectional symbolic-neural reasoning**,
 demonstrate **compound intelligence emergence**, and showcase **interoperability between NAL (Non-Axiomatic Logic) and
 LM (Language Model)** modalities — all while being **production-grade, extensible, and educational**.
 
 The system must go **beyond traditional REPLs** (like Python’s `>>>` or OpenNARS TUI) by integrating **agentic autonomy
-**, **visual reasoning traces**, **self-optimizing workflows**, and **interactive metacognition**, inspired by leading
+*_, **visual reasoning traces**, **self-optimizing workflows**, and **interactive metacognition**, inspired by leading
 agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microsoft Semantic Kernel**, **CrewAI**, *
-*OpenAI Swarm**, **Google’s Agent Builder**, and **NVIDIA’s NeMo Agent REPL**).
+*OpenAI Swarm*_, **Google’s Agent Builder**, and **NVIDIA’s NeMo Agent REPL**).
 
 ---
 
@@ -563,15 +563,17 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
 #### 1. **MCP-Centric Architecture**
 
 - **Entry Point**: `src/mcp/AgentREPL.js` — orchestrates the full MCP loop:
+
   ```js
   Memory → Cycle → Processing → Feedback → Memory
   ```
 - **MCP Interfaces**:
-    - `MemoryInterface`: `addTask`, `getConcept`, `queryBelief`, `consolidate`
-    - `CycleInterface`: `step()`, `run(cycles)`, `onCycleStart/End`
-    - `ProcessingInterface`: `applyRule(task, context)`, `invokeLM(prompt)`
-    - `FeedbackInterface`: `emit('output')`, `emit('insight')`, `emit('self-optimization')`
+  - `MemoryInterface`: `addTask`, `getConcept`, `queryBelief`, `consolidate`
+  - `CycleInterface`: `step()`, `run(cycles)`, `onCycleStart/End`
+  - `ProcessingInterface`: `applyRule(task, context)`, `invokeLM(prompt)`
+  - `FeedbackInterface`: `emit('output')`, `emit('insight')`, `emit('self-optimization')`
 - **Event-Driven Control Flow** via `EventBus`:
+
   ```js
   on('task_selected') → on('rule_applied') → on('belief_updated') → on('lm_enhanced')
   ```
@@ -584,22 +586,25 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
   Reflects on own reasoning, suggests optimizations |
 
 - **Goal Stack**:
+
   ```narsese
   <solve_puzzle --> desirable>! {0.9, 0.8}
   <explain_reasoning --> desirable>! {0.7, 0.9}
   ```
+
   → Drives task promotion and rule selection.
 
 #### 3. **Hybrid Reasoning Interoperability (NAL ↔ LM)**
 
 - **Bidirectional Translation Pipeline**:
+
   ```mermaid
   Narsese → AdvancedNarseseTranslator → Natural Language → LM → Response → NarseseTranslator → Task
   ```
 - **MCP-Triggered LM Calls**:
-    - **When**: Low-confidence belief, high-complexity term, or semantic gap
-    - **How**: `LMRuleFactory.createRule(task)` → `ModelSelector.select(task)`
-    - **Fallback**: Circuit breaker → pure NAL
+  - **When**: Low-confidence belief, high-complexity term, or semantic gap
+  - **How**: `LMRuleFactory.createRule(task)` → `ModelSelector.select(task)`
+  - **Fallback**: Circuit breaker → pure NAL
 
 - **Examples of Interoperability**:
   | Scenario | NAL | LM | Output | |--------|-----|-----|--------| | Analogy | `<bird --> flyer>` | “What flies like a
@@ -609,13 +614,14 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
 #### 4. **Observable Compound Intelligence**
 
 - **Real-Time Visualization Dashboard** (WebSocket + React/Vite UI):
-    - **Reasoning Trace Graph**: Node = Task, Edge = Derivation (with Truth/Stamp)
-    - **Concept Activation Heatmap**: Priority × Frequency over time
-    - **Truth Value Evolution Chart**: Confidence growth per belief
-    - **LM Contribution Meter**: % of inferences from LM vs NAL
-    - **Self-Improvement Log**: “Detected pattern: induction bias → adjusted rule priority”
+  - **Reasoning Trace Graph**: Node = Task, Edge = Derivation (with Truth/Stamp)
+  - **Concept Activation Heatmap**: Priority × Frequency over time
+  - **Truth Value Evolution Chart**: Confidence growth per belief
+  - **LM Contribution Meter**: % of inferences from LM vs NAL
+  - **Self-Improvement Log**: “Detected pattern: induction bias → adjusted rule priority”
 
 - **Trace Annotations**:
+
   ```js
   nar.on('inference', (data) => {
     ui.annotate(data.task, { note: "LM suggested analogy", source: "claude-3" });
@@ -625,17 +631,19 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
 #### 5. **Self-Improving Agent Behavior**
 
 - **Metacognitive Layer** (`src/mcp/MetaReasoner.js`):
-    - Monitors: rule success rate, LM cost/benefit, memory pressure
-    - Acts: adjusts `SystemConfig`, promotes rules, forgets low-value concepts
-    - Example:
-      ```js
-      if (lm_success_rate > 0.8 && cost_per_call < threshold) {
-        config.lm.defaultProvider = 'claude';
-        config.rules.lm.priority += 0.1;
-      }
-      ```
+  - Monitors: rule success rate, LM cost/benefit, memory pressure
+  - Acts: adjusts `SystemConfig`, promotes rules, forgets low-value concepts
+  - Example:
+
+    ```js
+    if (lm_success_rate > 0.8 && cost_per_call < threshold) {
+      config.lm.defaultProvider = 'claude';
+      config.rules.lm.priority += 0.1;
+    }
+    ```
 
 - **Insight Generation**:
+
   ```narsese
   <self_optimization --> achieved>! {0.9, 0.95}.
   ```
@@ -643,12 +651,13 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
 #### 6. **REPL Interface Design (TUI + Web + API)**
 
 | Interface                                 | Features                                                 |
-|-------------------------------------------|----------------------------------------------------------|
+| ----------------------------------------- | -------------------------------------------------------- |
 | **TUI (`src/tui/AgentREPL.js`)**          | Blessed.js, multi-panel, hotkeys, history, autocomplete  |
 | **Web UI (`ui/`)**                        | Live graph, trace explorer, config panel, export session |
 | **API (`src/server/AgentREPLServer.js`)** | REST + WebSocket, session persistence                    |
 
 - **Command Set**:
+
   ```bash
   > .input <bird --> flyer>.
   > .goal <solve_riddle>!
@@ -662,7 +671,7 @@ agentic systems (e.g., **LangChain Agents**, **AutoGPT**, **BabyAGI**, **Microso
 #### 7. **Inspired by Leading Agentic REPLs**
 
 | System                | Feature Adopted                            |
-|-----------------------|--------------------------------------------|
+| --------------------- | ------------------------------------------ |
 | **LangChain Agents**  | Tool calling, memory, structured output    |
 | **AutoGPT / BabyAGI** | Task queues, prioritization, self-critique |
 | **Semantic Kernel**   | Planner + Memory + Skills pattern          |
@@ -678,26 +687,27 @@ core**
 ### **Key Demonstrations to Showcase**
 
 1. **Interoperability Demo**:
+
    ```narsese
-   <robin --> bird>. 
-   <bird --> flyer>. 
+   <robin --> bird>.
+   <bird --> flyer>.
    ? What else flies?
    → LM: "Bats fly at night" → <bat --> flyer>? → NAL induction
    ```
 
 2. **Self-Improvement Demo**:
-    - Start with dummy LM → slow reasoning
-    - Detect pattern: “LM would help here”
-    - Auto-switch to HuggingFace → 3x faster convergence
-    - Output: “System self-upgraded LM provider”
+   - Start with dummy LM → slow reasoning
+   - Detect pattern: “LM would help here”
+   - Auto-switch to HuggingFace → 3x faster convergence
+   - Output: “System self-upgraded LM provider”
 
 3. **Educational Walkthrough**:
-    - User asks: “How did you conclude X?”
-    - REPL shows **full derivation chain** with NAL rules + LM prompts
+   - User asks: “How did you conclude X?”
+   - REPL shows **full derivation chain** with NAL rules + LM prompts
 
 4. **Knowledge Discovery**:
-    - Input 10 facts → system outputs 3 novel implications
-    - Graph shows **emergent cluster**
+   - Input 10 facts → system outputs 3 novel implications
+   - Graph shows **emergent cluster**
 
 ---
 
@@ -739,7 +749,7 @@ class AgentREPL extends BaseComponent {
 ### **Success Criteria**
 
 | Metric               | Target                                          |
-|----------------------|-------------------------------------------------|
+| -------------------- | ----------------------------------------------- |
 | **Latency**          | < 100ms per cycle in interactive mode           |
 | **Interoperability** | ≥ 80% of complex queries use both NAL + LM      |
 | **Observability**    | 100% of derivations traceable in UI             |
@@ -755,7 +765,7 @@ class AgentREPL extends BaseComponent {
 system smarter, and every inference is auditable, educational, and interoperable.**
 
 This REPL is not just a tool — it’s a **window into compound intelligence**, a **playground for agentic AI**, and a *
-*foundation for self-evolving reasoning systems**.
+_foundation for self-evolving reasoning systems_*.
 
 ---
 
@@ -790,45 +800,45 @@ complement each other.
 ### 2. Interface Design & UX
 
 - **Multi-panel layout** (inspired by systems like LangChain's playground and Open Interpreter):
-    - Input panel with syntax highlighting for Narsese
-    - Reasoning trace panel showing step-by-step inference process
-    - Knowledge visualization panel displaying relevant concepts and relationships
-    - Output panel with formatted results
+  - Input panel with syntax highlighting for Narsese
+  - Reasoning trace panel showing step-by-step inference process
+  - Knowledge visualization panel displaying relevant concepts and relationships
+  - Output panel with formatted results
 - **Interactive elements**:
-    - Clickable nodes in reasoning traces to expand/collapse details
-    - Hover tooltips showing truth values, timestamps, and derivation history
-    - Filter controls to focus on specific reasoning paths or evidence sources
+  - Clickable nodes in reasoning traces to expand/collapse details
+  - Hover tooltips showing truth values, timestamps, and derivation history
+  - Filter controls to focus on specific reasoning paths or evidence sources
 - **Command system** with intuitive shortcuts for common operations:
-    - `?explain` - Request LM explanation of last reasoning step
-    - `?belief <term>` - Query current beliefs about a concept
-    - `?trace <id>` - Display full derivation history of a conclusion
-    - `?mode [symbolic|neural|hybrid]` - Adjust reasoning strategy balance
+  - `?explain` - Request LM explanation of last reasoning step
+  - `?belief <term>` - Query current beliefs about a concept
+  - `?trace <id>` - Display full derivation history of a conclusion
+  - `?mode [symbolic|neural|hybrid]` - Adjust reasoning strategy balance
 
 ### 3. MCP Interface Integration
 
 - Utilize the MCP (Meta-Cognitive Processing) interfaces to:
-    - Monitor system metacognitive state during reasoning
-    - Expose confidence metrics and uncertainty indicators
-    - Display reasoning strategy selection rationale
-    - Show resource allocation between symbolic and neural processing
+  - Monitor system metacognitive state during reasoning
+  - Expose confidence metrics and uncertainty indicators
+  - Display reasoning strategy selection rationale
+  - Show resource allocation between symbolic and neural processing
 - Implement bidirectional communication channels between the REPL and MCP components:
-    - Allow user to provide feedback that influences future reasoning strategies
-    - Enable manual adjustment of reasoning parameters with visual feedback
+  - Allow user to provide feedback that influences future reasoning strategies
+  - Enable manual adjustment of reasoning parameters with visual feedback
 
 ### 4. Educational Capabilities
 
 - **Tutorial mode** that walks users through canonical examples demonstrating:
-    - Pure symbolic reasoning on well-defined problems
-    - Pure LM reasoning on ambiguous natural language tasks
-    - Hybrid reasoning scenarios where both systems complement each other
+  - Pure symbolic reasoning on well-defined problems
+  - Pure LM reasoning on ambiguous natural language tasks
+  - Hybrid reasoning scenarios where both systems complement each other
 - **Annotated examples** showing:
-    - Where NAL provides precision that LMs lack
-    - Where LMs provide contextual understanding that NAL lacks
-    - How the system resolves conflicts between reasoning modalities
+  - Where NAL provides precision that LMs lack
+  - Where LMs provide contextual understanding that NAL lacks
+  - How the system resolves conflicts between reasoning modalities
 - **Interactive exploration** allowing users to:
-    - Modify truth values and observe ripple effects through reasoning chains
-    - Temporarily disable one reasoning modality to compare results
-    - Inject new beliefs or goals to observe system adaptation
+  - Modify truth values and observe ripple effects through reasoning chains
+  - Temporarily disable one reasoning modality to compare results
+  - Inject new beliefs or goals to observe system adaptation
 
 ### 5. Advanced Features (inspired by systems like AutoGen and LangChain)
 
@@ -837,10 +847,10 @@ complement each other.
 - **Reasoning checkpoints** that allow users to save and restore reasoning states
 - **Comparative analysis mode** showing how different LM providers or NAL rule sets affect outcomes
 - **Performance dashboard** showing metrics like:
-    - Time spent in symbolic vs. neural reasoning
-    - Confidence evolution across reasoning steps
-    - Memory utilization patterns
-    - Rule application frequencies
+  - Time spent in symbolic vs. neural reasoning
+  - Confidence evolution across reasoning steps
+  - Memory utilization patterns
+  - Rule application frequencies
 
 ### 6. Demonstration Scenarios
 
@@ -1321,30 +1331,25 @@ class MCPAgentREPL {
     this.nar = new NAR(config);
     this.mcpManager = new MCPClientManager();
     this.lmIntegration = new LMIntegration(this.mcpManager);
-    this.reasoningOrchestrator = new ReasoningOrchestrator(
-      this.nar, 
-      this.lmIntegration
-    );
+    this.reasoningOrchestrator = new ReasoningOrchestrator(this.nar, this.lmIntegration);
     this.visualizer = new REPLVisualizer();
   }
-  
+
   async initialize() {
     // Connect to MCP servers
-    await this.mcpManager.connectToServers([
-      'filesystem', 'database', 'api-tools'
-    ]);
-    
+    await this.mcpManager.connectToServers(['filesystem', 'database', 'api-tools']);
+
     // Discover available tools
     this.tools = await this.mcpManager.discoverTools();
-    
+
     // Initialize NAR
     await this.nar.initialize();
   }
-  
+
   async processInput(input) {
     // Parse and classify input
     const parsed = this.parseInput(input);
-    
+
     // Route to appropriate handler
     if (parsed.type === 'narsese') {
       return await this.handleNarsese(parsed);
@@ -1354,21 +1359,17 @@ class MCPAgentREPL {
       return await this.handleNaturalLanguage(parsed);
     }
   }
-  
+
   async handleNaturalLanguage(input) {
     // Determine if NAL, LM, or hybrid approach is best
-    const strategy = await this.reasoningOrchestrator
-      .selectStrategy(input);
-    
+    const strategy = await this.reasoningOrchestrator.selectStrategy(input);
+
     if (strategy === 'hybrid') {
       // Use both NAL and LM, cross-validate
       const nalResult = await this.nar.process(input);
       const lmResult = await this.lmIntegration.query(input);
-      
-      return this.reasoningOrchestrator.merge(
-        nalResult, 
-        lmResult
-      );
+
+      return this.reasoningOrchestrator.merge(nalResult, lmResult);
     }
     // ... handle other strategies
   }
@@ -1384,16 +1385,16 @@ class ReasoningOrchestrator {
     this.lm = lmIntegration;
     this.metrics = new MetricsCollector();
   }
-  
+
   async selectStrategy(task) {
     // Analyze task characteristics
     const analysis = {
       isLogical: this.detectLogicalStructure(task),
       needsKnowledge: this.detectKnowledgeNeed(task),
       isCreative: this.detectCreativeNeed(task),
-      hasUncertainty: this.detectUncertainty(task)
+      hasUncertainty: this.detectUncertainty(task),
     };
-    
+
     // Decision matrix
     if (analysis.isLogical && !analysis.needsKnowledge) {
       return 'nal_only';
@@ -1403,20 +1404,17 @@ class ReasoningOrchestrator {
       return 'hybrid';
     }
   }
-  
+
   async executeHybrid(task) {
     // Parallel execution with timeout
     const [nalResult, lmResult] = await Promise.allSettled([
       this.nal.process(task).timeout(5000),
-      this.lm.process(task).timeout(10000)
+      this.lm.process(task).timeout(10000),
     ]);
-    
+
     // Cross-validation
-    const agreement = this.calculateAgreement(
-      nalResult, 
-      lmResult
-    );
-    
+    const agreement = this.calculateAgreement(nalResult, lmResult);
+
     // Merge results
     if (agreement > 0.8) {
       return this.mergeConsistent(nalResult, lmResult);
@@ -1436,31 +1434,31 @@ class REPLVisualizer {
     const formatted = trace.steps.map((step, i) => {
       return this.formatStep(step, i, trace.depth);
     });
-    
+
     return this.applyBoxDrawing(formatted);
   }
-  
+
   renderMemoryGraph(memory) {
     // ASCII art graph of concept relationships
     const graph = new ASCIIGraph();
-    
+
     for (const concept of memory.getConcepts()) {
       graph.addNode(concept);
       for (const link of concept.getLinks()) {
         graph.addEdge(concept, link.target, link.type);
       }
     }
-    
+
     return graph.render();
   }
-  
+
   renderMetricsDashboard(metrics) {
     // Sparklines and bar charts in terminal
     return this.createDashboard({
       cycleTime: this.sparkline(metrics.cycleTimes),
       taskThroughput: this.barChart(metrics.taskCounts),
       memoryUsage: this.gauge(metrics.memoryUsage),
-      hybridAgreement: this.percentage(metrics.agreement)
+      hybridAgreement: this.percentage(metrics.agreement),
     });
   }
 }

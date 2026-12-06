@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { InputProcessor } from '@senars/task/input';
 import {
   PUNCTUATION_BY_TASK_TYPE,
@@ -7,7 +6,8 @@ import {
   taskTypeFromPunctuation,
 } from '@senars/task/record';
 import { Truth, termParser } from '@senars/terms/index';
-import { createTaskWeight, createTask } from '@senars/types/index';
+import { createTask, createTaskWeight } from '@senars/types/index';
+import { describe, expect, it } from 'vitest';
 
 const term = (source: string) => termParser.parse(source);
 

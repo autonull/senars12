@@ -1,9 +1,9 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { findBundle, Paths, readBundle } from './bundle.js';
 import { getLogger } from './logger.js';
-import type { Manifest, Verdict, Finding, CheckResult, Mark } from './schema.js';
 import type { ObserveProgram } from './programs.js';
-import { findBundle, readBundle, Paths } from './bundle.js';
+import type { CheckResult, Finding, Manifest, Mark, Verdict } from './schema.js';
 
 const logger = getLogger('ObserveTour');
 
@@ -33,7 +33,13 @@ export async function generateTour(runId: string): Promise<GeneratedTour> {
   const steps = buildTourSteps(marks, verdict!, checks, frames, program);
   const summary = buildTourSummary(verdict!, checks, steps.length);
 
-  return { runId, programName: program.name, generatedAt: new Date().toISOString(), steps, summary };
+  return {
+    runId,
+    programName: program.name,
+    generatedAt: new Date().toISOString(),
+    steps,
+    summary,
+  };
 }
 
 export async function saveTour(tour: GeneratedTour, outputPath?: string): Promise<string> {
@@ -43,7 +49,11 @@ export async function saveTour(tour: GeneratedTour, outputPath?: string): Promis
   return path;
 }
 
-export async function saveTourMarkdown(markdown: string, runId: string, outputPath?: string): Promise<string> {
+export async function saveTourMarkdown(
+  markdown: string,
+  runId: string,
+  outputPath?: string
+): Promise<string> {
   const path = outputPath || join(Paths.generatedTours, `${runId}-tour.md`);
   await fs.mkdir(join(path, '..'), { recursive: true });
   await fs.writeFile(path, markdown);
@@ -63,13 +73,25 @@ export function buildTourSteps(
     markId: mark.id,
     label: mark.label,
     timestamp: mark.t,
-    narrative: buildNarrative(mark, verdict.findings.filter((f) => f.markId === mark.id), checks.filter((c) => c.expectationId === mark.id), program),
-    evidence: verdict.findings.filter((f) => f.markId === mark.id).flatMap((f) => f.evidence.map((e) => e.description ?? e.id)),
+    narrative: buildNarrative(
+      mark,
+      verdict.findings.filter((f) => f.markId === mark.id),
+      checks.filter((c) => c.expectationId === mark.id),
+      program
+    ),
+    evidence: verdict.findings
+      .filter((f) => f.markId === mark.id)
+      .flatMap((f) => f.evidence.map((e) => e.description ?? e.id)),
     frameHash: frameMap.get(mark.id),
   }));
 }
 
-function buildNarrative(mark: Mark, findings: Finding[], checks: CheckResult[], program: ObserveProgram): string {
+function buildNarrative(
+  mark: Mark,
+  findings: Finding[],
+  checks: CheckResult[],
+  program: ObserveProgram
+): string {
   const lines: string[] = [`At ${mark.label} (${mark.id}):`];
 
   for (const finding of findings) {
@@ -77,7 +99,8 @@ function buildNarrative(mark: Mark, findings: Finding[], checks: CheckResult[], 
     if (finding.repairHint) lines.push(`     → Repair hint: ${finding.repairHint}`);
   }
 
-  for (const check of checks.filter((c) => !c.passed)) lines.push(`  ❌ Check failed: ${check.details}`);
+  for (const check of checks.filter((c) => !c.passed))
+    lines.push(`  ❌ Check failed: ${check.details}`);
 
   if (findings.length === 0 && checks.every((c) => c.passed)) {
     const criterion = program.success_criteria[mark.id as keyof typeof program.success_criteria];
@@ -87,14 +110,28 @@ function buildNarrative(mark: Mark, findings: Finding[], checks: CheckResult[], 
   return lines.join('\n');
 }
 
-export function buildTourSummary(verdict: Verdict, checks: CheckResult[], stepCount: number): string {
+export function buildTourSummary(
+  verdict: Verdict,
+  checks: CheckResult[],
+  stepCount: number
+): string {
   const passedChecks = checks.filter((c) => c.passed).length;
-  const findingsBySeverity = verdict.findings.reduce((acc, f) => { acc[f.severity] = (acc[f.severity] ?? 0) + 1; return acc; }, {} as Record<string, number>);
+  const findingsBySeverity = verdict.findings.reduce(
+    (acc, f) => {
+      acc[f.severity] = (acc[f.severity] ?? 0) + 1;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
 
   return `Tour for ${verdict.runId} (${verdict.overall}):
 - ${stepCount} marks captured
 - ${passedChecks}/${checks.length} checks passed
-- Findings: ${Object.entries(findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(', ') || 'none'}
+- Findings: ${
+    Object.entries(findingsBySeverity)
+      .map(([k, v]) => `${k}: ${v}`)
+      .join(', ') || 'none'
+  }
 - Overall: ${verdict.overall.toUpperCase()}`;
 }
 
@@ -110,7 +147,13 @@ export function renderTourMarkdown(tour: GeneratedTour): string {
   ];
 
   for (const step of tour.steps) {
-    lines.push(`## ${step.label} (\`${step.markId}\`)`, `*Timestamp: ${step.timestamp}*`, '', step.narrative, '');
+    lines.push(
+      `## ${step.label} (\`${step.markId}\`)`,
+      `*Timestamp: ${step.timestamp}*`,
+      '',
+      step.narrative,
+      ''
+    );
 
     if (step.evidence.length > 0) {
       lines.push('**Evidence:**', ...step.evidence.map((ev) => `- ${ev}`), '');

@@ -150,9 +150,9 @@ describe('toc surface', () => {
     rows[0]?.querySelector<HTMLButtonElement>('.related')?.click();
     expect(opened).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'related', ref: 'h1' }));
 
-    rows[0]?.querySelector<HTMLButtonElement>('.entry')?.dispatchEvent(
-      new MouseEvent('click', { bubbles: true, altKey: true })
-    );
+    rows[0]
+      ?.querySelector<HTMLButtonElement>('.entry')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true, altKey: true }));
     expect(opened).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'explain', ref: 'h1' }));
     expect($workspaceGraph.get().focus).toBeUndefined();
     off();

@@ -53,7 +53,10 @@ describe('derivation view', () => {
     );
     if (!spec) throw new Error('expected a derivation view spec');
     expect(spec.shape).toBe('tree');
-    const tree = spec.source.get() as { kind: string; roots: { label: string; children?: { label: string }[] }[] };
+    const tree = spec.source.get() as {
+      kind: string;
+      roots: { label: string; children?: { label: string }[] }[];
+    };
     expect(tree.roots[0]?.label).toBe('derived from');
     expect(tree.roots[0]?.children?.map((child) => child.label)).toEqual([
       'claim:bird',
@@ -63,14 +66,27 @@ describe('derivation view', () => {
 
   it('keeps an unmapped rule as the raw name rather than inventing one', () => {
     const spec = artifactViewSpec(
-      block({ kind: 'derivation', data: { rule: 'custom-step', premises: [], conclusion: 'c', events: [], raw: null } })
+      block({
+        kind: 'derivation',
+        data: { rule: 'custom-step', premises: [], conclusion: 'c', events: [], raw: null },
+      })
     );
-    expect((spec!.source.get() as { roots: { label: string }[] }).roots[0]?.label).toBe('custom-step');
+    expect((spec!.source.get() as { roots: { label: string }[] }).roots[0]?.label).toBe(
+      'custom-step'
+    );
   });
 
   it('renders a spec the block arrived with, verbatim', () => {
     const spec = artifactViewSpec(
-      block({ kind: 'claim', spec: { id: 'own', title: 'Own', shapes: ['text'], source: { get: () => ({ kind: 'text', lines: ['x'] }) } } })
+      block({
+        kind: 'claim',
+        spec: {
+          id: 'own',
+          title: 'Own',
+          shapes: ['text'],
+          source: { get: () => ({ kind: 'text', lines: ['x'] }) },
+        },
+      })
     );
     expect(spec?.id).toBe('own');
   });

@@ -8,12 +8,12 @@
 
 **Selected bundle: Full Synergistic Target** (extended).
 
-| Class | Selection |
-|---|---|
-| **Prime objectives** | O1 epistemic integrity · O2 causal provenance · O3 control-plane fluidity · O4 resource economics · O6 governed reflexivity · O7 neuro-symbolic synergy · O8 unified commit ledger |
-| **Hard constraints** | H1–H10 in full. *(H7 verifier independence, H8 substrate isolation, H10 irreversible-action authorization are promoted from optional to binding: they are entailed by A3-provenance-by-construction, B4-substrate synergy, and B6-context-sensitive governance.)* |
-| **Anti-goals** | A1 maximal abstraction before implementation · A2 scheduler opacity · A4 audit bloat · A5 monolithic LM authority · A7 unbounded cognitive richness |
-| **Character bias** | **D3 unification** as primary; **D1 auditability** as tie-breaker; **D2 power** and **D6 adaptivity** admitted only inside the invariant envelope; **D4 robustness** and **D5 modularity** as structural defaults |
+| Class                | Selection                                                                                                                                                                                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prime objectives** | O1 epistemic integrity · O2 causal provenance · O3 control-plane fluidity · O4 resource economics · O6 governed reflexivity · O7 neuro-symbolic synergy · O8 unified commit ledger                                                                                |
+| **Hard constraints** | H1–H10 in full. _(H7 verifier independence, H8 substrate isolation, H10 irreversible-action authorization are promoted from optional to binding: they are entailed by A3-provenance-by-construction, B4-substrate synergy, and B6-context-sensitive governance.)_ |
+| **Anti-goals**       | A1 maximal abstraction before implementation · A2 scheduler opacity · A4 audit bloat · A5 monolithic LM authority · A7 unbounded cognitive richness                                                                                                               |
+| **Character bias**   | **D3 unification** as primary; **D1 auditability** as tie-breaker; **D2 power** and **D6 adaptivity** admitted only inside the invariant envelope; **D4 robustness** and **D5 modularity** as structural defaults                                                 |
 
 **Priority ordering for conflict resolution:**
 
@@ -41,21 +41,21 @@ $$
 \;\Big\rangle
 $$
 
-| Plane | Component | Algebraic structure |
-|---|---|---|
-| I | $\mathcal{A}$ — content | graded term algebra |
-| I | $\mathcal{V}$ — valuation | evidence monoid with revision |
-| II | $\mathcal{K}$ — control | Kleene algebra with tests (KAT) |
-| II | $\mathcal{B}$ — budget | module over an ordered semiring |
-| III | $\mathcal{T}$ — transactions | category of typed, budgeted operations |
-| III | $\mathcal{J}$ — judgment | oriented gate lattice + calibration |
-| III | $\mathcal{G}$ — governance | policy surface over a risk manifold |
-| IV | $\mathcal{L}$ — ledger | free event monoid with fold |
+| Plane | Component                    | Algebraic structure                    |
+| ----- | ---------------------------- | -------------------------------------- |
+| I     | $\mathcal{A}$ — content      | graded term algebra                    |
+| I     | $\mathcal{V}$ — valuation    | evidence monoid with revision          |
+| II    | $\mathcal{K}$ — control      | Kleene algebra with tests (KAT)        |
+| II    | $\mathcal{B}$ — budget       | module over an ordered semiring        |
+| III   | $\mathcal{T}$ — transactions | category of typed, budgeted operations |
+| III   | $\mathcal{J}$ — judgment     | oriented gate lattice + calibration    |
+| III   | $\mathcal{G}$ — governance   | policy surface over a risk manifold    |
+| IV    | $\mathcal{L}$ — ledger       | free event monoid with fold            |
 
 **Semantic function.** The octuple denotes a coalgebra:
 
 $$
-\llbracket \mathcal{R} \rrbracket \;=\; \big(\, M,\; \mathsf{observe} : M \to \Theta^{*},\; \mathsf{tick} : M \times \Theta \times R \to M \times E^{*} \,\big)
+\llbracket \mathcal{R} \rrbracket \;=\; \big(\, M,\; \mathsf{observe} : M \to \Theta^{_},\; \mathsf{tick} : M \times \Theta \times R \to M \times E^{_} \,\big)
 $$
 
 where the state is always recovered by fold — never stored as primary truth:
@@ -89,7 +89,7 @@ A stimulus $\theta$ mints a correlation; the meta-controller selects a cognitive
 **2.1 Graded terms.** Content is a term algebra over signature $\Sigma_{\mathcal{A}}$ (variables, compounds, sequences, operations), **graded by cognitive type** $\mathcal{C}$:
 
 $$
-\mathcal{A} \;=\; \bigsqcup_{c \,\in\, \mathcal{C}} \mathcal{A}_{c}, 
+\mathcal{A} \;=\; \bigsqcup_{c \,\in\, \mathcal{C}} \mathcal{A}_{c},
 \qquad
 \mathcal{C} = \{\, \mathsf{Belief},\ \mathsf{Goal},\ \mathsf{Question},\ \mathsf{Hypothesis},\ \mathsf{Assumption},\ \mathsf{Plan},\ \mathsf{Obligation},\ \mathsf{Lesson},\ \mathsf{ActionIntent} \,\}
 $$
@@ -112,11 +112,11 @@ $$
 
 where $\mathsf{comb}$ is the fixed axis-combination law:
 
-| inputs | output axis |
-|---|---|
-| $\varepsilon$ only | $\varepsilon$ |
-| $\tau$ only | $\tau$ |
-| $\varepsilon + \tau$ | $\pi$ (plans, never facts) |
+| inputs                  | output axis                                                    |
+| ----------------------- | -------------------------------------------------------------- |
+| $\varepsilon$ only      | $\varepsilon$                                                  |
+| $\tau$ only             | $\tau$                                                         |
+| $\varepsilon + \tau$    | $\pi$ (plans, never facts)                                     |
 | any + $\mathsf{Reward}$ | $\tau$ or attention channel of $\pi$ — **never $\varepsilon$** |
 
 This is the **epistemic firewall as a typing theorem** (Law L1): there exists no generator of type $\mathsf{Reward} \to V_{\varepsilon}$. Sycophancy is not discouraged; it is untypable.
@@ -128,7 +128,7 @@ This is the **epistemic firewall as a typing theorem** (Law L1): there exists no
 **3.1 Truth carrier.** Valuation factors by axis:
 
 $$
-\mathcal{V} = \mathcal{V}_{\varepsilon} \times \mathcal{V}_{\tau}, 
+\mathcal{V} = \mathcal{V}_{\varepsilon} \times \mathcal{V}_{\tau},
 \qquad
 \mathcal{V}_{\varepsilon} = [0,1]^{2} \ni (f, c), 
 \qquad
@@ -152,7 +152,7 @@ $$
 
 Properties: commutative; **not associative**; confidence sub-additive ($c' < c_{1} + c_{2}$); frequency is a confidence-weighted mean. Revision requires an **independence flag**; dependent evidence is rejected at the revision boundary, not silently double-counted.
 
-**3.3 Evidence lineage.** Every valuation carries an ancestor DAG with bounded depth; revision is permitted only between lineages whose ancestor sets are disjoint (bounded intersection permitted, recorded). This makes *evidence laundering* — the same observation returning as confidence inflation through many derivation paths — structurally detectable.
+**3.3 Evidence lineage.** Every valuation carries an ancestor DAG with bounded depth; revision is permitted only between lineages whose ancestor sets are disjoint (bounded intersection permitted, recorded). This makes _evidence laundering_ — the same observation returning as confidence inflation through many derivation paths — structurally detectable.
 
 **3.4 Paraconsistency.** Contradictory valuations $\varphi$ and $\neg\varphi$ **coexist** as distinct ledger entries with distinct $(f, c)$. There is no explosion rule; queries grade and rank rather than collapse. Consistency is an achieved property, never a presupposed one.
 
@@ -165,7 +165,7 @@ $$
 \text{attention decay: priority} \to \text{decay by recency/access/pressure}
 $$
 
-What is *believed* and what is *attended to* age differently. Attention starvation is never belief deletion.
+What is _believed_ and what is _attended to_ age differently. Attention starvation is never belief deletion.
 
 ## §4 — Substrate Composition (Hybrid Synergy without Contamination)
 
@@ -179,7 +179,7 @@ $$
 - $\mathcal{A}_{\mathsf{exact}}$ — exact/dependently-typed co-substrate (definitional equality, rewriting, e-graphs);
 - $\mathcal{A}_{\mathsf{sub}}$ — subsymbolic layer (embeddings, calibrated heads, reflex policies).
 
-**4.2 Arbiter coupling — not fusion.** Substrates never share mutable memory. The exact substrate is an **isolated oracle**: invoked through a governed tool boundary, returning *proposals* of type $\mathsf{EngineResult}$ that re-enter through the ordinary transaction pipeline. The subsymbolic layer is permanently typed **proposer**, never judge-of-record.
+**4.2 Arbiter coupling — not fusion.** Substrates never share mutable memory. The exact substrate is an **isolated oracle**: invoked through a governed tool boundary, returning _proposals_ of type $\mathsf{EngineResult}$ that re-enter through the ordinary transaction pipeline. The subsymbolic layer is permanently typed **proposer**, never judge-of-record.
 
 **4.3 Isolation law (L8).** Equivalence in $\mathcal{A}_{\mathsf{exact}}$ is never established on uncertain similarity:
 
@@ -222,7 +222,7 @@ Each node carries preconditions, postconditions, the budget scope that pays for 
 **5.4 Delimited control.** Abort and reconfigure are first-class operators over $\kappa$:
 
 $$
-\mathsf{abort} : \kappa \to 1 \quad (\text{natural: commutes with every stage}), 
+\mathsf{abort} : \kappa \to 1 \quad (\text{natural: commutes with every stage}),
 \qquad
 \mathsf{hotswap} : (\kappa, \kappa') \to \kappa' \text{ at cycle boundary}
 $$
@@ -235,7 +235,7 @@ $$
 \kappa = \text{linear} \;\subset\; \text{conditional graph} \;\subset\; \text{claim queue} \;\subset\; \text{utility-priced} \;\subset\; \text{learned policy}
 $$
 
-In the claim-queue regime, the tick becomes: *while budget affords and queue non-empty, pop the highest-utility claim $\tau$; if $\Gamma(\tau)$ admits, execute*. In the learned regime, the scheduler is itself a governed proposer (§11): it may reorder and reprioritize; it may never admit, never bypass the firewall, never exceed budget. **Scheduler opacity is excluded by construction (H6): every scheduling decision is a control-plane event (§10).**
+In the claim-queue regime, the tick becomes: _while budget affords and queue non-empty, pop the highest-utility claim $\tau$; if $\Gamma(\tau)$ admits, execute_. In the learned regime, the scheduler is itself a governed proposer (§11): it may reorder and reprioritize; it may never admit, never bypass the firewall, never exceed budget. **Scheduler opacity is excluded by construction (H6): every scheduling decision is a control-plane event (§10).**
 
 ## §6 — Budget Algebra $\mathcal{B}$ (Computation is an Economy)
 
@@ -303,7 +303,7 @@ The market formulation (§6.3) and the thermodynamic formulation (§6.4) are two
 **7.1 The universal type.** Perception, inference, proposal, judgment, commitment, action, learning, forgetting, consolidation, simulation, and self-modification are all values of one type:
 
 $$
-\tau : \mathsf{Transaction} = 
+\tau : \mathsf{Transaction} =
 \left\langle
 \begin{array}{l}
 \mathsf{id},\ \mathsf{corr},\ \mathsf{kind},\\
@@ -325,7 +325,7 @@ Every transaction declares what it reads, what it may write, what it reserves, w
 **7.3 Two-phase commit.** Every transaction executes the same protocol:
 
 $$
-\mathsf{reserve} \;\to\; \mathsf{execute} \;\to\; \mathsf{verify} \;\to\; \mathsf{settle} \;\to\; 
+\mathsf{reserve} \;\to\; \mathsf{execute} \;\to\; \mathsf{verify} \;\to\; \mathsf{settle} \;\to\;
 \begin{cases} \mathsf{commit} \\ \mathsf{reject} \end{cases}
 $$
 
@@ -336,7 +336,7 @@ $$
 \qquad (\exists! \text{ — admission uniqueness})
 $$
 
-All mutations — perceived observations, derived beliefs, generated goals, formalizations, reflex proposals, tool results, schema inductions, strategy changes, patches, action intentions, human corrections — normalize, type-check, verify, rank, settle, and pass through this one port. *“Where does state change happen?” has exactly one answer.*
+All mutations — perceived observations, derived beliefs, generated goals, formalizations, reflex proposals, tool results, schema inductions, strategy changes, patches, action intentions, human corrections — normalize, type-check, verify, rank, settle, and pass through this one port. _“Where does state change happen?” has exactly one answer._
 
 ## §8 — Judgment Algebra $\mathcal{J}$
 
@@ -359,7 +359,7 @@ parameterized by ⟨trust-policy, budget-policy, epistemic-policy, polarity, mod
 **8.3 Trust field.** Admission consults a calibrated, per-claim trust field:
 
 $$
-\mathcal{T}(s, a, x, H) \;=\; 
+\mathcal{T}(s, a, x, H) \;=\;
 \mathsf{srcRep}(s) \;\cdot\; \mathsf{specificity}(a) \;\cdot\; \mathsf{corroboration}(a, H) \;\cdot\; \mathsf{calibration}(j)
 \;\in\; [0,1]
 $$
@@ -386,15 +386,15 @@ $$
 
 **9.2 Policy surface.** Commit path is a function of the profile:
 
-| trust | risk | reversibility | proof | ⇒ path |
-|---|---|---|---|---|
-| high | low | high | — | **auto-commit** |
-| high | medium | high | — | **shadow-commit, then promote** |
-| medium | low | high | — | **provisional commit + decay** |
-| medium | medium | medium | — | **review** |
-| any | high | low | ✓ verified | **proof-gated commit** |
-| any | high | low | ✗ | **human approval required** |
-| low | any | any | — | **reject / quarantine** |
+| trust  | risk   | reversibility | proof      | ⇒ path                          |
+| ------ | ------ | ------------- | ---------- | ------------------------------- |
+| high   | low    | high          | —          | **auto-commit**                 |
+| high   | medium | high          | —          | **shadow-commit, then promote** |
+| medium | low    | high          | —          | **provisional commit + decay**  |
+| medium | medium | medium        | —          | **review**                      |
+| any    | high   | low           | ✓ verified | **proof-gated commit**          |
+| any    | high   | low           | ✗          | **human approval required**     |
+| low    | any    | any           | —          | **reject / quarantine**         |
 
 **9.3 Autonomy ladder.** Five ordinal rungs, modeled as a state machine:
 
@@ -418,14 +418,14 @@ $$
 e.\mathsf{corr} = \langle\, \mathsf{stimulusId},\ \mathsf{sessionId},\ \mathsf{cycleId},\ \mathsf{txnId},\ \mathsf{proposerId},\ \mathsf{judgeId},\ \mathsf{proofId},\ \mathsf{parentId},\ \mathsf{budgetCtx} \,\rangle
 $$
 
-Events thereby form a **causal DAG**, not parallel logs. The following queries are well-formed at any depth: *which stimulus caused this belief · which derivation led to this action · which judge vetoed this candidate · which budget exhaustion caused this degradation · which learning episode changed this strategy.*
+Events thereby form a **causal DAG**, not parallel logs. The following queries are well-formed at any depth: _which stimulus caused this belief · which derivation led to this action · which judge vetoed this candidate · which budget exhaustion caused this degradation · which learning episode changed this strategy._
 
 **10.2 Control-plane provenance.** Scheduling, admission, budget transfer, and graph-edit decisions are events of the same tier as cognitive content. Two replay functions exist:
 
 $$
-\mathsf{replayCognitiveState} : E^{*} \to M \quad (\text{what was believed})
+\mathsf{replayCognitiveState} : E^{_} \to M \quad (\text{what was believed})
 \qquad
-\mathsf{replayControlState} : E^{*} \to \Pi \quad (\text{why it reasoned that way})
+\mathsf{replayControlState} : E^{_} \to \Pi \quad (\text{why it reasoned that way})
 $$
 
 **10.3 Determinism.** Reducers are pure; snapshots are caches only; replay reconstructs state and verifies by state hash:
@@ -438,7 +438,7 @@ $$
 
 **10.5 Bounded provenance (anti-bloat).** Recorders are capacity-bounded and opt-in per tier (e.g., step-level records capped per derivation and per cycle); sampling policy is declared, typed, and itself logged. Audit depth is a budgeted resource, not an unconditional tax.
 
-**10.6 Failure transparency.** There are no silent catches. Every fault — including engine-internal faults — is a typed event ($\mathsf{engine.fault}$, $\mathsf{budget.denied}$, $\mathsf{gate.veto}$, $\mathsf{judge.timeout}$). *Unmeasured is never confused with healthy.*
+**10.6 Failure transparency.** There are no silent catches. Every fault — including engine-internal faults — is a typed event ($\mathsf{engine.fault}$, $\mathsf{budget.denied}$, $\mathsf{gate.veto}$, $\mathsf{judge.timeout}$). _Unmeasured is never confused with healthy._
 
 ---
 
@@ -450,13 +450,13 @@ $$
 \mathcal{F}_{0} \;\subset\; \mathcal{F}_{1} \;\subset\; \mathcal{F}_{2} \;\subset\; \mathcal{F}_{3} \;\subset\; \mathcal{F}_{4}
 $$
 
-| level | may modify | authority |
-|---|---|---|
-| $\mathcal{F}_{0}$ | valuation algebra $V$, constitution | **never** — outside the tower |
-| $\mathcal{F}_{1}$ | knobs, thresholds, attention weights | low-risk auto, logged |
-| $\mathcal{F}_{2}$ | strategies, scheduler weights, budget ceilings | proposal or guarded auto |
-| $\mathcal{F}_{3}$ | rules, stage graphs, control words | proposal + proof + shadow validation |
-| $\mathcal{F}_{4}$ | code, architecture | shadow CI + risk classification + **external immutable arbiter** |
+| level             | may modify                                     | authority                                                        |
+| ----------------- | ---------------------------------------------- | ---------------------------------------------------------------- |
+| $\mathcal{F}_{0}$ | valuation algebra $V$, constitution            | **never** — outside the tower                                    |
+| $\mathcal{F}_{1}$ | knobs, thresholds, attention weights           | low-risk auto, logged                                            |
+| $\mathcal{F}_{2}$ | strategies, scheduler weights, budget ceilings | proposal or guarded auto                                         |
+| $\mathcal{F}_{3}$ | rules, stage graphs, control words             | proposal + proof + shadow validation                             |
+| $\mathcal{F}_{4}$ | code, architecture                             | shadow CI + risk classification + **external immutable arbiter** |
 
 Each level is governed by the one above; ascent in the tower is gated at every rung.
 
@@ -494,11 +494,11 @@ Policies compose ($\oplus$ fallback, $\otimes$ nested application). Every transa
 
 **12.2 Directional defaults — a parameter, not a branch.**
 
-| boundary | polarity | rationale |
-|---|---|---|
-| ingress (untrusted → state) | **fail-closed** | an unjudged stimulus must not enter |
-| internal cognition | **fail-open** | a provider fault must not halt bounded cognition |
-| egress veto | **fail-open, typed event** | cognition continues; veto is visible |
+| boundary                    | polarity                   | rationale                                        |
+| --------------------------- | -------------------------- | ------------------------------------------------ |
+| ingress (untrusted → state) | **fail-closed**            | an unjudged stimulus must not enter              |
+| internal cognition          | **fail-open**              | a provider fault must not halt bounded cognition |
+| egress veto                 | **fail-open, typed event** | cognition continues; veto is visible             |
 
 **12.3 Degradation ladder.** On resource or component loss, the system descends a declared ladder rather than failing undefined:
 
@@ -514,20 +514,20 @@ Judgment depth is a **budget-driven dial**: when the judgment budget is exhauste
 
 The calculus is quotiented by twelve laws. **They hold for every valid point of the space — they are the space’s constitution.**
 
-| # | Law | Form |
-|---|---|---|
-| **L1** | Epistemic firewall | $\nexists$ generator $\mathsf{Reward} \to V_{\varepsilon}$; reward touches only attention/policy channels of $\tau$-graded items |
-| **L2** | Single commit authority | $\exists!\, \mathsf{commit} : \widehat{\mathcal{A}} \to M$; no write outside it |
-| **L3** | Provenance fidelity | $\mathsf{replay} \circ \mathsf{log} \cong \mathrm{id}$; admit-before-write (no mutation without a preceding event) |
-| **L4** | Resource conservation & monotonicity | $\mathsf{charge}$ decreases; $\mathsf{transfer}$ conserves total; open-once reset |
-| **L5** | Gate monotonicity | $\mathcal{J}_{1} \circ \mathcal{J}_{2} \sqsubseteq \mathcal{J}_{1}$ — adding judgment never widens admission |
-| **L6** | Well-foundedness | every iteration budget-bounded or abort-guarded; $\exists$ global natural $\mathsf{abort}$ |
-| **L7** | Verifier independence | $\mathsf{imports}(\mathsf{Verifier}) \cap \mathsf{imports}(\mathsf{Engine}) = \varnothing$; drift pinned |
-| **L8** | Substrate isolation | exact equivalence never formed from uncertain similarity; substrates share no mutable memory |
-| **L9** | Failure transparency | every fault is a typed event; no silent catch affecting cognition, budget, or admission |
-| **L10** | Governed reflexivity | authority filtration (§11.1); $V$ and the constitution outside the tower; $\mathcal{F}_{4}$ externally arbitrated |
-| **L11** | Evidence independence | revision only across disjoint lineages; dependence ⇒ typed refusal |
-| **L12** | Control inspectability | every scheduling/admission/budget decision is an event; $\kappa$ is data, readable at all times (H6) |
+| #       | Law                                  | Form                                                                                                                             |
+| ------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **L1**  | Epistemic firewall                   | $\nexists$ generator $\mathsf{Reward} \to V_{\varepsilon}$; reward touches only attention/policy channels of $\tau$-graded items |
+| **L2**  | Single commit authority              | $\exists!\, \mathsf{commit} : \widehat{\mathcal{A}} \to M$; no write outside it                                                  |
+| **L3**  | Provenance fidelity                  | $\mathsf{replay} \circ \mathsf{log} \cong \mathrm{id}$; admit-before-write (no mutation without a preceding event)               |
+| **L4**  | Resource conservation & monotonicity | $\mathsf{charge}$ decreases; $\mathsf{transfer}$ conserves total; open-once reset                                                |
+| **L5**  | Gate monotonicity                    | $\mathcal{J}_{1} \circ \mathcal{J}_{2} \sqsubseteq \mathcal{J}_{1}$ — adding judgment never widens admission                     |
+| **L6**  | Well-foundedness                     | every iteration budget-bounded or abort-guarded; $\exists$ global natural $\mathsf{abort}$                                       |
+| **L7**  | Verifier independence                | $\mathsf{imports}(\mathsf{Verifier}) \cap \mathsf{imports}(\mathsf{Engine}) = \varnothing$; drift pinned                         |
+| **L8**  | Substrate isolation                  | exact equivalence never formed from uncertain similarity; substrates share no mutable memory                                     |
+| **L9**  | Failure transparency                 | every fault is a typed event; no silent catch affecting cognition, budget, or admission                                          |
+| **L10** | Governed reflexivity                 | authority filtration (§11.1); $V$ and the constitution outside the tower; $\mathcal{F}_{4}$ externally arbitrated                |
+| **L11** | Evidence independence                | revision only across disjoint lineages; dependence ⇒ typed refusal                                                               |
+| **L12** | Control inspectability               | every scheduling/admission/budget decision is an event; $\kappa$ is data, readable at all times (H6)                             |
 
 ---
 
@@ -535,20 +535,20 @@ The calculus is quotiented by twelve laws. **They hold for every valid point of 
 
 A configuration is **inhabitable** only if these inter-plane constraints hold. Violation is not suboptimality; it is incoherence.
 
-| # | Constraint | Rationale |
-|---|---|---|
-| Φ1 | ampliative rules $\Rightarrow$ graded valuation $(f,c)$ or richer | binary monotonic truth cannot support induction/abduction under insufficient evidence |
-| Φ2 | AIKR $\Rightarrow$ bounded stores $\wedge$ forgetting $\wedge$ backpressure | boundedness decomposes into containers + decay + yield |
-| Φ3 | untrusted proposers $\Rightarrow$ judgment gate at every ingress | else evidence laundering and privilege escalation |
-| Φ4 | any learning touching policy $\Rightarrow$ structural firewall (L1) | reward-hack region otherwise |
-| Φ5 | $\mathcal{F}_{4}$ self-modification $\Rightarrow$ external arbiter $\wedge$ shadow validation $\wedge$ event-sourced state | self-approval unsound; uncontainable otherwise |
-| Φ6 | step-level verification $\Rightarrow$ append-only substrate $\wedge$ deterministic reducers | replay requires a fold, not a snapshot |
-| Φ7 | exact co-substrate present $\Rightarrow$ memory isolation + arbiter coupling (L8) | equality contamination otherwise |
-| Φ8 | anytime execution $\Rightarrow$ preemptive scheduler $\wedge$ partial-result semantics | FIFO cannot honor interruption |
-| Φ9 | graded paraconsistency $\Rightarrow$ non-monotonic dynamics | monotonic chaining detonates retained contradictions |
-| Φ10 | learned/market scheduler $\Rightarrow$ control-plane event sourcing | opacity forbidden (A2) |
-| Φ11 | ambiguous ingress $\Rightarrow$ multi-candidate parse $\wedge$ abstention path | one confident wrong parse is calibrated error |
-| Φ12 | independent verification $\Rightarrow$ transcribed semantics $\wedge$ drift test | co-adapted checker hides shared bugs |
+| #   | Constraint                                                                                                                 | Rationale                                                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Φ1  | ampliative rules $\Rightarrow$ graded valuation $(f,c)$ or richer                                                          | binary monotonic truth cannot support induction/abduction under insufficient evidence |
+| Φ2  | AIKR $\Rightarrow$ bounded stores $\wedge$ forgetting $\wedge$ backpressure                                                | boundedness decomposes into containers + decay + yield                                |
+| Φ3  | untrusted proposers $\Rightarrow$ judgment gate at every ingress                                                           | else evidence laundering and privilege escalation                                     |
+| Φ4  | any learning touching policy $\Rightarrow$ structural firewall (L1)                                                        | reward-hack region otherwise                                                          |
+| Φ5  | $\mathcal{F}_{4}$ self-modification $\Rightarrow$ external arbiter $\wedge$ shadow validation $\wedge$ event-sourced state | self-approval unsound; uncontainable otherwise                                        |
+| Φ6  | step-level verification $\Rightarrow$ append-only substrate $\wedge$ deterministic reducers                                | replay requires a fold, not a snapshot                                                |
+| Φ7  | exact co-substrate present $\Rightarrow$ memory isolation + arbiter coupling (L8)                                          | equality contamination otherwise                                                      |
+| Φ8  | anytime execution $\Rightarrow$ preemptive scheduler $\wedge$ partial-result semantics                                     | FIFO cannot honor interruption                                                        |
+| Φ9  | graded paraconsistency $\Rightarrow$ non-monotonic dynamics                                                                | monotonic chaining detonates retained contradictions                                  |
+| Φ10 | learned/market scheduler $\Rightarrow$ control-plane event sourcing                                                        | opacity forbidden (A2)                                                                |
+| Φ11 | ambiguous ingress $\Rightarrow$ multi-candidate parse $\wedge$ abstention path                                             | one confident wrong parse is calibrated error                                         |
+| Φ12 | independent verification $\Rightarrow$ transcribed semantics $\wedge$ drift test                                           | co-adapted checker hides shared bugs                                                  |
 
 $$
 \mathcal{D}^{+} \;=\; \big\{\, \mathcal{R} \in \mathcal{D} \;:\; \Phi(\mathcal{R}) \,\big\}
@@ -596,7 +596,7 @@ ReasonerSpec ::= {
 4. a **resource monoid** $\mathcal{B}$ — the fact that cognition is finite;
 5. a **provenance fold** $\mathcal{L}$ — the auditability that makes the rest trustworthy.
 
-Everything else — drives, proposers, economies, manifolds, towers — is **enrichment**: a coordinate dialable from absent to present without leaving $\mathcal{D}^{+}$. The full specification sets nearly all dials to *present*; the kernel guarantees the system remains buildable at any setting.
+Everything else — drives, proposers, economies, manifolds, towers — is **enrichment**: a coordinate dialable from absent to present without leaving $\mathcal{D}^{+}$. The full specification sets nearly all dials to _present_; the kernel guarantees the system remains buildable at any setting.
 
 ---
 
@@ -635,13 +635,13 @@ while running:
 
 The specification is built in five conservative extensions. **Each stratum preserves L1–L12 and Φ; later strata never invalidate earlier ones** (anti-goal A1: purity never blocks a runnable kernel).
 
-| Stratum | Adds | Laws engaged |
-|---|---|---|
-| **S0 · Kernel** | graded substrate, NAL valuation, linear $\kappa$, one gate, scalar budget, ledger + fold, independent verifier | L1–L7, L9, L11 in force from the first build |
-| **S1 · Conditional control** | stage graph as data, correlation IDs, control-plane event sourcing | + L12 |
-| **S2 · Economy** | resource module, reservations, pricing, clearing/thermodynamics, transfers | + L4 in full |
-| **S3 · Judgment manifold** | calibrated trust field, verification portfolio, unified admission functional, autonomy ladder | + L5, §9 |
-| **S4 · Reflexivity** | meta-controller, authority filtration, external arbiter, learning-as-proposal | + L10 |
+| Stratum                      | Adds                                                                                                           | Laws engaged                                 |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| **S0 · Kernel**              | graded substrate, NAL valuation, linear $\kappa$, one gate, scalar budget, ledger + fold, independent verifier | L1–L7, L9, L11 in force from the first build |
+| **S1 · Conditional control** | stage graph as data, correlation IDs, control-plane event sourcing                                             | + L12                                        |
+| **S2 · Economy**             | resource module, reservations, pricing, clearing/thermodynamics, transfers                                     | + L4 in full                                 |
+| **S3 · Judgment manifold**   | calibrated trust field, verification portfolio, unified admission functional, autonomy ladder                  | + L5, §9                                     |
+| **S4 · Reflexivity**         | meta-controller, authority filtration, external arbiter, learning-as-proposal                                  | + L10                                        |
 
 Each stratum is a **conservative enrichment**: new coordinates open; no invariant moves.
 

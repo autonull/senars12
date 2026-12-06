@@ -2,9 +2,9 @@
  * RL Baseline Reporter — generates reports from baseline experiments.
  */
 
-import type { ExperimentResult, ArmComparison } from './Comparator';
-import type { ArmMetrics } from './Metrics';
 import type { BaselineArmConfig } from '../baselines';
+import type { ArmComparison, ExperimentResult } from './Comparator';
+import type { ArmMetrics } from './Metrics';
 
 /** Report format options. */
 export interface ReportOptions {
@@ -17,10 +17,7 @@ export interface ReportOptions {
 }
 
 /** Generate a text report from experiment results. */
-export function generateReport(
-  result: ExperimentResult,
-  options: ReportOptions = {}
-): string {
+export function generateReport(result: ExperimentResult, options: ReportOptions = {}): string {
   const { format = 'text', includeStatistics = true } = options;
 
   switch (format) {
@@ -70,8 +67,12 @@ function generateTextReport(result: ExperimentResult, options: ReportOptions): s
     lines.push(`  Brier Score: ${metrics.brierScore.toFixed(4)}`);
     lines.push(`  Regret: ${metrics.regret.toFixed(2)}`);
     lines.push(`  Calibration Error: ${metrics.calibrationError.toFixed(4)}`);
-    lines.push(`  Reward CI: [${metrics.rewardCI[0].toFixed(4)}, ${metrics.rewardCI[1].toFixed(4)}]`);
-    lines.push(`  Win Rate CI: [${(metrics.winRateCI[0] * 100).toFixed(1)}%, ${(metrics.winRateCI[1] * 100).toFixed(1)}%]`);
+    lines.push(
+      `  Reward CI: [${metrics.rewardCI[0].toFixed(4)}, ${metrics.rewardCI[1].toFixed(4)}]`
+    );
+    lines.push(
+      `  Win Rate CI: [${(metrics.winRateCI[0] * 100).toFixed(1)}%, ${(metrics.winRateCI[1] * 100).toFixed(1)}%]`
+    );
     lines.push('');
   }
 
@@ -85,7 +86,9 @@ function generateTextReport(result: ExperimentResult, options: ReportOptions): s
     lines.push(`  p-value: ${comp.pValue.toExponential(3)}`);
     lines.push(`  Significant: ${comp.significant ? 'YES' : 'NO'}`);
     lines.push(`  Effect Size (Cohen's d): ${comp.effectSize.toFixed(3)}`);
-    lines.push(`  Better: ${comp.betterArm === 'tie' ? 'Tie' : comp.betterArm === 'A' ? comp.armA : comp.armB}`);
+    lines.push(
+      `  Better: ${comp.betterArm === 'tie' ? 'Tie' : comp.betterArm === 'A' ? comp.armA : comp.armB}`
+    );
     lines.push('');
   }
 
@@ -118,11 +121,17 @@ function generateMarkdownReport(result: ExperimentResult, options: ReportOptions
   lines.push('## Arm Metrics');
   lines.push('');
 
-  lines.push('| Arm | Algorithm | Episodes | Avg Reward | Win Rate | Brier Score | Regret | Calibration |');
-  lines.push('|-----|-----------|----------|------------|----------|-------------|--------|-------------|');
+  lines.push(
+    '| Arm | Algorithm | Episodes | Avg Reward | Win Rate | Brier Score | Regret | Calibration |'
+  );
+  lines.push(
+    '|-----|-----------|----------|------------|----------|-------------|--------|-------------|'
+  );
 
   for (const [name, metrics] of result.armResults) {
-    lines.push(`| ${name} | ${metrics.armConfig.algorithm} | ${metrics.totalEpisodes} | ${metrics.avgReward.toFixed(4)} | ${(metrics.winRate * 100).toFixed(1)}% | ${metrics.brierScore.toFixed(4)} | ${metrics.regret.toFixed(2)} | ${metrics.calibrationError.toFixed(4)} |`);
+    lines.push(
+      `| ${name} | ${metrics.armConfig.algorithm} | ${metrics.totalEpisodes} | ${metrics.avgReward.toFixed(4)} | ${(metrics.winRate * 100).toFixed(1)}% | ${metrics.brierScore.toFixed(4)} | ${metrics.regret.toFixed(2)} | ${metrics.calibrationError.toFixed(4)} |`
+    );
   }
 
   lines.push('');
@@ -134,7 +143,9 @@ function generateMarkdownReport(result: ExperimentResult, options: ReportOptions
   lines.push('|------------|---------|-------------|-------------|--------|');
 
   for (const comp of result.comparisons) {
-    lines.push(`| ${comp.armA} vs ${comp.armB} | ${comp.pValue.toExponential(3)} | ${comp.significant ? '✅' : '❌'} | ${comp.effectSize.toFixed(3)} | ${comp.betterArm === 'tie' ? 'Tie' : comp.betterArm === 'A' ? comp.armA : comp.armB} |`);
+    lines.push(
+      `| ${comp.armA} vs ${comp.armB} | ${comp.pValue.toExponential(3)} | ${comp.significant ? '✅' : '❌'} | ${comp.effectSize.toFixed(3)} | ${comp.betterArm === 'tie' ? 'Tie' : comp.betterArm === 'A' ? comp.armA : comp.armB} |`
+    );
   }
 
   lines.push('');
@@ -145,16 +156,20 @@ function generateMarkdownReport(result: ExperimentResult, options: ReportOptions
 }
 
 function generateJsonReport(result: ExperimentResult): string {
-  return JSON.stringify({
-    experimentName: result.experimentName,
-    experimentConfig: result.experimentConfig,
-    armResults: Object.fromEntries(result.armResults),
-    comparisons: result.comparisons,
-    bestArm: result.bestArm,
-    startedAt: result.startedAt,
-    completedAt: result.completedAt,
-    totalEpisodes: result.totalEpisodes,
-  }, null, 2);
+  return JSON.stringify(
+    {
+      experimentName: result.experimentName,
+      experimentConfig: result.experimentConfig,
+      armResults: Object.fromEntries(result.armResults),
+      comparisons: result.comparisons,
+      bestArm: result.bestArm,
+      startedAt: result.startedAt,
+      completedAt: result.completedAt,
+      totalEpisodes: result.totalEpisodes,
+    },
+    null,
+    2
+  );
 }
 
 function generateHtmlReport(result: ExperimentResult, options: ReportOptions): string {

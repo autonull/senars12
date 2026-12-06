@@ -1,11 +1,12 @@
 /**
  * Chat protocol schemas
  */
-import { MessageRoleSchema } from '@senars/types';
+
 import { nonEmpty } from '@senars/config';
-import { z } from 'zod';
 import { TaskPunctuationSchema } from '@senars/schemas/task';
+import { MessageRoleSchema } from '@senars/types';
 import { BeliefTruthSchema as TruthValueSchema } from '@senars/util/truth-schema';
+import { z } from 'zod';
 import { msg } from './envelope';
 
 export const ChatMessage = z.object({

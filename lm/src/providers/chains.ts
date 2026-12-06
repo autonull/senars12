@@ -1,19 +1,14 @@
+import { SenarsError } from '@senars/errors';
+import type { LMTask } from '@senars/types/llm';
 import { unique } from '@senars/util/collections';
 import type { LanguageModel } from 'ai';
 import type { LMSettings } from '../env-config';
 import { cloudApiKey } from '../env-config';
-import {
-  getProviderRuntime,
-  type LMProviderName,
-  type ProviderRuntime,
-} from '../provider-runtime';
+import { getProviderRuntime, type LMProviderName, type ProviderRuntime } from '../provider-runtime';
 import { latencyClassOf } from './capabilities';
 import type { SeNARSModelId, SeNARSRegistry } from './model-factory';
 import { type ModelReliability, pickModel } from './routing';
 import { getLMSettings, getLmProvider } from './settings';
-import type { LMTask } from '@senars/types/llm';
-import { SenarsError } from '@senars/errors';
-
 
 /**
  * One rung per (provider, task) the model factory registers.

@@ -2,16 +2,17 @@
  * Faculty Spec Utilities — shared utilities for faculty specifications.
  */
 
-import type { FacultySpec, FacultyFallback } from '../../specs';
+import type { FacultyFallback, FacultySpec } from '../../specs';
 
 /** Create a fallback function for a faculty. */
-export const createFallback = (
-  faculty: string,
-  result: unknown,
-  confidence: number,
-  description: string,
-  strength: number
-): FacultyFallback =>
+export const createFallback =
+  (
+    faculty: string,
+    result: unknown,
+    confidence: number,
+    description: string,
+    strength: number
+  ): FacultyFallback =>
   async () => ({
     faculty: faculty as any,
     result,

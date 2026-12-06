@@ -2,11 +2,11 @@
  * Codec Round-Trip Tests — verify all notation codecs encode/decode correctly.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
-import { CODECS, testAllCodecs, type Belief } from '@senars/logics/nal/codecs';
+import type { Stamp } from '@senars/kernel/stamp';
 import { termInterner } from '@senars/kernel/terms/intern';
-import { Stamp } from '@senars/kernel/stamp';
 import type { TruthValue } from '@senars/kernel/types';
+import { type Belief, CODECS, testAllCodecs } from '@senars/logics/nal/codecs';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 /** Create test beliefs using the current interner state. */
 function createTestBeliefs(): Belief[] {
@@ -15,7 +15,10 @@ function createTestBeliefs(): Belief[] {
   return [
     // Simple inheritance
     {
-      term: termInterner.inheritance(termInterner.constant('bird'), termInterner.constant('animal')),
+      term: termInterner.inheritance(
+        termInterner.constant('bird'),
+        termInterner.constant('animal')
+      ),
       truth: { f: 1.0, c: 0.9 },
       stamp,
     },
@@ -27,10 +30,7 @@ function createTestBeliefs(): Belief[] {
     },
     // Conjunction
     {
-      term: termInterner.conjunction(
-        termInterner.constant('bird'),
-        termInterner.constant('flies')
-      ),
+      term: termInterner.conjunction(termInterner.constant('bird'), termInterner.constant('flies')),
       truth: { f: 0.7, c: 0.8 },
       stamp,
     },
@@ -42,37 +42,25 @@ function createTestBeliefs(): Belief[] {
     },
     // Implication
     {
-      term: termInterner.implication(
-        termInterner.constant('bird'),
-        termInterner.constant('flies')
-      ),
+      term: termInterner.implication(termInterner.constant('bird'), termInterner.constant('flies')),
       truth: { f: 0.6, c: 0.7 },
       stamp,
     },
     // Prediction (temporal)
     {
-      term: termInterner.prediction(
-        termInterner.constant('rain'),
-        termInterner.constant('wet')
-      ),
+      term: termInterner.prediction(termInterner.constant('rain'), termInterner.constant('wet')),
       truth: { f: 0.9, c: 0.8 },
       stamp,
     },
     // Sequential
     {
-      term: termInterner.sequential(
-        termInterner.constant('eat'),
-        termInterner.constant('full')
-      ),
+      term: termInterner.sequential(termInterner.constant('eat'), termInterner.constant('full')),
       truth: { f: 0.8, c: 0.9 },
       stamp,
     },
     // Product
     {
-      term: termInterner.product(
-        termInterner.constant('red'),
-        termInterner.constant('ball')
-      ),
+      term: termInterner.product(termInterner.constant('red'), termInterner.constant('ball')),
       truth: { f: 0.5, c: 0.6 },
       stamp,
     },
@@ -148,7 +136,8 @@ describe('Codec Round-Trip Tests', () => {
     const codec = CODECS.tptp;
 
     it('encodes basic formulas', () => {
-      for (const belief of beliefs.slice(0, 4)) { // Skip temporal for TPTP
+      for (const belief of beliefs.slice(0, 4)) {
+        // Skip temporal for TPTP
         const encoded = codec.encode(belief);
         expect(encoded).toMatch(/^cnf\(.*axiom.*\)\.$/);
       }
@@ -187,7 +176,7 @@ describe('Codec Round-Trip Tests', () => {
 
       const lines = encoded.split('\n');
       expect(lines[0]).toMatch(/^p cnf \d+ \d+$/);
-      expect(lines.some(l => l.endsWith(' 0'))).toBe(true);
+      expect(lines.some((l) => l.endsWith(' 0'))).toBe(true);
     });
   });
 

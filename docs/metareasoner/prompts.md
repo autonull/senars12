@@ -20,7 +20,7 @@
 - Feel free to modify SeNARS's hypothetical architecture in this space for more power, flexibility, elegance. 
 ```
 
-----
+---
 
 ```
 Distill SeNARS into an information-flow graph, `flow.information.md`.
@@ -38,13 +38,13 @@ Devise a model specifying the design space of possible reasoners, including this
 - Style: technical reference, rather than explanatory.  Prefer lists, tables, charts, graphs over verbiage and complete sentences.
 ```
 
-----
+---
 
 ```
 Create a short "menu" of design objectives/principles that we can choose from to guide a synthesis process towards an ultimate implementable hybrid/synergistic specification.
 ```
 
-----
+---
 
 ```
 You are a Principal Software Architect and Formal Methods Expert specializing in cognitive architectures. 

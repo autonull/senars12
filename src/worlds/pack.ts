@@ -5,7 +5,13 @@
  * The fairness gate ensures balanced exposure across lanes.
  */
 
-import type { HabitatConfig, HabitatPack, HabitatId, HabitatRegistry, EntityState } from './habitat';
+import type {
+  EntityState,
+  HabitatConfig,
+  HabitatId,
+  HabitatPack,
+  HabitatRegistry,
+} from './habitat';
 import { createHabitatPack } from './habitat';
 
 /** Lane identifier. */
@@ -57,10 +63,7 @@ export interface PackScheduler {
 }
 
 /** Create a pack scheduler. */
-export function createPackScheduler(
-  pack: HabitatPack,
-  lanes: PackLaneConfig[]
-): PackScheduler {
+export function createPackScheduler(pack: HabitatPack, lanes: PackLaneConfig[]): PackScheduler {
   const laneMap = new Map<LaneId, PackLaneConfig>();
   for (const lane of lanes) {
     laneMap.set(lane.id, lane);
@@ -89,7 +92,7 @@ export function getNextHabitat(scheduler: PackScheduler): HabitatConfig | null {
   }
 
   const habitatId = lane.habitats[scheduler.stepsInLane % lane.habitats.length];
-  const habitat = scheduler.pack.habitats.find(h => h.id === habitatId);
+  const habitat = scheduler.pack.habitats.find((h) => h.id === habitatId);
   return habitat ?? null;
 }
 
@@ -128,7 +131,7 @@ export function checkFairness(scheduler: PackScheduler, window: number): boolean
   const laneSteps = new Map<LaneId, number>();
 
   for (const [laneId, history] of scheduler.laneHistory) {
-    const recent = history.filter(t => now - t < window);
+    const recent = history.filter((t) => now - t < window);
     laneSteps.set(laneId, recent.length);
     totalSteps += recent.length;
   }
@@ -204,9 +207,9 @@ export function createScorecard(
   episodes: EpisodeResult[],
   seed: number
 ): Scorecard {
-  const rewards = episodes.map(e => e.totalReward);
-  const steps = episodes.map(e => e.steps);
-  const successes = episodes.filter(e => e.termination === 'goalAchieved').length;
+  const rewards = episodes.map((e) => e.totalReward);
+  const steps = episodes.map((e) => e.steps);
+  const successes = episodes.filter((e) => e.termination === 'goalAchieved').length;
 
   const meanReward = rewards.reduce((a, b) => a + b, 0) / rewards.length;
   const stdReward = Math.sqrt(
@@ -245,7 +248,11 @@ export function compareScorecards(
   const details: Record<string, number> = {};
   let regressed = false;
 
-  const metrics: (keyof Omit<ScorecardMetrics, 'laneDistribution' | 'fairnessViolations'>)[] = ['meanReward', 'successRate', 'meanSteps'];
+  const metrics: (keyof Omit<ScorecardMetrics, 'laneDistribution' | 'fairnessViolations'>)[] = [
+    'meanReward',
+    'successRate',
+    'meanSteps',
+  ];
   for (const metric of metrics) {
     const base = baseline.metrics[metric];
     const cand = candidate.metrics[metric];
@@ -262,44 +269,51 @@ export function compareScorecards(
 /** Predefined habitat packs for common curricula. */
 export const PREDEFINED_PACKS: Record<string, () => HabitatPack> = {
   /** Basic gridworld progression. */
-  gridworldBasic: () => createHabitatPack('gridworld-basic', [
-    {
-      id: 'gridworld-3x3' as HabitatId,
-      name: '3x3 Gridworld',
-      kind: 'gridworld',
-      seed: 42,
-      maxSteps: 100,
-      initialState: {
-        step: 0,
-        episode: 0,
-        entities: new Map<string, EntityState>(),
-        agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-        env: new Map<string, unknown>([['size', 3], ['goal', { x: 2, y: 2 }]]),
-        rngState: '42',
+  gridworldBasic: () =>
+    createHabitatPack('gridworld-basic', [
+      {
+        id: 'gridworld-3x3' as HabitatId,
+        name: '3x3 Gridworld',
+        kind: 'gridworld',
+        seed: 42,
+        maxSteps: 100,
+        initialState: {
+          step: 0,
+          episode: 0,
+          entities: new Map<string, EntityState>(),
+          agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
+          env: new Map<string, unknown>([
+            ['size', 3],
+            ['goal', { x: 2, y: 2 }],
+          ]),
+          rngState: '42',
+        },
+        transition: 'gridworld',
+        reward: 'sparse',
+        termination: { maxSteps: true, goalAchieved: true },
+        metadata: {},
       },
-      transition: 'gridworld',
-      reward: 'sparse',
-      termination: { maxSteps: true, goalAchieved: true },
-      metadata: {},
-    },
-    {
-      id: 'gridworld-5x5' as HabitatId,
-      name: '5x5 Gridworld',
-      kind: 'gridworld',
-      seed: 123,
-      maxSteps: 200,
-      initialState: {
-        step: 0,
-        episode: 0,
-        entities: new Map<string, EntityState>(),
-        agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-        env: new Map<string, unknown>([['size', 5], ['goal', { x: 4, y: 4 }]]),
-        rngState: '123',
+      {
+        id: 'gridworld-5x5' as HabitatId,
+        name: '5x5 Gridworld',
+        kind: 'gridworld',
+        seed: 123,
+        maxSteps: 200,
+        initialState: {
+          step: 0,
+          episode: 0,
+          entities: new Map<string, EntityState>(),
+          agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
+          env: new Map<string, unknown>([
+            ['size', 5],
+            ['goal', { x: 4, y: 4 }],
+          ]),
+          rngState: '123',
+        },
+        transition: 'gridworld',
+        reward: 'sparse',
+        termination: { maxSteps: true, goalAchieved: true },
+        metadata: {},
       },
-      transition: 'gridworld',
-      reward: 'sparse',
-      termination: { maxSteps: true, goalAchieved: true },
-      metadata: {},
-    },
-  ]),
+    ]),
 };

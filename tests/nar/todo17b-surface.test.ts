@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 40 — Surface Truth (TODO17b Phase C)
@@ -37,11 +37,7 @@ describe('Bench 40 — Surface Truth', () => {
     const fields = [...botSection.matchAll(/^ {2}(\w+): z/gm)].map((m) => m[1] as string);
     expect(fields.length).toBeGreaterThan(0);
 
-    const allSrc = [
-      ...walk(join(ROOT, 'src')),
-    ]
-      .map((f) => readFileSync(f, 'utf-8'))
-      .join('\n');
+    const allSrc = [...walk(join(ROOT, 'src'))].map((f) => readFileSync(f, 'utf-8')).join('\n');
     for (const field of fields) {
       const reader = allSrc.includes(`bot.${field}`) || allSrc.includes(`bot?.${field}`);
       expect(reader, `bot.${field} has no reader`).toBe(true);

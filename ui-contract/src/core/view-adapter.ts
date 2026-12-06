@@ -1,12 +1,12 @@
 import { createRegistry, type Registry } from './registry-factory.js';
 import {
-  viewAdapterCatalog,
   type Budget,
   type Interaction,
   type Shape,
   type ShapeCaps,
-  type ViewAdapterFacets,
   type ViewAdapterCatalog,
+  type ViewAdapterFacets,
+  viewAdapterCatalog,
 } from './view-spec.js';
 
 /**
@@ -24,7 +24,9 @@ export interface ViewAdapter {
 }
 
 /** Registry mapping shape -> ViewAdapter[] (multiple adapters per shape for different budgets). */
-export const viewAdapterRegistry: Registry<Shape, ViewAdapter[]> = createRegistry((adapters) => adapters[0]!.shape);
+export const viewAdapterRegistry: Registry<Shape, ViewAdapter[]> = createRegistry(
+  (adapters) => adapters[0]!.shape
+);
 
 export const registerViewAdapter = (adapter: ViewAdapter): void => {
   const existing = viewAdapterRegistry.get(adapter.shape) ?? [];
@@ -35,12 +37,10 @@ export const registerViewAdapter = (adapter: ViewAdapter): void => {
 export const resetViewAdapters = (): void => viewAdapterRegistry.reset();
 
 /** Every registered adapter, in registration order. */
-export const viewAdapters = (): ViewAdapter[] =>
-  viewAdapterRegistry.all().flat();
+export const viewAdapters = (): ViewAdapter[] => viewAdapterRegistry.all().flat();
 
 /** Every adapter registered for a shape — the full variant and its compact ones. */
-export const adaptersFor = (shape: Shape): ViewAdapter[] =>
-  viewAdapterRegistry.get(shape) ?? [];
+export const adaptersFor = (shape: Shape): ViewAdapter[] => viewAdapterRegistry.get(shape) ?? [];
 
 /**
  * The adapter for a shape that supports the requested budget. When several do,
@@ -75,4 +75,6 @@ export const supportedShapes = (budget: Budget = 'full'): Shape[] => [
 
 /** Get the catalog entry for a shape (tag, budgets, interactions from the catalog). */
 export const viewAdapterCatalogEntry = (shape: Shape): ViewAdapterFacets | undefined =>
-  viewAdapterCatalog.has(shape as ViewAdapterCatalog['ids'][number]) ? viewAdapterCatalog.get(shape as ViewAdapterCatalog['ids'][number]) : undefined;
+  viewAdapterCatalog.has(shape as ViewAdapterCatalog['ids'][number])
+    ? viewAdapterCatalog.get(shape as ViewAdapterCatalog['ids'][number])
+    : undefined;

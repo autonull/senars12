@@ -34,16 +34,20 @@ export const areaName = (index: number): string => AREA_LETTERS[index] ?? 'a';
 
 /** Extract area names from cells, falling back to auto letters. */
 export const cellAreaNames = (cells: readonly Cell[]): readonly string[] =>
-  cells.map((cell, i) => ('area' in cell && cell.area) ? cell.area : areaName(i));
+  cells.map((cell, i) => ('area' in cell && cell.area ? cell.area : areaName(i)));
 
 /** Expand `layout` over explicit area names into a CSS grid template. */
 export function layoutTemplate(layout: LayoutId, areaNames: readonly string[]): LayoutTemplate;
 /** @deprecated Use layoutTemplate(layout, areaNames) instead. */
 export function layoutTemplate(layout: LayoutId, n: number): LayoutTemplate;
-export function layoutTemplate(layout: LayoutId, areaNamesOrCount: readonly string[] | number): LayoutTemplate {
-  const areaNames = typeof areaNamesOrCount === 'number'
-    ? AREA_LETTERS.slice(0, Math.max(areaNamesOrCount, 1))
-    : areaNamesOrCount;
+export function layoutTemplate(
+  layout: LayoutId,
+  areaNamesOrCount: readonly string[] | number
+): LayoutTemplate {
+  const areaNames =
+    typeof areaNamesOrCount === 'number'
+      ? AREA_LETTERS.slice(0, Math.max(areaNamesOrCount, 1))
+      : areaNamesOrCount;
   const n = Math.max(areaNames.length, 1);
   if (n <= 1) return { columns: '1fr', rows: '1fr', areas: `"${areaNames[0] ?? 'a'}"` };
   if (layout === 'h') return { columns: rep(n), rows: '1fr', areas: quote(areaNames) };
@@ -76,10 +80,12 @@ export function layoutTemplate(layout: LayoutId, areaNamesOrCount: readonly stri
 }
 
 /** A composition's cells → its CSS grid template (uses cell.area when present). */
-export const layoutOf = (composition: Pick<Composition, 'layout' | 'cells' | 'columns' | 'rows' | 'areas'>): LayoutTemplate => {
+export const layoutOf = (
+  composition: Pick<Composition, 'layout' | 'cells' | 'columns' | 'rows' | 'areas'>
+): LayoutTemplate => {
   // Custom grid template takes precedence
   if (composition.columns && composition.rows && composition.areas) {
     return { columns: composition.columns, rows: composition.rows, areas: composition.areas };
   }
   return layoutTemplate(composition.layout, cellAreaNames(composition.cells));
-}
+};

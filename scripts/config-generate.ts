@@ -27,20 +27,20 @@ async function loadSchemas(): Promise<Record<string, z.ZodSchema<any>>> {
   const dialogueModule = await import('@senars/config/dialogue');
 
   return {
-    'app': configModule.appConfigSchema,
-    'bot': configModule.botConfigSchema,
-    'profile': configModule.botProfileSchema,
-    'lm': configModule.lmSchema,
-    'core': configModule.narCoreSchema,
-    'memory': configModule.memorySchema,
-    'inference': configModule.inferenceSchema,
-    'backends': configModule.backendsSchema,
-    'irc': configModule.ircSchema,
-    'routing': configModule.routingSchema,
-    'agent': configModule.agentSectionSchema,
-    'connections': configModule.connectionsSchema,
-    'systemOne': systemOneModule.systemOneSchema,
-    'dialogue': dialogueModule.dialogueSchema,
+    app: configModule.appConfigSchema,
+    bot: configModule.botConfigSchema,
+    profile: configModule.botProfileSchema,
+    lm: configModule.lmSchema,
+    core: configModule.narCoreSchema,
+    memory: configModule.memorySchema,
+    inference: configModule.inferenceSchema,
+    backends: configModule.backendsSchema,
+    irc: configModule.ircSchema,
+    routing: configModule.routingSchema,
+    agent: configModule.agentSectionSchema,
+    connections: configModule.connectionsSchema,
+    systemOne: systemOneModule.systemOneSchema,
+    dialogue: dialogueModule.dialogueSchema,
   };
 }
 
@@ -62,7 +62,10 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
     } else if (innerSchema instanceof z.ZodNullable) {
       isNullable = true;
       innerSchema = innerSchema._def.innerType;
-    } else if (innerSchema.constructor?.name === 'ZodTransform' || innerSchema.constructor?.name === 'ZodPipe') {
+    } else if (
+      innerSchema.constructor?.name === 'ZodTransform' ||
+      innerSchema.constructor?.name === 'ZodPipe'
+    ) {
       // Zod v4 uses ZodPipe for transform/refine chains
       innerSchema = innerSchema._def.in || innerSchema._def.schema;
     } else {
@@ -114,8 +117,15 @@ function zodToTs(schema: z.ZodSchema<any>, name: string, depth = 0): string {
   }
 
   // Zod v4: check for native enum via constructor name
-  if (innerSchema && innerSchema.constructor && innerSchema.constructor.name === 'ZodNativeEnum' && innerSchema._def?.values) {
-    const values = Object.values(innerSchema._def.values).map((v: string) => `"${v}"`).join(' | ');
+  if (
+    innerSchema &&
+    innerSchema.constructor &&
+    innerSchema.constructor.name === 'ZodNativeEnum' &&
+    innerSchema._def?.values
+  ) {
+    const values = Object.values(innerSchema._def.values)
+      .map((v: string) => `"${v}"`)
+      .join(' | ');
     let result = values;
     if (isOptional) result += ' | undefined';
     if (isNullable) result += ' | null';
@@ -204,7 +214,8 @@ function zodToJsonSchema(schema: z.ZodSchema<any>): any {
   }
   if (schema instanceof z.ZodOptional) return zodToJsonSchema(schema._def.innerType);
   if (schema instanceof z.ZodDefault) return zodToJsonSchema(schema._def.innerType);
-  if (schema instanceof z.ZodNullable) return { ...zodToJsonSchema(schema._def.innerType), nullable: true };
+  if (schema instanceof z.ZodNullable)
+    return { ...zodToJsonSchema(schema._def.innerType), nullable: true };
   if (schema instanceof z.ZodUnion) {
     return { anyOf: schema._def.options.map(zodToJsonSchema) };
   }
@@ -212,7 +223,12 @@ function zodToJsonSchema(schema: z.ZodSchema<any>): any {
     if (schema._def?.values) return { type: 'string', enum: schema._def.values };
   }
   // Zod v4: check for native enum via constructor name
-  if (schema && schema.constructor && schema.constructor.name === 'ZodNativeEnum' && schema._def?.values) {
+  if (
+    schema &&
+    schema.constructor &&
+    schema.constructor.name === 'ZodNativeEnum' &&
+    schema._def?.values
+  ) {
     return { type: 'string', enum: Object.values(schema._def.values) };
   }
   if (schema instanceof z.ZodRecord) {
@@ -233,30 +249,63 @@ function generateMarkdown(schemas: Record<string, z.ZodSchema<any>>): string {
 /** Generate environment variable documentation. */
 function generateEnvDocs(): string {
   const envVars = [
-    { name: 'LM_PROFILE', description: 'LM profile to use (e.g., "production")', default: 'development' },
+    {
+      name: 'LM_PROFILE',
+      description: 'LM profile to use (e.g., "production")',
+      default: 'development',
+    },
     { name: 'LM_PROVIDER', description: 'LM provider name', default: 'llamacpp-embedded' },
     { name: 'LM_LLAMACPP_MODEL', description: 'Path to llama.cpp model file', required: true },
-    { name: 'LM_LLAMACPP_BASE_URL', description: 'llama.cpp server base URL', default: 'http://localhost:8080' },
-    { name: 'OPENAI_API_KEY', description: 'OpenAI API key (when using OpenAI provider)', required: false },
-    { name: 'ANTHROPIC_API_KEY', description: 'Anthropic API key (when using Anthropic provider)', required: false },
-    { name: 'SENARS_MCP_APPROVE', description: 'Require approval for mutating MCP tools', default: 'false' },
+    {
+      name: 'LM_LLAMACPP_BASE_URL',
+      description: 'llama.cpp server base URL',
+      default: 'http://localhost:8080',
+    },
+    {
+      name: 'OPENAI_API_KEY',
+      description: 'OpenAI API key (when using OpenAI provider)',
+      required: false,
+    },
+    {
+      name: 'ANTHROPIC_API_KEY',
+      description: 'Anthropic API key (when using Anthropic provider)',
+      required: false,
+    },
+    {
+      name: 'SENARS_MCP_APPROVE',
+      description: 'Require approval for mutating MCP tools',
+      default: 'false',
+    },
     { name: 'SENARS_CONFIG', description: 'Path to config file', default: 'senars.config.json' },
-    { name: 'OTEL_EXPORTER_OTLP_ENDPOINT', description: 'OpenTelemetry OTLP endpoint', required: false },
-    { name: 'OTEL_SERVICE_NAME', description: 'Service name for telemetry', default: 'senars-cognitive-kernel' },
+    {
+      name: 'OTEL_EXPORTER_OTLP_ENDPOINT',
+      description: 'OpenTelemetry OTLP endpoint',
+      required: false,
+    },
+    {
+      name: 'OTEL_SERVICE_NAME',
+      description: 'Service name for telemetry',
+      default: 'senars-cognitive-kernel',
+    },
   ];
 
-  const rows = envVars.map((v) =>
-    `| ${v.name} | ${v.description} | ${v.required ? 'Yes' : 'No'} | ${v.default ?? '—'} |`
-  ).join('\n');
+  const rows = envVars
+    .map(
+      (v) => `| ${v.name} | ${v.description} | ${v.required ? 'Yes' : 'No'} | ${v.default ?? '—'} |`
+    )
+    .join('\n');
 
   return `# Environment Variables\n\n*Generated by config-generate.ts — DO NOT EDIT*\n\n| Variable | Description | Required | Default |\n|----------|-------------|----------|---------|\n${rows}\n`;
 }
 
 /** Generate Zod runtime schemas (re-export barrel). */
 function generateZodBarrel(schemas: Record<string, z.ZodSchema<any>>): string {
-  const exports = Object.keys(schemas).map((name) =>
-    `export { ${name.charAt(0).toUpperCase() + name.slice(1)}Config } from '../config/schema';`
-  ).join('\n');
+  const exports = Object.keys(schemas)
+    .map(
+      (name) =>
+        `export { ${name.charAt(0).toUpperCase() + name.slice(1)}Config } from '../config/schema';`
+    )
+    .join('\n');
   return `// Generated by config-generate.ts — DO NOT EDIT\n\n${exports}\n`;
 }
 
@@ -264,7 +313,10 @@ function generateZodBarrel(schemas: Record<string, z.ZodSchema<any>>): string {
 async function main() {
   const schemas = await loadSchemas();
   writeFileSync(resolve(OUT_DIR, 'types.ts'), generateTs(schemas));
-  writeFileSync(resolve(OUT_DIR, 'schema.json'), JSON.stringify(generateJsonSchema(schemas), null, 2));
+  writeFileSync(
+    resolve(OUT_DIR, 'schema.json'),
+    JSON.stringify(generateJsonSchema(schemas), null, 2)
+  );
   writeFileSync(resolve(OUT_DIR, 'config.md'), generateMarkdown(schemas));
   writeFileSync(resolve(OUT_DIR, 'env.md'), generateEnvDocs());
   writeFileSync(resolve(OUT_DIR, 'zod.ts'), generateZodBarrel(schemas));

@@ -47,24 +47,27 @@ netention-chatbot/
 ### `src/Note.ts` - Active Note Implementation
 
 ```typescript
-import { z } from "zod";
-import { ChatOpenAI } from "langchain/chat_models/openai";
-import { BufferMemory } from "langchain/memory";
-import { AgentExecutor } from "langchain/agents";
-import * as tools from "./Tools";
-import { SystemNote } from "./System";
-import * as fs from "fs/promises";
-import * as path from "path";
+import { z } from 'zod';
+import { ChatOpenAI } from 'langchain/chat_models/openai';
+import { BufferMemory } from 'langchain/memory';
+import { AgentExecutor } from 'langchain/agents';
+import * as tools from './Tools';
+import { SystemNote } from './System';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 // Note Schema
 const NoteSchema = z.object({
   id: z.string().uuid(),
-  type: z.enum(["System", "Task", "Tool", "Memory"]).default("Task"),
-  title: z.string().default("Untitled"),
+  type: z.enum(['System', 'Task', 'Tool', 'Memory']).default('Task'),
+  title: z.string().default('Untitled'),
   content: z.any().optional(), // Flexible: text, JSON, etc.
-  status: z.enum(["pending", "active", "running", "completed", "failed"]).default("pending"),
+  status: z.enum(['pending', 'active', 'running', 'completed', 'failed']).default('pending'),
   priority: z.number().int().default(0),
-  createdAt: z.string().datetime().default(() => new Date().toISOString()),
+  createdAt: z
+    .string()
+    .datetime()
+    .default(() => new Date().toISOString()),
   updatedAt: z.string().datetime().nullable().default(null),
   memory: z.array(z.any()).default([]), // Execution history
   tools: z.record(z.string()).default({}), // Tool name -> ID
@@ -74,18 +77,21 @@ const NoteSchema = z.object({
 export type Note = z.infer<typeof NoteSchema>;
 
 export class NoteImpl {
-  constructor(public data: Note, private system: SystemNote) {}
+  constructor(
+    public data: Note,
+    private system: SystemNote
+  ) {}
 
   async run() {
-    if (this.data.status !== "active") return;
-    this.data.status = "running";
+    if (this.data.status !== 'active') return;
+    this.data.status = 'running';
     await this.save();
 
     const llm = this.system.getLLM();
     const memory = new BufferMemory();
     const agentTools = Object.entries(this.data.tools).map(([name, id]) => tools[name]);
     const executor = AgentExecutor.fromAgentAndTools({
-      agent: new ChatOpenAI({ modelName: "gpt-3.5-turbo" }),
+      agent: new ChatOpenAI({ modelName: 'gpt-3.5-turbo' }),
       tools: agentTools,
       memory,
     });
@@ -94,10 +100,10 @@ export class NoteImpl {
       const prompt = `Title: ${this.data.title}\nContent: ${JSON.stringify(this.data.content)}\nMemory: ${JSON.stringify(this.data.memory)}`;
       const result = await executor.run(prompt);
       this.data.memory.push({ timestamp: new Date().toISOString(), result });
-      this.data.status = "completed";
+      this.data.status = 'completed';
     } catch (error) {
       console.error(`Error in Note ${this.data.id}: ${error.message}`);
-      this.data.status = "failed";
+      this.data.status = 'failed';
       this.data.memory.push({ timestamp: new Date().toISOString(), error: error.message });
     } finally {
       this.data.updatedAt = new Date().toISOString();
@@ -107,19 +113,19 @@ export class NoteImpl {
   }
 
   async save() {
-    const filePath = path.join(__dirname, "../notes", `${this.data.id}.json`);
+    const filePath = path.join(__dirname, '../notes', `${this.data.id}.json`);
     await fs.writeFile(filePath, JSON.stringify(this.data, null, 2));
   }
 
   static async create(title: string, content: string, system: SystemNote): Promise<NoteImpl> {
     const note: Note = {
       id: crypto.randomUUID(),
-      type: "Task",
+      type: 'Task',
       title,
       content: { text: content },
       priority: 50,
       createdAt: new Date().toISOString(),
-      tools: { callLLM: "callLLM" }, // Default tool
+      tools: { callLLM: 'callLLM' }, // Default tool
     };
     const instance = new NoteImpl(note, system);
     await instance.save();
@@ -131,11 +137,11 @@ export class NoteImpl {
 ### `src/System.ts` - System Note and Execution Loop
 
 ```typescript
-import { Note, NoteImpl } from "./Note";
-import { ChatOpenAI } from "langchain/chat_models/openai";
-import * as fs from "fs/promises";
-import * as path from "path";
-import * as chokidar from "chokidar";
+import { Note, NoteImpl } from './Note';
+import { ChatOpenAI } from 'langchain/chat_models/openai';
+import * as fs from 'fs/promises';
+import * as path from 'path';
+import * as chokidar from 'chokidar';
 
 export class SystemNote {
   private notes: Map<string, Note> = new Map();
@@ -143,7 +149,7 @@ export class SystemNote {
   private runningCount: number = 0;
   private concurrencyLimit: number = 5;
   private llm: ChatOpenAI = new ChatOpenAI({
-    modelName: "gpt-3.5-turbo",
+    modelName: 'gpt-3.5-turbo',
     openAIApiKey: process.env.OPENAI_API_KEY,
   });
   private listeners: (() => void)[] = [];
@@ -165,13 +171,13 @@ export class SystemNote {
           this.runningCount--;
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
   addNote(note: Note) {
     this.notes.set(note.id, note);
-    if (note.status === "active") this.activeQueue.push(note.id);
+    if (note.status === 'active') this.activeQueue.push(note.id);
     this.notify();
   }
 
@@ -180,7 +186,7 @@ export class SystemNote {
   }
 
   notify() {
-    this.listeners.forEach(listener => listener());
+    this.listeners.forEach((listener) => listener());
   }
 
   onChange(listener: () => void) {
@@ -189,28 +195,28 @@ export class SystemNote {
   }
 
   private async initializeFileWatcher() {
-    const watcher = chokidar.watch(path.join(__dirname, "../notes"));
-    watcher.on("add", async (filePath) => this.loadFile(filePath));
-    watcher.on("change", async (filePath) => this.loadFile(filePath));
-    watcher.on("unlink", (filePath) => {
-      const id = path.basename(filePath, ".json");
+    const watcher = chokidar.watch(path.join(__dirname, '../notes'));
+    watcher.on('add', async (filePath) => this.loadFile(filePath));
+    watcher.on('change', async (filePath) => this.loadFile(filePath));
+    watcher.on('unlink', (filePath) => {
+      const id = path.basename(filePath, '.json');
       this.notes.delete(id);
       this.notify();
     });
   }
 
   private async loadFile(filePath: string) {
-    const id = path.basename(filePath, ".json");
-    const content = await fs.readFile(filePath, "utf-8");
+    const id = path.basename(filePath, '.json');
+    const content = await fs.readFile(filePath, 'utf-8');
     const note = JSON.parse(content) as Note;
     this.notes.set(id, note);
     this.notify();
   }
 
   private async loadExistingNotes() {
-    const files = await fs.readdir(path.join(__dirname, "../notes"));
+    const files = await fs.readdir(path.join(__dirname, '../notes'));
     for (const file of files) {
-      await this.loadFile(path.join(__dirname, "../notes", file));
+      await this.loadFile(path.join(__dirname, '../notes', file));
     }
   }
 }
@@ -219,15 +225,18 @@ export class SystemNote {
 ### `src/Tools.ts` - Tool Definitions
 
 ```typescript
-import { Tool } from "langchain/tools";
-import { ChatOpenAI } from "langchain/chat_models/openai";
+import { Tool } from 'langchain/tools';
+import { ChatOpenAI } from 'langchain/chat_models/openai';
 
 class CallLLMTool extends Tool {
-  name = "callLLM";
-  description = "Calls the LLM with a prompt and returns the response.";
+  name = 'callLLM';
+  description = 'Calls the LLM with a prompt and returns the response.';
 
   async _call(input: string) {
-    const llm = new ChatOpenAI({ modelName: "gpt-3.5-turbo", openAIApiKey: process.env.OPENAI_API_KEY });
+    const llm = new ChatOpenAI({
+      modelName: 'gpt-3.5-turbo',
+      openAIApiKey: process.env.OPENAI_API_KEY,
+    });
     return await llm.invoke(input);
   }
 }
@@ -235,21 +244,21 @@ class CallLLMTool extends Tool {
 export const callLLM = new CallLLMTool();
 
 export const tools: Record<string, Tool> = {
-  callLLM
+  callLLM,
 };
 ```
 
 ### `src/UI.ts` - Console UI
 
 ```typescript
-import * as readline from "readline";
-import { SystemNote } from "./System";
-import { NoteImpl } from "./Note";
+import * as readline from 'readline';
+import { SystemNote } from './System';
+import { NoteImpl } from './Note';
 
 export class ConsoleUI {
   private rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: process.stdout,
   });
 
   constructor(private system: SystemNote) {
@@ -259,47 +268,47 @@ export class ConsoleUI {
 
   private start() {
     this.display();
-    this.rl.on("line", (input) => this.handleInput(input));
+    this.rl.on('line', (input) => this.handleInput(input));
   }
 
   private display() {
     console.clear();
-    console.log("=== Netention Chatbot ===");
-    console.log("Tasks:");
-    for (const note of this.system["notes"].values()) {
-      if (note.type === "Task") {
+    console.log('=== Netention Chatbot ===');
+    console.log('Tasks:');
+    for (const note of this.system['notes'].values()) {
+      if (note.type === 'Task') {
         console.log(`- [${note.status}] ${note.id}: ${note.title} (Priority: ${note.priority})`);
       }
     }
-    console.log("\nCommands: create <title> <content>, run <id>, list, exit");
+    console.log('\nCommands: create <title> <content>, run <id>, list, exit');
     this.rl.prompt();
   }
 
   private async handleInput(input: string) {
-    const [command, ...args] = input.trim().split(" ");
+    const [command, ...args] = input.trim().split(' ');
     switch (command.toLowerCase()) {
-      case "create":
+      case 'create':
         const title = args[0];
-        const content = args.slice(1).join(" ");
+        const content = args.slice(1).join(' ');
         const note = await NoteImpl.create(title, content, this.system);
-        note.data.status = "active";
+        note.data.status = 'active';
         this.system.addNote(note.data);
         break;
-      case "run":
+      case 'run':
         const id = args[0];
-        if (this.system["notes"].has(id)) {
-          this.system["activeQueue"].push(id);
+        if (this.system['notes'].has(id)) {
+          this.system['activeQueue'].push(id);
         }
         break;
-      case "list":
+      case 'list':
         this.display();
         break;
-      case "exit":
+      case 'exit':
         this.rl.close();
         process.exit(0);
         break;
       default:
-        console.log("Unknown command");
+        console.log('Unknown command');
     }
     this.display();
   }
@@ -309,23 +318,23 @@ export class ConsoleUI {
 ### `src/index.ts` - Entry Point
 
 ```typescript
-import { SystemNote } from "./System";
-import { ConsoleUI } from "./UI";
-import * as fs from "fs/promises";
-import * as path from "path";
+import { SystemNote } from './System';
+import { ConsoleUI } from './UI';
+import * as fs from 'fs/promises';
+import * as path from 'path';
 
 async function initializeSeed() {
   const seed: any = {
-    id: "system",
-    type: "System",
-    title: "Netention System",
-    content: { description: "A self-evolving chatbot system." },
-    status: "active",
+    id: 'system',
+    type: 'System',
+    title: 'Netention System',
+    content: { description: 'A self-evolving chatbot system.' },
+    status: 'active',
     priority: 100,
     createdAt: new Date().toISOString(),
-    tools: { callLLM: "callLLM" },
+    tools: { callLLM: 'callLLM' },
   };
-  const seedPath = path.join(__dirname, "../notes", "system.json");
+  const seedPath = path.join(__dirname, '../notes', 'system.json');
   await fs.mkdir(path.dirname(seedPath), { recursive: true });
   await fs.writeFile(seedPath, JSON.stringify(seed, null, 2));
 }
@@ -386,18 +395,18 @@ main().catch(console.error);
 ## Usage
 
 1. **Setup**:
-    - Install dependencies: `npm install`.
-    - Set OpenAI API key: `export OPENAI_API_KEY=your-key-here`.
-    - Create the `notes/` directory if not present.
+   - Install dependencies: `npm install`.
+   - Set OpenAI API key: `export OPENAI_API_KEY=your-key-here`.
+   - Create the `notes/` directory if not present.
 
 2. **Run**:
-    - Start the chatbot: `npm start`.
+   - Start the chatbot: `npm start`.
 
 3. **Interact**:
-    - `create "Plan my day" "List tasks for today"`: Creates a new Task Note.
-    - `run <id>`: Executes the Note, displaying LLM-generated responses.
-    - `list`: Shows all tasks and their statuses.
-    - `exit`: Closes the chatbot.
+   - `create "Plan my day" "List tasks for today"`: Creates a new Task Note.
+   - `run <id>`: Executes the Note, displaying LLM-generated responses.
+   - `list`: Shows all tasks and their statuses.
+   - `exit`: Closes the chatbot.
 
 ---
 

@@ -1,13 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { SchemaInductor } from '@senars/lm';
-import { InferenceController } from '@senars/reason/inference-controller';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
+import { SchemaInductor } from '@senars/lm';
+import { Concept } from '@senars/memory/index';
+import { Memory } from '@senars/memory/memory';
+import { InferenceController } from '@senars/reason/inference-controller';
+import type { DerivationContext } from '@senars/strategies/index';
+import { Truth, termParser } from '@senars/terms/index';
 import type { Task } from '@senars/types/index';
 import { createTask, createTaskWeight } from '@senars/types/index';
-import { termParser, Truth } from '@senars/terms/index';
-import { Memory } from '@senars/memory/memory';
-import { Concept } from '@senars/memory/index';
-import type { DerivationContext } from '@senars/strategies/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO25 Bench 80 — derivation-chain capture (SchemaInductor fuel).
@@ -23,7 +23,11 @@ const task = (narsese: string, f = 0.9, c = 0.9): Task =>
 const conceptHolding = (narsese: string, f = 0.9, c = 0.9): Concept => {
   const concept = new Concept(termParser.parse(narsese));
   concept.writeAttention({ reason: 'assign', value: 0.5 });
-  concept.addTask('belief', { term: concept.term, budget: createTaskWeight(0.5), truth: Truth.create(f, c) });
+  concept.addTask('belief', {
+    term: concept.term,
+    budget: createTaskWeight(0.5),
+    truth: Truth.create(f, c),
+  });
   return concept;
 };
 

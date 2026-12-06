@@ -1,13 +1,19 @@
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import type { Manifest, Verdict, Finding, CheckResult } from './schema.js';
+import type { CheckResult, Finding, Manifest, Verdict } from './schema.js';
+
 export type { Verdict } from './schema.js';
-import { createFindingSignature } from './schema.js';
-import type { JudgmentManifold, JudgmentQuery, EmbeddingPointer } from '@senars/lm/system-one/manifold';
+
 import type { RubricId } from '@senars/decision/types';
+import type {
+  EmbeddingPointer,
+  JudgmentManifold,
+  JudgmentQuery,
+} from '@senars/lm/system-one/manifold';
 import { readBundle, readBundleVerified } from './bundle.js';
 import { findingFromCheckFailure } from './checks.js';
 import type { CheckContext } from './schema.js';
+import { createFindingSignature } from './schema.js';
 
 const logger = getLogger('ObserveReview');
 
@@ -58,10 +64,23 @@ export async function reviewBundle(
   const runId = manifest!.runId;
 
   const input = buildReviewInput(program, events, marks, frames, checks);
-  const findings = await callJudgeBatch(input, program.observe.reviewerPrompt ?? DEFAULT_REVIEWER_PROMPT);
+  const findings = await callJudgeBatch(
+    input,
+    program.observe.reviewerPrompt ?? DEFAULT_REVIEWER_PROMPT
+  );
 
-  const ctx: CheckContext = { bundleDir, program, events, marks, frameHashes: frames, scenarioResult: {} };
-  const checkFindings = checks.filter((c) => !c.passed).map((c) => findingFromCheckFailure(c, ctx)).filter(Boolean) as Finding[];
+  const ctx: CheckContext = {
+    bundleDir,
+    program,
+    events,
+    marks,
+    frameHashes: frames,
+    scenarioResult: {},
+  };
+  const checkFindings = checks
+    .filter((c) => !c.passed)
+    .map((c) => findingFromCheckFailure(c, ctx))
+    .filter(Boolean) as Finding[];
 
   const allFindings = [...findings, ...checkFindings];
   const overall = computeOverall(allFindings);
@@ -87,18 +106,35 @@ function buildReviewInput(
 
 function buildNarrative(events: any[], marks: any[]): string {
   const eventTypes = new Map<string, number>();
-  for (const entry of events) eventTypes.set(entry.event?.type ?? 'unknown', (eventTypes.get(entry.event?.type ?? 'unknown') ?? 0) + 1);
-  return ['Run narrative:', ...marks.map((m) => `  [${m.t}] ${m.label} (${m.id})`), '\nEvent counts:', ...[...eventTypes.entries()].map(([t, c]) => `  ${t}: ${c}`)].join('\n');
+  for (const entry of events)
+    eventTypes.set(
+      entry.event?.type ?? 'unknown',
+      (eventTypes.get(entry.event?.type ?? 'unknown') ?? 0) + 1
+    );
+  return [
+    'Run narrative:',
+    ...marks.map((m) => `  [${m.t}] ${m.label} (${m.id})`),
+    '\nEvent counts:',
+    ...[...eventTypes.entries()].map(([t, c]) => `  ${t}: ${c}`),
+  ].join('\n');
 }
 
 function buildRubricClaims(program: ObserveProgram): string[] {
-  return ['The run completes without crashing', ...Object.entries(program.success_criteria)
-    .filter(([, v]) => v != null)
-    .map(([k, v]) => (rubricClaimMap as any)[k]?.(v) ?? `Unknown criterion: ${k}`)];
+  return [
+    'The run completes without crashing',
+    ...Object.entries(program.success_criteria)
+      .filter(([, v]) => v != null)
+      .map(([k, v]) => (rubricClaimMap as any)[k]?.(v) ?? `Unknown criterion: ${k}`),
+  ];
 }
 
 function buildTranscript(events: any[]): string {
-  return events.slice(0, 200).map((e) => `[${e.seq}] ${e.event?.type}: ${JSON.stringify(e.event?.payload ?? {}).slice(0, 200)}`).join('\n');
+  return events
+    .slice(0, 200)
+    .map(
+      (e) => `[${e.seq}] ${e.event?.type}: ${JSON.stringify(e.event?.payload ?? {}).slice(0, 200)}`
+    )
+    .join('\n');
 }
 
 function buildEventSummary(events: any[]): string {
@@ -109,7 +145,14 @@ function buildEventSummary(events: any[]): string {
 async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Finding[]> {
   try {
     const manifold = await getSystemOneManifold();
-    if (!manifold) return [makeUncertain('reviewer_unavailable', 'LM reviewer unavailable', 'SystemOneManifold not initialized')];
+    if (!manifold)
+      return [
+        makeUncertain(
+          'reviewer_unavailable',
+          'LM reviewer unavailable',
+          'SystemOneManifold not initialized'
+        ),
+      ];
 
     const query: JudgmentQuery = {
       kind: 'evaluate',
@@ -118,37 +161,71 @@ async function callJudgeBatch(input: ReviewInput, prompt: string): Promise<Findi
       axis: 'epistemic',
     };
 
-    const results = await manifold.judgeBatch(0 as EmbeddingPointer, [query], { maxCycles: 1, maxDepth: 1, maxMemoryOps: 0, maxLMCalls: 1, consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 } });
+    const results = await manifold.judgeBatch(0 as EmbeddingPointer, [query], {
+      maxCycles: 1,
+      maxDepth: 1,
+      maxMemoryOps: 0,
+      maxLMCalls: 1,
+      consumed: { cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 },
+    });
 
     const result = results[0];
-    if (!result) return [makeUncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array')];
-    if (result.abstained) return [makeUncertain('reviewer_abstained', 'Reviewer abstained', result.abstainReason ?? 'unknown')];
+    if (!result)
+      return [
+        makeUncertain('reviewer_empty', 'Reviewer returned no result', 'Empty results array'),
+      ];
+    if (result.abstained)
+      return [
+        makeUncertain(
+          'reviewer_abstained',
+          'Reviewer abstained',
+          result.abstainReason ?? 'unknown'
+        ),
+      ];
 
     return parseFindingsFromResult(result);
   } catch (error) {
-    logger.error('judgeBatch call failed', error instanceof Error ? error : new Error(String(error)));
-    return [makeUncertain('reviewer_error', `Reviewer error: ${error instanceof Error ? error.message : String(error)}`, String(error))];
+    logger.error(
+      'judgeBatch call failed',
+      error instanceof Error ? error : new Error(String(error))
+    );
+    return [
+      makeUncertain(
+        'reviewer_error',
+        `Reviewer error: ${error instanceof Error ? error.message : String(error)}`,
+        String(error)
+      ),
+    ];
   }
 }
 
 function makeUncertain(sig: string, claim: string, desc: string): Finding {
-  return { id: `finding_${Date.now()}`, signature: `uncertain:${sig}`, kind: 'unmet-expectation', severity: 'uncertain', claim, evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: desc }] };
+  return {
+    id: `finding_${Date.now()}`,
+    signature: `uncertain:${sig}`,
+    kind: 'unmet-expectation',
+    severity: 'uncertain',
+    claim,
+    evidence: [{ type: 'event', id: 'reviewer', timestamp: Date.now(), description: desc }],
+  };
 }
 
 function parseFindingsFromResult(result: any): Finding[] {
   try {
     const parsed = JSON.parse(result.legend ?? result.score?.toString() ?? '{}');
-    return Array.isArray(parsed) ? parsed.map((f, i) => ({
-      id: `finding_${Date.now()}_${i}`,
-      signature: createFindingSignature(f.kind, f.expectationId, f.markId),
-      kind: f.kind,
-      severity: f.severity,
-      claim: f.claim,
-      evidence: f.evidence ?? [],
-      markId: f.markId,
-      expectationId: f.expectationId,
-      repairHint: f.repairHint,
-    })) : [];
+    return Array.isArray(parsed)
+      ? parsed.map((f, i) => ({
+          id: `finding_${Date.now()}_${i}`,
+          signature: createFindingSignature(f.kind, f.expectationId, f.markId),
+          kind: f.kind,
+          severity: f.severity,
+          claim: f.claim,
+          evidence: f.evidence ?? [],
+          markId: f.markId,
+          expectationId: f.expectationId,
+          repairHint: f.repairHint,
+        }))
+      : [];
   } catch {
     return [];
   }
@@ -163,7 +240,9 @@ function computeOverall(findings: Finding[]): Verdict['overall'] {
 
 async function getSystemOneManifold(): Promise<JudgmentManifold | null> {
   try {
-    const { createOpenSystemOneManifold } = await import('@senars/lm/system-one/open-systemone-manifold');
+    const { createOpenSystemOneManifold } = await import(
+      '@senars/lm/system-one/open-systemone-manifold'
+    );
     const { systemOneDefaults } = await import('@senars/config');
     return createOpenSystemOneManifold(systemOneDefaults as any);
   } catch {

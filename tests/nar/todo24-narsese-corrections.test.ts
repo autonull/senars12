@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { DialogueCapture } from '@senars/dialogue';
+import { describe, expect, it } from 'vitest';
 import { InMemoryEpisodicMemory } from '../utils/in-memory-episodic';
 
 /**

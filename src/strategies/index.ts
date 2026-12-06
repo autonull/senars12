@@ -6,21 +6,24 @@ export {
   SpreadingActivation,
 } from './attention/index';
 export {
-  CompositeLMRuleSelector,
-} from './lm-selectors/CompositeLMRuleSelector';
+  type Composable,
+  CompositeBase,
+  createCappedUnionByTerm,
+  createCappedUnionComposite,
+  createConcatenationComposite,
+  createDedupeByTerm,
+  createDedupeComposite,
+  createWeightedMeanComposite,
+} from './composite';
 export {
   AnytimeDerivation,
   DefaultDerivation,
   FocusedDerivation,
   SampledDerivation,
 } from './derivation/index';
-export {
-  CompositeStrategy,
-  PREMISE_PRIMITIVES,
-  TermLinkStrategy,
-} from './premise/index';
-export { RuleGraph } from './lm-graph/RuleGraph';
 export type { RuleGraphOptions } from './lm-graph/RuleGraph';
+export { RuleGraph } from './lm-graph/RuleGraph';
+export { CompositeLMRuleSelector } from './lm-selectors/CompositeLMRuleSelector';
 export {
   AllSelector,
   DiverseSelector,
@@ -28,40 +31,10 @@ export {
   RotationSelector,
 } from './lm-selectors/index';
 export {
-  DiverseSampling,
-  GoalBiasedSampling,
-  NoveltySampling,
-  PrioritySampling,
-  WindowedRouletteStrategy,
-  createWindowedRouletteStrategy,
-} from './sampling/index';
-export {
-  CompositeBase,
-  createConcatenationComposite,
-  createDedupeComposite,
-  createDedupeByTerm,
-  createCappedUnionComposite,
-  createCappedUnionByTerm,
-  createWeightedMeanComposite,
-  type Composable,
-} from './composite';
-
-export type {
-  AttentionContext,
-  AttentionModel,
-  ComponentMetadata,
-  DerivationContext,
-  DerivationStrategy,
-  ModelRuleSelectionContext,
-  ModelRuleSelector,
-  MetricsSummary,
-  SamplingStrategy,
-  SearchSpace,
-  SearchSpaceParam,
-  Strategy,
-  StrategyType,
-} from './types';
-
+  CompositeStrategy,
+  PREMISE_PRIMITIVES,
+  TermLinkStrategy,
+} from './premise/index';
 export type {
   CompositeSpec,
   ConfigSchema,
@@ -75,11 +48,34 @@ export type {
 export {
   canonicalJson,
   configDigest,
-  configurable,
   configSchema,
+  configurable,
   describeSpec,
   fixed,
   isStrategyExpression,
   singleton,
   strategySpecErrors,
 } from './registration';
+export {
+  createWindowedRouletteStrategy,
+  DiverseSampling,
+  GoalBiasedSampling,
+  NoveltySampling,
+  PrioritySampling,
+  WindowedRouletteStrategy,
+} from './sampling/index';
+export type {
+  AttentionContext,
+  AttentionModel,
+  ComponentMetadata,
+  DerivationContext,
+  DerivationStrategy,
+  MetricsSummary,
+  ModelRuleSelectionContext,
+  ModelRuleSelector,
+  SamplingStrategy,
+  SearchSpace,
+  SearchSpaceParam,
+  Strategy,
+  StrategyType,
+} from './types';

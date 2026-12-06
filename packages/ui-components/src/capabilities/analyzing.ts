@@ -27,11 +27,15 @@ export const AnalyzingCapability = createCapability<AnalyzingConfig, AnalyzingAp
   name: 'analyzing',
   version: '1.0.0',
   configSchema: z.object({
-    events: z.array(z.object({
-      name: z.string(),
-      schema: z.any(),
-      required: z.boolean().optional(),
-    })).default([]),
+    events: z
+      .array(
+        z.object({
+          name: z.string(),
+          schema: z.any(),
+          required: z.boolean().optional(),
+        })
+      )
+      .default([]),
     consent: z.boolean().default(false),
     sampling: z.number().min(0).max(1).default(1),
   }),
@@ -43,9 +47,16 @@ export const AnalyzingCapability = createCapability<AnalyzingConfig, AnalyzingAp
     },
     identify: (userId, traits) => emit('identify', { userId, traits }),
     page: (name, properties) => emit('page', { name, properties }),
-    flush: async () => { emit('flush'); },
-    consent: (given) => { config.consent = given; emit('consent', given); },
-    sampling: (rate) => { config.sampling = rate; },
+    flush: async () => {
+      emit('flush');
+    },
+    consent: (given) => {
+      config.consent = given;
+      emit('consent', given);
+    },
+    sampling: (rate) => {
+      config.sampling = rate;
+    },
   }),
   dependencies: [],
 });

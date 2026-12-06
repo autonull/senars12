@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { IncomingFromClient, IncomingFromServer } from '@senars/core';
+import { describe, expect, it } from 'vitest';
 
 /** Every control message the client can send. If one is missing, the server drops it silently. */
 const CLIENT_MESSAGES = [

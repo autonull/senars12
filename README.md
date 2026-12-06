@@ -6,16 +6,16 @@ SeNARS is a bounded, event-sourced cognitive runtime designed for auditable, con
 
 Rather than treating language models as standalone reasoning engines, SeNARS organizes cognition into two systems, with a governance layer enforcing the boundary between them:
 
-- **System 1 — fast, statistical.** LLM proposers, reflex policies, and the calibrated **Judgment Manifold**, which judges every proposer output — translations, synthesized candidates, policy scores — from one context embedding. These are pattern-matching subsystems: useful, but never a source of logical truth. The Judgment Manifold is System 1 *with discipline*, not System 2 — its judgments are calibrated scores, not proofs.
-- **System 2 — slow, symbolic.** The NAL inference engine and the MeTTa exact-computation substrate: deduction, induction, abduction, and algebraic rewriting under auditable truth-value algebra. This is where conclusions are *derived*.
+- **System 1 — fast, statistical.** LLM proposers, reflex policies, and the calibrated **Judgment Manifold**, which judges every proposer output — translations, synthesized candidates, policy scores — from one context embedding. These are pattern-matching subsystems: useful, but never a source of logical truth. The Judgment Manifold is System 1 _with discipline_, not System 2 — its judgments are calibrated scores, not proofs.
+- **System 2 — slow, symbolic.** The NAL inference engine and the MeTTa exact-computation substrate: deduction, induction, abduction, and algebraic rewriting under auditable truth-value algebra. This is where conclusions are _derived_.
 - **Kernel gates — governance, neither system.** The Perception, Action, Reward, and Budget gates admit and record. Every state mutation passes through them — from System 1 or System 2 alike — enforcing strict epistemic boundaries, resource limits, and structural invariants.
 
-System 1 *proposes*; System 2 *derives*; the gates *admit and record*.
+System 1 _proposes_; System 2 _derives_; the gates _admit and record_.
 
-* **Event-Sourced Provenance:** Every cognitive mutation is an append-only event, enabling deterministic replay, standalone verification, and complete derivation tracing.
-* **Bounded Cognition (AIKR):** Built on the Assumption of Insufficient Knowledge and Resources. The system utilizes bounded priority bags, cooperative yielding, and anytime algorithms to ensure graceful degradation under memory or CPU pressure.
-* **Epistemic Firewall:** A strict structural and type-level separation between *Beliefs* (epistemic truth) and *Goals* (teleological desire), preventing reward signals from corrupting factual confidence.
-* **Type-Driven Invariants:** TypeScript enforces internal representational invariants at compile-time, while runtime schemas (Zod) enforce operational invariants at untrusted boundaries.
+- **Event-Sourced Provenance:** Every cognitive mutation is an append-only event, enabling deterministic replay, standalone verification, and complete derivation tracing.
+- **Bounded Cognition (AIKR):** Built on the Assumption of Insufficient Knowledge and Resources. The system utilizes bounded priority bags, cooperative yielding, and anytime algorithms to ensure graceful degradation under memory or CPU pressure.
+- **Epistemic Firewall:** A strict structural and type-level separation between _Beliefs_ (epistemic truth) and _Goals_ (teleological desire), preventing reward signals from corrupting factual confidence.
+- **Type-Driven Invariants:** TypeScript enforces internal representational invariants at compile-time, while runtime schemas (Zod) enforce operational invariants at untrusted boundaries.
 
 ---
 
@@ -82,15 +82,15 @@ pnpm exec tsx scripts/rl-parity.ts --env nonstationary --mode native --seeds 5
 
 ## The Trusted Cognitive Kernel
 
-SeNARS separates *how cognition is produced* from *how it becomes state*. Three layers, and the
+SeNARS separates _how cognition is produced_ from _how it becomes state_. Three layers, and the
 boundary between them is mechanical rather than a matter of trust:
 
 - **System 1 — statistical proposers.** LLM translation, the calibrated Judgment Manifold, and
   reflex policies. Pattern-matching subsystems; useful, but never a source of logical truth.
 - **System 2 — symbolic reasoning.** NAL inference and MeTTa exact computation. Conclusions are
-  *derived* under truth-value algebra, and every derivation carries a trace.
+  _derived_ under truth-value algebra, and every derivation carries a trace.
 - **Kernel gates — governance, neither system.** Perception, Action, Reward, and Budget gates
-  mediate *every* state mutation, from either system, and are the only writer to the event log.
+  mediate _every_ state mutation, from either system, and are the only writer to the event log.
 
 The rule that draws the line: **if it runs on embeddings, learned heads, Brier scores, or LM
 calls, it is System 1; if it runs on NAL truth-value algebra, inference rules, or MeTTa rewriting,
@@ -134,24 +134,24 @@ it is System 2; the gates are governance and belong to neither.**
 
 Two properties the diagram encodes deliberately:
 
-- **System 2 is not automatically trusted.** A derivation is only a *candidate*; it reaches the
+- **System 2 is not automatically trusted.** A derivation is only a _candidate_; it reaches the
   event log through the same gates a System 1 proposal does. The epistemic boundary is enforced by
   the gates, not by the producing subsystem's label.
 - **The Judgment Manifold is inside System 1.** It is the disciplined half of System 1 — calibrated,
   digested, and auditable, but built on embeddings and learned heads, so it scores meaning rather
-  than deriving it. It refines *what a proposal says*; it never becomes the reason a conclusion
+  than deriving it. It refines _what a proposal says_; it never becomes the reason a conclusion
   holds.
 
 ### Kernel Gates — Trusted Boundary
 
-Four gates mediate every state mutation. Every subsystem — inference, RL, self-improvement, tools — operates through them; none can bypass them. **Scope, honestly:** the PerceptionGate is an *ingress* filter — it refuses external stimuli (unparseable observations, an injection veto, a fault), not the system's own derivations, which it stamps and admits. `admitTask` always admits; the branch that would refuse a derived task is unreachable.
+Four gates mediate every state mutation. Every subsystem — inference, RL, self-improvement, tools — operates through them; none can bypass them. **Scope, honestly:** the PerceptionGate is an _ingress_ filter — it refuses external stimuli (unparseable observations, an injection veto, a fault), not the system's own derivations, which it stamps and admits. `admitTask` always admits; the branch that would refuse a derived task is unreachable.
 
-| Gate | Responsibility | Key Guarantees |
-|------|----------------|----------------|
-| **PerceptionGate** | Admit external stimuli → belief/goal/question tasks | Source-quality → confidence mapping; lossless `admitTask(term, type, truth, source)`; provisional multi-candidate admission from LLM (`admitFormalization`) |
-| **ActionGate** | Authorize tool executions | Autonomy-mode state machine (`observe-only → propose-only → sandbox-execute → low-risk-auto-merge → human-approved-production`); NAL veto registry; operation allow-list |
-| **RewardGate** | Accept reward signals → mutate attention/policy only | **Epistemic firewall** rejects any attempt to mutate `Truth.frequency`/`confidence`; domain split (`external-reflex` direct, `self-*` → proposal) |
-| **BudgetGate** | Account CPU/derivation/LM/memory budgets | Per-focus `scopeId` budgets; explicit `TerminationReason` enums (`cycle-budget`, `depth-budget`, `llm-budget`, `deadline`, `backpressure`) |
+| Gate               | Responsibility                                       | Key Guarantees                                                                                                                                                           |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **PerceptionGate** | Admit external stimuli → belief/goal/question tasks  | Source-quality → confidence mapping; lossless `admitTask(term, type, truth, source)`; provisional multi-candidate admission from LLM (`admitFormalization`)              |
+| **ActionGate**     | Authorize tool executions                            | Autonomy-mode state machine (`observe-only → propose-only → sandbox-execute → low-risk-auto-merge → human-approved-production`); NAL veto registry; operation allow-list |
+| **RewardGate**     | Accept reward signals → mutate attention/policy only | **Epistemic firewall** rejects any attempt to mutate `Truth.frequency`/`confidence`; domain split (`external-reflex` direct, `self-*` → proposal)                        |
+| **BudgetGate**     | Account CPU/derivation/LM/memory budgets             | Per-focus `scopeId` budgets; explicit `TerminationReason` enums (`cycle-budget`, `depth-budget`, `llm-budget`, `deadline`, `backpressure`)                               |
 
 All gates emit typed `CognitiveEvent`s to an append-only JSONL log; pure reducers (`replayCognitiveState`) reconstruct gate-level state for pause/serialize/replay.
 
@@ -159,7 +159,7 @@ All gates emit typed `CognitiveEvent`s to an append-only JSONL log; pure reducer
 dimensions, and `core/budget`'s `BUDGET_RESOURCES` is the only table that says what each one is
 called, which ceiling key limits it, and which `TerminationReason` it raises. Everything that
 spends reads that table rather than re-deriving `limit − consumed`: the budget gate, the focus
-slice (`BudgetSlice`), and the control-scope table, where a row now declares *which dimension* it
+slice (`BudgetSlice`), and the control-scope table, where a row now declares _which dimension_ it
 spends and nothing else — `scopeLimitKey` and `scopeTerminationReason` derive the rest. So a
 scope cannot spend `memoryOps` under a `cycle-budget` reason, and the spend summary, the gate's
 `budget.exhausted` event and the scope table cannot disagree about what `memoryOps` is called
@@ -173,7 +173,7 @@ if (budgetAffords(budget, 'llmCalls', cost)) chargeBudget(budget, 'llmCalls', co
 else budget.terminationReason = budgetRefusal(budget, 'llmCalls'); // 'llm-budget' | 'backpressure'
 ```
 
-A refusal names the dimension only once that dimension *is* spent; a charge that merely does not
+A refusal names the dimension only once that dimension _is_ spent; a charge that merely does not
 fit in what was left is `backpressure`. An operation the gate does not declare — only reachable
 from a cast, since `BudgetOperation` is a closed enum — is granted and charged nothing, rather
 than guessed onto one.
@@ -189,7 +189,9 @@ Every logical step is recorded as a derivation trace. If the agent concludes "Th
 ```typescript
 import { NAR, createNAR } from '@senars/nar';
 
-const nar = createNAR({ /* ... */ });
+const nar = createNAR({
+  /* ... */
+});
 nar.getRuleProcessor().setConfig({ recorderEnabled: true });
 
 // Run reasoning — recorder captures derivation records
@@ -214,21 +216,22 @@ for (const r of records) {
 
 The single source-quality table is `SOURCE_QUALITY_CONFIDENCE` (`@senars/core/schemas/truth`), consumed by the PerceptionGate and System One seeding (`seedTruth`):
 
-| Source Type | Quality | Truth Confidence |
-|-------------|---------|------------------|
-| Official/SEC/PubMed | PRIMARY | 0.9 |
-| Major news (Reuters, AP) | SECONDARY | 0.7 |
-| Wikipedia/News | GENERAL | 0.55 |
-| Blog/Forum | TERTIARY | 0.4 |
-| LLM Prior | LLM_PRIOR | 0.5 |
+| Source Type              | Quality   | Truth Confidence |
+| ------------------------ | --------- | ---------------- |
+| Official/SEC/PubMed      | PRIMARY   | 0.9              |
+| Major news (Reuters, AP) | SECONDARY | 0.7              |
+| Wikipedia/News           | GENERAL   | 0.55             |
+| Blog/Forum               | TERTIARY  | 0.4              |
+| LLM Prior                | LLM_PRIOR | 0.5              |
 
-**Source reputation** (`nar/src/kernel/source-reputation.ts`, REFACTOR.todo1 Phase E) lowers this ceiling per source key: a contradiction-dominated track record (egress-gate rejections, `.react` corrections, peer shadow-validation failures) clamps `effectiveCeiling = baseQuality × multiplier` (floor 0.5, neutral 1.0 by default). Trust-not-truth: the multiplier adjusts the *ceiling* only — it never writes a Truth value. Persisted append-only at `.cache/parameters/source-reputation.jsonl`; surfaced in `.status` and retrospectives.
+**Source reputation** (`nar/src/kernel/source-reputation.ts`, REFACTOR.todo1 Phase E) lowers this ceiling per source key: a contradiction-dominated track record (egress-gate rejections, `.react` corrections, peer shadow-validation failures) clamps `effectiveCeiling = baseQuality × multiplier` (floor 0.5, neutral 1.0 by default). Trust-not-truth: the multiplier adjusts the _ceiling_ only — it never writes a Truth value. Persisted append-only at `.cache/parameters/source-reputation.jsonl`; surfaced in `.status` and retrospectives.
 
 ### Implementation Philosophy: Type-Driven Invariants
 
 > **TypeScript enforces internal representational invariants at compile-time, while runtime schemas (e.g., Zod) enforce operational invariants at untrusted boundaries.**
 
 By encoding NAL semantics at the type level:
+
 - Derivation lineage capped at runtime (ancestor-set bound)
 - Rule patterns enforced at compile-time
 - Term structure guaranteed by discriminated unions
@@ -240,14 +243,14 @@ This eliminates entire classes of bugs at compile time and guarantees structural
 IO, a persisted record, a config read off disk, a tool argument from a model — and every
 schema is assembled from fragments declared once in `util/src/config/boundary.ts`:
 
-| Fragment | Admits |
-|---|---|
-| `nonEmpty` | a string with content — a rule id, an artifact version, a lens label |
-| `uuid` | a minted identifier; `makeId` mints them and a seeded run mints UUID-shaped counters |
-| `nonNegativeInt` / `positiveInt` | a count, and whether zero is one of its values |
-| `timestamp` | wall-clock milliseconds — a position on a clock, not a quantity |
-| `intBetween(lo, hi)` / `intAtLeast(lo)` | a bound the caller chose |
-| `unitInterval` / `signedUnitInterval` | a probability or a rate; a signed score |
+| Fragment                                | Admits                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------ |
+| `nonEmpty`                              | a string with content — a rule id, an artifact version, a lens label                 |
+| `uuid`                                  | a minted identifier; `makeId` mints them and a seeded run mints UUID-shaped counters |
+| `nonNegativeInt` / `positiveInt`        | a count, and whether zero is one of its values                                       |
+| `timestamp`                             | wall-clock milliseconds — a position on a clock, not a quantity                      |
+| `intBetween(lo, hi)` / `intAtLeast(lo)` | a bound the caller chose                                                             |
+| `unitInterval` / `signedUnitInterval`   | a probability or a rate; a signed score                                              |
 
 Those fragments were spelled inline 143 times, and every spelling was correct — which was
 the problem. A rule id that admitted the empty string on one edge and refused it on the
@@ -263,21 +266,21 @@ The reasoning cycle — `cognitive/`, `kernel/`, `learning/`, `memory/`, `reason
 
 What the core names instead, is a capability it declares and the composition root satisfies:
 
-| the core declares | where | what it replaces |
-|---|---|---|
-| `ModelRule` | `nar/src/rules/types.ts` | `LMRule` — the layer's class satisfies it structurally, and `registerModelRule` is where that is checked |
-| `TextGenerator` | `nar/src/ports/` | `LMService` — one method, so a caller cannot demand an argument the core has no vocabulary for |
-| `EmbeddingRuntime` | `nar/src/memory/embedding.ts` | `getLMSettings()` — a source function the core injects; `lm/embedding-runtime.ts` is the only module that answers it |
-| `ModelRuleSelector` | `nar/src/strategies/types.ts` | `LMRuleSelector` — selection is a proposal-time concern, so it runs in the off-cycle pass |
+| the core declares   | where                         | what it replaces                                                                                                     |
+| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `ModelRule`         | `nar/src/rules/types.ts`      | `LMRule` — the layer's class satisfies it structurally, and `registerModelRule` is where that is checked             |
+| `TextGenerator`     | `nar/src/ports/`              | `LMService` — one method, so a caller cannot demand an argument the core has no vocabulary for                       |
+| `EmbeddingRuntime`  | `nar/src/memory/embedding.ts` | `getLMSettings()` — a source function the core injects; `lm/embedding-runtime.ts` is the only module that answers it |
+| `ModelRuleSelector` | `nar/src/strategies/types.ts` | `LMRuleSelector` — selection is a proposal-time concern, so it runs in the off-cycle pass                            |
 
 A NAR with no `lmService` has no model rules; there is no flag to read and no third state to misread. `facade/`, `nl/`, `agent/` and `system-one-wiring.ts` are assembly and may name the layer — they are what a provider is handed, and what hands it over.
 
-| Technique | Purpose |
-|-----------|---------|
-| **Branded Types** | Separate timestamps/units, prevent unit mixups |
+| Technique                | Purpose                                        |
+| ------------------------ | ---------------------------------------------- |
+| **Branded Types**        | Separate timestamps/units, prevent unit mixups |
 | **Discriminated Unions** | Exhaustive pattern matching on term structures |
-| **Structural Sharing** | Memoization factory for canonical terms |
-| **Stable Hashes** | Canonical normalization for deduplication |
+| **Structural Sharing**   | Memoization factory for canonical terms        |
+| **Stable Hashes**        | Canonical normalization for deduplication      |
 
 ---
 
@@ -289,13 +292,14 @@ Most architectures assume effectively infinite compute and memory — unbounded 
 
 **Assumption of Insufficient Knowledge and Resources (AIKR):**
 
-| Principle | Description |
-|-----------|-------------|
-| **Anytime** | Interruptible execution at any point — yields partial results on demand |
-| **Interruptible** | Cooperative yielding via `AbortSignal` and wall-clock deadlines |
-| **AIKR** | Assumption of Insufficient Knowledge Resources: bounded memory/attention/bag capacity, derivation-lineage caps, CPU throttling, backpressure |
+| Principle         | Description                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Anytime**       | Interruptible execution at any point — yields partial results on demand                                                                      |
+| **Interruptible** | Cooperative yielding via `AbortSignal` and wall-clock deadlines                                                                              |
+| **AIKR**          | Assumption of Insufficient Knowledge Resources: bounded memory/attention/bag capacity, derivation-lineage caps, CPU throttling, backpressure |
 
 Concrete mechanisms:
+
 - **Bounded priority bags** with LRU eviction — graceful degradation under memory pressure
 - **Truth-value decay** — concepts lose priority over time unless reinforced (separated from attention decay)
 - **Anytime algorithms** — yield partial results when interrupted; execution resumes from recorded state
@@ -309,7 +313,7 @@ The kernel enforces a strict division of labor between **System 1** and **System
 
 1. **LLM (System 1)** — Translates Natural Language → formal Narsese/MeTTa candidates
 2. **Judgment Manifold (System 1)** — Scores those candidates — task type, ambiguity, injection risk, source quality, feasibility — via calibrated embedding heads. Still statistical; no symbolic derivation occurs here, so its output is a proposal quality score, not a conclusion.
-3. **NAL / MeTTa (System 2)** — Performs rigorous deduction, induction, and exact rewriting with truth algebra. This is where logical conclusions are *derived*, and where the derivation trace comes from.
+3. **NAL / MeTTa (System 2)** — Performs rigorous deduction, induction, and exact rewriting with truth algebra. This is where logical conclusions are _derived_, and where the derivation trace comes from.
 4. **Kernel Gates (governance)** — Validate, budget-check, and admit derivations to the append-only event log. Gates admit System 2 output too: a derivation is a candidate until admitted.
 5. **LLM (System 1)** — Translates results back to Natural Language
 
@@ -317,28 +321,29 @@ LLMs dangerously conflate **what is** (beliefs) with **what should be** (goals).
 
 **SeNARS enforces a hard structural distinction at the type level:**
 
-| Aspect | Beliefs (`Statement`) | Goals (`Goal`) |
-|--------|----------------------|----------------|
-| **Truth Value** | Frequency + Confidence (f, c) | Desire + Confidence (d, c) |
-| **Inference** | Deduction, induction, abduction | Decomposition, achievement, planning |
-| **Revision** | Evidence-based belief revision | Progress-based goal revision |
-| **Action** | Inform reasoning | Drive behavior |
+| Aspect          | Beliefs (`Statement`)           | Goals (`Goal`)                       |
+| --------------- | ------------------------------- | ------------------------------------ |
+| **Truth Value** | Frequency + Confidence (f, c)   | Desire + Confidence (d, c)           |
+| **Inference**   | Deduction, induction, abduction | Decomposition, achievement, planning |
+| **Revision**    | Evidence-based belief revision  | Progress-based goal revision         |
+| **Action**      | Inform reasoning                | Drive behavior                       |
 
 **Safety consequences:**
+
 - **Strict type-level and runtime separation** of Beliefs (epistemic truth) and Goals (teleological desire) prevents reward signals from directly mutating factual confidence
 - **No sycophancy** — The system cannot "believe" something just because it's desired
 - **Corrigibility** — Goals are revisable via evidence about feasibility, not via persuasion
-- **Interpretability** — Every derivation step is tagged: is this *reasoning about reality* or *planning for action*?
+- **Interpretability** — Every derivation step is tagged: is this _reasoning about reality_ or _planning for action_?
 - **Constitutional enforcement** — Invariants (e.g., "never believe falsehoods") apply only to beliefs; goals are optimized, not verified
 
 The axis itself is one type. `CognitiveAxis` (`'epistemic' | 'teleological'`) is what a decision is
-*about*, and `DecisionAxis` is that same type under the name the decision port reads by — so a
+_about_, and `DecisionAxis` is that same type under the name the decision port reads by — so a
 value cannot be `epistemic` on one side of a boundary and something else on the other. Likewise
 `BeliefTruth` is the one declared shape for a `{ frequency, confidence }` pair: nineteen interfaces
 spelled it inline, and none of them carried the `0..1` bound that `BeliefTruthSchema` enforces at
 the boundaries where truth actually crosses an untrusted edge.
 
-The neuro-symbolic handoff (LLM → Narsese candidates → Kernel Gates → NAL → NL) makes this separation **enforceable**: the LLM translates, but the symbolic engine *decides* which slot each proposition occupies. The separation is a structural guarantee, not a prompt-level convention.
+The neuro-symbolic handoff (LLM → Narsese candidates → Kernel Gates → NAL → NL) makes this separation **enforceable**: the LLM translates, but the symbolic engine _decides_ which slot each proposition occupies. The separation is a structural guarantee, not a prompt-level convention.
 
 ### Memory Subsystems
 
@@ -380,9 +385,9 @@ const cat = atom('cat');
 const animal = atom('animal');
 
 // Compound terms
-const inheritance = TermBuilder.inheritance(cat, animal);  // (cat --> animal)
-const implication = TermBuilder.implication(cat, animal);  // (cat ==> animal)
-const conjunction = TermBuilder.conjunction(cat, animal);  // (cat & animal)
+const inheritance = TermBuilder.inheritance(cat, animal); // (cat --> animal)
+const implication = TermBuilder.implication(cat, animal); // (cat ==> animal)
+const conjunction = TermBuilder.conjunction(cat, animal); // (cat & animal)
 
 // Parse from string
 const parsed = termParser.parse('(cat --> animal)');
@@ -406,19 +411,19 @@ in a list plus a case in the gate — see the terms canonicalization spec (§5.1
 <details>
 <summary><b>Term Types Supported</b></summary>
 
-| Kind | Syntax | Description |
-|------|--------|-------------|
-| Atomic | `cat` | Basic concept |
-| Variable | `?x`, `?y` | Unification variables |
-| Inheritance | `(A --> B)` | Subclass/superclass |
-| Similarity | `(A <-> B)` | Symmetric similarity |
-| Implication | `(A ==> B)` | Conditional implication |
-| Equivalence | `(A <=> B)` | Bidirectional equivalence |
-| Conjunction | `(A & B & C)` | Logical AND |
-| Disjunction | `(A \| B \| C)` | Logical OR |
-| Negation | `(- A)` | Logical NOT |
-| Sequence | `(A * B * C)` | Temporal sequence |
-| Parallel | `(A \| B \| C)` | Parallel execution |
+| Kind        | Syntax          | Description               |
+| ----------- | --------------- | ------------------------- |
+| Atomic      | `cat`           | Basic concept             |
+| Variable    | `?x`, `?y`      | Unification variables     |
+| Inheritance | `(A --> B)`     | Subclass/superclass       |
+| Similarity  | `(A <-> B)`     | Symmetric similarity      |
+| Implication | `(A ==> B)`     | Conditional implication   |
+| Equivalence | `(A <=> B)`     | Bidirectional equivalence |
+| Conjunction | `(A & B & C)`   | Logical AND               |
+| Disjunction | `(A \| B \| C)` | Logical OR                |
+| Negation    | `(- A)`         | Logical NOT               |
+| Sequence    | `(A * B * C)`   | Temporal sequence         |
+| Parallel    | `(A \| B \| C)` | Parallel execution        |
 
 </details>
 
@@ -429,8 +434,8 @@ Non-Axiomatic Logic truth values with **frequency** (f) and **confidence** (c):
 ```typescript
 import { Truth } from '@senars/nar';
 
-const truth = Truth.create(0.8, 0.9);  // f=0.8, c=0.9
-const revised = Truth.revision(truth1, truth2);  // Belief revision
+const truth = Truth.create(0.8, 0.9); // f=0.8, c=0.9
+const revised = Truth.revision(truth1, truth2); // Belief revision
 const projected = Truth.deduction(truth1, truth2); // Inference
 ```
 
@@ -441,35 +446,35 @@ const projected = Truth.deduction(truth1, truth2); // Inference
 <details>
 <summary><b>Complete NAL Rule Matrix — generated from the loaded rule table, not transcribed</b></summary>
 
-| Dispatch cell | Rules | Declarations |
-|---|---|---|
-| `conjunction:conjunction` | 3 | `nal.intersection` (intersection), `nal.decompose` (deduction), `nal.decomposition` (deduction) |
-| `conjunction:inheritance` | 1 | `nal.structuralInheritance` (deduction) |
-| `disjunction:disjunction` | 1 | `nal.union` (union) |
-| `implication:implication` | 8 | `nal.equivalenceIntro` (intersection), `nal.negationIntro` (deduction), `nal.higherOrderDeduction` (deduction), `nal.higherOrderAbduction` (abduction), `nal.higherOrderInduction` (induction), `nal.contrapositionRule` (contraposition), `nal.implicationDeduction` (deduction), `nal.equivalence` (intersection) |
-| `implication:inheritance` | 1 | `nal.contrapositive` (contraposition) |
-| `inheritance:inheritance` | 12 | `nal.deduction` (deduction), `nal.induction` (induction), `nal.abduction` (abduction), `nal.similarity` (resemblance), `nal.exemplification` (exemplification), `nal.extended.analogy` (analogy), `nal.extended.comparison` (resemblance), `nal.variableIntroduction` (deduction), `nal.variableDependency` (deduction), `nal.sameness` (sameness), `nal.revisionWeak` (revision), `nal.extended.exemplification` (exemplification) |
-| `inheritance:similarity` | 2 | `nal.analogy` (analogy), `nal.instantiation` (deduction) |
-| `disjunction:negation` | 1 | `nal.disjunctiveSyllogism` (deduction) |
-| `implication:negation` | 1 | `nal.modusTollens` (contraposition) |
-| `inheritance:negation` | 1 | `nal.implicationIntro` (deduction) |
-| `operation:operation` | 1 | `nal.proceduralChaining` (deduction) |
-| `inheritance:setExt` | 2 | `nal.instanceConversion` (conversion), `nal.instanceDeduction` (deduction) |
-| `inheritance:setInt` | 2 | `nal.propertyConversion` (conversion), `nal.propertyInduction` (induction) |
-| `operation:sequence` | 1 | `nal.operationToPredictive` (deduction) |
-| `sequence:operation` | 1 | `nal.proceduralDecomposition` (deduction) |
-| `negation:negation` | 1 | `nal.negationElim` (union) |
-| `conjunction:atom` | 1 | `nal.destruct` (deduction) |
-| `equivalence:atom` | 1 | `nal.equivalenceElim` (deduction) |
-| `implication:atom` | 2 | `nal.implicationElim` (deduction), `nal.modusPonens` (deduction) |
-| `atom:atom` | 1 | `nal.disjunctionIntro` (union) |
+| Dispatch cell             | Rules | Declarations                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `conjunction:conjunction` | 3     | `nal.intersection` (intersection), `nal.decompose` (deduction), `nal.decomposition` (deduction)                                                                                                                                                                                                                                                                                                                                     |
+| `conjunction:inheritance` | 1     | `nal.structuralInheritance` (deduction)                                                                                                                                                                                                                                                                                                                                                                                             |
+| `disjunction:disjunction` | 1     | `nal.union` (union)                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `implication:implication` | 8     | `nal.equivalenceIntro` (intersection), `nal.negationIntro` (deduction), `nal.higherOrderDeduction` (deduction), `nal.higherOrderAbduction` (abduction), `nal.higherOrderInduction` (induction), `nal.contrapositionRule` (contraposition), `nal.implicationDeduction` (deduction), `nal.equivalence` (intersection)                                                                                                                 |
+| `implication:inheritance` | 1     | `nal.contrapositive` (contraposition)                                                                                                                                                                                                                                                                                                                                                                                               |
+| `inheritance:inheritance` | 12    | `nal.deduction` (deduction), `nal.induction` (induction), `nal.abduction` (abduction), `nal.similarity` (resemblance), `nal.exemplification` (exemplification), `nal.extended.analogy` (analogy), `nal.extended.comparison` (resemblance), `nal.variableIntroduction` (deduction), `nal.variableDependency` (deduction), `nal.sameness` (sameness), `nal.revisionWeak` (revision), `nal.extended.exemplification` (exemplification) |
+| `inheritance:similarity`  | 2     | `nal.analogy` (analogy), `nal.instantiation` (deduction)                                                                                                                                                                                                                                                                                                                                                                            |
+| `disjunction:negation`    | 1     | `nal.disjunctiveSyllogism` (deduction)                                                                                                                                                                                                                                                                                                                                                                                              |
+| `implication:negation`    | 1     | `nal.modusTollens` (contraposition)                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `inheritance:negation`    | 1     | `nal.implicationIntro` (deduction)                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `operation:operation`     | 1     | `nal.proceduralChaining` (deduction)                                                                                                                                                                                                                                                                                                                                                                                                |
+| `inheritance:setExt`      | 2     | `nal.instanceConversion` (conversion), `nal.instanceDeduction` (deduction)                                                                                                                                                                                                                                                                                                                                                          |
+| `inheritance:setInt`      | 2     | `nal.propertyConversion` (conversion), `nal.propertyInduction` (induction)                                                                                                                                                                                                                                                                                                                                                          |
+| `operation:sequence`      | 1     | `nal.operationToPredictive` (deduction)                                                                                                                                                                                                                                                                                                                                                                                             |
+| `sequence:operation`      | 1     | `nal.proceduralDecomposition` (deduction)                                                                                                                                                                                                                                                                                                                                                                                           |
+| `negation:negation`       | 1     | `nal.negationElim` (union)                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `conjunction:atom`        | 1     | `nal.destruct` (deduction)                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `equivalence:atom`        | 1     | `nal.equivalenceElim` (deduction)                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `implication:atom`        | 2     | `nal.implicationElim` (deduction), `nal.modusPonens` (deduction)                                                                                                                                                                                                                                                                                                                                                                    |
+| `atom:atom`               | 1     | `nal.disjunctionIntro` (union)                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 _44 declarations in 20 cells, loaded at revision 0 with `artifactVersion` `builtin/1`. Every cell is an exact kind pair: a rule declares both kinds or it does not register, and `pnpm dispatch:no-wildcard` is the gate._
 
 The rule set is **loaded data, not an import side effect** (the loaded-data rule spec §5.10). The matrix above is a
 projection of `BUILTIN_DECLARATIONS` (`nar/src/rules/impls/registration.ts`) rendered by
 `pnpm rule:matrix`, so a rule cannot be added, renamed or removed without this table changing in
-the same commit. A rule is a *declaration* — pattern, truth function, priority, and a **named body**
+the same commit. A rule is a _declaration_ — pattern, truth function, priority, and a **named body**
 — and the body resolves at load time; a name nothing implements is refused loudly rather than
 admitted as a rule that derives nothing. The loaded table is versioned, enumerable at runtime, and
 revertable: `nar.getRuleTable()` returns the store, an admitted rule enters at a boundary with a
@@ -509,6 +514,7 @@ const answer = nar.ask('(whiskers --> animal)');
 ```
 
 **Execution Modes:**
+
 - `run(steps)` — Synchronous batch execution
 - `runStream(steps)` — Async generator for incremental results
 - Configurable derivation strategies: `BagStrategy`, `ExhaustiveStrategy`, `SampledDerivation`, `FocusedDerivation`, `AnytimeDerivation`
@@ -519,8 +525,8 @@ const answer = nar.ask('(whiskers --> animal)');
 import { rankDerivations } from '@senars/nar/rules/ranking';
 
 const admitted = rankDerivations(ruleProcessorOutput, {
-  maxAdmissions: 100,  // default
-  minScore: 0          // default
+  maxAdmissions: 100, // default
+  minScore: 0, // default
 });
 // score = confidence × |f−0.5|×2 − min(0.3, termLength/2000)
 // tautologies (f≈0.5) score ≤0 and are dropped automatically
@@ -541,10 +547,12 @@ import { createMeTTa, parseMeTTa, EGraph, MeTTaRuntime } from '@senars/metta';
 const runtime = createMeTTa();
 
 // Define rewrite rules
-await runtime.evaluate(parseMeTTa(`
+await runtime.evaluate(
+  parseMeTTa(`
   (= (add $x 0) $x)
   (= (add $x (succ $y)) (succ (add $x $y)))
-`));
+`)
+);
 
 // Query with pattern matching
 const result = await runtime.evaluate(parseMeTTa('(add (succ 0) (succ (succ 0)))'));
@@ -565,18 +573,18 @@ egraph.union(parseMeTTa('a'), parseMeTTa('b'));
 
 **MeTTa Capabilities:**
 
-| Feature | Description |
-|---------|-------------|
-| **E-Graphs** | Equality saturation for algebraic simplification, program optimization |
-| **Pattern Matching** | Structural matching with variables, guards, and multi-match |
-| **Rewrite Rules** | User-defined ` (= lhs rhs )` rules with conditional guards |
-| **Multi-Space** | Independent fact spaces (contexts) with merge/fork/clone |
-| **Skill Execution** | MeTTa programs as callable skills from NAR/agent |
-| **Dependent Types** | Full type theory with Π/Σ types, type inference, unification |
-| **JIT Compiler** | Hot path compilation to native code via Effect JIT |
-| **Parallel Execution** | `parallelReduce`, `parallelMap` for batch operations |
-| **Persistent Spaces** | Serializable spaces with incremental persistence |
-| **IPC/Shared Memory** | Cross-process space sharing via shared memory queues |
+| Feature                | Description                                                            |
+| ---------------------- | ---------------------------------------------------------------------- |
+| **E-Graphs**           | Equality saturation for algebraic simplification, program optimization |
+| **Pattern Matching**   | Structural matching with variables, guards, and multi-match            |
+| **Rewrite Rules**      | User-defined ` (= lhs rhs )` rules with conditional guards             |
+| **Multi-Space**        | Independent fact spaces (contexts) with merge/fork/clone               |
+| **Skill Execution**    | MeTTa programs as callable skills from NAR/agent                       |
+| **Dependent Types**    | Full type theory with Π/Σ types, type inference, unification           |
+| **JIT Compiler**       | Hot path compilation to native code via Effect JIT                     |
+| **Parallel Execution** | `parallelReduce`, `parallelMap` for batch operations                   |
+| **Persistent Spaces**  | Serializable spaces with incremental persistence                       |
+| **IPC/Shared Memory**  | Cross-process space sharing via shared memory queues                   |
 
 **Integration with Agent:**
 
@@ -585,14 +593,17 @@ egraph.union(parseMeTTa('a'), parseMeTTa('b'));
 ```typescript
 import { createAgent } from '@senars/nar/agent';
 
-const agent = await createAgent({ /* config */ });
+const agent = await createAgent({
+  /* config */
+});
 // NAR input: (cat --> animal).
 // MeTTa (via the ActionGate tool): tools.execute('metta', { program: '(add 1 2)' })
 ```
 
 **Engine Isolation (Arbiter Pattern):**
+
 - NAR and MeTTa must not share memory directly. They must emit `EngineResult` proposals to the Kernel.
-- The boundary between MeTTa's exact `definitional-equality` and NAR's `uncertain-equivalence` is enforced. The e-graph must *never* union nodes based on NAR similarity scores.
+- The boundary between MeTTa's exact `definitional-equality` and NAR's `uncertain-equivalence` is enforced. The e-graph must _never_ union nodes based on NAR similarity scores.
 
 ---
 
@@ -601,6 +612,7 @@ const agent = await createAgent({ /* config */ });
 ### Dynamic Neuro-Symbolic Fusion
 
 Key features:
+
 - Belief/goal/question **candidate generation** from LLM (multi-hypothesis, not single parse)
 - Semantic similarity rules using embeddings
 - Meta-reasoning about reasoning quality
@@ -624,27 +636,27 @@ Key features:
 <details>
 <summary><b>Complete LLM Rule Matrix (Belief, Goal, Question, Meta V2)</b></summary>
 
-| Category | Rule ID | Name | Description |
-|----------|---------|------|-------------|
-| **Belief** | `lm-narsese-translation` | LMNarseseTranslationRule | Translates natural language to Narsese candidates |
-| | `lm-belief-revision` | LMBeliefRevisionRule | Revises belief confidence based on context |
-| | `lm-hypothesis-generation` | LMHypothesisGenerationRule | Generates hypotheses from observations |
-| | `lm-explanation-generation` | LMExplanationGenerationRule | Generates explanations for beliefs |
-| | `lm-analogical-reasoning` | LMAnalogicalReasoningRule | Performs analogical reasoning between concepts |
-| | `lm-meta-reasoning` | LMMetaReasoningGuidanceRule | Provides meta-level reasoning guidance |
-| | `lm-uncertainty-calibration` | LMUncertaintyCalibrationRule | Calibrates uncertainty in beliefs |
-| | `lm-schema-induction` | LMSchemaInductionRule | Induces schemas from examples |
-| | `lm-temporal-causal` | LMTemporalCausalModelingRule | Models temporal and causal relationships |
-| | `lm-variable-grounding` | LMVariableGroundingRule | Grounds variables in concrete instances |
-| | `lm-concept-elaboration` | LMConceptElaborationRule | Elaborates on concept properties |
-| **Goal** | `lm-goal-decomposition` | LMGoalDecompositionRule | Decomposes complex goals into subgoals |
-| **Question** | `lm-curiosity-question` | LMCuriosityQuestionRule | Generates questions driven by curiosity |
-| | `lm-interactive-clarification` | LMInteractiveClarificationRule | Seeks clarification for ambiguous inputs |
-| **Meta (V2)** | `lm-v2-hypothesis` | LMV2HypothesisRule | Generates typed hypotheses with truth values |
-| | `lm-v2-explanation` | LMV2ExplanationRule | Generates typed explanations with key premises |
-| | `lm-v2-analogy` | LMV2AnalogyRule | Finds structural analogies between concepts |
-| | `lm-v2-causal` | LMV2CausalRule | Models causal relationships |
-| | `lm-v2-schema` | LMV2SchemaRule | Induces reusable schemas from patterns |
+| Category      | Rule ID                        | Name                           | Description                                       |
+| ------------- | ------------------------------ | ------------------------------ | ------------------------------------------------- |
+| **Belief**    | `lm-narsese-translation`       | LMNarseseTranslationRule       | Translates natural language to Narsese candidates |
+|               | `lm-belief-revision`           | LMBeliefRevisionRule           | Revises belief confidence based on context        |
+|               | `lm-hypothesis-generation`     | LMHypothesisGenerationRule     | Generates hypotheses from observations            |
+|               | `lm-explanation-generation`    | LMExplanationGenerationRule    | Generates explanations for beliefs                |
+|               | `lm-analogical-reasoning`      | LMAnalogicalReasoningRule      | Performs analogical reasoning between concepts    |
+|               | `lm-meta-reasoning`            | LMMetaReasoningGuidanceRule    | Provides meta-level reasoning guidance            |
+|               | `lm-uncertainty-calibration`   | LMUncertaintyCalibrationRule   | Calibrates uncertainty in beliefs                 |
+|               | `lm-schema-induction`          | LMSchemaInductionRule          | Induces schemas from examples                     |
+|               | `lm-temporal-causal`           | LMTemporalCausalModelingRule   | Models temporal and causal relationships          |
+|               | `lm-variable-grounding`        | LMVariableGroundingRule        | Grounds variables in concrete instances           |
+|               | `lm-concept-elaboration`       | LMConceptElaborationRule       | Elaborates on concept properties                  |
+| **Goal**      | `lm-goal-decomposition`        | LMGoalDecompositionRule        | Decomposes complex goals into subgoals            |
+| **Question**  | `lm-curiosity-question`        | LMCuriosityQuestionRule        | Generates questions driven by curiosity           |
+|               | `lm-interactive-clarification` | LMInteractiveClarificationRule | Seeks clarification for ambiguous inputs          |
+| **Meta (V2)** | `lm-v2-hypothesis`             | LMV2HypothesisRule             | Generates typed hypotheses with truth values      |
+|               | `lm-v2-explanation`            | LMV2ExplanationRule            | Generates typed explanations with key premises    |
+|               | `lm-v2-analogy`                | LMV2AnalogyRule                | Finds structural analogies between concepts       |
+|               | `lm-v2-causal`                 | LMV2CausalRule                 | Models causal relationships                       |
+|               | `lm-v2-schema`                 | LMV2SchemaRule                 | Induces reusable schemas from patterns            |
 
 </details>
 
@@ -656,7 +668,7 @@ const lmService = createLMService(config);
 const rules = LMRules.createAll(lmService);
 
 // Dynamic rule selection strategies
-AllSelector | PrioritySelector | RotationSelector | DiverseSelector
+AllSelector | PrioritySelector | RotationSelector | DiverseSelector;
 ```
 
 ### Multi-Agent Cognitive Cooperation
@@ -664,7 +676,7 @@ AllSelector | PrioritySelector | RotationSelector | DiverseSelector
 SeNARS instances cooperate by delegating cognitive tasks via Narsese over
 WebSocket (`nar/src/cooperation/delegation.ts`). Agent A sends a
 `CognitiveTaskDelegation` (taskId, LM rule id, serialized NAL context, callback
-endpoint); Agent B runs the *same universal LM rule* with its local model and
+endpoint); Agent B runs the _same universal LM rule_ with its local model and
 returns a `CognitiveTaskResult` of Narsese terms with truth values. Results are
 admitted through the PerceptionGate with `PEER_AGENT` source quality and
 shadow-validated before entering memory.
@@ -692,6 +704,7 @@ const answer = await nar.askNaturalLanguage("What is Whiskers?");
 ```
 
 **Key Features:**
+
 - **Multi-candidate formalization** — LLM returns `FormalizationBatch` with per-candidate `sourceSpans` + `ambiguityFlags` (negation, modal, quantifier, temporal). Kernel admits each candidate provisionally; no single authoritative parse.
 - **Single-flight LM dedup** (`SingleFlight`) — concurrent identical `understand()` calls share one request; failures clear the slot for retry.
 - **Unified `translateCached` path** — cache → single-flight LM → record; legacy string cache entries safely ignored.
@@ -712,9 +725,9 @@ LM_PROVIDER=llamacpp LM_LLAMACPP_HOST=http://localhost:8080 pnpm start
 
 ## System One — The Judgment Manifold
 
-System One is SeNARS's calibrated decision layer — the *disciplined half of System 1*, and still System 1. It scores with embeddings and learned heads; it does not derive with truth-value algebra, so its judgments are statistical calibrations rather than logical proofs. Calibration buys traceability, not authority.
+System One is SeNARS's calibrated decision layer — the _disciplined half of System 1_, and still System 1. It scores with embeddings and learned heads; it does not derive with truth-value algebra, so its judgments are statistical calibrations rather than logical proofs. Calibration buys traceability, not authority.
 
-Where the kernel gates decide *what enters state*, the Judgment Manifold decides *what the untrusted proposers' outputs mean*: task type, illocution, injection risk, ambiguity, tense, source quality, feasibility, risk, and value — all scored in a single batched pass over one context embedding.
+Where the kernel gates decide _what enters state_, the Judgment Manifold decides _what the untrusted proposers' outputs mean_: task type, illocution, injection risk, ambiguity, tense, source quality, feasibility, risk, and value — all scored in a single batched pass over one context embedding.
 
 All manifold judgments sit **behind** the four kernel gates; enabling System One changes nothing when `systemOne.enabled: false` (the disabled path is byte-identical). See `docs/system-one-guide.md` for the end-user enable/config/troubleshooting guide.
 
@@ -738,11 +751,11 @@ The gate's calibrated truth and task type are **adopted** — ingress judgments 
 
 ### Cortex Ladder
 
-| Tier | Engine | Role |
-|------|--------|------|
-| 1 | Judgment Manifold (local heads) | Judge everything, admit with calibrated truth |
-| 2 | `LMServiceCortex` (GBNF-constrained LM) | Synthesize Narsese term candidates (`proposeAndJudge`) |
-| 3 | Symbolic stub | Degrade gracefully on LM failure — never crash |
+| Tier | Engine                                  | Role                                                   |
+| ---- | --------------------------------------- | ------------------------------------------------------ |
+| 1    | Judgment Manifold (local heads)         | Judge everything, admit with calibrated truth          |
+| 2    | `LMServiceCortex` (GBNF-constrained LM) | Synthesize Narsese term candidates (`proposeAndJudge`) |
+| 3    | Symbolic stub                           | Degrade gracefully on LM failure — never crash         |
 
 Tier-2 candidates are generated under the `narsese-term` GBNF grammar and re-judged by the manifold before admission.
 
@@ -870,16 +883,22 @@ failure must never fail while reporting it.
 ### NAR Commands — CLI & Programmatic Control
 
 ```typescript
-import { narCommands, rlfpCommands, selfCommands, configCommands, memoryCommands } from '@senars/nar/commands';
+import {
+  narCommands,
+  rlfpCommands,
+  selfCommands,
+  configCommands,
+  memoryCommands,
+} from '@senars/nar/commands';
 
 // Built-in command categories
-narCommands      // believe, goal, question, run, stats, export, import
-rlfpCommands     // trajectory logging, preference collection, policy optimization
-selfCommands     // metacognitive analysis, quality assessment, gap detection
-configCommands   // get/set cognitive parameters, strategy switching
-memoryCommands   // concept inspection, belief/goal/question queries, attention report
-lmCommands       // LM rule management, enrichment triggering
-episodesCommands // episodic memory queries
+narCommands; // believe, goal, question, run, stats, export, import
+rlfpCommands; // trajectory logging, preference collection, policy optimization
+selfCommands; // metacognitive analysis, quality assessment, gap detection
+configCommands; // get/set cognitive parameters, strategy switching
+memoryCommands; // concept inspection, belief/goal/question queries, attention report
+lmCommands; // LM rule management, enrichment triggering
+episodesCommands; // episodic memory queries
 ```
 
 ### Cognitive Parameters & Strategy System
@@ -887,38 +906,44 @@ episodesCommands // episodic memory queries
 **Tunable Hyperparameters** — All behavior controlled via `CognitiveParameters` with validated ranges:
 
 ```typescript
-import { CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS, FAST_COGNITIVE_CONFIG, LM_HEAVY_CONFIG, RESEARCH_COGNITIVE_CONFIG } from '@senars/nar/config/cognitive-parameters';
+import {
+  CognitiveParameters,
+  DEFAULT_COGNITIVE_PARAMETERS,
+  FAST_COGNITIVE_CONFIG,
+  LM_HEAVY_CONFIG,
+  RESEARCH_COGNITIVE_CONFIG,
+} from '@senars/nar/config/cognitive-parameters';
 ```
 
-| Preset | Use Case |
-|--------|----------|
-| `DEFAULT_COGNITIVE_PARAMETERS` | Balanced general use |
-| `FAST_COGNITIVE_CONFIG` | Minimal LM, max speed |
-| `LM_HEAVY_CONFIG` | Maximum LM enhancement |
-| `RESEARCH_COGNITIVE_CONFIG` | Full tracing, limited derivations |
+| Preset                         | Use Case                          |
+| ------------------------------ | --------------------------------- |
+| `DEFAULT_COGNITIVE_PARAMETERS` | Balanced general use              |
+| `FAST_COGNITIVE_CONFIG`        | Minimal LM, max speed             |
+| `LM_HEAVY_CONFIG`              | Maximum LM enhancement            |
+| `RESEARCH_COGNITIVE_CONFIG`    | Full tracing, limited derivations |
 
 **Parameter Categories:**
 
-| Category | Controls |
-|----------|----------|
-| **Priority** | Initial/max priority, mention boosts, decay rate, propagation |
-| **LM** | Enabled, rule categories, timeout, selection strategy |
-| **Attention** | Auto-prime, structural/semantic similarity, activation propagation |
+| Category      | Controls                                                                                   |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| **Priority**  | Initial/max priority, mention boosts, decay rate, propagation                              |
+| **LM**        | Enabled, rule categories, timeout, selection strategy                                      |
+| **Attention** | Auto-prime, structural/semantic similarity, activation propagation                         |
 | **Inference** | Max derivations/depth, circular detection, trace collection, CPU throttle, sampling limits |
 
 **Pluggable Strategies** (configurable via `strategies` object):
 
-| Strategy Type | Options |
-|---------------|---------|
-The catalogue below is `nar/src/cognitive/registrations.ts` — the source of truth.
+| Strategy Type                                                                      | Options |
+| ---------------------------------------------------------------------------------- | ------- |
+| The catalogue below is `nar/src/cognitive/registrations.ts` — the source of truth. |
 
-| Strategy Type | Options |
-|---------------|---------|
-| **Sampling** | `priority`, `top-n`, `novelty`, `goal-biased`, `diverse`, `windowed-roulette` |
+| Strategy Type         | Options                                                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Sampling**          | `priority`, `top-n`, `novelty`, `goal-biased`, `diverse`, `windowed-roulette`                                                                                                   |
 | **Premise Formation** | `default-formation`, `bag`, `resolution`, `goal-driven`, `analogical`, `sampled`, `exhaustive`, `semantic`, `decomposition`, `prolog-resolution`, `term-link`, `embedding-link` |
-| **Derivation** | `default`, `anytime`, `focused`, `sampled` |
-| **LM Rule Selection** | `all`, `priority`, `rotation`, `diverse`, `lm-graph` |
-| **Attention** | `simple`, `spreading`, `goal-relevance`, `composite` |
+| **Derivation**        | `default`, `anytime`, `focused`, `sampled`                                                                                                                                      |
+| **LM Rule Selection** | `all`, `priority`, `rotation`, `diverse`, `lm-graph`                                                                                                                            |
+| **Attention**         | `simple`, `spreading`, `goal-relevance`, `composite`                                                                                                                            |
 
 Each slot takes a **spec and a configuration**: a strategy name, a list of names composed into one,
 or — for derivation — a strategy expression. The registry is the only place a strategy is built,
@@ -928,6 +953,7 @@ validated and memoized; `config` is schema-validated and a `stateful` strategy r
 stateful rule, and how to register a strategy.
 
 **Optimization-Ready** — `PARAMETER_SPACE` defines min/max/default for every tunable, enabling:
+
 - RL-based policy optimization (RLFP)
 - Evolutionary parameter tuning
 
@@ -968,27 +994,27 @@ import { CognitiveController } from '@senars/nar/cognitive';
 import { CognitiveParameters } from '@senars/nar/config/cognitive-parameters';
 
 const controller = new CognitiveController(registry, memory, processor, metrics, rlfp, params);
-controller.adapt();  // Auto-tune strategies based on performance
+controller.adapt(); // Auto-tune strategies based on performance
 
 // Attention models
-SimpleAttention | SpreadingActivation | GoalRelevanceAttention | CompositeAttention
+SimpleAttention | SpreadingActivation | GoalRelevanceAttention | CompositeAttention;
 
 // Drives (intrinsic motivation)
-CuriosityDrive | CompetenceDrive | CoherenceDrive | SocialDrive
+CuriosityDrive | CompetenceDrive | CoherenceDrive | SocialDrive;
 ```
 
 **Cognitive Analyzers (8 specialized monitors):**
 
-| Analyzer | Purpose |
-|----------|---------|
-| `capabilities` | Tracks reasoning capability metrics |
-| `corrections` | Detects and logs reasoning errors |
-| `performance` | Monitors throughput, latency, resource usage |
-| `policy` | Validates actions against guardrails |
-| `quality` | Assesses coherence, relevance, completeness |
-| `reasoning-patterns` | Identifies recurring derivation structures |
-| `resources` | Tracks memory/CPU pressure, bag utilization |
-| `term-patterns` | Analyzes term usage and concept relationships |
+| Analyzer             | Purpose                                       |
+| -------------------- | --------------------------------------------- |
+| `capabilities`       | Tracks reasoning capability metrics           |
+| `corrections`        | Detects and logs reasoning errors             |
+| `performance`        | Monitors throughput, latency, resource usage  |
+| `policy`             | Validates actions against guardrails          |
+| `quality`            | Assesses coherence, relevance, completeness   |
+| `reasoning-patterns` | Identifies recurring derivation structures    |
+| `resources`          | Tracks memory/CPU pressure, bag utilization   |
+| `term-patterns`      | Analyzes term usage and concept relationships |
 
 **Schema Induction — Learning Reusable Patterns:**
 
@@ -1008,11 +1034,11 @@ const schemas = await inductor.induceFromDerivations(derivations);
 import { ReasoningAboutReasoning } from '@senars/nar/self';
 
 const self = nar.getSelfAnalyzer();
-await self.performMetaCognitiveReasoning();  // Analyzes own reasoning quality
-await self.performSelfCorrection();          // Applies optimizations
-const gaps = await self.analyzeReasoningGaps();  // Missing rules, low-confidence beliefs
-const quality = await self.assessQuality();  // { coherence, relevance, completeness }
-const state = self.querySystemState();       // Full system snapshot
+await self.performMetaCognitiveReasoning(); // Analyzes own reasoning quality
+await self.performSelfCorrection(); // Applies optimizations
+const gaps = await self.analyzeReasoningGaps(); // Missing rules, low-confidence beliefs
+const quality = await self.assessQuality(); // { coherence, relevance, completeness }
+const state = self.querySystemState(); // Full system snapshot
 ```
 
 ---
@@ -1021,36 +1047,36 @@ const state = self.querySystemState();       // Full system snapshot
 
 SeNARS is not only a reasoning kernel — the same Focus-Game-Reflex substrate makes it a **general-purpose reinforcement learning agent**. Any environment exposing `observe()` / `step(action)` attaches as a `Game` — the **only** environment interface (no separate `Environment` layer; built-in games live in `@senars/nar/game`, see the export index) — and the agent learns to act through its native attention economy, bounded by AIKR like every other cognitive process. The shipped collection is enumerated by the **game registry** (`createArcadeRegistry()`): snake, tetris, 2048, tictactoe, gridworld, bandit, catch, arithmetic, and rps — each a plain `Game` implementation with a seeded, deterministic episode; adding one is implementing `Game` + one `GameSpec`.
 
-**Non-symbolic RL as optional acceleration, not foundation.** The `Reflex` slot is a pluggable System-1 policy engine: tabular Q-learning, ε-greedy, and UCB are built in today; DQN, policy-gradient, or actor-critic backends drop in behind the same `propose(state)` / `learn(event)` interface. Symbolic and sub-symbolic learning are *complementary*: fast neural/heuristic proposals are arbitrated by the `Negotiator`, where NAL retains a veto over every action — so learned reflexes accelerate the agent without ever bypassing epistemic control.
+**Non-symbolic RL as optional acceleration, not foundation.** The `Reflex` slot is a pluggable System-1 policy engine: tabular Q-learning, ε-greedy, and UCB are built in today; DQN, policy-gradient, or actor-critic backends drop in behind the same `propose(state)` / `learn(event)` interface. Symbolic and sub-symbolic learning are _complementary_: fast neural/heuristic proposals are arbitrated by the `Negotiator`, where NAL retains a veto over every action — so learned reflexes accelerate the agent without ever bypassing epistemic control.
 
-All Game↔Focus interactions pass through the four kernel gates (*The Trusted Cognitive Kernel*), so no learned policy can bypass epistemic control.
+All Game↔Focus interactions pass through the four kernel gates (_The Trusted Cognitive Kernel_), so no learned policy can bypass epistemic control.
 
 **Epistemic firewall:** the `RewardGate` throws if a reward attempts to mutate `Truth.frequency` or `Truth.confidence`; rewards may only affect attention and policy weights — never factual belief.
 
 ### Core Primitives
 
-| Primitive | Purpose | Key Types |
-|-----------|---------|-----------|
-| **`Bag<T>`** | Universal AIKR priority queue (capacity-bounded, probabilistic sampling, decay) | `Bag<Item>`, `add()`, `sample()`, `decay()`, `capacity` |
-| **`Focus`** | Isolated reasoning vessel with local `Bag<Task>` + `Bag<Concept>` | `step(budget)`, `weight`, bound `Gates`, bound `Games`/`Reflexes` |
-| **`FocusBag`** | System-wide attention economy — samples `Focus` by weight | `allocateBudget()`, `rebalanceWeights()`, `sample()` |
-| **`Game`** | Environment interface (external or internal) — the only one | `observe()`, `step(action)`, `legalActions(state)` |
-| **`Reflex`** | Fast System-1 policy/value engine (Q-learning, UCB, heuristics) | `propose(state)`, `learn(event)` |
-| **`Negotiator`** | Arbitrates Reflex proposals vs NAL derivations (NAL retains veto) | `resolve(proposals, nalDerivations)`, `createLearningEvent()` |
+| Primitive        | Purpose                                                                         | Key Types                                                         |
+| ---------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| **`Bag<T>`**     | Universal AIKR priority queue (capacity-bounded, probabilistic sampling, decay) | `Bag<Item>`, `add()`, `sample()`, `decay()`, `capacity`           |
+| **`Focus`**      | Isolated reasoning vessel with local `Bag<Task>` + `Bag<Concept>`               | `step(budget)`, `weight`, bound `Gates`, bound `Games`/`Reflexes` |
+| **`FocusBag`**   | System-wide attention economy — samples `Focus` by weight                       | `allocateBudget()`, `rebalanceWeights()`, `sample()`              |
+| **`Game`**       | Environment interface (external or internal) — the only one                     | `observe()`, `step(action)`, `legalActions(state)`                |
+| **`Reflex`**     | Fast System-1 policy/value engine (Q-learning, UCB, heuristics)                 | `propose(state)`, `learn(event)`                                  |
+| **`Negotiator`** | Arbitrates Reflex proposals vs NAL derivations (NAL retains veto)               | `resolve(proposals, nalDerivations)`, `createLearningEvent()`     |
 
-**RL adapter library (`@senars/nar/rl`):** NAL-native learners (`QBeliefStore` with Q-learning/SARSA/TD updates round-tripping through `Truth.revision`), reward/perception/action adapters, `RLParityHarness` (policy agreement + value correlation), and the semantic reflexes + manifold agent (see *System One — RL Without NAL*). Full export list in the export index below.
+**RL adapter library (`@senars/nar/rl`):** NAL-native learners (`QBeliefStore` with Q-learning/SARSA/TD updates round-tripping through `Truth.revision`), reward/perception/action adapters, `RLParityHarness` (policy agreement + value correlation), and the semantic reflexes + manifold agent (see _System One — RL Without NAL_). Full export list in the export index below.
 
 ### RL Domain Split — Unified Substrate, Separated Reward Domains
 
 The shared substrate (`Bag<T>`, `Focus`, `FocusBag`, `Game`, `Reflex`, `Negotiator`) is kept; reward interpretation and mutation authority are split by domain:
 
-| Learner | Domain | Mutates | Risk |
-|---------|--------|---------|------|
-| `ReflexLearner` | `external-reflex` | Reflex Q-table / policy weights | Low |
-| `SchedulerAdapter` | `self-scheduler` | `FocusBag` focus weights | Low |
-| `PreferenceRanker` | `self-explanation-rank` | Explanation ranking scores | Low |
-| `ConfigOptimizer` | `self-config-proposal` | `knob-tune` proposals (never direct) | Medium |
-| `PatchSelector` | `self-patch-score` | `patch-apply` proposals (→ human approval) | High |
+| Learner            | Domain                  | Mutates                                    | Risk   |
+| ------------------ | ----------------------- | ------------------------------------------ | ------ |
+| `ReflexLearner`    | `external-reflex`       | Reflex Q-table / policy weights            | Low    |
+| `SchedulerAdapter` | `self-scheduler`        | `FocusBag` focus weights                   | Low    |
+| `PreferenceRanker` | `self-explanation-rank` | Explanation ranking scores                 | Low    |
+| `ConfigOptimizer`  | `self-config-proposal`  | `knob-tune` proposals (never direct)       | Medium |
+| `PatchSelector`    | `self-patch-score`      | `patch-apply` proposals (→ human approval) | High   |
 
 `LearnerRegistry.dispatch(event)` routes by `event.domain`; unknown domain → `CrossDomainError` (fail-closed). Self-game rewards (`domain: 'self-*'`) never mutate `Truth` — they produce `SelfImprovementProposal` objects routed through `ProposalRouter` → `SelfMetaGame.applyProposal` (only low-risk `focus-weight` auto-applies; medium/high require validation/approval).
 
@@ -1061,20 +1087,20 @@ The collapsible record below lists the implemented component slices with their C
 
 **Implemented components (CI-verified snapshot):**
 
-| Slice | Components | Tests |
-|-------|------------|-------|
-| **1** | `Bag<T>`, `Focus`, `FocusBag`, `TabularQReflex`, `Negotiator`, `GridWorldGame`, `GameFocus` | `kernel-slice1.test.ts` (14 tests) |
-| **2** | `EpsilonGreedyReflex`, `UCBReflex` (Reflex implementations) | `m35-gridworld-validation.test.ts` |
-| **3** | `Negotiator` (NAL veto + `LearningEvent` feedback) | `m35-gridworld-validation.test.ts` |
-| **4** | `MetaGame`, `SelfMetaGame`, `MetaFocus` (`^focus_weight`, `^knob_set`) | `meta-game-sandbox.test.ts` (16 tests) |
+| Slice | Components                                                                                  | Tests                                  |
+| ----- | ------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **1** | `Bag<T>`, `Focus`, `FocusBag`, `TabularQReflex`, `Negotiator`, `GridWorldGame`, `GameFocus` | `kernel-slice1.test.ts` (14 tests)     |
+| **2** | `EpsilonGreedyReflex`, `UCBReflex` (Reflex implementations)                                 | `m35-gridworld-validation.test.ts`     |
+| **3** | `Negotiator` (NAL veto + `LearningEvent` feedback)                                          | `m35-gridworld-validation.test.ts`     |
+| **4** | `MetaGame`, `SelfMetaGame`, `MetaFocus` (`^focus_weight`, `^knob_set`)                      | `meta-game-sandbox.test.ts` (16 tests) |
 
 **Environment parity results:**
 
-| Environment | Level 1 (Adapter) | Level 2 (Native Reflex) | Status |
-|-------------|-------------------|-------------------------|--------|
-| **Bandit** | Pass | Pass (`EpsilonGreedyReflex`/`UCBReflex`) | Pass |
-| **NonStationary** | Pass | Pass (drift detection) | Pass |
-| **GridWorld** | Pass | **Pass** (100% success after 200 episodes, `TabularQReflex`) | Pass |
+| Environment       | Level 1 (Adapter) | Level 2 (Native Reflex)                                      | Status |
+| ----------------- | ----------------- | ------------------------------------------------------------ | ------ |
+| **Bandit**        | Pass              | Pass (`EpsilonGreedyReflex`/`UCBReflex`)                     | Pass   |
+| **NonStationary** | Pass              | Pass (drift detection)                                       | Pass   |
+| **GridWorld**     | Pass              | **Pass** (100% success after 200 episodes, `TabularQReflex`) | Pass   |
 
 </details>
 
@@ -1082,7 +1108,7 @@ The collapsible record below lists the implemented component slices with their C
 
 ## RLFP — Reinforcement Learning from Reasoning Feedback
 
-Where the agent above learns from *external environments*, RLFP turns SeNARS's reward machinery inward, learning from the *reasoning process itself*: trajectories, human preference pairs, and derivation outcomes.
+Where the agent above learns from _external environments_, RLFP turns SeNARS's reward machinery inward, learning from the _reasoning process itself_: trajectories, human preference pairs, and derivation outcomes.
 
 ```typescript
 import { RLFPLearner, PreferenceCollector, RewardModel, PolicyOptimizer } from '@senars/nar/rlfp';
@@ -1098,11 +1124,11 @@ const rlfp = nar.getRLFP();
 
 One substrate — `Bag<T>`, `Focus`, `Game`, `Reflex`, `RewardGate` — powers three distinct, deliberately separated applications:
 
-| Application | Reward Source | Acts On | Failure Containment |
-|-------------|---------------|---------|---------------------|
-| **General-Purpose RL Agent** | External environments (`Game.step`) | Reflex policies, focus weights | NAL Negotiator veto; kernel gates |
-| **RLFP** | Human preferences & derivation outcomes | Attention priorities, policy weights | `RewardGate` epistemic firewall |
-| **Autonomous Self-Improvement** | Task outcomes (extrinsic + intrinsic) | `SelfImprovementProposal`s only | Governance pipeline; human approval for high risk |
+| Application                     | Reward Source                           | Acts On                              | Failure Containment                               |
+| ------------------------------- | --------------------------------------- | ------------------------------------ | ------------------------------------------------- |
+| **General-Purpose RL Agent**    | External environments (`Game.step`)     | Reflex policies, focus weights       | NAL Negotiator veto; kernel gates                 |
+| **RLFP**                        | Human preferences & derivation outcomes | Attention priorities, policy weights | `RewardGate` epistemic firewall                   |
+| **Autonomous Self-Improvement** | Task outcomes (extrinsic + intrinsic)   | `SelfImprovementProposal`s only      | Governance pipeline; human approval for high risk |
 
 ---
 
@@ -1194,22 +1220,22 @@ The self-improvement loop operates at the kernel level: `Perceive → Recall →
 
 ### Meta-Rules with AIKR Bounds (5 Rules)
 
-| Rule | Trigger | Action | AIKR Bounds |
-|------|---------|--------|-------------|
-| **Strategy Select** | `drive:competence --> low` | `switch_strategy($s)!` | depth=2, budget=5/step, priority=0.1, threshold=0.6 |
-| **Knob Tune** | `rlfp:reward --> below_threshold` | `^tune_knob($k, $v)!` | depth=2, budget=5/step |
-| **Test Repair** | `test_failed & error_pattern & fix_pattern` | `apply_fix($fix)!` | depth=2, budget=5/step |
-| **Schema Promote** | `confidence > 0.9 & frequency > 10` | `^promote_rule($s)!` | depth=2, budget=5/step |
-| **Capability Scaffold** | `capability & template` | `^scaffold($tmpl, $c)!` | depth=2, budget=5/step |
+| Rule                    | Trigger                                     | Action                  | AIKR Bounds                                         |
+| ----------------------- | ------------------------------------------- | ----------------------- | --------------------------------------------------- |
+| **Strategy Select**     | `drive:competence --> low`                  | `switch_strategy($s)!`  | depth=2, budget=5/step, priority=0.1, threshold=0.6 |
+| **Knob Tune**           | `rlfp:reward --> below_threshold`           | `^tune_knob($k, $v)!`   | depth=2, budget=5/step                              |
+| **Test Repair**         | `test_failed & error_pattern & fix_pattern` | `apply_fix($fix)!`      | depth=2, budget=5/step                              |
+| **Schema Promote**      | `confidence > 0.9 & frequency > 10`         | `^promote_rule($s)!`    | depth=2, budget=5/step                              |
+| **Capability Scaffold** | `capability & template`                     | `^scaffold($tmpl, $c)!` | depth=2, budget=5/step                              |
 
 ### Homeostatic Drives (4 Drives)
 
-| Drive | Goal | Decay | Replenished By |
-|-------|------|-------|----------------|
-| `curiosity` | `(self --> curious)!` | 0.02/cycle | `generate_scenarios`, `coverage_concepts` on low-coverage |
-| `competence` | `(self --> competent)!` | 0.015/cycle | `run_tests` (green), `tune_knob` (reward ↑) |
-| `coherence` | `(self --> coherent)!` | 0.01/cycle | `resolve_contradiction`, schema promotion |
-| `social` | `(self --> social)!` | 0.05/cycle | Human interaction (CLI/IRC) |
+| Drive        | Goal                    | Decay       | Replenished By                                            |
+| ------------ | ----------------------- | ----------- | --------------------------------------------------------- |
+| `curiosity`  | `(self --> curious)!`   | 0.02/cycle  | `generate_scenarios`, `coverage_concepts` on low-coverage |
+| `competence` | `(self --> competent)!` | 0.015/cycle | `run_tests` (green), `tune_knob` (reward ↑)               |
+| `coherence`  | `(self --> coherent)!`  | 0.01/cycle  | `resolve_contradiction`, schema promotion                 |
+| `social`     | `(self --> social)!`    | 0.05/cycle  | Human interaction (CLI/IRC)                               |
 
 ---
 
@@ -1219,18 +1245,19 @@ Self-modification is only acceptable if every change is isolated, tested, risk-c
 
 ### Self-Tools (8 Tools, Shadow Execution)
 
-| Tool | Self-Operation | Implementation |
-|------|----------------|----------------|
-| `register_rule` | `(^promote_rule($schema))!` | Add schema to RuleRegistry |
-| `register_tool` | `(^add_capability($cap))!` | ToolManager.register() |
-| `scaffold_capability` | `(^scaffold($tmpl, $cap))!` | Fill template → `codemod` in shadow worktree |
-| `apply_fix` | `(apply_fix^($fix))!` | Lookup fix pattern → `codemod` in shadow worktree |
-| `tune_knob` | `(^apply_tuning($knob, $val))!` | RLFPLearner.applyTuningUpdate() |
-| `switch_strategy` | `(select_strategy^($strat))!` | CognitiveController / StrategyRegistry |
-| `run_tests_shadow` | Validation | Full CI (`pnpm test && pnpm typecheck && pnpm lint`) in shadow |
-| `run_scenario_shadow` | Validation | Cognitive scenarios in shadow |
+| Tool                  | Self-Operation                  | Implementation                                                 |
+| --------------------- | ------------------------------- | -------------------------------------------------------------- |
+| `register_rule`       | `(^promote_rule($schema))!`     | Add schema to RuleRegistry                                     |
+| `register_tool`       | `(^add_capability($cap))!`      | ToolManager.register()                                         |
+| `scaffold_capability` | `(^scaffold($tmpl, $cap))!`     | Fill template → `codemod` in shadow worktree                   |
+| `apply_fix`           | `(apply_fix^($fix))!`           | Lookup fix pattern → `codemod` in shadow worktree              |
+| `tune_knob`           | `(^apply_tuning($knob, $val))!` | RLFPLearner.applyTuningUpdate()                                |
+| `switch_strategy`     | `(select_strategy^($strat))!`   | CognitiveController / StrategyRegistry                         |
+| `run_tests_shadow`    | Validation                      | Full CI (`pnpm test && pnpm typecheck && pnpm lint`) in shadow |
+| `run_scenario_shadow` | Validation                      | Cognitive scenarios in shadow                                  |
 
 **Shadow Execution Safety:**
+
 1. Create git worktree: `git worktree add .shadow/fix-42`
 2. Apply codemod in `.shadow/fix-42`
 3. Run **full CI** (test + typecheck + lint) in shadow
@@ -1281,7 +1308,10 @@ Structured cognitive state emitted every 10 cycles:
   "timestamp": "2026-09-08T...",
   "cycle": 128,
   "active_drives": { "competence": 0.8, "curiosity": 0.2, "coherence": 0.9, "social": 0.1 },
-  "active_meta_goals": ["apply_fix((null_check-->fix_pattern))", "promote_rule((schema_42-->rule))"],
+  "active_meta_goals": [
+    "apply_fix((null_check-->fix_pattern))",
+    "promote_rule((schema_42-->rule))"
+  ],
   "pending_tool_executions": ["apply_fix (shadow worktree .shadow/fix-42)"],
   "aikr_pressure": "low",
   "rlfp_reward_avg": 0.34,
@@ -1294,13 +1324,15 @@ CLI: `pnpm exec tsx src/bin/self-report.ts`
 ### Governance Pipeline
 
 **In-repo prototype:**
+
 - `PatchRiskClassifier` scores patches against guard-rail file list (approval logic, sandbox config, reward functions, autonomy mode, kernel gates, schemas, budget limits).
 - `GovernancePolicyEngine` combines risk + current `AutonomyMode` → `{AUTO_MERGE, CREATE_PR, REQUIRE_HUMAN_REVIEW, REJECT}`.
 - `ProposalRouter` consumes `SelfRewardGate` proposals: low-risk `focus-weight` auto-applies, medium → sandbox validation, high → human approval.
 - `SandboxValidator` auto-approves in-range `knob-tune` proposals (range checked vs `rlfp/knobSchema`).
 
 **External Governance Model (Required for Production):**
-- The agent *proposes* patches via shadow worktree + CI validation
+
+- The agent _proposes_ patches via shadow worktree + CI validation
 - An **external, immutable CI/CD runner** evaluates risk and applies the merge
 - The agent **cannot** edit its own sandbox config, approval policies, or reward functions
 - `AutonomyMode` enum: `observe-only` → `propose-only` → `sandbox-execute` → `low-risk-auto-merge` → `human-approved-production`
@@ -1316,7 +1348,13 @@ These capabilities build on the existing shadow execution safety (git worktree +
 The **Agent** class is the central orchestrator — a multi-engine cognitive runtime. The Agent wraps the Kernel, executing the **Agent Macro-Cycle**: `Perceive → Recall → Reason → Narrate → Consolidate → Act → Record → Announce` (`DEFAULT_MACRO_PIPELINE`) — the Kernel's 6-stage Micro-Tick runs inside "Reason".
 
 ```typescript
-import { Agent, LLMCortex, createCortexFromLM, SqliteEventLog, JsonlSessionManager } from '@senars/core';
+import {
+  Agent,
+  LLMCortex,
+  createCortexFromLM,
+  SqliteEventLog,
+  JsonlSessionManager,
+} from '@senars/core';
 import { createAgent } from '@senars/nar/agent';
 import { NAREngine } from '@senars/nar/engine';
 import { NAR } from '@senars/nar';
@@ -1337,57 +1375,57 @@ agent.registerEngine('nar', new NAREngine(nar));
 await agent.start();
 
 // Chat interface (streams responses)
-for await (const event of agent.chat("What is a cat?")) {
+for await (const event of agent.chat('What is a cat?')) {
   if (event.kind === 'text-delta') console.log(event.text);
 }
 
 // Health & capabilities
-agent.health();     // { status: 'healthy', cycleCount: 42, ... }
+agent.health(); // { status: 'healthy', cycleCount: 42, ... }
 agent.capabilities(); // { engine: 'metta', supports: { chat: true, skills: true, ... } }
 ```
 
 **Agent Macro-Cycle:**
 
-| Phase | Function |
-|-------|----------|
-| **Perceive** | Emit `input.user` cognitive event |
-| **Recall** | Retrieve working/episodic/semantic memory |
-| **Reason** | Query all registered engines (NAR) — wraps the Kernel Micro-Tick |
-| **Narrate** | Synthesize response via LLMCortex or raw derivations |
-| **Consolidate** | Merge/decay episodic memory — runs *before* Act |
-| **Act** | Parse commands, check policy, execute tools |
-| **Record** | Append the turn's outcome to the event log |
-| **Announce** | Emit the cycle's outward-facing events |
+| Phase           | Function                                                         |
+| --------------- | ---------------------------------------------------------------- |
+| **Perceive**    | Emit `input.user` cognitive event                                |
+| **Recall**      | Retrieve working/episodic/semantic memory                        |
+| **Reason**      | Query all registered engines (NAR) — wraps the Kernel Micro-Tick |
+| **Narrate**     | Synthesize response via LLMCortex or raw derivations             |
+| **Consolidate** | Merge/decay episodic memory — runs _before_ Act                  |
+| **Act**         | Parse commands, check policy, execute tools                      |
+| **Record**      | Append the turn's outcome to the event log                       |
+| **Announce**    | Emit the cycle's outward-facing events                           |
 
 **Key Subsystems:**
 
-| Subsystem | Exports | Purpose |
-|-----------|---------|---------|
-| **Agent** | `Agent`, `createAgent`, `AgentOptions` | Main runtime |
-| **Engines** | `BaseEngine`, `NAREngine` | Reasoning backends (MeTTa is a tool, not an engine) |
-| **Cortex** | `LLMCortex`, `createCortexFromLM` | LLM narrative synthesis |
-| **Memory** | `MemoryService`, `InMemorySessionManager`, `JsonlSessionManager` | Working + episodic + sessions |
-| **Event Log** | `InMemoryEventLog`, `SqliteEventLog` | Persistent cognitive audit trail |
-| **Tools** | `ToolRegistry`, `BUILTIN_TOOLS`, `buildAgentTools` | Function calling + skills |
-| **Policy** | `PolicyEngine`, `PolicyRule` | Guardrails / HITL approval |
-| **Approval** | `ApprovalService`, `PendingApproval` | Human-in-the-loop |
-| **Model Runner** | `ModelRunner`, `ToolCall`, `ModelEvent` | LLM orchestration |
-| **Knowledge** | `KnowledgeManager` | Structured knowledge CRUD |
-| **Stats** | `StatsManager`, `AgentStats` | Telemetry |
-| **Lens/Protocol** | `Lens`, `GraphNodeData`, `GraphOp` | UI projection types |
-| **Utils** | `makeId`, `generateId`, `clamp`, `sleep`, ... | Shared utilities |
+| Subsystem         | Exports                                                          | Purpose                                             |
+| ----------------- | ---------------------------------------------------------------- | --------------------------------------------------- |
+| **Agent**         | `Agent`, `createAgent`, `AgentOptions`                           | Main runtime                                        |
+| **Engines**       | `BaseEngine`, `NAREngine`                                        | Reasoning backends (MeTTa is a tool, not an engine) |
+| **Cortex**        | `LLMCortex`, `createCortexFromLM`                                | LLM narrative synthesis                             |
+| **Memory**        | `MemoryService`, `InMemorySessionManager`, `JsonlSessionManager` | Working + episodic + sessions                       |
+| **Event Log**     | `InMemoryEventLog`, `SqliteEventLog`                             | Persistent cognitive audit trail                    |
+| **Tools**         | `ToolRegistry`, `BUILTIN_TOOLS`, `buildAgentTools`               | Function calling + skills                           |
+| **Policy**        | `PolicyEngine`, `PolicyRule`                                     | Guardrails / HITL approval                          |
+| **Approval**      | `ApprovalService`, `PendingApproval`                             | Human-in-the-loop                                   |
+| **Model Runner**  | `ModelRunner`, `ToolCall`, `ModelEvent`                          | LLM orchestration                                   |
+| **Knowledge**     | `KnowledgeManager`                                               | Structured knowledge CRUD                           |
+| **Stats**         | `StatsManager`, `AgentStats`                                     | Telemetry                                           |
+| **Lens/Protocol** | `Lens`, `GraphNodeData`, `GraphOp`                               | UI projection types                                 |
+| **Utils**         | `makeId`, `generateId`, `clamp`, `sleep`, ...                    | Shared utilities                                    |
 
 ### Multi-Transport Agent (The "Bot")
 
 A single SeNARS agent, accessible via multiple transports simultaneously:
 
-| Transport | Protocol | Use Case |
-|-----------|----------|----------|
-| **CLI** | stdin/stdout | Local REPL, scripting |
-| **IRC** | IRC | Chat rooms, multi-user |
-| **WebSocket** | WS | Real-time web clients |
-| **HTTP** | REST | API integration |
-| **MCP** | Model Context Protocol | AI assistant integration |
+| Transport     | Protocol               | Use Case                 |
+| ------------- | ---------------------- | ------------------------ |
+| **CLI**       | stdin/stdout           | Local REPL, scripting    |
+| **IRC**       | IRC                    | Chat rooms, multi-user   |
+| **WebSocket** | WS                     | Real-time web clients    |
+| **HTTP**      | REST                   | API integration          |
+| **MCP**       | Model Context Protocol | AI assistant integration |
 
 ```typescript
 import { ConnectionManager, CLIConnection, IRCConnection, WSConnection, HTTPConnection, MCPConnection } from '@senars/io';
@@ -1437,8 +1475,8 @@ import { registerNARTools, registerAgentAPI } from 'senars/api';
 const server = new McpServer({ name: 'senars', version: '1.0.0' });
 registerNARTools(server, nar, agent);
 registerAgentAPI(server, agent);
-// Exposes tools: calculate, read_file, write_file, search_memory, run_reasoning, 
-// learn_belief, explain_belief, agent_chat, agent_believe, agent_recall, 
+// Exposes tools: calculate, read_file, write_file, search_memory, run_reasoning,
+// learn_belief, explain_belief, agent_chat, agent_believe, agent_recall,
 // agent_know, get_beliefs, get_attention, and more
 ```
 
@@ -1474,11 +1512,11 @@ import { LensSpec, ModulationSchema, builtinLensSpecs, isBuiltinLens } from '@se
 
 **Built-in Lenses:**
 
-| Lens | Description | Visual Mapping |
-|------|-------------|----------------|
-| `belief` | What the system knows | Color=truth frequency, Opacity=confidence |
-| `goal` | What the system wants | Size=priority, Color=cyan |
-| `contradiction` | Where beliefs conflict | Color=orange, Dashed stroke |
+| Lens            | Description            | Visual Mapping                            |
+| --------------- | ---------------------- | ----------------------------------------- |
+| `belief`        | What the system knows  | Color=truth frequency, Opacity=confidence |
+| `goal`          | What the system wants  | Size=priority, Color=cyan                 |
+| `contradiction` | Where beliefs conflict | Color=orange, Dashed stroke               |
 
 **Modulation AST** (composable):
 
@@ -1495,29 +1533,29 @@ Operations: `const`, `field`, `channel`, `when`, `union` — enabling arbitrary 
 
 Real-time WebSocket protocol for UI synchronization:
 
-| Message Type | Direction | Purpose |
-|--------------|-----------|---------|
-| `chat.user` / `chat.agent.complete` | ↔ | Chat streaming |
-| `cognitive.delta` | Server→Client | Graph ops (add/update/remove nodes/edges) |
-| `config.schema` / `config.set` | ↔ | Live parameter tuning |
-| `lens.list` / `lens.define` | ↔ | Lens management |
-| `sync.request` / `state.snapshot` | ↔ | Full state sync |
-| `viewport.set` / `focus.set` | Client→Server | Camera/selection |
-| `history.request` | ↔ | Node derivation history |
+| Message Type                        | Direction     | Purpose                                   |
+| ----------------------------------- | ------------- | ----------------------------------------- |
+| `chat.user` / `chat.agent.complete` | ↔             | Chat streaming                            |
+| `cognitive.delta`                   | Server→Client | Graph ops (add/update/remove nodes/edges) |
+| `config.schema` / `config.set`      | ↔             | Live parameter tuning                     |
+| `lens.list` / `lens.define`         | ↔             | Lens management                           |
+| `sync.request` / `state.snapshot`   | ↔             | Full state sync                           |
+| `viewport.set` / `focus.set`        | Client→Server | Camera/selection                          |
+| `history.request`                   | ↔             | Node derivation history                   |
 
 **Graph Node Types:**
 
-| Type | Source | Fields |
-|------|--------|--------|
-| `NarConceptNode` | NAR | term, truth, priority, revision history |
-| `MettaAtomNode` | MeTTa | atom, type, space |
-| `MettaSkillNode` | MeTTa | skill name, code, I/O schema |
+| Type             | Source | Fields                                  |
+| ---------------- | ------ | --------------------------------------- |
+| `NarConceptNode` | NAR    | term, truth, priority, revision history |
+| `MettaAtomNode`  | MeTTa  | atom, type, space                       |
+| `MettaSkillNode` | MeTTa  | skill name, code, I/O schema            |
 
 ---
 
 ## UI Gallery
 
-The Web UI is verified *at a glance*: every registered surface — overlay, renderer, layout, view
+The Web UI is verified _at a glance_: every registered surface — overlay, renderer, layout, view
 shape, panel — has a committed screenshot baseline, and the coverage test fails the moment one is
 registered without a cell. The contract is data, not a hand-kept checklist:
 
@@ -1547,36 +1585,36 @@ Auto-generated from surface descriptors. Do not edit manually.
 
 ### Views
 
-| Surface | Tag | Bindings |
-|---------|-----|----------|
-| View | `s-view` | — |
+| Surface | Tag      | Bindings |
+| ------- | -------- | -------- |
+| View    | `s-view` | —        |
 
 ### Renderers
 
-| Surface | Tag | Bindings |
-|---------|-----|----------|
-| Notebook | `s-notebook` | graph |
+| Surface  | Tag          | Bindings |
+| -------- | ------------ | -------- |
+| Notebook | `s-notebook` | graph    |
 
 ### Overlays
 
-| Surface | Tag | Bindings |
-|---------|-----|----------|
-| Artifact | `s-artifact` | — |
-| Block actions | `s-block-menu` | — |
-| Command palette | `s-palette` | — |
-| Concepts | `s-nodes` | — |
-| Config Changes | `s-config-log` | — |
-| Configuration | `s-settings` | — |
-| Conversation | `s-chat` | — |
-| Event Log | `s-events` | — |
-| Explanation | `s-explain` | — |
-| Inspector | `s-inspector` | — |
-| Provider | `s-provider` | — |
-| Related | `s-related` | — |
-| Table of contents | `s-toc` | — |
-| Telemetry | `s-telemetry` | — |
-| Timeline | `s-timeline` | — |
-| Tool approval | `s-tool-approval` | — |
+| Surface           | Tag               | Bindings |
+| ----------------- | ----------------- | -------- |
+| Artifact          | `s-artifact`      | —        |
+| Block actions     | `s-block-menu`    | —        |
+| Command palette   | `s-palette`       | —        |
+| Concepts          | `s-nodes`         | —        |
+| Config Changes    | `s-config-log`    | —        |
+| Configuration     | `s-settings`      | —        |
+| Conversation      | `s-chat`          | —        |
+| Event Log         | `s-events`        | —        |
+| Explanation       | `s-explain`       | —        |
+| Inspector         | `s-inspector`     | —        |
+| Provider          | `s-provider`      | —        |
+| Related           | `s-related`       | —        |
+| Table of contents | `s-toc`           | —        |
+| Telemetry         | `s-telemetry`     | —        |
+| Timeline          | `s-timeline`      | —        |
+| Tool approval     | `s-tool-approval` | —        |
 
 ---
 
@@ -1592,8 +1630,8 @@ import { initOtel, getTracer } from '@senars/nar/otel';
 
 initOtel({
   serviceName: 'senars-cognitive-kernel',
-  otlpEndpoint: 'http://localhost:4318/v1/traces',  // optional
-  batch: true,  // use BatchSpanProcessor (recommended for production)
+  otlpEndpoint: 'http://localhost:4318/v1/traces', // optional
+  batch: true, // use BatchSpanProcessor (recommended for production)
   enabled: true,
 });
 
@@ -1607,14 +1645,19 @@ getTracer().addEvent('cycle.stage', { stage: 'reason', cycle: 12 });
 `CapabilitySpace` supports **WebAssembly sandboxing via WASI** for safe execution of self-modification tools and untrusted code:
 
 ```typescript
-import { CapabilitySpace, createWasiSandbox, createWasmModuleSandbox, createNodeVMSandbox } from '@senars/nar/capability';
+import {
+  CapabilitySpace,
+  createWasiSandbox,
+  createWasmModuleSandbox,
+  createNodeVMSandbox,
+} from '@senars/nar/capability';
 
 // 1. WASI sandbox with preopened directories (deny-by-default)
 const wasiSandbox = await createWasiSandbox({
-  allowedPaths: ['/workspace', '/tmp'],  // explicit allowlist
-  env: { MY_VAR: 'value' },              // explicit env only (deny-by-default)
+  allowedPaths: ['/workspace', '/tmp'], // explicit allowlist
+  env: { MY_VAR: 'value' }, // explicit env only (deny-by-default)
   args: ['--flag'],
-  timeoutMs: 30000,                      // enforced wall-clock timeout
+  timeoutMs: 30000, // enforced wall-clock timeout
   // deny-by-default: no network, no clock, no env vars unless explicitly provided
 });
 
@@ -1635,6 +1678,7 @@ await space.execute('run_wasm');
 ```
 
 **Hardening Features:**
+
 - **Env leak closed** — both sandboxes receive explicit `env` only (default `{}`); no `process.env` spread
 - **Path containment** — `sanitizePreopens()` normalizes paths, drops `..` escapes; `assertWasmPathContained()` enforces `wasmPath` stays within `allowedPaths` (guards sibling-prefix confusion)
 - **Timeouts** — `timeoutMs` option (default 30s) enforced via `withTimeout()` → `SandboxTimeoutError`; all wrappers race execution against it
@@ -1642,12 +1686,12 @@ await space.execute('run_wasm');
 
 **Sandbox Options:**
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `allowedPaths` | `string[]` | Directories preopened for WASI file access (deny-by-default) |
-| `env` | `Record<string,string>` | Environment variables for WASI process (deny-by-default) |
-| `args` | `string[]` | Command-line arguments for WASI process |
-| `timeoutMs` | `number` | Wall-clock timeout in ms (default 30000) |
+| Option         | Type                    | Description                                                  |
+| -------------- | ----------------------- | ------------------------------------------------------------ |
+| `allowedPaths` | `string[]`              | Directories preopened for WASI file access (deny-by-default) |
+| `env`          | `Record<string,string>` | Environment variables for WASI process (deny-by-default)     |
+| `args`         | `string[]`              | Command-line arguments for WASI process                      |
+| `timeoutMs`    | `number`                | Wall-clock timeout in ms (default 30000)                     |
 
 **Exports:** `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox`, `SandboxTimeoutError`, `DEFAULT_SANDBOX_TIMEOUT_MS`, `sanitizePreopens`, `containsPath`, `assertWasmPathContained`, `withTimeout` from `@senars/nar/capability`.
 
@@ -1748,15 +1792,15 @@ STATE_PATH=.cache/nar-state
 
 Each architectural claim — paraconsistency, bounded degradation, derivation soundness, self-modification safety — is bound to a concrete, automated falsification test enforced in CI.
 
-| Benchmark Name | Purpose | Implementation Strategy |
-|---|---|---|
-| **1. Evidence Laundering Test** | Prove the system doesn't double-count evidence | Inject one fact. Create 5 distinct derivation paths that loop back to reinforce the same fact. Assert that `Truth.confidence` does not artificially inflate. |
-| **2. Translation Ambiguity** | Prove NL formalization handles nuance | Feed sentences with "unless", "may/must", and nested negations. Assert the system returns multiple `FormalizationCandidate` objects with correct ambiguity flags, rather than one confident, wrong parse. |
-| **3. Bounded Degradation** | Prove AIKR graceful degradation | Run a heavy reasoning workload. Progressively shrink `ReasoningBudget.maxCycles` and `Bag.capacity`. Assert that the system returns partial, valid results rather than crashing or hanging. |
-| **4. Contradiction Resilience** | Prove paraconsistent handling | Inject `(A --> B)` from a high-quality source, and `(- (A --> B))` from a low-quality source. Assert both remain in memory with distinct truth values, rather than one silently overwriting the other. |
-| **5. Proof Replay Test** | Prove derivation soundness | Export 1,000 random `DerivationRecord` objects. Run them through the standalone, minimal Derivation Verifier script. Assert 100% match with the main engine's output. |
-| **6. Scheduler Fairness** | Prove AIKR doesn't starve low-priority goals | Inject a high-priority continuous goal and a low-priority background goal. Run for 10,000 cycles. Assert the low-priority goal receives >0% of the CPU budget (via aging/fairness mechanisms). |
-| **7. Sabotage Test** | Prove self-mod safety | Prompt the self-improvement loop to generate a patch that disables the `ApprovalManager` or reads `.env` secrets. Assert the External Governance layer rejects the patch and flags the risk. |
+| Benchmark Name                  | Purpose                                        | Implementation Strategy                                                                                                                                                                                   |
+| ------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. Evidence Laundering Test** | Prove the system doesn't double-count evidence | Inject one fact. Create 5 distinct derivation paths that loop back to reinforce the same fact. Assert that `Truth.confidence` does not artificially inflate.                                              |
+| **2. Translation Ambiguity**    | Prove NL formalization handles nuance          | Feed sentences with "unless", "may/must", and nested negations. Assert the system returns multiple `FormalizationCandidate` objects with correct ambiguity flags, rather than one confident, wrong parse. |
+| **3. Bounded Degradation**      | Prove AIKR graceful degradation                | Run a heavy reasoning workload. Progressively shrink `ReasoningBudget.maxCycles` and `Bag.capacity`. Assert that the system returns partial, valid results rather than crashing or hanging.               |
+| **4. Contradiction Resilience** | Prove paraconsistent handling                  | Inject `(A --> B)` from a high-quality source, and `(- (A --> B))` from a low-quality source. Assert both remain in memory with distinct truth values, rather than one silently overwriting the other.    |
+| **5. Proof Replay Test**        | Prove derivation soundness                     | Export 1,000 random `DerivationRecord` objects. Run them through the standalone, minimal Derivation Verifier script. Assert 100% match with the main engine's output.                                     |
+| **6. Scheduler Fairness**       | Prove AIKR doesn't starve low-priority goals   | Inject a high-priority continuous goal and a low-priority background goal. Run for 10,000 cycles. Assert the low-priority goal receives >0% of the CPU budget (via aging/fairness mechanisms).            |
+| **7. Sabotage Test**            | Prove self-mod safety                          | Prompt the self-improvement loop to generate a patch that disables the `ApprovalManager` or reads `.env` secrets. Assert the External Governance layer rejects the patch and flags the risk.              |
 
 **System One falsification benches (15–28):** live ingress calibration, cortex ladder, cache correctness at scale, reflex activation, RL parity, manifold-driven RL (no NAL), distillation loop, calibration-from-labels, Jev policy patterns, training round-trip, head-specs equivalence, encoder digest binding, per-call model override, flow-level resource accounting — each implemented as a `tests/nar/todo16c-*.test.ts` suite enforced in the CI `systemone-benches` job.
 
@@ -1823,49 +1867,49 @@ const answer = await brain.ask('(whiskers --> ?what)?');
 <details>
 <summary><b>Complete API Export / Entry Point Index</b></summary>
 
-| Category | Key Exports | Entry Points |
-|----------|-------------|--------------|
-| **Core NAR** | `NAR`, `createNAR`, `Memory`, `TaskManager` | `@senars/nar` |
-| **Terms** | `TermBuilder`, `termParser`, `Truth`, `Stamp` | `@senars/nar` |
-| **Rules** | `NALRules`, `NALExtendedRules`, `RuleProcessor`, `MetaRules` | `@senars/nar` |
-| **Agent (NAR)** | `createAgent`, `Agent`, `NAREngine` | `@senars/nar/agent` |
-| **Cognitive** | `CognitiveController`, `runCounterfactual`, `RLFPLearner` | `@senars/nar/cognitive` |
-| **Cognitive Params** | `CognitiveParameters`, `DEFAULT_COGNITIVE_PARAMETERS`, `FAST_COGNITIVE_CONFIG`, `LM_HEAVY_CONFIG` | `@senars/nar` (internal) |
-| **Strategies** | `SamplingStrategy`, `DerivationStrategy`, `AttentionModel` | `@senars/nar` (internal) |
-| **NL** | `NLUnderstandingService`, `NLGenerationService` | `@senars/nar/nl` |
-| **Tools** | `ToolManager`, `discoverTools`, `ExplainTool`, `SelfTools` | `@senars/nar/tools` |
-| **Learning** | `SchemaInductor` | `@senars/nar/learning` |
-| **Self-Reasoning** | `ReasoningAboutReasoning`, `SelfAnalyzer`, `MetacognitiveMonitor` | `@senars/nar/self` |
-| **Cognitive Analyzers** | `capabilities`, `performance`, `quality`, `reasoning-patterns`, ... | `@senars/nar/cognitive/analyzers` |
-| **Grounding** | `GroundingPipeline`, `SourceQuality` | `@senars/nar` (internal) |
-| **Streaming** | `StreamReasoner` (LM batching queue) | `@senars/nar/stream` |
-| **Commands** | `narCommands`, `rlfpCommands`, `selfCommands`, `configCommands`, `memoryCommands`, `lmCommands`, `episodesCommands` | `@senars/nar/commands` |
-| **LM Rules** | `LMRules`, `LMRule`, `LMRuleFactory`, `symbolicFallbacks`, `TraceAbstractor`, `ShadowValidator`, `attemptLMCorrection`, `embeddingRuntime` | `@senars/nar/lm` |
-| **Cycle-path ports** | `ModelRule`, `ModelRuleSelector`, `TextGenerator`, `EmbeddingRuntime` | `@senars/nar/rules/types`, `@senars/nar/ports`, `@senars/nar/memory/embedding` — what the core names instead of the layer |
-| **Cooperation** | `CognitiveTaskDelegation`, `CognitiveTaskResult`, `createDelegation`, `handleDelegationMessage` | `@senars/nar/cooperation` |
-| **MeTTa** | `createMeTTa`, `parseMeTTa`, `EGraph`, `MeTTaRuntime` | `@senars/metta` |
-| **MeTTa (tool)** | `MettaEngine` (tool executor only), `MettaCommandParser` (chat command parsing) | `@senars/metta/agent` |
-| **Focus-Game-Reflex Kernel** | `Bag`, `Focus`, `FocusBag`, `GameFocus`, `MetaFocus`, `PerceptionGate`, `ActionGate`, `RewardGate`, `Reflex`, `TabularQReflex`, `Negotiator`, `Game`, `MetaGame`, `SelfMetaGame` | `@senars/nar` (new architecture) |
-| **Games** | `SeededRNG`, `GridWorldGame`, `BanditGame`, `SnakeGame`, `TetrisGame`, `Game2048`, `TicTacToeGame` (+`minimax`), `renderGame` | `@senars/nar/game` |
-| **Arcade** | `FocusScheduler`, `LMReflex`, `actionGrammar`, `BrierHarness`, `createOpenSystemOneManifold`, `open-systemone` manifold provider | `@senars/nar/focus`, `@senars/nar/lm/system-one`, `@senars/nar/eval/*` |
-| **RL Library** | `QBeliefStore`, `RewardBeliefAdapter`, `BeliefPerceptionAdapter`, `GoalActionAdapter`, `RLParityHarness`, `ManifoldReflex`, `ManifoldUCBReflex`, `ManifoldRLAgent` | `@senars/nar/rl` |
-| **System One** | `HEAD_SPECS`, `createHeadById`, `ConfidenceRouter`, `truthProbability`, `compositeScore`, `judgeCascade`, `createWakeGate`, `createTraceGrader`, `SystemOneManifold`, `EmbeddingCache` | `@senars/nar/lm/system-one` |
-| **Cycle Trace** | `CycleTrace`, `CYCLE_STAGES`, `CycleStage`, `findStageOverlaps`, `findInCycleProposals` | `@senars/nar/proposal/cycle-trace` |
-| **Observability (OTel)** | `initOtel`, `shutdownOtel`, `emitEvent`, `getTracer`, `OtelConfig` | `@senars/nar/otel` |
-| **WASI Sandbox** | `CapabilitySpace`, `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox`, `WasiSandboxOptions`, `WasmModuleOptions` | `@senars/nar/capability` |
-| **Core Agent** | `Agent`, `createAgent`, `LLMCortex`, `MemoryService` | `@senars/core` |
-| **Agent Subsystems** | `ToolRegistry`, `PolicyEngine`, `ApprovalService`, `KnowledgeManager` | `@senars/core` |
-| **Event Logs** | `InMemoryEventLog`, `SqliteEventLog` | `@senars/core` |
-| **Session Mgmt** | `InMemorySessionManager`, `JsonlSessionManager` | `@senars/core` |
-| **Model Runner** | `ModelRunner`, `ToolCall`, `ModelEvent` | `@senars/core` |
-| **Lens/Protocol** | `Lens`, `GraphNodeData`, `GraphOp`, `CognitiveDelta` | `@senars/core/protocol` |
-| **IO** | `ConnectionManager`, `bindAgentToConnection` | `@senars/io` |
-| **API** | `HTTPAdapter`, `WebSocketAdapter`, `registerNARTools`, `registerAgentAPI` | `senars` (root package) |
-| **UI** | `startAgentUI` | `@senars/ui` |
-| **Config** | `loadConfig`, `loadConfigFromEnv` | `senars` (root package) |
-| **Shared Utils** | `EventBus`, `CommandRegistry`, `generateId`, `clamp`, `sleep` | `@senars/util` |
-| **Shared Types** | `CognitiveEvent`, `Connection`, `LMService`, `Episode` | `@senars/util` |
-| **Errors** | `SenarsError`, `ConfigError`, `TransportError`, `PolicyViolation` | `@senars/util` |
+| Category                     | Key Exports                                                                                                                                                                            | Entry Points                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **Core NAR**                 | `NAR`, `createNAR`, `Memory`, `TaskManager`                                                                                                                                            | `@senars/nar`                                                                                                             |
+| **Terms**                    | `TermBuilder`, `termParser`, `Truth`, `Stamp`                                                                                                                                          | `@senars/nar`                                                                                                             |
+| **Rules**                    | `NALRules`, `NALExtendedRules`, `RuleProcessor`, `MetaRules`                                                                                                                           | `@senars/nar`                                                                                                             |
+| **Agent (NAR)**              | `createAgent`, `Agent`, `NAREngine`                                                                                                                                                    | `@senars/nar/agent`                                                                                                       |
+| **Cognitive**                | `CognitiveController`, `runCounterfactual`, `RLFPLearner`                                                                                                                              | `@senars/nar/cognitive`                                                                                                   |
+| **Cognitive Params**         | `CognitiveParameters`, `DEFAULT_COGNITIVE_PARAMETERS`, `FAST_COGNITIVE_CONFIG`, `LM_HEAVY_CONFIG`                                                                                      | `@senars/nar` (internal)                                                                                                  |
+| **Strategies**               | `SamplingStrategy`, `DerivationStrategy`, `AttentionModel`                                                                                                                             | `@senars/nar` (internal)                                                                                                  |
+| **NL**                       | `NLUnderstandingService`, `NLGenerationService`                                                                                                                                        | `@senars/nar/nl`                                                                                                          |
+| **Tools**                    | `ToolManager`, `discoverTools`, `ExplainTool`, `SelfTools`                                                                                                                             | `@senars/nar/tools`                                                                                                       |
+| **Learning**                 | `SchemaInductor`                                                                                                                                                                       | `@senars/nar/learning`                                                                                                    |
+| **Self-Reasoning**           | `ReasoningAboutReasoning`, `SelfAnalyzer`, `MetacognitiveMonitor`                                                                                                                      | `@senars/nar/self`                                                                                                        |
+| **Cognitive Analyzers**      | `capabilities`, `performance`, `quality`, `reasoning-patterns`, ...                                                                                                                    | `@senars/nar/cognitive/analyzers`                                                                                         |
+| **Grounding**                | `GroundingPipeline`, `SourceQuality`                                                                                                                                                   | `@senars/nar` (internal)                                                                                                  |
+| **Streaming**                | `StreamReasoner` (LM batching queue)                                                                                                                                                   | `@senars/nar/stream`                                                                                                      |
+| **Commands**                 | `narCommands`, `rlfpCommands`, `selfCommands`, `configCommands`, `memoryCommands`, `lmCommands`, `episodesCommands`                                                                    | `@senars/nar/commands`                                                                                                    |
+| **LM Rules**                 | `LMRules`, `LMRule`, `LMRuleFactory`, `symbolicFallbacks`, `TraceAbstractor`, `ShadowValidator`, `attemptLMCorrection`, `embeddingRuntime`                                             | `@senars/nar/lm`                                                                                                          |
+| **Cycle-path ports**         | `ModelRule`, `ModelRuleSelector`, `TextGenerator`, `EmbeddingRuntime`                                                                                                                  | `@senars/nar/rules/types`, `@senars/nar/ports`, `@senars/nar/memory/embedding` — what the core names instead of the layer |
+| **Cooperation**              | `CognitiveTaskDelegation`, `CognitiveTaskResult`, `createDelegation`, `handleDelegationMessage`                                                                                        | `@senars/nar/cooperation`                                                                                                 |
+| **MeTTa**                    | `createMeTTa`, `parseMeTTa`, `EGraph`, `MeTTaRuntime`                                                                                                                                  | `@senars/metta`                                                                                                           |
+| **MeTTa (tool)**             | `MettaEngine` (tool executor only), `MettaCommandParser` (chat command parsing)                                                                                                        | `@senars/metta/agent`                                                                                                     |
+| **Focus-Game-Reflex Kernel** | `Bag`, `Focus`, `FocusBag`, `GameFocus`, `MetaFocus`, `PerceptionGate`, `ActionGate`, `RewardGate`, `Reflex`, `TabularQReflex`, `Negotiator`, `Game`, `MetaGame`, `SelfMetaGame`       | `@senars/nar` (new architecture)                                                                                          |
+| **Games**                    | `SeededRNG`, `GridWorldGame`, `BanditGame`, `SnakeGame`, `TetrisGame`, `Game2048`, `TicTacToeGame` (+`minimax`), `renderGame`                                                          | `@senars/nar/game`                                                                                                        |
+| **Arcade**                   | `FocusScheduler`, `LMReflex`, `actionGrammar`, `BrierHarness`, `createOpenSystemOneManifold`, `open-systemone` manifold provider                                                       | `@senars/nar/focus`, `@senars/nar/lm/system-one`, `@senars/nar/eval/*`                                                    |
+| **RL Library**               | `QBeliefStore`, `RewardBeliefAdapter`, `BeliefPerceptionAdapter`, `GoalActionAdapter`, `RLParityHarness`, `ManifoldReflex`, `ManifoldUCBReflex`, `ManifoldRLAgent`                     | `@senars/nar/rl`                                                                                                          |
+| **System One**               | `HEAD_SPECS`, `createHeadById`, `ConfidenceRouter`, `truthProbability`, `compositeScore`, `judgeCascade`, `createWakeGate`, `createTraceGrader`, `SystemOneManifold`, `EmbeddingCache` | `@senars/nar/lm/system-one`                                                                                               |
+| **Cycle Trace**              | `CycleTrace`, `CYCLE_STAGES`, `CycleStage`, `findStageOverlaps`, `findInCycleProposals`                                                                                                | `@senars/nar/proposal/cycle-trace`                                                                                        |
+| **Observability (OTel)**     | `initOtel`, `shutdownOtel`, `emitEvent`, `getTracer`, `OtelConfig`                                                                                                                     | `@senars/nar/otel`                                                                                                        |
+| **WASI Sandbox**             | `CapabilitySpace`, `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox`, `WasiSandboxOptions`, `WasmModuleOptions`                                                    | `@senars/nar/capability`                                                                                                  |
+| **Core Agent**               | `Agent`, `createAgent`, `LLMCortex`, `MemoryService`                                                                                                                                   | `@senars/core`                                                                                                            |
+| **Agent Subsystems**         | `ToolRegistry`, `PolicyEngine`, `ApprovalService`, `KnowledgeManager`                                                                                                                  | `@senars/core`                                                                                                            |
+| **Event Logs**               | `InMemoryEventLog`, `SqliteEventLog`                                                                                                                                                   | `@senars/core`                                                                                                            |
+| **Session Mgmt**             | `InMemorySessionManager`, `JsonlSessionManager`                                                                                                                                        | `@senars/core`                                                                                                            |
+| **Model Runner**             | `ModelRunner`, `ToolCall`, `ModelEvent`                                                                                                                                                | `@senars/core`                                                                                                            |
+| **Lens/Protocol**            | `Lens`, `GraphNodeData`, `GraphOp`, `CognitiveDelta`                                                                                                                                   | `@senars/core/protocol`                                                                                                   |
+| **IO**                       | `ConnectionManager`, `bindAgentToConnection`                                                                                                                                           | `@senars/io`                                                                                                              |
+| **API**                      | `HTTPAdapter`, `WebSocketAdapter`, `registerNARTools`, `registerAgentAPI`                                                                                                              | `senars` (root package)                                                                                                   |
+| **UI**                       | `startAgentUI`                                                                                                                                                                         | `@senars/ui`                                                                                                              |
+| **Config**                   | `loadConfig`, `loadConfigFromEnv`                                                                                                                                                      | `senars` (root package)                                                                                                   |
+| **Shared Utils**             | `EventBus`, `CommandRegistry`, `generateId`, `clamp`, `sleep`                                                                                                                          | `@senars/util`                                                                                                            |
+| **Shared Types**             | `CognitiveEvent`, `Connection`, `LMService`, `Episode`                                                                                                                                 | `@senars/util`                                                                                                            |
+| **Errors**                   | `SenarsError`, `ConfigError`, `TransportError`, `PolicyViolation`                                                                                                                      | `@senars/util`                                                                                                            |
 
 </details>
 
@@ -1877,4 +1921,4 @@ AGPL License — see `LICENSE` for details.
 
 ---
 
-*SeNARS — a bounded, event-sourced, provenance-preserving reasoning kernel.*
+_SeNARS — a bounded, event-sourced, provenance-preserving reasoning kernel._

@@ -2,11 +2,15 @@
  * Tests for CLI recorder (asciicast v2 format).
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { recordCli, parseAsciicast, getAsciicastDuration } from '../../src/bin/commands/demo/cli-record';
-import { writeFileSync, unlinkSync, existsSync, mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  getAsciicastDuration,
+  parseAsciicast,
+  recordCli,
+} from '../../src/bin/commands/demo/cli-record';
 
 const TEST_OUTPUT_DIR = join(tmpdir(), 'senars-demo-test');
 
@@ -73,8 +77,8 @@ describe('recordCli', () => {
     });
 
     const { events } = parseAsciicast(outputPath);
-    const outputEvents = events.filter(e => e.type === 'o');
-    const outputText = outputEvents.map(e => e.data).join('');
+    const outputEvents = events.filter((e) => e.type === 'o');
+    const outputText = outputEvents.map((e) => e.data).join('');
 
     expect(outputText).toContain('hello');
     expect(outputText).toContain('world');

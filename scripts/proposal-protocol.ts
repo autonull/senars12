@@ -15,13 +15,13 @@
  * that implements them.
  */
 
+import { report } from './lib/core/verdicts.ts';
 import {
   DECISIONS,
   PROTOCOL_DOC,
   protocolViolations,
   scanProtocol,
 } from './lib/protocol/proposal-protocol.js';
-import { report } from './lib/core/verdicts.ts';
 
 const subject = scanProtocol();
 const violations = protocolViolations(subject);

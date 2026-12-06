@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { createEmbeddingCache, type EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import {
   composeModelDigest,
   DigestMismatchError,
@@ -7,17 +7,14 @@ import {
   verifyModelDigest,
 } from '@senars/lm/system-one/wasi-runtime';
 import {
+  createEmbeddingGenerator,
   DEFAULT_EMBEDDING_DIMENSION,
   DEFAULT_EMBEDDING_MODEL_ID,
+  type EmbeddingGenerator,
   MockEmbeddingGenerator,
   TransformersEmbeddingGenerator,
-  createEmbeddingGenerator,
-  type EmbeddingGenerator,
 } from '@senars/memory/embedding';
-import {
-  createEmbeddingCache,
-  type EmbeddingCache,
-} from '@senars/lm/system-one/embedding-cache';
+import { describe, expect, it } from 'vitest';
 import { appConfigSchema, systemOneSchema } from '../../src/config/schema';
 
 const passThroughManifold = () => ({

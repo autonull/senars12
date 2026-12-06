@@ -1,10 +1,4 @@
-import type {
-  CognitiveStimulus,
-  Context,
-  Derivation,
-  EngineId,
-  ToolResult,
-} from '@senars/engine';
+import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/engine';
 import { BaseEngine } from '@senars/engine';
 import { Effect } from 'effect';
 import { parseMeTTa } from '../parser/runtime';

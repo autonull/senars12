@@ -10,9 +10,7 @@ test('a burst of engine events does not wedge the client @critical', async ({
   await waitConnected(testApi);
   const before = await testApi.getGraphNodeCount();
 
-  await testControl.importBeliefs(
-    Array.from({ length: 20 }, (_, i) => `<n${i} --> thing>.`)
-  );
+  await testControl.importBeliefs(Array.from({ length: 20 }, (_, i) => `<n${i} --> thing>.`));
   await testControl.step(20);
 
   await expect.poll(() => testApi.getGraphNodeCount()).toBeGreaterThan(before);

@@ -5,14 +5,14 @@
  * enabling fast restore without full replay from genesis.
  */
 
+import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import { createHash } from 'crypto';
-import type { LogEntry, CognitiveEvent } from './events';
-import type { LogStore } from './store';
-import { isTaskAdmittedEvent, isDerivationAcceptedEvent, isSnapshotEvent } from './events';
-import type { ReplayOptions, Reducer } from './replay';
+import type { CognitiveEvent, LogEntry } from './events';
+import { isDerivationAcceptedEvent, isSnapshotEvent, isTaskAdmittedEvent } from './events';
+import type { Reducer, ReplayOptions } from './replay';
 import { replay } from './replay';
+import type { LogStore } from './store';
 
 const SNAPSHOT_DIR = 'snapshots';
 const SNAPSHOT_EXT = '.snap';
@@ -63,11 +63,7 @@ export class SnapshotManager<S> {
   private reducer: Reducer<S>;
   private initialState: S;
 
-  constructor(
-    reducer: Reducer<S>,
-    initialState: S,
-    config: Partial<SnapshotConfig> = {}
-  ) {
+  constructor(reducer: Reducer<S>, initialState: S, config: Partial<SnapshotConfig> = {}) {
     this.config = { ...defaultSnapshotConfig, ...config };
     this.reducer = reducer;
     this.initialState = initialState;
@@ -85,12 +81,16 @@ export class SnapshotManager<S> {
 
   /** Compute state hash. */
   private hashState(state: S): string {
-    const json = JSON.stringify(state, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(state, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 16);
   }
 
   /** Create a snapshot at the given sequence. */
-  async create(store: LogStore, seq: number, customMeta?: Record<string, unknown>): Promise<SnapshotMetadata> {
+  async create(
+    store: LogStore,
+    seq: number,
+    customMeta?: Record<string, unknown>
+  ): Promise<SnapshotMetadata> {
     await this.ensureDir();
 
     // Replay from last snapshot or genesis
@@ -125,12 +125,19 @@ export class SnapshotManager<S> {
   }
 
   /** Create a snapshot at the current log head. */
-  async createAtHead(store: LogStore, customMeta?: Record<string, unknown>): Promise<SnapshotMetadata> {
+  async createAtHead(
+    store: LogStore,
+    customMeta?: Record<string, unknown>
+  ): Promise<SnapshotMetadata> {
     return this.create(store, store.getLastSeq(), customMeta);
   }
 
   /** Save a pre-built state as a snapshot at the given sequence. */
-  async saveState(state: S, seq: number, customMeta?: Record<string, unknown>): Promise<SnapshotMetadata> {
+  async saveState(
+    state: S,
+    seq: number,
+    customMeta?: Record<string, unknown>
+  ): Promise<SnapshotMetadata> {
     await this.ensureDir();
 
     const stateHash = this.hashState(state);
@@ -154,7 +161,11 @@ export class SnapshotManager<S> {
   }
 
   /** Save a pre-built state as a snapshot at the current log head. */
-  async saveStateAtHead(store: LogStore, state: S, customMeta?: Record<string, unknown>): Promise<SnapshotMetadata> {
+  async saveStateAtHead(
+    store: LogStore,
+    state: S,
+    customMeta?: Record<string, unknown>
+  ): Promise<SnapshotMetadata> {
     return this.saveState(state, store.getLastSeq(), customMeta);
   }
 
@@ -163,8 +174,8 @@ export class SnapshotManager<S> {
     try {
       const files = await fs.readdir(this.config.dir);
       const snapshots = files
-        .filter(f => f.endsWith(SNAPSHOT_EXT))
-        .map(f => parseInt(f.split('-')[1]!.split('.')[0]!, 10))
+        .filter((f) => f.endsWith(SNAPSHOT_EXT))
+        .map((f) => parseInt(f.split('-')[1]!.split('.')[0]!, 10))
         .filter((n): n is number => !isNaN(n))
         .sort((a, b) => b - a);
 
@@ -185,8 +196,8 @@ export class SnapshotManager<S> {
     try {
       const files = await fs.readdir(this.config.dir);
       const snapshots = files
-        .filter(f => f.endsWith(SNAPSHOT_EXT))
-        .map(f => parseInt(f.split('-')[1]!.split('.')[0]!, 10))
+        .filter((f) => f.endsWith(SNAPSHOT_EXT))
+        .map((f) => parseInt(f.split('-')[1]!.split('.')[0]!, 10))
         .filter((n): n is number => !isNaN(n) && n <= seq)
         .sort((a, b) => b - a);
 
@@ -232,12 +243,12 @@ export class SnapshotManager<S> {
     try {
       const files = await fs.readdir(this.config.dir);
       const snapshots = files
-        .filter(f => f.endsWith(SNAPSHOT_EXT))
-        .map(f => ({
+        .filter((f) => f.endsWith(SNAPSHOT_EXT))
+        .map((f) => ({
           seq: parseInt(f.split('-')[1]!.split('.')[0]!, 10),
           name: f,
         }))
-        .filter(s => !isNaN(s.seq))
+        .filter((s) => !isNaN(s.seq))
         .sort((a, b) => b.seq - a.seq);
 
       if (snapshots.length > this.config.maxSnapshots) {
@@ -255,8 +266,8 @@ export class SnapshotManager<S> {
     try {
       const files = await fs.readdir(this.config.dir);
       const snapshots = files
-        .filter(f => f.endsWith(SNAPSHOT_EXT))
-        .map(async f => {
+        .filter((f) => f.endsWith(SNAPSHOT_EXT))
+        .map(async (f) => {
           const path = join(this.config.dir, f);
           const content = await fs.readFile(path, 'utf-8');
           return JSON.parse(content).metadata as SnapshotMetadata;

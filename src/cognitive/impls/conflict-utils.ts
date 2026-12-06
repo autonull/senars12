@@ -1,7 +1,7 @@
 import { getOrInsert } from '@senars/util/collections';
+import { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
 import { TermMap } from '../../terms';
 import type { Task } from '../../types';
-import { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
 
 export { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
 
@@ -14,7 +14,10 @@ export { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
  * pair, per cycle, thrown away. Buckets by term first, because beliefs about
  * different subjects are not comparable at all.
  */
-export const countContradictions = (beliefs: readonly Task[], gap = DEFAULT_DIVERGENCE_GAP): number => {
+export const countContradictions = (
+  beliefs: readonly Task[],
+  gap = DEFAULT_DIVERGENCE_GAP
+): number => {
   const frequenciesByTerm = new TermMap<number[]>();
   for (const belief of beliefs) {
     if (!belief.truth) continue;

@@ -14,8 +14,8 @@ import {
   mergeConsumption,
   sliceBudget,
 } from '@senars/budget';
-import { SeededRNG, weightedPick } from '@senars/util/random';
 import { systemClock } from '@senars/util/clock';
+import { SeededRNG, weightedPick } from '@senars/util/random';
 import type { Focus, FocusOptions, FocusStepReport } from '../focus/Focus';
 import type { FocusBag } from '../focus/FocusBag';
 import type { FocusScheduler, FocusSchedulerOptions } from '../focus/focus-scheduler';

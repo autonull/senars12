@@ -16,7 +16,13 @@ const query = <T extends Element>(root: ParentNode | null | undefined, selector:
 describe('timeline overlay', () => {
   it('registers an Advanced (palette-hidden) timeline overlay', () => {
     const descriptor = overlayDescriptor('timeline');
-    expect(descriptor).toMatchObject({ id: 'timeline', title: 'Timeline', tag: 's-timeline', capability: 'reasoning', hiddenInPalette: true });
+    expect(descriptor).toMatchObject({
+      id: 'timeline',
+      title: 'Timeline',
+      tag: 's-timeline',
+      capability: 'reasoning',
+      hiddenInPalette: true,
+    });
     expect(descriptor?.modal).toBeUndefined();
   });
 

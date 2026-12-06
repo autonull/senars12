@@ -21,9 +21,7 @@ const FACETS = {
 
 describe('panel definitions', () => {
   it('derives PanelKind from the catalog keys (one source)', () => {
-    expect(sorted(PANEL_KINDS)).toEqual(
-      sorted(['search', 'chat', 'lens-designer', 'split'])
-    );
+    expect(sorted(PANEL_KINDS)).toEqual(sorted(['search', 'chat', 'lens-designer', 'split']));
     expect(PANEL_KINDS).toEqual(Object.keys(PANEL_DEFS.definition));
   });
 
@@ -34,9 +32,15 @@ describe('panel definitions', () => {
   });
 
   it('selects exactly the expected kinds for each facet', () => {
-    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'left'))).toEqual(sorted(FACETS.defaultDock.left));
-    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'right'))).toEqual(sorted(FACETS.defaultDock.right));
-    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'bottom'))).toEqual(sorted(FACETS.defaultDock.bottom));
+    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'left'))).toEqual(
+      sorted(FACETS.defaultDock.left)
+    );
+    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'right'))).toEqual(
+      sorted(FACETS.defaultDock.right)
+    );
+    expect(sorted(panelKindsWhere((def) => def.defaultDock === 'bottom'))).toEqual(
+      sorted(FACETS.defaultDock.bottom)
+    );
     expect(sorted(panelKindsWhere((def) => def.defaultOpen))).toEqual(sorted(FACETS.defaultOpen));
   });
 

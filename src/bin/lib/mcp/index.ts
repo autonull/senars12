@@ -2,41 +2,39 @@
  * MCP Barrel — Public API for MCP Consolidation
  */
 
+export type { MCPStructuredContent } from './core';
 // Core: response helpers + NAR tool bridge
 export {
+  ANNOTATIONS,
   createMCPResponse,
   formatBeliefsForMCP,
-  stringifyMCP,
   jsonContents,
-  textContents,
   registerJsonResource,
-  ANNOTATIONS,
-  zodFromSchema,
-  toolAnnotations,
   registerNARRegistryTools,
+  stringifyMCP,
+  textContents,
+  toolAnnotations,
+  zodFromSchema,
 } from './core';
-export type { MCPStructuredContent } from './core';
-
-// Tools: all tool registrations (NAR + Dialogue + Observe)
-export {
-  registerNARTools,
-  registerDialogueTools,
-  registerObserveTools,
-  type NARToolsOptions,
-  type DialogueToolsOptions,
-  type ObserveToolsOptions,
-} from './tools';
-
-// Resources & Prompts
-export {
-  registerMCPResources,
-  registerMCPPrompts,
-  type MCPResourceContext,
-} from './resources';
-
 // Jobs: fire-and-forget background jobs
 export {
   JobManager,
-  type JobStatus,
   type JobRecord,
+  type JobStatus,
 } from './jobs';
+
+// Resources & Prompts
+export {
+  type MCPResourceContext,
+  registerMCPPrompts,
+  registerMCPResources,
+} from './resources';
+// Tools: all tool registrations (NAR + Dialogue + Observe)
+export {
+  type DialogueToolsOptions,
+  type NARToolsOptions,
+  type ObserveToolsOptions,
+  registerDialogueTools,
+  registerNARTools,
+  registerObserveTools,
+} from './tools';

@@ -1,9 +1,5 @@
 import { CognitiveMetrics, TelemetryMsg } from '@senars/protocol';
-import {
-  ConsumedBudgetSchema,
-  ReasoningBudgetSchema,
-  TruthValueSchema,
-} from '@senars/schemas';
+import { ConsumedBudgetSchema, ReasoningBudgetSchema, TruthValueSchema } from '@senars/schemas';
 import {
   FIELD_CATALOG,
   FIELD_IDS,

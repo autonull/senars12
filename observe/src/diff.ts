@@ -1,11 +1,11 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { getLogger } from './logger.js';
-import type { Manifest, Finding } from './schema.js';
 import { replay } from '@senars/log/replay';
 import { LogStore } from '@senars/log/store';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
-import { findBundle, readBundle, findFirstDivergentMark } from './bundle.js';
+import { findBundle, findFirstDivergentMark, readBundle } from './bundle.js';
+import { getLogger } from './logger.js';
+import type { Finding, Manifest } from './schema.js';
 
 const logger = getLogger('ObserveDiff');
 
@@ -51,27 +51,41 @@ export async function diffRuns(runA: string, runB: string): Promise<DiffResult> 
 
   let firstDivergentMark: string | undefined;
   for (const mark of marksA) {
-    if (!markMapB.has(mark.id)) { firstDivergentMark = mark.id; break; }
+    if (!markMapB.has(mark.id)) {
+      firstDivergentMark = mark.id;
+      break;
+    }
     const frameA = framesA.find((f) => f.markId === mark.id);
     const hashB = frameMapB.get(mark.id);
-    if (frameA && hashB && frameA.hash !== hashB) { firstDivergentMark = mark.id; break; }
+    if (frameA && hashB && frameA.hash !== hashB) {
+      firstDivergentMark = mark.id;
+      break;
+    }
   }
 
   const findingsA = new Map(verdictA.findings.map((f) => [f.signature, f]));
   const findingsB = new Map(verdictB.findings.map((f) => [f.signature, f]));
 
-  const findingsAdded: Finding[] = [], findingsRemoved: Finding[] = [], findingsChanged: Array<{ signature: string; severityA: string; severityB: string }> = [];
+  const findingsAdded: Finding[] = [],
+    findingsRemoved: Finding[] = [],
+    findingsChanged: Array<{ signature: string; severityA: string; severityB: string }> = [];
 
   for (const [sig, finding] of findingsB) {
     if (!findingsA.has(sig)) findingsAdded.push(finding);
-    else if (findingsA.get(sig)!.severity !== finding.severity) findingsChanged.push({ signature: sig, severityA: findingsA.get(sig)!.severity, severityB: finding.severity });
+    else if (findingsA.get(sig)!.severity !== finding.severity)
+      findingsChanged.push({
+        signature: sig,
+        severityA: findingsA.get(sig)!.severity,
+        severityB: finding.severity,
+      });
   }
   for (const [sig, finding] of findingsA) if (!findingsB.has(sig)) findingsRemoved.push(finding);
 
   const frameHashDeltas: Array<{ markId: string; hashA: string; hashB: string }> = [];
   for (const frameA of framesA) {
     const hashB = frameMapB.get(frameA.markId);
-    if (hashB && frameA.hash !== hashB) frameHashDeltas.push({ markId: frameA.markId, hashA: frameA.hash, hashB });
+    if (hashB && frameA.hash !== hashB)
+      frameHashDeltas.push({ markId: frameA.markId, hashA: frameA.hash, hashB });
   }
 
   let gateSnapshotDeltas = 0;
@@ -86,17 +100,39 @@ export async function diffRuns(runA: string, runB: string): Promise<DiffResult> 
     gateSnapshotDeltas = -1;
   }
 
-  return { runA, runB, eventDigestMatch, firstDivergentMark, verdictDelta: { overallA: verdictA.overall, overallB: verdictB.overall, findingsAdded, findingsRemoved, findingsChanged }, frameHashDeltas, gateSnapshotDeltas, eventCountDelta: eventsB.length - eventsA.length, markCountDelta: marksB.length - marksA.length };
+  return {
+    runA,
+    runB,
+    eventDigestMatch,
+    firstDivergentMark,
+    verdictDelta: {
+      overallA: verdictA.overall,
+      overallB: verdictB.overall,
+      findingsAdded,
+      findingsRemoved,
+      findingsChanged,
+    },
+    frameHashDeltas,
+    gateSnapshotDeltas,
+    eventCountDelta: eventsB.length - eventsA.length,
+    markCountDelta: marksB.length - marksA.length,
+  };
 }
 
-async function replayCognitiveState(bundleDir: string, fromSeq: number, toSeq: number): Promise<any> {
+async function replayCognitiveState(
+  bundleDir: string,
+  fromSeq: number,
+  toSeq: number
+): Promise<any> {
   const store = new LogStore({ dir: join(bundleDir, '..', '..', 'data', 'log') });
   await store.open();
   try {
     const initialState = { gates: [], beliefs: [], concepts: [] };
     const reducer = (state: any, event: CognitiveEvent) => {
-      if (event.type?.startsWith('gate.')) state.gates.push({ type: event.type, payload: event.payload });
-      if (event.type === 'belief.revised' || event.type === 'belief.added') state.beliefs.push(event.payload);
+      if (event.type?.startsWith('gate.'))
+        state.gates.push({ type: event.type, payload: event.payload });
+      if (event.type === 'belief.revised' || event.type === 'belief.added')
+        state.beliefs.push(event.payload);
       if (event.type === 'concept.activated') state.concepts.push(event.payload);
       return state;
     };

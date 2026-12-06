@@ -1,10 +1,23 @@
-import { describe, it, expect } from 'vitest';
-import { TreeComponent, treeSpec, treePropsSchema, treeStateSchema, treeNodeSchema } from './tree.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import {
+  TreeComponent,
+  treeNodeSchema,
+  treePropsSchema,
+  treeSpec,
+  treeStateSchema,
+} from './tree.js';
 
 describe('tree component', () => {
   const sampleNodes = [
-    { id: 'root', label: 'Root', children: [{ id: 'a', label: 'A' }, { id: 'b', label: 'B', children: [{ id: 'b1', label: 'B1' }] }] },
+    {
+      id: 'root',
+      label: 'Root',
+      children: [
+        { id: 'a', label: 'A' },
+        { id: 'b', label: 'B', children: [{ id: 'b1', label: 'B1' }] },
+      ],
+    },
     { id: 'other', label: 'Other' },
   ];
 
@@ -40,24 +53,34 @@ describe('tree component', () => {
     });
 
     it('checks expanded state', () => {
-      const isExpanded = treeSpec.derived.isExpanded({ expandedIds: ['root'] }) as (id: string) => boolean;
+      const isExpanded = treeSpec.derived.isExpanded({ expandedIds: ['root'] }) as (
+        id: string
+      ) => boolean;
       expect(isExpanded('root')).toBe(true);
       expect(isExpanded('a')).toBe(false);
     });
 
     it('checks selected state', () => {
-      const isSelected = treeSpec.derived.isSelected({ selectedIds: ['a'] }) as (id: string) => boolean;
+      const isSelected = treeSpec.derived.isSelected({ selectedIds: ['a'] }) as (
+        id: string
+      ) => boolean;
       expect(isSelected('a')).toBe(true);
       expect(isSelected('root')).toBe(false);
     });
 
     it('flattens only expanded branches', () => {
-      const visible = treeSpec.derived.visibleNodes({ nodes: sampleNodes, expandedIds: ['root'] }) as { id: string }[];
+      const visible = treeSpec.derived.visibleNodes({
+        nodes: sampleNodes,
+        expandedIds: ['root'],
+      }) as { id: string }[];
       expect(visible.map((n) => n.id)).toEqual(['root', 'a', 'b', 'other']);
     });
 
     it('flattens deeply expanded branches', () => {
-      const visible = treeSpec.derived.visibleNodes({ nodes: sampleNodes, expandedIds: ['root', 'b'] }) as { id: string }[];
+      const visible = treeSpec.derived.visibleNodes({
+        nodes: sampleNodes,
+        expandedIds: ['root', 'b'],
+      }) as { id: string }[];
       expect(visible.map((n) => n.id)).toEqual(['root', 'a', 'b', 'b1', 'other']);
     });
   });

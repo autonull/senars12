@@ -6,11 +6,10 @@
  */
 
 import { promises as fs } from 'fs';
-import type { LogEntry, CognitiveEvent } from './events';
-import type { LogStore } from './store';
-import { isTaskAdmittedEvent, isDerivationAcceptedEvent, isSnapshotEvent } from './events';
 import { SenarsError } from '../errors/senars-error';
-
+import type { CognitiveEvent, LogEntry } from './events';
+import { isDerivationAcceptedEvent, isSnapshotEvent, isTaskAdmittedEvent } from './events';
+import type { LogStore } from './store';
 
 /** Compaction policy for different event types. */
 export interface CompactionPolicy {
@@ -164,14 +163,14 @@ export async function compactLog(
   const toRemove = selectEntriesToCompact(tasks, policy);
 
   // Create target directory
-  await import('fs').then(fs => fs.promises.mkdir(targetDir, { recursive: true }));
+  await import('fs').then((fs) => fs.promises.mkdir(targetDir, { recursive: true }));
 
   let compactedCount = 0;
   let bytesSaved = 0;
   let checkpointSeq: number | undefined;
 
   // Write compacted segments
-const segmentSize = 64 * 1024 * 1024;
+  const segmentSize = 64 * 1024 * 1024;
   let currentSegment = 0;
   let currentSize = 0;
   let currentHandle: fs.FileHandle | null = null;
@@ -249,11 +248,11 @@ async function verifyCompaction(
   // This would require a full replay comparison
   // For now, just verify the compacted log is readable
   try {
-    const files = await import('fs').then(fs => fs.promises.readdir(compactedDir));
+    const files = await import('fs').then((fs) => fs.promises.readdir(compactedDir));
     for (const file of files) {
       if (file.endsWith('.log')) {
         const path = `${compactedDir}/${file}`;
-        const content = await import('fs').then(fs => fs.promises.readFile(path, 'utf-8'));
+        const content = await import('fs').then((fs) => fs.promises.readFile(path, 'utf-8'));
         for (const line of content.trim().split('\n')) {
           if (line) JSON.parse(line);
         }
@@ -291,9 +290,7 @@ export async function createSnapshotCheckpoint(
 /**
  * Restore from a snapshot checkpoint (find the checkpoint, then replay from there).
  */
-export async function findLatestCheckpoint(
-  store: LogStore
-): Promise<SnapshotCheckpoint | null> {
+export async function findLatestCheckpoint(store: LogStore): Promise<SnapshotCheckpoint | null> {
   const entries = await store.queryByType('snapshot.created', 1);
   if (entries.length === 0) return null;
 
@@ -301,7 +298,12 @@ export async function findLatestCheckpoint(
   if (!firstEntry) return null;
   const event = firstEntry.event;
   if (!('payload' in event) || !event.payload) return null;
-  const payload = event.payload as { snapshotId: string; cycle: number; entryCount: number; hash: string };
+  const payload = event.payload as {
+    snapshotId: string;
+    cycle: number;
+    entryCount: number;
+    hash: string;
+  };
   return {
     seq: firstEntry.seq,
     ts: firstEntry.ts,

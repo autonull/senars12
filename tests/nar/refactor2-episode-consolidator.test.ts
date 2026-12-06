@@ -1,9 +1,8 @@
-import type { Episode } from '@senars/utils';
-import { EpisodeConsolidator, symbolicSummary } from '@senars/agent';
-import { EpisodicMemory } from '@senars/agent';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { EpisodeConsolidator, EpisodicMemory, symbolicSummary } from '@senars/agent';
+import type { Episode } from '@senars/utils';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const dirs: string[] = [];

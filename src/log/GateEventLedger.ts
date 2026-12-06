@@ -6,9 +6,9 @@
  * Gate events are identified by engine='kernel' and specific event types.
  */
 
-import type { LogStore } from './store';
-import type { CognitiveEvent } from './events';
 import { createLogger } from '@senars/util/logger';
+import type { CognitiveEvent } from './events';
+import type { LogStore } from './store';
 
 /** Gate log keys — must match nar/src/kernel/event-ring.ts */
 const GATE_LOG_KEYS = ['perception', 'action', 'autonomy', 'reward', 'budget'] as const;
@@ -51,7 +51,9 @@ const GATE_EVENT_TYPES = new Set([
 ]);
 
 /** Decode gate from causationId (encoded during flush). */
-function gateFromCausationId(causationId: string | undefined): (typeof GATE_LOG_KEYS)[number] | null {
+function gateFromCausationId(
+  causationId: string | undefined
+): (typeof GATE_LOG_KEYS)[number] | null {
   if (!causationId) return null;
   const prefix = causationId.split(':')[0];
   if (GATE_LOG_KEYS.includes(prefix as (typeof GATE_LOG_KEYS)[number])) {
@@ -146,7 +148,9 @@ export class LogStoreGateEventLedger {
   }
 
   /** Read gate events with their originating gate ring. */
-  async readWithGate(limit?: number): Promise<Array<{ gate: (typeof GATE_LOG_KEYS)[number]; event: CognitiveEvent }>> {
+  async readWithGate(
+    limit?: number
+  ): Promise<Array<{ gate: (typeof GATE_LOG_KEYS)[number]; event: CognitiveEvent }>> {
     const startSeq = 1;
     const endSeq = this.#store.getLastSeq();
 

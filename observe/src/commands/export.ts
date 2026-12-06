@@ -1,10 +1,10 @@
+import { promises as fs } from 'node:fs';
+import { join, resolve } from 'node:path';
 import type { Flags } from '@senars/util/cli';
+import { execa } from 'execa';
 import { findBundle, Paths } from '../bundle.js';
 import { createGifFromFrames } from '../export.js';
 import { fail, requireBundle } from './helpers.js';
-import { promises as fs } from 'node:fs';
-import { join, resolve } from 'node:path';
-import { execa } from 'execa';
 
 async function cmdExport(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -17,12 +17,23 @@ async function cmdExport(flags: Flags): Promise<number> {
     const outputPath = output || join(Paths.generatedObservations, `${runId}.${format}`);
 
     switch (format) {
-      case 'gif': await createGifFromFrames(bundleDir, outputPath); break;
-      case 'webm': await fs.cp(join(bundleDir, 'ui.webm'), outputPath); break;
-      case 'cast': await fs.cp(join(bundleDir, 'console.cast'), outputPath); break;
-      case 'report': await fs.cp(join(bundleDir, 'report.md'), outputPath); break;
-      case 'mermaid': await exportMermaidGraph(bundleDir, outputPath, flags); break;
-      default: return fail(`Error: Unknown format: ${format}`);
+      case 'gif':
+        await createGifFromFrames(bundleDir, outputPath);
+        break;
+      case 'webm':
+        await fs.cp(join(bundleDir, 'ui.webm'), outputPath);
+        break;
+      case 'cast':
+        await fs.cp(join(bundleDir, 'console.cast'), outputPath);
+        break;
+      case 'report':
+        await fs.cp(join(bundleDir, 'report.md'), outputPath);
+        break;
+      case 'mermaid':
+        await exportMermaidGraph(bundleDir, outputPath, flags);
+        break;
+      default:
+        return fail(`Error: Unknown format: ${format}`);
     }
 
     console.log(`Exported to: ${outputPath}`);
@@ -32,7 +43,11 @@ async function cmdExport(flags: Flags): Promise<number> {
   }
 }
 
-async function exportMermaidGraph(bundleDir: string, outputPath: string, flags: Flags): Promise<void> {
+async function exportMermaidGraph(
+  bundleDir: string,
+  outputPath: string,
+  flags: Flags
+): Promise<void> {
   const scope = flags.str('--scope', '');
   const external = flags.has('--external');
   const threshold = flags.num('--threshold', 0);
@@ -50,7 +65,12 @@ async function exportMermaidGraph(bundleDir: string, outputPath: string, flags: 
 
   const packages = JSON.parse(stdout);
   // pnpm ls --json --recursive returns an array of all packages
-  const mermaid = generateMermaidGraphFromPackages(packages, { scope, external, threshold, direction });
+  const mermaid = generateMermaidGraphFromPackages(packages, {
+    scope,
+    external,
+    threshold,
+    direction,
+  });
   await fs.writeFile(outputPath, mermaid);
 }
 
@@ -73,12 +93,12 @@ function generateMermaidGraphFromPackages(
   }
 
   // Filter packages
-  let filtered = Array.from(pkgMap.values()).filter(p => p && p.name);
+  let filtered = Array.from(pkgMap.values()).filter((p) => p && p.name);
   if (scope) {
-    filtered = filtered.filter(p => p.name.startsWith(scope));
+    filtered = filtered.filter((p) => p.name.startsWith(scope));
   }
   if (!external) {
-    filtered = filtered.filter(p => p.name.startsWith('@senars/') || p.name === 'senars');
+    filtered = filtered.filter((p) => p.name.startsWith('@senars/') || p.name === 'senars');
   }
 
   // Add nodes
@@ -98,7 +118,7 @@ function generateMermaidGraphFromPackages(
       for (const [depName, depPkg] of Object.entries(pkg.dependencies as Record<string, any>)) {
         // depPkg may not have .name; use depName (the key) or depPkg.from
         const depActualName = depPkg?.from || depName;
-        if (!filtered.some(p => p.name === depActualName)) continue;
+        if (!filtered.some((p) => p.name === depActualName)) continue;
         const to = sanitize(depActualName);
         const edgeKey = `${from} --> ${to}`;
         if (!edgeSet.has(edgeKey)) {
@@ -110,7 +130,7 @@ function generateMermaidGraphFromPackages(
   }
 
   // Add subgraphs for @senars/* packages
-  const senarsPackages = filtered.filter(p => p.name.startsWith('@senars/'));
+  const senarsPackages = filtered.filter((p) => p.name.startsWith('@senars/'));
   if (senarsPackages.length > 1) {
     lines.push('  subgraph "senars"');
     for (const pkg of senarsPackages) {
@@ -139,6 +159,7 @@ function formatBytes(bytes: number): string {
 export const exportCommand = {
   name: 'export',
   description: 'Export bundle to GIF/webm/cast/report/mermaid',
-  usage: 'senars observe export <runId> --format <gif|webm|cast|report|mermaid> [--output <path>] [--scope @senars/*] [--external] [--threshold 10000] [--direction TB|LR]',
+  usage:
+    'senars observe export <runId> --format <gif|webm|cast|report|mermaid> [--output <path>] [--scope @senars/*] [--external] [--threshold 10000] [--direction TB|LR]',
   execute: cmdExport,
 };

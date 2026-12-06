@@ -13,7 +13,7 @@ SeNARS implements a rich collection of formal inference rules that enable sophis
 multiple domains and complexity levels.
 
 | Rule Class               | Specific Rule             | Structure                                           | Cognitive Purpose                                                      | Realizable Potential                                             |
-|--------------------------|---------------------------|-----------------------------------------------------|------------------------------------------------------------------------|------------------------------------------------------------------|
+| ------------------------ | ------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | **Classical Logic**      | **Deduction**             | `(M --> P), (S --> M) ⊢ (S --> P)`                  | Derive specific conclusions from general principles and specific facts | Enables systematic, reliable derivation of logical consequences  |
 |                          | **Modus Ponens**          | `(P ==> Q), P ⊢ Q`                                  | Apply conditional statements to specific instances                     | Foundation for conditional reasoning and inference chains        |
 |                          | **Modus Tollens**         | `(P ==> Q), (--, Q) ⊢ (--, P)`                      | Apply conditional reasoning in reverse                                 | Enables diagnostic reasoning and contradiction detection         |
@@ -59,7 +59,7 @@ reasoning capabilities.
 ### Comprehensive Temporal Term Types
 
 | Temporal Type                 | Syntax                     | Example                                       | Cognitive Application                                                  |
-|-------------------------------|----------------------------|-----------------------------------------------|------------------------------------------------------------------------|
+| ----------------------------- | -------------------------- | --------------------------------------------- | ---------------------------------------------------------------------- |
 | **Predictive Implication**    | `(task1 =/> task2)`        | `(see_lightning =/> hear_thunder)`            | Predictive reasoning about future events based on current observations |
 | **Retrospective Implication** | `(task1 \\> task2)`        | `(wet_streets \\> rained_last_night)`         | Diagnostic reasoning and cause identification from effects             |
 | **Concurrent Implication**    | `(task1 <=> task2)`        | `(lightning <=> thunder)`                     | Understanding of simultaneous or nearly simultaneous events            |
@@ -90,9 +90,9 @@ problem-solving across diverse domains and complexity levels.
 ### Comprehensive Planning Strategies
 
 | Strategy                    | Approach                                                              | Cognitive Application                                     | Advanced Capabilities                                                                   |
-|-----------------------------|-----------------------------------------------------------------------|-----------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| --------------------------- | --------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | **HTN Planning**            | Hierarchical Task Network decomposition with method refinement        | Complex goal achievement through structured decomposition | Multi-level goal decomposition, resource constraint handling, plan reuse and adaptation |
-| **A* Search**               | Heuristic-guided optimal pathfinding with cost function optimization  | Optimal solution finding for complex state spaces         | Custom heuristic functions, dynamic cost evaluation, optimal solution guarantees        |
+| _*A* Search_*               | Heuristic-guided optimal pathfinding with cost function optimization  | Optimal solution finding for complex state spaces         | Custom heuristic functions, dynamic cost evaluation, optimal solution guarantees        |
 | **Temporal Planning**       | Planning with explicit time constraints and scheduling                | Problems requiring temporal coordination                  | Time window management, resource scheduling, concurrent activity planning               |
 | **Contingency Planning**    | Planning with explicit handling of uncertainty and potential failures | Problems in uncertain environments                        | Risk-based planning, fallback strategy generation, robust plan creation                 |
 | **Multi-Agent Planning**    | Coordination planning across multiple agents or systems               | Distributed problem-solving and coordination              | Agent communication, coordination protocols, distributed goal achievement               |
@@ -102,7 +102,7 @@ problem-solving across diverse domains and complexity levels.
 ### Advanced Planning Features & Capabilities
 
 | Feature                              | Implementation                                                                         | Realizable Potential                           |
-|--------------------------------------|----------------------------------------------------------------------------------------|------------------------------------------------|
+| ------------------------------------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- |
 | **Multi-Objective Optimization**     | Simultaneous optimization of multiple, potentially competing objectives                | Complex decision-making with multiple criteria |
 | **Resource Constraint Management**   | Sophisticated handling of limited resources including time, memory, and processing     | Efficient resource utilization and scheduling  |
 | **Plan Quality Assessment**          | Comprehensive evaluation of plan quality including cost, risk, and success probability | Informed plan selection and optimization       |
@@ -157,7 +157,7 @@ own cognitive processes. This represents a revolutionary approach to self-improv
 **Advanced Resolution Strategies:**
 
 | Strategy Class                   | Specific Approach                                                   | Application Domain                   | Cognitive Benefit                                           |
-|----------------------------------|---------------------------------------------------------------------|--------------------------------------|-------------------------------------------------------------|
+| -------------------------------- | ------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
 | **Bayesian Truth Revision**      | Statistical updating of truth values based on new evidence          | Uncertain or probabilistic knowledge | Gradual, evidence-based belief evolution                    |
 | **Contextual Reconciliation**    | Resolution based on situational context and constraints             | Context-dependent knowledge          | Preservation of valid beliefs across contexts               |
 | **Evidence-Gathering Planning**  | Generation of questions and plans to collect additional information | Insufficient information scenarios   | Informed decision-making through active information seeking |
@@ -184,7 +184,7 @@ cognitive architectures.
 ### Comprehensive Narsese Expressions & Operations
 
 | Expression Type                | Syntax                       | Example                                        | Advanced Application                       |
-|--------------------------------|------------------------------|------------------------------------------------|--------------------------------------------|
+| ------------------------------ | ---------------------------- | ---------------------------------------------- | ------------------------------------------ |
 | **Atomic Terms**               | Simple identifiers           | `cat`                                          | Basic concept representation               |
 | **Inheritance Relations**      | `(subject --> predicate)`    | `(cat --> mammal)`                             | Taxonomic relationships and classification |
 | **Implication Relations**      | `(premise ==> conclusion)`   | `(raining ==> wet_streets)`                    | Conditional relationships and rules        |
@@ -233,7 +233,7 @@ maximizes reasoning effectiveness.
 ### Comprehensive Priority Calculation Factors
 
 | Factor Category             | Specific Factor                 | Calculation Method                               | Impact on Priority                                                                                       | Realizable Potential                                               |
-|-----------------------------|---------------------------------|--------------------------------------------------|----------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| --------------------------- | ------------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | **Epistemic Value**         | Truth Value Certainty           | Combined frequency and confidence measures       | Higher certainty generally increases priority, but uncertain knowledge may be prioritized for resolution | Optimal allocation to information that maximizes knowledge quality |
 |                             | Uncertainty Reduction Potential | Potential knowledge gain from processing         | High uncertainty with high confidence potential increases priority                                       | Strategic reduction of overall system uncertainty                  |
 | **Strategic Relevance**     | Goal Alignment                  | Relationship to active goals and objectives      | Higher alignment with important goals increases priority                                                 | Focus on goal-relevant information                                 |

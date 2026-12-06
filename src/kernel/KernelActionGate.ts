@@ -1,12 +1,4 @@
-import type {
-  ActionGateInput,
-  ActionGateOutput,
-  GateOutcome,
-} from '@senars/schemas/gate-io';
-import type {
-  AutonomyAuthority,
-  AutonomyMode,
-} from '@senars/schemas/governance';
+import { SenarsError } from '@senars/errors';
 import type {
   AutonomyModeChangedEvent,
   PolicyViolationEvent,
@@ -15,11 +7,12 @@ import {
   AutonomyModeChangedEventSchema,
   mintCognitiveEvent,
 } from '@senars/schemas/cognitive-events';
+import type { ActionGateInput, ActionGateOutput, GateOutcome } from '@senars/schemas/gate-io';
+import type { AutonomyAuthority, AutonomyMode } from '@senars/schemas/governance';
 import { AutonomyModeSchema, permitsExecution } from '@senars/schemas/governance';
-import { addToSet, pushCapped } from '@senars/util/collections';
 import { BoundedMap } from '@senars/util/bounded-map';
+import { addToSet, pushCapped } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { SenarsError } from '@senars/errors';
 import { GATE_LOG_CAPACITY } from './event-ring';
 import { KernelGate, projectOutcome } from './gate-base';
 

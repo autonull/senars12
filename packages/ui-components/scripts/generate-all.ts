@@ -2,7 +2,8 @@ import { registry } from '../src/core/registry.js';
 import { registerBuiltins } from '../src/register.js';
 
 registerBuiltins();
-import { writeFileSync, mkdirSync } from 'fs';
+
+import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 
 console.log('Generating all contract artifacts...\n');

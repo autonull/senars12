@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * Narsese Fuzzing Harness
  *
@@ -7,13 +8,12 @@
  * Or: pnpm exec tsx scripts/fuzz-narsese.ts [iterations] [--seed N]
  */
 
-import { choice, createLCG, nextInt } from '@senars/util/random';
 import { errMsg } from '@senars/errors';
-import { serializeTruth } from '@senars/util/truth-schema';
 import { createNAR } from '@senars/nar';
-import { termParser } from '@senars/terms';
-import { Truth } from '@senars/terms';
 import type { Term } from '@senars/terms';
+import { Truth, termParser } from '@senars/terms';
+import { choice, createLCG, nextInt } from '@senars/util/random';
+import { serializeTruth } from '@senars/util/truth-schema';
 
 const ATOMS = [
   'cat',

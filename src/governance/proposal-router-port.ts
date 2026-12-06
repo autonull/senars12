@@ -41,6 +41,10 @@ export class NoopProposalRouter implements ProposalRouterPort {
   route(): { route: ProposalRoute; applied: boolean; reason: string } {
     return { route: 'human-approval', applied: false, reason: 'Governance not configured' };
   }
-  getAwaitingValidation(): ReadonlyArray<never> { return []; }
-  getAwaitingApproval(): ReadonlyArray<never> { return []; }
+  getAwaitingValidation(): ReadonlyArray<never> {
+    return [];
+  }
+  getAwaitingApproval(): ReadonlyArray<never> {
+    return [];
+  }
 }

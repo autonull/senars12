@@ -1,12 +1,5 @@
+import { Concept, createTaskWeight, Memory, Stamp, TermBuilder, Truth } from '@senars/nar';
 import fc from 'fast-check';
-import {
-  Memory,
-  Concept,
-  TermBuilder,
-  Truth,
-  createTaskWeight,
-  Stamp,
-} from '@senars/nar';
 
 const f32 = (x: number) => Math.fround(x);
 
@@ -30,9 +23,16 @@ describe('Memory/Concept invariants (property)', () => {
           fc.float({ min: -10, max: 10, noNaN: true }),
           fc.constantFrom('assign', 'prime', 'input', 'decay', 'merge', 'related', 'self-tune'),
           (value, reason) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
-            concept.writeAttention({ reason: reason as any, value: Math.abs(value), amount: Math.abs(value) });
+            concept.writeAttention({
+              reason: reason as any,
+              value: Math.abs(value),
+              amount: Math.abs(value),
+            });
             expect(concept.priority).toBeGreaterThanOrEqual(0);
             expect(concept.priority).toBeLessThanOrEqual(1);
           }
@@ -43,15 +43,15 @@ describe('Memory/Concept invariants (property)', () => {
 
     it('assign sets exact priority (clamped)', () => {
       fc.assert(
-        fc.property(
-          fc.float({ min: 0, max: f32(2), noNaN: true }),
-          (value) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
-            const concept = new Concept(term);
-            concept.writeAttention({ reason: 'assign', value });
-            expect(concept.priority).toBe(Math.max(0, Math.min(1, value)));
-          }
-        ),
+        fc.property(fc.float({ min: 0, max: f32(2), noNaN: true }), (value) => {
+          const term = TermBuilder.inheritance(
+            TermBuilder.atom('test'),
+            TermBuilder.atom('concept')
+          )!;
+          const concept = new Concept(term);
+          concept.writeAttention({ reason: 'assign', value });
+          expect(concept.priority).toBe(Math.max(0, Math.min(1, value)));
+        }),
         { numRuns: 100 }
       );
     });
@@ -62,7 +62,10 @@ describe('Memory/Concept invariants (property)', () => {
           fc.float({ min: 0, max: 1, noNaN: true }),
           fc.float({ min: 0, max: f32(2), noNaN: true }),
           (initial, decay) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             concept.writeAttention({ reason: 'assign', value: initial });
             const before = concept.priority;
@@ -81,7 +84,10 @@ describe('Memory/Concept invariants (property)', () => {
           fc.float({ min: 0, max: 1, noNaN: true }),
           fc.float({ min: 0, max: 1, noNaN: true }),
           (initial, boost) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             concept.writeAttention({ reason: 'assign', value: initial });
             const before = concept.priority;
@@ -101,7 +107,10 @@ describe('Memory/Concept invariants (property)', () => {
           fc.float({ min: 0, max: 1, noNaN: true }),
           fc.float({ min: 0, max: 1, noNaN: true }),
           (initial, boost, cap) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             concept.writeAttention({ reason: 'assign', value: initial });
             concept.writeAttention({ reason: 'prime', amount: boost, cap });
@@ -116,12 +125,18 @@ describe('Memory/Concept invariants (property)', () => {
     it('multiple writes compose correctly (order independent for same reason)', () => {
       fc.assert(
         fc.property(
-          fc.array(fc.tuple(
-            fc.constantFrom('assign', 'prime', 'input', 'decay'),
-            fc.float({ min: 0, max: 1, noNaN: true })
-          ), { minLength: 1, maxLength: 10 }),
+          fc.array(
+            fc.tuple(
+              fc.constantFrom('assign', 'prime', 'input', 'decay'),
+              fc.float({ min: 0, max: 1, noNaN: true })
+            ),
+            { minLength: 1, maxLength: 10 }
+          ),
           (operations) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             for (const [reason, value] of operations) {
               concept.writeAttention({ reason: reason as any, value, amount: value });
@@ -138,10 +153,12 @@ describe('Memory/Concept invariants (property)', () => {
   describe('Concept task management', () => {
     const taskArb = fc.record({
       term: atomArb,
-      truth: fc.tuple(
-        fc.float({ min: 0, max: 1, noNaN: true }),
-        fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true })
-      ).map(([f, c]) => Truth.create(f, c)),
+      truth: fc
+        .tuple(
+          fc.float({ min: 0, max: 1, noNaN: true }),
+          fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true })
+        )
+        .map(([f, c]) => Truth.create(f, c)),
       budget: fc.record({
         priority: fc.float({ min: 0, max: 1, noNaN: true }),
         durability: fc.float({ min: 0, max: 1, noNaN: true }),
@@ -160,7 +177,10 @@ describe('Memory/Concept invariants (property)', () => {
           fc.array(taskArb, { minLength: 1, maxLength: 20 }),
           fc.constantFrom('goal', 'question' as const),
           (tasks, type) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             const initialTotal = concept.totalTasks;
             for (const task of tasks) {
@@ -179,13 +199,16 @@ describe('Memory/Concept invariants (property)', () => {
           fc.array(taskArb, { minLength: 1, maxLength: 10 }),
           fc.constantFrom('goal', 'question' as const),
           (tasks, type) => {
-            const term = TermBuilder.inheritance(TermBuilder.atom('test'), TermBuilder.atom('concept'))!;
+            const term = TermBuilder.inheritance(
+              TermBuilder.atom('test'),
+              TermBuilder.atom('concept')
+            )!;
             const concept = new Concept(term);
             for (const task of tasks) {
               concept.addTask(type, task);
             }
-            const getFn = type === 'goal' ? concept.getGoals.bind(concept)
-              : concept.getQuestions.bind(concept);
+            const getFn =
+              type === 'goal' ? concept.getGoals.bind(concept) : concept.getQuestions.bind(concept);
             expect(getFn().length).toBe(tasks.length);
           }
         ),
@@ -195,16 +218,13 @@ describe('Memory/Concept invariants (property)', () => {
 
     it('hasMatchingBelief works correctly', () => {
       fc.assert(
-        fc.property(
-          taskArb,
-          (task) => {
-            const concept = new Concept(task.term);
-            concept.addTask('belief', task);
-            expect(concept.hasMatchingBelief(task.term)).toBe(true);
-            const otherTerm = TermBuilder.atom('other')!;
-            expect(concept.hasMatchingBelief(otherTerm)).toBe(false);
-          }
-        ),
+        fc.property(taskArb, (task) => {
+          const concept = new Concept(task.term);
+          concept.addTask('belief', task);
+          expect(concept.hasMatchingBelief(task.term)).toBe(true);
+          const otherTerm = TermBuilder.atom('other')!;
+          expect(concept.hasMatchingBelief(otherTerm)).toBe(false);
+        }),
         { numRuns: 50 }
       );
     });
@@ -217,7 +237,7 @@ describe('Memory/Concept invariants (property)', () => {
           fc.tuple(
             atomArb,
             fc.float({ min: 0, max: 1, noNaN: true }),
-            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true }),
+            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true })
           ),
           ([term, f, c]) => {
             const concept1 = new Concept(term);
@@ -253,13 +273,10 @@ describe('Memory/Concept invariants (property)', () => {
 
     it('canMergeWith is reflexive-false', () => {
       fc.assert(
-        fc.property(
-          atomArb,
-          (term) => {
-            const concept = new Concept(term);
-            expect(concept.canMergeWith(concept, 0.5)).toBe(false);
-          }
-        ),
+        fc.property(atomArb, (term) => {
+          const concept = new Concept(term);
+          expect(concept.canMergeWith(concept, 0.5)).toBe(false);
+        }),
         { numRuns: 50 }
       );
     });
@@ -272,7 +289,7 @@ describe('Memory/Concept invariants (property)', () => {
             fc.float({ min: 0, max: 1, noNaN: true }),
             fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true }),
             fc.float({ min: 0, max: 1, noNaN: true }),
-            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true }),
+            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true })
           ),
           ([term, f1, c1, f2, c2]) => {
             const concept1 = new Concept(term);
@@ -315,34 +332,28 @@ describe('Memory/Concept invariants (property)', () => {
   describe('Memory operations', () => {
     it('addConcept is idempotent', () => {
       fc.assert(
-        fc.property(
-          fc.array(atomArb, { minLength: 1, maxLength: 20 }),
-          (terms) => {
-            const mem = new Memory({ maxConcepts: 1000 });
-            for (const term of terms) {
-              mem.addConcept(term);
-              mem.addConcept(term); // Second add should return same concept
-            }
-            expect(mem.size).toBeLessThanOrEqual(terms.length);
+        fc.property(fc.array(atomArb, { minLength: 1, maxLength: 20 }), (terms) => {
+          const mem = new Memory({ maxConcepts: 1000 });
+          for (const term of terms) {
+            mem.addConcept(term);
+            mem.addConcept(term); // Second add should return same concept
           }
-        ),
+          expect(mem.size).toBeLessThanOrEqual(terms.length);
+        }),
         { numRuns: 50 }
       );
     });
 
     it('getConcept returns same reference', () => {
       fc.assert(
-        fc.property(
-          fc.array(atomArb, { minLength: 1, maxLength: 20 }),
-          (terms) => {
-            const mem = new Memory({ maxConcepts: 1000 });
-            for (const term of terms) {
-              const c1 = mem.addConcept(term);
-              const c2 = mem.getConcept(term);
-              expect(c1).toBe(c2);
-            }
+        fc.property(fc.array(atomArb, { minLength: 1, maxLength: 20 }), (terms) => {
+          const mem = new Memory({ maxConcepts: 1000 });
+          for (const term of terms) {
+            const c1 = mem.addConcept(term);
+            const c2 = mem.getConcept(term);
+            expect(c1).toBe(c2);
           }
-        ),
+        }),
         { numRuns: 50 }
       );
     });
@@ -354,7 +365,7 @@ describe('Memory/Concept invariants (property)', () => {
             atomArb,
             fc.constantFrom('belief', 'goal', 'question' as const),
             fc.float({ min: 0, max: 1, noNaN: true }),
-            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true }),
+            fc.float({ min: f32(0.001), max: f32(0.99), noNaN: true })
           ),
           ([term, type, p, f, c]) => {
             const mem = new Memory({ maxConcepts: 1000 });
@@ -362,9 +373,12 @@ describe('Memory/Concept invariants (property)', () => {
             expect(result).toBe(true);
             const concept = mem.getConcept(term);
             expect(concept).toBeDefined();
-            const bag = type === 'belief' ? concept!.beliefBag
-              : type === 'goal' ? concept!.goalBag
-              : concept!.questionBag;
+            const bag =
+              type === 'belief'
+                ? concept!.beliefBag
+                : type === 'goal'
+                  ? concept!.goalBag
+                  : concept!.questionBag;
             expect(bag.size).toBe(1);
           }
         ),
@@ -375,13 +389,10 @@ describe('Memory/Concept invariants (property)', () => {
     it('topConcepts returns sorted by priority', () => {
       fc.assert(
         fc.property(
-          fc.array(
-            fc.tuple(
-              atomArb,
-              fc.float({ min: 0, max: 1, noNaN: true })
-            ),
-            { minLength: 1, maxLength: 20 }
-          ),
+          fc.array(fc.tuple(atomArb, fc.float({ min: 0, max: 1, noNaN: true })), {
+            minLength: 1,
+            maxLength: 20,
+          }),
           (pairs) => {
             const mem = new Memory({ maxConcepts: 1000, activationDecayRate: 0 });
             for (const [term, priority] of pairs) {
@@ -400,20 +411,17 @@ describe('Memory/Concept invariants (property)', () => {
 
     it('consolidate with zero decay preserves all concepts', () => {
       fc.assert(
-        fc.property(
-          fc.array(atomArb, { minLength: 1, maxLength: 20 }),
-          (terms) => {
-            const mem = new Memory({ maxConcepts: 1000, activationDecayRate: 0 });
-            for (const term of terms) {
-              mem.addTask(term, 'belief', Truth.TRUE, createTaskWeight(0.5));
-            }
-            const initialSize = mem.size;
-            for (let i = 0; i < 100; i++) {
-              mem.consolidate();
-            }
-            expect(mem.size).toBe(initialSize);
+        fc.property(fc.array(atomArb, { minLength: 1, maxLength: 20 }), (terms) => {
+          const mem = new Memory({ maxConcepts: 1000, activationDecayRate: 0 });
+          for (const term of terms) {
+            mem.addTask(term, 'belief', Truth.TRUE, createTaskWeight(0.5));
           }
-        ),
+          const initialSize = mem.size;
+          for (let i = 0; i < 100; i++) {
+            mem.consolidate();
+          }
+          expect(mem.size).toBe(initialSize);
+        }),
         { numRuns: 30 }
       );
     });

@@ -1,10 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "string",
-  "enum": [
-    "belief",
-    "goal",
-    "question",
-    "command"
-  ]
+  "enum": ["belief", "goal", "question", "command"]
 }

@@ -1,16 +1,18 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const fieldPropsSchema = z.object({
-  type: z.enum(['text', 'email', 'password', 'number', 'tel', 'url', 'search', 'textarea', 'select']).default('text'),
+  type: z
+    .enum(['text', 'email', 'password', 'number', 'tel', 'url', 'search', 'textarea', 'select'])
+    .default('text'),
   label: z.string().optional(),
   placeholder: z.string().optional(),
   value: z.string().default(''),
@@ -36,7 +38,9 @@ export const fieldPropsSchema = z.object({
   minLength: z.number().optional(),
   rows: z.number().default(3),
   cols: z.number().optional(),
-  options: z.array(z.object({ value: z.string(), label: z.string(), disabled: z.boolean().optional() })).optional(),
+  options: z
+    .array(z.object({ value: z.string(), label: z.string(), disabled: z.boolean().optional() }))
+    .optional(),
   multiple: z.boolean().default(false),
 });
 
@@ -115,7 +119,12 @@ export const FieldComponent = composeComponent({
     related: ['field-group', 'form', 'select', 'textarea'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['textbox', 'combobox', 'searchbox'], ariaAttributes: ['label', 'describedby', 'required', 'invalid', 'readonly', 'disabled'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['textbox', 'combobox', 'searchbox'],
+      ariaAttributes: ['label', 'describedby', 'required', 'invalid', 'readonly', 'disabled'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const fieldProps = props as z.infer<typeof fieldPropsSchema>;
@@ -176,9 +185,13 @@ export const FieldComponent = composeComponent({
             name=${fieldProps.name ?? ''}
           >
             ${fieldProps.placeholder ? html`<option value="" disabled selected>${fieldProps.placeholder}</option>` : nothing}
-            ${fieldProps.options?.map((opt) => html`
+            ${
+              fieldProps.options?.map(
+                (opt) => html`
               <option value=${opt.value} ?disabled=${opt.disabled}>${opt.label}</option>
-            `) ?? nothing}
+            `
+              ) ?? nothing
+            }
           </select>
         `;
       }
@@ -217,33 +230,53 @@ export const FieldComponent = composeComponent({
 
     return html`
       <div class=${theme.classes({ variant: 'field-wrapper', size: fieldProps.size })}>
-        ${fieldProps.label ? html`
+        ${
+          fieldProps.label
+            ? html`
           <label class=${theme.classes({ variant: 'field-label' })} for=${inputId}>
             ${fieldProps.label}
             ${fieldProps.required ? html`<span class=${theme.classes({ variant: 'field-required' })} aria-hidden="true">*</span>` : nothing}
           </label>
-        ` : nothing}
+        `
+            : nothing
+        }
         <div class=${theme.classes({ variant: 'field-input-wrapper' })}>
-          ${fieldProps.icon && fieldProps.iconPosition === 'start' ? html`
+          ${
+            fieldProps.icon && fieldProps.iconPosition === 'start'
+              ? html`
             <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
-          ` : nothing}
+          `
+              : nothing
+          }
           ${renderInput()}
-          ${fieldProps.icon && fieldProps.iconPosition === 'end' ? html`
+          ${
+            fieldProps.icon && fieldProps.iconPosition === 'end'
+              ? html`
             <sg-glyph name=${fieldProps.icon} class=${theme.classes({ variant: 'field-icon' })} aria-hidden="true"></sg-glyph>
-          ` : nothing}
+          `
+              : nothing
+          }
         </div>
-        ${fieldProps.error ? html`
+        ${
+          fieldProps.error
+            ? html`
           <div id=${errorId} class=${theme.classes({ variant: 'field-error' })} role="alert">
             <sg-glyph name="alert-circle" aria-hidden="true"></sg-glyph>
             <span>${fieldProps.error}</span>
           </div>
-        ` : nothing}
-        ${fieldProps.hint && !fieldProps.error ? html`
+        `
+            : nothing
+        }
+        ${
+          fieldProps.hint && !fieldProps.error
+            ? html`
           <div id=${hintId} class=${theme.classes({ variant: 'field-hint' })}>
             <sg-glyph name="info" aria-hidden="true"></sg-glyph>
             <span>${fieldProps.hint}</span>
           </div>
-        ` : nothing}
+        `
+            : nothing
+        }
       </div>
     `;
   },

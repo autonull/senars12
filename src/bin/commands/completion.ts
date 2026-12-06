@@ -2,10 +2,10 @@
  * `senars completion` — Generate shell completions (stub).
  */
 
-import { runEntrypoint } from '../lib/fatal-error';
-import { standardSections, type HelpSection } from '../lib/cli-utils';
 import type { CommandModule } from '../lib/cli';
+import { type HelpSection, standardSections } from '../lib/cli-utils';
 import { createStubModule } from '../lib/command-base';
+import { runEntrypoint } from '../lib/fatal-error';
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars completion', 'Generate shell completions'),
@@ -15,7 +15,10 @@ export const sections: HelpSection[] = [
   },
 ];
 
-export const completionModule: CommandModule = createStubModule('completion', 'https://github.com/senars/senars/issues/XXX');
+export const completionModule: CommandModule = createStubModule(
+  'completion',
+  'https://github.com/senars/senars/issues/XXX'
+);
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const { runCLI } = await import('../lib/cli-utils');

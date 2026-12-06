@@ -1,10 +1,10 @@
 /** Drive stimulation: .drive stimulate <name> [intensity] */
 
 import { cmdFactory } from '@senars/cli';
-import { dispatchSub } from '../args';
 import { finiteOr } from '@senars/util/numeric';
-import type { SelfMetaView } from './types';
+import { dispatchSub } from '../args';
 import type { BotRuntime } from '../context';
+import type { SelfMetaView } from './types';
 
 const stimulateDrive = (
   rt: BotRuntime,
@@ -33,12 +33,13 @@ const stimulateDrive = (
 export const driveCommand = cmdFactory(
   'drive',
   'Drive stimulation: .drive stimulate <name> [intensity]',
-  (rt: BotRuntime) => (args = '') => {
-    const usage = 'Usage: .drive stimulate <name> [intensity]';
-    return dispatchSub(
-      args,
-      { stimulate: ([name, raw]) => stimulateDrive(rt, name, raw) },
-      { usage }
-    );
-  }
+  (rt: BotRuntime) =>
+    (args = '') => {
+      const usage = 'Usage: .drive stimulate <name> [intensity]';
+      return dispatchSub(
+        args,
+        { stimulate: ([name, raw]) => stimulateDrive(rt, name, raw) },
+        { usage }
+      );
+    }
 );

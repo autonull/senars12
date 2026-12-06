@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import type { Verdict } from '../schema.js';
 import { Paths } from '../bundle.js';
+import type { Verdict } from '../schema.js';
 
 export async function findFixedVerdict(originalRunId: string): Promise<Verdict | null> {
   const observationsDir = Paths.cacheObservations;
@@ -14,14 +14,14 @@ export async function findFixedVerdict(originalRunId: string): Promise<Verdict |
       try {
         const verification = JSON.parse(await fs.readFile(verificationPath, 'utf-8'));
         if (verification.criteria?.resolve) {
-          const baselineRunId = Object.keys(verification.criteria.resolve).find((k) => k.includes(originalRunId));
+          const baselineRunId = Object.keys(verification.criteria.resolve).find((k) =>
+            k.includes(originalRunId)
+          );
           if (baselineRunId) {
             return JSON.parse(await fs.readFile(join(verifyDir, 'verdict.json'), 'utf-8'));
           }
         }
-      } catch {
-        continue;
-      }
+      } catch {}
     }
   } catch {
     return null;

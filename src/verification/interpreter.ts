@@ -6,26 +6,21 @@
  * independent of the original engine.
  */
 
-import { Term } from '../kernel/terms/intern';
-import { TruthValue } from '../kernel/truth';
-import { Truth } from '../kernel/truth';
 import { Stamp } from '../kernel/stamp';
-import type { RuleId, RuleCategory, Premise, StepResult } from '../kernel/step';
+import type { Premise, RuleCategory, RuleId, StepResult } from '../kernel/step';
+import type { Term } from '../kernel/terms/intern';
+import { Truth, type TruthValue } from '../kernel/truth';
 import {
-  DerivationRecord,
-  DerivationStepRecord,
-  DerivationVerificationResult,
+  type DerivationRecord,
+  type DerivationStepRecord,
+  type DerivationVerificationResult,
   verifyDerivation,
 } from './record';
 
 /** Reference interpreter for NAL truth operations. */
 export class ReferenceInterpreter {
   /** Interpret a rule application and compute truth. */
-  interpret(
-    ruleId: RuleId,
-    premises: Premise[],
-    truthOp: string
-  ): TruthValue | null {
+  interpret(ruleId: RuleId, premises: Premise[], truthOp: string): TruthValue | null {
     switch (truthOp) {
       // Unary operations
       case 'negation':
@@ -39,25 +34,41 @@ export class ReferenceInterpreter {
 
       // Binary operations
       case 'deduction':
-        return premises.length >= 2 ? Truth.deduction(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.deduction(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'deductionWeak':
-        return premises.length >= 2 ? Truth.deductionWeak(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.deductionWeak(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'induction':
-        return premises.length >= 2 ? Truth.induction(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.induction(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'abduction':
-        return premises.length >= 2 ? Truth.abduction(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.abduction(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'detachment':
-        return premises.length >= 2 ? Truth.detachment(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.detachment(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'revision':
         return premises.length >= 2 ? Truth.revision(premises[0]!.truth, premises[1]!.truth) : null;
       case 'revisionWeak':
-        return premises.length >= 2 ? Truth.revisionWeak(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.revisionWeak(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'analogy':
         return premises.length >= 2 ? Truth.analogy(premises[0]!.truth, premises[1]!.truth) : null;
       case 'resemblance':
-        return premises.length >= 2 ? Truth.resemblance(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.resemblance(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'intersection':
-        return premises.length >= 2 ? Truth.intersection(premises[0]!.truth, premises[1]!.truth) : null;
+        return premises.length >= 2
+          ? Truth.intersection(premises[0]!.truth, premises[1]!.truth)
+          : null;
       case 'union':
         return premises.length >= 2 ? Truth.union(premises[0]!.truth, premises[1]!.truth) : null;
 
@@ -89,9 +100,10 @@ export class ReferenceInterpreter {
   verify(record: DerivationRecord): DerivationVerificationResult {
     return verifyDerivation(record, (premises) => {
       // Find the step that matches these premises
-      const step = record.steps.find(s =>
-        s.premiseIds.length === premises.length &&
-        s.premiseIds.every((id, i) => premises[i]?.stamp.id === id)
+      const step = record.steps.find(
+        (s) =>
+          s.premiseIds.length === premises.length &&
+          s.premiseIds.every((id, i) => premises[i]?.stamp.id === id)
       );
       if (!step) return null;
       return this.interpret(step.ruleId, premises, step.truthOp);
@@ -143,9 +155,9 @@ export async function verifyCrossEngine(
   }
 
   // Check consensus
-  const allPassed = results.every(r => r.verification.passed);
-  const maxDiff = Math.max(...results.map(r => r.verification.maxDiff), 0);
-  const agreeingEngines = results.filter(r => r.verification.passed).map(r => r.engine);
+  const allPassed = results.every((r) => r.verification.passed);
+  const maxDiff = Math.max(...results.map((r) => r.verification.maxDiff), 0);
+  const agreeingEngines = results.filter((r) => r.verification.passed).map((r) => r.engine);
 
   return {
     goal,
@@ -187,7 +199,7 @@ export function replayDerivation(
   for (let i = 0; i < record.steps.length; i++) {
     const originalStep = record.steps[i];
     if (!originalStep) continue;
-    const premises = originalStep.premises.map(p => ({
+    const premises = originalStep.premises.map((p) => ({
       term: p.term,
       truth: p.truth,
       stamp: p.stamp,
@@ -237,8 +249,8 @@ export function replayDerivation(
     ...record,
     steps: replayedSteps,
     conclusions: replayedSteps
-      .filter(s => s.depth === Math.max(...replayedSteps.map(s => s.depth)))
-      .map(s => ({ term: s.conclusion, truth: s.truth, stamp: s.stamp })),
+      .filter((s) => s.depth === Math.max(...replayedSteps.map((s) => s.depth)))
+      .map((s) => ({ term: s.conclusion, truth: s.truth, stamp: s.stamp })),
   };
 
   return {
@@ -280,7 +292,13 @@ export function createVerificationOracle(): VerificationOracle {
         oraclePins: step.oraclePin ? [step.oraclePin] : [],
       };
       const result = interpreter.verify(tempRecord);
-      return { valid: result.passed, error: result.stepResults.filter(r => !r.passed).map(r => r.error).join(', ') };
+      return {
+        valid: result.passed,
+        error: result.stepResults
+          .filter((r) => !r.passed)
+          .map((r) => r.error)
+          .join(', '),
+      };
     },
 
     async verifyDerivation(record: DerivationRecord) {
@@ -299,9 +317,7 @@ export async function batchVerify(
 
   for (let i = 0; i < records.length; i += concurrency) {
     const batch = records.slice(i, i + concurrency);
-    const batchResults = await Promise.all(
-      batch.map(r => oracle.verifyDerivation(r))
-    );
+    const batchResults = await Promise.all(batch.map((r) => oracle.verifyDerivation(r)));
     results.push(...batchResults);
   }
 

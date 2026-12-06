@@ -2,7 +2,7 @@
  * CLI Packs — command groups for different domains.
  */
 
-import type { CLIPack, CLICommand, CLIApp } from './types';
+import type { CLIApp, CLICommand, CLIPack } from './types';
 
 /** Pack manager. */
 export class PackManager {
@@ -60,7 +60,7 @@ export class PackManager {
     if (!pack) return [];
 
     return pack.commands
-      .map(cmdName => this.app.commands.get(cmdName))
+      .map((cmdName) => this.app.commands.get(cmdName))
       .filter((cmd): cmd is CLICommand => cmd !== undefined);
   }
 }
@@ -108,38 +108,31 @@ export function createPackManager(app: CLIApp): PackManager {
   manager.register({
     name: 'curriculum',
     description: 'Curriculum generation and management',
-    commands: [
-      'curriculum-list',
-      'curriculum-get',
-      'curriculum-generate',
-    ],
+    commands: ['curriculum-list', 'curriculum-get', 'curriculum-generate'],
   });
 
   // Mining pack
   manager.register({
     name: 'mining',
     description: 'Schema mining and surprise detection',
-    commands: [
-      'mining-schemas',
-      'mining-surprises',
-    ],
+    commands: ['mining-schemas', 'mining-surprises'],
   });
 
   // Reasoning pack
   manager.register({
     name: 'reasoning',
     description: 'Logic and reasoning tools',
-    commands: [
-      'logic-prove',
-      'logic-query',
-    ],
+    commands: ['logic-prove', 'logic-query'],
   });
 
   return manager;
 }
 
 /** Generate pack from MCP tool category. */
-export function generatePackFromCategory(category: string, tools: Map<string, { name: string; description: string }>): CLIPack {
+export function generatePackFromCategory(
+  category: string,
+  tools: Map<string, { name: string; description: string }>
+): CLIPack {
   const commands: string[] = [];
   for (const [, tool] of tools) {
     commands.push(tool.name.replace(/\./g, '-'));

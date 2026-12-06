@@ -3,11 +3,12 @@
 ## Implementation Status (2026-09-23)
 
 **Done:**
+
 - `src/bin/bot.ts` (new) — CLI-first entry: `CLIConnection` always on, `ConnectionManager`
   with all 5 factories registered lazy, core REPL via `buildCommands` + 40 extra CLI commands
-  (connect/disconnect/connections, profile, skills, consolidate/memory-*, lm-*, routing,
+  (connect/disconnect/connections, profile, skills, consolidate/memory-_, lm-_, routing,
   circuit-breakers, systemone/manifold/calibrate/distill/selftune, doctor/health/routing-log/
-  spend/gates, webui, arcade, multiagent, config-*, auth-*).
+  spend/gates, webui, arcade, multiagent, config-_, auth-_).
 - Non-interactive aliases: `--status/--doctor/--tune/--arcade/--help` delegate to existing modules.
 - CLI-only default: `ConfigFromEnv` IRC/WS now `=== 'true'` opt-in; `readWSConfig` default false;
   `BOT_CLI_ONLY=true` force flag; `.env.example` documents opt-ins.
@@ -24,6 +25,7 @@
   exit 0, `.connect ws` + `.connections` listing, `ENABLE_WS=true` auto-connect.
 
 **Done (follow-up 2026-09-23):**
+
 - All plan §5 commands now implemented: `skill-add/remove/edit`, `memory-clear --yes`,
   `lm-rule-enable/disable`, `routing-set/routing-offline` (live via `setRouting` + mirrored to
   `appConfig`), `circuit-reset <provider>|all`, `benchmarks [cycles]` (timed `nar.run`),
@@ -39,6 +41,7 @@
 - Verified: `--status`/`--doctor --json`/`--tune --iterations 1` exit 0 via lib runners.
 
 **Done (follow-up 2026-09-23, continued):**
+
 - Removed `transformers` from default provider path: `defaultLocalProvider()` now returns
   `llamacpp-embedded` (if GGUF present) → `llamacpp` (if LM_LLAMACPP_HOST) → `mock`.
   Updated `resolveActiveProvider` fallbacks from `transformers` to `mock` in `health.ts`.
@@ -49,6 +52,7 @@
 ## Problem Statement
 
 Current `pnpm run bot` (`src/bin/bot-ai.ts`) auto-connects to IRC (irc.libera.chat#senars) and WebSocket (port 8765) by default. User wants:
+
 - **CLI-only mode by default** — no auto IRC/WS/HTTP connections
 - **REPL merged in** — full command set available interactively
 - **IRC/WS/HTTP/MCP enabled via commands** — configure at runtime
@@ -100,11 +104,13 @@ pnpm run bot
 ### Phase 1: New Unified Entry Point (`src/bin/bot.ts`)
 
 **1.1 Create `src/bin/bot.ts`** (replaces `bot-ai.ts`, `repl.ts`, `status.ts`, `doctor.ts`, `multi-agent.ts`, `tune.ts`)
+
 - Always create `CLIConnection` as primary interface
 - Register `ConnectionManager` with all factories (IRC, WS, HTTP, MCP) but **don't auto-connect**
 - Populate `CommandRegistry` with **ALL** command groups (see Phase 2-5)
 
 **1.2 Connection Commands**
+
 ```typescript
 // .connect irc [server] [port] [nick] [channels...] [--tls] [--no-tls]
 // .connect ws [port] [--greeting "msg"]
@@ -116,6 +122,7 @@ pnpm run bot
 ```
 
 **1.3 Default LM Provider Resolution** (env wins, no transformers.js default)
+
 ```typescript
 // Priority:
 // 1. LM_PROVIDER=llamacpp-embedded (default if model exists at LM_LLAMACPP_MODEL)
@@ -130,15 +137,18 @@ pnpm run bot
 ### Phase 2: LM Provider Hardening
 
 **2.1 Ensure llamacpp-embedded is default when available**
+
 - `nar/src/lm/env-config.ts`: Default to `llamacpp-embedded` if `embeddedLlamaConfigured()`
 - Add `LM_PROVIDER=llamacpp-embedded` to `.env.example` as default
 - Document GPU flags: `LM_LLAMACPP_GPU=cuda|metal|vulkan|auto`, `LM_LLAMACPP_GPU_LAYERS=max`
 
 **2.2 Remove transformers.js from default path**
+
 - Keep as optional fallback only (explicit opt-in via `LM_PROVIDER=transformers`)
 - Remove `@browser-ai/transformers-js` from default install if not used elsewhere
 
 **2.3 Validate CUDA/Metal/Vulkan detection**
+
 - `nar/src/lm/providers/embedded-llamacpp.ts`: Ensure `gpu: 'auto'` detects CUDA correctly
 - Add startup log: `LLM: llamacpp-embedded (CUDA: 32 layers)` or similar
 
@@ -147,6 +157,7 @@ pnpm run bot
 ### Phase 3: Config & Env Cleanup
 
 **3.1 Update `io/src/bridge/ConfigFromEnv.ts`** — All connections **opt-in only**
+
 ```typescript
 // Change defaults:
 ENABLE_IRC  → 'false' (was implicit true)
@@ -156,6 +167,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 **3.2 Add CLI-specific env vars**
+
 - `BOT_CLI_ONLY=true` — skip all auto-connections (legacy compat)
 - Default behavior becomes CLI-only; env vars only for headless/server mode
 
@@ -164,6 +176,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ### Phase 4: Package.json Scripts
 
 **4.1 Update `package.json`**
+
 ```json
 "scripts": {
   "bot": "NODE_NO_WARNINGS=1 tsx --env-file=.env src/bin/bot.ts",
@@ -180,6 +193,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 **4.2 Update `bin` field**
+
 ```json
 "bin": {
   "senars": "./dist/bin/bot.js",
@@ -192,6 +206,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ### Phase 5: Comprehensive CLI Commands
 
 #### 5.1 Core REPL (from repl.ts + cli/commands.ts)
+
 ```bash
 .help                    # Show all commands (categorized)
 .quit                    # Exit
@@ -211,6 +226,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.2 Connection Management
+
 ```bash
 .connect irc [server] [port] [nick] [#chan1,#chan2...] [--tls|--no-tls] [--password <pwd>]
 .connect ws [port] [--greeting "msg"]
@@ -222,6 +238,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.3 Profile & Personality
+
 ```bash
 .profile                 # Show current profile
 .profile name <name>     # Set bot name
@@ -234,6 +251,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.4 Skills Management
+
 ```bash
 .skills                  # List all skills (enabled/disabled)
 .skill-enable <id>       # Enable skill
@@ -244,6 +262,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.5 Memory Management
+
 ```bash
 .consolidate [limit] [relevance] [dedupe]  # Run memory consolidation
 .memory-stats            # Episodic memory stats
@@ -253,6 +272,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.6 LM Configuration
+
 ```bash
 .lm-config               # Show resolved LM config (provider, model, tiers, baseURL)
 .lm-provider <name>      # Switch provider (llamacpp-embedded|llamacpp|openai-compatible|mock)
@@ -268,6 +288,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.7 System One (Self-Improving Reasoning)
+
 ```bash
 .systemone               # Show System One status
 .systemone on|off        # Enable/disable
@@ -280,6 +301,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.8 Diagnostics & Debugging
+
 ```bash
 .doctor [--json] [--degradation] [--routing-log] [--benchmarks] [--deep]
 .health                  # Quick health check (gates + LM reachable)
@@ -290,12 +312,14 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.9 Web UI
+
 ```bash
 .webui [port]            # Start web UI (default 3001)
 .webui stop              # Stop web UI
 ```
 
 #### 5.10 Arcade / Benchmarks
+
 ```bash
 .arcade [games] [arms] [episodes] [seed]  # Run arcade games
 # games: snake,tetris,2048,tictactoe,gridworld,bandit
@@ -303,12 +327,14 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.11 Multi-Agent Mode
+
 ```bash
 .multiagent on|off       # Enable/disable MeTTa reasoning
 .multiagent status       # Show MeTTa status
 ```
 
 #### 5.12 Config Persistence
+
 ```bash
 .config-show             # Show effective config (merged env + file)
 .config-set <path> <value>  # Set config value (dot notation: bot.skills.0.enabled=true)
@@ -318,6 +344,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ```
 
 #### 5.13 Auth Management
+
 ```bash
 .auth-list               # List auth secrets per connection
 .auth-add <conn-id> <secret>  # Add secret for connection
@@ -329,6 +356,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ### Phase 6: Deprecate & Remove Old Files
 
 **6.1 Delete**
+
 - `src/bin/bot-ai.ts`
 - `src/bin/repl.ts`
 - `src/bin/status.ts` → merged into `.status` + `.doctor`
@@ -344,6 +372,7 @@ ENABLE_MCP  → 'false' (unchanged)
 ### Phase 7: Testing & Verification
 
 **7.1 Manual verification checklist**
+
 - [ ] `pnpm run bot` → starts CLI prompt `senars> `, no network connections
 - [ ] `.help` shows all commands including `.connect`
 - [ ] `.connect irc irc.libera.chat 6697 senars-bot #senars` → connects IRC
@@ -365,6 +394,7 @@ ENABLE_MCP  → 'false' (unchanged)
 - [ ] Graceful shutdown on `.quit` or Ctrl+C cleans up all connections
 
 **7.2 Automated tests**
+
 - Add test: `tests/e2e/bot-cli.test.ts` — spawns bot, sends commands, asserts responses
 - Test LM provider resolution with various env combinations
 - Test connection lifecycle (connect/disconnect/reconnect)
@@ -374,21 +404,21 @@ ENABLE_MCP  → 'false' (unchanged)
 
 ## File Changes Summary
 
-| File | Action |
-|------|--------|
-| `src/bin/bot.ts` | **NEW** — unified entry point (replaces 6 files) |
-| `src/bin/bot-ai.ts` | **DELETE** |
-| `src/bin/repl.ts` | **DELETE** |
-| `src/bin/status.ts` | **DELETE** |
-| `src/bin/doctor.ts` | **DELETE** |
-| `src/bin/multi-agent.ts` | **DELETE** |
-| `src/bin/tune.ts` | **DELETE** |
-| `src/cli/commands.ts` | **DELETE** (merge into bot.ts) |
-| `io/src/bridge/ConfigFromEnv.ts` | **MODIFY** — all connections opt-in |
-| `nar/src/lm/env-config.ts` | **MODIFY** — llamacpp-embedded default |
-| `package.json` | **MODIFY** — scripts, bin |
-| `.env.example` | **MODIFY** — document defaults |
-| `tests/e2e/bot-cli.test.ts` | **NEW** — e2e test |
+| File                             | Action                                           |
+| -------------------------------- | ------------------------------------------------ |
+| `src/bin/bot.ts`                 | **NEW** — unified entry point (replaces 6 files) |
+| `src/bin/bot-ai.ts`              | **DELETE**                                       |
+| `src/bin/repl.ts`                | **DELETE**                                       |
+| `src/bin/status.ts`              | **DELETE**                                       |
+| `src/bin/doctor.ts`              | **DELETE**                                       |
+| `src/bin/multi-agent.ts`         | **DELETE**                                       |
+| `src/bin/tune.ts`                | **DELETE**                                       |
+| `src/cli/commands.ts`            | **DELETE** (merge into bot.ts)                   |
+| `io/src/bridge/ConfigFromEnv.ts` | **MODIFY** — all connections opt-in              |
+| `nar/src/lm/env-config.ts`       | **MODIFY** — llamacpp-embedded default           |
+| `package.json`                   | **MODIFY** — scripts, bin                        |
+| `.env.example`                   | **MODIFY** — document defaults                   |
+| `tests/e2e/bot-cli.test.ts`      | **NEW** — e2e test                               |
 
 ---
 
@@ -409,14 +439,14 @@ ENABLE_MCP  → 'false' (unchanged)
 
 ## Risks & Mitigations
 
-| Risk | Mitigation |
-|------|------------|
-| Breaking existing server deployments | Provide `bot:irc`, `bot:ws`, `bot:http`, `bot:mcp` convenience scripts |
-| LM provider resolution regression | Add e2e test matrix for all provider/env combos |
-| Command registry conflicts | Namespace connection commands (`.connect irc` vs `.irc`) |
-| GPU detection failure | Fallback to CPU with clear log warning |
-| Command bloat | Categorize `.help` output; use subcommands (`.config show` vs `.config-set`) |
-| Migration of existing configs | `config-reload` and `config-save` handle migration; `configVersion` in schema |
+| Risk                                 | Mitigation                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------- |
+| Breaking existing server deployments | Provide `bot:irc`, `bot:ws`, `bot:http`, `bot:mcp` convenience scripts        |
+| LM provider resolution regression    | Add e2e test matrix for all provider/env combos                               |
+| Command registry conflicts           | Namespace connection commands (`.connect irc` vs `.irc`)                      |
+| GPU detection failure                | Fallback to CPU with clear log warning                                        |
+| Command bloat                        | Categorize `.help` output; use subcommands (`.config show` vs `.config-set`)  |
+| Migration of existing configs        | `config-reload` and `config-save` handle migration; `configVersion` in schema |
 
 ---
 

@@ -1,5 +1,5 @@
-import type { CommandDefinition } from './types';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';
+import type { CommandDefinition } from './types';
 import { requiring } from './utils';
 
 interface NarWithEpisodes {

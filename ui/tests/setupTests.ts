@@ -16,20 +16,24 @@ if (typeof (globalThis as any).TransformStream === 'undefined') {
 // Polyfill setInterval.unref for jsdom (needed by prometheus client)
 // In jsdom, setInterval returns a number, so we wrap it to add unref
 const originalSetInterval = (globalThis as any).setInterval;
-(globalThis as any).setInterval = function (callback: any, delay?: number, ...args: any[]) {
+(globalThis as any).setInterval = (callback: any, delay?: number, ...args: any[]) => {
   const timer = originalSetInterval(callback, delay, ...args);
   // In jsdom, timer is a number. Return an object that has unref method
   // but also can be used with clearInterval
   return {
     id: timer,
-    unref() { return this; },
-    ref() { return this; },
+    unref() {
+      return this;
+    },
+    ref() {
+      return this;
+    },
   };
 };
 
 // Override clearInterval to handle our wrapped timer
 const originalClearInterval = (globalThis as any).clearInterval;
-(globalThis as any).clearInterval = function (timer: any) {
+(globalThis as any).clearInterval = (timer: any) => {
   if (timer && typeof timer.id === 'number') {
     originalClearInterval(timer.id);
   } else if (typeof timer === 'number') {

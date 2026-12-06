@@ -6,13 +6,17 @@
  * for compatibility.
  */
 
+export {
+  createLogStoreEventLog,
+  createLogStoreEventLogFromStore,
+  InMemoryEventLog,
+  LogStoreEventLog,
+} from './EventLogAdapter';
+export { replayTaskAdmissions } from './EventLogPersistence';
 export type {
+  CognitiveEvent,
   EventLog,
   EventLogConfig,
   EventLogQuery,
-  CognitiveEvent,
 } from './events';
-export { LogStoreEventLog, InMemoryEventLog } from './EventLogAdapter';
-export { createLogStoreEventLog, createLogStoreEventLogFromStore } from './EventLogAdapter';
-export { createLogStore, createInMemoryLogStore, InMemoryLogStore } from './store';
-export { replayTaskAdmissions } from './EventLogPersistence';
+export { createInMemoryLogStore, createLogStore, InMemoryLogStore } from './store';

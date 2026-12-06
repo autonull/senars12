@@ -1,5 +1,5 @@
-import { djb2, djb2Step } from '@senars/util/hash';
 import { getOrInsert } from '@senars/util/collections';
+import { djb2, djb2Step } from '@senars/util/hash';
 import { LruCache } from '@senars/util/lru-cache';
 import { lerp } from '@senars/util/numeric';
 import type { JudgmentQuery } from './types';

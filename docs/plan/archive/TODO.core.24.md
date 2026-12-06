@@ -1,4 +1,5 @@
 ---
+
 title: "Core 24 — Remaining Work After Core 23"
 status: "completed"
 ---
@@ -13,13 +14,16 @@ status: "completed"
 ## Completed Fixes
 
 ### 1. LogStore/ThreadPool Persistence (5 failures) ✅
+
 - `focustree-cognitivethread.test.ts` — ThreadPool tests (5) — **FIXED**: Exported `ThreadPool` from `@senars/agent`
 
 ### 2. MCP Bridge (5 failures) ✅
+
 - `mcp-bridge.test.ts` — zodFromSchema, registerNARRegistryTools, registerNARTools (4) — **FIXED**: Fixed `keyedBy` import in `mcp-bridge.ts`, exported `withinWorkspace` from `@senars/agent`
 - `mcp-resources.test.ts` — reflects persisted boundary on restart (1) — **FIXED**: Updated test to use explicit LogStore
 
 ### 3. Core19 Family (10+ failures) ✅
+
 - `core19-acceptance.test.ts` — acceptance walkthrough — **FIXED**: Added LogStore to test config
 - `core19-c1.test.ts` — one event stream (4) — **FIXED**: Exported `createLogStoreEventLog`, `mintCognitiveEvent`, `isDurableEvent`, `recalledEventTypes` from `@senars/agent`
 - `core19-c3.test.ts` — gate observation & provenance (4) — **PASSING**
@@ -29,33 +33,43 @@ status: "completed"
 - `core19-m0.test.ts` — kernel control plane — **FIXED**: Exported `IncomingFromClient` from `@senars/agent`
 
 ### 4. Derivation Verifier (2 failures) ✅
+
 - `derivation-verifier.test.ts` — verifies revision/negation algebra, flags unknown independence — **FIXED**: Added `c2w`/`w2c` aliases in `verify-derivation.ts`
 
 ### 5. Game Registry (3 failures) ✅
+
 - `game-registry.test.ts` — registers games, arcade collection, seed parity — **FIXED**: Exported `createCatchGame`, `createArithmeticGame`, `createRPSGame`, `createArcadeRegistry`, `GameRegistry`, `UnknownGameError` from `@senars/focus`
 
 ### 6. Refactor1 Contrastive Processor (4 failures) ✅
+
 - `refactor1-contrastive-processor.test.ts` — **FIXED**: Exported `ContrastiveMemory` from `@senars/lm`, fixed `decay` method to accept rate parameter
 
 ### 7. Refactor1 Parameter Ledger (6 failures) ✅
+
 - `refactor1-parameter-ledger.test.ts` — **FIXED**: Exported `ParameterLedger`, `OutcomeLinker` from `@senars/agent`, `ParameterTable` from `@senars/config`, `RLFPLearner` from `@senars/reflex`
 
 ### 8. Refactor2 Strategy Consensus (7 failures) ✅
+
 - `refactor2-strategy-consensus.test.ts` — **FIXED**: Exported `composeStrategy`, `describeStrategyExpression` from `@senars/agent`, `SystemOneIngressJudge` from `@senars/lm`
 
 ### 9. Refactor2 Residual Causal (2 failures) ✅
+
 - `refactor2-residual-causal.test.ts` — **PASSING** after GateEventLedger fix (1 flaky test in full suite, passes individually)
 
 ### 10. Cognitive Replay (1 failure) ✅
+
 - `cognitive-replay.test.ts` — **FIXED**: Fixed `LogStoreGateEventLedger` deduplication logic
 
 ### 11. Gate Log Persistence (1 failure) ✅
+
 - `gate-log-persistence.test.ts` — **FIXED**: Fixed `LogStoreGateEventLedger` deduplication logic
 
 ### 12. Llama Runtime Dispose (1 failure) ✅
+
 - `llama-runtime-dispose.test.ts` — **FIXED**: Corrected file path in test
 
 ### 13. Previously Excluded Test Families — NOW PASSING ✅
+
 - **todo16 Family**: `todo16-device-profile`, `todo16c-f5-dispositions`, `todo16c-cortex`, `todo16-provisional`, `todo16-slo`, `todo16-groundedness-gate`, `todo16c-rl-distill` — **ALL PASSING**
 - **todo20 Family**: `todo20-kernel-layering`, `todo20-security` — **ALL PASSING** (fixed path issues)
 - **todo27 Family**: `todo27-north-star` — **PASSING** (fixed path issue)
@@ -94,6 +108,7 @@ status: "completed"
 ---
 
 ## File Index
+
 - **Config**: `vitest.config.ts` (560+ aliases, added scripts/lib aliases)
 - **Framework**: `tests/nar/framework/ReasoningTestBuilder.ts`
 - **Key Source Modified**:

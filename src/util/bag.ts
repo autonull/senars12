@@ -92,7 +92,7 @@ export interface CyclesBudget {
 }
 
 import type { RandomSource } from './random';
-import { shuffleInPlace, ambientRng, weightedSample } from './random';
+import { ambientRng, shuffleInPlace, weightedSample } from './random';
 
 /** Random source for bag operations (re-exported from random). */
 export type { RandomSource };
@@ -199,7 +199,10 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
   }
 
   #updateMinPriority(entry: InternalEntry<T>, isNew = false): void {
-    if (this.#minPriorityEntry === null || entry._currentPriority < this.#minPriorityEntry._currentPriority) {
+    if (
+      this.#minPriorityEntry === null ||
+      entry._currentPriority < this.#minPriorityEntry._currentPriority
+    ) {
       this.#minPriorityEntry = entry;
     } else if (!isNew && this.#minPriorityEntry._currentPriority !== entry._currentPriority) {
       // The min was updated, may need to rescan if this was the min
@@ -287,7 +290,9 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
 
   constructor(options: BagOptions) {
     if (!options.capacity || options.capacity <= 0) {
-      throw new SenarsError('Bag capacity must be a positive number', 'VALIDATION_ERROR', { capacity: options.capacity });
+      throw new SenarsError('Bag capacity must be a positive number', 'VALIDATION_ERROR', {
+        capacity: options.capacity,
+      });
     }
     this.id = options.id ?? `bag-${Date.now()}-${ambientRng().toString(36).slice(2, 8)}`;
     this.capacity = options.capacity;
@@ -342,7 +347,10 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
     if (this.#items.size >= this.capacity) {
       // For 'priority' strategy, only admit if new item beats the lowest (strictly)
       if (this.#evictStrategy === 'priority') {
-        if (this.#minPriorityEntry !== null && item.priority < this.#minPriorityEntry._currentPriority) {
+        if (
+          this.#minPriorityEntry !== null &&
+          item.priority < this.#minPriorityEntry._currentPriority
+        ) {
           return false;
         }
       }
@@ -448,7 +456,9 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
 
   setEvictStrategy(strategy: EvictStrategy): void {
     if (!['priority', 'fifo', 'lru', 'random'].includes(strategy)) {
-      throw new SenarsError(`Invalid evict strategy: ${strategy}`, 'VALIDATION_ERROR', { strategy });
+      throw new SenarsError(`Invalid evict strategy: ${strategy}`, 'VALIDATION_ERROR', {
+        strategy,
+      });
     }
     logger.warn(`Evict strategy change to ${strategy} not fully supported on live bag`);
   }

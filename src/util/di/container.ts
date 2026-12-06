@@ -1,6 +1,6 @@
 import type { InjectionToken } from './tokens.js';
 
-export type Provider<T> = 
+export type Provider<T> =
   | { useClass: new (...args: any[]) => T }
   | { useFactory: (...args: any[]) => T | Promise<T>; deps?: InjectionToken<any>[] }
   | { useValue: T }
@@ -22,7 +22,11 @@ export class Container {
   private readonly singletons = new Map<string, any>();
   private readonly resolving = new Set<string>();
 
-  register<T>(token: InjectionToken<T>, provider: Provider<T>, scope: 'singleton' | 'transient' = 'singleton'): this {
+  register<T>(
+    token: InjectionToken<T>,
+    provider: Provider<T>,
+    scope: 'singleton' | 'transient' = 'singleton'
+  ): this {
     this.registrations.set(token.name, { token, provider, scope });
     return this;
   }
@@ -58,11 +62,11 @@ export class Container {
     this.resolving.add(token.name);
     try {
       const instance = await this.createInstance(registration.provider);
-      
+
       if (registration.scope === 'singleton') {
         this.singletons.set(token.name, instance);
       }
-      
+
       return instance;
     } finally {
       this.resolving.delete(token.name);

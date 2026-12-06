@@ -24,10 +24,22 @@ export const humanEditorPreset: PresetConfig = {
     'ai-enabling': { copilot: true, hints: true, explain: true },
   },
   components: {
-    toolbar: { component: 'action-bar', capabilities: { layouting: { groups: ['file', 'edit', 'view', 'tools'] } } },
-    sidebar: { component: 'tree', capabilities: { layouting: { kind: 'sidebar', collapsible: true } } },
-    editor: { component: 'code', capabilities: { rendering: { backend: 'monaco' }, 'data-driven': { schema: 'typescript' } } },
-    status: { component: 'hud', capabilities: { analyzing: { metrics: ['lines', 'chars', 'encoding'] } } },
+    toolbar: {
+      component: 'action-bar',
+      capabilities: { layouting: { groups: ['file', 'edit', 'view', 'tools'] } },
+    },
+    sidebar: {
+      component: 'tree',
+      capabilities: { layouting: { kind: 'sidebar', collapsible: true } },
+    },
+    editor: {
+      component: 'code',
+      capabilities: { rendering: { backend: 'monaco' }, 'data-driven': { schema: 'typescript' } },
+    },
+    status: {
+      component: 'hud',
+      capabilities: { analyzing: { metrics: ['lines', 'chars', 'encoding'] } },
+    },
   },
   plugins: ['ai-copilot', 'a11y', 'error-boundary', 'auto-save'],
 };

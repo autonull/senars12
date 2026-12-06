@@ -1,12 +1,9 @@
-import { Effect } from 'effect';
+import type { ContradictionEvent } from '@senars/agent';
 import { createMeTTa, parseMeTTa } from '@senars/metta-runtime';
 import { NarEventBus } from '@senars/nar';
-import type { ContradictionEvent } from '@senars/agent';
-import { MettaProposer } from '@senars/reflex';
-import { Negotiator } from '@senars/reflex';
-import type { ActionProposal } from '@senars/reflex';
-import type { NALDerivation } from '@senars/reflex';
-import { NalVetoArbitration, WeightedQuorum } from '@senars/reflex';
+import type { ActionProposal, NALDerivation } from '@senars/reflex';
+import { MettaProposer, NalVetoArbitration, Negotiator, WeightedQuorum } from '@senars/reflex';
+import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 
 const runtime = createMeTTa();

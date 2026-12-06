@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/turn-map';
+import { toTurnViewData } from '../../src/client/components/turn-map';
 import { addAgentMessage, addUserMessage } from '../../src/client/core/index';
 import { $chatMessages, $workspaceGraph } from '../../src/client/core/store';
 import { mountWorkspaceProjection } from '../../src/client/core/workspace-bindings';
-import { toTurnViewData } from '../../src/client/components/turn-map';
 
 let unmount: (() => void) | undefined;
 

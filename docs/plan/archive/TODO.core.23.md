@@ -1,16 +1,25 @@
 ---
+
 ---
+
 ---
+
 ### C3. Documentation Drift [15 min] ✅ **COMPLETE**
+
 - `pnpm docs:drift` → `valid-atom.ts` runtime error
 - Fixed: Updated `scripts/generate-architecture.ts` to scan `src/` instead of `nar/src`
 - Fixed: Updated `docs/readme/generate.ts` import path from `nar/src` to `src/`
+
 ---
+
 ## Success Criteria (Definition of Done)
-**Current Status**: Import errors 0 (down from 392), File handle leaks 0, Passed: 360 test files, 3308 tests, Failed: 26 test files, 56 tests (unit suite). Pass rate: ~97.3% (target >90%). Full suite: 404 files, 3425 tests. Default `test` runs unit only (~16s), load-sensitive via `test:load-sensitive` (~183s).
----
+
+## **Current Status**: Import errors 0 (down from 392), File handle leaks 0, Passed: 360 test files, 3308 tests, Failed: 26 test files, 56 tests (unit suite). Pass rate: ~97.3% (target >90%). Full suite: 404 files, 3425 tests. Default `test` runs unit only (~16s), load-sensitive via `test:load-sensitive` (~183s).
+
 ## Execution Playbook
+
 ### Session 1: Unblock (45 min) ✅ **COMPLETE**
+
 ```
 1. Edit vitest.config.ts → reorder aliases (deep first, array format)
 2. Test single file: todo27-seeded-sampling.test.ts ✅ loads
@@ -18,6 +27,7 @@
 4. Categorize failures ✅ done
 ```
 ### Session 3: Deep Fixes & Test Import Resolution (2-3 hr) — **COMPLETE**
+
 ```
 - RL RNG: trace Math.random() calls → inject RandomSource (bandit-epsilon-greedy.test.ts) ✅
 - Trace Validation: verify mintCognitiveEvent wiring (rl/parity/trace-validation.test.ts) ✅
@@ -33,6 +43,7 @@
 - Add vitest config aliases for deep paths ✅
 ```
 ### Session 4: Gates & Cleanup (1 hr) — **COMPLETE**
+
 ```
 - Typecheck core isolation (src/ only) → 545 errors (pre-existing, not blocking)
 - Deps gate baseline update (document pre-existing cycles) ✅ BASELINE=5 (44 raw, 5 with --transform)
@@ -68,6 +79,7 @@
 - AgentV6 tests updated for no-LM mode ✅
 ```
 ### Session 5: Final Test Logic Fixes — **COMPLETE**
+
 ```
 - Fixed todo6-capability tests (evict strategy case sensitivity, sample() API)
 - Fixed todo6-production pressure transition format
@@ -107,20 +119,27 @@
 - Fixed knob-bounds (31): cognitiveBounds import path fix
 - Test suite OPTIMIZED: default `test` now runs unit tests only (~26s vs ~189s), load-sensitive tests run separately via `test:load-sensitive` (~183s)
 ```
+
 ---
+
 ## Risk Mitigation
-| Risk | Mitigation |
-|------|------------|
-| Vitest alias fix doesn't work | Fallback: convert all deep imports to barrel in source (already 7 done, ~40 more) — **PARTIALLY DONE via explicit aliases** |
-| RL/Goal deep fixes take longer | Timebox: 45 min each → if blocked, document as known-issue, move on |
-| Typecheck reveals new errors | Isolate to `src/` only; UI errors are pre-existing |
-| Test flakiness | Run flaky tests 3x; only fix deterministic failures |
-| `@senars/nar/*` test imports remain | Mechanical fix: sed replace `@senars/nar/` → `@senars/` in test files |
+
+| Risk                                | Mitigation                                                                                                                  |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Vitest alias fix doesn't work       | Fallback: convert all deep imports to barrel in source (already 7 done, ~40 more) — **PARTIALLY DONE via explicit aliases** |
+| RL/Goal deep fixes take longer      | Timebox: 45 min each → if blocked, document as known-issue, move on                                                         |
+| Typecheck reveals new errors        | Isolate to `src/` only; UI errors are pre-existing                                                                          |
+| Test flakiness                      | Run flaky tests 3x; only fix deterministic failures                                                                         |
+| `@senars/nar/*` test imports remain | Mechanical fix: sed replace `@senars/nar/` → `@senars/` in test files                                                       |
+
 ---
+
 ## File Index (Quick Ref)
+
 **Config**: `vitest.config.ts` (419 aliases — **array format, deep first**)
 **Framework**: `tests/nar/framework/ReasoningTestBuilder.ts`
 **Key Source**:
+
 - `src/kernel/KernelActionGate.ts` — BoundedMap, autonomy transitions
 - `src/kernel/KernelPerceptionGate.ts` — mintCognitiveEvent, clamp01
 - `src/schemas/truth.ts` — clamp01, confidenceCeiling
@@ -129,8 +148,11 @@
 - `src/proposal/cycle-trace.ts` — trace validation
 - `src/autonomy/wiring.ts` — governance transitions
 - `src/lm/system-one/distill.ts` — **BaseLedgerEntrySchema undefined (blocks ~20 tests)**
+
 ---
+
 ## Minimal Viable Next Step
+
 ```bash
 # All quick wins, deep subsystem fixes, import resolution, file handle leaks COMPLETE.
 # Major test logic fixes COMPLETE (LogStore, CognitiveController, exports, ModelRunner, bag tests, fundamentals bench, todo29a-a1 cycle tests, kernel terms, NAL veto).
@@ -165,4 +187,5 @@
 ---
 
 ## Next Phase
+
 See **TODO.core.24.md** for detailed remaining work after Core 23 completion.

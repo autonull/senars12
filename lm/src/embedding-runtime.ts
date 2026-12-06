@@ -15,8 +15,8 @@ import {
   type EmbeddingRuntime,
   type EmbeddingRuntimeSource,
 } from '@senars/memory/embedding';
-import { LlamaCppEmbeddingGenerator } from './providers/embedded-embedding';
 import { detectDevice, getLMSettings } from './providers';
+import { LlamaCppEmbeddingGenerator } from './providers/embedded-embedding';
 
 export const embeddingRuntime = (): EmbeddingRuntime => {
   const settings = getLMSettings();

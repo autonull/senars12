@@ -1,11 +1,11 @@
-import { flooredRatio, normalizeToSum } from '@senars/util/numeric';
-import { maxBy } from '@senars/util/collections';
 import type {
   JudgmentProposition,
   JudgmentQuery,
   PropositionBase,
   ScoreDistribution,
 } from '@senars/decision/types';
+import { maxBy } from '@senars/util/collections';
+import { flooredRatio, normalizeToSum } from '@senars/util/numeric';
 import type { ScoreLegend } from './types';
 
 /** Shannon entropy in bits (log2). */

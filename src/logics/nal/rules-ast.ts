@@ -5,10 +5,10 @@
  * that can be interpreted for verification and compiled for execution.
  */
 
-import { Term, TermOp, termInterner } from '../../kernel/terms/intern';
 import { Stamp } from '../../kernel/stamp';
+import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
 import type { TruthValue } from '../../kernel/types';
-import type { RuleAST, ConditionAST, ConclusionAST, TermRef, Premise, StepResult } from '../port';
+import type { ConclusionAST, ConditionAST, Premise, RuleAST, StepResult, TermRef } from '../port';
 
 /** Type for NAL terms. */
 export type NALTerm = Term;
@@ -194,7 +194,10 @@ export const NAL_RULES_AST: readonly RuleAST<NALTerm>[] = [
     truthFn: 'analogy',
     priority: 70,
     condition: and(isInh(prem(0, 'term')), isInh(prem(1, 'term'))),
-    conclusion: inh(prod(prem(0, 'subject'), prem(1, 'subject')), prod(prem(0, 'predicate'), prem(1, 'predicate'))),
+    conclusion: inh(
+      prod(prem(0, 'subject'), prem(1, 'subject')),
+      prod(prem(0, 'predicate'), prem(1, 'predicate'))
+    ),
   },
 
   // Analogy: S1-->P1, S2-->P2 => (S1*S2)<->(P1*P2)
@@ -207,7 +210,10 @@ export const NAL_RULES_AST: readonly RuleAST<NALTerm>[] = [
     truthFn: 'analogy',
     priority: 65,
     condition: and(isInh(prem(0, 'term')), isInh(prem(1, 'term'))),
-    conclusion: sim(prod(prem(0, 'subject'), prem(1, 'subject')), prod(prem(0, 'predicate'), prem(1, 'predicate'))),
+    conclusion: sim(
+      prod(prem(0, 'subject'), prem(1, 'subject')),
+      prod(prem(0, 'predicate'), prem(1, 'predicate'))
+    ),
   },
 
   // Resemblance: S1-->P, S2-->P => S1<->S2
@@ -279,7 +285,11 @@ export const NAL_RULES_AST: readonly RuleAST<NALTerm>[] = [
     premiseRoles: ['premise'],
     truthFn: 'structuralDeduction',
     priority: 45,
-    condition: { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: constRef('implication') },
+    condition: {
+      op: 'eq',
+      left: { op: 'premise', index: 0, field: 'term' },
+      right: constRef('implication'),
+    },
     conclusion: prem(0, 'term'),
   },
 
@@ -327,7 +337,11 @@ export const NAL_RULES_AST: readonly RuleAST<NALTerm>[] = [
     truthFn: 'deduction',
     priority: 40,
     condition: and(
-      { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: constRef('implication') },
+      {
+        op: 'eq',
+        left: { op: 'premise', index: 0, field: 'term' },
+        right: constRef('implication'),
+      },
       isInh(prem(1, 'term')),
       eq(prem(0, 'subject'), prem(1, 'term'))
     ),
@@ -364,7 +378,11 @@ export const NAL_RULES_AST: readonly RuleAST<NALTerm>[] = [
     premiseRoles: ['derivation'],
     truthFn: 'deduction',
     priority: 20,
-    condition: { op: 'eq', left: { op: 'premise', index: 0, field: 'term' }, right: constRef('derivation') },
+    condition: {
+      op: 'eq',
+      left: { op: 'premise', index: 0, field: 'term' },
+      right: constRef('derivation'),
+    },
     conclusion: constRef('derived'),
   },
 ];
@@ -382,28 +400,40 @@ export function getRuleAST(id: string): RuleAST<NALTerm> | undefined {
 
 /** Get rule ASTs by category. */
 export function getRuleASTsByCategory(category: string): RuleAST<NALTerm>[] {
-  return NAL_RULES_AST.filter(r => r.category === category);
+  return NAL_RULES_AST.filter((r) => r.category === category);
 }
 
 /** Get all rule IDs. */
 export function getAllRuleASTIds(): string[] {
-  return NAL_RULES_AST.map(r => r.id);
+  return NAL_RULES_AST.map((r) => r.id);
 }
 
 /** Verify rule table completeness. */
-export function verifyRuleTableAST(): { complete: boolean; missing: string[]; duplicates: string[] } {
+export function verifyRuleTableAST(): {
+  complete: boolean;
+  missing: string[];
+  duplicates: string[];
+} {
   const expectedIds = [
-    'deduction', 'induction', 'abduction', 'revision',
-    'comparison', 'analogy', 'resemblance',
-    'negation', 'conversion_inheritance', 'conversion_similarity',
+    'deduction',
+    'induction',
+    'abduction',
+    'revision',
+    'comparison',
+    'analogy',
+    'resemblance',
+    'negation',
+    'conversion_inheritance',
+    'conversion_similarity',
     'structural_deduction',
-    'prediction', 'postdiction',
+    'prediction',
+    'postdiction',
     'higher_order_deduction',
     'variable_introduction',
     'introspection',
   ];
 
-  const missing = expectedIds.filter(id => !RULE_TABLE_AST.has(id));
+  const missing = expectedIds.filter((id) => !RULE_TABLE_AST.has(id));
   const seen = new Set<string>();
   const duplicates: string[] = [];
   for (const rule of NAL_RULES_AST) {

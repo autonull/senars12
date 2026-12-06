@@ -1,7 +1,7 @@
 import { BoundedRing, maxBy, selectTopN } from '@senars/util/collections';
 import { mean } from '@senars/util/numeric';
-import { weightedMean } from '@senars/util/stats';
 import { ambientRng, nextInt, type RandomSource } from '@senars/util/random';
+import { weightedMean } from '@senars/util/stats';
 
 import type { TrajectoryStep } from './ReasoningTrajectoryLogger';
 import type { RewardModel } from './RewardModel';

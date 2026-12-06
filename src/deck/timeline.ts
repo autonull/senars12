@@ -81,7 +81,7 @@ export class TimelineRenderer {
   /** Filter events by time window. */
   private filterEvents(events: TimelineEvent[]): TimelineEvent[] {
     const now = Date.now();
-    return events.filter(e => now - e.ts <= this.config.window);
+    return events.filter((e) => now - e.ts <= this.config.window);
   }
 
   /** Group events by type. */

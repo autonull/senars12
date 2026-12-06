@@ -82,13 +82,13 @@ The system already provides this integration through existing components:
 
 ```javascript
 // In YOUR application code:
-import {NAR} from 'src/nar/NAR.js';
-import {WebSocketMonitor} from 'src/server/WebSocketMonitor.js';
+import { NAR } from 'src/nar/NAR.js';
+import { WebSocketMonitor } from 'src/server/WebSocketMonitor.js';
 
 // 1. Create a NAR instance and WebSocket monitor
-const nar = new NAR({lm: {enabled: false}});
+const nar = new NAR({ lm: { enabled: false } });
 await nar.initialize();
-const monitor = new WebSocketMonitor({port: 8081});
+const monitor = new WebSocketMonitor({ port: 8081 });
 await monitor.start();
 
 // 2. Connect them with the existing method:
@@ -114,7 +114,7 @@ class GraphVisualizer {
 
       // Process real NAR events that are ALREADY being broadcast
       if (message.type === 'event') {
-        switch(message.eventType) {
+        switch (message.eventType) {
           case 'task.input':
             // Transform REAL task from NAR into graph node
             this.addNode({
@@ -122,7 +122,7 @@ class GraphVisualizer {
               term: message.data.task.term.toString(),
               type: message.data.task.type.toLowerCase(), // 'belief', 'goal', 'question'
               priority: message.data.task.budget.priority,
-              createdAt: message.timestamp
+              createdAt: message.timestamp,
             });
             break;
 
@@ -133,7 +133,7 @@ class GraphVisualizer {
               term: message.data.concept.term.toString(),
               type: 'concept',
               priority: message.data.concept.priority,
-              createdAt: message.timestamp
+              createdAt: message.timestamp,
             });
             break;
         }
@@ -210,13 +210,13 @@ ui/
 #### Essential Components
 
 - **Basic Graph Canvas**
-    - Simple force-directed visualization (using `react-force-graph`)
-    - Node representation for concepts and tasks
-    - Basic zoom and pan controls
+  - Simple force-directed visualization (using `react-force-graph`)
+  - Node representation for concepts and tasks
+  - Basic zoom and pan controls
 - **Core Data Pipeline**
-    - Connect to existing WebSocket service
-    - Receive and display concept/task nodes from NAR
-    - Basic relationship edges (task → concept associations)
+  - Connect to existing WebSocket service
+  - Receive and display concept/task nodes from NAR
+  - Basic relationship edges (task → concept associations)
 
 #### MVP Features List
 
@@ -234,9 +234,9 @@ ui/
 #### Essential Components
 
 - **System Controls** (reuse existing patterns)
-    - Pause/Resume/Step buttons
-    - NAR status display (running, clock time)
-    - Basic error/status reporting
+  - Pause/Resume/Step buttons
+  - NAR status display (running, clock time)
+  - Basic error/status reporting
 
 #### MVP Features List
 
@@ -251,9 +251,9 @@ ui/
 #### Enhanced Components
 
 - **Extended Node Types**
-    - Belief nodes (orange) with frequency/confidence display
-    - Goal nodes (red) with desire/confidence display
-    - Question nodes (purple) with priority display
+  - Belief nodes (orange) with frequency/confidence display
+  - Goal nodes (red) with desire/confidence display
+  - Question nodes (purple) with priority display
 
 #### Features List
 
@@ -268,9 +268,9 @@ ui/
 #### Enhanced Components
 
 - **Advanced Relationships**
-    - Concept → concept embedding relationships
-    - Concept → concept subterm relationships
-    - Task → task inference relationships
+  - Concept → concept embedding relationships
+  - Concept → concept subterm relationships
+  - Task → task inference relationships
 
 #### Features List
 
@@ -285,11 +285,11 @@ ui/
 #### Interaction Components
 
 - **Node Selection**
-    - Click to select nodes
-    - Visual indication of selection
+  - Click to select nodes
+  - Visual indication of selection
 - **Hover Information**
-    - Show node details on hover
-    - Tooltips with term content
+  - Show node details on hover
+  - Tooltips with term content
 
 #### Features List
 
@@ -304,8 +304,8 @@ ui/
 #### Layout Components
 
 - **Multiple Layouts**
-    - Hierarchical layout option
-    - Circular layout option
+  - Hierarchical layout option
+  - Circular layout option
 
 #### Features List
 
@@ -320,12 +320,12 @@ ui/
 #### Styling Components
 
 - **Advanced Visual Encoding**
-    - Node size based on priority/frequency
-    - Border thickness for confidence
-    - Edge thickness for relationship strength
+  - Node size based on priority/frequency
+  - Border thickness for confidence
+  - Edge thickness for relationship strength
 - **Visual Enhancements**
-    - Directional arrows on edges
-    - Edge labels
+  - Directional arrows on edges
+  - Edge labels
 
 #### Features List
 
@@ -342,11 +342,11 @@ ui/
 #### Filtering Components
 
 - **Node/Edge Filtering**
-    - Filter by type (concepts, tasks, beliefs, goals, questions)
-    - Filter by priority range
+  - Filter by type (concepts, tasks, beliefs, goals, questions)
+  - Filter by priority range
 - **Search Functionality**
-    - Search by term content
-    - Highlight search results
+  - Search by term content
+  - Highlight search results
 
 #### Features List
 
@@ -362,13 +362,13 @@ ui/
 #### Advanced Interaction Components
 
 - **Complex Selection**
-    - Multi-node selection
-    - Range selection
-    - Related node highlighting
+  - Multi-node selection
+  - Range selection
+  - Related node highlighting
 - **Advanced Context Menus**
-    - Node-specific actions
-    - Relationship-specific actions
-    - Export options
+  - Node-specific actions
+  - Relationship-specific actions
+  - Export options
 
 #### Features List
 
@@ -385,14 +385,14 @@ ui/
 #### Performance Components
 
 - **Optimization Strategies**
-    - Virtual rendering for large graphs (only render visible nodes)
-    - Data update throttling (limit frequency of updates)
+  - Virtual rendering for large graphs (only render visible nodes)
+  - Data update throttling (limit frequency of updates)
 
 #### Features List (Consider deferring until performance issues appear)
 
-- [ ] Virtual rendering for large graphs (only render visible nodes) - *Consider deferring until performance issues
-  appear*
-- [ ] Data update throttling (limit frequency of updates) - *Consider deferring until needed*
+- [ ] Virtual rendering for large graphs (only render visible nodes) - _Consider deferring until performance issues
+  appear_
+- [ ] Data update throttling (limit frequency of updates) - _Consider deferring until needed_
 
 ### PATH 6A: Analysis Tools (Optional - Deferred)
 
@@ -401,12 +401,12 @@ ui/
 #### Analysis Components
 
 - **Graph Analysis**
-    - Node centrality metrics
-    - Relationship strength analysis
-    - Pattern detection
+  - Node centrality metrics
+  - Relationship strength analysis
+  - Pattern detection
 - **Export Capabilities**
-    - Export graph as image/PDF
-    - Export analysis results
+  - Export graph as image/PDF
+  - Export analysis results
 
 #### Features List
 
@@ -423,8 +423,8 @@ ui/
 #### Timeline Components
 
 - **Temporal View**
-    - Reasoning timeline
-    - State evolution visualization
+  - Reasoning timeline
+  - State evolution visualization
 
 #### Features List
 
@@ -562,16 +562,16 @@ The graph visualizer implementation provides increasing value as pathways are im
 
 1. **NAR Event Availability**: Verify that the required NAR events (`concept.created`, `task.processed`, etc.) are
    actually emitted by the NAR system:
-    - **Risk**: GraphObserver may not receive necessary data if events aren't available
-    - **Mitigation**: Verify event availability before implementation; implement fallback data mechanisms
+   - **Risk**: GraphObserver may not receive necessary data if events aren't available
+   - **Mitigation**: Verify event availability before implementation; implement fallback data mechanisms
 
 2. **WebSocket Message Throughput**: Real-time streaming of graph data could overwhelm clients:
-    - **Risk**: Performance degradation with active NAR systems
-    - **Mitigation**: Implement conservative defaults and throttling from the start
+   - **Risk**: Performance degradation with active NAR systems
+   - **Mitigation**: Implement conservative defaults and throttling from the start
 
 3. **Data Transformation Complexity**: Converting NAR internal structures to graph structures may be complex:
-    - **Risk**: Difficult to extract relationship information from NAR data
-    - **Mitigation**: Start with simple transformations and validate with real data early
+   - **Risk**: Difficult to extract relationship information from NAR data
+   - **Mitigation**: Start with simple transformations and validate with real data early
 
 #### Implementation Recommendations
 

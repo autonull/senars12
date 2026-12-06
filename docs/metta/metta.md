@@ -21,7 +21,7 @@ self-modifying code at runtime.
 ### 1.2 Key Characteristics
 
 | Characteristic         | Description                                        |
-|------------------------|----------------------------------------------------|
+| ---------------------- | -------------------------------------------------- |
 | **Syntax**             | S-expression based with atoms as base unit         |
 | **Programs**           | Subgraphs of the Atomspace metagraph               |
 | **Reflection**         | Programs can read/modify their own code at runtime |
@@ -57,7 +57,7 @@ self-modifying code at runtime.
 The canonical implementation uses Rust with the following crate organization:
 
 | Crate            | Purpose                                           |
-|------------------|---------------------------------------------------|
+| ---------------- | ------------------------------------------------- |
 | `hyperon-common` | General utilities and data structures             |
 | `hyperon-atom`   | Core Atom and Atomspace APIs for built-in modules |
 | `lib`            | MeTTa Atomspace storage and interpreter           |
@@ -67,7 +67,7 @@ The canonical implementation uses Rust with the following crate organization:
 ### 2.3 Build System
 
 | Component    | Technology                                |
-|--------------|-------------------------------------------|
+| ------------ | ----------------------------------------- |
 | Build        | Cargo (Rust), CMake                       |
 | Dependencies | Conan (libcheck, protobuf, OpenSSL, Zlib) |
 | IDE Support  | Rust Analyzer, Clangd, Python LSP         |
@@ -78,8 +78,8 @@ The canonical implementation uses Rust with the following crate organization:
 
 ### 3.1 Atom Types
 
-| Atom Type         | Description          | Syntax                   | Status         |
-|-------------------|----------------------|--------------------------|----------------|
+| Atom Type         | Description          | Syntax                   | Status        |
+| ----------------- | -------------------- | ------------------------ | ------------- |
 | **Symbol**        | Named identifiers    | `foo`, `Person`, `+`     | ✓ Implemented |
 | **Variable**      | Pattern placeholders | `$x`, `$name` ($ prefix) | ✓ Implemented |
 | **Expression**    | S-expression trees   | `(add $x 1)`             | ✓ Implemented |
@@ -87,8 +87,8 @@ The canonical implementation uses Rust with the following crate organization:
 
 ### 3.2 Core Operators
 
-| Operator      | Syntax                            | Purpose                     | Status         |
-|---------------|-----------------------------------|-----------------------------|----------------|
+| Operator      | Syntax                            | Purpose                     | Status        |
+| ------------- | --------------------------------- | --------------------------- | ------------- |
 | **Define**    | `(= pattern replacement)`         | Define rewrite rules        | ✓ Implemented |
 | **Type**      | `(: symbol Type)`                 | Declare type of symbol      | ✓ Implemented |
 | **Evaluate**  | `(! expression)`                  | Force evaluation            | ✓ Implemented |
@@ -102,8 +102,8 @@ The canonical implementation uses Rust with the following crate organization:
 
 ### 3.3 Control Flow
 
-| Construct          | Syntax                     | Purpose                  | Status         |
-|--------------------|----------------------------|--------------------------|----------------|
+| Construct          | Syntax                     | Purpose                  | Status        |
+| ------------------ | -------------------------- | ------------------------ | ------------- |
 | **Conditional**    | `(if cond then else)`      | Conditional execution    | ✓ Implemented |
 | **Case**           | `(case expr ...)`          | Case expressions         | ✓ Implemented |
 | **Superpose**      | `(superpose (a b c))`      | Nondeterministic choice  | ✓ Implemented |
@@ -116,8 +116,8 @@ The canonical implementation uses Rust with the following crate organization:
 
 ### 3.4 Arithmetic Operations
 
-| Category          | Operations                                            | Status         |
-|-------------------|-------------------------------------------------------|----------------|
+| Category          | Operations                                            | Status        |
+| ----------------- | ----------------------------------------------------- | ------------- |
 | **Basic**         | `+`, `-`, `*`, `/`, `%`                               | ✓ Implemented |
 | **Power**         | `pow`, `pow-math`                                     | ✓ Implemented |
 | **Rounding**      | `trunc-math`, `ceil-math`, `floor-math`, `round-math` | ✓ Implemented |
@@ -128,8 +128,8 @@ The canonical implementation uses Rust with the following crate organization:
 
 ### 3.5 List & Tuple Operations
 
-| Operation     | Purpose                        | Status         |
-|---------------|--------------------------------|----------------|
+| Operation     | Purpose                        | Status        |
+| ------------- | ------------------------------ | ------------- |
 | `cons-atom`   | Construct cons cell/list       | ✓ Implemented |
 | `decons-atom` | Deconstruct list (head/tail)   | ✓ Implemented |
 | `map`         | Apply function to each element | ✓ Implemented |
@@ -138,7 +138,7 @@ The canonical implementation uses Rust with the following crate organization:
 ### 3.6 String Operations
 
 | Status            | Notes                              |
-|-------------------|------------------------------------|
+| ----------------- | ---------------------------------- |
 | Under development | Part of standard library expansion |
 
 ---
@@ -149,8 +149,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 4.1 Core Operations
 
-| Operation      | Purpose                                 | Status         |
-|----------------|-----------------------------------------|----------------|
+| Operation      | Purpose                                 | Status        |
+| -------------- | --------------------------------------- | ------------- |
 | `addAtom`      | Add atom to atomspace                   | ✓ Implemented |
 | `remAtom`      | Remove atom from atomspace              | ✓ Implemented |
 | `get-atoms`    | Retrieve atoms from space               | ✓ Implemented |
@@ -161,8 +161,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 4.2 Variable Binding Operations
 
-| Operation          | Purpose                          | Status         |
-|--------------------|----------------------------------|----------------|
+| Operation          | Purpose                          | Status        |
+| ------------------ | -------------------------------- | ------------- |
 | `add_var_binding`  | Add variable-to-atom association | ✓ Implemented |
 | `resolve`          | Find atom for given variable     | ✓ Implemented |
 | `narrow_vars`      | Narrow variable set              | ✓ Implemented |
@@ -172,8 +172,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 4.3 Graph Structure
 
-| Feature       | Description                 | Status         |
-|---------------|-----------------------------|----------------|
+| Feature       | Description                 | Status        |
+| ------------- | --------------------------- | ------------- |
 | Nodes         | Basic atomic units          | ✓ Implemented |
 | Links         | Relationships between atoms | ✓ Implemented |
 | Truth values  | Uncertainty/confidence      | ✓ Implemented |
@@ -181,12 +181,12 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 4.4 Scalability Features
 
-| Feature               | Description                    | Status          |
-|-----------------------|--------------------------------|-----------------|
-| Distributed storage   | Knowledge across network nodes | Planned (DAS)   |
-| State synchronization | Sync across nodes              | Planned         |
-| Persistent storage    | Serialize to disk              | Planned         |
-| Garbage collection    | Memory optimization            | Planned         |
+| Feature               | Description                    | Status         |
+| --------------------- | ------------------------------ | -------------- |
+| Distributed storage   | Knowledge across network nodes | Planned (DAS)  |
+| State synchronization | Sync across nodes              | Planned        |
+| Persistent storage    | Serialize to disk              | Planned        |
+| Garbage collection    | Memory optimization            | Planned        |
 | Billion-atom scale    | Single workstation: 1B+ atoms  | ✓ Demonstrated |
 
 ---
@@ -195,8 +195,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 5.1 Implemented Features
 
-| Feature           | Syntax                       | Status         |
-|-------------------|------------------------------|----------------|
+| Feature           | Syntax                       | Status        |
+| ----------------- | ---------------------------- | ------------- |
 | Type declarations | `(: symbol Type)`            | ✓ Implemented |
 | Function types    | `(: func (-> Input Output))` | ✓ Implemented |
 | Type restriction  | `->` operator                | ✓ Implemented |
@@ -206,8 +206,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 5.2 Dependent Types (Advanced)
 
-| Feature                   | Description               | Status                        |
-|---------------------------|---------------------------|-------------------------------|
+| Feature                   | Description               | Status                       |
+| ------------------------- | ------------------------- | ---------------------------- |
 | Type predicates           | Types depending on values | ✓ Partial (pln-experimental) |
 | Compile-time verification | Property verification     | ✓ Partial                    |
 | Mathematical reasoning    | Built-in type algebra     | ✓ Partial                    |
@@ -234,8 +234,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 6.2 Module Sources
 
-| Source           | Description                   | Status                    |
-|------------------|-------------------------------|---------------------------|
+| Source           | Description                   | Status                   |
+| ---------------- | ----------------------------- | ------------------------ |
 | Local files      | Direct path imports           | ✓ Implemented            |
 | Git-based        | Load from git repos (default) | ✓ Implemented            |
 | HTTP URLs        | Remote module loading         | ✓ Implemented            |
@@ -254,8 +254,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 7.1 Python API
 
-| Component       | Purpose                            | Status         |
-|-----------------|------------------------------------|----------------|
+| Component       | Purpose                            | Status        |
+| --------------- | ---------------------------------- | ------------- |
 | `GroundedAtom`  | Wrapper for native operations      | ✓ Implemented |
 | `execute`       | Call grounded operation            | ✓ Implemented |
 | `match_`        | Pattern matching on grounded       | ✓ Implemented |
@@ -267,8 +267,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 7.2 Language Bindings
 
-| Language | Interface                        | Status         |
-|----------|----------------------------------|----------------|
+| Language | Interface                        | Status        |
+| -------- | -------------------------------- | ------------- |
 | Python   | `hyperon` PyPI package, pybind11 | ✓ Implemented |
 | C/C++    | libhyperonc C API                | ✓ Implemented |
 | WASM     | WebAssembly integration          | ✓ Implemented |
@@ -276,8 +276,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 7.3 Neural-Symbolic Integration
 
-| Feature         | Description                      | Status       |
-|-----------------|----------------------------------|--------------|
+| Feature         | Description                      | Status      |
+| --------------- | -------------------------------- | ----------- |
 | PyTorch objects | Direct neural module integration | ✓ Available |
 | SAT solver      | Via grounded atoms               | ✓ Available |
 | Hybrid learning | Neural + symbolic combined       | ✓ Available |
@@ -288,8 +288,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 8.1 Matching Modes
 
-| Mode                      | Description                | Status         |
-|---------------------------|----------------------------|----------------|
+| Mode                      | Description                | Status        |
+| ------------------------- | -------------------------- | ------------- |
 | Bidirectional unification | Triemap-based              | ✓ Implemented |
 | Embedding vector          | `matchEV` with ε threshold | ✓ Implemented |
 | Declarative shape queries | Native database queries    | ✓ Implemented |
@@ -308,8 +308,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 9.1 Chaining Inference
 
-| Algorithm         | Description             | Repository            | Status    |
-|-------------------|-------------------------|-----------------------|-----------|
+| Algorithm         | Description             | Repository            | Status   |
+| ----------------- | ----------------------- | --------------------- | -------- |
 | Forward chaining  | Data-driven inference   | `trueagi-io/chaining` | ✓ Active |
 | Backward chaining | Goal-directed deduction | `trueagi-io/chaining` | ✓ Active |
 | Converters        | Transform between modes | `trueagi-io/chaining` | ✓ Active |
@@ -318,8 +318,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 **Repository:** `trueagi-io/pln-experimental`
 
-| Approach                    | Description               | Status         |
-|-----------------------------|---------------------------|----------------|
+| Approach                    | Description               | Status        |
+| --------------------------- | ------------------------- | ------------- |
 | Proofs as match queries     | Pattern matching based    | ✓ Implemented |
 | Proofs as atom structures   | Atom representation       | ✓ Implemented |
 | Proofs with dependent types | Most advanced             | ✓ Research    |
@@ -344,8 +344,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 **Repository:** `trueagi-io/hyperon-miner`
 
-| Feature                     | Description             | Status         |
-|-----------------------------|-------------------------|----------------|
+| Feature                     | Description             | Status        |
+| --------------------------- | ----------------------- | ------------- |
 | Port of OpenCog miner       | Prolog-based            | ✓ Active      |
 | Frequent subgraph discovery | Find recurring patterns | ✓ Implemented |
 | Concept formation           | Via patterns            | ✓ Implemented |
@@ -356,19 +356,19 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 **Repository:** `trueagi-io/hyperon-moses`
 
-| Feature                     | Description               | Status         |
-|-----------------------------|---------------------------|----------------|
+| Feature                     | Description               | Status        |
+| --------------------------- | ------------------------- | ------------- |
 | Genetic programming         | Fitness-guided evolution  | ✓ Active      |
 | Program synthesis           | Automatic generation      | ✓ Implemented |
 | Hyperparameter optimization | Tuning via evolution      | ✓ Implemented |
 | Feature engineering         | Automatic discovery       | ✓ Implemented |
-| LLM-guided search           | Neural integration (RFP)  | Planned        |
-| Concept blending            | Semantic similarity (RFP) | Planned        |
+| LLM-guided search           | Neural integration (RFP)  | Planned       |
+| Concept blending            | Semantic similarity (RFP) | Planned       |
 
 ### 9.5 NARS (Non-Axiomatic Reasoning)
 
-| Component          | Description                          | Status         |
-|--------------------|--------------------------------------|----------------|
+| Component          | Description                          | Status        |
+| ------------------ | ------------------------------------ | ------------- |
 | Logic component    | NAL inference rules, truth functions | ✓ Partial     |
 | Temporal reasoning | Sequence & temporal implication      | ✓ Partial     |
 | Procedural memory  | Decision making with subgoaling      | ✓ Partial     |
@@ -378,7 +378,7 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 ### 9.6 ECAN (Economic Attention Networks)
 
 | Status  | Notes                                             |
-|---------|---------------------------------------------------|
+| ------- | ------------------------------------------------- |
 | Planned | Expected cognitive module; no specific repo found |
 
 ---
@@ -417,8 +417,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 10.4 Meta-Programming
 
-| Feature                | Description            | Status         |
-|------------------------|------------------------|----------------|
+| Feature                | Description            | Status        |
+| ---------------------- | ---------------------- | ------------- |
 | Code as data           | Unified representation | ✓ Implemented |
 | Quoting/unquoting      | Treat code as literals | ✓ Implemented |
 | Higher-order functions | Functions as arguments | ✓ Partial     |
@@ -433,8 +433,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 ### 11.1 Native Rust Interpreter (Production)
 
 | Aspect           | Details                               |
-|------------------|---------------------------------------|
-| **Status**       | ✓ Active Release (v0.2.8)            |
+| ---------------- | ------------------------------------- |
+| **Status**       | ✓ Active Release (v0.2.8)             |
 | **Repository**   | `trueagi-io/hyperon-experimental`     |
 | **Performance**  | Baseline reference                    |
 | **Entry Points** | `metta-py`, `metta-repl`, `metta` CLI |
@@ -444,7 +444,7 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 **Repository:** `trueagi-io/MORK`
 
 | Aspect           | Details                                             |
-|------------------|-----------------------------------------------------|
+| ---------------- | --------------------------------------------------- |
 | **Status**       | Work in Progress (4 deliverables)                   |
 | **Architecture** | Zipper Abstract Machine (ZAM)                       |
 | **Target**       | 1000-1,000,000x speedup                             |
@@ -494,8 +494,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 **Repository:** `trueagi-io/metta-wam`
 
 | Aspect           | Details                                                       |
-|------------------|---------------------------------------------------------------|
-| **Status**       | ✓ Active                                                     |
+| ---------------- | ------------------------------------------------------------- |
+| **Status**       | ✓ Active                                                      |
 | **Technology**   | SWI-Prolog 9.3.9+ with Janus bridge                           |
 | **Python**       | Integration via pyswip                                        |
 | **Features**     | Highest compatibility, 1B atom loading, fast unification      |
@@ -504,8 +504,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 ### 11.4 Jetta (JVM Compiler)
 
 | Aspect          | Details                                 |
-|-----------------|-----------------------------------------|
-| **Status**      | ✓ Active Development                   |
+| --------------- | --------------------------------------- |
+| **Status**      | ✓ Active Development                    |
 | **Technology**  | Kotlin-based, JVM bytecode generation   |
 | **Performance** | Million-fold speedup for arithmetic     |
 | **Features**    | Lambda expressions, runtime compilation |
@@ -513,7 +513,7 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 ### 11.5 Rholang Smart Contract Compilation
 
 | Aspect           | Details                                                       |
-|------------------|---------------------------------------------------------------|
+| ---------------- | ------------------------------------------------------------- |
 | **Status**       | Alpha release                                                 |
 | **Architecture** | MeTTa → MeTTa-IL → Rholang + MORK                             |
 | **Target**       | ASI:Chain blockchain                                          |
@@ -531,8 +531,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 **Repository:** `trueagi-io/metta-morph`
 
 | Aspect         | Details                                     |
-|----------------|---------------------------------------------|
-| **Status**     | ✓ Active                                   |
+| -------------- | ------------------------------------------- |
+| **Status**     | ✓ Active                                    |
 | **Target**     | Chicken Scheme                              |
 | **Technology** | Macro-based translation                     |
 | **Purpose**    | Two-way testing, compatibility verification |
@@ -543,8 +543,8 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 
 ### 12.1 Development Tools
 
-| Tool                   | Purpose                                 | Status         |
-|------------------------|-----------------------------------------|----------------|
+| Tool                   | Purpose                                 | Status        |
+| ---------------------- | --------------------------------------- | ------------- |
 | Python REPL            | `metta-py`                              | ✓ Implemented |
 | Rust REPL              | `metta-repl`                            | ✓ Implemented |
 | MeTTaLog REPL          | `mettalog --repl`                       | ✓ Implemented |
@@ -554,7 +554,7 @@ The **Atomspace** is a self-modifying metagraph serving as the central memory an
 ### 12.2 Testing Framework
 
 | Feature          | Details                              |
-|------------------|--------------------------------------|
+| ---------------- | ------------------------------------ |
 | Unit test syntax | Dedicated MeTTa test syntax          |
 | Execution        | `metta-py --test`, `mettalog --test` |
 | HTML reports     | Generated test output                |
@@ -572,16 +572,16 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 
 ### 12.4 Error Handling
 
-| Feature                     | Status     |
-|-----------------------------|------------|
+| Feature                     | Status    |
+| --------------------------- | --------- |
 | Basic error reporting       | ✓ Partial |
-| Graceful exception handling | Planned    |
+| Graceful exception handling | Planned   |
 | Stack traces                | ✓ Partial |
 
 ### 12.5 External Integrations
 
-| Integration           | Repository             | Status         |
-|-----------------------|------------------------|----------------|
+| Integration           | Repository             | Status        |
+| --------------------- | ---------------------- | ------------- |
 | Protobuf → MeTTa      | `protobuf-metta`       | ✓ Active      |
 | Jupyter Kernel        | `jupyter-petta-kernel` | ✓ Implemented |
 | PRIMUS cognitive arch | —                      | ✓ Partial     |
@@ -595,8 +595,8 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 
 ### 13.1 Features
 
-| Feature                        | Description                     | Status    |
-|--------------------------------|---------------------------------|-----------|
+| Feature                        | Description                     | Status   |
+| ------------------------------ | ------------------------------- | -------- |
 | Distributed storage            | Knowledge across network nodes  | ✓ Active |
 | Real-time collaboration        | Multiple agents read/write      | ✓ Active |
 | Flexible queries               | DAS-aware pattern matching      | ✓ Active |
@@ -607,7 +607,7 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ### 13.2 Demonstrated Scale
 
 | Scale             | Dataset                               |
-|-------------------|---------------------------------------|
+| ----------------- | ------------------------------------- |
 | 330 million atoms | FlyBase biomedical (Rejuve.Bio)       |
 | 1 billion atoms   | Billion-row challenge (MORK/MeTTaLog) |
 
@@ -623,19 +623,19 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 
 ### 14.1 Concurrency Model
 
-| Feature                 | Description                    | Status       |
-|-------------------------|--------------------------------|--------------|
+| Feature                 | Description                    | Status      |
+| ----------------------- | ------------------------------ | ----------- |
 | Rho-calculus foundation | Mathematical concurrency model | ✓ Available |
 | Process algebra         | Multi-agent coordination       | ✓ Available |
-| Parallel scheduling     | Concurrent process management  | Planned      |
-| Deadlock prevention     | Runtime scheduling             | Planned      |
+| Parallel scheduling     | Concurrent process management  | Planned     |
+| Deadlock prevention     | Runtime scheduling             | Planned     |
 
 ### 14.2 Distribution
 
-| Feature                 | Description              | Status   |
-|-------------------------|--------------------------|----------|
-| Network protocols       | Cross-node communication | Planned  |
-| State synchronization   | Distributed consistency  | Planned  |
+| Feature                 | Description              | Status  |
+| ----------------------- | ------------------------ | ------- |
+| Network protocols       | Cross-node communication | Planned |
+| State synchronization   | Distributed consistency  | Planned |
 | Decentralized execution | Via ASI:Chain            | ✓ Alpha |
 | Blockchain consensus    | Consistent consensus     | ✓ Alpha |
 
@@ -645,11 +645,11 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 
 ### 15.1 Minecraft Cognitive Agent
 
-| Component   | Repository                            | Status    |
-|-------------|---------------------------------------|-----------|
+| Component   | Repository                            | Status   |
+| ----------- | ------------------------------------- | -------- |
 | Vereya API  | `trueagi-io/Vereya` (Java Fabric mod) | ✓ Active |
 | Demo App    | `trueagi-io/minecraft-demo` (Python)  | ✓ Active |
-| Experiments | `trueagi-io/minecraft-experiments`    | Archived  |
+| Experiments | `trueagi-io/minecraft-experiments`    | Archived |
 
 **Agent Capabilities:**
 
@@ -675,16 +675,16 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ### 16.1 Modules
 
 | Module            | Contents                                           | Status            |
-|-------------------|----------------------------------------------------|-------------------|
-| Mathematical      | Power, trig, exp, log, rounding, abs, min/max, NaN | ✓ Implemented    |
-| List manipulation | map, standard list ops                             | ✓ Implemented    |
+| ----------------- | -------------------------------------------------- | ----------------- |
+| Mathematical      | Power, trig, exp, log, rounding, abs, min/max, NaN | ✓ Implemented     |
+| List manipulation | map, standard list ops                             | ✓ Implemented     |
 | String operations | String processing                                  | Under development |
-| Type utilities    | Type system helpers                                | ✓ Implemented    |
+| Type utilities    | Type system helpers                                | ✓ Implemented     |
 
 ### 16.2 Utility Package (`util.metta`)
 
 | Function      | Purpose                       |
-|---------------|-------------------------------|
+| ------------- | ----------------------------- |
 | `do`          | Empty tuple (None equivalent) |
 | `TupleConcat` | Tuple concatenation           |
 | `If`          | Wrapped if-else variant       |
@@ -696,7 +696,7 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ### 17.1 Demonstrated Speedups
 
 | Backend            | Improvement               | Use Case             |
-|--------------------|---------------------------|----------------------|
+| ------------------ | ------------------------- | -------------------- |
 | Jetta (JVM)        | 1,000,000x                | Arithmetic functions |
 | MORK               | 1,000-1,000,000x (target) | Specialized kernel   |
 | MeTTaLog           | Fastest unification       | Via SWI-Prolog WAM   |
@@ -705,7 +705,7 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ### 17.2 Scalability Metrics
 
 | Metric              | Achievement                      |
-|---------------------|----------------------------------|
+| ------------------- | -------------------------------- |
 | Pattern matching    | Billion-atom loading             |
 | Distributed queries | 330M atoms (FlyBase)             |
 | Parallel processing | Near-linear scaling (128+ cores) |
@@ -760,7 +760,7 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ### Estimated Timelines
 
 | Scope              | Duration      |
-|--------------------|---------------|
+| ------------------ | ------------- |
 | Functional minimum | 3-4 months    |
 | Production-ready   | 6-8 months    |
 | High-performance   | 12-18 months  |
@@ -771,22 +771,22 @@ RUST_LOG=hyperon::metta::types=trace metta-py script.metta
 ## 19. Repository Summary
 
 | Repository             | Language    | Status               | Purpose                |
-|------------------------|-------------|----------------------|------------------------|
-| `hyperon-experimental` | Rust/Python | ✓ Active (v0.2.8)   | Core interpreter       |
+| ---------------------- | ----------- | -------------------- | ---------------------- |
+| `hyperon-experimental` | Rust/Python | ✓ Active (v0.2.8)    | Core interpreter       |
 | `MORK`                 | Rust        | WIP (4 deliverables) | Performance kernel     |
-| `metta-wam`            | Prolog      | ✓ Active            | WAM backend            |
-| `pln-experimental`     | Idris       | ✓ Research          | PLN dependent types    |
-| `chaining`             | Shell/MeTTa | ✓ Experimental      | Inference strategies   |
-| `hyperon-moses`        | Multi       | ✓ Active            | Evolutionary synthesis |
-| `hyperon-miner`        | Prolog      | ✓ Active            | Pattern mining         |
-| `metta-morph`          | Python      | ✓ Active            | Scheme transpiler      |
-| `metta-catalog`        | —           | ✓ Active            | Package registry       |
-| `metta-examples`       | Python      | ✓ Active            | Tutorials              |
-| `protobuf-metta`       | Python      | ✓ Active            | Schema conversion      |
-| `jupyter-petta-kernel` | Python      | ✓ Active            | Jupyter kernel         |
-| `Vereya`               | Java        | ✓ Active            | Minecraft API          |
-| `minecraft-demo`       | Python      | ✓ Active            | Agent demo             |
-| `singnet/das`          | Python      | ✓ Active            | Distributed Atomspace  |
+| `metta-wam`            | Prolog      | ✓ Active             | WAM backend            |
+| `pln-experimental`     | Idris       | ✓ Research           | PLN dependent types    |
+| `chaining`             | Shell/MeTTa | ✓ Experimental       | Inference strategies   |
+| `hyperon-moses`        | Multi       | ✓ Active             | Evolutionary synthesis |
+| `hyperon-miner`        | Prolog      | ✓ Active             | Pattern mining         |
+| `metta-morph`          | Python      | ✓ Active             | Scheme transpiler      |
+| `metta-catalog`        | —           | ✓ Active             | Package registry       |
+| `metta-examples`       | Python      | ✓ Active             | Tutorials              |
+| `protobuf-metta`       | Python      | ✓ Active             | Schema conversion      |
+| `jupyter-petta-kernel` | Python      | ✓ Active             | Jupyter kernel         |
+| `Vereya`               | Java        | ✓ Active             | Minecraft API          |
+| `minecraft-demo`       | Python      | ✓ Active             | Agent demo             |
+| `singnet/das`          | Python      | ✓ Active             | Distributed Atomspace  |
 | `hyperon-cpp`          | C++         | Archived             | Legacy                 |
 
 ---

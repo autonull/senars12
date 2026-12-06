@@ -1,4 +1,5 @@
 # The Cognitive Fibration ℱ
+
 ## A Topological Specification for Bounded, Governed, Adaptive Reasoners
 
 ---
@@ -7,12 +8,12 @@
 
 ### 0.1 Governing selection
 
-| Category | Selection | Rationale |
-|---|---|---|
-| **Prime objectives** | **O1** epistemic integrity · **O2** causal provenance · **O3** control-plane fluidity · **O4** resource economics · **O8** unified commit ledger | These five jointly force a geometric structure: integrity is a *grading*, provenance is a *covering*, control is a *path space*, economics is a *simplex*, commit is *sheaf gluing*. |
-| **Hard constraints** | **H1** firewall · **H3** event-totality · **H4** no self-approval · **H5** no unbounded path | Taken as the four axioms **G1–G4**. Constraints H2, H6, H7, H8, H9, H10 become **derived theorems**, not additional machinery (§11). |
-| **Anti-goals** | **A2** scheduler opacity · **A4** audit bloat · **A5** monolithic LM authority | Resolved structurally: the scheduler lives *inside* the covered base complex (§6); the covering is finite-sheeted over bounded executions (§6.4); neural substrates inhabit a sheet with no quotient authority (§8). |
-| **Character bias** | **D3** unification as primary; **D1** auditability and **D6** adaptivity reconciled by the covering structure — *adapt freely on the base, remain deterministic on the cover*; **D5** via typed ports everywhere. |
+| Category             | Selection                                                                                                                                                                                                         | Rationale                                                                                                                                                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Prime objectives** | **O1** epistemic integrity · **O2** causal provenance · **O3** control-plane fluidity · **O4** resource economics · **O8** unified commit ledger                                                                  | These five jointly force a geometric structure: integrity is a _grading_, provenance is a _covering_, control is a _path space_, economics is a _simplex_, commit is _sheaf gluing_.                                 |
+| **Hard constraints** | **H1** firewall · **H3** event-totality · **H4** no self-approval · **H5** no unbounded path                                                                                                                      | Taken as the four axioms **G1–G4**. Constraints H2, H6, H7, H8, H9, H10 become **derived theorems**, not additional machinery (§11).                                                                                 |
+| **Anti-goals**       | **A2** scheduler opacity · **A4** audit bloat · **A5** monolithic LM authority                                                                                                                                    | Resolved structurally: the scheduler lives _inside_ the covered base complex (§6); the covering is finite-sheeted over bounded executions (§6.4); neural substrates inhabit a sheet with no quotient authority (§8). |
+| **Character bias**   | **D3** unification as primary; **D1** auditability and **D6** adaptivity reconciled by the covering structure — _adapt freely on the base, remain deterministic on the cover_; **D5** via typed ports everywhere. |
 
 ### 0.2 Master thesis
 
@@ -22,32 +23,32 @@ Every safety property is a topological invariant; every capability is a move wit
 
 ### 0.3 Geometry ↔ cognition legend
 
-| Geometric object | Cognitive meaning |
-|---|---|
-| 0-cells of the base complex 𝒞 | stages (cognitive operations) |
-| 1-cells of 𝒞 | guarded transitions (control steps) |
-| 2-cells of 𝒞 | coherence laws (which reorderings are equivalent) |
-| Paths in 𝒞 | control programs (KAT terms) |
-| Path homotopy | safe reconfiguration equivalence |
-| Fundamental groupoid Π₁(𝒞) | the program algebra |
-| Commit cell ★ | the single commit authority |
-| Fiber of ℰ | epistemic attitudes (belief/goal/question) at a state |
-| Connection on ℰ | evidence revision along derivations |
-| Holonomy | evidence dependence — forced trivial on the evidence cover |
-| H¹ of the epistemic sheaf | retained contradictions (paraconsistency) |
-| Sections of ℬ | budget allocations |
-| Compact polytope Π | AIKR — boundedness *is* compactness |
-| Faces of Π | degradation modes |
-| Simplex Δⁿ | allocation market |
-| Prices | cotangent covectors (dual of consumption) |
-| Sheaf gluing | commit |
-| Covering map p : ℰᵥ → 𝒞 | provenance / replay |
-| Unique path lifting | deterministic replay |
-| Sheets of the cover | correlation threads |
-| Filtration 𝒢 | governance authority levels |
-| No-retraction | no self-approval |
-| Stratified cube 𝓜_g | trust–risk–reversibility policy |
-| Adjunction propose ⊣ admit | proposer/judge boundary |
+| Geometric object              | Cognitive meaning                                          |
+| ----------------------------- | ---------------------------------------------------------- |
+| 0-cells of the base complex 𝒞 | stages (cognitive operations)                              |
+| 1-cells of 𝒞                  | guarded transitions (control steps)                        |
+| 2-cells of 𝒞                  | coherence laws (which reorderings are equivalent)          |
+| Paths in 𝒞                    | control programs (KAT terms)                               |
+| Path homotopy                 | safe reconfiguration equivalence                           |
+| Fundamental groupoid Π₁(𝒞)    | the program algebra                                        |
+| Commit cell ★                 | the single commit authority                                |
+| Fiber of ℰ                    | epistemic attitudes (belief/goal/question) at a state      |
+| Connection on ℰ               | evidence revision along derivations                        |
+| Holonomy                      | evidence dependence — forced trivial on the evidence cover |
+| H¹ of the epistemic sheaf     | retained contradictions (paraconsistency)                  |
+| Sections of ℬ                 | budget allocations                                         |
+| Compact polytope Π            | AIKR — boundedness _is_ compactness                        |
+| Faces of Π                    | degradation modes                                          |
+| Simplex Δⁿ                    | allocation market                                          |
+| Prices                        | cotangent covectors (dual of consumption)                  |
+| Sheaf gluing                  | commit                                                     |
+| Covering map p : ℰᵥ → 𝒞       | provenance / replay                                        |
+| Unique path lifting           | deterministic replay                                       |
+| Sheets of the cover           | correlation threads                                        |
+| Filtration 𝒢                  | governance authority levels                                |
+| No-retraction                 | no self-approval                                           |
+| Stratified cube 𝓜_g           | trust–risk–reversibility policy                            |
+| Adjunction propose ⊣ admit    | proposer/judge boundary                                    |
 
 ---
 
@@ -73,7 +74,7 @@ Control programs are elements of the **Kleene algebra with tests** over 𝒞:
 
 $$\kappa ::= v \mid \kappa_1 \cdot \kappa_2 \mid \kappa_1 + \kappa_2 \mid \kappa^* \mid p?\cdot\kappa \mid 1 \mid 0 \qquad \text{modulo the 2-cell relations } R$$
 
-Programs are therefore **paths up to homotopy**: `Π₁(𝒞, R)` — the fundamental groupoid of the complex modulo its 2-cells. Control flow is *data*: a program is a finitely representable element of this algebra, loadable, versionable, diffable, revertable.
+Programs are therefore **paths up to homotopy**: `Π₁(𝒞, R)` — the fundamental groupoid of the complex modulo its 2-cells. Control flow is _data_: a program is a finitely representable element of this algebra, loadable, versionable, diffable, revertable.
 
 ### 1.3 Law of the commit cell
 
@@ -86,6 +87,7 @@ This is **single commit authority (A2)** stated topologically — not as a code 
 ### 1.4 Well-formed programs
 
 A program κ is **well-formed** iff:
+
 1. **closed** — no free tests;
 2. **bounded** — every `κ*` carries a finite unwinding witness (budget certificate, §3);
 3. **commit-respecting** — all write effects route through ★;
@@ -129,7 +131,7 @@ A retained contradiction $\{\varphi, \neg\varphi\}$ with distinct truth values i
 
 $$\mathrm{Contradictions}(x) \;=\; H^1(\mathcal{E}|_{\text{neighborhood of } x})$$
 
-Contradiction classes carry truth-graded coefficients, decay under consolidation flows, and are queryable first-class objects. Global consistency is the vanishing of $H^1$ — an *asymptote*, never a precondition.
+Contradiction classes carry truth-graded coefficients, decay under consolidation flows, and are queryable first-class objects. Global consistency is the vanishing of $H^1$ — an _asymptote_, never a precondition.
 
 ---
 
@@ -141,7 +143,7 @@ AIKR is the statement that all resource bodies are **compact**:
 
 $$\Pi \;=\; \prod_{i=1}^{d} [0,\, \mathrm{cap}_i] \;\subset\; \mathbb{R}^{d}_{+} \qquad \text{(a compact convex polytope)}$$
 
-Dimensions include cycles, derivations, premises, memory operations, LM calls, tokens, latency, attention, risk quota, human-attention quota. **Every execution path has a cumulative consumption trajectory entirely inside Π.** This is Axiom **G4**; unbounded reasoning is not forbidden — it is *not a path in the space*.
+Dimensions include cycles, derivations, premises, memory operations, LM calls, tokens, latency, attention, risk quota, human-attention quota. **Every execution path has a cumulative consumption trajectory entirely inside Π.** This is Axiom **G4**; unbounded reasoning is not forbidden — it is _not a path in the space_.
 
 ### 3.2 Sheaf of budgets
 
@@ -151,7 +153,7 @@ Dimensions include cycles, derivations, premises, memory operations, LM calls, t
 - **restriction maps** are reservations (reserve before execute, settle after);
 - **open-once reset** is the gluing law for per-cycle sections;
 - **transfer** between scopes is a section-preserving map, event-typed, total-budget-preserving:
-$$\mathrm{transfer}(s_i, s_j, a):\quad s_i - a,\; s_j + a, \qquad \sum_k s_k \text{ invariant}$$
+  $$\mathrm{transfer}(s_i, s_j, a):\quad s_i - a,\; s_j + a, \qquad \sum_k s_k \text{ invariant}$$
 
 ### 3.3 The market simplex
 
@@ -173,12 +175,12 @@ Scarcity is therefore not a counter but a **geometry**: exhaustion is contact wi
 
 Each **face** of Π is a named degradation mode:
 
-| Face | Mode |
-|---|---|
-| $[\text{LM calls} = 0]$ | symbolic-only |
-| $[\text{latency} = \text{cap}]$ | reflex-fast |
-| $[\text{risk quota} = 0]$ | observe-only |
-| $[\text{derivations} = 0]$ | abstain-and-ask |
+| Face                            | Mode            |
+| ------------------------------- | --------------- |
+| $[\text{LM calls} = 0]$         | symbolic-only   |
+| $[\text{latency} = \text{cap}]$ | reflex-fast     |
+| $[\text{risk quota} = 0]$       | observe-only    |
+| $[\text{derivations} = 0]$      | abstain-and-ask |
 
 The flow **retracts onto a face** when the interior is exhausted — graceful degradation (C3) is a retraction in the resource topology, never a crash, never silent: every contact with $\partial\Pi$ is a typed event (§6).
 
@@ -250,14 +252,14 @@ Authority is a **filtration of the complex**:
 
 $$\varnothing = \mathcal{C}_{-1} \;\subset\; \mathcal{C}_{0} \;\subset\; \mathcal{C}_{1} \;\subset\; \cdots \;\subset\; \mathcal{C}_{5} = \mathcal{C}$$
 
-| Stratum | Authority | Examples |
-|---|---|---|
-| 𝒞₀ | observe | telemetry, analysis |
-| 𝒞₁ | propose | any candidate, including self-mod proposals |
-| 𝒞₂ | sandbox execute | shadow runs, simulated actions |
-| 𝒞₃ | auto-commit low-risk | attention weights, strategy slots |
-| 𝒞₄ | approved production | rule induction, governed patches |
-| 𝒞₅ | constitution | firewall, gluing law, covering, filtration itself |
+| Stratum | Authority            | Examples                                          |
+| ------- | -------------------- | ------------------------------------------------- |
+| 𝒞₀      | observe              | telemetry, analysis                               |
+| 𝒞₁      | propose              | any candidate, including self-mod proposals       |
+| 𝒞₂      | sandbox execute      | shadow runs, simulated actions                    |
+| 𝒞₃      | auto-commit low-risk | attention weights, strategy slots                 |
+| 𝒞₄      | approved production  | rule induction, governed patches                  |
+| 𝒞₅      | constitution         | firewall, gluing law, covering, filtration itself |
 
 ### 5.2 Law of upward generation
 
@@ -267,7 +269,7 @@ An operation at stratum k is **authorized only by a section generated in $\mathc
 
 > There exists no admissible approval section for a stratum-k commit that is produced by a stratum-k map.
 
-This is the Löbian core stated topologically — the analogue of the no-retraction theorem: a bounded reasoner cannot continuously retract its governing boundary onto itself. Self-modification at every level is *propose-don't-apply*; application is always an upward-generated section. Changes to 𝒞₅ are not expressible from within the system.
+This is the Löbian core stated topologically — the analogue of the no-retraction theorem: a bounded reasoner cannot continuously retract its governing boundary onto itself. Self-modification at every level is _propose-don't-apply_; application is always an upward-generated section. Changes to 𝒞₅ are not expressible from within the system.
 
 ---
 
@@ -283,13 +285,13 @@ where $\mathcal{E}_v$ is the **event complex**: 0-cells are typed events (`admit
 
 ### 6.2 The lifting laws
 
-| Property | Geometric statement | Cognitive consequence |
-|---|---|---|
-| **Deterministic replay** | paths in 𝒞 lift uniquely given a start point | state reconstructable from the event fold |
-| **Correlation** | a correlationId selects a **sheet** (component of the lifted execution) | "which stimulus caused this belief" is a sheet query |
-| **Control auditability** | scheduler decisions are 1-cells of 𝒞, hence covered | every *why-it-reasoned-that-way* is an event |
-| **Verifier independence** | the checker is defined purely on the combinatorics of $\mathcal{E}_v$ | verification shares no dynamics with the engine |
-| **Causal DAG** | sheets are simply connected | conclusions and their control histories are joinable |
+| Property                  | Geometric statement                                                     | Cognitive consequence                                |
+| ------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| **Deterministic replay**  | paths in 𝒞 lift uniquely given a start point                            | state reconstructable from the event fold            |
+| **Correlation**           | a correlationId selects a **sheet** (component of the lifted execution) | "which stimulus caused this belief" is a sheet query |
+| **Control auditability**  | scheduler decisions are 1-cells of 𝒞, hence covered                     | every _why-it-reasoned-that-way_ is an event         |
+| **Verifier independence** | the checker is defined purely on the combinatorics of $\mathcal{E}_v$   | verification shares no dynamics with the engine      |
+| **Causal DAG**            | sheets are simply connected                                             | conclusions and their control histories are joinable |
 
 ### 6.3 Replay and verification
 
@@ -311,14 +313,14 @@ $$\mathcal{M}_g \;=\; [0,1]^3_{(\tau, \rho, r)} \;\times\; \{\text{blast radius}
 
 stratified into commit-path regions:
 
-| Trust τ | Risk ρ | Reversibility r | Commit path |
-|---|---|---|---|
-| high | low | high | auto-commit |
-| high | medium | high | shadow-commit → promote |
-| medium | low | high | provisional commit with decay |
-| medium | medium | medium | review stratum |
-| any | high | low | strong proof or external approval |
-| low | high | low | reject |
+| Trust τ | Risk ρ | Reversibility r | Commit path                       |
+| ------- | ------ | --------------- | --------------------------------- |
+| high    | low    | high            | auto-commit                       |
+| high    | medium | high            | shadow-commit → promote           |
+| medium  | low    | high            | provisional commit with decay     |
+| medium  | medium | medium          | review stratum                    |
+| any     | high   | low             | strong proof or external approval |
+| low     | high   | low             | reject                            |
 
 ### 7.2 Dynamics on 𝓜_g
 
@@ -372,7 +374,7 @@ $$\frac{d\mathbf{X}}{dt} \;=\; \underbrace{\mathbb{T}(\mathbf{X},\, u)}_{\text{t
 
 ### 9.2 The meta-controller
 
-The scheduler is itself a **bounded transaction generator** inside 𝒞: it reasons about control under its own budget slice, producing *program proposals* $(\kappa', x', T')$ that enter the ordinary gluing pipeline. It may propose; it may not apply. Its deliberation is covered (§6), so learned scheduling is audited scheduling (anti-goal A2 dissolved).
+The scheduler is itself a **bounded transaction generator** inside 𝒞: it reasons about control under its own budget slice, producing _program proposals_ $(\kappa', x', T')$ that enter the ordinary gluing pipeline. It may propose; it may not apply. Its deliberation is covered (§6), so learned scheduling is audited scheduling (anti-goal A2 dissolved).
 
 ### 9.3 Reconfiguration as homotopy
 
@@ -419,23 +421,23 @@ Every line is a typed transaction or a covered transition; there is no code path
 
 ### 11.1 The four axioms
 
-| ID | Name | Statement |
-|---|---|---|
-| **G1** | Firewall | The teleological structure group acts trivially on epistemic fibers (§2.3). |
-| **G2** | Event-totality | The flow lifts entirely to the provenance covering: every transition — cognitive, control, budgetary, failure — is an event (§6). |
-| **G3** | No fixed point of authority | No stratum-k map generates an admissible approval section for stratum-k commits (§5.3). |
-| **G4** | Compactness | Every execution trajectory lies in the compact resource body Π; all loops carry finite unwinding witnesses (§3.1). |
+| ID     | Name                        | Statement                                                                                                                         |
+| ------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| **G1** | Firewall                    | The teleological structure group acts trivially on epistemic fibers (§2.3).                                                       |
+| **G2** | Event-totality              | The flow lifts entirely to the provenance covering: every transition — cognitive, control, budgetary, failure — is an event (§6). |
+| **G3** | No fixed point of authority | No stratum-k map generates an admissible approval section for stratum-k commits (§5.3).                                           |
+| **G4** | Compactness                 | Every execution trajectory lies in the compact resource body Π; all loops carry finite unwinding witnesses (§3.1).                |
 
 ### 11.2 Derived theorems
 
-| Constraint | Theorem | One-line proof |
-|---|---|---|
-| **H2** — no unjudged proposal enters memory | Gluing requires compatibility | By the sheaf axiom, local sections that fail compatibility have no glued extension. |
-| **H6** — no opaque scheduler | Scheduler decisions are covered | Scheduling is a 1-cell family of 𝒞; by G2 every transition lifts. |
-| **H7** — verifier independence | The checker reads only the cover | The verifier is defined on $\mathcal{E}_v$ combinatorics alone (§6.3). |
-| **H8** — no exact unions on similarity | Monodromy prohibition | §8.3: similarity induces no quotient on $S_{\textsf{exact}}$. |
-| **H9** — no silent failures | Failures are transitions | Fault is a typed 1-cell of 𝒞; by G2 it lifts to an event. |
-| **H10** — irreversible actions authorized | Irreversibility is a stratum of 𝓜_g | The $r \approx 0$ region intersects only the proof/review strata (§7.1). |
+| Constraint                                  | Theorem                             | One-line proof                                                                      |
+| ------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------- |
+| **H2** — no unjudged proposal enters memory | Gluing requires compatibility       | By the sheaf axiom, local sections that fail compatibility have no glued extension. |
+| **H6** — no opaque scheduler                | Scheduler decisions are covered     | Scheduling is a 1-cell family of 𝒞; by G2 every transition lifts.                   |
+| **H7** — verifier independence              | The checker reads only the cover    | The verifier is defined on $\mathcal{E}_v$ combinatorics alone (§6.3).              |
+| **H8** — no exact unions on similarity      | Monodromy prohibition               | §8.3: similarity induces no quotient on $S_{\textsf{exact}}$.                       |
+| **H9** — no silent failures                 | Failures are transitions            | Fault is a typed 1-cell of 𝒞; by G2 it lifts to an event.                           |
+| **H10** — irreversible actions authorized   | Irreversibility is a stratum of 𝓜_g | The $r \approx 0$ region intersects only the proof/review strata (§7.1).            |
 
 **Four axioms generate ten constraints.** The safety surface of the architecture is a small set of topological invariants, not a long list of rules.
 
@@ -445,20 +447,20 @@ Every line is a typed transaction or a covered transition; there is no code path
 
 A configuration $r$ of the fibration is **feasible** iff:
 
-| # | Constraint | Rationale |
-|---|---|---|
-| Φ1 | ampliative inference ⇒ graded truth values | revision under insufficient evidence is undefined on bivalent carriers |
-| Φ2 | contradiction retention ⇒ non-monotonic transport | monotonic chaining detonates retained contradictions |
-| Φ3 | untrusted proposers ⇒ judgment gates + cover | ungated proposal flow is privilege escalation without audit |
-| Φ4 | learned policy ⇒ firewall at mutation-authority level | reward-learning touching belief truth is the corruption region |
-| Φ5 | higher-order expressivity ⇒ fragment bounds | undecidability; search divergence without caps |
-| Φ6 | bounded resources ⇒ bounded containers + forgetting | Π compact forces the state body compact |
-| Φ7 | self-modification ⇒ upward-generated approval | self-approval is a forbidden fixed point (G3) |
-| Φ8 | exact oracle + graded truth ⇒ sheet isolation | equality contamination via similarity holonomy |
-| Φ9 | independent verification ⇒ transcribed tables, drift-pinned | co-adapted verifiers hide correlated bugs |
-| Φ10 | anytime execution ⇒ preemptive scheduler + partial results | FIFO cannot preempt; the guarantee breaks |
-| Φ11 | ambiguous ingress ⇒ multi-candidate + abstention | a single confident parse is calibrated error |
-| Φ12 | replayable audit ⇒ pure fold + deterministic cover | non-reproducible audit trails are not audit trails |
+| #   | Constraint                                                  | Rationale                                                              |
+| --- | ----------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Φ1  | ampliative inference ⇒ graded truth values                  | revision under insufficient evidence is undefined on bivalent carriers |
+| Φ2  | contradiction retention ⇒ non-monotonic transport           | monotonic chaining detonates retained contradictions                   |
+| Φ3  | untrusted proposers ⇒ judgment gates + cover                | ungated proposal flow is privilege escalation without audit            |
+| Φ4  | learned policy ⇒ firewall at mutation-authority level       | reward-learning touching belief truth is the corruption region         |
+| Φ5  | higher-order expressivity ⇒ fragment bounds                 | undecidability; search divergence without caps                         |
+| Φ6  | bounded resources ⇒ bounded containers + forgetting         | Π compact forces the state body compact                                |
+| Φ7  | self-modification ⇒ upward-generated approval               | self-approval is a forbidden fixed point (G3)                          |
+| Φ8  | exact oracle + graded truth ⇒ sheet isolation               | equality contamination via similarity holonomy                         |
+| Φ9  | independent verification ⇒ transcribed tables, drift-pinned | co-adapted verifiers hide correlated bugs                              |
+| Φ10 | anytime execution ⇒ preemptive scheduler + partial results  | FIFO cannot preempt; the guarantee breaks                              |
+| Φ11 | ambiguous ingress ⇒ multi-candidate + abstention            | a single confident parse is calibrated error                           |
+| Φ12 | replayable audit ⇒ pure fold + deterministic cover          | non-reproducible audit trails are not audit trails                     |
 
 ---
 
@@ -466,13 +468,13 @@ A configuration $r$ of the fibration is **feasible** iff:
 
 Each phase yields a **runnable sub-fibration**; each is closed under the axioms already introduced.
 
-| Phase | Deliverable | Geometry built |
-|---|---|---|
-| **0 — Kernel** | commit cell ★, gluing port, event cover, resource polytope Π, graded truth carrier | the minimal load-bearing core: one complex, one cover, one ledger, one body |
-| **1 — Declarative control** | stage graph as data over the dispatch primitive; conditional edges; correlation sheets minted at stimuli | base complex becomes first-class; sheets live |
-| **2 — Economic plane** | reservations, market clearing on Δⁿ, transfer lattice, named degradation faces | resource sheaf fully operational |
-| **3 — Governed reflexivity** | deliberative meta-controller proposing (κ, x, T) through gluing; homotopy-checked hot-swap at cycle boundaries | control plane becomes adaptive under G3 |
-| **4 — Ecological sheets** | peer sheets with mutual-verification protocols; shared calibration digests; capability tokens as sections of the authority bundle | the fibration extends to a bundle of fibrations |
+| Phase                        | Deliverable                                                                                                                       | Geometry built                                                              |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| **0 — Kernel**               | commit cell ★, gluing port, event cover, resource polytope Π, graded truth carrier                                                | the minimal load-bearing core: one complex, one cover, one ledger, one body |
+| **1 — Declarative control**  | stage graph as data over the dispatch primitive; conditional edges; correlation sheets minted at stimuli                          | base complex becomes first-class; sheets live                               |
+| **2 — Economic plane**       | reservations, market clearing on Δⁿ, transfer lattice, named degradation faces                                                    | resource sheaf fully operational                                            |
+| **3 — Governed reflexivity** | deliberative meta-controller proposing (κ, x, T) through gluing; homotopy-checked hot-swap at cycle boundaries                    | control plane becomes adaptive under G3                                     |
+| **4 — Ecological sheets**    | peer sheets with mutual-verification protocols; shared calibration digests; capability tokens as sections of the authority bundle | the fibration extends to a bundle of fibrations                             |
 
 No phase requires replacing a running substrate wholesale: every phase adds structure to the complex, the cover, or the sheaves while prior invariants remain provable.
 
@@ -482,34 +484,34 @@ No phase requires replacing a running substrate wholesale: every phase adds stru
 
 $$\boxed{\mathbb{F} \;=\; \big\langle\, \mathcal{C},\; \mathcal{E},\; \mathcal{B},\; \mathbb{T},\; \mathcal{G},\; \mathcal{P},\; \Phi \,\big\rangle}$$
 
-| Component | Identity |
-|---|---|
-| $\mathcal{C}$ | finite typed 2-complex; KAT program algebra; commit cell ★ as cut-point |
-| $\mathcal{E}$ | graded epistemic bundle; revision connection flat on the evidence cover; $H^1$ = retained contradictions |
-| $\mathcal{B}$ | sheaf of ordered monoids over 𝒞; compact polytope Π; market on Δⁿ; prices as covectors; faces = degradation modes |
-| $\mathbb{T}$ | transaction sheaf; stage operad; commit = gluing |
-| $\mathcal{G}$ | six-stratum filtration; upward-generated authority; constitution external |
+| Component     | Identity                                                                                                                 |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| $\mathcal{C}$ | finite typed 2-complex; KAT program algebra; commit cell ★ as cut-point                                                  |
+| $\mathcal{E}$ | graded epistemic bundle; revision connection flat on the evidence cover; $H^1$ = retained contradictions                 |
+| $\mathcal{B}$ | sheaf of ordered monoids over 𝒞; compact polytope Π; market on Δⁿ; prices as covectors; faces = degradation modes        |
+| $\mathbb{T}$  | transaction sheaf; stage operad; commit = gluing                                                                         |
+| $\mathcal{G}$ | six-stratum filtration; upward-generated authority; constitution external                                                |
 | $\mathcal{P}$ | provenance covering; unique lifting = deterministic replay; sheets = correlation; finite-sheeted over bounded executions |
-| $\Phi$ | cognitive flow; thermodynamic decay; meta-controller as governed proposer; reconfiguration as homotopy |
+| $\Phi$        | cognitive flow; thermodynamic decay; meta-controller as governed proposer; reconfiguration as homotopy                   |
 
 ### Objective compliance
 
-| Requirement | Realized by |
-|---|---|
-| **A1** epistemic integrity | §2 grading, flat connection, cohomological contradictions |
-| **A2** single commit authority | §1.3 cut-point + §4.2 gluing uniqueness |
-| **A3** provenance by construction | §6 covering — events precede state, lifting precedes replay |
-| **A4** bounded cognition | §3.1 compactness as axiom G4 |
-| **B1** declarative control | §1.2 programs as path-algebra elements |
-| **B2** adaptive scheduling | §9.2 deliberative meta-controller, covered and budget-sliced |
-| **B3** unified transactions | §4 — one sheaf, one gluing law for all cognitive kinds |
-| **B4** hybrid synergy | §8 sheets + arbiter adjunction + monodromy prohibition |
-| **B5** resource economy | §3.3–3.4 simplex markets, covector prices, face-retractions |
-| **B6** context-sensitive governance | §7 stratified 𝓜_g flow |
-| **C1** governed adaptation | §5 filtration + G3 |
-| **C2** causal observability | §6 sheets: stimulus→cycle→transaction→proposer→judge→proof→budget→failure |
-| **C3** graceful degradation | §3.4 face retractions + §7.3 policy sections |
-| **C4** incremental implementability | §13 phased construction of closed sub-fibrations |
+| Requirement                         | Realized by                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------- |
+| **A1** epistemic integrity          | §2 grading, flat connection, cohomological contradictions                 |
+| **A2** single commit authority      | §1.3 cut-point + §4.2 gluing uniqueness                                   |
+| **A3** provenance by construction   | §6 covering — events precede state, lifting precedes replay               |
+| **A4** bounded cognition            | §3.1 compactness as axiom G4                                              |
+| **B1** declarative control          | §1.2 programs as path-algebra elements                                    |
+| **B2** adaptive scheduling          | §9.2 deliberative meta-controller, covered and budget-sliced              |
+| **B3** unified transactions         | §4 — one sheaf, one gluing law for all cognitive kinds                    |
+| **B4** hybrid synergy               | §8 sheets + arbiter adjunction + monodromy prohibition                    |
+| **B5** resource economy             | §3.3–3.4 simplex markets, covector prices, face-retractions               |
+| **B6** context-sensitive governance | §7 stratified 𝓜_g flow                                                    |
+| **C1** governed adaptation          | §5 filtration + G3                                                        |
+| **C2** causal observability         | §6 sheets: stimulus→cycle→transaction→proposer→judge→proof→budget→failure |
+| **C3** graceful degradation         | §3.4 face retractions + §7.3 policy sections                              |
+| **C4** incremental implementability | §13 phased construction of closed sub-fibrations                          |
 
 ---
 

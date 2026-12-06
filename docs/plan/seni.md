@@ -2,7 +2,7 @@
 
 > **Mission Control for Compound Intelligence Emergence**
 >
-> *"Because watching benchmark scores tick up shouldn't feel like watching paint dry."*
+> _"Because watching benchmark scores tick up shouldn't feel like watching paint dry."_
 
 ---
 
@@ -20,7 +20,7 @@ wrapping the autonomous RLFP loop in an interactive mission control interface.
 4. **Gamification Layer** — Achievements, streaks, milestones, and leaderboards to sustain researcher engagement
 5. **Scientific Rigor** — Full reproducibility logging, export capabilities, and annotation tools
 
-**Key Differentiator**: SENI makes the inevitably long autonomous runs *watchable and exciting* rather than a chore to
+**Key Differentiator**: SENI makes the inevitably long autonomous runs _watchable and exciting_ rather than a chore to
 endure.
 
 ---
@@ -44,7 +44,7 @@ Just as SETI researchers stare at spectrograms hoping for that one signal spike,
 stability.
 
 | SETI                   | SENI                           |
-|------------------------|--------------------------------|
+| ---------------------- | ------------------------------ |
 | Radio telescope array  | SeNARS reasoning engine        |
 | Signal-to-noise ratio  | Benchmark score trajectories   |
 | Candidate signals      | Promising reasoning traces     |
@@ -128,7 +128,7 @@ Score Trajectory: BFCL Single-Turn
 ### 🏅 Achievements & Milestones
 
 | Badge | Name             | Criteria                      | Status          |
-|-------|------------------|-------------------------------|-----------------|
+| ----- | ---------------- | ----------------------------- | --------------- |
 | 🥉    | First Contact    | Complete first benchmark run  | ✅ Unlocked     |
 | 🥈    | Signal Detected  | BFCL ≥70%                     | ✅ Unlocked     |
 | 🥇    | Strong Signal    | BFCL ≥85%                     | 🔒 72.4% → 85%  |
@@ -259,7 +259,7 @@ Define and launch autonomous multi-day benchmark runs:
 SENI tracks progress across industry-standard benchmarks, ordered by difficulty:
 
 | Level | Benchmark             | Description             | Baseline | Stretch | Unique SeNARS Value            |
-|-------|-----------------------|-------------------------|----------|---------|--------------------------------|
+| ----- | --------------------- | ----------------------- | -------- | ------- | ------------------------------ |
 | 1     | BFCL Single-Turn      | Simple function calls   | ≥70%     | ≥85%    | NAL grounds function selection |
 | 2     | BFCL Multi-Turn (V3)  | Stateful tool sequences | ≥60%     | ≥75%    | Episodic memory consistency    |
 | 3     | AgentBench (KG/DB/OS) | Multi-environment tasks | ≥50%     | ≥65%    | Hybrid reasoning excels at KG  |
@@ -267,7 +267,7 @@ SENI tracks progress across industry-standard benchmarks, ordered by difficulty:
 | 5     | Epistemic Stability   | SeNARS-specific         | ≥90%     | ≥98%    | **Unique differentiator**      |
 
 > **Strategic Focus**: Epistemic stability is SeNARS's competitive advantage. Beating LLM-only baselines on
-> *consistency* is more valuable than matching them on raw accuracy.
+> _consistency_ is more valuable than matching them on raw accuracy.
 
 ---
 
@@ -282,31 +282,31 @@ The `autonomous_loop.js` becomes the backend for SENI's expedition system:
 ```javascript
 // Expedition wraps autonomous_loop with dashboard hooks
 export class Expedition {
-    constructor(config) {
-        this.loop = new AutonomousLoop(config);
-        this.events = new EventEmitter();
-        this.discoveries = [];
+  constructor(config) {
+    this.loop = new AutonomousLoop(config);
+    this.events = new EventEmitter();
+    this.discoveries = [];
+  }
+
+  async run() {
+    for await (const cycle of this.loop) {
+      this.events.emit('cycle', cycle);
+
+      // Flag discoveries
+      if (cycle.score.novelty > 8 || cycle.score.total > 8.5) {
+        const discovery = this.createDiscovery(cycle);
+        this.discoveries.push(discovery);
+        this.events.emit('discovery', discovery);
+      }
+
+      // Emit progress for dashboard
+      this.events.emit('progress', {
+        cycles: this.loop.cycleCount,
+        scores: this.loop.latestBenchmarkScores,
+        health: this.loop.health,
+      });
     }
-    
-    async run() {
-        for await (const cycle of this.loop) {
-            this.events.emit('cycle', cycle);
-            
-            // Flag discoveries
-            if (cycle.score.novelty > 8 || cycle.score.total > 8.5) {
-                const discovery = this.createDiscovery(cycle);
-                this.discoveries.push(discovery);
-                this.events.emit('discovery', discovery);
-            }
-            
-            // Emit progress for dashboard
-            this.events.emit('progress', {
-                cycles: this.loop.cycleCount,
-                scores: this.loop.latestBenchmarkScores,
-                health: this.loop.health
-            });
-        }
-    }
+  }
 }
 ```
 
@@ -315,7 +315,7 @@ export class Expedition {
 The BFCL, AgentBench, and GAIA harnesses become "signal processors" that feed the dashboard:
 
 | Original Component   | SENI Component     | Enhancement                                  |
-|----------------------|--------------------|----------------------------------------------|
+| -------------------- | ------------------ | -------------------------------------------- |
 | `BFCLHarness`        | `BFCLSignal`       | Streaming results, live score updates        |
 | `AgentBench Harness` | `AgentBenchSignal` | Category breakdowns, per-environment metrics |
 | `EpistemicStability` | `StabilityMonitor` | Continuous health indicator                  |
@@ -327,23 +327,21 @@ The `LLMEvaluator` powers automatic discovery detection:
 
 ```javascript
 class DiscoveryDetector extends LLMEvaluator {
-    async evaluate(trace) {
-        const score = await super.evaluate(trace);
-        
-        // Flag as discovery if exceptional
-        const isDiscovery = 
-            score.novelty >= 8 ||
-            score.total >= 8.5 ||
-            this.detectsUnseenPattern(trace);
-        
-        return { ...score, isDiscovery };
-    }
-    
-    detectsUnseenPattern(trace) {
-        // Check for first occurrence of pattern types
-        const patterns = this.extractPatterns(trace);
-        return patterns.some(p => !this.seenPatterns.has(p.hash));
-    }
+  async evaluate(trace) {
+    const score = await super.evaluate(trace);
+
+    // Flag as discovery if exceptional
+    const isDiscovery =
+      score.novelty >= 8 || score.total >= 8.5 || this.detectsUnseenPattern(trace);
+
+    return { ...score, isDiscovery };
+  }
+
+  detectsUnseenPattern(trace) {
+    // Check for first occurrence of pattern types
+    const patterns = this.extractPatterns(trace);
+    return patterns.some((p) => !this.seenPatterns.has(p.hash));
+  }
 }
 ```
 
@@ -352,7 +350,7 @@ class DiscoveryDetector extends LLMEvaluator {
 The 9 MCP tools become the backend for the dashboard:
 
 | MCP Tool       | Dashboard Use                      |
-|----------------|------------------------------------|
+| -------------- | ---------------------------------- |
 | `ping`         | Health indicator (green/red light) |
 | `reason`       | Live reasoning trace panel         |
 | `memory-query` | Concept explorer widget            |
@@ -465,7 +463,7 @@ seni/
 ### Data Persistence
 
 | Data Type        | Storage                        | Retention                                 |
-|------------------|--------------------------------|-------------------------------------------|
+| ---------------- | ------------------------------ | ----------------------------------------- |
 | Expedition logs  | `data/expeditions/{id}.json`   | Permanent                                 |
 | Discoveries      | `data/discoveries/{id}.json`   | Permanent                                 |
 | Benchmark scores | SQLite / JSON                  | Rolling 90 days raw, aggregates permanent |
@@ -475,7 +473,7 @@ seni/
 ### WebSocket Events
 
 | Event         | Payload                            | Frequency           |
-|---------------|------------------------------------|---------------------|
+| ------------- | ---------------------------------- | ------------------- |
 | `cycle`       | `{cycleId, goal, score, trace}`    | Per reasoning cycle |
 | `progress`    | `{cycles, scores, health, streak}` | Every 10 cycles     |
 | `discovery`   | `{id, tags, trace, score, why}`    | When flagged        |
@@ -531,7 +529,7 @@ Play sounds for events:
 ### For Researchers
 
 | Problem           | SENI Solution                             |
-|-------------------|-------------------------------------------|
+| ----------------- | ----------------------------------------- |
 | Benchmark fatigue | Gamified engagement keeps motivation high |
 | Log file hell     | Visual dashboard surfaces what matters    |
 | Missing patterns  | Auto-discovery flags novel reasoning      |
@@ -541,7 +539,7 @@ Play sounds for events:
 ### For the Science
 
 | Scientific Need | How SENI Helps                          |
-|-----------------|-----------------------------------------|
+| --------------- | --------------------------------------- |
 | Reproducibility | Expeditions are logged with full config |
 | Comparison      | Leaderboards enable run comparisons     |
 | Annotation      | Discovery log supports researcher notes |
@@ -551,7 +549,7 @@ Play sounds for events:
 ### For SeNARS Development
 
 | Development Need  | Benefit                              |
-|-------------------|--------------------------------------|
+| ----------------- | ------------------------------------ |
 | Debugging         | Live trace makes issues visible      |
 | Tuning            | Quick feedback on config changes     |
 | Progress tracking | Milestones show capability growth    |
@@ -563,7 +561,7 @@ Play sounds for events:
 ## Implementation Timeline
 
 | Phase               | Duration | Deliverables                                                        |
-|---------------------|----------|---------------------------------------------------------------------|
+| ------------------- | -------- | ------------------------------------------------------------------- |
 | **1. Foundation**   | Week 1   | WebSocket gateway, basic dashboard skeleton, Score Trajectory panel |
 | **2. Expeditions**  | Week 2   | Expedition engine, launcher UI, live trace panel                    |
 | **3. Discovery**    | Week 3   | Discovery detector, discovery log, pattern flagging                 |
@@ -610,7 +608,7 @@ confidence — the epistemic anchor.
 ### Safety Gates
 
 | Gate                     | Trigger                | Action                 | Dashboard Display           |
-|--------------------------|------------------------|------------------------|-----------------------------|
+| ------------------------ | ---------------------- | ---------------------- | --------------------------- |
 | Alignment Drift          | LLM eval <50% avg      | Pause expedition       | 🔴 Red alert banner         |
 | Resource Runaway         | >1GB RAM or CPU >80%   | AIKR throttle          | ⚠️ Yellow warning           |
 | Epistemic Instability    | Stability <80%         | Alert + optional pause | 📉 Stability drop indicator |
@@ -619,7 +617,7 @@ confidence — the epistemic anchor.
 ### Self-Modification Scope
 
 | Level | Capability               | Status    | Gate                      |
-|-------|--------------------------|-----------|---------------------------|
+| ----- | ------------------------ | --------- | ------------------------- |
 | 1     | Read-only analysis       | ✅ Safe   | None                      |
 | 2     | Belief modification      | ✅ Core   | Constitutional invariants |
 | 3     | Preference model updates | ✅ RLFP   | Alignment drift check     |
@@ -630,7 +628,7 @@ confidence — the epistemic anchor.
 ## Pivot Strategies
 
 | Scenario                  | Indicator                    | Automatic Response         | Human Escalation           |
-|---------------------------|------------------------------|----------------------------|----------------------------|
+| ------------------------- | ---------------------------- | -------------------------- | -------------------------- |
 | Translation layer failure | BFCL <40%                    | Switch to keyword matching | Review function_translator |
 | RLFP not improving        | No improvement 7 days        | Increase rubric diversity  | Audit preference pairs     |
 | Epistemic drift           | Constitutional fallback >50% | Reduce batch size          | Human audit sample         |
@@ -674,7 +672,7 @@ The **I (t) Meter** is prominently displayed:
 ╚═══════════════════════════════════════════════════════════╝
 ```
 
-This single metric captures the *compound* nature of intelligence emergence.
+This single metric captures the _compound_ nature of intelligence emergence.
 
 ---
 
@@ -702,7 +700,7 @@ SENI supports multi-researcher workflows:
 ### Features
 
 | Feature            | Description                                             |
-|--------------------|---------------------------------------------------------|
+| ------------------ | ------------------------------------------------------- |
 | **Shared View**    | Multiple researchers watch same expedition in real-time |
 | **Annotations**    | Add notes to discoveries, visible to team               |
 | **Starring**       | Flag discoveries for team review                        |
@@ -720,13 +718,13 @@ Automatic changelog for scientific reproducibility:
   "started": "2024-12-27T00:15:00Z",
   "config": {
     "benchmarks": ["bfcl-single", "bfcl-multi", "epistemic"],
-    "rlfp": {"batchSize": 10, "cycles": 20, "evaluator": "ollama"},
+    "rlfp": { "batchSize": 10, "cycles": 20, "evaluator": "ollama" },
     "safetyGates": ["alignmentDrift", "resourceRunaway"]
   },
   "events": [
-    {"t": "2024-12-27T00:15:01Z", "type": "start", "user": "alice"},
-    {"t": "2024-12-27T06:42:31Z", "type": "discovery", "id": 47, "score": 8.0},
-    {"t": "2024-12-27T08:15:00Z", "type": "annotation", "user": "bob", "target": 47}
+    { "t": "2024-12-27T00:15:01Z", "type": "start", "user": "alice" },
+    { "t": "2024-12-27T06:42:31Z", "type": "discovery", "id": 47, "score": 8.0 },
+    { "t": "2024-12-27T08:15:00Z", "type": "annotation", "user": "bob", "target": 47 }
   ],
   "finalMetrics": {
     "cycles": 47293,
@@ -748,7 +746,7 @@ during the long autonomous runs that compound intelligence requires.
 ### What SENI Provides
 
 | Capability          | Benefit                                        |
-|---------------------|------------------------------------------------|
+| ------------------- | ---------------------------------------------- |
 | **Visibility**      | See what's happening in real-time              |
 | **Motivation**      | Achievements and milestones sustain engagement |
 | **Discovery**       | Auto-flagging surfaces interesting results     |
@@ -758,7 +756,7 @@ during the long autonomous runs that compound intelligence requires.
 
 ### Why This Matters
 
-> *"The difference between SETI and staring at static is knowing what to look for."*
+> _"The difference between SETI and staring at static is knowing what to look for."_
 
 SENI provides that focus. It tells researchers:
 
@@ -774,7 +772,7 @@ SENI provides that focus. It tells researchers:
 3. **Deploy Internally** (Week 3) — Start using for actual research
 4. **Iterate Based on Use** (Ongoing) — Add features researchers request
 
-*The search for intelligence is exciting. The dashboard should be too.*
+_The search for intelligence is exciting. The dashboard should be too._
 
 ---
 
@@ -789,4 +787,3 @@ SENI provides that focus. It tells researchers:
 - [BFCL Leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) — Function calling benchmarks
 - [AgentBench](https://github.com/THUDM/AgentBench) — Multi-environment agent evaluation
 - [GAIA Benchmark](https://huggingface.co/datasets/gaia-benchmark) — Real-world assistant tasks
-

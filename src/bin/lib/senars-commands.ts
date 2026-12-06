@@ -2,10 +2,19 @@
  * Senars CLI sub-commands — extracted from senars.ts for reuse and testing.
  */
 
-import { getProfileRegistry, getGenomeRegistry, registerDefaultMCPSchemas, formatProfileList, formatPackList } from './cli-utils';
-import { getAllDomainPacks } from '../../profiles/index';
-import { createGeneratedMCPServer, type GeneratedMCPServerConfig } from '../../surface/mcp/generated-server';
 import { createLogger } from '@senars/util/logger';
+import { getAllDomainPacks } from '../../profiles/index';
+import {
+  createGeneratedMCPServer,
+  type GeneratedMCPServerConfig,
+} from '../../surface/mcp/generated-server';
+import {
+  formatPackList,
+  formatProfileList,
+  getGenomeRegistry,
+  getProfileRegistry,
+  registerDefaultMCPSchemas,
+} from './cli-utils';
 
 const logger = createLogger({ scope: 'senars-commands' });
 
@@ -164,7 +173,13 @@ export async function generateSchema(schemaId: string): Promise<void> {
 
   if (!schema) {
     console.log(`Schema not found: ${schemaId}`);
-    console.log('Available schemas:', genome.getAll().map((s) => s.id).join(', '));
+    console.log(
+      'Available schemas:',
+      genome
+        .getAll()
+        .map((s) => s.id)
+        .join(', ')
+    );
     return;
   }
 

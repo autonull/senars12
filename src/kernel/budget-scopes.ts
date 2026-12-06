@@ -33,7 +33,13 @@ import type { BudgetScopeId, ReasoningBudget } from '../schemas/reasoning-budget
 import { BUDGET_SCOPE_IDS } from '../schemas/reasoning-budget';
 
 /** The operation a budget scope performs — one of the declared scope keys. */
-export type BudgetOperation = 'derivation' | 'premise-selection' | 'candidate-derivation' | 'proposal-application' | 'control-work' | 'decision-derivation';
+export type BudgetOperation =
+  | 'derivation'
+  | 'premise-selection'
+  | 'candidate-derivation'
+  | 'proposal-application'
+  | 'control-work'
+  | 'decision-derivation';
 
 /** One budget dimension, spelled the way `ReasoningBudget` spells it. */
 export type BudgetDimension = BudgetResource;

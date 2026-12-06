@@ -17,7 +17,7 @@ export async function replayCast(castPath: string, speed: string): Promise<void>
       const parsed = JSON.parse(line);
       if (!Array.isArray(parsed) || parsed.length < 3) continue;
       const [time, type, data] = parsed as [number, string, string];
-      const delay = (time - lastTime) * 1000 / speedMultiplier;
+      const delay = ((time - lastTime) * 1000) / speedMultiplier;
       if (delay > 0) await sleep(delay);
 
       if (type === 'o') process.stdout.write(data);

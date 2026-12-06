@@ -1,10 +1,10 @@
 import { resolve } from 'node:path';
 import { ensureParentDir } from '@senars/util/fs';
 import { parseJsonObject } from '@senars/util/json';
+import { SenarsError } from '../../errors/senars-error';
 import type { CodemodResult } from './codemod';
 import { runCodemod } from './codemod';
 import { runProcess } from './proc';
-import { SenarsError } from '../../errors/senars-error';
 
 /** Aggregate vitest + typecheck + lint verdict for one worktree run. */
 export interface TestRunResult {
@@ -39,7 +39,11 @@ export class ShadowWorktreeManager {
     const { code, stderr } = await runProcess('git', ['worktree', 'add', shadowDir, 'HEAD'], {
       cwd: this.workspaceRoot,
     });
-    if (code !== 0) throw new SenarsError(`Failed to create worktree: ${code} ${stderr}`, 'OPERATION_ERROR', { code, stderr });
+    if (code !== 0)
+      throw new SenarsError(`Failed to create worktree: ${code} ${stderr}`, 'OPERATION_ERROR', {
+        code,
+        stderr,
+      });
     this.#activeWorktrees.set(id, shadowDir);
     return shadowDir;
   }

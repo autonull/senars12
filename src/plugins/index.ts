@@ -1,8 +1,8 @@
+import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Transport';
+import type { ToolSpec } from '../motor/ToolRegistry';
 import type { LensSpec } from '../protocol/lens-schema';
 import { builtinLensSpecs } from '../protocol/lens-schema';
-import type { ToolSpec } from '../motor/ToolRegistry';
 import type { SenarsPlugin, TransportFactory } from './Plugin';
-import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Transport';
 
 /** Wraps a connection constructor into a `TransportFactory` plugin organ. */
 export function createTransportPlugin(opts: {

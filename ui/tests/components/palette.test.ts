@@ -3,11 +3,11 @@ import '../../src/client/components/overlays/index';
 import '../../src/client/components/renderers/graph';
 import '../../src/client/components/renderers/graph3d';
 import '../../src/client/components/renderers/notebook';
+import { setCapability } from '../../src/client/core/capabilities';
 import { resetCommandHistory } from '../../src/client/core/command-history';
 import { dispatchCommand } from '../../src/client/core/commands';
 import { eventBus } from '../../src/client/core/events';
 import { $activeRenderer } from '../../src/client/core/store';
-import { setCapability } from '../../src/client/core/capabilities';
 
 const mount = async () => {
   const el = document.createElement('s-palette');
@@ -17,7 +17,9 @@ const mount = async () => {
 };
 
 const ids = (el: HTMLElement) =>
-  [...(el.shadowRoot?.querySelectorAll('.command') ?? [])].map((row) => row.getAttribute('data-id'));
+  [...(el.shadowRoot?.querySelectorAll('.command') ?? [])].map((row) =>
+    row.getAttribute('data-id')
+  );
 
 const type = async (el: HTMLElement, value: string) => {
   const input = el.shadowRoot?.querySelector<HTMLInputElement>('input');

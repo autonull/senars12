@@ -1,6 +1,6 @@
-The synthesis below takes the **Full Synergistic Target** as the architectural bias: maximum epistemic integrity, causal provenance, declarative/adaptive control, governed reflexivity, neuro-symbolic synergy, and a unified commit ledger, while retaining incremental migration and explicitly rejecting opaque schedulers, monolithic LM authority, governance paralysis, and unbounded cognitive richness. The source defines those foundations and hard constraints directly.  
+The synthesis below takes the **Full Synergistic Target** as the architectural bias: maximum epistemic integrity, causal provenance, declarative/adaptive control, governed reflexivity, neuro-symbolic synergy, and a unified commit ledger, while retaining incremental migration and explicitly rejecting opaque schedulers, monolithic LM authority, governance paralysis, and unbounded cognitive richness. The source defines those foundations and hard constraints directly.
 
-I treat the resulting system as a **target architecture**, not as a claim that the current SeNARS implementation already satisfies every property. The design combines the conditional-graph → blackboard → learned-controller progression with the later Cognitive Control Plane, budget economy, causal provenance, simulation-before-action, and governed self-modification proposals.  
+I treat the resulting system as a **target architecture**, not as a claim that the current SeNARS implementation already satisfies every property. The design combines the conditional-graph → blackboard → learned-controller progression with the later Cognitive Control Plane, budget economy, causal provenance, simulation-before-action, and governed self-modification proposals.
 
 # SeNARS⁺ — Ultimate Hybrid Cognitive Control Plane
 
@@ -14,14 +14,14 @@ Its governing principle is:
 
 The architecture therefore treats:
 
-* cognition as **typed transactions**,
-* control as **declarative data**,
-* state mutation as **governed commitment**,
-* computation as an **explicit resource economy**,
-* heterogeneous mechanisms as **proposers and judges behind typed boundaries**,
-* learning as **governed adaptation**,
-* self-modification as **higher-order governed commitment**,
-* and explanation as a **causal replay problem**.
+- cognition as **typed transactions**,
+- control as **declarative data**,
+- state mutation as **governed commitment**,
+- computation as an **explicit resource economy**,
+- heterogeneous mechanisms as **proposers and judges behind typed boundaries**,
+- learning as **governed adaptation**,
+- self-modification as **higher-order governed commitment**,
+- and explanation as a **causal replay problem**.
 
 The final system is intentionally ambitious, but every ambitious capability must remain inside a bounded, inspectable, replayable control envelope.
 
@@ -50,13 +50,13 @@ The system deliberately favors the control plane becoming more expressive while 
 
 SeNARS⁺ explicitly does not optimize for:
 
-* an opaque learned scheduler,
-* a monolithic LM controller,
-* uncontrolled self-modification,
-* unbounded memory or computation,
-* indiscriminate fusion of symbolic and uncertain equality,
-* human approval for every low-risk operation,
-* maximal abstraction before a runnable kernel.
+- an opaque learned scheduler,
+- a monolithic LM controller,
+- uncontrolled self-modification,
+- unbounded memory or computation,
+- indiscriminate fusion of symbolic and uncertain equality,
+- human approval for every low-risk operation,
+- maximal abstraction before a runnable kernel.
 
 ---
 
@@ -74,11 +74,11 @@ $$
 
 Reward may affect:
 
-* attention,
-* strategy selection,
-* policy parameters,
-* exploration,
-* goal priorities,
+- attention,
+- strategy selection,
+- policy parameters,
+- exploration,
+- goal priorities,
 
 but never factual truth values.
 
@@ -98,11 +98,11 @@ No subsystem may directly mutate durable cognitive state outside the commit auth
 
 An untrusted proposal must be:
 
-* verified,
-* judged,
-* simulated,
-* explicitly classified as provisional,
-* or rejected
+- verified,
+- judged,
+- simulated,
+- explicitly classified as provisional,
+- or rejected
 
 before becoming authoritative cognitive state.
 
@@ -120,27 +120,27 @@ Every operation consumes finite resources and has a defined termination behavior
 
 No execution path may be unbounded in:
 
-* derivations,
-* premises,
-* memory,
-* wall-clock time,
-* model calls,
-* token use,
-* control work,
-* recursive self-modification.
+- derivations,
+- premises,
+- memory,
+- wall-clock time,
+- model calls,
+- token use,
+- control work,
+- recursive self-modification.
 
 ### I6 — Inspectable scheduling
 
 Every scheduler decision must be explainable from a recorded decision artifact containing at least:
 
-* candidate set,
-* features,
-* estimated costs,
-* policy/model version,
-* hard constraints,
-* selected operation,
-* reason for rejection of higher-ranked alternatives where relevant,
-* random seed or deterministic replay information.
+- candidate set,
+- features,
+- estimated costs,
+- policy/model version,
+- hard constraints,
+- selected operation,
+- reason for rejection of higher-ranked alternatives where relevant,
+- random seed or deterministic replay information.
 
 ### I7 — Independent verification
 
@@ -160,23 +160,23 @@ An exact e-graph may not union nodes solely from embedding similarity.
 
 The running reasoner may propose changes to itself but may not unilaterally weaken:
 
-* the epistemic firewall,
-* commit authority,
-* budget conservation,
-* provenance,
-* verifier independence,
-* external governance.
+- the epistemic firewall,
+- commit authority,
+- budget conservation,
+- provenance,
+- verifier independence,
+- external governance.
 
 ### I10 — No silent cognitive failure
 
 A failure that can affect:
 
-* cognition,
-* admission,
-* budget accounting,
-* scheduling,
-* provenance,
-* external effects
+- cognition,
+- admission,
+- budget accounting,
+- scheduling,
+- provenance,
+- external effects
 
 must become an explicit event and enter the failure policy.
 
@@ -315,12 +315,12 @@ Every meaningful object crossing an architectural boundary receives a type.
 
 ```ts
 type CognitiveAxis =
-  | "epistemic"
-  | "teleological"
-  | "procedural"
-  | "observational"
-  | "control"
-  | "action";
+  | 'epistemic'
+  | 'teleological'
+  | 'procedural'
+  | 'observational'
+  | 'control'
+  | 'action';
 
 type CognitiveObject =
   | Observation
@@ -354,13 +354,13 @@ interface CognitiveEnvelope {
   budget: BudgetAttribution;
   expiry?: number;
   status:
-    | "candidate"
-    | "provisional"
-    | "verified"
-    | "authorized"
-    | "committed"
-    | "rejected"
-    | "quarantined";
+    | 'candidate'
+    | 'provisional'
+    | 'verified'
+    | 'authorized'
+    | 'committed'
+    | 'rejected'
+    | 'quarantined';
 }
 ```
 
@@ -425,6 +425,7 @@ For a candidate \(q\):
 $$
 \operatorname{effectiveEvidence}(q)
 =
+
 \operatorname{independentSources}(q)
 $$
 
@@ -462,19 +463,19 @@ interface CognitiveTransaction {
   correlationId: CorrelationId;
 
   kind:
-    | "perception"
-    | "attention"
-    | "retrieval"
-    | "inference"
-    | "proposal"
-    | "judgment"
-    | "simulation"
-    | "commit"
-    | "action"
-    | "learning"
-    | "forgetting"
-    | "consolidation"
-    | "selfModification";
+    | 'perception'
+    | 'attention'
+    | 'retrieval'
+    | 'inference'
+    | 'proposal'
+    | 'judgment'
+    | 'simulation'
+    | 'commit'
+    | 'action'
+    | 'learning'
+    | 'forgetting'
+    | 'consolidation'
+    | 'selfModification';
 
   inputs: CognitiveObject[];
   outputs: CognitiveObject[];
@@ -537,11 +538,11 @@ Event + Causal Index
 
 Subsystems may:
 
-* read,
-* compute,
-* propose,
-* simulate,
-* judge,
+- read,
+- compute,
+- propose,
+- simulate,
+- judge,
 
 but only the commit ledger may durably write.
 
@@ -549,10 +550,10 @@ but only the commit ledger may durably write.
 
 A commit is atomic with respect to:
 
-* state delta,
-* provenance event,
-* budget settlement,
-* causal indexing.
+- state delta,
+- provenance event,
+- budget settlement,
+- causal indexing.
 
 No successful commit may exist without its corresponding event.
 
@@ -712,6 +713,7 @@ The scheduler estimates:
 $$
 \operatorname{score}(op)
 =
+
 \frac{
 \widehat{\Delta K}
 +
@@ -719,6 +721,7 @@ $$
 +
 \widehat{\Delta H}
 -
+
 \widehat{R}
 }{
 \lambda\cdot\widehat{C}
@@ -727,11 +730,11 @@ $$
 
 where:
 
-* \(\Delta K\) = expected epistemic gain,
-* \(\Delta G\) = expected goal progress,
-* \(\Delta H\) = homeostatic/control benefit,
-* \(R\) = risk,
-* \(C\) = resource consumption.
+- \(\Delta K\) = expected epistemic gain,
+- \(\Delta G\) = expected goal progress,
+- \(\Delta H\) = homeostatic/control benefit,
+- \(R\) = risk,
+- \(C\) = resource consumption.
 
 The source proposes this utility-per-resource orientation as the transition from static budgets to cognitive economics.
 
@@ -739,12 +742,12 @@ The source proposes this utility-per-resource orientation as the transition from
 
 A learned controller may rank work items but cannot:
 
-* bypass gates,
-* grant itself resources,
-* modify epistemic truth,
-* authorize prohibited actions,
-* modify constitutional governance,
-* hide its scheduling decisions.
+- bypass gates,
+- grant itself resources,
+- modify epistemic truth,
+- authorize prohibited actions,
+- modify constitutional governance,
+- hide its scheduling decisions.
 
 The learned controller is therefore a **policy proposer**, not a sovereign.
 
@@ -791,6 +794,7 @@ After completion:
 $$
 B_{\text{settled}}
 =
+
 B_{\text{reserved}}-B_{\text{unused}}
 $$
 
@@ -916,11 +920,11 @@ AttentionTree
 
 Graph-structured durable knowledge with:
 
-* terms,
-* concepts,
-* relations,
-* evidential lineage,
-* contradiction sets.
+- terms,
+- concepts,
+- relations,
+- evidential lineage,
+- contradiction sets.
 
 ## 14.3 Episodic memory
 
@@ -930,11 +934,11 @@ Append-only cognitive event history.
 
 Stores:
 
-* learned schemas,
-* strategies,
-* control programs,
-* policies,
-* workflow fragments.
+- learned schemas,
+- strategies,
+- control programs,
+- policies,
+- workflow fragments.
 
 ## 14.5 Counterfactual memory
 
@@ -966,17 +970,17 @@ Every heterogeneous reasoning mechanism is a **proposer** unless explicitly desi
 
 Possible proposers:
 
-* NAL rules,
-* symbolic heuristics,
-* LM rules,
-* reflexes,
-* embeddings,
-* MeTTa,
-* external tools,
-* peer agents,
-* human inputs,
-* learned strategies,
-* simulation engines.
+- NAL rules,
+- symbolic heuristics,
+- LM rules,
+- reflexes,
+- embeddings,
+- MeTTa,
+- external tools,
+- peer agents,
+- human inputs,
+- learned strategies,
+- simulation engines.
 
 All submit through the same proposal interface.
 
@@ -1008,21 +1012,21 @@ Verification is plural rather than monolithic.
 
 For symbolic derivations:
 
-* independently replay the derivation,
-* use a standalone rule table,
-* verify premise lineage,
-* verify truth calculations,
-* verify final conclusion.
+- independently replay the derivation,
+- use a standalone rule table,
+- verify premise lineage,
+- verify truth calculations,
+- verify final conclusion.
 
 ## 16.2 Calibrated judge
 
 For stochastic or semantic proposals:
 
-* assess source reputation,
-* claim specificity,
-* corroboration,
-* contradiction,
-* calibration history.
+- assess source reputation,
+- claim specificity,
+- corroboration,
+- contradiction,
+- calibration history.
 
 A trust score is evidence for admission, not a direct truth overwrite.
 
@@ -1088,12 +1092,12 @@ Per-claim trust may combine source reputation, specificity and independent corro
 
 Risk dimensions include:
 
-* externality,
-* irreversibility,
-* blast radius,
-* security sensitivity,
-* epistemic corruption potential,
-* governance sensitivity.
+- externality,
+- irreversibility,
+- blast radius,
+- security sensitivity,
+- epistemic corruption potential,
+- governance sensitivity.
 
 ## 17.3 Reversibility
 
@@ -1185,15 +1189,15 @@ Failure policies become typed rather than incidental exception handling.
 
 ```ts
 type FailureResponse =
-  | "retry"
-  | "degrade"
-  | "fallback"
-  | "abstain"
-  | "quarantine"
-  | "skip"
-  | "failClosed"
-  | "rollback"
-  | "escalate";
+  | 'retry'
+  | 'degrade'
+  | 'fallback'
+  | 'abstain'
+  | 'quarantine'
+  | 'skip'
+  | 'failClosed'
+  | 'rollback'
+  | 'escalate';
 ```
 
 ## 19.1 Example policy
@@ -1312,6 +1316,7 @@ A replay must verify a state hash:
 $$
 \operatorname{hash}(\operatorname{replay}(E_{0:t}))
 =
+
 H_t
 $$
 
@@ -1370,11 +1375,11 @@ observe ─────┼── proposer B ──┼── verify ──┐
 
 Parallel work may:
 
-* read snapshots,
-* generate candidates,
-* simulate,
-* rank,
-* perform bounded computation.
+- read snapshots,
+- generate candidates,
+- simulate,
+- rank,
+- perform bounded computation.
 
 Parallel work may not independently commit durable state.
 
@@ -1401,10 +1406,10 @@ stability
 
 Drive output can affect:
 
-* attention,
-* exploration,
-* scheduler utility,
-* meta-goal creation.
+- attention,
+- exploration,
+- scheduler utility,
+- meta-goal creation.
 
 Drive output cannot modify factual truth directly.
 
@@ -1433,21 +1438,21 @@ The strongest learning levels inherit stricter governance requirements.
 
 Examples:
 
-* priority weights,
-* sampling parameters,
-* attention parameters,
-* model calibration.
+- priority weights,
+- sampling parameters,
+- attention parameters,
+- model calibration.
 
 ## 25.3 Strategy learning
 
 May alter:
 
-* sampling strategy,
-* premise strategy,
-* derivation strategy,
-* LM selection,
-* attention strategy,
-* control-program selection.
+- sampling strategy,
+- premise strategy,
+- derivation strategy,
+- LM selection,
+- attention strategy,
+- control-program selection.
 
 ## 25.4 Rule learning
 
@@ -1578,11 +1583,11 @@ Delegation uses capability tokens.
 
 A peer cannot directly:
 
-* mutate memory,
-* alter truth,
-* spend another agent's budget,
-* modify governance,
-* authorize itself.
+- mutate memory,
+- alter truth,
+- spend another agent's budget,
+- modify governance,
+- authorize itself.
 
 This keeps multi-agent functionality compatible with the same core architecture rather than creating a second trust model.
 
@@ -1683,122 +1688,76 @@ observability:
 while (runtime.running) {
   const stimulus = observe();
 
-  const correlationId =
-    provenance.startCorrelation(stimulus);
+  const correlationId = provenance.startCorrelation(stimulus);
 
-  const state =
-    commitLedger.fold();
+  const state = commitLedger.fold();
 
-  const program =
-    metaController.selectProgram(
-      state,
-      stimulus
-    );
+  const program = metaController.selectProgram(state, stimulus);
 
-  const reservation =
-    budgetOffice.reserve(
-      program.resourcePolicy
-    );
+  const reservation = budgetOffice.reserve(program.resourcePolicy);
 
   try {
-    const candidates =
-      executeControlGraph({
-        graph: program.controlGraph,
-        state,
-        stimulus,
-        reservation,
-        correlationId
-      });
+    const candidates = executeControlGraph({
+      graph: program.controlGraph,
+      state,
+      stimulus,
+      reservation,
+      correlationId,
+    });
 
-    const judgments =
-      verificationPortfolio.evaluate(
-        candidates,
-        {
-          proofPolicy: program.proofPolicy,
-          judgePolicy: program.judgePolicy,
-          simulationPolicy: program.simulationPolicy,
-          trustPolicy: program.trustPolicy
-        }
-      );
+    const judgments = verificationPortfolio.evaluate(candidates, {
+      proofPolicy: program.proofPolicy,
+      judgePolicy: program.judgePolicy,
+      simulationPolicy: program.simulationPolicy,
+      trustPolicy: program.trustPolicy,
+    });
 
-    const decisions =
-      governance.evaluate(
-        judgments,
-        {
-          autonomy: program.autonomyPolicy,
-          risk: program.riskPolicy,
-          capabilities: program.capabilities
-        }
-      );
+    const decisions = governance.evaluate(judgments, {
+      autonomy: program.autonomyPolicy,
+      risk: program.riskPolicy,
+      capabilities: program.capabilities,
+    });
 
-    const committed =
-      commitLedger.commit(
-        decisions,
-        {
-          reservation,
-          correlationId
-        }
-      );
+    const committed = commitLedger.commit(decisions, {
+      reservation,
+      correlationId,
+    });
 
-    const actionIntents =
-      planner.plan(
-        committed
-      );
+    const actionIntents = planner.plan(committed);
 
     for (const intent of actionIntents) {
-      const simulated =
-        simulator.evaluate(
-          intent
-        );
+      const simulated = simulator.evaluate(intent);
 
-      const authorized =
-        actionGovernance.authorize(
-          intent,
-          simulated
-        );
+      const authorized = actionGovernance.authorize(intent, simulated);
 
       if (!authorized) {
         commitLedger.recordRejection(intent);
         continue;
       }
 
-      const result =
-        actionExecutor.executeSandboxed(
-          intent
-        );
+      const result = actionExecutor.executeSandboxed(intent);
 
-      commitLedger.confirmAction(
-        intent,
-        result
-      );
+      commitLedger.confirmAction(intent, result);
     }
 
     learningEngine.observe({
       stimulus,
       stateBefore: state,
       committed,
-      outcomes: environment.feedback()
+      outcomes: environment.feedback(),
     });
 
-    learningEngine.proposeChanges(
-      commitLedger
-    );
+    learningEngine.proposeChanges(commitLedger);
 
-    consolidation.run(
-      state,
-      reservation
-    );
-
+    consolidation.run(state, reservation);
   } catch (fault) {
     failureController.handle({
       fault,
       correlationId,
-      reservation
+      reservation,
     });
   } finally {
-    observability.emitCausalTrace(
-      correlationId
-    );
+    observability.emitCausalTrace(correlationId);
   }
 }
 ```
@@ -1853,6 +1812,7 @@ $$
 \cap
 \operatorname{dom}(\operatorname{BeliefTruth})
 =
+
 \varnothing
 $$
 
@@ -1880,12 +1840,12 @@ $$
 
 Given identical:
 
-* state snapshot,
-* candidate set,
-* policy version,
-* model version,
-* seeds,
-* budget state,
+- state snapshot,
+- candidate set,
+- policy version,
+- model version,
+- seeds,
+- budget state,
 
 the scheduler must reproduce the same decision or record the exact source of permitted nondeterminism.
 
@@ -1977,12 +1937,12 @@ SeNARS⁺ must be implementable without a complete rewrite.
 
 Freeze:
 
-* belief/goal firewall,
-* existing AIKR limits,
-* existing verifier,
-* event sourcing,
-* current gates,
-* existing autonomy controls.
+- belief/goal firewall,
+- existing AIKR limits,
+- existing verifier,
+- event sourcing,
+- current gates,
+- existing autonomy controls.
 
 ## Phase 1 — Universal provenance envelope
 
@@ -2003,10 +1963,10 @@ to all cognitive events.
 
 Route existing:
 
-* perception writes,
-* derivation writes,
-* proposal writes,
-* learning writes
+- perception writes,
+- derivation writes,
+- proposal writes,
+- learning writes
 
 through one transaction layer.
 
@@ -2034,11 +1994,11 @@ Introduce reservations, marginal-value scoring and controlled resource transfer.
 
 Only after:
 
-* graph replay works,
-* budget conservation works,
-* control tracing works,
-* verifier independence is tested,
-* no-bypass predicates are enforced.
+- graph replay works,
+- budget conservation works,
+- control tracing works,
+- verifier independence is tested,
+- no-bypass predicates are enforced.
 
 ## Phase 8 — Governed topology evolution
 
@@ -2284,6 +2244,7 @@ $$
 \begin{aligned}
 SeNARS^+
 =
+
 \langle&
 \text{NAL/paraconsistent epistemics},\\
 &\text{typed hybrid substrate},\\

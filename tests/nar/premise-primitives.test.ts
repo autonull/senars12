@@ -5,15 +5,15 @@
  * reporting their honest names.
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
 import { createDefaultRegistry } from '@senars/cognitive';
 import { Memory, TermBuilder, Truth } from '@senars/nar';
-import type { Term } from '@senars/terms';
-import { createTask } from '@senars/types/index';
-import {} from '@senars/strategies/premise/selection-strategies';
 import { createStrategy } from '@senars/reason/strategies/base';
 import { samplePremisesFromConfig } from '@senars/strategies/premise/primitives';
+import {} from '@senars/strategies/premise/selection-strategies';
 import type { Strategy } from '@senars/strategies/types';
+import type { Term } from '@senars/terms';
+import { createTask } from '@senars/types/index';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 const taskFor = (term: Term) => createTask(term, 'belief', Truth.create(0.9, 0.9));
 const atom = (symbol: string): Term => TermBuilder.atom(symbol);

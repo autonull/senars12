@@ -1,9 +1,9 @@
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
 import { containsSubterm, type Term } from '../../terms';
+import { Strategy } from '../base';
 import type { SamplingStrategy } from '../types';
 import { rankedSample } from './scored';
-import { Strategy } from '../base';
 
 export class GoalBiasedSampling extends Strategy implements SamplingStrategy {
   constructor() {

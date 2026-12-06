@@ -1,7 +1,7 @@
-import fc from 'fast-check';
 import type { Term } from '@senars/nar';
 import { canonicalTerm, TermBuilder, termsEqual } from '@senars/terms';
 import { VALID_ATOM_CHARS } from '@senars/terms/impls/valid-atom';
+import fc from 'fast-check';
 
 // Valid atom characters: alphanumerics and underscore only (per Narsese grammar)
 const validAtomStr = fc

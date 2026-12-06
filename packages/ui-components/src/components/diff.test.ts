@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { DiffComponent, diffSpec, diffPropsSchema } from './diff.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { DiffComponent, diffPropsSchema, diffSpec } from './diff.js';
 
 describe('diff component', () => {
   const sampleHunks = [

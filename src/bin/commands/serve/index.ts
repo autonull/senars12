@@ -4,8 +4,8 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { serveMcpModule } from './mcp';
 import { serveHttpModule } from './http';
+import { serveMcpModule } from './mcp';
 import { serveWsModule } from './ws';
 
 // Register serve subcommands

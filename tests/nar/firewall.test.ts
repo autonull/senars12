@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { SymbolicFirewall } from '@senars/nl/firewall';
+import { describe, expect, it } from 'vitest';
 
 describe('SymbolicFirewall', () => {
   const fw = new SymbolicFirewall();

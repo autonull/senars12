@@ -7,32 +7,32 @@
  */
 
 import { DialogueCapture } from '@senars/dialogue';
-import { createLogger } from '@senars/util/logger';
-import { envStr } from '@senars/util/config';
 import { parseFlags } from '@senars/util/cli';
+import { envStr } from '@senars/util/config';
+import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
+import type { CommandModule } from '../../lib/cli';
+import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
+import { runCLI, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
 import { createAgentFromEnv } from '../../lib/lifecycle';
 import {
-  createMcpServer,
-  HttpGuard,
-  getTransportType,
-  getHttpPort,
-  startStdio,
-  startSse,
-  startHttp,
-} from '../../lib/mcp/transports';
-import {
   JobManager,
-  registerNARTools,
   registerDialogueTools,
-  registerObserveTools,
-  registerMCPResources,
   registerMCPPrompts,
+  registerMCPResources,
+  registerNARTools,
+  registerObserveTools,
 } from '../../lib/mcp';
-import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
-import { runCLI, standardSections } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
+import {
+  createMcpServer,
+  getHttpPort,
+  getTransportType,
+  HttpGuard,
+  startHttp,
+  startSse,
+  startStdio,
+} from '../../lib/mcp/transports';
 
 const logger = createLogger({ scope: 'serve:mcp' });
 
@@ -76,7 +76,10 @@ export async function main(flags: CommonFlags): Promise<void> {
   const port = getHttpPort(argv);
   const host = argv.str('--host', '0.0.0.0');
   const apiKey = argv.str('--api-key', envStr('MCP_API_KEY'));
-  const rateLimit = argv.num('--rate-limit', envStr('MCP_RATE_LIMIT') ? parseInt(envStr('MCP_RATE_LIMIT')!, 10) : 30);
+  const rateLimit = argv.num(
+    '--rate-limit',
+    envStr('MCP_RATE_LIMIT') ? parseInt(envStr('MCP_RATE_LIMIT')!, 10) : 30
+  );
   const apiKeyEnv = argv.str('--api-key-env');
 
   // Create MCP server
@@ -91,7 +94,9 @@ export async function main(flags: CommonFlags): Promise<void> {
   registerNARTools(server, nar, agent, { jobs, approval: appConfig.connections?.mcp?.approval });
   registerMCPResources(server, { nar, agent, jobs, sessions: sessionManager });
   registerMCPPrompts(server);
-  registerObserveTools(server, { deps: { nar, episodicMemory, rlfpLearner: agent.rlfpLearner, lmService: agent.lmService } });
+  registerObserveTools(server, {
+    deps: { nar, episodicMemory, rlfpLearner: agent.rlfpLearner, lmService: agent.lmService },
+  });
 
   // Dialogue Flywheel tools when enabled.
   if (appConfig.dialogue?.enabled) {
@@ -109,7 +114,7 @@ export async function main(flags: CommonFlags): Promise<void> {
   }
 
   // Resolve API key from env var if specified
-  const resolvedApiKey = apiKeyEnv ? envStr(apiKeyEnv) ?? apiKey : apiKey;
+  const resolvedApiKey = apiKeyEnv ? (envStr(apiKeyEnv) ?? apiKey) : apiKey;
 
   let closeTransport: Awaited<ReturnType<typeof startStdio>>;
 
@@ -123,8 +128,11 @@ export async function main(flags: CommonFlags): Promise<void> {
     case 'http': {
       const guard = new HttpGuard({ apiKey: resolvedApiKey, rateLimitPerMinute: rateLimit });
       if (!resolvedApiKey) logger.info(`MCP API key (client x-api-key header): ${guard.activeKey}`);
-      closeTransport = transportType === 'sse' ? startSse(port, guard, server) : startHttp(port, guard, server);
-      logger.info(`SeNARS MCP Server started on ${transportType.toUpperCase()} at http://${host}:${port}/mcp`);
+      closeTransport =
+        transportType === 'sse' ? startSse(port, guard, server) : startHttp(port, guard, server);
+      logger.info(
+        `SeNARS MCP Server started on ${transportType.toUpperCase()} at http://${host}:${port}/mcp`
+      );
       break;
     }
     default:

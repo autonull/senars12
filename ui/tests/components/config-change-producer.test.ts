@@ -1,6 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { initConfigChangeProducer } from '../../src/client/core/config-change-producer';
-import { $config, $configChanges, $workspaceGraph, clearConfigChanges } from '../../src/client/core/store';
+import {
+  $config,
+  $configChanges,
+  $workspaceGraph,
+  clearConfigChanges,
+} from '../../src/client/core/store';
 
 describe('config-change producer', () => {
   beforeAll(() => {
@@ -22,9 +27,9 @@ describe('config-change producer', () => {
       role: 'system',
       data: { from: 'density', before: before.density, after: density },
     });
-    expect([...$workspaceGraph.get().blocks.values()].some((block) => block.kind === 'config-change')).toBe(
-      true
-    );
+    expect(
+      [...$workspaceGraph.get().blocks.values()].some((block) => block.kind === 'config-change')
+    ).toBe(true);
   });
 
   it('keeps the durable trail across a graph replacement, as syncWorkspaceGraph performs', () => {

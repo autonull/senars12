@@ -1,13 +1,13 @@
-import { describe, it, expect } from 'vitest';
-import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { JudgmentDataset } from '@senars/lm/system-one/distill';
 import {
+  recordApprovalLabel,
   recordCorrectionLabel,
   recordDerivationOutcomeLabel,
-  recordApprovalLabel,
   recordShadowVerdictLabel,
 } from '@senars/lm/system-one/label-sources';
+import { describe, expect, it } from 'vitest';
 
 describe('System One — Label Source Adapters (§9.1 flywheel wiring)', () => {
   it('approval and shadow-verdict adapters record teleological/epistemic labels', () => {

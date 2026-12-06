@@ -1,10 +1,10 @@
-import { DerivationRecord, DerivationStepRecord } from '../record';
+import { type DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 11: Budget Conservation */
 export function verifyBudgetConservation(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     // Check that total steps don't exceed a reasonable budget

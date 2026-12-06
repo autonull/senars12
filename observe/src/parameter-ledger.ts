@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { getLogger } from './logger.js';
+import type { PatchProposal, RepairTask } from './schema.js';
 import { generateId } from './schema.js';
-import type { RepairTask, PatchProposal } from './schema.js';
 
 const logger = getLogger('ParameterLedger');
 
@@ -100,7 +100,9 @@ export async function markEntryPromoted(entryId: string): Promise<void> {
 
 export async function getParameterHistory(parameterPath: string): Promise<ParameterEntry[]> {
   const ledger = await loadLedger();
-  return ledger.entries.filter((e) => e.parameterPath === parameterPath).sort((a, b) => a.timestamp - b.timestamp);
+  return ledger.entries
+    .filter((e) => e.parameterPath === parameterPath)
+    .sort((a, b) => a.timestamp - b.timestamp);
 }
 
 export async function getTaskParameters(taskId: string): Promise<ParameterEntry[]> {
@@ -108,7 +110,9 @@ export async function getTaskParameters(taskId: string): Promise<ParameterEntry[
   return ledger.entries.filter((e) => e.taskId === taskId);
 }
 
-export async function computeParameterGradients(parameterPath: string): Promise<{ gradient: number; samples: number }> {
+export async function computeParameterGradients(
+  parameterPath: string
+): Promise<{ gradient: number; samples: number }> {
   const history = await getParameterHistory(parameterPath);
   if (history.length < 2) return { gradient: 0, samples: 0 };
 
@@ -118,7 +122,11 @@ export async function computeParameterGradients(parameterPath: string): Promise<
   for (let i = 1; i < history.length; i++) {
     const prev = history[i - 1];
     const curr = history[i];
-    if (typeof prev.newValue === 'number' && typeof curr.newValue === 'number' && curr.qualityDelta !== undefined) {
+    if (
+      typeof prev.newValue === 'number' &&
+      typeof curr.newValue === 'number' &&
+      curr.qualityDelta !== undefined
+    ) {
       const valueDelta = curr.newValue - prev.newValue;
       totalDelta += curr.qualityDelta / (Math.abs(valueDelta) || 1);
       validSamples++;
@@ -128,7 +136,10 @@ export async function computeParameterGradients(parameterPath: string): Promise<
   return { gradient: validSamples > 0 ? totalDelta / validSamples : 0, samples: validSamples };
 }
 
-export async function suggestOptimalValue(parameterPath: string, currentValue: number): Promise<number | null> {
+export async function suggestOptimalValue(
+  parameterPath: string,
+  currentValue: number
+): Promise<number | null> {
   const { gradient, samples } = await computeParameterGradients(parameterPath);
   if (samples < 3 || Math.abs(gradient) < 0.01) return null;
 
@@ -162,7 +173,13 @@ export class RLFPLearner {
 
       const optimalValue = await suggestOptimalValue(parameterPath, currentValue as number);
       if (optimalValue !== null && optimalValue !== currentValue) {
-        const patch = await this.#createParameterPatch(parameterPath, currentValue, optimalValue, task, finding);
+        const patch = await this.#createParameterPatch(
+          parameterPath,
+          currentValue,
+          optimalValue,
+          task,
+          finding
+        );
         if (patch) proposals.push(patch);
       }
     }

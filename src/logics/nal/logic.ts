@@ -4,13 +4,22 @@
  * Implements the Logic<Term> interface for NAL terms with temporal extension.
  */
 
-import { Term, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Truth, type TruthValue } from '../../kernel/truth';
-import { createRootStamp, createDerivedStamp, type Stamp } from '../../kernel/stamp';
-import type { Logic, LogicCodec, RuleAST, ConditionAST, ConclusionAST, TermRef, Premise, StepResult } from '../port';
-import { NAL_RULES_AST, type NALTerm, type NALPremise, type NALStepResult } from './rules-ast';
-import { NALInterpreter } from './interpreter';
 import { SenarsError } from '../../errors/senars-error';
+import { createDerivedStamp, createRootStamp, type Stamp } from '../../kernel/stamp';
+import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
+import { Truth, type TruthValue } from '../../kernel/truth';
+import type {
+  ConclusionAST,
+  ConditionAST,
+  Logic,
+  LogicCodec,
+  Premise,
+  RuleAST,
+  StepResult,
+  TermRef,
+} from '../port';
+import { NALInterpreter } from './interpreter';
+import { NAL_RULES_AST, type NALPremise, type NALStepResult, type NALTerm } from './rules-ast';
 
 /** NAL term codec. */
 const NAL_CODEC: LogicCodec<Term> = {
@@ -96,7 +105,7 @@ export function createExtendedNALLogic(): NALLogicExtended {
   return {
     ...NAL_LOGIC,
     step(premises: NALPremise[], ruleId: string): NALStepResult | null {
-      const rule = NAL_RULES_AST.find(r => r.id === ruleId);
+      const rule = NAL_RULES_AST.find((r) => r.id === ruleId);
       if (!rule) return null;
 
       // Check condition
@@ -118,7 +127,10 @@ export function createExtendedNALLogic(): NALLogicExtended {
       const truth = computeTruth(rule.truthFn, premises);
 
       // Create stamp
-      const newStamp = createDerivedStamp(premises.map(p => p.stamp), ruleId);
+      const newStamp = createDerivedStamp(
+        premises.map((p) => p.stamp),
+        ruleId
+      );
 
       return {
         conclusion,
@@ -182,7 +194,14 @@ export function createExtendedNALLogic(): NALLogicExtended {
           for (const p of premises) {
             const result = this.step([p], rule.id);
             if (result && result.conclusion.toString() === goal.toString()) return true;
-            if (result && this.isDerivable([createPremise(result.conclusion, result.truth, result.stamp)], goal, maxDepth - 1)) {
+            if (
+              result &&
+              this.isDerivable(
+                [createPremise(result.conclusion, result.truth, result.stamp)],
+                goal,
+                maxDepth - 1
+              )
+            ) {
               return true;
             }
           }
@@ -194,13 +213,21 @@ export function createExtendedNALLogic(): NALLogicExtended {
 }
 
 /** Evaluate condition AST. */
-function evalCondition(cond: ConditionAST, ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }): boolean {
+function evalCondition(
+  cond: ConditionAST,
+  ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }
+): boolean {
   switch (cond.op) {
-    case 'true': return true;
-    case 'false': return false;
-    case 'and': return cond.args.every(arg => evalCondition(arg, ctx));
-    case 'or': return cond.args.some(arg => evalCondition(arg, ctx));
-    case 'not': return !evalCondition(cond.arg, ctx);
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    case 'and':
+      return cond.args.every((arg) => evalCondition(arg, ctx));
+    case 'or':
+      return cond.args.some((arg) => evalCondition(arg, ctx));
+    case 'not':
+      return !evalCondition(cond.arg, ctx);
     case 'eq': {
       const left = evalTermRef(cond.left, ctx);
       const right = evalTermRef(cond.right, ctx);
@@ -234,43 +261,91 @@ function evalCondition(cond: ConditionAST, ctx: { premises: NALPremise[]; stamp:
 }
 
 /** Evaluate term reference to concrete term. */
-function evalTermRef(ref: TermRef, ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }): NALTerm {
+function evalTermRef(
+  ref: TermRef,
+  ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }
+): NALTerm {
   switch (ref.op) {
     case 'premise': {
       const premise = ctx.premises[ref.index];
-      if (!premise) throw new SenarsError(`Premise ${ref.index} not found`, 'OPERATION_ERROR', { premiseIndex: ref.index });
+      if (!premise)
+        throw new SenarsError(`Premise ${ref.index} not found`, 'OPERATION_ERROR', {
+          premiseIndex: ref.index,
+        });
       switch (ref.field) {
-        case 'term': return premise.term;
+        case 'term':
+          return premise.term;
         case 'subject': {
           if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', { term: premise.term.toString(), actualOp: premise.term.op });
+            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
+              term: premise.term.toString(),
+              actualOp: premise.term.op,
+            });
           }
           return premise.term.args[0]!;
         }
         case 'predicate': {
           if (premise.term.op !== TermOp.INHERITANCE && premise.term.op !== TermOp.SIMILARITY) {
-            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', { term: premise.term.toString(), actualOp: premise.term.op });
+            throw new SenarsError('Expected inheritance or similarity term', 'VALIDATION_ERROR', {
+              term: premise.term.toString(),
+              actualOp: premise.term.op,
+            });
           }
           return premise.term.args[1]!;
         }
       }
       break;
     }
-    case 'constant': return termInterner.constant(ref.value);
-    case 'variable': return termInterner.variable(ref.name);
-    case 'inheritance': return termInterner.inheritance(evalTermRef(ref.subject, ctx), evalTermRef(ref.predicate, ctx));
-    case 'similarity': return termInterner.similarity(evalTermRef(ref.subject, ctx), evalTermRef(ref.predicate, ctx));
-    case 'product': return termInterner.compound(TermOp.PRODUCT, ...ref.terms.map(t => evalTermRef(t, ctx)));
-    case 'negation': return termInterner.compound(TermOp.NEGATION, evalTermRef(ref.term, ctx));
-    case 'prediction': return termInterner.compound(TermOp.PREDICTION, evalTermRef(ref.antecedent, ctx), evalTermRef(ref.consequent, ctx));
-    case 'sequential': return termInterner.compound(TermOp.SEQUENTIAL, evalTermRef(ref.first, ctx), evalTermRef(ref.second, ctx));
-    case 'concurrent': return termInterner.compound(TermOp.CONCURRENT, evalTermRef(ref.first, ctx), evalTermRef(ref.second, ctx));
-    case 'parallel': return termInterner.compound(TermOp.PARALLEL, evalTermRef(ref.first, ctx), evalTermRef(ref.second, ctx));
+    case 'constant':
+      return termInterner.constant(ref.value);
+    case 'variable':
+      return termInterner.variable(ref.name);
+    case 'inheritance':
+      return termInterner.inheritance(
+        evalTermRef(ref.subject, ctx),
+        evalTermRef(ref.predicate, ctx)
+      );
+    case 'similarity':
+      return termInterner.similarity(
+        evalTermRef(ref.subject, ctx),
+        evalTermRef(ref.predicate, ctx)
+      );
+    case 'product':
+      return termInterner.compound(TermOp.PRODUCT, ...ref.terms.map((t) => evalTermRef(t, ctx)));
+    case 'negation':
+      return termInterner.compound(TermOp.NEGATION, evalTermRef(ref.term, ctx));
+    case 'prediction':
+      return termInterner.compound(
+        TermOp.PREDICTION,
+        evalTermRef(ref.antecedent, ctx),
+        evalTermRef(ref.consequent, ctx)
+      );
+    case 'sequential':
+      return termInterner.compound(
+        TermOp.SEQUENTIAL,
+        evalTermRef(ref.first, ctx),
+        evalTermRef(ref.second, ctx)
+      );
+    case 'concurrent':
+      return termInterner.compound(
+        TermOp.CONCURRENT,
+        evalTermRef(ref.first, ctx),
+        evalTermRef(ref.second, ctx)
+      );
+    case 'parallel':
+      return termInterner.compound(
+        TermOp.PARALLEL,
+        evalTermRef(ref.first, ctx),
+        evalTermRef(ref.second, ctx)
+      );
   }
 }
 
 /** Evaluate conclusion AST. */
-function evalConclusion(conclusion: ConclusionAST<Term>, ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }): NALTerm {
+function evalConclusion(
+  conclusion: ConclusionAST<Term>,
+  ctx: { premises: NALPremise[]; stamp: Stamp; ruleId: string }
+): NALTerm {
   return evalTermRef(conclusion, ctx);
 }
 

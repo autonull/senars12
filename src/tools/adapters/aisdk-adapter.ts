@@ -1,5 +1,5 @@
-import { takeFirst, takeLast } from '@senars/util/collections';
 import { intBetween, unitInterval } from '@senars/config';
+import { takeFirst, takeLast } from '@senars/util/collections';
 import { evaluateExpression } from '@senars/util/eval';
 import { tool } from 'ai';
 import { z } from 'zod';

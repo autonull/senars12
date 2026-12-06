@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { TranslationCache } from '@senars/nl/cache';
 import { NLUnderstandingService } from '@senars/nl/understanding';
+import { describe, expect, it } from 'vitest';
 
 const service = (cache: TranslationCache) =>
   new NLUnderstandingService({ languageModel: () => null } as never, cache);

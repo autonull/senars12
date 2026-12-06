@@ -5,9 +5,10 @@
  * governance-gated adaptation. Asserts observable behavior (rules learned, adaptations
  * recorded), not internal counters.
  */
-import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { NAR } from '@senars/agent';
+
 import type { NARConfig } from '@senars/agent';
+import { NAR } from '@senars/agent';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { e2eNARConfig } from './fixtures';
 
 const PROOF_METTA = {

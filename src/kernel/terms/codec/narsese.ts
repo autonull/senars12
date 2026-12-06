@@ -5,16 +5,20 @@
  * lossless round-trip encoding/decoding with full operator support.
  */
 
-import { Term, TermOp, VariableTerm, ConstantTerm, CompoundTerm, termInterner, termToJSON, termFromJSON } from '../intern';
-import { getArgs } from '../term-internal/compound';
+import { SenarsError } from '../../../errors/senars-error';
 import type { TruthValue } from '../../types';
 import {
-  formatTerm as sharedFormatTerm,
-  getPunctuation,
-  escapeConstant,
-} from './formatters';
-import { SenarsError } from '../../../errors/senars-error';
-
+  CompoundTerm,
+  ConstantTerm,
+  type Term,
+  TermOp,
+  termFromJSON,
+  termInterner,
+  termToJSON,
+  type VariableTerm,
+} from '../intern';
+import { getArgs } from '../term-internal/compound';
+import { escapeConstant, getPunctuation, formatTerm as sharedFormatTerm } from './formatters';
 
 /** Narsese codec options. */
 export interface NarseseCodecOptions {
@@ -96,7 +100,11 @@ export { escapeConstant, getPunctuation } from './formatters';
 /**
  * Decode a Narsese string to a term.
  */
-export function decodeNarsese(narsese: string): { term: Term; truth?: TruthValue; punctuation?: string } {
+export function decodeNarsese(narsese: string): {
+  term: Term;
+  truth?: TruthValue;
+  punctuation?: string;
+} {
   const parser = new NarseseDecoder(narsese);
   const term = parser.parse();
   return {
@@ -143,7 +151,10 @@ class NarseseDecoder {
 
     this.skipWhitespace();
     if (this.pos < this.input.length) {
-      throw new SenarsError(`Unexpected trailing characters: ${this.input.slice(this.pos)}`, 'PARSE_ERROR');
+      throw new SenarsError(
+        `Unexpected trailing characters: ${this.input.slice(this.pos)}`,
+        'PARSE_ERROR'
+      );
     }
 
     return term;

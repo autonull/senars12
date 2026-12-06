@@ -26,8 +26,7 @@ export function rankDerivations<T extends RankableDerivation>(
 ): T[] {
   return rankBy(
     results,
-    (task) =>
-      task.truth ? scoreDerivation(task.term.toString(), task.truth.f, task.truth.c) : -1,
+    (task) => (task.truth ? scoreDerivation(task.term.toString(), task.truth.f, task.truth.c) : -1),
     {
       where: (_task, score) => score >= (opts.minScore ?? DEFAULT_MIN_SCORE),
       limit: opts.maxAdmissions ?? DEFAULT_MAX_ADMISSIONS,

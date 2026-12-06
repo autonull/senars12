@@ -4,7 +4,7 @@
  * One binary serves CLI, HTTP, WS, IRC, MCP, browser and edge.
  */
 
-import type { CLIConfig, CLICommand, CLIContext, CLIOption, CLIApp } from './types';
+import type { CLIApp, CLICommand, CLIConfig, CLIContext, CLIOption } from './types';
 
 /** Create CLI app. */
 export function createCLIApp(config: CLIConfig): CLIApp {
@@ -50,8 +50,9 @@ export function parseArgs(args: string[], app: CLIApp): CLIContext {
     const arg = args[i]!;
     if (arg.startsWith('--')) {
       const name = arg.slice(2);
-      const option = app.globalOptions.find(o => o.name === name) ??
-        (context.command ? context.command.options.find(o => o.name === name) : undefined);
+      const option =
+        app.globalOptions.find((o) => o.name === name) ??
+        (context.command ? context.command.options.find((o) => o.name === name) : undefined);
 
       if (option?.type === 'boolean') {
         context.options[name] = true;
@@ -60,7 +61,7 @@ export function parseArgs(args: string[], app: CLIApp): CLIContext {
         if (option?.type === 'number') {
           context.options[name] = parseFloat(value);
         } else if (option?.type === 'array') {
-          context.options[name] = (context.options[name] as string[] ?? []).concat(value);
+          context.options[name] = ((context.options[name] as string[]) ?? []).concat(value);
         } else {
           context.options[name] = value;
         }
@@ -68,8 +69,9 @@ export function parseArgs(args: string[], app: CLIApp): CLIContext {
     } else if (arg.startsWith('-') && arg.length > 1) {
       // Short options
       for (const char of arg.slice(1)) {
-        const option = app.globalOptions.find(o => o.alias === char) ??
-          (context.command ? context.command.options.find(o => o.alias === char) : undefined);
+        const option =
+          app.globalOptions.find((o) => o.alias === char) ??
+          (context.command ? context.command.options.find((o) => o.alias === char) : undefined);
         if (option?.type === 'boolean') {
           context.options[option.name] = true;
         }
@@ -176,16 +178,29 @@ function printHelp(app: CLIApp, commandName?: string): void {
 }
 
 /** Generate CLI commands from MCP tools. */
-export function generateCommandsFromTools(tools: Map<string, { name: string; description: string; inputSchema: { properties: Record<string, unknown>; required: string[] } }>): CLICommand[] {
+export function generateCommandsFromTools(
+  tools: Map<
+    string,
+    {
+      name: string;
+      description: string;
+      inputSchema: { properties: Record<string, unknown>; required: string[] };
+    }
+  >
+): CLICommand[] {
   const commands: CLICommand[] = [];
 
   for (const [, tool] of tools) {
     const options = Object.entries(tool.inputSchema.properties).map(([name, schema]) => ({
       name,
       description: (schema as any).description ?? '',
-      type: ((schema as any).type === 'number' ? 'number' :
-            (schema as any).type === 'boolean' ? 'boolean' :
-            (schema as any).type === 'array' ? 'array' : 'string') as CLIOption['type'],
+      type: ((schema as any).type === 'number'
+        ? 'number'
+        : (schema as any).type === 'boolean'
+          ? 'boolean'
+          : (schema as any).type === 'array'
+            ? 'array'
+            : 'string') as CLIOption['type'],
       required: tool.inputSchema.required.includes(name),
     }));
 

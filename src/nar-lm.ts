@@ -6,9 +6,9 @@ import {
   ProactiveEnricher,
   shadowValidator,
 } from './lm';
+import { createSystemOneLMRuleAdapter } from './lm/system-one/rule-adapter';
 import type { Memory } from './memory';
 import type { Task } from './types';
-import { createSystemOneLMRuleAdapter } from './lm/system-one/rule-adapter';
 
 export interface LMEnrichmentStats {
   cycles: number;

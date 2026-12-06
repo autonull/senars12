@@ -2,8 +2,8 @@ import { getOrInsert } from '@senars/util/collections';
 import { LINK } from '../../constants';
 import type { Term } from '../../terms';
 import type { RandomSource } from '../../types/primitives';
-import { Layer } from './Layer';
 import { EmbeddingLayer } from './EmbeddingLayer';
+import { Layer } from './Layer';
 import { LINK_LAYER, type LinkEntry, type LinkManagerConfig, type LinkType } from './types';
 
 const DEFAULT_LAYER: string = LINK_LAYER.TERM;
@@ -40,8 +40,7 @@ export class LinkManager {
     return getOrInsert(
       this.layers,
       name,
-      () =>
-        new Layer(name, capacity, this.config.forgetPolicy, this.config.rng, this.config.clock)
+      () => new Layer(name, capacity, this.config.forgetPolicy, this.config.rng, this.config.clock)
     );
   }
 
@@ -68,13 +67,11 @@ export class LinkManager {
     options?: { layer?: string; type?: LinkType; minPriority?: number; maxResults?: number }
   ): LinkEntry[] {
     return (
-      this.layers
-        .get(options?.layer ?? DEFAULT_LAYER)
-        ?.getLinksByTerm(sourceTerm, {
-          type: options?.type,
-          minPriority: options?.minPriority,
-          maxResults: options?.maxResults,
-        }) ?? []
+      this.layers.get(options?.layer ?? DEFAULT_LAYER)?.getLinksByTerm(sourceTerm, {
+        type: options?.type,
+        minPriority: options?.minPriority,
+        maxResults: options?.maxResults,
+      }) ?? []
     );
   }
 

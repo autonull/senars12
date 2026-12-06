@@ -1,9 +1,9 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import { clamp, clamp01, estimateTokens, mean, safeRatio, variance } from '@senars/util/numeric';
-import { makeId } from '@senars/util/id';
+import { assertDefined } from '@senars/util/assert';
 import { monotonicNow, stopwatch } from '@senars/util/async';
 import { unique } from '@senars/util/collections';
-import { assertDefined } from '@senars/util/assert';
+import { makeId } from '@senars/util/id';
+import { clamp, clamp01, estimateTokens, mean, safeRatio, variance } from '@senars/util/numeric';
 import { validateBatchQueries } from './algebra';
 import {
   createDefaultCalibrationSuite,
@@ -13,11 +13,7 @@ import {
   type RollingECEConfig,
   RollingECEMonitor,
 } from './calibration';
-import {
-  applyCalibrationLock,
-  assertLockMatches,
-  type CalibrationLock,
-} from './calibration-fit';
+import { applyCalibrationLock, assertLockMatches, type CalibrationLock } from './calibration-fit';
 import { type ContrastiveMemory, rubricOf } from './contrastive';
 import { composeProposition } from './distribution';
 import { createAllHeads } from './head-specs';
@@ -41,9 +37,10 @@ import type {
   ResourceCost,
   RubricId,
 } from './types';
-export type { JudgmentManifold, JudgmentQuery, EmbeddingPointer } from './types';
-import { SenarsError } from '@senars/errors';
 
+export type { EmbeddingPointer, JudgmentManifold, JudgmentQuery } from './types';
+
+import { SenarsError } from '@senars/errors';
 
 export interface ManifoldConfig {
   backendId: BackendId;
@@ -106,7 +103,10 @@ export class SystemOneManifold implements JudgmentManifold {
     const elapsedBatch = stopwatch(monotonicNow);
 
     if (queries.length > this.#config.maxBatchSize) {
-      throw new SenarsError(`Batch size ${queries.length} exceeds max ${this.#config.maxBatchSize}`, 'CONFIGURATION_ERROR');
+      throw new SenarsError(
+        `Batch size ${queries.length} exceeds max ${this.#config.maxBatchSize}`,
+        'CONFIGURATION_ERROR'
+      );
     }
 
     validateBatchQueries(queries);
@@ -126,7 +126,10 @@ export class SystemOneManifold implements JudgmentManifold {
       const rubric = rubricOf(query);
       const head = this.#config.heads.get(rubric);
       if (!head && !this.#contrastive?.has(rubric)) {
-        throw new SenarsError(`No head registered for query: ${query.kind} ${rubric}`, 'OPERATION_ERROR');
+        throw new SenarsError(
+          `No head registered for query: ${query.kind} ${rubric}`,
+          'OPERATION_ERROR'
+        );
       }
 
       const elapsedQuery = stopwatch(monotonicNow);

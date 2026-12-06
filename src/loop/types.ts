@@ -2,52 +2,61 @@
  * Loop Types — shared type definitions for the cognitive loop.
  */
 
-import type { EconomyTask, EconomyState, SchedulerResult, SchedulerConfig, Successor } from '../economy/index';
-import type { FacultyRegistry, FacultySpec, FacultyInput, FacultyOutput } from '../faculties/specs';
-import type { OracleRegistry, Oracle, OracleInput, OracleOutput } from '../oracles/oracle';
+import type {
+  EconomyState,
+  EconomyTask,
+  SchedulerConfig,
+  SchedulerResult,
+  Successor,
+} from '../economy/index';
+import type { FacultyInput, FacultyOutput, FacultyRegistry, FacultySpec } from '../faculties/specs';
+import type { Clock, Env, RNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
-import type { Task } from '../kernel/types';
 import type { Truth } from '../kernel/truth';
-import type { Env } from '../kernel/env';
+import type { Task } from '../kernel/types';
+import type { Oracle, OracleInput, OracleOutput, OracleRegistry } from '../oracles/oracle';
 import type { LoopAppraisal } from './appraise';
-import type { RepairLoop, RepairContext, RepairResult as LoopRepairResult } from './repair';
-import type { ContractCheckResult, ContractContext } from './contract';
-import type { SelectionResult, SelectionCandidate, SelectionContext, ActionSelector } from './select';
-import type { ContractRegistry } from './contract';
+import type { ContractCheckResult, ContractContext, ContractRegistry } from './contract';
 import type { LoopRecorder } from './record';
+import type { RepairResult as LoopRepairResult, RepairContext, RepairLoop } from './repair';
+import type {
+  ActionSelector,
+  SelectionCandidate,
+  SelectionContext,
+  SelectionResult,
+} from './select';
 import type { SelfModelManager } from './self-model';
-import type { RNG, Clock } from '../kernel/env';
 
 /** Re-export commonly used types. */
 export type {
-  EconomyTask,
-  EconomyState,
-  SchedulerResult,
-  SchedulerConfig,
-  FacultyRegistry,
-  FacultySpec,
-  FacultyInput,
-  FacultyOutput,
-  OracleRegistry,
-  Oracle,
-  Term,
-  Task,
-  Truth,
-  LoopAppraisal,
-  RepairLoop,
-  RepairContext,
-  LoopRepairResult,
+  ActionSelector,
+  Clock,
   ContractCheckResult,
   ContractContext,
-  SelectionResult,
+  ContractRegistry,
+  EconomyState,
+  EconomyTask,
+  FacultyInput,
+  FacultyOutput,
+  FacultyRegistry,
+  FacultySpec,
+  LoopAppraisal,
+  LoopRecorder,
+  LoopRepairResult,
+  Oracle,
+  OracleRegistry,
+  RepairContext,
+  RepairLoop,
+  RNG,
+  SchedulerConfig,
+  SchedulerResult,
   SelectionCandidate,
   SelectionContext,
-  ActionSelector,
-  ContractRegistry,
-  LoopRecorder,
+  SelectionResult,
   SelfModelManager,
-  RNG,
-  Clock,
+  Task,
+  Term,
+  Truth,
 };
 
 /** Loop configuration. */
@@ -160,16 +169,29 @@ export interface LoopContext {
   /** Economy state. */
   economyState: EconomyState;
   /** Pure schedule function. */
-  schedule: (state: EconomyState, rng: RNG, clock: Clock, successors?: Map<string, Successor[]>) => SchedulerResult;
+  schedule: (
+    state: EconomyState,
+    rng: RNG,
+    clock: Clock,
+    successors?: Map<string, Successor[]>
+  ) => SchedulerResult;
   /** Pure economy functions. */
   economy: {
     addTask: (state: EconomyState, task: EconomyTask) => EconomyState;
     removeTask: (state: EconomyState, taskId: string) => EconomyState;
-    updateTask: (state: EconomyState, taskId: string, updates: Partial<EconomyTask>, clock: Clock) => EconomyState;
+    updateTask: (
+      state: EconomyState,
+      taskId: string,
+      updates: Partial<EconomyTask>,
+      clock: Clock
+    ) => EconomyState;
     getTask: (state: EconomyState, taskId: string) => EconomyTask | undefined;
     getTasksByKind: (state: EconomyState, kind: EconomyTask['kind']) => EconomyTask[];
     getAllTasks: (state: EconomyState) => EconomyTask[];
-    activateOverlay: (state: EconomyState, overlay: import('../economy/index').Overlay) => EconomyState;
+    activateOverlay: (
+      state: EconomyState,
+      overlay: import('../economy/index').Overlay
+    ) => EconomyState;
     deactivateOverlay: (state: EconomyState, overlayId: string) => EconomyState;
     getStats: (state: EconomyState) => import('../economy/index').SchedulerStats;
     getPickHistory: (state: EconomyState) => import('../economy/index').PickRecord[];

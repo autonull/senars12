@@ -52,9 +52,9 @@ Replace fixed delays with dynamic readiness checks:
 ```javascript
 // Instead of 10s fixed wait, check actual server status
 async function waitForServerReady() {
-    while (!await checkServerStatus()) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-    }
+  while (!(await checkServerStatus())) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
 }
 ```
 
@@ -64,7 +64,7 @@ Execute multiple evaluations concurrently:
 
 ```javascript
 // Run independent evaluations in parallel
-await Promise.all(tours.map(tour => runTour(tour, { parallel: true })));
+await Promise.all(tours.map((tour) => runTour(tour, { parallel: true })));
 ```
 
 #### Intelligent Timeout Logic
@@ -74,7 +74,7 @@ Implement event-based termination:
 ```javascript
 // Stop after specific conditions instead of time-based
 if (expectedDerivationsReceived || maxDerivationCountReached) {
-    terminateEarly();
+  terminateEarly();
 }
 ```
 
@@ -140,14 +140,14 @@ node scripts/eval -x expert-mode                 # Advanced user features
 import { evaluate, compare, benchmark } from './evaluation-api.js';
 
 const results = await evaluate('basic-reasoning', {
-    mode: 'event-driven',
-    timeout: 5000,
-    expectations: expectedOutputs,
-    detailed: true
+  mode: 'event-driven',
+  timeout: 5000,
+  expectations: expectedOutputs,
+  detailed: true,
 });
 
 const comparison = await compare('event-driven', 'timed', {
-    metrics: ['speed', 'accuracy', 'resource-usage']
+  metrics: ['speed', 'accuracy', 'resource-usage'],
 });
 ```
 

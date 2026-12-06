@@ -5,6 +5,7 @@ import {
   CommandError,
   ConfigError,
   ConnectionError,
+  createError,
   EngineError,
   GateRejectedError,
   GraphRenderError,
@@ -12,9 +13,8 @@ import {
   NetworkError,
   ProjectionError,
   StorageError,
-  UnknownError,
-  createError,
   type UiError,
+  UnknownError,
 } from '../../src/client/core/error-taxonomy';
 import { eventBus } from '../../src/client/core/events';
 

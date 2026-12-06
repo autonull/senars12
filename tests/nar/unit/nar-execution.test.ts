@@ -1,10 +1,11 @@
-import type { RLFPLearner } from '@senars/reflex';
+import type { CognitiveController } from '@senars/cognitive';
+import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
+import { DriveManager } from '@senars/drives';
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
-import { describe, expect, test, vi } from 'vitest';
 import {
   createDriveMetaGoalPolicy,
-  createTaskWeight,
   createTask,
+  createTaskWeight,
   DEFAULT_CONFIG,
   Memory,
   RuleProcessor,
@@ -14,12 +15,11 @@ import {
   Truth,
   termParser,
 } from '@senars/nar';
-import type { CognitiveController } from '@senars/cognitive';
-import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
-import { DriveManager } from '@senars/drives';
 import { NARExecution } from '@senars/nar-execution';
+import type { RLFPLearner } from '@senars/reflex';
 import { operationNameOf } from '@senars/terms/index';
 import { ToolManager } from '@senars/tools';
+import { describe, expect, test, vi } from 'vitest';
 import { createTestController, inferenceParams, transitivity } from '../fixtures/cognitive';
 
 const createMockProcessor = () => ({

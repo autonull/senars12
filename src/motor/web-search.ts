@@ -11,14 +11,13 @@
  * are handled here rather than re-implemented per tool.
  */
 
+import { envFirst } from '@senars/config';
 import { boundedFetch, readBodyBounded } from '@senars/util/async';
 import { collectUpTo } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { splitLines } from '@senars/util/text';
-import { envFirst } from '@senars/config';
 import { WEB_FETCH_TIMEOUT_MS } from '../agent/constants';
 import { SenarsError } from '../errors/senars-error';
-
 
 /** Hard cap on a buffered response body. */
 const MAX_BODY_BYTES = 512 * 1024;
@@ -210,7 +209,10 @@ export const webFetch = async (
   // the *final* URL is re-checked rather than only the requested one.
   const finalUrl = new URL(res.url);
   if (finalUrl.protocol !== 'http:' && finalUrl.protocol !== 'https:') {
-    throw new SenarsError(`web-fetch refuses non-http redirect target: ${finalUrl.protocol}`, 'TRANSPORT_ERROR');
+    throw new SenarsError(
+      `web-fetch refuses non-http redirect target: ${finalUrl.protocol}`,
+      'TRANSPORT_ERROR'
+    );
   }
   if (!res.ok) throw new SenarsError(`web-fetch ${res.status} for ${url}`, 'OPERATION_ERROR');
   const contentType = res.headers.get('content-type') ?? 'text/plain';

@@ -1,6 +1,6 @@
 import { assertDefined } from '../util/assert.ts';
-import type { CommandContext, CommandDefinition } from './types';
 import { NameRegistry } from '../util/registry';
+import type { CommandContext, CommandDefinition } from './types';
 
 export class CommandRegistry extends NameRegistry<CommandDefinition> {
   constructor() {

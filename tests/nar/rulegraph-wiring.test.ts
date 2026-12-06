@@ -1,14 +1,14 @@
-import { CallTallySeries, createCallTally } from '@senars/utils';
-import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { Memory, TermBuilder, Truth } from '@senars/nar';
-import { createTimestamp } from '@senars/types';
-import { type RuleInput, RuleProcessor } from '@senars/rules';
 import { CognitiveRegistry } from '@senars/cognitive/impls/CognitiveRegistry';
-import { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';
 import type { LMRule } from '@senars/lm/LMRule';
+import { Memory, TermBuilder, Truth } from '@senars/nar';
+import { type RuleInput, RuleProcessor } from '@senars/rules';
+import { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';
 import type { ModelRuleSelector } from '@senars/strategies/types';
 import type { Term } from '@senars/terms';
 import { termsEqual } from '@senars/terms';
+import { createTimestamp } from '@senars/types';
+import { CallTallySeries, createCallTally } from '@senars/utils';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 // Helper to create a RuleInput from a term string
 const makeInput = (termStr: string): RuleInput => ({

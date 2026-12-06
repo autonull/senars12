@@ -1,12 +1,11 @@
-import { TruthValue } from '../../kernel/truth';
-import { Truth } from '../../kernel/truth';
-import { DerivationRecord, DerivationStepRecord } from '../record';
+import { Truth, type TruthValue } from '../../kernel/truth';
+import { type DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 3: Revision Commutativity */
 export function verifyRevisionCommutativity(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     for (const step of record.steps) {
@@ -39,7 +38,7 @@ export function verifyRevisionCommutativity(records: DerivationRecord[]): LawRes
 /** Law 4: Revision Associativity */
 export function verifyRevisionAssociativity(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   // Test with sample truth values since we need 3 premises
   const testValues: TruthValue[] = [

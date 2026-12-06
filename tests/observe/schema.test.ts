@@ -1,11 +1,11 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
-  createFindingSignature,
+  CheckKindSchema,
   createCheckId,
-  generateId,
+  createFindingSignature,
   FindingKindSchema,
   FindingSeveritySchema,
-  CheckKindSchema,
+  generateId,
 } from '../../observe/src/schema.js';
 
 describe('observe schema', () => {

@@ -10,21 +10,21 @@
 
 import { aspectProjectionIds, registerCoreAspects } from './aspect-registry.js';
 import {
-  registerFocusKind,
-  registerCoreFocusKinds,
   CORE_FOCUS_KINDS,
+  decodeFocusRef,
+  encodeFocusRef,
+  type FocusKindDescriptor,
   focusKindIds,
+  focusKindsForSubstrate,
   getFocusKind,
   getFocusKinds,
   hasFocusKind,
-  resetFocusKinds,
-  type FocusKindDescriptor,
-  type RegisteredFocusKind,
-  focusKindsForSubstrate,
-  encodeFocusRef,
-  decodeFocusRef,
-  labelFocusRef,
   iconFocusRef,
+  labelFocusRef,
+  type RegisteredFocusKind,
+  registerCoreFocusKinds,
+  registerFocusKind,
+  resetFocusKinds,
 } from './focus-kind-registry.js';
 
 /** What a task is about — the epistemic/teleological axis the kernel already names. */
@@ -34,7 +34,23 @@ export type TaskType = 'belief' | 'goal' | 'question';
 export type FocusKind = string;
 
 /** The core focus kind IDs as a const tuple for exhaustiveness checking. */
-export const FOCUS_KINDS = ['concept', 'task', 'goal', 'derivation', 'step', 'proposal', 'judgment', 'turn', 'event', 'cycle', 'trace', 'time', 'drive', 'space', 'mind'] as const;
+export const FOCUS_KINDS = [
+  'concept',
+  'task',
+  'goal',
+  'derivation',
+  'step',
+  'proposal',
+  'judgment',
+  'turn',
+  'event',
+  'cycle',
+  'trace',
+  'time',
+  'drive',
+  'space',
+  'mind',
+] as const;
 
 /** Whether a string names a registered focus kind. */
 export const isFocusKind = (kind: string): boolean => hasFocusKind(kind);
@@ -168,7 +184,15 @@ export const focusEquals = (a: FocusRef, b: FocusRef): boolean => focusKey(a) ==
 export type Aspect = string;
 
 /** The core aspect IDs as a const tuple for exhaustiveness checking. */
-export const ASPECTS = ['neighborhood', 'content', 'provenance', 'origin', 'history', 'ambient', 'direct'] as const;
+export const ASPECTS = [
+  'neighborhood',
+  'content',
+  'provenance',
+  'origin',
+  'history',
+  'ambient',
+  'direct',
+] as const;
 
 /** Whether a string names a registered aspect. */
 export const isAspect = (aspect: string): boolean => aspectProjectionIds().includes(aspect);
@@ -357,19 +381,19 @@ registerCoreFocusKinds();
 
 // Re-export focus kind registry functions
 export {
-  registerFocusKind,
+  CORE_FOCUS_KINDS,
+  decodeFocusRef,
+  encodeFocusRef,
+  type FocusKindDescriptor,
+  focusKindIds,
+  focusKindsForSubstrate,
   getFocusKind,
   getFocusKinds,
   hasFocusKind,
-  focusKindIds,
-  resetFocusKinds,
-  CORE_FOCUS_KINDS,
-  registerCoreFocusKinds,
-  type FocusKindDescriptor,
-  type RegisteredFocusKind,
-  focusKindsForSubstrate,
-  encodeFocusRef,
-  decodeFocusRef,
-  labelFocusRef,
   iconFocusRef,
+  labelFocusRef,
+  type RegisteredFocusKind,
+  registerCoreFocusKinds,
+  registerFocusKind,
+  resetFocusKinds,
 };

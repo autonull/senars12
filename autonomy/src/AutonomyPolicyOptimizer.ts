@@ -1,7 +1,7 @@
 import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '@senars/rlfp';
-import type { AutonomyNAR } from './ports';
-import type { AutonomyConfigInput } from './config';
 import { createLogger } from '@senars/util/logger';
+import type { AutonomyConfigInput } from './config';
+import type { AutonomyNAR } from './ports';
 
 const logger = createLogger({ scope: 'AutonomyPolicyOptimizer' });
 
@@ -25,7 +25,7 @@ export class AutonomyPolicyOptimizer {
   private readonly config: AutonomyConfigInput;
   private readonly optimizeInterval: number;
   private readonly warmupCycles: number;
-  
+
   private tickCount = 0;
   private lastOptimizationTick = 0;
   private lastMetrics: TaskRewardMetrics | null = null;
@@ -63,11 +63,11 @@ export class AutonomyPolicyOptimizer {
           durationMs: outcome.metrics?.durationMs ?? 1,
         },
       };
-      
+
       const reward = this.rlfp.calculateRewardFromTask(taskOutcome);
       this.rlfp.reward(reward, `autonomy-tick-${this.tickCount}`);
       const m = taskOutcome.metrics;
-      this.lastMetrics = { 
+      this.lastMetrics = {
         passRate: m.passRate ?? (taskOutcome.success ? 1 : 0),
         avgTestDuration: m.avgTestDuration ?? 1,
         coverageDelta: m.coverageDelta ?? 0,
@@ -89,7 +89,7 @@ export class AutonomyPolicyOptimizer {
   }
 
   private async optimize(): Promise<void> {
-    logger.info('Running autonomy policy optimization', { 
+    logger.info('Running autonomy policy optimization', {
       cycle: this.nar.getCycleCount(),
       tick: this.tickCount,
     });
@@ -97,10 +97,13 @@ export class AutonomyPolicyOptimizer {
     try {
       // Get current tunable knobs
       const knobs = this.rlfp.getTunableKnobs();
-      
+
       // Filter for autonomy-specific parameters
-      const autonomyKnobs = Object.entries(knobs).filter(([key]) => 
-        key.startsWith('autonomy.') || key.startsWith('curiosity.') || key.startsWith('consolidation.')
+      const autonomyKnobs = Object.entries(knobs).filter(
+        ([key]) =>
+          key.startsWith('autonomy.') ||
+          key.startsWith('curiosity.') ||
+          key.startsWith('consolidation.')
       );
 
       // Run RLFP optimization
@@ -113,7 +116,7 @@ export class AutonomyPolicyOptimizer {
       }
 
       this.lastOptimizationTick = this.tickCount;
-      
+
       logger.info('Autonomy policy optimization complete', {
         appliedCount: autonomyKnobs.length,
       });
@@ -158,7 +161,7 @@ export class AutonomyPolicyOptimizer {
 
     // Record the parameter change in the RLFP ledger
     this.rlfp.applyTuningUpdate(param, value);
-    
+
     logger.debug('Applied autonomy parameter', { param, value });
   }
 

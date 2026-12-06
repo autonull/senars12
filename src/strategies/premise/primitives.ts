@@ -5,7 +5,7 @@ import type { EmbeddingLayer } from '../../memory/links/EmbeddingLayer';
 import { LINK_LAYER } from '../../memory/links/types';
 import type { MemoryView } from '../../memory/view';
 import type { Term } from '../../terms';
-import { getArgs, sharesSymbol, Stamp, TermMap, termsEqual } from '../../terms';
+import { getArgs, Stamp, sharesSymbol, TermMap, termsEqual } from '../../terms';
 import type { Task } from '../../types';
 import { ConfigurationError, createSecondaryTask } from '../../types';
 import type { TermTruth } from '../../types/truth';

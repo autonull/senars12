@@ -32,14 +32,15 @@ sub-Notes to handle sub-tasks, creating a fractal-like structure of intelligent 
 
 - **Role Extension**: Manages system-wide resources and permissions for computer use tools.
 - **New Features**:
-    - **Permission Broker**: Grants Notes access to OS resources (e.g., filesystem, network) based on user-defined
-      policies.
-    - **Event Listener**: Monitors OS events (e.g., file creation, app launch) and triggers relevant Notes.
+  - **Permission Broker**: Grants Notes access to OS resources (e.g., filesystem, network) based on user-defined
+    policies.
+  - **Event Listener**: Monitors OS events (e.g., file creation, app launch) and triggers relevant Notes.
 - **Unification**: Centralizes control while delegating execution to Notes, ensuring autonomy scales across the system.
 
 ### 2. Notes
 
 - **Structure Extension**:
+
   ```typescript
   {
     id: string;
@@ -58,8 +59,8 @@ sub-Notes to handle sub-tasks, creating a fractal-like structure of intelligent 
 
 - **Role Extension**: Interprets computer context (e.g., file contents, system state) to generate Plans.
 - **New Capabilities**:
-    - Uses LLM to reason about OS events or user commands (e.g., "Open my latest document").
-    - Dynamically adjusts Plans based on tool execution results (e.g., file not found → search for it).
+  - Uses LLM to reason about OS events or user commands (e.g., "Open my latest document").
+  - Dynamically adjusts Plans based on tool execution results (e.g., file not found → search for it).
 - **Unification**: Enhances Note intelligence to handle computer interactions autonomously.
 
 ### 4. Plans
@@ -73,22 +74,22 @@ sub-Notes to handle sub-tasks, creating a fractal-like structure of intelligent 
 - **New Tools**:
   | Tool Name | Description | Input Schema | Output Schema | Implementation
   Details | |-------------------|--------------------------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------| |
-  `fileRead`        | Reads a file’s contents | `{ path: string }`                    |
-  `{ content: string }`                  | Uses Deno/Node.js `fs` module | | `fileWrite`       | Writes content to a
-  file | `{ path: string, content: string }`   |
-  `{ success: boolean }`                 | Uses Deno/Node.js `fs` module | | `execProgram`     | Executes a system
+  `fileRead` | Reads a file’s contents | `{ path: string }` |
+  `{ content: string }` | Uses Deno/Node.js `fs` module | | `fileWrite` | Writes content to a
+  file | `{ path: string, content: string }` |
+  `{ success: boolean }` | Uses Deno/Node.js `fs` module | | `execProgram` | Executes a system
   command or program | `{ command: string, args: string[] }` |
-  `{ output: string, exitCode: number }` | Uses `child_process` or Deno `run`      | | `webBrowse`       | Navigates to
-  a URL and retrieves content | `{ url: string }`                     |
-  `{ html: string }`                     | Uses `fetch` or headless browser (e.g., Puppeteer) | | `webPost`         |
-  Submits data to a web endpoint | `{ url: string, data: any }`          |
-  `{ response: string }`                 | Uses `fetch` with POST method | | `appControl`      | Interacts with an
-  application (e.g., via API)   | `{ app: string, action: string, args: any }` |
-  `{ result: any }`                | Platform-specific (e.g., AppleScript, Windows COM) | | `systemMonitor`   | Watches
-  for OS events (e.g., file changes)      | `{ eventType: string, path: string }` |
-  `{ event: any }`                       | Uses `chokidar` or OS-specific APIs | | `notifyUser`      | Sends a
-  notification to the user | `{ message: string }`                 |
-  `{ success: boolean }`                 | Uses OS notification APIs (e.g., `node-notifier`) |
+  `{ output: string, exitCode: number }` | Uses `child_process` or Deno `run` | | `webBrowse` | Navigates to
+  a URL and retrieves content | `{ url: string }` |
+  `{ html: string }` | Uses `fetch` or headless browser (e.g., Puppeteer) | | `webPost` |
+  Submits data to a web endpoint | `{ url: string, data: any }` |
+  `{ response: string }` | Uses `fetch` with POST method | | `appControl` | Interacts with an
+  application (e.g., via API) | `{ app: string, action: string, args: any }` |
+  `{ result: any }` | Platform-specific (e.g., AppleScript, Windows COM) | | `systemMonitor` | Watches
+  for OS events (e.g., file changes) | `{ eventType: string, path: string }` |
+  `{ event: any }` | Uses `chokidar` or OS-specific APIs | | `notifyUser` | Sends a
+  notification to the user | `{ message: string }` |
+  `{ success: boolean }` | Uses OS notification APIs (e.g., `node-notifier`) |
 
 - **Unification**: These tools are Notes (`type: "Tool"`) with `logic` fields, seamlessly integrated into the system,
   callable by any Agent.
@@ -103,9 +104,9 @@ sub-Notes to handle sub-tasks, creating a fractal-like structure of intelligent 
 - **Role Extension**: Displays system interactions (e.g., file reads, program outputs) and accepts computer-related
   commands.
 - **New Commands**:
-    - `read file <path>`: Triggers a `fileRead` task.
-    - `run program <command>`: Executes a program via `execProgram`.
-    - `browse <url>`: Opens a web page with `webBrowse`.
+  - `read file <path>`: Triggers a `fileRead` task.
+  - `run program <command>`: Executes a program via `execProgram`.
+  - `browse <url>`: Opens a web page with `webBrowse`.
 - **Unification**: Reflects computer use activities in real-time, enhancing user-system synergy.
 
 ### 8. Database
@@ -120,39 +121,40 @@ sub-Notes to handle sub-tasks, creating a fractal-like structure of intelligent 
 Here’s how Netention achieves ubiquitous autonomy with these tools:
 
 1. **Event Trigger**:
-    - **Source**: User command (e.g., `read file "notes.txt"`) or OS event (e.g., new file detected via
-      `systemMonitor`).
-    - **Action**: System Note creates a new Task Note (e.g., `task-read-file-123`).
+   - **Source**: User command (e.g., `read file "notes.txt"`) or OS event (e.g., new file detected via
+     `systemMonitor`).
+   - **Action**: System Note creates a new Task Note (e.g., `task-read-file-123`).
 
 2. **Agent Reasoning**:
-    - **Input**: Task content (e.g., "Read notes.txt").
-    - **Action**: Agent uses LLM to generate a Plan:
-      ```json
-      {
-        "steps": [
-          { "tool": "fileRead", "args": { "path": "notes.txt" }, "id": "step1" }
-        ]
-      }
-      ```
+   - **Input**: Task content (e.g., "Read notes.txt").
+   - **Action**: Agent uses LLM to generate a Plan:
+
+     ```json
+     {
+       "steps": [
+         { "tool": "fileRead", "args": { "path": "notes.txt" }, "id": "step1" }
+       ]
+     }
+     ```
 
 3. **Task Queuing**:
-    - **Action**: System Note adds the Task Note to `activeQueue`.
+   - **Action**: System Note adds the Task Note to `activeQueue`.
 
 4. **Execution**:
-    - **Action**: System Note dequeues the task, and the Agent executes the Plan:
-        - `fileRead` tool reads "notes.txt" → returns `{ content: "Meeting notes..." }`.
-    - **Result**: Stored in the Note’s Memory.
+   - **Action**: System Note dequeues the task, and the Agent executes the Plan:
+     - `fileRead` tool reads "notes.txt" → returns `{ content: "Meeting notes..." }`.
+   - **Result**: Stored in the Note’s Memory.
 
 5. **Feedback Loop**:
-    - **Action**: Agent reflects on the result, potentially spawning sub-tasks (e.g., `summarize content`) or notifying
-      the user via `notifyUser`.
+   - **Action**: Agent reflects on the result, potentially spawning sub-tasks (e.g., `summarize content`) or notifying
+     the user via `notifyUser`.
 
 6. **UI Update**:
-    - **Action**: Console displays: "Read notes.txt: Meeting notes...".
+   - **Action**: Console displays: "Read notes.txt: Meeting notes...".
 
 7. **Autonomous Adaptation**:
-    - **Example**: If `fileRead` fails (file not found), the Agent generates a Plan to search for the file using
-      `systemMonitor` or `webBrowse`.
+   - **Example**: If `fileRead` fails (file not found), the Agent generates a Plan to search for the file using
+     `systemMonitor` or `webBrowse`.
 
 This flow unifies computer use with Netention’s core mechanics, enabling autonomous operation across diverse tasks.
 
@@ -164,22 +166,22 @@ This flow unifies computer use with Netention’s core mechanics, enabling auton
 
 ```typescript
 const MetaNote: Note = {
-  id: "system",
-  type: "System",
-  title: "Netention System",
+  id: 'system',
+  type: 'System',
+  title: 'Netention System',
   content: {
     notes: new Map<string, Note>(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 5,
-    llm: new ChatOpenAI({ modelName: "gpt-4", apiKey: Deno.env.get("OPENAI_API_KEY") }),
-    permissions: { "filesystem": "rw", "network": "rw", "processes": "rwx" },
-    eventSubscriptions: [{ eventType: "fileChange", path: "./" }]
+    llm: new ChatOpenAI({ modelName: 'gpt-4', apiKey: Deno.env.get('OPENAI_API_KEY') }),
+    permissions: { filesystem: 'rw', network: 'rw', processes: 'rwx' },
+    eventSubscriptions: [{ eventType: 'fileChange', path: './' }],
   },
-  status: "active",
+  status: 'active',
   priority: 100,
-  permissions: ["system:full"],
-  references: []
+  permissions: ['system:full'],
+  references: [],
 };
 ```
 
@@ -197,36 +199,42 @@ class SystemNote {
         const noteId = this.dequeueNote();
         if (noteId) await this.runNote(noteId);
       }
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
   setupEventListeners() {
-    const { watch } = require("chokidar");
-    watch("./").on("all", (event, path) => {
+    const { watch } = require('chokidar');
+    watch('./').on('all', (event, path) => {
       const note = new NoteImpl({
         id: crypto.randomUUID(),
-        type: "Task",
+        type: 'Task',
         title: `Handle ${event} at ${path}`,
         content: { event, path },
-        status: "pending",
-        priority: 50
+        status: 'pending',
+        priority: 50,
       });
       this.addNote(note);
       this.enqueueNote(note.id);
     });
   }
 
-  addNote(note: Note) { /* unchanged */ }
-  enqueueNote(id: string) { /* unchanged */ }
-  async runNote(noteId: string) { /* unchanged */ }
+  addNote(note: Note) {
+    /* unchanged */
+  }
+  enqueueNote(id: string) {
+    /* unchanged */
+  }
+  async runNote(noteId: string) {
+    /* unchanged */
+  }
 }
 
 class NoteImpl {
   constructor(public data: Note) {}
 
   async run() {
-    this.data.status = "running";
+    this.data.status = 'running';
     const plan = await this.generatePlan();
     for (const step of plan.steps) {
       const tool = tools[step.tool];
@@ -238,7 +246,7 @@ class NoteImpl {
         this.requestPermission(tool.requiredPermission);
       }
     }
-    this.data.status = "completed";
+    this.data.status = 'completed';
     this.update();
   }
 
@@ -261,25 +269,25 @@ class NoteImpl {
 
 const tools = {
   fileRead: {
-    requiredPermission: "filesystem:read",
-    execute: async ({ path }) => Deno.readTextFile(path)
+    requiredPermission: 'filesystem:read',
+    execute: async ({ path }) => Deno.readTextFile(path),
   },
   fileWrite: {
-    requiredPermission: "filesystem:write",
-    execute: async ({ path, content }) => Deno.writeTextFile(path, content)
+    requiredPermission: 'filesystem:write',
+    execute: async ({ path, content }) => Deno.writeTextFile(path, content),
   },
   execProgram: {
-    requiredPermission: "processes:execute",
+    requiredPermission: 'processes:execute',
     execute: async ({ command, args }) => {
-      const proc = Deno.run({ cmd: [command, ...args], stdout: "piped" });
+      const proc = Deno.run({ cmd: [command, ...args], stdout: 'piped' });
       const output = await proc.output();
       return new TextDecoder().decode(output);
-    }
+    },
   },
   webBrowse: {
-    requiredPermission: "network:read",
-    execute: async ({ url }) => (await fetch(url)).text()
-  }
+    requiredPermission: 'network:read',
+    execute: async ({ url }) => (await fetch(url)).text(),
+  },
 };
 
 // Start the system
@@ -294,24 +302,24 @@ system.start();
 ### Key Features
 
 1. **File System Autonomy**:
-    - `fileRead` and `fileWrite` allow Notes to manage local data (e.g., reading logs, writing reports).
-    - Example: A Note detects a new file via `systemMonitor` and summarizes it with `callLLM`.
+   - `fileRead` and `fileWrite` allow Notes to manage local data (e.g., reading logs, writing reports).
+   - Example: A Note detects a new file via `systemMonitor` and summarizes it with `callLLM`.
 
 2. **Program Execution**:
-    - `execProgram` runs scripts or apps (e.g., launching a text editor, compiling code).
-    - Example: A Note runs `git status` to check repo state and reports via `notifyUser`.
+   - `execProgram` runs scripts or apps (e.g., launching a text editor, compiling code).
+   - Example: A Note runs `git status` to check repo state and reports via `notifyUser`.
 
 3. **Web Interaction**:
-    - `webBrowse` and `webPost` enable online research and updates.
-    - Example: A Note fetches weather data and posts a summary to a blog.
+   - `webBrowse` and `webPost` enable online research and updates.
+   - Example: A Note fetches weather data and posts a summary to a blog.
 
 4. **Application Control**:
-    - `appControl` interfaces with apps (e.g., opening a browser tab, sending an email).
-    - Example: A Note schedules an email via Outlook API.
+   - `appControl` interfaces with apps (e.g., opening a browser tab, sending an email).
+   - Example: A Note schedules an email via Outlook API.
 
 5. **Event-Driven Operation**:
-    - `systemMonitor` reacts to OS events, triggering Notes dynamically.
-    - Example: A new screenshot triggers a Note to upload it to a cloud service.
+   - `systemMonitor` reacts to OS events, triggering Notes dynamically.
+   - Example: A new screenshot triggers a Note to upload it to a cloud service.
 
 ### Recursive Autonomy
 
@@ -333,16 +341,16 @@ system.start();
 ### Example Activities
 
 1. **File Management**:
-    - Command: `create task "Organize downloads"`
-    - Action: Note spawns sub-Notes to read, categorize, and move files using `fileRead` and `fileWrite`.
+   - Command: `create task "Organize downloads"`
+   - Action: Note spawns sub-Notes to read, categorize, and move files using `fileRead` and `fileWrite`.
 
 2. **Program Automation**:
-    - Command: `run program "python script.py"`
-    - Action: Note executes the script with `execProgram` and logs output.
+   - Command: `run program "python script.py"`
+   - Action: Note executes the script with `execProgram` and logs output.
 
 3. **Web Research**:
-    - Command: `browse "https://news.com"`
-    - Action: Note fetches content with `webBrowse` and summarizes it.
+   - Command: `browse "https://news.com"`
+   - Action: Note fetches content with `webBrowse` and summarizes it.
 
 ### Console UI
 

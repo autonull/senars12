@@ -11,5 +11,18 @@
     "lib": ["ESNext", "esnext.temporal", "dom", "dom.iterable"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.stories.ts", "*.config.ts", "src/primitives", "src/views", "src/renderers", "src/overlays", "src/framework", "src/fractal"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/*.stories.ts",
+    "*.config.ts",
+    "src/primitives",
+    "src/views",
+    "src/renderers",
+    "src/overlays",
+    "src/framework",
+    "src/fractal"
+  ]
 }

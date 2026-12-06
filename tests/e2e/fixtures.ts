@@ -4,13 +4,9 @@
  * in a dozen hand-rolled literals.
  */
 
-import { CognitiveRegistry } from '@senars/agent';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  type CognitiveParameters,
-} from '@senars/config';
-import { DEFAULT_CONFIG } from '@senars/agent';
 import type { NARConfig } from '@senars/agent';
+import { CognitiveRegistry, DEFAULT_CONFIG } from '@senars/agent';
+import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
 import { deepMerge } from '@senars/utils';
 
 /** Deterministic default registry with every built-in strategy registered. */

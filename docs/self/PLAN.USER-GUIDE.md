@@ -16,9 +16,9 @@ can be applied to manage and execute user-defined goals across any domain.
 2. **Goal Extraction**: SeNARS automatically parses and identifies key objectives, milestones, and deliverables
 
 3. **Custom Configuration**:
-    - Define safety constraints and quality standards
-    - Configure collaboration preferences
-    - Set success metrics and progress indicators
+   - Define safety constraints and quality standards
+   - Configure collaboration preferences
+   - Set success metrics and progress indicators
 
 4. **Workspace Creation**: SeNARS creates isolated project spaces with version control and backup systems
 

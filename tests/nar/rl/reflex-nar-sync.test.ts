@@ -5,13 +5,11 @@
  * to Negotiator.resolve() before the next step (no stale read).
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
-import { TabularQReflex } from '@senars/reflex';
-import { Negotiator } from '@senars/reflex';
-import type { ActionProposal, LearningEvent } from '@senars/reflex';
-import type { NALDerivation } from '@senars/reflex';
 import type { GridWorldState } from '@senars/agent';
 import type { Perception } from '@senars/focus';
+import type { ActionProposal, LearningEvent, NALDerivation } from '@senars/reflex';
+import { Negotiator, TabularQReflex } from '@senars/reflex';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('Reflex↔NAR Sync (2D)', () => {
   let reflex: TabularQReflex;

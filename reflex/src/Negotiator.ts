@@ -1,7 +1,7 @@
+import type { Span } from '@opentelemetry/api';
 import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
 import { withSpan } from '../otel/index';
-import { Span } from '@opentelemetry/api';
 import { TermBuilder } from '../terms';
 import type { ContradictionEvent, NarEventBus } from '../types/events';
 import type { NALDerivation, NegotiationDecision } from './negotiation-types';

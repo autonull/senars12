@@ -3,18 +3,18 @@ import {
   DEFAULT_SPEC,
   LAYERS,
   LAYOUTS,
+  type LayoutId,
   LENSES,
-  MODES,
-  SHAPES,
   layoutTemplate,
+  MODES,
   parseSpec,
   randomSpec,
+  SHAPES,
+  type Spec,
   specToSearch,
   specToVariant,
   WIDGETS,
   widgetById,
-  type LayoutId,
-  type Spec,
 } from '../../src/client/apps/lab/compose';
 
 const AREA_LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
@@ -101,7 +101,14 @@ describe('spec → variant', () => {
 
 describe('spec ⇄ URL', () => {
   it('round-trips a full spec through the search string', () => {
-    const original = spec({ layout: 'grid', widgets: ['graph', 'goals', 'toc'], mode: '3d', shape: 'table', lens: 'temporal', layer: 'concepts' });
+    const original = spec({
+      layout: 'grid',
+      widgets: ['graph', 'goals', 'toc'],
+      mode: '3d',
+      shape: 'table',
+      lens: 'temporal',
+      layer: 'concepts',
+    });
     const params = new URLSearchParams(specToSearch(original).slice(1));
     expect(params.get('compose')).toBe('1');
     expect(parseSpec(params)).toEqual(original);

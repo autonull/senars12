@@ -1,19 +1,16 @@
 /** Bench 68 — Security Hardening (TODO20 Phase 7: S1 validate, S2 shell, S3 wasi, S4 sanitize). */
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import { Registry } from '@senars/tools/impls/Registry';
-import type { ToolSchema } from '@senars/tools/types';
-import {
-  createCodeExecTools,
-  shellAllowlistFromEnv,
-} from '@senars/tools/adapters/code-exec';
-import { containsPath, assertWasmPathContained } from '@senars/capability/wasi-sandbox';
+import { assertWasmPathContained, containsPath } from '@senars/capability/wasi-sandbox';
 import {
   enforceLMOutputSize,
   LMOutputTooLargeError,
   maxLMOutputChars,
 } from '@senars/lm/service/sanitize';
+import { createCodeExecTools, shellAllowlistFromEnv } from '@senars/tools/adapters/code-exec';
+import { Registry } from '@senars/tools/impls/Registry';
+import type { ToolSchema } from '@senars/tools/types';
+import { describe, expect, it } from 'vitest';
 
 const NAR_SRC = join(import.meta.dirname, '../../src');
 

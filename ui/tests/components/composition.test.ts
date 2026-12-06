@@ -5,20 +5,20 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  cellSurface,
-  compositionFor,
-  getCompositions,
-  registerComposition,
-  resetCompositions,
-  type Composition,
-} from '../../src/client/framework/composition';
-import { areaName, layoutOf, layoutTemplate } from '../../src/client/framework/layout';
-import {
   applyGlobals,
   compositionFromUrl,
   compositionToSearch,
   resolveGlobals,
 } from '../../src/client/apps/shared/config-sync';
+import {
+  type Composition,
+  cellSurface,
+  compositionFor,
+  getCompositions,
+  registerComposition,
+  resetCompositions,
+} from '../../src/client/framework/composition';
+import { areaName, layoutOf, layoutTemplate } from '../../src/client/framework/layout';
 import {
   $activeLens,
   $graphFilter,
@@ -115,7 +115,14 @@ describe('config sync', () => {
     const c = composition({
       id: 'chat-graph',
       layout: 'grid',
-      globals: { lens: 'temporal', layer: 'concepts', shape: 'table', mode: '3d', fit: 'fit', filter: 'all' },
+      globals: {
+        lens: 'temporal',
+        layer: 'concepts',
+        shape: 'table',
+        mode: '3d',
+        fit: 'fit',
+        filter: 'all',
+      },
     });
     registerComposition(c);
     const round = compositionFromUrl(new URLSearchParams(compositionToSearch(c).slice(1)), c);
@@ -124,7 +131,14 @@ describe('config sync', () => {
 
   it('applies globals to the atoms surfaces watch', () => {
     // shape: 'table' selects notebook renderer (viewportMode: 2d), mode: '3d' is ignored for table
-    applyGlobals({ lens: 'goal', layer: 'concepts', shape: 'table', mode: '3d', fit: 'fit', filter: 'all' });
+    applyGlobals({
+      lens: 'goal',
+      layer: 'concepts',
+      shape: 'table',
+      mode: '3d',
+      fit: 'fit',
+      filter: 'all',
+    });
     expect($activeLens.get()).toBe('goal');
     expect($graphLayer.get()).toBe('concepts');
     expect($graphShape.get()).toBe('table');

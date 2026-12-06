@@ -1,8 +1,17 @@
-import { type Confidence, type Frequency, type TruthLike } from '@senars/types/truth';
-import { formatTruth, parseTruthLiteral, serializeTruth } from '@senars/types/truth';
+import {
+  type Confidence,
+  type Frequency,
+  formatTruth,
+  parseTruthLiteral,
+  serializeTruth,
+  type TruthLike,
+} from '@senars/types/truth';
 import { clamp, clamp01, nearlyEqual, safeDiv, softSquash } from '@senars/util/numeric';
-import { weakenConfidence } from '@senars/util/truth-algebra';
-import { confidenceToWeight, weightToConfidence } from '@senars/util/truth-algebra';
+import {
+  confidenceToWeight,
+  weakenConfidence,
+  weightToConfidence,
+} from '@senars/util/truth-algebra';
 import { SenarsError } from '../../errors';
 
 export interface Truth {

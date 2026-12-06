@@ -2,14 +2,17 @@
  * W5 — judge weight-change events and ECE demotion telemetry.
  */
 
-import { describe, expect, it, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createCalibrationManager } from '../../src/faculties/judgment/calibration';
-import { createJudge } from '../../src/faculties/judgment/judge';
-import { createTelemetryCollector, MemoryTelemetrySink } from '../../src/faculties/judgment/telemetry';
 import type { JudgmentCandidate, JudgmentContext } from '../../src/faculties/judgment/cascade';
+import { createJudge } from '../../src/faculties/judgment/judge';
+import {
+  createTelemetryCollector,
+  MemoryTelemetrySink,
+} from '../../src/faculties/judgment/telemetry';
 import { termInterner } from '../../src/kernel/terms/intern';
-import { createTask } from '../../src/kernel/types';
 import { Truth } from '../../src/kernel/truth';
+import { createTask } from '../../src/kernel/types';
 
 describe('W5 — judgment telemetry', () => {
   let sink: MemoryTelemetrySink;
@@ -35,7 +38,7 @@ describe('W5 — judgment telemetry', () => {
 
     const events = sink.getEventsByType('judge.weight-change');
     expect(events.length).toBeGreaterThan(0);
-    
+
     const lastEvent = events[events.length - 1];
     expect(lastEvent.payload.modelType).toBe('logistic');
     expect(lastEvent.payload.trainingExamples).toBe(10);
@@ -98,11 +101,14 @@ describe('W5 — judgment telemetry', () => {
 
     // Add enough data to trigger recalibration
     for (let i = 0; i < 10; i++) {
-      await calibrationManager.recordOutcome(0.5 + Math.random() * 0.3, Math.random() > 0.5 ? 1 : 0);
+      await calibrationManager.recordOutcome(
+        0.5 + Math.random() * 0.3,
+        Math.random() > 0.5 ? 1 : 0
+      );
     }
 
     // Wait for async recalibration
-    await new Promise(r => setTimeout(r, 10));
+    await new Promise((r) => setTimeout(r, 10));
 
     const calEvents = sink.getEventsByType('calibration.update');
     expect(calEvents.length).toBeGreaterThan(0);
@@ -121,7 +127,7 @@ function createTrainingExamples(count: number): Array<{
   for (let i = 0; i < count; i++) {
     const term = termInterner.constant(`(test --> term${i})`);
     const task = createTask(term, 'belief', Truth.create(0.8, 0.7), 1);
-    
+
     examples.push({
       situation: `situation-${i}`,
       candidate: {

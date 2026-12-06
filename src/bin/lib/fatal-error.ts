@@ -3,9 +3,9 @@
  * never a bare stack trace for actionable failures.
  */
 import { basename } from 'node:path';
-import { initOtel, shutdownOtel, withSpan } from '../../otel/index';
-import { errMsg } from '@senars/util/error';
 import { ConfigurationError } from '@senars/errors/index';
+import { errMsg } from '@senars/util/error';
+import { initOtel, shutdownOtel, withSpan } from '../../otel/index';
 
 interface Remediation {
   match: (err: unknown) => boolean;

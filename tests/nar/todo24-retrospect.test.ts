@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
-import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
+import { DialogueCapture } from '@senars/dialogue/impls/DialogueCapture';
 import {
   extractLessons,
   loadRetrospectives,
   persistRetrospective,
   retrospect,
 } from '@senars/dialogue/impls/retrospect';
-import { DialogueCapture } from '@senars/dialogue/impls/DialogueCapture';
+import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
+import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import { describe, expect, it } from 'vitest';
 import { InMemoryEpisodicMemory } from '../utils/in-memory-episodic';
 
 const makeEpisodic = async () =>

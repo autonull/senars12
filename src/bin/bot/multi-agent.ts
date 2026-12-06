@@ -4,12 +4,12 @@
 
 import type { WiredNAR } from '@senars/agent';
 import { NARBuilder } from '@senars/agent';
-import { mettaPort } from '../lib/metta';
+import type { Connection } from '@senars/io';
+import { CLIConnection, WSConnection } from '@senars/io';
+import { parseFlags } from '@senars/util/cli';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import { parseFlags } from '@senars/util/cli';
-import { WSConnection, CLIConnection } from '@senars/io';
-import type { Connection } from '@senars/io';
+import { mettaPort } from '../lib/metta';
 
 interface MultiAgentRunnerOptions {
   scope: string;
@@ -40,7 +40,8 @@ const runMultiAgent = async (opts: MultiAgentRunnerOptions): Promise<void> => {
   };
 
   const wsConn = new WSConnection(wsConfig, {
-    emit: (event: string, data: unknown) => logger.debug(`[WS] ${event}`, data as Record<string, unknown>),
+    emit: (event: string, data: unknown) =>
+      logger.debug(`[WS] ${event}`, data as Record<string, unknown>),
     logger,
     getSessionSpaceId: () => 'demo',
   });
@@ -62,11 +63,16 @@ const runMultiAgent = async (opts: MultiAgentRunnerOptions): Promise<void> => {
     config: { name: 'Multi-Agent CLI' },
   };
 
-  const cliConn = new CLIConnection(cliConfig, { emit: () => {}, logger, getSessionSpaceId: () => 'demo' });
+  const cliConn = new CLIConnection(cliConfig, {
+    emit: () => {},
+    logger,
+    getSessionSpaceId: () => 'demo',
+  });
 
   cliConn.onMessage(async (msg: { text: string }) => {
     for await (const evt of agent.chat(msg.text)) {
-      if ((evt.kind === 'text-delta' || evt.kind === 'finish') && evt.text) console.log(`[Agent] ${evt.text}`);
+      if ((evt.kind === 'text-delta' || evt.kind === 'finish') && evt.text)
+        console.log(`[Agent] ${evt.text}`);
     }
   });
   console.log('[CLI] Ready for input\n');

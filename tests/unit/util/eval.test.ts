@@ -1,5 +1,5 @@
+import { ExpressionError, evaluateExpression } from '@senars/util/eval';
 import { describe, expect, it } from 'vitest';
-import { evaluateExpression, ExpressionError } from '@senars/util/eval';
 
 describe('evaluateExpression', () => {
   it('evaluates arithmetic with correct precedence', () => {

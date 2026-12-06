@@ -1,7 +1,7 @@
-import { createGateRegistry } from '../kernel/index';
-import { GameFocus } from './GameFocus';
 import type { Game } from '../game/Game';
+import { createGateRegistry } from '../kernel/index';
 import type { Reflex } from '../reflex/Reflex';
+import { GameFocus } from './GameFocus';
 
 /**
  * P1 (N1): same-run NAL A/B — paired rule/no-rule episodes at the same seed;

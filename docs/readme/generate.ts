@@ -18,9 +18,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-import { BUILTIN_DECLARATIONS } from '../../src/rules/impls/registration.js';
 import { fromRoot } from '../../scripts/lib/core/root.ts';
+import { BUILTIN_DECLARATIONS } from '../../src/rules/impls/registration.js';
 
 const DIR = fromRoot('docs/readme');
 const README = fromRoot('README.md');

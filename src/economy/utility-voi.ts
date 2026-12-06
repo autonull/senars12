@@ -8,11 +8,20 @@
  * and updating beliefs.
  */
 
-import type { EconomyTask, TaskUtility, TaskVoI, Successor, Overlay, SchedulerConfig, EconomyTaskBagKind, TaskSource } from './types';
-import type { Truth } from '../kernel/truth';
+import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import type { Clock } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
-import { flooredRatio, sigmoid } from '@senars/util/numeric';
+import type { Truth } from '../kernel/truth';
+import type {
+  EconomyTask,
+  EconomyTaskBagKind,
+  Overlay,
+  SchedulerConfig,
+  Successor,
+  TaskSource,
+  TaskUtility,
+  TaskVoI,
+} from './types';
 
 // ============================================================================
 // Utility Calculation
@@ -198,9 +207,9 @@ function computeTaskAlignment(a: EconomyTask, b: EconomyTask): number {
   if (aStr.includes(bStr) || bStr.includes(aStr)) return 0.8;
 
   // Jaccard similarity on tokens
-  const aTokens = new Set(aStr.split(/[\s\(\)\[\],]+/));
-  const bTokens = new Set(bStr.split(/[\s\(\)\[\],]+/));
-  const intersection = new Set([...aTokens].filter(x => bTokens.has(x)));
+  const aTokens = new Set(aStr.split(/[\s()[\],]+/));
+  const bTokens = new Set(bStr.split(/[\s()[\],]+/));
+  const intersection = new Set([...aTokens].filter((x) => bTokens.has(x)));
   const union = new Set([...aTokens, ...bTokens]);
   return intersection.size / union.size;
 }
@@ -235,7 +244,13 @@ export function rankTasksByUtility(
 
   for (const task of tasks) {
     const taskSuccessors = successors.get(task.id) ?? [];
-    const utility = calculateTaskUtility(task, taskSuccessors, currentTotalUtility, config, overlays);
+    const utility = calculateTaskUtility(
+      task,
+      taskSuccessors,
+      currentTotalUtility,
+      config,
+      overlays
+    );
     ranked.push({ task, utility });
   }
 
@@ -287,7 +302,8 @@ export interface VoIBreakdown {
  * Calculate detailed VoI for a task.
  */
 export function calculateDetailedVoI(context: VoIContext): VoIBreakdown {
-  const { task, goals, beliefs, skills, oracleCapabilities, facultyCapabilities, iteration } = context;
+  const { task, goals, beliefs, skills, oracleCapabilities, facultyCapabilities, iteration } =
+    context;
 
   // 1. Goal uncertainty reduction
   const goalUncertaintyReduction = calculateGoalUncertaintyReduction(task, goals);
@@ -370,7 +386,7 @@ function calculateSkillAcquisitionValue(task: EconomyTask, skills: EconomyTask[]
 
   // Value of acquiring a new skill
   if (task.kind === 'skill') {
-    const existing = skills.find(s => s.term.toString() === task.term.toString());
+    const existing = skills.find((s) => s.term.toString() === task.term.toString());
     if (!existing) return 0.8; // New skill
     if (existing.truth.c < 0.7) return 0.5; // Improving existing
     return 0.1; // Already proficient
@@ -378,7 +394,7 @@ function calculateSkillAcquisitionValue(task: EconomyTask, skills: EconomyTask[]
 
   // Goal that enables skill learning
   if (task.kind === 'goal') {
-    const enablesSkill = skills.some(s => taskAlignment(task, s) > 0.5);
+    const enablesSkill = skills.some((s) => taskAlignment(task, s) > 0.5);
     return enablesSkill ? 0.4 : 0;
   }
 
@@ -442,9 +458,9 @@ function taskAlignment(a: EconomyTask, b: EconomyTask): number {
   if (aStr === bStr) return 1.0;
   if (aStr.includes(bStr) || bStr.includes(aStr)) return 0.7;
 
-  const aTokens = new Set(aStr.split(/[\s\(\)\[\],]+/));
-  const bTokens = new Set(bStr.split(/[\s\(\)\[\],]+/));
-  const intersection = new Set([...aTokens].filter(x => bTokens.has(x)));
+  const aTokens = new Set(aStr.split(/[\s()[\],]+/));
+  const bTokens = new Set(bStr.split(/[\s()[\],]+/));
+  const intersection = new Set([...aTokens].filter((x) => bTokens.has(x)));
   const union = new Set([...aTokens, ...bTokens]);
   return union.size > 0 ? intersection.size / union.size : 0;
 }
@@ -514,12 +530,20 @@ export function selectByVoI(
   iteration: number,
   rng: () => number
 ): EconomyTask | null {
-  const ranked = rankByVoI(tasks, goals, beliefs, skills, oracleCapabilities, facultyCapabilities, iteration);
+  const ranked = rankByVoI(
+    tasks,
+    goals,
+    beliefs,
+    skills,
+    oracleCapabilities,
+    facultyCapabilities,
+    iteration
+  );
 
   if (ranked.length === 0) return null;
 
   // Softmax selection based on VoI
-  const vois = ranked.map(r => r.voi.total);
+  const vois = ranked.map((r) => r.voi.total);
   const maxV = Math.max(...vois);
   const expSum = vois.reduce((sum, v) => sum + Math.exp((v - maxV) / 0.5), 0);
 
@@ -661,7 +685,12 @@ export function trainAnswerabilityModel(
   const learningRate = 0.01;
 
   for (const { task, resolved } of outcomes) {
-    const features = extractAnswerabilityFeatures(task, oracleCapabilities, facultyCapabilities, clock);
+    const features = extractAnswerabilityFeatures(
+      task,
+      oracleCapabilities,
+      facultyCapabilities,
+      clock
+    );
     const prediction = predictAnswerability(features, model);
     const target = resolved ? 1 : 0;
     const error = target - prediction;
@@ -670,12 +699,21 @@ export function trainAnswerabilityModel(
     const grad = error * prediction * (1 - prediction); // derivative of sigmoid
 
     model.bias += learningRate * grad;
-    model.featureWeights.has_oracle = (model.featureWeights.has_oracle ?? 0) + learningRate * grad * features.hasOracle;
-    model.featureWeights.has_faculty = (model.featureWeights.has_faculty ?? 0) + learningRate * grad * features.hasFaculty;
-    model.featureWeights.truth_confidence = (model.featureWeights.truth_confidence ?? 0) + learningRate * grad * features.truthConfidence;
-    model.featureWeights.task_kind_goal = (model.featureWeights.task_kind_goal ?? 0) + learningRate * grad * (features.taskKind.goal ?? 0);
-    model.featureWeights.task_kind_belief = (model.featureWeights.task_kind_belief ?? 0) + learningRate * grad * (features.taskKind.belief ?? 0);
-    model.featureWeights.task_kind_skill = (model.featureWeights.task_kind_skill ?? 0) + learningRate * grad * (features.taskKind.skill ?? 0);
+    model.featureWeights.has_oracle =
+      (model.featureWeights.has_oracle ?? 0) + learningRate * grad * features.hasOracle;
+    model.featureWeights.has_faculty =
+      (model.featureWeights.has_faculty ?? 0) + learningRate * grad * features.hasFaculty;
+    model.featureWeights.truth_confidence =
+      (model.featureWeights.truth_confidence ?? 0) + learningRate * grad * features.truthConfidence;
+    model.featureWeights.task_kind_goal =
+      (model.featureWeights.task_kind_goal ?? 0) +
+      learningRate * grad * (features.taskKind.goal ?? 0);
+    model.featureWeights.task_kind_belief =
+      (model.featureWeights.task_kind_belief ?? 0) +
+      learningRate * grad * (features.taskKind.belief ?? 0);
+    model.featureWeights.task_kind_skill =
+      (model.featureWeights.task_kind_skill ?? 0) +
+      learningRate * grad * (features.taskKind.skill ?? 0);
 
     model.samples++;
   }

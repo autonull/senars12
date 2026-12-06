@@ -1,5 +1,5 @@
-import { KeyedRegistry } from '@senars/util/keyed-collection';
 import { SenarsError } from '@senars/errors';
+import { KeyedRegistry } from '@senars/util/keyed-collection';
 import type { Game } from './Game';
 import { createArithmeticGame } from './impls/ArithmeticGame';
 import { createBanditGame } from './impls/BanditGame';

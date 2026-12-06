@@ -3,11 +3,10 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from '../oracle';
-import type { BudgetSlice, BudgetResource } from '../../budget/budget';
-import { OraclePinStore } from '../pins';
+import type { BudgetResource, BudgetSlice } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for Z3 SMT solving. */
 export interface Z3WasmInput extends OracleInput {
@@ -104,7 +103,13 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
         this.stats.failedCalls++;
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
-          value: { result: 'unknown' as const, stdout: '', stderr: '', exitCode: -1, durationMs: 0 },
+          value: {
+            result: 'unknown' as const,
+            stdout: '',
+            stderr: '',
+            exitCode: -1,
+            durationMs: 0,
+          },
           meta: {
             callId,
             ts: startTs,
@@ -120,7 +125,7 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: Z3WasmResult;
 
@@ -128,7 +133,13 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -150,7 +161,14 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -202,31 +220,34 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
           solver.fromString(script);
         }
 
-        solver.check().then((result) => {
-          const durationMs = Date.now() - startTs;
-          clearTimeout(timeout);
+        solver
+          .check()
+          .then((result) => {
+            const durationMs = Date.now() - startTs;
+            clearTimeout(timeout);
 
-          const output: Z3WasmResult = {
-            result,
-            stdout: '',
-            stderr: '',
-            exitCode: result === 'sat' ? 0 : result === 'unsat' ? 0 : 1,
-            durationMs,
-          };
+            const output: Z3WasmResult = {
+              result,
+              stdout: '',
+              stderr: '',
+              exitCode: result === 'sat' ? 0 : result === 'unsat' ? 0 : 1,
+              durationMs,
+            };
 
-          if (result === 'sat') {
-            const model = solver.model();
-            output.model = model.toString();
-          } else if (result === 'unsat') {
-            // Z3 doesn't provide proofs easily in the high-level API
-            output.proof = 'unsat';
-          }
+            if (result === 'sat') {
+              const model = solver.model();
+              output.model = model.toString();
+            } else if (result === 'unsat') {
+              // Z3 doesn't provide proofs easily in the high-level API
+              output.proof = 'unsat';
+            }
 
-          resolve(output);
-        }).catch((e) => {
-          clearTimeout(timeout);
-          reject(e);
-        });
+            resolve(output);
+          })
+          .catch((e) => {
+            clearTimeout(timeout);
+            reject(e);
+          });
       } catch (e) {
         clearTimeout(timeout);
         reject(e);
@@ -235,9 +256,7 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -257,7 +276,9 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
 }
 
 /** Create a Z3 WASM oracle. */
-export function createZ3WasmOracle(config: Partial<Omit<Z3WasmOracleConfig, 'operation'>> = {}): Z3WasmOracle {
+export function createZ3WasmOracle(
+  config: Partial<Omit<Z3WasmOracleConfig, 'operation'>> = {}
+): Z3WasmOracle {
   return new Z3WasmOracle({
     operation: 'engine.z3',
     provider: 'z3-wasm',

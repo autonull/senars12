@@ -1,9 +1,13 @@
-import type { Episode, EpisodeFilter, EpisodeType, EpisodicMemoryConfig, EpisodicMemory as UtilEpisodicMemory } from '@senars/types/episodic-memory';
-import { containsFolded, foldNeedle } from '@senars/util/text';
-import { flatUnique, getOrInsert, rankBy, takeLast } from '@senars/util/collections';
-import { systemClock, type Clock } from '@senars/util/clock';
 import { cachePath } from '@senars/config';
-import { EPISODE_TYPES } from '../types/episodic-memory';
+import type {
+  Episode,
+  EpisodeFilter,
+  EpisodeType,
+  EpisodicMemoryConfig,
+  EpisodicMemory as UtilEpisodicMemory,
+} from '@senars/types/episodic-memory';
+import { type Clock, systemClock } from '@senars/util/clock';
+import { flatUnique, getOrInsert, rankBy, takeLast } from '@senars/util/collections';
 import { sortableIdSource } from '@senars/util/id';
 import {
   BaseLedgerEntrySchema,
@@ -12,7 +16,9 @@ import {
   type Ledger,
   type LedgerQuery,
 } from '@senars/util/ledger';
+import { containsFolded, foldNeedle } from '@senars/util/text';
 import { z } from 'zod';
+import { EPISODE_TYPES } from '../types/episodic-memory';
 import { CausalIndex } from './CausalIndex';
 
 export type { EpisodicMemoryConfig } from '@senars/types/episodic-memory';

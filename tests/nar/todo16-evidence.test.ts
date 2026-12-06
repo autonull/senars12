@@ -1,17 +1,14 @@
-import { describe, it, expect } from 'vitest';
-import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   computeEvidenceId,
-  promoteProvisional,
   JudgmentDataset,
+  promoteProvisional,
 } from '@senars/lm/system-one/distill';
 import { seedTruth } from '@senars/lm/system-one/seed';
+import type { EvaluateProposition, JudgmentProposition } from '@senars/lm/system-one/types';
 import { Truth } from '@senars/terms/impls/Truth';
-import type {
-  JudgmentProposition,
-  EvaluateProposition,
-} from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const makeEvaluateProposition = (score: number, ece = 0.02): EvaluateProposition => ({
   kind: 'evaluate',

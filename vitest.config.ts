@@ -1,5 +1,5 @@
-import { defineConfig } from 'vitest/config';
 import path from 'node:path';
+import { defineConfig } from 'vitest/config';
 
 // Plugin to normalize imports: remove trailing slashes
 const normalizeImportsPlugin = {
@@ -16,39 +16,93 @@ const normalizeImportsPlugin = {
 // Explicit aliases only — Vitest ignores `resolve.tsconfigPaths`.
 const aliases = [
   // Non-standard mappings (don't follow @senars/pkg/* -> ./src/pkg/* pattern)
-  { find: '@senars/util/builder', replacement: path.resolve(__dirname, './src/util/builder/index.ts') },
-  { find: '@senars/core/verify-derivation', replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts') },
-  { find: '@senars/util/memory/in-memory-session-manager', replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts') },
+  {
+    find: '@senars/util/builder',
+    replacement: path.resolve(__dirname, './src/util/builder/index.ts'),
+  },
+  {
+    find: '@senars/core/verify-derivation',
+    replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts'),
+  },
+  {
+    find: '@senars/util/memory/in-memory-session-manager',
+    replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts'),
+  },
   { find: '@senars/util/utils/unify', replacement: path.resolve(__dirname, './src/util/unify.ts') },
   { find: '@senars/util/bag', replacement: path.resolve(__dirname, './src/bag/index.ts') },
   { find: '@senars/util/config', replacement: path.resolve(__dirname, './src/config/index.ts') },
   { find: '@senars/util/errors', replacement: path.resolve(__dirname, './src/util/error.ts') },
   { find: '@senars/util/events', replacement: path.resolve(__dirname, './src/events/signal.ts') },
-  { find: '@senars/util/event-bus', replacement: path.resolve(__dirname, './src/events/event-bus.ts') },
-  { find: '@senars/util/memory', replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts') },
-  { find: '@senars/util/types/cognitive', replacement: path.resolve(__dirname, './src/types/cognitive.ts') },
-  { find: '@senars/util/types/memory', replacement: path.resolve(__dirname, './src/types/memory.ts') },
-  { find: '@senars/util/types/transport', replacement: path.resolve(__dirname, './src/types/transport.ts') },
-  { find: '@senars/schemas/lens-schema', replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts') },
+  {
+    find: '@senars/util/event-bus',
+    replacement: path.resolve(__dirname, './src/events/event-bus.ts'),
+  },
+  {
+    find: '@senars/util/memory',
+    replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts'),
+  },
+  {
+    find: '@senars/util/types/cognitive',
+    replacement: path.resolve(__dirname, './src/types/cognitive.ts'),
+  },
+  {
+    find: '@senars/util/types/memory',
+    replacement: path.resolve(__dirname, './src/types/memory.ts'),
+  },
+  {
+    find: '@senars/util/types/transport',
+    replacement: path.resolve(__dirname, './src/types/transport.ts'),
+  },
+  {
+    find: '@senars/schemas/lens-schema',
+    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+  },
   // Cooperation
-  { find: '@senars/cooperation/delegation', replacement: path.resolve(__dirname, './src/cooperation/delegation.ts') },
+  {
+    find: '@senars/cooperation/delegation',
+    replacement: path.resolve(__dirname, './src/cooperation/delegation.ts'),
+  },
   // Metrics prometheus (only dynamically imported in tests, not in src)
-  { find: '@senars/metrics/prometheus', replacement: path.resolve(__dirname, './src/metrics/prometheus.ts') },
+  {
+    find: '@senars/metrics/prometheus',
+    replacement: path.resolve(__dirname, './src/metrics/prometheus.ts'),
+  },
   // UI shell
-  { find: '@senars/ui-shell/framework', replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts') },
-  { find: '@senars/ui-shell/core', replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts') },
+  {
+    find: '@senars/ui-shell/framework',
+    replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts'),
+  },
+  {
+    find: '@senars/ui-shell/core',
+    replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts'),
+  },
   // Memory class
   { find: '@senars/memory/memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
   { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
   // UI contract
-  { find: '@senars/ui-contract/framework', replacement: path.resolve(__dirname, './ui-contract/src/framework/index.ts') },
-  { find: '@senars/ui-contract/core', replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts') },
-  { find: '@senars/ui-contract/modulation', replacement: path.resolve(__dirname, './ui-contract/src/modulation/index.ts') },
+  {
+    find: '@senars/ui-contract/framework',
+    replacement: path.resolve(__dirname, './ui-contract/src/framework/index.ts'),
+  },
+  {
+    find: '@senars/ui-contract/core',
+    replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts'),
+  },
+  {
+    find: '@senars/ui-contract/modulation',
+    replacement: path.resolve(__dirname, './ui-contract/src/modulation/index.ts'),
+  },
   // Nar sub-paths that map to different packages
   { find: '@senars/nar/metrics', replacement: path.resolve(__dirname, './src/metrics/index.ts') },
-  { find: '@senars/nar/metrics/prometheus', replacement: path.resolve(__dirname, './src/metrics/prometheus.ts') },
+  {
+    find: '@senars/nar/metrics/prometheus',
+    replacement: path.resolve(__dirname, './src/metrics/prometheus.ts'),
+  },
   { find: '@senars/nar/tools', replacement: path.resolve(__dirname, './src/tools/index.ts') },
-  { find: '@senars/nar/tools/schemas', replacement: path.resolve(__dirname, './src/tools/schemas.ts') },
+  {
+    find: '@senars/nar/tools/schemas',
+    replacement: path.resolve(__dirname, './src/tools/schemas.ts'),
+  },
   { find: '@senars/task/input', replacement: path.resolve(__dirname, './src/task/input.ts') },
   { find: '@senars/task/manager', replacement: path.resolve(__dirname, './src/task/manager.ts') },
   { find: '@senars/task/record', replacement: path.resolve(__dirname, './src/task/record.ts') },
@@ -56,19 +110,46 @@ const aliases = [
   { find: '@senars/util/assert', replacement: path.resolve(__dirname, './src/util/assert.ts') },
   { find: '@senars/util/async', replacement: path.resolve(__dirname, './src/util/async.ts') },
   { find: '@senars/util/bandit', replacement: path.resolve(__dirname, './src/util/bandit.ts') },
-  { find: '@senars/util/bounded-map', replacement: path.resolve(__dirname, './src/util/bounded-map.ts') },
-  { find: '@senars/util/capability-risk', replacement: path.resolve(__dirname, './src/util/capability-risk.ts') },
+  {
+    find: '@senars/util/bounded-map',
+    replacement: path.resolve(__dirname, './src/util/bounded-map.ts'),
+  },
+  {
+    find: '@senars/util/capability-risk',
+    replacement: path.resolve(__dirname, './src/util/capability-risk.ts'),
+  },
   { find: '@senars/util/cli', replacement: path.resolve(__dirname, './src/util/cli.ts') },
   { find: '@senars/util/clock', replacement: path.resolve(__dirname, './src/util/clock.ts') },
-  { find: '@senars/util/cognitive-schemas', replacement: path.resolve(__dirname, './src/util/cognitive-schemas.ts') },
-  { find: '@senars/util/collections', replacement: path.resolve(__dirname, './src/util/collections/index.ts') },
-  { find: '@senars/util/config-migrate', replacement: path.resolve(__dirname, './src/util/config-migrate.ts') },
-  { find: '@senars/util/circuit-breaker', replacement: path.resolve(__dirname, './src/util/circuit-breaker.ts') },
-  { find: '@senars/util/diagnostics', replacement: path.resolve(__dirname, './src/util/diagnostics.ts') },
+  {
+    find: '@senars/util/cognitive-schemas',
+    replacement: path.resolve(__dirname, './src/util/cognitive-schemas.ts'),
+  },
+  {
+    find: '@senars/util/collections',
+    replacement: path.resolve(__dirname, './src/util/collections/index.ts'),
+  },
+  {
+    find: '@senars/util/config-migrate',
+    replacement: path.resolve(__dirname, './src/util/config-migrate.ts'),
+  },
+  {
+    find: '@senars/util/circuit-breaker',
+    replacement: path.resolve(__dirname, './src/util/circuit-breaker.ts'),
+  },
+  {
+    find: '@senars/util/diagnostics',
+    replacement: path.resolve(__dirname, './src/util/diagnostics.ts'),
+  },
   { find: '@senars/util/disposal', replacement: path.resolve(__dirname, './src/util/disposal.ts') },
-  { find: '@senars/util/divergence', replacement: path.resolve(__dirname, './src/util/divergence.ts') },
+  {
+    find: '@senars/util/divergence',
+    replacement: path.resolve(__dirname, './src/util/divergence.ts'),
+  },
   { find: '@senars/util/error', replacement: path.resolve(__dirname, './src/util/error.ts') },
-  { find: '@senars/util/env-validate', replacement: path.resolve(__dirname, './src/util/env-validate.ts') },
+  {
+    find: '@senars/util/env-validate',
+    replacement: path.resolve(__dirname, './src/util/env-validate.ts'),
+  },
   { find: '@senars/util/eval', replacement: path.resolve(__dirname, './src/util/eval.ts') },
   { find: '@senars/util/format', replacement: path.resolve(__dirname, './src/util/format.ts') },
   { find: '@senars/util/fs', replacement: path.resolve(__dirname, './src/util/fs.ts') },
@@ -76,31 +157,55 @@ const aliases = [
   { find: '@senars/util/hash', replacement: path.resolve(__dirname, './src/util/hash.ts') },
   { find: '@senars/util/id', replacement: path.resolve(__dirname, './src/util/id.ts') },
   { find: '@senars/util/json', replacement: path.resolve(__dirname, './src/util/json.ts') },
-  { find: '@senars/util/keyed-collection', replacement: path.resolve(__dirname, './src/util/keyed-collection.ts') },
+  {
+    find: '@senars/util/keyed-collection',
+    replacement: path.resolve(__dirname, './src/util/keyed-collection.ts'),
+  },
   { find: '@senars/util/ledger', replacement: path.resolve(__dirname, './src/util/ledger.ts') },
   { find: '@senars/util/logger', replacement: path.resolve(__dirname, './src/util/logger.ts') },
-  { find: '@senars/util/lru-cache', replacement: path.resolve(__dirname, './src/util/lru-cache.ts') },
-  { find: '@senars/util/middleware', replacement: path.resolve(__dirname, './src/util/middleware.ts') },
+  {
+    find: '@senars/util/lru-cache',
+    replacement: path.resolve(__dirname, './src/util/lru-cache.ts'),
+  },
+  {
+    find: '@senars/util/middleware',
+    replacement: path.resolve(__dirname, './src/util/middleware.ts'),
+  },
   { find: '@senars/util/numeric', replacement: path.resolve(__dirname, './src/util/numeric.ts') },
   { find: '@senars/util/object', replacement: path.resolve(__dirname, './src/util/object.ts') },
   { find: '@senars/util/prompt', replacement: path.resolve(__dirname, './src/util/prompt.ts') },
   { find: '@senars/util/random', replacement: path.resolve(__dirname, './src/util/random.ts') },
-  { find: '@senars/util/rate-limit', replacement: path.resolve(__dirname, './src/util/rate-limit.ts') },
+  {
+    find: '@senars/util/rate-limit',
+    replacement: path.resolve(__dirname, './src/util/rate-limit.ts'),
+  },
   { find: '@senars/util/result', replacement: path.resolve(__dirname, './src/util/result.ts') },
   { find: '@senars/util/retry', replacement: path.resolve(__dirname, './src/util/retry.ts') },
   { find: '@senars/util/shutdown', replacement: path.resolve(__dirname, './src/util/shutdown.ts') },
   { find: '@senars/util/stats', replacement: path.resolve(__dirname, './src/util/stats.ts') },
   { find: '@senars/util/tally', replacement: path.resolve(__dirname, './src/util/tally.ts') },
-  { find: '@senars/util/similarity', replacement: path.resolve(__dirname, './src/util/similarity.ts') },
+  {
+    find: '@senars/util/similarity',
+    replacement: path.resolve(__dirname, './src/util/similarity.ts'),
+  },
   { find: '@senars/util/text', replacement: path.resolve(__dirname, './src/util/text.ts') },
-  { find: '@senars/util/truth-schema', replacement: path.resolve(__dirname, './src/util/truth-schema.ts') },
-  { find: '@senars/util/truth-algebra', replacement: path.resolve(__dirname, './src/util/truth-algebra.ts') },
+  {
+    find: '@senars/util/truth-schema',
+    replacement: path.resolve(__dirname, './src/util/truth-schema.ts'),
+  },
+  {
+    find: '@senars/util/truth-algebra',
+    replacement: path.resolve(__dirname, './src/util/truth-algebra.ts'),
+  },
   { find: '@senars/util/unify', replacement: path.resolve(__dirname, './src/util/unify.ts') },
   { find: '@senars/util/witness', replacement: path.resolve(__dirname, './src/util/witness.ts') },
   { find: '@senars/util/origins', replacement: path.resolve(__dirname, './src/util/origins.ts') },
   { find: '@senars/util/feedback', replacement: path.resolve(__dirname, './src/util/feedback.ts') },
   { find: '@senars/util/alphabet', replacement: path.resolve(__dirname, './src/util/alphabet.ts') },
-  { find: '@senars/util/health-status', replacement: path.resolve(__dirname, './src/util/health-status.ts') },
+  {
+    find: '@senars/util/health-status',
+    replacement: path.resolve(__dirname, './src/util/health-status.ts'),
+  },
   // Trailing slash imports (normalizeImportsPlugin should handle but just in case)
   { find: '@senars/util/', replacement: path.resolve(__dirname, './src/util/index.ts') },
   { find: '@senars/utils/', replacement: path.resolve(__dirname, './src/util/index.ts') },
@@ -111,259 +216,787 @@ const aliases = [
   // Agent index (function alias doesn't match 'index' subpath)
   { find: '@senars/agent/index', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   // Governance
-  { find: '@senars/governance/artifacts', replacement: path.resolve(__dirname, './src/governance/artifacts.ts') },
-  { find: '@senars/governance/pipeline', replacement: path.resolve(__dirname, './src/governance/pipeline.ts') },
+  {
+    find: '@senars/governance/artifacts',
+    replacement: path.resolve(__dirname, './src/governance/artifacts.ts'),
+  },
+  {
+    find: '@senars/governance/pipeline',
+    replacement: path.resolve(__dirname, './src/governance/pipeline.ts'),
+  },
   // Tools adapters sub-paths (rely on tsconfig @senars/tools/* -> ./src/tools/*)
-  { find: /^@senars\/tools\/adapters$/, replacement: path.resolve(__dirname, './src/tools/adapters/index.ts') },
-  { find: '@senars/tools/adapters/self/context', replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts') },
-  { find: '@senars/tools/adapters/filesystem', replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts') },
-  { find: '@senars/tools/adapters/code-exec', replacement: path.resolve(__dirname, './src/tools/adapters/code-exec.ts') },
-  { find: '@senars/tools/adapters/shadow-worktree', replacement: path.resolve(__dirname, './src/tools/adapters/shadow-worktree.ts') },
-  { find: '@senars/tools/adapters/scenario-execute', replacement: path.resolve(__dirname, './src/tools/adapters/scenario-execute.ts') },
-  { find: '@senars/tools/adapters/scenario-profiles', replacement: path.resolve(__dirname, './src/tools/adapters/scenario-profiles.ts') },
-  { find: '@senars/tools/adapters/self', replacement: path.resolve(__dirname, './src/tools/adapters/self/index.ts') },
-  { find: '@senars/tools/adapters/codemod', replacement: path.resolve(__dirname, './src/tools/adapters/codemod.ts') },
-  { find: '@senars/tools/adapters/proc', replacement: path.resolve(__dirname, './src/tools/adapters/proc.ts') },
+  {
+    find: /^@senars\/tools\/adapters$/,
+    replacement: path.resolve(__dirname, './src/tools/adapters/index.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/self/context',
+    replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/filesystem',
+    replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/code-exec',
+    replacement: path.resolve(__dirname, './src/tools/adapters/code-exec.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/shadow-worktree',
+    replacement: path.resolve(__dirname, './src/tools/adapters/shadow-worktree.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/scenario-execute',
+    replacement: path.resolve(__dirname, './src/tools/adapters/scenario-execute.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/scenario-profiles',
+    replacement: path.resolve(__dirname, './src/tools/adapters/scenario-profiles.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/self',
+    replacement: path.resolve(__dirname, './src/tools/adapters/self/index.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/codemod',
+    replacement: path.resolve(__dirname, './src/tools/adapters/codemod.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/proc',
+    replacement: path.resolve(__dirname, './src/tools/adapters/proc.ts'),
+  },
   // LM index (for dynamic imports in tests)
   { find: '@senars/lm/index', replacement: path.resolve(__dirname, './src/lm/index.ts') },
-  { find: '@senars/lm/providers/llamacpp', replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts') },
+  {
+    find: '@senars/lm/providers/llamacpp',
+    replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts'),
+  },
   { find: '@senars/lm/providers', replacement: path.resolve(__dirname, './src/lm/providers.ts') },
-  { find: '@senars/lm/service/sanitize', replacement: path.resolve(__dirname, './src/lm/service/sanitize.ts') },
+  {
+    find: '@senars/lm/service/sanitize',
+    replacement: path.resolve(__dirname, './src/lm/service/sanitize.ts'),
+  },
   // Cognitive index (for dynamic imports in tests)
-  { find: '@senars/cognitive/index', replacement: path.resolve(__dirname, './src/cognitive/index.ts') },
+  {
+    find: '@senars/cognitive/index',
+    replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
+  },
   // Kernel index
   { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
   { find: '@senars/kernel/env', replacement: path.resolve(__dirname, './src/kernel/env.ts') },
-  { find: '@senars/kernel/terms/codec/narsese', replacement: path.resolve(__dirname, './src/kernel/terms/codec/narsese.ts') },
-  { find: '@senars/kernel/terms/intern', replacement: path.resolve(__dirname, './src/kernel/terms/intern.ts') },
+  {
+    find: '@senars/kernel/terms/codec/narsese',
+    replacement: path.resolve(__dirname, './src/kernel/terms/codec/narsese.ts'),
+  },
+  {
+    find: '@senars/kernel/terms/intern',
+    replacement: path.resolve(__dirname, './src/kernel/terms/intern.ts'),
+  },
   { find: '@senars/kernel/truth', replacement: path.resolve(__dirname, './src/kernel/truth.ts') },
   // Game index
   { find: '@senars/game/index', replacement: path.resolve(__dirname, './src/game/index.ts') },
-  { find: '@senars/game/meta-spec', replacement: path.resolve(__dirname, './src/game/meta-spec.ts') },
+  {
+    find: '@senars/game/meta-spec',
+    replacement: path.resolve(__dirname, './src/game/meta-spec.ts'),
+  },
   // Memory index
   { find: '@senars/memory/index', replacement: path.resolve(__dirname, './src/memory/index.ts') },
   // Reason
-  { find: '@senars/reason/inference-controller', replacement: path.resolve(__dirname, './src/reason/inference-controller.ts') },
-  { find: '@senars/reason/strategies/base', replacement: path.resolve(__dirname, './src/reason/strategies/base.ts') },
+  {
+    find: '@senars/reason/inference-controller',
+    replacement: path.resolve(__dirname, './src/reason/inference-controller.ts'),
+  },
+  {
+    find: '@senars/reason/strategies/base',
+    replacement: path.resolve(__dirname, './src/reason/strategies/base.ts'),
+  },
   // Kernel gate classes (tsconfig wildcard resolves to .ts but files are at root)
-  { find: '@senars/kernel/KernelActionGate', replacement: path.resolve(__dirname, './src/kernel/KernelActionGate.ts') },
-  { find: '@senars/kernel/KernelBudgetGate', replacement: path.resolve(__dirname, './src/kernel/KernelBudgetGate.ts') },
-  { find: '@senars/kernel/KernelPerceptionGate', replacement: path.resolve(__dirname, './src/kernel/KernelPerceptionGate.ts') },
-  { find: '@senars/kernel/KernelRewardGate', replacement: path.resolve(__dirname, './src/kernel/KernelRewardGate.ts') },
-  { find: '@senars/kernel/GateRegistry', replacement: path.resolve(__dirname, './src/kernel/GateRegistry.ts') },
+  {
+    find: '@senars/kernel/KernelActionGate',
+    replacement: path.resolve(__dirname, './src/kernel/KernelActionGate.ts'),
+  },
+  {
+    find: '@senars/kernel/KernelBudgetGate',
+    replacement: path.resolve(__dirname, './src/kernel/KernelBudgetGate.ts'),
+  },
+  {
+    find: '@senars/kernel/KernelPerceptionGate',
+    replacement: path.resolve(__dirname, './src/kernel/KernelPerceptionGate.ts'),
+  },
+  {
+    find: '@senars/kernel/KernelRewardGate',
+    replacement: path.resolve(__dirname, './src/kernel/KernelRewardGate.ts'),
+  },
+  {
+    find: '@senars/kernel/GateRegistry',
+    replacement: path.resolve(__dirname, './src/kernel/GateRegistry.ts'),
+  },
   // Focus classes
   { find: '@senars/focus/Focus', replacement: path.resolve(__dirname, './src/focus/Focus.ts') },
-  { find: '@senars/focus/GameFocus', replacement: path.resolve(__dirname, './src/focus/GameFocus.ts') },
-  { find: '@senars/focus/FocusBag', replacement: path.resolve(__dirname, './src/focus/FocusBag.ts') },
+  {
+    find: '@senars/focus/GameFocus',
+    replacement: path.resolve(__dirname, './src/focus/GameFocus.ts'),
+  },
+  {
+    find: '@senars/focus/FocusBag',
+    replacement: path.resolve(__dirname, './src/focus/FocusBag.ts'),
+  },
   // NAL logic classes
-  { find: '@senars/logics/nal/codecs', replacement: path.resolve(__dirname, './src/logics/nal/codecs.ts') },
-  { find: '@senars/logics/nal/rules-ast', replacement: path.resolve(__dirname, './src/logics/nal/rules-ast.ts') },
-  { find: '@senars/logics/nal/rules', replacement: path.resolve(__dirname, './src/logics/nal/rules.ts') },
-  { find: '@senars/logics/nal/interpreter', replacement: path.resolve(__dirname, './src/logics/nal/interpreter.ts') },
-  { find: '@senars/logics/nal/laws', replacement: path.resolve(__dirname, './src/logics/nal/laws.ts') },
-  { find: '@senars/logics/nal/temporal', replacement: path.resolve(__dirname, './src/logics/nal/temporal.ts') },
-  { find: '@senars/logics/nal/index', replacement: path.resolve(__dirname, './src/logics/nal/index.ts') },
-  { find: '@senars/logics/nal/logic', replacement: path.resolve(__dirname, './src/logics/nal/logic.ts') },
-  { find: '@senars/logics/axiomatic/logic', replacement: path.resolve(__dirname, './src/logics/axiomatic/logic.ts') },
-  { find: '@senars/logics/axiomatic/ast', replacement: path.resolve(__dirname, './src/logics/axiomatic/ast.ts') },
-  { find: '@senars/logics/axiomatic/sld', replacement: path.resolve(__dirname, './src/logics/axiomatic/sld.ts') },
-  { find: '@senars/logics/axiomatic/models', replacement: path.resolve(__dirname, './src/logics/axiomatic/models.ts') },
+  {
+    find: '@senars/logics/nal/codecs',
+    replacement: path.resolve(__dirname, './src/logics/nal/codecs.ts'),
+  },
+  {
+    find: '@senars/logics/nal/rules-ast',
+    replacement: path.resolve(__dirname, './src/logics/nal/rules-ast.ts'),
+  },
+  {
+    find: '@senars/logics/nal/rules',
+    replacement: path.resolve(__dirname, './src/logics/nal/rules.ts'),
+  },
+  {
+    find: '@senars/logics/nal/interpreter',
+    replacement: path.resolve(__dirname, './src/logics/nal/interpreter.ts'),
+  },
+  {
+    find: '@senars/logics/nal/laws',
+    replacement: path.resolve(__dirname, './src/logics/nal/laws.ts'),
+  },
+  {
+    find: '@senars/logics/nal/temporal',
+    replacement: path.resolve(__dirname, './src/logics/nal/temporal.ts'),
+  },
+  {
+    find: '@senars/logics/nal/index',
+    replacement: path.resolve(__dirname, './src/logics/nal/index.ts'),
+  },
+  {
+    find: '@senars/logics/nal/logic',
+    replacement: path.resolve(__dirname, './src/logics/nal/logic.ts'),
+  },
+  {
+    find: '@senars/logics/axiomatic/logic',
+    replacement: path.resolve(__dirname, './src/logics/axiomatic/logic.ts'),
+  },
+  {
+    find: '@senars/logics/axiomatic/ast',
+    replacement: path.resolve(__dirname, './src/logics/axiomatic/ast.ts'),
+  },
+  {
+    find: '@senars/logics/axiomatic/sld',
+    replacement: path.resolve(__dirname, './src/logics/axiomatic/sld.ts'),
+  },
+  {
+    find: '@senars/logics/axiomatic/models',
+    replacement: path.resolve(__dirname, './src/logics/axiomatic/models.ts'),
+  },
   { find: '@senars/logics/port', replacement: path.resolve(__dirname, './src/logics/port.ts') },
   { find: '@senars/logics/fuzzy', replacement: path.resolve(__dirname, './src/logics/fuzzy.ts') },
   // Terms/impls
-  { find: '@senars/terms/impls/accessors', replacement: path.resolve(__dirname, './src/terms/impls/accessors.ts') },
-  { find: '@senars/terms/impls/intern', replacement: path.resolve(__dirname, './src/terms/impls/intern.ts') },
-  { find: '@senars/terms/impls/factory', replacement: path.resolve(__dirname, './src/terms/impls/factory.ts') },
-  { find: '@senars/terms/impls/valid-atom', replacement: path.resolve(__dirname, './src/terms/impls/valid-atom.ts') },
-  { find: '@senars/terms/impls/operation-term', replacement: path.resolve(__dirname, './src/terms/impls/operation-term.ts') },
-  { find: '@senars/terms/impls/parser-peggy', replacement: path.resolve(__dirname, './src/terms/impls/parser-peggy.ts') },
-  { find: '@senars/terms/impls/Truth', replacement: path.resolve(__dirname, './src/terms/impls/Truth.ts') },
-  { find: '@senars/terms/impls/serialize', replacement: path.resolve(__dirname, './src/terms/impls/serialize.ts') },
+  {
+    find: '@senars/terms/impls/accessors',
+    replacement: path.resolve(__dirname, './src/terms/impls/accessors.ts'),
+  },
+  {
+    find: '@senars/terms/impls/intern',
+    replacement: path.resolve(__dirname, './src/terms/impls/intern.ts'),
+  },
+  {
+    find: '@senars/terms/impls/factory',
+    replacement: path.resolve(__dirname, './src/terms/impls/factory.ts'),
+  },
+  {
+    find: '@senars/terms/impls/valid-atom',
+    replacement: path.resolve(__dirname, './src/terms/impls/valid-atom.ts'),
+  },
+  {
+    find: '@senars/terms/impls/operation-term',
+    replacement: path.resolve(__dirname, './src/terms/impls/operation-term.ts'),
+  },
+  {
+    find: '@senars/terms/impls/parser-peggy',
+    replacement: path.resolve(__dirname, './src/terms/impls/parser-peggy.ts'),
+  },
+  {
+    find: '@senars/terms/impls/Truth',
+    replacement: path.resolve(__dirname, './src/terms/impls/Truth.ts'),
+  },
+  {
+    find: '@senars/terms/impls/serialize',
+    replacement: path.resolve(__dirname, './src/terms/impls/serialize.ts'),
+  },
   // Memory classes
-  { find: '@senars/memory/EpisodicMemory', replacement: path.resolve(__dirname, './src/memory/EpisodicMemory.ts') },
-  { find: '@senars/memory/ConceptGraph', replacement: path.resolve(__dirname, './src/memory/ConceptGraph.ts') },
-  { find: '@senars/memory/concept', replacement: path.resolve(__dirname, './src/memory/concept.ts') },
-  { find: '@senars/memory/embedding', replacement: path.resolve(__dirname, './src/memory/embedding.ts') },
-  { find: '@senars/memory/associative', replacement: path.resolve(__dirname, './src/memory/associative.ts') },
-  { find: '@senars/memory/state/serialization', replacement: path.resolve(__dirname, './src/memory/state/serialization.ts') },
-  { find: '@senars/memory/term-filter', replacement: path.resolve(__dirname, './src/memory/term-filter.ts') },
-  { find: '@senars/memory/retrieval-verified', replacement: path.resolve(__dirname, './src/memory/retrieval-verified.ts') },
+  {
+    find: '@senars/memory/EpisodicMemory',
+    replacement: path.resolve(__dirname, './src/memory/EpisodicMemory.ts'),
+  },
+  {
+    find: '@senars/memory/ConceptGraph',
+    replacement: path.resolve(__dirname, './src/memory/ConceptGraph.ts'),
+  },
+  {
+    find: '@senars/memory/concept',
+    replacement: path.resolve(__dirname, './src/memory/concept.ts'),
+  },
+  {
+    find: '@senars/memory/embedding',
+    replacement: path.resolve(__dirname, './src/memory/embedding.ts'),
+  },
+  {
+    find: '@senars/memory/associative',
+    replacement: path.resolve(__dirname, './src/memory/associative.ts'),
+  },
+  {
+    find: '@senars/memory/state/serialization',
+    replacement: path.resolve(__dirname, './src/memory/state/serialization.ts'),
+  },
+  {
+    find: '@senars/memory/term-filter',
+    replacement: path.resolve(__dirname, './src/memory/term-filter.ts'),
+  },
+  {
+    find: '@senars/memory/retrieval-verified',
+    replacement: path.resolve(__dirname, './src/memory/retrieval-verified.ts'),
+  },
   { find: '@senars/memory/focus', replacement: path.resolve(__dirname, './src/memory/focus.ts') },
-  { find: '@senars/memory/links/Layer', replacement: path.resolve(__dirname, './src/memory/links/Layer.ts') },
-  { find: '@senars/memory/links/types', replacement: path.resolve(__dirname, './src/memory/links/types.ts') },
-  { find: '@senars/memory/links/index', replacement: path.resolve(__dirname, './src/memory/links/index.ts') },
+  {
+    find: '@senars/memory/links/Layer',
+    replacement: path.resolve(__dirname, './src/memory/links/Layer.ts'),
+  },
+  {
+    find: '@senars/memory/links/types',
+    replacement: path.resolve(__dirname, './src/memory/links/types.ts'),
+  },
+  {
+    find: '@senars/memory/links/index',
+    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+  },
   { find: '@senars/terms/index', replacement: path.resolve(__dirname, './src/terms/index.ts') },
-  { find: '@senars/terms/operators', replacement: path.resolve(__dirname, './src/terms/operators.ts') },
-  { find: '@senars/verification/index', replacement: path.resolve(__dirname, './src/verification/index.ts') },
-  { find: '@senars/verification/verify-derivation', replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts') },
+  {
+    find: '@senars/terms/operators',
+    replacement: path.resolve(__dirname, './src/terms/operators.ts'),
+  },
+  {
+    find: '@senars/verification/index',
+    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+  },
+  {
+    find: '@senars/verification/verify-derivation',
+    replacement: path.resolve(__dirname, './src/verification/verify-derivation.ts'),
+  },
   { find: '@senars/nar/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
-  { find: '@senars/nar/agent/builder', replacement: path.resolve(__dirname, './src/agent/builder.ts') },
-  { find: '@senars/nar/agent/compaction', replacement: path.resolve(__dirname, './src/agent/compaction.ts') },
+  {
+    find: '@senars/nar/agent/builder',
+    replacement: path.resolve(__dirname, './src/agent/builder.ts'),
+  },
+  {
+    find: '@senars/nar/agent/compaction',
+    replacement: path.resolve(__dirname, './src/agent/compaction.ts'),
+  },
   { find: '@senars/nar/agent/index', replacement: path.resolve(__dirname, './src/agent/index.ts') },
-  { find: '@senars/nar/capability/ontology', replacement: path.resolve(__dirname, './src/capability/ontology.ts') },
-  { find: '@senars/nar/capability/space', replacement: path.resolve(__dirname, './src/capability/space.ts') },
-  { find: '@senars/nar/cognitive/impls/CognitiveRegistry', replacement: path.resolve(__dirname, './src/cognitive/impls/CognitiveRegistry.ts') },
-  { find: '@senars/nar/decision/index', replacement: path.resolve(__dirname, './src/decision/index.ts') },
-  { find: '@senars/nar/errors/index', replacement: path.resolve(__dirname, './src/errors/index.ts') },
-  { find: '@senars/nar/cooperation/delegation', replacement: path.resolve(__dirname, './src/cooperation/delegation.ts') },
-  { find: '@senars/nar/memory/memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
-  { find: '@senars/nar/rules/extended/comparison-ext', replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts') },
-  { find: '@senars/nar/rules/impls/registration', replacement: path.resolve(__dirname, './src/rules/impls/registration.ts') },
-  { find: '@senars/nar/rules/impls/rule-builder', replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts') },
+  {
+    find: '@senars/nar/capability/ontology',
+    replacement: path.resolve(__dirname, './src/capability/ontology.ts'),
+  },
+  {
+    find: '@senars/nar/capability/space',
+    replacement: path.resolve(__dirname, './src/capability/space.ts'),
+  },
+  {
+    find: '@senars/nar/cognitive/impls/CognitiveRegistry',
+    replacement: path.resolve(__dirname, './src/cognitive/impls/CognitiveRegistry.ts'),
+  },
+  {
+    find: '@senars/nar/decision/index',
+    replacement: path.resolve(__dirname, './src/decision/index.ts'),
+  },
+  {
+    find: '@senars/nar/errors/index',
+    replacement: path.resolve(__dirname, './src/errors/index.ts'),
+  },
+  {
+    find: '@senars/nar/cooperation/delegation',
+    replacement: path.resolve(__dirname, './src/cooperation/delegation.ts'),
+  },
+  {
+    find: '@senars/nar/memory/memory',
+    replacement: path.resolve(__dirname, './src/memory/memory.ts'),
+  },
+  {
+    find: '@senars/nar/rules/extended/comparison-ext',
+    replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts'),
+  },
+  {
+    find: '@senars/nar/rules/impls/registration',
+    replacement: path.resolve(__dirname, './src/rules/impls/registration.ts'),
+  },
+  {
+    find: '@senars/nar/rules/impls/rule-builder',
+    replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts'),
+  },
   { find: '@senars/nar/task/input', replacement: path.resolve(__dirname, './src/task/input.ts') },
   { find: '@senars/nar/terms/index', replacement: path.resolve(__dirname, './src/terms/index.ts') },
-  { find: '@senars/nar/terms/operators', replacement: path.resolve(__dirname, './src/terms/operators.ts') },
-  { find: '@senars/nar/tools/adapters/filesystem', replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts') },
-  { find: '@senars/nar/tools/adapters/self/context', replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts') },
-  { find: '@senars/nar/tools/impls/Registry', replacement: path.resolve(__dirname, './src/tools/impls/Registry.ts') },
-  { find: '@senars/utils/similarity', replacement: path.resolve(__dirname, './src/util/similarity.ts') },
+  {
+    find: '@senars/nar/terms/operators',
+    replacement: path.resolve(__dirname, './src/terms/operators.ts'),
+  },
+  {
+    find: '@senars/nar/tools/adapters/filesystem',
+    replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts'),
+  },
+  {
+    find: '@senars/nar/tools/adapters/self/context',
+    replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts'),
+  },
+  {
+    find: '@senars/nar/tools/impls/Registry',
+    replacement: path.resolve(__dirname, './src/tools/impls/Registry.ts'),
+  },
+  {
+    find: '@senars/utils/similarity',
+    replacement: path.resolve(__dirname, './src/util/similarity.ts'),
+  },
   // LM system-one modules
-  { find: '@senars/lm/embedding-runtime', replacement: path.resolve(__dirname, './src/lm/embedding-runtime.ts') },
-  { find: '@senars/lm/provider-runtime', replacement: path.resolve(__dirname, './src/lm/provider-runtime.ts') },
-  { find: '@senars/lm/runtime/llama-runtime', replacement: path.resolve(__dirname, './src/lm/runtime/llama-runtime.ts') },
-  { find: '@senars/lm/system-one/action-transducer', replacement: path.resolve(__dirname, './src/lm/system-one/action-transducer.ts') },
-  { find: '@senars/lm/system-one/algebra', replacement: path.resolve(__dirname, './src/lm/system-one/algebra.ts') },
-  { find: '@senars/lm/system-one/calibration-fit', replacement: path.resolve(__dirname, './src/lm/system-one/calibration-fit.ts') },
-  { find: '@senars/lm/system-one/contrastive', replacement: path.resolve(__dirname, './src/lm/system-one/contrastive.ts') },
-  { find: '@senars/lm/system-one/distill', replacement: path.resolve(__dirname, './src/lm/system-one/distill.ts') },
-  { find: '@senars/lm/system-one/distribution', replacement: path.resolve(__dirname, './src/lm/system-one/distribution.ts') },
-  { find: '@senars/lm/system-one/embedding-cache', replacement: path.resolve(__dirname, './src/lm/system-one/embedding-cache.ts') },
-  { find: '@senars/lm/system-one/head-specs', replacement: path.resolve(__dirname, './src/lm/system-one/head-specs.ts') },
-  { find: '@senars/lm/system-one/manifold', replacement: path.resolve(__dirname, './src/lm/system-one/manifold.ts') },
-  { find: '@senars/lm/system-one/trace-grader', replacement: path.resolve(__dirname, './src/lm/system-one/trace-grader.ts') },
-  { find: '@senars/lm/system-one/train', replacement: path.resolve(__dirname, './src/lm/system-one/train.ts') },
-  { find: '@senars/lm/system-one/verify', replacement: path.resolve(__dirname, './src/lm/system-one/verify.ts') },
-  { find: '@senars/lm/system-one/wake-gate', replacement: path.resolve(__dirname, './src/lm/system-one/wake-gate.ts') },
-  { find: '@senars/lm/system-one/wasi-runtime', replacement: path.resolve(__dirname, './src/lm/system-one/wasi-runtime.ts') },
-  { find: '@senars/lm/service/accounting', replacement: path.resolve(__dirname, './src/lm/service/accounting.ts') },
-  { find: '@senars/lm/service/cache', replacement: path.resolve(__dirname, './src/lm/service/cache.ts') },
+  {
+    find: '@senars/lm/embedding-runtime',
+    replacement: path.resolve(__dirname, './src/lm/embedding-runtime.ts'),
+  },
+  {
+    find: '@senars/lm/provider-runtime',
+    replacement: path.resolve(__dirname, './src/lm/provider-runtime.ts'),
+  },
+  {
+    find: '@senars/lm/runtime/llama-runtime',
+    replacement: path.resolve(__dirname, './src/lm/runtime/llama-runtime.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/action-transducer',
+    replacement: path.resolve(__dirname, './src/lm/system-one/action-transducer.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/algebra',
+    replacement: path.resolve(__dirname, './src/lm/system-one/algebra.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/calibration-fit',
+    replacement: path.resolve(__dirname, './src/lm/system-one/calibration-fit.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/contrastive',
+    replacement: path.resolve(__dirname, './src/lm/system-one/contrastive.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/distill',
+    replacement: path.resolve(__dirname, './src/lm/system-one/distill.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/distribution',
+    replacement: path.resolve(__dirname, './src/lm/system-one/distribution.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/embedding-cache',
+    replacement: path.resolve(__dirname, './src/lm/system-one/embedding-cache.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/head-specs',
+    replacement: path.resolve(__dirname, './src/lm/system-one/head-specs.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/manifold',
+    replacement: path.resolve(__dirname, './src/lm/system-one/manifold.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/trace-grader',
+    replacement: path.resolve(__dirname, './src/lm/system-one/trace-grader.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/train',
+    replacement: path.resolve(__dirname, './src/lm/system-one/train.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/verify',
+    replacement: path.resolve(__dirname, './src/lm/system-one/verify.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/wake-gate',
+    replacement: path.resolve(__dirname, './src/lm/system-one/wake-gate.ts'),
+  },
+  {
+    find: '@senars/lm/system-one/wasi-runtime',
+    replacement: path.resolve(__dirname, './src/lm/system-one/wasi-runtime.ts'),
+  },
+  {
+    find: '@senars/lm/service/accounting',
+    replacement: path.resolve(__dirname, './src/lm/service/accounting.ts'),
+  },
+  {
+    find: '@senars/lm/service/cache',
+    replacement: path.resolve(__dirname, './src/lm/service/cache.ts'),
+  },
   { find: '@senars/lm/lm-service', replacement: path.resolve(__dirname, './src/lm/lm-service.ts') },
-  { find: '@senars/lm/provider-seams', replacement: path.resolve(__dirname, './src/lm/provider-seams.ts') },
-  { find: '@senars/lm/rule-templates/schemas', replacement: path.resolve(__dirname, './src/lm/rule-templates/schemas.ts') },
-  { find: '@senars/lm/rule/response-parser', replacement: path.resolve(__dirname, './src/lm/rule/response-parser.ts') },
-  { find: '@senars/lm/in-cycle-inventory', replacement: path.resolve(__dirname, './src/lm/in-cycle-inventory.ts') },
+  {
+    find: '@senars/lm/provider-seams',
+    replacement: path.resolve(__dirname, './src/lm/provider-seams.ts'),
+  },
+  {
+    find: '@senars/lm/rule-templates/schemas',
+    replacement: path.resolve(__dirname, './src/lm/rule-templates/schemas.ts'),
+  },
+  {
+    find: '@senars/lm/rule/response-parser',
+    replacement: path.resolve(__dirname, './src/lm/rule/response-parser.ts'),
+  },
+  {
+    find: '@senars/lm/in-cycle-inventory',
+    replacement: path.resolve(__dirname, './src/lm/in-cycle-inventory.ts'),
+  },
   // Cognitive/impls
-  { find: '@senars/cognitive/impls/CognitiveRegistry', replacement: path.resolve(__dirname, './src/cognitive/impls/CognitiveRegistry.ts') },
-  { find: '@senars/cognitive/impls/MetacognitiveMonitor', replacement: path.resolve(__dirname, './src/cognitive/impls/MetacognitiveMonitor.ts') },
+  {
+    find: '@senars/cognitive/impls/CognitiveRegistry',
+    replacement: path.resolve(__dirname, './src/cognitive/impls/CognitiveRegistry.ts'),
+  },
+  {
+    find: '@senars/cognitive/impls/MetacognitiveMonitor',
+    replacement: path.resolve(__dirname, './src/cognitive/impls/MetacognitiveMonitor.ts'),
+  },
   // Rules/impls
-  { find: '@senars/rules/impls/rule-builder', replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts') },
-  { find: '@senars/rules/impls/registration', replacement: path.resolve(__dirname, './src/rules/impls/registration.ts') },
-  { find: '@senars/rules/impls/processor', replacement: path.resolve(__dirname, './src/rules/impls/processor.ts') },
-  { find: '@senars/rules/impls/meta-rules', replacement: path.resolve(__dirname, './src/rules/impls/meta-rules.ts') },
-  { find: '@senars/rules/impls/hydration', replacement: path.resolve(__dirname, './src/rules/impls/hydration.ts') },
-  { find: '@senars/rules/impls/builtin-table', replacement: path.resolve(__dirname, './src/rules/impls/builtin-table.ts') },
-  { find: '@senars/rules/impls/ranking', replacement: path.resolve(__dirname, './src/rules/impls/ranking.ts') },
-  { find: '@senars/rules/impls/rule-table', replacement: path.resolve(__dirname, './src/rules/impls/rule-table.ts') },
-  { find: '@senars/rules/extended/comparison-ext', replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts') },
-  { find: '@senars/rules/verifier-truth-table', replacement: path.resolve(__dirname, './src/rules/verifier-truth-table.ts') },
+  {
+    find: '@senars/rules/impls/rule-builder',
+    replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts'),
+  },
+  {
+    find: '@senars/rules/impls/registration',
+    replacement: path.resolve(__dirname, './src/rules/impls/registration.ts'),
+  },
+  {
+    find: '@senars/rules/impls/processor',
+    replacement: path.resolve(__dirname, './src/rules/impls/processor.ts'),
+  },
+  {
+    find: '@senars/rules/impls/meta-rules',
+    replacement: path.resolve(__dirname, './src/rules/impls/meta-rules.ts'),
+  },
+  {
+    find: '@senars/rules/impls/hydration',
+    replacement: path.resolve(__dirname, './src/rules/impls/hydration.ts'),
+  },
+  {
+    find: '@senars/rules/impls/builtin-table',
+    replacement: path.resolve(__dirname, './src/rules/impls/builtin-table.ts'),
+  },
+  {
+    find: '@senars/rules/impls/ranking',
+    replacement: path.resolve(__dirname, './src/rules/impls/ranking.ts'),
+  },
+  {
+    find: '@senars/rules/impls/rule-table',
+    replacement: path.resolve(__dirname, './src/rules/impls/rule-table.ts'),
+  },
+  {
+    find: '@senars/rules/extended/comparison-ext',
+    replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts'),
+  },
+  {
+    find: '@senars/rules/verifier-truth-table',
+    replacement: path.resolve(__dirname, './src/rules/verifier-truth-table.ts'),
+  },
   // RL/impls
-  { find: '@senars/rl/impls/QBeliefStore', replacement: path.resolve(__dirname, './src/rl/impls/QBeliefStore.ts') },
-  { find: '@senars/rl/impls/reward-term', replacement: path.resolve(__dirname, './src/rl/impls/reward-term.ts') },
-  { find: '@senars/rl/parity-acceptance', replacement: path.resolve(__dirname, './src/rl/parity-acceptance.ts') },
+  {
+    find: '@senars/rl/impls/QBeliefStore',
+    replacement: path.resolve(__dirname, './src/rl/impls/QBeliefStore.ts'),
+  },
+  {
+    find: '@senars/rl/impls/reward-term',
+    replacement: path.resolve(__dirname, './src/rl/impls/reward-term.ts'),
+  },
+  {
+    find: '@senars/rl/parity-acceptance',
+    replacement: path.resolve(__dirname, './src/rl/parity-acceptance.ts'),
+  },
   { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
   // Reflex
-  { find: '@senars/reflex/EpsilonGreedyReflex', replacement: path.resolve(__dirname, './src/reflex/EpsilonGreedyReflex.ts') },
-  { find: '@senars/reflex/Negotiator', replacement: path.resolve(__dirname, './src/reflex/Negotiator.ts') },
-  { find: '@senars/reflex/adapters', replacement: path.resolve(__dirname, './src/reflex/adapters.ts') },
+  {
+    find: '@senars/reflex/EpsilonGreedyReflex',
+    replacement: path.resolve(__dirname, './src/reflex/EpsilonGreedyReflex.ts'),
+  },
+  {
+    find: '@senars/reflex/Negotiator',
+    replacement: path.resolve(__dirname, './src/reflex/Negotiator.ts'),
+  },
+  {
+    find: '@senars/reflex/adapters',
+    replacement: path.resolve(__dirname, './src/reflex/adapters.ts'),
+  },
   // RLFP
   { find: '@senars/rlfp/knobs', replacement: path.resolve(__dirname, './src/rlfp/knobs.ts') },
-  { find: '@senars/rlfp/trajectory-store', replacement: path.resolve(__dirname, './src/rlfp/trajectory-store.ts') },
+  {
+    find: '@senars/rlfp/trajectory-store',
+    replacement: path.resolve(__dirname, './src/rlfp/trajectory-store.ts'),
+  },
   { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
   // Strategies
-  { find: '@senars/strategies/premise/term-link', replacement: path.resolve(__dirname, './src/strategies/premise/term-link.ts') },
-  { find: '@senars/strategies/premise/selection-strategies', replacement: path.resolve(__dirname, './src/strategies/premise/selection-strategies.ts') },
-  { find: '@senars/strategies/premise/primitives', replacement: path.resolve(__dirname, './src/strategies/premise/primitives.ts') },
-  { find: '@senars/strategies/sampling/WindowedRoulette', replacement: path.resolve(__dirname, './src/strategies/sampling/WindowedRoulette.ts') },
-  { find: '@senars/strategies/lm-graph/RuleGraph', replacement: path.resolve(__dirname, './src/strategies/lm-graph/RuleGraph.ts') },
-  { find: '@senars/strategies/attention/NullAttentionModel', replacement: path.resolve(__dirname, './src/strategies/attention/NullAttentionModel.ts') },
-  { find: '@senars/strategies/attention/SimpleAttention', replacement: path.resolve(__dirname, './src/strategies/attention/SimpleAttention.ts') },
+  {
+    find: '@senars/strategies/premise/term-link',
+    replacement: path.resolve(__dirname, './src/strategies/premise/term-link.ts'),
+  },
+  {
+    find: '@senars/strategies/premise/selection-strategies',
+    replacement: path.resolve(__dirname, './src/strategies/premise/selection-strategies.ts'),
+  },
+  {
+    find: '@senars/strategies/premise/primitives',
+    replacement: path.resolve(__dirname, './src/strategies/premise/primitives.ts'),
+  },
+  {
+    find: '@senars/strategies/sampling/WindowedRoulette',
+    replacement: path.resolve(__dirname, './src/strategies/sampling/WindowedRoulette.ts'),
+  },
+  {
+    find: '@senars/strategies/lm-graph/RuleGraph',
+    replacement: path.resolve(__dirname, './src/strategies/lm-graph/RuleGraph.ts'),
+  },
+  {
+    find: '@senars/strategies/attention/NullAttentionModel',
+    replacement: path.resolve(__dirname, './src/strategies/attention/NullAttentionModel.ts'),
+  },
+  {
+    find: '@senars/strategies/attention/SimpleAttention',
+    replacement: path.resolve(__dirname, './src/strategies/attention/SimpleAttention.ts'),
+  },
   // NL
   { find: '@senars/nl/firewall', replacement: path.resolve(__dirname, './src/nl/firewall.ts') },
   { find: '@senars/nl/generation', replacement: path.resolve(__dirname, './src/nl/generation.ts') },
-  { find: '@senars/nl/singleflight', replacement: path.resolve(__dirname, './src/nl/singleflight.ts') },
+  {
+    find: '@senars/nl/singleflight',
+    replacement: path.resolve(__dirname, './src/nl/singleflight.ts'),
+  },
   { find: '@senars/nl/cache', replacement: path.resolve(__dirname, './src/nl/cache.ts') },
-  { find: '@senars/nl/understanding', replacement: path.resolve(__dirname, './src/nl/understanding.ts') },
+  {
+    find: '@senars/nl/understanding',
+    replacement: path.resolve(__dirname, './src/nl/understanding.ts'),
+  },
   // Kernel
   { find: '@senars/kernel/stamp', replacement: path.resolve(__dirname, './src/kernel/stamp.ts') },
   { find: '@senars/kernel/types', replacement: path.resolve(__dirname, './src/kernel/types.ts') },
   { find: '@senars/kernel/step', replacement: path.resolve(__dirname, './src/kernel/step.ts') },
-  { find: '@senars/kernel/event-ring', replacement: path.resolve(__dirname, './src/kernel/event-ring.ts') },
-  { find: '@senars/kernel/gate-base', replacement: path.resolve(__dirname, './src/kernel/gate-base.ts') },
+  {
+    find: '@senars/kernel/event-ring',
+    replacement: path.resolve(__dirname, './src/kernel/event-ring.ts'),
+  },
+  {
+    find: '@senars/kernel/gate-base',
+    replacement: path.resolve(__dirname, './src/kernel/gate-base.ts'),
+  },
   // Log
-  { find: '@senars/log/StatePersister', replacement: path.resolve(__dirname, './src/log/StatePersister.ts') },
+  {
+    find: '@senars/log/StatePersister',
+    replacement: path.resolve(__dirname, './src/log/StatePersister.ts'),
+  },
   { find: '@senars/log/store', replacement: path.resolve(__dirname, './src/log/store.ts') },
-  { find: '@senars/log/GateEventLedger', replacement: path.resolve(__dirname, './src/log/GateEventLedger.ts') },
-  { find: '@senars/log/DerivationLedger', replacement: path.resolve(__dirname, './src/log/DerivationLedger.ts') },
+  {
+    find: '@senars/log/GateEventLedger',
+    replacement: path.resolve(__dirname, './src/log/GateEventLedger.ts'),
+  },
+  {
+    find: '@senars/log/DerivationLedger',
+    replacement: path.resolve(__dirname, './src/log/DerivationLedger.ts'),
+  },
   // Game/impls
   { find: '@senars/game/registry', replacement: path.resolve(__dirname, './src/game/registry.ts') },
-  { find: '@senars/game/impls/ReasoningMetaGame', replacement: path.resolve(__dirname, './src/game/impls/ReasoningMetaGame.ts') },
-  { find: '@senars/game/impls/BanditGame', replacement: path.resolve(__dirname, './src/game/impls/BanditGame.ts') },
-  { find: '@senars/game/impls/GridWorldGame', replacement: path.resolve(__dirname, './src/game/impls/GridWorldGame.ts') },
-  { find: '@senars/game/impls/SelfMetaGame', replacement: path.resolve(__dirname, './src/game/impls/SelfMetaGame.ts') },
-  { find: '@senars/game/impls/ReasoningGame', replacement: path.resolve(__dirname, './src/game/impls/ReasoningGame.ts') },
-  { find: '@senars/game/impls/MetaGame', replacement: path.resolve(__dirname, './src/game/impls/MetaGame.ts') },
+  {
+    find: '@senars/game/impls/ReasoningMetaGame',
+    replacement: path.resolve(__dirname, './src/game/impls/ReasoningMetaGame.ts'),
+  },
+  {
+    find: '@senars/game/impls/BanditGame',
+    replacement: path.resolve(__dirname, './src/game/impls/BanditGame.ts'),
+  },
+  {
+    find: '@senars/game/impls/GridWorldGame',
+    replacement: path.resolve(__dirname, './src/game/impls/GridWorldGame.ts'),
+  },
+  {
+    find: '@senars/game/impls/SelfMetaGame',
+    replacement: path.resolve(__dirname, './src/game/impls/SelfMetaGame.ts'),
+  },
+  {
+    find: '@senars/game/impls/ReasoningGame',
+    replacement: path.resolve(__dirname, './src/game/impls/ReasoningGame.ts'),
+  },
+  {
+    find: '@senars/game/impls/MetaGame',
+    replacement: path.resolve(__dirname, './src/game/impls/MetaGame.ts'),
+  },
   // Focus
   { find: '@senars/focus/task', replacement: path.resolve(__dirname, './src/focus/task.ts') },
   { find: '@senars/focus/nal-ab', replacement: path.resolve(__dirname, './src/focus/nal-ab.ts') },
-  { find: '@senars/focus/scheduler-reward', replacement: path.resolve(__dirname, './src/focus/scheduler-reward.ts') },
-  { find: '@senars/focus/episode-schemas', replacement: path.resolve(__dirname, './src/focus/episode-schemas.ts') },
-  { find: '@senars/focus/schema-store', replacement: path.resolve(__dirname, './src/focus/schema-store.ts') },
+  {
+    find: '@senars/focus/scheduler-reward',
+    replacement: path.resolve(__dirname, './src/focus/scheduler-reward.ts'),
+  },
+  {
+    find: '@senars/focus/episode-schemas',
+    replacement: path.resolve(__dirname, './src/focus/episode-schemas.ts'),
+  },
+  {
+    find: '@senars/focus/schema-store',
+    replacement: path.resolve(__dirname, './src/focus/schema-store.ts'),
+  },
   // Tools/impls
-  { find: '@senars/tools/impls/Registry', replacement: path.resolve(__dirname, './src/tools/impls/Registry.ts') },
-  { find: '@senars/tools/impls/self-concept', replacement: path.resolve(__dirname, './src/tools/impls/self-concept.ts') },
-  { find: '@senars/tools/adapters/filesystem', replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts') },
-  { find: '@senars/tools/adapters/self/context', replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts') },
-  { find: '@senars/tools/adapters/shadow-worktree', replacement: path.resolve(__dirname, './src/tools/adapters/shadow-worktree.ts') },
-  { find: '@senars/tools/adapters/code-exec', replacement: path.resolve(__dirname, './src/tools/adapters/code-exec.ts') },
+  {
+    find: '@senars/tools/impls/Registry',
+    replacement: path.resolve(__dirname, './src/tools/impls/Registry.ts'),
+  },
+  {
+    find: '@senars/tools/impls/self-concept',
+    replacement: path.resolve(__dirname, './src/tools/impls/self-concept.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/filesystem',
+    replacement: path.resolve(__dirname, './src/tools/adapters/filesystem.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/self/context',
+    replacement: path.resolve(__dirname, './src/tools/adapters/self/context.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/shadow-worktree',
+    replacement: path.resolve(__dirname, './src/tools/adapters/shadow-worktree.ts'),
+  },
+  {
+    find: '@senars/tools/adapters/code-exec',
+    replacement: path.resolve(__dirname, './src/tools/adapters/code-exec.ts'),
+  },
   { find: '@senars/tools/schemas', replacement: path.resolve(__dirname, './src/tools/schemas.ts') },
   // Agent
   { find: '@senars/agent/builder', replacement: path.resolve(__dirname, './src/agent/builder.ts') },
-  { find: '@senars/agent/compaction', replacement: path.resolve(__dirname, './src/agent/compaction.ts') },
+  {
+    find: '@senars/agent/compaction',
+    replacement: path.resolve(__dirname, './src/agent/compaction.ts'),
+  },
   { find: '@senars/agent/phases', replacement: path.resolve(__dirname, './src/agent/phases.ts') },
   { find: '@senars/agent/recall', replacement: path.resolve(__dirname, './src/agent/recall.ts') },
-  { find: '@senars/agent/PolicyEngine', replacement: path.resolve(__dirname, './src/agent/PolicyEngine.ts') },
+  {
+    find: '@senars/agent/PolicyEngine',
+    replacement: path.resolve(__dirname, './src/agent/PolicyEngine.ts'),
+  },
   // Dialogue/impls
-  { find: '@senars/dialogue/impls/DialogueCapture', replacement: path.resolve(__dirname, './src/dialogue/impls/DialogueCapture.ts') },
-  { find: '@senars/dialogue/impls/retrospect', replacement: path.resolve(__dirname, './src/dialogue/impls/retrospect.ts') },
-  { find: '@senars/dialogue/impls/DialogueTextStore', replacement: path.resolve(__dirname, './src/dialogue/impls/DialogueTextStore.ts') },
-  { find: '@senars/dialogue/types', replacement: path.resolve(__dirname, './src/dialogue/types.ts') },
+  {
+    find: '@senars/dialogue/impls/DialogueCapture',
+    replacement: path.resolve(__dirname, './src/dialogue/impls/DialogueCapture.ts'),
+  },
+  {
+    find: '@senars/dialogue/impls/retrospect',
+    replacement: path.resolve(__dirname, './src/dialogue/impls/retrospect.ts'),
+  },
+  {
+    find: '@senars/dialogue/impls/DialogueTextStore',
+    replacement: path.resolve(__dirname, './src/dialogue/impls/DialogueTextStore.ts'),
+  },
+  {
+    find: '@senars/dialogue/types',
+    replacement: path.resolve(__dirname, './src/dialogue/types.ts'),
+  },
   // Governance
-  { find: '@senars/governance/pipeline', replacement: path.resolve(__dirname, './src/governance/pipeline.ts') },
+  {
+    find: '@senars/governance/pipeline',
+    replacement: path.resolve(__dirname, './src/governance/pipeline.ts'),
+  },
   // Decision
-  { find: '@senars/decision/index', replacement: path.resolve(__dirname, './src/decision/index.ts') },
+  {
+    find: '@senars/decision/index',
+    replacement: path.resolve(__dirname, './src/decision/index.ts'),
+  },
   // Errors
   { find: '@senars/errors/index', replacement: path.resolve(__dirname, './src/errors/index.ts') },
   // Verification
-  { find: '@senars/verification/record', replacement: path.resolve(__dirname, './src/verification/record.ts') },
-  { find: '@senars/verification/vectors', replacement: path.resolve(__dirname, './src/verification/vectors.ts') },
+  {
+    find: '@senars/verification/record',
+    replacement: path.resolve(__dirname, './src/verification/record.ts'),
+  },
+  {
+    find: '@senars/verification/vectors',
+    replacement: path.resolve(__dirname, './src/verification/vectors.ts'),
+  },
   // Metta
-  { find: '@senars/metta/engine/egraph', replacement: path.resolve(__dirname, './src/metta/engine/egraph.ts') },
-  { find: '@senars/metta/extensions/persistent-space', replacement: path.resolve(__dirname, './src/metta/extensions/persistent-space.ts') },
+  {
+    find: '@senars/metta/engine/egraph',
+    replacement: path.resolve(__dirname, './src/metta/engine/egraph.ts'),
+  },
+  {
+    find: '@senars/metta/extensions/persistent-space',
+    replacement: path.resolve(__dirname, './src/metta/extensions/persistent-space.ts'),
+  },
   // Query
   { find: '@senars/query/index', replacement: path.resolve(__dirname, './src/query/index.ts') },
   // Ports
-  { find: '@senars/ports/decision', replacement: path.resolve(__dirname, './src/ports/decision.ts') },
+  {
+    find: '@senars/ports/decision',
+    replacement: path.resolve(__dirname, './src/ports/decision.ts'),
+  },
   // IO/connections
-  { find: '@senars/io/bridge/MiddlewarePipeline', replacement: path.resolve(__dirname, './src/io/bridge/MiddlewarePipeline.ts') },
-  { find: '@senars/io/connections/ws', replacement: path.resolve(__dirname, './src/io/connections/ws.ts') },
-  { find: '@senars/io/connections/http', replacement: path.resolve(__dirname, './src/io/connections/http.ts') },
-  { find: '@senars/io/connections/cli', replacement: path.resolve(__dirname, './src/io/connections/cli.ts') },
-  { find: '@senars/io/connections/irc', replacement: path.resolve(__dirname, './src/io/connections/irc.ts') },
-  { find: '@senars/io/connections/mcp', replacement: path.resolve(__dirname, './src/io/connections/mcp.ts') },
-  { find: '@senars/io/connections/base', replacement: path.resolve(__dirname, './src/io/connections/base.ts') },
-  { find: '@senars/io/connections/reply-target', replacement: path.resolve(__dirname, './src/io/connections/reply-target.ts') },
+  {
+    find: '@senars/io/bridge/MiddlewarePipeline',
+    replacement: path.resolve(__dirname, './src/io/bridge/MiddlewarePipeline.ts'),
+  },
+  {
+    find: '@senars/io/connections/ws',
+    replacement: path.resolve(__dirname, './src/io/connections/ws.ts'),
+  },
+  {
+    find: '@senars/io/connections/http',
+    replacement: path.resolve(__dirname, './src/io/connections/http.ts'),
+  },
+  {
+    find: '@senars/io/connections/cli',
+    replacement: path.resolve(__dirname, './src/io/connections/cli.ts'),
+  },
+  {
+    find: '@senars/io/connections/irc',
+    replacement: path.resolve(__dirname, './src/io/connections/irc.ts'),
+  },
+  {
+    find: '@senars/io/connections/mcp',
+    replacement: path.resolve(__dirname, './src/io/connections/mcp.ts'),
+  },
+  {
+    find: '@senars/io/connections/base',
+    replacement: path.resolve(__dirname, './src/io/connections/base.ts'),
+  },
+  {
+    find: '@senars/io/connections/reply-target',
+    replacement: path.resolve(__dirname, './src/io/connections/reply-target.ts'),
+  },
   // Meta
-  { find: '@senars/meta/ProofMettaProposer', replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts') },
+  {
+    find: '@senars/meta/ProofMettaProposer',
+    replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts'),
+  },
   // Learning
-  { find: '@senars/learning/domain-learners', replacement: path.resolve(__dirname, './src/learning/domain-learners.ts') },
-  { find: '@senars/learning/schema-induction', replacement: path.resolve(__dirname, './src/learning/schema-induction.ts') },
+  {
+    find: '@senars/learning/domain-learners',
+    replacement: path.resolve(__dirname, './src/learning/domain-learners.ts'),
+  },
+  {
+    find: '@senars/learning/schema-induction',
+    replacement: path.resolve(__dirname, './src/learning/schema-induction.ts'),
+  },
   // Motor
-  { find: '@senars/motor/ToolRegistry', replacement: path.resolve(__dirname, './src/motor/ToolRegistry.ts') },
+  {
+    find: '@senars/motor/ToolRegistry',
+    replacement: path.resolve(__dirname, './src/motor/ToolRegistry.ts'),
+  },
   // Commands
-  { find: '@senars/commands/CommandRegistry', replacement: path.resolve(__dirname, './src/commands/registry.ts') },
+  {
+    find: '@senars/commands/CommandRegistry',
+    replacement: path.resolve(__dirname, './src/commands/registry.ts'),
+  },
   // State
-  { find: '@senars/state/boundary', replacement: path.resolve(__dirname, './src/state/boundary.ts') },
+  {
+    find: '@senars/state/boundary',
+    replacement: path.resolve(__dirname, './src/state/boundary.ts'),
+  },
   { find: '@senars/state/codec', replacement: path.resolve(__dirname, './src/state/codec.ts') },
   // Bag
   { find: '@senars/bag/Bag', replacement: path.resolve(__dirname, './src/bag/Bag.ts') },
@@ -375,71 +1008,170 @@ const aliases = [
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
   // Core
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
-  { find: '@senars/core/lens-schema', replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts') },
-  { find: '@senars/core/protocol', replacement: path.resolve(__dirname, './src/protocol/index.ts') },
+  {
+    find: '@senars/core/lens-schema',
+    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+  },
+  {
+    find: '@senars/core/protocol',
+    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+  },
   { find: '@senars/core/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
   // Capability
-  { find: '@senars/capability/ontology', replacement: path.resolve(__dirname, './src/capability/ontology.ts') },
-  { find: '@senars/capability/space', replacement: path.resolve(__dirname, './src/capability/space.ts') },
-  { find: '@senars/capability/wasi-sandbox', replacement: path.resolve(__dirname, './src/capability/wasi-sandbox.ts') },
+  {
+    find: '@senars/capability/ontology',
+    replacement: path.resolve(__dirname, './src/capability/ontology.ts'),
+  },
+  {
+    find: '@senars/capability/space',
+    replacement: path.resolve(__dirname, './src/capability/space.ts'),
+  },
+  {
+    find: '@senars/capability/wasi-sandbox',
+    replacement: path.resolve(__dirname, './src/capability/wasi-sandbox.ts'),
+  },
   // LM providers
-  { find: '@senars/lm/providers/llamacpp', replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts') },
+  {
+    find: '@senars/lm/providers/llamacpp',
+    replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts'),
+  },
   // Types sub-paths
   { find: '@senars/types/llm', replacement: path.resolve(__dirname, './src/types/llm.ts') },
   { find: '@senars/types/truth', replacement: path.resolve(__dirname, './src/types/truth.ts') },
   { find: '@senars/types/engine', replacement: path.resolve(__dirname, './src/types/engine.ts') },
-  { find: '@senars/types/lifecycle', replacement: path.resolve(__dirname, './src/types/lifecycle.ts') },
-  { find: '@senars/types/cognitive', replacement: path.resolve(__dirname, './src/types/cognitive.ts') },
+  {
+    find: '@senars/types/lifecycle',
+    replacement: path.resolve(__dirname, './src/types/lifecycle.ts'),
+  },
+  {
+    find: '@senars/types/cognitive',
+    replacement: path.resolve(__dirname, './src/types/cognitive.ts'),
+  },
   { find: '@senars/types/memory', replacement: path.resolve(__dirname, './src/types/memory.ts') },
   { find: '@senars/types/agent', replacement: path.resolve(__dirname, './src/types/agent.ts') },
-  { find: '@senars/types/capability', replacement: path.resolve(__dirname, './src/types/capability.ts') },
+  {
+    find: '@senars/types/capability',
+    replacement: path.resolve(__dirname, './src/types/capability.ts'),
+  },
   { find: '@senars/types/health', replacement: path.resolve(__dirname, './src/types/health.ts') },
-  { find: '@senars/types/episodic-memory', replacement: path.resolve(__dirname, './src/types/episodic-memory.ts') },
+  {
+    find: '@senars/types/episodic-memory',
+    replacement: path.resolve(__dirname, './src/types/episodic-memory.ts'),
+  },
   { find: '@senars/types/tools', replacement: path.resolve(__dirname, './src/types/tools.ts') },
   { find: '@senars/types/events', replacement: path.resolve(__dirname, './src/types/events.ts') },
   { find: '@senars/types/core', replacement: path.resolve(__dirname, './src/types/core.ts') },
-  { find: '@senars/types/primitives', replacement: path.resolve(__dirname, './src/types/primitives.ts') },
+  {
+    find: '@senars/types/primitives',
+    replacement: path.resolve(__dirname, './src/types/primitives.ts'),
+  },
   { find: '@senars/types/task', replacement: path.resolve(__dirname, './src/types/task.ts') },
-  { find: '@senars/types/transport', replacement: path.resolve(__dirname, './src/types/transport.ts') },
+  {
+    find: '@senars/types/transport',
+    replacement: path.resolve(__dirname, './src/types/transport.ts'),
+  },
   { find: '@senars/types/index', replacement: path.resolve(__dirname, './src/types/index.ts') },
   // Config sub-paths
-  { find: '@senars/config/boundary', replacement: path.resolve(__dirname, './src/config/boundary.ts') },
+  {
+    find: '@senars/config/boundary',
+    replacement: path.resolve(__dirname, './src/config/boundary.ts'),
+  },
   { find: '@senars/config/env', replacement: path.resolve(__dirname, './src/config/env.ts') },
-  { find: '@senars/config/defaults', replacement: path.resolve(__dirname, './src/config/defaults.ts') },
+  {
+    find: '@senars/config/defaults',
+    replacement: path.resolve(__dirname, './src/config/defaults.ts'),
+  },
   { find: '@senars/config/nar', replacement: path.resolve(__dirname, './src/config/nar.ts') },
-  { find: '@senars/config/parameter-table', replacement: path.resolve(__dirname, './src/config/parameter-table.ts') },
-  { find: '@senars/config/cognitive-parameters', replacement: path.resolve(__dirname, './src/config/cognitive-parameters.ts') },
+  {
+    find: '@senars/config/parameter-table',
+    replacement: path.resolve(__dirname, './src/config/parameter-table.ts'),
+  },
+  {
+    find: '@senars/config/cognitive-parameters',
+    replacement: path.resolve(__dirname, './src/config/cognitive-parameters.ts'),
+  },
   { find: '@senars/config/paths', replacement: path.resolve(__dirname, './src/config/paths.ts') },
   // Events
   { find: '@senars/events/signal', replacement: path.resolve(__dirname, './src/events/signal.ts') },
-  { find: '@senars/events/push-queue', replacement: path.resolve(__dirname, './src/events/push-queue.ts') },
+  {
+    find: '@senars/events/push-queue',
+    replacement: path.resolve(__dirname, './src/events/push-queue.ts'),
+  },
   { find: '@senars/schemas/task', replacement: path.resolve(__dirname, './src/schemas/task.ts') },
-  { find: '@senars/schemas/cognitive-events', replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts') },
-  { find: '@senars/schemas/common', replacement: path.resolve(__dirname, './src/schemas/common.ts') },
-  { find: '@senars/schemas/derivation-records', replacement: path.resolve(__dirname, './src/schemas/derivation-records.ts') },
-  { find: '@senars/schemas/event-base', replacement: path.resolve(__dirname, './src/schemas/event-base.ts') },
-  { find: '@senars/schemas/formalization', replacement: path.resolve(__dirname, './src/schemas/formalization.ts') },
-  { find: '@senars/schemas/gate-io', replacement: path.resolve(__dirname, './src/schemas/gate-io.ts') },
-  { find: '@senars/schemas/governance', replacement: path.resolve(__dirname, './src/schemas/governance.ts') },
-  { find: '@senars/schemas/nar-events', replacement: path.resolve(__dirname, './src/schemas/nar-events.ts') },
-  { find: '@senars/schemas/proposal', replacement: path.resolve(__dirname, './src/schemas/proposal.ts') },
-  { find: '@senars/schemas/proposal-events', replacement: path.resolve(__dirname, './src/schemas/proposal-events.ts') },
-  { find: '@senars/schemas/reasoning-budget', replacement: path.resolve(__dirname, './src/schemas/reasoning-budget.ts') },
-  { find: '@senars/schemas/recalled-events', replacement: path.resolve(__dirname, './src/schemas/recalled-events.ts') },
-  { find: '@senars/schemas/rule-table', replacement: path.resolve(__dirname, './src/schemas/rule-table.ts') },
+  {
+    find: '@senars/schemas/cognitive-events',
+    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+  },
+  {
+    find: '@senars/schemas/common',
+    replacement: path.resolve(__dirname, './src/schemas/common.ts'),
+  },
+  {
+    find: '@senars/schemas/derivation-records',
+    replacement: path.resolve(__dirname, './src/schemas/derivation-records.ts'),
+  },
+  {
+    find: '@senars/schemas/event-base',
+    replacement: path.resolve(__dirname, './src/schemas/event-base.ts'),
+  },
+  {
+    find: '@senars/schemas/formalization',
+    replacement: path.resolve(__dirname, './src/schemas/formalization.ts'),
+  },
+  {
+    find: '@senars/schemas/gate-io',
+    replacement: path.resolve(__dirname, './src/schemas/gate-io.ts'),
+  },
+  {
+    find: '@senars/schemas/governance',
+    replacement: path.resolve(__dirname, './src/schemas/governance.ts'),
+  },
+  {
+    find: '@senars/schemas/nar-events',
+    replacement: path.resolve(__dirname, './src/schemas/nar-events.ts'),
+  },
+  {
+    find: '@senars/schemas/proposal',
+    replacement: path.resolve(__dirname, './src/schemas/proposal.ts'),
+  },
+  {
+    find: '@senars/schemas/proposal-events',
+    replacement: path.resolve(__dirname, './src/schemas/proposal-events.ts'),
+  },
+  {
+    find: '@senars/schemas/reasoning-budget',
+    replacement: path.resolve(__dirname, './src/schemas/reasoning-budget.ts'),
+  },
+  {
+    find: '@senars/schemas/recalled-events',
+    replacement: path.resolve(__dirname, './src/schemas/recalled-events.ts'),
+  },
+  {
+    find: '@senars/schemas/rule-table',
+    replacement: path.resolve(__dirname, './src/schemas/rule-table.ts'),
+  },
   { find: '@senars/schemas/truth', replacement: path.resolve(__dirname, './src/schemas/truth.ts') },
   { find: '@senars/lm/system-one', replacement: path.resolve(__dirname, './src/lm/system-one') },
-  { find: '@senars/ui-contract/core', replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts') },
+  {
+    find: '@senars/ui-contract/core',
+    replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts'),
+  },
   // @senars/nar/* package roots mapping to different packages
   { find: '@senars/nar/terms', replacement: path.resolve(__dirname, './src/terms/index.ts') },
   { find: '@senars/nar/rules', replacement: path.resolve(__dirname, './src/rules/index.ts') },
-  { find: '@senars/nar/cognitive', replacement: path.resolve(__dirname, './src/cognitive/index.ts') },
+  {
+    find: '@senars/nar/cognitive',
+    replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
+  },
   { find: '@senars/nar/bag', replacement: path.resolve(__dirname, './src/bag/index.ts') },
   { find: '@senars/nar/rlfp', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
   { find: '@senars/nar/game', replacement: path.resolve(__dirname, './src/game/index.ts') },
   { find: '@senars/nar/nl', replacement: path.resolve(__dirname, './src/nl/index.ts') },
   { find: '@senars/nar/drives', replacement: path.resolve(__dirname, './src/drives/index.ts') },
-  { find: '@senars/nar/memory/links', replacement: path.resolve(__dirname, './src/memory/links/index.ts') },
+  {
+    find: '@senars/nar/memory/links',
+    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+  },
   { find: '@senars/nar/tools', replacement: path.resolve(__dirname, './src/tools/index.ts') },
   // Directory index mappings (tsconfig would resolve to .ts file, not /index.ts)
   { find: '@senars/nar/metrics', replacement: path.resolve(__dirname, './src/metrics/index.ts') },
@@ -451,25 +1183,61 @@ const aliases = [
   // Special class/export mappings
   { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './src/bag/Bag.ts') },
   { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './src/nar-execution.ts') },
-  { find: '@senars/strategies/premise', replacement: path.resolve(__dirname, './src/strategies/premise/index.ts') },
-  { find: '@senars/kernel/terms', replacement: path.resolve(__dirname, './src/kernel/terms/index.ts') },
+  {
+    find: '@senars/strategies/premise',
+    replacement: path.resolve(__dirname, './src/strategies/premise/index.ts'),
+  },
+  {
+    find: '@senars/kernel/terms',
+    replacement: path.resolve(__dirname, './src/kernel/terms/index.ts'),
+  },
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
-  { find: '@senars/core/lens-schema', replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts') },
-  { find: '@senars/core/protocol', replacement: path.resolve(__dirname, './src/protocol/index.ts') },
+  {
+    find: '@senars/core/lens-schema',
+    replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
+  },
+  {
+    find: '@senars/core/protocol',
+    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+  },
   { find: '@senars/nar-lm', replacement: path.resolve(__dirname, './src/nar-lm.ts') },
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
   { find: '@senars/nar/lm', replacement: path.resolve(__dirname, './src/lm/index.ts') },
   { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
-  { find: '@senars/agent/createCognitiveThread', replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts') },
-  { find: '@senars/game/createGridWorldGame', replacement: path.resolve(__dirname, './src/game/impls/GridWorldGame.ts') },
-  { find: '@senars/commands/CommandRegistry', replacement: path.resolve(__dirname, './src/commands/registry.ts') },
-  { find: '@senars/governance/PolicyEngine', replacement: path.resolve(__dirname, './src/governance/pipeline.ts') },
-  { find: '@senars/schemas/cognitive-events/mintCognitiveEvent', replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts') },
-  { find: '@senars/schemas/cognitive-events/validateCognitiveEvent', replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts') },
+  {
+    find: '@senars/agent/createCognitiveThread',
+    replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts'),
+  },
+  {
+    find: '@senars/game/createGridWorldGame',
+    replacement: path.resolve(__dirname, './src/game/impls/GridWorldGame.ts'),
+  },
+  {
+    find: '@senars/commands/CommandRegistry',
+    replacement: path.resolve(__dirname, './src/commands/registry.ts'),
+  },
+  {
+    find: '@senars/governance/PolicyEngine',
+    replacement: path.resolve(__dirname, './src/governance/pipeline.ts'),
+  },
+  {
+    find: '@senars/schemas/cognitive-events/mintCognitiveEvent',
+    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+  },
+  {
+    find: '@senars/schemas/cognitive-events/validateCognitiveEvent',
+    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+  },
   { find: '@senars/core/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
-  { find: '@senars/memory/links', replacement: path.resolve(__dirname, './src/memory/links/index.ts') },
-  { find: '@senars/meta/ProofMettaProposer', replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts') },
+  {
+    find: '@senars/memory/links',
+    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+  },
+  {
+    find: '@senars/meta/ProofMettaProposer',
+    replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts'),
+  },
   { find: '@senars/index', replacement: path.resolve(__dirname, './src/index.ts') },
   // Top-level package aliases (tsconfigPaths may not resolve all)
   { find: '@senars/capability', replacement: path.resolve(__dirname, './src/capability/index.ts') },
@@ -478,7 +1246,10 @@ const aliases = [
   { find: '@senars/kernel', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
   { find: '@senars/logics', replacement: path.resolve(__dirname, './src/logics/index.ts') },
   { find: '@senars/log', replacement: path.resolve(__dirname, './src/log/index.ts') },
-  { find: '@senars/verification', replacement: path.resolve(__dirname, './src/verification/index.ts') },
+  {
+    find: '@senars/verification',
+    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+  },
   { find: '@senars/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
   { find: '@senars/agent', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   { find: '@senars/rl', replacement: path.resolve(__dirname, './src/rl/index.ts') },
@@ -494,11 +1265,17 @@ const aliases = [
   { find: '@senars/drives', replacement: path.resolve(__dirname, './src/drives/index.ts') },
   { find: '@senars/nl', replacement: path.resolve(__dirname, './src/nl/index.ts') },
   { find: '@senars/self', replacement: path.resolve(__dirname, './src/self/index.ts') },
-  { find: '@senars/imagination', replacement: path.resolve(__dirname, './src/imagination/index.ts') },
+  {
+    find: '@senars/imagination',
+    replacement: path.resolve(__dirname, './src/imagination/index.ts'),
+  },
   { find: '@senars/governance', replacement: path.resolve(__dirname, './src/governance/index.ts') },
   { find: '@senars/ports', replacement: path.resolve(__dirname, './src/ports/index.ts') },
   { find: '@senars/resources', replacement: path.resolve(__dirname, './src/resources/index.ts') },
-  { find: '@senars/cooperation', replacement: path.resolve(__dirname, './src/cooperation/index.ts') },
+  {
+    find: '@senars/cooperation',
+    replacement: path.resolve(__dirname, './src/cooperation/index.ts'),
+  },
   { find: '@senars/reason', replacement: path.resolve(__dirname, './src/reason/index.ts') },
   { find: '@senars/decision', replacement: path.resolve(__dirname, './src/decision/index.ts') },
   { find: '@senars/loop', replacement: path.resolve(__dirname, './src/loop/index.ts') },
@@ -516,10 +1293,16 @@ const aliases = [
   { find: '@senars/plugins', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
   { find: '@senars/game', replacement: path.resolve(__dirname, './src/game/index.ts') },
   { find: '@senars/metrics', replacement: path.resolve(__dirname, './src/metrics/index.ts') },
-  { find: '@senars/metrics/prometheus', replacement: path.resolve(__dirname, './src/metrics/prometheus.ts') },
+  {
+    find: '@senars/metrics/prometheus',
+    replacement: path.resolve(__dirname, './src/metrics/prometheus.ts'),
+  },
   { find: '@senars/bin', replacement: path.resolve(__dirname, './src/bin/lib') },
   { find: '@senars/bin/lib', replacement: path.resolve(__dirname, './src/bin/lib') },
-  { find: '@senars/bin/lib/diagnostics', replacement: path.resolve(__dirname, './src/bin/lib/diagnostics.ts') },
+  {
+    find: '@senars/bin/lib/diagnostics',
+    replacement: path.resolve(__dirname, './src/bin/lib/diagnostics.ts'),
+  },
   { find: '@senars/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
   { find: '@senars/trace', replacement: path.resolve(__dirname, './src/trace/index.ts') },
   { find: '@senars/telemetry', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
@@ -556,22 +1339,49 @@ const aliases = [
   { find: '@senars/nar', replacement: path.resolve(__dirname, './src/index.ts') },
   { find: '@senars/core', replacement: path.resolve(__dirname, './src/index.ts') },
   // UI contract/shell exact matches (prevent wildcard capture)
-  { find: /^@senars\/ui-contract\/framework$/, replacement: path.resolve(__dirname, './ui-contract/src/framework/index.ts') },
-  { find: /^@senars\/ui-contract\/modulation$/, replacement: path.resolve(__dirname, './ui-contract/src/modulation/index.ts') },
-  { find: /^@senars\/ui-contract\/core$/, replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts') },
-  { find: /^@senars\/ui-shell\/framework$/, replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts') },
-  { find: /^@senars\/ui-shell\/core$/, replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts') },
+  {
+    find: /^@senars\/ui-contract\/framework$/,
+    replacement: path.resolve(__dirname, './ui-contract/src/framework/index.ts'),
+  },
+  {
+    find: /^@senars\/ui-contract\/modulation$/,
+    replacement: path.resolve(__dirname, './ui-contract/src/modulation/index.ts'),
+  },
+  {
+    find: /^@senars\/ui-contract\/core$/,
+    replacement: path.resolve(__dirname, './ui-contract/src/core/index.ts'),
+  },
+  {
+    find: /^@senars\/ui-shell\/framework$/,
+    replacement: path.resolve(__dirname, './ui-shell/src/framework/index.ts'),
+  },
+  {
+    find: /^@senars\/ui-shell\/core$/,
+    replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts'),
+  },
   { find: '@senars/agent/index', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   { find: '@senars/agent/builder', replacement: path.resolve(__dirname, './src/agent/builder.ts') },
-  { find: '@senars/agent/compaction', replacement: path.resolve(__dirname, './src/agent/compaction.ts') },
+  {
+    find: '@senars/agent/compaction',
+    replacement: path.resolve(__dirname, './src/agent/compaction.ts'),
+  },
   { find: '@senars/agent/phases', replacement: path.resolve(__dirname, './src/agent/phases.ts') },
   { find: '@senars/agent/recall', replacement: path.resolve(__dirname, './src/agent/recall.ts') },
-  { find: '@senars/agent/PolicyEngine', replacement: path.resolve(__dirname, './src/agent/PolicyEngine.ts') },
-  { find: '@senars/agent/createCognitiveThread', replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts') },
+  {
+    find: '@senars/agent/PolicyEngine',
+    replacement: path.resolve(__dirname, './src/agent/PolicyEngine.ts'),
+  },
+  {
+    find: '@senars/agent/createCognitiveThread',
+    replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts'),
+  },
   { find: '@senars/lm/index', replacement: path.resolve(__dirname, './src/lm/index.ts') },
   { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
   { find: '@senars/logics/index', replacement: path.resolve(__dirname, './src/logics/index.ts') },
-  { find: '@senars/logic/commands', replacement: path.resolve(__dirname, './src/logic/commands.ts') },
+  {
+    find: '@senars/logic/commands',
+    replacement: path.resolve(__dirname, './src/logic/commands.ts'),
+  },
   { find: '@senars/logic/parse', replacement: path.resolve(__dirname, './src/logic/parse.ts') },
   { find: '@senars/log/index', replacement: path.resolve(__dirname, './src/log/index.ts') },
   { find: '@senars/formats/index', replacement: path.resolve(__dirname, './src/formats/index.ts') },
@@ -582,51 +1392,99 @@ const aliases = [
   { find: '@senars/cli/index', replacement: path.resolve(__dirname, './src/cli/index.ts') },
   { find: '@senars/deck/index', replacement: path.resolve(__dirname, './src/deck/index.ts') },
   { find: '@senars/economy/index', replacement: path.resolve(__dirname, './src/economy/index.ts') },
-  { find: '@senars/generated/index', replacement: path.resolve(__dirname, './src/generated/index.ts') },
+  {
+    find: '@senars/generated/index',
+    replacement: path.resolve(__dirname, './src/generated/index.ts'),
+  },
   { find: '@senars/events/index', replacement: path.resolve(__dirname, './src/events/index.ts') },
   { find: '@senars/errors/index', replacement: path.resolve(__dirname, './src/errors/index.ts') },
-  { find: '@senars/commands/index', replacement: path.resolve(__dirname, './src/commands/index.ts') },
-  { find: '@senars/feedback/index', replacement: path.resolve(__dirname, './src/feedback/index.ts') },
+  {
+    find: '@senars/commands/index',
+    replacement: path.resolve(__dirname, './src/commands/index.ts'),
+  },
+  {
+    find: '@senars/feedback/index',
+    replacement: path.resolve(__dirname, './src/feedback/index.ts'),
+  },
   { find: '@senars/bag/index', replacement: path.resolve(__dirname, './src/bag/index.ts') },
   { find: '@senars/config/index', replacement: path.resolve(__dirname, './src/config/index.ts') },
   { find: '@senars/memory/index', replacement: path.resolve(__dirname, './src/memory/index.ts') },
   { find: '@senars/engine/index', replacement: path.resolve(__dirname, './src/engine/index.ts') },
   { find: '@senars/cortex/index', replacement: path.resolve(__dirname, './src/cortex/index.ts') },
   { find: '@senars/motor/index', replacement: path.resolve(__dirname, './src/motor/index.ts') },
-  { find: '@senars/protocol/index', replacement: path.resolve(__dirname, './src/protocol/index.ts') },
-  { find: '@senars/verification/index', replacement: path.resolve(__dirname, './src/verification/index.ts') },
+  {
+    find: '@senars/protocol/index',
+    replacement: path.resolve(__dirname, './src/protocol/index.ts'),
+  },
+  {
+    find: '@senars/verification/index',
+    replacement: path.resolve(__dirname, './src/verification/index.ts'),
+  },
   { find: '@senars/bridge/index', replacement: path.resolve(__dirname, './src/bridge/index.ts') },
   { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
   { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
-  { find: '@senars/strategies/index', replacement: path.resolve(__dirname, './src/strategies/index.ts') },
+  {
+    find: '@senars/strategies/index',
+    replacement: path.resolve(__dirname, './src/strategies/index.ts'),
+  },
   { find: '@senars/task/index', replacement: path.resolve(__dirname, './src/task/index.ts') },
   { find: '@senars/state/index', replacement: path.resolve(__dirname, './src/state/index.ts') },
   { find: '@senars/terms/index', replacement: path.resolve(__dirname, './src/terms/index.ts') },
   { find: '@senars/rules/index', replacement: path.resolve(__dirname, './src/rules/index.ts') },
-  { find: '@senars/learning/index', replacement: path.resolve(__dirname, './src/learning/index.ts') },
+  {
+    find: '@senars/learning/index',
+    replacement: path.resolve(__dirname, './src/learning/index.ts'),
+  },
   { find: '@senars/focus/index', replacement: path.resolve(__dirname, './src/focus/index.ts') },
-  { find: '@senars/cognitive/index', replacement: path.resolve(__dirname, './src/cognitive/index.ts') },
-  { find: '@senars/autonomy/index', replacement: path.resolve(__dirname, './src/autonomy/index.ts') },
+  {
+    find: '@senars/cognitive/index',
+    replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
+  },
+  {
+    find: '@senars/autonomy/index',
+    replacement: path.resolve(__dirname, './src/autonomy/index.ts'),
+  },
   { find: '@senars/drives/index', replacement: path.resolve(__dirname, './src/drives/index.ts') },
   { find: '@senars/nl/index', replacement: path.resolve(__dirname, './src/nl/index.ts') },
   { find: '@senars/self/index', replacement: path.resolve(__dirname, './src/self/index.ts') },
-  { find: '@senars/imagination/index', replacement: path.resolve(__dirname, './src/imagination/index.ts') },
-  { find: '@senars/governance/index', replacement: path.resolve(__dirname, './src/governance/index.ts') },
+  {
+    find: '@senars/imagination/index',
+    replacement: path.resolve(__dirname, './src/imagination/index.ts'),
+  },
+  {
+    find: '@senars/governance/index',
+    replacement: path.resolve(__dirname, './src/governance/index.ts'),
+  },
   { find: '@senars/ports/index', replacement: path.resolve(__dirname, './src/ports/index.ts') },
-  { find: '@senars/resources/index', replacement: path.resolve(__dirname, './src/resources/index.ts') },
-  { find: '@senars/cooperation/index', replacement: path.resolve(__dirname, './src/cooperation/index.ts') },
+  {
+    find: '@senars/resources/index',
+    replacement: path.resolve(__dirname, './src/resources/index.ts'),
+  },
+  {
+    find: '@senars/cooperation/index',
+    replacement: path.resolve(__dirname, './src/cooperation/index.ts'),
+  },
   { find: '@senars/reason/index', replacement: path.resolve(__dirname, './src/reason/index.ts') },
-  { find: '@senars/decision/index', replacement: path.resolve(__dirname, './src/decision/index.ts') },
+  {
+    find: '@senars/decision/index',
+    replacement: path.resolve(__dirname, './src/decision/index.ts'),
+  },
   { find: '@senars/loop/index', replacement: path.resolve(__dirname, './src/loop/index.ts') },
   { find: '@senars/tools/index', replacement: path.resolve(__dirname, './src/tools/index.ts') },
-  { find: '@senars/faculties/index', replacement: path.resolve(__dirname, './src/faculties/index.ts') },
+  {
+    find: '@senars/faculties/index',
+    replacement: path.resolve(__dirname, './src/faculties/index.ts'),
+  },
   { find: '@senars/facade/index', replacement: path.resolve(__dirname, './src/facade/index.ts') },
   { find: '@senars/stream/index', replacement: path.resolve(__dirname, './src/stream/index.ts') },
   { find: '@senars/reflex/index', replacement: path.resolve(__dirname, './src/reflex/index.ts') },
   { find: '@senars/health/index', replacement: path.resolve(__dirname, './src/health/index.ts') },
   { find: '@senars/otel/index', replacement: path.resolve(__dirname, './src/otel/index.ts') },
   { find: '@senars/query/index', replacement: path.resolve(__dirname, './src/query/index.ts') },
-  { find: '@senars/proposal/index', replacement: path.resolve(__dirname, './src/proposal/index.ts') },
+  {
+    find: '@senars/proposal/index',
+    replacement: path.resolve(__dirname, './src/proposal/index.ts'),
+  },
   { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
   { find: '@senars/eval/index', replacement: path.resolve(__dirname, './src/eval/index.ts') },
   { find: '@senars/plugins/index', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
@@ -634,23 +1492,50 @@ const aliases = [
   { find: '@senars/metrics/index', replacement: path.resolve(__dirname, './src/metrics/index.ts') },
   { find: '@senars/budget/index', replacement: path.resolve(__dirname, './src/budget/index.ts') },
   { find: '@senars/trace/index', replacement: path.resolve(__dirname, './src/trace/index.ts') },
-  { find: '@senars/telemetry/index', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
-  { find: '@senars/capability/index', replacement: path.resolve(__dirname, './src/capability/index.ts') },
-  { find: '@senars/dialogue/index', replacement: path.resolve(__dirname, './src/dialogue/index.ts') },
+  {
+    find: '@senars/telemetry/index',
+    replacement: path.resolve(__dirname, './src/telemetry/index.ts'),
+  },
+  {
+    find: '@senars/capability/index',
+    replacement: path.resolve(__dirname, './src/capability/index.ts'),
+  },
+  {
+    find: '@senars/dialogue/index',
+    replacement: path.resolve(__dirname, './src/dialogue/index.ts'),
+  },
   { find: '@senars/metta/index', replacement: path.resolve(__dirname, './src/metta/index.ts') },
   { find: '@senars/io/index', replacement: path.resolve(__dirname, './src/io/index.ts') },
-  { find: '@senars/tools/adapters', replacement: path.resolve(__dirname, './src/tools/adapters/index.ts') },
+  {
+    find: '@senars/tools/adapters',
+    replacement: path.resolve(__dirname, './src/tools/adapters/index.ts'),
+  },
   // Dialogue wildcard (tsconfig has it but explicit is fine)
   { find: '@senars/dialogue/*', replacement: path.resolve(__dirname, './src/dialogue/*') },
   // Scripts aliases for test helpers
-  { find: '@senars/scripts/capability-manifest-core', replacement: path.resolve(__dirname, './scripts/capability-manifest-core.ts') },
+  {
+    find: '@senars/scripts/capability-manifest-core',
+    replacement: path.resolve(__dirname, './scripts/capability-manifest-core.ts'),
+  },
   { find: '@senars/scripts/lib', replacement: path.resolve(__dirname, './scripts/lib') },
   { find: '@senars/scripts/lib/*', replacement: path.resolve(__dirname, './scripts/lib/*') },
   // lit decorators (for esbuild UI builds)
-  { find: 'lit/decorators', replacement: path.resolve(__dirname, './ui/node_modules/lit/decorators.js') },
-  { find: 'lit/decorators.js', replacement: path.resolve(__dirname, './ui/node_modules/lit/decorators.js') },
-  { find: 'lit/static-html.js', replacement: path.resolve(__dirname, './ui/node_modules/lit/static-html.js') },
-  { find: 'lit/static-html', replacement: path.resolve(__dirname, './ui/node_modules/lit/static-html.js') },
+  {
+    find: 'lit/decorators',
+    replacement: path.resolve(__dirname, './ui/node_modules/lit/decorators.js'),
+  },
+  {
+    find: 'lit/decorators.js',
+    replacement: path.resolve(__dirname, './ui/node_modules/lit/decorators.js'),
+  },
+  {
+    find: 'lit/static-html.js',
+    replacement: path.resolve(__dirname, './ui/node_modules/lit/static-html.js'),
+  },
+  {
+    find: 'lit/static-html',
+    replacement: path.resolve(__dirname, './ui/node_modules/lit/static-html.js'),
+  },
 ];
 
 export default defineConfig({
@@ -672,7 +1557,11 @@ export default defineConfig({
   },
   // Exclude problematic native modules from transformation
   deps: {
-    external: ['node-llama-cpp', 'src/lm/providers/embedded-llamacpp.ts', 'src/lm/providers/llamacpp.ts'],
+    external: [
+      'node-llama-cpp',
+      'src/lm/providers/embedded-llamacpp.ts',
+      'src/lm/providers/llamacpp.ts',
+    ],
     include: ['@senars/metrics/prometheus', '@senars/tools/adapters/self/context'],
   },
   test: {

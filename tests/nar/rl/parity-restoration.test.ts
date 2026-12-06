@@ -25,11 +25,12 @@
  *
  * The acceptance rule is `nar/src/rl/parity-acceptance.ts`, shared with the runner.
  */
-import { describe, it, expect, beforeAll } from 'vitest';
+
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import * as parityAcceptance from '@senars/rl/parity-acceptance';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 interface ParityResult {
   environment: string;
@@ -78,7 +79,7 @@ const ENVIRONMENTS: Array<{ env: string; baseline: string; mode: string }> = [
   { env: 'nonstationary', baseline: 'epsilon-greedy', mode: 'both' },
 ];
 
-let cachedResults: Map<string, ParityResult> = new Map();
+const cachedResults: Map<string, ParityResult> = new Map();
 
 function runParityExperiment(env: string, baseline: string, mode: string): ParityResult {
   const key = `${env}-${baseline}-${mode}`;

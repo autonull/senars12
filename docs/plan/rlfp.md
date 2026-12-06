@@ -4,8 +4,8 @@
 
 This document presents the strategic framework for **Reinforcement Learning from Preferences (RLFP)** in SeNARS, a
 pioneering initiative to advance the SeNARS reasoning system beyond the acquisition of knowledge to the mastery of its
-own cognitive processes. Our objective is to engineer a fundamental shift from programming *what* the system thinks to
-teaching it *how* to think more effectively. We will achieve this by creating a mechanism for the system to learn,
+own cognitive processes. Our objective is to engineer a fundamental shift from programming _what_ the system thinks to
+teaching it _how_ to think more effectively. We will achieve this by creating a mechanism for the system to learn,
 adapt, and refine its internal reasoning strategies, aligning them with human preferences for what constitutes
 insightful, coherent, and efficient thought.
 
@@ -21,14 +21,14 @@ to move beyond static, hand-tuned heuristics and empower the system to learn a d
 
 This involves optimizing a specific set of fundamental operations:
 
-* **Focus and Attention Management:** Deciding which task, concept, or line of inquiry deserves immediate cognitive
+- **Focus and Attention Management:** Deciding which task, concept, or line of inquiry deserves immediate cognitive
   resources, distinguishing critical signals from background noise.
-* **Strategic Rule Application:** Selecting the most appropriate inference rule—be it logical deduction, creative
+- **Strategic Rule Application:** Selecting the most appropriate inference rule—be it logical deduction, creative
   induction, or analogical reasoning—for the specific problem at hand.
-* **Hybrid Modality Selection:** Intelligently arbitrating between the precise, symbolic logic of NAL and the broad,
+- **Hybrid Modality Selection:** Intelligently arbitrating between the precise, symbolic logic of NAL and the broad,
   associative power of Large Language Models (LMs), learning when to rely on one, the other, or a synergistic
   combination.
-* **Memory and Knowledge Curation:** Determining when a promising idea should be promoted for further exploration, when
+- **Memory and Knowledge Curation:** Determining when a promising idea should be promoted for further exploration, when
   a less relevant one should be archived, and when outdated information should be forgotten.
 
 The ultimate goal is to cultivate a learned policy that guides these internal mechanics, shaping the system's reasoning
@@ -56,19 +56,19 @@ reward metrics.
 This theoretical framework finds a direct and practical home within SeNARS's observable architecture. The core concepts
 of RLFP map seamlessly onto the system's existing components:
 
-* **State** is the system's current **reasoning context**—a rich snapshot of its active goals, focus set, and memory.
-* **Action** is a discrete **internal reasoning operation**, such as selecting a task or applying a rule.
-* **Trajectory** is a **reasoning trace**—a logged sequence of states and actions that constitutes a complete "thought
+- **State** is the system's current **reasoning context**—a rich snapshot of its active goals, focus set, and memory.
+- **Action** is a discrete **internal reasoning operation**, such as selecting a task or applying a rule.
+- **Trajectory** is a **reasoning trace**—a logged sequence of states and actions that constitutes a complete "thought
   process" from problem to conclusion.
-* **Preference Signal** is the **feedback on trajectory quality**, which serves as the learning signal to refine the
+- **Preference Signal** is the **feedback on trajectory quality**, which serves as the learning signal to refine the
   system's internal policy.
 
   #### **1.3 A Principled Architecture for Cognitive Growth**
 
 Our approach is grounded in a robust and principled system design, ensuring that this powerful learning capability is
-integrated in a safe, transparent, and maintainable way. The architecture is built upon core guarantees of **Robustness
+integrated in a safe, transparent, and maintainable way. The architecture is built upon core guarantees of *_Robustness
 ** (graceful degradation to default heuristics), **Observability** (full transparency into the learning process), *
-*Immutability** (non-interference with core data structures), and **Modularity**.
+*Immutability*_ (non-interference with core data structures), and **Modularity**.
 
 This architecture operates through three distinct functional layers that execute a continuous learning loop:
 
@@ -105,12 +105,12 @@ The primary benefits of this framework are **directed self-improvement** guided 
 of hybrid reasoning** between symbolic and neural systems. Beyond these foundational goals, we anticipate the emergence
 of sophisticated and highly desirable cognitive behaviors, including:
 
-* **Strategic Reasoning:** The ability to prioritize long-term objectives and resist short-term distractions.
-* **Explainability Awareness:** A learned preference for generating reasoning paths that are clear and interpretable to
+- **Strategic Reasoning:** The ability to prioritize long-term objectives and resist short-term distractions.
+- **Explainability Awareness:** A learned preference for generating reasoning paths that are clear and interpretable to
   human users.
-* **Systematic Error Recovery:** The capacity to recognize unproductive lines of thought and dynamically pivot to more
+- **Systematic Error Recovery:** The capacity to recognize unproductive lines of thought and dynamically pivot to more
   promising strategies.
-* **Domain-Specific Adaptation:** The skill to tailor its thinking style to the unique demands of different problem
+- **Domain-Specific Adaptation:** The skill to tailor its thinking style to the unique demands of different problem
   domains, such as applying rigorous logic for mathematics and creative analogy for abstract problems.
 
 By implementing this framework, we will create a system that does not merely compute answers, but learns to reason in a
@@ -121,8 +121,8 @@ thought.
 
 ### **2.0 System Architecture & Design**
 
-*(Details the new components, their functional roles, and their integration into the existing SeNARS system, governed by
-core design principles.)*
+_(Details the new components, their functional roles, and their integration into the existing SeNARS system, governed by
+core design principles.)_
 
     **2.1. Data Layer: Trajectory & Preference Collection**         • **Trajectory Capture:** Components responsible for recording reasoning episodes (`ReasoningTrajectoryLogger`, `EpisodeRecorder`).         • **Preference Ingestion:** Components for collecting feedback (`PreferenceCollector`).
 
@@ -136,8 +136,8 @@ core design principles.)*
 
 ### **3.0 Operational Lifecycle & Training Plan**
 
-*(Describes the dynamic processes of the system, from the flow of the learning loop to the long-term strategy for model
-development.)*
+_(Describes the dynamic processes of the system, from the flow of the learning loop to the long-term strategy for model
+development.)_
 
     **3.1. The RLFP Loop in Operation**         • **Generate:** SeNARS produces alternative reasoning trajectories.         • **Evaluate:** Preferences are collected from a human or heuristic oracle.         • **Learn:** The preference model is updated with new preference data.         • **Adapt:** The reasoning policy is adjusted based on the updated model.
 
@@ -147,7 +147,7 @@ development.)*
 
 ### **4.0 Rationale, Benefits, and Challenges**
 
-*(Provides the justification for the design, outlines expected outcomes, and addresses potential risks.)*
+_(Provides the justification for the design, outlines expected outcomes, and addresses potential risks.)_
 
     **4.1. Strategic Rationale for RLFP**         • Suitability for the ill-defined problem of "good reasoning."         • Natural fit with SeNARS's observable and interpretable design.
 
@@ -159,7 +159,7 @@ development.)*
 
 ### **5.0 Concrete Examples & User Interaction**
 
-*(Illustrates the abstract concepts with specific use cases and details the human-facing elements of the system.)*
+_(Illustrates the abstract concepts with specific use cases and details the human-facing elements of the system.)_
 
     **5.1. Illustrative Use Cases**         • **Focus Management:** The "penguin vs. sparrow" distraction scenario.         • **Strategy Selection:** Scenarios for deduction, induction, and LM collaboration.         • **Metacognition:** The "knowing when you're stuck" scenario.
 
@@ -169,7 +169,7 @@ development.)*
 
 ### **6.0 Evaluation & Success Metrics**
 
-*(Defines how the success of the project will be measured, using both quantitative and qualitative indicators.)*
+_(Defines how the success of the project will be measured, using both quantitative and qualitative indicators.)_
 
     **6.1. Quantitative Metrics**         • **Model Performance:** Preference prediction accuracy against a holdout set.         • **Reasoning Efficiency:** Steps, cycles, or LM calls to reach preferred conclusions.         • **Policy Convergence:** Stability of learned policy weights over time.
 
@@ -178,8 +178,8 @@ development.)*
 To teach SeNARS "how to think"—i.e., to optimize its reasoning choices, attention allocation, and modality
 prioritization to align with what humans or users consider effective, coherent, or useful thinking—Reinforcement
 Learning from Preferences (RLFP) is an exceptionally well-suited framework. Unlike standard reinforcement learning (RL)
-which requires explicit numerical rewards, RLFP learns from pairwise or ranked preferences over *reasoning
-trajectories*: it only needs to know "this way of thinking about the problem was better than that way" to improve, which
+which requires explicit numerical rewards, RLFP learns from pairwise or ranked preferences over _reasoning
+trajectories_: it only needs to know "this way of thinking about the problem was better than that way" to improve, which
 aligns perfectly with SeNARS's observable, interpretable reasoning design.
 
 Below is a detailed exploration of how to integrate RLFP into SeNARS, mapped to its existing architecture and
@@ -189,7 +189,7 @@ principles.
 
 SeNARS already has a built-in reasoning cycle: it selects tasks from focus memory, applies NAL/LM rules, generates new
 knowledge, and updates memory priorities. "Teaching it to think" does not mean rewriting its core logic—it means
-optimizing the *discretionary choices* SeNARS makes during this cycle, which are currently governed by hand-tuned
+optimizing the _discretionary choices_ SeNARS makes during this cycle, which are currently governed by hand-tuned
 heuristics. These choices include:
 
 - Which task to select from focus memory next
@@ -209,7 +209,7 @@ RLFP addresses critical limitations of other learning approaches for SeNARS:
 1. **No need for explicit reward functions**: It is impossible to assign a single numerical reward to "good reasoning"
    —but trivial for a user or expert to compare two reasoning trajectories and say "this one was better".
 2. **Leverages SeNARS's observability**: SeNARS already logs every step of its reasoning cycle (via stamps, reasoning
-   traces, and the event bus) — these logs directly become the *trajectories* RLFP learns from.
+   traces, and the event bus) — these logs directly become the _trajectories_ RLFP learns from.
 3. **Preserves SeNARS's core principles**: RLFP can be integrated as a modular, non-intrusive component that does not
    modify SeNARS's immutable data structures or core logic.
 4. **Optimizes hybrid reasoning**: RLFP can learn to balance NAL and LM usage (a key SeNARS design goal) by preferring
@@ -220,7 +220,7 @@ RLFP addresses critical limitations of other learning approaches for SeNARS:
 RLFP relies on four core elements, all of which map cleanly to SeNARS's existing architecture:
 
 | RLFP Concept           | SeNARS Equivalent                                                                                                                                                                                                                                                                          |
-|:-----------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **State Space**        | A read-only snapshot of SeNARS's current reasoning state, including: active focus tasks, their priorities/types/truth values; recent rule applications; current goal/query context; system metrics (cycle time, LM success rate). Derived entirely from existing event and metric streams. |
 | **Action Space**       | The discretionary reasoning choices SeNARS makes (see Section 1 for examples). These are already implemented as heuristic choices—RLFP will learn to optimize them.                                                                                                                        |
 | **Trajectories**       | A sequential log of state-action pairs for a single reasoning session (e.g., answering a question, solving a goal). Captured by SeNARS's existing reasoning trace tools.                                                                                                                   |
@@ -234,7 +234,7 @@ component-based, event-driven architecture. No core data structures (Terms, Task
 ### **New RLFP-Specific Components**
 
 | Component                   | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-|:----------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ReasoningTrajectoryLogger` | Listens to the system event bus to record complete reasoning trajectories for each input/goal. Stores trajectories with unique IDs, linked to their final outputs and metadata (cycle count, LM calls, etc.).                                                                                                                                                                                                                                            |
 | `PreferenceCollector`       | Collects both explicit and implicit preference signals:  \- \*Explicit\*: Prompts users to compare pairs of trajectories via SeNARS's UI. \- \*Implicit\*: Derives preferences from user behavior (e.g., affirming a conclusion) or system outcomes (e.g., rejecting invalid LM output). Links preferences to trajectory pairs.                                                                                                                          |
 | `RLFPLearner`               | A component that:  1\. Trains a pairwise preference model on labeled trajectory pairs. 2\. Predicts the expected preference of candidate actions in the current reasoning state. 3\. Outputs a policy over the action space that maximizes expected preference.                                                                                                                                                                                          |
@@ -245,9 +245,9 @@ component-based, event-driven architecture. No core data structures (Terms, Task
 - **Graceful degradation**: The `ReasoningPolicyAdapter` falls back to 100% heuristic choices if the RLFP components
   fail (consistent with SeNARS's existing circuit breaker pattern for LM integration).
 - **Observability**: All RLFP activity (trajectory logs, preference labels, policy choices) is logged and visible via
-  SeNARS's existing UI/monitoring tools. Users can see *why* the system chose a particular reasoning step (e.g., "I
+  SeNARS's existing UI/monitoring tools. Users can see _why_ the system chose a particular reasoning step (e.g., "I
   selected this task because similar trajectories were preferred by users 80% of the time").
-- **Immutability**: No RLFP component modifies core SeNARS data structures—they only *suggest* action choices to
+- **Immutability**: No RLFP component modifies core SeNARS data structures—they only _suggest_ action choices to
   existing components.
 
 ## 5\. Training the RLFP-Powered SeNARS
@@ -273,7 +273,7 @@ sessions) as the model improves.
 
 ### **Phase 3: Meta-Reasoning Optimization**
 
-Once the basic policy is learned, the RLFP system can be extended to optimize *meta-reasoning choices* (SeNARS's
+Once the basic policy is learned, the RLFP system can be extended to optimize _meta-reasoning choices_ (SeNARS's
 existing meta-cognitive capabilities). The state space is expanded to include meta-reasoning metrics (e.g., "how often
 have my recent choices been preferred?") and the policy learns to optimize choices like:
 
@@ -283,7 +283,7 @@ have my recent choices been preferred?") and the policy learns to optimize choic
 
 ## 6\. Example: Teaching SeNARS to Prioritize Relevant Reasoning
 
-Suppose a user asks SeNARS: *"Is a penguin a bird that can fly?"*
+Suppose a user asks SeNARS: _"Is a penguin a bird that can fly?"_
 
 ### **Heuristic Behavior (Before RLFP)**
 
@@ -310,7 +310,7 @@ the `FocusManager` to keep prioritizing the question, avoiding distraction and d
 The RLFP integration preserves and enhances all of SeNARS's key design objectives:
 
 | SeNARS Principle  | How RLFP Complies                                                                                                  |
-|:------------------|:-------------------------------------------------------------------------------------------------------------------|
+| :---------------- | :----------------------------------------------------------------------------------------------------------------- |
 | **Immutability**  | RLFP components only read core data structures—no modifications to Terms, Tasks, or Truth values.                  |
 | **Observability** | All RLFP activity is logged and visible via SeNARS's UI. Users can trace policy choices back to preference labels. |
 | **Robustness**    | Circuit breakers and heuristic fallbacks prevent RLFP failures from disrupting core reasoning.                     |
@@ -320,29 +320,29 @@ The RLFP integration preserves and enhances all of SeNARS's key design objective
 ## 8\. Key Benefits and Mitigations
 
 | Benefit                          | Description                                                                                |
-|:---------------------------------|:-------------------------------------------------------------------------------------------|
+| :------------------------------- | :----------------------------------------------------------------------------------------- |
 | **No manual reward engineering** | Users only need to compare reasoning trajectories, not define numerical rewards.           |
 | **Optimized hybrid reasoning**   | RLFP learns to balance NAL and LM usage for each task type.                                |
 | **Directed self-improvement**    | SeNARS's self-improvement is aligned with user preferences, not just arbitrary experience. |
 
 | Challenge                  | Mitigation                                                                                                                     |
-|:---------------------------|:-------------------------------------------------------------------------------------------------------------------------------|
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
 | Trajectory dimensionality  | Summarize trajectories to key decision points \+ summary metrics (cycle count, LM calls) instead of full sequences.            |
 | Slow preference collection | Bootstrap with synthetic preferences from a teacher LM; use implicit preferences to supplement explicit ones.                  |
 | Policy drift               | Add regularization to penalize policies that deviate too far from the heuristic baseline; periodically re-validate with users. |
 
 ## Conclusion
 
-Integrating RLFP into SeNARS turns its existing self-improving architecture into a *directed, preference-aligned* system
+Integrating RLFP into SeNARS turns its existing self-improving architecture into a _directed, preference-aligned_ system
 for learning "how to think". It leverages SeNARS's strengths (observability, hybrid reasoning, modularity) while
 avoiding the pitfalls of explicit reward engineering. The result is a SeNARS that not only reasons autonomously, but
-learns to reason *in ways that users find useful, coherent, and trustworthy*.
+learns to reason _in ways that users find useful, coherent, and trustworthy_.
 
 To teach SeNARS "how to think"—i.e., to optimize its reasoning choices, attention allocation, and modality
 prioritization to align with what humans or users consider effective, coherent, or useful thinking—Reinforcement
 Learning from Preferences (RLFP) is an exceptionally well-suited framework. Unlike standard reinforcement learning (RL)
-which requires explicit numerical rewards, RLFP learns from pairwise or ranked preferences over *reasoning
-trajectories*: it only needs to know "this way of thinking about the problem was better than that way" to improve, which
+which requires explicit numerical rewards, RLFP learns from pairwise or ranked preferences over _reasoning
+trajectories_: it only needs to know "this way of thinking about the problem was better than that way" to improve, which
 aligns perfectly with SeNARS's observable, interpretable reasoning design.
 
 Below is a detailed exploration of how to integrate RLFP into SeNARS, mapped to its existing architecture and
@@ -352,7 +352,7 @@ principles.
 
 SeNARS already has a built-in reasoning cycle: it selects tasks from focus memory, applies NAL/LM rules, generates new
 knowledge, and updates memory priorities. "Teaching it to think" does not mean rewriting its core logic—it means
-optimizing the *discretionary choices* SeNARS makes during this cycle, which are currently governed by hand-tuned
+optimizing the _discretionary choices_ SeNARS makes during this cycle, which are currently governed by hand-tuned
 heuristics. These choices include:
 
 - Which task to select from focus memory next
@@ -372,7 +372,7 @@ RLFP addresses critical limitations of other learning approaches for SeNARS:
 1. **No need for explicit reward functions**: It is impossible to assign a single numerical reward to "good reasoning"
    —but trivial for a user or expert to compare two reasoning trajectories and say "this one was better".
 2. **Leverages SeNARS's observability**: SeNARS already logs every step of its reasoning cycle (via stamps, reasoning
-   traces, and the event bus) — these logs directly become the *trajectories* RLFP learns from.
+   traces, and the event bus) — these logs directly become the _trajectories_ RLFP learns from.
 3. **Preserves SeNARS's core principles**: RLFP can be integrated as a modular, non-intrusive component that does not
    modify SeNARS's immutable data structures or core logic.
 4. **Optimizes hybrid reasoning**: RLFP can learn to balance NAL and LM usage (a key SeNARS design goal) by preferring
@@ -383,7 +383,7 @@ RLFP addresses critical limitations of other learning approaches for SeNARS:
 RLFP relies on four core elements, all of which map cleanly to SeNARS's existing architecture:
 
 | RLFP Concept           | SeNARS Equivalent                                                                                                                                                                                                                                                                          |
-|:-----------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| :--------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **State Space**        | A read-only snapshot of SeNARS's current reasoning state, including: active focus tasks, their priorities/types/truth values; recent rule applications; current goal/query context; system metrics (cycle time, LM success rate). Derived entirely from existing event and metric streams. |
 | **Action Space**       | The discretionary reasoning choices SeNARS makes (see Section 1 for examples). These are already implemented as heuristic choices—RLFP will learn to optimize them.                                                                                                                        |
 | **Trajectories**       | A sequential log of state-action pairs for a single reasoning session (e.g., answering a question, solving a goal). Captured by SeNARS's existing reasoning trace tools.                                                                                                                   |
@@ -397,7 +397,7 @@ component-based, event-driven architecture. No core data structures (Terms, Task
 ### **New RLFP-Specific Components**
 
 | Component                   | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-|:----------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ReasoningTrajectoryLogger` | Listens to the system event bus to record complete reasoning trajectories for each input/goal. Stores trajectories with unique IDs, linked to their final outputs and metadata (cycle count, LM calls, etc.).                                                                                                                                                                                                                                            |
 | `PreferenceCollector`       | Collects both explicit and implicit preference signals:  \- \*Explicit\*: Prompts users to compare pairs of trajectories via SeNARS's UI. \- \*Implicit\*: Derives preferences from user behavior (e.g., affirming a conclusion) or system outcomes (e.g., rejecting invalid LM output). Links preferences to trajectory pairs.                                                                                                                          |
 | `RLFPLearner`               | A component that:  1\. Trains a pairwise preference model on labeled trajectory pairs. 2\. Predicts the expected preference of candidate actions in the current reasoning state. 3\. Outputs a policy over the action space that maximizes expected preference.                                                                                                                                                                                          |
@@ -408,9 +408,9 @@ component-based, event-driven architecture. No core data structures (Terms, Task
 - **Graceful degradation**: The `ReasoningPolicyAdapter` falls back to 100% heuristic choices if the RLFP components
   fail (consistent with SeNARS's existing circuit breaker pattern for LM integration).
 - **Observability**: All RLFP activity (trajectory logs, preference labels, policy choices) is logged and visible via
-  SeNARS's existing UI/monitoring tools. Users can see *why* the system chose a particular reasoning step (e.g., "I
+  SeNARS's existing UI/monitoring tools. Users can see _why_ the system chose a particular reasoning step (e.g., "I
   selected this task because similar trajectories were preferred by users 80% of the time").
-- **Immutability**: No RLFP component modifies core SeNARS data structures—they only *suggest* action choices to
+- **Immutability**: No RLFP component modifies core SeNARS data structures—they only _suggest_ action choices to
   existing components.
 
 ## 5\. Training the RLFP-Powered SeNARS
@@ -436,7 +436,7 @@ sessions) as the model improves.
 
 ### **Phase 3: Meta-Reasoning Optimization**
 
-Once the basic policy is learned, the RLFP system can be extended to optimize *meta-reasoning choices* (SeNARS's
+Once the basic policy is learned, the RLFP system can be extended to optimize _meta-reasoning choices_ (SeNARS's
 existing meta-cognitive capabilities). The state space is expanded to include meta-reasoning metrics (e.g., "how often
 have my recent choices been preferred?") and the policy learns to optimize choices like:
 
@@ -446,7 +446,7 @@ have my recent choices been preferred?") and the policy learns to optimize choic
 
 ## 6\. Example: Teaching SeNARS to Prioritize Relevant Reasoning
 
-Suppose a user asks SeNARS: *"Is a penguin a bird that can fly?"*
+Suppose a user asks SeNARS: _"Is a penguin a bird that can fly?"_
 
 ### **Heuristic Behavior (Before RLFP)**
 
@@ -473,7 +473,7 @@ the `FocusManager` to keep prioritizing the question, avoiding distraction and d
 The RLFP integration preserves and enhances all of SeNARS's key design objectives:
 
 | SeNARS Principle  | How RLFP Complies                                                                                                  |
-|:------------------|:-------------------------------------------------------------------------------------------------------------------|
+| :---------------- | :----------------------------------------------------------------------------------------------------------------- |
 | **Immutability**  | RLFP components only read core data structures—no modifications to Terms, Tasks, or Truth values.                  |
 | **Observability** | All RLFP activity is logged and visible via SeNARS's UI. Users can trace policy choices back to preference labels. |
 | **Robustness**    | Circuit breakers and heuristic fallbacks prevent RLFP failures from disrupting core reasoning.                     |
@@ -483,29 +483,29 @@ The RLFP integration preserves and enhances all of SeNARS's key design objective
 ## 8\. Key Benefits and Mitigations
 
 | Benefit                          | Description                                                                                |
-|:---------------------------------|:-------------------------------------------------------------------------------------------|
+| :------------------------------- | :----------------------------------------------------------------------------------------- |
 | **No manual reward engineering** | Users only need to compare reasoning trajectories, not define numerical rewards.           |
 | **Optimized hybrid reasoning**   | RLFP learns to balance NAL and LM usage for each task type.                                |
 | **Directed self-improvement**    | SeNARS's self-improvement is aligned with user preferences, not just arbitrary experience. |
 
 | Challenge                  | Mitigation                                                                                                                     |
-|:---------------------------|:-------------------------------------------------------------------------------------------------------------------------------|
+| :------------------------- | :----------------------------------------------------------------------------------------------------------------------------- |
 | Trajectory dimensionality  | Summarize trajectories to key decision points \+ summary metrics (cycle count, LM calls) instead of full sequences.            |
 | Slow preference collection | Bootstrap with synthetic preferences from a teacher LM; use implicit preferences to supplement explicit ones.                  |
 | Policy drift               | Add regularization to penalize policies that deviate too far from the heuristic baseline; periodically re-validate with users. |
 
 ## Conclusion
 
-Integrating RLFP into SeNARS turns its existing self-improving architecture into a *directed, preference-aligned* system
+Integrating RLFP into SeNARS turns its existing self-improving architecture into a _directed, preference-aligned_ system
 for learning "how to think". It leverages SeNARS's strengths (observability, hybrid reasoning, modularity) while
 avoiding the pitfalls of explicit reward engineering. The result is a SeNARS that not only reasons autonomously, but
-learns to reason *in ways that users find useful, coherent, and trustworthy*.
+learns to reason _in ways that users find useful, coherent, and trustworthy_.
 
 To teach a SeNARS agent “how to think” using ideas from Reinforcement Learning from Preferences (RLP/RLHF-style), you
 want a loop where:
 
 - The agent generates candidate reasoning/behaviour;
-- A “preference model” (human, LM, or heuristic) evaluates *trajectories of reasoning*, not just final answers;
+- A “preference model” (human, LM, or heuristic) evaluates _trajectories of reasoning_, not just final answers;
 - SeNARS updates how it selects tasks, rules, LM calls, and goals, so that future reasoning looks more like preferred
   traces.
 
@@ -515,7 +515,7 @@ Below is a concrete design broken into layers, with pointers to specific SeNARS 
 
 ## 1\. Clarify the Object of Learning: “Thinking Style” as a Policy over Internal Choices
 
-In SeNARS, “how to think” is not just output but *internal control*:
+In SeNARS, “how to think” is not just output but _internal control_:
 
 - Which task to pick from Focus next (FocusSetSelector / Bag)
 - Which inference rule (s) to apply (RuleEngine)
@@ -523,7 +523,7 @@ In SeNARS, “how to think” is not just output but *internal control*:
 - How aggressively to explore vs exploit (e.g., priority decay, consolidation thresholds)
 - How to structure internal explanations / derivations (Stamp chains, reasoning traces)
 
-Treat these as a *policy* over the agent’s internal actions.
+Treat these as a _policy_ over the agent’s internal actions.
 
 **Internal action space examples:**
 
@@ -541,22 +541,22 @@ Those are the knobs that your RL-from-preferences loop should shape.
 
 RLFP typically works on episodes (trajectories). For SeNARS:
 
-- An episode is a *bounded reasoning session*:
-    - Start: a set of input tasks (beliefs, goals, questions).
-    - End: after N cycles, or when a question is answered, or when a terminating condition occurs.
+- An episode is a _bounded reasoning session_:
+  - Start: a set of input tasks (beliefs, goals, questions).
+  - End: after N cycles, or when a question is answered, or when a terminating condition occurs.
 
   ### **2.1. Log an Episode**
 
 Use `Cycle`, `NAR`, and `EventBus` to create an “EpisodeRecorder”:
 
 - Subscribe to:
-    - `cycle_start` / `cycle_end`
-    - `task_selected`
-    - `rule_applied`
-    - `lm_invocation`
-    - `belief_updated`
-    - `goal_achieved` / `goal_failed`
-    - `output` events
+  - `cycle_start` / `cycle_end`
+  - `task_selected`
+  - `rule_applied`
+  - `lm_invocation`
+  - `belief_updated`
+  - `goal_achieved` / `goal_failed`
+  - `output` events
 
 Store for each step:
 
@@ -614,30 +614,25 @@ You likely implement this in `src/testing/` or a new `learning/` module, but wir
 
 ## 3\. Define Preference Signals over Episodes
 
-RLP requires *comparisons* between trajectories: “Episode A is better than Episode B.”
+RLP requires _comparisons_ between trajectories: “Episode A is better than Episode B.”
 
 ### **3.1. Sources of Preferences**
 
 1. **Human feedback** (ideal):
-
-    - UI in `/ui` shows two reasoning traces side-by-side.
-    - Human selects which trace is “better” thinking: more coherent, efficient, safe, or insightful.
-
+   - UI in `/ui` shows two reasoning traces side-by-side.
+   - Human selects which trace is “better” thinking: more coherent, efficient, safe, or insightful.
 
 2. **LM-based preference model**:
-
-    - Feed a textual summary of two episodes to a LM: “Which internal reasoning trace is more thoughtful and robust, and
-      why?”
-    - Convert LM’s choice into a preference label.
-
+   - Feed a textual summary of two episodes to a LM: “Which internal reasoning trace is more thoughtful and robust, and
+     why?”
+   - Convert LM’s choice into a preference label.
 
 3. **Heuristic internal metrics** (automatic preferences):
-
-    - Fewer contradictions (less revision conflicts).
-    - Higher expectation of achieved goals.
-    - Lower LM cost for similar output quality.
-    - Shorter reasoning chains for same conclusion.
-    - Less oscillation / fewer abandoned partial lines of reasoning.
+   - Fewer contradictions (less revision conflicts).
+   - Higher expectation of achieved goals.
+   - Lower LM cost for similar output quality.
+   - Shorter reasoning chains for same conclusion.
+   - Less oscillation / fewer abandoned partial lines of reasoning.
 
 Initially, you can use heuristics and LM judgements to bootstrap before human time is available.
 
@@ -646,10 +641,10 @@ Initially, you can use heuristics and LM judgements to bootstrap before human ti
 To show episodes to humans/LMs, convert internal structures to Narsese / natural language:
 
 - Use `AdvancedNarseseTranslator` & LM to summarize:
-    - Initial inputs.
-    - A condensed reasoning trace: key rule applications, crucial belief revisions.
-    - Final outputs and their truth values.
-    - Possibly meta-metrics: number of cycles, LM calls, contradictions.
+  - Initial inputs.
+  - A condensed reasoning trace: key rule applications, crucial belief revisions.
+  - Final outputs and their truth values.
+  - Possibly meta-metrics: number of cycles, LM calls, contradictions.
 
 You might add a `EpisodeSummarizer` that:
 
@@ -664,7 +659,7 @@ Standard RLFP pipeline:
 
 1. Collect episodes.
 2. Collect preference pairs `(Episode A, Episode B, label)` with label indicating which is preferred.
-3. Train a *reward model* `R(Episode)` or `R(step | state, action)`.
+3. Train a _reward model_ `R(Episode)` or `R(step | state, action)`.
 
 You have two options:
 
@@ -681,12 +676,12 @@ Update θ to maximize likelihood of human/LM choices.
 Implementation-wise:
 
 - Represent episodes as feature vectors:
-    - `avgStepEntropy` (diversity of rule use),
-    - `contradictionRate`,
-    - `goalSuccessRate`,
-    - `avgDepthOfReasoningChain`,
-    - `LMUsageCost`,
-    - etc.
+  - `avgStepEntropy` (diversity of rule use),
+  - `contradictionRate`,
+  - `goalSuccessRate`,
+  - `avgDepthOfReasoningChain`,
+  - `LMUsageCost`,
+  - etc.
 - Or use an LM as the reward model via prompts (no training, just in-context scoring).
 
   ### **4.2. Step-level Reward Model**
@@ -713,26 +708,24 @@ You can start with episode-level reward and then move to step-level as you refin
 
 ## 5\. Turn Reward Model into a “Thinking Policy”
 
-Now connect the reward model to *control knobs* inside SeNARS.
+Now connect the reward model to _control knobs_ inside SeNARS.
 
 ### **5.1. Where to Plug in RL**
 
 1. **FocusSetSelector / Bag**:
+   - Currently selects tasks by priority, age, diversity.
 
-    - Currently selects tasks by priority, age, diversity.
+   - Add a learned scoring function:
 
-    - Add a learned scoring function:
-
-      `score(task, state) = basePriority(task) + α * learnedBonus(state, task)`
+     `score(task, state) = basePriority(task) + α * learnedBonus(state, task)`
 
 where `learnedBonus` comes from reward model guiding towards patterns humans like: e.g., finishing a chain rather than
 hopping randomly.
 
 2. **RuleEngine / rule selection**:
-
-    - For each candidate rule or rule-set that could apply, compute a preference:
-      `P(rule_i | state, task) ∝ exp(β * Q_estimate(state, rule_i))`
-    - `Q_estimate` approximated by reward model or Q-learning on top of sampled episodes.
+   - For each candidate rule or rule-set that could apply, compute a preference:
+     `P(rule_i | state, task) ∝ exp(β * Q_estimate(state, rule_i))`
+   - `Q_estimate` approximated by reward model or Q-learning on top of sampled episodes.
 
 You can implement a `RuleSelector` that:
 
@@ -740,20 +733,16 @@ You can implement a `RuleSelector` that:
 - queries learned preference scores;
 - samples rule according to softmax.
 
-
 3. **LM usage (ModelSelector / LM.js)**:
-
-    - Learn when LM improves preferred outcomes vs when it just wastes tokens.
-    - At each potential LM call, treat “call LM with provider X” vs “skip LM” as actions.
-    - Reward model penalizes overuse without benefit, and encourages targeted LM queries that lead to better traces.
-
+   - Learn when LM improves preferred outcomes vs when it just wastes tokens.
+   - At each potential LM call, treat “call LM with provider X” vs “skip LM” as actions.
+   - Reward model penalizes overuse without benefit, and encourages targeted LM queries that lead to better traces.
 
 4. **Meta-goal creation**:
-
-    - When the system is uncertain / stuck, learned policy may suggest:
-        - create a new goal: `<clarify(X) --> desirable>!{d,c}`
-    - The preference model can learn that “creating clarification goals” is good in ambiguous scenarios but bad if
-      overused.
+   - When the system is uncertain / stuck, learned policy may suggest:
+     - create a new goal: `<clarify(X) --> desirable>!{d,c}`
+   - The preference model can learn that “creating clarification goals” is good in ambiguous scenarios but bad if
+     overused.
 
    ### **5.2. Learning Algorithm Sketch**
 
@@ -761,9 +750,9 @@ For each episode:
 
 1. Compute scalar reward from reward model `R_theta(Episode)` or sum of stepwise `r_theta`.
 2. Use any RL algorithm over discrete actions:
-    - Policy gradient (REINFORCE),
-    - Soft actor-critic (discrete),
-    - Q-learning / DQN if you define states and actions vectorially.
+   - Policy gradient (REINFORCE),
+   - Soft actor-critic (discrete),
+   - Q-learning / DQN if you define states and actions vectorially.
 
 Because SeNARS itself is JS/TS, you can:
 
@@ -790,13 +779,13 @@ You already have a natural RL structure:
 You can connect RLFP rewards to the NAL semantics:
 
 1. For each goal `G` in an episode, compute:
-    - `degreeOfAchievement(G)`: from resulting beliefs, e.g. expectation of `<G --> achieved>.`
-2. Define a *base reward* from goal satisfaction:
-    - `R_goal = Σ_G w_G * degreeOfAchievement(G)`
-3. Combine with *preference-based style reward*:
-    - `R_total = R_goal + λ * R_style`
-    - where `R_style` comes from human/LM/heuristic preferences over thinking style (coherence, explanation clarity,
-      etc.).
+   - `degreeOfAchievement(G)`: from resulting beliefs, e.g. expectation of `<G --> achieved>.`
+2. Define a _base reward_ from goal satisfaction:
+   - `R_goal = Σ_G w_G * degreeOfAchievement(G)`
+3. Combine with _preference-based style reward_:
+   - `R_total = R_goal + λ * R_style`
+   - where `R_style` comes from human/LM/heuristic preferences over thinking style (coherence, explanation clarity,
+     etc.).
 
 This yields a two-level objective:
 
@@ -809,37 +798,32 @@ That second part is where RLFP comes in.
 
 ## 7\. Make It Observable: Closing the Metacognitive Loop
 
-Because SeNARS is meant to be an *observable* reasoning platform, integrate learning into the UI and logging:
+Because SeNARS is meant to be an _observable_ reasoning platform, integrate learning into the UI and logging:
 
 1. **New Learning Events**:
-
-    - `episode_completed`
-    - `preference_recorded`
-    - `policy_updated`
-    - `reward_assigned`
-
+   - `episode_completed`
+   - `preference_recorded`
+   - `policy_updated`
+   - `reward_assigned`
 
 2. **UI Panels (in `/ui`)**:
-
-    - “Policy Evolution” panel:
-        - Show learned weights for rule usage, LM usage, focus biases over time.
-    - “Reasoning Quality” panel:
-        - Show average `R_style`, contradictions per episode, LM tokens per solved goal, etc.
-    - “What changed?”:
-        - For two episodes solving same input before and after policy updates, show:
-            - Differences in rule selection;
-            - Differences in Focus selection;
-            - Different LM usage decisions.
-
+   - “Policy Evolution” panel:
+     - Show learned weights for rule usage, LM usage, focus biases over time.
+   - “Reasoning Quality” panel:
+     - Show average `R_style`, contradictions per episode, LM tokens per solved goal, etc.
+   - “What changed?”:
+     - For two episodes solving same input before and after policy updates, show:
+       - Differences in rule selection;
+       - Differences in Focus selection;
+       - Different LM usage decisions.
 
 3. **Meta-beliefs about strategies**:
+   - Represent some strategy preferences as explicit beliefs, e.g.:
 
-    - Represent some strategy preferences as explicit beliefs, e.g.:
+     `<use_deduction_before_LM --> good_strategy>.{f,c}.`
 
-      `<use_deduction_before_LM --> good_strategy>.{f,c}.`
-
-    - When RL learns a strong preference for some pattern, you can add or strengthen such meta-beliefs, feeding back
-      into reasoning as explicit advice.
+   - When RL learns a strong preference for some pattern, you can add or strengthen such meta-beliefs, feeding back
+     into reasoning as explicit advice.
 
 ---
 
@@ -856,17 +840,17 @@ To make this concrete, here’s a stripped-down initial implementation path:
   ### **Phase 2: Heuristic Preferences**
 
 - Define automatic heuristics to compare episodes solving the same question:
-    - prefer fewer contradictions,
-    - higher final confidence in answers,
-    - fewer LM tokens used.
+  - prefer fewer contradictions,
+  - higher final confidence in answers,
+  - fewer LM tokens used.
 - Implement a `HeuristicPreferenceModel` that outputs `R_style(Episode)`.
 
   ### **Phase 3: Simple Policy Bias**
 
 - Add a `LearningPolicy` wrapper around:
-    - `FocusSetSelector`,
-    - Rule selection logic,
-    - LM invocation decision.
+  - `FocusSetSelector`,
+  - Rule selection logic,
+  - LM invocation decision.
 - Let `LearningPolicy` maintain simple weights; update them via a basic REINFORCE rule using `R_total` after each
   episode.
 
@@ -879,7 +863,7 @@ To make this concrete, here’s a stripped-down initial implementation path:
   ### **Phase 5: Meta-Visualization**
 
 - Add a “Thinking Policy” panel in the UI:
-    - show evolving parameters for focus bias, rule preference stats, LM usage frequency vs reward.
+  - show evolving parameters for focus bias, rule preference stats, LM usage frequency vs reward.
 
 ---
 
@@ -906,10 +890,10 @@ preference-based policy gradient update loop that fits into your `NAR` lifecycle
 
 # Teaching SeNARS "How to Think": A Reinforcement Learning from Preferences (RLFP) Approach
 
-The core challenge in advancing SeNARS is not just *what* it learns, but *how* it learns to reason, evaluate its own
+The core challenge in advancing SeNARS is not just _what_ it learns, but _how_ it learns to reason, evaluate its own
 processes, and refine its internal mechanisms. Reinforcement Learning from Preferences (RLFP) provides a powerful
-framework to guide this meta-cognitive development, moving beyond simple reward maximization to learning *preferred
-reasoning strategies* and *desirable cognitive traits*.
+framework to guide this meta-cognitive development, moving beyond simple reward maximization to learning _preferred
+reasoning strategies_ and _desirable cognitive traits_.
 
 This exploration will detail how to integrate RLFP principles into SeNARS, leveraging its unique hybrid neuro-symbolic
 architecture and observable reasoning processes.
@@ -918,27 +902,27 @@ architecture and observable reasoning processes.
 
 ## I. The "How to Think" Challenge in SeNARS: Beyond What to Believe
 
-SeNARS, with its Belief/Goal distinction and Non-Axiomatic Logic, is already a powerful *reinforcement learner* for
-acquiring *what* to believe and *what* goals to pursue. However, "how to think" refers to higher-order cognitive
+SeNARS, with its Belief/Goal distinction and Non-Axiomatic Logic, is already a powerful _reinforcement learner_ for
+acquiring _what_ to believe and _what_ goals to pursue. However, "how to think" refers to higher-order cognitive
 strategies:
 
-1. **Reasoning Strategy Selection:** Choosing *which* NAL rules (deduction, induction, abduction, revision, choice,
-   etc.) or LM prompts to apply to a given task, or *how* to combine them.
-2. **Attention & Focus Management:** Deciding *what* information to prioritize for processing, *when* to consolidate,
-   and *how long* to dwell on a particular line of reasoning.
-3. **Resource Allocation:** Determining *how much computational effort* (budget, cycles) to invest in a particular
+1. **Reasoning Strategy Selection:** Choosing _which_ NAL rules (deduction, induction, abduction, revision, choice,
+   etc.) or LM prompts to apply to a given task, or _how_ to combine them.
+2. **Attention & Focus Management:** Deciding _what_ information to prioritize for processing, _when_ to consolidate,
+   and _how long_ to dwell on a particular line of reasoning.
+3. **Resource Allocation:** Determining _how much computational effort_ (budget, cycles) to invest in a particular
    inference chain, especially for complex or uncertain problems.
-4. **Metacognitive Evaluation:** Assessing the *quality* of its own inferences, identifying potential biases,
+4. **Metacognitive Evaluation:** Assessing the _quality_ of its own inferences, identifying potential biases,
    recognizing when it's "stuck," or evaluating the coherence of its knowledge base.
-5. **Knowledge Representation & Abstraction:** Learning *how* to re-represent knowledge (e.g., forming new compound
+5. **Knowledge Representation & Abstraction:** Learning _how_ to re-represent knowledge (e.g., forming new compound
    terms, identifying relevant analogies, abstracting common patterns) to make future reasoning more efficient and
    effective.
 6. **Exploration vs. Exploitation of Reasoning Paths:** Knowing when to follow established logical paths (exploitation)
    versus venturing into novel, potentially fruitful, but uncertain reasoning directions (exploration).
-7. **LM-NAL Collaboration Strategy:** Deciding *when* to rely on pure NAL, *when* to consult the LM, *how* to formulate
-   LM prompts for maximum utility, and *how* to integrate LM outputs back into the symbolic framework.
+7. **LM-NAL Collaboration Strategy:** Deciding _when_ to rely on pure NAL, _when_ to consult the LM, _how_ to formulate
+   LM prompts for maximum utility, and _how_ to integrate LM outputs back into the symbolic framework.
 
-RLFP is ideal for this because it allows us to define *preferences* over these meta-cognitive behaviors, rather than
+RLFP is ideal for this because it allows us to define _preferences_ over these meta-cognitive behaviors, rather than
 just scalar rewards for task completion.
 
 ---
@@ -947,30 +931,30 @@ just scalar rewards for task completion.
 
 RLFP learns a policy by observing pairwise comparisons (preferences) between trajectories or outcomes, rather than
 explicit numerical rewards. The core idea is that a "preference oracle" (human or automated system) indicates which of
-two observed reasoning processes or outcomes is *better* according to some implicit, potentially complex, utility
+two observed reasoning processes or outcomes is _better_ according to some implicit, potentially complex, utility
 function.
 
 **Key RLFP Concepts & SeNARS Mapping:**
 
 1. **Agent (The "Thinker"):** The SeNARS `NAR` engine itself, specifically its `RuleEngine`, `Focus` manager, and
-   `MemoryConsolidation` mechanisms, which collectively decide *how* to process information.
-2. **State (Reasoning Context):** This is crucial. The state isn't just the current `Task`; it's the *entire observable
-   reasoning context*:
-    * Current `Task` (Term, Truth, Stamp, Budget, Type).
-    * Relevant `Concepts` and their associated `Beliefs`/`Goals` from `Memory`.
-    * Current `Focus` set contents and priorities.
-    * Recent inference history (last few derived tasks, rules applied).
-    * Current "reasoning mode" (e.g., exploratory, exploitative, consolidating, querying LM).
-    * LM interaction history (prompts, responses, confidence).
-    * System-wide metrics (e.g., average task priority, memory utilization, recent inference success rate).
-3. **Action (Reasoning Operation):** An action is a *meta-reasoning decision*. Examples:
-    * `ApplyRule(NAL_Rule_X, Task_A, Task_B)`: Apply a specific NAL rule to specific tasks.
-    * `PromoteTask(Task_X, new_priority)`: Move a task within/between focus and long-term memory.
-    * `QueryLM(prompt_strategy, context_tasks)`: Initiate an LM query with a specific prompt formulation strategy.
-    * `ReviseTruth(Task_A, Task_B)`: Perform truth-value revision.
-    * `FormCompoundTerm(subterms, operator)`: Create a new compound term as an abstraction.
-    * `SwitchReasoningMode(mode)`: Change from deductive to inductive focus, or increase exploration.
-    * `ConsolidateMemory(threshold)`: Trigger memory consolidation with a specific threshold.
+   `MemoryConsolidation` mechanisms, which collectively decide _how_ to process information.
+2. **State (Reasoning Context):** This is crucial. The state isn't just the current `Task`; it's the _entire observable
+   reasoning context_:
+   - Current `Task` (Term, Truth, Stamp, Budget, Type).
+   - Relevant `Concepts` and their associated `Beliefs`/`Goals` from `Memory`.
+   - Current `Focus` set contents and priorities.
+   - Recent inference history (last few derived tasks, rules applied).
+   - Current "reasoning mode" (e.g., exploratory, exploitative, consolidating, querying LM).
+   - LM interaction history (prompts, responses, confidence).
+   - System-wide metrics (e.g., average task priority, memory utilization, recent inference success rate).
+3. **Action (Reasoning Operation):** An action is a _meta-reasoning decision_. Examples:
+   - `ApplyRule(NAL_Rule_X, Task_A, Task_B)`: Apply a specific NAL rule to specific tasks.
+   - `PromoteTask(Task_X, new_priority)`: Move a task within/between focus and long-term memory.
+   - `QueryLM(prompt_strategy, context_tasks)`: Initiate an LM query with a specific prompt formulation strategy.
+   - `ReviseTruth(Task_A, Task_B)`: Perform truth-value revision.
+   - `FormCompoundTerm(subterms, operator)`: Create a new compound term as an abstraction.
+   - `SwitchReasoningMode(mode)`: Change from deductive to inductive focus, or increase exploration.
+   - `ConsolidateMemory(threshold)`: Trigger memory consolidation with a specific threshold.
 4. **Trajectory (Reasoning Trace):** A sequence of `(State, Action, Next State)` tuples, representing a complete chain
    of reasoning from an initial input (e.g., a question, a new belief) to a conclusion, a set of derived beliefs, or a
    state of "no further progress." SeNARS's **observable platform and event system are perfect for capturing these
@@ -979,24 +963,24 @@ function.
 5. **Preference Oracle (The "Teacher"):** This is where the "teaching" happens. The oracle compares two reasoning
    trajectories (or their final outcomes/states) and declares a preference (e.g., "Trajectory A is better than
    Trajectory B"). This oracle can be:
-    * **Human-in-the-Loop (Direct Feedback):** A user observes two different ways SeNARS solved a problem (via the
-      visualization UI) and indicates which reasoning path was clearer, more insightful, or led to a more robust
-      conclusion. This is the most direct form of teaching "how to think."
-    * **Automated Metrics (Indirect Feedback):** A set of internal, quantifiable metrics that evaluate reasoning
-      quality. These act as a proxy for human judgment.
-        * *Example Metric:* "Inference Coherence Score" – measures how well new beliefs fit with existing knowledge
-          (e.g., low contradiction rate, high support from diverse evidence bases).
-        * *Example Metric:* "Knowledge Compression Ratio" – how efficiently new compound terms or abstractions reduce
-          the overall complexity of the knowledge base without losing information.
-        * *Example Metric:* "Novelty of Insight" – how unexpected yet valid a derived belief is, relative to existing
-          beliefs.
-        * *Example Metric:* "Resource Efficiency" – inferences per unit of processing time or memory used.
-        * *Example Metric:* "LM Utility Score" – how much an LM query improved the truth value or clarity of a belief,
-          versus the cost of the query.
-    * **Hybrid Oracle:** A combination of human feedback for high-level strategic preferences and automated metrics for
-      low-level efficiency/coherence preferences.
+   - **Human-in-the-Loop (Direct Feedback):** A user observes two different ways SeNARS solved a problem (via the
+     visualization UI) and indicates which reasoning path was clearer, more insightful, or led to a more robust
+     conclusion. This is the most direct form of teaching "how to think."
+   - **Automated Metrics (Indirect Feedback):** A set of internal, quantifiable metrics that evaluate reasoning
+     quality. These act as a proxy for human judgment.
+     - _Example Metric:_ "Inference Coherence Score" – measures how well new beliefs fit with existing knowledge
+       (e.g., low contradiction rate, high support from diverse evidence bases).
+     - _Example Metric:_ "Knowledge Compression Ratio" – how efficiently new compound terms or abstractions reduce
+       the overall complexity of the knowledge base without losing information.
+     - _Example Metric:_ "Novelty of Insight" – how unexpected yet valid a derived belief is, relative to existing
+       beliefs.
+     - _Example Metric:_ "Resource Efficiency" – inferences per unit of processing time or memory used.
+     - _Example Metric:_ "LM Utility Score" – how much an LM query improved the truth value or clarity of a belief,
+       versus the cost of the query.
+   - **Hybrid Oracle:** A combination of human feedback for high-level strategic preferences and automated metrics for
+     low-level efficiency/coherence preferences.
 6. **Reward Function (Learned):** RLFP algorithms (e.g., based on Bradley-Terry model, preference ranking) learn a
-   *reward function* $R (s, a)$ that predicts the human/defined preferences. This learned reward function then guides
+   _reward function_ $R (s, a)$ that predicts the human/defined preferences. This learned reward function then guides
    the agent's policy $\\pi (a|s)$ towards preferred reasoning behaviors.
 
 ---
@@ -1009,14 +993,14 @@ SeNARS's observability is key. We need to log detailed reasoning traces.
 
 1. **Enhanced Event System:** Expand the `EventBus` to emit more granular events during the reasoning cycle,
    specifically for meta-actions:
-    * `reasoning_action_taken(action_type, rule_name, task_ids, lm_prompt, parameters)`
-    * `focus_set_updated(old_set, new_set, reason)` (e.g., task promoted, task forgotten)
-    * `memory_consolidation_triggered(threshold, tasks_moved)`
-    * `lm_query_sent(prompt, context_terms)`
-    * `lm_response_received(response, derived_tasks)`
-    * `inference_quality_assessed(inference_id, metrics)` (e.g., coherence, novelty, utility)
-    * `reasoning_path_terminated(task_id, outcome)` (e.g., conclusion reached, no further inferences, resource
-      exhausted)
+   - `reasoning_action_taken(action_type, rule_name, task_ids, lm_prompt, parameters)`
+   - `focus_set_updated(old_set, new_set, reason)` (e.g., task promoted, task forgotten)
+   - `memory_consolidation_triggered(threshold, tasks_moved)`
+   - `lm_query_sent(prompt, context_terms)`
+   - `lm_response_received(response, derived_tasks)`
+   - `inference_quality_assessed(inference_id, metrics)` (e.g., coherence, novelty, utility)
+   - `reasoning_path_terminated(task_id, outcome)` (e.g., conclusion reached, no further inferences, resource
+     exhausted)
 2. **Structured Logging:** Each event should include a unique `trace_id` linking it to a specific reasoning episode
    (from initial input to termination). Log relevant `State` information (as defined above) at the start of each trace
    and after significant actions.
@@ -1028,29 +1012,29 @@ SeNARS's observability is key. We need to log detailed reasoning traces.
 This is the "teacher" component. It needs to be integrated into the system's workflow.
 
 1. **Human Preference Interface (UI):**
-    * **Side-by-Side Comparison:** Present users with two (or more) alternative reasoning traces for the same initial
-      input. For example, "SeNARS tried two ways to answer this question. Which path do you think was better? Why?"
-    * **Criteria Guidance:** Provide users with criteria to evaluate (e.g., "Which path led to a more certain answer?",
-      "Which path discovered a more novel connection?", "Which path was more efficient?", "Which path seemed more
-      logically sound?"). This helps them articulate *how* they are evaluating "good thinking."
-    * **Direct Action Feedback:** Allow users to say "I prefer when SeNARS uses Rule X in this context" or "I prefer
-      when SeNARS forms this kind of compound term."
-    * **Feedback on LM Use:** "Was the LM's contribution helpful here?" or "Should SeNARS have consulted the LM
-      earlier/later/not at all for this type of problem?"
+   - **Side-by-Side Comparison:** Present users with two (or more) alternative reasoning traces for the same initial
+     input. For example, "SeNARS tried two ways to answer this question. Which path do you think was better? Why?"
+   - **Criteria Guidance:** Provide users with criteria to evaluate (e.g., "Which path led to a more certain answer?",
+     "Which path discovered a more novel connection?", "Which path was more efficient?", "Which path seemed more
+     logically sound?"). This helps them articulate _how_ they are evaluating "good thinking."
+   - **Direct Action Feedback:** Allow users to say "I prefer when SeNARS uses Rule X in this context" or "I prefer
+     when SeNARS forms this kind of compound term."
+   - **Feedback on LM Use:** "Was the LM's contribution helpful here?" or "Should SeNARS have consulted the LM
+     earlier/later/not at all for this type of problem?"
 2. **Automated Metric Engine (Internal):**
-    * **Coherence Assessor:** A module that, after a reasoning trace concludes, evaluates the newly derived beliefs
-      against the existing knowledge base. It could measure contradiction rates, support from diverse evidence (via
-      `Stamp` analysis), or adherence to learned logical patterns.
-    * **Novelty Detector:** Compares new beliefs or compound terms against historical data. Does it introduce genuinely
-      new information or connections, or is it just a restatement?
-    * **Efficiency Tracker:** Measures processing time, memory footprint, and number of inference steps for a given
-      trace.
-    * **Abstraction Quality Evaluator:** If a new compound term is formed, does it genuinely simplify future reasoning?
-      (e.g., by reducing the number of individual inferences needed for related queries).
-    * **LM Utility Evaluator:** Compares the truth value/confidence of beliefs *before* and *after* an LM interaction,
-      factoring in the cost (latency, tokens).
-    * **Diversity Promoter:** Rewards reasoning paths that explore different conceptual areas or utilize different rule
-      types, preventing "tunnel vision."
+   - **Coherence Assessor:** A module that, after a reasoning trace concludes, evaluates the newly derived beliefs
+     against the existing knowledge base. It could measure contradiction rates, support from diverse evidence (via
+     `Stamp` analysis), or adherence to learned logical patterns.
+   - **Novelty Detector:** Compares new beliefs or compound terms against historical data. Does it introduce genuinely
+     new information or connections, or is it just a restatement?
+   - **Efficiency Tracker:** Measures processing time, memory footprint, and number of inference steps for a given
+     trace.
+   - **Abstraction Quality Evaluator:** If a new compound term is formed, does it genuinely simplify future reasoning?
+     (e.g., by reducing the number of individual inferences needed for related queries).
+   - **LM Utility Evaluator:** Compares the truth value/confidence of beliefs _before_ and _after_ an LM interaction,
+     factoring in the cost (latency, tokens).
+   - **Diversity Promoter:** Rewards reasoning paths that explore different conceptual areas or utilize different rule
+     types, preventing "tunnel vision."
 3. **Feedback Aggregation:** A central component collects all preference signals (human and automated) linked to
    `trace_id`s. It then generates pairwise comparisons (e.g., "Trace A preferred over Trace B", "Action X in State S
    preferred over Action Y in State S").
@@ -1062,45 +1046,45 @@ This component learns from the aggregated preferences and updates SeNARS's meta-
 1. **Preference Learning Model:** Implement a core RLFP algorithm (e.g., a neural network or a probabilistic model like
    a Gaussian Process Preference Learning model) that takes `(State, Action)` pairs (or full trajectory snippets) as
    input and outputs a predicted "preference score" or a learned reward $R (s,a)$.
-    * *Input:* Vectorized representation of the `State` (e.g., embeddings of relevant terms, priority distributions,
-      recent action history) and the `Action` (e.g., rule ID, LM prompt type, memory operation).
-    * *Training:* Trained on the collected pairwise preference data. The model learns to predict which `(State, Action)`
-      pair would be preferred.
+   - _Input:_ Vectorized representation of the `State` (e.g., embeddings of relevant terms, priority distributions,
+     recent action history) and the `Action` (e.g., rule ID, LM prompt type, memory operation).
+   - _Training:_ Trained on the collected pairwise preference data. The model learns to predict which `(State, Action)`
+     pair would be preferred.
 2. **Meta-Policy Update Mechanism:** This is where the learned reward function influences SeNARS's behavior. The
    `RuleEngine`, `FocusSetSelector`, and `MemoryConsolidation` components will incorporate this learned reward.
-    * **Rule Selection:** When multiple NAL or LM rules are *applicable* to a set of tasks, the `RuleEngine` can use the
-      RLFP model to predict which rule application (or sequence) is likely to lead to a "preferred" outcome, and
-      prioritize accordingly.
-    * **Focus Management:** The `FocusSetSelector` can use the model to predict which tasks, if promoted or selected,
-      are likely to contribute to "better" reasoning, balancing immediate priority with long-term preference.
-    * **Memory Consolidation:** The `MemoryConsolidation` module can learn *when* and *how aggressively* to consolidate
-      based on preferences for knowledge stability vs. adaptability.
-    * **LM Query Strategy:** The `LM` component can learn *when* to query, *what prompt strategy* to use, and *how to
-      integrate* the response based on the learned reward for LM utility.
-    * **Budget Allocation:** The `Task` budgeting mechanism can be influenced by the predicted "value" of investing more
-      cycles in a particular line of reasoning, as indicated by the RLFP model.
+   - **Rule Selection:** When multiple NAL or LM rules are _applicable_ to a set of tasks, the `RuleEngine` can use the
+     RLFP model to predict which rule application (or sequence) is likely to lead to a "preferred" outcome, and
+     prioritize accordingly.
+   - **Focus Management:** The `FocusSetSelector` can use the model to predict which tasks, if promoted or selected,
+     are likely to contribute to "better" reasoning, balancing immediate priority with long-term preference.
+   - **Memory Consolidation:** The `MemoryConsolidation` module can learn _when_ and _how aggressively_ to consolidate
+     based on preferences for knowledge stability vs. adaptability.
+   - **LM Query Strategy:** The `LM` component can learn _when_ to query, _what prompt strategy_ to use, and _how to
+      integrate_ the response based on the learned reward for LM utility.
+   - **Budget Allocation:** The `Task` budgeting mechanism can be influenced by the predicted "value" of investing more
+     cycles in a particular line of reasoning, as indicated by the RLFP model.
 3. **Exploration in Meta-Reasoning:** Crucially, the meta-policy must also incorporate exploration. We don't want SeNARS
    to rigidly stick to the "learned best" strategy if it might miss a genuinely better, novel approach. This can be
    achieved through:
-    * Epsilon-greedy exploration at the meta-level.
-    * Intrinsic motivation bonuses for trying novel reasoning strategies or visiting novel `(State, Action)` pairs in
-      the meta-space.
-    * Uncertainty estimates from the preference learning model (e.g., if the model is unsure which action is better,
-      explore more).
+   - Epsilon-greedy exploration at the meta-level.
+   - Intrinsic motivation bonuses for trying novel reasoning strategies or visiting novel `(State, Action)` pairs in
+     the meta-space.
+   - Uncertainty estimates from the preference learning model (e.g., if the model is unsure which action is better,
+     explore more).
 
    ### **D. Leveraging SeNARS's Unique Architecture**
 
-* **Immutable Data & Stamps:** The `Stamp` mechanism is invaluable for RLFP. It provides a complete audit trail for
-  *how* a belief was derived, which is essential for evaluating the quality of a reasoning path. Preferences can be
+- **Immutable Data & Stamps:** The `Stamp` mechanism is invaluable for RLFP. It provides a complete audit trail for
+  _how_ a belief was derived, which is essential for evaluating the quality of a reasoning path. Preferences can be
   linked back to specific `Stamp` chains.
-* **Hybrid NAL-LM:** RLFP can teach the *collaboration strategy*. Preferences can indicate whether a pure NAL path was
-  superior to an LM-assisted one, or vice-versa, for a given type of problem or state. It can also guide *how* to
-  translate Narsese to LM prompts and *how* to translate LM outputs back into Narsese with appropriate truth values.
-* **Dual Memory & Focus:** RLFP can optimize the "cognitive rhythm" of SeNARS – when to focus intensely on a problem,
+- **Hybrid NAL-LM:** RLFP can teach the _collaboration strategy_. Preferences can indicate whether a pure NAL path was
+  superior to an LM-assisted one, or vice-versa, for a given type of problem or state. It can also guide _how_ to
+  translate Narsese to LM prompts and _how_ to translate LM outputs back into Narsese with appropriate truth values.
+- **Dual Memory & Focus:** RLFP can optimize the "cognitive rhythm" of SeNARS – when to focus intensely on a problem,
   when to let it percolate in long-term memory, and when to consolidate. Preferences can guide the
   `TaskPromotionManager` and `ForgettingPolicy`.
-* **Truth Values as Nuanced Feedback:** While RLFP preferences are comparative, SeNARS's `Truth` values (frequency,
-  confidence) can provide *intrinsic* feedback on the *outcome* of a reasoning path. A path leading to high-confidence,
+- **Truth Values as Nuanced Feedback:** While RLFP preferences are comparative, SeNARS's `Truth` values (frequency,
+  confidence) can provide _intrinsic_ feedback on the _outcome_ of a reasoning path. A path leading to high-confidence,
   high-frequency beliefs might be implicitly preferred, even without explicit human feedback. The RLFP model can learn
   to correlate its meta-actions with the resulting truth value improvements.
 
@@ -1109,74 +1093,65 @@ This component learns from the aggregated preferences and updates SeNARS's meta-
 ## IV. Practical Use Cases & Examples of "Teaching How to Think"
 
 1. **Teaching Efficient Deduction:**
-
-    * *Scenario:* SeNARS is given a complex logical problem with many premises.
-    * *RLFP Application:* Two traces are generated: one applies rules randomly, leading to many dead ends; another
-      strategically applies rules known to reduce complexity first (e.g., decomposition, then deduction).
-    * *Preference:* User/Metric indicates the second trace is "better" (more efficient, fewer steps to solution).
-    * *Outcome:* RLFP learns to prioritize rules that simplify the problem space early on.
-
+   - _Scenario:_ SeNARS is given a complex logical problem with many premises.
+   - _RLFP Application:_ Two traces are generated: one applies rules randomly, leading to many dead ends; another
+     strategically applies rules known to reduce complexity first (e.g., decomposition, then deduction).
+   - _Preference:_ User/Metric indicates the second trace is "better" (more efficient, fewer steps to solution).
+   - _Outcome:_ RLFP learns to prioritize rules that simplify the problem space early on.
 
 2. **Teaching Insightful Induction/Abduction:**
-
-    * *Scenario:* SeNARS observes a novel pattern in data.
-    * *RLFP Application:* One trace forms a very specific, low-confidence inductive rule. Another trace, perhaps after
-      an LM prompt for "general principles," forms a broader, more abstract, and higher-confidence rule that explains
-      more observations.
-    * *Preference:* User/Metric prefers the broader, more explanatory rule.
-    * *Outcome:* RLFP learns to leverage LM for abstraction and to value generalizability in inductive/abductive
-      reasoning.
-
+   - _Scenario:_ SeNARS observes a novel pattern in data.
+   - _RLFP Application:_ One trace forms a very specific, low-confidence inductive rule. Another trace, perhaps after
+     an LM prompt for "general principles," forms a broader, more abstract, and higher-confidence rule that explains
+     more observations.
+   - _Preference:_ User/Metric prefers the broader, more explanatory rule.
+   - _Outcome:_ RLFP learns to leverage LM for abstraction and to value generalizability in inductive/abductive
+     reasoning.
 
 3. **Teaching Optimal LM Collaboration:**
-
-    * *Scenario:* SeNARS encounters an unfamiliar term or a complex natural language query.
-    * *RLFP Application:* Trace A immediately queries the LM with a generic prompt, getting a vague answer. Trace B
-      first uses NAL to break down the query into sub-components, then queries the LM for definitions of specific
-      unknown terms, then integrates these definitions back into NAL for a more precise answer.
-    * *Preference:* User/Metric prefers Trace B's structured, targeted LM use.
-    * *Outcome:* RLFP learns a meta-strategy for "decompose-then-query-then-integrate" for LM interactions, rather than
-      direct translation.
-
+   - _Scenario:_ SeNARS encounters an unfamiliar term or a complex natural language query.
+   - _RLFP Application:_ Trace A immediately queries the LM with a generic prompt, getting a vague answer. Trace B
+     first uses NAL to break down the query into sub-components, then queries the LM for definitions of specific
+     unknown terms, then integrates these definitions back into NAL for a more precise answer.
+   - _Preference:_ User/Metric prefers Trace B's structured, targeted LM use.
+   - _Outcome:_ RLFP learns a meta-strategy for "decompose-then-query-then-integrate" for LM interactions, rather than
+     direct translation.
 
 4. **Teaching Metacognitive "Knowing When You're Stuck":**
-
-    * *Scenario:* SeNARS cycles on a difficult problem, repeatedly applying the same rules without progress.
-    * *RLFP Application:* Trace A continues cycling. Trace B, after a certain number of non-productive cycles, triggers
-      a "lateral thinking" mode (e.g., by querying the LM for "alternative perspectives on X" or by deliberately
-      promoting diverse, lower-priority tasks to the focus set).
-    * *Preference:* User/Metric prefers Trace B's adaptive shift in strategy.
-    * *Outcome:* RLFP learns to identify "stuck" states and to initiate exploratory or paradigm-shifting reasoning
-      actions.
-
+   - _Scenario:_ SeNARS cycles on a difficult problem, repeatedly applying the same rules without progress.
+   - _RLFP Application:_ Trace A continues cycling. Trace B, after a certain number of non-productive cycles, triggers
+     a "lateral thinking" mode (e.g., by querying the LM for "alternative perspectives on X" or by deliberately
+     promoting diverse, lower-priority tasks to the focus set).
+   - _Preference:_ User/Metric prefers Trace B's adaptive shift in strategy.
+   - _Outcome:_ RLFP learns to identify "stuck" states and to initiate exploratory or paradigm-shifting reasoning
+     actions.
 
 5. **Teaching Knowledge Base Coherence & Repair:**
-
-    * *Scenario:* SeNARS derives a belief that contradicts a well-established, high-confidence belief.
-    * *RLFP Application:* Trace A simply adds the new belief, creating a contradiction. Trace B triggers a "belief
-      revision" or "explanation" mode, attempting to find an underlying reason for the contradiction (e.g., context
-      dependence, faulty premise, need for a higher-order rule) and potentially revises or qualifies one of the beliefs.
-    * *Preference:* User/Metric prefers Trace B's attempt to resolve inconsistency.
-    * *Outcome:* RLFP learns to value coherence and actively manage contradictions, rather than just accumulating them.
+   - _Scenario:_ SeNARS derives a belief that contradicts a well-established, high-confidence belief.
+   - _RLFP Application:_ Trace A simply adds the new belief, creating a contradiction. Trace B triggers a "belief
+     revision" or "explanation" mode, attempting to find an underlying reason for the contradiction (e.g., context
+     dependence, faulty premise, need for a higher-order rule) and potentially revises or qualifies one of the beliefs.
+   - _Preference:_ User/Metric prefers Trace B's attempt to resolve inconsistency.
+   - _Outcome:_ RLFP learns to value coherence and actively manage contradictions, rather than just accumulating them.
 
 ---
 
 ## V. Challenges & Considerations
 
-* **Scalability of Preference Collection:** Gathering human preferences can be slow and expensive. Relying heavily on
+- **Scalability of Preference Collection:** Gathering human preferences can be slow and expensive. Relying heavily on
   automated metrics is crucial, but their design must be robust and truly reflect "good thinking."
-* **Defining "Good Thinking":** This is inherently subjective and context-dependent. The preference oracle needs clear,
+- **Defining "Good Thinking":** This is inherently subjective and context-dependent. The preference oracle needs clear,
   multi-faceted criteria.
-* **Credit Assignment Problem (Meta-Level):** It's hard to pinpoint *which specific meta-action* in a long reasoning
+- **Credit Assignment Problem (Meta-Level):** It's hard to pinpoint _which specific meta-action_ in a long reasoning
   trace led to a preferred outcome. Advanced RLFP techniques or attention mechanisms within the preference model might
   help.
-* **Computational Overhead:** Running an RLFP model and calculating meta-rewards adds computational cost. Efficient
+- **Computational Overhead:** Running an RLFP model and calculating meta-rewards adds computational cost. Efficient
   implementation and strategic application (e.g., only for high-impact decisions) are important.
-* **Catastrophic Forgetting (Meta-Strategies):** As the RLFP model learns, it might forget previously learned good
+- **Catastrophic Forgetting (Meta-Strategies):** As the RLFP model learns, it might forget previously learned good
   meta-strategies if new preferences dominate. Continual learning techniques for the preference model are needed.
-* **Bias in Preferences:** Human or automated oracles can introduce biases. Careful design and diverse feedback sources
+- **Bias in Preferences:** Human or automated oracles can introduce biases. Careful design and diverse feedback sources
   are essential.
-* **Interpretability of Learned Meta-Policy:** It's important to understand *why* the RLFP model prefers certain
+- **Interpretability of Learned Meta-Policy:** It's important to understand _why_ the RLFP model prefers certain
   reasoning strategies. This connects back to SeNARS's observable nature – we need to be able to explain the "teacher's"
   learned preferences.
 
@@ -1184,28 +1159,28 @@ This component learns from the aggregated preferences and updates SeNARS's meta-
 
 ## Conclusion
 
-By integrating Reinforcement Learning from Preferences, SeNARS can evolve from a sophisticated *reasoner* into a truly
-adaptive *thinker*. It will learn not just *what* to believe, but *how* to structure its cognitive processes for maximum
+By integrating Reinforcement Learning from Preferences, SeNARS can evolve from a sophisticated _reasoner_ into a truly
+adaptive _thinker_. It will learn not just _what_ to believe, but _how_ to structure its cognitive processes for maximum
 effectiveness, insight, and coherence. This approach leverages SeNARS's core strengths—its hybrid architecture,
 observable reasoning, and robust data structures—to create a feedback loop where the system continuously refines its
 internal "cognitive toolkit." This paves the way for the "Self-Evolving Intelligence Ecosystem" described in the
 long-term specification, where intelligence growth is driven by an increasingly nuanced understanding of its own
 reasoning processes, ultimately leading to more robust, insightful, and human-aligned artificial intelligence. The
-visualization UI becomes not just a window into its thoughts, but the primary interface for teaching it *how to think
-better*.
+visualization UI becomes not just a window into its thoughts, but the primary interface for teaching it _how to think
+better_.
 
 # Teaching SeNARS "How to Think" with RLFP Principles
 
 This exploration maps **Reinforcement Learning from Preferences (RLFP)** onto SeNARS's neuro-symbolic architecture,
-creating a framework where the system learns meta-cognitive reasoning strategies from human feedback on *how* it thinks,
-not just *what* it concludes.
+creating a framework where the system learns meta-cognitive reasoning strategies from human feedback on _how_ it thinks,
+not just _what_ it concludes.
 
 ---
 
 ## 1\. Core Mapping: RLFP → SeNARS Architecture
 
 | RLFP Concept       | SeNARS Implementation                                                                                            | What It Teaches the System                   |
-|:-------------------|:-----------------------------------------------------------------------------------------------------------------|:---------------------------------------------|
+| :----------------- | :--------------------------------------------------------------------------------------------------------------- | :------------------------------------------- |
 | **State**          | Current reasoning context: Focus set, active Tasks, recent inference chain, Concept activation patterns          | The system's "mental state" during reasoning |
 | **Action**         | Selection of: which Task to process, which Rule to apply, NAL vs LM reasoning path, attention allocation         | The "reasoning moves" the system makes       |
 | **Policy**         | Priority functions, Rule selection heuristics, attention mechanisms                                              | The system's "thinking strategy"             |
@@ -1283,7 +1258,7 @@ Reason: \[faster/more\_accurate/more\_robust\]: more\_robust
 
 ### **A. Reasoning Embedding Space**
 
-Leverage `EmbeddingLayer` to create vector representations of *reasoning states*:
+Leverage `EmbeddingLayer` to create vector representations of _reasoning states_:
 
 class ReasoningEmbedding {
 
@@ -1387,7 +1362,7 @@ selectRule (task, applicableRules) {
 
     }));
 
-    
+
 
     return this.softmaxSelection(scoredRules); // Explore/exploit
 
@@ -1395,7 +1370,7 @@ selectRule (task, applicableRules) {
 
 }
 
-**What this teaches**: The system learns *when* to use deduction vs. induction, or NAL vs. LM reasoning.
+**What this teaches**: The system learns _when_ to use deduction vs. induction, or NAL vs. LM reasoning.
 
 ### **B. Learned Attention Allocation**
 
@@ -1421,7 +1396,7 @@ updatePriority (task, outcomeFeedback) {
 
 ### **C. Reasoning Path Evaluation**
 
-At the end of each `Cycle`, evaluate the *reasoning path quality*:
+At the end of each `Cycle`, evaluate the _reasoning path quality_:
 
 class MetaCognitiveEvaluator {
 
@@ -1437,7 +1412,7 @@ evaluateCycle (cycleTrace) {
 
     // \- Clarity: Explanations were easy to follow
 
-    
+
 
     const compositeScore \= this.computeScore(cycleTrace);
 
@@ -1471,7 +1446,7 @@ evaluateCycle (cycleTrace) {
 
   ### **Phase 4: Full Meta-Cognitive Loop**
 
-- System predicts human preferences *before* reasoning
+- System predicts human preferences _before_ reasoning
 - Self-generates synthetic preferences using `LM` for common sense validation
 - Implements hierarchical RLFP: learns policies for different reasoning domains (math, analogy, causal)
 
@@ -1480,7 +1455,7 @@ evaluateCycle (cycleTrace) {
 ## 6\. Key Integration Points in Existing Architecture
 
 | SeNARS Component    | RLFP Integration Point                 | Implementation                                                               |
-|:--------------------|:---------------------------------------|:-----------------------------------------------------------------------------|
+| :------------------ | :------------------------------------- | :--------------------------------------------------------------------------- |
 | **`Cycle.js`**      | Decision logging & policy consultation | Insert hooks before/after `selectTask()` and `applyRules()`                  |
 | **`RuleEngine.js`** | Adaptive rule selection                | Add `preferenceModel` parameter to `selectRule()`                            |
 | **`Focus.js`**      | Learned attention allocation           | Override `updatePriority()` with feedback mechanism                          |
@@ -1519,7 +1494,7 @@ evaluateCycle (cycleTrace) {
 ## 8\. Technical Challenges & Solutions
 
 | Challenge                    | Solution in SeNARS                                                           |
-|:-----------------------------|:-----------------------------------------------------------------------------|
+| :--------------------------- | :--------------------------------------------------------------------------- |
 | **Sparse Feedback**          | Use `LM` to generate synthetic preferences; bootstrap from NAL truth values  |
 | **Credit Assignment**        | Stamp system tracks derivation chains; propagate feedback to ancestor Tasks  |
 | **Catastrophic Forgetting**  | Store preference patterns in `TermLayer` (associative memory); use rehearsal |
@@ -1598,10 +1573,10 @@ memory.input (\`\<${traceId} \--\> preferred\>\!{${score}, 0.9}.\`);
 ## Conclusion: Teaching SeNARS Meta-Cognition
 
 RLFP transforms SeNARS from a **rule-following reasoner** into a **preference-learning thinker**. The key insight is
-that *reasoning processes themselves* become first-class objects in memory—Tasks with Truth values, subject to
+that _reasoning processes themselves_ become first-class objects in memory—Tasks with Truth values, subject to
 preference feedback, and stored in the dual memory architecture.
 
-The system doesn't just learn *what* to believe; it learns **how to allocate attention**, **which rules to trust**, and
+The system doesn't just learn _what_ to believe; it learns **how to allocate attention**, **which rules to trust**, and
 **when to leverage neural vs. symbolic reasoning**—all from human preferences about the quality of its thought process.
 
 This creates a **self-reinforcing intelligence loop**: better reasoning → clearer explanations → more useful feedback →
@@ -1620,15 +1595,15 @@ Here's a breakdown of how to apply RLFP principles to SeNARS:
 
 ## The Core Idea: Guiding SeNARS's Reasoning Policy with Human Preferences
 
-Traditional RL teaches an agent *what actions to take* to maximize a reward signal. RLFP teaches an agent *what outcomes
-are preferred* by observing human judgments, and then guides its behavior to achieve those preferred outcomes.
+Traditional RL teaches an agent _what actions to take_ to maximize a reward signal. RLFP teaches an agent _what outcomes
+are preferred_ by observing human judgments, and then guides its behavior to achieve those preferred outcomes.
 
 In SeNARS, "how to think" translates to:
 
-* **Which reasoning steps to prioritize?** (e.g., NAL rules, LM queries)
-* **Which knowledge to focus on?** (e.g., Concept activation, Task promotion)
-* **How to interpret evidence and update beliefs?** (e.g., Truth value revision)
-* **How to formulate and pursue goals effectively?**
+- **Which reasoning steps to prioritize?** (e.g., NAL rules, LM queries)
+- **Which knowledge to focus on?** (e.g., Concept activation, Task promotion)
+- **How to interpret evidence and update beliefs?** (e.g., Truth value revision)
+- **How to formulate and pursue goals effectively?**
 
 RLFP provides a framework to learn these preferences directly from human feedback on SeNARS's reasoning outputs or
 internal states.
@@ -1642,77 +1617,77 @@ internal states.
 In RLFP, the agent generates "trajectories" (sequences of actions and states) or "outcomes" (final states/results) for
 human evaluation. In SeNARS, this can manifest as:
 
-* **Reasoning Chains**: A sequence of NAL inference steps or LM interactions leading to a conclusion or an answer to a
+- **Reasoning Chains**: A sequence of NAL inference steps or LM interactions leading to a conclusion or an answer to a
   question. The `Stamp` class, with its `derivations` and `source` properties, is crucial for tracking these chains.
-* **Generated Outputs**: The final `Task` (belief, goal, or answer) produced by SeNARS, along with its `Truth` value and
+- **Generated Outputs**: The final `Task` (belief, goal, or answer) produced by SeNARS, along with its `Truth` value and
   `Stamp`.
-* **Internal State Changes**: The way SeNARS's `Memory` (new `Concepts`, updated `Tasks`, changes in `Focus` sets)
+- **Internal State Changes**: The way SeNARS's `Memory` (new `Concepts`, updated `Tasks`, changes in `Focus` sets)
   evolves after processing input.
-* **Action Sequences**: A specific set of `Rule` applications chosen by the `Reasoning Engine` in a given `Cycle`.
+- **Action Sequences**: A specific set of `Rule` applications chosen by the `Reasoning Engine` in a given `Cycle`.
 
   ### **2\. Collecting Human Preferences**
 
 SeNARS's "Observable Platform" and potential `UI` (TUI, Web UI) are vital for this step.
 
-* **Presentation**: The system presents a human with two (or more) alternative reasoning outputs, chains, or conclusions
+- **Presentation**: The system presents a human with two (or more) alternative reasoning outputs, chains, or conclusions
   generated from a given input. This could be:
-    * "Path A led to `<A --> B>{0.9, 0.8}.` using NAL rule X, LM query Y."
-    * "Path B led to `<A --> B>{0.7, 0.6}.` using NAL rule Z."
-* **Feedback Mechanism**: The human uses the UI to indicate which output/trajectory they prefer (e.g., "A is better," "B
+  - "Path A led to `<A --> B>{0.9, 0.8}.` using NAL rule X, LM query Y."
+  - "Path B led to `<A --> B>{0.7, 0.6}.` using NAL rule Z."
+- **Feedback Mechanism**: The human uses the UI to indicate which output/trajectory they prefer (e.g., "A is better," "B
   is better," "They're about the same"). This feedback is stored as preference data.
-* **Contextualization**: The `Stamp` of the generated outputs provides the necessary context (origin, derivation
-  history) to understand *why* a particular output was produced, aiding preference learning.
+- **Contextualization**: The `Stamp` of the generated outputs provides the necessary context (origin, derivation
+  history) to understand _why_ a particular output was produced, aiding preference learning.
 
   ### **3\. Training/Updating the Preference Model (Reward Model \- RM)**
 
 This is where SeNARS's `LM Integration` and `Goal Tasks` come into play.
 
-* **The Reward Model (RM)**: This model learns to predict human preferences. In SeNARS, the RM can be implemented as:
-    * **LM-based RM**: The `LM` component (e.g., a fine-tuned smaller LM or a specifically prompted larger LM) can be
-      trained on human preference data. Given two SeNARS trajectories (represented as Narsese, natural language
-      summaries, or even internal traces), the LM outputs a scalar "preference score" or a probability that one is
-      preferred over the other.
-    * **NAL-based RM (Inductive Learning)**: SeNARS could inductively learn `Beliefs` about features of reasoning chains
-      that lead to preferred outcomes. For instance, if reasoning chain 'X' is preferred over 'Y', SeNARS might learn a
-      belief like `<(&, structural_feature_1, LM_feature_2) --> preferred_outcome>`. The `Truth` value (`frequency`,
-      `confidence`) of these beliefs would reflect their predictive power.
-    * **Hybrid RM**: A combination of both. The LM provides a quick, general preference signal, which NAL then refines,
-      contextualizes, and provides symbolic explanations for.
-* **Connecting RM to Goals**: The output of this RM directly influences the `desire` and `confidence` of `Goal Tasks`
+- **The Reward Model (RM)**: This model learns to predict human preferences. In SeNARS, the RM can be implemented as:
+  - **LM-based RM**: The `LM` component (e.g., a fine-tuned smaller LM or a specifically prompted larger LM) can be
+    trained on human preference data. Given two SeNARS trajectories (represented as Narsese, natural language
+    summaries, or even internal traces), the LM outputs a scalar "preference score" or a probability that one is
+    preferred over the other.
+  - **NAL-based RM (Inductive Learning)**: SeNARS could inductively learn `Beliefs` about features of reasoning chains
+    that lead to preferred outcomes. For instance, if reasoning chain 'X' is preferred over 'Y', SeNARS might learn a
+    belief like `<(&, structural_feature_1, LM_feature_2) --> preferred_outcome>`. The `Truth` value (`frequency`,
+    `confidence`) of these beliefs would reflect their predictive power.
+  - **Hybrid RM**: A combination of both. The LM provides a quick, general preference signal, which NAL then refines,
+    contextualizes, and provides symbolic explanations for.
+- **Connecting RM to Goals**: The output of this RM directly influences the `desire` and `confidence` of `Goal Tasks`
   within SeNARS.
-    * If the RM predicts that a certain type of reasoning path or outcome `X` is highly preferred, a `Goal` like
-      `<achieve_outcome_X --> desirable>!` would have its `desire` value significantly boosted by the RM's output.
-    * This effectively internalizes the "reward signal" as `desire` in SeNARS's goal system.
+  - If the RM predicts that a certain type of reasoning path or outcome `X` is highly preferred, a `Goal` like
+    `<achieve_outcome_X --> desirable>!` would have its `desire` value significantly boosted by the RM's output.
+  - This effectively internalizes the "reward signal" as `desire` in SeNARS's goal system.
 
   ### **4\. Guiding SeNARS's Reasoning ("Policy Learning")**
 
 The updated `Goal Tasks` (with their RM-derived `desire` values) then "teach" SeNARS how to think by influencing its
 core reasoning mechanisms:
 
-* **Task/Goal Prioritization**:
-    * The `Focus Manager` and `Task Promotion Manager` will naturally prioritize `Goal Tasks` with higher `desire`
-      values. SeNARS will dedicate more `budget` and processing cycles to achieve these preferred goals.
-    * This means SeNARS will be "motivated" to engage in reasoning that leads to human-preferred outcomes.
-* **Reasoning Engine Rule Selection**:
-    * When the `Reasoning Engine` has multiple NAL rules or LM interaction strategies that could apply, it can use the
-      RM (or the NAL-based beliefs derived from the RM) to estimate which rule application is most likely to contribute
-      to achieving a high-desire `Goal`.
-    * This is the direct mechanism for "how to think"—SeNARS learns to prefer certain types of inference or knowledge
-      generation.
-* **Belief Updates and Knowledge Consolidation**:
-    * `Beliefs` that consistently lead to the fulfillment of high-desire `Goals` will be reinforced (higher `frequency`,
-      `confidence` via `Truth` value revision).
-    * Conversely, `Beliefs` that lead to non-preferred outcomes might be weakened or forgotten (influenced by
-      `ForgettingPolicy`).
-    * The `Memory Consolidation` mechanism can prioritize the retention of `Concepts` and `Tasks` associated with
-      preferred reasoning paths.
-* **Exploration vs. Exploitation**:
-    * The `confidence` component of `Truth` (for both Beliefs and Goals) plays a natural role. High confidence in
-      achieving a desired outcome might lead to exploitation of known reasoning paths. Low confidence, or uncertainty in
-      the RM's prediction, might encourage exploration (generating diverse reasoning paths to gather more human
-      feedback).
-    * SeNARS can be configured to generate more diverse reasoning outputs when its internal RM has low confidence in
-      predicting the best path, seeking more human feedback to improve its "thinking."
+- **Task/Goal Prioritization**:
+  - The `Focus Manager` and `Task Promotion Manager` will naturally prioritize `Goal Tasks` with higher `desire`
+    values. SeNARS will dedicate more `budget` and processing cycles to achieve these preferred goals.
+  - This means SeNARS will be "motivated" to engage in reasoning that leads to human-preferred outcomes.
+- **Reasoning Engine Rule Selection**:
+  - When the `Reasoning Engine` has multiple NAL rules or LM interaction strategies that could apply, it can use the
+    RM (or the NAL-based beliefs derived from the RM) to estimate which rule application is most likely to contribute
+    to achieving a high-desire `Goal`.
+  - This is the direct mechanism for "how to think"—SeNARS learns to prefer certain types of inference or knowledge
+    generation.
+- **Belief Updates and Knowledge Consolidation**:
+  - `Beliefs` that consistently lead to the fulfillment of high-desire `Goals` will be reinforced (higher `frequency`,
+    `confidence` via `Truth` value revision).
+  - Conversely, `Beliefs` that lead to non-preferred outcomes might be weakened or forgotten (influenced by
+    `ForgettingPolicy`).
+  - The `Memory Consolidation` mechanism can prioritize the retention of `Concepts` and `Tasks` associated with
+    preferred reasoning paths.
+- **Exploration vs. Exploitation**:
+  - The `confidence` component of `Truth` (for both Beliefs and Goals) plays a natural role. High confidence in
+    achieving a desired outcome might lead to exploitation of known reasoning paths. Low confidence, or uncertainty in
+    the RM's prediction, might encourage exploration (generating diverse reasoning paths to gather more human
+    feedback).
+  - SeNARS can be configured to generate more diverse reasoning outputs when its internal RM has low confidence in
+    predicting the best path, seeking more human feedback to improve its "thinking."
 
   ### **5\. The Iterative RLFP Loop**
 
@@ -1731,29 +1706,25 @@ The process is continuous:
 
 ## Teaching "How to Think": Concrete Examples
 
-* **Problem-Solving Strategy**: If SeNARS needs to solve a complex problem (e.g., "What's the best way to travel from
+- **Problem-Solving Strategy**: If SeNARS needs to solve a complex problem (e.g., "What's the best way to travel from
   city A to city B considering traffic and cost?"), it might generate several reasoning paths:
+  1. _Path 1 (Symbolic-heavy)_: Apply NAL rules to traffic data, route knowledge, and cost functions, performing
+     extensive logical deduction.
+  2. _Path 2 (LM-heavy)_: Query an LM with the problem, asking for a suggested solution, then using NAL to verify
+     constraints.
+  3. _Path 3 (Hybrid)_: Use NAL to break down the problem, then use LM for sub-problem solutions, and NAL to
+     integrate. A human might consistently prefer Path 3 because it provides a good balance of explanation and
+     accurate suggestions. SeNARS's RM learns this preference, boosting the `desire` for `Goals` related to "using
+     hybrid reasoning for complex travel planning." This shifts SeNARS's internal "thinking" towards hybrid strategies
+     for similar problems.
 
-    1. *Path 1 (Symbolic-heavy)*: Apply NAL rules to traffic data, route knowledge, and cost functions, performing
-       extensive logical deduction.
-    2. *Path 2 (LM-heavy)*: Query an LM with the problem, asking for a suggested solution, then using NAL to verify
-       constraints.
-    3. *Path 3 (Hybrid)*: Use NAL to break down the problem, then use LM for sub-problem solutions, and NAL to
-       integrate. A human might consistently prefer Path 3 because it provides a good balance of explanation and
-       accurate suggestions. SeNARS's RM learns this preference, boosting the `desire` for `Goals` related to "using
-       hybrid reasoning for complex travel planning." This shifts SeNARS's internal "thinking" towards hybrid strategies
-       for similar problems.
+- **Handling Ambiguity**: If an input is ambiguous, SeNARS might generate different interpretations.
+  1. _Interpretation A (Most common)_: The LM suggests the most probable interpretation.
+  2. _Interpretation B (Most logical)_: NAL deduces the most consistent interpretation given current beliefs. Human
+     feedback helps SeNARS learn when to prioritize statistical likelihood (LM) vs. logical consistency (NAL) based on
+     context, influencing its "thinking" about how to resolve ambiguity.
 
-
-* **Handling Ambiguity**: If an input is ambiguous, SeNARS might generate different interpretations.
-
-    1. *Interpretation A (Most common)*: The LM suggests the most probable interpretation.
-    2. *Interpretation B (Most logical)*: NAL deduces the most consistent interpretation given current beliefs. Human
-       feedback helps SeNARS learn when to prioritize statistical likelihood (LM) vs. logical consistency (NAL) based on
-       context, influencing its "thinking" about how to resolve ambiguity.
-
-
-* **Generating Explanations**: When SeNARS provides an answer, it can generate different forms of explanation (simple,
+- **Generating Explanations**: When SeNARS provides an answer, it can generate different forms of explanation (simple,
   detailed, step-by-step, analogy-based). Human preferences on explanation quality will train SeNARS's "thinking" to
   prioritize generating explanations that are clear, concise, or thorough, depending on the feedback.
 
@@ -1775,20 +1746,19 @@ The process is continuous:
 
 **SeNARS's Strengths for RLFP:**
 
-* **Observable Reasoning**: The ability to inspect and visualize reasoning chains is fundamental for humans to provide
+- **Observable Reasoning**: The ability to inspect and visualize reasoning chains is fundamental for humans to provide
   meaningful preferences.
-* **Beliefs & Goals**: The explicit separation maps perfectly to world modeling and reward definition in RL. `Goal`
+- **Beliefs & Goals**: The explicit separation maps perfectly to world modeling and reward definition in RL. `Goal`
   tasks are natural targets for the preference signal.
-* **Truth Values**: The `frequency`, `confidence`, and `desire` values provide a granular, dynamic way to represent the
+- **Truth Values**: The `frequency`, `confidence`, and `desire` values provide a granular, dynamic way to represent the
   RM's output and guide the policy.
-* **Hybrid Architecture**: The `LM Integration` can directly serve as or assist in building the Preference Model, while
+- **Hybrid Architecture**: The `LM Integration` can directly serve as or assist in building the Preference Model, while
   `NAL` allows for symbolic representation and manipulation of preferences and reasoning policies.
-* **Adaptive Memory**: `Focus` and `Memory Consolidation` can dynamically adapt to prioritize knowledge relevant to
+- **Adaptive Memory**: `Focus` and `Memory Consolidation` can dynamically adapt to prioritize knowledge relevant to
   preferred reasoning strategies.
 
 ---
 
 By leveraging its unique architectural patterns and the explicit distinction between `Beliefs` and `Goals`, SeNARS can
 learn "how to think" by continuously refining its internal reasoning strategies based on human preferences, enabling it
-to align its cognitive processes with complex, unspecifiable objectives.  
-
+to align its cognitive processes with complex, unspecifiable objectives.

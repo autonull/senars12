@@ -10,33 +10,32 @@
  * Nothing else in the system constructs or selects a strategy.
  */
 
-import { emitDomainEvent } from '../../agent/event-sink';
-import { DOMAIN_EVENTS } from '../../events';
-
-import { ConfigurationError } from '../../types';
-import { ambientRng } from '@senars/util/random';
 import { getOrInsert, keyedBy } from '@senars/util/collections';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
 import { LruCache } from '@senars/util/lru-cache';
-import type { RandomSource } from '../../types/primitives';
+import { ambientRng } from '@senars/util/random';
+import { emitDomainEvent } from '../../agent/event-sink';
+import type { CognitiveParameters, StrategySlotParams } from '../../config/cognitive-parameters';
+import { STRATEGY_SLOTS } from '../../config/cognitive-parameters';
+import { DOMAIN_EVENTS } from '../../events';
 import { recordStrategyMemoSize } from '../../metrics/prometheus';
+import type { StrategyRegistry } from '../../strategies/registration';
 import {
-  configDigest,
-  strategySpecErrors,
   type CompositeSpec,
+  configDigest,
+  type RegistrationHandler,
   type ResolutionTier,
   type StrategyConfig,
   type StrategyFactoryDeps,
   type StrategyRegistration,
   type StrategySpec,
-  type RegistrationHandler,
+  strategySpecErrors,
 } from '../../strategies/registration';
 import type { StrategyImpl, StrategyType } from '../../strategies/types';
-import type { StrategyRegistry } from '../../strategies/registration';
-import { DEFAULT_REGISTRATIONS } from './registrations';
+import { ConfigurationError } from '../../types';
+import type { RandomSource } from '../../types/primitives';
 import { composedName, composeSpec } from './composition';
-import type { CognitiveParameters, StrategySlotParams } from '../../config/cognitive-parameters';
-import { STRATEGY_SLOTS } from '../../config/cognitive-parameters';
+import { DEFAULT_REGISTRATIONS } from './registrations';
 
 /** The registration catalogue for one slot: keyed by name, duplicate refused. */
 type Slot = KeyedRegistry<StrategyRegistration>;
@@ -122,7 +121,10 @@ export class CognitiveRegistry implements StrategyRegistry {
   /** Ambient randomness handed to every factory (TODO27 §16). */
   private readonly rng: RandomSource;
   /** Event handlers for registration changes. */
-  private readonly registerHandlers: Record<StrategyType, Set<RegistrationHandler<StrategyRegistration>>> = keyedBy(
+  private readonly registerHandlers: Record<
+    StrategyType,
+    Set<RegistrationHandler<StrategyRegistration>>
+  > = keyedBy(
     SLOT_TYPES,
     (type) => type,
     () => new Set()
@@ -159,7 +161,11 @@ export class CognitiveRegistry implements StrategyRegistry {
     this.stores[type].register(registration);
     // Emit registration event
     for (const handler of this.registerHandlers[type]) {
-      try { handler(registration); } catch { /* ignore handler errors */ }
+      try {
+        handler(registration);
+      } catch {
+        /* ignore handler errors */
+      }
     }
   }
 
@@ -220,7 +226,11 @@ export class CognitiveRegistry implements StrategyRegistry {
     if (deleted) {
       // Emit unregistration event
       for (const handler of this.unregisterHandlers[type]) {
-        try { handler(name); } catch { /* ignore handler errors */ }
+        try {
+          handler(name);
+        } catch {
+          /* ignore handler errors */
+        }
       }
     }
     return deleted;

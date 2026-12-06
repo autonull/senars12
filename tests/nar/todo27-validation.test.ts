@@ -1,16 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { CognitiveController, ConfigurationError, type RuleGraph } from '@senars/agent';
 import { CognitiveRegistry } from '@senars/cognitive';
-import { CognitiveController } from '@senars/agent';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  mergeParameters,
-  validateParameters,
-} from '@senars/reflex';
 import { Memory } from '@senars/memory';
 import { MetricsCollector } from '@senars/metrics';
+import { DEFAULT_COGNITIVE_PARAMETERS, mergeParameters, validateParameters } from '@senars/reflex';
 import { RuleProcessor } from '@senars/rules';
-import { ConfigurationError } from '@senars/agent';
-import { RuleGraph } from '@senars/agent';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 102 — validation at the boundary.

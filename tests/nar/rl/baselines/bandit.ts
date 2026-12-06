@@ -1,5 +1,5 @@
-import { SeededRNG } from '@senars/util/random';
 import type { Game } from '@senars/game';
+import { SeededRNG } from '@senars/util/random';
 
 /**
  * Epsilon-Greedy Bandit Algorithm

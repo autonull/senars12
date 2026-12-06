@@ -3,9 +3,8 @@
  * Ensures prompts stay within token budgets and contain required elements.
  */
 
-import { type ContextBudgetOptions, estimateTokens, getContextBudget } from './context-budget';
 import { SenarsError } from '../../errors/senars-error';
-
+import { type ContextBudgetOptions, estimateTokens, getContextBudget } from './context-budget';
 
 export interface PromptAssertionResult {
   ok: boolean;
@@ -117,6 +116,9 @@ export function validatePrompt(
   const results = assertPrompt(prompt, task, requiredElements, maxInstructionTokens);
   const failures = results.filter((r) => !r.ok);
   if (failures.length > 0) {
-    throw new SenarsError(`Prompt validation failed:\n${failures.map((f) => `  - ${f.message}`).join('\n')}`, 'VALIDATION_ERROR');
+    throw new SenarsError(
+      `Prompt validation failed:\n${failures.map((f) => `  - ${f.message}`).join('\n')}`,
+      'VALIDATION_ERROR'
+    );
   }
 }

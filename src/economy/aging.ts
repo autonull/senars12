@@ -4,10 +4,10 @@
  * Manages activation decay, access-based boosting, and stale task removal.
  */
 
-import type { EconomyTask, AgingPolicy, EconomyTaskBagKind } from './types';
 import type { Histogram } from '@senars/util/bag';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
+import type { AgingPolicy, EconomyTask, EconomyTaskBagKind } from './types';
 
 const nowOf = (clock?: Clock): TimestampMs => (clock ?? createDefaultClock()).now();
 
@@ -36,7 +36,10 @@ export const defaultAgingPolicy: AgingPolicy = {
 };
 
 /** Kind-specific aging modifiers. */
-export const KIND_AGING_MODIFIERS: Record<EconomyTaskBagKind, { decayMult: number; boostMult: number; maxAgeMult: number }> = {
+export const KIND_AGING_MODIFIERS: Record<
+  EconomyTaskBagKind,
+  { decayMult: number; boostMult: number; maxAgeMult: number }
+> = {
   belief: { decayMult: 1.0, boostMult: 1.0, maxAgeMult: 1.0 },
   goal: { decayMult: 0.8, boostMult: 1.5, maxAgeMult: 2.0 }, // Goals persist longer
   skill: { decayMult: 0.5, boostMult: 2.0, maxAgeMult: 5.0 }, // Skills decay slowly
@@ -65,14 +68,20 @@ export function applyAging(
     tasksAged++;
 
     // Get kind-specific modifiers
-    const modifier = KIND_AGING_MODIFIERS[task.kind] ?? { decayMult: 1, boostMult: 1, maxAgeMult: 1 };
+    const modifier = KIND_AGING_MODIFIERS[task.kind] ?? {
+      decayMult: 1,
+      boostMult: 1,
+      maxAgeMult: 1,
+    };
 
     // Decay activation
     const effectiveDecay = policy.decayRate * modifier.decayMult;
     task.activation *= effectiveDecay;
 
     // Boost from recent access
-    const iterationsSinceAccess = currentIteration - (task.lastAccessed > 0 ? Math.floor(task.lastAccessed / 1000) : currentIteration);
+    const iterationsSinceAccess =
+      currentIteration -
+      (task.lastAccessed > 0 ? Math.floor(task.lastAccessed / 1000) : currentIteration);
     if (iterationsSinceAccess < 10) {
       const boost = policy.accessBoost * modifier.boostMult * (1 - iterationsSinceAccess / 10);
       task.activation = Math.min(1, task.activation + boost);
@@ -105,7 +114,7 @@ export function applyAging(
 
   // Compute adaptive histogram from current activations
   // Using a temporary bag-like structure for histogram computation
-  const activationValues = [...tasks.values()].map(t => t.activation);
+  const activationValues = [...tasks.values()].map((t) => t.activation);
   const activationHistogram = computeHistogram(activationValues, 10);
 
   return {
@@ -165,7 +174,11 @@ function computeHistogram(values: number[], bins: number): Histogram {
 /**
  * Calculate task priority with aging considered.
  */
-export function calculateAgedPriority(task: EconomyTask, policy: AgingPolicy = defaultAgingPolicy, clock?: Clock): number {
+export function calculateAgedPriority(
+  task: EconomyTask,
+  policy: AgingPolicy = defaultAgingPolicy,
+  clock?: Clock
+): number {
   const modifier = KIND_AGING_MODIFIERS[task.kind] ?? { decayMult: 1, boostMult: 1, maxAgeMult: 1 };
 
   // Base priority from weight and activation
@@ -188,7 +201,10 @@ export function calculateAgedPriority(task: EconomyTask, policy: AgingPolicy = d
 /**
  * Get aging policy for a specific task kind.
  */
-export function getAgingPolicyForKind(kind: EconomyTaskBagKind, basePolicy: AgingPolicy = defaultAgingPolicy): AgingPolicy {
+export function getAgingPolicyForKind(
+  kind: EconomyTaskBagKind,
+  basePolicy: AgingPolicy = defaultAgingPolicy
+): AgingPolicy {
   const modifier = KIND_AGING_MODIFIERS[kind] ?? { decayMult: 1, boostMult: 1, maxAgeMult: 1 };
   return {
     decayRate: basePolicy.decayRate * modifier.decayMult,
@@ -201,7 +217,11 @@ export function getAgingPolicyForKind(kind: EconomyTaskBagKind, basePolicy: Agin
 /**
  * Check if a task is stale (should be considered for removal).
  */
-export function isStale(task: EconomyTask, policy: AgingPolicy = defaultAgingPolicy, clock?: Clock): boolean {
+export function isStale(
+  task: EconomyTask,
+  policy: AgingPolicy = defaultAgingPolicy,
+  clock?: Clock
+): boolean {
   const modifier = KIND_AGING_MODIFIERS[task.kind] ?? { decayMult: 1, boostMult: 1, maxAgeMult: 1 };
   const effectiveMaxAge = policy.maxAge * modifier.maxAgeMult;
   const ageHours = (nowOf(clock) - task.createdAt) / (1000 * 60 * 60);
@@ -219,7 +239,7 @@ export function getTasksForReview(
   clock?: Clock
 ): EconomyTask[] {
   const now = nowOf(clock);
-  return tasks.filter(task => {
+  return tasks.filter((task) => {
     const ageHours = (now - task.createdAt) / (1000 * 60 * 60);
     return ageHours > maxAgeHours && task.activation > policy.minActivation * 2;
   });

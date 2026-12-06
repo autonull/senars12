@@ -8,18 +8,11 @@
  * and agent-settable, and switching round-trips `snapshot()` → `restore()`.
  */
 
-import type {
-  SemanticBlock,
-  SemanticLink,
-  WorkspaceOp,
-} from './workspace-graph.js';
-
-import type { Channel, ChannelValue } from '../modulation/types.js';
 import type { FocusRef, TimeRef } from '../framework/coordinates.js';
-import type { ViewFlags } from '../modulation/types.js';
+import type { Channel, ChannelValue, ViewFlags } from '../modulation/types.js';
+import type { SemanticBlock, SemanticLink, WorkspaceOp } from './workspace-graph.js';
 
 type ThemeTokens = { [key: string]: unknown };
-
 
 /** Every interaction a renderer may implement; capabilities declare the subset. */
 export const WORKSPACE_INTERACTIONS = [

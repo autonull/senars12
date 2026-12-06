@@ -4,11 +4,11 @@
  * Maintains a continuously updated model for meta-reasoning and self-improvement.
  */
 
-import type { Task, TaskType, TimestampMs } from '../kernel/types';
-import type { Truth } from '../kernel/truth';
-import type { LoopAppraisal } from './appraise';
-import type { Clock } from '../kernel/env';
 import { clamp01 } from '@senars/util/numeric';
+import type { Clock } from '../kernel/env';
+import type { Truth } from '../kernel/truth';
+import type { Task, TaskType, TimestampMs } from '../kernel/types';
+import type { LoopAppraisal } from './appraise';
 
 /** Self-model aspects. */
 export const SELF_MODEL_ASPECTS = [
@@ -213,12 +213,13 @@ export class SelfModelManager {
   private pendingUpdates: Partial<SelfModel> = {};
   private readonly clock: Clock;
 
-  constructor(
-    config: Partial<SelfModelConfig> = {},
-    options: { clock?: Clock } = {}
-  ) {
+  constructor(config: Partial<SelfModelConfig> = {}, options: { clock?: Clock } = {}) {
     this.config = { ...defaultSelfModelConfig, ...config };
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
     this.model = this.createInitialModel();
   }
 
@@ -248,9 +249,7 @@ export class SelfModelManager {
   updateFromAppraisal(appraisal: LoopAppraisal): void {
     this.pendingUpdates.performance = {
       overallScore: appraisal.overallScore,
-      dimensions: Object.fromEntries(
-        appraisal.dimensions.map(d => [d.dimension, d.score])
-      ),
+      dimensions: Object.fromEntries(appraisal.dimensions.map((d) => [d.dimension, d.score])),
       trend: this.computePerformanceTrend(appraisal),
       strengths: this.extractStrengths(appraisal),
       weaknesses: this.extractWeaknesses(appraisal),
@@ -265,7 +264,7 @@ export class SelfModelManager {
     success: boolean,
     evidence: Partial<CapabilityEvidence> = {}
   ): void {
-    let cap = this.model.capabilities.find(c => c.name === name);
+    let cap = this.model.capabilities.find((c) => c.name === name);
 
     if (!cap) {
       cap = {
@@ -302,7 +301,7 @@ export class SelfModelManager {
 
   /** Update knowledge state. */
   updateKnowledge(domain: string, concepts: string[], gaps: string[]): void {
-    let knowledge = this.model.knowledge.find(k => k.domain === domain);
+    let knowledge = this.model.knowledge.find((k) => k.domain === domain);
 
     if (!knowledge) {
       knowledge = {
@@ -325,8 +324,8 @@ export class SelfModelManager {
 
   /** Add preference. */
   addPreference(preference: PreferenceModel): void {
-    const existing = this.model.preferences.find(p =>
-      p.type === preference.type && p.target === preference.target
+    const existing = this.model.preferences.find(
+      (p) => p.type === preference.type && p.target === preference.target
     );
 
     if (existing) {
@@ -340,7 +339,7 @@ export class SelfModelManager {
 
   /** Update goal progress. */
   updateGoalProgress(goalId: string, progress: number, status?: GoalModel['status']): void {
-    const goal = this.model.goals.find(g => g.id === goalId);
+    const goal = this.model.goals.find((g) => g.id === goalId);
     if (goal) {
       goal.progress = clamp01(progress);
       if (status) goal.status = status;
@@ -349,16 +348,18 @@ export class SelfModelManager {
 
   /** Add goal. */
   addGoal(goal: GoalModel): void {
-    if (!this.model.goals.find(g => g.id === goal.id)) {
+    if (!this.model.goals.find((g) => g.id === goal.id)) {
       this.model.goals.push(goal);
     }
   }
 
   /** Add limitation. */
   addLimitation(limitation: Limitation): void {
-    if (!this.model.limitations.find(l =>
-      l.type === limitation.type && l.description === limitation.description
-    )) {
+    if (
+      !this.model.limitations.find(
+        (l) => l.type === limitation.type && l.description === limitation.description
+      )
+    ) {
       this.model.limitations.push(limitation);
     }
   }
@@ -373,7 +374,7 @@ export class SelfModelManager {
 
   /** Get capability assessment. */
   getCapability(name: string): CapabilityAssessment | undefined {
-    return this.model.capabilities.find(c => c.name === name);
+    return this.model.capabilities.find((c) => c.name === name);
   }
 
   /** Get all capabilities. */
@@ -383,7 +384,7 @@ export class SelfModelManager {
 
   /** Get knowledge for domain. */
   getKnowledge(domain: string): KnowledgeState | undefined {
-    return this.model.knowledge.find(k => k.domain === domain);
+    return this.model.knowledge.find((k) => k.domain === domain);
   }
 
   /** Get performance profile. */
@@ -394,7 +395,7 @@ export class SelfModelManager {
   /** Get preferences. */
   getPreferences(type?: PreferenceModel['type']): PreferenceModel[] {
     if (type) {
-      return this.model.preferences.filter(p => p.type === type);
+      return this.model.preferences.filter((p) => p.type === type);
     }
     return [...this.model.preferences];
   }
@@ -402,7 +403,7 @@ export class SelfModelManager {
   /** Get goals. */
   getGoals(status?: GoalModel['status']): GoalModel[] {
     if (status) {
-      return this.model.goals.filter(g => g.status === status);
+      return this.model.goals.filter((g) => g.status === status);
     }
     return [...this.model.goals];
   }
@@ -410,7 +411,7 @@ export class SelfModelManager {
   /** Get limitations. */
   getLimitations(type?: Limitation['type']): Limitation[] {
     if (type) {
-      return this.model.limitations.filter(l => l.type === type);
+      return this.model.limitations.filter((l) => l.type === type);
     }
     return [...this.model.limitations];
   }
@@ -427,8 +428,8 @@ export class SelfModelManager {
 
   /** Compute performance trend. */
   private computePerformanceTrend(appraisal: LoopAppraisal): 'improving' | 'stable' | 'declining' {
-    const improving = appraisal.dimensions.filter(d => d.trend === 'improving').length;
-    const declining = appraisal.dimensions.filter(d => d.trend === 'declining').length;
+    const improving = appraisal.dimensions.filter((d) => d.trend === 'improving').length;
+    const declining = appraisal.dimensions.filter((d) => d.trend === 'declining').length;
 
     if (improving > declining) return 'improving';
     if (declining > improving) return 'declining';
@@ -437,16 +438,12 @@ export class SelfModelManager {
 
   /** Extract strengths from appraisal. */
   private extractStrengths(appraisal: LoopAppraisal): string[] {
-    return appraisal.dimensions
-      .filter(d => d.score > 0.7)
-      .map(d => d.dimension);
+    return appraisal.dimensions.filter((d) => d.score > 0.7).map((d) => d.dimension);
   }
 
   /** Extract weaknesses from appraisal. */
   private extractWeaknesses(appraisal: LoopAppraisal): string[] {
-    return appraisal.dimensions
-      .filter(d => d.score < 0.4)
-      .map(d => d.dimension);
+    return appraisal.dimensions.filter((d) => d.score < 0.4).map((d) => d.dimension);
   }
 
   /** Compute capability trend. */
@@ -454,8 +451,8 @@ export class SelfModelManager {
     if (cap.evidence.length < 5) return 'stable';
 
     const recent = cap.evidence.slice(-5);
-    const successes = recent.filter(e => e.source === 'success').length;
-    const failures = recent.filter(e => e.source === 'failure').length;
+    const successes = recent.filter((e) => e.source === 'success').length;
+    const failures = recent.filter((e) => e.source === 'failure').length;
 
     if (successes > failures + 1) return 'improving';
     if (failures > successes + 1) return 'declining';
@@ -470,13 +467,13 @@ export class SelfModelManager {
     for (const cap of this.model.capabilities) {
       const age = now - cap.lastUpdated;
       const days = age / (1000 * 60 * 60 * 24);
-      cap.confidence *= Math.pow(decay, days);
+      cap.confidence *= decay ** days;
     }
 
     for (const knowledge of this.model.knowledge) {
       const age = now - knowledge.lastUpdated;
       const days = age / (1000 * 60 * 60 * 24);
-      knowledge.certainty *= Math.pow(decay, days);
+      knowledge.certainty *= decay ** days;
     }
   }
 

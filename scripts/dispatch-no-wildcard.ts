@@ -18,8 +18,7 @@ const violations = kindViolations(rules);
 
 report('dispatch:no-wildcard', violations, {
   lines: ({ ruleId, reason, detail }) => [`${ruleId} — ${reason}: ${detail}`],
-  remedy:
-    'A rule declares both kinds or it does not register (TODO29.a §5.6).',
+  remedy: 'A rule declares both kinds or it does not register (TODO29.a §5.6).',
 });
 
 const census = bucketCensus(rules);

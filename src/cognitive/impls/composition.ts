@@ -15,8 +15,13 @@ import {
 } from '../../reason/strategy-algebra';
 import { CompositeAttention } from '../../strategies/attention/CompositeAttention';
 import { CompositeLMRuleSelector } from '../../strategies/lm-selectors/CompositeLMRuleSelector';
-import { CompositeSampling } from '../../strategies/sampling/CompositeSampling';
 import { CompositeStrategy } from '../../strategies/premise/selection-strategies';
+import {
+  type CompositeSpec,
+  describeSpec,
+  isStrategyExpression,
+} from '../../strategies/registration';
+import { CompositeSampling } from '../../strategies/sampling/CompositeSampling';
 import type {
   AttentionModel,
   ModelRuleSelector,
@@ -25,11 +30,6 @@ import type {
   StrategyImpl,
   StrategyType,
 } from '../../strategies/types';
-import {
-  describeSpec,
-  isStrategyExpression,
-  type CompositeSpec,
-} from '../../strategies/registration';
 
 const COMPOSED_PREFIX = 'composed:';
 

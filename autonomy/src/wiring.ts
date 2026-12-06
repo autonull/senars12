@@ -1,7 +1,7 @@
 import type { Concept } from '@senars/memory/concept';
-import type { AutonomyNAR } from './ports';
 import { resolveAutonomyConfig } from './config';
 import { AutonomyHeartbeat } from './heartbeat';
+import type { AutonomyNAR } from './ports';
 import type { AutonomyPorts } from './types';
 
 /**

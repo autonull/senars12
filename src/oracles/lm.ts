@@ -5,16 +5,14 @@
  * and the new oracle framework.
  */
 
+import type { LMGenerateOptions, LMTask } from '@senars/utils';
+import { generateObject, generateText, type LanguageModel, streamText, zodSchema } from 'ai';
 import { createHash } from 'crypto';
-import type { LMTask, LMGenerateOptions } from '@senars/utils';
-import { generateText, generateObject, streamText, type LanguageModel } from 'ai';
-import { zodSchema } from 'ai';
 import type { ZodSchema } from 'zod';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for LM generateText. */
 export interface LMGenerateTextInput extends OracleInput {
@@ -62,7 +60,13 @@ export interface LMOracleService {
 }
 
 /** LM Oracle implementation. */
-export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput, string | object | AsyncIterable<string>> {
+export class LMOracle
+  implements
+    Oracle<
+      LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput,
+      string | object | AsyncIterable<string>
+    >
+{
   public readonly operation: 'lm.generateText' | 'lm.generateObject' | 'lm.stream';
   public readonly provider: string;
   public readonly version?: string;
@@ -107,7 +111,10 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
     this.isReplay = replay;
   }
 
-  async call(input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput, budgetSlice?: BudgetSlice): Promise<OracleOutput<string | object | AsyncIterable<string>>> {
+  async call(
+    input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput,
+    budgetSlice?: BudgetSlice
+  ): Promise<OracleOutput<string | object | AsyncIterable<string>>> {
     // Charge budget if configured
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
@@ -136,7 +143,7 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: string | object | AsyncIterable<string>;
 
@@ -145,7 +152,13 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
     try {
       // Check pin store first if in replay mode
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -168,7 +181,14 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
 
       // Pin the result if not in replay mode
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -194,7 +214,9 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
     };
   }
 
-  private async execute(input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput): Promise<string | object | AsyncIterable<string>> {
+  private async execute(
+    input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput
+  ): Promise<string | object | AsyncIterable<string>> {
     const [prompt, options] = input.args;
 
     switch (this.operation) {
@@ -222,7 +244,11 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
       }
 
       case 'lm.generateObject': {
-        const [_prompt, schema, opts] = input.args as [string, ZodSchema<unknown>, LMGenerateOptions | undefined];
+        const [_prompt, schema, opts] = input.args as [
+          string,
+          ZodSchema<unknown>,
+          LMGenerateOptions | undefined,
+        ];
         const task = opts?.task ?? 'structured';
         const model = this.lmService.getModel(task, opts?.model);
         if (!model) {
@@ -245,7 +271,10 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
       }
 
       case 'lm.stream': {
-        const [_prompt, opts] = input.args as [string, Pick<LMGenerateOptions, 'task' | 'signal'> | undefined];
+        const [_prompt, opts] = input.args as [
+          string,
+          Pick<LMGenerateOptions, 'task' | 'signal'> | undefined,
+        ];
         const task = opts?.task ?? this.defaultTask;
         const model = this.lmService.getModel(task);
         if (!model) {
@@ -262,13 +291,13 @@ export class LMOracle implements Oracle<LMGenerateTextInput | LMGenerateObjectIn
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
-  private extractTokens(value: string | object | AsyncIterable<string>): { prompt: number; completion: number; total: number } | undefined {
+  private extractTokens(
+    value: string | object | AsyncIterable<string>
+  ): { prompt: number; completion: number; total: number } | undefined {
     // Token extraction would require access to usage from the AI SDK
     // This is a placeholder - actual implementation would track usage
     return undefined;
@@ -326,7 +355,10 @@ export function createLMStreamOracle(
 }
 
 /** Register all LM oracles with the registry. */
-export function registerLMOracles(lmService: LMOracleService, pinStore?: OraclePinStore): LMOracle[] {
+export function registerLMOracles(
+  lmService: LMOracleService,
+  pinStore?: OraclePinStore
+): LMOracle[] {
   const oracles = [
     createLMGenerateTextOracle(lmService),
     createLMGenerateObjectOracle(lmService),
@@ -347,4 +379,3 @@ export function registerLMOracles(lmService: LMOracleService, pinStore?: OracleP
 
   return oracles;
 }
-

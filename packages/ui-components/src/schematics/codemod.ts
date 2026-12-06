@@ -34,18 +34,23 @@ export function generateCodemod(spec: CodemodSpec): string {
     .toSource();
 }`;
 
-    case 'prop':
+    case 'prop': {
       const mappings = spec.mapping ?? {};
       return `export default function transformer(file, api) {
   const j = api.jscodeshift;
-  ${Object.entries(mappings).map(([oldProp, newProp]) => `
+  ${Object.entries(mappings)
+    .map(
+      ([oldProp, newProp]) => `
   const ${oldProp}Replaced = j(file.source)
     .find(j.JSXAttribute, { name: { name: '${oldProp}' } })
     .replaceWith((path) => {
       return j.jsxAttribute(j.jsxIdentifier('${newProp}'), path.node.value);
-    });`).join('')}
+    });`
+    )
+    .join('')}
   return ${Object.keys(mappings)[0] ?? 'j(file.source)'}.toSource();
 }`;
+    }
 
     case 'custom':
       return `// Custom codemod: ${spec.from} -> ${spec.to}

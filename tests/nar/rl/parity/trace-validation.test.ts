@@ -1,13 +1,8 @@
-import { describe, expect, test } from 'vitest';
-import { createTask, DEFAULT_CONFIG, TermBuilder, Truth } from '@senars/nar';
 import { BanditGame } from '@senars/game';
-import { NAR } from '@senars/nar';
-import {
-  BeliefPerceptionAdapter,
-  GoalActionAdapter,
-  RewardBeliefAdapter,
-} from '@senars/rl';
+import { createTask, DEFAULT_CONFIG, NAR, TermBuilder, Truth } from '@senars/nar';
+import { BeliefPerceptionAdapter, GoalActionAdapter, RewardBeliefAdapter } from '@senars/rl';
 import { operationTerm } from '@senars/terms/index';
+import { describe, expect, test } from 'vitest';
 
 describe('RL Parity - Trace Validation', () => {
   const banditConfig = {

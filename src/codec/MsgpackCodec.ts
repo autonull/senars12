@@ -4,7 +4,7 @@
  * Uses @msgpack/msgpack for encoding/decoding.
  */
 
-import { encode, decode } from '@msgpack/msgpack';
+import { decode, encode } from '@msgpack/msgpack';
 import type { Codec } from './Codec';
 
 /**

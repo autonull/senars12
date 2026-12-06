@@ -8,9 +8,9 @@
  * - Input validation
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
 import { isTautology, termParser, validateTaskTerm } from '@senars/terms';
 import { operationNameOf } from '@senars/terms/index';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { NAR } from '../../../src';
 
 describe('Diagnostic: Tautology Detection', () => {

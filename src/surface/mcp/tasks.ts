@@ -4,7 +4,7 @@
  * No sessions; handles are log references. TTL/cacheScope lists; deterministic order.
  */
 
-import type { MCPTask, MCPServer } from './types';
+import type { MCPServer, MCPTask } from './types';
 
 /** Task manager for MCP server. */
 export class MCPTaskManager {
@@ -31,11 +31,7 @@ export class MCPTaskManager {
   }
 
   /** Create a new task. */
-  createTask(
-    tool: string,
-    arguments_: Record<string, unknown>,
-    ttlMs = 300000
-  ): MCPTask {
+  createTask(tool: string, arguments_: Record<string, unknown>, ttlMs = 300000): MCPTask {
     const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const task: MCPTask = {
       id,
@@ -89,10 +85,10 @@ export class MCPTaskManager {
     let tasks: MCPTask[] = Array.from(this.server.tasks.values());
 
     if (filter?.status) {
-      tasks = tasks.filter(t => t.status === filter.status);
+      tasks = tasks.filter((t) => t.status === filter.status);
     }
     if (filter?.tool) {
-      tasks = tasks.filter(t => t.tool === filter.tool);
+      tasks = tasks.filter((t) => t.tool === filter.tool);
     }
 
     // Deterministic order: by createdAt

@@ -21,12 +21,8 @@ export const edgeModule: CommandModule = {
     },
     {
       title: 'Subcommands',
-      lines: [
-        '  run    Run edge worker',
-      ],
+      lines: ['  run    Run edge worker'],
     },
   ],
-  subcommands: new Map([
-    ['run', edgeRunModule],
-  ]),
+  subcommands: new Map([['run', edgeRunModule]]),
 };

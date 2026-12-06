@@ -1,5 +1,5 @@
-import { defaultLogger, type Logger } from '../util/logger';
 import { getOrInsert } from '../util/collections';
+import { defaultLogger, type Logger } from '../util/logger';
 import { ListenerBag } from './listener-bag';
 import type { EventReceiver, EventUnsubscribe } from './types';
 

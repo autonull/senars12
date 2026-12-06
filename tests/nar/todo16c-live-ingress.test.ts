@@ -1,8 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { NAR } from '@senars/agent';
-import { createNAR } from '@senars/agent';
+import { createNAR, type NAR } from '@senars/agent';
 import type { LMService } from '@senars/lm';
 import { Truth } from '@senars/terms';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Bench 15 — Live Ingress Calibration

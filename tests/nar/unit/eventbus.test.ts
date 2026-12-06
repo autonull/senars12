@@ -2,9 +2,9 @@
  * EventBus Tests
  */
 
+import type { NAREventMap } from '@senars/types/events';
 import { EventBus } from '@senars/utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { NAREventMap } from '@senars/types/events';
 
 describe('EventBus', () => {
   let eventBus: EventBus;

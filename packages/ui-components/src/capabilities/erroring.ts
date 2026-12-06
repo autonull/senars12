@@ -37,21 +37,27 @@ export const ErroringCapability = createCapability<ErroringConfig, ErroringApi>(
   name: 'erroring',
   version: '1.0.0',
   configSchema: z.object({
-    retry: z.object({
-      attempts: z.number().default(3),
-      delay: z.number().default(1000),
-      backoff: z.enum(['exponential', 'linear', 'constant']).default('exponential'),
-      retryable: z.function().optional(),
-    }).default({ attempts: 3, delay: 1000, backoff: 'exponential' }),
-    fallback: z.object({
-      component: z.string().optional(),
-      render: z.function().optional(),
-    }).optional(),
+    retry: z
+      .object({
+        attempts: z.number().default(3),
+        delay: z.number().default(1000),
+        backoff: z.enum(['exponential', 'linear', 'constant']).default('exponential'),
+        retryable: z.function().optional(),
+      })
+      .default({ attempts: 3, delay: 1000, backoff: 'exponential' }),
+    fallback: z
+      .object({
+        component: z.string().optional(),
+        render: z.function().optional(),
+      })
+      .optional(),
     boundary: z.boolean().default(true),
-    recovery: z.object({
-      onError: z.function().optional(),
-      onRecover: z.function().optional(),
-    }).optional(),
+    recovery: z
+      .object({
+        onError: z.function().optional(),
+        onRecover: z.function().optional(),
+      })
+      .optional(),
   }),
   defaultConfig: { retry: { attempts: 3, delay: 1000, backoff: 'exponential' }, boundary: true },
   api: {} as ErroringApi,
@@ -69,7 +75,12 @@ export const ErroringCapability = createCapability<ErroringConfig, ErroringApi>(
           return await fn();
         } catch (error) {
           if (i === attempts - 1) throw error;
-          const waitTime = backoff === 'exponential' ? delay * Math.pow(2, i) : backoff === 'linear' ? delay * (i + 1) : delay;
+          const waitTime =
+            backoff === 'exponential'
+              ? delay * 2 ** i
+              : backoff === 'linear'
+                ? delay * (i + 1)
+                : delay;
           await new Promise((r) => setTimeout(r, waitTime));
         }
       }

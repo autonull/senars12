@@ -1,5 +1,5 @@
-import type { AtomicTerm, OperatorKey, Term } from '../types';
 import { canonicalTerm } from '../reduce';
+import type { AtomicTerm, OperatorKey, Term } from '../types';
 import { containsSubterm } from './accessors';
 import {
   atomOf,

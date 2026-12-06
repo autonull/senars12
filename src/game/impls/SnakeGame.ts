@@ -1,6 +1,6 @@
+import { SeededRNG, shuffleInPlace } from '@senars/util/random';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
-import { SeededRNG, shuffleInPlace } from '@senars/util/random';
 
 export type Cell = { r: number; c: number };
 export type Direction = 0 | 1 | 2 | 3; // up, right, down, left

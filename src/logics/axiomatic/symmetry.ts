@@ -4,8 +4,23 @@
  * Detects symmetries in formulas and models to reduce search space.
  */
 
-import { Term, ConstantTerm, VariableTerm, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Formula, Atom, Model, Permutation, SymmetryGroup, isAtom, isQuantified, isCompound } from './ast';
+import {
+  type ConstantTerm,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
+import {
+  Atom,
+  type Formula,
+  isAtom,
+  isCompound,
+  isQuantified,
+  type Model,
+  type Permutation,
+  type SymmetryGroup,
+} from './ast';
 
 /** Symmetry detection configuration. */
 export interface SymmetryConfig {
@@ -74,13 +89,13 @@ export class SymmetryDetector {
     function collectVariables(f: Formula, vars: VariableTerm[]): VariableTerm[] {
       if (isAtom(f)) {
         for (const arg of f.args) {
-          if (arg.op === TermOp.VARIABLE && !vars.some(v => v === arg)) {
+          if (arg.op === TermOp.VARIABLE && !vars.some((v) => v === arg)) {
             vars.push(arg as VariableTerm);
           }
         }
       } else if (isQuantified(f)) {
         for (const v of f.variables) {
-          if (!vars.some(existing => existing === v)) {
+          if (!vars.some((existing) => existing === v)) {
             vars.push(v);
           }
         }
@@ -183,7 +198,7 @@ export class SymmetryDetector {
         for (const arg of f.args) {
           if (arg.op === TermOp.CONSTANT) {
             const c = arg as ConstantTerm;
-            if (!constants.some(existing => existing.value === c.value)) {
+            if (!constants.some((existing) => existing.value === c.value)) {
               constants.push(c);
             }
           }
@@ -305,12 +320,12 @@ export class SymmetryDetector {
 export function applyPermutation(formula: Formula, permutation: Permutation): Formula {
   function apply(f: Formula): Formula {
     if (isAtom(f)) {
-      const newArgs = f.args.map(arg => permutation.mapping.get(arg) ?? arg);
+      const newArgs = f.args.map((arg) => permutation.mapping.get(arg) ?? arg);
       return { ...f, args: newArgs };
     }
 
     if (isQuantified(f)) {
-      const newVars = f.variables.map(v => permutation.mapping.get(v) ?? v) as VariableTerm[];
+      const newVars = f.variables.map((v) => permutation.mapping.get(v) ?? v) as VariableTerm[];
       return { ...f, variables: newVars, body: apply(f.body) };
     }
 
@@ -338,13 +353,14 @@ export function applyPermutationToModel(model: Model, permutation: Permutation):
     // Check if predicate is permuted
     const predConst = termInterner.constant(predicate);
     const mappedPred = permutation.mapping.get(predConst);
-    const newPredicate = mappedPred && mappedPred.op === TermOp.CONSTANT
-      ? (mappedPred as ConstantTerm).value
-      : predicate;
+    const newPredicate =
+      mappedPred && mappedPred.op === TermOp.CONSTANT
+        ? (mappedPred as ConstantTerm).value
+        : predicate;
 
     const newTuples = new Set<string[]>();
     for (const tuple of tuples) {
-      const newTuple = tuple.map(arg => {
+      const newTuple = tuple.map((arg) => {
         const argConst = termInterner.constant(arg);
         const mapped = permutation.mapping.get(argConst);
         return mapped && mapped.op === TermOp.CONSTANT ? (mapped as ConstantTerm).value : arg;
@@ -355,7 +371,7 @@ export function applyPermutationToModel(model: Model, permutation: Permutation):
   }
 
   // Domain permutation
-  const newDomain = model.domain.map(d => {
+  const newDomain = model.domain.map((d) => {
     const mapped = permutation.mapping.get(d);
     return mapped && mapped.op === TermOp.CONSTANT ? mapped : d;
   });

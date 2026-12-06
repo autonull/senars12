@@ -8,20 +8,20 @@
  *  used to miss is the canonical example). */
 
 import { trace } from '@opentelemetry/api';
-import { CallTallySeries } from '@senars/util/tally';
+import type { LMExecutionStats, LMTask } from '@senars/types/llm';
 import { createLMStats, recordLMCall } from '@senars/types/llm';
-import { incrementCount } from '@senars/util/collections';
 import { stopwatch } from '@senars/util/async';
+import { incrementCount } from '@senars/util/collections';
+import { CallTallySeries } from '@senars/util/tally';
 import type { LMProviderName, LMSettings } from '../env-config';
 import type { GrammarName } from '../grammars/index';
 import { loadGrammar } from '../grammars/index';
 import type { ProviderRuntime } from '../provider-runtime';
-import { runWithGrammar } from '../providers/llamacpp';
 import { getLmProvider, getModelChain } from '../providers';
+import { runWithGrammar } from '../providers/llamacpp';
 import { ResponseCache } from './cache';
 import { isTransportError, LMUnavailableError, withHint, withRetry } from './errors';
 import { type ProviderSpend, SpendLedger } from './spend';
-import type { LMTask, LMExecutionStats } from '@senars/types/llm';
 
 /** How many models keep a reliability signal; a peer cannot list its way past it. */
 const MAX_TRACKED_MODELS = 256;

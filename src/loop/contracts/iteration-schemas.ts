@@ -8,17 +8,17 @@
  */
 
 import { z } from 'zod';
-import type { Term } from '../../kernel/terms';
-import type { Truth, TruthValue } from '../../kernel/truth';
-import type { Task, TimestampMs } from '../../kernel/types';
 import {
-  uuid,
+  intBetween,
+  nonEmpty,
   nonNegativeInt,
   positiveInt,
   unitInterval,
-  intBetween,
-  nonEmpty,
+  uuid,
 } from '../../config/boundary';
+import type { Term } from '../../kernel/terms';
+import type { Truth, TruthValue } from '../../kernel/truth';
+import type { Task, TimestampMs } from '../../kernel/types';
 
 // ============================================================================
 // Base schemas
@@ -57,13 +57,15 @@ export const IterTaskRefSchema = z.object({
   /** Priority weight. */
   priority: z.number(),
   /** Optional stamp. */
-  stamp: z.object({
-    id: z.string(),
-    ts: z.number(),
-    parents: z.array(z.string()),
-    derivation: z.array(z.string()),
-    evidence: z.number(),
-  }).optional(),
+  stamp: z
+    .object({
+      id: z.string(),
+      ts: z.number(),
+      parents: z.array(z.string()),
+      derivation: z.array(z.string()),
+      evidence: z.number(),
+    })
+    .optional(),
 });
 
 /** Selection strategy. */
@@ -185,12 +187,14 @@ export const SelectionRecordSchema = z.object({
   iteration: nonNegativeInt,
   candidateId: IterIdSchema,
   strategy: SelectionStrategySchema,
-  outcome: z.object({
-    success: z.boolean(),
-    actualUtility: z.number(),
-    actualCost: z.number(),
-    reward: z.number(),
-  }).optional(),
+  outcome: z
+    .object({
+      success: z.boolean(),
+      actualUtility: z.number(),
+      actualCost: z.number(),
+      reward: z.number(),
+    })
+    .optional(),
 });
 
 /** Selection context. */
@@ -291,24 +295,28 @@ export const ContractContextSchema = z.object({
   focusBag: z.array(IterTaskRefSchema),
   beliefs: z.array(IterTaskRefSchema),
   goals: z.array(IterTaskRefSchema),
-  previousResults: z.array(z.object({
-    task: IterTaskRefSchema,
-    success: z.boolean(),
-    durationMs: nonNegativeInt,
-    contracts: z.array(ContractCheckResultSchema),
-  })),
+  previousResults: z.array(
+    z.object({
+      task: IterTaskRefSchema,
+      success: z.boolean(),
+      durationMs: nonNegativeInt,
+      contracts: z.array(ContractCheckResultSchema),
+    })
+  ),
   resources: z.object({
     tokensUsed: nonNegativeInt,
     tokensRemaining: nonNegativeInt,
     wallTimeMs: nonNegativeInt,
     cpuTimeMs: nonNegativeInt,
   }),
-  oracleCalls: z.array(z.object({
-    operation: z.string(),
-    success: z.boolean(),
-    durationMs: nonNegativeInt,
-    tokensUsed: nonNegativeInt,
-  })),
+  oracleCalls: z.array(
+    z.object({
+      operation: z.string(),
+      success: z.boolean(),
+      durationMs: nonNegativeInt,
+      tokensUsed: nonNegativeInt,
+    })
+  ),
   clock: z.unknown(),
 });
 

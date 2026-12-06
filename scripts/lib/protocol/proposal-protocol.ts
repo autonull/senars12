@@ -66,7 +66,9 @@ export const scanProtocol = (): ProtocolSubject => {
   return {
     doc: read(PROTOCOL_DOC),
     reasons: [
-      ...(between(proposal, 'PROPOSAL_REJECTIONS = [', '] as const').matchAll(/["']([^"']+)["']/g) ?? []),
+      ...(between(proposal, 'PROPOSAL_REJECTIONS = [', '] as const').matchAll(
+        /["']([^"']+)["']/g
+      ) ?? []),
     ]
       .map(([, reason]) => reason)
       .filter((reason): reason is string => reason !== undefined),
@@ -75,7 +77,10 @@ export const scanProtocol = (): ProtocolSubject => {
       maxPendingContent: Number(/maxPendingContent: (\d+)/.exec(lifecycle)?.[1] ?? NaN),
       maxPendingRules: Number(/maxPendingRules: (\d+)/.exec(lifecycle)?.[1] ?? NaN),
     },
-    kinds: [...(between(proposal, 'PROPOSAL_KINDS = [', '] as const').matchAll(/["']([^"']+)["']/g) ?? [])]
+    kinds: [
+      ...(between(proposal, 'PROPOSAL_KINDS = [', '] as const').matchAll(/["']([^"']+)["']/g) ??
+        []),
+    ]
       .map(([, kind]) => kind)
       .filter((kind): kind is string => kind !== undefined),
     refuseReasons: [...lifecycle.matchAll(/this\.refuse\([^,]+, '([^']+)'/g)]

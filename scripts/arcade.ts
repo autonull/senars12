@@ -17,10 +17,6 @@
  * is a `Game` implementation + one GameSpec (name, description, actionLegend).
  */
 
-import { clamp01, mean, stdDev } from '@senars/util/numeric';
-import { pct } from '@senars/util/format';
-import { parseFlags } from '@senars/util/cli';
-import type { TermTruth } from '@senars/types/truth.js';
 import { startArcadeTickSpan } from '@senars/eval/arcade-trace.js';
 import { BrierHarness } from '@senars/eval/brier-harness.js';
 import { loadSession } from '@senars/eval/session-state.js';
@@ -28,9 +24,9 @@ import { GameFocus } from '@senars/focus/GameFocus.js';
 import type { Game as GameInterface } from '@senars/game/Game.js';
 import { createArcadeRegistry, type Game, SeededRNG } from '@senars/game/index.js';
 import { renderGame } from '@senars/game/render.js';
-import { createSystemOneBudget } from '@senars/lm/system-one/types.js';
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate.js';
 import { createGateRegistry } from '@senars/kernel/GateRegistry.js';
+import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate.js';
+import { createSystemOneBudget } from '@senars/lm/system-one/types.js';
 import {
   recordedProposals,
   recordingReflex,
@@ -39,11 +35,15 @@ import {
 } from '@senars/reflex/adapters.js';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex.js';
 import type { ActionProposal, Reflex } from '@senars/reflex/Reflex.js';
+import type { TermTruth } from '@senars/types/truth.js';
+import { parseFlags } from '@senars/util/cli';
+import { pct } from '@senars/util/format';
+import { clamp01, mean, stdDev } from '@senars/util/numeric';
 import { game2048HeuristicAction } from '../tests/nar/rl/baselines/2048.js';
 import { snakeHeuristicAction } from '../tests/nar/rl/baselines/snake.js';
 import { tetrisHeuristicPlacement } from '../tests/nar/rl/baselines/tetris.js';
 import { ticTacToeHeuristicAction } from '../tests/nar/rl/baselines/tictactoe.js';
-import { ReinforceLearner, TabularQLearner, type RLLearner } from './lib/rl/rl-arms.ts';
+import { ReinforceLearner, type RLLearner, TabularQLearner } from './lib/rl/rl-arms.ts';
 
 type Arm =
   | 'manifold'

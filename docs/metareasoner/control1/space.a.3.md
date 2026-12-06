@@ -15,15 +15,15 @@ SeNARS hard-codes ~150 component types into a fixed topology: 6 stages, 8 phases
 
 Every reasoner is built from seven irreducible primitives. Each is a **sort** in a many-sorted algebra.
 
-| Sort | Signature | Intuition |
-|---|---|---|
-| **Stage** `S` | `S → S × E` | An atomic cognitive operation that transforms state and emits events |
-| **Gate** `G` | `S × Context → {admit, refuse} × Event` | A decision point over stage admission |
-| **Budget** `B` | `Dimension × ℕ → {grant, deny} × B'` | A resource accounting function |
-| **Strategy** `Θ` | `State × Slot → S'` | A behavioral choice function for a slot |
-| **Memory** `M` | `Term × Truth × Budget → M'` | Persistent cognitive state |
-| **Event** `E` | Typed, append-only | Observable occurrence |
-| **Loop** `L` | `(S → S) → S` | A fixpoint operator over stages |
+| Sort             | Signature                               | Intuition                                                            |
+| ---------------- | --------------------------------------- | -------------------------------------------------------------------- |
+| **Stage** `S`    | `S → S × E`                             | An atomic cognitive operation that transforms state and emits events |
+| **Gate** `G`     | `S × Context → {admit, refuse} × Event` | A decision point over stage admission                                |
+| **Budget** `B`   | `Dimension × ℕ → {grant, deny} × B'`    | A resource accounting function                                       |
+| **Strategy** `Θ` | `State × Slot → S'`                     | A behavioral choice function for a slot                              |
+| **Memory** `M`   | `Term × Truth × Budget → M'`            | Persistent cognitive state                                           |
+| **Event** `E`    | Typed, append-only                      | Observable occurrence                                                |
+| **Loop** `L`     | `(S → S) → S`                           | A fixpoint operator over stages                                      |
 
 These are **not classes**. They are the generators of a free algebra. Everything else is composed from them.
 
@@ -71,6 +71,7 @@ An **edge-labelled DAG** replacing the fixed stage sequence:
 **SeNARS point:** `Vₛ = {perceive, attend, reason, authorize, propose, learn}`, a **chain** (each edge's guard = `true`). The macro-cycle is a separate chain of 8.
 
 **Generalization:**
+
 - **Conditional edges:** `reason → authorize` only if `derivations.length > 0`; otherwise `reason → learn`.
 - **Cyclic edges:** `learn → perceive` with a cooldown guard.
 - **Parallel fan-out:** `attend → {reason, propose}` concurrently, joined at `authorize`.
@@ -99,6 +100,7 @@ FailurePolicy = {fail-open, fail-closed, fail-degrade(δ)}
 **SeNARS point:** Four gates in series: `Perception ∘ Budget ∘ Action ∘ Reward`. Perception is `fail-closed` at ingress, `fail-open` at cycle. Egress veto is `fail-open`.
 
 **Generalization:**
+
 - **Weighted voting gates:** `Σ wᵢ·Gᵢ(x) > θ → admit`.
 - **Temporal gates:** admit only if the last refusal was > τ ago (circuit breaker as algebra).
 - **Hierarchical gates:** a gate that invokes a sub-gate-algebra.
@@ -128,6 +130,7 @@ B = (Dimension, Ceiling, ResetPolicy, ExhaustionBehavior)
 **SeNARS point:** Main budget (lifetime, 4 dimensions) ⊗ 6 control scopes (per-cycle, one dimension each). Reset = `beginCycle()`. Exhaustion = `skip` (silent drop).
 
 **Generalization:**
+
 - **Hierarchical budgets:** A tree of budgets where parent exhaustion propagates down.
 - **Adaptive ceilings:** Ceiling as a function of observed throughput: `ceiling(t) = f(history)`.
 - **Borrowing:** A scope can borrow from a sibling if the sibling is under-utilized.
@@ -151,6 +154,7 @@ Slots form a **set**; strategies for each slot form a **monoid under composition
 **SeNARS point:** 5 slots: `{sampling, premise, derivation, lmRule, attention}`. Each has a finite set of named implementations. Composition is not supported.
 
 **Generalization:**
+
 - **Strategy expressions:** `(priority ∘ novelty) ▹ diverse` — try priority sampling composed with novelty; on failure, fall back to diverse.
 - **Parameterized strategies:** `top-n(k)` where `k` is a continuous parameter.
 - **Adaptive strategies:** `Θ(t) = argmax_{θ ∈ Θ} R(θ, history(t))` — the strategy is itself a learned function.
@@ -170,6 +174,7 @@ Slots form a **set**; strategies for each slot form a **monoid under composition
 **SeNARS point:** Bounded priority bags, truth-value decay, event-log + JSON snapshot.
 
 **Generalization:**
+
 - **Graded memory:** Multiple tiers with different decay rates (working / episodic / semantic as a lattice).
 - **Probabilistic memory:** Store = probability distribution over terms.
 - **Reversible memory:** Every write is invertible (for rollback).
@@ -184,6 +189,7 @@ T(A) = A × TrustAnnotation
 ```
 
 The monad operations:
+
 - `return(a) = (a, ⊤)` — fully trusted
 - `bind(T(A), f) = f(a) with trust propagated` — trust flows through computation
 - `join(T(T(A)))` — flatten nested trust contexts
@@ -191,6 +197,7 @@ The monad operations:
 **SeNARS point:** Source quality table (`PRIMARY=0.9, …, LLM_PRIOR=0.5`), reputation multiplier, fail-closed ingress. Trust is a scalar.
 
 **Generalization:**
+
 - **Vector trust:** Trust as a vector over multiple dimensions (accuracy, relevance, recency, authority).
 - **Algebraic trust:** Trust as an element of a semiring, with `⊕` (aggregate) and `⊗` (propagate).
 - **Adversarial trust:** Trust as a game-theoretic value (minimax over possible deceptions).
@@ -205,6 +212,7 @@ A failure policy is a **natural transformation** between the identity functor an
 ```
 
 Policies compose:
+
 ```
 P₁ ⊕ P₂  -- try P₁, then P₂
 P₁ ⊗ P₂  -- apply P₁ to the error of P₂
@@ -325,16 +333,16 @@ Two configurations are equivalent if they produce the same observable behavior, 
 
 The algebra is quotiented by **equational laws** that hold across all valid configurations:
 
-| Law | Statement | SeNARS Instance |
-|---|---|---|
-| **Admission Uniqueness** | `∃! admit : Stage → Memory` | `authorize` is the only write path |
-| **Budget Closure** | `∀ scope, charge(scope) ∈ ℬ` | Every `charge()` names a `BudgetScopeId` |
-| **Gate Monotonicity** | `G₁ ∘ G₂ ⊑ G₁` | Adding a gate never widens admission |
-| **Failure Transparency** | `P(swallow) ∘ observe = observe ∘ P(swallow)` | Swallowed errors don't change observables |
-| **Trust Propagation** | `T(f ∘ g) = T(f) ∘ T(g)` | Trust flows through composition |
-| **Loop Well-Foundedness** | `∀ℓ, ∃n, ℓⁿ terminates` | No infinite loops without abort |
-| **Epistemic Separation** | `Belief ∩ Goal = ∅` | Reward never mutates truth |
-| **Provenance Completeness** | `∀ mutation, ∃ event` | Every state change is logged |
+| Law                         | Statement                                     | SeNARS Instance                           |
+| --------------------------- | --------------------------------------------- | ----------------------------------------- |
+| **Admission Uniqueness**    | `∃! admit : Stage → Memory`                   | `authorize` is the only write path        |
+| **Budget Closure**          | `∀ scope, charge(scope) ∈ ℬ`                  | Every `charge()` names a `BudgetScopeId`  |
+| **Gate Monotonicity**       | `G₁ ∘ G₂ ⊑ G₁`                                | Adding a gate never widens admission      |
+| **Failure Transparency**    | `P(swallow) ∘ observe = observe ∘ P(swallow)` | Swallowed errors don't change observables |
+| **Trust Propagation**       | `T(f ∘ g) = T(f) ∘ T(g)`                      | Trust flows through composition           |
+| **Loop Well-Foundedness**   | `∀ℓ, ∃n, ℓⁿ terminates`                       | No infinite loops without abort           |
+| **Epistemic Separation**    | `Belief ∩ Goal = ∅`                           | Reward never mutates truth                |
+| **Provenance Completeness** | `∀ mutation, ∃ event`                         | Every state change is logged              |
 
 These laws define the **valid subspace** `𝒞_valid ⊆ 𝒞`. Any configuration satisfying all laws is a valid reasoner.
 
@@ -420,6 +428,7 @@ Putting it all together:
 ```
 
 where:
+
 - `𝒞` is the configuration space (Section 2)
 - `⊗` is sequential composition
 - `⊕` is parallel composition
@@ -444,17 +453,17 @@ where:
 
 If we implement this algebra, several SeNARS fundamentals change:
 
-| Current | Algebraic | Consequence |
-|---|---|---|
-| 6 hard-coded stages | Stage graph as data | Stages become conditional, parallel, optional |
-| `for` loop over steps | Loop as fixpoint | Loops can be nested, parallel, event-driven |
-| 4 fixed gates | Gate monoid | Gates compose, vote, degrade |
-| 6 fixed budget scopes | Budget lattice | Budgets adapt, borrow, compose |
-| 5 named strategy slots | Strategy fiber bundle | Strategies compose, parameterize, adapt |
-| Scalar trust | Trust monad | Trust propagates, aggregates, composes |
-| `try/catch {}` | Failure natural transformation | Failure policies are algebraic, composable |
-| `Agent.setMacroPipeline()` | Restriction `c | P` | Pipeline modification is projection |
-| `CognitiveController.adapt()` | Strategy morphism | Adaptation is a structure-preserving map |
+| Current                       | Algebraic                      | Consequence                                   |
+| ----------------------------- | ------------------------------ | --------------------------------------------- |
+| 6 hard-coded stages           | Stage graph as data            | Stages become conditional, parallel, optional |
+| `for` loop over steps         | Loop as fixpoint               | Loops can be nested, parallel, event-driven   |
+| 4 fixed gates                 | Gate monoid                    | Gates compose, vote, degrade                  |
+| 6 fixed budget scopes         | Budget lattice                 | Budgets adapt, borrow, compose                |
+| 5 named strategy slots        | Strategy fiber bundle          | Strategies compose, parameterize, adapt       |
+| Scalar trust                  | Trust monad                    | Trust propagates, aggregates, composes        |
+| `try/catch {}`                | Failure natural transformation | Failure policies are algebraic, composable    |
+| `Agent.setMacroPipeline()`    | Restriction `c                 | P`                                            | Pipeline modification is projection |
+| `CognitiveController.adapt()` | Strategy morphism              | Adaptation is a structure-preserving map      |
 
 The algebra doesn't just describe SeNARS — it **replaces** the hard-coded architecture with a **parameterized framework** where SeNARS is the default evaluation.
 
@@ -467,14 +476,14 @@ The algebra maps to code as:
 ```typescript
 // A configuration is a first-class value
 interface ReasonerConfig {
-  topology:    TopologyGraph;
-  stageGraph:  StageGraph;
-  gates:       GateExpression;
-  budgets:     BudgetLattice;
-  strategies:  StrategyProfile;
-  memory:      MemoryModel;
-  trust:       TrustModel;
-  failure:     FailurePolicy;
+  topology: TopologyGraph;
+  stageGraph: StageGraph;
+  gates: GateExpression;
+  budgets: BudgetLattice;
+  strategies: StrategyProfile;
+  memory: MemoryModel;
+  trust: TrustModel;
+  failure: FailurePolicy;
 }
 
 // Composition is an operation
@@ -486,13 +495,14 @@ function refine(c: ReasonerConfig, constraint: Invariant): ReasonerConfig;
 function evaluate(c: ReasonerConfig): Reasoner;
 
 // SeNARS is a constant
-const SeNARS: ReasonerConfig = { /* the current architecture */ };
+const SeNARS: ReasonerConfig = {
+  /* the current architecture */
+};
 
 // Exploration
-const variant = restrict(
-  compose(SeNARS, lift(SeNARS, parallelize)),
-  { remove: ['narrate', 'act'] }
-);
+const variant = restrict(compose(SeNARS, lift(SeNARS, parallelize)), {
+  remove: ['narrate', 'act'],
+});
 const reasoner = evaluate(variant);
 ```
 
@@ -502,21 +512,21 @@ This is the **design space as a programmable object**.
 
 ## Appendix: Notation
 
-| Symbol | Meaning |
-|---|---|
-| `𝒞` | Configuration space |
+| Symbol    | Meaning                                    |
+| --------- | ------------------------------------------ |
+| `𝒞`       | Configuration space                        |
 | `𝒞_valid` | Valid configurations (satisfying all laws) |
-| `⊗` | Sequential composition |
-| `⊕` | Parallel composition |
-| `\|` | Restriction / projection |
-| `⊑` | Refinement |
-| `⟦·⟧` | Semantic function |
-| `ℒ` | Equational laws |
-| `𝒯` | Topology |
-| `𝒮` | Stage graph |
-| `𝒢` | Gate algebra |
-| `ℬ` | Budget lattice |
-| `Θ` | Strategy profile |
-| `𝓜` | Memory model |
-| `𝒯ᵣ` | Trust model |
-| `𝒫` | Failure policy |
+| `⊗`       | Sequential composition                     |
+| `⊕`       | Parallel composition                       |
+| `\|`      | Restriction / projection                   |
+| `⊑`       | Refinement                                 |
+| `⟦·⟧`     | Semantic function                          |
+| `ℒ`       | Equational laws                            |
+| `𝒯`       | Topology                                   |
+| `𝒮`       | Stage graph                                |
+| `𝒢`       | Gate algebra                               |
+| `ℬ`       | Budget lattice                             |
+| `Θ`       | Strategy profile                           |
+| `𝓜`       | Memory model                               |
+| `𝒯ᵣ`      | Trust model                                |
+| `𝒫`       | Failure policy                             |

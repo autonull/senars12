@@ -1,25 +1,25 @@
-import type { MettaPort } from '../agent/index';
 import type { AutonomyMode } from '@senars/schemas/governance';
-import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
 import type { Clock } from '@senars/util/clock';
 import type { IdSource } from '@senars/util/id';
-import type { ReasoningBudget } from '../schemas/reasoning-budget';
-import type { SystemOneConfig as SystemOneConfigSchema } from '../config/index';
-import type { ToolFeedbackObserver } from '../util/feedback';
+import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
+import type { MettaPort } from '../agent/index';
 import type { AutonomyConfigInput } from '../autonomy/config';
-import type { MetaGoalPolicy } from '../drives/meta-goals';
 import type { CognitiveRegistry } from '../cognitive';
 import type { CognitiveParameters } from '../config/cognitive-parameters';
+import type { SystemOneConfig as SystemOneConfigSchema } from '../config/index';
+import type { MetaGoalPolicy } from '../drives/meta-goals';
 import type { BudgetScopeId } from '../kernel/budget-scopes';
 import type { GateRegistry } from '../kernel/GateRegistry';
 import type { LMService, SeNARSRegistry } from '../lm';
 import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '../lm/system-one/types';
 import type { EmbeddingGenerator } from '../memory/embedding';
+import type { DecisionPort } from '../ports/decision';
+import type { ReasoningBudget } from '../schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '../types';
 import type { NarEventBus } from '../types/events';
 import type { RandomSource } from '../types/primitives';
-import type { DecisionPort } from '../ports/decision';
+import type { ToolFeedbackObserver } from '../util/feedback';
 
 export interface RLFPConfig {
   optimizeInterval?: number;

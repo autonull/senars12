@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { InternationalizingCapability } from '../capabilities/internationalizing.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InternationalizingCapability } from '../capabilities/internationalizing.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { html, nothing } from '../core/types.js';
 
 export const diffLineSchema = z.object({
   type: z.enum(['add', 'remove', 'context']),
@@ -49,12 +49,22 @@ export const diffSpec = defineSpec({
   events: diffEventsSchema,
   derived: {
     isEmpty: (props: any) => !Array.isArray(props.hunks) || props.hunks.length === 0,
-    additions: (props: any) => Array.isArray(props.hunks)
-      ? props.hunks.reduce((sum: number, hunk: any) => sum + (hunk.lines?.filter((l: any) => l.type === 'add').length ?? 0), 0)
-      : 0,
-    deletions: (props: any) => Array.isArray(props.hunks)
-      ? props.hunks.reduce((sum: number, hunk: any) => sum + (hunk.lines?.filter((l: any) => l.type === 'remove').length ?? 0), 0)
-      : 0,
+    additions: (props: any) =>
+      Array.isArray(props.hunks)
+        ? props.hunks.reduce(
+            (sum: number, hunk: any) =>
+              sum + (hunk.lines?.filter((l: any) => l.type === 'add').length ?? 0),
+            0
+          )
+        : 0,
+    deletions: (props: any) =>
+      Array.isArray(props.hunks)
+        ? props.hunks.reduce(
+            (sum: number, hunk: any) =>
+              sum + (hunk.lines?.filter((l: any) => l.type === 'remove').length ?? 0),
+            0
+          )
+        : 0,
     isSplit: (props: any) => props.view === 'split',
     hasFilename: (props: any) => typeof props.filename === 'string' && props.filename.length > 0,
   },
@@ -101,13 +111,24 @@ export const DiffComponent = composeComponent({
     related: ['code', 'code-view', 'diff-view'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'medium' },
-    accessibility: { roles: ['table', 'region'], ariaAttributes: ['label', 'describedby'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['table', 'region'],
+      ariaAttributes: ['label', 'describedby'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const diffProps = props as DiffProps;
     const diffState = state as DiffState;
-    const additions = diffProps.hunks.reduce((sum, hunk) => sum + hunk.lines.filter((l) => l.type === 'add').length, 0);
-    const deletions = diffProps.hunks.reduce((sum, hunk) => sum + hunk.lines.filter((l) => l.type === 'remove').length, 0);
+    const additions = diffProps.hunks.reduce(
+      (sum, hunk) => sum + hunk.lines.filter((l) => l.type === 'add').length,
+      0
+    );
+    const deletions = diffProps.hunks.reduce(
+      (sum, hunk) => sum + hunk.lines.filter((l) => l.type === 'remove').length,
+      0
+    );
 
     return html`
       <section
@@ -117,32 +138,48 @@ export const DiffComponent = composeComponent({
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
       >
-        ${diffProps.filename || diffProps.collapsed ? html`
+        ${
+          diffProps.filename || diffProps.collapsed
+            ? html`
           <header class=${theme.classes({ variant: 'diff-header' })}>
             ${diffProps.filename ? html`<span class=${theme.classes({ variant: 'diff-filename' })}>${diffProps.filename}</span>` : nothing}
             <span class=${theme.classes({ variant: 'diff-stat-add' })} aria-label=${t('diff.additions', { count: additions })}>+${additions}</span>
             <span class=${theme.classes({ variant: 'diff-stat-remove' })} aria-label=${t('diff.deletions', { count: deletions })}>−${deletions}</span>
-            ${diffProps.collapsed ? html`
+            ${
+              diffProps.collapsed
+                ? html`
               <button
                 class=${theme.classes({ variant: 'diff-toggle' })}
                 type="button"
                 aria-expanded=${diffState.expanded}
-                @click=${() => { emit('toggle', !diffState.expanded); emit('collapseChange', !diffState.expanded); }}
+                @click=${() => {
+                  emit('toggle', !diffState.expanded);
+                  emit('collapseChange', !diffState.expanded);
+                }}
               >${diffState.expanded ? t('diff.collapse') : t('diff.expand')}</button>
-            ` : nothing}
+            `
+                : nothing
+            }
           </header>
-        ` : nothing}
+        `
+            : nothing
+        }
 
-        ${diffState.expanded ? html`
+        ${
+          diffState.expanded
+            ? html`
           <div class=${theme.classes({ variant: 'diff-body' })}>
-            ${diffProps.hunks.length === 0
-              ? html`<p class=${theme.classes({ variant: 'diff-empty' })}>${t('diff.empty')}</p>`
-              : diffProps.hunks.map((hunk, hunkIndex) => html`
+            ${
+              diffProps.hunks.length === 0
+                ? html`<p class=${theme.classes({ variant: 'diff-empty' })}>${t('diff.empty')}</p>`
+                : diffProps.hunks.map(
+                    (hunk, hunkIndex) => html`
                 <div class=${theme.classes({ variant: 'diff-hunk' })} role="rowgroup">
                   <div class=${theme.classes({ variant: 'diff-hunk-header' })}>${hunk.header}</div>
                   <table class=${theme.classes({ variant: 'diff-table' })} role="presentation">
                     <tbody>
-                      ${hunk.lines.map((line, lineIndex) => html`
+                      ${hunk.lines.map(
+                        (line, lineIndex) => html`
                         <tr
                           class=${theme.classes({ variant: 'diff-line', add: line.type === 'add', remove: line.type === 'remove', wrap: diffProps.wrap })}
                           role="row"
@@ -151,19 +188,28 @@ export const DiffComponent = composeComponent({
                           @click=${() => emit('lineClick', line)}
                         >
                           <td class=${theme.classes({ variant: 'diff-marker' })} aria-hidden="true">${line.type === 'add' ? '+' : line.type === 'remove' ? '−' : ' '}</td>
-                          ${diffProps.showLineNumbers ? html`
+                          ${
+                            diffProps.showLineNumbers
+                              ? html`
                             <td class=${theme.classes({ variant: 'diff-line-number' })} aria-hidden="true">${line.oldLineNumber ?? ''}</td>
                             <td class=${theme.classes({ variant: 'diff-line-number' })} aria-hidden="true">${line.newLineNumber ?? ''}</td>
-                          ` : nothing}
+                          `
+                              : nothing
+                          }
                           <td class=${theme.classes({ variant: 'diff-line-content' })}><code>${line.content || ' '}</code></td>
                         </tr>
-                      `)}
+                      `
+                      )}
                     </tbody>
                   </table>
                 </div>
-              `)}
+              `
+                  )
+            }
           </div>
-        ` : nothing}
+        `
+            : nothing
+        }
       </section>
     `;
   },

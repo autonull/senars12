@@ -5,9 +5,15 @@
  * enabling tournaments, cooperation tests, and comparison.
  */
 
-import type { HabitatConfig, HabitatState, HabitatAction, HabitatStepResult, HabitatRegistry } from './habitat';
-import type { Scorecard, EpisodeResult } from './pack';
 import { SenarsError } from '../errors/senars-error';
+import type {
+  HabitatAction,
+  HabitatConfig,
+  HabitatRegistry,
+  HabitatState,
+  HabitatStepResult,
+} from './habitat';
+import type { EpisodeResult, Scorecard } from './pack';
 
 /** Arena identifier. */
 export type ArenaId = string & { readonly __brand: unique symbol };
@@ -68,7 +74,7 @@ export function competitiveScoring(
   results: Map<string, EpisodeResult[]>
 ): Map<string, number> {
   const scores = new Map<string, number>();
-  const agentIds = match.agents.map(a => a.id);
+  const agentIds = match.agents.map((a) => a.id);
 
   // Initialize scores
   for (const id of agentIds) {
@@ -147,7 +153,11 @@ export class ArenaRunner {
   /** Run a single match. */
   async runMatch(
     match: ArenaMatch,
-    agentActFn: (agent: ArenaAgent, state: HabitatState, habitat: HabitatConfig) => Promise<HabitatAction>
+    agentActFn: (
+      agent: ArenaAgent,
+      state: HabitatState,
+      habitat: HabitatConfig
+    ) => Promise<HabitatAction>
   ): Promise<Map<string, EpisodeResult[]>> {
     const results = new Map<string, EpisodeResult[]>();
 
@@ -180,7 +190,11 @@ export class ArenaRunner {
   private async runEpisode(
     match: ArenaMatch,
     initialState: HabitatState,
-    agentActFn: (agent: ArenaAgent, state: HabitatState, habitat: HabitatConfig) => Promise<HabitatAction>
+    agentActFn: (
+      agent: ArenaAgent,
+      state: HabitatState,
+      habitat: HabitatConfig
+    ) => Promise<HabitatAction>
   ): Promise<Map<string, EpisodeResult>> {
     const state = { ...initialState };
     const episodeRewards = new Map<string, number[]>();
@@ -207,7 +221,7 @@ export class ArenaRunner {
         }
       } else {
         // Parallel: all agents act simultaneously
-        const promises = match.agents.map(async agent => {
+        const promises = match.agents.map(async (agent) => {
           const action = await agentActFn(agent, state, match.habitat);
           return [agent.id, action] as const;
         });
@@ -272,11 +286,17 @@ export class ArenaRunner {
   /** Run full tournament. */
   async runTournament(
     tournamentId: string,
-    agentActFn: (agent: ArenaAgent, state: HabitatState, habitat: HabitatConfig) => Promise<HabitatAction>
+    agentActFn: (
+      agent: ArenaAgent,
+      state: HabitatState,
+      habitat: HabitatConfig
+    ) => Promise<HabitatAction>
   ): Promise<ArenaTournamentResult> {
     const tournament = this.tournaments.get(tournamentId);
     if (!tournament) {
-      throw new SenarsError(`Tournament not found: ${tournamentId}`, 'OPERATION_ERROR', { tournamentId });
+      throw new SenarsError(`Tournament not found: ${tournamentId}`, 'OPERATION_ERROR', {
+        tournamentId,
+      });
     }
 
     const matchScores = new Map<string, Map<string, number>>();
@@ -364,8 +384,14 @@ function stepHabitat(
   const rewardFn = registry.getReward(config.reward);
   const termination = registry.getTermination(config.termination.custom ?? 'default');
 
-  if (!transition) throw new SenarsError(`Transition not found: ${config.transition}`, 'CONFIGURATION_ERROR', { transition: config.transition });
-  if (!rewardFn) throw new SenarsError(`Reward not found: ${config.reward}`, 'CONFIGURATION_ERROR', { reward: config.reward });
+  if (!transition)
+    throw new SenarsError(`Transition not found: ${config.transition}`, 'CONFIGURATION_ERROR', {
+      transition: config.transition,
+    });
+  if (!rewardFn)
+    throw new SenarsError(`Reward not found: ${config.reward}`, 'CONFIGURATION_ERROR', {
+      reward: config.reward,
+    });
 
   const nextState = transition(state, action, config);
   nextState.step = state.step + 1;

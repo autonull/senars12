@@ -3,8 +3,15 @@
  * Owned here (single definition); root src/config/schema.ts and @senars/nar re-export.
  */
 import { z } from 'zod';
+import {
+  buildDefaultsFromBounds,
+  SYSTEM_ONE_DEFAULT_PATHS,
+  type SystemOneBoundCategory,
+  type SystemOneBoundKey,
+  type SystemOneBounds,
+  systemOneBound,
+} from './bound-table';
 import { positiveInt, unitInterval } from './boundary';
-import { systemOneBound, SYSTEM_ONE_DEFAULT_PATHS, buildDefaultsFromBounds, type SystemOneBounds, type SystemOneBoundCategory, type SystemOneBoundKey } from './bound-table';
 
 /** How much a judgment is trusted to decide on its own. Declared once because it was
  *  written out six times — as a type in the decision layer, four times as an inline
@@ -16,10 +23,16 @@ export type CriticalityLevel = (typeof CRITICALITY_LEVELS)[number];
 
 export const criticalitySchema = z.enum(CRITICALITY_LEVELS);
 
-export { type SystemOneBounds, type SystemOneBoundCategory, type SystemOneBoundKey };
+export type { SystemOneBoundCategory, SystemOneBoundKey, SystemOneBounds };
 
 const boundDefaults = buildDefaultsFromBounds(systemOneBound, [...SYSTEM_ONE_DEFAULT_PATHS]) as {
-  budgets: { maxJudgmentCallsPerCycle: number; maxConsensusPerCycle: number; maxLatencyMsPerJudgment: number; maxTokensPerCycle: number; maxMemoryMbPerCycle: number };
+  budgets: {
+    maxJudgmentCallsPerCycle: number;
+    maxConsensusPerCycle: number;
+    maxLatencyMsPerJudgment: number;
+    maxTokensPerCycle: number;
+    maxMemoryMbPerCycle: number;
+  };
   provisional: { cInitial: number; decayRate: number; maxTtlMs: number };
 };
 

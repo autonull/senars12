@@ -1,9 +1,9 @@
 import { promises as fs } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getLogger } from './logger.js';
+import type { Finding, ObserveProgram, PatchProposal, RepairTask } from './schema.js';
 import { generateId } from './schema.js';
-import type { Finding, RepairTask, PatchProposal, ObserveProgram } from './schema.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const logger = getLogger('RepairGen');
@@ -24,7 +24,10 @@ export async function generateRepairPatches(task: RepairTask): Promise<PatchProp
   return patches;
 }
 
-async function generatePatchForFinding(finding: Finding, task: RepairTask): Promise<PatchProposal | null> {
+async function generatePatchForFinding(
+  finding: Finding,
+  task: RepairTask
+): Promise<PatchProposal | null> {
   const signature = finding.signature;
   const program = task.program as ObserveProgram;
 
@@ -65,13 +68,17 @@ function generateValidatorPatch(
   switch (expectationId) {
     case 'contradiction_detected_within': {
       // Increase injection interval for belief streams to reduce contradiction pressure
-      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && typeof e.interval === 'number');
+      const injectConfig = program.inject.find(
+        (e) => e.type === 'belief_stream' && typeof e.interval === 'number'
+      );
       if (!injectConfig || typeof injectConfig.interval !== 'number') return null;
 
       const currentInterval = injectConfig.interval;
       const newInterval = currentInterval * 2; // Double the interval
 
-      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', injectConfig, { interval: newInterval });
+      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', injectConfig, {
+        interval: newInterval,
+      });
 
       return {
         proposalId,
@@ -93,13 +100,15 @@ function generateValidatorPatch(
 
     case 'response_latency_p95': {
       // Reduce maxDerivationsPerStep for resource_pressure
-      const pressureConfig = program.inject.find(e => e.type === 'resource_pressure');
+      const pressureConfig = program.inject.find((e) => e.type === 'resource_pressure');
       if (!pressureConfig) return null;
 
       const currentMax = pressureConfig.maxDerivationsPerStep ?? 50;
       const newMax = Math.max(10, Math.floor(currentMax * 0.7)); // Reduce by 30%
 
-      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', pressureConfig, { maxDerivationsPerStep: newMax });
+      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', pressureConfig, {
+        maxDerivationsPerStep: newMax,
+      });
 
       return {
         proposalId,
@@ -121,13 +130,17 @@ function generateValidatorPatch(
 
     case 'min_derivations': {
       // Increase belief stream frequency or add more streams
-      const injectConfig = program.inject.find(e => e.type === 'belief_stream' && typeof e.interval === 'number');
+      const injectConfig = program.inject.find(
+        (e) => e.type === 'belief_stream' && typeof e.interval === 'number'
+      );
       if (!injectConfig || typeof injectConfig.interval !== 'number') return null;
 
       const currentInterval = injectConfig.interval;
       const newInterval = Math.max(1, Math.floor(currentInterval * 0.5)); // Halve interval (more frequent)
 
-      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', injectConfig, { interval: newInterval });
+      const patchDiff = generateProgramsJsonPatch(program.name, 'inject', injectConfig, {
+        interval: newInterval,
+      });
 
       return {
         proposalId,
@@ -149,7 +162,9 @@ function generateValidatorPatch(
 
     case 'specific_belief_derived': {
       // Add a question to trigger the specific belief
-      const targetBelief = finding.claim.includes('Missing ') ? finding.claim.split('Missing ')[1] : '';
+      const targetBelief = finding.claim.includes('Missing ')
+        ? finding.claim.split('Missing ')[1]
+        : '';
       if (!targetBelief) return null;
 
       const patchDiff = generateAddQuestionPatch(program.name, targetBelief);
@@ -259,7 +274,12 @@ function generateUIPatch(
   return null;
 }
 
-function generateProgramsJsonPatch(programName: string, injectType: string, targetConfig: any, changes: Record<string, any>): string {
+function generateProgramsJsonPatch(
+  programName: string,
+  injectType: string,
+  targetConfig: any,
+  changes: Record<string, any>
+): string {
   const configPath = 'observe/programs.json';
   const lines: string[] = [];
 
@@ -327,7 +347,10 @@ function generateResourcePressurePatch(programName: string): string {
 /**
  * Apply generated patches to a RepairTask
  */
-export async function applyPatchesToTask(taskPath: string, patches: PatchProposal[]): Promise<void> {
+export async function applyPatchesToTask(
+  taskPath: string,
+  patches: PatchProposal[]
+): Promise<void> {
   const taskContent = await fs.readFile(taskPath, 'utf-8');
   const task = JSON.parse(taskContent) as RepairTask;
   task.suggestedPatches = patches;

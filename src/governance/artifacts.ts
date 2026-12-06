@@ -6,11 +6,11 @@
  * weight deltas with provenance.
  */
 
-import { randomUUID, createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { z } from 'zod';
-import { uuid, timestamp, nonNegativeInt, positiveInt, unitInterval } from '../config';
-import { FunctionRegistry } from '../util/registry';
+import { nonNegativeInt, positiveInt, timestamp, unitInterval, uuid } from '../config';
 import { SenarsError } from '../errors/senars-error';
+import { FunctionRegistry } from '../util/registry';
 
 /** Artifact kinds that can be governance-owned. */
 export const GOVERNANCE_ARTIFACT_KINDS = [
@@ -84,7 +84,9 @@ export class GovernanceArtifactRegistry extends FunctionRegistry<string, Governa
       createdAt: Date.now(),
       createdBy: updatedBy,
       contentHash: this.hashContent(content),
-      derivationChain: derivationChain ? [...existing.derivationChain ?? [], ...derivationChain] : existing.derivationChain,
+      derivationChain: derivationChain
+        ? [...(existing.derivationChain ?? []), ...derivationChain]
+        : existing.derivationChain,
     };
     // Need to delete and re-register to update in FunctionRegistry
     this.delete(artifactId);
@@ -121,12 +123,14 @@ export const MissionOverlaySchema = z.object({
     confidence: unitInterval,
   }),
   /** Scope: where this overlay applies. */
-  scope: z.object({
-    /** Focus IDs this applies to (empty = all). */
-    focusIds: z.array(z.string()).optional(),
-    /** Component IDs this applies to (empty = all). */
-    componentIds: z.array(z.string()).optional(),
-  }).optional(),
+  scope: z
+    .object({
+      /** Focus IDs this applies to (empty = all). */
+      focusIds: z.array(z.string()).optional(),
+      /** Component IDs this applies to (empty = all). */
+      componentIds: z.array(z.string()).optional(),
+    })
+    .optional(),
   /** Expiration — overlays must expire. */
   expiresAt: timestamp,
   /** Whether this overlay is currently active. */
@@ -168,10 +172,18 @@ export class MissionOverlayRegistry extends FunctionRegistry<string, MissionOver
     const overlays = this.getForTarget(target);
     let total = 0;
     for (const overlay of overlays) {
-      if (context?.focusId && overlay.scope?.focusIds && !overlay.scope.focusIds.includes(context.focusId)) {
+      if (
+        context?.focusId &&
+        overlay.scope?.focusIds &&
+        !overlay.scope.focusIds.includes(context.focusId)
+      ) {
         continue;
       }
-      if (context?.componentId && overlay.scope?.componentIds && !overlay.scope.componentIds.includes(context.componentId)) {
+      if (
+        context?.componentId &&
+        overlay.scope?.componentIds &&
+        !overlay.scope.componentIds.includes(context.componentId)
+      ) {
         continue;
       }
       total += overlay.delta;

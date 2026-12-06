@@ -2,19 +2,19 @@
  * NAR Metrics Integration — hooks into NAR components to emit metrics.
  */
 
+import type { KernelGate } from '../../kernel/gate-base';
 import { withSpan } from '../../otel';
+import type { CognitiveEvent } from '../../schemas/cognitive-events';
 import {
-  recordNarCycle,
-  recordMemoryStats,
-  recordKernelGateDecision,
-  recordRlEpisode,
   recordCodecOperation,
-  recordLmCall,
   recordEvent,
   recordEventProcessed,
+  recordKernelGateDecision,
+  recordLmCall,
+  recordMemoryStats,
+  recordNarCycle,
+  recordRlEpisode,
 } from './instruments';
-import type { KernelGate } from '../../kernel/gate-base';
-import type { CognitiveEvent } from '../../schemas/cognitive-events';
 
 /** Wrap NAR cycle execution with metrics. */
 export function withNarCycleMetrics<T>(fn: () => T): T {
@@ -33,10 +33,7 @@ export function withNarCycleMetrics<T>(fn: () => T): T {
 }
 
 /** Wrap kernel gate decision with metrics. */
-export function withKernelGateMetrics<T>(
-  gateName: string,
-  fn: (gate: KernelGate) => T
-): T {
+export function withKernelGateMetrics<T>(gateName: string, fn: (gate: KernelGate) => T): T {
   const start = performance.now();
   try {
     // This would need actual gate instance
@@ -72,12 +69,21 @@ export function recordRlMetrics(episode: {
 }
 
 /** Record codec metrics. */
-export function recordCodecMetrics(operation: 'encode' | 'decode', format: string, durationMs: number): void {
+export function recordCodecMetrics(
+  operation: 'encode' | 'decode',
+  format: string,
+  durationMs: number
+): void {
   recordCodecOperation(operation, format, durationMs / 1000);
 }
 
 /** Record LM call metrics. */
-export function recordLmMetrics(model: string, inputTokens: number, outputTokens: number, durationMs: number): void {
+export function recordLmMetrics(
+  model: string,
+  inputTokens: number,
+  outputTokens: number,
+  durationMs: number
+): void {
   recordLmCall(model, inputTokens, outputTokens, durationMs / 1000);
 }
 

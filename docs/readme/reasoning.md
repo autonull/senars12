@@ -29,6 +29,7 @@ const answer = nar.ask('(whiskers --> animal)');
 ```
 
 **Execution Modes:**
+
 - `run(steps)` — Synchronous batch execution
 - `runStream(steps)` — Async generator for incremental results
 - Configurable derivation strategies: `BagStrategy`, `ExhaustiveStrategy`, `SampledDerivation`, `FocusedDerivation`, `AnytimeDerivation`

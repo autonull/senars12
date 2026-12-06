@@ -1,5 +1,5 @@
-import type { Verdict, Finding } from '../schema.js';
 import type { ObserveProgram } from '../programs.js';
+import type { Finding, Verdict } from '../schema.js';
 
 const suggestionMap: Record<string, string[]> = {
   loop: [
@@ -37,7 +37,10 @@ const suggestionMap: Record<string, string[]> = {
   ],
 };
 
-export function generateHardeningSuggestion(verdict: Verdict, program: ObserveProgram): string | undefined {
+export function generateHardeningSuggestion(
+  verdict: Verdict,
+  program: ObserveProgram
+): string | undefined {
   const lmFindings = verdict.findings.filter((f) => f.severity !== 'info' && !f.expectationId);
   if (lmFindings.length === 0) return undefined;
 
@@ -53,7 +56,14 @@ export function generateHardeningSuggestion(verdict: Verdict, program: ObservePr
     lines.push(`**Claim:** ${finding.claim}`, '');
     lines.push(`**Signature:** \`${finding.signature}\``, '');
     if (finding.repairHint) lines.push(`**Repair Hint:** ${finding.repairHint}`, '');
-    lines.push('### Suggested Check', '', ...(suggestionMap[finding.kind] ?? ['Add a custom validator in `checks.ts` that checks for this specific condition.']), '');
+    lines.push(
+      '### Suggested Check',
+      '',
+      ...(suggestionMap[finding.kind] ?? [
+        'Add a custom validator in `checks.ts` that checks for this specific condition.',
+      ]),
+      ''
+    );
   }
 
   lines.push('---', 'Apply as a separate human-reviewed change per Rule 5 (grader immutability).');

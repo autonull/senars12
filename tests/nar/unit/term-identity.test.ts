@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   createTaskWeight,
   Memory,
@@ -9,6 +8,7 @@ import {
   termKey,
 } from '@senars/nar';
 import { foldNary } from '@senars/rules/impls/rule-builder';
+import { describe, expect, it } from 'vitest';
 
 /**
  * A canonical form is injective: a term's printed form names exactly one term,

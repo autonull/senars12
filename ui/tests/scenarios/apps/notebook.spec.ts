@@ -3,7 +3,9 @@ import { waitConnectedDirect } from '../../framework/utils/interactions';
 
 test.describe.configure({ retries: 0 });
 
-test('notebook app loads, connects, and renders the reasoning workspace @app @notebook', async ({ page }) => {
+test('notebook app loads, connects, and renders the reasoning workspace @app @notebook', async ({
+  page,
+}) => {
   test.setTimeout(60_000);
   await page.goto('/apps/notebook/');
   await waitConnectedDirect(page);
@@ -15,7 +17,9 @@ test('notebook app loads, connects, and renders the reasoning workspace @app @no
   await expect(page.locator('notebook-surface')).toBeVisible({ timeout: 10000 });
 
   // The workspace projects the engine's seeded beliefs as blocks.
-  await expect(page.locator('notebook-surface article.block').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('notebook-surface article.block').first()).toBeVisible({
+    timeout: 15000,
+  });
 
   // Verify connection status shows connected (shell chrome)
   await expect(page.locator('app-chrome .status')).toContainText('connected');
@@ -30,7 +34,9 @@ test('notebook app accepts a belief and renders its block @app @notebook', async
 
   // Send a novel Narsese belief via the reasoning protocol
   await page.evaluate(() => {
-    const api = (window as Record<string, unknown>).__testApi as Record<string, unknown> | undefined;
+    const api = (window as Record<string, unknown>).__testApi as
+      | Record<string, unknown>
+      | undefined;
     api?.send?.({ type: 'reasoning.submit', term: '<zebra --> animal>.', mode: 'belief' });
   });
 
@@ -46,7 +52,9 @@ test('notebook app breadcrumb navigation follows focus @app @notebook', async ({
   await waitConnectedDirect(page);
 
   await expect(page.locator('notebook-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('notebook-surface article.block').first()).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('notebook-surface article.block').first()).toBeVisible({
+    timeout: 15000,
+  });
 
   // Focusing a block reveals the path to it
   await page.locator('notebook-surface article.block[data-kind="claim"]').first().click();

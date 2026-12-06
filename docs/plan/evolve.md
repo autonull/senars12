@@ -45,7 +45,7 @@ automates this:
 ### Ultimate Potential
 
 | Capability                   | Description                                           |
-|------------------------------|-------------------------------------------------------|
+| ---------------------------- | ----------------------------------------------------- |
 | **Self-Improving Reasoning** | Rules that get better without human intervention      |
 | **Domain Adaptation**        | Auto-tune rules for specific problem domains          |
 | **Emergent Strategies**      | Discover novel reasoning patterns through exploration |
@@ -98,41 +98,41 @@ The supervisor LLM controls optimization through structured tool calls:
 ```javascript
 // Supervisor tools for rule optimization
 const SUPERVISOR_TOOLS = [
-    {
-        name: "analyze_trace",
-        description: "Analyze a reasoning trace for quality and patterns",
-        parameters: { traceId: "string", depth: "shallow|deep" }
+  {
+    name: 'analyze_trace',
+    description: 'Analyze a reasoning trace for quality and patterns',
+    parameters: { traceId: 'string', depth: 'shallow|deep' },
+  },
+  {
+    name: 'get_rule_config',
+    description: 'Get current configuration for a rule',
+    parameters: { ruleId: 'string' },
+  },
+  {
+    name: 'propose_mutation',
+    description: 'Propose a change to a rule configuration',
+    parameters: {
+      ruleId: 'string',
+      mutation: { field: 'string', oldValue: 'any', newValue: 'any' },
+      rationale: 'string',
     },
-    {
-        name: "get_rule_config",
-        description: "Get current configuration for a rule",
-        parameters: { ruleId: "string" }
+  },
+  {
+    name: 'run_experiment',
+    description: 'Run a controlled experiment comparing rule versions',
+    parameters: {
+      name: 'string',
+      baselineConfig: 'object',
+      variantConfig: 'object',
+      testCases: 'number',
+      metrics: ['logic', 'efficiency', 'novelty', 'stability'],
     },
-    {
-        name: "propose_mutation",
-        description: "Propose a change to a rule configuration",
-        parameters: {
-            ruleId: "string",
-            mutation: { field: "string", oldValue: "any", newValue: "any" },
-            rationale: "string"
-        }
-    },
-    {
-        name: "run_experiment",
-        description: "Run a controlled experiment comparing rule versions",
-        parameters: {
-            name: "string",
-            baselineConfig: "object",
-            variantConfig: "object",
-            testCases: "number",
-            metrics: ["logic", "efficiency", "novelty", "stability"]
-        }
-    },
-    {
-        name: "apply_mutation",
-        description: "Apply a tested mutation to the active rule set",
-        parameters: { mutationId: "string", requiresApproval: "boolean" }
-    }
+  },
+  {
+    name: 'apply_mutation',
+    description: 'Apply a tested mutation to the active rule set',
+    parameters: { mutationId: 'string', requiresApproval: 'boolean' },
+  },
 ];
 ```
 
@@ -162,21 +162,21 @@ npm run evolve -- --mode single-step --trace-id abc123 --verbose
 import { Evolver } from './evolve/Evolver.js';
 
 const evolver = new Evolver({
-    supervisor: { provider: 'openai', model: 'gpt-4o-mini' },
-    reasoner: { provider: 'ollama', model: 'granite-4.0-micro' },
-    rules: ['hypothesis-generation', 'goal-decomposition', 'narsese-translation'],
-    rlfpEnabled: true,
-    seniFeedback: true
+  supervisor: { provider: 'openai', model: 'gpt-4o-mini' },
+  reasoner: { provider: 'ollama', model: 'granite-4.0-micro' },
+  rules: ['hypothesis-generation', 'goal-decomposition', 'narsese-translation'],
+  rlfpEnabled: true,
+  seniFeedback: true,
 });
 
 await evolver.initialize();
 
 // Run optimization session
 const results = await evolver.optimize({
-    epochs: 50,
-    testCases: 100,
-    targetMetric: 'logic',
-    minImprovement: 0.05
+  epochs: 50,
+  testCases: 100,
+  targetMetric: 'logic',
+  minImprovement: 0.05,
 });
 
 console.log(`Improvement: ${results.improvement}%`);
@@ -225,43 +225,43 @@ The EVOLVE system integrates with the SENI observatory dashboard:
 ```javascript
 // evolve/RuleVersioner.js
 export class RuleVersioner {
-    constructor(repoPath = '.evolve/rules') {
-        this.repoPath = repoPath;
-        this.git = simpleGit(repoPath);
+  constructor(repoPath = '.evolve/rules') {
+    this.repoPath = repoPath;
+    this.git = simpleGit(repoPath);
+  }
+
+  async saveVersion(ruleId, config, metadata) {
+    const version = {
+      timestamp: Date.now(),
+      ruleId,
+      config,
+      metadata, // experiment results, supervisor rationale
+      parent: await this.getCurrentVersion(ruleId),
+    };
+
+    const path = `${this.repoPath}/${ruleId}.json`;
+    await fs.writeFile(path, JSON.stringify(version, null, 2));
+
+    await this.git.add(path);
+    await this.git.commit(`[${ruleId}] ${metadata.summary || 'Update'}`);
+
+    // Auto-tag milestones
+    if (metadata.improvement > 0.1) {
+      await this.git.addTag(`milestone-${ruleId}-${Date.now()}`);
     }
 
-    async saveVersion(ruleId, config, metadata) {
-        const version = {
-            timestamp: Date.now(),
-            ruleId,
-            config,
-            metadata, // experiment results, supervisor rationale
-            parent: await this.getCurrentVersion(ruleId)
-        };
-        
-        const path = `${this.repoPath}/${ruleId}.json`;
-        await fs.writeFile(path, JSON.stringify(version, null, 2));
-        
-        await this.git.add(path);
-        await this.git.commit(`[${ruleId}] ${metadata.summary || 'Update'}`);
-        
-        // Auto-tag milestones
-        if (metadata.improvement > 0.1) {
-            await this.git.addTag(`milestone-${ruleId}-${Date.now()}`);
-        }
-        
-        return version;
-    }
+    return version;
+  }
 
-    async getHistory(ruleId, limit = 50) {
-        const log = await this.git.log({ file: `${ruleId}.json`, maxCount: limit });
-        return log.all;
-    }
+  async getHistory(ruleId, limit = 50) {
+    const log = await this.git.log({ file: `${ruleId}.json`, maxCount: limit });
+    return log.all;
+  }
 
-    async rollback(ruleId, commitHash) {
-        await this.git.checkout(commitHash, [`${ruleId}.json`]);
-        return this.loadVersion(ruleId);
-    }
+  async rollback(ruleId, commitHash) {
+    await this.git.checkout(commitHash, [`${ruleId}.json`]);
+    return this.loadVersion(ruleId);
+  }
 }
 ```
 
@@ -270,44 +270,44 @@ export class RuleVersioner {
 ```javascript
 // evolve/ApprovalGate.js
 export class ApprovalGate {
-    constructor(config = {}) {
-        this.mode = config.mode || 'auto'; // 'auto' | 'approve-major' | 'approve-all'
-        this.majorThreshold = config.majorThreshold || 0.1; // 10% change = major
-        this.pendingApprovals = [];
+  constructor(config = {}) {
+    this.mode = config.mode || 'auto'; // 'auto' | 'approve-major' | 'approve-all'
+    this.majorThreshold = config.majorThreshold || 0.1; // 10% change = major
+    this.pendingApprovals = [];
+  }
+
+  async evaluate(mutation) {
+    const magnitude = this.calculateMagnitude(mutation);
+
+    if (this.mode === 'auto' && magnitude < this.majorThreshold) {
+      return { approved: true, auto: true };
     }
 
-    async evaluate(mutation) {
-        const magnitude = this.calculateMagnitude(mutation);
-        
-        if (this.mode === 'auto' && magnitude < this.majorThreshold) {
-            return { approved: true, auto: true };
-        }
-        
-        // Queue for human review
-        const approval = {
-            id: crypto.randomUUID(),
-            mutation,
-            magnitude,
-            requestedAt: Date.now(),
-            status: 'pending'
-        };
-        
-        this.pendingApprovals.push(approval);
-        this.emitApprovalRequest(approval);
-        
-        return { approved: false, approvalId: approval.id };
-    }
+    // Queue for human review
+    const approval = {
+      id: crypto.randomUUID(),
+      mutation,
+      magnitude,
+      requestedAt: Date.now(),
+      status: 'pending',
+    };
 
-    // Dashboard UI for approval
-    getComparisonView(approvalId) {
-        const approval = this.pendingApprovals.find(a => a.id === approvalId);
-        return {
-            before: approval.mutation.oldValue,
-            after: approval.mutation.newValue,
-            rationale: approval.mutation.rationale,
-            simulatedImpact: approval.mutation.simulatedScores
-        };
-    }
+    this.pendingApprovals.push(approval);
+    this.emitApprovalRequest(approval);
+
+    return { approved: false, approvalId: approval.id };
+  }
+
+  // Dashboard UI for approval
+  getComparisonView(approvalId) {
+    const approval = this.pendingApprovals.find((a) => a.id === approvalId);
+    return {
+      before: approval.mutation.oldValue,
+      after: approval.mutation.newValue,
+      rationale: approval.mutation.rationale,
+      simulatedImpact: approval.mutation.simulatedScores,
+    };
+  }
 }
 ```
 
@@ -318,76 +318,74 @@ export class ApprovalGate {
 
 // 1. Genetic Programming for rule mutation/crossover
 export class GeneticStrategy {
-    constructor(config) {
-        this.populationSize = config.populationSize || 20;
-        this.mutationRate = config.mutationRate || 0.1;
-        this.crossoverRate = config.crossoverRate || 0.3;
-    }
+  constructor(config) {
+    this.populationSize = config.populationSize || 20;
+    this.mutationRate = config.mutationRate || 0.1;
+    this.crossoverRate = config.crossoverRate || 0.3;
+  }
 
-    evolvePopulation(population, fitness) {
-        // Tournament selection
-        const selected = this.tournamentSelect(population, fitness);
-        
-        // Crossover
-        const offspring = this.crossover(selected);
-        
-        // Mutation
-        return offspring.map(ind => 
-            Math.random() < this.mutationRate ? this.mutate(ind) : ind
-        );
-    }
+  evolvePopulation(population, fitness) {
+    // Tournament selection
+    const selected = this.tournamentSelect(population, fitness);
 
-    mutate(individual) {
-        // Mutate prompt, temperature, max_tokens, etc.
-        const mutableFields = ['temperature', 'max_tokens', 'prompt', 'priority'];
-        const field = mutableFields[Math.floor(Math.random() * mutableFields.length)];
-        
-        return { ...individual, [field]: this.mutateField(field, individual[field]) };
-    }
+    // Crossover
+    const offspring = this.crossover(selected);
+
+    // Mutation
+    return offspring.map((ind) => (Math.random() < this.mutationRate ? this.mutate(ind) : ind));
+  }
+
+  mutate(individual) {
+    // Mutate prompt, temperature, max_tokens, etc.
+    const mutableFields = ['temperature', 'max_tokens', 'prompt', 'priority'];
+    const field = mutableFields[Math.floor(Math.random() * mutableFields.length)];
+
+    return { ...individual, [field]: this.mutateField(field, individual[field]) };
+  }
 }
 
 // 2. Bayesian Optimization for hyperparameters
 export class BayesianStrategy {
-    constructor(config) {
-        this.bounds = config.bounds || {
-            temperature: [0.1, 1.0],
-            max_tokens: [50, 500],
-            priority: [0.1, 1.0]
-        };
-        this.observations = [];
-    }
+  constructor(config) {
+    this.bounds = config.bounds || {
+      temperature: [0.1, 1.0],
+      max_tokens: [50, 500],
+      priority: [0.1, 1.0],
+    };
+    this.observations = [];
+  }
 
-    suggestNext() {
-        // Use Gaussian Process to model the objective function
-        // Maximize Expected Improvement
-        return this.maximizeAcquisition();
-    }
+  suggestNext() {
+    // Use Gaussian Process to model the objective function
+    // Maximize Expected Improvement
+    return this.maximizeAcquisition();
+  }
 
-    observe(params, score) {
-        this.observations.push({ params, score });
-    }
+  observe(params, score) {
+    this.observations.push({ params, score });
+  }
 }
 
 // 3. Diversity Maintenance
 export class DiversityMaintainer {
-    constructor(config) {
-        this.minDiversity = config.minDiversity || 0.3;
-        this.archive = [];
-    }
+  constructor(config) {
+    this.minDiversity = config.minDiversity || 0.3;
+    this.archive = [];
+  }
 
-    shouldAddToArchive(individual, fitness) {
-        // Novelty search: add if sufficiently different from archive
-        const novelty = this.calculateNovelty(individual);
-        return novelty > this.minDiversity || fitness > this.getArchiveBest();
-    }
+  shouldAddToArchive(individual, fitness) {
+    // Novelty search: add if sufficiently different from archive
+    const novelty = this.calculateNovelty(individual);
+    return novelty > this.minDiversity || fitness > this.getArchiveBest();
+  }
 
-    calculateNovelty(individual) {
-        if (this.archive.length === 0) return 1.0;
-        
-        const distances = this.archive.map(a => this.distance(individual, a));
-        const kNearest = distances.sort((a, b) => a - b).slice(0, 5);
-        return kNearest.reduce((a, b) => a + b, 0) / kNearest.length;
-    }
+  calculateNovelty(individual) {
+    if (this.archive.length === 0) return 1.0;
+
+    const distances = this.archive.map((a) => this.distance(individual, a));
+    const kNearest = distances.sort((a, b) => a - b).slice(0, 5);
+    return kNearest.reduce((a, b) => a + b, 0) / kNearest.length;
+  }
 }
 ```
 
@@ -398,7 +396,7 @@ export class DiversityMaintainer {
 ### Current LM Rules (Starting Point)
 
 | Rule                     | File                             | Prompt Quality | Priority |
-|--------------------------|----------------------------------|----------------|----------|
+| ------------------------ | -------------------------------- | -------------- | -------- |
 | `hypothesis-generation`  | `LMHypothesisGenerationRule.js`  | Basic          | High     |
 | `goal-decomposition`     | `LMGoalDecompositionRule.js`     | Good           | High     |
 | `narsese-translation`    | `LMNarseseTranslationRule.js`    | Minimal        | Critical |
@@ -411,34 +409,34 @@ export class DiversityMaintainer {
 ```javascript
 // evolve/NALLMBridge.js
 export class NALLMBridge {
-    constructor(parser, termFactory) {
-        this.parser = parser;
-        this.termFactory = termFactory;
-    }
+  constructor(parser, termFactory) {
+    this.parser = parser;
+    this.termFactory = termFactory;
+  }
 
-    // NAL → Natural Language (for LM context)
-    narseseToNL(narsese) {
-        const templates = {
-            '-->': (s, p) => `${s} is a type of ${p}`,
-            '<->': (s, p) => `${s} is similar to ${p}`,
-            '==>': (s, p) => `if ${s} then ${p}`,
-            '&&': (s, p) => `${s} and ${p}`,
-            '||': (s, p) => `${s} or ${p}`
-        };
-        // Parse and translate recursively
-        return this.translate(narsese, templates);
-    }
+  // NAL → Natural Language (for LM context)
+  narseseToNL(narsese) {
+    const templates = {
+      '-->': (s, p) => `${s} is a type of ${p}`,
+      '<->': (s, p) => `${s} is similar to ${p}`,
+      '==>': (s, p) => `if ${s} then ${p}`,
+      '&&': (s, p) => `${s} and ${p}`,
+      '||': (s, p) => `${s} or ${p}`,
+    };
+    // Parse and translate recursively
+    return this.translate(narsese, templates);
+  }
 
-    // Natural Language → NAL (from LM output)
-    nlToNarsese(text) {
-        // Use LM to translate, then validate with parser
-        const prompt = `Convert to Narsese: "${text}"
+  // Natural Language → NAL (from LM output)
+  nlToNarsese(text) {
+    // Use LM to translate, then validate with parser
+    const prompt = `Convert to Narsese: "${text}"
 Examples:
 "cats are animals" => <cat --> animal>.
 "birds can fly" => <bird --> [fly]>.`;
-        
-        return this.validateNarsese(result);
-    }
+
+    return this.validateNarsese(result);
+  }
 }
 ```
 
@@ -447,39 +445,44 @@ Examples:
 ```javascript
 // evolve/filters/index.js
 export const OutputFilters = {
-    // Remove markdown formatting
-    stripMarkdown: (text) => text.replace(/[*_`#]/g, ''),
-    
-    // Extract first sentence
-    firstSentence: (text) => text.split(/[.!?]/)[0] + '.',
-    
-    // Parse JSON safely
-    parseJSON: (text) => {
-        const match = text.match(/\{[^}]+\}/);
-        return match ? JSON.parse(match[0]) : null;
-    },
-    
-    // Validate Narsese syntax
-    validateNarsese: (text, parser) => {
-        try { return parser.parse(text) ? text : null; }
-        catch { return null; }
-    },
-    
-    // Length limit
-    truncate: (maxLen) => (text) => text.slice(0, maxLen),
-    
-    // Chain filters
-    chain: (...filters) => (text) => 
-        filters.reduce((t, f) => t && f(t), text)
+  // Remove markdown formatting
+  stripMarkdown: (text) => text.replace(/[*_`#]/g, ''),
+
+  // Extract first sentence
+  firstSentence: (text) => text.split(/[.!?]/)[0] + '.',
+
+  // Parse JSON safely
+  parseJSON: (text) => {
+    const match = text.match(/\{[^}]+\}/);
+    return match ? JSON.parse(match[0]) : null;
+  },
+
+  // Validate Narsese syntax
+  validateNarsese: (text, parser) => {
+    try {
+      return parser.parse(text) ? text : null;
+    } catch {
+      return null;
+    }
+  },
+
+  // Length limit
+  truncate: (maxLen) => (text) => text.slice(0, maxLen),
+
+  // Chain filters
+  chain:
+    (...filters) =>
+    (text) =>
+      filters.reduce((t, f) => t && f(t), text),
 };
 
 // Usage in rule config
 const ruleConfig = {
-    outputFilter: OutputFilters.chain(
-        OutputFilters.stripMarkdown,
-        OutputFilters.firstSentence,
-        OutputFilters.truncate(200)
-    )
+  outputFilter: OutputFilters.chain(
+    OutputFilters.stripMarkdown,
+    OutputFilters.firstSentence,
+    OutputFilters.truncate(200)
+  ),
 };
 ```
 
@@ -495,40 +498,40 @@ import { ReasoningTrajectoryLogger } from '../agent/src/rlfp/ReasoningTrajectory
 import { RLFPLearner } from '../agent/src/rlfp/RLFPLearner.js';
 
 export class EvolveRLFP {
-    constructor(evolver) {
-        this.evolver = evolver;
-        this.logger = new ReasoningTrajectoryLogger(evolver.nar);
-        this.learner = new RLFPLearner(evolver.nar);
-    }
+  constructor(evolver) {
+    this.evolver = evolver;
+    this.logger = new ReasoningTrajectoryLogger(evolver.nar);
+    this.learner = new RLFPLearner(evolver.nar);
+  }
 
-    async collectTrajectoryPair(goal, configA, configB) {
-        // Run with config A
-        this.evolver.applyConfig(configA);
-        this.logger.startTrajectory();
-        await this.evolver.nar.input(goal);
-        await this.evolver.nar.runCycles(20);
-        const trajectoryA = this.logger.endTrajectory();
+  async collectTrajectoryPair(goal, configA, configB) {
+    // Run with config A
+    this.evolver.applyConfig(configA);
+    this.logger.startTrajectory();
+    await this.evolver.nar.input(goal);
+    await this.evolver.nar.runCycles(20);
+    const trajectoryA = this.logger.endTrajectory();
 
-        // Run with config B
-        this.evolver.applyConfig(configB);
-        this.logger.startTrajectory();
-        await this.evolver.nar.reset();
-        await this.evolver.nar.input(goal);
-        await this.evolver.nar.runCycles(20);
-        const trajectoryB = this.logger.endTrajectory();
+    // Run with config B
+    this.evolver.applyConfig(configB);
+    this.logger.startTrajectory();
+    await this.evolver.nar.reset();
+    await this.evolver.nar.input(goal);
+    await this.evolver.nar.runCycles(20);
+    const trajectoryB = this.logger.endTrajectory();
 
-        return { trajectoryA, trajectoryB, goal };
-    }
+    return { trajectoryA, trajectoryB, goal };
+  }
 
-    async evaluateAndLearn(pairs) {
-        // Use supervisor to evaluate pairs
-        const preferences = await this.evolver.supervisor.evaluatePairs(pairs);
-        
-        // Update RLFP model
-        this.learner.updateModel(preferences);
-        
-        return preferences;
-    }
+  async evaluateAndLearn(pairs) {
+    // Use supervisor to evaluate pairs
+    const preferences = await this.evolver.supervisor.evaluatePairs(pairs);
+
+    // Update RLFP model
+    this.learner.updateModel(preferences);
+
+    return preferences;
+  }
 }
 ```
 
@@ -556,22 +559,22 @@ Where:
 ```javascript
 // Flag when a rule mutation produces significantly better results
 class RuleDiscoveryDetector {
-    async evaluate(mutation, experiment) {
-        const isDiscovery = 
-            experiment.improvement > 0.15 ||  // >15% improvement
-            experiment.novelPatterns > 3 ||   // New reasoning patterns
-            experiment.stabilityGain > 0.1;   // Epistemic improvement
-        
-        if (isDiscovery) {
-            return {
-                type: 'rule_discovery',
-                mutation,
-                why: this.explainDiscovery(mutation, experiment),
-                score: experiment.overallScore
-            };
-        }
-        return null;
+  async evaluate(mutation, experiment) {
+    const isDiscovery =
+      experiment.improvement > 0.15 || // >15% improvement
+      experiment.novelPatterns > 3 || // New reasoning patterns
+      experiment.stabilityGain > 0.1; // Epistemic improvement
+
+    if (isDiscovery) {
+      return {
+        type: 'rule_discovery',
+        mutation,
+        why: this.explainDiscovery(mutation, experiment),
+        score: experiment.overallScore,
+      };
     }
+    return null;
+  }
 }
 ```
 
@@ -584,46 +587,46 @@ class RuleDiscoveryDetector {
 ```javascript
 // evolve/LogController.js
 export const LogLevel = {
-    SILENT: 0,      // Multi-iteration: only final results
-    SUMMARY: 1,     // Per-epoch summaries
-    NORMAL: 2,      // Key events (mutations, improvements)
-    VERBOSE: 3,     // All reasoning steps
-    TRACE: 4        // Full LM prompts/responses
+  SILENT: 0, // Multi-iteration: only final results
+  SUMMARY: 1, // Per-epoch summaries
+  NORMAL: 2, // Key events (mutations, improvements)
+  VERBOSE: 3, // All reasoning steps
+  TRACE: 4, // Full LM prompts/responses
 };
 
 export class LogController {
-    constructor(level = LogLevel.NORMAL) {
-        this.level = level;
-        this.buffer = [];
-    }
+  constructor(level = LogLevel.NORMAL) {
+    this.level = level;
+    this.buffer = [];
+  }
 
-    setForMode(mode) {
-        this.level = mode === 'multi-iter' ? LogLevel.SILENT : LogLevel.VERBOSE;
-    }
+  setForMode(mode) {
+    this.level = mode === 'multi-iter' ? LogLevel.SILENT : LogLevel.VERBOSE;
+  }
 
-    log(level, category, message, data = {}) {
-        if (level <= this.level) {
-            const entry = { timestamp: Date.now(), level, category, message, data };
-            this.buffer.push(entry);
-            
-            if (this.level >= LogLevel.NORMAL) {
-                console.log(this.format(entry));
-            }
-        }
-    }
+  log(level, category, message, data = {}) {
+    if (level <= this.level) {
+      const entry = { timestamp: Date.now(), level, category, message, data };
+      this.buffer.push(entry);
 
-    // Structured tracing for post-mortem analysis
-    captureReasoningChain(trace) {
-        return {
-            steps: trace.map(s => ({
-                type: s.type,
-                content: s.type === 'lm_response' ? s.content.slice(0, 100) : s,
-                timestamp: s.timestamp
-            })),
-            supervisorRationale: trace.supervisorNotes,
-            probabilisticSamples: this.sampleIntermediateStates(trace)
-        };
+      if (this.level >= LogLevel.NORMAL) {
+        console.log(this.format(entry));
+      }
     }
+  }
+
+  // Structured tracing for post-mortem analysis
+  captureReasoningChain(trace) {
+    return {
+      steps: trace.map((s) => ({
+        type: s.type,
+        content: s.type === 'lm_response' ? s.content.slice(0, 100) : s,
+        timestamp: s.timestamp,
+      })),
+      supervisorRationale: trace.supervisorNotes,
+      probabilisticSamples: this.sampleIntermediateStates(trace),
+    };
+  }
 }
 ```
 
@@ -634,7 +637,7 @@ export class LogController {
 ### Recommended Datasets
 
 | Dataset             | Source      | Purpose           | Adaptation                      |
-|---------------------|-------------|-------------------|---------------------------------|
+| ------------------- | ----------- | ----------------- | ------------------------------- |
 | **BFCL**            | Berkeley    | Function calling  | Test NAL→JSON translation       |
 | **AgentBench**      | THUDM       | Multi-environment | Knowledge graph reasoning focus |
 | **CommonsenseQA**   | HuggingFace | Commonsense       | Convert to Narsese assertions   |
@@ -647,27 +650,25 @@ export class LogController {
 ```javascript
 // evolve/datasets/adapters.js
 export const DatasetAdapters = {
-    huggingface: async (datasetName, split = 'test') => {
-        // One-click import from HuggingFace
-        const response = await fetch(
-            `https://datasets-server.huggingface.co/rows?dataset=${datasetName}&split=${split}`
-        );
-        return response.json();
-    },
-    
-    bfcl: (testCase) => ({
-        input: testCase.user_query,
-        expectedNarsese: `(call * (${testCase.function} * ...))!`,
-        expectedOutput: testCase.expected_output
-    }),
-    
-    commonsenseqa: (item) => ({
-        premises: item.question.choices.map(c => 
-            `(${c.label} --> possible_answer).`
-        ),
-        goal: `(correct_answer --> ?x)?`,
-        expected: item.answerKey
-    })
+  huggingface: async (datasetName, split = 'test') => {
+    // One-click import from HuggingFace
+    const response = await fetch(
+      `https://datasets-server.huggingface.co/rows?dataset=${datasetName}&split=${split}`
+    );
+    return response.json();
+  },
+
+  bfcl: (testCase) => ({
+    input: testCase.user_query,
+    expectedNarsese: `(call * (${testCase.function} * ...))!`,
+    expectedOutput: testCase.expected_output,
+  }),
+
+  commonsenseqa: (item) => ({
+    premises: item.question.choices.map((c) => `(${c.label} --> possible_answer).`),
+    goal: `(correct_answer --> ?x)?`,
+    expected: item.answerKey,
+  }),
 };
 ```
 
@@ -717,7 +718,7 @@ evolve/
 ## Implementation Timeline
 
 | Phase             | Duration | Deliverables                                                       |
-|-------------------|----------|--------------------------------------------------------------------|
+| ----------------- | -------- | ------------------------------------------------------------------ |
 | **1. Foundation** | Week 1   | `Evolver.js`, `Supervisor.js` with basic tools, `LogController.js` |
 | **2. Versioning** | Week 2   | `RuleVersioner.js`, git integration, rollback support              |
 | **3. Strategies** | Week 3   | Genetic, Bayesian, diversity strategies                            |

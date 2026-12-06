@@ -25,33 +25,33 @@ revision passes have reshaped it, and the last two changed its centre rather tha
 
 ### Decided, and load-bearing
 
-| decision | where | why it is settled |
-|---|---|---|
-| The thesis is **composition**, not optionality: symbolic and model reasoning must coexist in one system | §0 | stated by the project's author |
-| The cycle must never **depend** on a provider — a model may be called anywhere, but its result is optional, budgeted and timeout-bounded | §3.7, §7 | a call-count-of-zero rule was too strict *and* passed while a real dependency remained |
-| The model-reasoning capability has **one boundary and two profiles** — fast/point and deep/open — and they are *not* in a gate relationship | §3.7 | **the fast profile is a first-class reasoning participant, usable anywhere in the pipeline, and it can produce derivations** |
-| Both profiles are **optional** (the model may not be provided) and both **fail closed** | §7 inv. 14 | stated by the author; and a judged input that cannot be judged must not be admitted unjudged (D1) |
-| The rule set is **loaded data**, admitted through a port, versioned and revertable — never mutated by an import | §7 inv. 15, A10 | the alternative leaves the rule set as code, which makes the learnability claim a claim about a message format |
-| NARchy **winnows** rules with a predicate trie and stays interpreted; its rule set is **selectable at startup** | §2.5, §11.3 | stated by NARchy's author — the earlier "precompiles" reading came from filenames and was wrong |
-| NARchy's structures live in a **separate module** (`jcog`) from its reasoning | §2, §11.3 | the monorepo layout; makes "storage is a port" a module-boundary precedent |
-| Structural work precedes behavioural work, so the one attribution (RL/parity baselines) is measured on the final shape | §6 | replaces v2.0's "either order works" |
+| decision                                                                                                                                    | where           | why it is settled                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| The thesis is **composition**, not optionality: symbolic and model reasoning must coexist in one system                                     | §0              | stated by the project's author                                                                                               |
+| The cycle must never **depend** on a provider — a model may be called anywhere, but its result is optional, budgeted and timeout-bounded    | §3.7, §7        | a call-count-of-zero rule was too strict _and_ passed while a real dependency remained                                       |
+| The model-reasoning capability has **one boundary and two profiles** — fast/point and deep/open — and they are _not_ in a gate relationship | §3.7            | **the fast profile is a first-class reasoning participant, usable anywhere in the pipeline, and it can produce derivations** |
+| Both profiles are **optional** (the model may not be provided) and both **fail closed**                                                     | §7 inv. 14      | stated by the author; and a judged input that cannot be judged must not be admitted unjudged (D1)                            |
+| The rule set is **loaded data**, admitted through a port, versioned and revertable — never mutated by an import                             | §7 inv. 15, A10 | the alternative leaves the rule set as code, which makes the learnability claim a claim about a message format               |
+| NARchy **winnows** rules with a predicate trie and stays interpreted; its rule set is **selectable at startup**                             | §2.5, §11.3     | stated by NARchy's author — the earlier "precompiles" reading came from filenames and was wrong                              |
+| NARchy's structures live in a **separate module** (`jcog`) from its reasoning                                                               | §2, §11.3       | the monorepo layout; makes "storage is a port" a module-boundary precedent                                                   |
+| Structural work precedes behavioural work, so the one attribution (RL/parity baselines) is measured on the final shape                      | §6              | replaces v2.0's "either order works"                                                                                         |
 
 ### Open, and needing a decision from the project's author
 
-| question | why it is blocking | where |
-|---|---|---|
-| **Q3's hypothesis** — which arm should beat which, by how much, on which games, and what result would count as "the model does not earn its place" | the thesis has no measurement; the experiment exists as a command (`pnpm arcade -- --arms nal,manifold,lm`, same actuator, Brier-scored) and needs only the hypothesis, an aggregate with variance, and A1 for a clean control | §12 Q3 |
-| **Q1′ — the in-cycle induction inventory**: which behaviours the layer performs *inside* a cycle today, and where each goes (`boundary` / `synchronous` / `dropped`), with a "who would notice its absence" column | A1 is mostly this work; the dispositions are a decision, not a derivation | §12 Q1 |
-| **A3's eight protocol decisions** — unit of work, trigger, overflow per proposal kind, denied-batch behaviour, staleness, evicted references, versioning, cancellation | A1's cost is these; A2's contract shape depends on them | §4/A3 |
-| **The fast profile's placement order** — "anywhere in the pipeline" needs a priority order and a budget, decided by measurement rather than enthusiasm | §3.7 lists candidate sites; none is mandated yet | §3.7 |
-| **Q8** — whether the induction layer ever becomes a seventh package (answered *for the contracts*; the rest is open) | not blocking | §12 Q8 |
-| **Q9** — the census test asserting the core's shipped table is exactly the registered NAL rules | small; belongs with A2 | §12 Q9 |
+| question                                                                                                                                                                                                           | why it is blocking                                                                                                                                                                                                             | where  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| **Q3's hypothesis** — which arm should beat which, by how much, on which games, and what result would count as "the model does not earn its place"                                                                 | the thesis has no measurement; the experiment exists as a command (`pnpm arcade -- --arms nal,manifold,lm`, same actuator, Brier-scored) and needs only the hypothesis, an aggregate with variance, and A1 for a clean control | §12 Q3 |
+| **Q1′ — the in-cycle induction inventory**: which behaviours the layer performs _inside_ a cycle today, and where each goes (`boundary` / `synchronous` / `dropped`), with a "who would notice its absence" column | A1 is mostly this work; the dispositions are a decision, not a derivation                                                                                                                                                      | §12 Q1 |
+| **A3's eight protocol decisions** — unit of work, trigger, overflow per proposal kind, denied-batch behaviour, staleness, evicted references, versioning, cancellation                                             | A1's cost is these; A2's contract shape depends on them                                                                                                                                                                        | §4/A3  |
+| **The fast profile's placement order** — "anywhere in the pipeline" needs a priority order and a budget, decided by measurement rather than enthusiasm                                                             | §3.7 lists candidate sites; none is mandated yet                                                                                                                                                                               | §3.7   |
+| **Q8** — whether the induction layer ever becomes a seventh package (answered _for the contracts_; the rest is open)                                                                                               | not blocking                                                                                                                                                                                                                   | §12 Q8 |
+| **Q9** — the census test asserting the core's shipped table is exactly the registered NAL rules                                                                                                                    | small; belongs with A2                                                                                                                                                                                                         | §12 Q9 |
 
 ### Next actions, in order
 
 1. **A0** — instrumentation, including provider-dependency detection (not presence detection). Pure, no risk.
 2. **Q1′ and A3** — decide them, because A1 is mostly their output.
-3. **A1** — close the cycle's *dependency* on the model, give the J/point profile a timeout, and
+3. **A1** — close the cycle's _dependency_ on the model, give the J/point profile a timeout, and
    require a symbolic fallback on every model-backed rule. Now materially cheaper than v2.3
    claimed: it makes calls optional rather than moving the model out.
 4. **A2** — the dependency inversion, with the seam contracts in `@senars/core/schemas`.
@@ -81,13 +81,13 @@ composition, and the model-reasoning boundary became two profiles rather than a 
 proposer). v2.1–v2.3 corrected measurements, found two hidden globals, and retired a wrong
 question.
 
-| version | changed |
-|---|---|
-| v2.0 | split by architectural responsibility; performance deferred to TODO30; the profile and prediction tables moved out |
-| v2.1 | found the seam bypasses gate isolation; made the dispatch question a measurement; put the seam contracts in `core`; structural before behavioural |
-| v2.2 | added A10 (the rule table is code, not an artifact); Q3's experiment located in the arcade; Q1 made mechanical |
-| v2.3 | corrected NARchy: **winnowed, not compiled**; **selected vs learned**, not fixed vs configurable; retired Q1 as a category error |
-| v2.4 | the thesis is composition; the invariant is *never depends on a provider*; found that perception blocks with no bound; split content and rule proposals; both model-dependent tiers optional and fail-closed; **the fast profile is a reasoning participant, not a gate on the deep one** |
+| version | changed                                                                                                                                                                                                                                                                                   |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.0    | split by architectural responsibility; performance deferred to TODO30; the profile and prediction tables moved out                                                                                                                                                                        |
+| v2.1    | found the seam bypasses gate isolation; made the dispatch question a measurement; put the seam contracts in `core`; structural before behavioural                                                                                                                                         |
+| v2.2    | added A10 (the rule table is code, not an artifact); Q3's experiment located in the arcade; Q1 made mechanical                                                                                                                                                                            |
+| v2.3    | corrected NARchy: **winnowed, not compiled**; **selected vs learned**, not fixed vs configurable; retired Q1 as a category error                                                                                                                                                          |
+| v2.4    | the thesis is composition; the invariant is _never depends on a provider_; found that perception blocks with no bound; split content and rule proposals; both model-dependent tiers optional and fail-closed; **the fast profile is a reasoning participant, not a gate on the deep one** |
 
 ---
 
@@ -101,15 +101,15 @@ question.
 > corrupt the other.
 
 **The innovation is the LM integration as a whole, not the optionality of it.** Three passes of
-this document framed the thesis as "the core does not depend on the LM", which is *necessary* and
+this document framed the thesis as "the core does not depend on the LM", which is _necessary_ and
 reads as the claim. It is the floor. The claim is **composition**: the best of a NAR-shaped
-symbolic reasoner *and* a model, which requires the two to have different representations,
+symbolic reasoner _and_ a model, which requires the two to have different representations,
 different schedules and different trust levels, and to meet at exactly one place. §3.7 is that
 architecture; §3.7's two model-dependent tiers are both **optional**, because the model may not be
 provided, and both **fail closed**, because a judged input that cannot be judged must not be
 admitted unjudged.
 
-The falsifiable half — that this composition is *better* than either alone — still has no test in
+The falsifiable half — that this composition is _better_ than either alone — still has no test in
 this repository (§12 Q3). The experiment exists as a command; the hypothesis, the aggregate and a
 clean control do not, and a clean control depends on A1. That remains a real gap.
 
@@ -127,8 +127,8 @@ it and is itself reached once per sampled concept, so one inference cycle perfor
 writes over the whole population and eight whole-population ranking passes** (measured, §11.1).
 The decay clock therefore advances `min(sampleSize, population)` times per cycle, which means
 `activationDecayRate` does not mean what the configuration says: the effective rate is
-`activationDecayRate × min(sampleSize, population)`. `maxSampledConcepts` is documented as *how
-many concepts to sample for inference* and is in fact a decay-rate knob (§11.2).
+`activationDecayRate × min(sampleSize, population)`. `maxSampledConcepts` is documented as _how
+many concepts to sample for inference_ and is in fact a decay-rate knob (§11.2).
 
 **§1.2 Every read of memory is a full scan, and the index that exists is bypassed.** `sample`,
 `decayAll`, `forEachConcept`, `listConcepts`, `findConcepts`, `findSimilarConcepts`,
@@ -138,7 +138,7 @@ twice for two terciles (`util/src/utils/format.ts:24-28`, called from
 `memory/state/statistics.ts:36-37`). `Memory.totals()` (`memory.ts:467`) exists precisely as the
 cheap alternative — "totals without the tercile pass" — and the cycle path calls the expensive
 one anyway. Meanwhile `LinkManager` + `EmbeddingLayer` + `AssociativeRegistry` exist to provide
-indexed recall, and the *default* premise source (`PREMISE_SOURCES.bag`,
+indexed recall, and the _default_ premise source (`PREMISE_SOURCES.bag`,
 `strategies/premise/primitives.ts:56`) is `memory.sample(n)`: a full scan and a sort.
 
 **§1.3 The thing that decides what to attend to decides nothing.** `MemoryScorer` has four
@@ -171,7 +171,7 @@ allocates a fresh `Task` per goal per call, on a path that is already population
 **§1.6 `Concept.priority` has no owner.** Ten sites outside `concept.ts` write it:
 `memory.ts:569` (the decay sweep), `reason/inference-controller.ts:110` (a relevance boost),
 `strategies/attention/SpreadingActivation.ts:17`, `nar-io.ts:327` and `:341` (an O(N) relevance
-scan), `focus/Focus.ts:211`, `kernel/replay.ts:185` (a deserialiser writing a *replayed* value),
+scan), `focus/Focus.ts:211`, `kernel/replay.ts:185` (a deserialiser writing a _replayed_ value),
 `memory/state/serialization.ts:110`, `self/SelfOptimizer.ts:136`, and
 `tools/adapters/coverage-concept.ts:65`. Inside the class there are six more: the setter (`:95`),
 `boost` (`:138`), `decay` (`:142`), `decayAttention` (`:149`), `mergeWith` (`:247`) and
@@ -191,7 +191,7 @@ is population-sized and `Memory.adoptConcept` calls `indexConcept` for every new
 above the removed slot (`terms/impls/term-collection.ts:57-65`); `selectTopN` is a bounded
 buffer with an insertion sort (`util/src/utils/collections.ts:126`). None is catastrophic alone.
 Together they mean the system's cost per cycle grows with its memory, which is the one property
-a reasoning system cannot have. **This finding is entirely TODO30's** — A4 fixes *who* may
+a reasoning system cannot have. **This finding is entirely TODO30's** — A4 fixes _who_ may
 write `priority`, not with what structure it is read.
 
 **§1.8 Two rules that document a fix they did not get.** `rules/impls/RuleIndex.ts:131-140` —
@@ -200,11 +200,11 @@ collapses the comparator) and reorders the comparator to avoid it, while `record
 only writer of `hitStats`, has no callers outside `RuleIndex` itself; the tie-break is the
 constant the comment describes having moved away from. `rules/impls/processor.ts:156-181` — the
 `stepScalars` memo is never invalidated, because the `resetMetaBudget()` call at
-`nar-execution.ts:368` resolves to `NARExecution`'s *own* private method (`:179`) through the
+`nar-execution.ts:368` resolves to `NARExecution`'s _own_ private method (`:179`) through the
 structurally identical port declaration at `:76`/`:116`, so every LM rule ever run reasons about
 `totalConcepts`, `memoryPressure` and `conflictCount` as of one instant in the life of the
 process. A shadowed method name, a memo with no invalidator, and an aggregate that costs two
-sorts to compute once — all within 40 lines, and §1.8 is a *frozen* value, not a slow one.
+sorts to compute once — all within 40 lines, and §1.8 is a _frozen_ value, not a slow one.
 
 **§1.9 The seam already exists, is bounded, is gate-checked, and has no caller.** This is the
 finding v1.3 got wrong in the direction that mattered: v1.2 concluded the Stream Reasoner "lives
@@ -233,7 +233,7 @@ So the split is not a design to be invented. It is a **wiring change plus a payl
 make the bounded, gated, asynchronous channel the only channel, and give its payload a version.
 The overflow policy is already written — `pushCapped` drops the **oldest**
 (`util/src/utils/collections.ts:33-36`) and so does the budget-denied path via `trimCapped`
-(`:43-47`) — which is *drop-oldest*, and §4.1's own reasoning says drop-oldest is wrong because
+(`:43-47`) — which is _drop-oldest_, and §4.1's own reasoning says drop-oldest is wrong because
 it discards exactly the context the inducer needed. That is a decision with an existing
 implementation to change, not an open question.
 
@@ -257,18 +257,18 @@ sample(limit: number): Concept[] {
 A method named `sample` has a whole-heap side effect, and it is on the read path. Its callers,
 per inference cycle:
 
-| caller | count per cycle | source |
-|---|---|---|
-| `InferenceController.cycle` → `samplingStrategy.sample` | 1 | `reason/inference-controller.ts:100` |
-| `PREMISE_SOURCES.bag` → `memory.sample(n)` | 1 per sampled concept | `strategies/premise/primitives.ts:56` |
-| `WindowedRoulette` → `sampleWindow` | 1 per cycle when selected | `strategies/sampling/WindowedRoulette.ts:40` |
+| caller                                                  | count per cycle           | source                                       |
+| ------------------------------------------------------- | ------------------------- | -------------------------------------------- |
+| `InferenceController.cycle` → `samplingStrategy.sample` | 1                         | `reason/inference-controller.ts:100`         |
+| `PREMISE_SOURCES.bag` → `memory.sample(n)`              | 1 per sampled concept     | `strategies/premise/primitives.ts:56`        |
+| `WindowedRoulette` → `sampleWindow`                     | 1 per cycle when selected | `strategies/sampling/WindowedRoulette.ts:40` |
 
 Measured at 164 resident concepts, 40 cycles, defaults otherwise: **8.2 `decayAll` calls, 8.0
 `memory.sample` calls and 5.0 `forEachConcept` calls per cycle** (§11.1). `decayAll`'s three call
 sites are `sample`, `sampleWindow` and `consolidate` (`memory.ts:355, 371, 389`) — only the third
 is a clock tick.
 
-The coupling is not incidental. The premise *source* decides how many decay passes happen, and
+The coupling is not incidental. The premise _source_ decides how many decay passes happen, and
 the premise source is chosen by configuration:
 
 ```
@@ -287,16 +287,16 @@ knob, and the number saturates only because the population runs out.
 link management, indexing and statistics. The population-sized members on or near the cycle
 path:
 
-| member | cost | note |
-|---|---|---|
-| `sample` / `sampleWindow` / `decayAll` | O(N) + O(N) | §1.1 |
-| `forEachConcept` (`:216`) | O(N) | 5×/cycle; `nar-io.ts:337` is one caller |
-| `listConcepts` (`:206`) | O(N) + array alloc | `GoalBiasedSampling:18`, `pressure/consolidation.ts:24`, `NoveltySampling`, `DiverseSampling` |
-| `getGoals` (`:253`) | O(N × goals) + a `Task` per goal | `rules/impls/processor.ts:393`, `nar-execution.ts:417, 455`, `context-assembler.ts:153` |
-| `getStatistics` (`:471`) | O(N) + array materialisation + **two sorts** | `nar-execution.ts:424` every 10 cycles; `processor.ts` step scalars |
-| `findSimilarConcepts` (`:542`) | O(N) over indexed concepts | — |
-| `LinkManager.applyDecay` (`links/LinkManager.ts:83`) | O(total links) | every consolidation (`memory.ts:393`) |
-| `EmbeddingLayer.neighborsOf` (`links/EmbeddingLayer.ts:70`) | O(embedding count) | on every `indexConcept` ⇒ **admission is O(n²)** |
+| member                                                      | cost                                         | note                                                                                          |
+| ----------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `sample` / `sampleWindow` / `decayAll`                      | O(N) + O(N)                                  | §1.1                                                                                          |
+| `forEachConcept` (`:216`)                                   | O(N)                                         | 5×/cycle; `nar-io.ts:337` is one caller                                                       |
+| `listConcepts` (`:206`)                                     | O(N) + array alloc                           | `GoalBiasedSampling:18`, `pressure/consolidation.ts:24`, `NoveltySampling`, `DiverseSampling` |
+| `getGoals` (`:253`)                                         | O(N × goals) + a `Task` per goal             | `rules/impls/processor.ts:393`, `nar-execution.ts:417, 455`, `context-assembler.ts:153`       |
+| `getStatistics` (`:471`)                                    | O(N) + array materialisation + **two sorts** | `nar-execution.ts:424` every 10 cycles; `processor.ts` step scalars                           |
+| `findSimilarConcepts` (`:542`)                              | O(N) over indexed concepts                   | —                                                                                             |
+| `LinkManager.applyDecay` (`links/LinkManager.ts:83`)        | O(total links)                               | every consolidation (`memory.ts:393`)                                                         |
+| `EmbeddingLayer.neighborsOf` (`links/EmbeddingLayer.ts:70`) | O(embedding count)                           | on every `indexConcept` ⇒ **admission is O(n²)**                                              |
 
 `AssociativeRegistry` is the thing that knows which concepts are related, and two of five
 premise sources (`links`, `graph`) and one of four samplers reach through it. The default premise
@@ -387,7 +387,7 @@ a step stale, it is a process stale.
 keys rules by `pattern.left.op : pattern.right.op`, defaulting a missing op to `*`
 (`rules/impls/RuleIndex.ts:9-10`), and `candidatesFor` unions four buckets — exact, `*:right`,
 `left:*`, `*:*` — before sorting the result (`:107-125`). The defaulting is what makes `*:*` look
-like a catch-all. It is not one: it is the *default registration key*. Counting what is actually
+like a catch-all. It is not one: it is the _default registration key_. Counting what is actually
 registered, at `919c21ab`:
 
 ```ts
@@ -410,7 +410,7 @@ source of truth for the rule matrix; the real path is `nar/src/rules/impls/regis
 
 **And the same file contains the positive example.** `RuleIndex.ordered` is a candidate cache
 whose entries carry the `rankingEpoch` they were ordered at, and a stale entry is re-ordered
-rather than served (`:11-23`) — a cache that *tracks* the state its ordering depended on, which
+rather than served (`:11-23`) — a cache that _tracks_ the state its ordering depended on, which
 is the exact defect `stepScalars` is. A6 should copy that shape rather than invent one.
 
 ### 1.9 The seam exists, is bounded, is gated, and has no caller
@@ -438,8 +438,8 @@ gateRegistry.getBudgetGate().check({ operation: 'lm-call', estimatedCost: batch.
 ```
 
 `kernel/GateRegistry.ts:117` exports that global, and `:120` exports `createGateRegistry()` —
-annotated *"per-instance gate registry factory (TODO19 F2): each NAR/agent owns its own
-registry, enabling gate isolation in one process"* — which `nar.ts:136` uses
+annotated _"per-instance gate registry factory (TODO19 F2): each NAR/agent owns its own
+registry, enabling gate isolation in one process"_ — which `nar.ts:136` uses
 (`config.gateRegistry ?? createGateRegistry()`). The isolation pattern is not aspirational here:
 TODO19 shipped a bench for it, and README's promise that "none can bypass them" is a per-NAR
 promise.
@@ -449,7 +449,7 @@ owns.** Three consequences, all of them real today:
 
 1. Two NARs in one process charge their LM budget to the same registry.
 2. A NAR constructed with an injected `gateRegistry` (the documented way to get isolation) has
-   a producer that spends against a *different* registry than its own RewardGate and BudgetGate.
+   a producer that spends against a _different_ registry than its own RewardGate and BudgetGate.
 3. `resetGateRegistry()` exists for test isolation, which is how a suite that mutates the
    global can affect a `StreamReasoner` it never configured.
 
@@ -461,14 +461,14 @@ plan is about to make load-bearing.
 ### 1.11 The model capability is reachable from two places, and the one with no bound is the one nobody was looking at
 
 A1, and every version of this document before v2.4, examined one thing: the induction layer inside
-the *reasoning* cycle. Both model-dependent tiers are a second and third place, and the second
+the _reasoning_ cycle. Both model-dependent tiers are a second and third place, and the second
 one turns out to be nearly right already.
 
 **The point profile is already optional at ingress, and fails closed on purpose.** `KernelPerceptionGate` holds
 `judge?: IngressJudge`, keeps it in `private judge: IngressJudge | null`, and sets it only when
 `config.systemOne?.enabled && config.systemOne.judge` (`:72-73`). Admission is guarded the same
 way (`:117`), so **with no model provided, input takes the unjudged path** — which is the
-shipped `systemOne.enabled: false` behaviour. And when a judge *is* present and throws,
+shipped `systemOne.enabled: false` behaviour. And when a judge _is_ present and throws,
 `admitViaJudge` catches, records a policy violation, and **rejects**:
 
 ```ts
@@ -482,11 +482,11 @@ That is deliberate, and **v2.4 was wrong to propose degrading it**. Falling back
 admission on failure would bypass the injection veto — precisely what that comment forbids. So
 the three cases are not one case, and conflating them is the mistake:
 
-| case | behaviour at ingress | verdict |
-|---|---|---|
-| model not provided | unjudged admission path (`:117` guard) | **correct today** — absent, not disabled |
-| judge throws | fail closed, reject, log an `epistemic-firewall` violation | **correct today** — deliberate (D1) |
-| judge hangs | `await` with no bound | **the actual defect** |
+| case               | behaviour at ingress                                       | verdict                                  |
+| ------------------ | ---------------------------------------------------------- | ---------------------------------------- |
+| model not provided | unjudged admission path (`:117` guard)                     | **correct today** — absent, not disabled |
+| judge throws       | fail closed, reject, log an `epistemic-firewall` violation | **correct today** — deliberate (D1)      |
+| judge hangs        | `await` with no bound                                      | **the actual defect**                    |
 
 **The gap is a missing timeout, not a missing fallback.** A present-but-hung judge has no catch,
 so the hang is unbounded and the input path waits forever. That is the one thing to fix, and it is
@@ -504,14 +504,14 @@ Two further facts from the same reading, and together they are the architecture:
 1. **An LM rule body cannot be made synchronous.** `LMRule.apply` is `async` (`:135`) and its body
    is `await executeStructured(...)` / `await executeLM(...)` (`:213,215`) behind a circuit breaker
    (`:367`). It is grammar-constrained (`grammar` passthrough, `:363`). It is not a rule that
-   *could* be synchronous and currently isn't; it is a bounded, optional, fallible call.
+   _could_ be synchronous and currently isn't; it is a bounded, optional, fallible call.
 2. **Every LM rule already has a second, symbolic body.** `nar/src/lm/rule-templates/fallbacks.ts`
    exists so that "every cognitive function has a symbolic path; none depends on LM availability".
    **That is the best-of-both seam, and it is already built.** Nobody had to choose between
    symbolic and LM reasoning — the choice was made per rule, at design time, as a fallback.
 
 **The finding is therefore not "the LM is in the cycle".** It is that both call sites lack the
-one property that matters: neither is *optional*. Neither has a budget the cycle's completion
+one property that matters: neither is _optional_. Neither has a budget the cycle's completion
 depends on, and neither is instrumented as a dependency. §1.10's framing ("provider execution
 cannot block the synchronous cycle") was the right instinct with the wrong test — it should be
 **cannot block**, not **cannot run**.
@@ -519,29 +519,29 @@ cannot block the synchronous cycle") was the right instinct with the wrong test 
 ### 1.12 Which findings survive, and who owns each
 
 v1.0 profiled a tree in which the induction layer sat inside the cycle, so it is worth being
-explicit about which findings are properties of the *design* and which are properties of that
+explicit about which findings are properties of the _design_ and which are properties of that
 particular failure to reach it. The right column matters more than it did: this document and
 TODO30 are different plans with different gates, and a finding with no owner is a finding with
 no gate.
 
-| § | finding | survives the split? | owner |
-|---|---|---|---|
-| 1.1 | decay rate is `rate × min(sampleSize, N)` | **yes** — nothing about induction makes a read path mutate the heap | **A4** |
-| 1.2 | every memory read is a full scan | **yes** — and the split *removes* one caller (`processor.ts:393`) | **A5**, structures → **TODO30 §4** |
-| 1.3 | the scorer is decorative | **yes** — no caller ever passed the inputs | **A4** (the decision) |
-| 1.4 | eviction measures the wrong resource | **yes** — independent of reasoning architecture | **A8** |
-| 1.5 | `getGoals()` mints a stamp per call | **yes** — a getter that fabricates identity | **A4** |
-| 1.6 | `priority` has no owner | **partly** — the meta / self-optimiser writers leave with the split; input-path, replay and deserialisation writers do not | **A4** |
-| 1.7 | the growth arithmetic | **yes** — every structure named is on a path the split leaves running | **TODO30 §4, §7** |
-| 1.8 | frozen `stepScalars`; inert tie-break; three empty dispatch buckets | **no — resolved by the split** | **A1** (delete), **A6** (the tie-break and the bucket decisions) |
-| 1.9 | the seam exists and is unused | **yes** — and it is the whole of A1 | **A1** |
-| 1.10 | the seam spends against the global gate registry | **yes** — and A1 makes that registry load-bearing | **A1** |
-| 1.11 | a hung judge has no timeout; a model-backed rule body is inherently async, and its symbolic fallback exists but nothing requires it | **yes** — and it reframes A1 from "move the model out" to "make every model call optional and bounded" | **A1**, **A3**, **A11** |
-| 5 (v1.3) | the prediction table | **no — retake** | **TODO30 §1** |
-| 1.9 (v1.3) | the profile shares | **no — retake** | **TODO30 §1** |
+| §          | finding                                                                                                                             | survives the split?                                                                                                        | owner                                                            |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1.1        | decay rate is `rate × min(sampleSize, N)`                                                                                           | **yes** — nothing about induction makes a read path mutate the heap                                                        | **A4**                                                           |
+| 1.2        | every memory read is a full scan                                                                                                    | **yes** — and the split _removes_ one caller (`processor.ts:393`)                                                          | **A5**, structures → **TODO30 §4**                               |
+| 1.3        | the scorer is decorative                                                                                                            | **yes** — no caller ever passed the inputs                                                                                 | **A4** (the decision)                                            |
+| 1.4        | eviction measures the wrong resource                                                                                                | **yes** — independent of reasoning architecture                                                                            | **A8**                                                           |
+| 1.5        | `getGoals()` mints a stamp per call                                                                                                 | **yes** — a getter that fabricates identity                                                                                | **A4**                                                           |
+| 1.6        | `priority` has no owner                                                                                                             | **partly** — the meta / self-optimiser writers leave with the split; input-path, replay and deserialisation writers do not | **A4**                                                           |
+| 1.7        | the growth arithmetic                                                                                                               | **yes** — every structure named is on a path the split leaves running                                                      | **TODO30 §4, §7**                                                |
+| 1.8        | frozen `stepScalars`; inert tie-break; three empty dispatch buckets                                                                 | **no — resolved by the split**                                                                                             | **A1** (delete), **A6** (the tie-break and the bucket decisions) |
+| 1.9        | the seam exists and is unused                                                                                                       | **yes** — and it is the whole of A1                                                                                        | **A1**                                                           |
+| 1.10       | the seam spends against the global gate registry                                                                                    | **yes** — and A1 makes that registry load-bearing                                                                          | **A1**                                                           |
+| 1.11       | a hung judge has no timeout; a model-backed rule body is inherently async, and its symbolic fallback exists but nothing requires it | **yes** — and it reframes A1 from "move the model out" to "make every model call optional and bounded"                     | **A1**, **A3**, **A11**                                          |
+| 5 (v1.3)   | the prediction table                                                                                                                | **no — retake**                                                                                                            | **TODO30 §1**                                                    |
+| 1.9 (v1.3) | the profile shares                                                                                                                  | **no — retake**                                                                                                            | **TODO30 §1**                                                    |
 
 Of the eight findings in §1.1–§1.8, **seven stand regardless of the split** and the eighth is
-*resolved* by it rather than needing a fix. The profile and the prediction table do not survive
+_resolved_ by it rather than needing a fix. The profile and the prediction table do not survive
 and live in TODO30, which is the formal handoff: TODO30 §1 requires a fresh profile before it
 orders anything, because a profile of the fused system is a ranking of the wrong thing.
 
@@ -564,7 +564,7 @@ The repository is also now a monorepo of three projects — `jcog` (foundation: 
 graph algorithms, ML), `narchy` (the reasoner), `spacegraph` (UI) — and that split is itself
 part of the precedent. **The data structures NARchy reasons with live in a different module from
 the reasoning.** `MapNodeGraph`, the node-graph types behind `PriTree`, are `jcog`. So NARchy's
-separation of "how memory is stored" from "what memory means" is a *module boundary*, not a
+separation of "how memory is stored" from "what memory means" is a _module boundary_, not a
 convention inside one package, which is a stronger form of the same claim A5 makes.
 
 The load-bearing observation is not any single data structure — it is **where the responsibility
@@ -593,7 +593,7 @@ exactly one owner**, and nineteen writers become a handful of typed operations.
 `nars/Focus.java:239-262` — `commit(now)` fires when `now >= commitNext`, and
 `commitTime` sets the next commit one `commitDurs × durSys` interval out. Attention advances on
 a timer, not once per read and not once per sampled concept; `nars/focus/time/` carries 15
-pluggable timings so *when* is a policy. **This is the direct answer to §1.1:** one owner, one
+pluggable timings so _when_ is a policy. **This is the direct answer to §1.1:** one owner, one
 cadence, and the cadence is not a retrieval-breadth knob.
 
 ### 2.4 Beliefs are retained by policy, and the container is a port
@@ -601,10 +601,10 @@ cadence, and the cadence is not a retrieval-breadth knob.
 `BagForget` + `AbstractBagSustain` implement retention as recency × frequency; `nars/table/`
 has `BeliefTables` with `eternal/`, `temporal/`, `question/` and eight `dynamic/`
 implementations. The eternal-vs-temporal distinction SeNARS papers over with one `Bag<TaskData>`
-and three capacity constants is a *table type* in NARchy. This is A8's precedent: a declared
+and three capacity constants is a _table type_ in NARchy. This is A8's precedent: a declared
 retention policy, behind a port.
 
-### 2.5 Inference is *winnowed* by a predicate trie — not compiled to bytecode
+### 2.5 Inference is _winnowed_ by a predicate trie — not compiled to bytecode
 
 Corrected in v2.3, and the correction matters more than the section's length suggests.
 
@@ -621,8 +621,8 @@ That is a much better fit for SeNARS than "compiled dispatch" ever was, for thre
 
 1. **SeNARS already has the depth-1 case of exactly this structure.** `RuleIndex` keys rules by
    `(pattern.left.op, pattern.right.op)` and looks them up by a term-kind pair (§1.8). A
-   predicate trie is the generalisation of that key. So the change is *extend a 2-tuple table
-   into a shape trie* — incremental, reviewable, and parity-gated — rather than "adopt a
+   predicate trie is the generalisation of that key. So the change is _extend a 2-tuple table
+   into a shape trie_ — incremental, reviewable, and parity-gated — rather than "adopt a
    compiler", which would have been a rewrite with a fabricated justification.
 2. **The winnowing target is measurable before it is built.** "How many of the 55 rules survive
    a given premise's predicate shape" is a count, and TODO30 §6 is now specified to measure it
@@ -641,18 +641,18 @@ deeper compilation was never necessary, so TODO30 §6 must not smuggle it back i
 Architecture columns only. The speed comparison is deliberately absent; TODO30 §1 owns it, and
 a plan that quotes it here will be quoted after the architecture changes.
 
-| | SeNARS today | NARchy |
-|---|---|---|
-| concept store | one 646-line class doing 9 jobs | a port, 6 abstract methods, 8 implementations |
-| priority | a field with 10 external writers, re-ranked on read | one owner, committed on a clock |
-| top-k | rank the population on every read | read a maintained order |
-| decay | swept inside `sample()`, 8× per cycle | committed on a duration-derived timer |
-| beliefs | 3 fixed capacity constants × concepts | policy-based bags, 8 table types |
-| rule dispatch | 4-bucket union + full sort per application | compiled reactions, keyed by match shape |
-| what a cycle selects from | the whole population | a declared working set |
-| eviction trigger | concept count | per-container, by policy |
+|                           | SeNARS today                                        | NARchy                                        |
+| ------------------------- | --------------------------------------------------- | --------------------------------------------- |
+| concept store             | one 646-line class doing 9 jobs                     | a port, 6 abstract methods, 8 implementations |
+| priority                  | a field with 10 external writers, re-ranked on read | one owner, committed on a clock               |
+| top-k                     | rank the population on every read                   | read a maintained order                       |
+| decay                     | swept inside `sample()`, 8× per cycle               | committed on a duration-derived timer         |
+| beliefs                   | 3 fixed capacity constants × concepts               | policy-based bags, 8 table types              |
+| rule dispatch             | 4-bucket union + full sort per application          | compiled reactions, keyed by match shape      |
+| what a cycle selects from | the whole population                                | a declared working set                        |
+| eviction trigger          | concept count                                       | per-container, by policy                      |
 
-The last column is a *responsibility* column. Reading it as a speed table is how the previous
+The last column is a _responsibility_ column. Reading it as a speed table is how the previous
 pass mistook a profile for an architecture.
 
 ---
@@ -663,7 +663,7 @@ pass mistook a profile for an architecture.
 
 v1.3's §3.1 was a table of target complexities. It is gone from this document and its content
 lives in TODO30 §2, where `k` is defined rather than asserted. What replaces it is the property
-that makes the cost model *implementable*:
+that makes the cost model _implementable_:
 
 > **Every cycle-path responsibility has exactly one owner and an interface through which its
 > implementation can be replaced. No cycle-path component may require an induction provider,
@@ -676,7 +676,7 @@ Three clauses, each falsifiable, none of which needs a stopwatch:
 - **replaceable** — each cycle-path responsibility is reached through a port, and the port's
   contract does not mention the concrete type (§4/A5, A6).
 - **no implicit population traversal** — a read that must consider the whole population is a
-  *declared* decision with a named owner and a budget, not a side effect of a getter
+  _declared_ decision with a named owner and a budget, not a side effect of a getter
   (§4/A4, A8).
 
 This is a weaker sentence than v1.3's and a more useful one: it holds for a tree that is
@@ -711,7 +711,7 @@ CycleExecutor    one cycle, under a budget, with a pluggable concurrency strateg
 
 `ConceptStore` and `Attention` are the two that matter; the other three are consequences of
 their existing. The change of shape from v1.3 is deliberate in one place: `Attention` is an
-*interface with a mutation surface* (`touch(event)`, `commit(now)`), not an index with an
+_interface with a mutation surface_ (`touch(event)`, `commit(now)`), not an index with an
 update method, because "one owner" is the property and "index" is an implementation.
 
 ### 3.3 The cycle
@@ -772,12 +772,12 @@ Three properties fall out of drawing it this way, and each is a test:
    deployable only as code — and it is the axis on which SeNARS is meant to beat NARchy, whose
    rules are chosen from a compiled library at startup and never revised while the system runs.
 3. **The split buys the improvement NARchy does not have, not just the discipline.** NARchy
-   selects *rulesets* — an existing, hand-written library, enabled at boot. Nothing in it
+   selects _rulesets_ — an existing, hand-written library, enabled at boot. Nothing in it
    acquires a new inference form, and a rule that turned out to be wrong is corrected by
    restarting with a different selection. Here the rule set is the primary learnable artifact:
    grown while the system runs, through gates, versioned, and revertable. **That is a narrower
    claim than "NAR has a fixed rule set" and a stronger one than "it is configurable"** — it is
-   the difference between *selected* and *learned*. It is also the claim §14.2 records a
+   the difference between _selected_ and _learned_. It is also the claim §14.2 records a
    falsifier for, and the one A10 exists to make true.
 
 What the seam does **not** do: it does not let the reasoner read the inducer's intermediate
@@ -786,8 +786,8 @@ boundary or not at all. §4.1 is where that boundary is decided rather than disc
 
 **The seam runs through the kernel gates, not around them.** This is a README-level invariant
 that the split must not erode: `PerceptionGate` admits, `BudgetGate` accounts, `RewardGate`
-holds the epistemic firewall, `ActionGate` authorises, and *"four gates mediate every state
-mutation; every subsystem operates through them; none can bypass them."* `StreamReasoner` already
+holds the epistemic firewall, `ActionGate` authorises, and _"four gates mediate every state
+mutation; every subsystem operates through them; none can bypass them."_ `StreamReasoner` already
 asks `BudgetGate` for an `lm-call` budget (`reasoner.ts:80`). A2's requirement is therefore
 strictly stronger than "a provider proposes": **a proposal is a request to a gate, and the gate
 is the only thing that may write state.** In particular a proposal may propose a rule, an
@@ -805,13 +805,13 @@ wrong.
 `nar.ts:837` defines a private `initializeLMRules` that is called unconditionally at `:762` and
 `:823`, and every rule is registered through `facade/index.ts:98`, so the 25 files across
 `tests/` and `src/` that set those flags run a fully constructed, fully registered layer with
-only *execution* gated. A component that is present, wired and registered is not optional,
+only _execution_ gated. A component that is present, wired and registered is not optional,
 however false its switch is. The test that tells the difference is trivial and does not exist:
 
 ```ts
 const nar = buildNAR(/* zero proposal producers registered */);
 await nar.run(100);
-expect(derivations).toBeGreaterThan(0);   // the core reasons with no inducer at all
+expect(derivations).toBeGreaterThan(0); // the core reasons with no inducer at all
 ```
 
 **2. The core has no compile-time dependency on the induction layer.** Violated **39** times
@@ -822,7 +822,7 @@ nar/src/strategies/types.ts:1    import type { LMRule } from '../lm/rule/LMRule.
 nar/src/strategies/types.ts:71   interface LMRuleSelector { … select(rules: LMRule[], …): LMRule[] }
 ```
 
-The core's *strategy extension contract* is typed in terms of the induction layer's rule type,
+The core's _strategy extension contract_ is typed in terms of the induction layer's rule type,
 and `LMRuleSelector` is one of the five strategy types (`:22`). A strategy therefore cannot be
 written without naming the layer, which is the boundary being absent rather than porous. A2
 inverts it: the core declares a `Proposal` / `ProposalSource` contract of its own and the layer
@@ -861,16 +861,16 @@ interesting part is bolted on. It is the reverse.
 - **Optionality is a deployment requirement.** Latency budgets, air-gapped deployments,
   regulated environments, and the deterministic test tier all need a core that runs with no
   model. A core that requires one is unusable in all four.
-- **It forces the interface that is the actual innovation** — and the axis is *selected versus
-  learned*, not *fixed versus configurable*. NARchy's rule set is **not** fixed at build time: it
+- **It forces the interface that is the actual innovation** — and the axis is _selected versus
+  learned_, not _fixed versus configurable_. NARchy's rule set is **not** fixed at build time: it
   is selectable at runtime startup, by enabling chosen rulesets, and a fully dynamic
   online-recompile path was available and never became necessary. Anyone who knows NARchy will
   catch the looser version of this claim, so the sharp one is: **NARchy lets you choose which
   pre-written rules to enable; the claim here is that rules are produced, admitted through gates,
   versioned, and revertable while the system is running.** Loading a table is not novel —
-  NARchy does that at startup. *Admitting a rule into a running system through a gated,
-  recorded, revertable path* is the difference, and it is a smaller and more defensible claim
-  than "NARS has a fixed rule set". That capability belongs to the *core*, and it survives the
+  NARchy does that at startup. _Admitting a rule into a running system through a gated,
+  recorded, revertable path_ is the difference, and it is a smaller and more defensible claim
+  than "NARS has a fixed rule set". That capability belongs to the _core_, and it survives the
   layer's absence.
 - **It makes the hermetic tier free.** The question "how does a background model survive
   `test:hermetic`" answers itself: the hermetic run is the no-provider run plus a recorded
@@ -882,12 +882,12 @@ interesting part is bolted on. It is the reverse.
 **Corrected in v2.5, and this is the correction that matters most to the design.**
 
 v2.4 modelled the model-dependent capability as two things in a relationship: a fast tier that
-*judges* untrusted input at the perception gate, and a slow tier that *proposes* new content or
+_judges_ untrusted input at the perception gate, and a slow tier that _proposes_ new content or
 rules at a boundary — with the first acting as a checkpoint on the second. **That is wrong, and it
 is the model the project's author does not hold.** The correct shape is **one capability with two
 call profiles**, differing in scope and latency and in nothing else:
 
-- the **point profile** answers a specific, bounded question, fast enough to be useful *inline*;
+- the **point profile** answers a specific, bounded question, fast enough to be useful _inline_;
 - the **open profile** answers an open-ended request — explain, propose, generalise, derive — and
   runs at a boundary.
 
@@ -900,28 +900,28 @@ Three consequences, and the first two undo v2.4 explicitly:
    reasoning participant. A fast answer that concludes something is a conclusion, admitted through
    the normal derivation path, and it is not second-class for having come from a model.
 3. **The point profile is available anywhere in the pipeline.** Not at ingress because ingress is
-   where untrusted input happens — *anywhere a decision could be improved*, and the ordering is a
+   where untrusted input happens — _anywhere a decision could be improved_, and the ordering is a
    measurement question, not an architectural one (see below).
 
 **This is only safe because of the corrected invariant.** Every model call is optional, budgeted
 and timeout-bounded, and the cycle's completion never depends on one. That is precisely what
-licenses placing the point profile *inside* the cycle, and therefore anywhere: without it, "use
+licenses placing the point profile _inside_ the cycle, and therefore anywhere: without it, "use
 it everywhere" is a liveness bug, and with it, "use it everywhere" is bounded by construction.
 **The invariant and this section are the same decision.** A plan that forbade model calls in the
 cycle would have forbidden the thing the system is for.
 
-| | **S — symbolic** | **model-reason, point profile** | **model-reason, open profile** |
-|---|---|---|---|
-| question answered | — | one specific question, bounded | an open-ended request |
-| result | a conclusion, computed | a bounded answer | proposals, abstractions, derivations |
-| latency | microseconds | must be cheap enough to be inline; budgeted | unbounded; boundary only |
-| **may produce derivations** | yes | **yes** | yes |
-| where it may run | anywhere in the cycle | **anywhere in the pipeline**, including the cycle | at a declared boundary |
-| trust | trusted: in the shipped table | untrusted: judged on arrival, and admitted through a gate | untrusted: provisional until admitted |
-| lifecycle | fixed; changed by a release | shares the model's configuration | runtime, versioned, **revertable** (A10) |
-| absent | n/a | **no point answers; the consumer proceeds on its own path** | **no proposals; the system reasons unchanged** |
-| failing | must be total; NAL parity is the gate | **fail closed**, bounded, cycle unaffected | **fail closed**; nothing applied |
-| hanging | must be impossible | **timeout, then treated as failing** (§1.11 — the one real gap today) | timeout, then nothing applied |
+|                             | **S — symbolic**                      | **model-reason, point profile**                                       | **model-reason, open profile**                 |
+| --------------------------- | ------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| question answered           | —                                     | one specific question, bounded                                        | an open-ended request                          |
+| result                      | a conclusion, computed                | a bounded answer                                                      | proposals, abstractions, derivations           |
+| latency                     | microseconds                          | must be cheap enough to be inline; budgeted                           | unbounded; boundary only                       |
+| **may produce derivations** | yes                                   | **yes**                                                               | yes                                            |
+| where it may run            | anywhere in the cycle                 | **anywhere in the pipeline**, including the cycle                     | at a declared boundary                         |
+| trust                       | trusted: in the shipped table         | untrusted: judged on arrival, and admitted through a gate             | untrusted: provisional until admitted          |
+| lifecycle                   | fixed; changed by a release           | shares the model's configuration                                      | runtime, versioned, **revertable** (A10)       |
+| absent                      | n/a                                   | **no point answers; the consumer proceeds on its own path**           | **no proposals; the system reasons unchanged** |
+| failing                     | must be total; NAL parity is the gate | **fail closed**, bounded, cycle unaffected                            | **fail closed**; nothing applied               |
+| hanging                     | must be impossible                    | **timeout, then treated as failing** (§1.11 — the one real gap today) | timeout, then nothing applied                  |
 
 **Both profiles are optional for the same reason, and it is the reason the author gave: the model
 may not be provided.** "Optional" is not "degrade gracefully on failure" — it is absence:
@@ -930,7 +930,7 @@ may not be provided.** "Optional" is not "degrade gracefully on failure" — it 
   complete NARS-like reasoner, and this is the `systemOne.enabled: false` path that already ships.
 - **failing** ⇒ **fail closed**. An answer that cannot be obtained is not treated as a negative or
   a pass; the consumer refuses the decision and records why (the epistemic firewall exists for
-  this). A model-backed *rule* that cannot call its model runs its **symbolic fallback**, which is
+  this). A model-backed _rule_ that cannot call its model runs its **symbolic fallback**, which is
   a deterministic body rather than a degraded one.
 - **hanging** ⇒ bounded by a timeout, then treated as failing. Never awaited.
 
@@ -943,19 +943,19 @@ demanding identical derivations across configurations would be demanding that th
 nothing. `config:model-matrix` gates the four.
 
 **Where the point profile could earn its place, ordered by what is measurable rather than by what
-is imaginable.** None of this is mandated by this plan; the point is that the *capability* is
-general and the *placement* is an experiment:
+is imaginable.** None of this is mandated by this plan; the point is that the _capability_ is
+general and the _placement_ is an experiment:
 
-| site | question it would answer | already exists? |
-|---|---|---|
-| ingress | what is this observation, what task type, is it an injection | **yes** — `KernelPerceptionGate` + System One |
-| premise formation | which premises should be paired, given this task | partly — a `PremiseSource` slot exists |
-| rule selection | which of the applicable rules to try first | partly — `LMRuleSelector` is exactly this shape |
-| contradiction | which of two conflicting beliefs to prefer, and why | no |
-| goal handling | is this goal worth decomposing now | partly — drive/decompose strategies exist |
-| attention | a bounded priority suggestion, applied **by the owner**, never written directly | no — and it must go through A4's owner |
-| consolidation | what is worth keeping, what is worth forgetting | partly — the pressure/consolidation path |
-| explanation | explain this derivation, on demand | partly — NL generation |
+| site              | question it would answer                                                        | already exists?                                 |
+| ----------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| ingress           | what is this observation, what task type, is it an injection                    | **yes** — `KernelPerceptionGate` + System One   |
+| premise formation | which premises should be paired, given this task                                | partly — a `PremiseSource` slot exists          |
+| rule selection    | which of the applicable rules to try first                                      | partly — `LMRuleSelector` is exactly this shape |
+| contradiction     | which of two conflicting beliefs to prefer, and why                             | no                                              |
+| goal handling     | is this goal worth decomposing now                                              | partly — drive/decompose strategies exist       |
+| attention         | a bounded priority suggestion, applied **by the owner**, never written directly | no — and it must go through A4's owner          |
+| consolidation     | what is worth keeping, what is worth forgetting                                 | partly — the pressure/consolidation path        |
+| explanation       | explain this derivation, on demand                                              | partly — NL generation                          |
 
 Three constraints on all of them, from this plan rather than from taste: the answer is **advisory
 until a gate admits it**; anything that writes state writes through the owner that A4 establishes,
@@ -968,14 +968,14 @@ budget would undo A1.
 1. **S and the model profiles cannot share a representation.** A symbolic rule is a total function
    from premises to conclusion. A model-backed call is a bounded request whose result may be
    absent. Modelling them uniformly is how you get either an `async` hole in a supposedly
-   synchronous engine, or a prompt-shaped wrapper around NAL. They share the *seam* and the *event
-   log*, not the type.
+   synchronous engine, or a prompt-shaped wrapper around NAL. They share the _seam_ and the _event
+   log_, not the type.
 2. **Fusion is preserved by sharing derivation context, not by sharing an execution path.** The
    model is told what the symbolic tier concluded — after the fact, or inline if the point profile
    answered within budget. Both are arrangements in which the reasoner stays closed while the
    model sees the reasoning.
 3. **Content and rule proposals are different acts** and may not share a queue, an overflow policy
-   or an admission path (A3). A content proposal is a task to be admitted; a *rule* proposal
+   or an admission path (A3). A content proposal is a task to be admitted; a _rule_ proposal
    mutates the table every future derivation depends on. A wrong belief poisons one derivation; a
    wrong rule poisons all of them — that asymmetry is the design, and one `Proposal` interface with
    one overflow policy erases it.
@@ -999,27 +999,27 @@ dependency direction are one change and only the first half is testable on its o
 **A10 is the item that makes the rest worth having**, and it is deliberately numbered last: A0–A9
 make the existing system closed, bounded, owned and replaceable — a good floor. A10 is what
 makes the rule set a loadable, versioned artifact, which is the claim in §0 that nothing else in
-this plan delivers. Read the sequence as *"build the floor, then the thing the floor is for"*.
+this plan delivers. Read the sequence as _"build the floor, then the thing the floor is for"_.
 
 ### 4.0 Which finding justifies which item
 
 A workstream picked up cold should be able to see what it is for. This is the trace; an empty
 row means the item is either unstarted or unjustified, and both are worth noticing.
 
-| item | v1.3 | findings it closes | deletes (§8) | gate it enables |
-|---|---|---|---|---|
-| A0 | W0 (reduced) | — makes the rest observable | — | — |
-| A1 | W1 | **§1.9**, **§1.10**, §1.8's frozen scalars, and the cause of §1.1's cost | `processLMRulesImpl` from the cycle path; `stepScalars`; the shadowed `resetMetaBudget`; the global `gateRegistry` in the seam | `core:no-provider`; the `processLMRules` column → 0 |
-| A2 | W1b | §3.5's properties 1–3 | `enableLMRules`; `lm` from the core config schema | `core:no-lm`; the `deps:gate` row |
-| A3 | W1's tail | the seam's undecided semantics | — | the proposal replay fixture |
-| A4 | W2 + W3's interface | **§1.1**, **§1.3**, **§1.5**, **§1.6** | `Stamp.createInput()` from getters; the public `priority` setter | `decayAll` call sites == 1; the write-surface test |
-| A5 | W4 | enables A4 and A6 to be tested without a NAR | — | — |
-| A6 | W6's port | §1.8's inert tie-break, the three empty buckets | the wildcard lookups; `hitStats`, once recorded | rule applications per cycle bounded |
-| A7 | W7's semantics | §1.2's per-cycle-caller half | the per-cycle `getGoals` / `getStatistics` calls | budget enforcement tests |
-| A8 | W8's contracts | **§1.4** | the `totalTasks === 0` candidate filter | memory-pressure monotonicity |
-| A9 | new | makes A3's decisions testable | — | `core:no-lm` hermetic replay |
-| A10 | new | **the thesis**: the rule set can only be changed by an import, never by admission | module-side-effect rule registration; the global `RuleRegistry` | `rules:loaded-data` |
-| A11 | new | §3.7: the point profile is reachable only from ingress, so "anywhere in the pipeline" is aspirational | the single injection point in `PerceptionGate` | `config:model-matrix` |
+| item | v1.3                | findings it closes                                                                                    | deletes (§8)                                                                                                                   | gate it enables                                     |
+| ---- | ------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- |
+| A0   | W0 (reduced)        | — makes the rest observable                                                                           | —                                                                                                                              | —                                                   |
+| A1   | W1                  | **§1.9**, **§1.10**, §1.8's frozen scalars, and the cause of §1.1's cost                              | `processLMRulesImpl` from the cycle path; `stepScalars`; the shadowed `resetMetaBudget`; the global `gateRegistry` in the seam | `core:no-provider`; the `processLMRules` column → 0 |
+| A2   | W1b                 | §3.5's properties 1–3                                                                                 | `enableLMRules`; `lm` from the core config schema                                                                              | `core:no-lm`; the `deps:gate` row                   |
+| A3   | W1's tail           | the seam's undecided semantics                                                                        | —                                                                                                                              | the proposal replay fixture                         |
+| A4   | W2 + W3's interface | **§1.1**, **§1.3**, **§1.5**, **§1.6**                                                                | `Stamp.createInput()` from getters; the public `priority` setter                                                               | `decayAll` call sites == 1; the write-surface test  |
+| A5   | W4                  | enables A4 and A6 to be tested without a NAR                                                          | —                                                                                                                              | —                                                   |
+| A6   | W6's port           | §1.8's inert tie-break, the three empty buckets                                                       | the wildcard lookups; `hitStats`, once recorded                                                                                | rule applications per cycle bounded                 |
+| A7   | W7's semantics      | §1.2's per-cycle-caller half                                                                          | the per-cycle `getGoals` / `getStatistics` calls                                                                               | budget enforcement tests                            |
+| A8   | W8's contracts      | **§1.4**                                                                                              | the `totalTasks === 0` candidate filter                                                                                        | memory-pressure monotonicity                        |
+| A9   | new                 | makes A3's decisions testable                                                                         | —                                                                                                                              | `core:no-lm` hermetic replay                        |
+| A10  | new                 | **the thesis**: the rule set can only be changed by an import, never by admission                     | module-side-effect rule registration; the global `RuleRegistry`                                                                | `rules:loaded-data`                                 |
+| A11  | new                 | §3.7: the point profile is reachable only from ingress, so "anywhere in the pipeline" is aspirational | the single injection point in `PerceptionGate`                                                                                 | `config:model-matrix`                               |
 
 **§1.1, §1.4, §1.5, §1.6 and §1.7 are each closed by exactly one item or by TODO30.** If one
 is deferred, nothing else covers it. And **A10 is not justified by a finding in §1** — it is
@@ -1040,14 +1040,13 @@ Keep only what is needed to verify architectural changes:
   eleven micro-tick stages with `cognitive.stage` (`perceive | recall | attend | reason | propose |
   negotiate | authorize | act | validate | learn | consolidate`). Two distinct facts fall out,
   and v2.3 conflated them into one:
-
   - **`propose` must not be nested inside `reason`.** A proposal is a different act from a
     judgment, and only the former is out-of-cycle. This is structural and it is checkable from a
     recorded trace rather than from a variable.
   - **A `reason` or `perceive` stage may depend on a model, and the trace must say so.** The
-    property to assert is that the *cycle completed*, not that the call count was zero (§3.7).
+    property to assert is that the _cycle completed_, not that the call count was zero (§3.7).
     So the instrument records, per cycle, which stages consulted a provider and how long the
-    stage waited — and the budget is on *the wait*, because a wait nobody bounds is the defect.
+    stage waited — and the budget is on _the wait_, because a wait nobody bounds is the defect.
 
   The trace lands in the OTel stream a production operator already has, and a count still backs
   the cheap assertion. **What must not come back is a gate on "zero in-cycle calls"**: that
@@ -1062,7 +1061,7 @@ population-scaling matrix, the `cost:cycle` gate, and the `bench:cycle` entry in
 **Acceptance**
 
 - the instrument has a self-test that refuses to print a number it cannot show it measured;
-- a test can prove whether a provider ran *during* the synchronous cycle (not merely whether it
+- a test can prove whether a provider ran _during_ the synchronous cycle (not merely whether it
   was configured);
 - `test:determinism` and `test:hermetic` stay green, and a rerun of the same command produces
   the same counts.
@@ -1072,8 +1071,8 @@ population-scaling matrix, the `cost:cycle` gate, and the `bench:cycle` entry in
 
 ### A1 — Close the cycle: make the committed seam the only seam
 
-*§1.9: the bounded, gated, asynchronous channel exists and is unused. This item wires it in and
-deletes the other route.*
+_§1.9: the bounded, gated, asynchronous channel exists and is unused. This item wires it in and
+deletes the other route._
 
 Nothing in `cpuThrottleMs` / `maxRulesPerCycle` / `callTimeoutMs` / `Promise.all` in the
 induction path is a design decision — it is the cost of a model living inside a cycle that is
@@ -1092,7 +1091,7 @@ supposed to close in microseconds. `inferenceController.step(5000, …)`
    out of the cycle the memo has no reason to exist, and the shadowed name at
    `nar-execution.ts:76`/`:116`/`:179`/`:368` becomes deletable rather than resolvable.
 5. `cpuThrottleMs` and `callTimeoutMs` lose their reason to exist. Either they go, or they
-   become properties of the *offline* pass. Do not leave them bounding a cycle that no longer
+   become properties of the _offline_ pass. Do not leave them bounding a cycle that no longer
    contains the thing they were written for.
 6. Overflow policy moves from drop-oldest to the decided policy (A3), in `StreamReasoner`, with
    a test that fills the queue and asserts what survives.
@@ -1103,7 +1102,7 @@ supposed to close in microseconds. `inferenceController.step(5000, …)`
    timeout** — that bypasses the injection veto, which is the one thing D1 exists to prevent.
 8. **Every model-backed rule keeps its symbolic body, and the schema requires it.** `fallbacks.ts`
    exists and `executeLM` already returns `null` on failure, so the path is implemented; nothing
-   *requires* it, so a new rule with no fallback would be accepted silently. Make it a
+   _requires_ it, so a new rule with no fallback would be accepted silently. Make it a
    rule-schema requirement with a test.
 
 **Acceptance, in order of cheapness**
@@ -1127,22 +1126,22 @@ supposed to close in microseconds. `inferenceController.step(5000, …)`
    most likely to introduce a second entry point by accident.
 8. **All four configurations are complete systems** — {point, open} profiles each present or
    absent, four runs, each initialising, reasoning, and passing NAL parity (§3.7). What must match
-   across the four is the *core's* behaviour, not the derivations.
+   across the four is the _core's_ behaviour, not the derivations.
 9. A hung judge is rejected on a timeout, and the rejection is the fail-closed one.
 10. NAL parity, `test:determinism` and `test:hermetic` green.
 
 **Verified by:** `pnpm run core:no-provider` (new), `pnpm test:determinism`, and the NAL suites.
 **Risk: medium, and the only item that changes reasoning behaviour** — not the derivations, but
-the *timing* of when rules exist, which changes the derivation *sequence* over a fixed episode.
+the _timing_ of when rules exist, which changes the derivation _sequence_ over a fixed episode.
 v1.3's W1 was called "the only workstream that changes reasoning behaviour"; A1 inherits that
 exactly. **Do not fold A1 into A4.** Two behaviour changes in one commit make the first one
 unreviewable, and A1's whole value is that one line of test verifies it independently.
 
 ### A2 — Move the induction layer beyond the core
 
-*Deliberately not a separate letter from A1's third step: the seam and the layer boundary are
+_Deliberately not a separate letter from A1's third step: the seam and the layer boundary are
 one change, and you cannot have a core-owned seam interface while the core still imports the
-layer's rule type.*
+layer's rule type._
 
 - The core declares the proposal contract in core vocabulary. A proposal is **data**: a
   proposed reaction, a proposed abstraction, a proposed attention weight. Never a closure over
@@ -1151,7 +1150,7 @@ layer's rule type.*
   Not "somewhere in `nar/src`, policed by a gate row". Two precedents are already in the tree
   and this is the second use of the first one: `core/verify-derivation` exists precisely so that
   "a verifier bug cannot hide behind an engine bug", and README documents that independence as
-  *measured rather than asserted*; and the induction layer **already imports from
+  _measured rather than asserted_; and the induction layer **already imports from
   `@senars/core/schemas`** (`lm/system-one/types.ts:2` imports `ReasoningBudget` and
   `SourceQuality`), so both sides of the seam have a working, precedented place to meet that the
   package graph already permits. The boundary then stops being a lint rule and becomes a
@@ -1163,7 +1162,7 @@ layer's rule type.*
   does not get a second class.
 - `nar/src/strategies/types.ts` stops importing `LMRule`. The five strategy types are
   re-expressed so a proposal producer is not typed in the layer's vocabulary — the cleaner
-  answer is that selection is a *proposal-time* concern and `LMRuleSelector` is not a
+  answer is that selection is a _proposal-time_ concern and `LMRuleSelector` is not a
   reasoning-cycle strategy type at all (§1 shows what happens when it is).
 - `nar.ts`'s unconditional `initializeLMRules` / `LMRules` / `NARLM` / `wireSystemOne`
   (`:18, :34, :48, :55, :268` and the private at `:837`) become assembly in the composition root
@@ -1176,23 +1175,23 @@ layer's rule type.*
   one flag. This item has a documented blast radius, and finding it by `typecheck` is a waste of
   a day:
 
-  | surface | where | consequence |
-  |---|---|---|
-  | `NARConfig.enableLMRules` | `facade/config.ts`, `README.md` config block, `docs/api/nar.md` | removed, docs regenerated |
-  | the `lm` config category | `config/cognitive-parameters.ts` (`maxRulesPerCycle`, `callTimeoutMs`) | moves out of `CognitiveParameters` into plugin config |
-  | the four presets | `DEFAULT_` / `FAST_` / `LM_HEAVY_` / `RESEARCH_COGNITIVE_CONFIG` | `FAST_COGNITIVE_CONFIG` and `LM_HEAVY_CONFIG` exist *because* of the layer; they leave or narrow |
-  | the strategy slots | `cognitive/registrations.ts` + README's five-category table | `LMRuleSelector` ceases to be a cycle strategy; the registry and the README table change together |
-  | the export index | `README.md`'s "Complete API Export" block | `LMRule`, `LMRuleFactory`, `lmCommands` move to the plugin side |
+  | surface                   | where                                                                  | consequence                                                                                       |
+  | ------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+  | `NARConfig.enableLMRules` | `facade/config.ts`, `README.md` config block, `docs/api/nar.md`        | removed, docs regenerated                                                                         |
+  | the `lm` config category  | `config/cognitive-parameters.ts` (`maxRulesPerCycle`, `callTimeoutMs`) | moves out of `CognitiveParameters` into plugin config                                             |
+  | the four presets          | `DEFAULT_` / `FAST_` / `LM_HEAVY_` / `RESEARCH_COGNITIVE_CONFIG`       | `FAST_COGNITIVE_CONFIG` and `LM_HEAVY_CONFIG` exist _because_ of the layer; they leave or narrow  |
+  | the strategy slots        | `cognitive/registrations.ts` + README's five-category table            | `LMRuleSelector` ceases to be a cycle strategy; the registry and the README table change together |
+  | the export index          | `README.md`'s "Complete API Export" block                              | `LMRule`, `LMRuleFactory`, `lmCommands` move to the plugin side                                   |
 
   `docs:drift` is a gate, so a stale doc is a red gate rather than a footnote — but every row
-  above is a place the change can *break* rather than merely mislead, and the last two are the
+  above is a place the change can _break_ rather than merely mislead, and the last two are the
   ones a reader of the README will notice first.
 
 **Acceptance**
 
 1. `deps:gate` gains a row: `nar` core may not import `nar/src/lm/`. One line in a ledger, and
    it is the only enforcement a well-meaning import cannot cross.
-1a. The seam contracts are in `@senars/core/schemas`, and `core`'s import list still contains
+   1a. The seam contracts are in `@senars/core/schemas`, and `core`'s import list still contains
    only `util` and its own schemas — the floor `verify-derivation` already holds.
 2. A no-provider NAR reasons, green with the layer's directory removed from the build graph.
 3. NAL parity green with no producer registered.
@@ -1212,7 +1211,7 @@ inversion with no semantic content, reviewable by the compiler rather than by re
 **Settled in v2.1: no seventh package, for the contracts.** Moving `Proposal` /
 `ProposalSource` to `@senars/core/schemas` (§ above) makes the boundary structural for the
 thing that matters, at the price of one directory. A seventh package would additionally force
-everything the layer *reads* — concepts, memory statistics, derivation chains — to be public
+everything the layer _reads_ — concepts, memory statistics, derivation chains — to be public
 API, which is a much larger change to a much larger surface, and the layer would then not be
 able to read the internals it currently reads without a second round of work. If the layer ever
 needs to be genuinely un-buildable, that is a later question with a later answer; §12 Q8 keeps
@@ -1220,24 +1219,24 @@ it open for exactly that, and the seam-first sequencing means nothing about it i
 
 ### A3 — Specify the proposal lifecycle
 
-*This is the one area the plan expands rather than contracts, because it is the boundary the
-whole plan exists to make real, and prose is not a protocol.*
+_This is the one area the plan expands rather than contracts, because it is the boundary the
+whole plan exists to make real, and prose is not a protocol._
 
 **There are two kinds of proposal and v2.0–v2.3 wrote one protocol for both, which was wrong.**
-§3.7's tiers make the difference load-bearing: a *content* proposal is a task to be admitted, and
-a *rule* proposal mutates the table every future derivation depends on. They differ in frequency,
+§3.7's tiers make the difference load-bearing: a _content_ proposal is a task to be admitted, and
+a _rule_ proposal mutates the table every future derivation depends on. They differ in frequency,
 in trust, in what dropping one costs, and in what "reversible" means — so they may not share a
 queue, an overflow policy, or an admission path.
 
-| | **content proposal** | **rule proposal** |
-|---|---|---|
-| payload | a formalized term / provisional belief / goal / abstraction | a reaction: pattern + truth function + priority |
-| frequency | continuous, driven by ingress and derivation | rare, and deliberate |
-| trust | untrusted, admitted through `PerceptionGate` at the source-quality ceiling | untrusted, and must clear the rule schema |
-| cost of dropping one | low — the next derivation produces another | high — it *is* the learned capability |
-| overflow | drop-oldest is acceptable; the context is regenerable | **never silently dropped**; overflow must be reported |
-| reversibility | n/a — a task's provenance is its admission event | must be revertable, and the version recorded (A10) |
-| where it lands | memory, via a gate | the rule table, behind `InferenceTable` (A6/A10) |
+|                      | **content proposal**                                                       | **rule proposal**                                     |
+| -------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------- |
+| payload              | a formalized term / provisional belief / goal / abstraction                | a reaction: pattern + truth function + priority       |
+| frequency            | continuous, driven by ingress and derivation                               | rare, and deliberate                                  |
+| trust                | untrusted, admitted through `PerceptionGate` at the source-quality ceiling | untrusted, and must clear the rule schema             |
+| cost of dropping one | low — the next derivation produces another                                 | high — it _is_ the learned capability                 |
+| overflow             | drop-oldest is acceptable; the context is regenerable                      | **never silently dropped**; overflow must be reported |
+| reversibility        | n/a — a task's provenance is its admission event                           | must be revertable, and the version recorded (A10)    |
+| where it lands       | memory, via a gate                                                         | the rule table, behind `InferenceTable` (A6/A10)      |
 
 **One queue with one policy for both is the specific mistake to avoid**, and it is the mistake a
 single `Proposal` interface invites. The type system should make the distinction, not a field.
@@ -1256,14 +1255,14 @@ Decide, before the queue grows any further:
 Two of these are already partly answered by the committed implementation, which is the best
 possible starting position and should be read before the rest is argued about:
 
-| question | what the code does today | what must be decided |
-|---|---|---|
-| overflow (content) | drop-oldest, twice (`pushCapped`, `trimCapped`) | acceptable for regenerable context; say so explicitly so it is a decision rather than an accident |
-| overflow (rule) | **nothing exists** | a rule proposal must never be dropped silently — a bounded queue with an explicit refusal event, and a refusal the operator can see |
-| backpressure | defer above `highPressure`; refuse when `BudgetGate` denies `lm-call`, re-queueing the batch at the head and trimming the tail | what happens to a *denied* batch — retry, drop, or convert to a recorded rejection event; and does a denial emit a `TerminationReason`? |
-| provisionality | `provisionalConfidence` 0.3, revised by `Truth.revision` on settle | whether a content proposal is a *truth claim* at all (it should be a claim about a term, judged at admission — not a direct write) |
-| staleness | none — `ProvisionalBelief` carries no revision | the rule in the box below |
-| **symbolic fallback** | exists per rule (`lm/rule-templates/fallbacks.ts`) but is not required by anything | it becomes a schema requirement: no P-tier rule registers without one, and the fallback is what runs when the provider is absent (§3.7, `rule:has-fallback`) |
+| question              | what the code does today                                                                                                       | what must be decided                                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| overflow (content)    | drop-oldest, twice (`pushCapped`, `trimCapped`)                                                                                | acceptable for regenerable context; say so explicitly so it is a decision rather than an accident                                                            |
+| overflow (rule)       | **nothing exists**                                                                                                             | a rule proposal must never be dropped silently — a bounded queue with an explicit refusal event, and a refusal the operator can see                          |
+| backpressure          | defer above `highPressure`; refuse when `BudgetGate` denies `lm-call`, re-queueing the batch at the head and trimming the tail | what happens to a _denied_ batch — retry, drop, or convert to a recorded rejection event; and does a denial emit a `TerminationReason`?                      |
+| provisionality        | `provisionalConfidence` 0.3, revised by `Truth.revision` on settle                                                             | whether a content proposal is a _truth claim_ at all (it should be a claim about a term, judged at admission — not a direct write)                           |
+| staleness             | none — `ProvisionalBelief` carries no revision                                                                                 | the rule in the box below                                                                                                                                    |
+| **symbolic fallback** | exists per rule (`lm/rule-templates/fallbacks.ts`) but is not required by anything                                             | it becomes a schema requirement: no P-tier rule registers without one, and the fallback is what runs when the provider is absent (§3.7, `rule:has-fallback`) |
 
 **The recommended initial rule, and the one to write into the schema:**
 
@@ -1286,7 +1285,7 @@ Do not allow "apply whenever it arrives"; that reopens the cycle.
 **Acceptance**
 
 - each of the eight decisions above is written in the schema document, not in a comment;
-- the content/rule distinction is in the *type*, and a rule proposal cannot be routed down the
+- the content/rule distinction is in the _type_, and a rule proposal cannot be routed down the
   content path — with a test that tries;
 - every registered P-tier rule has a symbolic fallback that runs with no provider present;
 - a recorded proposal stream replays deterministically against a recorded core state, through
@@ -1301,23 +1300,25 @@ Do not allow "apply whenever it arrives"; that reopens the cycle.
 
 ### A4 — Establish state ownership, and make reads observational
 
-*The one deliberate behaviour change in this plan.* Everything else is a data structure or a
+_The one deliberate behaviour change in this plan._ Everything else is a data structure or a
 wiring change.
 
 For attention:
 
 ```ts
 interface Attention {
-  touch(term: Term, reason: AttentionEvent): void
-  topK(limit: number): readonly Term[]
-  commit(now: number): void
+  touch(term: Term, reason: AttentionEvent): void;
+  topK(limit: number): readonly Term[];
+  commit(now: number): void;
 }
 ```
 
 For the clock:
 
 ```ts
-interface DecayClock { tick(now: number): void }
+interface DecayClock {
+  tick(now: number): void;
+}
 ```
 
 The important part is not the interface; it is that callers stop writing `Concept.priority` and
@@ -1331,10 +1332,10 @@ stop invoking decay as a side effect of reading.
 - **Make the invariant a type before making it a rule.** `Concept.priority`'s public setter is
   the root of §1.6: sixteen sites compile against it, so "one owner" can only be policed by a
   review or a grep. The fix is representational, and it is the repository's own stated
-  philosophy — *"TypeScript enforces internal representational invariants at compile-time"*:
+  philosophy — _"TypeScript enforces internal representational invariants at compile-time"_:
   `priority` becomes a read-only getter, and mutation moves behind an internal writer that only
   the attention owner holds. A new writer then fails to compile rather than failing a gate, and
-  the write-surface test becomes a *backstop* instead of the primary mechanism. README's
+  the write-surface test becomes a _backstop_ instead of the primary mechanism. README's
   "Branded Types" and discriminated-union rows are the same idea applied to other fields.
 - The ten external `priority` writers become a small set of named operations. The suggested
   set is the one §1.6's audit implies: input touch, related touch, decay, reinforce, replay,
@@ -1342,7 +1343,7 @@ stop invoking decay as a side effect of reading.
 - **Decide the scorer's fate** (§1.3): either wire novelty and relevance to real signals —
   relatedness from the link port, recency from `lastAccessedAt` — and keep four factors, or
   delete two and select by attention order. The current answer is neither, and this is a
-  *design* decision to be recorded with its reason, not an optimisation. It belongs here
+  _design_ decision to be recorded with its reason, not an optimisation. It belongs here
   because it decides what `topK` means, and `topK` is the contract TODO30 will measure.
 - `SpreadingActivation` and `Concept.updateLinks` either get a populated link graph or are
   deleted. §1.6 showed `linkedConcepts` is written only by `mergeWith`, so today they are no-ops
@@ -1384,7 +1385,7 @@ it rather than inventing a parallel one.
 
 **This item lands before A4, and the reason is attribution, not risk.** A4 is the plan's one
 deliberate behaviour change and A5 is its largest mechanical diff; doing them in one window
-makes the behavioural delta unattributable, because every learned value moves *and* every call
+makes the behavioural delta unattributable, because every learned value moves _and_ every call
 site moves. Splitting the 646 lines first costs nothing — it is mechanical and parity-guarded —
 and leaves A4 as a small diff against a structure that is already final, with its RL baselines
 measured on the shape that will ship. The old "either order works, land A5 first if test time is
@@ -1419,7 +1420,7 @@ measurement (§1.8), which is the point of recording them:
   so the three wildcard lookups are dead work on the innermost path. Make `createRulePattern`'s
   two parameters required — the type already forbids wildcards for DSL rules — delete the three
   lookups, and keep the census as the test that fails when a rule arrives without a kind pair.
-  The durable invariant is *"a rule declares its kinds or it does not register"*, which is a
+  The durable invariant is _"a rule declares its kinds or it does not register"_, which is a
   better contract than "there is a catch-all";
 - the `RuleIndex` tie-break (§1.8) is either exercised by a test — `recordRuleHit` is called
   and the field has data — or deleted. It is currently a comparator that orders nothing, wearing
@@ -1466,7 +1467,7 @@ per cycle, including two population-sized `getGoals()` calls (`:417` in
 `getStatistics()` (`:424`). **The bound is architectural — "a step may not be unbounded merely
 because no cost model has been written yet" — and how cheaply the budget is executed is
 TODO30's.** The point of naming them now is that A4's read-purity work and A6's dispatch work
-both need a place to *stop*.
+both need a place to _stop_.
 
 **Acceptance**
 
@@ -1502,11 +1503,11 @@ Specifically for memory:
 - `capacityPressure()` accounts for the dominant consumer, not only `concepts.size`.
   `totals()` already reports `totalTasks`; eviction does not read it (§1.4).
 - the candidate filter stops being anti-correlated with pressure: a concept must be able to age
-  out *while holding tasks*, ranked by age × value.
+  out _while holding tasks_, ranked by age × value.
 - eviction must be able to **report that it could not free anything** rather than returning a
   silent `{ archived: 0, forgotten: 0 }`.
 - the accumulator ledger grows from its 2 declared sites to every production container that can
-  grow, and the textual `LruCache`/`maxSize` check is replaced by gating the *declaration* (see
+  grow, and the textual `LruCache`/`maxSize` check is replaced by gating the _declaration_ (see
   §10). Do **not** redesign the eviction data structures here; that is TODO30 §7.
 
 **Acceptance**
@@ -1530,7 +1531,7 @@ structure that has stopped moving — and the structure lands in TODO30 §7.
 **A proposal is a `CognitiveEvent`, and the fixture is the event log the kernel already keeps.**
 The repository is event-sourced — README: "the event log is the cryptographic source of truth",
 with `SqliteEventLog` / `InMemoryEventLog` and pure reducers (`kernel/replay.ts`,
-`replayCognitiveState`, `EventLogPersistence.ts`). A proposal *is* an untrusted write attempt,
+`replayCognitiveState`, `EventLogPersistence.ts`). A proposal _is_ an untrusted write attempt,
 so inventing a parallel fixture format would be the same mistake as inventing a parallel budget
 system in A7: a second representation of state that can disagree with the first. A9 therefore
 extends the existing reducer with `proposal.*` event kinds and nothing else, and a hermetic run
@@ -1546,7 +1547,7 @@ core state
 with no live provider involved.
 
 Schema/version mismatches must fail explicitly rather than silently replaying against
-incompatible state — and the proposal schema is the *first* thing in this repository that a
+incompatible state — and the proposal schema is the _first_ thing in this repository that a
 recorded fixture from a future commit would silently mis-apply.
 
 **Acceptance**
@@ -1556,18 +1557,18 @@ recorded fixture from a future commit would silently mis-apply.
   `proposal.*` events, and the reduction is a pure function of the log;
 - a recorded proposal stream replays identically, twice;
 - an incompatible proposal version fails loudly, with a test that asserts the failure;
-- a proposal stream recorded against revision *R* is rejected against *R+1*.
+- a proposal stream recorded against revision _R_ is rejected against _R+1_.
 
 **Verified by:** `pnpm test:hermetic` — which is the tier this item exists to make possible.
 
 ### A10 — The rule path: the reaction table is admitted data, not an import side effect
 
-*This is the item that carries the thesis, and v2.3 recalibrated it after the author of NARchy
+_This is the item that carries the thesis, and v2.3 recalibrated it after the author of NARchy
 pointed out that selecting a ruleset at startup is something NARchy already does. The novel part
 is not **loading** the table; it is **admitting a rule into a running system**, through gates,
 recorded and revertable. Everything else in §4 makes the existing system well-bounded. This is
 the one that makes the rule set grow while the system runs. It is numbered last because it is the
-largest change here, not because it is the least important.*
+largest change here, not because it is the least important._
 
 Today `rules/impls/registration.ts` assembles the 55 NAL and extended-NAL rules and registers
 them on a global `RuleRegistry` **as a module side effect** — importing the module changes the
@@ -1575,7 +1576,7 @@ rule set. Three consequences, and they compound:
 
 1. **The rule set cannot be loaded, versioned, swapped or rolled back.** It is code, and it is
    whatever the import graph happened to contain. A schema migration has no meaning for it.
-   (Startup *selection* of rulesets is what NARchy does instead, and it is strictly less than
+   (Startup _selection_ of rulesets is what NARchy does instead, and it is strictly less than
    this: you choose from what was written, at boot, and nothing learns.)
 2. **A proposal can carry a perfectly well-formed new reaction and there is no path by which it
    becomes one.** A3 delivers bytes to a door with nothing on the other side. Until this item
@@ -1587,11 +1588,11 @@ rule set. Three consequences, and they compound:
 - **Registration moves behind the `InferenceTable` port** (A6). No module other than the port's
   implementation may mutate the rule set, and the port can enumerate it.
 - **The built-in table becomes a versioned artifact** with a schema version, loaded through the
-  seam: validated, recorded, revertable. `README.md`'s rule matrix is then *generated* from it
+  seam: validated, recorded, revertable. `README.md`'s rule matrix is then _generated_ from it
   rather than transcribed, which closes the second hand-maintained source of truth named in
   §14.3.
 - **This is the rule-proposal path of A3, and only that path.** A content proposal (§3.7, J and P
-  content) lands in memory through `PerceptionGate` and needs none of this. A *rule* proposal is
+  content) lands in memory through `PerceptionGate` and needs none of this. A _rule_ proposal is
   the only thing in the system that changes what every future derivation can conclude, which is
   why it is the only thing that gets versioning, a schema, a refusal event on overflow, and a
   revert. The asymmetry is the design: a wrong belief poisons one derivation, a wrong rule poisons
@@ -1602,8 +1603,8 @@ rule set. Three consequences, and they compound:
   fall over, and it does not silently reach the NAL rules through some other import.
 - **Learned rules are revertable.** A seam whose outputs cannot be undone is a deployment, not an
   artifact, and the whole claim in §3.4 is that inducer output is reviewable like a schema
-  migration. This is the specific thing A10 has that startup selection does not: *roll the rule
-  set back* is an operation, not a restart.
+  migration. This is the specific thing A10 has that startup selection does not: _roll the rule
+  set back_ is an operation, not a restart.
 - **A rule may not change the rule set mid-cycle.** That is A3's boundary rule, and it is why
   this item follows A3 rather than preceding it.
 
@@ -1631,8 +1632,8 @@ not the one this document is about.
 
 ### A11 — The point profile is a port the whole pipeline may consult
 
-*Small, and it is what makes §3.7's central claim true rather than aspirational. It follows A1,
-because the port is only safe once every call through it is bounded.*
+_Small, and it is what makes §3.7's central claim true rather than aspirational. It follows A1,
+because the port is only safe once every call through it is bounded._
 
 The correction in §3.7 is that the point profile is **not** a gate on the open profile: it is a
 first-class reasoning participant, usable anywhere a decision could be improved, and it can
@@ -1659,7 +1660,7 @@ and only there".
 - a stage that has the port injected and a point profile configured can use it, and a stage without
   one is byte-identical to today;
 - the port is unreachable from any write path without going through a gate (a test, not a review);
-- a point-profile call that returns a *conclusion* is admitted as a derivation, and the NAL
+- a point-profile call that returns a _conclusion_ is admitted as a derivation, and the NAL
   suites still pass with the profile configured;
 - every call site is in a declared list with its budget and its position, and a new one fails
   `config:model-matrix`;
@@ -1667,7 +1668,7 @@ and only there".
 
 **Verified by:** `pnpm run config:model-matrix` (new), `pnpm test:unit`.
 **Risk: medium, and it is the item that can spread.** A capability available everywhere is exactly
-as safe as the constraint on each call site, so this item's acceptance is mostly *declarations* —
+as safe as the constraint on each call site, so this item's acceptance is mostly _declarations_ —
 and a declaration that is not gated is a comment. It is deliberately after A1 and after A2: the
 port's contract is known only once the seam exists, and it is only safe once calls are bounded.
 
@@ -1682,7 +1683,7 @@ window, or one episode. Too small and the model is prompted into trivia; too lar
 latency becomes the wall. This is the question most worth answering before the schema is
 written.
 
-**What triggers the inducer?** Not a rate — a *trigger*. Three candidates, not mutually
+**What triggers the inducer?** Not a rate — a _trigger_. Three candidates, not mutually
 exclusive: a budget of un-committed derivations has accumulated; a consolidation interval
 elapsed; a salience signal fired. Whichever it is, express the balance as **cycles per
 proposal**, which makes it measurable and gateable. "Run every N seconds" is not a contract;
@@ -1700,8 +1701,8 @@ a decision, and it is the difference between "the queue is full" being visible a
 inferred.
 
 **What happens to a proposal that arrives referencing evicted concepts?** The memory evicts
-(A8), the producer's input is a past state, the seam validates. Whether validation *rejects* or
-*salvages* what still resolves is a choice. Rejecting is simpler and more honest. Say so
+(A8), the producer's input is a past state, the seam validates. Whether validation _rejects_ or
+_salvages_ what still resolves is a choice. Rejecting is simpler and more honest. Say so
 before the first eviction bug.
 
 **What happens when the reasoner has moved on?** If applicability is "at the next declared
@@ -1710,7 +1711,7 @@ boundary", staleness is bounded and irrelevant. If it is "whenever", coupling is
 schema, not in a comment.
 
 **How does the hermetic run survive this?** — **retired, decided rather than deferred.** If the
-layer is optional, the hermetic run *is* the no-provider run, and the with-provider path is
+layer is optional, the hermetic run _is_ the no-provider run, and the with-provider path is
 covered by recorded proposals replayed through the same seam. Neither gate is weakened and
 neither is skipped. A9 is where that lands.
 
@@ -1747,7 +1748,7 @@ belongs here is what the seams buy regardless of how fast anything is:
   difference from a NAR-shaped reasoner is not a claim about the transport but a property of
   the system, and so "roll back the rules" is an operation rather than a revert.
 - **Gates that can fail.** Every architectural intent in §10.1 currently lives in a comment or
-  nowhere. This plan converts the load-bearing ones into tests, and it does so *before* the
+  nowhere. This plan converts the load-bearing ones into tests, and it does so _before_ the
   code that would satisfy them exists.
 
 **The one prediction worth keeping here is a count, not a duration:** proposal invocations
@@ -1794,7 +1795,7 @@ final structure.
   thesis.
 - **A11** last of all. A capability available everywhere is only as safe as each call site, so it
   lands after the port's contract exists (A2) and after calls are bounded (A1) — and its
-  acceptance is mostly *declarations*, which are worthless ungated.
+  acceptance is mostly _declarations_, which are worthless ungated.
 
 **A formal handoff to TODO30** follows A2 + A3: at that point the architecture is what the rest
 of the plan is measured through, and TODO30 §1 requires a fresh profile before it orders
@@ -1811,7 +1812,7 @@ old ordering was derived from a profile of the wrong system.
    a rewrite of them.
 2. **Determinism.** `test:determinism` and `test:hermetic` green at every commit.
 3. **`test:load-sensitive` green under full load.** The timing discipline gets better, not
-   worse: this plan *adds* no timing assertions, which is deliberate.
+   worse: this plan _adds_ no timing assertions, which is deliberate.
 4. **Every unbounded resource has an owner and a lifecycle policy** (A8). This replaces v1.3's
    "the complexity budget ratchets downward and every change must lower `productionLOC`", which
    describes a gate that does not exist — `complexity:budget` is `mustNotIncrease` with
@@ -1855,11 +1856,11 @@ old ordering was derived from a profile of the wrong system.
     that the only production consumer of the budget gate today violates it.
 14. **Both model profiles are optional, and both fail closed** (§3.7). The model may not be
     provided: the point and open profiles are each absent-able, and the system is a complete
-    reasoner in all four configurations. *Failing* is not *degrading* — an answer that cannot be
+    reasoner in all four configurations. _Failing_ is not _degrading_ — an answer that cannot be
     obtained is refused rather than assumed, and a model-backed rule that cannot call its model
     runs its symbolic fallback. The one thing a model may never do is **hang**: every call is
-    timeout-bounded, and a timeout is handled as a failure. And the point profile is a *reasoning
-    participant*, not a gate on the open profile: it may be consulted anywhere in the pipeline and
+    timeout-bounded, and a timeout is handled as a failure. And the point profile is a _reasoning
+    participant_, not a gate on the open profile: it may be consulted anywhere in the pipeline and
     it may produce derivations.
 15. **The rule set is loaded data, never an import side effect** (A10). No module outside the
     `InferenceTable` port's implementation may register a rule, the table carries a schema
@@ -1897,7 +1898,7 @@ Named, so the plan is falsifiable by diff:
 - The per-cycle `getGoals()` / `getStatistics()` calls from the summary and meta-goal steps,
   or their budgets (A7).
 - **Module-side-effect rule registration** (A10): importing a module no longer changes the rule
-  set. This is the only deletion in this list that removes a *convenience* — the ability to
+  set. This is the only deletion in this list that removes a _convenience_ — the ability to
   import a file and have the system's behaviour change as a side effect — and it is worth doing
   anyway, because that convenience is why the rule set cannot be versioned.
 
@@ -1906,8 +1907,8 @@ Named, so the plan is falsifiable by diff:
 ## 9. Not doing
 
 - **The induction layer's internals are not a target.** 15 226 lines, 25% of `nar/src`, the
-  largest directory in the tree. A1 changes *where it is called from*; A2 changes *which way
-  the dependency points*. Neither restyles it, and the rule templates and adapters are real
+  largest directory in the tree. A1 changes _where it is called from_; A2 changes _which way
+  the dependency points_. Neither restyles it, and the rule templates and adapters are real
   work that stays. Making the layer itself fast or better is a separate plan — and the right
   time to ask is after A1, when its cost is no longer hidden inside a cycle.
 - **Not the capability thesis.** System One, the Judgment Manifold, governance, the game/RL
@@ -1934,7 +1935,7 @@ Named, so the plan is falsifiable by diff:
   that is there; a parallel mechanism is a second source of truth about the same fact, and this
   repository has spent four passes removing exactly those.
 - **UI untouched**, and the System One manifold's heads, calibration and distillation loop are
-  untouched. A2 moves *where* System One's adapter is constructed, not what it judges.
+  untouched. A2 moves _where_ System One's adapter is constructed, not what it judges.
 
 ---
 
@@ -1947,21 +1948,21 @@ was red for a whole pass of TODO28 without anyone noticing, because the way thes
 hand is `typecheck && lint && test:unit`. A gate listed here and not wired is the exact failure
 mode this plan is about.
 
-| gate | asserts | lands with | tier |
-|---|---|---|---|
-| `core:no-provider` | a cycle completes with a provider registered whose backend never resolves | A1 | `gate` |
-| `cycle:no-provider` | a cycle completes and derives identically with a judge and a rule backend that never resolve, **and** no `propose`-stage work appears inside a `reason` stage in a recorded trace. **Dependency, not presence** (§3.7) | A0 + A1 | `gate` |
-| `rule:has-fallback` | every registered P-tier rule declares its symbolic fallback, and the fallback is what runs when the model call fails | A1 | `gate` |
-| `config:model-matrix` | all four of {point present/absent} × {open present/absent} initialise, reason, and pass NAL parity; a hung point-profile call is rejected on a timeout rather than awaited | A1 | `gate` |
-| `core:no-lm` | NAL suites plus a reasoning episode with **zero** producers, with the layer removed from the build graph | A2 | `gate` |
-| `deps:gate` +1 row | `nar` core may not import the layer's directory; `core` imports only `util` and its own schemas | A2 | `gate` |
-| `gates:one-cycle-path` | exactly one `InferenceController` construction site and one `.step(` call site (§7 invariant 11) | A1 | `gate` |
-| `attention:write-surface` | every `Concept.priority` write is inside the attention owner's module; a new one fails | A4 | `gate` |
-| `dispatch:no-wildcard` | no registered rule sits under a wildcard bucket | A6 | `gate` |
-| `resource:policy` | every production accumulator is in the ledger, and a memory at capacity with nothing evictable says so | A8 | `gate` |
-| `replay:proposal` | `replayCognitiveState` reconstructs the same state from `proposal.*` events, and a version mismatch fails loudly | A9 | `slow` |
-| `rules:loaded-data` | no module-side-effect rule registration survives; the table is enumerable, versioned, revertable, and an empty table is a runnable state | A10 | `gate` |
-| `induction:inventory` | every behaviour the induction layer currently performs inside a cycle is declared with a disposition — `boundary` / `synchronous` / `dropped` — and an item left unaccounted for fails | A0 + A1 | `gate` |
+| gate                      | asserts                                                                                                                                                                                                                | lands with | tier   |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | ------ |
+| `core:no-provider`        | a cycle completes with a provider registered whose backend never resolves                                                                                                                                              | A1         | `gate` |
+| `cycle:no-provider`       | a cycle completes and derives identically with a judge and a rule backend that never resolve, **and** no `propose`-stage work appears inside a `reason` stage in a recorded trace. **Dependency, not presence** (§3.7) | A0 + A1    | `gate` |
+| `rule:has-fallback`       | every registered P-tier rule declares its symbolic fallback, and the fallback is what runs when the model call fails                                                                                                   | A1         | `gate` |
+| `config:model-matrix`     | all four of {point present/absent} × {open present/absent} initialise, reason, and pass NAL parity; a hung point-profile call is rejected on a timeout rather than awaited                                             | A1         | `gate` |
+| `core:no-lm`              | NAL suites plus a reasoning episode with **zero** producers, with the layer removed from the build graph                                                                                                               | A2         | `gate` |
+| `deps:gate` +1 row        | `nar` core may not import the layer's directory; `core` imports only `util` and its own schemas                                                                                                                        | A2         | `gate` |
+| `gates:one-cycle-path`    | exactly one `InferenceController` construction site and one `.step(` call site (§7 invariant 11)                                                                                                                       | A1         | `gate` |
+| `attention:write-surface` | every `Concept.priority` write is inside the attention owner's module; a new one fails                                                                                                                                 | A4         | `gate` |
+| `dispatch:no-wildcard`    | no registered rule sits under a wildcard bucket                                                                                                                                                                        | A6         | `gate` |
+| `resource:policy`         | every production accumulator is in the ledger, and a memory at capacity with nothing evictable says so                                                                                                                 | A8         | `gate` |
+| `replay:proposal`         | `replayCognitiveState` reconstructs the same state from `proposal.*` events, and a version mismatch fails loudly                                                                                                       | A9         | `slow` |
+| `rules:loaded-data`       | no module-side-effect rule registration survives; the table is enumerable, versioned, revertable, and an empty table is a runnable state                                                                               | A10        | `gate` |
+| `induction:inventory`     | every behaviour the induction layer currently performs inside a cycle is declared with a disposition — `boundary` / `synchronous` / `dropped` — and an item left unaccounted for fails                                 | A0 + A1    | `gate` |
 
 **Verified by:** `pnpm gates`.
 
@@ -1975,29 +1976,29 @@ and an item that needs one is an item that belongs to TODO30.
 The pattern that produced §1.8 and most of §1 is not specific to the induction layer, and it
 generalises: **an architectural intent lives in a doc comment, and nothing in the build can
 tell you when the code stops implementing it.** Three of the rows below are in that state today,
-and one of them is now a *class* with no caller, which is a new and sharper version of the same
+and one of them is now a _class_ with no caller, which is a new and sharper version of the same
 failure.
 
-| architectural intent | where it is stated | mechanical? | what makes it so |
-|---|---|---|---|
-| The Stream Reasoner — async inducer, sync reasoner | §3.4, and `nar/src/stream/reasoner.ts` | **no** — the class is bounded and gated and has one caller, a test | A1: a cycle completes with both a judge and a rule backend hanging; a trace shows no `propose` inside `reason` |
-| The cycle never *depends* on a model | §3.7, and nothing anywhere — the old claim was "no model in the cycle", which is a proxy | **no** — `PerceptionGate:118,154` awaits one with no timeout, though absence and throw *are* handled | A1: the hanging-provider test, plus `rule:has-fallback` |
-| The seam spends the *NAR's* budget, not a process global | §3.4 says "through the gates"; `stream/reasoner.ts:2` imports the global | **no** — TODO19 shipped the factory and the bench; the seam does not use it | A1: two NARs in one process see their own accounting |
-| There is one inference path | nowhere; it held until `runStream` had a second one | **no** | A1: `gates:one-cycle-path` |
-| The layer is optional; the core is a reasoner | nowhere in docs; **39** core files import it | **no** | A2: a `deps:gate` row, and a no-provider NAR that reasons |
-| Decay has one owner, on one cadence | nowhere | **no** — 8 calls per cycle from 3 sites | A4: count `decayAll` call sites |
-| Attention has one owner | nowhere; 10 external writers | **no** | A4: an enumerated write surface |
-| Reads do not change reasoning state | nowhere; a getter mints stamps | **no** | A4: identity and stamp stability |
-| Every bounded container is bounded | `scripts/lib/accumulator-ledger.ts` | **partly** — a *string* check over 2 of 42 sites | A8: gate the declaration, failing test first |
-| Attention has one owner, at the type level | nowhere; 10 external writers against a public setter | **no** | A4: no public setter, plus `attention:write-surface` |
-| NAL parity | the NAL suites | **yes** | already works |
-| No O(population) on a cycle path | nowhere | **no** | **TODO30 §3**, not here |
+| architectural intent                                     | where it is stated                                                                       | mechanical?                                                                                          | what makes it so                                                                                               |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| The Stream Reasoner — async inducer, sync reasoner       | §3.4, and `nar/src/stream/reasoner.ts`                                                   | **no** — the class is bounded and gated and has one caller, a test                                   | A1: a cycle completes with both a judge and a rule backend hanging; a trace shows no `propose` inside `reason` |
+| The cycle never _depends_ on a model                     | §3.7, and nothing anywhere — the old claim was "no model in the cycle", which is a proxy | **no** — `PerceptionGate:118,154` awaits one with no timeout, though absence and throw _are_ handled | A1: the hanging-provider test, plus `rule:has-fallback`                                                        |
+| The seam spends the _NAR's_ budget, not a process global | §3.4 says "through the gates"; `stream/reasoner.ts:2` imports the global                 | **no** — TODO19 shipped the factory and the bench; the seam does not use it                          | A1: two NARs in one process see their own accounting                                                           |
+| There is one inference path                              | nowhere; it held until `runStream` had a second one                                      | **no**                                                                                               | A1: `gates:one-cycle-path`                                                                                     |
+| The layer is optional; the core is a reasoner            | nowhere in docs; **39** core files import it                                             | **no**                                                                                               | A2: a `deps:gate` row, and a no-provider NAR that reasons                                                      |
+| Decay has one owner, on one cadence                      | nowhere                                                                                  | **no** — 8 calls per cycle from 3 sites                                                              | A4: count `decayAll` call sites                                                                                |
+| Attention has one owner                                  | nowhere; 10 external writers                                                             | **no**                                                                                               | A4: an enumerated write surface                                                                                |
+| Reads do not change reasoning state                      | nowhere; a getter mints stamps                                                           | **no**                                                                                               | A4: identity and stamp stability                                                                               |
+| Every bounded container is bounded                       | `scripts/lib/accumulator-ledger.ts`                                                      | **partly** — a _string_ check over 2 of 42 sites                                                     | A8: gate the declaration, failing test first                                                                   |
+| Attention has one owner, at the type level               | nowhere; 10 external writers against a public setter                                     | **no**                                                                                               | A4: no public setter, plus `attention:write-surface`                                                           |
+| NAL parity                                               | the NAL suites                                                                           | **yes**                                                                                              | already works                                                                                                  |
+| No O(population) on a cycle path                         | nowhere                                                                                  | **no**                                                                                               | **TODO30 §3**, not here                                                                                        |
 
 The rule this suggests, and the one worth taking from this pass even if none of §4 lands:
 
 > **A gate ships with a test that proves it can fail, written before the gate exists.**
 
-Every ratchet in this repository was set *above* its measurement for a pass or more, so none of
+Every ratchet in this repository was set _above_ its measurement for a pass or more, so none of
 them could have failed, and all of them were green. `appendOnlyPersistenceSites` had been
 reporting its `catch` fallback for the life of the gate. A gate that cannot fail is a comment,
 and this repository is full of accurate comments about behaviour that is not what they say.
@@ -2058,11 +2059,11 @@ node --cpu-prof --cpu-prof-dir=/tmp/cp --import tsx scripts/cycle-bench.ts --siz
 
 Per cycle, at three populations, min of two:
 
-| population | ms/step | derived/step | decayAll | sample | forEachConcept | getGoals | getStatistics | **processLMRules** |
-|---|---|---|---|---|---|---|---|---|
-| 548 | 3.18 | 100 | **8.20** | **8.00** | **5.00** | 1.10 | 0.10 | **33.00** |
-| 2 048 | 5.13 | 100 | **8.20** | **8.00** | **5.00** | 1.10 | 0.10 | **33.00** |
-| 5 000 | 43.49 | 100 | **8.20** | **8.00** | **5.00** | 1.10 | 0.10 | **33.00** |
+| population | ms/step | derived/step | decayAll | sample   | forEachConcept | getGoals | getStatistics | **processLMRules** |
+| ---------- | ------- | ------------ | -------- | -------- | -------------- | -------- | ------------- | ------------------ |
+| 548        | 3.18    | 100          | **8.20** | **8.00** | **5.00**       | 1.10     | 0.10          | **33.00**          |
+| 2 048      | 5.13    | 100          | **8.20** | **8.00** | **5.00**       | 1.10     | 0.10          | **33.00**          |
+| 5 000      | 43.49   | 100          | **8.20** | **8.00** | **5.00**       | 1.10     | 0.10          | **33.00**          |
 
 The bold columns are the violations: work per cycle that does not shrink when the operation
 stops being population-sized. `ms/step` climbing 5.13 → 43.49 at `maxConcepts` is the eviction
@@ -2071,7 +2072,7 @@ architectural evidence and the milliseconds are TODO30's** — v1.3 used this ta
 which is the coupling this revision removes.
 
 **The `processLMRules` column is the worst number in this document.** Thirty-three inducer-rule
-invocations per cycle, measured with `enableLMRules: false`. The flag gates *execution*; the
+invocations per cycle, measured with `enableLMRules: false`. The flag gates _execution_; the
 selection machinery around it runs regardless. That is §3.5's "absent, not disabled", measured
 rather than asserted, and it is the row that goes to 0 in A1.
 
@@ -2080,11 +2081,11 @@ rather than asserted, and it is the row that goes to 0 in A1.
 `--knob-sweep`, varying only `maxSampledConcepts`:
 
 | maxSampledConcepts | population | decayAll per cycle |
-|---|---|---|
-| 5 | 86 | 5.2 |
-| 10 | 139 | 8.4 |
-| 20 | 164 | 9.0 |
-| 40 | 164 | 9.0 |
+| ------------------ | ---------- | ------------------ |
+| 5                  | 86         | 5.2                |
+| 10                 | 139        | 8.4                |
+| 20                 | 164        | 9.0                |
+| 40                 | 164        | 9.0                |
 
 A retrieval-breadth knob is a decay-rate knob. A4 should collapse this to one row, and that is
 its acceptance criterion stated as a count.
@@ -2093,21 +2094,21 @@ its acceptance criterion stated as a count.
 
 Every number in §1 and §11, and what it is worth.
 
-| measurement | value | taken | at | reproducible by | load-sensitive? |
-|---|---|---|---|---|---|
-| per-cycle work | §11.1 | 2026-09-30 | `eb394d4a` | `pnpm bench:cycle` | counts, not times |
-| decay/sampling coupling | §11.2 | 2026-09-30 | `eb394d4a` | `--knob-sweep` | counts |
-| inducer invocations per cycle | 33.00 | 2026-09-30 | `eb394d4a` | `pnpm bench:cycle` | none |
-| LM-importing core files | 39 | 2026-09-30 | `919c21ab` | `grep` (§0 corrections) | none |
-| `Concept.priority` writers | 10 external / 6 internal | 2026-09-30 | `919c21ab` | call-site trace (§1.6) | none |
-| scorer factors constant | — | 2026-09-30 | `919c21ab` | `memory/pressure/scorer.ts` + its one call site | none |
-| `StreamReasoner` has no production caller | — | 2026-09-30 | `919c21ab` | `grep -rn StreamReasoner` outside `nar/src/stream` | none |
-| the seam spends against the process-global `gateRegistry` | — | 2026-09-30 | `919c21ab` | `stream/reasoner.ts:2` vs `GateRegistry.ts:117,120` | none |
-| rule registration census | 55 rules, 0 wildcard buckets, 21 `inheritance:inheritance` | 2026-09-30 | `919c21ab` | `RuleRegistry.getAll()` after importing `rules/impls/registration.js` (§1.8) | none |
-| exactly one `InferenceController.step` call site | 1 | 2026-09-30 | `919c21ab` | `grep '\.step('` | none |
-| profile shares | moved to TODO30 §1 | 2026-09-30 | `d542d5ee` | `node --cpu-prof` | **yes** — take the min |
-| `nar/src` size | 60 757 lines / 513 files / 47 dirs | 2026-09-30 | `919c21ab` | `find nar/src -name '*.ts'` | none |
-| NARchy reference | — | 2026-08-25 | `narchy@narchy` @ `f3a9bcc` | see below | none |
+| measurement                                               | value                                                      | taken      | at                          | reproducible by                                                              | load-sensitive?        |
+| --------------------------------------------------------- | ---------------------------------------------------------- | ---------- | --------------------------- | ---------------------------------------------------------------------------- | ---------------------- |
+| per-cycle work                                            | §11.1                                                      | 2026-09-30 | `eb394d4a`                  | `pnpm bench:cycle`                                                           | counts, not times      |
+| decay/sampling coupling                                   | §11.2                                                      | 2026-09-30 | `eb394d4a`                  | `--knob-sweep`                                                               | counts                 |
+| inducer invocations per cycle                             | 33.00                                                      | 2026-09-30 | `eb394d4a`                  | `pnpm bench:cycle`                                                           | none                   |
+| LM-importing core files                                   | 39                                                         | 2026-09-30 | `919c21ab`                  | `grep` (§0 corrections)                                                      | none                   |
+| `Concept.priority` writers                                | 10 external / 6 internal                                   | 2026-09-30 | `919c21ab`                  | call-site trace (§1.6)                                                       | none                   |
+| scorer factors constant                                   | —                                                          | 2026-09-30 | `919c21ab`                  | `memory/pressure/scorer.ts` + its one call site                              | none                   |
+| `StreamReasoner` has no production caller                 | —                                                          | 2026-09-30 | `919c21ab`                  | `grep -rn StreamReasoner` outside `nar/src/stream`                           | none                   |
+| the seam spends against the process-global `gateRegistry` | —                                                          | 2026-09-30 | `919c21ab`                  | `stream/reasoner.ts:2` vs `GateRegistry.ts:117,120`                          | none                   |
+| rule registration census                                  | 55 rules, 0 wildcard buckets, 21 `inheritance:inheritance` | 2026-09-30 | `919c21ab`                  | `RuleRegistry.getAll()` after importing `rules/impls/registration.js` (§1.8) | none                   |
+| exactly one `InferenceController.step` call site          | 1                                                          | 2026-09-30 | `919c21ab`                  | `grep '\.step('`                                                             | none                   |
+| profile shares                                            | moved to TODO30 §1                                         | 2026-09-30 | `d542d5ee`                  | `node --cpu-prof`                                                            | **yes** — take the min |
+| `nar/src` size                                            | 60 757 lines / 513 files / 47 dirs                         | 2026-09-30 | `919c21ab`                  | `find nar/src -name '*.ts'`                                                  | none                   |
+| NARchy reference                                          | —                                                          | 2026-08-25 | `narchy@narchy` @ `f3a9bcc` | see below                                                                    | none                   |
 
 Two rules this table exists to enforce. **A number with no commit in it is not evidence** — and
 applying that rule to v1.3 found four stale numbers, corrected at the top of this document. And
@@ -2126,12 +2127,12 @@ the module tree.
 **Stated by NARchy's author, and now load-bearing** (v2.3, after this document cited filenames
 as evidence three times over):
 
-- *what the reaction "compilers" build* — a **predicate trie that winnows the applicable rules
+- _what the reaction "compilers" build_ — a **predicate trie that winnows the applicable rules
   for a given premise, still interpreted**; deeper bytecode compilation was available in the
   design space and deliberately not taken;
-- *the rule set's mutability* — **selectable at runtime startup by enabling chosen rulesets**,
+- _the rule set's mutability_ — **selectable at runtime startup by enabling chosen rulesets**,
   with fully dynamic online recompile available and never necessary;
-- *the lineage and the module shape* — NARchy is derived from OpenNARS and modifies it
+- _the lineage and the module shape_ — NARchy is derived from OpenNARS and modifies it
   substantially, and the repository is a monorepo of `jcog` (foundation data structures) /
   `narchy` (reasoner) / `spacegraph` (UI), so the structures NARchy reasons with live in a
   **different module** from the reasoning.
@@ -2140,7 +2141,7 @@ as evidence three times over):
 implementations' individual behaviour; the `table/` belief-table hierarchy; `control/exec/*`;
 `TaskAttention`'s sampling; term interning. None of these is load-bearing.
 
-**What v2.3 retired:** the claim that NARchy *precompiles* inference, which three passes carried
+**What v2.3 retired:** the claim that NARchy _precompiles_ inference, which three passes carried
 as "inferred from filenames, not read" while treating it as this document's weakest load-bearing
 claim. It was wrong in the direction that matters — not compiled, but **winnowed** — and it is now
 author-stated rather than filename-guessed. **A remaining obligation:** the winnowing claim is
@@ -2152,14 +2153,14 @@ candidate count after winnowing, which holds true whichever way the question goe
 
 ## 12. Open questions for the next session
 
-Ordered by how much they change the plan. The first two should be answered *before* A0, because
+Ordered by how much they change the plan. The first two should be answered _before_ A0, because
 each can invalidate work that has not started.
 
 **Q1. ~~Is the induction layer an episodic learner or an online learner?~~ — retired in v2.3.
 It was my framing, not the system's, and it does not survive contact with the author.**
 
 Asked "which is it", the answer was that the distinction does not mean anything here: there is
-no intended *mode* to declare, and the system was not built around one. That is worth recording
+no intended _mode_ to declare, and the system was not built around one. That is worth recording
 plainly, because three passes of this document treated the question as load-bearing and it was
 carrying an imported literature framing rather than a fact about the code. A question whose
 answer is "the distinction is not meaningful" was never the question.
@@ -2167,7 +2168,7 @@ answer is "the distinction is not meaningful" was never the question.
 The real question is enumerable, and A1 has to answer it regardless of what anyone calls the
 system:
 
-> **Which behaviours currently happen *inside a cycle* because of the induction layer, and what
+> **Which behaviours currently happen _inside a cycle_ because of the induction layer, and what
 > happens to each of them once the cycle is closed?**
 
 That is a migration inventory, not a philosophical stance, and it is answerable by reading the
@@ -2177,13 +2178,13 @@ code:
    application per rule pair (`processor.ts:207-223`, `DefaultDerivation.ts:26,30`); the goal
    context that path builds (`processor.ts:393`); the frozen `stepScalars` context; bidirectional
    feedback; proactive enrichment; NL understanding on input; System One's `proposeAndJudge`;
-   the dialogue capture path. For each: *what does it contribute, and who would notice its
-   absence?*
+   the dialogue capture path. For each: _what does it contribute, and who would notice its
+   absence?_
 2. **Give each a disposition**, declared as data the way `scripts/lib/accumulator-ledger.ts`
    does: **moves to a declared boundary** (the common case — a proposal over a derivation becomes
    a proposal from the boundary), **stays synchronous because it is not induction** (input
    parsing, System One judging untrusted input before admission — that is gating, not
-   learning, and it belongs *inside* the cycle by design), or **dropped** (and then said out
+   learning, and it belongs _inside_ the cycle by design), or **dropped** (and then said out
    loud, because dropping a capability is a decision with a name).
 3. **Gate it**: after A1, no item on the inventory is unaccounted for. The gate is the
    inventory, not a mode declaration — `induction:inventory` replaces v2.2's
@@ -2224,7 +2225,7 @@ pnpm arcade -- --games snake,bandit,tictactoe --arms nal,manifold,lm --resume
 What is missing, and it is three things rather than a programme:
 
 1. **A stated hypothesis** — which arm should win, by how much, on which games, and what result
-   would count as "the induction layer does not earn its place". Written down *before* the run,
+   would count as "the induction layer does not earn its place". Written down _before_ the run,
    or it is a rationalisation afterwards.
 2. **An aggregate** — per-game Brier means exist; a single number across the matrix, with a
    variance estimate over seeds, does not. Ten seeds and a mean is a weak instrument, and the
@@ -2239,7 +2240,7 @@ What is missing, and it is three things rather than a programme:
 
 **If this plan lands and Q3 is still unanswered, it will have been tens of thousands of lines of
 good engineering pointed at an unmeasured claim.** It is the last item in the plan and the only
-one whose completion criterion is a *number that could come out the other way*.
+one whose completion criterion is a _number that could come out the other way_.
 
 **Q4. What is the unit of asynchronous work?** §4.1's first question, and the one most worth
 settling before the schema is written.
@@ -2249,7 +2250,7 @@ whether test wall time or confidence is the binding constraint, and that is meas
 minute.
 
 **Q6. What happens to the 19 rule templates?** A1 relocates the call site and changes nothing
-else. Whether the *templates* are the right granularity is a real question that A1 deliberately
+else. Whether the _templates_ are the right granularity is a real question that A1 deliberately
 does not answer, and it should not be answered by whoever next opens that file.
 
 **Q7. Should `StreamReasoner` be generalised in place, or replaced by a new seam type?** A2
@@ -2258,16 +2259,16 @@ provisional-truth discipline). The alternative — a new `ProposalSource` alongs
 two seams, and §10.2's last question exists precisely to catch that shape.
 
 **Q8. Does the induction layer become a seventh workspace package? — answered for the
-contracts in v2.1; the rest stays open.** The *seam contracts* move to
+contracts in v2.1; the rest stays open.** The _seam contracts_ move to
 `@senars/core/schemas` (A2), which makes the boundary structural at the price of one directory
-and on a precedent the tree already has. What a seventh package would *additionally* require is
+and on a precedent the tree already has. What a seventh package would _additionally_ require is
 that everything the layer reads — concepts, memory statistics, derivation chains — becomes
 public API, which is a much larger surface change and would need its own plan. Keep the
 question for the day the layer needs to be genuinely un-buildable rather than merely
 un-importable; nothing about A1–A3 forecloses it.
 
 **Q9. What does the no-provider core's built-in reaction table contain? — measurably answered
-in v2.1; the *claim* still needs a sentence.** The census in §1.8 answers the mechanical half:
+in v2.1; the _claim_ still needs a sentence.** The census in §1.8 answers the mechanical half:
 it is the 55 rules registered by `nar/src/rules/impls/registration.ts`, of which 21 are
 `inheritance:inheritance`, all NAL and extended-NAL, none layer-typed. So "reduces to
 NARS-like capability" is literally true today and the claim is modest, which is the defensible
@@ -2275,7 +2276,7 @@ answer. What is still missing is a test that says so — a census assertion that
 shipped table is exactly these 55 and grows only through a proposal — because that assertion is
 what makes the claim falsifiable rather than descriptive. Cheap; belongs with A2.
 
-**Q10. Is the model the *only* proposal producer we expect?** Designing the contract for one
+**Q10. Is the model the _only_ proposal producer we expect?** Designing the contract for one
 producer is how you get an interface that is really a call site. A rule-miner, a human author
 and a recorded fixture are cheap to name now and expensive to retrofit.
 
@@ -2285,8 +2286,8 @@ and a recorded fixture are cheap to name now and expensive to retrofit.
 
 ### Tenth pass (v2.5) — the model capability is one thing with two profiles, not a gate and a proposer
 
-- **Corrected the central model of §3.7.** v2.4 described a fast tier that *judges* untrusted
-  input and a slow tier that *proposes* rules, with the first acting as a checkpoint on the second.
+- **Corrected the central model of §3.7.** v2.4 described a fast tier that _judges_ untrusted
+  input and a slow tier that _proposes_ rules, with the first acting as a checkpoint on the second.
   The author's model is different and better: **one model-reasoning capability with two call
   profiles** — a fast/point profile that answers specific questions inline, and an open profile
   that answers open-ended requests at a boundary. The only difference is scope and latency.
@@ -2303,7 +2304,7 @@ and a recorded fixture are cheap to name now and expensive to retrofit.
   are the same decision, and a plan that forbade model calls in the cycle would have forbidden the
   thing the system is for.
 - **Added a placement table** — ingress, premise formation, rule selection, contradiction, goals,
-  attention, consolidation, explanation — explicitly *not mandated*, ordered by what is
+  attention, consolidation, explanation — explicitly _not mandated_, ordered by what is
   measurable. "Anywhere" needs a priority order and a budget, and that is an experiment.
 - **Recorded the confusion honestly.** The author reported losing the thread of a document that had
   grown through nine revisions. The response was structural rather than cosmetic: a **§Status**
@@ -2313,16 +2314,16 @@ and a recorded fixture are cheap to name now and expensive to retrofit.
 
 ### Ninth pass (v2.4) — stated the actual goal, and stopped optimising the wrong sentence
 
-- **Took the goal as given** — NARchy-like NAL rules *and* LM rules, needing different
+- **Took the goal as given** — NARchy-like NAL rules _and_ LM rules, needing different
   representation and apply behaviour, some fixed and some dynamic, for the best of symbolic and
   LM, with the LM integration as the innovation — and measured the plan against it. Three passes
-  had been making the core *independent* of the LM, which is the floor.
+  had been making the core _independent_ of the LM, which is the floor.
 - **Added §3.7, the three tiers of rule**, and with it the reason S and P cannot share a type: a
   symbolic rule is a total function from premises to conclusion, a model-backed rule is a bounded
   call whose result may be absent. Fusing them means sharing the seam and the event log, not the
   representation.
-- **Corrected the central invariant** from *no model in the cycle* to *the cycle never depends on
-  one*, with a test that hangs both a judge and a rule backend. The old form forbade the fusion
+- **Corrected the central invariant** from _no model in the cycle_ to _the cycle never depends on
+  one_, with a test that hangs both a judge and a rule backend. The old form forbade the fusion
   the project wants, and — see §1.11 — would have gone green with a live dependency in the
   perception path.
 - **Found the dependency the old framing could not see** (§1.11):
@@ -2360,11 +2361,11 @@ and a recorded fixture are cheap to name now and expensive to retrofit.
   became `induction:inventory`.
 - **Added a provenance class.** NARchy claims are now marked read / author-stated / inferred, and
   the load-bearing ones moved to author-stated. Also recorded the monorepo shape: `jcog` holds the
-  data structures and `narchy` the reasoning, which makes §2.1's "storage is a port" a *module
-  boundary* precedent rather than a convention.
+  data structures and `narchy` the reasoning, which makes §2.1's "storage is a port" a _module
+  boundary_ precedent rather than a convention.
 - **Recorded the lesson, because it is the second time:** v2.1 and v2.3 both found a load-bearing
   claim that three passes had been building on, and both times the fix came from asking rather
-  than from reading more. A plan that cites a reference implementation's *filenames* as design
+  than from reading more. A plan that cites a reference implementation's _filenames_ as design
   intent is making a claim it cannot support, and the cheapest correction is the author.
 
 ### Seventh pass (v2.2) — does landing it produce the thesis?
@@ -2383,7 +2384,7 @@ the architecture the thesis is about, and the answer was: everything except the 
   accumulator-ledger pattern, because the plan's central claim was an assumption and
   `step(5000, …)` is evidence for the wrong answer.
 - **Found that Q3's experiment already exists.** `scripts/arcade.ts` runs `nal` and `manifold`
-  arms with the *same* `EpsilonGreedyReflex` actuator, Brier-scored, with `nal` forced comparable
+  arms with the _same_ `EpsilonGreedyReflex` actuator, Brier-scored, with `nal` forced comparable
   — so the controlled comparison is one command. What is missing is a written hypothesis, an
   aggregate with variance, and — the real catch — a control that is only clean once A1 makes
   absence real, since the `nal` arm currently runs a constructed-and-registered layer with
@@ -2395,11 +2396,11 @@ the architecture the thesis is about, and the answer was: everything except the 
 ### Sixth pass (v2.1) — will it actually land?
 
 v2.0 decided what the architecture is. v2.1 asked the two questions a plan should ask about its
-own target: *does anything in it contradict what the tree already does*, and *could a fresh
-session execute it*.
+own target: _does anything in it contradict what the tree already does_, and _could a fresh
+session execute it_.
 
 - **Found a defect in the seam the plan was about to make load-bearing** (§1.10). The only
-  production consumer of the kernel's budget gate imports the *process-global* `gateRegistry`,
+  production consumer of the kernel's budget gate imports the _process-global_ `gateRegistry`,
   while `createGateRegistry()` exists for precisely this and has a bench behind it. A1 now takes
   the registry by injection, and §7 invariant 13 makes it general.
 - **Made A6's hardest decision a measurement** (§1.8). The rule census — 55 rules, zero
@@ -2411,7 +2412,7 @@ session execute it*.
   `verify-derivation`'s dependency floor, and the induction layer's own imports from
   `@senars/core/schemas` — which makes the boundary structural instead of policed, and answers
   Q8 for the contracts.
-- **Enumerated A2's public-surface blast radius** (six surfaces, five of which can *break*
+- **Enumerated A2's public-surface blast radius** (six surfaces, five of which can _break_
   rather than merely mislead) and found that README's rule-matrix path is wrong while A6 works
   in the real one.
 - **Reused instead of reinvented, three times**: the kernel's gates for the seam (§3.4),
@@ -2438,7 +2439,7 @@ session execute it*.
   bounded, gate-checked class with **no production caller** (§1.9). A1 is therefore a wiring
   change plus a payload version, not an invention — and the overflow policy is already chosen,
   and already the one §0 argues is wrong. This is a materially better position than v1.3
-  described and it changes what the first workstream *is*.
+  described and it changes what the first workstream _is_.
 - **Re-measured v1.3's own numbers and corrected four** (§0): 36 → 39 importing files,
   `nar.ts:18` is an import rather than a call, the scorer's call site path, and nineteen →
   ten-or-so `Concept.priority` writers. (This pass recorded eleven; v2.1 re-counted to ten
@@ -2497,38 +2498,38 @@ then either re-litigates the measurements or inherits the beliefs as fact.
 
 ### 14.1 Measured — do not re-derive
 
-| claim | how it is known |
-|---|---|
-| 8.2 decay passes, 8.0 rankings, 5.0 sweeps per cycle | `pnpm bench:cycle` (§11.1) |
-| **33 inducer invocations per cycle with `enableLMRules: false`** | `pnpm bench:cycle` (§11.1) |
-| decay rate tracks `maxSampledConcepts` | `--knob-sweep` (§11.2) |
-| **39** core files import the layer's directory | `grep` (§0 corrections) |
-| `LMRule` is in the strategy extension contract | `strategies/types.ts:1,71` |
-| `initializeLMRules` runs at construction | `nar.ts:762,823,837`; `facade/index.ts:98` |
-| the scorer's factors are constant on every path | `memory/pressure/scorer.ts` + its one call site |
-| `getGoals()` mints a stamp per call | `memory.ts:253` |
-| `recordRuleHit` has no callers | `grep` |
-| `resetMetaBudget` is shadowed across port and implementation | `nar-execution.ts:76,116,179,368` |
-| `linkedConcepts` is never written outside `mergeWith` | call-site trace |
-| **`StreamReasoner` has no caller outside its own test** | `grep -rn StreamReasoner` |
-| the seam uses the process-global `gateRegistry`, not the per-instance one | `stream/reasoner.ts:2`, `GateRegistry.ts:117,120`, `nar.ts:136` |
-| the overflow policy is drop-oldest on both paths | `util/src/utils/collections.ts:33-47` |
-| **no registered rule uses a wildcard bucket**; 55 rules, 21 in the hot cell | `RuleRegistry.getAll()` census (§1.8) |
-| one `InferenceController` construction site, one `.step(` call site | `cognitive/impls/CognitiveController.ts:167`, `nar-execution.ts:234` |
+| claim                                                                       | how it is known                                                      |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| 8.2 decay passes, 8.0 rankings, 5.0 sweeps per cycle                        | `pnpm bench:cycle` (§11.1)                                           |
+| **33 inducer invocations per cycle with `enableLMRules: false`**            | `pnpm bench:cycle` (§11.1)                                           |
+| decay rate tracks `maxSampledConcepts`                                      | `--knob-sweep` (§11.2)                                               |
+| **39** core files import the layer's directory                              | `grep` (§0 corrections)                                              |
+| `LMRule` is in the strategy extension contract                              | `strategies/types.ts:1,71`                                           |
+| `initializeLMRules` runs at construction                                    | `nar.ts:762,823,837`; `facade/index.ts:98`                           |
+| the scorer's factors are constant on every path                             | `memory/pressure/scorer.ts` + its one call site                      |
+| `getGoals()` mints a stamp per call                                         | `memory.ts:253`                                                      |
+| `recordRuleHit` has no callers                                              | `grep`                                                               |
+| `resetMetaBudget` is shadowed across port and implementation                | `nar-execution.ts:76,116,179,368`                                    |
+| `linkedConcepts` is never written outside `mergeWith`                       | call-site trace                                                      |
+| **`StreamReasoner` has no caller outside its own test**                     | `grep -rn StreamReasoner`                                            |
+| the seam uses the process-global `gateRegistry`, not the per-instance one   | `stream/reasoner.ts:2`, `GateRegistry.ts:117,120`, `nar.ts:136`      |
+| the overflow policy is drop-oldest on both paths                            | `util/src/utils/collections.ts:33-47`                                |
+| **no registered rule uses a wildcard bucket**; 55 rules, 21 in the hot cell | `RuleRegistry.getAll()` census (§1.8)                                |
+| one `InferenceController` construction site, one `.step(` call site         | `cognitive/impls/CognitiveController.ts:167`, `nar-execution.ts:234` |
 
 ### 14.2 Believed — argued, not established
 
 Design positions. Defensible, and the plan proceeds on them, but a future session is entitled
 to disagree and should say so rather than quietly inherit them.
 
-| belief | where it comes from | how you would know it is wrong |
-|---|---|---|
-| `Memory` should be a **port** | NARchy's `Memory` is a port with 8 implementations (§2.1) | the ports cannot express what reasoning code actually needs, and the seam becomes a wrapper over the god-object |
-| Attention should have **one owner** | `PriTree` + a duration-derived commit (§2.2–2.3) | the ownership surface cannot be enumerated — a new writer appears and nothing fails |
-| Rule selection should be **winnowed by a predicate-shaped selector**, not union-and-sort | NARchy's reaction trie's stated purpose: narrow the applicable set for a premise, still interpreted (§2.5, §11.3) | the candidate count after winnowing is not materially smaller than the union, or is smaller only above a size this system never reaches |
-| A NARS-like core makes the layer **falsifiable** | argument, §3.6 | the no-provider core turns out inert — §7 invariant 7 fails and the argument is void |
-| The differentiator is **admission, not loading** — NARchy already selects rulesets at startup | the NARchy author (§11.3), and v2.3's correction of §3.6 | if NARchy's startup selection is in practice equivalent to gated runtime admission — rulesets routinely composed, reloaded, admitted incrementally — then A10 is an increment on an existing capability and §3.6's claim is too small |
-| Rule acquisition is the **right** thing to add to NARS | thesis, §0 | Q3's experiment comes out negative against a no-inducer baseline |
+| belief                                                                                        | where it comes from                                                                                               | how you would know it is wrong                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Memory` should be a **port**                                                                 | NARchy's `Memory` is a port with 8 implementations (§2.1)                                                         | the ports cannot express what reasoning code actually needs, and the seam becomes a wrapper over the god-object                                                                                                                       |
+| Attention should have **one owner**                                                           | `PriTree` + a duration-derived commit (§2.2–2.3)                                                                  | the ownership surface cannot be enumerated — a new writer appears and nothing fails                                                                                                                                                   |
+| Rule selection should be **winnowed by a predicate-shaped selector**, not union-and-sort      | NARchy's reaction trie's stated purpose: narrow the applicable set for a premise, still interpreted (§2.5, §11.3) | the candidate count after winnowing is not materially smaller than the union, or is smaller only above a size this system never reaches                                                                                               |
+| A NARS-like core makes the layer **falsifiable**                                              | argument, §3.6                                                                                                    | the no-provider core turns out inert — §7 invariant 7 fails and the argument is void                                                                                                                                                  |
+| The differentiator is **admission, not loading** — NARchy already selects rulesets at startup | the NARchy author (§11.3), and v2.3's correction of §3.6                                                          | if NARchy's startup selection is in practice equivalent to gated runtime admission — rulesets routinely composed, reloaded, admitted incrementally — then A10 is an increment on an existing capability and §3.6's claim is too small |
+| Rule acquisition is the **right** thing to add to NARS                                        | thesis, §0                                                                                                        | Q3's experiment comes out negative against a no-inducer baseline                                                                                                                                                                      |
 
 ### 14.3 Unexamined — do not assume the plan is comprehensive
 
@@ -2573,20 +2574,20 @@ after.**
 This is the list of ways it fails, so that a failure is recognised as information rather than as
 bad luck.
 
-| risk | likelihood | signal that it is happening | response |
-|---|---|---|---|
-| **A1 is not the cheap change v2.0 believed.** The committed channel is wired in and something *else* turns out to reach the layer from the cycle | **medium** — the cycle path is `DefaultDerivation`, `RuleProcessor`, the tick bindings and now `PerceptionGate`, and only part of it was traced | a cycle still completes with a hanging judge and a hanging rule backend — so the signal is a cycle that *does not complete*, or derivations that change when a provider is added. `grep` every layer import reachable from `applySyncRules` before assuming the call graph is small | widen A1 rather than declaring victory; the acceptance is a test, and the test is the arbiter — not a call count, which §1.11 shows can be zero while a real dependency remains |
-| **A2 is a swamp.** 39 files, and the layer reaches into core internals | medium | the diff stops being mechanical and starts having semantic content | A2 is deliberately after A1, so the `Proposal` interface is known. If it is still hard, take Q8 (seventh package) early — a compiler error is a better boundary than a review convention |
-| **A4 breaks NAL parity.** Attention order changes | medium | the NAL suites move | A4 is gated on parity, and its baselines are re-established in the same change so later drift is attributable |
-| **A4's write surface is unenforceable.** The "one owner" invariant is a comment | medium | a new external `priority` writer appears and no test fails | the enumerated write-surface test is the mitigation and must land with A4, not after |
-| **The thesis is negative.** NARS-plus-acquired-rules is *not* better | unknown — but no longer unknowable | the `nal` vs `manifold`/`lm` arcade run comes out flat or negative | Q3: write the hypothesis, run `pnpm arcade -- --games … --arms nal,manifold,lm` with a seed count that survives the noise, and publish the number either way. **This is now a command, not a project** — but it needs A1 for a clean control and A10 for a meaningful with-inducer arm, so it is the last thing the plan does |
-| **A10 never lands and the thesis stays prose** | **medium** — it is the largest item, last in the sequence, and the easiest to defer because the other nine all look like progress | the plan closes with A1–A9 done and "the rule set is a learnable artifact" still describing a message format | if the sequence is cut, cut here *explicitly*: record in §5 and §15 that the rule set is code, and stop claiming otherwise. A floor delivered honestly beats a thesis claimed and not built |
-| **The plan measures the wrong thing** | **already happened once** | v1.3's ordering came from a profile of the fused system | fixed by construction in v2.0: this document makes no ordering claims about cost, and TODO30 must re-profile before ordering anything |
-| **A5's ports become wrappers.** The split adds a layer without removing the god-object | medium | `Memory` keeps its responsibilities and a new interface forwards to it | A5's acceptance is that the cycle depends on ports; if `Memory` is still on the cycle path, it is not done |
-| **Deleting the drop-oldest policy is the wrong call** | low-medium | A3's overflow choice makes the queue starve a slow producer | it is a one-line change with a test, and it is reversible by design — which is the point of A3 being a decision rather than a default |
+| risk                                                                                                                                             | likelihood                                                                                                                                      | signal that it is happening                                                                                                                                                                                                                                                         | response                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1 is not the cheap change v2.0 believed.** The committed channel is wired in and something _else_ turns out to reach the layer from the cycle | **medium** — the cycle path is `DefaultDerivation`, `RuleProcessor`, the tick bindings and now `PerceptionGate`, and only part of it was traced | a cycle still completes with a hanging judge and a hanging rule backend — so the signal is a cycle that _does not complete_, or derivations that change when a provider is added. `grep` every layer import reachable from `applySyncRules` before assuming the call graph is small | widen A1 rather than declaring victory; the acceptance is a test, and the test is the arbiter — not a call count, which §1.11 shows can be zero while a real dependency remains                                                                                                                                               |
+| **A2 is a swamp.** 39 files, and the layer reaches into core internals                                                                           | medium                                                                                                                                          | the diff stops being mechanical and starts having semantic content                                                                                                                                                                                                                  | A2 is deliberately after A1, so the `Proposal` interface is known. If it is still hard, take Q8 (seventh package) early — a compiler error is a better boundary than a review convention                                                                                                                                      |
+| **A4 breaks NAL parity.** Attention order changes                                                                                                | medium                                                                                                                                          | the NAL suites move                                                                                                                                                                                                                                                                 | A4 is gated on parity, and its baselines are re-established in the same change so later drift is attributable                                                                                                                                                                                                                 |
+| **A4's write surface is unenforceable.** The "one owner" invariant is a comment                                                                  | medium                                                                                                                                          | a new external `priority` writer appears and no test fails                                                                                                                                                                                                                          | the enumerated write-surface test is the mitigation and must land with A4, not after                                                                                                                                                                                                                                          |
+| **The thesis is negative.** NARS-plus-acquired-rules is _not_ better                                                                             | unknown — but no longer unknowable                                                                                                              | the `nal` vs `manifold`/`lm` arcade run comes out flat or negative                                                                                                                                                                                                                  | Q3: write the hypothesis, run `pnpm arcade -- --games … --arms nal,manifold,lm` with a seed count that survives the noise, and publish the number either way. **This is now a command, not a project** — but it needs A1 for a clean control and A10 for a meaningful with-inducer arm, so it is the last thing the plan does |
+| **A10 never lands and the thesis stays prose**                                                                                                   | **medium** — it is the largest item, last in the sequence, and the easiest to defer because the other nine all look like progress               | the plan closes with A1–A9 done and "the rule set is a learnable artifact" still describing a message format                                                                                                                                                                        | if the sequence is cut, cut here _explicitly_: record in §5 and §15 that the rule set is code, and stop claiming otherwise. A floor delivered honestly beats a thesis claimed and not built                                                                                                                                   |
+| **The plan measures the wrong thing**                                                                                                            | **already happened once**                                                                                                                       | v1.3's ordering came from a profile of the fused system                                                                                                                                                                                                                             | fixed by construction in v2.0: this document makes no ordering claims about cost, and TODO30 must re-profile before ordering anything                                                                                                                                                                                         |
+| **A5's ports become wrappers.** The split adds a layer without removing the god-object                                                           | medium                                                                                                                                          | `Memory` keeps its responsibilities and a new interface forwards to it                                                                                                                                                                                                              | A5's acceptance is that the cycle depends on ports; if `Memory` is still on the cycle path, it is not done                                                                                                                                                                                                                    |
+| **Deleting the drop-oldest policy is the wrong call**                                                                                            | low-medium                                                                                                                                      | A3's overflow choice makes the queue starve a slow producer                                                                                                                                                                                                                         | it is a one-line change with a test, and it is reversible by design — which is the point of A3 being a decision rather than a default                                                                                                                                                                                         |
 
 **The kill criteria, stated plainly.** Two things would mean this is not the right plan. If
-**Q1** resolves to "the induction layer is genuinely an *online* learner" — the cycle cannot
+**Q1** resolves to "the induction layer is genuinely an _online_ learner" — the cycle cannot
 close, §3.1 is unenforceable, and the whole architecture is moot. And if **§7 invariant 7**
 fails — the no-provider core turns out inert, which would mean the layer was load-bearing and
 §3.6's falsifiability argument was never true. Both are checkable before much is built, and both

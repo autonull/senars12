@@ -43,7 +43,8 @@ export const encodeAddress = (address: WorkspaceAddress): string => {
 
   params.set('focus', address.focus);
   if (address.aspect && address.aspect !== 'content') params.set('aspect', address.aspect);
-  if (address.depth !== undefined && address.depth !== 0) params.set('depth', String(address.depth));
+  if (address.depth !== undefined && address.depth !== 0)
+    params.set('depth', String(address.depth));
   if (address.time && address.time !== 'live') params.set('time', address.time);
   if (address.renderer && address.renderer !== 'graph-2d') params.set('renderer', address.renderer);
   if (address.selection?.length) params.set('selection', address.selection.join(','));
@@ -77,12 +78,21 @@ export const decodeAddress = (hash: string): WorkspaceAddress => {
   const folded = params.get('folded') ? params.get('folded')!.split(',') : undefined;
   const panels = params.get('panels') ? params.get('panels')!.split(',') : undefined;
 
-  let viewport: WorkspaceAddress['viewport'] = undefined;
+  let viewport: WorkspaceAddress['viewport'];
   const vp = params.get('viewport');
   if (vp) {
     const parts = vp.split(',').map(Number);
-    const x = parts[0], y = parts[1], zoom = parts[2];
-    if (typeof x === 'number' && typeof y === 'number' && typeof zoom === 'number' && !Number.isNaN(x) && !Number.isNaN(y) && !Number.isNaN(zoom)) {
+    const x = parts[0],
+      y = parts[1],
+      zoom = parts[2];
+    if (
+      typeof x === 'number' &&
+      typeof y === 'number' &&
+      typeof zoom === 'number' &&
+      !Number.isNaN(x) &&
+      !Number.isNaN(y) &&
+      !Number.isNaN(zoom)
+    ) {
       viewport = { x, y, zoom };
     }
   }

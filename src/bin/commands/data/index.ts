@@ -4,10 +4,10 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { dataImportModule } from './import';
 import { dataExportModule } from './export';
-import { dataTransformModule } from './transform';
 import { dataGenerateModule } from './generate';
+import { dataImportModule } from './import';
+import { dataTransformModule } from './transform';
 import { dataValidateModule } from './validate';
 
 // Register data subcommands

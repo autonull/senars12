@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * Self-Improvement Demo — Autonomous improvement loop
  *
@@ -12,18 +13,13 @@
  * - Observability emission every N cycles
  */
 
+import { createLMService, createSeNARSRegistry } from '@senars/lm';
+import { createNAR, operationNameOf } from '@senars/nar';
+import { META_REASONING_BELIEFS, registerMetaRules } from '@senars/rules';
+import { initializeSelfConcept, SELF_CONCEPT_BELIEFS } from '@senars/tools';
 import { sleep } from '@senars/util/async';
 import { pct } from '@senars/util/format';
 import { createLogger } from '@senars/util/logger';
-import { operationNameOf } from '@senars/nar';
-import { createNAR } from '@senars/nar';
-import { createSeNARSRegistry } from '@senars/lm';
-import { createLMService } from '@senars/lm';
-import { META_REASONING_BELIEFS, registerMetaRules } from '@senars/rules';
-import {
-  initializeSelfConcept,
-  SELF_CONCEPT_BELIEFS,
-} from '@senars/tools';
 
 const logger = createLogger({ scope: 'self-improve-demo' });
 

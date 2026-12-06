@@ -3,17 +3,17 @@
  * Extracted from mcp-server.ts for reuse and testing.
  */
 
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp';
-import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';
 import { BoundedMap } from '@senars/util/bounded-map';
-import { generateId } from '@senars/util/id';
+import { envNum, envStrOr } from '@senars/util/config';
 import type { Teardown } from '@senars/util/disposal';
-import { envStrOr, envNum } from '@senars/util/config';
+import { generateId } from '@senars/util/id';
+import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';
 
 /** HTTP request guard with API key validation and rate limiting. */
 export class HttpGuard {
@@ -49,7 +49,8 @@ const rejectWithStatus = (
   res: { writeHead: (code: number) => { end: (b?: string) => void } },
   status: number
 ): void => {
-  const reason = status === 401 ? 'Unauthorized (missing or invalid x-api-key)' : 'Rate limit exceeded';
+  const reason =
+    status === 401 ? 'Unauthorized (missing or invalid x-api-key)' : 'Rate limit exceeded';
   res.writeHead(status).end(reason);
 };
 
@@ -137,11 +138,15 @@ export function createMcpServer(): McpServer {
 }
 
 /** Get transport type from flags/env. */
-export function getTransportType(flags: ReturnType<typeof import('@senars/util/cli').parseFlags>): 'stdio' | 'sse' | 'http' {
+export function getTransportType(
+  flags: ReturnType<typeof import('@senars/util/cli').parseFlags>
+): 'stdio' | 'sse' | 'http' {
   return flags.str('--transport', envStrOr('stdio', 'MCP_TRANSPORT')) as 'stdio' | 'sse' | 'http';
 }
 
 /** Get HTTP port from flags/env. */
-export function getHttpPort(flags: ReturnType<typeof import('@senars/util/cli').parseFlags>): number {
+export function getHttpPort(
+  flags: ReturnType<typeof import('@senars/util/cli').parseFlags>
+): number {
   return flags.num('--port', envNum('MCP_PORT', 8766));
 }

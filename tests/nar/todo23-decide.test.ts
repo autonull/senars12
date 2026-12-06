@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { ContrastiveMemory } from '@senars/lm/system-one/contrastive';
 import { createDecider, type DecideDeps } from '@senars/lm/system-one/decide';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
@@ -8,6 +7,7 @@ import type {
   JudgmentProposition,
   JudgmentQuery,
 } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const dim = 32;
 const BUDGET = {

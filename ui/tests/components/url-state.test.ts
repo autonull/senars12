@@ -24,10 +24,7 @@ import {
   type SemanticBlock,
   type WorkspaceOp,
 } from '../../src/client/core/workspace-graph';
-import {
-  registerRenderer,
-  type WorkspaceRenderer,
-} from '../../src/client/core/workspace-renderer';
+import { registerRenderer, type WorkspaceRenderer } from '../../src/client/core/workspace-renderer';
 import '../../src/client/utils/layout-registry';
 
 const fakeRenderer = (id: string): WorkspaceRenderer => ({

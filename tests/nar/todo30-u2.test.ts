@@ -6,10 +6,10 @@
  * asserted here rather than eyeballed.
  */
 
-import { describe, expect, it } from 'vitest';
 import { createNAR } from '@senars/nar-presets';
-import { byRelevance, relevanceScore, RELEVANCE_EXACT } from '@senars/query/index';
-import { termParser, Truth, type Term } from '@senars/terms/index';
+import { byRelevance, RELEVANCE_EXACT, relevanceScore } from '@senars/query/index';
+import { type Term, Truth, termParser } from '@senars/terms/index';
+import { describe, expect, it } from 'vitest';
 
 const FOCUS = '(kitty-->mortal)';
 

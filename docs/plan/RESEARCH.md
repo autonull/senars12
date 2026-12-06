@@ -75,10 +75,10 @@ SYSTEMS │  Systems       │                                     │    Symbol
 ```javascript
 // Experiment: LM Belief Integration Dynamics
 const brain = new NAR({ lm: { enabled: true } });
-brain.input('(bird --> animal).');           // High confidence baseline
-brain.input('(penguin --> bird).');          // Known fact
+brain.input('(bird --> animal).'); // High confidence baseline
+brain.input('(penguin --> bird).'); // Known fact
 
-// LM generates: "(penguin --> flightless). %0.9;0.6%" 
+// LM generates: "(penguin --> flightless). %0.9;0.6%"
 // Track: How does this propagate through inheritance chains?
 // Measure: Truth value drift over N reasoning cycles
 ```
@@ -125,7 +125,7 @@ SeNARS implements Tensor Logic (Domingos, 2025) enabling gradient-based learning
 
 **Research Question**: Can human preference feedback improve meta-reasoning?
 
-SeNARS includes infrastructure for teaching the system *how* to think.
+SeNARS includes infrastructure for teaching the system _how_ to think.
 
 **Methodology**:
 
@@ -280,7 +280,7 @@ const insights = brain.query('(aspirin --> ?consequence)?');
 ### Application Domain Matrix
 
 | Domain                 | SeNARS Advantage                | Target Market          | Revenue Model           |
-|------------------------|---------------------------------|------------------------|-------------------------|
+| ---------------------- | ------------------------------- | ---------------------- | ----------------------- |
 | **Legal Tech**         | Explainable precedent reasoning | Law firms, courts      | SaaS, licensing         |
 | **Healthcare AI**      | Consistent diagnostic support   | Hospitals, EMR vendors | Enterprise licensing    |
 | **Finance/Compliance** | Auditable decision-making       | Banks, regulators      | Enterprise + consulting |
@@ -317,8 +317,8 @@ import { SeNARSTool } from 'senars/adapters/langchain';
 const tools = [
   new SeNARSTool({
     name: 'reason',
-    description: 'Query persistent knowledge base with logical reasoning'
-  })
+    description: 'Query persistent knowledge base with logical reasoning',
+  }),
 ];
 
 const agent = new Agent({ tools });
@@ -368,7 +368,7 @@ dependencies:
 ### B2. Competitive Positioning
 
 | Competitor                       | Weakness SeNARS Addresses                |
-|----------------------------------|------------------------------------------|
+| -------------------------------- | ---------------------------------------- |
 | **Pure LLMs (GPT, Claude)**      | No persistence, contradictions, no proof |
 | **Rule Engines (Drools, CLIPS)** | No learning, no uncertainty handling     |
 | **Knowledge Graphs (Neo4j)**     | No autonomous inference, no goals        |
@@ -377,7 +377,7 @@ dependencies:
 **SeNARS Defensible Advantages**:
 
 1. **Hybrid reasoning** — NAL + LM + Tensor Logic
-2. **Built-in RLFP** — Learns *how* to reason better
+2. **Built-in RLFP** — Learns _how_ to reason better
 3. **Open substrate** — Fork and customize freely
 4. **AIKR compliance** — Works with bounded resources
 
@@ -388,7 +388,7 @@ dependencies:
 **Open Core Model**:
 
 | Component                 | License                  | Revenue Opportunity |
-|---------------------------|--------------------------|---------------------|
+| ------------------------- | ------------------------ | ------------------- |
 | SeNARS Core               | Open Source (MIT/Apache) | Community adoption  |
 | Enterprise Connectors     | Commercial               | Licensing fees      |
 | Cloud Deployment          | Hosted                   | SaaS subscriptions  |
@@ -467,10 +467,10 @@ npm run benchmark:speed
 ```javascript
 const strategies = ['BagStrategy', 'PrologStrategy', 'GoalDrivenStrategy'];
 const configs = [
-  { lm: false, rlfp: false, tensor: false },  // Pure NAL baseline
-  { lm: true, rlfp: false, tensor: false },   // +LM
-  { lm: true, rlfp: true, tensor: false },    // +RLFP
-  { lm: true, rlfp: true, tensor: true }      // Full system
+  { lm: false, rlfp: false, tensor: false }, // Pure NAL baseline
+  { lm: true, rlfp: false, tensor: false }, // +LM
+  { lm: true, rlfp: true, tensor: false }, // +RLFP
+  { lm: true, rlfp: true, tensor: true }, // Full system
 ];
 
 for (const strategy of strategies) {
@@ -519,7 +519,7 @@ for (const strategy of strategies) {
 ### Year 1: Foundation
 
 | Quarter | Academic Focus                                | Business Focus                   |
-|---------|-----------------------------------------------|----------------------------------|
+| ------- | --------------------------------------------- | -------------------------------- |
 | Q1      | Establish benchmark suite, submit first paper | Pilot with 2-3 design partners   |
 | Q2      | RLFP user study                               | Enterprise connector development |
 | Q3      | Tensor Logic comparison study                 | First SaaS beta                  |
@@ -528,7 +528,7 @@ for (const strategy of strategies) {
 ### Year 2: Expansion
 
 | Quarter | Academic Focus                    | Business Focus                    |
-|---------|-----------------------------------|-----------------------------------|
+| ------- | --------------------------------- | --------------------------------- |
 | Q1      | Multi-domain transfer study       | Vertical solution (legal/medical) |
 | Q2      | Cognitive architecture comparison | Certification partnership         |
 | Q3      | Distributed reasoning             | Enterprise scaling                |
@@ -539,7 +539,7 @@ for (const strategy of strategies) {
 ## Appendix A: Key Files Reference
 
 | Research Area  | Key Files                                               |
-|----------------|---------------------------------------------------------|
+| -------------- | ------------------------------------------------------- |
 | Core Reasoning | `core/src/nar/NAR.js`, `core/src/reason/`               |
 | Truth & Logic  | `core/src/Truth.js`, `core/src/Stamp.js`                |
 | Memory         | `core/src/memory/Memory.js`, `core/src/memory/Focus.js` |
@@ -556,7 +556,7 @@ for (const strategy of strategies) {
 ## Appendix B: Publication Target Summary
 
 | Venue   | Type       | Deadline | SeNARS Topics                          |
-|---------|------------|----------|----------------------------------------|
+| ------- | ---------- | -------- | -------------------------------------- |
 | IJCAI   | Conference | Jan      | Resource-bounded reasoning, NAL theory |
 | AAAI    | Conference | Sep      | RLFP, cognitive architecture           |
 | NeurIPS | Conference | May      | Tensor Logic, neural-symbolic          |

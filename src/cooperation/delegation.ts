@@ -5,8 +5,8 @@
  * through its PerceptionGate with PEER_AGENT source quality and shadow-validates.
  */
 import { errMsg } from '@senars/util/error';
-import { makeId } from '@senars/util/id';
 import { parseJsonOr } from '@senars/util/fs';
+import { makeId } from '@senars/util/id';
 import type { JudgmentQuery } from '../lm/system-one/types';
 
 export interface CognitiveTaskDelegation {

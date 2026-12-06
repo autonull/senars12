@@ -1,5 +1,4 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { ContrastiveMemory } from '@senars/lm/system-one/contrastive';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
@@ -9,13 +8,10 @@ import { LMReflex } from '@senars/lm/system-one/lm-reflex';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
 import { createTraceGrader } from '@senars/lm/system-one/trace-grader';
-import type {
-  CognitiveDispatcher,
-  JudgmentManifold,
-  PEAResult,
-} from '@senars/lm/system-one/types';
+import type { CognitiveDispatcher, JudgmentManifold, PEAResult } from '@senars/lm/system-one/types';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
 import type { ActionProposal, Reflex } from '@senars/reflex/Reflex';
+import { describe, expect, it } from 'vitest';
 
 const dim = 32;
 const mockBudgetGate = new KernelBudgetGate();

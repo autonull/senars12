@@ -1,7 +1,7 @@
-import { assertDefined } from '@senars/util/assert';
-import { clamp01 } from '@senars/util/numeric';
-import { makeId } from '@senars/util/id';
 import { type BoundRange, cognitiveBound } from '@senars/config';
+import { assertDefined } from '@senars/util/assert';
+import { makeId } from '@senars/util/id';
+import { clamp01 } from '@senars/util/numeric';
 import type { ParameterLedger } from '../../config/parameter-ledger';
 import {
   createParameterTable,
@@ -22,7 +22,7 @@ import type { SelfRewardGate } from '../../kernel/KernelRewardGate';
 import type { LearnerRegistry } from '../../learning/domain-learners';
 import type { ProposalBag } from '../../meta/proposal-bag';
 import type { ContradictionEvent } from '../../types/events';
-import type { SelfMetaGame, SafeSelfAction } from '../Game';
+import type { SafeSelfAction, SelfMetaGame } from '../Game';
 import { MetaGame, type MetaGameConfig } from './MetaGame';
 
 export interface KnobConfig {
@@ -282,7 +282,10 @@ export class SelfMetaGameImpl extends MetaGame implements SelfMetaGame {
         }
         case 'knobs': {
           this.setKnobs(action.knobs);
-          return { applied: true, reason: `knobs applied: ${Object.keys(action.knobs).join(', ')}` };
+          return {
+            applied: true,
+            reason: `knobs applied: ${Object.keys(action.knobs).join(', ')}`,
+          };
         }
       }
     } catch (e) {
@@ -292,9 +295,12 @@ export class SelfMetaGameImpl extends MetaGame implements SelfMetaGame {
   }
 
   /** Apply multiple safe actions atomically. */
-  applySafeActions(actions: SafeSelfAction[]): { applied: number; results: Array<{ applied: boolean; reason: string }> } {
-    const results = actions.map(a => this.applySafeAction(a));
-    const applied = results.filter(r => r.applied).length;
+  applySafeActions(actions: SafeSelfAction[]): {
+    applied: number;
+    results: Array<{ applied: boolean; reason: string }>;
+  } {
+    const results = actions.map((a) => this.applySafeAction(a));
+    const applied = results.filter((r) => r.applied).length;
     return { applied, results };
   }
 

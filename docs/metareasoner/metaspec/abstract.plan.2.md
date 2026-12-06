@@ -7,9 +7,11 @@
 ## 1. Architectural Vision
 
 ### 1.1 Core Thesis
+
 > **A reasoner is a governed controller that transforms observations and internal states into justified commitments under scarce resources.**
 
 This thesis, synthesized from `synth/universal.qw1.md` and `synth/flexible.qw1.md`, replaces the current "NAL engine with bolted-on control" mental model with a **unified cognitive transaction calculus** where:
+
 - All cognition = typed, budgeted, governed transactions
 - All mutation = single commit ledger
 - All control = declarative data (KAT control words / conditional DAGs)
@@ -18,9 +20,11 @@ This thesis, synthesized from `synth/universal.qw1.md` and `synth/flexible.qw1.m
 - All explanation = causal provenance graph
 
 ### 1.2 Target Architecture: The Ω-Calculus / AEGIS Model
+
 The synthesis documents converge on a **single universal architecture** parameterized by ~20 axes across 5 clusters (Knowledge, Inference, Control, Learning, Authority). Every known reasoner type is a projection; SeNARS "default" is one configuration; `synth/` flavors are other projections; future models are unexplored regions of the same space.
 
 **Key architectural shift:**
+
 ```
 Current SeNARS:           Target Ω/AEGIS:
 ──────────────────        ──────────────────
@@ -38,16 +42,16 @@ LM = implicit authority   LM = untrusted proposer, judged
 
 Following **Objective O5 + C4** (minimal implementable kernel, incremental migration), each phase delivers a runnable system satisfying the Constitution Φ.
 
-| Phase | Deliverable | Invariants Active | Key Refactoring |
-|-------|-------------|-------------------|-----------------|
-| **0. Kernel** | Substrate + Control Word + One Gate + Budget Monoid + Provenance Fold | I1–I3, I5 (Epistemic firewall, Single write, Event-sourced, AIKR) | Extract `CognitiveKernel` from `NARExecution`; introduce `ControlWord` type |
-| **1. Ledger** | Unified commit port; all mutation → transactions | I2, I4 (Single commit authority, Untrusted ⇒ judged) | Replace `memory.addTask` + `proposals.admit` with `CommitLedger.commit()` |
-| **2. Graph** | Control flow as data; conditional stage DAG | I7, Φ10 (Inspectable control, No opaque scheduler) | Replace `NARExecution.run()` for-loop with `StageGraphRunner` |
-| **3. Economy** | Reservations + prices; static → adaptive budgets | Φ9 (Anytime + preemptive scheduler) | Replace `ControlBudgets` with `BudgetOffice` (reservations, marginal utility) |
-| **4. Manifold** | Calibrated judgment; trust/risk/reversibility surface | Φ2, Φ11 (Judged proposals, Irreversible ⇒ authorized) | Unify `PerceptionGate` + `ActionGate` + `DecisionPort` into `GateLattice` |
-| **5. Tower** | Heterochronous multi-rate loops | Φ7 (AIKR ⇒ bounded containers + forgetting) | Introduce `CycleOrchestrator` with Level 0–4 loops |
-| **6. Reflexivity** | Governed self-modification ladder | Φ3, Φ4 (Shadow validation + external arbiter) | Replace ad-hoc `SelfOptimizer` with `ReflexivityTower` |
-| **7. Ecology** | Multi-agent delegation & collective verification | Φ2 (Untrusted proposers) | Add `DelegationPort` + `CollectiveCalibration` (gated, off by default) |
+| Phase              | Deliverable                                                           | Invariants Active                                                 | Key Refactoring                                                               |
+| ------------------ | --------------------------------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| **0. Kernel**      | Substrate + Control Word + One Gate + Budget Monoid + Provenance Fold | I1–I3, I5 (Epistemic firewall, Single write, Event-sourced, AIKR) | Extract `CognitiveKernel` from `NARExecution`; introduce `ControlWord` type   |
+| **1. Ledger**      | Unified commit port; all mutation → transactions                      | I2, I4 (Single commit authority, Untrusted ⇒ judged)              | Replace `memory.addTask` + `proposals.admit` with `CommitLedger.commit()`     |
+| **2. Graph**       | Control flow as data; conditional stage DAG                           | I7, Φ10 (Inspectable control, No opaque scheduler)                | Replace `NARExecution.run()` for-loop with `StageGraphRunner`                 |
+| **3. Economy**     | Reservations + prices; static → adaptive budgets                      | Φ9 (Anytime + preemptive scheduler)                               | Replace `ControlBudgets` with `BudgetOffice` (reservations, marginal utility) |
+| **4. Manifold**    | Calibrated judgment; trust/risk/reversibility surface                 | Φ2, Φ11 (Judged proposals, Irreversible ⇒ authorized)             | Unify `PerceptionGate` + `ActionGate` + `DecisionPort` into `GateLattice`     |
+| **5. Tower**       | Heterochronous multi-rate loops                                       | Φ7 (AIKR ⇒ bounded containers + forgetting)                       | Introduce `CycleOrchestrator` with Level 0–4 loops                            |
+| **6. Reflexivity** | Governed self-modification ladder                                     | Φ3, Φ4 (Shadow validation + external arbiter)                     | Replace ad-hoc `SelfOptimizer` with `ReflexivityTower`                        |
+| **7. Ecology**     | Multi-agent delegation & collective verification                      | Φ2 (Untrusted proposers)                                          | Add `DelegationPort` + `CollectiveCalibration` (gated, off by default)        |
 
 **Each phase preserves all prior invariants.** The elegance never depends on replacing the whole runtime at once.
 
@@ -56,6 +60,7 @@ Following **Objective O5 + C4** (minimal implementable kernel, incremental migra
 ## 3. Shared Foundations (Refactoring for Shareability)
 
 ### 3.1 Core Types Package (`@senars/kernel-types`)
+
 Extract and consolidate all load-bearing type definitions into a single shared package:
 
 ```typescript
@@ -74,27 +79,28 @@ export { FeasibilityPredicate, Constitution, HardConstraint } from './constituti
 **Migration:** All packages (`nar`, `core`, `metta`, `io`) depend on `kernel-types` instead of duplicating types.
 
 ### 3.2 Constitution as Code (`@senars/constitution`)
+
 Encode Φ (H1–H14) as executable validation:
 
 ```typescript
 // constitution/src/feasibility.ts
 export function validateConfiguration(config: AEGISConfig): FeasibilityResult {
   const violations: ConstraintViolation[] = [];
-  
+
   // Φ1: reward ∉ writers(Belief.truth)
-  if (config.reward?.targets?.includes('belief.truth')) 
+  if (config.reward?.targets?.includes('belief.truth'))
     violations.push({ constraint: 'Φ1', message: 'Reward writes belief truth' });
-  
+
   // Φ2: untrusted proposer ⇒ judge gate before commit
-  if (config.proposers?.some(p => !p.trusted && !config.gates?.hasJudge))
+  if (config.proposers?.some((p) => !p.trusted && !config.gates?.hasJudge))
     violations.push({ constraint: 'Φ2', message: 'Untrusted proposer without judge gate' });
-  
+
   // Φ3: code self-mod ⇒ shadow + external arbiter + event-sourced
   if (config.reflexivity?.level >= 4 && !config.governance?.externalArbiter)
     violations.push({ constraint: 'Φ3', message: 'Level 4 self-mod without external arbiter' });
-  
+
   // ... all 14 constraints
-  
+
   return { legal: violations.length === 0, violations };
 }
 ```
@@ -102,6 +108,7 @@ export function validateConfiguration(config: AEGISConfig): FeasibilityResult {
 **Usage:** `NARBuilder.fromProfile()` validates against Φ at load time. Infeasible configs rejected before any cognition runs.
 
 ### 3.3 Unified Event System (`@senars/event-fold`)
+
 Consolidate `core/eventlog`, `nar/kernel/replay`, `nar/kernel/event-ring` into a single append-only event fold with:
 
 - `CognitiveEvent` union (all event types)
@@ -111,27 +118,32 @@ Consolidate `core/eventlog`, `nar/kernel/replay`, `nar/kernel/event-ring` into a
 - Tiered audit: full proof for high-risk, sampled lineage for routine
 
 ### 3.4 Substrate Ports (`@senars/substrate-ports`)
+
 Define typed ports for each substrate (enforcing Φ6, Φ8 isolation):
 
 ```typescript
 // substrate-ports/src/index.ts
-export interface SymbolicPort {          // NAL
+export interface SymbolicPort {
+  // NAL
   infer(inputs: Term[]): Derivation[];
   veto(candidate: Candidate): boolean;
   revise(belief: Belief, evidence: Evidence): Belief;
 }
 
-export interface ExactPort {             // MeTTa / e-graph
+export interface ExactPort {
+  // MeTTa / e-graph
   compute(program: MettaProgram): Result;
   // NEVER unions on uncertain similarity (Φ6)
 }
 
-export interface ProposerPort {          // LM / Reflex / Peer
+export interface ProposerPort {
+  // LM / Reflex / Peer
   propose(context: ProposerContext): Proposal[];
   // Untrusted by construction
 }
 
-export interface JudgePort {             // System One / Verifier
+export interface JudgePort {
+  // System One / Verifier
   judge(proposals: Proposal[]): JudgmentProposition[];
   // Independent verification: imports ∩ engine = ∅ (Φ8)
 }
@@ -140,6 +152,7 @@ export interface JudgePort {             // System One / Verifier
 **Current SeNARS mapping:** `SymbolicPort` = `RuleProcessor` + `InferenceController`; `ExactPort` = `MeTTaPort`; `ProposerPort` = `LMProposalProducer` + `Reflex`; `JudgePort` = `JudgmentPipeline`.
 
 ### 3.5 Budget Office (`@senars/budget-office`)
+
 Replace `ControlBudgets` + `KernelBudgetGate` with a unified economy:
 
 ```typescript
@@ -148,13 +161,13 @@ export interface BudgetOffice {
   // Reservations (prevent silent starvation)
   reserve(scope: BudgetScope, amount: CostVector): ReservationToken;
   settle(token: ReservationToken, actual: CostVector): void;
-  
+
   // Marginal utility pricing
   price(operation: Operation, context: CognitiveContext): UtilityScore;
-  
+
   // Market clearing (optional)
   allocate(claims: Claim[], totalBudget: BudgetVector): Allocation;
-  
+
   // Thermodynamic mode (optional enrichment)
   setTemperature(T: number): void;
   pursuitProbability(claim: Claim): number; // Boltzmann: exp(-ΔE/T)
@@ -168,14 +181,15 @@ export interface BudgetOffice {
 ## 4. Control Model Abstraction
 
 ### 4.1 The Control Word / Cognitive Graph
+
 Replace hard-coded stage sequences with declarative control flow:
 
 ```typescript
 // control/src/ControlWord.ts
-export type ControlWord = 
+export type ControlWord =
   | { kind: 'seq'; left: ControlWord; right: ControlWord }
   | { kind: 'choice'; left: ControlWord; right: ControlWord }
-  | { kind: 'star'; body: ControlWord }           // iteration
+  | { kind: 'star'; body: ControlWord } // iteration
   | { kind: 'guard'; test: (ctx: CycleCtx) => boolean; body: ControlWord }
   | { kind: 'stage'; id: StageId; run: Middleware<CycleCtx> }
   | { kind: 'parallel'; branches: ControlWord[] }
@@ -184,34 +198,39 @@ export type ControlWord =
 // Equivalent DAG representation for visualization/analysis
 export interface StageGraph {
   nodes: Map<StageId, StageNode>;
-  edges: StageEdge[];  // guarded, budgeted, parallelizable
+  edges: StageEdge[]; // guarded, budgeted, parallelizable
 }
 ```
 
 **SeNARS Default Mapping:**
+
 ```
 κ_default = perceive · attend · reason · authorize · propose · learn
 ```
 
 **SeNARS-SG (Stage Graph) Mapping:**
+
 ```
 κ_sg = perceive · attend · (reason + retrieve) · (propose | verify) · authorize · learn
        with guards: reason→propose iff budget.remaining > θ
 ```
 
 **SeNARS-JC (Judgment Continuum) Mapping:**
+
 ```
 κ_jc = perceive · attend · reason · (classify ∨ evaluate) · authorize · propose · learn
        where classify/evaluate are judgment manifold calls
 ```
 
 **Learned Controller Mapping:**
+
 ```
 κ_learned = metaController.selectProgram(state, stimulus) → CognitiveProgram
 CognitiveProgram = { stageGraph, budgetAllocation, proposerPortfolio, verificationPolicy, ... }
 ```
 
 ### 4.2 Stage Graph Runner
+
 ```typescript
 // control/src/StageGraphRunner.ts
 export class StageGraphRunner {
@@ -224,9 +243,9 @@ export class StageGraphRunner {
   ) {}
 
   async *run(correlationId: CorrelationId, stimulus: Stimulus): AsyncGenerator<StageResult> {
-    const state = this.eventFold.fold();  // current state = fold of log
+    const state = this.eventFold.fold(); // current state = fold of log
     const ctx = new CycleCtx(state, stimulus, correlationId, this.budgetOffice);
-    
+
     for await (const node of this.graph.topologicalSchedule(ctx)) {
       const reservation = this.budgetOffice.reserve(node.budgetScope, node.estimatedCost);
       try {
@@ -243,23 +262,24 @@ export class StageGraphRunner {
 ```
 
 ### 4.3 Meta-Controller (Adaptive Scheduling)
+
 ```typescript
 // control/src/MetaController.ts
 export interface MetaController {
   selectProgram(state: State, stimulus: Stimulus): CognitiveProgram;
-  update(outcome: CycleOutcome): void;  // learning signal
+  update(outcome: CycleOutcome): void; // learning signal
 }
 
 // Portfolio controllers (swappable)
 export const controllerPortfolio = {
-  deliberative:  new DeliberativeController(),   // deep inference, high proof
-  reactive:      new ReactiveController(),       // fast reflexes
-  curious:       new CuriousController(),        // exploration
-  conservative:  new ConservativeController(),   // high rejection
-  creative:      new CreativeController(),       // high proposal diversity
-  social:        new SocialController(),         // human-in-loop
-  repair:        new RepairController(),         // contradiction resolution
-  consolidating: new ConsolidatingController(),  // decay, schema induction
+  deliberative: new DeliberativeController(), // deep inference, high proof
+  reactive: new ReactiveController(), // fast reflexes
+  curious: new CuriousController(), // exploration
+  conservative: new ConservativeController(), // high rejection
+  creative: new CreativeController(), // high proposal diversity
+  social: new SocialController(), // human-in-loop
+  repair: new RepairController(), // contradiction resolution
+  consolidating: new ConsolidatingController(), // decay, schema induction
 };
 ```
 
@@ -270,19 +290,30 @@ export const controllerPortfolio = {
 ## 5. Supporting Existing SeNARS "Default" Model
 
 ### 5.1 Configuration Profile
+
 ```typescript
 // configs/default.ts
 export const defaultProfile: AEGISConfig = {
-  K: { substrate: 'symbolic-uncertain', language: 'narsese', calculus: 'NAL', consistency: 'paraconsistent' },
+  K: {
+    substrate: 'symbolic-uncertain',
+    language: 'narsese',
+    calculus: 'NAL',
+    consistency: 'paraconsistent',
+  },
   I: { spectrum: 'deduction+induction+abduction', exact: false, termination: 'bounded' },
-  C: { 
+  C: {
     resources: { cycles: 1000, derivations: 100, premises: 64, memoryOps: 10000, llmCalls: 50 },
-    scheduler: 'fixed',  // κ_default
-    forgetting: 'decay+lru+pressure' 
+    scheduler: 'fixed', // κ_default
+    forgetting: 'decay+lru+pressure',
   },
   L: { locus: 'internal', reward: 'rlfp+external', beliefGoal: 'firewall' },
-  A: { trust: 'source-reputation', provenance: 'full', governance: 'gated', composition: 'single-agent' },
-  
+  A: {
+    trust: 'source-reputation',
+    provenance: 'full',
+    governance: 'gated',
+    composition: 'single-agent',
+  },
+
   // SeNARS-specific wiring
   controlWord: DEFAULT_CONTROL_WORD,
   gateLattice: SENARS_GATE_LATTICE,
@@ -293,20 +324,21 @@ export const defaultProfile: AEGISConfig = {
 ```
 
 ### 5.2 Backward Compatibility Layer
+
 ```typescript
 // compat/src/SeNARSAdapter.ts
 export class SeNARSAdapter implements NAR {
   constructor(private kernel: CognitiveKernel) {}
-  
+
   // Map old API to new kernel
   async run(steps: number): Promise<number> {
     return this.kernel.executeCycles(steps, DEFAULT_CONTROL_WORD);
   }
-  
+
   async input(text: string): Promise<void> {
     return this.kernel.transact({ kind: 'perception', inputs: [parseNarsese(text)] });
   }
-  
+
   // ... all NAR public methods delegate to kernel
 }
 ```
@@ -319,20 +351,21 @@ export class SeNARSAdapter implements NAR {
 
 Each flavor is a configuration point in the same design space:
 
-| Flavor | Key Axes | Configuration Delta from Default |
-|--------|----------|----------------------------------|
-| **Cybernetic** | Control theory, feedback loops | `scheduler: 'pid-adaptive'`, `governance: 'homeostatic'`, `reflexivity: level 2` |
-| **Topological** | Geometric, sheaf-theoretic | `substrate: 'topos'`, `inference: 'sheaf-cohomology'`, `provenance: 'causal-sheaf'` |
-| **Category** | Coalgebraic, categorical | `dynamics: 'coalgebra'`, `valuation: 'fibration'`, `control: 'distributive-law'` |
-| **Thermodynamic** | Free energy, temperature | `economy: 'boltzmann'`, `scheduler: 'free-energy-minimization'`, `attention: 'energy'` |
-| **Math** | Pure algebraic | `substrate: 'dependent-types'`, `verification: 'proof-terms'`, `consistency: 'constructive'` |
-| **Bio** | Autopoietic, cellular | `memory: 'membrane-bound'`, `control: 'chemical-reaction-network'`, `learning: 'evolutionary'` |
-| **Meta** | Recursive, metaprogrammatic | `reflexivity: level 4`, `control: 'self-applicative'`, `governance: 'meta-constitution'` |
-| **Universal** | All axes at full | **The Ω-calculus itself** — all enrichments active |
-| **Flexible (AEGIS)** | Ambitious + pragmatic | **Recommended target** — kernel-first staging, all Φ active |
-| **Ambitious** | Maximum expressiveness | All axes maxed, governance paralysis resolved by graduated autonomy |
+| Flavor               | Key Axes                       | Configuration Delta from Default                                                               |
+| -------------------- | ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| **Cybernetic**       | Control theory, feedback loops | `scheduler: 'pid-adaptive'`, `governance: 'homeostatic'`, `reflexivity: level 2`               |
+| **Topological**      | Geometric, sheaf-theoretic     | `substrate: 'topos'`, `inference: 'sheaf-cohomology'`, `provenance: 'causal-sheaf'`            |
+| **Category**         | Coalgebraic, categorical       | `dynamics: 'coalgebra'`, `valuation: 'fibration'`, `control: 'distributive-law'`               |
+| **Thermodynamic**    | Free energy, temperature       | `economy: 'boltzmann'`, `scheduler: 'free-energy-minimization'`, `attention: 'energy'`         |
+| **Math**             | Pure algebraic                 | `substrate: 'dependent-types'`, `verification: 'proof-terms'`, `consistency: 'constructive'`   |
+| **Bio**              | Autopoietic, cellular          | `memory: 'membrane-bound'`, `control: 'chemical-reaction-network'`, `learning: 'evolutionary'` |
+| **Meta**             | Recursive, metaprogrammatic    | `reflexivity: level 4`, `control: 'self-applicative'`, `governance: 'meta-constitution'`       |
+| **Universal**        | All axes at full               | **The Ω-calculus itself** — all enrichments active                                             |
+| **Flexible (AEGIS)** | Ambitious + pragmatic          | **Recommended target** — kernel-first staging, all Φ active                                    |
+| **Ambitious**        | Maximum expressiveness         | All axes maxed, governance paralysis resolved by graduated autonomy                            |
 
 ### 6.1 Flavor Registration
+
 ```typescript
 // configs/flavors.ts
 export const flavorRegistry: Map<string, AEGISConfig> = new Map([
@@ -345,12 +378,13 @@ export const flavorRegistry: Map<string, AEGISConfig> = new Map([
   ['bio', bioProfile],
   ['meta', metaProfile],
   ['universal', universalProfile],
-  ['flexible', aegisProfile],      // AEGIS from flexible.qw1.md
+  ['flexible', aegisProfile], // AEGIS from flexible.qw1.md
   ['ambitious', ambitiousProfile],
 ]);
 ```
 
 ### 6.2 Profile Composition
+
 ```typescript
 // Allow mixing: e.g., thermodynamic economy + cybernetic control + bio memory
 export function composeProfile(...flavors: string[]): AEGISConfig {
@@ -363,19 +397,22 @@ export function composeProfile(...flavors: string[]): AEGISConfig {
 ## 7. Anticipating Future Models
 
 ### 7.1 Extension Points (Typed Ports)
+
 Every component is behind a typed port. Future models plug in by implementing ports:
 
-| Extension Point | Port Interface | Current Implementation | Future Could Be |
-|----------------|----------------|------------------------|-----------------|
-| Substrate | `SubstratePort` | NAL, MeTTa | Quantum, neuromorphic, DNA |
-| Scheduler | `MetaController` | Fixed, Portfolio | Learned, market, swarm |
-| Judge | `JudgePort` | System One | Constitutional AI, formal verification |
-| Memory | `MemoryPorts` | Bounded bags | Holographic, associative, persistent |
-| Governance | `GovernanceEngine` | Lattice + risk manifold | DAO, constitutional, prediction market |
-| Provenance | `ProvenanceBackend` | SQLite/JSONL | Blockchain, Merkle-DAG, IPFS |
+| Extension Point | Port Interface      | Current Implementation  | Future Could Be                        |
+| --------------- | ------------------- | ----------------------- | -------------------------------------- |
+| Substrate       | `SubstratePort`     | NAL, MeTTa              | Quantum, neuromorphic, DNA             |
+| Scheduler       | `MetaController`    | Fixed, Portfolio        | Learned, market, swarm                 |
+| Judge           | `JudgePort`         | System One              | Constitutional AI, formal verification |
+| Memory          | `MemoryPorts`       | Bounded bags            | Holographic, associative, persistent   |
+| Governance      | `GovernanceEngine`  | Lattice + risk manifold | DAO, constitutional, prediction market |
+| Provenance      | `ProvenanceBackend` | SQLite/JSONL            | Blockchain, Merkle-DAG, IPFS           |
 
 ### 7.2 Constitutional Extensibility
+
 New hard constraints can be added to Φ without breaking existing configs:
+
 ```typescript
 // Future: Φ15 — no cross-agent belief fusion without independence accounting
 if (config.ecology?.enabled && !config.provenance?.independenceAccounting)
@@ -388,40 +425,41 @@ if (config.ecology?.enabled && !config.provenance?.independenceAccounting)
 
 ### 8.1 Tiered Instantiation (from `synth/universal.qw1.md` §9.2)
 
-| Tier | Name | Adds | Deployable As |
-|------|------|------|---------------|
-| **Ω₀** | Kernel | Substrate + Control Word + Gate + Budget + Provenance | Embedded, edge, minimal |
-| **Ω₁** | Reasoner | Inference substrate, truth algebra, revision | Symbolic reasoner |
-| **Ω₂** | Agent | Full gate lattice, trust field, economy pricing, risk manifold | Chat agent, tool user |
-| **Ω₃** | Cognitive | Drives, multi-rate loops, consolidation, imagination, reflexivity | Autonomous agent |
-| **Ω₄** | Ecological | Peer delegation, collective calibration, provenance fusion | Multi-agent system |
+| Tier   | Name       | Adds                                                              | Deployable As           |
+| ------ | ---------- | ----------------------------------------------------------------- | ----------------------- |
+| **Ω₀** | Kernel     | Substrate + Control Word + Gate + Budget + Provenance             | Embedded, edge, minimal |
+| **Ω₁** | Reasoner   | Inference substrate, truth algebra, revision                      | Symbolic reasoner       |
+| **Ω₂** | Agent      | Full gate lattice, trust field, economy pricing, risk manifold    | Chat agent, tool user   |
+| **Ω₃** | Cognitive  | Drives, multi-rate loops, consolidation, imagination, reflexivity | Autonomous agent        |
+| **Ω₄** | Ecological | Peer delegation, collective calibration, provenance fusion        | Multi-agent system      |
 
 **Each tier satisfies Φ and is independently deployable.** `device` profile = Ω₀; `conversation` = Ω₂; `research` = Ω₃; `arcade` = Ω₁.
 
 ### 8.2 Feature Toggles (Config Axes)
+
 ```typescript
 // configs/feature-flags.ts
 export interface FeatureFlags {
   // Substrate
-  exactSubstrate: boolean;        // MeTTa/e-graph
+  exactSubstrate: boolean; // MeTTa/e-graph
   probabilisticSubstrate: boolean;
   neuralSubstrate: boolean;
-  
+
   // Control
-  adaptiveScheduler: boolean;     // meta-controller vs fixed
-  stageGraph: boolean;            // DAG vs linear
-  thermodynamicEconomy: boolean;  // Boltzmann vs quotas
-  
+  adaptiveScheduler: boolean; // meta-controller vs fixed
+  stageGraph: boolean; // DAG vs linear
+  thermodynamicEconomy: boolean; // Boltzmann vs quotas
+
   // Governance
-  calibratedJudgment: boolean;    // manifold vs symbolic only
-  riskManifold: boolean;          // full trust/risk/reversibility
-  selfModification: 0 | 1 | 2 | 3 | 4;  // reflexivity level
-  
+  calibratedJudgment: boolean; // manifold vs symbolic only
+  riskManifold: boolean; // full trust/risk/reversibility
+  selfModification: 0 | 1 | 2 | 3 | 4; // reflexivity level
+
   // Richness
   drives: boolean;
-  imagination: boolean;           // counterfactual simulation
+  imagination: boolean; // counterfactual simulation
   consolidation: boolean;
-  
+
   // Ecology (gated)
   multiAgent: boolean;
   collectiveCalibration: boolean;
@@ -429,6 +467,7 @@ export interface FeatureFlags {
 ```
 
 ### 8.3 Profiles, Presets, Tiers
+
 ```typescript
 // Profiles (substrate + neural axis)
 profiles = { device, conversation, tool-use, research, arcade };
@@ -447,6 +486,7 @@ tiers = { kernel, reasoner, agent, cognitive, ecological };
 ## 9. Migration Strategy (Incremental Implementability)
 
 ### 9.1 Phase 0 → 1: Kernel + Ledger (Weeks 1–3)
+
 1. Extract `kernel-types` package
 2. Implement `CognitiveTransaction` + `CommitLedger`
 3. Replace `memory.addTask` + `proposals.admit` with `ledger.commit()`
@@ -454,6 +494,7 @@ tiers = { kernel, reasoner, agent, cognitive, ecological };
 5. **Verification:** All existing tests pass; `replayState(log) ≅ state`
 
 ### 9.2 Phase 1 → 2: Control Graph (Weeks 3–5)
+
 1. Implement `ControlWord` + `StageGraph` + `StageGraphRunner`
 2. Encode `DEFAULT_CONTROL_WORD` for SeNARS default
 3. Replace `NARExecution.run()` for-loop with `StageGraphRunner`
@@ -461,12 +502,14 @@ tiers = { kernel, reasoner, agent, cognitive, ecological };
 5. **Verification:** `control:decision` events emitted; no behavior change
 
 ### 9.3 Phase 2 → 3: Budget Office (Weeks 5–7)
+
 1. Implement `BudgetOffice` with reservations + marginal utility pricing
 2. Replace `ControlBudgets.charge()` with `budgetOffice.reserve()/settle()`
 3. Add market clearing (optional, behind flag)
 4. **Verification:** Same budget ceilings; graceful degradation under pressure
 
 ### 9.4 Phase 3 → 4: Gate Lattice + Manifold (Weeks 7–10)
+
 1. Unify `PerceptionGate` + `ActionGate` + `DecisionPort` → `GateLattice`
 2. Implement oriented gates (closure/interior) with typed orientation
 3. Add `TrustField` + `RiskManifold` + `ReversibilityClassifier`
@@ -474,18 +517,21 @@ tiers = { kernel, reasoner, agent, cognitive, ecological };
 5. **Verification:** All 4 gate paths work; fail-closed ingress, fail-open egress
 
 ### 9.5 Phase 4 → 5: Heterochronous Tower (Weeks 10–12)
+
 1. Implement `CycleOrchestrator` with Level 0–4 loops
 2. Move `memory.consolidate`, `schemaInductor`, `driveManager` to Level 3/4
 3. Add `ReflexArc` (Level 0) for fast veto
 4. **Verification:** Multi-rate loops coordinated via event log + budgets
 
 ### 9.6 Phase 5 → 6: Reflexivity Tower (Weeks 12–14)
+
 1. Implement `ReflexivityTower` with levels 0–4
 2. Replace `SelfOptimizer` + `ArchitectureDriver` with governed proposals
 3. Add shadow CI + external arbiter for Level 4
 4. **Verification:** Self-mod proposals go through ledger; rollback works
 
 ### 9.7 Phase 6 → 7: Ecology Layer (Weeks 14–16, gated)
+
 1. Add `DelegationPort` + `CapabilityToken`
 2. Implement `CollectiveCalibration` + `ProvenanceFusion`
 3. **Verification:** Single-agent stability gate passes before enabling
@@ -534,6 +580,7 @@ packages/
 ## 11. Testing Strategy
 
 ### 11.1 Constitution Compliance Tests
+
 ```typescript
 // tests/constitution.test.ts
 describe('Φ feasibility', () => {
@@ -552,6 +599,7 @@ describe('Φ feasibility', () => {
 ```
 
 ### 11.2 Behavioral Equivalence Tests
+
 ```typescript
 // tests/migration-equivalence.test.ts
 describe('SeNARS default behavior preserved', () => {
@@ -570,26 +618,32 @@ describe('SeNARS default behavior preserved', () => {
 ```
 
 ### 11.3 Property Tests (Generative)
+
 ```typescript
 // tests/properties.test.ts
 test('event fold determinism', () => {
-  fc.assert(fc.property(fc.eventSequence(), (events) => {
-    const state1 = fold(events);
-    const state2 = fold(replayState(events));
-    expect(state1).toEqual(state2);
-  }));
+  fc.assert(
+    fc.property(fc.eventSequence(), (events) => {
+      const state1 = fold(events);
+      const state2 = fold(replayState(events));
+      expect(state1).toEqual(state2);
+    })
+  );
 });
 
 test('budget conservation', () => {
-  fc.assert(fc.property(fc.budgetOperations(), (ops) => {
-    const office = new BudgetOffice(config);
-    const total = ops.reduce((sum, op) => sum + op.cost, 0);
-    expect(office.getTotalConsumed()).toBeLessThanOrEqual(total);
-  }));
+  fc.assert(
+    fc.property(fc.budgetOperations(), (ops) => {
+      const office = new BudgetOffice(config);
+      const total = ops.reduce((sum, op) => sum + op.cost, 0);
+      expect(office.getTotalConsumed()).toBeLessThanOrEqual(total);
+    })
+  );
 });
 ```
 
 ### 11.4 Architecture Gate Tests
+
 - `gates:one-cycle-path` — only one `StageGraphRunner` construction site
 - `control-budgets` — declared scope ⇔ spent
 - `config:model-matrix` — unregistered call site fails build
@@ -602,7 +656,7 @@ test('budget conservation', () => {
 
 **Location:** `docs/metareasoner/README.md`
 
-```markdown
+````markdown
 # MetaReasoner — Universal Reasoner Architecture
 
 > **One calculus. Every reasoner a projection.**
@@ -619,6 +673,7 @@ The MetaReasoner is a **universal architecture for governed, bounded, neuro-symb
 ## Design Space
 
 Every reasoner is a point in a 20-axis space across 5 clusters:
+
 - **Knowledge** (substrate, language, calculus, consistency)
 - **Inference** (spectrum, exact, termination)
 - **Control** (resources, scheduler, forgetting)
@@ -627,13 +682,13 @@ Every reasoner is a point in a 20-axis space across 5 clusters:
 
 ## Configurations
 
-| Profile | Tier | Use Case |
-|---------|------|----------|
-| `device` | Ω₀ Kernel | Embedded, no LM, reflex-only |
-| `conversation` | Ω₂ Agent | Chat with System One |
-| `tool-use` | Ω₂ Agent | Tool-using agent (SeNARS default) |
-| `research` | Ω₃ Cognitive | Deep reasoning, RLFP, self-improvement |
-| `arcade` | Ω₁ Reasoner | Game-playing, RL benchmarking |
+| Profile        | Tier         | Use Case                               |
+| -------------- | ------------ | -------------------------------------- |
+| `device`       | Ω₀ Kernel    | Embedded, no LM, reflex-only           |
+| `conversation` | Ω₂ Agent     | Chat with System One                   |
+| `tool-use`     | Ω₂ Agent     | Tool-using agent (SeNARS default)      |
+| `research`     | Ω₃ Cognitive | Deep reasoning, RLFP, self-improvement |
+| `arcade`       | Ω₁ Reasoner  | Game-playing, RL benchmarking          |
 
 ## Flavors (Projections)
 
@@ -668,6 +723,7 @@ pnpm meta:build --profile=flexible
 # Custom composition
 pnpm meta:build --compose=thermodynamic,cybernetic,bio
 ```
+````
 
 ## Architecture Documents
 
@@ -682,7 +738,8 @@ pnpm meta:build --compose=thermodynamic,cybernetic,bio
 ## Implementation Status
 
 See `IMPLEMENTATION_STATUS.md` for phase-by-phase progress.
-```
+
+````
 
 ---
 
@@ -725,4 +782,5 @@ See `IMPLEMENTATION_STATUS.md` for phase-by-phase progress.
 
 ---
 
-*This plan follows AGENTS.md principles: surgical edits, self-documenting code, composition over inheritance, typed ports over concrete dependencies, configuration over code, and incremental implementability.*
+*This plan follows AGENTS.md principles: surgical edits, self-documenting code, composition over inheritance, typed ports over concrete dependencies, configuration over code, and incremental implementability.*```
+````

@@ -1,20 +1,13 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
-import {
-  createTaskWeight,
-  createTask,
-  DEFAULT_CONFIG,
-  NAR,
-  Truth,
-  termParser,
-} from '@senars/nar';
 import type { Perception } from '@senars/game/Game';
 import { ActionGateTransducer } from '@senars/lm/system-one/action-transducer';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
 import type { ClassifyProposition } from '@senars/lm/system-one/types';
+import { createTask, createTaskWeight, DEFAULT_CONFIG, NAR, Truth, termParser } from '@senars/nar';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
+import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {
   maxCycles: 100,

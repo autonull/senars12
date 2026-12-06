@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, test } from 'vitest';
 import { ContextAssembler, TranslationCache } from '@senars/nl';
+import { beforeEach, describe, expect, test } from 'vitest';
 import type { NAR } from '../../../src';
 
 describe('ContextAssembler', () => {

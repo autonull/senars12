@@ -8,22 +8,22 @@
 
 import { join } from 'node:path';
 import { SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
-import type { LMTask } from '@senars/types/llm';
-import { ensureDirSync } from '@senars/util/fs';
-import { getOrInsert, indexBy } from '@senars/util/collections';
-import { periodic } from '@senars/util/async';
-import { utcDate } from '@senars/util/format';
-import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
-import type { LanguageModel } from 'ai';
-import { z } from 'zod';
 import { recordCircuitBreakerState } from '@senars/metrics/prometheus';
 import { getTracer } from '@senars/otel';
+import type { LMTask } from '@senars/types/llm';
+import { periodic } from '@senars/util/async';
 import {
   CircuitBreaker,
   type CircuitBreakerSettings,
   type CircuitSnapshot,
   type TransitionReason,
 } from '@senars/util/circuit-breaker';
+import { getOrInsert, indexBy } from '@senars/util/collections';
+import { utcDate } from '@senars/util/format';
+import { ensureDirSync } from '@senars/util/fs';
+import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
+import type { LanguageModel } from 'ai';
+import { z } from 'zod';
 import {
   type CircuitState,
   type LMProviderName,
@@ -32,7 +32,7 @@ import {
   resolveLMSettings,
 } from './env-config';
 
-export type { CircuitState, CircuitBreakerSettings, LMProviderName };
+export type { CircuitBreakerSettings, CircuitState, LMProviderName };
 
 /** Browser-side WebLLM runtime, injected by the UI layer (nar never imports browser code). */
 export interface WebLLMRuntime {
@@ -271,7 +271,11 @@ export class ProviderRuntime {
   }
 
   getAllCircuitBreakers(): Map<LMProviderName, ProviderHealth> {
-    return indexBy(this.circuitBreakers.keys(), (p) => p, (p) => this.breaker(p));
+    return indexBy(
+      this.circuitBreakers.keys(),
+      (p) => p,
+      (p) => this.breaker(p)
+    );
   }
 
   /** Close all breakers and clear failure counts (test/bench isolation between independent scenarios). */
@@ -398,9 +402,7 @@ export type DelegatedRead<K extends keyof ProviderRuntime> = (
 ) => ProviderRuntime[K];
 
 const resolve = (args: unknown[]): ProviderRuntime =>
-  args.at(-1) instanceof ProviderRuntime
-    ? (args.pop() as ProviderRuntime)
-    : getProviderRuntime();
+  args.at(-1) instanceof ProviderRuntime ? (args.pop() as ProviderRuntime) : getProviderRuntime();
 
 /** Bind one `ProviderRuntime` method to the module-level provider API. */
 export const delegate = <K extends RuntimeMethod>(key: K): Delegated<K> =>
@@ -410,5 +412,7 @@ export const delegate = <K extends RuntimeMethod>(key: K): Delegated<K> =>
   }) as Delegated<K>;
 
 /** Bind one `ProviderRuntime` field to the module-level provider API. */
-export const readField = <K extends keyof ProviderRuntime>(key: K): DelegatedRead<K> =>
-  (rt) => (rt ?? getProviderRuntime())[key];
+export const readField =
+  <K extends keyof ProviderRuntime>(key: K): DelegatedRead<K> =>
+  (rt) =>
+    (rt ?? getProviderRuntime())[key];

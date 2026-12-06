@@ -2,9 +2,9 @@
  * Shared manifest utilities for demo commands.
  */
 
-import { readFileSync, writeFileSync, existsSync, copyFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
 import { createHash } from 'node:crypto';
+import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { findManifest, getManifestPath } from './paths';
 import type { Manifest } from './types';
 
@@ -69,13 +69,19 @@ export function collectArtifactHashes(
   return updated;
 }
 
-export async function convertToMp4(webmPath: string, outputDir: string, draftMode: boolean): Promise<string | null> {
+export async function convertToMp4(
+  webmPath: string,
+  outputDir: string,
+  draftMode: boolean
+): Promise<string | null> {
   if (draftMode) return null;
 
   try {
     const { execSync } = await import('node:child_process');
     const mp4Path = join(outputDir, 'ui.mp4');
-    execSync(`ffmpeg -y -i "${webmPath}" -c:v libx264 -crf 23 -preset medium "${mp4Path}"`, { stdio: 'ignore' });
+    execSync(`ffmpeg -y -i "${webmPath}" -c:v libx264 -crf 23 -preset medium "${mp4Path}"`, {
+      stdio: 'ignore',
+    });
     if (existsSync(mp4Path)) {
       return mp4Path;
     }

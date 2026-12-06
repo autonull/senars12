@@ -1,10 +1,13 @@
 // Task types and creators
 export type { Budget, Task, TaskType } from '../types/core';
-export { createTaskWeight, createTask } from '../types/core';
+export { createTask, createTaskWeight } from '../types/core';
+// Task classification
+export { classifyTask, classifyTaskSignals, type TaskSignal } from './classify';
 export type { InputProcessorConfig } from './input';
-
 // Task input handling
 export { InputProcessor, inputProcessor } from './input';
+// Task management
+export { TaskManager } from './manager';
 // Task persistence boundary
 export {
   PUNCTUATION_BY_TASK_TYPE,
@@ -13,7 +16,3 @@ export {
   type TaskRecord,
   taskTypeFromPunctuation,
 } from './record';
-// Task management
-export { TaskManager } from './manager';
-// Task classification
-export { classifyTask, classifyTaskSignals, type TaskSignal } from './classify';

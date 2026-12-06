@@ -8,12 +8,29 @@
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Term } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
-import type { Task } from '../types/task';
-import type { RandomSource } from '../types/primitives';
-import { createAikrBag, type AikrBagOptions, AIKRProcessor, BagPrioritySampling, type ProcessOptions, type BagSamplingStrategy } from '../learning/aikr-processor';
-import { SchemaInductor, type SchemaPattern, type InductionResult, type DerivationChainItem, type SchemaInductionConfig } from '../learning/schema-induction';
-import type { DomainLearner, DomainLearningEvent, LearnerDomain } from '../learning/domain-learners';
+import {
+  AIKRProcessor,
+  type AikrBagOptions,
+  BagPrioritySampling,
+  type BagSamplingStrategy,
+  createAikrBag,
+  type ProcessOptions,
+} from '../learning/aikr-processor';
+import type {
+  DomainLearner,
+  DomainLearningEvent,
+  LearnerDomain,
+} from '../learning/domain-learners';
+import {
+  type DerivationChainItem,
+  type InductionResult,
+  type SchemaInductionConfig,
+  SchemaInductor,
+  type SchemaPattern,
+} from '../learning/schema-induction';
 import type { TextGenerator } from '../ports';
+import type { RandomSource } from '../types/primitives';
+import type { Task } from '../types/task';
 
 // ============================================================================
 // Types
@@ -80,7 +97,7 @@ export class SchemaMiner {
 
     this.inducer = new SchemaInductor(
       memory,
-      lmClient ?? { generateText: async () => '' } as TextGenerator,
+      lmClient ?? ({ generateText: async () => '' } as TextGenerator),
       this.config
     );
 
@@ -111,7 +128,7 @@ export class SchemaMiner {
       this.emitEvent({
         type: 'surprise',
         timestamp: Date.now(),
-        data: { chain: chain.map(t => t.term.toString()), surpriseScore, lastTruth: truth },
+        data: { chain: chain.map((t) => t.term.toString()), surpriseScore, lastTruth: truth },
       });
     }
   }
@@ -178,7 +195,7 @@ export class SchemaMiner {
     const events = this.eventLog.slice(this.lastMiningTime);
     this.lastMiningTime = now;
 
-    const surpriseCount = events.filter(e => e.type === 'surprise').length;
+    const surpriseCount = events.filter((e) => e.type === 'surprise').length;
 
     return { schemas, events, surpriseCount };
   }
@@ -208,7 +225,7 @@ export class SchemaMiner {
   /** Get mining events. */
   getEvents(since?: number): MiningEvent[] {
     if (!since) return [...this.eventLog];
-    return this.eventLog.filter(e => e.timestamp > since);
+    return this.eventLog.filter((e) => e.timestamp > since);
   }
 
   /** Emit a mining event. */
@@ -230,7 +247,7 @@ export class SchemaMiner {
   } {
     return {
       chainsPending: 0, // Would need access to inducer's bag
-      schemasInduced: this.eventLog.filter(e => e.type === 'schema_induced').length,
+      schemasInduced: this.eventLog.filter((e) => e.type === 'schema_induced').length,
       eventsLogged: this.eventLog.length,
       lastMiningTime: this.lastMiningTime,
     };
@@ -261,16 +278,15 @@ export interface SurpriseEvent {
 }
 
 /** Detect surprise from log entries. */
-export function detectSurprise(
-  log: Episode[],
-  threshold = 0.5
-): SurpriseEvent[] {
+export function detectSurprise(log: Episode[], threshold = 0.5): SurpriseEvent[] {
   const surprises: SurpriseEvent[] = [];
 
   for (const entry of log) {
     // Check for unexpected outcomes
     if (entry.type === 'belief_added' || entry.type === 'reaction') {
-      const outcome = entry.metadata as { expected?: boolean; confidence?: number; utility?: number } | undefined;
+      const outcome = entry.metadata as
+        | { expected?: boolean; confidence?: number; utility?: number }
+        | undefined;
       if (outcome) {
         const expected = outcome.expected ?? true;
         const confidence = outcome.confidence ?? 1;
@@ -319,14 +335,11 @@ export interface PatternEvent {
 }
 
 /** Find patterns in derivation chains. */
-export function findPatterns(
-  chains: Task[][],
-  minFrequency = 2
-): PatternEvent[] {
+export function findPatterns(chains: Task[][], minFrequency = 2): PatternEvent[] {
   const patternCounts = new Map<string, { count: number; examples: string[] }>();
 
   for (const chain of chains) {
-    const signature = chain.map(t => t.term.toString()).join(' → ');
+    const signature = chain.map((t) => t.term.toString()).join(' → ');
     const entry = patternCounts.get(signature) ?? { count: 0, examples: [] };
     entry.count++;
     entry.examples.push(signature);

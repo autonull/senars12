@@ -2,88 +2,88 @@
  * Tests for loop contract schemas, producers, and consumers.
  */
 
-import { describe, it, expect } from 'vitest';
 import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 import {
-  CandidateSchema,
-  JudgmentSchema,
-  ConsequenceReportSchema,
-  ConflictSchema,
-  DiagnosticSchema,
-  RepairRequestSchema,
-  VerdictSchema,
-  OutcomeSchema,
-  LessonSchema,
-  WorkItemSchema,
-  CONTRACT_SCHEMAS,
-  AnyContractSchema,
-  type Candidate,
-  type Judgment,
-  type ConsequenceReport,
-  type Conflict,
-  type Diagnostic,
-  type RepairRequest,
-  type Verdict,
-  type Outcome,
-  type Lesson,
-  type WorkItem,
-  validateContract,
-  safeValidateContract,
-  getContractSchema,
-} from '../../../src/loop/contracts/schemas';
-import {
-  createCandidate,
-  createJudgment,
-  createConsequenceReport,
-  createConflict,
-  createDiagnostic,
-  createRepairRequest,
-  createVerdict,
-  createOutcome,
-  createLesson,
-  reinforceLesson,
-  createWorkItem,
-  startWorkItem,
-  completeWorkItem,
-  failWorkItem,
-  createSubgoalWorkItem,
-  createStallDiagnostic,
-  createProvenVerdict,
-  createUncheckedVerdict,
-  createParamFixRepair,
-  createPreconditionSubgoalRepair,
-  createAlternateOperatorRepair,
-  createExplainedVetoRepair,
-} from '../../../src/loop/contracts/producers';
-import {
-  isCandidateEligible,
-  computeCandidatePriority,
-  filterCandidatesByKind,
-  getTopCandidates,
-  isJudgmentConfident,
   aggregateJudgments,
-  computePredictionAccuracy,
-  getUtilitySurprise,
-  isConflictResolved,
-  resolveConflict,
-  isCriticalDiagnostic,
-  diagnosticToRepairRequests,
-  isRepairComplete,
-  startRepair,
   completeRepair,
-  vetoRepair,
-  isDefinitiveVerdict,
-  verdictAllowsAction,
-  isOutcomeSuccessful,
-  getUtilityRatio,
-  isSurprisingOutcome,
-  isLessonApplicable,
+  computeCandidatePriority,
   computeLessonConfidence,
-  isWorkItemReady,
-  getQueueDepth,
+  computePredictionAccuracy,
+  diagnosticToRepairRequests,
+  filterCandidatesByKind,
   getAverageCompletionTime,
   getContractType,
+  getQueueDepth,
+  getTopCandidates,
+  getUtilityRatio,
+  getUtilitySurprise,
+  isCandidateEligible,
+  isConflictResolved,
+  isCriticalDiagnostic,
+  isDefinitiveVerdict,
+  isJudgmentConfident,
+  isLessonApplicable,
+  isOutcomeSuccessful,
+  isRepairComplete,
+  isSurprisingOutcome,
+  isWorkItemReady,
+  resolveConflict,
+  startRepair,
+  verdictAllowsAction,
+  vetoRepair,
 } from '../../../src/loop/contracts/consumers';
+import {
+  completeWorkItem,
+  createAlternateOperatorRepair,
+  createCandidate,
+  createConflict,
+  createConsequenceReport,
+  createDiagnostic,
+  createExplainedVetoRepair,
+  createJudgment,
+  createLesson,
+  createOutcome,
+  createParamFixRepair,
+  createPreconditionSubgoalRepair,
+  createProvenVerdict,
+  createRepairRequest,
+  createStallDiagnostic,
+  createSubgoalWorkItem,
+  createUncheckedVerdict,
+  createVerdict,
+  createWorkItem,
+  failWorkItem,
+  reinforceLesson,
+  startWorkItem,
+} from '../../../src/loop/contracts/producers';
+import {
+  AnyContractSchema,
+  type Candidate,
+  CandidateSchema,
+  CONTRACT_SCHEMAS,
+  type Conflict,
+  ConflictSchema,
+  type ConsequenceReport,
+  ConsequenceReportSchema,
+  type Diagnostic,
+  DiagnosticSchema,
+  getContractSchema,
+  type Judgment,
+  JudgmentSchema,
+  type Lesson,
+  LessonSchema,
+  type Outcome,
+  OutcomeSchema,
+  type RepairRequest,
+  RepairRequestSchema,
+  safeValidateContract,
+  type Verdict,
+  VerdictSchema,
+  validateContract,
+  type WorkItem,
+  WorkItemSchema,
+} from '../../../src/loop/contracts/schemas';
 
 // ============================================================================
 // Test helpers
@@ -181,7 +181,9 @@ describe('Contract Schemas', () => {
       const report = {
         id: uuidv4(),
         actionId: uuidv4(),
-        predicted: [{ term: { term: '<a --> b>', hash: 'h1' }, probability: 0.8, utilityDelta: 10 }],
+        predicted: [
+          { term: { term: '<a --> b>', hash: 'h1' }, probability: 0.8, utilityDelta: 10 },
+        ],
         totalUtilityDelta: 10,
         timestamp: Date.now(),
       };
@@ -573,7 +575,11 @@ describe('Contract Producers', () => {
     });
 
     it('creates subgoal work items', () => {
-      const parent = createWorkItem({ type: 'candidate_evaluation', priority: 1.0, estimatedCost: 10 });
+      const parent = createWorkItem({
+        type: 'candidate_evaluation',
+        priority: 1.0,
+        estimatedCost: 10,
+      });
       const subgoal = createSubgoalWorkItem(parent, 'judgment_invocation');
       expect(subgoal.parentId).toBe(parent.id);
       expect(subgoal.priority).toBe(0.8);
@@ -664,7 +670,14 @@ describe('Contract Consumers', () => {
       const report = createConsequenceReport({
         actionId: uuidv4(),
         predicted: [{ term: { term: '<a --> b>', hash: 'h1' }, probability: 0.8, utilityDelta: 5 }],
-        observed: [{ term: { term: '<a --> b>', hash: 'h1' }, actualProbability: 0.75, utilityDelta: 4, timestamp: Date.now() }],
+        observed: [
+          {
+            term: { term: '<a --> b>', hash: 'h1' },
+            actualProbability: 0.75,
+            utilityDelta: 4,
+            timestamp: Date.now(),
+          },
+        ],
         totalUtilityDelta: 5,
       });
       const accuracy = computePredictionAccuracy(report);
@@ -675,7 +688,14 @@ describe('Contract Consumers', () => {
       const report = createConsequenceReport({
         actionId: uuidv4(),
         predicted: [{ term: { term: '<a --> b>', hash: 'h1' }, probability: 0.8, utilityDelta: 5 }],
-        observed: [{ term: { term: '<a --> b>', hash: 'h1' }, actualProbability: 0.8, utilityDelta: 10, timestamp: Date.now() }],
+        observed: [
+          {
+            term: { term: '<a --> b>', hash: 'h1' },
+            actualProbability: 0.8,
+            utilityDelta: 10,
+            timestamp: Date.now(),
+          },
+        ],
         totalUtilityDelta: 5,
       });
       const surprise = getUtilitySurprise(report);
@@ -685,18 +705,37 @@ describe('Contract Consumers', () => {
 
   describe('Conflict consumers', () => {
     it('checks resolution status', () => {
-      const conflict = createConflict({ candidateIds: [uuidv4(), uuidv4()], type: 'contradiction', severity: 0.5, description: 'test' });
+      const conflict = createConflict({
+        candidateIds: [uuidv4(), uuidv4()],
+        type: 'contradiction',
+        severity: 0.5,
+        description: 'test',
+      });
       expect(isConflictResolved(conflict)).toBe(false);
-      const resolved = resolveConflict(conflict, { type: 'drop', candidateId: conflict.candidateIds[0], reason: 'test' });
+      const resolved = resolveConflict(conflict, {
+        type: 'drop',
+        candidateId: conflict.candidateIds[0],
+        reason: 'test',
+      });
       expect(isConflictResolved(resolved)).toBe(true);
     });
   });
 
   describe('Diagnostic consumers', () => {
     it('identifies critical diagnostics', () => {
-      const critical = createDiagnostic({ type: 'resource_exhaustion', severity: 'critical', description: 'OOM', context: {} });
+      const critical = createDiagnostic({
+        type: 'resource_exhaustion',
+        severity: 'critical',
+        description: 'OOM',
+        context: {},
+      });
       expect(isCriticalDiagnostic(critical)).toBe(true);
-      const medium = createDiagnostic({ type: 'stall', severity: 'medium', description: 'slow', context: {} });
+      const medium = createDiagnostic({
+        type: 'stall',
+        severity: 'medium',
+        description: 'slow',
+        context: {},
+      });
       expect(isCriticalDiagnostic(medium)).toBe(false);
     });
 
@@ -710,7 +749,11 @@ describe('Contract Consumers', () => {
 
   describe('RepairRequest consumers', () => {
     it('tracks repair status', () => {
-      const request = createRepairRequest({ diagnosticId: uuidv4(), strategy: 'param_fix', targetId: uuidv4() });
+      const request = createRepairRequest({
+        diagnosticId: uuidv4(),
+        strategy: 'param_fix',
+        targetId: uuidv4(),
+      });
       expect(isRepairComplete(request)).toBe(false);
       const started = startRepair(request, 'worker-1');
       expect(started.status).toBe('in_progress');
@@ -720,7 +763,11 @@ describe('Contract Consumers', () => {
     });
 
     it('vetoes repair', () => {
-      const request = createRepairRequest({ diagnosticId: uuidv4(), strategy: 'alternate_operator', targetId: uuidv4() });
+      const request = createRepairRequest({
+        diagnosticId: uuidv4(),
+        strategy: 'alternate_operator',
+        targetId: uuidv4(),
+      });
       const vetoed = vetoRepair(request, 'Too risky');
       expect(vetoed.status).toBe('vetoed');
       expect(vetoed.result?.success).toBe(false);
@@ -747,20 +794,55 @@ describe('Contract Consumers', () => {
 
   describe('Outcome consumers', () => {
     it('checks outcome success', () => {
-      const success = createOutcome({ candidateId: uuidv4(), success: true, utility: 10, expectedUtility: 8, effects: [], durationMs: 10 });
-      const failure = createOutcome({ candidateId: uuidv4(), success: false, utility: 0, expectedUtility: 8, effects: [], durationMs: 10 });
+      const success = createOutcome({
+        candidateId: uuidv4(),
+        success: true,
+        utility: 10,
+        expectedUtility: 8,
+        effects: [],
+        durationMs: 10,
+      });
+      const failure = createOutcome({
+        candidateId: uuidv4(),
+        success: false,
+        utility: 0,
+        expectedUtility: 8,
+        effects: [],
+        durationMs: 10,
+      });
       expect(isOutcomeSuccessful(success)).toBe(true);
       expect(isOutcomeSuccessful(failure)).toBe(false);
     });
 
     it('computes utility ratio', () => {
-      const outcome = createOutcome({ candidateId: uuidv4(), success: true, utility: 12, expectedUtility: 10, effects: [], durationMs: 10 });
+      const outcome = createOutcome({
+        candidateId: uuidv4(),
+        success: true,
+        utility: 12,
+        expectedUtility: 10,
+        effects: [],
+        durationMs: 10,
+      });
       expect(getUtilityRatio(outcome)).toBe(1.2);
     });
 
     it('detects surprising outcomes', () => {
-      const surprising = createOutcome({ candidateId: uuidv4(), success: true, utility: 20, expectedUtility: 10, effects: [], durationMs: 10 });
-      const expected = createOutcome({ candidateId: uuidv4(), success: true, utility: 11, expectedUtility: 10, effects: [], durationMs: 10 });
+      const surprising = createOutcome({
+        candidateId: uuidv4(),
+        success: true,
+        utility: 20,
+        expectedUtility: 10,
+        effects: [],
+        durationMs: 10,
+      });
+      const expected = createOutcome({
+        candidateId: uuidv4(),
+        success: true,
+        utility: 11,
+        expectedUtility: 10,
+        effects: [],
+        durationMs: 10,
+      });
       expect(isSurprisingOutcome(surprising, 0.3)).toBe(true);
       expect(isSurprisingOutcome(expected, 0.3)).toBe(false);
     });
@@ -768,8 +850,18 @@ describe('Contract Consumers', () => {
 
   describe('Lesson consumers', () => {
     it('checks lesson applicability', () => {
-      const strong = createLesson({ outcomeId: uuidv4(), type: 'utility_calibration', content: { pattern: '', condition: {}, prediction: {}, confidence: 0.8 }, strength: 0.8 });
-      const weak = createLesson({ outcomeId: uuidv4(), type: 'utility_calibration', content: { pattern: '', condition: {}, prediction: {}, confidence: 0.8 }, strength: 0.4 });
+      const strong = createLesson({
+        outcomeId: uuidv4(),
+        type: 'utility_calibration',
+        content: { pattern: '', condition: {}, prediction: {}, confidence: 0.8 },
+        strength: 0.8,
+      });
+      const weak = createLesson({
+        outcomeId: uuidv4(),
+        type: 'utility_calibration',
+        content: { pattern: '', condition: {}, prediction: {}, confidence: 0.8 },
+        strength: 0.4,
+      });
       expect(isLessonApplicable(strong, 0.6)).toBe(true);
       expect(isLessonApplicable(weak, 0.6)).toBe(false);
     });
@@ -808,8 +900,18 @@ describe('Contract Consumers', () => {
 
     it('computes average completion time', () => {
       const now = Date.now();
-      const item1 = { ...createWorkItem({ type: 'a' }), startedAt: now - 1000, completedAt: now, status: 'completed' as const };
-      const item2 = { ...createWorkItem({ type: 'b' }), startedAt: now - 2000, completedAt: now, status: 'completed' as const };
+      const item1 = {
+        ...createWorkItem({ type: 'a' }),
+        startedAt: now - 1000,
+        completedAt: now,
+        status: 'completed' as const,
+      };
+      const item2 = {
+        ...createWorkItem({ type: 'b' }),
+        startedAt: now - 2000,
+        completedAt: now,
+        status: 'completed' as const,
+      };
       const avg = getAverageCompletionTime([item1, item2]);
       expect(avg).toBe(1500);
     });

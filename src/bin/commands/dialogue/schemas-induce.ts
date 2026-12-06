@@ -21,7 +21,9 @@ export const schemasInduceCommand = cmdFactory(
       });
     for (const chain of chains) inductor.onDerivation(chain as never);
     const results = await inductor.induceNow({ budget: 8 }).catch((e: unknown) => {
-      throw new SenarsError(`Schema induction failed: ${errMsg(e)}`, 'OPERATION_ERROR', { cause: errMsg(e) });
+      throw new SenarsError(`Schema induction failed: ${errMsg(e)}`, 'OPERATION_ERROR', {
+        cause: errMsg(e),
+      });
     });
     if (results.length === 0) {
       return `No schemas induced from ${chains.length} chains (below confidence/steps bar).`;

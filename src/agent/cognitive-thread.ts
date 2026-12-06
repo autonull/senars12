@@ -4,8 +4,8 @@
  */
 
 import { BoundedRing, perPart } from '@senars/util/collections';
-import { makeId } from '@senars/util/id';
 import { toError } from '@senars/util/error';
+import { makeId } from '@senars/util/id';
 import {
   type BudgetAllocation,
   type BudgetSlice,
@@ -20,10 +20,9 @@ import {
   sliceBudget,
   snapshotBudget,
 } from '../budget/budget';
-import { emitDomainEvent } from './event-sink';
-import { DOMAIN_EVENTS } from '../events';
 import { SenarsError } from '../errors/senars-error';
-
+import { DOMAIN_EVENTS } from '../events';
+import { emitDomainEvent } from './event-sink';
 
 /** Why a send was admitted or refused — and the pairing is exact: `allowed ⇔ reason !== refusal`. */
 export type BackpressureReason = 'budget-exhausted' | 'mailbox-full' | 'ok';

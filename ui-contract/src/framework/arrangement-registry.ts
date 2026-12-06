@@ -7,10 +7,10 @@
  * by default cover the flat↔graph continuum (UI.17 §5).
  */
 
-import type { Cell, LayoutId } from './composition.js';
-import type { Shape } from '../core/view-spec.js';
-import { layoutTemplate, cellAreaNames } from './layout.js';
 import { createRegistry } from '../core/registry-factory.js';
+import type { Shape } from '../core/view-spec.js';
+import type { Cell, LayoutId } from './composition.js';
+import { cellAreaNames, layoutTemplate } from './layout.js';
 
 /** Context passed to arrangement strategies. */
 export interface ArrangementContext {
@@ -45,7 +45,11 @@ export interface Arrangement {
 }
 
 /** Default arrangement function — uses the layout engine. */
-function defaultArrange(cells: readonly Cell[], _ctx: ArrangementContext, layout: LayoutId): Layout {
+function defaultArrange(
+  cells: readonly Cell[],
+  _ctx: ArrangementContext,
+  layout: LayoutId
+): Layout {
   return {
     template: layoutTemplate(layout, cellAreaNames(cells)),
     cells,
@@ -150,9 +154,11 @@ const arrangementsForLayout = (layout: LayoutId): readonly Arrangement[] =>
   arrangementRegistry.getAll().filter((a) => a.layout === layout);
 
 const arrangementsForShape = (shape: Shape): readonly Arrangement[] =>
-  arrangementRegistry.getAll().filter(
-    (a) => a.shape === shape || (a.cellShapes && Object.values(a.cellShapes).includes(shape))
-  );
+  arrangementRegistry
+    .getAll()
+    .filter(
+      (a) => a.shape === shape || (a.cellShapes && Object.values(a.cellShapes).includes(shape))
+    );
 
 // Re-export the standard registry API
 export const {
@@ -170,7 +176,7 @@ export { arrangementsForLayout, arrangementsForShape };
 /** Register the core SeNARS arrangements. */
 export const registerCoreArrangements = (): void => {
   for (const arrangement of CORE_ARRANGEMENTS) registerArrangement(arrangement);
-}
+};
 
 /** Type of registered arrangement IDs (for exhaustiveness). */
 export type RegisteredArrangement = Arrangement['kind'];

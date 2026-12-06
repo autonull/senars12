@@ -1,27 +1,23 @@
-import { ManifoldReflex } from '@senars/lm';
-import { createManifold } from '@senars/lm';
-import { EmbeddingCache } from '@senars/lm';
-import {
-  extractLabeledData,
-  fitCalibrationLock,
-  identityECE,
-} from '@senars/lm';
-import { JudgmentDataset } from '@senars/lm';
-import { EpsilonGreedyReflex } from '@senars/reflex';
-import { createGame2048, createSnakeGame, createTicTacToeGame, SeededRNG } from '@senars/focus';
-import { game2048HeuristicAction } from './rl/baselines/2048';
-import { snakeHeuristicAction } from './rl/baselines/snake';
-import { ticTacToeHeuristicAction } from './rl/baselines/tictactoe';
-import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
-import type {
-  JudgmentManifold,
-  JudgmentQuery,
-  ReasoningBudget,
-} from '@senars/lm';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createGame2048, createSnakeGame, createTicTacToeGame, SeededRNG } from '@senars/focus';
+import type { JudgmentManifold, JudgmentQuery, ReasoningBudget } from '@senars/lm';
+import {
+  createManifold,
+  EmbeddingCache,
+  extractLabeledData,
+  fitCalibrationLock,
+  identityECE,
+  JudgmentDataset,
+  ManifoldReflex,
+} from '@senars/lm';
+import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
+import { EpsilonGreedyReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
+import { game2048HeuristicAction } from './rl/baselines/2048';
+import { snakeHeuristicAction } from './rl/baselines/snake';
+import { ticTacToeHeuristicAction } from './rl/baselines/tictactoe';
 
 const EPISODES = 100;
 const MAX_STEPS = 120;

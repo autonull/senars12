@@ -1,9 +1,9 @@
-import { describe, it, expect } from 'vitest';
 import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
-import { termParser } from '@senars/terms';
-import { createManifold } from '@senars/lm/system-one/manifold';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { createManifold } from '@senars/lm/system-one/manifold';
 import type { EmbeddingPointer, JudgmentQuery } from '@senars/lm/system-one/types';
+import { termParser } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 
 const QUERY: JudgmentQuery[] = [
   { kind: 'evaluate', instruction: 'Evaluate relevance', rubric: 'relevance', axis: 'epistemic' },

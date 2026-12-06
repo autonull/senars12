@@ -5,15 +5,8 @@
  * MCP 2026-07-28 and 2025-era on one endpoint.
  */
 
-import type {
-  MCPServerConfig,
-  MCPServer,
-  MCPTool,
-  MCPResource,
-  MCPPrompt,
-  MCPTask,
-} from './types';
 import type { HabitatConfig, HabitatPack } from '../../worlds/index';
+import type { MCPPrompt, MCPResource, MCPServer, MCPServerConfig, MCPTask, MCPTool } from './types';
 
 /** Create MCP server. */
 export function createMCPServer(config: MCPServerConfig): MCPServer {
@@ -111,7 +104,12 @@ export function generateToolsFromWorlds(
       required: [],
     },
     handler: async () => ({
-      content: [{ type: 'text', text: JSON.stringify(habitats.map(h => ({ id: h.id, name: h.name, kind: h.kind }))) }],
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(habitats.map((h) => ({ id: h.id, name: h.name, kind: h.kind }))),
+        },
+      ],
     }),
   });
 
@@ -131,12 +129,17 @@ export function generateToolsFromWorlds(
       const habitatId = args.habitatId as string;
       const seed = args.seed as number | undefined;
       const maxSteps = args.maxSteps as number | undefined;
-      const habitat = habitats.find(h => h.id === habitatId);
+      const habitat = habitats.find((h) => h.id === habitatId);
       if (!habitat) {
-        return { content: [{ type: 'text', text: `Habitat not found: ${habitatId}` }], isError: true };
+        return {
+          content: [{ type: 'text', text: `Habitat not found: ${habitatId}` }],
+          isError: true,
+        };
       }
       return {
-        content: [{ type: 'text', text: JSON.stringify({ habitatId, seed: seed ?? habitat.seed }) }],
+        content: [
+          { type: 'text', text: JSON.stringify({ habitatId, seed: seed ?? habitat.seed }) },
+        ],
       };
     },
   });
@@ -151,7 +154,9 @@ export function generateToolsFromWorlds(
       required: [],
     },
     handler: async () => ({
-      content: [{ type: 'text', text: JSON.stringify(packs.map(p => ({ id: p.id, habitats: p.order }))) }],
+      content: [
+        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, habitats: p.order }))) },
+      ],
     }),
   });
 
@@ -169,7 +174,7 @@ export function generateToolsFromWorlds(
     handler: async (args: Record<string, unknown>) => {
       const packId = args.packId as string;
       const seeds = args.seeds as number[] | undefined;
-      const pack = packs.find(p => p.id === packId);
+      const pack = packs.find((p) => p.id === packId);
       if (!pack) {
         return { content: [{ type: 'text', text: `Pack not found: ${packId}` }], isError: true };
       }

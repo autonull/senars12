@@ -1,10 +1,10 @@
 import { promises as fs } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { errMsg } from '@senars/util/error';
 import type { ArchitectureGap, DegradationCurve, StressMetrics } from '../imagination/types';
 import type { SelfHost } from '../self/host';
-import { ReasoningAboutReasoning } from './ReasoningAboutReasoning';
 import { createLogger } from '../util/logger';
-import { errMsg } from '@senars/util/error';
+import { ReasoningAboutReasoning } from './ReasoningAboutReasoning';
 
 const logger = createLogger({ scope: 'self:architecture-driver' });
 
@@ -255,6 +255,6 @@ export function createArchitectureDriver(nar: SelfHost, proposalsDir?: string): 
   return new ArchitectureDriver(nar, proposalsDir);
 }
 
-import { ensureParentDir } from '@senars/util/fs';
-import { formatDuration, pct } from '@senars/util/format';
 import { serializeTruth } from '@senars/types/truth';
+import { formatDuration, pct } from '@senars/util/format';
+import { ensureParentDir } from '@senars/util/fs';

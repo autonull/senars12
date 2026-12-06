@@ -4,7 +4,7 @@
 > application working. Consolidates and supersedes `docs/plan/ui*.md`.
 >
 > Architectural spine: **single source of truth → reflection → descriptors → dynamic UI.** Components
-> and panels are *data*, not bespoke markup. One dataset renders as **graph, chart, table, or tree** in
+> and panels are _data_, not bespoke markup. One dataset renders as **graph, chart, table, or tree** in
 > **full-screen or embedded** contexts without duplication.
 
 ---
@@ -62,9 +62,9 @@
 - In-process WS smoke (real `Agent` + `NAREngine` + `startAgentUI`): `sync.request` ⇒ snapshot
   (11 nodes, 10 working-memory terms); `node.history.request "(animal-->robin)"` ⇒ 6 real revision
   entries; `lens.set` ⇒ delta tagged `goal`; bogus message ⇒ `server.error invalid_message`;
-  `object.set` ⇒ an update delta. *(Playwright itself could not run here — browsers are not installed.)*
+  `object.set` ⇒ an update delta. _(Playwright itself could not run here — browsers are not installed.)_
 
-**Still open in Phase 0** *(as of Session 1)*
+**Still open in Phase 0** _(as of Session 1)_
 
 - 0.3 — the bridge covers 6 event types; still to route `belief.added/revised`,
   `derivation.accepted`, `judgment.resolved`, `proposal.admitted/rejected`, `goal.*`,
@@ -77,7 +77,7 @@
   `components/index.ts` barrel, `spacegraph-app.ts`, `src/stories/` cruft.
 - 0.7 — the full command contract (`test:visual`, `ui:gallery`); server-inclusive typecheck is now real.
 
-**New opportunities spotted** *(Session 1)*
+**New opportunities spotted** _(Session 1)_
 
 - The no-agent `startTestServer` branch bypasses `handleClientMessage` entirely — it still emits
   unvalidated `cognitive.delta` and never answers `sync.request`. Unify the two connection paths
@@ -131,7 +131,7 @@
 
 **Still open in Phase 0**
 
-- 0.3 — the *stream-only* events are not graph-foldable and remain unwired:
+- 0.3 — the _stream-only_ events are not graph-foldable and remain unwired:
   `judgment.resolved`, `budget.exhausted`, `policy.violation`, `egress.gate.rejected`,
   `shadow.validation.dropped`. They need the append-only event stream (Phase 6.6), not node ops.
 - 0.3 — edge `truth`/`priority` still do not survive `#edgeData` onto the wire (Phase 6.1/8.2).
@@ -141,7 +141,7 @@
 - 0.7 — `test:visual`/`ui:gallery` deferred to Phase 2 (baselines, `build-gallery.ts`, visual
   config are Phase 2 deliverables).
 
-**New opportunities spotted** *(Session 2)*
+**New opportunities spotted** _(Session 2)_
 
 - The 3D zoom handlers move the camera, and `onCameraChange` derives the persisted zoom proxy as
   `cameraDistance / 500`; the two can fight on rapid zoom. A single `setCamera`-level zoom model
@@ -170,13 +170,13 @@
 - **0.7 / E2E unblock — the browser app could not load at all.** `agentOptionsSchema.knowledgePath`
   evaluated `cachePath('agent-knowledge.json')` (→ `node:path.join`) at module init; `@senars/util`'s
   barrel is in the client bundle, so the externalized `node:path` proxy threw and aborted the entry
-  bundle — no custom element registered and *every* Playwright spec failed for reasons unrelated to
+  bundle — no custom element registered and _every_ Playwright spec failed for reasons unrelated to
   its subject. Fixed with a lazy zod default. `spacegraph-viewport` now imports `SpaceGraph` from
   `spacegraphjs/SpaceGraph` instead of the barrel (whose `VisionSystem` export eagerly pulls
   `child_process`/`fs`/`path`). The real `agent-server` + Playwright smoke is now green.
 - **0.3 follow-on — belief truth shape.** `derivation.made` emitted raw NAR belief truth `{f,c}`
   where the wire contract is `{frequency,confidence}`, so the client's
-  `IncomingFromServer.safeParse` dropped the *whole* delta silently. Mapped through `asBeliefTruth`;
+  `IncomingFromServer.safeParse` dropped the _whole_ delta silently. Mapped through `asBeliefTruth`;
   `/test/export-beliefs` likewise.
 - **1.1 — deterministic reset.** `UnifiedGraphProjection.reset()` clears nodes/edges/lenses/focus and
   rewinds `#seq` to 0. `/test/reset` restores the active scenario baseline; `/test/reset-all` forces
@@ -211,7 +211,7 @@
   load, so these specs never ran before this session — the failures are pre-existing gaps being
   surfaced, not regressions from Session 3.
 
-**Still open / newly visible** *(Session 3)*
+**Still open / newly visible** _(Session 3)_
 
 - **Phase 1.6 untouched** — the placeholder specs still need wiring to scenarios or deletion. The
   first honest runs surface real gaps to triage: the toolbar's 3D toggle leaves `$viewportMode` at
@@ -228,7 +228,7 @@
 - `startUI`'s no-agent branch still bypasses `handleClientMessage` (Session 1 note) — the test server
   remains a second connection path.
 
-**New opportunities spotted** *(Session 3)*
+**New opportunities spotted** _(Session 3)_
 
 - **Guard the browser bundle.** The client was broken by two eager Node-only imports reachable
   through barrels (`@senars/util`'s agent schema, spacegraph's vision export). Add a build guard
@@ -252,7 +252,7 @@
   size/opacity/width) so a malformed lens can no longer crash the renderer.
 - **Graph edge integrity fixed.** `derivation.made` emitted structural edges (`parseTermToEdges`)
   whose endpoints were bare terms (`robin`→`animal`) that were never concept nodes, so
-  `cy.add({group:'edges'})` threw *Can not create edge … nonexistent source*.
+  `cy.add({group:'edges'})` threw _Can not create edge … nonexistent source_.
   `UnifiedGraphProjection.applyDelta` now drops edges whose endpoints are not known nodes;
   `graph-viewport.syncGraph` and `store-bindings.applyGraphOps` guard edge insertion by endpoint
   existence. Edges now actually render (bootstrap 30, after `basic-derivation` 62).
@@ -288,7 +288,7 @@
 - Firefox/WebKit cannot run here — installed browser revisions don't match Playwright 1.62
   (only chromium is); CI uses chromium only.
 
-**Still open / newly visible** *(Session 4)*
+**Still open / newly visible** _(Session 4)_
 
 - The broader chromium scenario suite is still partly red; the honest specs now surface real gaps:
   `cognitive/timeline` (2), `configuration/lens-designer` (2), `metta` LTM (1),
@@ -301,7 +301,7 @@
 - The error boundary calls `preventDefault()` on uncaught errors, so `errorMonitor`/Playwright
   `pageerror` never observe them; the load crash hid behind this for full runs.
 
-**New opportunities spotted** *(Session 4)*
+**New opportunities spotted** _(Session 4)_
 
 - Add a test asserting the reflective test-API methods actually receive their arguments (the
   argument-forwarding bug was invisible and defeated every node/edge spec).
@@ -323,7 +323,7 @@
   engine state cannot race another), `snapshotPathTemplate`
   `{testDir}/baselines/{projectName}/{arg}-{platform}{ext}`, and
   `expect.toHaveScreenshot { animations:'disabled', caret:'hide', scale:'css',
-  maxDiffPixelRatio:0.01 }`. The project re-applies the viewport *after* `devices['Desktop Chrome']`
+  maxDiffPixelRatio:0.01 }`. The project re-applies the viewport _after_ `devices['Desktop Chrome']`
   — the device spread was silently overriding it.
 - **2.2 — curated matrix.** `ui/tests/visual/matrix.ts` declares `VisualCell[]` as data
   (`id · group · title · scenario · hash · viewport · layout · mask · prepare`). First cut: 10 cells
@@ -340,9 +340,9 @@
 - **2.3/2.4 — gallery + report.** A custom reporter (`tests/visual/reporter.ts`) emits
   `tests/visual/visual-report.json` (per-cell status, baseline path, actual/diff paths from the
   run's attachments, group from a test annotation). `ui/scripts/build-gallery.ts` renders the report
-  + images into `tests/visual/gallery/index.html` (grouped contact sheet, status badges, links to
-  actual/diff, inline error). Committed baselines live in `tests/visual/baselines/chromium/`;
-  run artifacts (`.artifacts/`, `gallery/`, `visual-report.json`) are gitignored.
+  - images into `tests/visual/gallery/index.html` (grouped contact sheet, status badges, links to
+    actual/diff, inline error). Committed baselines live in `tests/visual/baselines/chromium/`;
+    run artifacts (`.artifacts/`, `gallery/`, `visual-report.json`) are gitignored.
 - **2.6 — commands + CI wrapper.** `ui/package.json`: `test:visual`, `test:visual:update`,
   `ui:gallery`, and `test:visual:ci` (run suite, then build the gallery regardless of pass/fail,
   preserving the suite exit code). With `test:visual`/`ui:gallery` present, **Phase 0.7 is closed**
@@ -371,7 +371,7 @@
 - `#panels=none` is a sentinel to close every panel (the empty-string form is ignored by
   `parseHash`); a first-class "no panels" URL state would be cleaner.
 
-**New opportunities spotted** *(Session 5)*
+**New opportunities spotted** _(Session 5)_
 
 - Promote layout determinism into `layoutRegistry` (Phase 3.5): a `deterministic:boolean`/seed on
   layouts would let product captures be stable without a test-only `setLayout` call.
@@ -430,7 +430,7 @@
   on every canvas paint (uncached); a renderer may prefer `token()` now that it is theme-aware.
   Storybook backgrounds are not yet fed from `THEME_NAMES`.
 
-**New opportunities spotted** *(Session 6)*
+**New opportunities spotted** _(Session 6)_
 
 - Wire `prefers-color-scheme` + a persisted preference into `setTheme` and re-run each viewport's
   style application on change (Cytoscape `cy.style()`, Three materials) — the getters make the
@@ -479,7 +479,7 @@
   the event log (6.6), timeline (6.7), provenance (6.2) and narration (5.3) still to read it. The
   metadata is currently exercised only by the guard test.
 
-**New opportunities spotted** *(Session 7)*
+**New opportunities spotted** _(Session 7)_
 
 - `ViewShape` here duplicates the `Shape` union Phase 4.1 introduces (`ViewSpec`/`ViewAdapter`); when
   it lands, keep one definition in the view system and have `EventMeta.shapes` reference it.
@@ -543,7 +543,7 @@
   `totalCycles`/`maxDepthReached`) and record-valued fields (`goalUrgencyDistribution`) are not yet
   descriptors.
 
-**New opportunities spotted** *(Session 8)*
+**New opportunities spotted** _(Session 8)_
 
 - Fold the config form's `ConfigField` (label/min/max/step/description) into the same registry once
   LLM/system categories become real resets (9.3) — today it is a second field-metadata system.
@@ -569,7 +569,7 @@
   presentation comes from core `LENS_VOCABULARY` (label/description/color), the modulation and
   `requires` from core `builtinLensSpecs()`. `LENS_DEFAULT_LAYOUTS`/`LENS_PRIMARY` are
   `satisfies Record<BuiltinLens, …>`. Helpers `lensMeta`/`builtinLensSpec`/`LENS_IDS`/`PRIMARY_LENSES`.
-  `validateLens(spec)` is the one *client* validation path (accept returns the parsed spec, reject a
+  `validateLens(spec)` is the one _client_ validation path (accept returns the parsed spec, reject a
   path-qualified error string); the wire schema still validates inbound on the server.
 - **3.4 — renderer capability matrix.** New `ui/src/client/utils/renderer-capabilities.ts`:
   `RENDERER_CAPABILITIES` (`satisfies Record<RendererId, …>`) declares node/edge channel support for
@@ -613,12 +613,12 @@
 
 - **3.5–3.10 untouched** — `layoutRegistry` SSOT name maps + single `shouldRelayout`, `idSource`,
   `SurfaceComponent`/`defineSurface`, `renderField`, reflective generators, guard scripts.
-- **3.4 follow-ons** — the capability matrix is declared but not yet *surfaced*: the designer neither
+- **3.4 follow-ons** — the capability matrix is declared but not yet _surfaced_: the designer neither
   warns about nor disables a mapping whose channel the active renderer cannot paint (2D has no
   `checkUnsupportedChannels` wired into the viewport like 3D), and edge-only channels still appear in
   the node-oriented mapping rows. The `supportsChannel` data is the seam for 4.1/8.2.
 
-**New opportunities spotted** *(Session 9)*
+**New opportunities spotted** _(Session 9)_
 
 - Filter/annotate the designer's channel options by the active viewport and element kind from
   `RENDERER_CAPABILITIES`/`CHANNEL_CATALOG` (4.1, 8.2) so an inert `flow.enable` or edge-only channel
@@ -675,7 +675,7 @@
   layout consumer). The `globe`/`grid`/`timeline`/`cluster`/`spectral`/`circular` SpaceGraph plugins
   exist but have no registry rows, so 3D is limited to the four mapped topologies.
 
-**New opportunities spotted** *(Session 10)*
+**New opportunities spotted** _(Session 10)_
 
 - Generate the toolbar's layout options (and the future command palette entries) from
   `layoutRegistry.getAll()`, removing the `graph-toolbar` `$lensLayout` local fallback duplication.
@@ -719,14 +719,14 @@
 
 - **3.7–3.10 untouched** — `SurfaceComponent`/`defineSurface`, `renderField`, reflective generators,
   guard scripts.
-- **3.6 follow-on** — the browser has no *seeding* seam: it mints through the shared source
+- **3.6 follow-on** — the browser has no _seeding_ seam: it mints through the shared source
   (ambient `crypto.randomUUID`) but nothing installs a deterministic source in the page, so
   client-minted chat ids stay ambient under a seeded server. A URL/global seed → `installIdSource` at
   boot would close that; no visual cell currently sends a message, so it is not yet load-bearing. A few
-  E2E specs still hand `randomUUID()` as a `messageId` *input* (the client echoes it) — cosmetic, not an
+  E2E specs still hand `randomUUID()` as a `messageId` _input_ (the client echoes it) — cosmetic, not an
   app mint.
 
-**New opportunities spotted** *(Session 11)*
+**New opportunities spotted** _(Session 11)_
 
 - Install a seeded client id source at boot when a seed is present (URL hash or `window`), so
   client-minted ids (user chat messages, thread roots) join the deterministic run.
@@ -774,7 +774,7 @@
   3.9/4.1/5.4/7.7 extend it. Empty/loading/error copy is still per-surface methods, not descriptor
   data.
 
-**New opportunities spotted** *(Session 12)*
+**New opportunities spotted** _(Session 12)_
 
 - Migrate the hand-wired test-API surfaces (`telemetry`, `timeline`, `graph`, `spacegraph`) next:
   most of their API is a `snapshot` + `interact`, which `SurfaceDescriptor.bindings`/`surfaceApi`
@@ -823,7 +823,7 @@
   still hand-roll controls; the `s-input` primitive overlaps `renderField` and should either delegate
   to it or be retired.
 
-**New opportunities spotted** *(Session 13)*
+**New opportunities spotted** _(Session 13)_
 
 - `s-input` and `renderField` are two control renderers; make `s-input` a thin wrapper over
   `renderField` (or remove it) so there is one, and migrate `input-hud`/`app-layout` (5.6/7.2).
@@ -869,7 +869,7 @@ generators are exercised by the guard test today; the surface contract's
 not schema-keyed, so their guard is coverage in `layout-registry.test.ts` / `surface-codegen.test.ts`
 rather than a `satisfies` against a schema.
 
-**New opportunities spotted** *(Session 14)*
+**New opportunities spotted** _(Session 14)_
 
 - Wire `generateSurfaces()` into `build-gallery.ts` / a Storybook CSF emitter / `docs/ui`, and add the
   descriptor-derived visual cells (2.5/2.7/11.3) — the emitted data is already well-formed.
@@ -936,7 +936,7 @@ rather than a `satisfies` against a schema.
 - `ViewHost` fullscreen is a local CSS overlay, not a `FocusTrap`d dialog (7.3); the shape switcher is
   a plain tablist without roving tabindex (7.3).
 
-**New opportunities spotted** *(Session 15)*
+**New opportunities spotted** _(Session 15)_
 
 - `ViewSpec.source` is a runtime object, so specs cannot live in the pure surface registry; a
   `SourceRef` (`{ atom: TestApiStorePath } | { query }`) resolved by the store would make specs
@@ -956,7 +956,7 @@ rather than a `satisfies` against a schema.
 **Landed**
 
 - **4.4 — the registry holds several adapters per shape.** `viewAdapterFor(shape, budget)` now picks the
-  *most specialized* variant that declares the budget — an `embedded`-only compact adapter over one
+  _most specialized_ variant that declares the budget — an `embedded`-only compact adapter over one
   serving both — so the compact variant is selected by capability rather than registration order.
   `adaptersFor(shape)` enumerates a shape's variants; `capabilitiesFor(shape)` unions budgets and
   interactions across them (was: exactly one adapter per shape, resolved by direct lookup).
@@ -986,7 +986,7 @@ rather than a `satisfies` against a schema.
 - **4.6–4.8 untouched** — nothing is migrated to `<s-view>` yet; views are not embedded in the shell;
   the matrix is not extended.
 
-**New opportunities spotted** *(Session 16)*
+**New opportunities spotted** _(Session 16)_
 
 - Apply the same split to the remaining budget branches: turn `s-text`'s and `s-tree`'s embedded
   branches into `s-log-mini`/`s-tree-mini` so no adapter carries a `budget` branch.
@@ -1034,7 +1034,7 @@ rather than a `satisfies` against a schema.
   the first embedded `<s-view>`.
 - **4.8 untouched** — no cell/baseline per adapter.
 
-**New opportunities spotted** *(Session 17)*
+**New opportunities spotted** _(Session 17)_
 
 - `s-series` is the blocker for migrating the telemetry chart: add grid + per-series fill + a hover
   readout (a `view-hover` event the host surfaces) so the canvas can be deleted without losing
@@ -1078,7 +1078,7 @@ rather than a `satisfies` against a schema.
 - **4.7/4.8 untouched** — views are embedded in telemetry and metrics only; no adapter has its own
   visual cell/baseline.
 
-**New opportunities spotted** *(Session 18)*
+**New opportunities spotted** _(Session 18)_
 
 - Telemetry is now a `ViewSpec` surface; place its spec/source in a registry so the command palette
   (5.2) and the URL can address it like any other view.
@@ -1130,7 +1130,7 @@ rather than a `satisfies` against a schema.
 - **4.7/4.8** — views are embedded in telemetry, metrics and now the graph table; no adapter has a
   mini/compact graph cell, and the matrix is still hand-curated.
 
-**New opportunities spotted** *(Session 19)*
+**New opportunities spotted** _(Session 19)_
 
 - A graph `ViewSpec`/adapter that reads a source instead of the store would let the shape switch
   preserve cytoscape state (and make the 4.4 `mini-graph` real): the table already proves the source
@@ -1152,8 +1152,8 @@ rather than a `satisfies` against a schema.
 
 The UI is a **major product surface**: an **AI Reasoning Explorer** that lets any audience —
 researcher, developer, educator, curious non-expert, future application builder — see and control
-what SeNARS *knows, considers, derives, remembers, forgets, proposes, rejects, verifies, and does
-under limited resources.*
+what SeNARS _knows, considers, derives, remembers, forgets, proposes, rejects, verifies, and does
+under limited resources._
 
 North star: **observable real state and event provenance beat scripted/fake/mocked animation.** Every
 surface is backed by a real engine event or a real snapshot. Transparency and inspectability are the
@@ -1204,18 +1204,18 @@ normal part of development** — no manual UI audit gate.
 
 ### 1.4 Functional redundancy & single-source-of-truth violations (to unify)
 
-| Concept | Today | Target |
-|---|---|---|
-| Color | `tokens.css` **and** `TOKEN_COLORS` **and** inline hex (`lm-status-panel.ts:18`, `graph-minimap.ts:132`) | one generated `theme` facade read by CSS, canvas, Three, Chart |
-| Event vocabulary | schema variants exist, but UI hardcodes strings; server bridge handles one variant | one `eventCatalog` consumed by bridge, reducers, log, timeline, provenance, narration, tests |
-| Field metadata | each panel hand-codes labels, units, ranges | one `fieldCatalog` from schema metadata → forms, axes, columns |
-| Lens validation | duplicated in `lens-designer` and `lens-controller`; capability list separate from adapters | one `lensCatalog` + renderer capability matrix |
-| Layouts | `layout-registry` vs SpaceGraph plugin names; relayout heuristic triplicated | one `layoutRegistry` + name maps |
-| Data presentation | 2 bespoke graph viewports + bespoke telemetry canvas + bespoke history lists; graph/chart/table not interchangeable | one `ViewSpec`/`ViewAdapter` system measuring one dataset many ways |
-| Forms | `config-hud`, `lens-designer`, `node-detail-drawer`, `input-hud`, `graph-toolbar` each hand-roll inputs | one `renderField` + primitives |
-| Component registration | per-component test API, (absent) story, (absent) gallery entry | `defineSurface` derives all of it |
-| Shells | `app-layout` and `spacegraph-app` duplicate the shell | one shell; mode is a view spec |
-| ID/sequence | `crypto.randomUUID`, `Math.random`, `Date.now()` | one seeded `idSource` |
+| Concept                | Today                                                                                                               | Target                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Color                  | `tokens.css` **and** `TOKEN_COLORS` **and** inline hex (`lm-status-panel.ts:18`, `graph-minimap.ts:132`)            | one generated `theme` facade read by CSS, canvas, Three, Chart                               |
+| Event vocabulary       | schema variants exist, but UI hardcodes strings; server bridge handles one variant                                  | one `eventCatalog` consumed by bridge, reducers, log, timeline, provenance, narration, tests |
+| Field metadata         | each panel hand-codes labels, units, ranges                                                                         | one `fieldCatalog` from schema metadata → forms, axes, columns                               |
+| Lens validation        | duplicated in `lens-designer` and `lens-controller`; capability list separate from adapters                         | one `lensCatalog` + renderer capability matrix                                               |
+| Layouts                | `layout-registry` vs SpaceGraph plugin names; relayout heuristic triplicated                                        | one `layoutRegistry` + name maps                                                             |
+| Data presentation      | 2 bespoke graph viewports + bespoke telemetry canvas + bespoke history lists; graph/chart/table not interchangeable | one `ViewSpec`/`ViewAdapter` system measuring one dataset many ways                          |
+| Forms                  | `config-hud`, `lens-designer`, `node-detail-drawer`, `input-hud`, `graph-toolbar` each hand-roll inputs             | one `renderField` + primitives                                                               |
+| Component registration | per-component test API, (absent) story, (absent) gallery entry                                                      | `defineSurface` derives all of it                                                            |
+| Shells                 | `app-layout` and `spacegraph-app` duplicate the shell                                                               | one shell; mode is a view spec                                                               |
+| ID/sequence            | `crypto.randomUUID`, `Math.random`, `Date.now()`                                                                    | one seeded `idSource`                                                                        |
 
 ### 1.5 Highest-leverage improvements (ordered)
 
@@ -1238,7 +1238,7 @@ normal part of development** — no manual UI audit gate.
   or checked against it: tokens, event vocabulary, field metadata, lens schema, layouts, IDs, scenarios,
   and surface descriptors. Drift is a build failure, not a review catch.
 - **Reflection & metaprogramming to minimize boilerplate.** Components, forms, tests, stories, docs,
-  gallery cells, and the IA are *generated* from descriptors and registries; adding a surface means
+  gallery cells, and the IA are _generated_ from descriptors and registries; adding a surface means
   declaring it, not wiring six files.
 - **Descriptors are data.** Views, panels, fields, disclosure levels, and demo episodes are plain
   serializable specs. The URL, the command palette, tests, and demos all address the same specs.
@@ -1264,16 +1264,16 @@ normal part of development** — no manual UI audit gate.
 
 ### 3.1 SSOT registries
 
-| Registry | Source of truth | Consumed by | Replaces |
-|---|---|---|---|
-| `theme` | `design-tokens.json` → `tokens.css` + generated runtime facade | CSS, Cytoscape/Three/Chart adapters, primitives | `TOKEN_COLORS`, inline hex, `styles/tokens.ts` |
-| `eventCatalog` | `core/src/schemas/*` variants + exhaustive presentation metadata keyed by discriminant | bridge, reducers, event log, timeline, provenance, narration, tests, docs | scattered string literals |
-| `fieldCatalog` | zod metadata (`describe`/`meta`) → label, unit, range, kind, format | inspector, config form, lens designer, chart axes, table columns, provenance | per-panel field code |
-| `lensCatalog` | `core/src/lens-schema.ts` + renderer capability matrix | controller, generated designer form, modulation compile, adapters | duplicated validation |
-| `layoutRegistry` | one registry + per-renderer name maps | 2D/3D viewports, relayout | registry/plugin mismatch; 3 heuristics |
-| `idSource` | seeded providers in `util/src/utils/id.ts` | client, projection, tests | `crypto.randomUUID`/`Math.random`/`Date.now` |
-| `scenarioCatalog` | one `Scenario` type | server, E2E, gallery, demo runner | hardcoded bootstrap in `agent-server` |
-| `surfaceCatalog` | one `SurfaceDescriptor` per surface | shell, gallery matrix, Storybook, a11y/docs, test API | per-component registration |
+| Registry          | Source of truth                                                                        | Consumed by                                                                  | Replaces                                       |
+| ----------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| `theme`           | `design-tokens.json` → `tokens.css` + generated runtime facade                         | CSS, Cytoscape/Three/Chart adapters, primitives                              | `TOKEN_COLORS`, inline hex, `styles/tokens.ts` |
+| `eventCatalog`    | `core/src/schemas/*` variants + exhaustive presentation metadata keyed by discriminant | bridge, reducers, event log, timeline, provenance, narration, tests, docs    | scattered string literals                      |
+| `fieldCatalog`    | zod metadata (`describe`/`meta`) → label, unit, range, kind, format                    | inspector, config form, lens designer, chart axes, table columns, provenance | per-panel field code                           |
+| `lensCatalog`     | `core/src/lens-schema.ts` + renderer capability matrix                                 | controller, generated designer form, modulation compile, adapters            | duplicated validation                          |
+| `layoutRegistry`  | one registry + per-renderer name maps                                                  | 2D/3D viewports, relayout                                                    | registry/plugin mismatch; 3 heuristics         |
+| `idSource`        | seeded providers in `util/src/utils/id.ts`                                             | client, projection, tests                                                    | `crypto.randomUUID`/`Math.random`/`Date.now`   |
+| `scenarioCatalog` | one `Scenario` type                                                                    | server, E2E, gallery, demo runner                                            | hardcoded bootstrap in `agent-server`          |
+| `surfaceCatalog`  | one `SurfaceDescriptor` per surface                                                    | shell, gallery matrix, Storybook, a11y/docs, test API                        | per-component registration                     |
 
 Enforced by `satisfies` exhaustiveness and guard scripts: adding a token/event/field/schema without
 metadata fails the build.
@@ -1282,12 +1282,16 @@ metadata fails the build.
 
 ```ts
 type SurfaceDescriptor = {
-  id: string; title: string; icon: string;
-  source: SourceRef;                       // store atom / query
-  shapes: Shape[];                         // 'graph'|'series'|'table'|'tree'|'text'
-  levels: Record<Disclosure, TemplateFn>;  // summary · card · detail · raw
-  budgets: Budget[];                       // 'full'|'embedded'
-  interactions: Interaction[]; a11y: A11yMeta; states: StateSlots;
+  id: string;
+  title: string;
+  icon: string;
+  source: SourceRef; // store atom / query
+  shapes: Shape[]; // 'graph'|'series'|'table'|'tree'|'text'
+  levels: Record<Disclosure, TemplateFn>; // summary · card · detail · raw
+  budgets: Budget[]; // 'full'|'embedded'
+  interactions: Interaction[];
+  a11y: A11yMeta;
+  states: StateSlots;
 };
 
 defineSurface(descriptor); // wraps @customElement; derives registration, test API, story, gallery cell, docs
@@ -1304,11 +1308,19 @@ defineSurface(descriptor); // wraps @customElement; derives registration, test A
 
 ```ts
 type ViewSpec = {
-  source: SourceRef; shape: Shape; lens?: LensRef;
-  disclosure: Disclosure; budget: Budget;
-  interactions: Interaction[];                 // select · filter · zoom · link · highlight
+  source: SourceRef;
+  shape: Shape;
+  lens?: LensRef;
+  disclosure: Disclosure;
+  budget: Budget;
+  interactions: Interaction[]; // select · filter · zoom · link · highlight
 };
-interface ViewAdapter { mount(host, spec); update(delta); dispose(); capabilities(): ShapeCaps; }
+interface ViewAdapter {
+  mount(host, spec);
+  update(delta);
+  dispose();
+  capabilities(): ShapeCaps;
+}
 ```
 
 - Adapters: **graph** (wraps the existing 2D/3D `RendererApi`), **series** (chart/sparkline), **table**
@@ -1363,11 +1375,11 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 
 - [x] **0.1** Server handlers for `lens.set`, `focus.set`, `object.set`, `node.set`, `lens.define`, `node.history.request`, `sync.request`, wired to projection/engine; validate inbound with `IncomingFromClient.safeParse`, reject with a typed error frame.
 - [x] **0.2** Emit `state.snapshot` (graph + working memory + config + seq), `node.history`, `lens.defined`, `telemetry`; monotonic `seqId`, never `Date.now()`.
-- [ ] **0.3** Widen the bridge: translate every relevant engine event into projection ops + append-only stream — `derivation.made/accepted`, `belief.added/retracted/revised`, `concept.activated`, `conflict:detected`, `goal.achieved/failed`, `skill.executed`, `atom.derived/retracted`, `proposal.admitted/rejected`, `judgment.resolved`, `budget.exhausted`, `policy.violation`, `task.admitted`. Carry rule/cpuMs/lmCalls/lmTokens/truth; real priority/confidence; emit `update_node` on revision. *(partial: 15 graph-relevant event types wired + provenance fields on the wire; `judgment.resolved`/`budget.exhausted`/`policy.violation`/`egress.gate.rejected`/`shadow.validation.dropped` remain — they need the append-only event stream, see log)*
-- [ ] **0.4** Fix dead wiring: implement-or-remove `graph:zoom-in/out|fit|search|pan-to`, `lens:changed`; real config reset; resolve `<export-import>`; add `lm.switch` to the union; fix `focusNode` term/id, `exportSubgraph` scope, `workingMemory` test namespace. *(partial: real `config.reset` + `<export-import>` + `focusTerm`/export/`workingMemory` fixed; 2D+3D zoom/fit/search/pan wired, `lens:changed` removed, `lm.switch` added)*
-- [x] **0.5** Transport: derive `wss:`; guard `JSON.parse`; cap/expire offline queue; user-triggered reconnect reset; `/health` + `/ready`; traversal-safe static; gate `/test/*` by env flag while keeping Playwright enabled. *(done: `reconnect()` + queue TTL + socket-identity guards; cap + `/health`/`/ready` + traversal-safe + gate)*
-- [x] **0.6** Remove/integrate dead artifacts: `lens-selector.ts`, `core/theme.css`, unused `styles/tokens.ts`, `components/index.ts` barrel, `spacegraph-app.ts`, `src/stories/` cruft; fix Storybook aliases + port drift. *(done: all six removed; standalone `spacegraph/index.html` now mounts `<spacegraph-viewport>`)*
-- [x] **0.7** Establish the UI command contract (`build`, `typecheck`, `test:unit`, `test:e2e`, `test:visual`, `storybook`, `build-storybook`, `ui:gallery`). *(done: `test:visual`/`test:visual:update` + `ui:gallery` landed in Session 5; server-inclusive typecheck and runnable `test:e2e` earlier)*
+- [ ] **0.3** Widen the bridge: translate every relevant engine event into projection ops + append-only stream — `derivation.made/accepted`, `belief.added/retracted/revised`, `concept.activated`, `conflict:detected`, `goal.achieved/failed`, `skill.executed`, `atom.derived/retracted`, `proposal.admitted/rejected`, `judgment.resolved`, `budget.exhausted`, `policy.violation`, `task.admitted`. Carry rule/cpuMs/lmCalls/lmTokens/truth; real priority/confidence; emit `update_node` on revision. _(partial: 15 graph-relevant event types wired + provenance fields on the wire; `judgment.resolved`/`budget.exhausted`/`policy.violation`/`egress.gate.rejected`/`shadow.validation.dropped` remain — they need the append-only event stream, see log)_
+- [ ] **0.4** Fix dead wiring: implement-or-remove `graph:zoom-in/out|fit|search|pan-to`, `lens:changed`; real config reset; resolve `<export-import>`; add `lm.switch` to the union; fix `focusNode` term/id, `exportSubgraph` scope, `workingMemory` test namespace. _(partial: real `config.reset` + `<export-import>` + `focusTerm`/export/`workingMemory` fixed; 2D+3D zoom/fit/search/pan wired, `lens:changed` removed, `lm.switch` added)_
+- [x] **0.5** Transport: derive `wss:`; guard `JSON.parse`; cap/expire offline queue; user-triggered reconnect reset; `/health` + `/ready`; traversal-safe static; gate `/test/*` by env flag while keeping Playwright enabled. _(done: `reconnect()` + queue TTL + socket-identity guards; cap + `/health`/`/ready` + traversal-safe + gate)_
+- [x] **0.6** Remove/integrate dead artifacts: `lens-selector.ts`, `core/theme.css`, unused `styles/tokens.ts`, `components/index.ts` barrel, `spacegraph-app.ts`, `src/stories/` cruft; fix Storybook aliases + port drift. _(done: all six removed; standalone `spacegraph/index.html` now mounts `<spacegraph-viewport>`)_
+- [x] **0.7** Establish the UI command contract (`build`, `typecheck`, `test:unit`, `test:e2e`, `test:visual`, `storybook`, `build-storybook`, `ui:gallery`). _(done: `test:visual`/`test:visual:update` + `ui:gallery` landed in Session 5; server-inclusive typecheck and runnable `test:e2e` earlier)_
 
 **Verification:** every declared client message round-trips in a test; telemetry/history render non-empty against the real server; no `eventBus` emit lacks a listener; build/typecheck/unit/e2e green.
 **Deliverable:** the app stops lying.
@@ -1376,12 +1388,12 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 
 **Goal:** reproducible state byte-for-byte — prerequisite for visual validation and demos.
 
-- [x] **1.1** Deterministic reset: `/test/reset` clears engine tasks, projection, seq counter, telemetry, event log, `testState`; `/test/reset-all` for parallel isolation. *(done: projection `reset()`; reset restores the active scenario baseline, reset-all forces bootstrap; `/test/scenarios` + `/test/scenario`)*
-- [x] **1.2** Seeded identity/time via `installIdSource`/`sequentialIdSource`; fake clock; remove `Math.random` (reconnect jitter, minimap fallback → deterministic id hashing). *(done: seeded `ids`/`rng`/`clock` in `agent-server`, deterministic backoff + minimap hash)*
-- [x] **1.3** Engine control: `/test/step|pause|resume|inject-event`; a `scenario` endpoint loading named belief/proposal sets through the **real** engine (`believe`+`run`; `LM_PROVIDER=mock` proposals). `/test/inject-derivation` stays explicitly synthetic. *(partial: all endpoints + real-engine scenario loading done; mock-LM proposal sets pending)*
-- [ ] **1.4** Browser test API parity: `workingMemory.getTerms()`, `store.setState`, `events.recent(filter)`, `graph.getProvenance(id)`, `spacegraph.getEdgeData/clickEdge/setGraphData`, `telemetry.getSeries`. *(partial: `store.setState`, `spacegraph` edge ops, `telemetry.getSeries` done; the `graph` namespace's `getNodeData/clickNode/clickEdge/getEdgeData` argument-forwarding fixed in Session 4 so node/edge specs actually drive the UI; `events.recent`/`graph.getProvenance` blocked on the client event log + provenance, Phases 6.6/6.1)*
-- [x] **1.5** `tests/framework/fixtures/scenarios.ts`: typed scenario definitions (beliefs, proposals, steps, invariants) shared by E2E and the gallery. *(done: `@senars/ui/scenarios` catalog + test-side re-export; proposal/invariant fields pending)*
-- [x] **1.6** Wire the 14 placeholder specs to real scenarios or delete; tag `@smoke/@critical/@visual`. *(done: Session 4 — all 14 rewritten to scenario/surface-backed assertions and tagged; a few pre-existing red specs surfaced for triage)*
+- [x] **1.1** Deterministic reset: `/test/reset` clears engine tasks, projection, seq counter, telemetry, event log, `testState`; `/test/reset-all` for parallel isolation. _(done: projection `reset()`; reset restores the active scenario baseline, reset-all forces bootstrap; `/test/scenarios` + `/test/scenario`)_
+- [x] **1.2** Seeded identity/time via `installIdSource`/`sequentialIdSource`; fake clock; remove `Math.random` (reconnect jitter, minimap fallback → deterministic id hashing). _(done: seeded `ids`/`rng`/`clock` in `agent-server`, deterministic backoff + minimap hash)_
+- [x] **1.3** Engine control: `/test/step|pause|resume|inject-event`; a `scenario` endpoint loading named belief/proposal sets through the **real** engine (`believe`+`run`; `LM_PROVIDER=mock` proposals). `/test/inject-derivation` stays explicitly synthetic. _(partial: all endpoints + real-engine scenario loading done; mock-LM proposal sets pending)_
+- [ ] **1.4** Browser test API parity: `workingMemory.getTerms()`, `store.setState`, `events.recent(filter)`, `graph.getProvenance(id)`, `spacegraph.getEdgeData/clickEdge/setGraphData`, `telemetry.getSeries`. _(partial: `store.setState`, `spacegraph` edge ops, `telemetry.getSeries` done; the `graph` namespace's `getNodeData/clickNode/clickEdge/getEdgeData` argument-forwarding fixed in Session 4 so node/edge specs actually drive the UI; `events.recent`/`graph.getProvenance` blocked on the client event log + provenance, Phases 6.6/6.1)_
+- [x] **1.5** `tests/framework/fixtures/scenarios.ts`: typed scenario definitions (beliefs, proposals, steps, invariants) shared by E2E and the gallery. _(done: `@senars/ui/scenarios` catalog + test-side re-export; proposal/invariant fields pending)_
+- [x] **1.6** Wire the 14 placeholder specs to real scenarios or delete; tag `@smoke/@critical/@visual`. _(done: Session 4 — all 14 rewritten to scenario/surface-backed assertions and tagged; a few pre-existing red specs surfaced for triage)_
 
 **Verification:** same scenario twice ⇒ identical graph JSON, event seq, pixel-stable screenshot; `fullyParallel` has zero contamination.
 **Deliverable:** reproducibility.
@@ -1390,31 +1402,31 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 
 **Goal:** gallery/contact sheet + regression suite, reviewable at a glance.
 
-- [x] **2.1** `expect.toHaveScreenshot` config: `snapshotPathTemplate` (`visual/baselines/{project}/{arg}{ext}`), `animations:'disabled'`, `caret:'hide'`, `deviceScaleFactor:1`, fixed viewports, tuned thresholds, per-browser scoping, `updateSnapshots:'none'` on CI. *(done: dedicated `tests/visual/playwright.config.ts`, fixed 1440×900, serial, `{arg}-{platform}` template)*
-- [x] **2.2** Visual matrix (`tests/visual/matrix.ts`): empty, populated (small/dense), selected, multi-select, edge, loading, error, disconnected, long content, lens designer (valid/invalid), each lens, timeline mid-scrub, telemetry, config (open/dirty), chat (streaming/complete), palette, 2D/3D, breakpoints, high-contrast, reduced-motion. *(partial: 10 curated cells across graph/lenses/responsive/panels/selection; telemetry, 3D, empty/loading/error, palette, multi-select, a11y states remain — Session 5)*
-- [x] **2.3** Gallery: `tests/visual/gallery.spec.ts` captures each cell; `ui/scripts/build-gallery.ts` renders `tests/visual/gallery/index.html` with captions, parameters, diff status, links to full images + diff overlays. *(done: cells are captured from `tests/visual/visual.spec.ts`; reporter writes the report; `build-gallery.ts` renders the grouped contact sheet)*
-- [x] **2.4** Regression: assert cells vs committed baselines; emit HTML diff + `visual-report.json`; `test:visual` / `test:visual:update`. *(done: baselines committed under `baselines/chromium`; `visual-report.json` + gallery diff links; scripts wired)*
+- [x] **2.1** `expect.toHaveScreenshot` config: `snapshotPathTemplate` (`visual/baselines/{project}/{arg}{ext}`), `animations:'disabled'`, `caret:'hide'`, `deviceScaleFactor:1`, fixed viewports, tuned thresholds, per-browser scoping, `updateSnapshots:'none'` on CI. _(done: dedicated `tests/visual/playwright.config.ts`, fixed 1440×900, serial, `{arg}-{platform}` template)_
+- [x] **2.2** Visual matrix (`tests/visual/matrix.ts`): empty, populated (small/dense), selected, multi-select, edge, loading, error, disconnected, long content, lens designer (valid/invalid), each lens, timeline mid-scrub, telemetry, config (open/dirty), chat (streaming/complete), palette, 2D/3D, breakpoints, high-contrast, reduced-motion. _(partial: 10 curated cells across graph/lenses/responsive/panels/selection; telemetry, 3D, empty/loading/error, palette, multi-select, a11y states remain — Session 5)_
+- [x] **2.3** Gallery: `tests/visual/gallery.spec.ts` captures each cell; `ui/scripts/build-gallery.ts` renders `tests/visual/gallery/index.html` with captions, parameters, diff status, links to full images + diff overlays. _(done: cells are captured from `tests/visual/visual.spec.ts`; reporter writes the report; `build-gallery.ts` renders the grouped contact sheet)_
+- [x] **2.4** Regression: assert cells vs committed baselines; emit HTML diff + `visual-report.json`; `test:visual` / `test:visual:update`. _(done: baselines committed under `baselines/chromium`; `visual-report.json` + gallery diff links; scripts wired)_
 - [ ] **2.5** Storybook repair + coverage: fix aliases; stories for all primitives and feature components with deterministic fixtures; a11y addon; story→Playwright screenshot sweep feeds the same corpus.
-- [x] **2.6** CI wrapper: seeds → screenshots → contact sheet → diff report; upload as artifact; fail on missing baseline/threshold. *(partial: `test:visual:ci` runs the suite then builds the gallery, preserving the exit code; artifact upload is a GitHub-workflow concern, not yet wired)*
-- [ ] **2.7** Because the matrix is descriptor-derived (§3.2), every later `defineSurface` auto-adds its cells; no manual matrix edits. *(blocked on Phase 3; matrix is hand-curated in Session 5)*
+- [x] **2.6** CI wrapper: seeds → screenshots → contact sheet → diff report; upload as artifact; fail on missing baseline/threshold. _(partial: `test:visual:ci` runs the suite then builds the gallery, preserving the exit code; artifact upload is a GitHub-workflow concern, not yet wired)_
+- [ ] **2.7** Because the matrix is descriptor-derived (§3.2), every later `defineSurface` auto-adds its cells; no manual matrix edits. _(blocked on Phase 3; matrix is hand-curated in Session 5)_
 
 **Verification:** `test:visual` passes clean; contact sheet renders all cells; one broken component ⇒ localized diff.
-**Deliverable:** at-a-glance gallery + regression net; **no manual UI auditing.** *(workflow landed; corpus coverage toward this deliverable continues in 2.2/2.5/2.7)*
+**Deliverable:** at-a-glance gallery + regression net; **no manual UI auditing.** _(workflow landed; corpus coverage toward this deliverable continues in 2.2/2.5/2.7)_
 
 ### Phase 3 — SSOT registries & reflective component core
 
 **Goal:** one source per concept, and a component contract that generates its own wiring, tests, stories, docs.
 
-- [x] **3.1** `theme` facade: generate a runtime reader from `design-tokens.json`; migrate CSS, Cytoscape/Three/Chart adapters off `TOKEN_COLORS`/inline hex; add light + high-contrast sets; token parity test. *(done: `tokens.generated.ts` + `utils/theme.ts`; all `TOKEN_COLORS`/inline-hex consumers migrated; `tokens.css` emits dark/light/high-contrast blocks; `tests/theme.test.ts` parity. Not yet wired to a theme switcher — Session 6)*
-- [x] **3.2** `eventCatalog`: presentation metadata keyed exhaustively by event discriminant (label, category, severity, provenance role, shape hints); bridge/reducers/log/timeline/narration read it. *(done: `ui/src/client/utils/event-catalog.ts` covers all 34 discriminants with `satisfies Record<CognitiveEvent['type'], EventMeta>`; `GRAPH_REDUCERS` in `ui/src/server/event-reducers.ts` is catalog-keyed with a parity guard. Client consumers — event log/timeline/provenance/narration — remain, Phases 5.3/6.2/6.6/6.7)*
-- [x] **3.3** `fieldCatalog`: derive label/unit/range/kind/format from schema metadata; single reader for forms, axes, columns, provenance. *(done: `ui/src/client/utils/field-catalog.ts` keyed exhaustively off the schema-inferred metric types; telemetry/cognitive/node/truth panels migrated; guard test; config form + provenance fields remain, see log)*
-- [x] **3.4** `lensCatalog` + renderer capability matrix; one validation path; generated designer form; adapters declare supported channels. *(done: `ui/src/client/utils/lens-catalog.ts` + `renderer-capabilities.ts`; `LENS_CATALOG` (`satisfies Record<BuiltinLens,…>`), `validateLens`, `CHANNEL_CATALOG`, `SCALE_MAP_CATALOG`; controller/store/layout-registry/designer migrated off duplicated lists; `adapter-2d`/`adapter-3d` declare from the matrix; guard test. Matrix not yet surfaced — see log)*
-- [x] **3.5** `layoutRegistry` SSOT with 2D/3D name maps; single `shouldRelayout`; delete the three duplicate heuristics. *(done: `LayoutDefinition.getLayout` + `surface` per-renderer names; `runLayout`/`runSurface`/`surfaceFor`/`surfaceForLens`; one `shouldRelayout`; `GraphRenderer`'s dead copy + `RendererApi.onLayout` removed; 3D layout no-op fixed; guard test. Toolbar option list still hand-listed — see log)*
-- [x] **3.6** `idSource` unification across client/projection/tests. *(done: `generateId` now takes its entropy from the installed source instead of `Math.random` (shared `minted` ledger with `makeId`); client ids import from `@senars/util` only; guard test. Browser seeding seam still open — see log)*
-- [x] **3.7** `SurfaceComponent` + `defineSurface` + declarative `bindings`; derive registration, reflective test API, empty/loading/error slots. *(done: `ui/src/client/core/surface.ts` — descriptor-derived tag registration, watched `bindings`, `loading|empty|error|ready` slots, `{descriptor,state,snapshot}` test API; `contradiction-badge` migrated as the first surface; 4 unit tests. Remaining surfaces still hand-wired — see log)*
-- [x] **3.8** `renderField` generic input renderer; migrate `config-hud`, `lens-designer`, `node-detail-drawer`, filters. *(done: `ui/src/client/utils/render-field.ts` maps a `FieldSpec` to slider/dropdown/text/number/search/textarea/toggle and normalizes the value; config-hud, lens-designer, node-detail-drawer and graph-toolbar migrated; 5 unit tests; visual baselines unchanged. `s-input`/`input-hud` remain — see log)*
-- [x] **3.9** Reflective generators: `defineSurface` emits Storybook params, gallery matrix entries, a11y targets, and docs stubs. *(done: `surface-registry.ts` (pure) + `surface-codegen.ts` (`surfaceStory`/`surfaceGalleryCell`/`surfaceA11y`/`surfaceDoc`/`generateSurfaces`) + `__testApi.surfaces.list()`; guard test. The generators are consumed by the test; file emission into Storybook/gallery/docs is 2.5/2.7/11.3)*
-- [x] **3.10** Guard scripts: exhaustive `satisfies` checks for every registry; CI fails on missing metadata. *(done: the exhaustive `satisfies` checks already fail the UI typecheck; added the root `ui:gate` (UI typecheck + unit), listed it in `scripts/lib/gates.ts` and `ci.yml` — the UI previously had no CI job at all. Layout/surface registries are guarded by their tests, not a schema `satisfies`)*
+- [x] **3.1** `theme` facade: generate a runtime reader from `design-tokens.json`; migrate CSS, Cytoscape/Three/Chart adapters off `TOKEN_COLORS`/inline hex; add light + high-contrast sets; token parity test. _(done: `tokens.generated.ts` + `utils/theme.ts`; all `TOKEN_COLORS`/inline-hex consumers migrated; `tokens.css` emits dark/light/high-contrast blocks; `tests/theme.test.ts` parity. Not yet wired to a theme switcher — Session 6)_
+- [x] **3.2** `eventCatalog`: presentation metadata keyed exhaustively by event discriminant (label, category, severity, provenance role, shape hints); bridge/reducers/log/timeline/narration read it. _(done: `ui/src/client/utils/event-catalog.ts` covers all 34 discriminants with `satisfies Record<CognitiveEvent['type'], EventMeta>`; `GRAPH_REDUCERS` in `ui/src/server/event-reducers.ts` is catalog-keyed with a parity guard. Client consumers — event log/timeline/provenance/narration — remain, Phases 5.3/6.2/6.6/6.7)_
+- [x] **3.3** `fieldCatalog`: derive label/unit/range/kind/format from schema metadata; single reader for forms, axes, columns, provenance. _(done: `ui/src/client/utils/field-catalog.ts` keyed exhaustively off the schema-inferred metric types; telemetry/cognitive/node/truth panels migrated; guard test; config form + provenance fields remain, see log)_
+- [x] **3.4** `lensCatalog` + renderer capability matrix; one validation path; generated designer form; adapters declare supported channels. _(done: `ui/src/client/utils/lens-catalog.ts` + `renderer-capabilities.ts`; `LENS_CATALOG` (`satisfies Record<BuiltinLens,…>`), `validateLens`, `CHANNEL_CATALOG`, `SCALE_MAP_CATALOG`; controller/store/layout-registry/designer migrated off duplicated lists; `adapter-2d`/`adapter-3d` declare from the matrix; guard test. Matrix not yet surfaced — see log)_
+- [x] **3.5** `layoutRegistry` SSOT with 2D/3D name maps; single `shouldRelayout`; delete the three duplicate heuristics. _(done: `LayoutDefinition.getLayout` + `surface` per-renderer names; `runLayout`/`runSurface`/`surfaceFor`/`surfaceForLens`; one `shouldRelayout`; `GraphRenderer`'s dead copy + `RendererApi.onLayout` removed; 3D layout no-op fixed; guard test. Toolbar option list still hand-listed — see log)_
+- [x] **3.6** `idSource` unification across client/projection/tests. _(done: `generateId` now takes its entropy from the installed source instead of `Math.random` (shared `minted` ledger with `makeId`); client ids import from `@senars/util` only; guard test. Browser seeding seam still open — see log)_
+- [x] **3.7** `SurfaceComponent` + `defineSurface` + declarative `bindings`; derive registration, reflective test API, empty/loading/error slots. _(done: `ui/src/client/core/surface.ts` — descriptor-derived tag registration, watched `bindings`, `loading|empty|error|ready` slots, `{descriptor,state,snapshot}` test API; `contradiction-badge` migrated as the first surface; 4 unit tests. Remaining surfaces still hand-wired — see log)_
+- [x] **3.8** `renderField` generic input renderer; migrate `config-hud`, `lens-designer`, `node-detail-drawer`, filters. _(done: `ui/src/client/utils/render-field.ts` maps a `FieldSpec` to slider/dropdown/text/number/search/textarea/toggle and normalizes the value; config-hud, lens-designer, node-detail-drawer and graph-toolbar migrated; 5 unit tests; visual baselines unchanged. `s-input`/`input-hud` remain — see log)_
+- [x] **3.9** Reflective generators: `defineSurface` emits Storybook params, gallery matrix entries, a11y targets, and docs stubs. _(done: `surface-registry.ts` (pure) + `surface-codegen.ts` (`surfaceStory`/`surfaceGalleryCell`/`surfaceA11y`/`surfaceDoc`/`generateSurfaces`) + `__testApi.surfaces.list()`; guard test. The generators are consumed by the test; file emission into Storybook/gallery/docs is 2.5/2.7/11.3)_
+- [x] **3.10** Guard scripts: exhaustive `satisfies` checks for every registry; CI fails on missing metadata. _(done: the exhaustive `satisfies` checks already fail the UI typecheck; added the root `ui:gate` (UI typecheck + unit), listed it in `scripts/lib/gates.ts` and `ci.yml` — the UI previously had no CI job at all. Layout/surface registries are guarded by their tests, not a schema `satisfies`)_
 
 **Verification:** adding a token/event/field/schema without metadata fails the build; a new surface needs only a descriptor + `renderBody`; no duplicated validation/heuristics remain.
 **Deliverable:** SSOT + reflective core.
@@ -1423,14 +1435,14 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 
 **Goal:** one dataset, many shapes, both contexts — delete the bespoke presentation stack.
 
-- [x] **4.1** `ViewSpec` + `ViewAdapter` + adapter registry; generalize `RendererApi` into the graph adapter. *(done: `view-spec.ts`/`view-adapter.ts`/`view-projection.ts`; the registry resolves a tag by shape+budget; graph is registered as the `graph-viewport` seam — a truly `ViewSpec`-sourced graph adapter is 4.6/8.5)*
-- [ ] **4.2** Adapters: graph (wrap existing 2D/3D), series (chart/sparkline), table (sort/filter/virtualize), tree (provenance), text (event/log). *(partial: `series`/`table`/`text`/`tree` adapters + the `graph-viewport` seam landed; graph is still store-driven and tables are not yet virtualized/sortable — 4.6/11.1)*
-- [x] **4.3** `ViewHost` (`<s-view>`): adapter resolution by shape+budget, shared chrome (title/export/fullscreen/shape switcher), container-query sizing, descriptor-driven states. *(done: `view-host.ts` resolves the adapter by shape+budget, mounts the registry tag via `lit/static-html`, projects the dataset, and owns title/shape-switcher/fullscreen chrome + empty/error slots; container-query sizing and export are 4.6/5.4)*
-- [ ] **4.4** Compact adapter variants for `embedded` (sparkline, key-value, mini-graph, top-N table) selected by capability. *(partial: the registry resolves the most specialized variant per shape+budget; `s-sparkline` + `s-table-mini` (key-value / top-N) landed and `s-series`/`s-table` are now full-only; mini-graph deferred — `graph` is still a store-driven seam, 4.6/8.5)*
-- [x] **4.5** Unified `ViewSelection` through the store: cross-shape highlight/link (table row ↔ graph node ↔ inspector). *(done: `$viewSelection` atom + `view-select` handling at the host; cross-shape consumers land with 4.6)*
-- [ ] **4.6** Migrate surfaces to views: telemetry→series/table, provenance→tree/table/graph, graph→graph/table, metrics→cards/table, event log→text/table, config→form/table. *(partial: `viewSource` adapts store atoms to `ViewSource`; `ViewHost` gained a chrome-less embedded mode; `metrics` renders as an embedded key-value table view and `telemetry` now renders its chart through `<s-view>` series/table — the bespoke canvas is deleted; `graph` renders its table shape through `<s-view>` over `GRAPH_VIEW_SPEC` with a toolbar shape toggle (the viewport stays the store-driven `graph` seam); provenance/event-log/config remain, see log)*
+- [x] **4.1** `ViewSpec` + `ViewAdapter` + adapter registry; generalize `RendererApi` into the graph adapter. _(done: `view-spec.ts`/`view-adapter.ts`/`view-projection.ts`; the registry resolves a tag by shape+budget; graph is registered as the `graph-viewport` seam — a truly `ViewSpec`-sourced graph adapter is 4.6/8.5)_
+- [ ] **4.2** Adapters: graph (wrap existing 2D/3D), series (chart/sparkline), table (sort/filter/virtualize), tree (provenance), text (event/log). _(partial: `series`/`table`/`text`/`tree` adapters + the `graph-viewport` seam landed; graph is still store-driven and tables are not yet virtualized/sortable — 4.6/11.1)_
+- [x] **4.3** `ViewHost` (`<s-view>`): adapter resolution by shape+budget, shared chrome (title/export/fullscreen/shape switcher), container-query sizing, descriptor-driven states. _(done: `view-host.ts` resolves the adapter by shape+budget, mounts the registry tag via `lit/static-html`, projects the dataset, and owns title/shape-switcher/fullscreen chrome + empty/error slots; container-query sizing and export are 4.6/5.4)_
+- [ ] **4.4** Compact adapter variants for `embedded` (sparkline, key-value, mini-graph, top-N table) selected by capability. _(partial: the registry resolves the most specialized variant per shape+budget; `s-sparkline` + `s-table-mini` (key-value / top-N) landed and `s-series`/`s-table` are now full-only; mini-graph deferred — `graph` is still a store-driven seam, 4.6/8.5)_
+- [x] **4.5** Unified `ViewSelection` through the store: cross-shape highlight/link (table row ↔ graph node ↔ inspector). _(done: `$viewSelection` atom + `view-select` handling at the host; cross-shape consumers land with 4.6)_
+- [ ] **4.6** Migrate surfaces to views: telemetry→series/table, provenance→tree/table/graph, graph→graph/table, metrics→cards/table, event log→text/table, config→form/table. _(partial: `viewSource` adapts store atoms to `ViewSource`; `ViewHost` gained a chrome-less embedded mode; `metrics` renders as an embedded key-value table view and `telemetry` now renders its chart through `<s-view>` series/table — the bespoke canvas is deleted; `graph` renders its table shape through `<s-view>` over `GRAPH_VIEW_SPEC` with a toolbar shape toggle (the viewport stays the store-driven `graph` seam); provenance/event-log/config remain, see log)_
 - [ ] **4.7** Embed views everywhere: inspector cards, left rail, bottom drawer, chat (inline sparkline/mini-graph/top-N), demo player.
-- [ ] **4.8** Matrix coverage for shape × budget × state; determinism + visual baselines for each adapter. *(partial: the `graph-table` cell baselines the graph's table shape; the graph viewport and other adapters still lack cells)*
+- [ ] **4.8** Matrix coverage for shape × budget × state; determinism + visual baselines for each adapter. _(partial: the `graph-table` cell baselines the graph's table shape; the graph viewport and other adapters still lack cells)_
 
 **Verification:** the same dataset renders identically in full-screen and embedded; switching shape preserves selection/lens/time; zero bespoke chart/table/list renderers remain for migrated surfaces.
 **Deliverable:** one view system for graphs, charts, tables, and trees, in any context.
@@ -1462,7 +1474,7 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 - [ ] **6.7** Timeline 2.0: added/revised/retracted/derived discrimination, loop/reset, deterministic speed, synced cursor.
 
 **Verification:** each surface renders asserted content from a real scenario; provenance equals the engine `DerivationRecord` in tests.
-**Deliverable:** users can explain *what SeNARS did and why*, at any expertise level.
+**Deliverable:** users can explain _what SeNARS did and why_, at any expertise level.
 
 ### Phase 7 — Visual language, responsiveness & accessibility
 
@@ -1539,13 +1551,13 @@ Each phase: **Goal · Tasks · Verification · Deliverable.** Task IDs are stabl
 Each is a `Scenario` (§10.1) with narration, seed, steps, invariants, gallery cells, and an E2E spec.
 Presented through `ViewSpec`s, so each maps to concrete shapes/levels.
 
-| ID | Scenario | Drives (real) | Shapes shown | Key invariants |
-|----|----------|---------------|--------------|----------------|
-| **S1** | Basic derivation | `<bird-->animal>. <robin-->bird>.` + `run` | graph (detail) · provenance tree · table (raw) | conclusion truth matches rule algebra; provenance links both premises |
-| **S2** | Conflicting evidence / revision | two competing beliefs for one term | graph · inspector series + revision diff · event table | history shows both revisions; contradiction resolves visibly |
-| **S3** | System 1 proposal vs System 2 derivation | `LM_PROVIDER=mock` proposal + judgment + NAL derivation | pipeline view · proposal/gate table · graph | proposal never shown as a conclusion; derivation only after admission |
-| **S4** | Provenance / verification | multi-step chain | provenance tree · step table · graph | displayed chain equals `DerivationRecord`; final truth algebraically consistent |
-| **S5** | Bounded-resource reasoning | small `maxCycles/maxDepth/maxMemoryOps/maxLMCalls` | budget meters · `budget.exhausted` · forgetting table | termination reason explicit; no silent truncation |
+| ID     | Scenario                                 | Drives (real)                                           | Shapes shown                                           | Key invariants                                                                  |
+| ------ | ---------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| **S1** | Basic derivation                         | `<bird-->animal>. <robin-->bird>.` + `run`              | graph (detail) · provenance tree · table (raw)         | conclusion truth matches rule algebra; provenance links both premises           |
+| **S2** | Conflicting evidence / revision          | two competing beliefs for one term                      | graph · inspector series + revision diff · event table | history shows both revisions; contradiction resolves visibly                    |
+| **S3** | System 1 proposal vs System 2 derivation | `LM_PROVIDER=mock` proposal + judgment + NAL derivation | pipeline view · proposal/gate table · graph            | proposal never shown as a conclusion; derivation only after admission           |
+| **S4** | Provenance / verification                | multi-step chain                                        | provenance tree · step table · graph                   | displayed chain equals `DerivationRecord`; final truth algebraically consistent |
+| **S5** | Bounded-resource reasoning               | small `maxCycles/maxDepth/maxMemoryOps/maxLMCalls`      | budget meters · `budget.exhausted` · forgetting table  | termination reason explicit; no silent truncation                               |
 
 Extension candidates (same machinery): goal lifecycle, skill/tool execution, memory eviction, peer
 proposal, MeTTa rewrite, temporal ordering.
@@ -1606,17 +1618,17 @@ proposal, MeTTa rewrite, temporal ordering.
 
 `eventCatalog` metadata drives these; the table is a view of the registry, not a hand-maintained list.
 
-| Event | Surfaces / shapes |
-|---|---|
-| `derivation.made`, `derivation.accepted` | graph · provenance tree · event table |
-| `belief.added/retracted/revised` | inspector series + diff · forgetting table |
-| `conflict:detected` | contradiction view · explaining lens |
-| `proposal.admitted/rejected`, `judgment.resolved` | System 1 pipeline · verdict table |
-| `budget.exhausted`, `TerminationReason` | resource meters · status strip · degraded state |
-| `policy.violation`, `egress.gate.rejected`, `shadow.validation.dropped` | gate/verification view · log |
-| `goal.achieved/failed`, `skill.executed`, `tool.request/response` | goal/skill/tool views (extensions) |
-| `concept.activated`, `atom.derived/retracted` | graph activity · timeline · memory view |
-| `cycle`, `health` | telemetry series · status strip |
+| Event                                                                   | Surfaces / shapes                               |
+| ----------------------------------------------------------------------- | ----------------------------------------------- |
+| `derivation.made`, `derivation.accepted`                                | graph · provenance tree · event table           |
+| `belief.added/retracted/revised`                                        | inspector series + diff · forgetting table      |
+| `conflict:detected`                                                     | contradiction view · explaining lens            |
+| `proposal.admitted/rejected`, `judgment.resolved`                       | System 1 pipeline · verdict table               |
+| `budget.exhausted`, `TerminationReason`                                 | resource meters · status strip · degraded state |
+| `policy.violation`, `egress.gate.rejected`, `shadow.validation.dropped` | gate/verification view · log                    |
+| `goal.achieved/failed`, `skill.executed`, `tool.request/response`       | goal/skill/tool views (extensions)              |
+| `concept.activated`, `atom.derived/retracted`                           | graph activity · timeline · memory view         |
+| `cycle`, `health`                                                       | telemetry series · status strip                 |
 
 ## Appendix C — Descriptor & adapter sketches
 
@@ -1628,7 +1640,12 @@ type Shape = 'graph' | 'series' | 'table' | 'tree' | 'text';
 type SourceRef = { atom: TestApiStorePath } | { query: string };
 type Interaction = 'select' | 'multi-select' | 'filter' | 'zoom' | 'link' | 'highlight';
 type A11yMeta = { role: string; label: string; keyboard: string[]; textAlternative?: Shape };
-type StateSlots = { empty: TemplateFn; loading: TemplateFn; error: TemplateFn; degraded?: TemplateFn };
+type StateSlots = {
+  empty: TemplateFn;
+  loading: TemplateFn;
+  error: TemplateFn;
+  degraded?: TemplateFn;
+};
 
 type ViewSelection = { nodes: Set<string>; edges: Set<string>; focus?: string };
 ```

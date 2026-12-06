@@ -11,6 +11,7 @@
  */
 
 import { existsSync, statSync } from 'node:fs';
+import { NARBuilder } from '@senars/agent';
 import {
   ALL_RESOURCES,
   BUDGET_RESOURCES,
@@ -19,22 +20,21 @@ import {
   pressure,
   remainingAll,
 } from '@senars/budget';
-import { createLMService } from '@senars/lm';
-import { NARBuilder } from '@senars/agent';
-import {
-  CALIBRATION_LOCK_PATH,
-  HEAD_SPECS,
-  type SystemOneManifold,
-} from '@senars/lm/system-one';
-import { createLogger } from '@senars/util/logger';
-import { errMsg } from '@senars/util/error';
-import { formatBytes } from '@senars/util/format';
-import { parseFlags } from '@senars/util/cli';
-import { pct } from '@senars/util/format';
 import { loadConfig } from '@senars/config';
+import { createLMService } from '@senars/lm';
+import { CALIBRATION_LOCK_PATH, HEAD_SPECS, type SystemOneManifold } from '@senars/lm/system-one';
+import { parseFlags } from '@senars/util/cli';
+import { errMsg } from '@senars/util/error';
+import { formatBytes, pct } from '@senars/util/format';
+import { createLogger } from '@senars/util/logger';
 import { renderReport } from '../commands/args';
+import {
+  createDiagnosticNAR,
+  fileInfo,
+  loadDiagnosticConfig,
+  readPersistedState,
+} from './diagnostics';
 import { mettaPort } from './metta';
-import { createDiagnosticNAR, loadDiagnosticConfig, readPersistedState, fileInfo } from './diagnostics';
 
 const logger = createLogger({ scope: 'status' });
 
@@ -142,7 +142,9 @@ const collect = async (): Promise<StatusReport> => {
   return report;
 };
 
-const DIMENSIONS = ALL_RESOURCES.map((resource) => [resource, BUDGET_RESOURCES[resource].total] as const);
+const DIMENSIONS = ALL_RESOURCES.map(
+  (resource) => [resource, BUDGET_RESOURCES[resource].total] as const
+);
 
 const renderBudgetSlice = (slice: BudgetSlice): string => {
   const remaining = remainingAll(slice);
@@ -157,7 +159,9 @@ const renderBudgetSlice = (slice: BudgetSlice): string => {
 };
 
 const renderText = (r: StatusReport): string => {
-  const lines = [`System One: ${r.systemOne.enabled ? 'enabled' : 'disabled'} (${r.systemOne.provenance})`];
+  const lines = [
+    `System One: ${r.systemOne.enabled ? 'enabled' : 'disabled'} (${r.systemOne.provenance})`,
+  ];
   if (r.manifold) {
     lines.push(`Manifold (${r.manifold.provider}): ${JSON.stringify(r.manifold.health)}`, 'Heads:');
     for (const h of r.heads)

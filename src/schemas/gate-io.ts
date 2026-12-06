@@ -2,30 +2,30 @@
  * Gate I/O schemas — perception, action, reward, budget gate contracts.
  * Re-exported from generated genome for backward compatibility.
  */
+
+export type {
+  ActionGateInput,
+  ActionGateOutput,
+  BudgetGateInput,
+  BudgetGateOutput,
+  BudgetOperation,
+  GateName,
+  GateOutcome,
+  PerceptionGateInput,
+  PerceptionGateOutput,
+  RewardGateInput,
+  RewardGateOutput,
+  Verdict,
+} from '@senars/generated';
 export {
-  PerceptionGateInputSchema,
-  PerceptionGateOutputSchema,
   ActionGateInputSchema,
   ActionGateOutputSchema,
-  RewardGateInputSchema,
-  RewardGateOutputSchema,
-  BudgetOperationSchema,
   BUDGET_OPERATIONS,
   BudgetGateInputSchema,
   BudgetGateOutputSchema,
-} from '@senars/generated';
-
-export type {
-  PerceptionGateInput,
-  PerceptionGateOutput,
-  ActionGateInput,
-  ActionGateOutput,
-  RewardGateInput,
-  RewardGateOutput,
-  BudgetOperation,
-  BudgetGateInput,
-  BudgetGateOutput,
-  GateName,
-  GateOutcome,
-  Verdict,
+  BudgetOperationSchema,
+  PerceptionGateInputSchema,
+  PerceptionGateOutputSchema,
+  RewardGateInputSchema,
+  RewardGateOutputSchema,
 } from '@senars/generated';

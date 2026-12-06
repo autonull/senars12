@@ -9,7 +9,8 @@ import type { RuleFn } from '../types';
 /** `S--P1, S--P2 ⊢ S--(P1 & P2)` */
 export const conjunctionIntro: RuleFn = buildPairRule(
   ['inheritance', 'inheritance'],
-  ([s, p], [s2, p2]) => (termsEqual(s, s2) ? TermBuilder.inheritance(s, TermBuilder.conjunction(p, p2)) : undefined)
+  ([s, p], [s2, p2]) =>
+    termsEqual(s, s2) ? TermBuilder.inheritance(s, TermBuilder.conjunction(p, p2)) : undefined
 );
 
 export const disjunctionIntro: RuleFn = ([a1, a2]) =>
@@ -49,7 +50,8 @@ export const equivalenceElim: RuleFn = ([eq, atm]) => {
 /** `A==>A. A==>(--A.) ⊢ --A` — an implication whose ends contradict. */
 export const negationIntro: RuleFn = buildPairRule(
   ['implication', 'implication'],
-  ([a, c1], [, c2]) => (termsEqual(a, c2) && isTrueFalse(c1, c2) ? TermBuilder.negation(a) : undefined)
+  ([a, c1], [, c2]) =>
+    termsEqual(a, c2) && isTrueFalse(c1, c2) ? TermBuilder.negation(a) : undefined
 );
 
 /** `--A, --A ⊢ FALSE` */

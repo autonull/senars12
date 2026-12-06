@@ -1,12 +1,17 @@
 import { promises as fs } from 'node:fs';
 import { dirname } from 'node:path';
 import type { SelfImprovementProposal } from '@senars/schemas';
-import { appendJsonlAsync, iterateJsonl, jsonlPayload, writeJsonl } from '@senars/util/fs';
-import { lastByKey } from '@senars/util/collections';
-import { makeId } from '@senars/util/id';
 import { periodic } from '@senars/util/async';
-import { createLedger, type Ledger, type RolloverPolicy, BaseLedgerEntrySchema } from '@senars/util/ledger';
+import { lastByKey } from '@senars/util/collections';
+import { appendJsonlAsync, iterateJsonl, jsonlPayload, writeJsonl } from '@senars/util/fs';
 import { SHA256_PINNED, sha256HexParts } from '@senars/util/hash';
+import { makeId } from '@senars/util/id';
+import {
+  BaseLedgerEntrySchema,
+  createLedger,
+  type Ledger,
+  type RolloverPolicy,
+} from '@senars/util/ledger';
 import { z } from 'zod';
 
 import { Truth, type Truth as TruthType } from '../../terms/impls/Truth';

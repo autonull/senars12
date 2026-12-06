@@ -21,15 +21,15 @@ const script = (name: string, tier: Gate['tier'] = 'gate'): Gate => ({
 
 export const GATES: readonly Gate[] = [
   // Consolidated gate groups (~8 + preservation)
-  script('gate:check'),        // typecheck, lint, grammars, deps
+  script('gate:check'), // typecheck, lint, grammars, deps
   script('gate:architecture'), // import:boundary, one:oracle, core:no-lm, memory:ports, attention, proposal, dispatch, rules, control-budgets, replay, resource, cycle, fallback, cycle-path, induction, model-matrix
-  script('gate:terms'),        // terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
-  script('gate:exports'),      // exports:audit, exports:check, exports:barrels
-  script('gate:e2e'),          // e2e:pipeline, persistence:replay, derivation:verifiable, reward:policy-only, derivation:clean, egress:invariant
-  script('gate:legacy'),       // no-new-legacy, surface-no-legacy
-  script('gate:schema'),       // schema:drift, generated:artifacts, docs:drift
-  script('gate:tests'),        // test:unit, test:determinism, test:hermetic, test:load-sensitive
-  script('gate:capability'),   // capability:gate (preservation)
+  script('gate:terms'), // terms:canonical, answer:no-fabrication, relevance:measured, terms:no-bool-task, narsese:literals
+  script('gate:exports'), // exports:audit, exports:check, exports:barrels
+  script('gate:e2e'), // e2e:pipeline, persistence:replay, derivation:verifiable, reward:policy-only, derivation:clean, egress:invariant
+  script('gate:legacy'), // no-new-legacy, surface-no-legacy
+  script('gate:schema'), // schema:drift, generated:artifacts, docs:drift
+  script('gate:tests'), // test:unit, test:determinism, test:hermetic, test:load-sensitive
+  script('gate:capability'), // capability:gate (preservation)
   // Phase 3: individual gate jobs
   script('gate:obligations-battery'),
   script('gate:totality-liveness'),

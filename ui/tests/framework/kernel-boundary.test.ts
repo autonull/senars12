@@ -6,7 +6,7 @@
  * The check is a direct-import scan; it deliberately ignores type-only imports
  * from `@senars/*` (the engine) and the shared `core/store` state layer.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -31,7 +31,8 @@ export function chromeViolations(source: string): string[] {
   const violations: string[] = [];
   for (const match of source.matchAll(IMPORT_RE)) {
     const specifier = match[1];
-    if (specifier && FORBIDDEN.some((pattern) => pattern.test(specifier))) violations.push(specifier);
+    if (specifier && FORBIDDEN.some((pattern) => pattern.test(specifier)))
+      violations.push(specifier);
   }
   return violations;
 }
@@ -48,10 +49,12 @@ describe('kernel boundary (§3.3)', () => {
   });
 
   it('flags a chrome import and allows the substrate', () => {
-    expect(chromeViolations(`import { x } from '../components/foo';`)).toEqual(['../components/foo']);
-    expect(chromeViolations(`import type { GraphLayer } from '../core/graph-layer-defs';`)).toEqual([
-      '../core/graph-layer-defs',
+    expect(chromeViolations(`import { x } from '../components/foo';`)).toEqual([
+      '../components/foo',
     ]);
+    expect(chromeViolations(`import type { GraphLayer } from '../core/graph-layer-defs';`)).toEqual(
+      ['../core/graph-layer-defs']
+    );
     expect(chromeViolations(`import { connect } from './transport';`)).toEqual([]);
     expect(chromeViolations(`import { $workspaceGraph } from '../core/store';`)).toEqual([]);
   });

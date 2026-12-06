@@ -10,7 +10,13 @@ afterEach(() => {
 describe('settings overlay', () => {
   it('registers a modal, palette-hidden (Advanced) configuration overlay', () => {
     const descriptor = overlayDescriptor('settings');
-    expect(descriptor).toMatchObject({ id: 'settings', title: 'Configuration', modal: true, capability: 'uiControl', hiddenInPalette: true });
+    expect(descriptor).toMatchObject({
+      id: 'settings',
+      title: 'Configuration',
+      modal: true,
+      capability: 'uiControl',
+      hiddenInPalette: true,
+    });
     expect(descriptor?.tag).toBe('s-settings');
   });
 

@@ -9,19 +9,18 @@
  *   E3 `CapabilityOntology` provenance + registration
  */
 
-import type { SelfImprovementProposal } from '@senars/agent';
-import type { Bag } from '@senars/agent';
+import type { Bag, SelfImprovementProposal } from '@senars/agent';
 import { PriorityBag, resolveBagSlot } from '@senars/agent';
-import { v4 as uuidv4 } from 'uuid';
-import { describe, expect, it } from 'vitest';
-import { Memory, TermBuilder, Truth } from '@senars/nar';
 import type { CapabilitySchema } from '@senars/capability/ontology';
 import { createCapabilityOntology } from '@senars/capability/ontology';
 import { GovernanceResolver } from '@senars/governance/pipeline';
 import { ProofMettaProposer } from '@senars/meta/ProofMettaProposer';
+import { Memory, TermBuilder, Truth } from '@senars/nar';
 import { WindowedRouletteStrategy } from '@senars/strategies/sampling/WindowedRoulette';
 import { Stamp } from '@senars/terms/index';
 import { createTaskWeight } from '@senars/types/index';
+import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 import { createLCG } from '../helpers/rng';
 
 const lcg = createLCG;

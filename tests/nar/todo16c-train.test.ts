@@ -1,15 +1,10 @@
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mulberry32 } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import { JudgmentDataset, runBakeOff } from '@senars/lm/system-one/distill';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createHeadById } from '@senars/lm/system-one/head-specs';
-import {
-  recordApprovalLabel,
-  recordClarificationLabel,
-} from '@senars/lm/system-one/label-sources';
+import { recordApprovalLabel, recordClarificationLabel } from '@senars/lm/system-one/label-sources';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import {
   loadHeadArtifacts,
@@ -20,6 +15,8 @@ import {
 } from '@senars/lm/system-one/train';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
 import { DigestMismatchError, loadHeadRuntime } from '@senars/lm/system-one/wasi-runtime';
+import { mulberry32 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /** Synthetic labeled fixtures: risk head where observed outcomes follow a learnable pattern. */
 function buildLabeledDataset(rows: number, basePath: string): JudgmentDataset {

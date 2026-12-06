@@ -1,12 +1,12 @@
 import { BoundedMap } from '@senars/util/bounded-map';
 import { getOrInsert } from '@senars/util/collections';
+import { SenarsError } from '../../errors/senars-error';
 import { COMMUTATIVE_OPS, NARY_OPS, OPERATORS } from '../operators.ts';
 import type { AtomicTerm, CompoundTerm, OperatorKey, Term } from '../types.ts';
-import { VARIABLE_SYMBOL, isAtomic } from '../types.ts';
+import { isAtomic, VARIABLE_SYMBOL } from '../types.ts';
+import { atomKey } from './accessors.ts';
 import { serializeTerm } from './serialize.ts';
 import { INVALID_ATOM_CHARS_REGEX } from './valid-atom.ts';
-import { atomKey } from './accessors.ts';
-import { SenarsError } from '../../errors/senars-error';
 
 // Inline termKey to avoid module evaluation order issues
 const termKeyMap = new WeakMap<Term, string>();
@@ -155,17 +155,29 @@ export const compoundOf = (kind: OperatorKey, args: Term[]): Term => {
 
   // Negation requires exactly 1 argument — reference throws on wrong arity
   if (kind === 'negation' && valid.length !== 1) {
-    throw new SenarsError(`Negation requires exactly 1 argument, got ${valid.length}`, 'PARSE_ERROR', { kind, arity: valid.length });
+    throw new SenarsError(
+      `Negation requires exactly 1 argument, got ${valid.length}`,
+      'PARSE_ERROR',
+      { kind, arity: valid.length }
+    );
   }
 
   // Sequence is binary in SeNARS — reference throws on wrong arity
   if (kind === 'sequence' && valid.length !== 2) {
-    throw new SenarsError(`Sequence requires exactly 2 arguments, got ${valid.length}`, 'PARSE_ERROR', { kind, arity: valid.length });
+    throw new SenarsError(
+      `Sequence requires exactly 2 arguments, got ${valid.length}`,
+      'PARSE_ERROR',
+      { kind, arity: valid.length }
+    );
   }
 
   // Operation requires exactly 2 arguments — reference throws on wrong arity
   if (kind === 'operation' && valid.length !== 2) {
-    throw new SenarsError(`Operation requires exactly 2 arguments, got ${valid.length}`, 'PARSE_ERROR', { kind, arity: valid.length });
+    throw new SenarsError(
+      `Operation requires exactly 2 arguments, got ${valid.length}`,
+      'PARSE_ERROR',
+      { kind, arity: valid.length }
+    );
   }
   // Operation requires its second argument to be a product (per Narsese grammar).
   // If caller passed a bare term, wrap it. This ensures round-trip identity.

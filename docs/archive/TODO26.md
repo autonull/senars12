@@ -18,6 +18,7 @@ assertDeepEqual(stripProvenance(a), stripProvenance(a2));
 ```
 
 **Shipped in:**
+
 - `nar/src/agent/cognitive-agent.ts` — `createCognitiveAgent({ preset: 'chat' })`
 - `tests/nar/todo26-cognitive-agent.test.ts` — passes (teach/ask/checkpoint/resume + boot POST)
 
@@ -27,13 +28,13 @@ assertDeepEqual(stripProvenance(a), stripProvenance(a2));
 
 ## Everything else: DEFERRED
 
-| Item | Reason |
-|------|--------|
-| T2: Bot transports (MCP/HTTP `/ready` `/metrics`) | No consumer. Bot CLI works. |
-| T3: Capability matrix from test tags | Test tag infra doesn't exist; no reader. |
-| T4: Self-improvement falsification gate | No probe task stream, no benchmark, no baseline. Research spike. |
-| `pnpm self-verify` battery | 7 checks, 0 implemented. Would need new CLI + replay harness + invariant monitor. |
-| Tier B/C labels | No one consumes Tier A yet; labeling is theater. |
+| Item                                              | Reason                                                                            |
+| ------------------------------------------------- | --------------------------------------------------------------------------------- |
+| T2: Bot transports (MCP/HTTP `/ready` `/metrics`) | No consumer. Bot CLI works.                                                       |
+| T3: Capability matrix from test tags              | Test tag infra doesn't exist; no reader.                                          |
+| T4: Self-improvement falsification gate           | No probe task stream, no benchmark, no baseline. Research spike.                  |
+| `pnpm self-verify` battery                        | 7 checks, 0 implemented. Would need new CLI + replay harness + invariant monitor. |
+| Tier B/C labels                                   | No one consumes Tier A yet; labeling is theater.                                  |
 
 ---
 
@@ -48,4 +49,4 @@ assertDeepEqual(stripProvenance(a), stripProvenance(a2));
 
 ---
 
-*Supersedes all prior TODO plans. This is the only living plan.*
+_Supersedes all prior TODO plans. This is the only living plan._

@@ -1,4 +1,5 @@
 import { Agent } from '@senars/agent';
+import type { EventLog } from '@senars/log';
 import {
   builtinLensPlugins,
   createLensPlugin,
@@ -7,7 +8,6 @@ import {
   type TransportRegistry,
 } from '@senars/plugins';
 import type { Connection, ConnectionConfig, ConnectionDeps } from '@senars/utils';
-import type { EventLog } from '@senars/log';
 import { describe, expect, it, vi } from 'vitest';
 
 function createMockEventLog(): EventLog {

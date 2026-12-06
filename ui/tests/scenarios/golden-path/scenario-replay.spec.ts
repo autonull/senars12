@@ -19,7 +19,9 @@ test('a canonical scenario replays through the live views @golden', async ({
   // stream live rather than being missed by a reconnect.
   await testControl.loadScenario('basic-derivation');
 
-  await expect.poll(() => testApi.getAllNodeIds(), { timeout: 30000 }).toContain('(robin-->animal)');
+  await expect
+    .poll(() => testApi.getAllNodeIds(), { timeout: 30000 })
+    .toContain('(robin-->animal)');
 
   // The derived conclusion carries its proof: the inspector offers "Why?".
   await testApi.clickNode('(robin-->animal)');

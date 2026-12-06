@@ -2,15 +2,15 @@
  * Successor Generation — generates possible next states for economy tasks.
  */
 
-import type { EconomyTask, Successor, SchedulerConfig, Overlay } from '../types';
-import type { Truth } from '../../kernel/truth';
-import type { Term } from '../../kernel/terms';
-import { termFactory, TermOp } from '../../kernel/terms';
-import { TaskType } from '../../kernel/types';
+import { SenarsError } from '../../errors/senars-error';
 import type { Clock, TimestampMs } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
+import type { Term } from '../../kernel/terms';
+import { TermOp, termFactory } from '../../kernel/terms';
+import type { Truth } from '../../kernel/truth';
+import type { TaskType } from '../../kernel/types';
+import type { EconomyTask, Overlay, SchedulerConfig, Successor } from '../types';
 import { calculateTaskUtility } from '../utility-voi';
-import { SenarsError } from '../../errors/senars-error';
 
 /** Successor generation context. */
 export interface SuccessorContext {
@@ -46,7 +46,9 @@ export function generateSuccessors(context: SuccessorContext, clock?: Clock): Ge
   // Generate based on task kind
   switch (task.kind) {
     case 'goal':
-      successors.push(...generateGoalSuccessors(task, tasks, oracleOperations, facultyNames, clock));
+      successors.push(
+        ...generateGoalSuccessors(task, tasks, oracleOperations, facultyNames, clock)
+      );
       break;
     case 'belief':
       successors.push(...generateBeliefSuccessors(task, tasks, iteration, clock));
@@ -61,7 +63,9 @@ export function generateSuccessors(context: SuccessorContext, clock?: Clock): Ge
       successors.push(...generateRuleSuccessors(task, tasks, clock));
       break;
     case 'plan':
-      successors.push(...generatePlanSuccessors(task, tasks, oracleOperations, facultyNames, clock));
+      successors.push(
+        ...generatePlanSuccessors(task, tasks, oracleOperations, facultyNames, clock)
+      );
       break;
   }
 
@@ -102,7 +106,14 @@ function generateGoalSuccessors(
     if (op.includes('achieve') || op.includes('execute') || op.includes('solve')) {
       successors.push({
         tasks: [
-          createTask(task.id + '-achieved', task.term, 'belief', task.truth, task.weight * 1.2, task.source),
+          createTask(
+            task.id + '-achieved',
+            task.term,
+            'belief',
+            task.truth,
+            task.weight * 1.2,
+            task.source
+          ),
         ],
         probability: 0.3 / oracleOperations.length,
         utilityDelta: task.weight * 0.5,
@@ -118,7 +129,14 @@ function generateGoalSuccessors(
     if (faculty.includes('goal') || faculty.includes('plan') || faculty.includes('execute')) {
       successors.push({
         tasks: [
-          createTask(task.id + '-faculty', task.term, 'belief', task.truth, task.weight, task.source),
+          createTask(
+            task.id + '-faculty',
+            task.term,
+            'belief',
+            task.truth,
+            task.weight,
+            task.source
+          ),
         ],
         probability: 0.2 / facultyNames.length,
         utilityDelta: task.weight * 0.4,
@@ -133,7 +151,14 @@ function generateGoalSuccessors(
   const subgoals = decomposeGoal(task.term);
   if (subgoals.length > 1) {
     const subTasks = subgoals.map((sg, i) =>
-      createTask(`${task.id}-sub${i}`, sg, 'goal', task.truth, task.weight / subgoals.length, task.source)
+      createTask(
+        `${task.id}-sub${i}`,
+        sg,
+        'goal',
+        task.truth,
+        task.weight / subgoals.length,
+        task.source
+      )
     );
     successors.push({
       tasks: subTasks,
@@ -141,7 +166,7 @@ function generateGoalSuccessors(
       utilityDelta: task.weight * 0.3,
       source: 'derivation',
       operation: 'decompose',
-      args: { subgoals: subgoals.map(t => t.toString()) },
+      args: { subgoals: subgoals.map((t) => t.toString()) },
     });
   }
 
@@ -308,13 +333,22 @@ function generateRuleSuccessors(
   // Apply rule to matching premises
   const premises = extractPlanSteps(task.term);
   for (const premise of premises.slice(0, 3)) {
-    const matching = tasks.filter(t =>
-      t.term.toString().includes(premise.action) || t.term.toString().includes(premise.term.toString())
+    const matching = tasks.filter(
+      (t) =>
+        t.term.toString().includes(premise.action) ||
+        t.term.toString().includes(premise.term.toString())
     );
     if (matching.length > 0) {
       successors.push({
-        tasks: matching.map(m =>
-          createTask(`${task.id}-applied-${m.id}`, m.term, 'belief', m.truth, m.weight, 'derivation')
+        tasks: matching.map((m) =>
+          createTask(
+            `${task.id}-applied-${m.id}`,
+            m.term,
+            'belief',
+            m.truth,
+            m.weight,
+            'derivation'
+          )
         ),
         probability: 0.25,
         utilityDelta: task.weight * 0.4,
@@ -342,13 +376,20 @@ function generatePlanSuccessors(
   const steps = extractPlanSteps(task.term);
   for (const step of steps.slice(0, 5)) {
     // Try oracle first
-    const oracleMatch = oracleOperations.find(op =>
-      op.includes(step.action) || op.includes(step.term.toString().toLowerCase())
+    const oracleMatch = oracleOperations.find(
+      (op) => op.includes(step.action) || op.includes(step.term.toString().toLowerCase())
     );
     if (oracleMatch) {
       successors.push({
         tasks: [
-          createTask(`${task.id}-step-${step.action}`, step.term, 'goal', { f: 1.0, c: 0.9 }, task.weight * 0.8, 'oracle'),
+          createTask(
+            `${task.id}-step-${step.action}`,
+            step.term,
+            'goal',
+            { f: 1.0, c: 0.9 },
+            task.weight * 0.8,
+            'oracle'
+          ),
         ],
         probability: 0.3 / steps.length,
         utilityDelta: task.weight * 0.5,
@@ -358,13 +399,20 @@ function generatePlanSuccessors(
       });
     } else {
       // Try faculty
-      const facultyMatch = facultyNames.find(f =>
-        f.includes(step.action) || f.includes(step.term.toString().toLowerCase())
+      const facultyMatch = facultyNames.find(
+        (f) => f.includes(step.action) || f.includes(step.term.toString().toLowerCase())
       );
       if (facultyMatch) {
         successors.push({
           tasks: [
-            createTask(`${task.id}-step-${step.action}`, step.term, 'goal', { f: 1.0, c: 0.8 }, task.weight * 0.7, 'faculty'),
+            createTask(
+              `${task.id}-step-${step.action}`,
+              step.term,
+              'goal',
+              { f: 1.0, c: 0.8 },
+              task.weight * 0.7,
+              'faculty'
+            ),
           ],
           probability: 0.25 / steps.length,
           utilityDelta: task.weight * 0.4,
@@ -382,7 +430,14 @@ function generatePlanSuccessors(
 /** Create a task factory with optional clock. */
 function createTaskFactory(clock?: Clock) {
   const c = clock ?? createDefaultClock();
-  return (id: string, term: Term, kind: EconomyTask['kind'], truth: Truth, weight: number, source: EconomyTask['source']): EconomyTask => ({
+  return (
+    id: string,
+    term: Term,
+    kind: EconomyTask['kind'],
+    truth: Truth,
+    weight: number,
+    source: EconomyTask['source']
+  ): EconomyTask => ({
     id,
     term,
     type: 'belief' as TaskType,
@@ -411,27 +466,31 @@ function decomposeGoal(term: Term): Term[] {
 
 /** Find beliefs related to a task. */
 function findRelatedBeliefs(task: EconomyTask, tasks: EconomyTask[]): EconomyTask[] {
-  return tasks.filter(t =>
-    t.kind === 'belief' &&
-    t.id !== task.id &&
-    (t.term.toString().includes(task.term.toString()) || task.term.toString().includes(t.term.toString()))
+  return tasks.filter(
+    (t) =>
+      t.kind === 'belief' &&
+      t.id !== task.id &&
+      (t.term.toString().includes(task.term.toString()) ||
+        task.term.toString().includes(t.term.toString()))
   );
 }
 
 /** Find contradictions for a task. */
 function findContradictions(task: EconomyTask, tasks: EconomyTask[]): EconomyTask[] {
-  return tasks.filter(t =>
-    t.kind === 'belief' &&
-    t.id !== task.id &&
-    t.term.toString() === `¬${task.term.toString()}`
+  return tasks.filter(
+    (t) =>
+      t.kind === 'belief' && t.id !== task.id && t.term.toString() === `¬${task.term.toString()}`
   );
 }
 
 /** Find applicable rules for a task. */
-function findApplicableRules(task: EconomyTask, tasks: EconomyTask[]): Array<{ conclusion: Term; truth: Truth }> {
+function findApplicableRules(
+  task: EconomyTask,
+  tasks: EconomyTask[]
+): Array<{ conclusion: Term; truth: Truth }> {
   return tasks
-    .filter(t => t.kind === 'rule')
-    .map(t => ({
+    .filter((t) => t.kind === 'rule')
+    .map((t) => ({
       conclusion: t.term,
       truth: t.truth,
     }))
@@ -439,7 +498,9 @@ function findApplicableRules(task: EconomyTask, tasks: EconomyTask[]): Array<{ c
 }
 
 /** Extract plan steps from a plan term. */
-function extractPlanSteps(term: Term): Array<{ action: string; term: Term; args: Record<string, unknown> }> {
+function extractPlanSteps(
+  term: Term
+): Array<{ action: string; term: Term; args: Record<string, unknown> }> {
   if (term.op === TermOp.SEQUENTIAL) {
     return term.args.map((arg, i) => ({
       action: `step${i}`,
@@ -454,7 +515,7 @@ function extractPlanSteps(term: Term): Array<{ action: string; term: Term; args:
 function jaccardSimilarity(a: string, b: string): number {
   const setA = new Set(a.split(''));
   const setB = new Set(b.split(''));
-  const intersection = new Set([...setA].filter(x => setB.has(x)));
+  const intersection = new Set([...setA].filter((x) => setB.has(x)));
   const union = new Set([...setA, ...setB]);
   return union.size > 0 ? intersection.size / union.size : 0;
 }

@@ -1,7 +1,7 @@
 export {
   conceptValue,
-  evictionOrder,
-  evictUnderPressure,
   type EvictionReason,
   type EvictionReport,
+  evictionOrder,
+  evictUnderPressure,
 } from './consolidation';

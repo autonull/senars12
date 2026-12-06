@@ -1,6 +1,6 @@
 import { $lensLayout } from '@senars/ui/client/core/store';
-import { LENS_DEFAULT_LAYOUTS, LENS_IDS } from '@senars/ui/client/utils/lens-catalog';
 import { layoutRegistry } from '@senars/ui/client/utils/layout-registry';
+import { LENS_DEFAULT_LAYOUTS, LENS_IDS } from '@senars/ui/client/utils/lens-catalog';
 import { describe, expect, it } from 'vitest';
 
 const LAYOUT_IDS = [

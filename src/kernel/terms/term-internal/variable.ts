@@ -2,10 +2,10 @@
  * Variable Term Operations — advanced variable manipulation.
  */
 
-import type { Term, VariableTerm } from './types';
 import { TermOp } from '../term-ops';
+import { applySubstitution as applySubstImpl, unify as unifyImpl } from '../unify';
 import { termFactory } from './factory';
-import { unify as unifyImpl, applySubstitution as applySubstImpl } from '../unify';
+import type { Term, VariableTerm } from './types';
 
 /** Variable generator for creating fresh variables. */
 export class VariableGenerator {

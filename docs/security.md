@@ -12,6 +12,7 @@ re-run it after any change to the tool or LM boundaries.
 - [x] `ToolSpecSchema` / `ConnectionConfigSchema` are `.strict()` (Phase 3 E3).
 
 Pen-test cases (all covered by Bench 68):
+
 - Send extra/unknown keys to any tool → rejected, not silently dropped.
 - Send wrong types / out-of-range values → rejected by schema or `validateType`.
 
@@ -27,6 +28,7 @@ Pen-test cases (all covered by Bench 68):
       `startsWith` bug is closed).
 
 Pen-test cases:
+
 - `command: "curl"` with `SHELL_ALLOWLIST=ls` → denied with grant hint.
 - `cwd: "../sibling"` → denied (outside workspace root).
 - Long-running child with `timeout: 1000` → resolved promptly, non-zero exit.
@@ -45,6 +47,7 @@ Pen-test cases:
   when the wasmtime Node binding stabilizes.
 
 Pen-test cases:
+
 - `wasmPath` outside granted roots → rejected before instantiation.
 - Nonexistent module → fails closed.
 
@@ -60,6 +63,7 @@ Pen-test cases:
       hits) and streaming (`LMOutputTooLargeError`, code `LM_OUTPUT_TOO_LARGE`).
 
 Pen-test cases:
+
 - Model output containing spoofed tool-call payloads → stripped before it can influence agents.
 - Oversized output (> cap) → `LMOutputTooLargeError`, spend/call metrics recorded as failure.
 

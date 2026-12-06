@@ -18,13 +18,19 @@ test('lab preset mounts its composed surfaces @app @lab', async ({ page }) => {
   await expect(page.locator('app-chrome .tagline')).toContainText('Chat ⇄ Graph');
 
   // Both regions of the split carry their surface (using explicit area names from presets)
-  await expect(page.locator('section[data-area="chat"] ask-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('section[data-area="graph"] graph-surface')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('section[data-area="chat"] ask-surface')).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.locator('section[data-area="graph"] graph-surface')).toBeVisible({
+    timeout: 10000,
+  });
 });
 
 test('lab composer mounts the requested composition @app @lab', async ({ page }) => {
   test.setTimeout(60_000);
-  await page.goto('/apps/lab/?compose=1&layout=h&w=chat,graph&mode=2d&shape=graph&lens=belief&layer=both');
+  await page.goto(
+    '/apps/lab/?compose=1&layout=h&w=chat,graph&mode=2d&shape=graph&lens=belief&layer=both'
+  );
   await waitConnectedDirect(page);
 
   // The composer's controls are the dimensions of the space.
@@ -33,5 +39,7 @@ test('lab composer mounts the requested composition @app @lab', async ({ page })
 
   // Composer uses auto-generated area names (a, b, c...)
   await expect(page.locator('section[data-area="a"] ask-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('section[data-area="b"] graph-surface')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('section[data-area="b"] graph-surface')).toBeVisible({
+    timeout: 10000,
+  });
 });

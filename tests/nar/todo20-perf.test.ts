@@ -1,9 +1,10 @@
 /** Bench 69 — Performance Hot Paths (TODO20 Phase 8: P1 bag-lcg, P2 cache, P3 negotiator, P4 param-batch). */
-import { describe, expect, it, vi } from 'vitest';
+
 import { PriorityBag } from '@senars/bag';
-import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
-import { Negotiator, type NALDerivation } from '@senars/reflex/Negotiator';
 import { createParameterTable } from '@senars/config/parameter-table';
+import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { type NALDerivation, Negotiator } from '@senars/reflex/Negotiator';
+import { describe, expect, it, vi } from 'vitest';
 import { createLCG, type RandomSource } from '../helpers/rng';
 
 describe('Bench 69 — P1: Bag seeded LCG', () => {
@@ -24,7 +25,9 @@ describe('Bench 69 — P1: Bag seeded LCG', () => {
     expect(sample(42)).not.toEqual(sample(43));
   });
 
-  it('seeded LCG sampling overhead vs Math.random is within CI-safe tolerance', { timeout: 15000 }, () => {
+  it('seeded LCG sampling overhead vs Math.random is within CI-safe tolerance', {
+    timeout: 15000,
+  }, () => {
     const timed = (makeRng?: (seed: number) => RandomSource) => {
       const bag = new PriorityBag<{ id: string; priority: number }>({
         capacity: 1000,

@@ -1,8 +1,8 @@
 # TODO20.md — Code Quality & Robustification Plan
 
 **Version:** 1.1 (2026-09-22; 1.0 + §5a retro + §1b review items; M4 delivered §5g) · follows TODO19.md (complete) · targets architecture debt surfaced by dpdm, test flakiness, and TODO19 retrospectives
-**Philosophy:** *Fix the seams that TODO19 unified.* The builder, component library, and learning loops are in place; this plan hardens the substrate they run on — dependency graph, error taxonomy, observability, configuration, and public API surface.
-**Core Principle:** *No new features. Every item reduces coupling, eliminates a failure mode, or makes a contract explicit.*
+**Philosophy:** _Fix the seams that TODO19 unified._ The builder, component library, and learning loops are in place; this plan hardens the substrate they run on — dependency graph, error taxonomy, observability, configuration, and public API surface.
+**Core Principle:** _No new features. Every item reduces coupling, eliminates a failure mode, or makes a contract explicit._
 
 ---
 
@@ -10,11 +10,11 @@
 
 ### Phase 0 — Dependency Graph Hygiene (blocks modular testing, causes build brittleness)
 
-- **D01. Interface layer for kernel↔drives↔nar cycle** — create `nar/src/kernel/interfaces.ts` exporting `IGateRegistry`, `IBudgetGate`, `IPerceptionGate`, `IActionGate`, `IRewardGate`, `IEventLog`; `nar/src/types/events-interfaces.ts` for `CognitiveEvent` variants. `drives/manager.ts` and `nar.ts` depend *only* on interfaces. `kernel/index.ts` implements. | anchor `dpdm` cycles 201-230 · **Delivered (revised per §5a):** `IEventLog` dropped (no consumer), `events-interfaces.ts` deleted (duplicated kernel schemas); interface configs structural, no concrete imports.
+- **D01. Interface layer for kernel↔drives↔nar cycle** — create `nar/src/kernel/interfaces.ts` exporting `IGateRegistry`, `IBudgetGate`, `IPerceptionGate`, `IActionGate`, `IRewardGate`, `IEventLog`; `nar/src/types/events-interfaces.ts` for `CognitiveEvent` variants. `drives/manager.ts` and `nar.ts` depend _only_ on interfaces. `kernel/index.ts` implements. | anchor `dpdm` cycles 201-230 · **Delivered (revised per §5a):** `IEventLog` dropped (no consumer), `events-interfaces.ts` deleted (duplicated kernel schemas); interface configs structural, no concrete imports.
 - **D02. Break `nl` → `lm` → `kernel` → `drives` → `nar` → `nl`** — `NLUnderstandingService` accepts `ILMService` (new interface in `lm/interfaces.ts`) instead of concrete `LMService`. `createLMService` returns implementation. `nl/understanding.ts` imports interface only. | anchor `dpdm` cycles 272-286
 - **D03. Break `terms` → `utils` → `types` → `nl` → `lm` → `kernel` → `nar` → `terms`** — `terms/accessors.ts`, `term-edges.ts`, `validation.ts` have zero external deps; ensure they stay leaf. Move `circuit-breaker.ts` out of `utils/index.ts` barrel (it pulls `types` → `nl` → `lm`…). Create `utils/resilience.ts` barrel for circuit-breaker, retry, timeout. | anchor `dpdm` cycles 232-266
-- **D04. `dpdm` gate in CI** — add `pnpm deps:check` to `test` script; fail on *new* cycles. Existing 200+ cycles documented in `docs/known-cycles.md` with justification (Phase 1-3 fixes will reduce). | anchor `.github/workflows/ci.yml` · **Delivered (revised per §5a):** `pnpm deps:gate` (`scripts/deps-gate.ts`, raw-count baseline 74) wired into CI; `pnpm test` stays plain; `docs/known-cycles.md` superseded by the baseline ledger in §5a.
-- **D05. Barrel audit** — every `index.ts` barrel exports only *public* API. Internal symbols moved to `internal/` subfolders or prefixed `_`. `nar/src/index.ts` is the single public entry; `nar/src/nar.ts`, `nar/src/agent/*`, `nar/src/game/*` are public; `kernel/*`, `focus/*`, `reflex/*`, `lm/system-one/*` are internal unless explicitly re-exported. | anchor `nar/package.json` exports · **Delivered (revised per §5a):** bulk export pruning reverted (consumers exist); narrowing deferred to Phase 6 A1 with a consumer-aware grep-guard.
+- **D04. `dpdm` gate in CI** — add `pnpm deps:check` to `test` script; fail on _new_ cycles. Existing 200+ cycles documented in `docs/known-cycles.md` with justification (Phase 1-3 fixes will reduce). | anchor `.github/workflows/ci.yml` · **Delivered (revised per §5a):** `pnpm deps:gate` (`scripts/deps-gate.ts`, raw-count baseline 74) wired into CI; `pnpm test` stays plain; `docs/known-cycles.md` superseded by the baseline ledger in §5a.
+- **D05. Barrel audit** — every `index.ts` barrel exports only _public_ API. Internal symbols moved to `internal/` subfolders or prefixed `_`. `nar/src/index.ts` is the single public entry; `nar/src/nar.ts`, `nar/src/agent/*`, `nar/src/game/*` are public; `kernel/*`, `focus/*`, `reflex/*`, `lm/system-one/*` are internal unless explicitly re-exported. | anchor `nar/package.json` exports · **Delivered (revised per §5a):** bulk export pruning reverted (consumers exist); narrowing deferred to Phase 6 A1 with a consumer-aware grep-guard.
 
 **Acceptance.** `pnpm deps:gate` green (raw cycles ≤ baseline 74; lower baseline as cycles are removed); `pnpm test:unit` green; no `import … from '@senars/nar/kernel/…'` in app code (only via `nar` barrel).
 
@@ -22,15 +22,15 @@
 
 ### Phase 1 — Monolith Decomposition (files >500 LOC impede review, testing, ownership)
 
-| Target | Lines | Split Plan |
-|--------|-------|------------|
-| **M1. `external-tools.ts`** | 2,855 | 11 files under `tools/adapters/`: `web-search.ts`, `http-fetch.ts`, `code-exec.ts`, `filesystem.ts`, `rag-query.ts`, `coverage-concept.ts`, `human-approval.ts`, `test-gen.ts`, `test-runner.ts`, `scenario-gen.ts`, `codemod.ts`, `self-tools.ts` + `index.ts` barrel |
-| **M2. `nar.ts`** | 1,265 | `NARCore` (kernel wiring), `NARAgent` (transport), `NARConfig` (options normalization), `nar-presets.ts` (factory fns) — keep `nar.ts` as facade re-exporting |
-| **M3. `providers.ts`** | 1,024 | `providers/factory.ts`, `providers/llamacpp.ts`, `providers/ollama.ts`, `providers/transformers.ts`, `providers/embedded-llamacpp.ts`, `providers/mock.ts` + `providers/index.ts` |
-| **M4. `lm-service.ts`** | 946 | `lm/LMService.ts` (core), `lm/admission.ts`, `lm/routing.ts`, `lm/circuit-breaker.ts`, `lm/charge-flow.ts` + `lm/index.ts` |
-| **M5. `tool-registry.ts`** | 784 | `tools/ToolRegistry.ts`, `tools/decorator.ts`, `tools/execution.ts`, `tools/schemas.ts` + `tools/index.ts` |
-| **M6. `perception-action-adapters.ts`** | 763 | `rl/adapters/perception.ts`, `rl/adapters/action.ts`, `rl/adapters/agent.ts`, `rl/adapters/index.ts` (reward logic already lived in `rl/reward-belief-adapter.ts`; cohesion split per §5i) |
-| **M7. `LMRule.ts`** | 742 | `lm/rule/LMRule.ts` (class core), `lm/rule/response-parser.ts`, `lm/rule/{types,types-v2}.ts`, `lm/rule/index.ts` + `LMRule.ts` facade (rule-builders/rule-selectors/dynamic-rule already existed as separate files; cohesion split per §5j) |
+| Target                                  | Lines | Split Plan                                                                                                                                                                                                                                                             |
+| --------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **M1. `external-tools.ts`**             | 2,855 | 11 files under `tools/adapters/`: `web-search.ts`, `http-fetch.ts`, `code-exec.ts`, `filesystem.ts`, `rag-query.ts`, `coverage-concept.ts`, `human-approval.ts`, `test-gen.ts`, `test-runner.ts`, `scenario-gen.ts`, `codemod.ts`, `self-tools.ts` + `index.ts` barrel |
+| **M2. `nar.ts`**                        | 1,265 | `NARCore` (kernel wiring), `NARAgent` (transport), `NARConfig` (options normalization), `nar-presets.ts` (factory fns) — keep `nar.ts` as facade re-exporting                                                                                                          |
+| **M3. `providers.ts`**                  | 1,024 | `providers/factory.ts`, `providers/llamacpp.ts`, `providers/ollama.ts`, `providers/transformers.ts`, `providers/embedded-llamacpp.ts`, `providers/mock.ts` + `providers/index.ts`                                                                                      |
+| **M4. `lm-service.ts`**                 | 946   | `lm/LMService.ts` (core), `lm/admission.ts`, `lm/routing.ts`, `lm/circuit-breaker.ts`, `lm/charge-flow.ts` + `lm/index.ts`                                                                                                                                             |
+| **M5. `tool-registry.ts`**              | 784   | `tools/ToolRegistry.ts`, `tools/decorator.ts`, `tools/execution.ts`, `tools/schemas.ts` + `tools/index.ts`                                                                                                                                                             |
+| **M6. `perception-action-adapters.ts`** | 763   | `rl/adapters/perception.ts`, `rl/adapters/action.ts`, `rl/adapters/agent.ts`, `rl/adapters/index.ts` (reward logic already lived in `rl/reward-belief-adapter.ts`; cohesion split per §5i)                                                                             |
+| **M7. `LMRule.ts`**                     | 742   | `lm/rule/LMRule.ts` (class core), `lm/rule/response-parser.ts`, `lm/rule/{types,types-v2}.ts`, `lm/rule/index.ts` + `LMRule.ts` facade (rule-builders/rule-selectors/dynamic-rule already existed as separate files; cohesion split per §5j)                           |
 
 **Acceptance.** Each split file <400 LOC; `pnpm typecheck` + `pnpm lint` + `pnpm test:unit` green; no circular deps introduced (D04 gate). *(All seven delivered — see §5c/§5d/§5e/§5g/§5h/§5i/§5j; class-core deviations recorded per split.)*
 
@@ -151,27 +151,27 @@ Found during a targeted review of seams, boundaries, and state ownership. Each i
 verifiable evidence; all follow the §5a binding rules (must delete a real edge, close a
 failure mode, or make a contract explicit).
 
-| # | Item | Evidence | Priority | Slot | Effort |
-|---|------|----------|----------|------|--------|
-| X1 | **nar imports app code** — package→app boundary violation (delivered §5b) | `nar/src/nar.ts:79`, `nar/src/agent/builder.ts:3`, `nar/src/agent/profiles.ts:1` all import `SystemOneConfig` from root `src/config/schema.js` | **High** | Before Phase 2 (trivial, unblocks packaging) | XS |
-| X2 | **Kernel layering inversion** — trusted gate embeds untrusted proposer internals (**delivered §5k**) | `KernelPerceptionGate.ts` imported 6 `lm/system-one` modules: the epistemic firewall was compiled against the machinery it is supposed to be filtering | **High** | ~~Own item after Phase 2~~ | L |
-| X3 | **Provider module-level mutable singletons** — parallel-unsafe, order-dependent (delivered §5b) | 11 module-level `let`/`Map` in `lm/providers.ts` (lines 55–955: `routing`, `demotions`, `circuitBreakers`, `healthProbeInterval`, `routingLog*`…) | **High** | Must land with/before Phase 2 T3 (`isolate:true` will surface these) | M |
-| X4 | **Untyped event bus usage** — generic `EventBus<T>` defeated at call sites (delivered §5h) | `EventBus.on/emit` are already `<K extends keyof T>` (`util/src/events/event-bus.ts:33,58`); 14 `as never` casts in `nar/src` (mostly `tools/tool-registry.ts`, `nar.ts`) bypass them | Medium | Fold into Phase 1 M5/M2 | S |
-| X5 | **Dual circuit-breaker implementations** | `nar/src/utils/circuit-breaker.ts` (generic) vs `lm/providers.ts` `ProviderHealth` machinery — independent state, semantics, and logging for the same concern | Medium | Fold into Phase 1 M4 → consolidate into `utils/resilience.ts` (per D03's original intent) | S |
-| X6 | **Positional-arg constructor soup** | `NARExecution` constructor takes 13 positional params incl. a bare `undefined` slot (`nar-execution.ts:50-65`) | Medium | Fold into Phase 1 M2 (options object) | S |
-| X7 | **Serialization triple-path** — three hand-rolled state codecs | `nar.ts` `saveState`/`loadState` (ad-hoc JSON files), `memory/state/serialization.ts`, `kernel/EventLogPersistence.ts` — no shared codec, no schema pinning on the snapshot path | Medium | Phase 5 (persistence hardening, alongside C1/C2) | M |
-| X8 | **core↔io cycles** (5 non-nar cycles) (**delivered §5v**) | `Agent↔AgentBridge↔bridge/AgentBridge`, `io/bridge↔core/Agent`, `core/index↔cortex/createCortexFromLM` | Low (gated by `deps:gate`; no new cycles possible) | ~~Phase 0 backlog~~ | M |
+| #   | Item                                                                                                 | Evidence                                                                                                                                                                              | Priority                                           | Slot                                                                                      | Effort |
+| --- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------ |
+| X1  | **nar imports app code** — package→app boundary violation (delivered §5b)                            | `nar/src/nar.ts:79`, `nar/src/agent/builder.ts:3`, `nar/src/agent/profiles.ts:1` all import `SystemOneConfig` from root `src/config/schema.js`                                        | **High**                                           | Before Phase 2 (trivial, unblocks packaging)                                              | XS     |
+| X2  | **Kernel layering inversion** — trusted gate embeds untrusted proposer internals (**delivered §5k**) | `KernelPerceptionGate.ts` imported 6 `lm/system-one` modules: the epistemic firewall was compiled against the machinery it is supposed to be filtering                                | **High**                                           | ~~Own item after Phase 2~~                                                                | L      |
+| X3  | **Provider module-level mutable singletons** — parallel-unsafe, order-dependent (delivered §5b)      | 11 module-level `let`/`Map` in `lm/providers.ts` (lines 55–955: `routing`, `demotions`, `circuitBreakers`, `healthProbeInterval`, `routingLog*`…)                                     | **High**                                           | Must land with/before Phase 2 T3 (`isolate:true` will surface these)                      | M      |
+| X4  | **Untyped event bus usage** — generic `EventBus<T>` defeated at call sites (delivered §5h)           | `EventBus.on/emit` are already `<K extends keyof T>` (`util/src/events/event-bus.ts:33,58`); 14 `as never` casts in `nar/src` (mostly `tools/tool-registry.ts`, `nar.ts`) bypass them | Medium                                             | Fold into Phase 1 M5/M2                                                                   | S      |
+| X5  | **Dual circuit-breaker implementations**                                                             | `nar/src/utils/circuit-breaker.ts` (generic) vs `lm/providers.ts` `ProviderHealth` machinery — independent state, semantics, and logging for the same concern                         | Medium                                             | Fold into Phase 1 M4 → consolidate into `utils/resilience.ts` (per D03's original intent) | S      |
+| X6  | **Positional-arg constructor soup**                                                                  | `NARExecution` constructor takes 13 positional params incl. a bare `undefined` slot (`nar-execution.ts:50-65`)                                                                        | Medium                                             | Fold into Phase 1 M2 (options object)                                                     | S      |
+| X7  | **Serialization triple-path** — three hand-rolled state codecs                                       | `nar.ts` `saveState`/`loadState` (ad-hoc JSON files), `memory/state/serialization.ts`, `kernel/EventLogPersistence.ts` — no shared codec, no schema pinning on the snapshot path      | Medium                                             | Phase 5 (persistence hardening, alongside C1/C2)                                          | M      |
+| X8  | **core↔io cycles** (5 non-nar cycles) (**delivered §5v**)                                            | `Agent↔AgentBridge↔bridge/AgentBridge`, `io/bridge↔core/Agent`, `core/index↔cortex/createCortexFromLM`                                                                                | Low (gated by `deps:gate`; no new cycles possible) | ~~Phase 0 backlog~~                                                                       | M      |
 
 **Item detail:**
 
 - **X1** — Move `SystemOneConfigSchema` (type + zod schema) into `@senars/util/config` (or `nar/src/config`), have root `src/config/schema.ts` re-export. nar must never reach into `src/`; the dependency arrow points the wrong way for a library package. Acceptance: `grep -rn "from '\.\./\.\./src/" nar/src/` → empty; `pnpm deps:gate` unchanged.
-- **X2** — Extract an `IngressJudge` interface (judge batch in → typed verdicts out); `KernelPerceptionGate` keeps only fail-closed plumbing and consumes the judge via `perceptionConfig`. All `lm/system-one` imports leave the kernel folder. This is the highest-value item in the plan: it makes the *epistemic firewall* structurally real (kernel cannot see proposer internals) instead of conventionally real. Acceptance: `grep -n "lm/system-one" nar/src/kernel/` → empty; ingress benches (15–28) unchanged; deps:gate unchanged or lower.
+- **X2** — Extract an `IngressJudge` interface (judge batch in → typed verdicts out); `KernelPerceptionGate` keeps only fail-closed plumbing and consumes the judge via `perceptionConfig`. All `lm/system-one` imports leave the kernel folder. This is the highest-value item in the plan: it makes the _epistemic firewall_ structurally real (kernel cannot see proposer internals) instead of conventionally real. Acceptance: `grep -n "lm/system-one" nar/src/kernel/` → empty; ingress benches (15–28) unchanged; deps:gate unchanged or lower.
 - **X3** — Introduce a `ProviderRuntime` instance holding routing/demotion/breaker/probe/log state; module-level default instance preserved for back-compat (`getProviderRuntime()`). Unblocks T3 `isolate:true`, enables hermetic provider tests. Acceptance: two NAR instances with different routing policies coexist in one process; `resetCircuitBreakers`-style globals replaced by scoped resets.
 - **X4** — Type the bus: `ToolManager` and `nar.ts` emitters use `NarEventBus` keyed on `NAREventMap`; delete `as never`. Mechanical but makes every event contract compiler-checked. Acceptance (revised per §5h): zero `as never` casts adjacent to bus `on`/`emit` calls — the 7 surviving casts are branded-type/FFI/zod-schema workarounds unrelated to the bus.
 - **X5** — One breaker abstraction under `utils/resilience.ts`; `providers.ts` health machinery wraps it. Two state machines for the same failure mode is a drift bug waiting to happen. Acceptance: single implementation file; provider circuit tests green.
 - **X6** — `NARExecutionOptions` object; call sites in `nar.ts` (2) updated. Acceptance: no positional `undefined` arguments at call sites.
 - **X7** — One `StateCodec` (schema-pinned, versioned) used by NAR snapshot, memory serialization, and event-log persistence consumers. Snapshot format gets a `version` field (prereq for C2 config migration's sibling: state migration). Acceptance: round-trip property test across all three paths; version mismatch fails loudly.
-- **X8** — Same interface-extraction discipline as D01/D02 applied to core/io. Low urgency *because* `deps:gate` now makes the freeze enforceable. **Delivered §5v (2026-09-22):** all five chains deleted (raw 72 → 67); fixes were self-package barrel imports, structural event-source types, and a `BridgeOptions` dedup onto util's canonical contract — see §5v.
+- **X8** — Same interface-extraction discipline as D01/D02 applied to core/io. Low urgency _because_ `deps:gate` now makes the freeze enforceable. **Delivered §5v (2026-09-22):** all five chains deleted (raw 72 → 67); fixes were self-package barrel imports, structural event-source types, and a `BridgeOptions` dedup onto util's canonical contract — see §5v.
 
 **Phase 3 scope note (from this review):** only 2 `catch (e: any)` remain in the entire
 workspace (`lm/system-one/distill.ts:117`, `nar.ts:878`). E4's acceptance is nearly met
@@ -182,48 +182,48 @@ error-type sweep.
 
 ## 2. Acceptance Benches (new files under `tests/nar/todo20-*.test.ts`)
 
-| # | Bench | File | Obligation |
-|---|-------|------|------------|
-| 61 | **Dependency Hygiene** | `tests/nar/todo20-deps.test.ts` | `pnpm deps:gate` green (raw cycles ≤ baseline; §5a ledger); no internal imports in app code |
-| 61b | **Kernel Layering** | `tests/nar/todo20-kernel-layering.test.ts` | `grep lm/system-one nar/src/kernel/` → empty; ingress benches (15–28) unchanged; `deps:gate` unchanged or lower |
-| 62 | **Monolith Split** | `tests/nar/todo20-monoliths.test.ts` | Each split file <400 LOC; barrel exports only public API; typecheck+lint+tests green || 63 | **Determinism** | `tests/nar/todo20-determinism.test.ts` (delivered §5b) | seeded-RNG reproduction; RNG-free Negotiator; no bare `Math.random()` in T1 files; property tests pass; flaky file 0/20 reruns. 20× full-suite soak complete (§5x) |
-| 64 | **Error Taxonomy** | `tests/nar/todo20-errors.test.ts` | Every throw is `SenarsError` subclass; `Result` returned on all fallible public fns; Zod strict on boundaries |
-| 65 | **Observability** | `tests/nar/todo20-otel.test.ts` | Spans emitted for 7 operations; traceId propagated; health endpoints return 200/503 correctly |
-| 66 | **Config Hardening** | `tests/nar/todo20-config.test.ts` | Schema validates env/file/defaults precedence; migration idempotent; defaults frozen |
-| 67 | **API Surface** | `tests/nar/todo20-api.test.ts` | `exports:check` passes; TypeDoc builds; no internal leaks; deprecation policy documented |
-| 68 | **Security** | `tests/nar/todo20-security.test.ts` | Tool schemas strict; shell allow-list enforced; code-exec WASI sandboxed; LM response sanitized |
-| 69 | **Performance** | `tests/nar/todo20-perf.test.ts` | Bag LCG ≤5% overhead; EmbeddingCache hit-rate >80%; Negotiator memo hits >90% |
-| 70 | **Documentation** | `tests/nar/todo20-docs.test.ts` | ADR log complete; diagrams generate; contributor guides runnable; runbook covers top 10 incidents |
+| #   | Bench                  | File                                       | Obligation                                                                                                      |
+| --- | ---------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| 61  | **Dependency Hygiene** | `tests/nar/todo20-deps.test.ts`            | `pnpm deps:gate` green (raw cycles ≤ baseline; §5a ledger); no internal imports in app code                     |
+| 61b | **Kernel Layering**    | `tests/nar/todo20-kernel-layering.test.ts` | `grep lm/system-one nar/src/kernel/` → empty; ingress benches (15–28) unchanged; `deps:gate` unchanged or lower |
+| 62  | **Monolith Split**     | `tests/nar/todo20-monoliths.test.ts`       | Each split file <400 LOC; barrel exports only public API; typecheck+lint+tests green                            |     | 63  | **Determinism** | `tests/nar/todo20-determinism.test.ts` (delivered §5b) | seeded-RNG reproduction; RNG-free Negotiator; no bare `Math.random()` in T1 files; property tests pass; flaky file 0/20 reruns. 20× full-suite soak complete (§5x) |
+| 64  | **Error Taxonomy**     | `tests/nar/todo20-errors.test.ts`          | Every throw is `SenarsError` subclass; `Result` returned on all fallible public fns; Zod strict on boundaries   |
+| 65  | **Observability**      | `tests/nar/todo20-otel.test.ts`            | Spans emitted for 7 operations; traceId propagated; health endpoints return 200/503 correctly                   |
+| 66  | **Config Hardening**   | `tests/nar/todo20-config.test.ts`          | Schema validates env/file/defaults precedence; migration idempotent; defaults frozen                            |
+| 67  | **API Surface**        | `tests/nar/todo20-api.test.ts`             | `exports:check` passes; TypeDoc builds; no internal leaks; deprecation policy documented                        |
+| 68  | **Security**           | `tests/nar/todo20-security.test.ts`        | Tool schemas strict; shell allow-list enforced; code-exec WASI sandboxed; LM response sanitized                 |
+| 69  | **Performance**        | `tests/nar/todo20-perf.test.ts`            | Bag LCG ≤5% overhead; EmbeddingCache hit-rate >80%; Negotiator memo hits >90%                                   |
+| 70  | **Documentation**      | `tests/nar/todo20-docs.test.ts`            | ADR log complete; diagrams generate; contributor guides runnable; runbook covers top 10 incidents               |
 
 ---
 
 ## 3. Decision Points
 
-| # | Question | Default Proposal |
-|---|----------|------------------|
-| DQ1 | Interface granularity — one `IKernelGates` vs per-gate interfaces | Per-gate (finer mocking, clearer contracts) |
-| DQ2 | `Result<T,E>` vs `Promise<Result<T,E>>` for async ops | Sync `Result` for pure fns; `Promise<Result>` for I/O (gate, LM, persistence) |
-| DQ3 | OTLP exporter default endpoint | `http://localhost:4318/v1/traces` (configurable via `OTEL_EXPORTER_OTLP_ENDPOINT`) |
-| DQ4 | Config file format — JSON vs TOML vs YAML | JSON (already in use; Zod parses natively) |
+| #   | Question                                                                                            | Default Proposal                                                                          |
+| --- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| DQ1 | Interface granularity — one `IKernelGates` vs per-gate interfaces                                   | Per-gate (finer mocking, clearer contracts)                                               |
+| DQ2 | `Result<T,E>` vs `Promise<Result<T,E>>` for async ops                                               | Sync `Result` for pure fns; `Promise<Result>` for I/O (gate, LM, persistence)             |
+| DQ3 | OTLP exporter default endpoint                                                                      | `http://localhost:4318/v1/traces` (configurable via `OTEL_EXPORTER_OTLP_ENDPOINT`)        |
+| DQ4 | Config file format — JSON vs TOML vs YAML                                                           | JSON (already in use; Zod parses natively)                                                |
 | DQ5 | Public API versioning — separate `@senars/nar/v2` package or same package with `exports` conditions | Same package, `exports` conditions (`import`/`require`/`types`); major bump = new package |
-| DQ6 | `shell` allow-list default — empty (opt-in) or common utils (`ls`, `cat`, `grep`) | Empty — force explicit opt-in per deployment |
+| DQ6 | `shell` allow-list default — empty (opt-in) or common utils (`ls`, `cat`, `grep`)                   | Empty — force explicit opt-in per deployment                                              |
 
 ---
 
 ## 4. Rollback Triggers
 
-| Phase | Trigger | Action |
-|-------|---------|--------|
-| 0 | Interface extraction breaks >5 tests | Revert D01-D03; apply strangler fig per-module |
-| 1 | Split introduces circular dep | Merge offending pair; re-plan split boundary |
-| 2 | Determinism changes alter bench results | Pin RNG seeds per bench; accept new baselines |
-| 3 | `Result` adoption >30% file churn | Apply incrementally per subsystem; shim `try/catch`→`Result` adapters |
-| 4 | OTLP exporter adds >50ms latency | Batch spans; switch to console exporter in CI |
-| 5 | Config migration loses user keys | Dry-run mode; backup `.bak`; manual review flag |
-| 6 | Consumer breaks on internal symbol removal | Re-export deprecated path for 1 minor; communicate |
-| 7 | Sandbox breaks legitimate tool use | Capability token model; document escape hatches |
-| 8 | Memoization introduces stale veto | Invalidate on `memory.version` change (same as derivation index) |
-| 9 | Docs drift from code | `pnpm docs:check` in CI (link check, example run) |
+| Phase | Trigger                                    | Action                                                                |
+| ----- | ------------------------------------------ | --------------------------------------------------------------------- |
+| 0     | Interface extraction breaks >5 tests       | Revert D01-D03; apply strangler fig per-module                        |
+| 1     | Split introduces circular dep              | Merge offending pair; re-plan split boundary                          |
+| 2     | Determinism changes alter bench results    | Pin RNG seeds per bench; accept new baselines                         |
+| 3     | `Result` adoption >30% file churn          | Apply incrementally per subsystem; shim `try/catch`→`Result` adapters |
+| 4     | OTLP exporter adds >50ms latency           | Batch spans; switch to console exporter in CI                         |
+| 5     | Config migration loses user keys           | Dry-run mode; backup `.bak`; manual review flag                       |
+| 6     | Consumer breaks on internal symbol removal | Re-export deprecated path for 1 minor; communicate                    |
+| 7     | Sandbox breaks legitimate tool use         | Capability token model; document escape hatches                       |
+| 8     | Memoization introduces stale veto          | Invalidate on `memory.version` change (same as derivation index)      |
+| 9     | Docs drift from code                       | `pnpm docs:check` in CI (link check, example run)                     |
 
 ---
 
@@ -311,10 +311,10 @@ verification reliable. Bench 63 precedes Bench 62.
 
 ### Baseline ledger (update when lowering)
 
-| Metric | Baseline | Source |
-|--------|----------|--------|
-| Raw dependency cycles | **67** (lowered by §5v X8: all five core/io chains deleted; gate BASELINE lowered to 67) | `pnpm deps:gate` / dpdm JSON `circulars` |
-| Deduplicated cycle chains (human view) | 10 | `pnpm deps:check` stdout |
+| Metric                                 | Baseline                                                                                 | Source                                   |
+| -------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Raw dependency cycles                  | **67** (lowered by §5v X8: all five core/io chains deleted; gate BASELINE lowered to 67) | `pnpm deps:gate` / dpdm JSON `circulars` |
+| Deduplicated cycle chains (human view) | 10                                                                                       | `pnpm deps:check` stdout                 |
 
 ---
 
@@ -342,7 +342,7 @@ deferred until the next bench authoring pass (file-based separation is functiona
   the first run**: the PEG parser rejected the serializer's own `(A & B)` / `(A | B)` infix output (it only knew
   `&&`, `||`, `,`, and prefix `&`/`|`). Fixed in `narsese.peggy` (added `&`/`|` to `InfixOperator` + kindMaps),
   regenerated `peggy-generated.cjs`; legacy syntaxes verified unchanged. fast-check gotchas for future authors:
-  float bounds must be f32-exact (`Math.fround`, and `fround(0.999)` rounds *up* past the true max — see
+  float bounds must be f32-exact (`Math.fround`, and `fround(0.999)` rounds _up_ past the true max — see
   `f32Floor` in truth-algebra.test.ts); `Truth` fields are `f`/`c`; zero-confidence truth is degenerate (division
   by zero weight in revision) and excluded from algebra laws.
 - **X1** — `systemOneDefaults`/`systemOneSchema`/`SystemOneConfig` moved to `@senars/util/config`
@@ -397,7 +397,7 @@ HEAD via stash before starting); `pnpm deps:gate` **improved 73 → 72** (ledger
 - Dead code removed: `_resolveSemanticArgs` in self-tools was defined and never called anywhere.
 - Only consumer-visible change: `nar/src/nar.ts` imports `createSelfTools` from
   `./tools/adapters/self-tools.js` (was `external-tools.js`). Barrel exports are byte-identical in
-  symbol set — note `createHTTPFetchTools` was *never* barrel-exported (§5a rule) and still isn't.
+  symbol set — note `createHTTPFetchTools` was _never_ barrel-exported (§5a rule) and still isn't.
 
 ### Lessons for the remaining splits (M2–M7)
 
@@ -413,7 +413,7 @@ HEAD via stash before starting); `pnpm deps:gate` **improved 73 → 72** (ledger
 ### M1 follow-ups / improvement opportunities
 
 - Bench 62 currently asserts only the M1 slice; extend it with per-split assertions (e.g. `nar.ts` facade
-  LOC, `providers/*` file list) as M2–M7 land. *(M2 assertions added in §5d.)*
+  LOC, `providers/*` file list) as M2–M7 land. _(M2 assertions added in §5d.)_
 - The 8 `self/*` tool builders share a near-identical worktree acquire/validate/cleanup preamble —
   a `withShadowWorktree(ctx, suffix, fn)` helper would cut ~80 LOC; deferred to avoid behavior drift in
   this split.
@@ -555,6 +555,7 @@ model `llama3.2`). Nothing downstream sees `'ollama'` — grep-guarded by the ty
 - `OLLAMA_MODEL`/`OLLAMA_HOST` env vars keep working through the alias.
 
 ### Follow-ups
+
 - `senars.config.json` has `production.provider: "vercel"` — not a valid `LMProviderName`; it only
   passes because file providers are `z.string()`. Tighten to the enum during Phase 5 C1.
 - The provider matrix now: transformers (builtin, default) · openai-compatible (any OpenAI-shaped
@@ -582,7 +583,7 @@ Bench 62 extended to 12 assertions.
   `logRoutingDecision(task, start, success, provider)` helper (was 5 copies).
 - `lm-service.ts` (20) — facade barrel.
 
-### X5 (dual circuit breakers) — resolved by *placement*, not wrapping (deviation from X5 text)
+### X5 (dual circuit breakers) — resolved by _placement_, not wrapping (deviation from X5 text)
 
 The plan proposed wrapping `providers.ts` health machinery around the generic `CircuitBreaker`.
 Reality: the two implementations serve different contracts. The generic one
@@ -798,14 +799,14 @@ dispatcher via `SystemOneRuntime`, which is untouched). Dropped at the boundary,
 
 `todo17b-failclosed` (D1), `todo16-enabled-path`, `todo16-telemetry` now construct
 `new SystemOneIngressJudge({ manifold, embeddingCache, budget })` and pass it as
-`systemOne.judge`. Rule of thumb for future kernel-boundary work: tests of the *plumbing* import
-the kernel; tests of the *judgment* import the judge.
+`systemOne.judge`. Rule of thumb for future kernel-boundary work: tests of the _plumbing_ import
+the kernel; tests of the _judgment_ import the judge.
 
 ### Follow-ups / improvement opportunities
 
 - Bench 61b's fault-injection case duplicates `todo17b-failclosed` D1 — if D1 is ever relaxed,
   both must move together (the grep-guard alone doesn't pin fail-closed semantics).
-- `IngressVerdict` could later carry `illocution`/`occurrenceTime` *with consumers* (e.g. task
+- `IngressVerdict` could later carry `illocution`/`occurrenceTime` _with consumers_ (e.g. task
   payload enrichment) — do not re-add without a named consumer (§5a rule).
 - The `as never` casts in `SystemOneIngressJudge` ctor call sites are test-side fake manifolds —
   the X4 bus-cast ruling does not apply; branded `EmbeddingPointer` cast lives in the judge now.
@@ -853,7 +854,7 @@ Verified: typecheck clean, lint clean, full `test:unit` green (1,826), deps:gate
   incremental — adopt per-subsystem when touched; do not mass-refactor (rollback trigger).
 - `ErrorCode` union in `@senars/util/errors` is the single gate for new codes — keep it closed
   (grep-able runbook codes).
-- `SenarsError.wrap` returns a *new* error (cause-chained); callers that rethrow inside `catch`
+- `SenarsError.wrap` returns a _new_ error (cause-chained); callers that rethrow inside `catch`
   should use it instead of re-throwing raw unknowns.
 - Bench 64's persistence case only covers the ENOENT path; a corruption-path case (invalid JSON →
   wrapped error) would tighten it.
@@ -1019,7 +1020,7 @@ Verified: typecheck clean, lint clean, full `test:unit` green (1,850), `exports:
   load-free primary; drop the CLI test rather than timing out CI.
 - `docs/api/` is committed; if it starts drifting, add a CI step diffing `pnpm docs:api` output.
 - The exports maps now contain only consumed subpaths — when adding a new export, add the entry
-  *with* its first consumer in the same change, or `exports:audit` fails CI.
+  _with_ its first consumer in the same change, or `exports:audit` fails CI.
 - TypeDoc revisit when TS7-compatible release lands; typedoc.json in git history has the config shape.
 
 ## 5p. Phase 7 delivery note — S1/S2/S3/S4 (2026-09-22)
@@ -1110,7 +1111,7 @@ Verified: typecheck 0 new errors, lint clean, full `test:unit` green (1,874), de
 
 ### Honest deviations
 
-- **FlatCache prototype not built** — the buffer pool *is* the flat store: 384-d `Float32Array`s
+- **FlatCache prototype not built** — the buffer pool _is_ the flat store: 384-d `Float32Array`s
   allocated from a module-level contiguous pool with a free-list; there is no per-vector object
   allocation to eliminate, so the >2×-throughput premise doesn't apply. Revisit only if profiling
   shows pool allocation contention.
@@ -1132,7 +1133,7 @@ Verified: typecheck 0 new errors, lint clean, full `test:unit` green (1,874), de
   etc.) via `nar/src/telemetry` when O4 metrics are next touched.
 - `SelfMetaGame`/`ReasoningMetaGame` per-tick apply loops should migrate to the batch APIs when
   those loops gain more knobs.
-- `setMany` actuates only on *change* — if a consumer ever needs fire-every-set semantics, add an
+- `setMany` actuates only on _change_ — if a consumer ever needs fire-every-set semantics, add an
   explicit `{force: true}` option rather than silently reverting.
 
 ## 5r. Phase 9 delivery note — K1/K2/K3/K4 (2026-09-22) — PLAN COMPLETE
@@ -1280,7 +1281,7 @@ clean, full `test:unit` green (1,888), deps:gate 72 ok.
 - **Tests** — `tests/unit/nar/wasi-output-capture.test.ts`: an embedded hex WASM module
   (wat2wasm output; imports `fd_write`, exports `_start`) proves stdout capture and exit
   code 0, plus the allowedPaths fail-closed rejection. Gotcha for authors: `wasi.start`
-  requires an exported `_start` (a start *section* is not enough), and the iovec must
+  requires an exported `_start` (a start _section_ is not enough), and the iovec must
   point at the string address — both were silent null-byte output on the first attempt.
 
 ### Notes for remaining backlog
@@ -1301,7 +1302,7 @@ full `test:unit` green (1,888), docs:api/docs:architecture regenerated with **ze
 
 1. `core/index → cortex/createCortexFromLM → core/index` — `createCortexFromLM.ts` imported
    `LLMCortex`/`ModelRunner` **from its own package barrel** (`@senars/core`). Fixed with relative
-   imports (`./LLMCortex.js`, `../ModelRunner.js`). Rule: *no package imports itself* — grep
+   imports (`./LLMCortex.js`, `../ModelRunner.js`). Rule: _no package imports itself_ — grep
    `from '@senars/core'` / `from '@senars/io'` inside `core/src` / `io/src` → must be empty.
 2. `io/index → bridge/index → ConnectionBinder → io/index` — same disease
    (`MessageContext`/`MessageMiddleware` from `@senars/io`); fixed → `../router.js`.
@@ -1341,7 +1342,7 @@ full `test:unit` green (1,888), docs:api/docs:architecture regenerated with **ze
 - Only (b) wasmtime fuel metering (blocked upstream), (g) TypeDoc (blocked on TS7), (h) sub-object config strictness
   (incident-driven) remain — all intentionally parked; nothing structural is open.
 - If a sixth load-sensitive file ever joins `test:load-sensitive`, tag its describes or the `-t` filter zeroes the run.
-- The core/src/agent/types.ts `AgentOptions` is still a *separate* shape from util's
+- The core/src/agent/types.ts `AgentOptions` is still a _separate_ shape from util's
   `AgentOptions` (different fields, same name) — pre-existing duplication, not a cycle; if
   touched, follow the §5v BridgeOptions pattern (canonical in util, core refines).
 
@@ -1399,9 +1400,6 @@ tag-matched), full `test:unit` × 20 consecutive runs — 0 failures (Bench 63 f
 
 ## 6. Definition of Done
 
-
-
-
 ```text
 Clean dependency graph        Explicit public API           Deterministic by default
 ────────────────────────      ──────────────────────        ────────────────────────
@@ -1425,6 +1423,7 @@ allow-lists + sanitization    memoized hot paths            diagrams generated f
 ## 7. Leverage Notes
 
 **Highest-leverage single items:**
+
 - **X2** (kernel `IngressJudge`) — makes the epistemic firewall structurally real; the plan's highest-value item (§1b)
 - **D01/D02** (interface layers) — unblocks every subsequent refactor; pays compound interest on testability
 - **E1/E2** (error taxonomy + Result) — eliminates entire class of "silent failure" bugs; enables exhaustive error handling
@@ -1432,6 +1431,7 @@ allow-lists + sanitization    memoized hot paths            diagrams generated f
 - **A1** (explicit exports) — draws the line between substrate and product; prevents architecture rot
 
 **Decomposition ledger (nothing split twice):**
+
 - `external-tools.ts` → 11 adapters (M1)
 - `nar.ts` → Core/Agent/Config/Presets (M2)
 - `providers.ts` → factory + 5 providers (M3)
@@ -1441,6 +1441,7 @@ allow-lists + sanitization    memoized hot paths            diagrams generated f
 - `LMRule.ts` → 4 modules (M7)
 
 **Non-binding improvement ideas (revisit at phase boundaries):**
+
 - `Effect.ts` for error/async/stream unification (only if `Result` + `AsyncLocalStorage` proves insufficient)
 - `ts-hybrid` for WASM-compiled hot paths (Bag, Truth algebra) — benchmark first
 - `arktype` as Zod alternative (smaller bundle, faster validation) — evaluate when Zod v4 stabilizes
@@ -1448,4 +1449,4 @@ allow-lists + sanitization    memoized hot paths            diagrams generated f
 
 ---
 
-*This plan is executable: each item has a clear anchor, acceptance bench, and rollback. No item requires TODO19 rework — it builds on the completed foundation.*
+_This plan is executable: each item has a clear anchor, acceptance bench, and rollback. No item requires TODO19 rework — it builds on the completed foundation._

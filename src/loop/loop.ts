@@ -5,18 +5,25 @@
  * into a single coherent iteration.
  */
 
-import type { Env } from '../kernel/env';
 import type { FacultyRegistry } from '../faculties/specs';
+import type { Env } from '../kernel/env';
 import type { OracleRegistry } from '../oracles/oracle';
-import type { LoopConfig, IterationResult, LoopContext, LoopEventType, LoopEvent, FacultyInvoker } from './types';
-import { defaultLoopConfig } from './types';
 import { createLoopContext, initializeFacultyInvokers } from './context';
+import type { ContractRegistry } from './contract';
 import { createLoopEventEmitter } from './events';
 import { runIteration } from './iteration';
-import type { ContractRegistry } from './contract';
-import type { RepairLoop } from './repair';
 import type { LoopRecorder } from './record';
+import type { RepairLoop } from './repair';
 import type { SelfModelManager } from './self-model';
+import type {
+  FacultyInvoker,
+  IterationResult,
+  LoopConfig,
+  LoopContext,
+  LoopEvent,
+  LoopEventType,
+} from './types';
+import { defaultLoopConfig } from './types';
 
 /** Main loop class. */
 export class CognitiveLoop {
@@ -82,7 +89,12 @@ export class CognitiveLoop {
             selected: null,
             scored: [],
             strategy: 'utility',
-            metadata: { candidatesConsidered: 0, durationMs: 0, explored: false, explorationParam: 0 },
+            metadata: {
+              candidatesConsidered: 0,
+              durationMs: 0,
+              explored: false,
+              explorationParam: 0,
+            },
           },
           actions: [],
           judgments: [],

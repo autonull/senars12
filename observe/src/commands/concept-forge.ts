@@ -1,8 +1,8 @@
-import type { Flags } from '@senars/util/cli';
-import { forgeConcepts, recordSelection, ConceptForgeResult } from '../concept-forge.js';
-import { fail } from './helpers.js';
-import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import { createInterface } from 'node:readline/promises';
+import type { Flags } from '@senars/util/cli';
+import { type ConceptForgeResult, forgeConcepts, recordSelection } from '../concept-forge.js';
+import { fail } from './helpers.js';
 
 async function cmdConceptForge(flags: Flags): Promise<number> {
   const text = flags.positional.join(' ') || flags.str('--text', '');
@@ -34,23 +34,33 @@ async function runInteractiveMode(): Promise<number> {
 
   for await (const line of rl) {
     const input = line.trim();
-    if (!input) { rl.prompt(); continue; }
-    if (input === '.exit' || input === '.quit') { rl.close(); break; }
+    if (!input) {
+      rl.prompt();
+      continue;
+    }
+    if (input === '.exit' || input === '.quit') {
+      rl.close();
+      break;
+    }
 
     const result = await forgeConcepts({ ambiguousText: input });
     printInterpretations(result);
 
     // Ask for selection
     console.log('\nSelect interpretation (1-3), or "n" for none:');
-    const selection = await new Promise<string>(resolve => {
+    const selection = await new Promise<string>((resolve) => {
       rl.question('> ', resolve);
     });
 
     const idx = parseInt(selection.trim(), 10) - 1;
     if (!isNaN(idx) && idx >= 0 && idx < result.interpretations.length) {
       await recordSelection(result, idx);
-      console.log(`✅ Selected: ${result.interpretations[idx].id} (confidence: ${result.interpretations[idx].confidence})`);
-      console.log(`   RLFP rewards sent: +${result.interpretations[idx].confidence.toFixed(2)} for selection, negative for others\n`);
+      console.log(
+        `✅ Selected: ${result.interpretations[idx].id} (confidence: ${result.interpretations[idx].confidence})`
+      );
+      console.log(
+        `   RLFP rewards sent: +${result.interpretations[idx].confidence.toFixed(2)} for selection, negative for others\n`
+      );
     } else {
       console.log('⏭️  Skipped - no selection recorded\n');
     }
@@ -63,11 +73,13 @@ async function runInteractiveMode(): Promise<number> {
 
 function printInterpretations(result: ConceptForgeResult): void {
   console.log(`Found ${result.interpretations.length} interpretation(s):\n`);
-  
+
   for (let i = 0; i < result.interpretations.length; i++) {
     const interp = result.interpretations[i];
     console.log(`  ${i + 1}. [${interp.id}] ${interp.narsese}`);
-    console.log(`     Confidence: ${(interp.confidence * 100).toFixed(0)}% | SourceQuality: ${(interp.sourceQuality * 100).toFixed(0)}%`);
+    console.log(
+      `     Confidence: ${(interp.confidence * 100).toFixed(0)}% | SourceQuality: ${(interp.sourceQuality * 100).toFixed(0)}%`
+    );
     console.log(`     Reasoning: ${interp.reasoning}\n`);
   }
 }

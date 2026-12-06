@@ -1,5 +1,5 @@
-import type { CommandContext, CommandHandler } from './types';
 import type { NAR } from '../nar/core';
+import type { CommandContext, CommandHandler } from './types';
 
 export interface NarCommandContext extends CommandContext {
   readonly nar?: NAR;

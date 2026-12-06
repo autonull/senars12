@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
+import { describe, expect, it } from 'vitest';
 
 describe('todo7: scoped budgets', () => {
   it('scopes isolate counters; shared default untouched', () => {

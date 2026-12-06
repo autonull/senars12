@@ -36,9 +36,7 @@ export interface CatalogEntry {
  * The raw catalog definition — a record of flat entry descriptors keyed by id.
  * Each value must have `label` and arbitrary facets.
  */
-export type CatalogDefinition<E extends CatalogEntry = CatalogEntry> = Readonly<
-  Record<string, E>
->;
+export type CatalogDefinition<E extends CatalogEntry = CatalogEntry> = Readonly<Record<string, E>>;
 
 /**
  * The key type of a catalog — derives from the definition keys.
@@ -133,6 +131,5 @@ export type EntryOf<C extends Catalog<any>> = C extends Catalog<infer Def> ? Def
 /**
  * Type helper: extract the facets type from a catalog entry (everything except `label`).
  */
-export type FacetsOf<C extends Catalog<any>> = C extends Catalog<infer Def>
-  ? Omit<Def[keyof Def], 'label'>
-  : never;
+export type FacetsOf<C extends Catalog<any>> =
+  C extends Catalog<infer Def> ? Omit<Def[keyof Def], 'label'> : never;

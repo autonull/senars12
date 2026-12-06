@@ -1,17 +1,19 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { PersistingCapability } from '../capabilities/persisting.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { PersistingCapability } from '../capabilities/persisting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const surfacePropsSchema = z.object({
-  kind: z.enum(['panel', 'card', 'drawer', 'header', 'footer', 'sidebar', 'overlay', 'modal']).default('panel'),
+  kind: z
+    .enum(['panel', 'card', 'drawer', 'header', 'footer', 'sidebar', 'overlay', 'modal'])
+    .default('panel'),
   variant: z.enum(['default', 'elevated', 'outlined', 'filled', 'ghost']).default('default'),
   padding: z.enum(['none', 'xs', 'sm', 'md', 'lg', 'xl']).default('md'),
   collapsible: z.boolean().default(false),
@@ -46,7 +48,8 @@ export const surfaceSpec = defineSpec({
   state: surfaceStateSchema,
   events: surfaceEventsSchema,
   derived: {
-    isCollapsed: (state: any, props: any) => props.collapsible && (state.collapsed ?? props.collapsed),
+    isCollapsed: (state: any, props: any) =>
+      props.collapsible && (state.collapsed ?? props.collapsed),
     isDrawer: (props: any) => props.kind === 'drawer',
     isModal: (props: any) => props.kind === 'modal',
     hasDock: (props: any) => !!props.docked,
@@ -94,14 +97,23 @@ export const SurfaceComponent = composeComponent({
     related: ['panel', 'drawer', 'modal', 'sidebar'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['region', 'complementary', 'dialog', 'banner', 'contentinfo'], ariaAttributes: ['label', 'describedby', 'expanded', 'controls'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['region', 'complementary', 'dialog', 'banner', 'contentinfo'],
+      ariaAttributes: ['label', 'describedby', 'expanded', 'controls'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const surfaceProps = props as z.infer<typeof surfacePropsSchema>;
     const surfaceState = state as z.infer<typeof surfaceStateSchema>;
     const isCollapsed = surfaceState.isCollapsed;
     const paddingClass = theme.classes({ variant: 'surface-padding', size: surfaceProps.padding });
-    const variantClass = theme.classes({ variant: 'surface', subVariant: surfaceProps.variant, kind: surfaceProps.kind });
+    const variantClass = theme.classes({
+      variant: 'surface',
+      subVariant: surfaceProps.variant,
+      kind: surfaceProps.kind,
+    });
 
     return html`
       <div
@@ -116,7 +128,9 @@ export const SurfaceComponent = composeComponent({
         @mouseleave=${() => emit('hover', false)}
         @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
       >
-        ${surfaceProps.collapsible && !isCollapsed ? html`
+        ${
+          surfaceProps.collapsible && !isCollapsed
+            ? html`
           <button
             class=${theme.classes({ variant: 'surface-collapse-trigger' })}
             @click=${() => emit('collapseChange', !isCollapsed)}
@@ -125,17 +139,23 @@ export const SurfaceComponent = composeComponent({
           >
             <sg-glyph name=${isCollapsed ? 'chevron-right' : 'chevron-left'} aria-hidden="true"></sg-glyph>
           </button>
-        ` : nothing}
+        `
+            : nothing
+        }
         <div class=${variantClass}>
           <div class=${paddingClass}><slot></slot></div>
         </div>
-        ${surfaceProps.resizable && !isCollapsed ? html`
+        ${
+          surfaceProps.resizable && !isCollapsed
+            ? html`
           <div
             class=${theme.classes({ variant: 'surface-resize-handle', docked: surfaceProps.docked })}
             role="separator"
             aria-orientation=${surfaceProps.docked === 'left' || surfaceProps.docked === 'right' ? 'vertical' : 'horizontal'}
           ></div>
-        ` : nothing}
+        `
+            : nothing
+        }
       </div>
     `;
   },

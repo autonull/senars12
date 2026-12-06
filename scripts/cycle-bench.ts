@@ -35,9 +35,8 @@
  */
 
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
-import { DEFAULT_CONFIG, Stamp, TermBuilder, Truth } from '@senars/nar';
 import { Memory } from '@senars/memory';
-import { NAR } from '@senars/nar';
+import { DEFAULT_CONFIG, NAR, Stamp, TermBuilder, Truth } from '@senars/nar';
 import { RuleProcessor } from '@senars/rules';
 
 interface Counter {

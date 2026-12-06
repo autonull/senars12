@@ -1,5 +1,7 @@
+import { PriorityBag } from '@senars/bag';
 import { consumeCycles, createBudgetSlice, pressure } from '@senars/budget';
 import { Memory } from '@senars/memory';
+import { SingleFlight } from '@senars/nl/singleflight';
 import { atom, TermBuilder, Truth } from '@senars/terms';
 import {
   BoundedMap,
@@ -9,15 +11,13 @@ import {
   occupancy,
   parseNarseseTruth,
   parseTruthLiteral,
-  ZodValidationError,
   serializeTruth,
   weightedPick,
   weightedSampleBy,
+  ZodValidationError,
 } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { PriorityBag } from '@senars/bag';
-import { SingleFlight } from '@senars/nl/singleflight';
 
 /**
  * TODO27 Benches 112–114 — the primitives every other selection path defers to.

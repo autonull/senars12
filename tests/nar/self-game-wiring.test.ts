@@ -1,12 +1,12 @@
-import { describe, expect, it } from 'vitest';
 import type { FocusStepReport } from '@senars/focus/Focus';
 import { Focus } from '@senars/focus/Focus';
 import { FocusBag } from '@senars/focus/FocusBag';
 import { schedulerReward } from '@senars/focus/scheduler-reward';
 import { createSelfMetaGame, SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
-import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
 import { LearnerRegistry, SchedulerAdapter } from '@senars/learning/domain-learners';
+import { describe, expect, it } from 'vitest';
 
 const report = (focusId: string, derivations: number, tasksProcessed: number): FocusStepReport => ({
   focusId,

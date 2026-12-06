@@ -6,22 +6,21 @@
  * must produce byte-identical derivation records.
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
-import { termInterner, TermFactory } from '@senars/kernel/terms';
-import { Truth } from '@senars/kernel';
-import { Stamp } from '@senars/kernel';
-import { createStepExecutor, StepExecutor } from '@senars/kernel/step';
+import type { Premise, RuleId, Term, TruthValue } from '@senars/kernel';
+import { type Stamp, Truth } from '@senars/kernel';
+import { createStepExecutor, type StepExecutor } from '@senars/kernel/step';
+import { TermFactory, termInterner } from '@senars/kernel/terms';
 import { NALRuleEngine } from '@senars/rules';
+import type { ReferenceInterpreter } from '@senars/verification/interpreter';
 import {
+  createReferenceInterpreter,
+  type DerivationRecord,
   DerivationRecorder,
-  DerivationRecord,
   DerivationStepRecord,
   verifyDerivation,
-  createReferenceInterpreter,
 } from '@senars/verification/record';
-import { ReferenceInterpreter } from '@senars/verification/interpreter';
 import { REFERENCE_VECTORS } from '@senars/verification/vectors';
-import type { Term, TruthValue, Premise, RuleId } from '@senars/kernel';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 describe('Obligation 5: Derivation Replay', () => {
   let executor: StepExecutor;
@@ -79,9 +78,7 @@ describe('Obligation 5: Derivation Replay', () => {
         stamp: createStamp(0),
       };
 
-      const results = Array.from({ length: 10 }, () =>
-        executor.executeRule('negation', [premise])
-      );
+      const results = Array.from({ length: 10 }, () => executor.executeRule('negation', [premise]));
 
       for (const result of results) {
         expect(result).not.toBeNull();
@@ -202,7 +199,8 @@ describe('Obligation 5: Derivation Replay', () => {
         if (!result) continue;
 
         // Check truth
-        const truthDiff = Math.abs(result.truth.f - vector.expectedTruth.f) +
+        const truthDiff =
+          Math.abs(result.truth.f - vector.expectedTruth.f) +
           Math.abs(result.truth.c - vector.expectedTruth.c);
         const tolerance = vector.tolerance ?? 1e-6;
 
@@ -373,7 +371,7 @@ describe('Obligation 5: Derivation Replay', () => {
       // Tamper with the record
       const tamperedRecord: DerivationRecord = {
         ...record,
-        steps: record.steps.map(s => ({
+        steps: record.steps.map((s) => ({
           ...s,
           truth: { f: 0.5, c: 0.5 }, // Wrong truth
         })),

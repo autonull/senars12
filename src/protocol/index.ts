@@ -13,54 +13,26 @@ export {
   LENS_LABELS,
   type LensFieldDescriptor,
 } from '../agent/constants';
-export {
-  BUILTIN_LENS_IDS,
-  type BuiltinLens,
-  builtinLensSpecs,
-  isBuiltinLens,
-  type LensSpec,
-  type ModulationSpec,
-  lensSpecToJsonSchema,
-} from './lens-schema';
+export type {
+  ToolResult,
+  ToolSchema,
+  ToolSchemaProperty,
+  ToolSpec,
+  ToolSpec as Tool,
+} from '../types/tools';
+export { objectSpec } from '../types/tools';
 export { AgentCapabilities } from './capabilities';
 export {
   ChatAgentComplete,
   ChatAgentStream,
   ChatMessage,
   ChatUserMsg,
-  LMStatusRequest,
   LMStatusMsg,
+  LMStatusRequest,
   LMSwitchMsg,
 } from './chat';
 export { ConfigField, ConfigSchemaMsg, ConfigSetMsg } from './config';
-export { UiCommandMsg } from './ui-command';
-export {
-  ReasoningSubmitMsg,
-  ReasoningAskMsg,
-  ReasoningStepMsg,
-  ReasoningRunMsg,
-  ReasoningAbortMsg,
-  ReasoningRetractMsg,
-  ReasoningReviseMsg,
-  ReasoningAddGoalMsg,
-  ReasoningAdjustBudgetMsg,
-  ReasoningAdjustProviderMsg,
-  ReasoningControlResponse,
-  type ReasoningSubmit,
-  type ReasoningAsk,
-  type ReasoningStep,
-  type ReasoningRun,
-  type ReasoningAbort,
-  type ReasoningRetract,
-  type ReasoningRevise,
-  type ReasoningAddGoal,
-  type ReasoningAdjustBudget,
-  type ReasoningAdjustProvider,
-} from './reasoning-control';
 export { ServerError, type ServerErrorCode } from './error';
-export type { ToolSpec, ToolSchema, ToolSchemaProperty, ToolResult } from '../types/tools';
-export type { ToolSpec as Tool } from '../types/tools';
-export { objectSpec } from '../types/tools';
 export {
   GraphNodeDataStrict,
   MettaAtomNode,
@@ -72,21 +44,54 @@ export { CognitiveDelta, GraphOp } from './graph-ops';
 export { GraphNodeData, GraphNodeDataView, Lens } from './graph-view';
 export { NodeHistoryMsg, NodeHistoryRequestMsg } from './history';
 export { LensDefinedMsg, LensDefineMsg, LensFieldsMsg, LensListMsg } from './lens-msgs';
+export {
+  BUILTIN_LENS_IDS,
+  type BuiltinLens,
+  builtinLensSpecs,
+  isBuiltinLens,
+  type LensSpec,
+  lensSpecToJsonSchema,
+  type ModulationSpec,
+} from './lens-schema';
 export { ObjectSetMsg } from './object-patch';
+export {
+  type ReasoningAbort,
+  ReasoningAbortMsg,
+  type ReasoningAddGoal,
+  ReasoningAddGoalMsg,
+  type ReasoningAdjustBudget,
+  ReasoningAdjustBudgetMsg,
+  type ReasoningAdjustProvider,
+  ReasoningAdjustProviderMsg,
+  type ReasoningAsk,
+  ReasoningAskMsg,
+  ReasoningControlResponse,
+  type ReasoningRetract,
+  ReasoningRetractMsg,
+  type ReasoningRevise,
+  ReasoningReviseMsg,
+  type ReasoningRun,
+  ReasoningRunMsg,
+  type ReasoningStep,
+  ReasoningStepMsg,
+  type ReasoningSubmit,
+  ReasoningSubmitMsg,
+} from './reasoning-control';
+export type { CognitiveMetricsData, TelemetryMetrics } from './sync';
 export {
   CognitiveEventsMsg,
   CognitiveMetrics,
+  CyclePauseMsg,
+  CycleResumeMsg,
+  CycleRewindMsg,
+  CycleStateMsg,
+  CycleStepMsg,
   FocusSet,
   LensSet,
   StateSnapshot,
   SyncRequest,
   TelemetryMsg,
-  CycleStateMsg,
-  CycleStepMsg,
-  CyclePauseMsg,
-  CycleResumeMsg,
-  CycleRewindMsg,
 } from './sync';
-export type { CognitiveMetricsData, TelemetryMetrics } from './sync';
+export { UiCommandMsg } from './ui-command';
 export type { ConfigFieldType } from './unions';
 export { IncomingFromClient, IncomingFromServer } from './unions';

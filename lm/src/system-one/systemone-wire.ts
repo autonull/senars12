@@ -1,5 +1,5 @@
-import { z } from 'zod';
 import { scoreDistributionSchema } from '@senars/decision/types';
+import { z } from 'zod';
 
 /**
  * TODO17 D1: the community System One wire shape (`{state, questions}` —

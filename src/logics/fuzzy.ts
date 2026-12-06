@@ -5,9 +5,9 @@
  * kernel truth port interface, enabling gradual reasoning.
  */
 
-import { Frequency, Confidence, TruthValue, TruthLike } from '../kernel/types';
-import type { Logic } from './port';
 import { clamp01 } from '@senars/util/numeric';
+import { Confidence, Frequency, type TruthLike, type TruthValue } from '../kernel/types';
+import type { Logic } from './port';
 
 /** Fuzzy truth value extends standard truth with membership degree. */
 export interface FuzzyTruth extends TruthValue {
@@ -94,21 +94,33 @@ export function fuzzyNegation(a: FuzzyTruth): FuzzyTruth {
 }
 
 /** Fuzzy conjunction (t-norm). */
-export function fuzzyConjunction(a: FuzzyTruth, b: FuzzyTruth, tNorm: keyof typeof TNorm = 'min'): FuzzyTruth {
+export function fuzzyConjunction(
+  a: FuzzyTruth,
+  b: FuzzyTruth,
+  tNorm: keyof typeof TNorm = 'min'
+): FuzzyTruth {
   const membership = TNorm[tNorm](a.membership, b.membership);
   const uncertainty = Math.max(a.uncertainty, b.uncertainty); // Conservative
   return createFuzzyTruth(membership, uncertainty);
 }
 
 /** Fuzzy disjunction (t-conorm). */
-export function fuzzyDisjunction(a: FuzzyTruth, b: FuzzyTruth, tConorm: keyof typeof TConorm = 'max'): FuzzyTruth {
+export function fuzzyDisjunction(
+  a: FuzzyTruth,
+  b: FuzzyTruth,
+  tConorm: keyof typeof TConorm = 'max'
+): FuzzyTruth {
   const membership = TConorm[tConorm](a.membership, b.membership);
   const uncertainty = Math.max(a.uncertainty, b.uncertainty);
   return createFuzzyTruth(membership, uncertainty);
 }
 
 /** Fuzzy implication. */
-export function fuzzyImplication(a: FuzzyTruth, b: FuzzyTruth, method: 'standard' | 'lukasiewicz' | 'godel' | 'goguen' = 'standard'): FuzzyTruth {
+export function fuzzyImplication(
+  a: FuzzyTruth,
+  b: FuzzyTruth,
+  method: 'standard' | 'lukasiewicz' | 'godel' | 'goguen' = 'standard'
+): FuzzyTruth {
   let membership: number;
 
   switch (method) {
@@ -146,7 +158,7 @@ export type Hedge = 'very' | 'somewhat' | 'more_or_less' | 'extremely';
 
 export function applyHedge(truth: FuzzyTruth, hedge: Hedge): FuzzyTruth {
   const power = hedgePowers[hedge] ?? 1;
-  const membership = Math.pow(truth.membership, power);
+  const membership = truth.membership ** power;
   return createFuzzyTruth(membership, truth.uncertainty);
 }
 
@@ -164,18 +176,21 @@ export interface FuzzyQuantifier {
 }
 
 export const FuzzyQuantifiers: Record<string, FuzzyQuantifier> = {
-  most: { name: 'most', evaluate: p => p > 0.5 ? 2 * p - 1 : 0 },
-  many: { name: 'many', evaluate: p => p > 0.3 ? (p - 0.3) / 0.7 : 0 },
-  few: { name: 'few', evaluate: p => p < 0.3 ? 1 - p / 0.3 : 0 },
-  some: { name: 'some', evaluate: p => p > 0 ? 1 : 0 },
-  all: { name: 'all', evaluate: p => p === 1 ? 1 : 0 },
+  most: { name: 'most', evaluate: (p) => (p > 0.5 ? 2 * p - 1 : 0) },
+  many: { name: 'many', evaluate: (p) => (p > 0.3 ? (p - 0.3) / 0.7 : 0) },
+  few: { name: 'few', evaluate: (p) => (p < 0.3 ? 1 - p / 0.3 : 0) },
+  some: { name: 'some', evaluate: (p) => (p > 0 ? 1 : 0) },
+  all: { name: 'all', evaluate: (p) => (p === 1 ? 1 : 0) },
 };
 
 /** Evaluate fuzzy quantified statement. */
-export function evaluateQuantified(quantifier: FuzzyQuantifier, truths: readonly FuzzyTruth[]): FuzzyTruth {
+export function evaluateQuantified(
+  quantifier: FuzzyQuantifier,
+  truths: readonly FuzzyTruth[]
+): FuzzyTruth {
   if (truths.length === 0) return FuzzyTruth.UNKNOWN;
 
-  const satisfied = truths.filter(t => t.membership > 0.5).length;
+  const satisfied = truths.filter((t) => t.membership > 0.5).length;
   const proportion = satisfied / truths.length;
   const membership = quantifier.evaluate(proportion);
 
@@ -194,7 +209,7 @@ export function fuzzyInference(rules: readonly FuzzyRule[], input: FuzzyTruth): 
   if (rules.length === 0) return FuzzyTruth.UNKNOWN;
 
   // Fire all rules
-  const fired = rules.map(rule => {
+  const fired = rules.map((rule) => {
     const strength = TNorm.min(rule.antecedent.membership, input.membership);
     return createFuzzyTruth(
       TNorm.min(strength, rule.consequent.membership),
@@ -242,14 +257,18 @@ export function testPortConformance(): { passed: boolean; results: Record<string
   const impTT = fuzzyImplication(FuzzyTruth.TRUE, FuzzyTruth.TRUE);
   const impFF = fuzzyImplication(FuzzyTruth.FALSE, FuzzyTruth.FALSE);
   const impTF = fuzzyImplication(FuzzyTruth.TRUE, FuzzyTruth.FALSE);
-  results.implication_boundaries = impTT.membership === 1 && impFF.membership === 1 && impTF.membership === 0;
+  results.implication_boundaries =
+    impTT.membership === 1 && impFF.membership === 1 && impTF.membership === 0;
 
-  const passed = Object.values(results).every(v => v);
+  const passed = Object.values(results).every((v) => v);
   return { passed, results };
 }
 
 /** Create fuzzy truth from truth-like input. */
-export function fuzzyFromUnknown(input: TruthLike | FuzzyTruth | undefined, fallback?: FuzzyTruth): FuzzyTruth {
+export function fuzzyFromUnknown(
+  input: TruthLike | FuzzyTruth | undefined,
+  fallback?: FuzzyTruth
+): FuzzyTruth {
   if (!input) return fallback ?? FuzzyTruth.UNKNOWN;
   if ('membership' in input && 'uncertainty' in input) return input as FuzzyTruth;
   return fromTruth({ f: (input as TruthLike).frequency, c: (input as TruthLike).confidence });
@@ -279,7 +298,9 @@ export const FUZZY_LOGIC: Logic<FuzzyTruth> = {
   conf: (t: FuzzyTruth) => 1 - t.uncertainty,
   contradicts: (a: FuzzyTruth, b: FuzzyTruth) => {
     // Contradiction if membership values are far apart with low uncertainty
-    return Math.abs(a.membership - b.membership) > 0.5 && a.uncertainty < 0.3 && b.uncertainty < 0.3;
+    return (
+      Math.abs(a.membership - b.membership) > 0.5 && a.uncertainty < 0.3 && b.uncertainty < 0.3
+    );
   },
   policy: 'coexist',
   rules: [], // Fuzzy logic uses function-based rules, not formula-ASTs

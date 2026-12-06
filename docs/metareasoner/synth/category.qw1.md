@@ -8,39 +8,39 @@
 
 ### Prime Objectives
 
-| ID | Principle | Role in this specification |
-|---|---|---|
-| **O1** | Maximum epistemic integrity | §3: Epistemic grading as a categorical invariant |
-| **O2** | Auditable causal provenance | §7: Provenance as cofree comonad; §11: Final coalgebra semantics |
-| **O3** | Control-plane fluidity | §4: Stage graphs as Kleisli morphisms; control words as data |
-| **O4** | Resource economics | §5: Budget as quantale-valued valuation functor |
-| **O5** | Minimal implementable kernel | §2: Five irreducible generators |
-| **O6** | Governed reflexivity | §8: Filtration of authority subcategories |
-| **O7** | Neuro-symbolic synergy | §6: Proposer/judge adjunction |
-| **O8** | Unified commit ledger | §9: Commit as colimit |
-| **O12** | Formal/mathematical rigor | Throughout: equational laws, universal properties, typed invariants |
+| ID      | Principle                    | Role in this specification                                          |
+| ------- | ---------------------------- | ------------------------------------------------------------------- |
+| **O1**  | Maximum epistemic integrity  | §3: Epistemic grading as a categorical invariant                    |
+| **O2**  | Auditable causal provenance  | §7: Provenance as cofree comonad; §11: Final coalgebra semantics    |
+| **O3**  | Control-plane fluidity       | §4: Stage graphs as Kleisli morphisms; control words as data        |
+| **O4**  | Resource economics           | §5: Budget as quantale-valued valuation functor                     |
+| **O5**  | Minimal implementable kernel | §2: Five irreducible generators                                     |
+| **O6**  | Governed reflexivity         | §8: Filtration of authority subcategories                           |
+| **O7**  | Neuro-symbolic synergy       | §6: Proposer/judge adjunction                                       |
+| **O8**  | Unified commit ledger        | §9: Commit as colimit                                               |
+| **O12** | Formal/mathematical rigor    | Throughout: equational laws, universal properties, typed invariants |
 
 ### Hard Constraints (all ten, non-negotiable)
 
-| ID | Constraint | Categorical enforcement |
-|---|---|---|
-| **H1** | No reward → belief-truth mutation | §3: No morphism $\text{Reward} \to \text{Truth}_B$ in graded category |
-| **H2** | No untrusted proposal enters memory unjudged | §6: Admission requires passage through gate lattice |
-| **H3** | No state mutation without event | §7: Structure map factors through event comonad |
-| **H4** | No self-approval of self-modification | §8: Governance filtration excludes reflexive morphisms at $L_4$ |
-| **H5** | No unbounded reasoning path | §5: Valuation functor bounded by quantale ceiling |
-| **H6** | No opaque scheduler decision | §7: Control decisions are events in the cofree comonad |
-| **H7** | No verifier shares unsafe engine dependencies | §11: Replay functor is independent (natural transformation to a separate category) |
-| **H8** | No e-graph union on uncertain similarity | §6: Substrate isolation via functor boundaries |
-| **H9** | No silently swallowed failure | §10: Failure policy is a natural transformation, always observable |
-| **H10** | No irreversible action bypasses risk classification | §9: Commit colimit requires governance profile |
+| ID      | Constraint                                          | Categorical enforcement                                                            |
+| ------- | --------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **H1**  | No reward → belief-truth mutation                   | §3: No morphism $\text{Reward} \to \text{Truth}_B$ in graded category              |
+| **H2**  | No untrusted proposal enters memory unjudged        | §6: Admission requires passage through gate lattice                                |
+| **H3**  | No state mutation without event                     | §7: Structure map factors through event comonad                                    |
+| **H4**  | No self-approval of self-modification               | §8: Governance filtration excludes reflexive morphisms at $L_4$                    |
+| **H5**  | No unbounded reasoning path                         | §5: Valuation functor bounded by quantale ceiling                                  |
+| **H6**  | No opaque scheduler decision                        | §7: Control decisions are events in the cofree comonad                             |
+| **H7**  | No verifier shares unsafe engine dependencies       | §11: Replay functor is independent (natural transformation to a separate category) |
+| **H8**  | No e-graph union on uncertain similarity            | §6: Substrate isolation via functor boundaries                                     |
+| **H9**  | No silently swallowed failure                       | §10: Failure policy is a natural transformation, always observable                 |
+| **H10** | No irreversible action bypasses risk classification | §9: Commit colimit requires governance profile                                     |
 
 ### Anti-Goals
 
-| ID | Anti-Goal | Design consequence |
-|---|---|---|
-| **A2** | Avoid scheduler opacity | §5: Every allocation is an event; market clearing is logged |
-| **A5** | Avoid monolithic LM authority | §3, §6: LM is a proposer object, never a terminal object |
+| ID     | Anti-Goal                          | Design consequence                                             |
+| ------ | ---------------------------------- | -------------------------------------------------------------- |
+| **A2** | Avoid scheduler opacity            | §5: Every allocation is an event; market clearing is logged    |
+| **A5** | Avoid monolithic LM authority      | §3, §6: LM is a proposer object, never a terminal object       |
 | **A7** | Avoid unbounded cognitive richness | §5: Drives, imagination, consolidation are budgeted operations |
 
 ### Architectural Character Bias
@@ -58,6 +58,7 @@ Let $\mathcal{C}$ be a **locally small, complete, cocomplete category** of cogni
 $$\text{Ob}(\mathcal{C}) = \{ \text{Beliefs},\; \text{Goals},\; \text{Questions},\; \text{Concepts},\; \text{Proposals},\; \text{Actions},\; \text{Lessons},\; \ldots \}$$
 
 Each object $X \in \mathcal{C}$ carries:
+
 - A **truth annotation** $\tau(X) \in \mathbb{T}$ (the truth algebra, §1.3)
 - A **provenance annotation** $\pi(X) \in \mathcal{E}$ (event context, §7)
 - A **grade** $\gamma(X) \in \{B, G, Q, P, A, L\}$ (epistemic axis, §3)
@@ -65,6 +66,7 @@ Each object $X \in \mathcal{C}$ carries:
 ### 1.2 Morphisms
 
 A morphism $f: X \to Y$ in $\mathcal{C}$ is a **cognitive operation**: it transforms one structured state into another. Every morphism carries:
+
 - A **cost vector** $c(f) \in \mathbb{R}_{\geq 0}^n$ (resource consumption, §5)
 - A **trust profile** $\theta(f) \in [0,1]^k$ (verification status, §6)
 - An **event signature** $e(f) \in \mathcal{E}$ (what it logs, §7)
@@ -77,6 +79,7 @@ $$\mathbb{T}_B = [0,1] \times [0,1] \quad \text{(frequency, confidence) for beli
 $$\mathbb{T}_G = [0,1] \times [0,1] \quad \text{(desire, confidence) for goals}$$
 
 with operations:
+
 - **Revision** $\star: \mathbb{T} \times \mathbb{T} \to \mathbb{T}$ (evidence combination, commutative, non-idempotent)
 - **Decay** $\delta: \mathbb{T} \times \mathbb{N} \to \mathbb{T}$ (temporal forgetting)
 - **Negation** $\neg: \mathbb{T} \to \mathbb{T}$
@@ -86,6 +89,7 @@ with operations:
 ### 1.4 The Resource Quantale $\mathbb{Q}$
 
 Resources form a **commutative quantale** $(\mathbb{Q}, \oplus, \mathbf{0}, \leq)$:
+
 - $\oplus$: resource addition (commutative, associative)
 - $\mathbf{0}$: zero resource
 - $\leq$: "fits within" ordering
@@ -110,6 +114,7 @@ where $X$ is the **cognitive state space** (the carrier) and $F$ is the **cognit
 $$F(X) \;=\; \underbrace{\mathcal{O}(X)}_{\text{observations}} \;\times\; \underbrace{\mathcal{T}(X)}_{\text{transitions}} \;\times\; \underbrace{\mathcal{E}(X)}_{\text{events}} \;\times\; \underbrace{\mathcal{B}(X)}_{\text{budget state}}$$
 
 Explicitly:
+
 - $\mathcal{O}(X) = \text{Hom}_{\mathcal{C}}(\text{Stimulus}, X)$ — what can be perceived
 - $\mathcal{T}(X) = \coprod_{o \in \text{Ops}} \text{Hom}_{\mathcal{C}}(X, X)$ — available transitions (operators)
 - $\mathcal{E}(X) = X \times \text{Event}$ — state paired with its event emission
@@ -119,13 +124,13 @@ Explicitly:
 
 The functor $F$ is generated by five primitive operations. Every reasoner in the design space is a model of these:
 
-| Generator | Type | Meaning |
-|---|---|---|
-| $\mathsf{obs}$ | $1 \to \mathcal{O}(X)$ | Observe/perceive a stimulus |
-| $\mathsf{step}$ | $X \to \mathcal{T}(X)$ | Select and apply one cognitive operator |
-| $\mathsf{emit}$ | $X \to \mathcal{E}(X)$ | Emit an event (provenance) |
-| $\mathsf{charge}$ | $X \to \mathcal{B}(X)$ | Consume budget |
-| $\mathsf{gate}$ | $\mathcal{T}(X) \to \mathcal{T}(X) + \{\bot\}$ | Admit or refuse a transition |
+| Generator         | Type                                           | Meaning                                 |
+| ----------------- | ---------------------------------------------- | --------------------------------------- |
+| $\mathsf{obs}$    | $1 \to \mathcal{O}(X)$                         | Observe/perceive a stimulus             |
+| $\mathsf{step}$   | $X \to \mathcal{T}(X)$                         | Select and apply one cognitive operator |
+| $\mathsf{emit}$   | $X \to \mathcal{E}(X)$                         | Emit an event (provenance)              |
+| $\mathsf{charge}$ | $X \to \mathcal{B}(X)$                         | Consume budget                          |
+| $\mathsf{gate}$   | $\mathcal{T}(X) \to \mathcal{T}(X) + \{\bot\}$ | Admit or refuse a transition            |
 
 ### 2.3 The Tick as Coalgebra Unfolding
 
@@ -153,6 +158,7 @@ Two states $x, y \in X$ are **bisimilar** ($x \sim y$) iff there exists a span o
 ### 3.1 The Grading Category $\mathcal{G}$
 
 Define a small category $\mathcal{G}$ with objects $\{B, G, Q, P, A, L\}$:
+
 - $B$ = Belief (epistemic)
 - $G$ = Goal (teleological)
 - $Q$ = Question (inquisitive)
@@ -211,6 +217,7 @@ A **stage graph** is a finite directed graph in $\mathcal{C}_T$:
 $$\mathcal{S} = (V, E, \text{guard}, \text{effect})$$
 
 where:
+
 - $V = \{s_1, \ldots, s_n\}$ are **stage objects** (morphisms $s_i: X_i \to T(X_{i+1})$)
 - $E \subseteq V \times V \times \text{Pred}$ are **guarded edges**
 - $\text{guard}: E \to \text{Hom}_{\mathcal{C}}(X, \Omega)$ (predicates into the subobject classifier)
@@ -220,14 +227,14 @@ where:
 
 The set of all valid stage graphs forms a **Kleene Algebra with Tests** (KAT):
 
-| Operation | Symbol | Meaning |
-|---|---|---|
-| Sequence | $\kappa_1 \cdot \kappa_2$ | Execute $\kappa_1$ then $\kappa_2$ |
-| Choice | $\kappa_1 + \kappa_2$ | Execute one or the other |
-| Iteration | $\kappa^*$ | Repeat zero or more times |
-| Test | $p?$ | Guard: proceed only if $p$ holds |
-| Skip | $1$ | Identity (do nothing) |
-| Abort | $0$ | Terminate immediately |
+| Operation | Symbol                    | Meaning                            |
+| --------- | ------------------------- | ---------------------------------- |
+| Sequence  | $\kappa_1 \cdot \kappa_2$ | Execute $\kappa_1$ then $\kappa_2$ |
+| Choice    | $\kappa_1 + \kappa_2$     | Execute one or the other           |
+| Iteration | $\kappa^*$                | Repeat zero or more times          |
+| Test      | $p?$                      | Guard: proceed only if $p$ holds   |
+| Skip      | $1$                       | Identity (do nothing)              |
+| Abort     | $0$                       | Terminate immediately              |
 
 A reasoner's tick is the action of a **control word** $\kappa \in \text{KAT}$ on the state:
 
@@ -251,6 +258,7 @@ The control topology supports an **N-level heterochronous tower**:
 $$L_0 \subset L_1 \subset L_2 \subset \cdots \subset L_N$$
 
 Each level $L_i$ is an instance of the stage-graph runner with:
+
 - Its own clock rate $\omega_i$
 - Its own budget slice $\beta_i$ (with $\sum_i \beta_i \leq \beta_{\text{global}}$)
 - Its own trust posture $\theta_i$
@@ -292,6 +300,7 @@ Each candidate operation $o$ is assigned a **cognitive utility score**:
 $$u(o) = \frac{\hat{\Delta}K + \hat{\Delta}G + \hat{\Delta}H}{\lambda_c \cdot \hat{C} + \lambda_r \cdot \hat{R} + \lambda_h \cdot \hat{H}_{\text{human}}}$$
 
 where:
+
 - $\hat{\Delta}K$ = expected epistemic gain (information-theoretic)
 - $\hat{\Delta}G$ = expected goal progress
 - $\hat{\Delta}H$ = expected homeostatic improvement
@@ -304,11 +313,13 @@ The scheduler selects operations by descending utility per unit scarce resource.
 ### 5.4 Budget Lattice
 
 Budget scopes form a **bounded distributive lattice** $(\mathcal{B}, \sqcap, \sqcup, \leq)$:
+
 - $\sqcap$ (meet): both scopes must grant (tighter)
 - $\sqcup$ (join): either scope grants (looser)
 - $\otimes$ (product): independent dimensions
 
 Operations on the lattice:
+
 - **Transfer:** $\text{transfer}(b_1, b_2, \delta)$ — lend surplus from $b_1$ to $b_2$, preserving $\oplus$-total
 - **Sublation:** $\text{derive}(b_{\text{child}} \sqsubseteq b_{\text{parent}})$ — child inherits parent dimensions
 
@@ -335,6 +346,7 @@ Gates form a **bounded lattice** $(\mathcal{G}, \leq, \wedge, \vee, \top, \bot)$
 - $\bot$: never admit (fail-closed)
 
 Each gate is either:
+
 - An **interior operator** (contractive, $g(x) \leq x$): fail-closed
 - A **closure operator** (extensive, $x \leq g(x)$): fail-open
 
@@ -382,6 +394,7 @@ $$F_{\text{neural}}: \mathcal{C}_{\text{LM}} \to \mathcal{C}_{\text{proposals}}$
 ### 7.1 Event Category $\mathcal{E}$
 
 Events form a **free monoid** $(\mathcal{E}^*, \cdot, \epsilon)$ under sequential concatenation:
+
 - $\mathcal{E}^*$: all finite event sequences
 - $\cdot$: concatenation
 - $\epsilon$: empty sequence
@@ -393,6 +406,7 @@ Provenance is the **cofree comonad** over the event monoid:
 $$W(X) = X \times \mathcal{E}^*$$
 
 with comonad structure:
+
 - **Counit** $\varepsilon: W(X) \to X$ — extract the state, forget the history
 - **Comultiplication** $\Delta: W(X) \to W(W(X))$ — every prefix of the history is itself a valid history
 
@@ -434,13 +448,13 @@ Self-modification authority forms a **filtration of subcategories**:
 
 $$\mathcal{C}_0 \subset \mathcal{C}_1 \subset \mathcal{C}_2 \subset \mathcal{C}_3 \subset \mathcal{C}_4$$
 
-| Level | Authority | Operations permitted |
-|---|---|---|
-| $\mathcal{C}_0$ | Observe | Read state, emit observations |
-| $\mathcal{C}_1$ | Propose | Generate proposals (no state mutation) |
-| $\mathcal{C}_2$ | Sandbox | Execute in isolation; results are proposals |
-| $\mathcal{C}_3$ | Governed Deploy | Shadow validation + CI + risk classification |
-| $\mathcal{C}_4$ | Constitutional | Modify governance rules themselves (external arbiter required) |
+| Level           | Authority       | Operations permitted                                           |
+| --------------- | --------------- | -------------------------------------------------------------- |
+| $\mathcal{C}_0$ | Observe         | Read state, emit observations                                  |
+| $\mathcal{C}_1$ | Propose         | Generate proposals (no state mutation)                         |
+| $\mathcal{C}_2$ | Sandbox         | Execute in isolation; results are proposals                    |
+| $\mathcal{C}_3$ | Governed Deploy | Shadow validation + CI + risk classification                   |
+| $\mathcal{C}_4$ | Constitutional  | Modify governance rules themselves (external arbiter required) |
 
 ### 8.2 The No-Self-Approval Theorem
 
@@ -490,14 +504,14 @@ $$\Gamma(c) = \langle \text{trust},\; \text{confidence},\; \text{risk},\; \text{
 
 The commit path is determined by a **policy surface** $\Pi: \Gamma \to \text{Path}$:
 
-| Trust | Risk | Reversibility | Path |
-|---|---|---|---|
-| High | Low | High | Auto-commit |
-| High | Medium | High | Shadow-commit, then promote |
-| Medium | Low | High | Provisional commit with decay |
-| Medium | Medium | Medium | Human review |
-| Low | High | Low | Reject |
-| Any | High | Low | Strong proof or human approval |
+| Trust  | Risk   | Reversibility | Path                           |
+| ------ | ------ | ------------- | ------------------------------ |
+| High   | Low    | High          | Auto-commit                    |
+| High   | Medium | High          | Shadow-commit, then promote    |
+| Medium | Low    | High          | Provisional commit with decay  |
+| Medium | Medium | Medium        | Human review                   |
+| Low    | High   | Low           | Reject                         |
+| Any    | High   | Low           | Strong proof or human approval |
 
 ### 9.4 Failure Policies
 
@@ -513,18 +527,18 @@ $$\eta(X) \in \{\text{propagate},\; \text{degrade}(f),\; \text{retry}(n),\; \tex
 
 The design space is quotiented by these **universal laws**:
 
-| # | Law | Categorical Form |
-|---|---|---|
-| L1 | **Admission Uniqueness** | $\exists!\; \text{Commit}: \text{Verified} \to X$ (one commit surface) |
-| L2 | **Budget Closure** | $\forall f,\; \mathcal{V}(f) \leq \lceil \beta \rceil$ (every operation is budgeted) |
-| L3 | **Gate Monotonicity** | $g_1 \circ g_2 \leq g_1$ (adding gates never widens admission) |
-| L4 | **Epistemic Separation** | $\text{Hom}(G, B) = \emptyset$ in the graded category |
-| L5 | **Provenance Completeness** | $\forall \Delta X,\; \exists e \in \mathcal{E}^*$ (every mutation is logged) |
-| L6 | **Loop Well-Foundedness** | $\forall \kappa^*,\; \exists n.\; \kappa^n$ terminates or is budget-exhausted |
-| L7 | **Trust Propagation** | $\mathcal{T}(f \circ g) = \mathcal{T}(f) \circ \mathcal{T}(g)$ |
-| L8 | **Failure Transparency** | $\eta(\text{swallow}) \circ \text{observe} = \text{observe} \circ \eta(\text{swallow})$ — swallowed errors don't alter observables |
-| L9 | **Replay Fidelity** | $\text{fold} \circ \text{unfold} \cong \text{id}$ on reachable states |
-| L10 | **Governance Irreflexivity** | $\nexists f \in \mathcal{C}_4: f \text{ approves } f$ |
+| #   | Law                          | Categorical Form                                                                                                                   |
+| --- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| L1  | **Admission Uniqueness**     | $\exists!\; \text{Commit}: \text{Verified} \to X$ (one commit surface)                                                             |
+| L2  | **Budget Closure**           | $\forall f,\; \mathcal{V}(f) \leq \lceil \beta \rceil$ (every operation is budgeted)                                               |
+| L3  | **Gate Monotonicity**        | $g_1 \circ g_2 \leq g_1$ (adding gates never widens admission)                                                                     |
+| L4  | **Epistemic Separation**     | $\text{Hom}(G, B) = \emptyset$ in the graded category                                                                              |
+| L5  | **Provenance Completeness**  | $\forall \Delta X,\; \exists e \in \mathcal{E}^*$ (every mutation is logged)                                                       |
+| L6  | **Loop Well-Foundedness**    | $\forall \kappa^*,\; \exists n.\; \kappa^n$ terminates or is budget-exhausted                                                      |
+| L7  | **Trust Propagation**        | $\mathcal{T}(f \circ g) = \mathcal{T}(f) \circ \mathcal{T}(g)$                                                                     |
+| L8  | **Failure Transparency**     | $\eta(\text{swallow}) \circ \text{observe} = \text{observe} \circ \eta(\text{swallow})$ — swallowed errors don't alter observables |
+| L9  | **Replay Fidelity**          | $\text{fold} \circ \text{unfold} \cong \text{id}$ on reachable states                                                              |
+| L10 | **Governance Irreflexivity** | $\nexists f \in \mathcal{C}_4: f \text{ approves } f$                                                                              |
 
 ---
 
@@ -560,6 +574,7 @@ $$\text{replay}(e \cdot e') = \text{step}(\text{replay}(e), e') \quad \text{(seq
 ### 11.4 Independent Verification
 
 The verifier is a **separate coalgebra** $(X', \alpha')$ in a category $\mathcal{C}'$ with:
+
 - $\text{Hom}_{\mathcal{C}'}(\text{Engine}, \text{Verifier}) = \emptyset$ (no shared code)
 - The truth table is **transcribed** at build time
 - Drift is measured by a **natural transformation** $\delta: \text{Engine} \Rightarrow \text{Verifier}$ whose deviation is bounded and tested
@@ -572,20 +587,20 @@ A point in the design space is **feasible** iff it satisfies all constraints:
 
 $$\Phi(r) = \bigwedge_{i=1}^{12} \Phi_i(r)$$
 
-| # | Constraint | Formal statement |
-|---|---|---|
-| $\Phi_1$ | AIKR requires boundedness | $\text{C1}=K \Rightarrow \mathcal{V}(p) < \infty\; \forall p$ |
-| $\Phi_2$ | Graded contradiction requires graded truth | $\text{K5}=A \Rightarrow \mathbb{T} \geq (f,c)$ |
-| $\Phi_3$ | Untrusted proposers require gates | $\text{A1}=K \Rightarrow \text{A2} \geq e$ |
-| $\Phi_4$ | Reward + conflated belief/goal = corruption | $\text{L2}=U \wedge \text{L3}=C \Rightarrow \bot$ (excluded) |
-| $\Phi_5$ | High expressivity requires bounded search | $\text{K2} \geq H \Rightarrow \text{I4} \neq C$ |
-| $\Phi_6$ | Budget without forgetting = exhaustion | $\text{C1} \leq B \Rightarrow \text{C3} \neq \text{none}$ |
-| $\Phi_7$ | Self-modification requires external governance | $\text{L1}=m \Rightarrow \text{A3}=X$ |
-| $\Phi_8$ | Exact + uncertain substrates require isolation | $\text{I3}=O \wedge \text{K4} \geq E \Rightarrow \text{memory isolation}$ |
-| $\Phi_9$ | Independent verification requires code separation | $\text{A2}=v \Rightarrow \text{Verifier} \perp \text{Engine}$ |
-| $\Phi_{10}$ | Anytime requires preemptive scheduling | $\text{I4}=A \Rightarrow \text{C2} \in \{E, L\}$ |
-| $\Phi_{11}$ | Ambiguous input requires multi-candidate | $\text{K4}=0 \wedge \text{NL ingress} \Rightarrow \text{multi-candidate}$ |
-| $\Phi_{12}$ | Replay requires event sourcing + purity | $\text{A2}=v \Rightarrow \text{pure reducers}$ |
+| #           | Constraint                                        | Formal statement                                                          |
+| ----------- | ------------------------------------------------- | ------------------------------------------------------------------------- |
+| $\Phi_1$    | AIKR requires boundedness                         | $\text{C1}=K \Rightarrow \mathcal{V}(p) < \infty\; \forall p$             |
+| $\Phi_2$    | Graded contradiction requires graded truth        | $\text{K5}=A \Rightarrow \mathbb{T} \geq (f,c)$                           |
+| $\Phi_3$    | Untrusted proposers require gates                 | $\text{A1}=K \Rightarrow \text{A2} \geq e$                                |
+| $\Phi_4$    | Reward + conflated belief/goal = corruption       | $\text{L2}=U \wedge \text{L3}=C \Rightarrow \bot$ (excluded)              |
+| $\Phi_5$    | High expressivity requires bounded search         | $\text{K2} \geq H \Rightarrow \text{I4} \neq C$                           |
+| $\Phi_6$    | Budget without forgetting = exhaustion            | $\text{C1} \leq B \Rightarrow \text{C3} \neq \text{none}$                 |
+| $\Phi_7$    | Self-modification requires external governance    | $\text{L1}=m \Rightarrow \text{A3}=X$                                     |
+| $\Phi_8$    | Exact + uncertain substrates require isolation    | $\text{I3}=O \wedge \text{K4} \geq E \Rightarrow \text{memory isolation}$ |
+| $\Phi_9$    | Independent verification requires code separation | $\text{A2}=v \Rightarrow \text{Verifier} \perp \text{Engine}$             |
+| $\Phi_{10}$ | Anytime requires preemptive scheduling            | $\text{I4}=A \Rightarrow \text{C2} \in \{E, L\}$                          |
+| $\Phi_{11}$ | Ambiguous input requires multi-candidate          | $\text{K4}=0 \wedge \text{NL ingress} \Rightarrow \text{multi-candidate}$ |
+| $\Phi_{12}$ | Replay requires event sourcing + purity           | $\text{A2}=v \Rightarrow \text{pure reducers}$                            |
 
 ---
 
@@ -598,6 +613,7 @@ The meta-controller is itself a **bounded reasoner** $(X_\mu, \alpha_\mu)$ whose
 $$X_\mu = \langle \kappa,\; \beta,\; \theta,\; \text{history} \rangle$$
 
 Its operators are **control mutations**:
+
 - Edit the stage graph $\kappa$
 - Transfer budget between scopes
 - Adjust trust thresholds
@@ -627,14 +643,14 @@ Programs include: Deliberative, Reactive, Curious, Conservative, Creative, Repai
 
 All subsystems communicate through **typed ports** (natural transformations between functors):
 
-| Port | Type | Meaning |
-|---|---|---|
-| $\text{StimulusIn}$ | $\text{External} \to \mathcal{C}$ | Perception ingress |
-| $\text{CommitOut}$ | $\mathcal{C} \to \text{Durable}$ | State mutation |
-| $\text{JudgeIn}$ | $\text{Proposals} \to \text{Verified}$ | Admission |
-| $\text{BudgetQuery}$ | $\text{Ops} \to \mathbb{Q}$ | Resource check |
-| $\text{EventEmit}$ | $\mathcal{C} \to \mathcal{E}^*$ | Provenance |
-| $\text{GovernIn}$ | $\text{Proposals} \to \text{Approved}$ | Governance |
+| Port                 | Type                                   | Meaning            |
+| -------------------- | -------------------------------------- | ------------------ |
+| $\text{StimulusIn}$  | $\text{External} \to \mathcal{C}$      | Perception ingress |
+| $\text{CommitOut}$   | $\mathcal{C} \to \text{Durable}$       | State mutation     |
+| $\text{JudgeIn}$     | $\text{Proposals} \to \text{Verified}$ | Admission          |
+| $\text{BudgetQuery}$ | $\text{Ops} \to \mathbb{Q}$            | Resource check     |
+| $\text{EventEmit}$   | $\mathcal{C} \to \mathcal{E}^*$        | Provenance         |
+| $\text{GovernIn}$    | $\text{Proposals} \to \text{Approved}$ | Governance         |
 
 ### 14.2 Functorial Substitution
 
@@ -643,6 +659,7 @@ Any component may be replaced by any other with the same functor signature. The 
 ### 14.3 The Design Space as a Category
 
 The space of all feasible reasoner designs is itself a category $\mathfrak{D}$:
+
 - **Objects:** Feasible reasoner configurations (points satisfying $\Phi$)
 - **Morphisms:** Valid transitions between configurations (movement operators $\delta$)
 - **Composition:** Sequential application of transitions
@@ -676,19 +693,19 @@ Reasoner ::= {
 
 ## §16 — Summary of Guarantees
 
-| Guarantee | Mechanism | Law |
-|---|---|---|
-| Reward cannot corrupt truth | Epistemic grading, no morphism $G \to B$ | L4 |
-| All mutations are event-sourced | Cofree comonad, structure map factors through events | L5, L9 |
-| All reasoning is bounded | Quantale valuation with finite ceiling | L2, $\Phi_1$ |
-| All proposals are judged | Proposer/judge adjunction, gate lattice | L1, L3 |
-| All self-modification is governed | Filtration, no self-approval | L10, $\Phi_7$ |
-| All behavior is replayable | Final coalgebra, catamorphic fold | L9 |
-| All failures are observable | Failure as natural transformation, never swallowed | L8, H9 |
-| All control is inspectable | Control words are data, logged as events | H6 |
-| All substrates are isolated | Functor boundaries, no cross-contamination | $\Phi_8$, H8 |
-| All actions are risk-classified | Governance profile determines commit path | H10 |
+| Guarantee                         | Mechanism                                            | Law           |
+| --------------------------------- | ---------------------------------------------------- | ------------- |
+| Reward cannot corrupt truth       | Epistemic grading, no morphism $G \to B$             | L4            |
+| All mutations are event-sourced   | Cofree comonad, structure map factors through events | L5, L9        |
+| All reasoning is bounded          | Quantale valuation with finite ceiling               | L2, $\Phi_1$  |
+| All proposals are judged          | Proposer/judge adjunction, gate lattice              | L1, L3        |
+| All self-modification is governed | Filtration, no self-approval                         | L10, $\Phi_7$ |
+| All behavior is replayable        | Final coalgebra, catamorphic fold                    | L9            |
+| All failures are observable       | Failure as natural transformation, never swallowed   | L8, H9        |
+| All control is inspectable        | Control words are data, logged as events             | H6            |
+| All substrates are isolated       | Functor boundaries, no cross-contamination           | $\Phi_8$, H8  |
+| All actions are risk-classified   | Governance profile determines commit path            | H10           |
 
 ---
 
-*This specification defines the reasoner not as a pipeline, but as a coalgebra whose behavior is completely determined by its structure map, whose safety is enforced by categorical invariants, whose provenance is the unique morphism into the final coalgebra, and whose evolution is a governed path through the category of feasible designs.*
+_This specification defines the reasoner not as a pipeline, but as a coalgebra whose behavior is completely determined by its structure map, whose safety is enforced by categorical invariants, whose provenance is the unique morphism into the final coalgebra, and whose evolution is a governed path through the category of feasible designs._

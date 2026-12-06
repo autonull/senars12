@@ -4,7 +4,7 @@
  * Thin wrapper over the unified factory's channel registry.
  */
 
-import { getUIContractRegistryFactory, type ChannelEntry, type Registry } from './index';
+import { type ChannelEntry, getUIContractRegistryFactory, type Registry } from './index';
 
 /** Channel registry interface. */
 export interface ChannelRegistry extends Registry<ChannelEntry> {}

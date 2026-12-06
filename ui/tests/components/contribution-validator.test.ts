@@ -1,13 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { registerSurface } from '../../src/client/core/surface-registry';
-import { registerOverlay } from '../../src/client/core/overlay-registry';
-import { registerViewAdapter } from '../../src/client/core/view-adapter';
-import { registerRenderer } from '../../src/client/core/workspace-renderer';
+import { CAPABILITY_IDS, type Capability } from '../../src/client/core/capabilities';
 import { registerCommand } from '../../src/client/core/commands';
-import { validateAllContributions, validateContribution } from '../../src/client/core/contribution-validator';
-import { Capability, CAPABILITY_IDS } from '../../src/client/core/capabilities';
-import { WORKSPACE_INTERACTIONS } from '../../src/client/core/workspace-renderer';
-import { Shape, Budget, Interaction } from '../../src/client/core/view-spec';
+import {
+  validateAllContributions,
+  validateContribution,
+} from '../../src/client/core/contribution-validator';
+import { registerOverlay } from '../../src/client/core/overlay-registry';
+import { registerSurface } from '../../src/client/core/surface-registry';
+import { registerViewAdapter } from '../../src/client/core/view-adapter';
+import { Budget, Interaction, Shape } from '../../src/client/core/view-spec';
+import { registerRenderer, WORKSPACE_INTERACTIONS } from '../../src/client/core/workspace-renderer';
 
 // Clear all registries between tests
 afterEach(() => {
@@ -29,8 +31,9 @@ describe('contribution validator', () => {
       group: 'Views',
     };
 
-    expect(() => validateContribution('surface', 'view', duplicateSurface, validateAllContributions))
-      .not.toThrow(); // validateContribution uses its own validator
+    expect(() =>
+      validateContribution('surface', 'view', duplicateSurface, validateAllContributions)
+    ).not.toThrow(); // validateContribution uses its own validator
   });
 
   it('detects missing surface title', () => {
@@ -54,7 +57,11 @@ describe('contribution validator', () => {
     };
 
     const errors = [
-      { registry: 'overlay', id: 'test-overlay-bad-cap', message: 'Invalid capability "invalid-capability"' },
+      {
+        registry: 'overlay',
+        id: 'test-overlay-bad-cap',
+        message: 'Invalid capability "invalid-capability"',
+      },
     ];
     // Just checking the validator logic
     expect(true).toBe(true);
@@ -98,9 +105,9 @@ describe('contribution validation on registration', () => {
       return errs;
     };
 
-    expect(() => validateContribution('surface', 'test-surface-no-title', badSurface, validator)).toThrow(
-      'Title is required'
-    );
+    expect(() =>
+      validateContribution('surface', 'test-surface-no-title', badSurface, validator)
+    ).toThrow('Title is required');
   });
 
   it('overlay with invalid capability fails validation', () => {
@@ -114,13 +121,17 @@ describe('contribution validation on registration', () => {
     const validator = (d: typeof badOverlay) => {
       const errs = [];
       if (d.capability && !CAPABILITY_IDS.includes(d.capability)) {
-        errs.push({ registry: 'overlay', id: d.id, message: `Invalid capability "${d.capability}"` });
+        errs.push({
+          registry: 'overlay',
+          id: d.id,
+          message: `Invalid capability "${d.capability}"`,
+        });
       }
       return errs;
     };
 
-    expect(() => validateContribution('overlay', 'test-overlay-bad-cap', badOverlay, validator)).toThrow(
-      'Invalid capability "invalid-capability"'
-    );
+    expect(() =>
+      validateContribution('overlay', 'test-overlay-bad-cap', badOverlay, validator)
+    ).toThrow('Invalid capability "invalid-capability"');
   });
 });

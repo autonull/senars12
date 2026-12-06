@@ -1,8 +1,8 @@
-import type { CommandModule, CommonFlags } from '../lib/cli';
 import { observeCLI } from '@senars/observe/cli';
 import { getCommands } from '@senars/observe/commands';
 import { createObserveContainer } from '@senars/observe/di-module';
 import { ObserveTokens } from '@senars/observe/di-tokens';
+import type { CommandModule, CommonFlags } from '../lib/cli';
 
 async function createDeps() {
   const container = await createObserveContainer();
@@ -63,7 +63,9 @@ export const observeModule: CommandModule = {
     },
   ],
   main: async () => {
-    console.error('Usage: senars observe <list|run|batch|record|review|verify|diff|bisect|promote|promote-batch|export|replay|drift|tour|repair|doctor|view|repl|vgate|metrics|concept-forge> [options]');
+    console.error(
+      'Usage: senars observe <list|run|batch|record|review|verify|diff|bisect|promote|promote-batch|export|replay|drift|tour|repair|doctor|view|repl|vgate|metrics|concept-forge> [options]'
+    );
     process.exit(1);
   },
   subcommands: observeSubcommands,

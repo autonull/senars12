@@ -1,7 +1,7 @@
 import { BoundedMap } from '@senars/util/bounded-map';
 import { selectTopN } from '@senars/util/collections';
-import { type Term, termKey } from '../../terms';
 import { cosineNormalized, normalize } from '@senars/util/similarity';
+import { type Term, termKey } from '../../terms';
 import type { EmbeddingGenerator } from '../embedding';
 import { Layer } from './Layer';
 import { LINK_LAYER } from './types';

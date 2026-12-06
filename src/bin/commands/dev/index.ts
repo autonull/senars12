@@ -4,20 +4,31 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
 import { createStubModule } from '../../lib/command-base';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
 
 // Register dev subcommands as stubs for now
 const devSubcommands = [
-  'repl', 'debug', 'profile', 'trace', 'inspect',
-  'benchmark', 'test', 'lint', 'typecheck', 'generate'
+  'repl',
+  'debug',
+  'profile',
+  'trace',
+  'inspect',
+  'benchmark',
+  'test',
+  'lint',
+  'typecheck',
+  'generate',
 ] as const;
 
 for (const cmd of devSubcommands) {
-  registerCommand(`dev ${cmd}`, createStubModule(`dev ${cmd}`, 'https://github.com/senars/senars/issues/XXX'));
+  registerCommand(
+    `dev ${cmd}`,
+    createStubModule(`dev ${cmd}`, 'https://github.com/senars/senars/issues/XXX')
+  );
 }
 
-const subcommandLines = devSubcommands.map(cmd => {
+const subcommandLines = devSubcommands.map((cmd) => {
   const descriptions: Record<string, string> = {
     repl: 'Developer REPL',
     debug: 'Debug running agent',
@@ -43,12 +54,17 @@ export const sections: HelpSection[] = [
 
 export const devModule: CommandModule = {
   main: async () => {
-    console.error('Usage: senars dev <repl|debug|profile|trace|inspect|benchmark|test|lint|typecheck|generate>');
+    console.error(
+      'Usage: senars dev <repl|debug|profile|trace|inspect|benchmark|test|lint|typecheck|generate>'
+    );
     process.exit(1);
   },
   sections,
   subcommands: new Map(
-    devSubcommands.map(cmd => [cmd, createStubModule(`dev ${cmd}`, 'https://github.com/senars/senars/issues/XXX')])
+    devSubcommands.map((cmd) => [
+      cmd,
+      createStubModule(`dev ${cmd}`, 'https://github.com/senars/senars/issues/XXX'),
+    ])
   ),
 };
 

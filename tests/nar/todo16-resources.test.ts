@@ -1,10 +1,5 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { stableStringify } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
-import {
-  createJudgmentDelegation,
-  JudgmentDelegationPeer,
-} from '@senars/cooperation/delegation';
+import { createJudgmentDelegation, JudgmentDelegationPeer } from '@senars/cooperation/delegation';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import {
@@ -24,6 +19,8 @@ import {
   verifyModelDigest,
 } from '@senars/lm/system-one/wasi-runtime';
 import { prometheusRegistry, recordJudgmentMetric } from '@senars/metrics/prometheus';
+import { stableStringify } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {
   maxCycles: 100,

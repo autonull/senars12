@@ -1,5 +1,9 @@
-import { createLogger } from '@senars/agent';
+import type { NAR } from '@senars/agent';
+import { createAgent, createLogger, createSession } from '@senars/agent';
+import { createMockLMService } from '@senars/lm';
 import { InMemorySessionManager, JsonlSessionManager } from '@senars/memory';
+import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import { createTestNAR } from '@senars/nar';
 import type { Connection, IOMessage } from '@senars/transport';
 import {
   AuthManager,
@@ -16,16 +20,11 @@ import {
   originExtractor,
   resolveSessionKey,
 } from '@senars/transport';
-import type { NAR } from '@senars/agent';
-import { createAgent, createSession } from '@senars/agent';
 import type { CommandContext, Logger } from '@senars/utils';
 import { mkdtempSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { describe, expect, it, vi } from 'vitest';
-import { createTestNAR } from '@senars/nar';
-import { createMockLMService } from '@senars/lm';
-import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 
 const scriptedLM = createMockLMService({
   available: true,

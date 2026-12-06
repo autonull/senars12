@@ -1,8 +1,8 @@
-import type { Component, Spec, CapabilitySet, AIHints } from './types.js';
+import type { ZodSchema } from 'zod';
 import type { Capability } from './capability.js';
 import type { Plugin } from './plugin.js';
 import type { PresetConfig } from './preset.js';
-import type { ZodSchema } from 'zod';
+import type { AIHints, CapabilitySet, Component, Spec } from './types.js';
 
 export interface PackageExports {
   readonly main: string;
@@ -156,7 +156,8 @@ export class ComponentRegistry {
     }
 
     for (const preset of this.getAllPresets()) {
-      imports[`./presets/${preset.name.toLowerCase()}`] = `./src/presets/${preset.name.toLowerCase()}.ts`;
+      imports[`./presets/${preset.name.toLowerCase()}`] =
+        `./src/presets/${preset.name.toLowerCase()}.ts`;
     }
 
     return {
@@ -182,7 +183,10 @@ export class ComponentRegistry {
       ],
       framework: '@storybook/web-components-vite',
       globals: {
-        theme: { defaultValue: 'dark', toolbar: { icon: 'circlehollow', items: ['light', 'dark', 'high-contrast'] } },
+        theme: {
+          defaultValue: 'dark',
+          toolbar: { icon: 'circlehollow', items: ['light', 'dark', 'high-contrast'] },
+        },
       },
     };
   }
@@ -201,17 +205,17 @@ export class ComponentRegistry {
       .join('\n');
 
     const coreExports = [
-      'export * from \'./component\';',
-      'export * from \'./capability\';',
-      'export * from \'./plugin\';',
-      'export * from \'./context\';',
-      'export * from \'./signal\';',
-      'export * from \'./schema\';',
-      'export * from \'./renderer\';',
-      'export * from \'./preset\';',
-      'export * from \'./ai\';',
-      'export * from \'./registry\';',
-      'export * from \'./types\';',
+      "export * from './component';",
+      "export * from './capability';",
+      "export * from './plugin';",
+      "export * from './context';",
+      "export * from './signal';",
+      "export * from './schema';",
+      "export * from './renderer';",
+      "export * from './preset';",
+      "export * from './ai';",
+      "export * from './registry';",
+      "export * from './types';",
     ].join('\n');
 
     return {
@@ -269,7 +273,9 @@ ${component.ai.related.map((r) => `- ${r}`).join('\n')}
 
 ## Capabilities
 
-${Object.entries(component.capabilities).map(([name, cap]) => `- **${name}** v${cap.version}`).join('\n')}
+${Object.entries(component.capabilities)
+  .map(([name, cap]) => `- **${name}** v${cap.version}`)
+  .join('\n')}
 
 ## Props Schema
 
@@ -341,11 +347,18 @@ ${preset.description}
 
 ## Capabilities
 
-${Object.entries(preset.capabilities ?? {}).map(([name, config]) => `- **${name}**: ${JSON.stringify(config)}`).join('\n')}
+${Object.entries(preset.capabilities ?? {})
+  .map(([name, config]) => `- **${name}**: ${JSON.stringify(config)}`)
+  .join('\n')}
 
 ## Components
 
-${Object.entries(preset.components).map(([name, config]) => `- **${name}**: ${config.component} ${config.capabilities ? JSON.stringify(config.capabilities) : ''}`).join('\n')}
+${Object.entries(preset.components)
+  .map(
+    ([name, config]) =>
+      `- **${name}**: ${config.component} ${config.capabilities ? JSON.stringify(config.capabilities) : ''}`
+  )
+  .join('\n')}
 
 ## Plugins
 
@@ -466,9 +479,15 @@ export function generateDocs(component: Component): string {
         capabilities: this.capabilities.size,
         presets: this.presets.size,
         plugins: this.plugins.size,
-        exports: this.getAllComponents().length + this.getAllCapabilities().length + this.getAllPresets().length,
+        exports:
+          this.getAllComponents().length +
+          this.getAllCapabilities().length +
+          this.getAllPresets().length,
         stories: this.getAllComponents().length,
-        docs: this.getAllComponents().length + this.getAllCapabilities().length + this.getAllPresets().length,
+        docs:
+          this.getAllComponents().length +
+          this.getAllCapabilities().length +
+          this.getAllPresets().length,
       },
     };
   }

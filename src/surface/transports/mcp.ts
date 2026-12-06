@@ -2,9 +2,9 @@
  * MCP Transport — MCP transport for surface.
  */
 
+import type { MCPTransportConfig } from '../mcp/types';
 import { TransportBase } from './TransportBase';
 import type { TransportMessage } from './types';
-import type { MCPTransportConfig } from '../mcp/types';
 
 /** MCP transport implementation. */
 export class MCPTransport extends TransportBase {
@@ -39,7 +39,9 @@ export class MCPTransport extends TransportBase {
 
   override onMessage(handler: (message: TransportMessage) => void): () => void {
     this.messageHandler = handler;
-    return () => { this.messageHandler = undefined; };
+    return () => {
+      this.messageHandler = undefined;
+    };
   }
 }
 

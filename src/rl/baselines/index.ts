@@ -6,25 +6,25 @@
  * All algorithms extend shared base classes from `base.ts` for ~60% line reduction.
  */
 
-import { SeededRNG } from '@senars/util/random';
 import type { Game } from '@senars/game/Game';
-import type { GridWorldState, GridAction } from '@senars/game/impls/GridWorldGame';
+import type { GridAction, GridWorldState } from '@senars/game/impls/GridWorldGame';
+import { SeededRNG } from '@senars/util/random';
+import { SenarsError } from '../../errors/senars-error';
 import type { EpisodeGame } from '../types';
 import {
   BanditBase,
-  ValueFunctionBase,
   type BanditConfig,
   type BanditState,
-  type VFConfig,
-  type VFState,
   type BaselineAlgorithm,
   type BaselineArmConfig,
   type EpsilonGreedyArmConfig,
-  type UCB1ArmConfig,
   type QLearningArmConfig,
   type SARSAArmConfig,
+  type UCB1ArmConfig,
+  ValueFunctionBase,
+  type VFConfig,
+  type VFState,
 } from './base';
-import { SenarsError } from '../../errors/senars-error';
 
 /** ========== BANDIT BASELINES ========== */
 
@@ -108,7 +108,12 @@ export interface QLearningConfig extends VFConfig {}
 
 export interface QLearningState extends VFState {}
 
-export class QLearning extends ValueFunctionBase<QLearningConfig, QLearningState, GridWorldState, GridAction> {
+export class QLearning extends ValueFunctionBase<
+  QLearningConfig,
+  QLearningState,
+  GridWorldState,
+  GridAction
+> {
   constructor(config: QLearningConfig) {
     super(config);
   }
@@ -167,7 +172,7 @@ export class SARSA extends ValueFunctionBase<SARSAConfig, SARSAState, GridWorldS
   ): void {
     const qValues = this.getQValues(state);
     const nextQValues = this.getQValues(nextState);
-    const nextQ = done ? 0 : (nextAction !== undefined ? nextQValues[nextAction] ?? 0 : 0);
+    const nextQ = done ? 0 : nextAction !== undefined ? (nextQValues[nextAction] ?? 0) : 0;
     const tdTarget = reward + this.config.gamma * nextQ;
     const tdError = tdTarget - (qValues[action] ?? 0);
     qValues[action] = (qValues[action] ?? 0) + this.config.alpha * tdError;
@@ -188,7 +193,7 @@ export const BASELINE_ARM_CONFIGS: Record<string, BaselineArmConfig> = {
     habitatType: 'bandit',
     name: 'Epsilon-Greedy (ε=0.1)',
   } satisfies EpsilonGreedyArmConfig,
-  'ucb1': {
+  ucb1: {
     algorithm: 'ucb1',
     config: { numArms: 3, c: 2.0, seed: 123 },
     habitatType: 'bandit',
@@ -200,7 +205,7 @@ export const BASELINE_ARM_CONFIGS: Record<string, BaselineArmConfig> = {
     habitatType: 'gridworld',
     name: 'Q-Learning (α=0.1, γ=0.99, ε=0.1)',
   } satisfies QLearningArmConfig,
-  'sarsa': {
+  sarsa: {
     algorithm: 'sarsa',
     config: { alpha: 0.1, gamma: 0.99, epsilon: 0.1, seed: 123 },
     habitatType: 'gridworld',
@@ -209,11 +214,9 @@ export const BASELINE_ARM_CONFIGS: Record<string, BaselineArmConfig> = {
 };
 
 /** Create a baseline algorithm instance from config. */
-export function createBaselineAlgorithm(config: BaselineArmConfig):
-  | EpsilonGreedy
-  | UCB1
-  | QLearning
-  | SARSA {
+export function createBaselineAlgorithm(
+  config: BaselineArmConfig
+): EpsilonGreedy | UCB1 | QLearning | SARSA {
   switch (config.algorithm) {
     case 'epsilon-greedy':
       return new EpsilonGreedy(config.config as EpsilonGreedyConfig);
@@ -224,7 +227,11 @@ export function createBaselineAlgorithm(config: BaselineArmConfig):
     case 'sarsa':
       return new SARSA(config.config as SARSAConfig);
     default:
-      throw new SenarsError(`Unknown algorithm: ${(config as any).algorithm}`, 'CONFIGURATION_ERROR', { algorithm: (config as any).algorithm });
+      throw new SenarsError(
+        `Unknown algorithm: ${(config as any).algorithm}`,
+        'CONFIGURATION_ERROR',
+        { algorithm: (config as any).algorithm }
+      );
   }
 }
 

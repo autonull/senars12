@@ -5,8 +5,8 @@ import type { MemoryView } from '../../memory/view';
 import { getPredicate, getSubject, type Term, termKey } from '../../terms';
 import type { Task } from '../../types';
 import { createSecondaryTask } from '../../types';
-import type { Strategy, ComponentMetadata } from '../types';
 import { Strategy as BaseStrategy } from '../base';
+import type { ComponentMetadata, Strategy } from '../types';
 
 /** Minimum belief priority for a link to be promoted to a secondary task. */
 const MIN_TASK_PRIORITY = 0.3;
@@ -64,12 +64,7 @@ export class LinkLayerStrategy extends BaseStrategy implements Strategy {
       const belief = concept?.topBelief();
       if (!concept || !belief) continue;
 
-      const secondary = createSecondaryTask(
-        concept.term,
-        hit.strength,
-        belief.truth,
-        'belief'
-      );
+      const secondary = createSecondaryTask(concept.term, hit.strength, belief.truth, 'belief');
 
       if (secondary.budget.priority >= MIN_TASK_PRIORITY) results.push(secondary);
     }

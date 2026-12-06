@@ -6,11 +6,10 @@
  */
 
 import { createHash } from 'crypto';
-import type { UUID, TimestampMs } from '../generated/schemas';
-import type { OracleOperation } from './oracle';
-import type { PinStore, PinKey } from './oracle';
-import { LogStore, createLogStore, type LogStoreConfig } from '../log/store';
-import { hashEntry, createLogEntry, type LogEntry } from '../log/events';
+import type { TimestampMs, UUID } from '../generated/schemas';
+import { createLogEntry, hashEntry, type LogEntry } from '../log/events';
+import { createLogStore, type LogStore, type LogStoreConfig } from '../log/store';
+import type { OracleOperation, PinKey, PinStore } from './oracle';
 
 /** Pin event payload for the log. */
 interface PinLogEvent {
@@ -56,9 +55,7 @@ function serializePinKey(key: PinKey): string {
 
 /** Compute query digest from args. */
 function computeQueryDigest(args: unknown[]): string {
-  const json = JSON.stringify(args, (_, v) =>
-    typeof v === 'bigint' ? v.toString() : v
-  );
+  const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
   return createHash('sha256').update(json).digest('hex').substring(0, 32);
 }
 
@@ -216,6 +213,8 @@ export class LogBackedPinStore implements PinStore {
 }
 
 /** Create a log-backed pin store. */
-export function createLogBackedPinStore(config?: Partial<LogBackedPinStoreConfig>): LogBackedPinStore {
+export function createLogBackedPinStore(
+  config?: Partial<LogBackedPinStoreConfig>
+): LogBackedPinStore {
   return new LogBackedPinStore(config);
 }

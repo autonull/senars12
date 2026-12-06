@@ -8,24 +8,33 @@
  * No iteration may hang indefinitely or crash.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '@senars/economy';
 import { createFacultyRegistry } from '@senars/faculties';
-import { createOracleRegistry } from '@senars/oracles';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
-import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent, CognitiveLoopConfig } from '@senars/loop';
 import { termInterner } from '@senars/kernel/terms/intern';
+import {
+  type CognitiveLoopConfig,
+  createCognitiveLoop,
+  LOOP_EVENTS,
+  type LoopEvent,
+} from '@senars/loop';
+import { createOracleRegistry } from '@senars/oracles';
 import { createOraclePinStore } from '@senars/oracles/pins';
-import { rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const LOG_DIR = join(process.cwd(), 'data', 'test-log');
 const PIN_DIR = join(process.cwd(), 'data', 'test-oracle-pins');
 
 const cleanup = () => {
-  try { rmSync(LOG_DIR, { recursive: true, force: true }); } catch {}
-  try { rmSync(PIN_DIR, { recursive: true, force: true }); } catch {}
+  try {
+    rmSync(LOG_DIR, { recursive: true, force: true });
+  } catch {}
+  try {
+    rmSync(PIN_DIR, { recursive: true, force: true });
+  } catch {}
 };
 
 const makeTask = (id: string, term: string, createdAt: number) => ({
@@ -65,17 +74,27 @@ const runLoopWithConfig = async (
   });
   const economyState = createEconomyStateFromEnv(env, {});
   const task = makeTask('task-1', 'grounding', env.clock.now());
-  const newEconomyState = { ...economyState, tasks: new Map(economyState.tasks).set(task.id, task) };
+  const newEconomyState = {
+    ...economyState,
+    tasks: new Map(economyState.tasks).set(task.id, task),
+  };
   newEconomyState.bags.get('belief')?.add(task.id);
 
-  const loop = createCognitiveLoop(env, null as any, null as any, createFacultyRegistry(), createOracleRegistry(), {
-    maxIterations,
-    recordEnabled: false,
-    contractsEnabled: false,
-    repairEnabled: false,
-    selfModelEnabled: false,
-    ...config,
-  });
+  const loop = createCognitiveLoop(
+    env,
+    null as any,
+    null as any,
+    createFacultyRegistry(),
+    createOracleRegistry(),
+    {
+      maxIterations,
+      recordEnabled: false,
+      contractsEnabled: false,
+      repairEnabled: false,
+      selfModelEnabled: false,
+      ...config,
+    }
+  );
 
   loop.getContext().economyState = newEconomyState;
 
@@ -90,8 +109,8 @@ const runLoopWithConfig = async (
   }
   await loop.close();
 
-  const uncheckedCount = events.filter(e =>
-    e.type === 'TaskAdmitted' && (e.payload as any).truth?.c === 0
+  const uncheckedCount = events.filter(
+    (e) => e.type === 'TaskAdmitted' && (e.payload as any).truth?.c === 0
   ).length;
 
   return {
@@ -135,26 +154,38 @@ describe('Totality + Liveness Gate', () => {
 
   describe('Liveness — bounded degradation yields unchecked with partial trace', () => {
     it('should produce unchecked results when budget exhausted', async () => {
-      const result = await runLoopWithConfig(42, {
-        maxDerivationsPerStep: 0, // Force budget exhaustion
-      }, 3);
+      const result = await runLoopWithConfig(
+        42,
+        {
+          maxDerivationsPerStep: 0, // Force budget exhaustion
+        },
+        3
+      );
       expect(result.terminated).toBe(true);
       // With zero derivations per step, we expect unchecked results
       expect(result.uncheckedCount).toBeGreaterThanOrEqual(0);
     });
 
     it('should produce unchecked when depth limit reached', async () => {
-      const result = await runLoopWithConfig(42, {
-        maxDerivationDepth: 0, // Force depth limit
-      }, 3);
+      const result = await runLoopWithConfig(
+        42,
+        {
+          maxDerivationDepth: 0, // Force depth limit
+        },
+        3
+      );
       expect(result.terminated).toBe(true);
     });
 
     it('should not crash on extreme resource constraints', async () => {
-      const result = await runLoopWithConfig(42, {
-        maxDerivationsPerStep: 1,
-        maxDerivationDepth: 1,
-      }, 5);
+      const result = await runLoopWithConfig(
+        42,
+        {
+          maxDerivationsPerStep: 1,
+          maxDerivationDepth: 1,
+        },
+        5
+      );
       expect(result.terminated).toBe(true);
       expect(result.error).toBeUndefined();
     });
@@ -179,8 +210,16 @@ describe('Totality + Liveness Gate', () => {
       const core1 = createEnvCore({ seed: 42, initialTime: 0 as never });
       const core2 = createEnvCore({ seed: 42, initialTime: 1000 as never });
 
-      const env1 = createEnv({ ...core1, oracles: createOracleRegistry(), faculties: createFacultyRegistry() });
-      const env2 = createEnv({ ...core2, oracles: createOracleRegistry(), faculties: createFacultyRegistry() });
+      const env1 = createEnv({
+        ...core1,
+        oracles: createOracleRegistry(),
+        faculties: createFacultyRegistry(),
+      });
+      const env2 = createEnv({
+        ...core2,
+        oracles: createOracleRegistry(),
+        faculties: createFacultyRegistry(),
+      });
 
       // Events should differ due to different time
       expect(core1.clock.now()).not.toBe(core2.clock.now());
@@ -190,7 +229,11 @@ describe('Totality + Liveness Gate', () => {
   describe('Progress — each iteration makes measurable progress', () => {
     it('should advance clock on each iteration', async () => {
       const core = createEnvCore({ seed: 42, initialTime: 0 as never });
-      const env = createEnv({ ...core, oracles: createOracleRegistry(), faculties: createFacultyRegistry() });
+      const env = createEnv({
+        ...core,
+        oracles: createOracleRegistry(),
+        faculties: createFacultyRegistry(),
+      });
 
       const startTime = core.clock.now();
       core.clock.advance(10);
@@ -201,9 +244,11 @@ describe('Totality + Liveness Gate', () => {
 
     it('should produce increasing iteration count in events', async () => {
       const result = await runLoopWithConfig(42, {}, 3);
-      const iterationEvents = result.events.filter(e => e.payload && 'iteration' in e.payload);
+      const iterationEvents = result.events.filter((e) => e.payload && 'iteration' in e.payload);
       if (iterationEvents.length > 1) {
-        const iterations = iterationEvents.map(e => (e.payload as any).iteration).sort((a, b) => a - b);
+        const iterations = iterationEvents
+          .map((e) => (e.payload as any).iteration)
+          .sort((a, b) => a - b);
         for (let i = 1; i < iterations.length; i++) {
           expect(iterations[i]).toBeGreaterThan(iterations[i - 1]);
         }
@@ -214,9 +259,13 @@ describe('Totality + Liveness Gate', () => {
   describe('Error containment — errors do not crash the loop', () => {
     it('should handle oracle failures gracefully', async () => {
       // Oracle failures should yield unchecked, not crash
-      const result = await runLoopWithConfig(999, {
-        // This would require a failing oracle setup
-      }, 3);
+      const result = await runLoopWithConfig(
+        999,
+        {
+          // This would require a failing oracle setup
+        },
+        3
+      );
       expect(result.terminated).toBe(true);
     });
 

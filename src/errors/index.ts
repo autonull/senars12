@@ -7,17 +7,25 @@ import type { GateName } from '../schemas/gate-io';
 import type { SchemaIssue } from '../util/diagnostics';
 import { SenarsError } from './senars-error';
 
-export { SenarsError } from './senars-error';
-export { ConnectionError, type ConnectionError as ConnectionErrorType } from './transport';
 export { EngineError, type EngineError as EngineErrorType } from './engine';
-export { ValidationError, type ValidationError as ValidationErrorType } from './nar-errors';
-export { ConfigurationError, type ConfigurationError as ConfigurationErrorType } from './nar-errors';
-export { OperationError, type OperationError as OperationErrorType } from './nar-errors';
-export { ToolError, type ToolError as ToolErrorType } from './tool';
-export { TransportError, type TransportError as TransportErrorType } from './transport';
+export {
+  ConfigurationError,
+  type ConfigurationError as ConfigurationErrorType,
+  OperationError,
+  type OperationError as OperationErrorType,
+  ValidationError,
+  type ValidationError as ValidationErrorType,
+} from './nar-errors';
 export { PolicyViolation } from './policy';
 export type { ErrorCode } from './senars-error';
-export { RETRYABLE_ERROR_CODES, isRetryableError } from './senars-error';
+export { isRetryableError, RETRYABLE_ERROR_CODES, SenarsError } from './senars-error';
+export { ToolError, type ToolError as ToolErrorType } from './tool';
+export {
+  ConnectionError,
+  type ConnectionError as ConnectionErrorType,
+  TransportError,
+  type TransportError as TransportErrorType,
+} from './transport';
 
 /** E1: assembly-time failure, typed by the builder step that failed. */
 export class BuilderError extends SenarsError {

@@ -21,9 +21,14 @@ describe('renderer definitions (D4)', () => {
   });
 
   it('selects exactly the expected renderers for each facet', () => {
-    expect(sorted(rendererIdsWhere((def) => def.parity === 'full'))).toEqual(['graph-2d', 'notebook']);
+    expect(sorted(rendererIdsWhere((def) => def.parity === 'full'))).toEqual([
+      'graph-2d',
+      'notebook',
+    ]);
     expect(sorted(rendererIdsWhere((def) => def.parity === 'partial'))).toEqual(['graph-3d']);
-    expect(sorted(rendererIdsWhere((def) => def.controls?.includes('layers')))).toEqual(['graph-2d']);
+    expect(sorted(rendererIdsWhere((def) => def.controls?.includes('layers')))).toEqual([
+      'graph-2d',
+    ]);
     expect(sorted(rendererIdsWhere((def) => def.requiredCapability === 'webgpu'))).toEqual([]);
   });
 

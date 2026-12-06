@@ -5,11 +5,26 @@
  * finite domain enumeration and SAT solving.
  */
 
-import { Term, ConstantTerm, VariableTerm, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Formula, Atom, Model, Clause, Literal, CNFFormula, isAtom, freeVariables } from './ast';
-import { toCNF } from './cnf';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
+import {
+  type ConstantTerm,
+  Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
+import {
+  type Atom,
+  Clause,
+  type CNFFormula,
+  type Formula,
+  freeVariables,
+  isAtom,
+  Literal,
+  type Model,
+} from './ast';
+import { toCNF } from './cnf';
 
 /** Model finder configuration. */
 export interface ModelFinderConfig {
@@ -69,7 +84,7 @@ export class ModelFinder {
         for (const arg of f.args) {
           if (arg.op === TermOp.CONSTANT) {
             const c = arg as ConstantTerm;
-            if (!this.constants.some(existing => existing.value === c.value)) {
+            if (!this.constants.some((existing) => existing.value === c.value)) {
               this.constants.push(c);
             }
           }
@@ -138,7 +153,12 @@ export class ModelFinder {
   }
 
   /** Search for models in a given domain. */
-  private searchModels(formula: Formula, domain: ConstantTerm[], startTime: number, clock: Clock): Model[] {
+  private searchModels(
+    formula: Formula,
+    domain: ConstantTerm[],
+    startTime: number,
+    clock: Clock
+  ): Model[] {
     const models: Model[] = [];
     const groundAtoms = this.groundAtoms(domain);
 
@@ -166,11 +186,13 @@ export class ModelFinder {
 
   /** Generate key for atom. */
   private atomKey(atom: Atom): string {
-    const args = atom.args.map(a => {
-      if (a.op === TermOp.CONSTANT) return (a as ConstantTerm).value;
-      if (a.op === TermOp.VARIABLE) return (a as VariableTerm).name;
-      return a.op;
-    }).join(',');
+    const args = atom.args
+      .map((a) => {
+        if (a.op === TermOp.CONSTANT) return (a as ConstantTerm).value;
+        if (a.op === TermOp.VARIABLE) return (a as VariableTerm).name;
+        return a.op;
+      })
+      .join(',');
     return `${atom.predicate}(${args})`;
   }
 
@@ -213,7 +235,7 @@ export class ModelFinder {
           if (unassignedCount === 0) return false; // Conflict
           if (unassignedCount === 1 && lastUnassigned) {
             // Unit clause
-            const lit = clause.literals.find(l => this.atomKey(l.atom) === lastUnassigned)!;
+            const lit = clause.literals.find((l) => this.atomKey(l.atom) === lastUnassigned)!;
             assignment.set(lastUnassigned, lit.sign);
             changed = true;
           }
@@ -241,7 +263,7 @@ export class ModelFinder {
 
     if (allSatisfied) {
       // Check if all variables assigned
-      const unassigned = variables.find(v => !assignment.has(v));
+      const unassigned = variables.find((v) => !assignment.has(v));
       if (!unassigned) {
         // Found a model
         const model = this.assignmentToModel(assignment, domain);
@@ -251,7 +273,7 @@ export class ModelFinder {
     }
 
     // Choose branching variable
-    const branchVar = variables.find(v => !assignment.has(v));
+    const branchVar = variables.find((v) => !assignment.has(v));
     if (!branchVar) return true;
 
     // Try true
@@ -283,7 +305,7 @@ export class ModelFinder {
 
       const predicate = match[1]!;
       const argsStr = match[2]!;
-      const args = argsStr ? argsStr.split(',').map(s => s.trim()) : [];
+      const args = argsStr ? argsStr.split(',').map((s) => s.trim()) : [];
 
       if (!interpretation.has(predicate)) {
         interpretation.set(predicate, new Set());
@@ -324,7 +346,9 @@ export class ModelFinder {
       if (isAtom(f)) {
         const predInterp = model.interpretation.get(f.predicate);
         if (!predInterp) return false;
-        const tuple = f.args.map(a => a.op === TermOp.CONSTANT ? (a as ConstantTerm).value : '?');
+        const tuple = f.args.map((a) =>
+          a.op === TermOp.CONSTANT ? (a as ConstantTerm).value : '?'
+        );
         return predInterp.has(tuple);
       }
 
@@ -346,11 +370,16 @@ export class ModelFinder {
       if ('connective' in f) {
         const cf = f as { connective: string; left?: Formula; right?: Formula; operand?: Formula };
         switch (cf.connective) {
-          case '&': return evalFormula(cf.left!) && evalFormula(cf.right!);
-          case '|': return evalFormula(cf.left!) || evalFormula(cf.right!);
-          case '~': return !evalFormula(cf.operand!);
-          case '==>': return !evalFormula(cf.left!) || evalFormula(cf.right!);
-          case '<=>': return evalFormula(cf.left!) === evalFormula(cf.right!);
+          case '&':
+            return evalFormula(cf.left!) && evalFormula(cf.right!);
+          case '|':
+            return evalFormula(cf.left!) || evalFormula(cf.right!);
+          case '~':
+            return !evalFormula(cf.operand!);
+          case '==>':
+            return !evalFormula(cf.left!) || evalFormula(cf.right!);
+          case '<=>':
+            return evalFormula(cf.left!) === evalFormula(cf.right!);
         }
       }
 

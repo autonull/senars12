@@ -1,7 +1,7 @@
 /** Connection lifecycle (`.connect`/`.disconnect`/`.connections`) and per-connection auth secrets. */
 
-import { finiteOr } from '@senars/util/numeric';
 import { attempted, cmd } from '@senars/cli';
+import { finiteOr } from '@senars/util/numeric';
 import { flagsOf, tokenize } from './args';
 import type { BotRuntime } from './context';
 

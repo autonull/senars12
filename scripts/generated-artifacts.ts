@@ -7,7 +7,7 @@
  * it verifies the genome produces a complete, well-formed artifact set.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 

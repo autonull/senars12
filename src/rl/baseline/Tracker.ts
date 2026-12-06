@@ -5,11 +5,9 @@
  * Supports checkpointing for long-running experiments.
  */
 
-import { createJsonCodec } from '../../codec';
-import { createCborCodec } from '../../codec';
-import { createMsgpackCodec } from '../../codec';
-import type { BaselineArmConfig, BaselineAlgorithm } from '../baselines';
-import type { EpisodeResult, ArmMetrics, MetricsConfig } from './Metrics';
+import { createCborCodec, createJsonCodec, createMsgpackCodec } from '../../codec';
+import type { BaselineAlgorithm, BaselineArmConfig } from '../baselines';
+import type { ArmMetrics, EpisodeResult, MetricsConfig } from './Metrics';
 import { computeArmMetrics } from './Metrics';
 
 /** Tracker configuration. */
@@ -99,7 +97,7 @@ export class BaselineTracker {
   /** Get all episodes for a specific arm. */
   getEpisodesForArm(armConfig: BaselineArmConfig): EpisodeResult[] {
     const armId = this.getArmId(armConfig);
-    return this.episodes.filter(e => this.getArmId(e.armConfig) === armId);
+    return this.episodes.filter((e) => this.getArmId(e.armConfig) === armId);
   }
 
   /** Get metrics for a specific arm. */
@@ -113,7 +111,7 @@ export class BaselineTracker {
   getAllArmMetrics(): Map<string, ArmMetrics> {
     const metrics = new Map<string, ArmMetrics>();
     for (const [armId, armConfig] of this.armConfigs) {
-      const episodes = this.episodes.filter(e => this.getArmId(e.armConfig) === armId);
+      const episodes = this.episodes.filter((e) => this.getArmId(e.armConfig) === armId);
       if (episodes.length > 0) {
         const optimalReward = this.optimalRewards.get(armId) ?? 1.0;
         metrics.set(armId, computeArmMetrics(episodes, optimalReward, this.config.metricsConfig));
@@ -129,7 +127,7 @@ export class BaselineTracker {
 
   /** Get episodes in a time range. */
   getEpisodesSince(since: number): EpisodeResult[] {
-    return this.episodes.filter(e => e.metrics?.timestamp && e.metrics.timestamp > since);
+    return this.episodes.filter((e) => e.metrics?.timestamp && e.metrics.timestamp > since);
   }
 
   /** Compare two arms. */
@@ -142,18 +140,26 @@ export class BaselineTracker {
     return this.compareEpisodes(episodesA, episodesB, optimalReward);
   }
 
-  private compareEpisodes(episodesA: EpisodeResult[], episodesB: EpisodeResult[], optimalReward: number): any {
+  private compareEpisodes(
+    episodesA: EpisodeResult[],
+    episodesB: EpisodeResult[],
+    optimalReward: number
+  ): any {
     const metricsA = computeArmMetrics(episodesA, optimalReward, this.config.metricsConfig);
     const metricsB = computeArmMetrics(episodesB, optimalReward, this.config.metricsConfig);
 
-    const rewardsA = episodesA.map(r => r.reward);
-    const rewardsB = episodesB.map(r => r.reward);
+    const rewardsA = episodesA.map((r) => r.reward);
+    const rewardsB = episodesB.map((r) => r.reward);
 
     // Simple t-test approximation
     const meanA = rewardsA.reduce((a, b) => a + b, 0) / rewardsA.length;
     const meanB = rewardsB.reduce((a, b) => a + b, 0) / rewardsB.length;
-    const stdA = Math.sqrt(rewardsA.reduce((sum, r) => sum + (r - meanA) ** 2, 0) / (rewardsA.length - 1));
-    const stdB = Math.sqrt(rewardsB.reduce((sum, r) => sum + (r - meanB) ** 2, 0) / (rewardsB.length - 1));
+    const stdA = Math.sqrt(
+      rewardsA.reduce((sum, r) => sum + (r - meanA) ** 2, 0) / (rewardsA.length - 1)
+    );
+    const stdB = Math.sqrt(
+      rewardsB.reduce((sum, r) => sum + (r - meanB) ** 2, 0) / (rewardsB.length - 1)
+    );
     const nA = rewardsA.length;
     const nB = rewardsB.length;
 
@@ -183,14 +189,14 @@ export class BaselineTracker {
         const a5 = 1.061405429;
         const p = 0.3275911;
         const t = 1 / (1 + p * x);
-        const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+        const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
         return sign * y;
       };
       return 0.5 * (1 + erf(t / Math.sqrt(2)));
     }
     const x = df / (t * t + df);
     const a = df / 2;
-    return 1 - 0.5 * Math.pow(x, a) * (1 + a * (1 - x) / 1.5);
+    return 1 - 0.5 * x ** a * (1 + (a * (1 - x)) / 1.5);
   }
 
   /** Get serializable state for checkpointing. */

@@ -1,4 +1,5 @@
 # Θ — Thermodynamic Cognitive Architecture
+
 ## A Free-Energy Reasoner: Complete Specification v1.0
 
 ---
@@ -32,10 +33,10 @@ $$\mathcal{F}[\mathbf{X}] = \underbrace{\mathbb{E}_{q}[-\ln p(\mathbf{X}, o)]}_{
 
 where $\mathbf{X}$ is the epistemic state, $o$ is the observation, $q$ is the system's variational (belief) distribution, and $p$ is the generative model. The system reduces $\mathcal{F}$ through two channels:
 
-| Channel | Mechanism | Thermodynamic Analog |
-|---|---|---|
-| **Perceptual inference** | Update beliefs to better predict observations | Heat exchange (equilibration) |
-| **Active inference** | Select actions/queries that reduce expected future surprise | Mechanical work |
+| Channel                  | Mechanism                                                   | Thermodynamic Analog          |
+| ------------------------ | ----------------------------------------------------------- | ----------------------------- |
+| **Perceptual inference** | Update beliefs to better predict observations               | Heat exchange (equilibration) |
+| **Active inference**     | Select actions/queries that reduce expected future surprise | Mechanical work               |
 
 ### 1.2 Cognitive Temperature
 
@@ -43,21 +44,21 @@ A global scalar $T \in (0, T_{\max}]$ modulates the exploration–exploitation t
 
 $$P(\text{pursue } \delta_i) \propto \exp\!\left(-\frac{\Delta \mathcal{F}_i}{T}\right)$$
 
-| Regime | $T$ | Behavior |
-|---|---|---|
-| Exploration | High | Broad, stochastic sampling; high proposal diversity |
-| Exploitation | Low | Greedy, deep derivation; commitment to best path |
-| Critical | $T^*$ | Phase-transition regime; maximal information sensitivity |
+| Regime       | $T$   | Behavior                                                 |
+| ------------ | ----- | -------------------------------------------------------- |
+| Exploration  | High  | Broad, stochastic sampling; high proposal diversity      |
+| Exploitation | Low   | Greedy, deep derivation; commitment to best path         |
+| Critical     | $T^*$ | Phase-transition regime; maximal information sensitivity |
 
 $T$ is modulated by homeostatic drives (§7.3) and governance state. It is **never** directly writable by reward signals (H1).
 
 ### 1.3 The Three Laws of Cognitive Thermodynamics
 
-| Law | Statement | Architectural Consequence |
-|---|---|---|
-| **Zeroth** | All subsystems in equilibrium share a common temperature $T$ | One global thermal context per cognitive cycle; no isolated thermal islands |
-| **First** | $\Delta U = Q - W$ (energy conservation) | Every unit of cognitive work draws from a bounded energy budget; judgment dissipates heat; nothing is free |
-| **Second** | $\Delta S_{\text{total}} \geq 0$ | Irreversible operations (commits, forgetting, actions) produce entropy; governance bounds entropy production rate |
+| Law        | Statement                                                    | Architectural Consequence                                                                                         |
+| ---------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| **Zeroth** | All subsystems in equilibrium share a common temperature $T$ | One global thermal context per cognitive cycle; no isolated thermal islands                                       |
+| **First**  | $\Delta U = Q - W$ (energy conservation)                     | Every unit of cognitive work draws from a bounded energy budget; judgment dissipates heat; nothing is free        |
+| **Second** | $\Delta S_{\text{total}} \geq 0$                             | Irreversible operations (commits, forgetting, actions) produce entropy; governance bounds entropy production rate |
 
 ### 1.4 Architectural Unification Thesis
 
@@ -71,17 +72,17 @@ There is exactly **one** class of cognitive operation, **one** commit surface, *
 
 $$\Theta = \langle \mathcal{L},\; \mathcal{E},\; \mathcal{G},\; \Pi,\; \mathcal{T},\; \mathcal{C},\; \mathcal{V},\; \mathcal{A},\; \Omega \rangle$$
 
-| Symbol | Name | Role |
-|---|---|---|
-| $\mathcal{L}$ | Landscape | The energy landscape: epistemic state, beliefs, goals, tasks, their activation energies |
-| $\mathcal{E}$ | Engine | The transition operator: rules, substrates, inference mechanisms |
-| $\mathcal{G}$ | Governance | Admission, trust, risk, reversibility, authority |
-| $\Pi$ | Policy | The meta-controller: selects cognitive programs, allocates energy |
-| $\mathcal{T}$ | Thermodynamics | Resource model: energy budgets, temperature, entropy accounting |
-| $\mathcal{C}$ | Commit Ledger | The single, typed, event-sourced state mutation surface |
-| $\mathcal{V}$ | Verification | Proof, judgment, calibration, replay, independent checking |
-| $\mathcal{A}$ | Adaptation | Learning, self-modification, schema induction, governed evolution |
-| $\Omega$ | Observability | Causal correlation, provenance graph, replay, audit |
+| Symbol        | Name           | Role                                                                                    |
+| ------------- | -------------- | --------------------------------------------------------------------------------------- |
+| $\mathcal{L}$ | Landscape      | The energy landscape: epistemic state, beliefs, goals, tasks, their activation energies |
+| $\mathcal{E}$ | Engine         | The transition operator: rules, substrates, inference mechanisms                        |
+| $\mathcal{G}$ | Governance     | Admission, trust, risk, reversibility, authority                                        |
+| $\Pi$         | Policy         | The meta-controller: selects cognitive programs, allocates energy                       |
+| $\mathcal{T}$ | Thermodynamics | Resource model: energy budgets, temperature, entropy accounting                         |
+| $\mathcal{C}$ | Commit Ledger  | The single, typed, event-sourced state mutation surface                                 |
+| $\mathcal{V}$ | Verification   | Proof, judgment, calibration, replay, independent checking                              |
+| $\mathcal{A}$ | Adaptation     | Learning, self-modification, schema induction, governed evolution                       |
+| $\Omega$      | Observability  | Causal correlation, provenance graph, replay, audit                                     |
 
 ### 2.2 The Cognitive Transaction
 
@@ -91,8 +92,8 @@ Every unit of cognition is a **Cognitive Transaction** — the universal typed o
 interface CognitiveTransaction {
   // Identity & Causality
   id: TransactionId;
-  correlationId: CorrelationId;        // threads stimulus → outcome
-  parentId?: TransactionId;            // causal DAG
+  correlationId: CorrelationId; // threads stimulus → outcome
+  parentId?: TransactionId; // causal DAG
   cycleId: CycleId;
   timestamp: MonotonicClock;
 
@@ -107,9 +108,9 @@ interface CognitiveTransaction {
   effects: EffectDeclaration[];
 
   // Thermodynamics
-  energyCost: EnergyReservation;       // pre-declared work requirement
-  entropyProduction: EntropyEstimate;  // irreversibility footprint
-  temperature: ThermalContext;         // T at time of execution
+  energyCost: EnergyReservation; // pre-declared work requirement
+  entropyProduction: EntropyEstimate; // irreversibility footprint
+  temperature: ThermalContext; // T at time of execution
 
   // Governance
   trust: TrustProfile;
@@ -126,38 +127,54 @@ interface CognitiveTransaction {
 }
 
 type TransactionKind =
-  | 'perception' | 'attention' | 'inference' | 'proposal'
-  | 'judgment' | 'commit' | 'action' | 'learning'
-  | 'forgetting' | 'consolidation' | 'simulation'
-  | 'meta-control' | 'self-modification' | 'query'
-  | 'clarification' | 'negotiation';
+  | 'perception'
+  | 'attention'
+  | 'inference'
+  | 'proposal'
+  | 'judgment'
+  | 'commit'
+  | 'action'
+  | 'learning'
+  | 'forgetting'
+  | 'consolidation'
+  | 'simulation'
+  | 'meta-control'
+  | 'self-modification'
+  | 'query'
+  | 'clarification'
+  | 'negotiation';
 
 type SubstrateType =
-  | 'symbolic-nal' | 'exact-metta' | 'probabilistic'
-  | 'neural-manifold' | 'reflex' | 'peer' | 'human';
+  | 'symbolic-nal'
+  | 'exact-metta'
+  | 'probabilistic'
+  | 'neural-manifold'
+  | 'reflex'
+  | 'peer'
+  | 'human';
 
 type ReversibilityClass =
-  | 'pure'              // no state change; fully reversible
-  | 'reversible-local'  // can undo within system
+  | 'pure' // no state change; fully reversible
+  | 'reversible-local' // can undo within system
   | 'reversible-external' // can undo with external action
-  | 'hard-to-reverse'   // costly to undo
-  | 'irreversible'      // cannot undo
-  | 'forbidden';        // never authorized
+  | 'hard-to-reverse' // costly to undo
+  | 'irreversible' // cannot undo
+  | 'forbidden'; // never authorized
 ```
 
 ### 2.3 Invariants (Hard Constraints as Type-Level Laws)
 
-| ID | Law | Formal Statement | Enforcement |
-|---|---|---|---|
-| H1 | Reward ∤ Truth | $\forall r \in \text{Reward},\; t \in \text{Truth}: \text{mutate}(r, t.f) = \text{Error}$ | Type system + runtime gate |
-| H2 | Judgment before commitment | $\forall p \in \text{Untrusted}: \text{commit}(p) \Rightarrow \text{judged}(p)$ | Commit ledger precondition |
-| H3 | Every mutation logged | $\forall \Delta S: \exists e \in \text{EventLog}: \text{records}(e, \Delta S)$ | Ledger structure |
-| H4 | No self-approval | $\forall m \in \text{SelfMod}: \text{approve}(m) \Rightarrow \text{external}(m)$ | Governance pipeline |
-| H5 | Bounded paths | $\forall \text{path } p: \text{cost}(p) \leq \text{budget}(p)$ | Energy reservation |
-| H6 | Scheduler transparency | $\forall \text{decision } d: \exists \text{trace}(d)$ | Observability fabric |
-| H7 | Verifier independence | $\text{imports}(\text{Verifier}) \cap \text{imports}(\text{Engine}) = \emptyset$ | Build constraint |
-| H9 | No silent failure | $\forall f \in \text{Fault}: \text{emit}(\text{FaultEvent}(f))$ | Transaction lifecycle |
-| H10 | Risk before irreversible | $\text{irreversible}(a) \Rightarrow \text{classified}(a) \wedge \text{authorized}(a)$ | Action pipeline |
+| ID  | Law                        | Formal Statement                                                                          | Enforcement                |
+| --- | -------------------------- | ----------------------------------------------------------------------------------------- | -------------------------- |
+| H1  | Reward ∤ Truth             | $\forall r \in \text{Reward},\; t \in \text{Truth}: \text{mutate}(r, t.f) = \text{Error}$ | Type system + runtime gate |
+| H2  | Judgment before commitment | $\forall p \in \text{Untrusted}: \text{commit}(p) \Rightarrow \text{judged}(p)$           | Commit ledger precondition |
+| H3  | Every mutation logged      | $\forall \Delta S: \exists e \in \text{EventLog}: \text{records}(e, \Delta S)$            | Ledger structure           |
+| H4  | No self-approval           | $\forall m \in \text{SelfMod}: \text{approve}(m) \Rightarrow \text{external}(m)$          | Governance pipeline        |
+| H5  | Bounded paths              | $\forall \text{path } p: \text{cost}(p) \leq \text{budget}(p)$                            | Energy reservation         |
+| H6  | Scheduler transparency     | $\forall \text{decision } d: \exists \text{trace}(d)$                                     | Observability fabric       |
+| H7  | Verifier independence      | $\text{imports}(\text{Verifier}) \cap \text{imports}(\text{Engine}) = \emptyset$          | Build constraint           |
+| H9  | No silent failure          | $\forall f \in \text{Fault}: \text{emit}(\text{FaultEvent}(f))$                           | Transaction lifecycle      |
+| H10 | Risk before irreversible   | $\text{irreversible}(a) \Rightarrow \text{classified}(a) \wedge \text{authorized}(a)$     | Action pipeline            |
 
 ---
 
@@ -170,6 +187,7 @@ The epistemic state $\mathbf{X}$ is a typed hypergraph with thermodynamic annota
 $$\mathbf{X} = \langle \mathcal{N},\; \mathcal{E},\; \phi,\; \psi,\; \mu \rangle$$
 
 where:
+
 - $\mathcal{N}$: nodes (beliefs, goals, questions, tasks, concepts, plans)
 - $\mathcal{E}$: edges (derivational links, temporal sequences, causal chains)
 - $\phi: \mathcal{N} \to [0,1]^2$: epistemic valuation $(f, c)$ for beliefs; $(d, c)$ for goals
@@ -187,10 +205,12 @@ The weights $(w_1, w_2, w_3, w_4)$ are themselves governed parameters subject to
 ### 3.3 Epistemic Valuation
 
 Beliefs carry $(f, c) \in [0,1]^2$:
+
 - $f$ (frequency): proportion of positive evidence
 - $c$ (confidence): amount of evidence (sub-additive under revision)
 
 Goals carry $(d, c) \in [0,1]^2$:
+
 - $d$ (desire): strength of preference
 - $c$ (confidence): certainty of achievability
 
@@ -202,12 +222,12 @@ Contradictions $(P)$ and $(\neg P)$ coexist as distinct nodes with distinct trut
 
 ### 3.5 Substrate Isolation
 
-| Substrate | Representation | Boundary Rule |
-|---|---|---|
-| Symbolic (NAL) | Typed term algebra $(f,c)$ | Native state |
-| Exact (MeTTa/e-graph) | Dependent types, equality saturation | Gated oracle; never shares memory with uncertain substrate; never unions on similarity (H8) |
-| Neural (Manifold) | Continuous embeddings, calibrated scores | Proposes only; scored by judge before admission |
-| Probabilistic | Distributional beliefs | Proposes; calibrated against symbolic core |
+| Substrate             | Representation                           | Boundary Rule                                                                               |
+| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Symbolic (NAL)        | Typed term algebra $(f,c)$               | Native state                                                                                |
+| Exact (MeTTa/e-graph) | Dependent types, equality saturation     | Gated oracle; never shares memory with uncertain substrate; never unions on similarity (H8) |
+| Neural (Manifold)     | Continuous embeddings, calibrated scores | Proposes only; scored by judge before admission                                             |
+| Probabilistic         | Distributional beliefs                   | Proposes; calibrated against symbolic core                                                  |
 
 **Arbiter Invariant:** Substrates communicate only through typed proposals submitted to the commit ledger. No substrate directly mutates another's state.
 
@@ -234,7 +254,7 @@ interface Operator {
   substrate: SubstrateType;
   inputs: TypeSignature[];
   outputs: TypeSignature[];
-  energyCost: CostVector;          // multi-dimensional
+  energyCost: CostVector; // multi-dimensional
   entropyProduction: EntropyClass;
   reversibility: ReversibilityClass;
   preconditions: Predicate[];
@@ -261,7 +281,7 @@ Operators are dispatched via a **conditional cognitive DAG** (not a fixed sequen
 interface StageGraph {
   nodes: StageNode[];
   edges: StageEdge[];
-  invariants: GraphPredicate[];   // statically checked
+  invariants: GraphPredicate[]; // statically checked
 }
 
 interface StageNode {
@@ -286,13 +306,13 @@ The stage graph is **data**: loaded, versioned, revertable, and subject to gover
 
 ### 4.4 Inference Substrates
 
-| Substrate | Mechanism | Truth Algebra | Role |
-|---|---|---|---|
-| NAL | Uncertain syllogistic (deduction, induction, abduction, analogy, comparison, revision) | $(f, c)$ with independence-checked evidence combination | Core symbolic reasoning |
-| MeTTa | Exact rewriting, equality saturation | Boolean (provability) | Exact computation, formal verification |
-| Manifold | Calibrated neural heads | Continuous $[0,1]$ scores | Pattern recognition, judgment, calibration |
-| Probabilistic | Bayesian updating, sampling | $p \in [0,1]$ or distributions | Uncertainty quantification, planning |
-| Reflex | Tabular/policy RL | Scalar value | Fast reactive responses |
+| Substrate     | Mechanism                                                                              | Truth Algebra                                           | Role                                       |
+| ------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------ |
+| NAL           | Uncertain syllogistic (deduction, induction, abduction, analogy, comparison, revision) | $(f, c)$ with independence-checked evidence combination | Core symbolic reasoning                    |
+| MeTTa         | Exact rewriting, equality saturation                                                   | Boolean (provability)                                   | Exact computation, formal verification     |
+| Manifold      | Calibrated neural heads                                                                | Continuous $[0,1]$ scores                               | Pattern recognition, judgment, calibration |
+| Probabilistic | Bayesian updating, sampling                                                            | $p \in [0,1]$ or distributions                          | Uncertainty quantification, planning       |
+| Reflex        | Tabular/policy RL                                                                      | Scalar value                                            | Fast reactive responses                    |
 
 ---
 
@@ -357,14 +377,14 @@ Replay reconstructs any historical state. Verification re-derives conclusions fr
 
 ### 5.4 Admission Modes
 
-| Mode | Condition | Path |
-|---|---|---|
-| Auto-commit | High trust ∧ Low risk ∧ High reversibility ∧ Proof OK | Immediate commit |
-| Shadow-commit | High trust ∧ Medium risk ∧ High reversibility | Commit to shadow; promote after verification |
-| Provisional | Medium trust ∧ Low risk | Commit with decay; expires unless reinforced |
-| Review | Medium trust ∧ Medium risk | Held for judgment cycle or human review |
-| Reject | Low trust ∨ High risk ∧ Low reversibility | Refused; event logged |
-| Escalate | Irreversible ∨ Governance-required | External approval required |
+| Mode          | Condition                                             | Path                                         |
+| ------------- | ----------------------------------------------------- | -------------------------------------------- |
+| Auto-commit   | High trust ∧ Low risk ∧ High reversibility ∧ Proof OK | Immediate commit                             |
+| Shadow-commit | High trust ∧ Medium risk ∧ High reversibility         | Commit to shadow; promote after verification |
+| Provisional   | Medium trust ∧ Low risk                               | Commit with decay; expires unless reinforced |
+| Review        | Medium trust ∧ Medium risk                            | Held for judgment cycle or human review      |
+| Reject        | Low trust ∨ High risk ∧ Low reversibility             | Refused; event logged                        |
+| Escalate      | Irreversible ∨ Governance-required                    | External approval required                   |
 
 ---
 
@@ -391,16 +411,16 @@ interface CognitiveProgram {
 
 ### 6.2 Program Portfolio
 
-| Program | Character | Temperature | Scheduler |
-|---|---|---|---|
-| **Deliberative** | Deep inference, high proof burden | Low | Priority queue, best-first |
-| **Reactive** | Fast reflexes, low latency | Low | Priority preemption |
-| **Curious** | High exploration, question generation | High | Novelty-weighted |
-| **Conservative** | High rejection threshold, low risk | Low | Risk-adjusted |
-| **Creative** | High proposal diversity, sandboxed | High | Diverse sampling |
-| **Consolidating** | Memory decay, schema induction, integration | Low | Pressure-driven |
-| **Repair** | Contradiction resolution, invariant restoration | Low | Urgency-first |
-| **Social** | Clarification-seeking, human-in-loop | Medium | Dialogue-driven |
+| Program           | Character                                       | Temperature | Scheduler                  |
+| ----------------- | ----------------------------------------------- | ----------- | -------------------------- |
+| **Deliberative**  | Deep inference, high proof burden               | Low         | Priority queue, best-first |
+| **Reactive**      | Fast reflexes, low latency                      | Low         | Priority preemption        |
+| **Curious**       | High exploration, question generation           | High        | Novelty-weighted           |
+| **Conservative**  | High rejection threshold, low risk              | Low         | Risk-adjusted              |
+| **Creative**      | High proposal diversity, sandboxed              | High        | Diverse sampling           |
+| **Consolidating** | Memory decay, schema induction, integration     | Low         | Pressure-driven            |
+| **Repair**        | Contradiction resolution, invariant restoration | Low         | Urgency-first              |
+| **Social**        | Clarification-seeking, human-in-loop            | Medium      | Dialogue-driven            |
 
 ### 6.3 Meta-Controller as Reasoner
 
@@ -432,6 +452,7 @@ The scheduler selects the next transaction to execute by minimizing expected fre
 $$\text{score}(\tau_i) = \frac{\hat{\Delta}\mathcal{F}_{\text{epistemic}} + \hat{\Delta}\mathcal{F}_{\text{teleological}} + \hat{\Delta}\mathcal{F}_{\text{homeostatic}}}{\lambda_c \cdot \hat{C}_i + \lambda_r \cdot \hat{R}_i + \lambda_h \cdot \hat{H}_{\text{human}}}$$
 
 where:
+
 - $\hat{\Delta}\mathcal{F}$: expected free-energy reduction (epistemic gain, goal progress, drive satisfaction)
 - $\hat{C}_i$: expected energy cost
 - $\hat{R}_i$: expected risk
@@ -456,13 +477,19 @@ interface EnergyBudget {
   totalCapacity: CostVector;
   allocated: Map<BudgetScopeId, Allocation>;
   temperature: number;
-  entropyBudget: number;        // max irreversible operations per cycle
-  pressure: number;             // current memory/compute pressure
+  entropyBudget: number; // max irreversible operations per cycle
+  pressure: number; // current memory/compute pressure
 }
 
 type EnergyDimension =
-  | 'cycles' | 'derivations' | 'memoryOps' | 'lmCalls'
-  | 'tokens' | 'latencyMs' | 'riskUnits' | 'humanAttention'
+  | 'cycles'
+  | 'derivations'
+  | 'memoryOps'
+  | 'lmCalls'
+  | 'tokens'
+  | 'latencyMs'
+  | 'riskUnits'
+  | 'humanAttention'
   | 'entropy';
 ```
 
@@ -481,27 +508,28 @@ Temperature evolves according to homeostatic drives:
 
 $$T_{t+1} = T_t + \alpha \cdot \underbrace{(T_{\text{setpoint}} - T_t)}_{\text{homeostatic pull}} + \beta \cdot \underbrace{\Delta\mathcal{F}_{\text{curiosity}}}_{\text{novelty drive}} - \gamma \cdot \underbrace{\text{risk}(t)}_{\text{safety cooling}}$$
 
-| Drive | Effect on $T$ | Mechanism |
-|---|---|---|
-| Curiosity (high) | $T \uparrow$ | Broaden sampling; increase proposal diversity |
-| Competence (low) | $T \uparrow$ | Explore to find solutions |
-| Coherence (low) | $T \downarrow$ | Focus on contradiction resolution |
-| Safety (threat) | $T \downarrow$ | Conservative mode; reduce exploration |
+| Drive            | Effect on $T$  | Mechanism                                     |
+| ---------------- | -------------- | --------------------------------------------- |
+| Curiosity (high) | $T \uparrow$   | Broaden sampling; increase proposal diversity |
+| Competence (low) | $T \uparrow$   | Explore to find solutions                     |
+| Coherence (low)  | $T \downarrow$ | Focus on contradiction resolution             |
+| Safety (threat)  | $T \downarrow$ | Conservative mode; reduce exploration         |
 
 ### 7.4 Entropy Accounting
 
 Irreversible operations produce entropy:
 
-| Operation Class | Entropy Production |
-|---|---|
-| Perception (admit) | Low (reversible via provenance) |
-| Inference (derive) | Low (derivation is re-checkable) |
-| Commit (belief) | Medium (alters landscape; reversible via revision) |
-| Action (external) | High (may be irreversible) |
-| Forgetting | High (information destroyed) |
-| Self-modification | Very High (alters the system itself) |
+| Operation Class    | Entropy Production                                 |
+| ------------------ | -------------------------------------------------- |
+| Perception (admit) | Low (reversible via provenance)                    |
+| Inference (derive) | Low (derivation is re-checkable)                   |
+| Commit (belief)    | Medium (alters landscape; reversible via revision) |
+| Action (external)  | High (may be irreversible)                         |
+| Forgetting         | High (information destroyed)                       |
+| Self-modification  | Very High (alters the system itself)               |
 
 The system maintains an **entropy budget** per cycle. When entropy production approaches the budget, the system:
+
 1. Reduces temperature (conservative mode)
 2. Prioritizes consolidation (reduce accumulated disorder)
 3. Seeks external validation (human approval for high-entropy operations)
@@ -510,13 +538,13 @@ The system maintains an **entropy budget** per cycle. When entropy production ap
 
 When $E_{\text{free}} < E_{\text{threshold}}$:
 
-| Pressure Level | Response |
-|---|---|
-| Low | Normal operation |
-| Medium | Reduce proposal diversity; skip optional stages |
-| High | Degrade to symbolic-only (no LM calls); reduce parallelism |
-| Critical | Consolidate; reject non-essential inputs; emit `StarvationEvent` |
-| Terminal | Graceful halt; preserve state; emit `ShutdownEvent` |
+| Pressure Level | Response                                                         |
+| -------------- | ---------------------------------------------------------------- |
+| Low            | Normal operation                                                 |
+| Medium         | Reduce proposal diversity; skip optional stages                  |
+| High           | Degrade to symbolic-only (no LM calls); reduce parallelism       |
+| Critical       | Consolidate; reject non-essential inputs; emit `StarvationEvent` |
+| Terminal       | Graceful halt; preserve state; emit `ShutdownEvent`              |
 
 All degradation transitions are **typed events** in the ledger (H9). No silent failure.
 
@@ -534,7 +562,7 @@ interface LearningProposal {
   correlationId: CorrelationId;
   domain: LearningDomain;
   content: ProposedChange;
-  evidence: EvidenceRecord;       // what triggered this
+  evidence: EvidenceRecord; // what triggered this
   expectedEffect: PredictedOutcome;
   riskAssessment: RiskProfile;
   reversibilityPlan: RollbackPlan;
@@ -542,28 +570,28 @@ interface LearningProposal {
 }
 
 type LearningDomain =
-  | 'attention-weights'      // focus allocation
-  | 'strategy-selection'     // inference behavior
-  | 'parameter-tuning'       // budgets, thresholds
-  | 'rule-induction'         // symbolic rules
-  | 'schema-induction'       // structural patterns
-  | 'code-patch'             // source modification
-  | 'governance-change'      // gates, policies
-  | 'reward-function';       // utility weights
+  | 'attention-weights' // focus allocation
+  | 'strategy-selection' // inference behavior
+  | 'parameter-tuning' // budgets, thresholds
+  | 'rule-induction' // symbolic rules
+  | 'schema-induction' // structural patterns
+  | 'code-patch' // source modification
+  | 'governance-change' // gates, policies
+  | 'reward-function'; // utility weights
 ```
 
 ### 8.2 Governance Routing by Domain
 
-| Domain | Direct? | Governance Path |
-|---|---|---|
-| Attention weights | Sometimes auto | Low risk; logged |
-| Strategy selection | Proposal or auto | Medium risk; shadow test |
-| Parameter tuning | Proposal | Medium risk; shadow test |
-| Rule induction | Proposal | Proof + shadow validation |
-| Schema induction | Proposal | Shadow + review |
-| Code patch | Proposal | CI + external approval |
-| Governance change | **Never self-applied** | External governance only |
-| Reward function | **Never direct** | Human/external approval |
+| Domain             | Direct?                | Governance Path           |
+| ------------------ | ---------------------- | ------------------------- |
+| Attention weights  | Sometimes auto         | Low risk; logged          |
+| Strategy selection | Proposal or auto       | Medium risk; shadow test  |
+| Parameter tuning   | Proposal               | Medium risk; shadow test  |
+| Rule induction     | Proposal               | Proof + shadow validation |
+| Schema induction   | Proposal               | Shadow + review           |
+| Code patch         | Proposal               | CI + external approval    |
+| Governance change  | **Never self-applied** | External governance only  |
+| Reward function    | **Never direct**       | Human/external approval   |
 
 ### 8.3 Self-Modification Ladder
 
@@ -587,6 +615,7 @@ Learning rate and exploration are governed by temperature:
 $$\theta_{t+1} = \theta_t - \eta(T_t) \cdot \nabla_{\theta} \mathcal{L}_{\text{meta}}$$
 
 where $\eta(T)$ is a temperature-dependent learning rate:
+
 - High $T$: large $\eta$; aggressive exploration of parameter space
 - Low $T$: small $\eta$; fine-tuning near local optima
 
@@ -602,12 +631,12 @@ Every candidate receives a unified governance profile:
 
 ```typescript
 interface GovernanceProfile {
-  trust: number;              // calibrated source/proposal trust [0,1]
-  confidence: number;         // epistemic confidence [0,1]
-  risk: number;               // expected harm/irreversibility [0,1]
-  reversibility: number;      // ease of rollback [0,1]
-  blastRadius: number;        // scope of impact [0,1]
-  entropyCost: number;        // thermodynamic irreversibility
+  trust: number; // calibrated source/proposal trust [0,1]
+  confidence: number; // epistemic confidence [0,1]
+  risk: number; // expected harm/irreversibility [0,1]
+  reversibility: number; // ease of rollback [0,1]
+  blastRadius: number; // scope of impact [0,1]
+  entropyCost: number; // thermodynamic irreversibility
   proofStatus: ProofStatus;
   judgeStatus: JudgeStatus;
   simulationStatus: SimulationStatus;
@@ -620,24 +649,24 @@ The commit path is determined by a **policy surface**:
 
 $$\text{path} = f(\text{trust},\; \text{risk},\; \text{reversibility},\; \text{proof},\; \text{autonomy\_mode})$$
 
-| Trust | Risk | Reversibility | Path |
-|---|---|---|---|
-| High | Low | High | Auto-commit |
-| High | Medium | High | Shadow-commit → promote |
-| Medium | Low | High | Provisional commit with decay |
-| Medium | Medium | Medium | Judgment cycle or human review |
-| Low | High | Low | Reject |
-| Any | High | Low | Strong proof + human approval |
-| Any | Any | Forbidden | Reject unconditionally |
+| Trust  | Risk   | Reversibility | Path                           |
+| ------ | ------ | ------------- | ------------------------------ |
+| High   | Low    | High          | Auto-commit                    |
+| High   | Medium | High          | Shadow-commit → promote        |
+| Medium | Low    | High          | Provisional commit with decay  |
+| Medium | Medium | Medium        | Judgment cycle or human review |
+| Low    | High   | Low           | Reject                         |
+| Any    | High   | Low           | Strong proof + human approval  |
+| Any    | Any    | Forbidden     | Reject unconditionally         |
 
 ### 9.3 Autonomy Ladder
 
-| Rung | Authority | Scope |
-|---|---|---|
-| 0: Observe | Read-only; no mutations | All |
-| 1: Propose | Generate proposals; no execution | All |
-| 2: Sandbox | Execute in isolated environment | Bounded |
-| 3: Low-risk auto | Auto-commit low-risk, reversible changes | Scoped |
+| Rung                         | Authority                                      | Scope     |
+| ---------------------------- | ---------------------------------------------- | --------- |
+| 0: Observe                   | Read-only; no mutations                        | All       |
+| 1: Propose                   | Generate proposals; no execution               | All       |
+| 2: Sandbox                   | Execute in isolated environment                | Bounded   |
+| 3: Low-risk auto             | Auto-commit low-risk, reversible changes       | Scoped    |
 | 4: Human-approved production | Irreversible actions require explicit approval | Unbounded |
 
 The system operates at a **declared rung**. Transitions between rungs require governance authorization.
@@ -662,7 +691,7 @@ Every cognitive object carries full causal provenance:
 
 ```typescript
 interface Provenance {
-  correlationId: CorrelationId;     // stimulus → outcome thread
+  correlationId: CorrelationId; // stimulus → outcome thread
   stimulusId: StimulusId;
   sessionId: SessionId;
   cycleId: CycleId;
@@ -681,15 +710,15 @@ interface Provenance {
 
 The provenance structure supports:
 
-| Query | Answer |
-|---|---|
-| "Which stimulus caused this belief?" | Trace correlationId backward |
-| "Which derivation led to this action?" | Follow parent chain |
-| "Which judge accepted this candidate?" | Transaction verdict |
-| "Which budget exhaustion caused degradation?" | Energy settlement events |
-| "Which learning episode changed this strategy?" | Adaptation proposals |
-| "What was the temperature when this was committed?" | Thermal context in entry |
-| "What program was active?" | Program ID in entry |
+| Query                                               | Answer                       |
+| --------------------------------------------------- | ---------------------------- |
+| "Which stimulus caused this belief?"                | Trace correlationId backward |
+| "Which derivation led to this action?"              | Follow parent chain          |
+| "Which judge accepted this candidate?"              | Transaction verdict          |
+| "Which budget exhaustion caused degradation?"       | Energy settlement events     |
+| "Which learning episode changed this strategy?"     | Adaptation proposals         |
+| "What was the temperature when this was committed?" | Thermal context in entry     |
+| "What program was active?"                          | Program ID in entry          |
 
 ### 10.3 Replay and Verification
 
@@ -708,13 +737,13 @@ The verifier is **code-independent** of the engine (H7). It carries a transcribe
 
 To avoid audit bloat (A4), observability operates at tiers:
 
-| Tier | Content | Storage | Always On? |
-|---|---|---|---|
-| T0: Structural | Commit ledger entries, verdicts, energy settlements | Append-only log | Yes |
-| T1: Derivational | Step-level derivation records, premise chains | Bounded records (capped) | Yes, bounded |
-| T2: Control | Scheduler decisions, program selections, temperature changes | Event log | Yes |
-| T3: Detailed | Full intermediate states, all proposals (including rejected) | Opt-in, bounded | Configurable |
-| T4: Diagnostic | Cycle-level traces, per-operator timing, memory snapshots | Debug mode | Off by default |
+| Tier             | Content                                                      | Storage                  | Always On?     |
+| ---------------- | ------------------------------------------------------------ | ------------------------ | -------------- |
+| T0: Structural   | Commit ledger entries, verdicts, energy settlements          | Append-only log          | Yes            |
+| T1: Derivational | Step-level derivation records, premise chains                | Bounded records (capped) | Yes, bounded   |
+| T2: Control      | Scheduler decisions, program selections, temperature changes | Event log                | Yes            |
+| T3: Detailed     | Full intermediate states, all proposals (including rejected) | Opt-in, bounded          | Configurable   |
+| T4: Diagnostic   | Cycle-level traces, per-operator timing, memory snapshots    | Debug mode               | Off by default |
 
 ---
 
@@ -779,13 +808,13 @@ Each cognitive tick executes:
 
 The architecture supports N heterochronous levels:
 
-| Level | Rate | Content | Budget Slice |
-|---|---|---|---|
-| L0: Reflex | Sub-cycle, interruptible | Safety veto, fast judgment, game tick | Minimal |
-| L1: Tick | Per cycle | Core inference, admission, commit | Primary |
-| L2: Deliberation | Per turn/session | Multi-step planning, narration, action | Extended |
-| L3: Consolidation | Every K cycles | Decay, eviction, episodic merge, retrospection | Periodic |
-| L4: Identity | ≪ 1/cycle | Schema induction, capability scaffold, constitution review | Rare |
+| Level             | Rate                     | Content                                                    | Budget Slice |
+| ----------------- | ------------------------ | ---------------------------------------------------------- | ------------ |
+| L0: Reflex        | Sub-cycle, interruptible | Safety veto, fast judgment, game tick                      | Minimal      |
+| L1: Tick          | Per cycle                | Core inference, admission, commit                          | Primary      |
+| L2: Deliberation  | Per turn/session         | Multi-step planning, narration, action                     | Extended     |
+| L3: Consolidation | Every K cycles           | Decay, eviction, episodic merge, retrospection             | Periodic     |
+| L4: Identity      | ≪ 1/cycle                | Schema induction, capability scaffold, constitution review | Rare         |
 
 Lower levels can **interrupt** higher (reflex veto). Higher levels **configure** lower (program selection). All levels share one commit ledger and one energy budget.
 
@@ -795,20 +824,20 @@ Lower levels can **interrupt** higher (reflex veto). Higher levels **configure**
 
 The design space is not free. These constraints carve the valid region:
 
-| # | Constraint | Consequence of Violation |
-|---|---|---|
-| Φ1 | Epistemic firewall ⇒ belief/goal type separation at mutation authority level | Reward hacking, sycophancy |
-| Φ2 | AIKR ⇒ bounded memory + forgetting + backpressure | Memory exhaustion, hang |
-| Φ3 | Untrusted proposers ⇒ judgment gate before commit | Evidence laundering |
-| Φ4 | Self-modification ⇒ external governance | Löbian self-approval |
-| Φ5 | Event-sourced state ⇒ deterministic replay | Non-reproducible audit |
-| Φ6 | Verifier independence ⇒ no shared engine imports | Co-adapted bugs |
-| Φ7 | Paraconsistent retention ⇒ non-monotonic logic | Explosion |
-| Φ8 | Exact substrate + uncertain substrate ⇒ memory isolation | Equality contamination |
-| Φ9 | Anytime execution ⇒ preemptive scheduler + partial results | Lost work on interrupt |
-| Φ10 | High learning depth ⇒ strong provenance | Unauditable adaptation |
-| Φ11 | Entropy budget ⇒ bounded irreversible operations per cycle | Uncontrolled state drift |
-| Φ12 | Temperature governance ⇒ reward ∤ T directly | Thermal manipulation by reward |
+| #   | Constraint                                                                   | Consequence of Violation       |
+| --- | ---------------------------------------------------------------------------- | ------------------------------ |
+| Φ1  | Epistemic firewall ⇒ belief/goal type separation at mutation authority level | Reward hacking, sycophancy     |
+| Φ2  | AIKR ⇒ bounded memory + forgetting + backpressure                            | Memory exhaustion, hang        |
+| Φ3  | Untrusted proposers ⇒ judgment gate before commit                            | Evidence laundering            |
+| Φ4  | Self-modification ⇒ external governance                                      | Löbian self-approval           |
+| Φ5  | Event-sourced state ⇒ deterministic replay                                   | Non-reproducible audit         |
+| Φ6  | Verifier independence ⇒ no shared engine imports                             | Co-adapted bugs                |
+| Φ7  | Paraconsistent retention ⇒ non-monotonic logic                               | Explosion                      |
+| Φ8  | Exact substrate + uncertain substrate ⇒ memory isolation                     | Equality contamination         |
+| Φ9  | Anytime execution ⇒ preemptive scheduler + partial results                   | Lost work on interrupt         |
+| Φ10 | High learning depth ⇒ strong provenance                                      | Unauditable adaptation         |
+| Φ11 | Entropy budget ⇒ bounded irreversible operations per cycle                   | Uncontrolled state drift       |
+| Φ12 | Temperature governance ⇒ reward ∤ T directly                                 | Thermal manipulation by reward |
 
 ---
 
@@ -926,6 +955,7 @@ At each tick $t$, the system evolves according to:
 $$\dot{\mathbf{X}} = \mathcal{T}_{\mathbf{u}}(\mathbf{X}) - \gamma(T) \cdot \mathbf{X} + \mathcal{G}(\mathbf{I})$$
 
 where:
+
 - $\mathcal{T}_{\mathbf{u}}$: transition operator modulated by control vector $\mathbf{u}$ (from meta-controller)
 - $\gamma(T)$: temperature-dependent decay (AIKR forgetting)
 - $\mathcal{G}(\mathbf{I})$: gated influx from environment (filtered by governance)
@@ -937,6 +967,7 @@ The system maximizes constrained cognitive utility:
 $$J = \mathbb{E}\left[\sum_t \gamma^t \left( \underbrace{\Delta\mathcal{F}_{\text{epistemic}}}_{\text{knowledge gain}} + \underbrace{\Delta\mathcal{F}_{\text{teleological}}}_{\text{goal progress}} + \underbrace{\Delta\mathcal{F}_{\text{homeostatic}}}_{\text{drive balance}} - \underbrace{\lambda_R \cdot R_t}_{\text{risk}} - \underbrace{\lambda_C \cdot C_t}_{\text{energy cost}} - \underbrace{\lambda_V \cdot V_t}_{\text{violations}} \right)\right]$$
 
 Subject to:
+
 - $C_t \leq B_t$ (energy budget)
 - $G(\mathbf{X}_t, c_t, Z_t) = \text{true}$ (governance)
 - $\text{Reward} \nrightarrow \text{BeliefTruth}$ (firewall)
@@ -947,16 +978,16 @@ Subject to:
 
 When resources or capabilities are unavailable:
 
-| Failure | Degradation |
-|---|---|
-| LM unavailable | Symbolic fallback (all functions have symbolic paths) |
-| Manifold unavailable | Heuristic scoring only |
-| Budget exhausted | Skip optional stages; reduce parallelism |
-| Memory pressure | Consolidate; evict; archive |
-| Tool failure | Degrade to internal reasoning |
-| Peer unavailable | Solo operation |
-| Human unavailable | Defer irreversible actions; continue bounded cognition |
-| Verifier mismatch | Halt affected pathway; emit FaultEvent |
+| Failure              | Degradation                                            |
+| -------------------- | ------------------------------------------------------ |
+| LM unavailable       | Symbolic fallback (all functions have symbolic paths)  |
+| Manifold unavailable | Heuristic scoring only                                 |
+| Budget exhausted     | Skip optional stages; reduce parallelism               |
+| Memory pressure      | Consolidate; evict; archive                            |
+| Tool failure         | Degrade to internal reasoning                          |
+| Peer unavailable     | Solo operation                                         |
+| Human unavailable    | Defer irreversible actions; continue bounded cognition |
+| Verifier mismatch    | Halt affected pathway; emit FaultEvent                 |
 
 All degradations are **typed events**, never silent (H9).
 
@@ -966,24 +997,25 @@ All degradations are **typed events**, never silent (H9).
 
 This architecture is defined by six unifications:
 
-| Unification | Meaning |
-|---|---|
-| **One operation class** | All cognition is a typed, budgeted, governed CognitiveTransaction |
-| **One commit surface** | All state mutation passes through the single commit ledger |
-| **One resource model** | Thermodynamic energy budgets with temperature, entropy, and reservation |
-| **One governance vocabulary** | Trust × Risk × Reversibility × Proof determines all authorization |
-| **One observability fabric** | Causal correlation threads through every operation |
-| **One adaptation path** | All learning is proposal → shadow → governance → bounded deployment |
+| Unification                   | Meaning                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| **One operation class**       | All cognition is a typed, budgeted, governed CognitiveTransaction       |
+| **One commit surface**        | All state mutation passes through the single commit ledger              |
+| **One resource model**        | Thermodynamic energy budgets with temperature, entropy, and reservation |
+| **One governance vocabulary** | Trust × Risk × Reversibility × Proof determines all authorization       |
+| **One observability fabric**  | Causal correlation threads through every operation                      |
+| **One adaptation path**       | All learning is proposal → shadow → governance → bounded deployment     |
 
 And by three thermodynamic principles:
 
-| Principle | Consequence |
-|---|---|
-| **Energy conservation** | No free computation; all work draws from bounded budgets |
-| **Entropy production** | Irreversible operations are tracked, bounded, and governed |
+| Principle                    | Consequence                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------------- |
+| **Energy conservation**      | No free computation; all work draws from bounded budgets                               |
+| **Entropy production**       | Irreversible operations are tracked, bounded, and governed                             |
 | **Free-energy minimization** | The system's objective is to reduce expected surprise within thermodynamic constraints |
 
 The result is a reasoner that is simultaneously:
+
 - **Epistemically safe** (firewall, paraconsistent, evidence-sensitive)
 - **Computationally bounded** (AIKR, anytime, energy budgets, entropy limits)
 - **Fully auditable** (event-sourced, independently verifiable, causally correlated)
@@ -995,23 +1027,23 @@ The result is a reasoner that is simultaneously:
 
 ## §16 · Glossary
 
-| Term | Definition |
-|---|---|
-| **Activation Energy** ($\psi$) | Priority/urgency score of a cognitive object; determines sampling probability |
-| **Cognitive Temperature** ($T$) | Global exploration–exploitation parameter; modulates sampling breadth |
-| **Cognitive Transaction** | The universal unit of cognitive work; typed, budgeted, governed |
-| **Commit Ledger** | The single, append-only, event-sourced state mutation authority |
-| **Energy Budget** | Multi-dimensional resource accounting with reservation and settlement |
-| **Entropy Budget** | Bound on irreversible operations per cycle |
-| **Epistemic Firewall** | Type-level separation preventing reward/desire from mutating factual truth |
-| **Free Energy** ($\mathcal{F}$) | Variational bound on surprise; the system's minimization objective |
-| **Governance Profile** | Trust × Risk × Reversibility × Proof tuple determining authorization |
-| **Meta-Controller** | Bounded reasoner that selects cognitive programs and proposes control changes |
-| **Provenance** | Causal correlation fabric threading stimulus → outcome |
-| **Stage Graph** | Data-driven conditional DAG defining cognitive control flow |
-| **Thermal Annealing** | Temperature modulation for learning: hot to explore, cool to commit |
-| **Verification Portfolio** | Proof + calibrated judge + simulation + shadow test |
+| Term                            | Definition                                                                    |
+| ------------------------------- | ----------------------------------------------------------------------------- |
+| **Activation Energy** ($\psi$)  | Priority/urgency score of a cognitive object; determines sampling probability |
+| **Cognitive Temperature** ($T$) | Global exploration–exploitation parameter; modulates sampling breadth         |
+| **Cognitive Transaction**       | The universal unit of cognitive work; typed, budgeted, governed               |
+| **Commit Ledger**               | The single, append-only, event-sourced state mutation authority               |
+| **Energy Budget**               | Multi-dimensional resource accounting with reservation and settlement         |
+| **Entropy Budget**              | Bound on irreversible operations per cycle                                    |
+| **Epistemic Firewall**          | Type-level separation preventing reward/desire from mutating factual truth    |
+| **Free Energy** ($\mathcal{F}$) | Variational bound on surprise; the system's minimization objective            |
+| **Governance Profile**          | Trust × Risk × Reversibility × Proof tuple determining authorization          |
+| **Meta-Controller**             | Bounded reasoner that selects cognitive programs and proposes control changes |
+| **Provenance**                  | Causal correlation fabric threading stimulus → outcome                        |
+| **Stage Graph**                 | Data-driven conditional DAG defining cognitive control flow                   |
+| **Thermal Annealing**           | Temperature modulation for learning: hot to explore, cool to commit           |
+| **Verification Portfolio**      | Proof + calibrated judge + simulation + shadow test                           |
 
 ---
 
-*End of Specification.*
+_End of Specification._

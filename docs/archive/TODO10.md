@@ -8,29 +8,29 @@
 
 ## ⚡ Quick Wins (Hours, Not Days — High ROI)
 
-| Item | Effort | Value | How |
-|------|--------|-------|-----|
-| **Remove `peggy` from devDependencies** | 30 min | Cleaner dep tree; avoids false "unused dep" noise | Move to `scripts/regenerate-peggy.sh` (optional); `peggy-generated.cjs` is committed |
-| **Fix workspace:* deps in test files** | 1 hr | `pnpm depcheck` passes; enables dependency gate in CI | Bulk edit: `@senars/*` → `workspace:*` in test `package.json`s |
-| **Enable `pnpm readme`** | 1 hr | Auto-generated README stays in sync | Verify `docs/readme/*` sections exist; run once |
-| **Add `exports:check` to CI** | 30 min | Catches broken package exports early | Already has gate; just wire into GitHub Actions |
-| **Bundle size: lazy-load heavy views** | 2 hrs | Drops initial JS by ~400KB (lit, cytoscape, three, ort) | Dynamic `import()` for Studio, GateInspector, Chart views |
+| Item                                    | Effort | Value                                                   | How                                                                                  |
+| --------------------------------------- | ------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Remove `peggy` from devDependencies** | 30 min | Cleaner dep tree; avoids false "unused dep" noise       | Move to `scripts/regenerate-peggy.sh` (optional); `peggy-generated.cjs` is committed |
+| _*Fix workspace:* deps in test files_*  | 1 hr   | `pnpm depcheck` passes; enables dependency gate in CI   | Bulk edit: `@senars/*` → `workspace:*` in test `package.json`s                       |
+| **Enable `pnpm readme`**                | 1 hr   | Auto-generated README stays in sync                     | Verify `docs/readme/*` sections exist; run once                                      |
+| **Add `exports:check` to CI**           | 30 min | Catches broken package exports early                    | Already has gate; just wire into GitHub Actions                                      |
+| **Bundle size: lazy-load heavy views**  | 2 hrs  | Drops initial JS by ~400KB (lit, cytoscape, three, ort) | Dynamic `import()` for Studio, GateInspector, Chart views                            |
 
 ---
 
 ## 📊 ROI Analysis: Effort vs. Demo Impact vs. Self-Leverage
 
-| Item | Effort | Demo Impact | Self-Leverage | **ROI Score** | Priority |
-|------|--------|-------------|---------------|---------------|----------|
-| **Bundle Visualization** | 2d | ⭐⭐⭐ "Trust this run" badge + live graph | ⭐⭐⭐ Feeds BundleVerifier gate | **9/10** | P3 #1 ✅ |
-| **Code-split UI bundles** | 2d | ⭐⭐ Faster demo load, no Vite warnings | ⭐ Faster CI, happier devs | **7/10** | Tech #1 |
-| **Socratic Swarm** | 4d | ⭐⭐⭐⭐ "Agents debate in 3D" — killer demo | ⭐⭐ Multi-agent self-improve | **8/10** | P3 #2 |
-| **Self-Refactoring Agent** | 5d | ⭐⭐⭐⭐ "System rewrites its own hot paths" | ⭐⭐⭐⭐ True meta-improvement | **9/10** | Explore #1 |
-| **Chaos Program** | 6d | ⭐⭐⭐ "Survives failures" — enterprise narrative | ⭐⭐ V-gate resilience proof | **6/10** | P3 #3 |
-| **Curriculum Learning** | 3d | ⭐⭐ Progressive difficulty visualization | ⭐⭐⭐ RLFP auto-tunes per tier | **7/10** | Explore #2 |
-| **NL→NARSE (LLM assist)** | 3d | ⭐⭐⭐ "Ambiguous → Narsese graphs" | ⭐⭐ Human-in-loop for forging | **6/10** | Explore #3 |
-| **MeTTa↔NAR Bridge** | 5d | ⭐⭐ Cross-paradigm reasoning | ⭐⭐ Schema induction | **4/10** | P4 |
-| **2D/Animation Controls** | 3d | ⭐⭐ Step-through derivation | ⭐ Debugging aid | **3/10** | P4 |
+| Item                       | Effort | Demo Impact                                       | Self-Leverage                    | **ROI Score** | Priority   |
+| -------------------------- | ------ | ------------------------------------------------- | -------------------------------- | ------------- | ---------- |
+| **Bundle Visualization**   | 2d     | ⭐⭐⭐ "Trust this run" badge + live graph        | ⭐⭐⭐ Feeds BundleVerifier gate | **9/10**      | P3 #1 ✅   |
+| **Code-split UI bundles**  | 2d     | ⭐⭐ Faster demo load, no Vite warnings           | ⭐ Faster CI, happier devs       | **7/10**      | Tech #1    |
+| **Socratic Swarm**         | 4d     | ⭐⭐⭐⭐ "Agents debate in 3D" — killer demo      | ⭐⭐ Multi-agent self-improve    | **8/10**      | P3 #2      |
+| **Self-Refactoring Agent** | 5d     | ⭐⭐⭐⭐ "System rewrites its own hot paths"      | ⭐⭐⭐⭐ True meta-improvement   | **9/10**      | Explore #1 |
+| **Chaos Program**          | 6d     | ⭐⭐⭐ "Survives failures" — enterprise narrative | ⭐⭐ V-gate resilience proof     | **6/10**      | P3 #3      |
+| **Curriculum Learning**    | 3d     | ⭐⭐ Progressive difficulty visualization         | ⭐⭐⭐ RLFP auto-tunes per tier  | **7/10**      | Explore #2 |
+| **NL→NARSE (LLM assist)**  | 3d     | ⭐⭐⭐ "Ambiguous → Narsese graphs"               | ⭐⭐ Human-in-loop for forging   | **6/10**      | Explore #3 |
+| **MeTTa↔NAR Bridge**       | 5d     | ⭐⭐ Cross-paradigm reasoning                     | ⭐⭐ Schema induction            | **4/10**      | P4         |
+| **2D/Animation Controls**  | 3d     | ⭐⭐ Step-through derivation                      | ⭐ Debugging aid                 | **3/10**      | P4         |
 
 **ROI Score** = (Demo Impact + Self-Leverage) / Effort(days) × 10
 
@@ -38,18 +38,18 @@
 
 ## 🔧 What's Already Wired (Reuse Before Build)
 
-| Capability | Existing Code | Location | Reuse For |
-|------------|---------------|----------|-----------|
-| **IRC Transport** | `IRCTransport`, `IRCConnection` | `transport/src/irc/*` | Socratic Swarm comms |
-| **SpaceGraph Real-time** | `SpaceGraphViewport`, `graph.nodes`/`edges` reactive | `ui/src/client/components/*` | Swarm truth viz, Bundle viz |
-| **BundleVerifier** | `verifyBundle()`, `digest`, `gate` | `observe/src/bundle-verifier.ts` | Bundle Visualization trust badge |
-| **RLFPLearner** | `optimize()`, `knobs`, `reward` | `nar/src/rlfp/RLFPLearner.ts` | Self-Refactoring, Curriculum |
-| **Concept Forging Panel** | `observe concept-forge`, click-to-select | `ui/src/client/components/concept-forging*` | NL→NARSE, Swarm archivist |
-| **Extension Registry** | `registerCheck`, `DI container` | `observe/src/extension-registry.ts` | Self-Refactoring codemod checks |
-| **Shadow Worktree** | `git worktree add .shadow/...` | `external-tools.ts` (codemod) | Self-Refactoring validation |
-| **Governance Pipeline** | `proposed→reviewed→promoted` | `observe/src/pipeline.ts` | Multi-User Governance |
-| **V-gates (V1/V2/V3)** | `vgate promote`, `vgate perf` | `observe/src/commands/vgate.ts` | Chaos Program baselines |
-| **Imagination Engine** | `treadmill`, `architecture-driver` | `imagination/*` | Curriculum scenario gen |
+| Capability                | Existing Code                                        | Location                                    | Reuse For                        |
+| ------------------------- | ---------------------------------------------------- | ------------------------------------------- | -------------------------------- |
+| **IRC Transport**         | `IRCTransport`, `IRCConnection`                      | `transport/src/irc/*`                       | Socratic Swarm comms             |
+| **SpaceGraph Real-time**  | `SpaceGraphViewport`, `graph.nodes`/`edges` reactive | `ui/src/client/components/*`                | Swarm truth viz, Bundle viz      |
+| **BundleVerifier**        | `verifyBundle()`, `digest`, `gate`                   | `observe/src/bundle-verifier.ts`            | Bundle Visualization trust badge |
+| **RLFPLearner**           | `optimize()`, `knobs`, `reward`                      | `nar/src/rlfp/RLFPLearner.ts`               | Self-Refactoring, Curriculum     |
+| **Concept Forging Panel** | `observe concept-forge`, click-to-select             | `ui/src/client/components/concept-forging*` | NL→NARSE, Swarm archivist        |
+| **Extension Registry**    | `registerCheck`, `DI container`                      | `observe/src/extension-registry.ts`         | Self-Refactoring codemod checks  |
+| **Shadow Worktree**       | `git worktree add .shadow/...`                       | `external-tools.ts` (codemod)               | Self-Refactoring validation      |
+| **Governance Pipeline**   | `proposed→reviewed→promoted`                         | `observe/src/pipeline.ts`                   | Multi-User Governance            |
+| **V-gates (V1/V2/V3)**    | `vgate promote`, `vgate perf`                        | `observe/src/commands/vgate.ts`             | Chaos Program baselines          |
+| **Imagination Engine**    | `treadmill`, `architecture-driver`                   | `imagination/*`                             | Curriculum scenario gen          |
 
 ---
 
@@ -60,6 +60,7 @@
 **Goal**: `observe export --format mermaid` → interactive dependency graph; "Trust this run" badge in Dashboard links to live viz.
 
 **Implementation** (Completed):
+
 ```
 Backend (CLI + HTTP):
   - observe/src/commands/export.ts: `--format mermaid` support
@@ -86,6 +87,7 @@ Frontend:
 **Goal**: Three IRC agents (Proposer/Skeptic/Archivist) debate a question; 3D graph shows truth-values shifting in real-time.
 
 **Implementation**:
+
 ```
 Day 1: Agent Personalities
   - `swarm/src/agents/*.ts`: Proposer (generates hypotheses), Skeptic (attacks), Archivist (synthesizes)
@@ -117,6 +119,7 @@ Day 4: Demo Polish
 **Goal**: `chaos_engineering` program injects failures; system demonstrates graceful degradation + `--safe` mode.
 
 **Implementation**:
+
 ```
 Day 1-2: Failure Injection Framework
   - `observe/src/chaos/injectors.ts`: LMLatencyInjector, LMErrorInjector, NetworkPartitionInjector, ResourceExhaustionInjector
@@ -145,11 +148,11 @@ Day 5-6: Integration & Demo
 
 ## 🎯 P4 Items (Research / Cutting-Edge Demos)
 
-| Item | Effort | Description | Notes |
-|------|--------|-------------|-------|
-| **Advanced Programs NC1-4** | 8 days | Adversarial, Multi-agent, Planning, Concept Drift scenarios | Research programs, not core demo features |
-| **MeTTa↔NAR Bridge** | 5 days | Bidirectional translation; MeTTa patterns as NAR schemas | Requires MeTTa runtime stabilization |
-| **2D/Animation Controls** | 3 days | Step-through derivation, highlight active rule, legend panel | Cut from MVP for scope |
+| Item                        | Effort | Description                                                  | Notes                                     |
+| --------------------------- | ------ | ------------------------------------------------------------ | ----------------------------------------- |
+| **Advanced Programs NC1-4** | 8 days | Adversarial, Multi-agent, Planning, Concept Drift scenarios  | Research programs, not core demo features |
+| **MeTTa↔NAR Bridge**        | 5 days | Bidirectional translation; MeTTa patterns as NAR schemas     | Requires MeTTa runtime stabilization      |
+| **2D/Animation Controls**   | 3 days | Step-through derivation, highlight active rule, legend panel | Cut from MVP for scope                    |
 
 ---
 
@@ -160,6 +163,7 @@ Day 5-6: Integration & Demo
 **Goal**: NAR proposes codemods for its own hot paths; shadow worktree validates; RLFP rewards speedup.
 
 **Implementation**:
+
 ```
 Day 1: Hot Path Detection
   - `self/src/refactor/detector.ts`: analyzes `RLFPLearner.knobHistory` + `profile` data
@@ -196,6 +200,7 @@ Day 5: Demo Polish
 **Goal**: `generate_scenarios` produces progressively harder tasks; `RLFPLearner` tunes knobs per difficulty tier.
 
 **Implementation**:
+
 ```
 Day 1: Difficulty Taxonomy
   - `imagination/src/curriculum.ts`: 5 tiers (trivial → extreme)
@@ -222,6 +227,7 @@ Day 3: Visualization & Demo
 **Goal**: Ambiguous input → LLM generates 3 Narsese graphs → human clicks selection → RLFP updates.
 
 **Implementation**:
+
 ```
 Day 1: LLM → Narsese Pipeline
   - `self/src/nl/narse-generator.ts`: prompt template + few-shot examples
@@ -245,37 +251,37 @@ Day 3: RLFP Loop Closure
 
 ## 🔧 Technical Debt / Quality Improvements
 
-| Item | Effort | Impact | Status |
-|------|--------|--------|--------|
-| **Code-split UI bundles** | 2 days | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views. | ✅ Done (2026-12-03) - lazy-graph-viewport, lazy-spacegraph-viewport; cytoscape & three.js in separate chunks |
-| **Extract shared viewport utilities** | 0.5 days | Duplicated viewport sync logic in 2D/3D graph viewports. Consolidate throttle, persistViewport, restoreLensViewport. | ✅ Done (2026-12-03) - viewport-utils.ts, throttle.ts |
-| **Remove `peggy` devDependency** | 1 day | Parser is pre-generated (`peggy-generated.cjs`); `peggy` only needed to regenerate. Move to optional script. | ✅ Done (2026-12-03) |
-| **Fix missing deps (depcheck)** | 1 day | 30+ test files import packages not in their `package.json` deps. Most are workspace packages — add `workspace:*` protocols. | ✅ Done (2026-12-03) |
-| **E2E test coverage** | 3 days | Only Chromium in CI; add Firefox/WebKit for golden runs (`pnpm --dir ui exec playwright install`) | 🔄 Planned |
-| **Documentation generation** | 1 day | `pnpm readme` — ensure `docs/readme/*` stays in sync with code | 🔄 Planned |
+| Item                                  | Effort   | Impact                                                                                                                      | Status                                                                                                        |
+| ------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Code-split UI bundles**             | 2 days   | Vite warning: chunks >500KB (lit, cytoscape, three.js, ort). Dynamic imports for heavy views.                               | ✅ Done (2026-12-03) - lazy-graph-viewport, lazy-spacegraph-viewport; cytoscape & three.js in separate chunks |
+| **Extract shared viewport utilities** | 0.5 days | Duplicated viewport sync logic in 2D/3D graph viewports. Consolidate throttle, persistViewport, restoreLensViewport.        | ✅ Done (2026-12-03) - viewport-utils.ts, throttle.ts                                                         |
+| **Remove `peggy` devDependency**      | 1 day    | Parser is pre-generated (`peggy-generated.cjs`); `peggy` only needed to regenerate. Move to optional script.                | ✅ Done (2026-12-03)                                                                                          |
+| **Fix missing deps (depcheck)**       | 1 day    | 30+ test files import packages not in their `package.json` deps. Most are workspace packages — add `workspace:*` protocols. | ✅ Done (2026-12-03)                                                                                          |
+| **E2E test coverage**                 | 3 days   | Only Chromium in CI; add Firefox/WebKit for golden runs (`pnpm --dir ui exec playwright install`)                           | 🔄 Planned                                                                                                    |
+| **Documentation generation**          | 1 day    | `pnpm readme` — ensure `docs/readme/*` stays in sync with code                                                              | 🔄 Planned                                                                                                    |
 
 ---
 
 ## 🧪 Additional Exploration Ideas (Lower Priority)
 
-| Idea | Description | Self-Leverage | Effort |
-|------|-------------|---------------|--------|
-| **Multi-User Governance** | Dashboard shows multiple human reviewers; quorum required for promotion; audit trail signed | ⭐⭐ Extends Governance Pipeline | 3d |
-| **Live Parameter Ledger** | WebSocket stream of RLFP knob changes; replay any historical config | ⭐⭐ Extends `RLFPLearner` persistence | 2d |
-| **MeTTa↔NAR Bridge** | Bidirectional translation; MeTTa patterns as NAR schemas | ⭐⭐ Schema induction | 5d |
+| Idea                      | Description                                                                                 | Self-Leverage                          | Effort |
+| ------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------- | ------ |
+| **Multi-User Governance** | Dashboard shows multiple human reviewers; quorum required for promotion; audit trail signed | ⭐⭐ Extends Governance Pipeline       | 3d     |
+| **Live Parameter Ledger** | WebSocket stream of RLFP knob changes; replay any historical config                         | ⭐⭐ Extends `RLFPLearner` persistence | 2d     |
+| **MeTTa↔NAR Bridge**      | Bidirectional translation; MeTTa patterns as NAR schemas                                    | ⭐⭐ Schema induction                  | 5d     |
 
 ---
 
 ## 📋 Suggested Next Sprint (ROI-Ordered)
 
-| Week | Focus | Items | Rationale |
-|------|-------|-------|-----------|
-| **1** | Quick Wins + Code-split | Quick wins (2h), Code-split UI (2d) | 7/10 ROI, fixes Vite warning | ✅ Done |
-| **2** | High Demo Impact P3 | Socratic Swarm (4d) | 8/10 ROI, killer "agents debate in 3D" demo |
-| **3** | Meta-Improvement Exploration | Self-Refactoring Agent (5d) | 9/10 ROI, proves true self-improvement |
-| **4** | Resilience Narrative | Chaos Program (6d) | 6/10 ROI, enterprise story, reuses V-gates |
-| **5** | RLFP Depth | Curriculum Learning (3d) | 7/10 ROI, auto-tunes per difficulty tier |
-| **6** | Human-in-Loop | NL→NARSE (3d) | 6/10 ROI, extends Concept Forging |
+| Week  | Focus                        | Items                               | Rationale                                   |
+| ----- | ---------------------------- | ----------------------------------- | ------------------------------------------- |
+| **1** | Quick Wins + Code-split      | Quick wins (2h), Code-split UI (2d) | 7/10 ROI, fixes Vite warning                | ✅ Done |
+| **2** | High Demo Impact P3          | Socratic Swarm (4d)                 | 8/10 ROI, killer "agents debate in 3D" demo |
+| **3** | Meta-Improvement Exploration | Self-Refactoring Agent (5d)         | 9/10 ROI, proves true self-improvement      |
+| **4** | Resilience Narrative         | Chaos Program (6d)                  | 6/10 ROI, enterprise story, reuses V-gates  |
+| **5** | RLFP Depth                   | Curriculum Learning (3d)            | 7/10 ROI, auto-tunes per difficulty tier    |
+| **6** | Human-in-Loop                | NL→NARSE (3d)                       | 6/10 ROI, extends Concept Forging           |
 
 **Note**: Quick wins (peggy, depcheck, unused deps) ✅ completed (2026-12-03); Code-split UI bundles ✅ completed (2026-12-03); Shared viewport utilities ✅ completed (2026-12-03)
 

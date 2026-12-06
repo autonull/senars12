@@ -5,12 +5,12 @@
  * Uses the unified event log for all derivation events.
  */
 
-import type { LogStore } from './store';
-import type { CognitiveEvent } from './events';
 import type { DerivationRecorder } from '../rules/impls/recorder';
-import type { DerivationStep, DerivationRecord } from '../schemas/index';
+import type { DerivationRecord, DerivationStep } from '../schemas/index';
 import { createLogger } from '../util/index';
+import type { CognitiveEvent } from './events';
 import { isDerivationAcceptedEvent, isDerivationRecordEvent } from './events';
+import type { LogStore } from './store';
 
 export interface DerivationLedgerOptions {
   /** Where a replay reports what it resumed. */
@@ -184,24 +184,22 @@ export class LogStoreDerivationLedger {
     if (entries.length === 0) return 0;
 
     // Convert derivation.accepted payloads to DerivationStep
-    const fires: DerivationStep[] = entries
-      .filter(isDerivationAcceptedEvent)
-      .map((e) => ({
-        stepId: e.payload.derivationId ?? crypto.randomUUID(),
-        ruleId: e.payload.ruleId ?? 'unknown',
-        ruleCategory: e.payload.ruleCategory ?? 'logic',
-        premises: e.payload.premises ?? [],
-        conclusion: e.payload.conclusion,
-        truth: e.payload.truth,
-        truthFn: e.payload.truthFn,
-        substitution: undefined,
-        premiseTruths: e.payload.premiseTruths,
-        evidenceLineage: e.payload.evidenceLineage ?? [],
-        independence: e.payload.independenceCheck ?? 'independent',
-        cycle: e.payload.cycle,
-        correlationId: e.correlationId,
-        timestamp: e.timestamp,
-      }));
+    const fires: DerivationStep[] = entries.filter(isDerivationAcceptedEvent).map((e) => ({
+      stepId: e.payload.derivationId ?? crypto.randomUUID(),
+      ruleId: e.payload.ruleId ?? 'unknown',
+      ruleCategory: e.payload.ruleCategory ?? 'logic',
+      premises: e.payload.premises ?? [],
+      conclusion: e.payload.conclusion,
+      truth: e.payload.truth,
+      truthFn: e.payload.truthFn,
+      substitution: undefined,
+      premiseTruths: e.payload.premiseTruths,
+      evidenceLineage: e.payload.evidenceLineage ?? [],
+      independence: e.payload.independenceCheck ?? 'independent',
+      cycle: e.payload.cycle,
+      correlationId: e.correlationId,
+      timestamp: e.timestamp,
+    }));
 
     const restored = recorder.restoreFires(fires);
     this.adopt(entries);

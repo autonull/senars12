@@ -1,8 +1,8 @@
 /** Host-surface commands that shell out or own a long-lived handle (`.webui`, `.arcade`, `.multiagent`). */
 
 import { execFile } from 'node:child_process';
-import { finiteOr } from '@senars/util/numeric';
 import { attempted, cmd } from '@senars/cli';
+import { finiteOr } from '@senars/util/numeric';
 import { tokenize } from './args';
 import type { BotRuntime } from './context';
 
@@ -22,7 +22,9 @@ export const runtimeCommandsFor = (rt: BotRuntime) => [
     const port = finiteOr(sub, 3001);
     // Use Function constructor to avoid TypeScript resolving the import at compile time
     const dynamicImport = new Function('specifier', 'return import(specifier)');
-    const uiServer = await dynamicImport('@senars/ui/server') as { startAgentUI: (agent: unknown, options: unknown) => Promise<unknown> };
+    const uiServer = (await dynamicImport('@senars/ui/server')) as {
+      startAgentUI: (agent: unknown, options: unknown) => Promise<unknown>;
+    };
     rt.webuiHandle = await uiServer.startAgentUI(rt.wired.agent, { port });
     return `Web UI on :${port}`;
   }),

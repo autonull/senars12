@@ -4,7 +4,7 @@
  * Uses cbor-x for encoding/decoding.
  */
 
-import { encode, decode } from 'cbor-x';
+import { decode, encode } from 'cbor-x';
 import type { Codec } from './Codec';
 
 /**

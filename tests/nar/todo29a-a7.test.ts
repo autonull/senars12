@@ -1,32 +1,28 @@
+import { DEFAULT_CONFIG, Memory, NARExecution, RuleProcessor, TaskManager } from '@senars/agent';
+import { BUDGET_RESOURCES } from '@senars/budget';
+import {
+  BUDGET_SCOPE_IDS,
+  BUDGET_SCOPES,
+  type BudgetScopeId,
+  type ControlBudgetOverrides,
+  ControlBudgets,
+  createDefaultReasoningBudget,
+  createGateRegistry,
+  DECISION_DERIVATIONS_SCOPE,
+  KernelBudgetGate,
+  scopeBudget,
+  scopeLimitKey,
+  scopeSpec,
+  scopeTerminationReason,
+} from '@senars/kernel';
+import { Truth, termParser } from '@senars/terms';
 import { describe, expect, it } from 'vitest';
-
 import type { BudgetSubject } from '../../scripts/lib/analysis/control-budgets.js';
 import {
   budgetViolations,
   sharedOperations,
   spentScopeIds,
 } from '../../scripts/lib/analysis/control-budgets.js';
-import { BUDGET_RESOURCES } from '@senars/budget';
-import {
-  BUDGET_SCOPE_IDS,
-  BUDGET_SCOPES,
-  DECISION_DERIVATIONS_SCOPE,
-  scopeBudget,
-  scopeLimitKey,
-  scopeSpec,
-  scopeTerminationReason,
-  type BudgetScopeId,
-} from '@senars/kernel';
-import { ControlBudgets, type ControlBudgetOverrides } from '@senars/kernel';
-import { createGateRegistry } from '@senars/kernel';
-import { termParser } from '@senars/terms';
-import { Truth } from '@senars/terms';
-import {
-  createDefaultReasoningBudget,
-  KernelBudgetGate,
-} from '@senars/kernel';
-import { DEFAULT_CONFIG, Memory, RuleProcessor, TaskManager } from '@senars/agent';
-import { NARExecution } from '@senars/agent';
 import { createTestController, inferenceParams } from './fixtures/cognitive';
 
 /** Derivation count per cycle — what the decision budget must not move. */

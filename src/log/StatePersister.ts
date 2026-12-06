@@ -6,17 +6,22 @@
  * It provides the same interface as the legacy StatePersister for compatibility.
  */
 
-import type { LogStore } from './store';
-import { SnapshotManager, createSnapshotManager, type SnapshotConfig } from './snapshot';
-import { encodeState, decodeState, NAR_STATE_SCHEMA_VERSION } from '../state/codec';
-import { serializeTaskRecord, rehydrateTask, type TaskRecord } from '../task/record';
-import { encodeBoundary, decodeBoundary, type ConsistencyBoundary, BOUNDARY_FILENAME } from '../state/boundary';
-import type { Memory } from '../memory';
-import type { DriveManager } from '../drives';
-import type { QueryAPI } from '../query/api';
 import { createLogger } from '@senars/util/logger';
-import type { TaskType } from '../types';
+import type { DriveManager } from '../drives';
+import type { Memory } from '../memory';
+import type { QueryAPI } from '../query/api';
+import {
+  BOUNDARY_FILENAME,
+  type ConsistencyBoundary,
+  decodeBoundary,
+  encodeBoundary,
+} from '../state/boundary';
+import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '../state/codec';
+import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '../task/record';
 import { termParser } from '../terms';
+import type { TaskType } from '../types';
+import { createSnapshotManager, type SnapshotConfig, type SnapshotManager } from './snapshot';
+import type { LogStore } from './store';
 
 /** Minimal NAR config needed by StatePersister — avoids cycle with nar/src/facade/config. */
 interface PersisterNARConfig {
@@ -111,7 +116,9 @@ export function createNARStateReducer(
         const record: TaskRecord = {
           term,
           type: event.payload.taskType,
-          truth: event.payload.truth ? { f: event.payload.truth.f, c: event.payload.truth.c } : undefined,
+          truth: event.payload.truth
+            ? { f: event.payload.truth.f, c: event.payload.truth.c }
+            : undefined,
           budget: event.payload.budget?.priority,
           stamp: event.payload.stamp,
           occurrenceTime: event.payload.occurrenceTime,
@@ -131,7 +138,7 @@ export function createNARStateReducer(
       }
       case 'belief.revised': {
         // Update belief truth in state
-        const idx = newState.beliefs.findIndex(b => b.term === event.payload.term);
+        const idx = newState.beliefs.findIndex((b) => b.term === event.payload.term);
         if (idx >= 0 && event.payload.newTruth) {
           const existing = newState.beliefs[idx]!;
           newState.beliefs[idx] = {
@@ -148,7 +155,7 @@ export function createNARStateReducer(
       case 'concept.activated': {
         // Update attention
         const term = event.payload.term ?? '';
-        const existing = newState.attention.concepts.findIndex(c => c.term === term);
+        const existing = newState.attention.concepts.findIndex((c) => c.term === term);
         if (existing >= 0) {
           newState.attention.concepts[existing] = { term, priority: event.payload.priority };
         } else {
@@ -361,7 +368,11 @@ export class LogStoreStatePersister {
       }
     }
 
-    this.logger.info('NAR state loaded from LogStore', { cycleCount, pendingRestored, conceptsRestored });
+    this.logger.info('NAR state loaded from LogStore', {
+      cycleCount,
+      pendingRestored,
+      conceptsRestored,
+    });
     return { cycleCount, pendingRestored, conceptsRestored };
   }
 

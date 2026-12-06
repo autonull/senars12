@@ -22,14 +22,15 @@
  * autonomy heartbeat, persistence save/restore, and (feature flags on) the
  * episode consolidator + governance pipeline inside the same spy.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { installIdSource, sequentialIdSource } from '@senars/utils';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runScenario } from './harness';
 import { beliefDerivationAskScenario } from './scenarios/belief-derivation-ask.scenario';
-import { goalToolFeedbackScenario } from './scenarios/goal-tool-feedback.scenario';
 import { contradictionDriveAdaptationScenario } from './scenarios/contradiction-drive-adaptation.scenario';
-import { questionPrologResolutionScenario } from './scenarios/question-prolog-resolution.scenario';
+import { goalToolFeedbackScenario } from './scenarios/goal-tool-feedback.scenario';
 import { lmRuleFallbackScenario } from './scenarios/lm-rule-fallback.scenario';
+import { questionPrologResolutionScenario } from './scenarios/question-prolog-resolution.scenario';
 import { systemOneDecideScenario } from './scenarios/system-one-decide.scenario';
 
 const SCENARIOS = [
@@ -160,7 +161,12 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
         enableSelf: true,
         initialAutonomyMode: 'low-risk-auto-merge',
         episodeConsolidation: { enabled: true, capacity: 16, budget: 4 },
-        proofMettaProposer: { enabled: true, maxRules: 50, minConfidence: 0.5, patternMinSupport: 2 },
+        proofMettaProposer: {
+          enabled: true,
+          maxRules: 50,
+          minConfidence: 0.5,
+          patternMinSupport: 2,
+        },
       })
     );
     await nar.initialize();

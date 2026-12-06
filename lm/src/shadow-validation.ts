@@ -5,10 +5,10 @@
  * rule's symbolic fallback stands.
  */
 
+import { type Term, type Truth, termsEqual } from '@senars/terms';
 import type { JudgmentDataset } from './system-one/distill';
 import { recordShadowVerdictLabel } from './system-one/label-sources';
 import type { SystemOneLMRuleAdapter } from './system-one/rule-adapter';
-import { type Term, type Truth, termsEqual } from '@senars/terms';
 
 export interface BeliefLike {
   term: Term;

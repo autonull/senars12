@@ -8,10 +8,10 @@
 
 import { clamp } from '@senars/util/numeric';
 import {
-  WEIGHT_AT_CERTAINTY,
   confidenceToWeight,
-  weightToConfidence,
+  WEIGHT_AT_CERTAINTY,
   weakenConfidence,
+  weightToConfidence,
 } from '@senars/util/truth-algebra';
 
 /** Maximum confidence value (saturating bound). */
@@ -47,9 +47,4 @@ export function normalizeTruth(f: number, c: number): { f: number; c: number } {
 }
 
 // Re-export generic truth algebra functions for backward compatibility
-export {
-  WEIGHT_AT_CERTAINTY,
-  confidenceToWeight,
-  weightToConfidence,
-  weakenConfidence,
-};
+export { confidenceToWeight, WEIGHT_AT_CERTAINTY, weakenConfidence, weightToConfidence };

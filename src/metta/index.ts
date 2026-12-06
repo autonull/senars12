@@ -2,6 +2,8 @@
  * MeTTa — MeTTa port and agent (migrated from @senars/metta and @senars/agent).
  */
 
+export type { MettaPort } from '@senars/agent';
+export { createMettaPort } from './agent/index';
 export {
   Concept,
   ConceptBag,
@@ -28,28 +30,16 @@ export {
   hasOp,
   registerOp,
 } from './core/ops';
-export {
-  InMemorySpace,
-} from './core/space';
-export {
-  Stamp as MettaStamp,
-} from './core/stamp';
+export { InMemorySpace } from './core/space';
+export { Stamp as MettaStamp } from './core/stamp';
 export {
   EGraph,
   type RewriteRule,
 } from './engine/egraph';
-export {
-  MettaEngine,
-} from './engine/MettaEngine';
-export {
-  MeTTaInterpreter,
-} from './engine/interpreter';
-export {
-  PatternMatcher,
-} from './engine/match';
-export {
-  ReductionPipeline,
-} from './engine/reduce';
+export { MeTTaInterpreter } from './engine/interpreter';
+export { MettaEngine } from './engine/MettaEngine';
+export { PatternMatcher } from './engine/match';
+export { ReductionPipeline } from './engine/reduce';
 export {
   applySubst,
   type Substitution,
@@ -60,40 +50,30 @@ export {
   PersistentSpace,
   type PersistentSpaceOptions,
 } from './extensions/persistent-space';
-export type {
-  IPCMessage,
-} from './ipc/protocol';
+export type { IPCMessage } from './ipc/protocol';
 export {
   deserialize,
   serialize,
 } from './ipc/protocol';
-export {
-  SharedMemoryQueue,
-} from './ipc/shared-memory';
+export { SharedMemoryQueue } from './ipc/shared-memory';
+export { parseMeTTa, parseMeTTa as parseMetta } from './parser/runtime';
 export {
   globalJIT,
   JITCompiler,
 } from './performance/jit';
-export type {
-  ParallelOptions,
-} from './performance/parallel';
+export type { ParallelOptions } from './performance/parallel';
 export {
   parallelMap,
   parallelReduce,
 } from './performance/parallel';
 export {
   createMeTTa,
+  createMeTTa as createMetta,
   MeTTaBuilder,
   MeTTaRuntime,
-  createMeTTa as createMetta,
 } from './runtime/builder';
-export { parseMeTTa, parseMeTTa as parseMetta } from './parser/runtime';
-export type {
-  MeTTaContext,
-} from './runtime/context';
-export {
-  bootstrapStdLib,
-} from './stdlib/index';
+export type { MeTTaContext } from './runtime/context';
+export { bootstrapStdLib } from './stdlib/index';
 export type {
   ExpressionAtom,
   GroundedAtom,
@@ -154,5 +134,3 @@ export {
   typefun,
   typevar,
 } from './types/type';
-export type { MettaPort } from '@senars/agent';
-export { createMettaPort } from './agent/index';

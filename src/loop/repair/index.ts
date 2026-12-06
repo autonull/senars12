@@ -4,32 +4,38 @@
  * Detects anomalies, diagnoses root causes, and applies repairs.
  */
 
+import { unique } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { facultyEngine } from '../../faculties/engine';
+import {
+  type JudgmentContext,
+  type JudgmentResult,
+  judgmentCascade,
+} from '../../faculties/judgment/cascade';
+import type { FacultyContext, FacultyInput, FacultyOutput } from '../../faculties/specs';
+import type { Clock } from '../../kernel/env';
 import type { Term } from '../../kernel/terms';
 import type { Truth } from '../../kernel/truth';
 import type { Task, TimestampMs } from '../../kernel/types';
-import type { FacultyInput, FacultyOutput, FacultyContext } from '../../faculties/specs';
-import { facultyEngine } from '../../faculties/engine';
-import { judgmentCascade, type JudgmentContext, type JudgmentResult } from '../../faculties/judgment/cascade';
-import type { Clock } from '../../kernel/env';
 import { createLogger } from '../../util/logger';
-import { errMsg } from '@senars/util/error';
-import { unique } from '@senars/util/collections';
-
+import {
+  divergenceRepairPolicy,
+  resourceExhaustionRepairPolicy,
+  stallRepairPolicy,
+} from './budget';
+import { gateFailureRepairPolicy, oracleFailureRepairPolicy } from './consistency';
+import { contradictionRepairPolicy, derivationRepairPolicy } from './derivation';
 import type {
   Anomaly,
-  RepairContext,
-  RepairAction,
-  RepairResult,
-  RepairPolicy,
-  RepairLoopConfig,
   AnomalyDetector,
-  AnomalyType,
   AnomalySeverity,
+  AnomalyType,
+  RepairAction,
+  RepairContext,
+  RepairLoopConfig,
+  RepairPolicy,
+  RepairResult,
 } from './types';
-
-import { derivationRepairPolicy, contradictionRepairPolicy } from './derivation';
-import { gateFailureRepairPolicy, oracleFailureRepairPolicy } from './consistency';
-import { resourceExhaustionRepairPolicy, stallRepairPolicy, divergenceRepairPolicy } from './budget';
 
 const logger = createLogger({ scope: 'loop:repair' });
 
@@ -111,8 +117,12 @@ export class RepairLoop {
       if (severityDiff !== 0) return severityDiff;
 
       // Find applicable policies and sort by priority
-      const aPolicies = this.#config.policies.filter((p) => p.appliesTo.includes(a.type) && this.#severityMeets(a.severity, p.minSeverity));
-      const bPolicies = this.#config.policies.filter((p) => p.appliesTo.includes(b.type) && this.#severityMeets(b.severity, p.minSeverity));
+      const aPolicies = this.#config.policies.filter(
+        (p) => p.appliesTo.includes(a.type) && this.#severityMeets(a.severity, p.minSeverity)
+      );
+      const bPolicies = this.#config.policies.filter(
+        (p) => p.appliesTo.includes(b.type) && this.#severityMeets(b.severity, p.minSeverity)
+      );
       const aPriority = Math.max(...aPolicies.map((p) => p.priority), 0);
       const bPriority = Math.max(...bPolicies.map((p) => p.priority), 0);
       return bPriority - aPriority;
@@ -152,20 +162,31 @@ export class RepairLoop {
 
     if (attempts >= this.#config.maxAttempts) {
       logger.warn('Max repair attempts reached', { anomaly: anomaly.id, attempts });
-      return [{
-        action: { type: 'abort', description: 'Max attempts reached', params: {}, confidence: 1, cost: 0 },
-        success: false,
-        outcome: 'Max repair attempts exceeded',
-        newAnomalies: [],
-        timestamp: this.#config.clock.now(),
-      }];
+      return [
+        {
+          action: {
+            type: 'abort',
+            description: 'Max attempts reached',
+            params: {},
+            confidence: 1,
+            cost: 0,
+          },
+          success: false,
+          outcome: 'Max repair attempts exceeded',
+          newAnomalies: [],
+          timestamp: this.#config.clock.now(),
+        },
+      ];
     }
 
     this.#attemptCounts.set(key, attempts + 1);
 
     // Find applicable policies
     const policies = this.#config.policies
-      .filter((p) => p.appliesTo.includes(anomaly.type) && this.#severityMeets(anomaly.severity, p.minSeverity))
+      .filter(
+        (p) =>
+          p.appliesTo.includes(anomaly.type) && this.#severityMeets(anomaly.severity, p.minSeverity)
+      )
       .sort((a, b) => b.priority - a.priority);
 
     // Add ladder policy for critical anomalies
@@ -187,7 +208,11 @@ export class RepairLoop {
           logger.info('Repair succeeded', { anomaly: anomaly.id, action: action.type });
           return results;
         } else {
-          logger.warn('Repair failed', { anomaly: anomaly.id, action: action.type, outcome: result.outcome });
+          logger.warn('Repair failed', {
+            anomaly: anomaly.id,
+            action: action.type,
+            outcome: result.outcome,
+          });
         }
       }
     }
@@ -195,7 +220,11 @@ export class RepairLoop {
     return results;
   }
 
-  async #executeAction(context: RepairContext, action: RepairAction, anomaly: Anomaly): Promise<RepairResult> {
+  async #executeAction(
+    context: RepairContext,
+    action: RepairAction,
+    anomaly: Anomaly
+  ): Promise<RepairResult> {
     const timestamp = this.#config.clock.now();
 
     try {
@@ -240,7 +269,11 @@ export class RepairLoop {
     }
   }
 
-  async #retryAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #retryAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -250,7 +283,11 @@ export class RepairLoop {
     };
   }
 
-  async #replanAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #replanAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -260,7 +297,11 @@ export class RepairLoop {
     };
   }
 
-  async #reduceScopeAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #reduceScopeAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -270,7 +311,11 @@ export class RepairLoop {
     };
   }
 
-  async #increaseBudgetAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #increaseBudgetAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -280,7 +325,11 @@ export class RepairLoop {
     };
   }
 
-  async #delegateAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #delegateAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -290,7 +339,11 @@ export class RepairLoop {
     };
   }
 
-  async #fallbackAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #fallbackAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -300,7 +353,11 @@ export class RepairLoop {
     };
   }
 
-  async #abortAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #abortAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -310,7 +367,12 @@ export class RepairLoop {
     };
   }
 
-  async #verifyPremisesAction(context: RepairContext, action: RepairAction, anomaly: Anomaly, timestamp: number): Promise<RepairResult> {
+  async #verifyPremisesAction(
+    context: RepairContext,
+    action: RepairAction,
+    anomaly: Anomaly,
+    timestamp: number
+  ): Promise<RepairResult> {
     // Use faculty engine to verify premises
     try {
       await facultyEngine.invoke({
@@ -336,11 +398,15 @@ export class RepairLoop {
     }
   }
 
-  async #retrieveContextAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #retrieveContextAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     try {
       const result = await facultyEngine.invoke({
         faculty: 'retrieve.rerank',
-        primary: ({ op: 'atom', name: String(action.params.query) }) as unknown as Term,
+        primary: { op: 'atom', name: String(action.params.query) } as unknown as Term,
         context: { maxResults: 5 } as FacultyContext,
       } as FacultyInput);
       return {
@@ -361,7 +427,11 @@ export class RepairLoop {
     }
   }
 
-  async #escalateAction(context: RepairContext, action: RepairAction, timestamp: number): Promise<RepairResult> {
+  async #escalateAction(
+    context: RepairContext,
+    action: RepairAction,
+    timestamp: number
+  ): Promise<RepairResult> {
     return {
       action,
       success: true,
@@ -390,7 +460,9 @@ export function createRepairLoop(config: RepairLoopConfig): RepairLoop {
 /** Detect stalled iterations. */
 export const stallDetector: AnomalyDetector = async (context): Promise<Anomaly[]> => {
   const anomalies: Anomaly[] = [];
-  const recentIterations = context.recentTasks.filter((t) => (t.createdAt ?? 0) > context.clock.now() - 60000);
+  const recentIterations = context.recentTasks.filter(
+    (t) => (t.createdAt ?? 0) > context.clock.now() - 60000
+  );
 
   if (recentIterations.length < 2 && context.iteration > 5) {
     anomalies.push({
@@ -505,14 +577,14 @@ export const gateFailureDetector: AnomalyDetector = async (context): Promise<Ano
 // Re-export types
 export type {
   Anomaly,
-  RepairContext,
-  RepairAction,
-  RepairResult,
-  RepairPolicy,
-  RepairLoopConfig,
   AnomalyDetector,
-  AnomalyType,
   AnomalySeverity,
+  AnomalyType,
+  RepairAction,
+  RepairContext,
+  RepairLoopConfig,
+  RepairPolicy,
+  RepairResult,
 };
 
 /** Global repair loop instance (lazily initialized). */

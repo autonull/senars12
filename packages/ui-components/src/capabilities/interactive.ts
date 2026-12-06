@@ -65,7 +65,9 @@ export const InteractiveCapability = createCapability<InteractiveConfig, Interac
   dependencies: [],
 });
 
-export function createInteractiveConfig(overrides: Partial<InteractiveConfig> = {}): InteractiveConfig {
+export function createInteractiveConfig(
+  overrides: Partial<InteractiveConfig> = {}
+): InteractiveConfig {
   return {
     keyboard: true,
     drag: false,

@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import type { GenerationInput } from '@senars/nl/generation';
 import { NLGenerationService } from '@senars/nl/generation';
+import { describe, expect, it } from 'vitest';
 
 const service = () => new NLGenerationService({ languageModel: () => null } as never);
 

@@ -3,24 +3,32 @@
  * Eliminates duplication in NAR creation, config loading, and probe functions.
  */
 
-import { createBotNAR } from '@senars/agent';
-import { NARBuilder } from '@senars/agent';
+import { createBotNAR, NARBuilder } from '@senars/agent';
 import { createLMService, createSeNARSRegistry } from '@senars/lm';
-import { mettaPort } from './metta';
 import { loadConfig, systemOneDefaults, systemOneSchema } from '../../config/index';
-import { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '../../state/index';
-import { probeEmbeddedLlama, probeModelsEndpoint, probeJson, endpointPath, resolveLMSettings, cloudApiKey } from '../../lm/index';
 import { runHealthChecks } from '../../health/index';
+import {
+  cloudApiKey,
+  endpointPath,
+  probeEmbeddedLlama,
+  probeJson,
+  probeModelsEndpoint,
+  resolveLMSettings,
+} from '../../lm/index';
+import { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from '../../state/index';
+import { mettaPort } from './metta';
 
 /**
  * Create a minimal NAR instance for diagnostic purposes (no session, no dialogue, no transports).
  * Uses the bare kernel with optional System One config.
  */
-export async function createDiagnosticNAR(options: {
-  systemOne?: Parameters<typeof NARBuilder.prototype.withNarConfig>[0]['systemOne'];
-  withLM?: boolean;
-  maxConcepts?: number;
-} = {}): Promise<{ nar: Awaited<ReturnType<typeof createBotNAR>>['nar']; dispose: () => Promise<void> }> {
+export async function createDiagnosticNAR(
+  options: {
+    systemOne?: Parameters<typeof NARBuilder.prototype.withNarConfig>[0]['systemOne'];
+    withLM?: boolean;
+    maxConcepts?: number;
+  } = {}
+): Promise<{ nar: Awaited<ReturnType<typeof createBotNAR>>['nar']; dispose: () => Promise<void> }> {
   const { systemOne, withLM = false, maxConcepts = 100 } = options;
 
   if (withLM) {
@@ -58,7 +66,8 @@ export async function loadDiagnosticConfig(): Promise<{
   const config = await loadConfig();
   const systemOne = config.systemOne ?? systemOneSchema.parse({});
   const provenance =
-    config.systemOne === undefined || JSON.stringify(config.systemOne) === JSON.stringify(systemOneDefaults)
+    config.systemOne === undefined ||
+    JSON.stringify(config.systemOne) === JSON.stringify(systemOneDefaults)
       ? 'default'
       : 'config-file';
   const statePath = config.backends.nar.statePath ?? DEFAULT_NAR_STATE_PATH();
@@ -68,7 +77,9 @@ export async function loadDiagnosticConfig(): Promise<{
 /**
  * Read persisted boundary from state path.
  */
-export function readPersistedState(statePath: string): { cycleCount: number; pendingTasks: number } | null {
+export function readPersistedState(
+  statePath: string
+): { cycleCount: number; pendingTasks: number } | null {
   const boundary = readPersistedBoundary(statePath);
   if (!boundary) return null;
   return {
@@ -115,7 +126,10 @@ export async function probeEmbedded(): Promise<{ available: boolean; detail: str
  * Run deep health checks against a bare kernel.
  */
 export async function runDeepHealthChecks(options: {
-  createNAR: () => Promise<{ nar: Awaited<ReturnType<typeof createBotNAR>>['nar']; dispose: () => Promise<void> }>;
+  createNAR: () => Promise<{
+    nar: Awaited<ReturnType<typeof createBotNAR>>['nar'];
+    dispose: () => Promise<void>;
+  }>;
 }): Promise<{
   ready: boolean;
   checks: Record<string, { ok: boolean; detail: string }>;
@@ -157,7 +171,9 @@ const BENCH_BELIEFS = [
 ] as const;
 const BENCH_QUESTION = '<a-->f>?';
 
-export async function runDerivationBenchmarks(options: { cycles?: number; limit?: number } = {}): Promise<DerivationCost[]> {
+export async function runDerivationBenchmarks(
+  options: { cycles?: number; limit?: number } = {}
+): Promise<DerivationCost[]> {
   const { nar, dispose } = await createDiagnosticNAR({ maxConcepts: 100 });
   const costs = new Map<string, DerivationCost>();
 
@@ -208,7 +224,10 @@ export async function getRoutingMatrix(): Promise<Record<string, string[]>> {
 /**
  * Get offline tier and demoted providers.
  */
-export async function getRoutingInfo(): Promise<{ offlineTier: string | null; demoted: Array<{ id: string; reason: string; at: number }> }> {
+export async function getRoutingInfo(): Promise<{
+  offlineTier: string | null;
+  demoted: Array<{ id: string; reason: string; at: number }>;
+}> {
   const { resolveOfflineTier, resolveLMSettings, getRoutingStatus } = await import('@senars/lm');
   const settings = resolveLMSettings();
   const offline = resolveOfflineTier(settings);
@@ -219,15 +238,22 @@ export async function getRoutingInfo(): Promise<{ offlineTier: string | null; de
 /**
  * Get circuit breaker status for all providers.
  */
-export async function getCircuitBreakers(): Promise<Record<string, { config: unknown; state: string; failures: number }>> {
-  const { LM_PROVIDER_NAMES, getEffectiveCircuitConfig, getCircuitBreaker, resolveLMSettings } = await import('@senars/lm');
+export async function getCircuitBreakers(): Promise<
+  Record<string, { config: unknown; state: string; failures: number }>
+> {
+  const { LM_PROVIDER_NAMES, getEffectiveCircuitConfig, getCircuitBreaker, resolveLMSettings } =
+    await import('@senars/lm');
   const settings = resolveLMSettings();
   const breakers: Record<string, { config: unknown; state: string; failures: number }> = {};
   for (const p of LM_PROVIDER_NAMES) {
     const cfg = getEffectiveCircuitConfig(p, settings);
     const breaker = getCircuitBreaker(p);
     breakers[p] = {
-      config: { failureThreshold: cfg.failureThreshold, resetTimeoutMs: cfg.resetTimeoutMs, successThreshold: cfg.successThreshold },
+      config: {
+        failureThreshold: cfg.failureThreshold,
+        resetTimeoutMs: cfg.resetTimeoutMs,
+        successThreshold: cfg.successThreshold,
+      },
       state: breaker.state,
       failures: breaker.consecutiveFailures,
     };
@@ -238,7 +264,11 @@ export async function getCircuitBreakers(): Promise<Record<string, { config: unk
 /**
  * Get routing log status.
  */
-export async function getRoutingLogStatus(): Promise<{ enabled: boolean; bufferSize: number; logPath: string }> {
+export async function getRoutingLogStatus(): Promise<{
+  enabled: boolean;
+  bufferSize: number;
+  logPath: string;
+}> {
   const { getRoutingLogStatus: fn } = await import('@senars/lm');
   return fn();
 }
@@ -251,8 +281,8 @@ export async function getCredentials(): Promise<Array<{ key: string; present: bo
   return credentialReport();
 }
 
-import { formatBytes } from '@senars/util/format';
 import { existsSync, statSync } from 'node:fs';
+import { formatBytes } from '@senars/util/format';
 
 /**
  * Check if a file exists and get its size.

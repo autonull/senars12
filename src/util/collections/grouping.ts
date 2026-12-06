@@ -1,5 +1,4 @@
-import type { KeyedStore } from './ring-buffer';
-import type { ReadOnlyLookup } from './ring-buffer';
+import type { KeyedStore, ReadOnlyLookup } from './ring-buffer';
 
 /**
  * The key of a `[key, value]` pair — the derivation a Map's own entries need

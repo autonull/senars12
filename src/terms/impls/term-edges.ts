@@ -42,7 +42,8 @@ export function parseTermToEdges(term: Term): TermEdge[] {
   if (isInheritance(term)) {
     const subject = getSubject(term);
     const predicate = getPredicate(term);
-    if (subject && predicate) push(subject.toString(), predicate.toString(), 'inheritance', 1.0, true);
+    if (subject && predicate)
+      push(subject.toString(), predicate.toString(), 'inheritance', 1.0, true);
     for (const subTerm of atomicTerms(term)) {
       if (!termsEqual(subTerm, subject) && !termsEqual(subTerm, predicate)) {
         if (subject) push(subTerm.toString(), subject.toString(), 'related', 0.3, false);
@@ -51,7 +52,8 @@ export function parseTermToEdges(term: Term): TermEdge[] {
   } else if (isSimilarity(term)) {
     const subject = getSubject(term);
     const predicate = getPredicate(term);
-    if (subject && predicate) push(subject.toString(), predicate.toString(), 'similarity', 0.8, false);
+    if (subject && predicate)
+      push(subject.toString(), predicate.toString(), 'similarity', 0.8, false);
   } else if (isImplication(term)) {
     const antecedent = getAntecedent(term);
     const consequent = getConsequent(term);

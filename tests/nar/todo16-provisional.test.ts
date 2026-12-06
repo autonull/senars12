@@ -1,7 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { PriorityBag } from '@senars/bag';
+import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import {
   DeterministicManifold,
   StubCortex,
@@ -18,6 +17,7 @@ import type {
   JudgmentManifold,
   JudgmentProposition,
 } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {
   maxCycles: 100,

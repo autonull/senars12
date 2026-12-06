@@ -1,8 +1,8 @@
-import type { ReasoningBudget } from '@senars/schemas';
-import { sha256Hex } from '@senars/util/hash';
-import { rankBy } from '@senars/util/collections';
 import type { Perception } from '@senars/game';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
+import type { ReasoningBudget } from '@senars/schemas';
+import { rankBy } from '@senars/util/collections';
+import { sha256Hex } from '@senars/util/hash';
 import { type JudgmentProvenance, stageProvenance } from './decide';
 import type { BandDecision } from './policy';
 import { PrefetchTable, proposeFromTable } from './prefetch-table';

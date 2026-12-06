@@ -5,11 +5,11 @@
  * Totality types make a new event without a consumer a compile error.
  */
 
+import { mkdir, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
-import { writeFile, mkdir } from 'node:fs/promises';
-import { resolve, dirname } from 'node:path';
-import { IdRegistry } from '../util/registry';
 import { SenarsError } from '../errors/senars-error';
+import { IdRegistry } from '../util/registry';
 
 /** Genome schema definition. */
 export interface GenomeSchema {
@@ -96,7 +96,8 @@ export class GenomeRegistry extends IdRegistry<GenomeSchema> {
   /** Generate all artifacts for a schema. */
   async generate(id: string): Promise<GeneratedArtifacts> {
     const schema = this.get(id);
-    if (!schema) throw new SenarsError(`Schema not found: ${id}`, 'OPERATION_ERROR', { schemaId: id });
+    if (!schema)
+      throw new SenarsError(`Schema not found: ${id}`, 'OPERATION_ERROR', { schemaId: id });
 
     const artifacts = this.generateArtifacts(schema);
 
@@ -172,13 +173,20 @@ export const ${typeName}Schema = ${this.zodToString(zodSchema)};
   private zodToTS(zodType: any): string {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return 'string';
-      case 'ZodNumber': return 'number';
-      case 'ZodBoolean': return 'boolean';
-      case 'ZodArray': return `${this.zodToTS(zodType.element)}[]`;
-      case 'ZodOptional': return `${this.zodToTS(zodType.unwrap())} | undefined`;
-      case 'ZodNullable': return `${this.zodToTS(zodType.unwrap())} | null`;
-      case 'ZodDefault': return this.zodToTS(zodType._def.innerType);
+      case 'ZodString':
+        return 'string';
+      case 'ZodNumber':
+        return 'number';
+      case 'ZodBoolean':
+        return 'boolean';
+      case 'ZodArray':
+        return `${this.zodToTS(zodType.element)}[]`;
+      case 'ZodOptional':
+        return `${this.zodToTS(zodType.unwrap())} | undefined`;
+      case 'ZodNullable':
+        return `${this.zodToTS(zodType.unwrap())} | null`;
+      case 'ZodDefault':
+        return this.zodToTS(zodType._def.innerType);
       case 'ZodObject': {
         const shape = zodType.shape as Record<string, any>;
         const fields = Object.entries(shape)
@@ -216,13 +224,20 @@ export const ${typeName}Schema = ${this.zodToString(zodSchema)};
   private zodToString(zodType: any): string {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return 'z.string()';
-      case 'ZodNumber': return 'z.number()';
-      case 'ZodBoolean': return 'z.boolean()';
-      case 'ZodArray': return `z.array(${this.zodToString(zodType.element)})`;
-      case 'ZodOptional': return `${this.zodToString(zodType.unwrap())}.optional()`;
-      case 'ZodNullable': return `${this.zodToString(zodType.unwrap())}.nullable()`;
-      case 'ZodDefault': return `${this.zodToString(zodType._def.innerType)}.default(${JSON.stringify(zodType._def.defaultValue())})`;
+      case 'ZodString':
+        return 'z.string()';
+      case 'ZodNumber':
+        return 'z.number()';
+      case 'ZodBoolean':
+        return 'z.boolean()';
+      case 'ZodArray':
+        return `z.array(${this.zodToString(zodType.element)})`;
+      case 'ZodOptional':
+        return `${this.zodToString(zodType.unwrap())}.optional()`;
+      case 'ZodNullable':
+        return `${this.zodToString(zodType.unwrap())}.nullable()`;
+      case 'ZodDefault':
+        return `${this.zodToString(zodType._def.innerType)}.default(${JSON.stringify(zodType._def.defaultValue())})`;
       case 'ZodObject': {
         const shape = zodType.shape;
         const fields = Object.entries(shape)
@@ -345,13 +360,20 @@ export async function ${config.handler}(input: ${typeName}): Promise<unknown> {
   private zodToJSONSchema(zodType: any): object {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return { type: 'string' };
-      case 'ZodNumber': return { type: 'number' };
-      case 'ZodBoolean': return { type: 'boolean' };
-      case 'ZodArray': return { type: 'array', items: this.zodToJSONSchema(zodType.element) };
-      case 'ZodOptional': return this.zodToJSONSchema(zodType.unwrap());
-      case 'ZodNullable': return this.zodToJSONSchema(zodType.unwrap());
-      case 'ZodDefault': return this.zodToJSONSchema(zodType._def.innerType);
+      case 'ZodString':
+        return { type: 'string' };
+      case 'ZodNumber':
+        return { type: 'number' };
+      case 'ZodBoolean':
+        return { type: 'boolean' };
+      case 'ZodArray':
+        return { type: 'array', items: this.zodToJSONSchema(zodType.element) };
+      case 'ZodOptional':
+        return this.zodToJSONSchema(zodType.unwrap());
+      case 'ZodNullable':
+        return this.zodToJSONSchema(zodType.unwrap());
+      case 'ZodDefault':
+        return this.zodToJSONSchema(zodType._def.innerType);
       case 'ZodObject': {
         const shape = zodType.shape;
         const properties: Record<string, object> = {};
@@ -370,7 +392,10 @@ export async function ${config.handler}(input: ${typeName}): Promise<unknown> {
         return { const: zodType._def.value };
       }
       case 'ZodRecord': {
-        return { type: 'object', additionalProperties: this.zodToJSONSchema(zodType._def.valueType) };
+        return {
+          type: 'object',
+          additionalProperties: this.zodToJSONSchema(zodType._def.valueType),
+        };
       }
       default:
         return { type: 'object' };
@@ -438,7 +463,12 @@ export async function ${config.handler}(input: ${typeName}): Promise<unknown> {
       case 'ZodBoolean':
         return { type: 'boolean', title: key, description: `Enable ${key}` };
       case 'ZodArray':
-        return { type: 'array', title: key, description: `Enter ${key} items`, items: this.generateFormField('item', base.element) };
+        return {
+          type: 'array',
+          title: key,
+          description: `Enter ${key} items`,
+          items: this.generateFormField('item', base.element),
+        };
       case 'ZodEnum':
         return { type: 'string', title: key, enum: base._def.values, description: `Select ${key}` };
       case 'ZodObject':
@@ -484,13 +514,20 @@ describe('Fuzzer: ${schema.name}', () => {
   private generateArbitrary(zodType: any): string {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return 'fc.string()';
-      case 'ZodNumber': return 'fc.float()';
-      case 'ZodBoolean': return 'fc.boolean()';
-      case 'ZodArray': return `fc.array(${this.generateArbitrary(zodType.element)})`;
-      case 'ZodOptional': return `fc.option(${this.generateArbitrary(zodType.unwrap())})`;
-      case 'ZodNullable': return `fc.option(${this.generateArbitrary(zodType.unwrap())}, { nil: null })`;
-      case 'ZodDefault': return this.generateArbitrary(zodType._def.innerType);
+      case 'ZodString':
+        return 'fc.string()';
+      case 'ZodNumber':
+        return 'fc.float()';
+      case 'ZodBoolean':
+        return 'fc.boolean()';
+      case 'ZodArray':
+        return `fc.array(${this.generateArbitrary(zodType.element)})`;
+      case 'ZodOptional':
+        return `fc.option(${this.generateArbitrary(zodType.unwrap())})`;
+      case 'ZodNullable':
+        return `fc.option(${this.generateArbitrary(zodType.unwrap())}, { nil: null })`;
+      case 'ZodDefault':
+        return this.generateArbitrary(zodType._def.innerType);
       case 'ZodObject': {
         const shape = zodType.shape;
         const fields = Object.entries(shape)
@@ -528,7 +565,7 @@ ${schema.description ?? ''}
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-${fields.map(f => `| ${f.name} | ${f.type} | ${f.required ? 'Yes' : 'No'} | ${f.description} |`).join('\n')}
+${fields.map((f) => `| ${f.name} | ${f.type} | ${f.required ? 'Yes' : 'No'} | ${f.description} |`).join('\n')}
 
 ## Example
 
@@ -539,7 +576,9 @@ ${JSON.stringify(this.generateExample(schema.schema), null, 2)}
   }
 
   /** Generate doc fields. */
-  private generateDocFields(zodType: any): Array<{ name: string; type: string; required: boolean; description: string }> {
+  private generateDocFields(
+    zodType: any
+  ): Array<{ name: string; type: string; required: boolean; description: string }> {
     if (zodType._def?.typeName === 'ZodObject') {
       const shape = zodType.shape as Record<string, any>;
       return Object.entries(shape).map(([key, value]) => ({
@@ -556,13 +595,20 @@ ${JSON.stringify(this.generateExample(schema.schema), null, 2)}
   private generateExample(zodType: any): unknown {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return 'example';
-      case 'ZodNumber': return 42;
-      case 'ZodBoolean': return true;
-      case 'ZodArray': return [this.generateExample(zodType.element)];
-      case 'ZodOptional': return this.generateExample(zodType.unwrap());
-      case 'ZodNullable': return this.generateExample(zodType.unwrap());
-      case 'ZodDefault': return zodType._def.defaultValue();
+      case 'ZodString':
+        return 'example';
+      case 'ZodNumber':
+        return 42;
+      case 'ZodBoolean':
+        return true;
+      case 'ZodArray':
+        return [this.generateExample(zodType.element)];
+      case 'ZodOptional':
+        return this.generateExample(zodType.unwrap());
+      case 'ZodNullable':
+        return this.generateExample(zodType.unwrap());
+      case 'ZodDefault':
+        return zodType._def.defaultValue();
       case 'ZodObject': {
         const shape = zodType.shape as Record<string, any>;
         const obj: Record<string, unknown> = {};
@@ -573,8 +619,10 @@ ${JSON.stringify(this.generateExample(schema.schema), null, 2)}
         }
         return obj;
       }
-      case 'ZodEnum': return zodType._def.values[0];
-      case 'ZodLiteral': return zodType._def.value;
+      case 'ZodEnum':
+        return zodType._def.values[0];
+      case 'ZodLiteral':
+        return zodType._def.value;
       default:
         return null;
     }
@@ -606,7 +654,11 @@ ${JSON.stringify(this.generateExample(schema.schema), null, 2)}
       writeFile(resolve(dir, `${id}.elicitation.json`), artifacts.elicitationForm, 'utf-8'),
       writeFile(resolve(dir, `${id}.fuzzer.test.ts`), artifacts.fuzzer, 'utf-8'),
       writeFile(resolve(dir, `${id}.md`), artifacts.docTable, 'utf-8'),
-      writeFile(resolve(dir, `${id}.json-schema.json`), JSON.stringify(artifacts.jsonSchema, null, 2), 'utf-8'),
+      writeFile(
+        resolve(dir, `${id}.json-schema.json`),
+        JSON.stringify(artifacts.jsonSchema, null, 2),
+        'utf-8'
+      ),
     ]);
   }
 
@@ -614,7 +666,7 @@ ${JSON.stringify(this.generateExample(schema.schema), null, 2)}
   private toPascalCase(str: string): string {
     return str
       .split(/[-_\s]+/)
-      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
       .join('');
   }
 }

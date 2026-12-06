@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { ChartComponent, chartSpec, chartPropsSchema, chartStateSchema } from './chart.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { ChartComponent, chartPropsSchema, chartSpec, chartStateSchema } from './chart.js';
 
 describe('chart component', () => {
   const sampleData = [

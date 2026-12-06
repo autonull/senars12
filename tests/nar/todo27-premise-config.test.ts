@@ -1,12 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { CognitiveRegistry, createDefaultRegistry } from '@senars/cognitive';
+import { CognitiveRegistry, createDefaultRegistry, PREMISE_PRIMITIVES } from '@senars/cognitive';
 import { ConfigurationError } from '@senars/errors';
-import { PREMISE_PRIMITIVES } from '@senars/cognitive';
-import { validateParameters } from '@senars/reflex';
 import { Memory } from '@senars/memory';
+import { validateParameters } from '@senars/reflex';
+import type { Strategy } from '@senars/strategies/types';
 import { atom, Truth } from '@senars/terms/index';
 import { createBeliefTask, createTaskWeight } from '@senars/types/index';
-import type { Strategy } from '@senars/strategies/types';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 105 — the premise primitives' sampling pipeline is configuration.

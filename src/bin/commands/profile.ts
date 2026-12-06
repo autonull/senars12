@@ -1,8 +1,8 @@
 /** Persona profile and the bot skill registry (`.profile`, `.skill-*`). */
 
-import { removeBy } from '@senars/util/collections';
 import { cmd } from '@senars/cli';
 import type { BotConfig } from '@senars/config';
+import { removeBy } from '@senars/util/collections';
 import { tokenize } from './args';
 import type { BotRuntime } from './context';
 

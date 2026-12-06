@@ -1,4 +1,4 @@
-import { KeyedStore } from './ring-buffer';
+import type { KeyedStore } from './ring-buffer';
 
 /**
  * A keyed store that can also drop a key — what {@link removeFromSet} needs and

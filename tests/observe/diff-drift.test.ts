@@ -1,10 +1,16 @@
-import { describe, it, expect, beforeEach } from 'vitest';
 import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { findBundle, writeBundle } from '../../observe/src/bundle.js';
 import { getObserveProgram } from '../../observe/src/programs.js';
-import { writeBundle, findBundle } from '../../observe/src/bundle.js';
-import type { ObserveProgram, Manifest, Verdict, CheckResult, Finding } from '../../observe/src/schema.js';
+import type {
+  CheckResult,
+  Finding,
+  Manifest,
+  ObserveProgram,
+  Verdict,
+} from '../../observe/src/schema.js';
 
 describe('observe diff/drift (placeholder)', () => {
   let testDirA: string;
@@ -55,7 +61,12 @@ describe('observe diff/drift (placeholder)', () => {
     };
   }
 
-  async function writeTestBundle(dir: string, manifest: Manifest, verdict: Verdict, checks: CheckResult[] = []) {
+  async function writeTestBundle(
+    dir: string,
+    manifest: Manifest,
+    verdict: Verdict,
+    checks: CheckResult[] = []
+  ) {
     await writeBundle({
       bundleDir: dir,
       manifest,

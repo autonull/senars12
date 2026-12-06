@@ -1,7 +1,7 @@
-import { getOrInsert, maxBy } from '@senars/util/collections';
 import { lerpUpdate, QTable } from '@senars/util/bandit';
+import { getOrInsert, maxBy } from '@senars/util/collections';
 import { softmax } from '@senars/util/numeric';
-import { SeededRNG } from '@senars/util/random';
+import type { SeededRNG } from '@senars/util/random';
 
 export interface RLStep {
   action: string;

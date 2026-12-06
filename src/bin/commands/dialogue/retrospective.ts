@@ -5,10 +5,7 @@
 import type { BotRuntime } from '../context';
 
 /** Run a retrospective on a session. */
-export async function runSessionRetrospective(
-  rt: BotRuntime,
-  sessionId: string
-): Promise<string> {
+export async function runSessionRetrospective(rt: BotRuntime, sessionId: string): Promise<string> {
   const { dialogue, wired } = rt;
   const { episodicMemory } = wired;
 
@@ -28,8 +25,12 @@ export async function runSessionRetrospective(
 
   // Analyze the session
   const turns = sessionEpisodes.length;
-  const userTurns = sessionEpisodes.filter((e) => (e.metadata as { role?: string }).role === 'user').length;
-  const agentTurns = sessionEpisodes.filter((e) => (e.metadata as { role?: string }).role === 'assistant').length;
+  const userTurns = sessionEpisodes.filter(
+    (e) => (e.metadata as { role?: string }).role === 'user'
+  ).length;
+  const agentTurns = sessionEpisodes.filter(
+    (e) => (e.metadata as { role?: string }).role === 'assistant'
+  ).length;
 
   let totalChars = 0;
   let totalTokens = 0;
@@ -41,9 +42,15 @@ export async function runSessionRetrospective(
 
   // Get reactions/grading if available
   const reactions = sessionEpisodes.filter((e) => (e.metadata as { reaction?: string }).reaction);
-  const corrections = reactions.filter((e) => (e.metadata as { reaction?: string }).reaction === 'correct');
-  const positive = reactions.filter((e) => (e.metadata as { reaction?: string }).reaction === 'good');
-  const negative = reactions.filter((e) => (e.metadata as { reaction?: string }).reaction === 'bad');
+  const corrections = reactions.filter(
+    (e) => (e.metadata as { reaction?: string }).reaction === 'correct'
+  );
+  const positive = reactions.filter(
+    (e) => (e.metadata as { reaction?: string }).reaction === 'good'
+  );
+  const negative = reactions.filter(
+    (e) => (e.metadata as { reaction?: string }).reaction === 'bad'
+  );
 
   // Build report
   const lines = [

@@ -2,13 +2,13 @@
  * MCP Resources — generated resources from genome schemas.
  */
 
-import { KeyedRegistry } from '../../util/keyed-collection';
-import type { MCPResource } from './types';
-import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
-import type { Artifact, ArtifactKind } from '../../admit/repertoire';
 import type { Curriculum } from '../../admit/curriculum';
-import type { MinedSchema } from '../../mining/schemas';
+import type { Artifact, ArtifactKind } from '../../admit/repertoire';
 import { SenarsError } from '../../errors/senars-error';
+import type { MinedSchema } from '../../mining/schemas';
+import { KeyedRegistry } from '../../util/keyed-collection';
+import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
+import type { MCPResource } from './types';
 
 /** Resource template for dynamic resources. */
 export interface MCPResourceTemplate {
@@ -38,11 +38,19 @@ export class GeneratedResourceRegistry {
   constructor() {
     this.resources = new KeyedRegistry<MCPResource>({
       keyOf: (r) => r.uri,
-      onDuplicate: (uri) => { throw new SenarsError(`Resource '${uri}' already registered`, 'VALIDATION_ERROR', { uri }); },
+      onDuplicate: (uri) => {
+        throw new SenarsError(`Resource '${uri}' already registered`, 'VALIDATION_ERROR', { uri });
+      },
     });
     this.templates = new KeyedRegistry<TemplateRegistration>({
       keyOf: (r) => r.uriTemplate,
-      onDuplicate: (uriTemplate) => { throw new SenarsError(`Resource template '${uriTemplate}' already registered`, 'VALIDATION_ERROR', { uriTemplate }); },
+      onDuplicate: (uriTemplate) => {
+        throw new SenarsError(
+          `Resource template '${uriTemplate}' already registered`,
+          'VALIDATION_ERROR',
+          { uriTemplate }
+        );
+      },
     });
   }
 
@@ -180,7 +188,10 @@ export function generateWorldResources(
 }
 
 /** Generate artifact resources. */
-export function generateArtifactResources(): { static: MCPResource[]; templates: MCPResourceTemplate[] } {
+export function generateArtifactResources(): {
+  static: MCPResource[];
+  templates: MCPResourceTemplate[];
+} {
   const staticResources: MCPResource[] = [];
   const templates: MCPResourceTemplate[] = [];
 
@@ -217,46 +228,60 @@ export function generateArtifactResources(): { static: MCPResource[]; templates:
 }
 
 /** Generate curriculum resources. */
-export function generateCurriculumResources(): { static: MCPResource[]; templates: MCPResourceTemplate[] } {
+export function generateCurriculumResources(): {
+  static: MCPResource[];
+  templates: MCPResourceTemplate[];
+} {
   return {
-    static: [{
-      uri: 'curriculum://list',
-      name: 'All Curricula',
-      description: 'List of all generated curricula',
-      mimeType: 'application/json',
-    }],
-    templates: [{
-      uriTemplate: 'curriculum://{id}',
-      nameTemplate: 'Curriculum: {id}',
-      mimeType: 'application/json',
-      resolve: async (params) => ({
-        uri: `curriculum://${params.id}`,
-        name: `Curriculum: ${params.id}`,
+    static: [
+      {
+        uri: 'curriculum://list',
+        name: 'All Curricula',
+        description: 'List of all generated curricula',
         mimeType: 'application/json',
-      }),
-    }],
+      },
+    ],
+    templates: [
+      {
+        uriTemplate: 'curriculum://{id}',
+        nameTemplate: 'Curriculum: {id}',
+        mimeType: 'application/json',
+        resolve: async (params) => ({
+          uri: `curriculum://${params.id}`,
+          name: `Curriculum: ${params.id}`,
+          mimeType: 'application/json',
+        }),
+      },
+    ],
   };
 }
 
 /** Generate mining resources. */
-export function generateMiningResources(): { static: MCPResource[]; templates: MCPResourceTemplate[] } {
+export function generateMiningResources(): {
+  static: MCPResource[];
+  templates: MCPResourceTemplate[];
+} {
   return {
-    static: [{
-      uri: 'mining://schemas',
-      name: 'Mined Schemas',
-      description: 'All mined schemas',
-      mimeType: 'application/json',
-    }],
-    templates: [{
-      uriTemplate: 'mining://schema/{id}',
-      nameTemplate: 'Schema: {id}',
-      mimeType: 'application/json',
-      resolve: async (params) => ({
-        uri: `mining://schema/${params.id}`,
-        name: `Schema: ${params.id}`,
+    static: [
+      {
+        uri: 'mining://schemas',
+        name: 'Mined Schemas',
+        description: 'All mined schemas',
         mimeType: 'application/json',
-      }),
-    }],
+      },
+    ],
+    templates: [
+      {
+        uriTemplate: 'mining://schema/{id}',
+        nameTemplate: 'Schema: {id}',
+        mimeType: 'application/json',
+        resolve: async (params) => ({
+          uri: `mining://schema/${params.id}`,
+          name: `Schema: ${params.id}`,
+          mimeType: 'application/json',
+        }),
+      },
+    ],
   };
 }
 
@@ -272,6 +297,11 @@ export function generateAllResources(
 
   return {
     static: [...world.static, ...artifact.static, ...curriculum.static, ...mining.static],
-    templates: [...world.templates, ...artifact.templates, ...curriculum.templates, ...mining.templates],
+    templates: [
+      ...world.templates,
+      ...artifact.templates,
+      ...curriculum.templates,
+      ...mining.templates,
+    ],
   };
 }

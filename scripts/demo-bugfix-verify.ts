@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * Bug Fix Verification via Demo Comparison
  *
@@ -9,9 +10,9 @@
  * 4. Compare to verify the bug is fixed (regression from fail->pass)
  */
 
-import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, recordDemoTour, diffDemoTours } from './lib/demo-utils';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import { diffDemoTours, getScriptRoot, recordDemoTour } from './lib/demo-utils';
 
 const ROOT = getScriptRoot(import.meta.url);
 
@@ -60,12 +61,25 @@ async function recordFixedDemo(config: BugFixConfig, _baselineName: string): Pro
   return currentName;
 }
 
-async function verifyFix(root: string, baselineName: string, currentName: string, tour: string): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
+async function verifyFix(
+  root: string,
+  baselineName: string,
+  currentName: string,
+  tour: string
+): Promise<{ fixed: boolean; regressions: number; improvements: number }> {
   console.log(`\n🔍 Verifying fix: ${baselineName} vs ${currentName}...`);
 
   const timestamp = Date.now();
   const outputFile = `/tmp/bugfix-diff-${timestamp}.json`;
-  const result = await diffDemoTours(root, baselineName, currentName, tour, false, true, outputFile);
+  const result = await diffDemoTours(
+    root,
+    baselineName,
+    currentName,
+    tour,
+    false,
+    true,
+    outputFile
+  );
   console.log(result.stdout);
   if (result.stderr) console.error(result.stderr);
 
@@ -74,7 +88,9 @@ async function verifyFix(root: string, baselineName: string, currentName: string
   let improvements = 0;
 
   try {
-    const diffOutput = await import('node:fs').then(fs => fs.promises.readFile(outputFile, 'utf-8'));
+    const diffOutput = await import('node:fs').then((fs) =>
+      fs.promises.readFile(outputFile, 'utf-8')
+    );
     const diff = JSON.parse(diffOutput);
 
     for (const report of diff.reports) {
@@ -147,7 +163,7 @@ async function main(): Promise<void> {
   // Phase 2: User applies fix manually
   console.log('\n⏸️  PAUSED: Apply your fix now, then press Enter to continue...');
   console.log('   (In automated CI, this would be the step where you apply the fix)');
-  await new Promise(resolve => {
+  await new Promise((resolve) => {
     process.stdin.once('data', () => resolve(void 0));
   });
 
@@ -158,7 +174,12 @@ async function main(): Promise<void> {
 
   // Phase 4: Compare and verify
   if (!skipDiff) {
-    const { fixed, regressions, improvements } = await verifyFix(ROOT, baselineName, currentName, tour);
+    const { fixed, regressions, improvements } = await verifyFix(
+      ROOT,
+      baselineName,
+      currentName,
+      tour
+    );
 
     console.log('\n📊 Verification Result:');
     console.log(`  Improvements (fail→pass): ${improvements}`);

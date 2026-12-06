@@ -5,33 +5,33 @@
  * Replaces mock + legacy server (parity-gated).
  */
 
+import { createGenomeRegistry, type GenomeRegistry, type GenomeSchema } from '../../genome/index';
+import { createProfileRegistry, PROFILE_KINDS, type ProfileConfig } from '../../profiles/index';
 import type {
-  MCPServerConfig,
-  MCPServer,
-  MCPTool,
-  MCPResource,
-  MCPPrompt,
-  MCPTask,
-  MCPToolResult,
-  MCPCapabilities,
-  MCPTransportConfig,
+  CallToolParams,
+  GetPromptParams,
   InitializeParams,
   InitializeResult,
-  ListToolsParams,
-  ListToolsResult,
-  CallToolParams,
-  ListResourcesParams,
-  ListResourcesResult,
-  ReadResourceParams,
-  ReadResourceResult,
+  JSONSchemaProperty,
   ListPromptsParams,
   ListPromptsResult,
-  GetPromptParams,
+  ListResourcesParams,
+  ListResourcesResult,
+  ListToolsParams,
+  ListToolsResult,
+  MCPCapabilities,
+  MCPPrompt,
   MCPPromptResult,
-  JSONSchemaProperty,
+  MCPResource,
+  MCPServer,
+  MCPServerConfig,
+  MCPTask,
+  MCPTool,
+  MCPToolResult,
+  MCPTransportConfig,
+  ReadResourceParams,
+  ReadResourceResult,
 } from './types';
-import { GenomeRegistry, createGenomeRegistry, type GenomeSchema } from '../../genome/index';
-import { createProfileRegistry, type ProfileConfig, PROFILE_KINDS } from '../../profiles/index';
 
 /** Generated MCP server config. */
 export interface GeneratedMCPServerConfig extends MCPServerConfig {
@@ -108,7 +108,10 @@ export class GeneratedMCPServer {
         properties: {
           protocolVersion: { type: 'string' },
           capabilities: { type: 'object' },
-          clientInfo: { type: 'object', properties: { name: { type: 'string' }, version: { type: 'string' } } },
+          clientInfo: {
+            type: 'object',
+            properties: { name: { type: 'string' }, version: { type: 'string' } },
+          },
         },
         required: ['protocolVersion', 'capabilities', 'clientInfo'],
       },
@@ -158,20 +161,35 @@ export class GeneratedMCPServer {
         const params = args as unknown as CallToolParams;
         const tool = this.server.tools.get(params.name);
         if (!tool) {
-          return { content: [{ type: 'text', text: `Tool not found: ${params.name}` }], isError: true };
+          return {
+            content: [{ type: 'text', text: `Tool not found: ${params.name}` }],
+            isError: true,
+          };
         }
 
         // Handle long-running tools
         if (this.isLongRunningTool(params.name)) {
           const task = this.createTask(params.name, params.arguments ?? {});
-          return { content: [{ type: 'text', text: JSON.stringify({ taskId: task.id, status: 'pending' }) }] };
+          return {
+            content: [
+              { type: 'text', text: JSON.stringify({ taskId: task.id, status: 'pending' }) },
+            ],
+          };
         }
 
         try {
           const result = await tool.handler(params.arguments ?? {});
           return result;
         } catch (error) {
-          return { content: [{ type: 'text', text: `Tool error: ${error instanceof Error ? error.message : 'Unknown'}` }], isError: true };
+          return {
+            content: [
+              {
+                type: 'text',
+                text: `Tool error: ${error instanceof Error ? error.message : 'Unknown'}`,
+              },
+            ],
+            isError: true,
+          };
         }
       },
     });
@@ -204,16 +222,21 @@ export class GeneratedMCPServer {
         const params = args as unknown as ReadResourceParams;
         const resource = this.server.resources.get(params.uri);
         if (!resource) {
-          return { content: [{ type: 'text', text: `Resource not found: ${params.uri}` }], isError: true };
+          return {
+            content: [{ type: 'text', text: `Resource not found: ${params.uri}` }],
+            isError: true,
+          };
         }
 
         const logRef = this.logReferences.get(params.uri);
         const result: ReadResourceResult = {
-          contents: [{
-            uri: params.uri,
-            mimeType: resource.mimeType,
-            text: logRef ? JSON.stringify(logRef) : `Resource: ${resource.name}`,
-          }],
+          contents: [
+            {
+              uri: params.uri,
+              mimeType: resource.mimeType,
+              text: logRef ? JSON.stringify(logRef) : `Resource: ${resource.name}`,
+            },
+          ],
         };
         return { content: [{ type: 'text', text: JSON.stringify(result) }] };
       },
@@ -242,12 +265,19 @@ export class GeneratedMCPServer {
     this.registerTool({
       name: 'prompts/get',
       description: 'Get a prompt',
-      inputSchema: { type: 'object', properties: { name: { type: 'string' }, arguments: { type: 'object' } }, required: ['name'] },
+      inputSchema: {
+        type: 'object',
+        properties: { name: { type: 'string' }, arguments: { type: 'object' } },
+        required: ['name'],
+      },
       handler: async (args: Record<string, unknown>) => {
         const params = args as unknown as GetPromptParams;
         const prompt = this.server.prompts.get(params.name);
         if (!prompt) {
-          return { content: [{ type: 'text', text: `Prompt not found: ${params.name}` }], isError: true };
+          return {
+            content: [{ type: 'text', text: `Prompt not found: ${params.name}` }],
+            isError: true,
+          };
         }
         const result: MCPPromptResult = await prompt.handler(params.arguments ?? {});
         return { content: [{ type: 'text', text: JSON.stringify(result) }] };
@@ -279,7 +309,12 @@ export class GeneratedMCPServer {
             this.logReferences.set(logRef, result.data);
 
             return {
-              content: [{ type: 'text', text: JSON.stringify({ success: true, logRef, data: result.data }) }],
+              content: [
+                {
+                  type: 'text',
+                  text: JSON.stringify({ success: true, logRef, data: result.data }),
+                },
+              ],
             };
           },
         });
@@ -296,7 +331,21 @@ export class GeneratedMCPServer {
       inputSchema: { type: 'object', properties: {}, required: [] },
       handler: async () => {
         const profiles = this.profiles.getAll();
-        return { content: [{ type: 'text', text: JSON.stringify(profiles.map(p => ({ kind: p.kind, name: p.name, description: p.description, requiresLM: p.requiresLM }))) }] };
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify(
+                profiles.map((p) => ({
+                  kind: p.kind,
+                  name: p.name,
+                  description: p.description,
+                  requiresLM: p.requiresLM,
+                }))
+              ),
+            },
+          ],
+        };
       },
     });
 
@@ -306,7 +355,11 @@ export class GeneratedMCPServer {
     this.registerTool({
       name: 'profile.get',
       description: 'Get profile configuration',
-      inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: PROFILE_KINDS_ARRAY } }, required: ['kind'] },
+      inputSchema: {
+        type: 'object',
+        properties: { kind: { type: 'string', enum: PROFILE_KINDS_ARRAY } },
+        required: ['kind'],
+      },
       handler: async (args: Record<string, unknown>) => {
         const kind = args.kind as string;
         const profile = this.profiles.get(kind);
@@ -321,7 +374,11 @@ export class GeneratedMCPServer {
     this.registerTool({
       name: 'profile.schema',
       description: 'Get profile JSON schema',
-      inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: PROFILE_KINDS_ARRAY } }, required: ['kind'] },
+      inputSchema: {
+        type: 'object',
+        properties: { kind: { type: 'string', enum: PROFILE_KINDS_ARRAY } },
+        required: ['kind'],
+      },
       handler: async (args: Record<string, unknown>) => {
         const kind = args.kind as string;
         const schema = this.profiles.toJSONSchema(kind);
@@ -333,7 +390,14 @@ export class GeneratedMCPServer {
     this.registerTool({
       name: 'profile.create-env',
       description: 'Create Env from profile',
-      inputSchema: { type: 'object', properties: { kind: { type: 'string', enum: PROFILE_KINDS_ARRAY }, overrides: { type: 'object' } }, required: ['kind'] },
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: PROFILE_KINDS_ARRAY },
+          overrides: { type: 'object' },
+        },
+        required: ['kind'],
+      },
       handler: async (args: Record<string, unknown>) => {
         const kind = args.kind as string;
         const overrides = args.overrides as Record<string, unknown> | undefined;
@@ -343,7 +407,14 @@ export class GeneratedMCPServer {
         }
 
         // Return env config as JSON
-        return { content: [{ type: 'text', text: JSON.stringify({ kind: profile.kind, ...profile.defaults, ...overrides }) }] };
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ kind: profile.kind, ...profile.defaults, ...overrides }),
+            },
+          ],
+        };
       },
     });
   }
@@ -394,12 +465,19 @@ export class GeneratedMCPServer {
               if (!result.success) {
                 return {
                   description: `Invalid ${schema.name} data`,
-                  messages: [{ role: 'user', content: { type: 'text', text: `Validation error: ${result.error.message}` } }],
+                  messages: [
+                    {
+                      role: 'user',
+                      content: { type: 'text', text: `Validation error: ${result.error.message}` },
+                    },
+                  ],
                 };
               }
               return {
                 description: `${schema.name} data elicited`,
-                messages: [{ role: 'user', content: { type: 'text', text: JSON.stringify(result.data) } }],
+                messages: [
+                  { role: 'user', content: { type: 'text', text: JSON.stringify(result.data) } },
+                ],
               };
             },
           });
@@ -411,22 +489,29 @@ export class GeneratedMCPServer {
     this.registerPrompt({
       name: 'select-profile',
       description: 'Select a profile for the session',
-      arguments: [
-        { name: 'kind', description: 'Profile kind', required: true },
-      ],
+      arguments: [{ name: 'kind', description: 'Profile kind', required: true }],
       handler: async (args: Record<string, unknown>) => {
         const kind = args.kind as string;
         const profile = this.profiles.get(kind);
         return {
           description: `Selected profile: ${profile?.name ?? kind}`,
-          messages: [{ role: 'system', content: { type: 'text', text: `Profile: ${JSON.stringify(profile)}` } }],
+          messages: [
+            {
+              role: 'system',
+              content: { type: 'text', text: `Profile: ${JSON.stringify(profile)}` },
+            },
+          ],
         };
       },
     });
   }
 
   /** Convert Zod schema to JSON Schema. */
-  private zodToJSONSchema(zodType: any): { type: 'object'; properties: Record<string, any>; required: string[] } {
+  private zodToJSONSchema(zodType: any): {
+    type: 'object';
+    properties: Record<string, any>;
+    required: string[];
+  } {
     const typeName = zodType._def?.typeName ?? 'unknown';
     if (typeName !== 'ZodObject') {
       return { type: 'object', properties: {}, required: [] };
@@ -437,27 +522,46 @@ export class GeneratedMCPServer {
     for (const [key, value] of Object.entries(shape)) {
       properties[key] = this.zodTypeToJSONSchemaProperty(value);
     }
-    return { type: 'object', properties, required: Object.entries(shape).filter(([, v]) => v._def?.typeName !== 'ZodOptional').map(([k]) => k) };
+    return {
+      type: 'object',
+      properties,
+      required: Object.entries(shape)
+        .filter(([, v]) => v._def?.typeName !== 'ZodOptional')
+        .map(([k]) => k),
+    };
   }
 
   /** Convert Zod type to JSON Schema property. */
   private zodTypeToJSONSchemaProperty(zodType: any): any {
     const typeName = zodType._def?.typeName ?? 'unknown';
     switch (typeName) {
-      case 'ZodString': return { type: 'string' };
-      case 'ZodNumber': return { type: 'number' };
-      case 'ZodBoolean': return { type: 'boolean' };
-      case 'ZodArray': return { type: 'array', items: this.zodTypeToJSONSchemaProperty(zodType.element) };
-      case 'ZodOptional': return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
-      case 'ZodNullable': return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
-      case 'ZodDefault': return this.zodTypeToJSONSchemaProperty(zodType._def.innerType);
+      case 'ZodString':
+        return { type: 'string' };
+      case 'ZodNumber':
+        return { type: 'number' };
+      case 'ZodBoolean':
+        return { type: 'boolean' };
+      case 'ZodArray':
+        return { type: 'array', items: this.zodTypeToJSONSchemaProperty(zodType.element) };
+      case 'ZodOptional':
+        return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
+      case 'ZodNullable':
+        return this.zodTypeToJSONSchemaProperty(zodType.unwrap());
+      case 'ZodDefault':
+        return this.zodTypeToJSONSchemaProperty(zodType._def.innerType);
       case 'ZodObject': {
         const shape = zodType.shape as Record<string, any>;
         const properties: Record<string, any> = {};
         for (const [key, value] of Object.entries(shape)) {
           properties[key] = this.zodTypeToJSONSchemaProperty(value);
         }
-        return { type: 'object', properties, required: Object.entries(shape).filter(([, v]) => v._def?.typeName !== 'ZodOptional').map(([k]) => k) };
+        return {
+          type: 'object',
+          properties,
+          required: Object.entries(shape)
+            .filter(([, v]) => v._def?.typeName !== 'ZodOptional')
+            .map(([k]) => k),
+        };
       }
       case 'ZodUnion': {
         return { type: 'object', properties: {}, required: [] }; // anyOf not supported in JSONSchemaProperty
@@ -469,7 +573,10 @@ export class GeneratedMCPServer {
         return { type: 'string', const: zodType._def.value };
       }
       case 'ZodRecord': {
-        return { type: 'object', additionalProperties: this.zodTypeToJSONSchemaProperty(zodType._def.valueType) };
+        return {
+          type: 'object',
+          additionalProperties: this.zodTypeToJSONSchemaProperty(zodType._def.valueType),
+        };
       }
       default:
         return { type: 'object' };
@@ -477,7 +584,9 @@ export class GeneratedMCPServer {
   }
 
   /** Generate prompt arguments from schema. */
-  private generatePromptArguments(zodType: any): Array<{ name: string; description: string; required: boolean }> {
+  private generatePromptArguments(
+    zodType: any
+  ): Array<{ name: string; description: string; required: boolean }> {
     if (zodType._def?.typeName === 'ZodObject') {
       const shape = zodType.shape as Record<string, any>;
       return Object.entries(shape).map(([key, value]) => ({
@@ -536,7 +645,10 @@ export class GeneratedMCPServer {
   }
 
   /** Update task. */
-  updateTask(id: string, updates: Partial<Pick<MCPTask, 'status' | 'result' | 'error'>>): MCPTask | undefined {
+  updateTask(
+    id: string,
+    updates: Partial<Pick<MCPTask, 'status' | 'result' | 'error'>>
+  ): MCPTask | undefined {
     const task = this.server.tasks.get(id);
     if (!task) return undefined;
     const updated = { ...task, ...updates, updatedAt: Date.now() };

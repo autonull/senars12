@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
+import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { InternationalizingCapability } from '../capabilities/internationalizing.js';
-import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { html, nothing } from '../core/types.js';
 
 export interface TreeNodeData {
   id: string;
@@ -61,8 +61,10 @@ export const treeSpec = defineSpec({
   events: treeEventsSchema,
   derived: {
     isEmpty: (props: any) => Array.isArray(props.nodes) && props.nodes.length === 0,
-    isExpanded: (props: any) => (id: string) => Array.isArray(props.expandedIds) && props.expandedIds.includes(id),
-    isSelected: (props: any) => (id: string) => Array.isArray(props.selectedIds) && props.selectedIds.includes(id),
+    isExpanded: (props: any) => (id: string) =>
+      Array.isArray(props.expandedIds) && props.expandedIds.includes(id),
+    isSelected: (props: any) => (id: string) =>
+      Array.isArray(props.selectedIds) && props.selectedIds.includes(id),
     visibleNodes: (props: any) => {
       const expanded = Array.isArray(props.expandedIds) ? props.expandedIds : [];
       const walk = (nodes: any[]): any[] => {
@@ -122,7 +124,12 @@ export const TreeComponent = composeComponent({
     related: ['code', 'lens', 'graph', 'list'],
     complexity: 'complex',
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'medium' },
-    accessibility: { roles: ['tree', 'treeitem', 'group'], ariaAttributes: ['expanded', 'selected', 'level', 'label'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['tree', 'treeitem', 'group'],
+      ariaAttributes: ['expanded', 'selected', 'level', 'label'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const treeProps = props as TreeProps;
@@ -161,24 +168,35 @@ export const TreeComponent = composeComponent({
             @mouseenter=${() => emit('hover', node.id)}
             @mouseleave=${() => emit('hover', null)}
           >
-            ${hasChildren ? html`
+            ${
+              hasChildren
+                ? html`
               <button
                 type="button"
                 class=${theme.classes({ variant: 'tree-toggle', expanded: isExpanded })}
                 aria-label=${isExpanded ? t('tree.collapse') : t('tree.expand')}
-                @click=${(e: MouseEvent) => { e.stopPropagation(); emit('toggle', node.id); }}
+                @click=${(e: MouseEvent) => {
+                  e.stopPropagation();
+                  emit('toggle', node.id);
+                }}
               >${isExpanded ? '−' : '+'}</button>
-            ` : html`<span class=${theme.classes({ variant: 'tree-spacer' })} aria-hidden="true"></span>`}
+            `
+                : html`<span class=${theme.classes({ variant: 'tree-spacer' })} aria-hidden="true"></span>`
+            }
             ${node.icon ? html`<sg-glyph class=${theme.classes({ variant: 'tree-icon' })} name=${node.icon} aria-hidden="true"></sg-glyph>` : nothing}
             <span class=${theme.classes({ variant: 'tree-label' })}>${node.label || node.id}</span>
           </li>
-          ${hasChildren && isExpanded ? html`
+          ${
+            hasChildren && isExpanded
+              ? html`
             <li role="group">
               <ul role="group" class=${theme.classes({ variant: 'tree-children' })}>
                 ${renderNodes(node.children ?? [], depth + 1)}
               </ul>
             </li>
-          ` : nothing}
+          `
+              : nothing
+          }
         `;
       });
 
@@ -189,9 +207,11 @@ export const TreeComponent = composeComponent({
         aria-label=${treeProps.ariaLabel ?? t('tree.label')}
         aria-multiselectable=${treeProps.multiSelect || undefined}
       >
-        ${treeProps.nodes.length === 0
-          ? html`<span class=${theme.classes({ variant: 'tree-empty' })}>${t('tree.empty')}</span>`
-          : html`<ul role="group" class=${theme.classes({ variant: 'tree-root' })}>${renderNodes(treeProps.nodes, 0)}</ul>`}
+        ${
+          treeProps.nodes.length === 0
+            ? html`<span class=${theme.classes({ variant: 'tree-empty' })}>${t('tree.empty')}</span>`
+            : html`<ul role="group" class=${theme.classes({ variant: 'tree-root' })}>${renderNodes(treeProps.nodes, 0)}</ul>`
+        }
       </div>
     `;
   },

@@ -1,8 +1,8 @@
+import type { QEntry } from '@senars/util/bandit';
 import { ucb, visitConfidence } from '@senars/util/bandit';
 import { SATURATION_COUNT } from '../constants';
 import { BanditReflex } from './BanditReflex';
 import type { Reflex } from './Reflex';
-import type { QEntry } from '@senars/util/bandit';
 
 interface UCBOptions {
   numArms: number;

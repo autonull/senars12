@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { BaseComponent } from '../../src/client/core/base-component';
 import {
   createDefineTagged,
   type Registry,
   type TaggedContribution,
 } from '../../src/client/core/define-contribution';
 import { createRegistry } from '../../src/client/core/registry';
-import { BaseComponent } from '../../src/client/core/base-component';
 
 interface TestDescriptor extends TaggedContribution {
   id: string;

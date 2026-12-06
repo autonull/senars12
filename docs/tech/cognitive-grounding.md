@@ -11,41 +11,46 @@ This document specifies the cognitive contracts that SeNARS12 must satisfy for M
 All environment observations enter SeNARS as **belief tasks** (`type: 'belief'`).
 
 **State observation:**
+
 ```narsese
 (self --> state:s_3_4). %1.00;0.95%
 ```
 
 **Feature observation:**
+
 ```narsese
 (feature:wall_north --> present). %1.00;0.90%
 ```
 
 **Noisy sensor:**
+
 ```narsese
 (feature:wall_north --> present). %1.00;0.45%
 ```
 
 **Reward observation:**
+
 ```narsese
 (reward:high --> achieved). %1.00;0.90%
 ```
 
 ### 1.2 API Requirements
 
-| Requirement | Implementation |
-|-------------|----------------|
-| Observation becomes belief task | `nar.believe(term, truth)` or `nar.input(term, 'belief', truth)` |
-| Sensor reliability in `truth.c` | Confidence parameter represents sensor reliability |
-| Repeated observations invoke revision | `Truth.revision` combines consistent evidence |
-| Contradictory observations detectable | Conflict analyzers detect inconsistent beliefs |
-| Temporal/source stamps preserved | `Stamp` with `source: 'input'`, `evidence` |
-| Beliefs queryable through memory | `nar.getBeliefs()`, `nar.queryTerm()`, `nar.getConcept()` |
-| Perception cannot execute actions | No `tool(...)` goals from perception adapter |
-| No hidden policy side effects | Observation ingestion is pure belief input |
+| Requirement                           | Implementation                                                   |
+| ------------------------------------- | ---------------------------------------------------------------- |
+| Observation becomes belief task       | `nar.believe(term, truth)` or `nar.input(term, 'belief', truth)` |
+| Sensor reliability in `truth.c`       | Confidence parameter represents sensor reliability               |
+| Repeated observations invoke revision | `Truth.revision` combines consistent evidence                    |
+| Contradictory observations detectable | Conflict analyzers detect inconsistent beliefs                   |
+| Temporal/source stamps preserved      | `Stamp` with `source: 'input'`, `evidence`                       |
+| Beliefs queryable through memory      | `nar.getBeliefs()`, `nar.queryTerm()`, `nar.getConcept()`        |
+| Perception cannot execute actions     | No `tool(...)` goals from perception adapter                     |
+| No hidden policy side effects         | Observation ingestion is pure belief input                       |
 
 ### 1.3 Prohibited Bypasses
 
 Perception must not directly mutate:
+
 - Policy state
 - Action state
 - Environment state
@@ -61,11 +66,13 @@ Perception must not directly mutate:
 Actions leave the cognitive system as **goals** (`type: 'goal'`).
 
 **Simple operation (mandatory bare atom form):**
+
 ```narsese
 ^move_north!
 ```
 
 **Argument-bearing native operation (mandatory AST format):**
+
 ```text
 Inheritance(
   Product(state:s_3_4, direction:north),
@@ -76,13 +83,14 @@ Inheritance(
 ### 2.2 Native AST Structure (Mandatory)
 
 The `ToolManager.executeToolGoal` requires goals in native AST format:
+
 - **Predicate**: `Atom` with symbol starting with `^` (e.g., `^move_north`)
 - **Subject**: `Product` of argument terms, or single term
 - **Wrapper**: `Inheritance(subject, predicate)`
 
 ```typescript
 // Simple operation
-TermBuilder.inheritance(TermBuilder.atom('true'), TermBuilder.atom('^move_north'))
+TermBuilder.inheritance(TermBuilder.atom('true'), TermBuilder.atom('^move_north'));
 
 // With arguments
 TermBuilder.inheritance(
@@ -91,24 +99,24 @@ TermBuilder.inheritance(
     TermBuilder.inheritance(TermBuilder.atom('s_3_4'), TermBuilder.atom('state'))
   ),
   TermBuilder.atom('^move_to')
-)
+);
 ```
 
 String-pattern hacks are rejected by `ToolManager.executeToolGoal` (see `tool-registry.ts:475-514`).
 
 ### 2.3 API Requirements
 
-| Requirement | Implementation |
-|-------------|----------------|
-| Goals generated from cognitive state | Drive system, value beliefs, curiosity |
-| Goals pass through `nar.goal()` | `nar.goal(goalTerm, truth)` or `nar.input(goalTerm, 'goal', truth)` |
-| Goals reach `ToolManager.executeToolGoal()` | Called from `NARExecution.dispatchToolGoals()` |
-| Invalid operations fail safely | Returns `ToolResult { success: false }` |
-| Goal priority affects dispatch | `task.budget.priority` used in `dispatchToolGoals()` |
-| AIKR limits respected | `config.maxDerivationsPerStep`, `config.maxDerivationDepth` |
-| No direct `tool.execute()` bypass | All actions through goal dispatch |
-| No environment step without goal | Every action traced to a goal |
-| Observation alone never causes action | Separation of perception and action pathways |
+| Requirement                                 | Implementation                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------- |
+| Goals generated from cognitive state        | Drive system, value beliefs, curiosity                              |
+| Goals pass through `nar.goal()`             | `nar.goal(goalTerm, truth)` or `nar.input(goalTerm, 'goal', truth)` |
+| Goals reach `ToolManager.executeToolGoal()` | Called from `NARExecution.dispatchToolGoals()`                      |
+| Invalid operations fail safely              | Returns `ToolResult { success: false }`                             |
+| Goal priority affects dispatch              | `task.budget.priority` used in `dispatchToolGoals()`                |
+| AIKR limits respected                       | `config.maxDerivationsPerStep`, `config.maxDerivationDepth`         |
+| No direct `tool.execute()` bypass           | All actions through goal dispatch                                   |
+| No environment step without goal            | Every action traced to a goal                                       |
+| Observation alone never causes action       | Separation of perception and action pathways                        |
 
 ### 2.4 Prohibited Bypasses
 
@@ -136,11 +144,13 @@ reward:high!
 ### 3.3 State-Action Value (Q-value Analog)
 
 **Preferred native representation:**
+
 ```narsese
 ((*, state:s_3_4, ^move_north) --> predicts_reward). %0.78;0.62%
 ```
 
 **Structure:**
+
 - `Product` (`*`) represents state/action association (commutative, n-ary)
 - `^move_north` is an `Atom` with symbol starting with `^` (operation)
 - `Inheritance` (`-->`) connects state-action to expected reward
@@ -178,6 +188,7 @@ const expectation = Truth.expectation(valueTruth); // f * c / (1 + c) approx
 `Truth.revision(truth1, truth2)` combines two pieces of evidence about the same statement.
 
 Properties:
+
 - Frequency converges to weighted average
 - Confidence increases with more evidence
 - Asymmetric: order matters for temporal sequences
@@ -207,6 +218,7 @@ Standard NAL inference rules for deriving new beliefs from existing ones.
 ### 5.2 Exploration Signal
 
 Low confidence → exploration:
+
 ```typescript
 const lowConfidenceActions = qStore.getLowConfidenceActions(state, actions, 0.5);
 // Actions with c < 0.5 or no belief → curiosity-driven exploration
@@ -215,6 +227,7 @@ const lowConfidenceActions = qStore.getLowConfidenceActions(state, actions, 0.5)
 ### 5.3 Sensor Reliability
 
 Observation confidence directly maps to sensor reliability:
+
 - Perfect sensor: `c = 0.95`
 - Noisy sensor: `c = 0.45`
 
@@ -225,8 +238,9 @@ Observation confidence directly maps to sensor reliability:
 ### 6.1 Priority Bags
 
 Each concept has bounded priority bags:
+
 - `beliefBag`: Stores belief tasks
-- `goalBag`: Stores goal tasks  
+- `goalBag`: Stores goal tasks
 - `questionBag`: Stores question tasks
 
 ### 6.2 Eviction Policy
@@ -243,6 +257,7 @@ const pressure = stats.memoryPressure; // 0.0 to 1.0
 ```
 
 High pressure triggers:
+
 - Accelerated priority decay
 - Concept consolidation
 - Reduced derivation budget
@@ -272,16 +287,16 @@ const explanation = nar.explain(conclusionTask);
 
 ### 7.2 Required Trace Components
 
-| Component | API |
-|-----------|-----|
-| Observation belief | `nar.queryTerm()`, `nar.traceTerm()` |
-| Value beliefs | `nar.traceTerm(valueTerm)` |
-| Selected goal | `nar.traceTerm(goalTerm)` |
-| Goal priority | `task.budget.priority` |
-| Derivation IDs | `task.stamp.derivations` |
-| Tool execution | `ToolResult` from `executeToolGoal` |
-| Reward | `RewardBeliefAdapter.processReward()` |
-| Belief revision | `Truth.revision()` via `nar.believe()` |
+| Component          | API                                    |
+| ------------------ | -------------------------------------- |
+| Observation belief | `nar.queryTerm()`, `nar.traceTerm()`   |
+| Value beliefs      | `nar.traceTerm(valueTerm)`             |
+| Selected goal      | `nar.traceTerm(goalTerm)`              |
+| Goal priority      | `task.budget.priority`                 |
+| Derivation IDs     | `task.stamp.derivations`               |
+| Tool execution     | `ToolResult` from `executeToolGoal`    |
+| Reward             | `RewardBeliefAdapter.processReward()`  |
+| Belief revision    | `Truth.revision()` via `nar.believe()` |
 
 ### 7.3 Example Explanation Output
 
@@ -356,36 +371,40 @@ env.step(action); // ✗ NOT allowed without prior goal dispatch
 
 ## 9. RL Mapping Table
 
-| Conventional RL | SeNARS12 |
-|-----------------|----------|
-| Observation/state | `Task { type: 'belief', term, truth }` via `nar.believe()` |
-| Sensor reliability | Truth confidence `c` |
-| Reward | Reward belief and/or goal satisfaction |
-| State-action value | Belief about expected reward |
-| Action | Goal, preferably native operation goal |
-| Policy | Derived goal tendencies / priorities |
-| Exploration | Curiosity drive + low-confidence beliefs |
-| Exploitation | High expectation / priority goals |
-| Value update | `Truth.revision` and related inference |
-| Forgetting | Truth decay / memory dynamics |
-| Experience | Episodic memory |
-| Generalization | Schema induction / inference |
-| Explainability | Derivation trace / `nar.explain()` |
-| Memory | Concept network + priority bags |
+| Conventional RL    | SeNARS12                                                   |
+| ------------------ | ---------------------------------------------------------- |
+| Observation/state  | `Task { type: 'belief', term, truth }` via `nar.believe()` |
+| Sensor reliability | Truth confidence `c`                                       |
+| Reward             | Reward belief and/or goal satisfaction                     |
+| State-action value | Belief about expected reward                               |
+| Action             | Goal, preferably native operation goal                     |
+| Policy             | Derived goal tendencies / priorities                       |
+| Exploration        | Curiosity drive + low-confidence beliefs                   |
+| Exploitation       | High expectation / priority goals                          |
+| Value update       | `Truth.revision` and related inference                     |
+| Forgetting         | Truth decay / memory dynamics                              |
+| Experience         | Episodic memory                                            |
+| Generalization     | Schema induction / inference                               |
+| Explainability     | Derivation trace / `nar.explain()`                         |
+| Memory             | Concept network + priority bags                            |
 
 ---
 
 ## 10. Validation Gates
 
 ### Level 1 — Interface Parity
+
 Adapter-wrapped conventional RL must be statistically close to direct RL:
+
 - Return difference ≤ 2%
 - Action agreement ≥ 98%
 - Converged policy agreement ≥ 95%
 - Value correlation ≥ 0.98
 
 ### Level 2 — Cognitive Parity
+
 Native SeNARS mechanisms meet thresholds:
+
 - Return ≥ 85% of baseline
 - Policy agreement ≥ 85%
 - Value correlation ≥ 0.85
@@ -393,7 +412,9 @@ Native SeNARS mechanisms meet thresholds:
 - Bandit regret ≤ 1.5× baseline after burn-in
 
 ### Level 3 — Cognitive Advantage
+
 After parity, test properties conventional RL lacks:
+
 - Explicit confidence under noisy perception
 - Contradiction detection
 - Belief revision after environment changes
@@ -456,12 +477,12 @@ Before declaring a cognitive limitation, verify:
 
 ## 13. Failure Classification
 
-| Classification | Criteria |
-|----------------|----------|
+| Classification          | Criteria                                                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Provisional Failure** | Caused by unverified adapter, incorrect Narsese, implementation defect, inappropriate hyperparameters, insufficient derivation budget, memory pressure, reward/Truth mismatch, disabled learning path |
-| **Corrected Failure** | Suspected defect fixed and experiment rerun under same protocol |
-| **Hard Falsification** | Contract verified, implementation sanity-tested, configuration levers exercised, baseline healthy, multiple seeds reproduce, survives defect audit |
+| **Corrected Failure**   | Suspected defect fixed and experiment rerun under same protocol                                                                                                                                       |
+| **Hard Falsification**  | Contract verified, implementation sanity-tested, configuration levers exercised, baseline healthy, multiple seeds reproduce, survives defect audit                                                    |
 
 ---
 
-*This specification is the contract for M3.5 validation. All implementations must conform to these contracts before claiming RL parity.*
+_This specification is the contract for M3.5 validation. All implementations must conform to these contracts before claiming RL parity._

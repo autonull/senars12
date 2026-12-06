@@ -7,24 +7,36 @@
  * - Game rewards → Habitat rewards
  */
 
-import { createHabitatRegistry, type HabitatRegistry, type HabitatState, type HabitatAction, type HabitatConfig, type EntityState, type AgentState } from './habitat';
-import type { Game, GameOutcome, Perception } from '../game/Game';
-import { createArithmeticGame, ArithmeticState } from '../game/impls/ArithmeticGame';
-import { createBanditGame } from '../game/impls/BanditGame';
-import { createCatchGame, CatchState } from '../game/impls/CatchGame';
-import { createGame2048, Game2048State } from '../game/impls/Game2048';
-import { createGridWorldGame, GridWorldState } from '../game/impls/GridWorldGame';
-import { createReasoningGame, ReasoningState, generateEvalTasks } from '../game/impls/ReasoningGame';
-import { createRPSGame, RPSState } from '../game/impls/RPSGame';
-import { createSnakeGame, SnakeState } from '../game/impls/SnakeGame';
-import { createTetrisGame, TetrisState } from '../game/impls/TetrisGame';
-import { createTicTacToeGame, TicTacToeState } from '../game/impls/TicTacToe';
-import { createConversationGame, ConversationState } from '../game/impls/ConversationGame';
-import { createMetaGame, MetaGameState } from '../game/impls/MetaGame';
-import { createSelfMetaGame, SelfMetaGameConfig } from '../game/impls/SelfMetaGame';
-import { SeededRNG } from '@senars/util/random';
 import { flooredRatio } from '@senars/util/numeric';
+import { SeededRNG } from '@senars/util/random';
 import { SenarsError } from '../errors/senars-error';
+import type { Game, GameOutcome, Perception } from '../game/Game';
+import { type ArithmeticState, createArithmeticGame } from '../game/impls/ArithmeticGame';
+import { createBanditGame } from '../game/impls/BanditGame';
+import { type CatchState, createCatchGame } from '../game/impls/CatchGame';
+import { type ConversationState, createConversationGame } from '../game/impls/ConversationGame';
+import { createGame2048, type Game2048State } from '../game/impls/Game2048';
+import { createGridWorldGame, type GridWorldState } from '../game/impls/GridWorldGame';
+import { createMetaGame, type MetaGameState } from '../game/impls/MetaGame';
+import {
+  createReasoningGame,
+  generateEvalTasks,
+  type ReasoningState,
+} from '../game/impls/ReasoningGame';
+import { createRPSGame, type RPSState } from '../game/impls/RPSGame';
+import { createSelfMetaGame, SelfMetaGameConfig } from '../game/impls/SelfMetaGame';
+import { createSnakeGame, type SnakeState } from '../game/impls/SnakeGame';
+import { createTetrisGame, type TetrisState } from '../game/impls/TetrisGame';
+import { createTicTacToeGame, type TicTacToeState } from '../game/impls/TicTacToe';
+import {
+  type AgentState,
+  createHabitatRegistry,
+  type EntityState,
+  type HabitatAction,
+  type HabitatConfig,
+  type HabitatRegistry,
+  type HabitatState,
+} from './habitat';
 
 /** Internal game instance stored in habitat entities. */
 interface GameEntity extends EntityState {
@@ -127,7 +139,11 @@ function banditTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Bandit reward (regret = optimal - actual). */
@@ -139,7 +155,12 @@ function banditReward(
 ): number {
   const entity = nextState.entities.get(config.id)!;
   const props = entity.properties as GameEntityProps;
-  const gameState = props.get('gameState') as { stepCount: number; pulls: number[]; rewardSum: number[]; armMeans?: number[] };
+  const gameState = props.get('gameState') as {
+    stepCount: number;
+    pulls: number[];
+    rewardSum: number[];
+    armMeans?: number[];
+  };
   const armMeans = props.get('armMeans') as number[];
   if (!armMeans) return 0;
   const optimal = Math.max(...armMeans);
@@ -164,7 +185,11 @@ function catchTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Catch reward (caught = +1, missed = -1). */
@@ -197,7 +222,11 @@ function game2048Transition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** 2048 reward (score based on merges). */
@@ -231,7 +260,11 @@ function gridworldTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** GridWorld reward (sparse: +1 at goal, -0.01 per step). */
@@ -266,7 +299,11 @@ function reasoningTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Reasoning reward (validity = composed reward). */
@@ -298,7 +335,11 @@ function rpsTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** RPS reward (winrate: +1 win, 0 draw, -1 loss). */
@@ -331,7 +372,11 @@ function snakeTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Snake reward (length: +1 per apple). */
@@ -363,7 +408,11 @@ function tetrisTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Tetris reward (lines: per lines cleared). */
@@ -395,7 +444,11 @@ function tictactoeTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** TicTacToe reward (win: +1 win, 0 draw, -1 loss). */
@@ -430,7 +483,11 @@ function conversationTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Conversation reward (coherence). */
@@ -458,13 +515,17 @@ function focusTransition(
   const props = entity.properties as GameEntityProps;
   const treeType = config.initialState.env.get('treeType') as string;
   const budget = config.initialState.env.get('budget') as number;
-  
+
   // Simulate focus allocation step
   const focusAllocated = Math.min(budget, state.step + 1);
   props.set('focusAllocated', focusAllocated);
   props.set('treeType', treeType);
-  
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** Focus reward (attention efficiency). */
@@ -498,7 +559,11 @@ function metagameTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** MetaGame reward (parameter_quality). */
@@ -528,7 +593,11 @@ function selfmetagameTransition(
   props.set('perception', perception);
   props.set('gameState', gameState);
 
-  return { ...state, step: state.step + 1, entities: new Map(state.entities).set(config.id, entity) };
+  return {
+    ...state,
+    step: state.step + 1,
+    entities: new Map(state.entities).set(config.id, entity),
+  };
 }
 
 /** SelfMetaGame reward (coherence). */
@@ -590,7 +659,10 @@ function createGameFromConfig(config: HabitatConfig): Game<any, any> {
       const env = config.initialState.env;
       const specId = (env.get('specId') as string) ?? 'reasoning:conversation';
       const spec = (globalThis as any).REASONING_SPECS?.[specId];
-      if (!spec) throw new SenarsError(`Reasoning spec not found: ${specId}`, 'CONFIGURATION_ERROR', { specId });
+      if (!spec)
+        throw new SenarsError(`Reasoning spec not found: ${specId}`, 'CONFIGURATION_ERROR', {
+          specId,
+        });
       const tasks = generateEvalTasks(spec, seed);
       return createReasoningGame(spec, seed, tasks);
     }

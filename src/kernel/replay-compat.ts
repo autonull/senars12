@@ -6,35 +6,30 @@
  * and tests. New code should use LogStore-based replay from @senars/log/replay.
  */
 
-import type {
-  AutonomyMode,
-} from '@senars/schemas/governance';
-import type {
-  CognitiveEvent,
-  TaskAdmittedEvent,
-} from '@senars/schemas/cognitive-events';
+import type { CognitiveEvent, TaskAdmittedEvent } from '@senars/schemas/cognitive-events';
+import { CognitiveEventSchema, validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import {
-  CognitiveEventSchema,
-  validateCognitiveEvent,
-} from '@senars/schemas/cognitive-events';
-import {
+  type DerivationRecord,
   DerivationRecordSchema,
   validateDerivationRecord,
-  type DerivationRecord,
 } from '@senars/schemas/derivation-records';
-import type { IdSource } from '@senars/util/id';
-import type { RandomSource } from '@senars/util/random';
+import type { AutonomyMode } from '@senars/schemas/governance';
 import type { Clock as UtilClock } from '@senars/util/clock';
-import type { Clock } from './env';
-import { createDefaultClock } from './env';
-import { appendJsonl, readJsonlWith, writeJsonFileSync } from '@senars/util/fs';
-import { errMsg } from '@senars/util/error';
-import { installIdSource } from '@senars/util/id';
 import { keyedBy } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { appendJsonl, readJsonlWith, writeJsonFileSync } from '@senars/util/fs';
 import { sha256Hex } from '@senars/util/hash';
+import type { IdSource } from '@senars/util/id';
+import { installIdSource } from '@senars/util/id';
 import { stableStringify } from '@senars/util/json';
+import type { RandomSource } from '@senars/util/random';
 import { createDefaultRegistry, resolveSlot } from '../cognitive/impls/CognitiveRegistry';
 import type { CognitiveParameters } from '../config/cognitive-parameters';
+import {
+  type CognitiveStateSnapshot,
+  replayCognitiveState,
+  replayTaskAdmissions,
+} from '../log/replay-reducers';
 import type { Concept, ConceptTaskType, TaskData } from '../memory/concept';
 import { Memory } from '../memory/memory';
 import type { MemoryPorts } from '../memory/ports/index';
@@ -47,12 +42,9 @@ import type { Term } from '../terms/index';
 import { Stamp, Truth, termParser, termsEqual } from '../terms/index';
 import type { Budget, Timestamp } from '../types/index';
 import { NEUTRAL_BUDGET } from '../types/index';
-import {
-  replayTaskAdmissions,
-  type CognitiveStateSnapshot,
-  replayCognitiveState,
-} from '../log/replay-reducers';
 import { createLogger } from '../util/logger';
+import type { Clock } from './env';
+import { createDefaultClock } from './env';
 
 const logger = createLogger({ scope: 'kernel:replay-compat' });
 
@@ -147,7 +139,9 @@ async function replayWithInjectedEntropy(options: FullReplayOptions): Promise<Re
   // Convert kernel Clock (with now/setTime/advance) to util Clock (() => number)
   const utilClock: UtilClock | undefined = clock ? () => clock.now() : undefined;
   const memory = new Memory(
-    rng || clock ? { ...memoryConfig, bag: { ...memoryConfig?.bag, rng, clock: utilClock } } : memoryConfig,
+    rng || clock
+      ? { ...memoryConfig, bag: { ...memoryConfig?.bag, rng, clock: utilClock } }
+      : memoryConfig,
     {
       attentionModel: cognitiveParams
         ? resolveSlot<AttentionModel>(
@@ -178,19 +172,19 @@ async function replayWithInjectedEntropy(options: FullReplayOptions): Promise<Re
   let appliedRevisions = 0;
   let appliedDerivations = 0;
   let appliedActivations = 0;
-  let appliedProposals = 0;
+  const appliedProposals = 0;
   let skipped = 0;
 
-  const proposalState = isProposalStream(gateEvents)
-    ? replayProposalStream(gateEvents)
-    : undefined;
+  const proposalState = isProposalStream(gateEvents) ? replayProposalStream(gateEvents) : undefined;
 
   for (const event of gateEvents) {
     if (event.type === 'task.admitted') {
       const record: TaskRecord = {
         term: event.payload.term,
         type: taskTypeFromEvent(event.payload.taskType),
-        truth: event.payload.truth ? { f: event.payload.truth.frequency, c: event.payload.truth.confidence } : undefined,
+        truth: event.payload.truth
+          ? { f: event.payload.truth.frequency, c: event.payload.truth.confidence }
+          : undefined,
         budget: event.payload.budget?.priority,
         stamp: undefined,
         occurrenceTime: undefined,
@@ -198,7 +192,13 @@ async function replayWithInjectedEntropy(options: FullReplayOptions): Promise<Re
       const restored = rehydrateTask(record);
       if (restored) {
         if (
-          memory.addTask(restored.term, restored.type, restored.truth, restored.budget, restored.stamp)
+          memory.addTask(
+            restored.term,
+            restored.type,
+            restored.truth,
+            restored.budget,
+            restored.stamp
+          )
         ) {
           appliedTasks++;
         } else {
@@ -396,4 +396,8 @@ export function loadGateEvents(path: string): { events: CognitiveEvent[]; invali
   return { events: rows, invalid };
 }
 
-export { replayTaskAdmissions, replayCognitiveState, type CognitiveStateSnapshot } from '../log/replay-reducers';
+export {
+  type CognitiveStateSnapshot,
+  replayCognitiveState,
+  replayTaskAdmissions,
+} from '../log/replay-reducers';

@@ -6,29 +6,31 @@ This document specifies the experimental protocol for establishing RL parity in 
 
 ## 1. RL Mapping
 
-| Conventional RL | SeNARS12 |
-|-----------------|----------|
-| Observation/state | `Task { type: 'belief', term, truth }` via `nar.believe()` |
-| Sensor reliability | Truth confidence `c` |
-| Reward | Reward belief and/or goal satisfaction |
-| State-action value | Belief about expected reward |
-| Action | Goal, preferably native operation goal |
-| Policy | Derived goal tendencies / priorities |
-| Exploration | Curiosity drive + low-confidence beliefs |
-| Exploitation | High expectation / priority goals |
-| Value update | `Truth.revision` and related inference |
-| Forgetting | Truth decay / memory dynamics |
-| Experience | Episodic memory |
-| Generalization | Schema induction / inference |
-| Explainability | Derivation trace / `nar.explain()` |
-| Memory | Concept network + priority bags |
+| Conventional RL    | SeNARS12                                                   |
+| ------------------ | ---------------------------------------------------------- |
+| Observation/state  | `Task { type: 'belief', term, truth }` via `nar.believe()` |
+| Sensor reliability | Truth confidence `c`                                       |
+| Reward             | Reward belief and/or goal satisfaction                     |
+| State-action value | Belief about expected reward                               |
+| Action             | Goal, preferably native operation goal                     |
+| Policy             | Derived goal tendencies / priorities                       |
+| Exploration        | Curiosity drive + low-confidence beliefs                   |
+| Exploitation       | High expectation / priority goals                          |
+| Value update       | `Truth.revision` and related inference                     |
+| Forgetting         | Truth decay / memory dynamics                              |
+| Experience         | Episodic memory                                            |
+| Generalization     | Schema induction / inference                               |
+| Explainability     | Derivation trace / `nar.explain()`                         |
+| Memory             | Concept network + priority bags                            |
 
 ---
 
 ## 2. Environments
 
 ### E1 — Multi-Armed Bandit
+
 **Variants:**
+
 - Stationary Bernoulli
 - Noisy observations
 - Drifting rewards (NonStationaryBanditEnv)
@@ -38,7 +40,9 @@ This document specifies the experimental protocol for establishing RL parity in 
 **Baselines:** Epsilon-greedy, UCB1
 
 ### E2 — Deterministic GridWorld
+
 **Layout (4×4):**
+
 ```
 S . . .
 . # . .
@@ -51,21 +55,25 @@ S . . .
 **Baselines:** Q-learning, SARSA, Value iteration oracle
 
 ### E3 — Stochastic GridWorld
+
 **Tests:** Noisy transitions, uncertain outcomes, confidence calibration, on-policy learning
 
 **Baselines:** SARSA, Expected SARSA, Q-learning
 
 ### E4 — Non-Stationary Environment
+
 **Tests:** Forgetting, revision, decay, adaptation, recovery from stale beliefs
 
 **Baselines:** Discounted Q-learning, Sliding-window Q-learning
 
 ### E5 — Memory-Pressure Environment (Secondary)
+
 Run same tasks under controlled memory limits (`maxConcepts`).
 
 **Measures:** Return degradation, belief loss, confidence degradation, concept eviction, recovery
 
 ### E6 — Stateful/Recurrent Environment
+
 Only after E1–E4 working.
 
 **Candidates:** Delayed reward, partial observability, memory-dependent decisions, sequence recall
@@ -76,14 +84,15 @@ Only after E1–E4 working.
 
 Located at: `tests/nar/rl/baselines/`
 
-| Algorithm | File | Key Parameters |
-|-----------|------|----------------|
-| Epsilon-greedy | `bandit.ts` | `epsilon`, `seed` |
-| UCB1 | `bandit.ts` | `seed` |
-| Q-learning | `gridworld.ts` | `alpha`, `gamma`, `epsilon`, `seed` |
-| SARSA | `gridworld.ts` | `alpha`, `gamma`, `epsilon`, `seed` |
+| Algorithm      | File           | Key Parameters                      |
+| -------------- | -------------- | ----------------------------------- |
+| Epsilon-greedy | `bandit.ts`    | `epsilon`, `seed`                   |
+| UCB1           | `bandit.ts`    | `seed`                              |
+| Q-learning     | `gridworld.ts` | `alpha`, `gamma`, `epsilon`, `seed` |
+| SARSA          | `gridworld.ts` | `alpha`, `gamma`, `epsilon`, `seed` |
 
 **Required features:**
+
 - Seeded RNG
 - Configurable `alpha`, `gamma`, exploration
 - Serializable state
@@ -99,6 +108,7 @@ Located at: `tests/nar/rl/baselines/`
 Located at: `tests/nar/rl/adapters/adapters.ts`
 
 ### 4.1 BeliefPerceptionAdapter
+
 ```typescript
 interface RLObservation {
   stateId: string;
@@ -114,12 +124,14 @@ interface BeliefPerceptionAdapter {
 ```
 
 **Responsibilities:**
+
 - Convert observations to beliefs via `nar.believe()`
 - Preserve sensor confidence in `truth.c`
 - Preserve temporal information in `Stamp`
 - Never execute actions
 
 ### 4.2 GoalActionAdapter
+
 ```typescript
 interface RLAction {
   name: string;
@@ -134,6 +146,7 @@ interface GoalActionAdapter {
 ```
 
 **Responsibilities:**
+
 - Build native operation ASTs: `Inheritance(Product(args...), Atom('^' + name))`
 - Inject goals via `nar.goal()` or `nar.inputTask()`
 - Dispatch through real execution path (`nar.run()` → `dispatchToolGoals()`)
@@ -141,6 +154,7 @@ interface GoalActionAdapter {
 - Never mutate environment directly
 
 ### 4.3 QBeliefStore
+
 ```typescript
 interface QBeliefStore {
   getValue(state: Term, action: Term): { f: number; c: number } | null;
@@ -155,6 +169,7 @@ interface QBeliefStore {
 ```
 
 **Responsibilities:**
+
 - Store value beliefs in SeNARS memory (`nar.memory`)
 - Read state/action values
 - Update values using `Truth.revision`
@@ -163,6 +178,7 @@ interface QBeliefStore {
 - Integrate with curiosity drive
 
 ### 4.4 RewardBeliefAdapter
+
 ```typescript
 interface RewardBeliefAdapter {
   processReward(state: Term, action: Term, reward: number, confidence: number): void;
@@ -173,6 +189,7 @@ interface RewardBeliefAdapter {
 ```
 
 **Responsibilities:**
+
 - Normalize rewards (document normalization)
 - Preserve reward sign/meaning
 - Update state-action value beliefs via `QBeliefStore`
@@ -180,6 +197,7 @@ interface RewardBeliefAdapter {
 - Generate terminal satisfaction signals
 
 ### 4.5 RLParityHarness
+
 ```typescript
 interface RLParityHarnessConfig {
   seed: number;
@@ -211,6 +229,7 @@ class RLParityHarness {
 Located at: `tests/nar/rl/contract/`
 
 ### 5.1 Belief Perception Tests
+
 - Correct term
 - Correct truth
 - Correct confidence
@@ -220,6 +239,7 @@ Located at: `tests/nar/rl/contract/`
 - No action side effect
 
 ### 5.2 Goal Action Tests
+
 - Correct native AST (`Inheritance(Product, Atom('^op'))`)
 - Correct dispatch through `executeToolGoal`
 - Correct priority (`budget.priority`)
@@ -229,6 +249,7 @@ Located at: `tests/nar/rl/contract/`
 - No action without a goal
 
 ### 5.3 Reward Tests
+
 - Positive reward represented correctly
 - Negative reward represented correctly
 - Reward updates relevant value belief
@@ -236,6 +257,7 @@ Located at: `tests/nar/rl/contract/`
 - Terminal reward creates appropriate satisfaction signal
 
 ### 5.4 No-Bypass Tests (Mandatory)
+
 - Baseline receives observations only through declared interface
 - State cannot be read directly by policy
 - Actions cannot directly mutate environment
@@ -250,7 +272,9 @@ Located at: `tests/nar/rl/contract/`
 ## 6. Parity Experiments
 
 ### 6.1 Bandit — Epsilon-Greedy
+
 **Compare:**
+
 1. Direct baseline
 2. Adapter-wrapped baseline
 3. SeNARS-native learner
@@ -258,11 +282,13 @@ Located at: `tests/nar/rl/contract/`
 **Metrics:** Cumulative reward, regret, optimal-arm selection, exploration rate, confidence trajectory
 
 **Targets:**
+
 - Direct vs adapter: near-identical (≤2% diff)
 - Native vs baseline: ≥85% final performance
 - Optimal-arm selection: within 10% of baseline
 
 ### 6.2 Bandit — UCB
+
 **Test:** Whether confidence provides useful exploration signal
 
 **Measure:** Regret, low-confidence arm sampling, convergence, confidence calibration
@@ -270,25 +296,30 @@ Located at: `tests/nar/rl/contract/`
 **Target:** Native exploration is systematically uncertainty-sensitive
 
 ### 6.3 GridWorld — Q-Learning
+
 **Compare:**
+
 - Direct Q-learning
 - Belief/goal Q-learning
 - Native SeNARS value beliefs
 
 **Targets:**
-| Metric | Target |
-|--------|--------|
-| Policy agreement | ≥ 90% |
-| Return ratio | ≥ 0.90 |
-| Value correlation | ≥ 0.90 |
-| Convergence | ≤ 2× baseline |
+
+| Metric            | Target        |
+| ----------------- | ------------- |
+| Policy agreement  | ≥ 90%         |
+| Return ratio      | ≥ 0.90        |
+| Value correlation | ≥ 0.90        |
+| Convergence       | ≤ 2× baseline |
 
 ### 6.4 Stochastic SARSA
+
 **Measure:** Average return, policy stability, confidence calibration, recovery after surprising transitions
 
 **Target:** Return within 10% of baseline, no catastrophic oscillation, confidence responds to unexpected evidence
 
 ### 6.5 Non-Stationary Revision
+
 **Protocol:** Change reward mapping halfway through training
 
 **Measure:** Adaptation delay, post-change return, old-belief decay, new-belief acquisition
@@ -302,6 +333,7 @@ Located at: `tests/nar/rl/contract/`
 Every consequential action must be explainable via actual causal path:
 
 **Record:**
+
 - Observation belief
 - Relevant value beliefs
 - Goal
@@ -312,11 +344,13 @@ Every consequential action must be explainable via actual causal path:
 - Subsequent belief revision
 
 **APIs:**
+
 - `nar.getDerivationHistory(task)`
 - `nar.traceTerm(term)`
 - `nar.explain(conclusion)`
 
 **Example trace output:**
+
 ```text
 Observed:
   (self --> state:s_3_4) %1.00;0.95%
@@ -346,6 +380,7 @@ Update:
 ## 8. Observability
 
 For every episode record:
+
 - Seed
 - Environment configuration
 - Observation beliefs
@@ -368,6 +403,7 @@ For every episode record:
 ## 9. Determinism
 
 **Requirements:**
+
 - Environment RNG seeded
 - Baseline RNG seeded
 - Exploration RNG seeded
@@ -381,6 +417,7 @@ For every episode record:
 - Seed included in every report
 
 **Suggested NARConfig:**
+
 ```typescript
 {
   enableTools: true,
@@ -410,6 +447,7 @@ For every episode record:
 ## 11. Resource and Budget Controls
 
 Every comparison must specify:
+
 - Environment steps
 - Episodes
 - Derivation budget (`maxDerivationsPerStep`)
@@ -419,6 +457,7 @@ Every comparison must specify:
 - CPU/memory limits
 
 **Regimes:**
+
 1. Normal budget
 2. Stress budget
 3. Scaling experiment
@@ -430,6 +469,7 @@ Every comparison must specify:
 **Script:** `scripts/rl-parity.ts`
 
 **Usage:**
+
 ```bash
 pnpm exec tsx scripts/rl-parity.ts \
   --env bandit \
@@ -443,6 +483,7 @@ pnpm exec tsx scripts/rl-parity.ts \
 ```
 
 **Outputs:**
+
 ```
 .reports/rl-parity/summary.json
 .reports/rl-parity/gridworld-qlearning.csv
@@ -450,6 +491,7 @@ pnpm exec tsx scripts/rl-parity.ts \
 ```
 
 **Summary format:**
+
 ```json
 {
   "environment": "gridworld-4x4",
@@ -540,12 +582,12 @@ pnpm exec tsx scripts/rl-parity.ts --env bandit --baseline epsilon-greedy --seed
 
 ## 15. Failure Classification
 
-| Classification | Criteria |
-|----------------|----------|
+| Classification          | Criteria                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Provisional Failure** | Unverified adapter, incorrect Narsese, implementation defect, inappropriate hyperparameters, insufficient derivation budget, memory pressure, reward/Truth mismatch, disabled learning path |
-| **Corrected Failure** | Defect fixed, experiment rerun under same protocol |
-| **Hard Falsification** | Contract verified, implementation sanity-tested, configuration levers exercised, baseline healthy, multiple seeds reproduce, survives defect audit |
+| **Corrected Failure**   | Defect fixed, experiment rerun under same protocol                                                                                                                                          |
+| **Hard Falsification**  | Contract verified, implementation sanity-tested, configuration levers exercised, baseline healthy, multiple seeds reproduce, survives defect audit                                          |
 
 ---
 
-*This protocol ensures fair, reproducible comparison between conventional RL and SeNARS-native cognition.*
+_This protocol ensures fair, reproducible comparison between conventional RL and SeNARS-native cognition._

@@ -1,5 +1,5 @@
+import { type HistoryEntry, HistoryEntrySchema } from '@senars/generated';
 import { z } from 'zod';
-import { HistoryEntrySchema, type HistoryEntry } from '@senars/generated';
 
 /**
  * Who spoke a turn. The chat wire schema, the session ledger's persistence
@@ -15,7 +15,7 @@ export const MessageRoleSchema = z.enum(MESSAGE_ROLES);
 
 export type MessageRole = (typeof MESSAGE_ROLES)[number];
 
-export { HistoryEntrySchema, type HistoryEntry };
+export { type HistoryEntry, HistoryEntrySchema };
 
 export interface ConversationSession {
   id: string;

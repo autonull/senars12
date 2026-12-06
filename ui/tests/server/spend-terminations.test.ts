@@ -20,8 +20,12 @@ describe('spend terminations', () => {
 
 describe('mergeSpendSummaries', () => {
   it('merges multiple summaries, preserving termination reasons', () => {
-    const s1 = { derivations: { ceiling: 100, spent: 50, terminationReason: 'derivations-budget' } };
-    const s2 = { 'proposal-application': { ceiling: 50, spent: 50, terminationReason: 'proposal-budget' } };
+    const s1 = {
+      derivations: { ceiling: 100, spent: 50, terminationReason: 'derivations-budget' },
+    };
+    const s2 = {
+      'proposal-application': { ceiling: 50, spent: 50, terminationReason: 'proposal-budget' },
+    };
     const merged = mergeSpendSummaries(s1, s2);
     expect(merged).toEqual({
       derivations: { ceiling: 100, spent: 50, terminationReason: 'derivations-budget' },
@@ -30,7 +34,9 @@ describe('mergeSpendSummaries', () => {
   });
 
   it('keeps the first terminationReason when merging same scope', () => {
-    const s1 = { derivations: { ceiling: 100, spent: 50, terminationReason: 'derivations-budget' } };
+    const s1 = {
+      derivations: { ceiling: 100, spent: 50, terminationReason: 'derivations-budget' },
+    };
     const s2 = { derivations: { ceiling: 100, spent: 100, terminationReason: 'none' } };
     const merged = mergeSpendSummaries(s1, s2);
     // First exhaustion wins
@@ -39,7 +45,11 @@ describe('mergeSpendSummaries', () => {
   });
 
   it('handles undefined inputs gracefully', () => {
-    const merged = mergeSpendSummaries(undefined, { derivations: { terminationReason: 'derivations-budget' } }, undefined);
+    const merged = mergeSpendSummaries(
+      undefined,
+      { derivations: { terminationReason: 'derivations-budget' } },
+      undefined
+    );
     expect(merged).toEqual({ derivations: { terminationReason: 'derivations-budget' } });
   });
 });

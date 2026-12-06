@@ -1,7 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import { ambientRng, nextInt } from '@senars/util/random';
-import { maxBy } from '@senars/util/collections';
 import { QTable, ucb } from '@senars/util/bandit';
+import { maxBy } from '@senars/util/collections';
+import { ambientRng, nextInt } from '@senars/util/random';
 import { type Game, type GameOutcome, perceptionKey } from '../../game/Game';
 import type { Decider } from './decide';
 import type { JudgmentDataset } from './distill';

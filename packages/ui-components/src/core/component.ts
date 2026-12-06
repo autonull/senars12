@@ -1,17 +1,17 @@
 import type { ZodSchema } from 'zod';
-import type {
-  Component as ComponentType,
-  Spec,
-  CapabilitySet,
-  CapabilityImpls,
-  PluginSlots,
-  AIHints,
-  RenderContext,
-  LifecycleContext,
-  TemplateResult,
-} from './types.js';
 import type { Capability } from './capability.js';
 import type { Plugin } from './plugin.js';
+import type {
+  AIHints,
+  CapabilityImpls,
+  CapabilitySet,
+  Component as ComponentType,
+  LifecycleContext,
+  PluginSlots,
+  RenderContext,
+  Spec,
+  TemplateResult,
+} from './types.js';
 
 export interface Component<TSpec extends Spec = Spec> {
   readonly name: string;
@@ -27,9 +27,9 @@ export interface Component<TSpec extends Spec = Spec> {
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
 
-export interface ComponentFactory<TSpec extends Spec = Spec> {
-  (config: ComponentConfig<TSpec>): Component<TSpec>;
-}
+export type ComponentFactory<TSpec extends Spec = Spec> = (
+  config: ComponentConfig<TSpec>
+) => Component<TSpec>;
 
 export interface ComponentConfig<TSpec extends Spec = Spec> {
   name: string;
@@ -45,7 +45,9 @@ export interface ComponentConfig<TSpec extends Spec = Spec> {
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
 
-export function createComponent<TSpec extends Spec>(config: ComponentConfig<TSpec>): Component<TSpec> {
+export function createComponent<TSpec extends Spec>(
+  config: ComponentConfig<TSpec>
+): Component<TSpec> {
   return {
     name: config.name,
     version: config.version,

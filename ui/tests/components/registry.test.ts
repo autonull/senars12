@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  createRegistry,
-  createIdRegistry,
-  type Registry,
-} from '../../src/client/core/registry';
+import { createIdRegistry, createRegistry, type Registry } from '../../src/client/core/registry';
 
 describe('createRegistry (E2)', () => {
   it('registers and retrieves values by key', () => {
@@ -19,7 +15,10 @@ describe('createRegistry (E2)', () => {
     const reg = createRegistry((v: { id: string }) => v.id);
     reg.register({ id: 'a', value: 1 });
     reg.register({ id: 'b', value: 2 });
-    expect(reg.all()).toEqual([{ id: 'a', value: 1 }, { id: 'b', value: 2 }]);
+    expect(reg.all()).toEqual([
+      { id: 'a', value: 1 },
+      { id: 'b', value: 2 },
+    ]);
   });
 
   it('reports has/size correctly', () => {
@@ -50,7 +49,10 @@ describe('createRegistry (E2)', () => {
     reg.register({ id: 'a', value: 1 });
     reg.register({ id: 'b', value: 2 });
     const iterated = [...reg];
-    expect(iterated).toEqual([{ id: 'a', value: 1 }, { id: 'b', value: 2 }]);
+    expect(iterated).toEqual([
+      { id: 'a', value: 1 },
+      { id: 'b', value: 2 },
+    ]);
   });
 
   it('createIdRegistry keys by id field', () => {

@@ -2,7 +2,7 @@
  * Shared path utilities for demo commands.
  */
 
-import { join, resolve, dirname } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export function getDemoRoot(importMetaUrl: string): string {

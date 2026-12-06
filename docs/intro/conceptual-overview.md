@@ -43,28 +43,28 @@ A `Term` represents the immutable, atomic foundation of all conceptual knowledge
 
 **Structural Complexity & Expressiveness:**
 
-* **Atomic Terms**: Simple, indivisible concepts like `cat`, `red`, or `motion`.
-* **Compound Terms**: Complex concepts built from other terms using sophisticated Narsese grammar:
-    * **Inheritance Relationships**: `(cat --> animal)` representing "cats are animals"
-    * **Predictive Implications**: `((&, dark_clouds, wind) =/> rain)` representing "if dark clouds and wind, then rain
-      follows"
-    * **Complex Conjunctions**: `(&, hungry, food_available, time_evening)` representing multiple concurrent conditions
-    * **Negations and Disjunctions**: `(--, (cat --> bird))` representing "not (cats are birds)"
-    * **Temporal Relations**: `(<->, morning, evening)` representing bidirectional temporal relationships
+- **Atomic Terms**: Simple, indivisible concepts like `cat`, `red`, or `motion`.
+- **Compound Terms**: Complex concepts built from other terms using sophisticated Narsese grammar:
+  - **Inheritance Relationships**: `(cat --> animal)` representing "cats are animals"
+  - **Predictive Implications**: `((&, dark_clouds, wind) =/> rain)` representing "if dark clouds and wind, then rain
+    follows"
+  - **Complex Conjunctions**: `(&, hungry, food_available, time_evening)` representing multiple concurrent conditions
+  - **Negations and Disjunctions**: `(--, (cat --> bird))` representing "not (cats are birds)"
+  - **Temporal Relations**: `(<->, morning, evening)` representing bidirectional temporal relationships
 
 **Advanced Design Features:**
 
-* **Immutability**: Once a `Term` is created, its conceptual meaning remains fixed, providing a stable foundation for
+- **Immutability**: Once a `Term` is created, its conceptual meaning remains fixed, providing a stable foundation for
   logical reasoning and preventing inconsistencies during complex inference chains.
-* **Lazy Parsing**: Complex terms like `(A --> B)` are initially stored as strings. Their internal structure (e.g.,
+- **Lazy Parsing**: Complex terms like `(A --> B)` are initially stored as strings. Their internal structure (e.g.,
   `subject: A`, `predicate: B`, `type: Inheritance`) is parsed and cached only on-demand, ensuring optimal memory usage
   and computational efficiency.
-* **Semantic Grounding**: Each `Term` can be associated with high-dimensional vector **embeddings** that ground its
+- **Semantic Grounding**: Each `Term` can be associated with high-dimensional vector **embeddings** that ground its
   symbolic meaning in semantic space. This enables the neuro-symbolic bridge, allowing the `LM` to calculate semantic
   similarity and support analogical reasoning.
-* **Caching & Optimization**: Terms include intelligent caching mechanisms for frequently accessed properties, reducing
+- **Caching & Optimization**: Terms include intelligent caching mechanisms for frequently accessed properties, reducing
   computational overhead during reasoning operations.
-* **Validation & Consistency**: All terms undergo rigorous validation to ensure syntactic correctness and logical
+- **Validation & Consistency**: All terms undergo rigorous validation to ensure syntactic correctness and logical
   consistency within the overall knowledge base.
 
 ### 🎯 Pillar 2: The `Task` - The Dynamic Atom of Cognition
@@ -75,30 +75,30 @@ state and temporal dynamics.
 
 **Comprehensive Structure:**
 
-* **Term Reference**: A reference to the immutable `Term` that defines the core concept
-* **Punctuation System**: Defines the task's fundamental cognitive type:
-    * `.` (Belief): A statement about the world (e.g., `(cat --> mammal).` with confidence 0.9)
-    * `!` (Goal): A desired state the system aims to achieve (e.g., `(clean_kitchen)!` with priority 0.8)
-    * `?` (Question): An information query seeking specific knowledge (e.g., `(cat_purr_frequency)?`)
+- **Term Reference**: A reference to the immutable `Term` that defines the core concept
+- **Punctuation System**: Defines the task's fundamental cognitive type:
+  - `.` (Belief): A statement about the world (e.g., `(cat --> mammal).` with confidence 0.9)
+  - `!` (Goal): A desired state the system aims to achieve (e.g., `(clean_kitchen)!` with priority 0.8)
+  - `?` (Question): An information query seeking specific knowledge (e.g., `(cat_purr_frequency)?`)
 
 **Dynamic State Management:**
 
-* **Truth Value System**: An object `{ frequency, confidence }` representing the system's assessment of the task's
+- **Truth Value System**: An object `{ frequency, confidence }` representing the system's assessment of the task's
   accuracy:
-    * **Frequency**: The evidential support (0.0 to 1.0) indicating how often the statement has been observed to be true
-    * **Confidence**: The certainty (0.0 to 1.0) indicating how reliable the frequency estimate is
-    * **Bayesian Updates**: Truth values are continuously updated using sophisticated Bayesian revision when new
-      evidence is encountered
-* **Priority Management**: A dynamic float value (0.0 to 1.0) indicating the task's current importance in the cognitive
+  - **Frequency**: The evidential support (0.0 to 1.0) indicating how often the statement has been observed to be true
+  - **Confidence**: The certainty (0.0 to 1.0) indicating how reliable the frequency estimate is
+  - **Bayesian Updates**: Truth values are continuously updated using sophisticated Bayesian revision when new
+    evidence is encountered
+- **Priority Management**: A dynamic float value (0.0 to 1.0) indicating the task's current importance in the cognitive
   cycle, calculated by the **`PriorityManager`** using algorithms that consider relevance, urgency, and potential impact
-* **Temporal Stamps**: Comprehensive timestamping system including:
-    * `creationTime`: When the task was first created
-    * `lastAccessed`: When the task was last processed
-    * `occurrenceTime`: When the represented event occurred (for temporal reasoning)
-    * `expirationTime`: When the task becomes obsolete (optional)
-* **Cognitive State**: Additional metadata tracking the task's role in ongoing reasoning processes, including whether
+- **Temporal Stamps**: Comprehensive timestamping system including:
+  - `creationTime`: When the task was first created
+  - `lastAccessed`: When the task was last processed
+  - `occurrenceTime`: When the represented event occurred (for temporal reasoning)
+  - `expirationTime`: When the task becomes obsolete (optional)
+- **Cognitive State**: Additional metadata tracking the task's role in ongoing reasoning processes, including whether
   it's part of active inference chains or planning operations
-* **Provenance Tracking**: Information about the task's origin, including which rules created it or which external
+- **Provenance Tracking**: Information about the task's origin, including which rules created it or which external
   sources provided it
 
 ### 💾 Pillar 3: The `Memory` - The Intelligent Knowledge Hypergraph
@@ -109,33 +109,33 @@ hypergraph with intelligent management capabilities.
 
 **Advanced Dual-Store Architecture:**
 
-* **`shortTermTasks`**: A high-performance map holding new and recently accessed tasks, serving as the primary workspace
+- **`shortTermTasks`**: A high-performance map holding new and recently accessed tasks, serving as the primary workspace
   for active cognitive operations. Optimized for rapid access and frequent updates during reasoning cycles.
-* **`longTermTasks`**: A comprehensive map for important, high-confidence knowledge that has been consolidated from
+- **`longTermTasks`**: A comprehensive map for important, high-confidence knowledge that has been consolidated from
   short-term memory. Designed for efficient retrieval of stable, foundational knowledge.
-* **Consolidation Mechanisms**: Sophisticated algorithms determine which information should be moved from short-term to
+- **Consolidation Mechanisms**: Sophisticated algorithms determine which information should be moved from short-term to
   long-term storage based on importance, frequency of access, and truth value stability.
 
 **Specialized Indexing & Retrieval:**
 
-* **Intelligent Indexing**: The **`MemoryIndexer`** maintains multiple specialized indices to enable lightning-fast
+- **Intelligent Indexing**: The **`MemoryIndexer`** maintains multiple specialized indices to enable lightning-fast
   retrieval during reasoning:
-    * `implicationIndex`: Enables the `Reasoner` to instantly find all rules relevant to achieving specific goals
-    * `inheritanceIndex`: Facilitates rapid inheritance-based reasoning
-    * `temporalIndex`: Supports efficient temporal reasoning operations
-    * `similarityIndex`: Enables fast semantic similarity searches using vector embeddings
-* **Vector Search Capabilities**: Integration of vector databases allows for semantic search and similarity-based
+  - `implicationIndex`: Enables the `Reasoner` to instantly find all rules relevant to achieving specific goals
+  - `inheritanceIndex`: Facilitates rapid inheritance-based reasoning
+  - `temporalIndex`: Supports efficient temporal reasoning operations
+  - `similarityIndex`: Enables fast semantic similarity searches using vector embeddings
+- **Vector Search Capabilities**: Integration of vector databases allows for semantic search and similarity-based
   retrieval beyond simple symbolic matching
-* **Adaptive Query Optimization**: The memory system learns and adapts its indexing strategies based on usage patterns
+- **Adaptive Query Optimization**: The memory system learns and adapts its indexing strategies based on usage patterns
 
 **Advanced Memory Management:**
 
-* **Adaptive Forgetting**: Sophisticated **`TimeBasedForgettingStrategy`** and **`PriorityBasedForgettingStrategy`**
+- **Adaptive Forgetting**: Sophisticated **`TimeBasedForgettingStrategy`** and **`PriorityBasedForgettingStrategy`**
   mechanisms periodically prune old, low-priority, or low-confidence tasks, ensuring the knowledge base remains focused,
   efficient, and relevant
-* **Forgetting Algorithms**: Multiple forgetting strategies including exponential decay, priority-based pruning, and
+- **Forgetting Algorithms**: Multiple forgetting strategies including exponential decay, priority-based pruning, and
   relevance-based consolidation
-* **Memory Consolidation**: Processes that strengthen important connections while pruning weak ones, similar to how
+- **Memory Consolidation**: Processes that strengthen important connections while pruning weak ones, similar to how
   human memory operates
 
 ---
@@ -182,7 +182,7 @@ enhances and informs the other.
 **Advanced LM Services & Capabilities:**
 
 | Service                    | Module (`core/lm/`)       | Purpose                                                                                        | Integration Pattern                                                             |
-|----------------------------|---------------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------|
+| -------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | **Hypothesis Generation**  | `HypothesisGenerator.js`  | Provides creative leaps and plausible explanations when symbolic logic encounters limitations. | Symbolic → Neural → Symbolic feedback loop                                      |
 | **Plan Repair**            | `PlanRepairer.js`         | Suggests innovative, alternative solutions when logical plans encounter obstacles.             | Symbolic reasoning failure → Neural creativity → Updated symbolic plan          |
 | **Proactive Enrichment**   | `ProactiveEnricher.js`    | Discovers and suggests valuable new connections in existing knowledge.                         | Continuous monitoring → Neural insight → Symbolic integration                   |
@@ -195,18 +195,18 @@ enhances and informs the other.
 
 The system operates through sophisticated feedback loops that create emergent intelligence:
 
-* **The Reasoning Foundation**: The **🧠 **`Reasoner`** provides a rigorous, structured, and completely explainable
+- **The Reasoning Foundation**: The **🧠 **`Reasoner`** provides a rigorous, structured, and completely explainable
   knowledge base. This serves as high-quality, factual context for the `LM` while ensuring logical consistency and
   traceability.
 
-* **The Neural Enhancement**: The **🤖 **`LM`** provides deep semantic understanding, creative hypothesis generation, and
+- **The Neural Enhancement**: The **🤖 **`LM`** provides deep semantic understanding, creative hypothesis generation, and
   natural language processing capabilities. The new knowledge it generates is fed back into the `Reasoner` for logical
   validation, consistency checking, and formal integration.
 
-* **The Learning Loop**: Experiences and outcomes feed back into both systems, with the symbolic system learning through
+- **The Learning Loop**: Experiences and outcomes feed back into both systems, with the symbolic system learning through
   logical inference and the neural system learning through pattern recognition and semantic refinement.
 
-* **The Validation Cycle**: All neural insights undergo symbolic validation, while symbolic conclusions can be enriched
+- **The Validation Cycle**: All neural insights undergo symbolic validation, while symbolic conclusions can be enriched
   through neural interpretation, creating a self-correcting and continuously improving cognitive system.
 
 ---

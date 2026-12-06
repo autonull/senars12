@@ -6,8 +6,8 @@
  * extensions add their own. This replaces the closed `Shape` union.
  */
 
-import type { Budget, Interaction } from './view-spec.js';
 import { createRegistry } from './registry-factory.js';
+import type { Budget, Interaction } from './view-spec.js';
 
 /** A shape specification — what a shape can render and how. */
 export interface ShapeSpec {
@@ -96,7 +96,8 @@ const shapesForInteraction = (interaction: Interaction): readonly ShapeSpec[] =>
 
 const shapeTag = (id: string): string | undefined => shapeRegistry.get(id)?.tag;
 
-const shapeFidelityRange = (id: string): readonly string[] | undefined => shapeRegistry.get(id)?.fidelityRange;
+const shapeFidelityRange = (id: string): readonly string[] | undefined =>
+  shapeRegistry.get(id)?.fidelityRange;
 
 // Re-export the standard registry API
 export const {
@@ -109,7 +110,7 @@ export const {
 } = shapeRegistry;
 
 // Re-export extra queries
-export { shapesForBudget, shapesForInteraction, shapeTag, shapeFidelityRange };
+export { shapeFidelityRange, shapesForBudget, shapesForInteraction, shapeTag };
 
 /** Register the core SeNARS shapes. */
 export const registerCoreShapes = (): void => {

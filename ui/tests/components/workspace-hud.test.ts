@@ -6,10 +6,10 @@ import '../../src/client/components/renderers/notebook';
 import '../../src/client/components/views/index';
 import '../../src/client/components/workspace-hud';
 import '../../src/client/core/view-host';
+import { setCapability } from '../../src/client/core/capabilities';
 import { eventBus } from '../../src/client/core/events';
 import { $lmProvider } from '../../src/client/core/lm-provider';
 import { $activeRenderer, $graphLayer, $graphNodes, $telemetry } from '../../src/client/core/store';
-import { setCapability } from '../../src/client/core/capabilities';
 
 const UNKNOWN_PROVIDER = { id: 'unknown', available: false, providers: [] } as const;
 
@@ -19,7 +19,12 @@ afterEach(() => {
   $graphLayer.set('both');
   $graphNodes.set(new Map());
   $lmProvider.set(UNKNOWN_PROVIDER);
-  $telemetry.set({ reasoning_hz: [1, 2], tokens_per_sec: [1, 2], memory_mb: [1, 2], ws_latency_ms: [1, 2] });
+  $telemetry.set({
+    reasoning_hz: [1, 2],
+    tokens_per_sec: [1, 2],
+    memory_mb: [1, 2],
+    ws_latency_ms: [1, 2],
+  });
   // Reset capabilities to default
   setCapability('reasoning', false);
   setCapability('uiControl', false);
@@ -86,7 +91,9 @@ describe('workspace hud', () => {
     expect($graphLayer.get()).toBe('conversation');
     await el.updateComplete;
     expect(
-      el.shadowRoot?.querySelector('button[data-layer="conversation"]')?.getAttribute('aria-pressed')
+      el.shadowRoot
+        ?.querySelector('button[data-layer="conversation"]')
+        ?.getAttribute('aria-pressed')
     ).toBe('true');
 
     $activeRenderer.set('graph-3d');
@@ -129,7 +136,9 @@ describe('workspace hud', () => {
     query<HTMLButtonElement>(el.shadowRoot, 'button[data-action="telemetry"]').click();
     await el.updateComplete;
     expect(el.shadowRoot?.querySelector('.stats')).toBeTruthy();
-    const hosts = [...(el.shadowRoot?.querySelectorAll('s-view') ?? [])] as unknown as (HTMLElement & {
+    const hosts = [
+      ...(el.shadowRoot?.querySelectorAll('s-view') ?? []),
+    ] as unknown as (HTMLElement & {
       updateComplete: Promise<unknown>;
     })[];
     await Promise.all(hosts.map((host) => host.updateComplete));

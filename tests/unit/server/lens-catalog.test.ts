@@ -26,7 +26,11 @@ describe('lensCatalog — coverage', () => {
   });
 
   it('covers every lens returned by the core spec list', () => {
-    expect(builtinLensSpecs().map((spec) => spec.id).sort()).toEqual([...BUILTIN_LENS_IDS].sort());
+    expect(
+      builtinLensSpecs()
+        .map((spec) => spec.id)
+        .sort()
+    ).toEqual([...BUILTIN_LENS_IDS].sort());
   });
 
   it('exposes the spec as the descriptor body', () => {
@@ -127,7 +131,10 @@ describe('renderer capabilities', () => {
       ['edge:b', { width: 2, 'flow.enable': true }],
     ]);
     const isEdge = (id: string) => id.startsWith('edge:');
-    expect(unsupportedChannels(delta, 'graph-3d', isEdge).sort()).toEqual(['flow.enable', 'stroke.dash']);
+    expect(unsupportedChannels(delta, 'graph-3d', isEdge).sort()).toEqual([
+      'flow.enable',
+      'stroke.dash',
+    ]);
     expect(unsupportedChannels(delta, 'graph-2d', isEdge)).toEqual(['flow.enable']);
   });
 });

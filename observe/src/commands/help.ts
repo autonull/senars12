@@ -1,7 +1,9 @@
 import type { CommandHandler } from './index.js';
 
 export function observeHelp(commands: Map<string, CommandHandler>): string {
-  const cmdLines = [...commands.entries()].map(([name, cmd]) => `  ${name.padEnd(10)} ${cmd.description}`);
+  const cmdLines = [...commands.entries()].map(
+    ([name, cmd]) => `  ${name.padEnd(10)} ${cmd.description}`
+  );
   return `
 senars observe — Self-observation & repair loop
 

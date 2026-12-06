@@ -1,4 +1,4 @@
-import type { RuleCategory, RuleId, Premise, StepResult } from '../../../kernel/step';
+import type { Premise, RuleCategory, RuleId, StepResult } from '../../../kernel/step';
 
 /** NAL rule definition. */
 export interface NALRule {

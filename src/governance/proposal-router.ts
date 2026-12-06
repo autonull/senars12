@@ -101,7 +101,11 @@ export class ProposalRouter {
     }
     if (kind === 'metta-rule-adoption' && actuators.applySchemaPatch) {
       actuators.applySchemaPatch(payload['mettaProgram'] as string);
-      return { route: 'auto-apply', applied: true, reason: 'Low-risk metta-rule-adoption auto-applied' };
+      return {
+        route: 'auto-apply',
+        applied: true,
+        reason: 'Low-risk metta-rule-adoption auto-applied',
+      };
     }
     return {
       route: 'auto-apply',

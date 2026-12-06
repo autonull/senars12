@@ -1,4 +1,11 @@
-import { greedy, meanUpdate, QTable, visitConfidence, type Exploration, type ConfidenceCurve } from '@senars/util/bandit';
+import {
+  type ConfidenceCurve,
+  type Exploration,
+  greedy,
+  meanUpdate,
+  QTable,
+  visitConfidence,
+} from '@senars/util/bandit';
 import { SATURATION_COUNT } from '../constants';
 import { type ActionProposal, byExpectedValue, type LearningEvent } from './Reflex';
 

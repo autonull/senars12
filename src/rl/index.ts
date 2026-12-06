@@ -1,4 +1,27 @@
 export {
+  BASELINE_ARM_CONFIGS,
+  type BaselineAlgorithm,
+  type BaselineArmConfig,
+  createBaselineAlgorithm,
+  EpsilonGreedy,
+  type EpsilonGreedyConfig,
+  QLearning,
+  type QLearningConfig,
+  runBaselineArm,
+  SARSA,
+  type SARSAConfig,
+  UCB1,
+  type UCB1Config,
+} from './baselines';
+export type {
+  BeliefPerceptionAdapterConfig,
+  GoalActionAdapterConfig,
+  NativeActionSelector,
+  NativeSenarsAgentConfig,
+  RLAction,
+  RLObservation,
+} from './impls/adapters/index';
+export {
   BanditNativeAgent,
   BanditSelector,
   BeliefPerceptionAdapter,
@@ -9,47 +32,24 @@ export {
   NonStationaryNativeAgent,
   NonStationarySelector,
 } from './impls/adapters/index';
-export type {
-  BeliefPerceptionAdapterConfig,
-  GoalActionAdapterConfig,
-  NativeActionSelector,
-  NativeSenarsAgentConfig,
-  RLAction,
-  RLObservation,
-} from './impls/adapters/index';
+export type { QBeliefStoreOptions } from './impls/QBeliefStore';
 export {
   DEFAULT_QBELIEF_CAPACITY,
-  QBeliefStore,
   decodeQExpectation,
+  QBeliefStore,
 } from './impls/QBeliefStore';
-export type { QBeliefStoreOptions } from './impls/QBeliefStore';
-export { rewardBeliefTerm, rewardLevel } from './impls/reward-term';
-export type { RewardLevel } from './impls/reward-term';
-export { RewardBeliefAdapter } from './impls/RewardBeliefAdapter';
 export type { RewardBeliefAdapterConfig, RewardHistoryEntry } from './impls/RewardBeliefAdapter';
-export { RLParityHarness } from './impls/RLParityHarness';
+export { RewardBeliefAdapter } from './impls/RewardBeliefAdapter';
 export type { ParityMetrics, RLParityHarnessConfig } from './impls/RLParityHarness';
+export { RLParityHarness } from './impls/RLParityHarness';
+export type { RewardLevel } from './impls/reward-term';
+export { rewardBeliefTerm, rewardLevel } from './impls/reward-term';
+export type { SeedRatio } from './parity-acceptance';
 export {
+  computeSeedPassRate,
   DEFAULT_ACCEPTANCE,
+  meetsParityAcceptance,
   PARITY_ACCEPTANCE,
   PER_SEED_RATIO_FLOOR,
-  computeSeedPassRate,
-  meetsParityAcceptance,
 } from './parity-acceptance';
-export type { SeedRatio } from './parity-acceptance';
 export type { EpisodeGame } from './types';
-export {
-  EpsilonGreedy,
-  UCB1,
-  QLearning,
-  SARSA,
-  type EpsilonGreedyConfig,
-  type UCB1Config,
-  type QLearningConfig,
-  type SARSAConfig,
-  BASELINE_ARM_CONFIGS,
-  type BaselineArmConfig,
-  type BaselineAlgorithm,
-  createBaselineAlgorithm,
-  runBaselineArm,
-} from './baselines';

@@ -1,13 +1,15 @@
 import type { ModelRule } from '../../rules/types';
-import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 import { ConfigurableStrategy } from '../base';
+import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 
 interface RotationSelectorConfig {
   offset: number;
 }
 
-export class RotationSelector extends ConfigurableStrategy<RotationSelectorConfig>
-  implements ModelRuleSelector {
+export class RotationSelector
+  extends ConfigurableStrategy<RotationSelectorConfig>
+  implements ModelRuleSelector
+{
   constructor(offset = 0) {
     super('rotation', 'Round-robin across cycles', { offset });
   }

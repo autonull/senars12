@@ -1,5 +1,5 @@
-import { Term, TermOp, termInterner } from '../../../kernel/terms/intern';
 import type { Premise } from '../../../kernel/step';
+import { type Term, TermOp, termInterner } from '../../../kernel/terms/intern';
 import type { NALRule } from './types';
 
 function withArity<const N extends 1 | 2, R>(

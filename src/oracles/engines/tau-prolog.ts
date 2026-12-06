@@ -3,11 +3,10 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from '../oracle';
-import { OraclePinStore } from '../pins';
-import type { BudgetSlice, BudgetResource } from '../../budget/budget';
+import type { BudgetResource, BudgetSlice } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for Tau Prolog query. */
 export interface TauPrologInput extends OracleInput {
@@ -93,7 +92,10 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
     this.isReplay = replay;
   }
 
-  async call(input: TauPrologInput, budgetSlice?: BudgetSlice): Promise<OracleOutput<TauPrologResult>> {
+  async call(
+    input: TauPrologInput,
+    budgetSlice?: BudgetSlice
+  ): Promise<OracleOutput<TauPrologResult>> {
     // Charge budget if configured
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
@@ -122,7 +124,7 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: TauPrologResult;
 
@@ -130,7 +132,13 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -152,7 +160,14 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -188,7 +203,11 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
     try {
       pl = await import('tau-prolog');
     } catch {
-      throw new SenarsError('tau-prolog not installed. Install with: pnpm add tau-prolog', 'OPERATION_ERROR', { suggestion: 'pnpm add tau-prolog' });
+      throw new SenarsError(
+        'tau-prolog not installed. Install with: pnpm add tau-prolog',
+        'OPERATION_ERROR',
+        { suggestion: 'pnpm add tau-prolog' }
+      );
     }
 
     const startTs = Date.now();
@@ -196,7 +215,12 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
 
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
-        reject(new SenarsError(`Tau Prolog query timeout after ${timeoutMs}ms`, 'TIMEOUT', { timeoutMs, elapsedMs: Date.now() - startTs }));
+        reject(
+          new SenarsError(`Tau Prolog query timeout after ${timeoutMs}ms`, 'TIMEOUT', {
+            timeoutMs,
+            elapsedMs: Date.now() - startTs,
+          })
+        );
       }, timeoutMs);
 
       session.consult(program, {
@@ -322,9 +346,7 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -343,7 +365,9 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
 }
 
 /** Create a Tau Prolog oracle. */
-export function createTauPrologOracle(config: Partial<Omit<TauPrologOracleConfig, 'operation'>> = {}): TauPrologOracle {
+export function createTauPrologOracle(
+  config: Partial<Omit<TauPrologOracleConfig, 'operation'>> = {}
+): TauPrologOracle {
   return new TauPrologOracle({
     operation: 'engine.tau-prolog',
     provider: 'tau-prolog',

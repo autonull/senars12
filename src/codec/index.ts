@@ -2,7 +2,16 @@
  * Codec — serialization backends and registry.
  */
 
-export * from './Codec';
 export * from './CborCodec';
+export * from './Codec';
 export * from './MsgpackCodec';
-export { DefaultCodecRegistry, getDefaultCodecRegistry, setDefaultCodecRegistry, encode, decode, transcode, type CodecFormat, type CodecRegistry as UnifiedCodecRegistry } from './registry';
+export {
+  type CodecFormat,
+  type CodecRegistry as UnifiedCodecRegistry,
+  DefaultCodecRegistry,
+  decode,
+  encode,
+  getDefaultCodecRegistry,
+  setDefaultCodecRegistry,
+  transcode,
+} from './registry';

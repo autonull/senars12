@@ -3,9 +3,9 @@ import {
   $embeddedViews,
   derivationTree,
   embeddedDataset,
+  embeddedViewSpec,
   embeddedViewsFor,
   embeddedViewsShown,
-  embeddedViewSpec,
   hasEmbeddedView,
   toggleEmbeddedView,
 } from '../../src/client/core/embedded-views';
@@ -43,7 +43,10 @@ const workspace = () =>
   graphOf(
     { op: 'block.add', block: block('claim') },
     { op: 'block.add', block: block('record') },
-    { op: 'block.add', block: block('rival', { uncertainty: { frequency: 0.2, confidence: 0.9 } }) },
+    {
+      op: 'block.add',
+      block: block('rival', { uncertainty: { frequency: 0.2, confidence: 0.9 } }),
+    },
     { op: 'block.add', block: block('note') },
     { op: 'link.add', link: link('l1', 'record', 'claim') },
     { op: 'link.add', link: link('l2', 'rival', 'claim', 'contradicts') },
@@ -90,7 +93,12 @@ describe('derivation view', () => {
 describe('contradiction view', () => {
   it('keeps the blocks the catalog puts in tension and their truth', () => {
     const dataset = embeddedDataset(workspace(), 'claim', 'contradiction') as TableDataset;
-    expect(dataset.columns.map((column) => column.label)).toEqual(['Block', 'Link', 'Truth', 'Hop']);
+    expect(dataset.columns.map((column) => column.label)).toEqual([
+      'Block',
+      'Link',
+      'Truth',
+      'Hop',
+    ]);
     expect(dataset.rows).toHaveLength(1);
     expect(dataset.rows[0]).toMatchObject({ c0: 'rival', c1: 'contradicts', c2: 'f0.20 c0.90' });
   });
@@ -106,10 +114,14 @@ describe('topic view', () => {
 
 describe('embedded view availability', () => {
   it('offers only what the block has to show', () => {
-    expect(embeddedViewsFor(workspace(), 'claim')).toEqual(['derivation', 'contradiction', 'topic']);
-    expect(embeddedViewsFor(graphOf({ op: 'block.add', block: block('lonely') }), 'lonely')).toEqual(
-      []
-    );
+    expect(embeddedViewsFor(workspace(), 'claim')).toEqual([
+      'derivation',
+      'contradiction',
+      'topic',
+    ]);
+    expect(
+      embeddedViewsFor(graphOf({ op: 'block.add', block: block('lonely') }), 'lonely')
+    ).toEqual([]);
     expect(hasEmbeddedView(workspace(), 'record', 'derivation')).toBe(false);
   });
 

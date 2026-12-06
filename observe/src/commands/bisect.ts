@@ -25,7 +25,9 @@ async function cmdBisect(flags: Flags): Promise<number> {
     console.log(`Tested commits: ${result.testedCommits.length}`);
     for (const tc of result.testedCommits) {
       const taskInfo = tc.taskId ? ` (task: ${tc.taskId})` : '';
-      console.log(`  ${tc.sha.slice(0, 8)} ${tc.match ? '✓' : '✗'} ${tc.eventDigest.slice(0, 16)}${taskInfo}`);
+      console.log(
+        `  ${tc.sha.slice(0, 8)} ${tc.match ? '✓' : '✗'} ${tc.eventDigest.slice(0, 16)}${taskInfo}`
+      );
     }
     return result.badCommit ? 0 : 1;
   } catch (error) {

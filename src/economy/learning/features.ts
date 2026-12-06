@@ -2,13 +2,13 @@
  * Feature Extraction — extracts numerical features from economy tasks for learning.
  */
 
-import type { EconomyTask } from '../types';
-import type { Truth } from '../../kernel/truth';
-import type { Term } from '../../kernel/terms';
-import { TermOp } from '../../kernel/terms';
+import { flooredRatio } from '@senars/util/numeric';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
-import { flooredRatio } from '@senars/util/numeric';
+import type { Term } from '../../kernel/terms';
+import { TermOp } from '../../kernel/terms';
+import type { Truth } from '../../kernel/truth';
+import type { EconomyTask } from '../types';
 
 /** Feature names used in TD learning. */
 export const FEATURE_NAMES = [
@@ -36,7 +36,11 @@ export const FEATURE_NAMES = [
 export const FEATURE_DIM = FEATURE_NAMES.length;
 
 /** Extract numerical features from a task. */
-export function extractFeatures(task: EconomyTask, featureNames: readonly string[] = FEATURE_NAMES, clock?: Clock): number[] {
+export function extractFeatures(
+  task: EconomyTask,
+  featureNames: readonly string[] = FEATURE_NAMES,
+  clock?: Clock
+): number[] {
   const features: number[] = new Array(featureNames.length).fill(0);
   const now = clock?.now() ?? createDefaultClock().now();
 
@@ -222,13 +226,14 @@ export function learnValueWeights(
   const { gamma, alpha, featureDimensions } = config;
   const featureDim = featureDimensions.length;
 
-  let weights: number[] = initialWeights?.weights ?? new Array(featureDim).fill(0);
+  const weights: number[] = initialWeights?.weights ?? new Array(featureDim).fill(0);
   let samples = initialWeights?.samples ?? 0;
   const now = clock?.now() ?? createDefaultClock().now();
 
   for (const trans of transitions) {
     const fromFeatures = extractFeatures(trans.from, featureDimensions, clock);
-    const target = trans.reward + gamma * computeNextValue(trans.to, weights, featureDimensions, clock);
+    const target =
+      trans.reward + gamma * computeNextValue(trans.to, weights, featureDimensions, clock);
     const currentValue = weights.reduce((sum, w, i) => sum + w * fromFeatures[i]!, 0);
     const tdError = target - currentValue;
 
@@ -248,7 +253,12 @@ export function learnValueWeights(
 }
 
 /** Compute next state value from successor tasks. */
-function computeNextValue(tasks: EconomyTask[], weights: number[], featureNames: readonly string[], clock?: Clock): number {
+function computeNextValue(
+  tasks: EconomyTask[],
+  weights: number[],
+  featureNames: readonly string[],
+  clock?: Clock
+): number {
   if (tasks.length === 0) return 0;
 
   let total = 0;
@@ -280,10 +290,7 @@ export function predictValue(
 }
 
 /** Predict value from successor features. */
-export function predictValueFromSF(
-  sf: SuccessorFeatures,
-  valueWeights: ValueWeights
-): number {
+export function predictValueFromSF(sf: SuccessorFeatures, valueWeights: ValueWeights): number {
   let value = 0;
   const weights = valueWeights.weights;
   for (let i = 0; i < sf.features.length; i++) {

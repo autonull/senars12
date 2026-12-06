@@ -1,5 +1,5 @@
-import type { AuthManager } from '../auth';
 import type { CommandDefinition } from '../../commands/types';
+import type { AuthManager } from '../auth';
 
 /**
  * D19 (TODO17b): /auth actually binds the sender via the AuthManager —

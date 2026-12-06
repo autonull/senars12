@@ -4,10 +4,7 @@
  * worker machinery), so the lane exercises the real reasoning path out-of-process.
  */
 import { appendFileSync } from 'node:fs';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  type CognitiveParameters,
-} from '@senars/reflex';
+import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/reflex';
 
 const bin = process.env.LANE_BIN ?? 'senars';
 

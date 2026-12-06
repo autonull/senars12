@@ -12,6 +12,8 @@ export {
   getConsequent,
   getPredicate,
   getSubject,
+  hasNegatedPair,
+  hasRepeatedArgs,
   hasVariable,
   isConjunction,
   isDisjunction,
@@ -30,29 +32,25 @@ export {
   sameKind,
   sharesInheritanceEnd,
   sharesSymbol,
-  hasNegatedPair,
-  hasRepeatedArgs,
   termDepth,
   termKey,
   termSize,
-  unaryOf,
   termsEqual,
+  unaryOf,
   visitTerms,
   walkTerms,
 } from './impls/accessors';
 export { getTermComplexity } from './impls/complexity';
 export { atom, TermBuilder, TermFactory } from './impls/factory';
-export { canonicalTerm, type TermReducer, TERM_REDUCERS } from './reduce';
-export { canonicalTask, type TaskReducer, TASK_REDUCERS } from './reduce-task';
 export type { OperationCall } from './impls/operation-term';
 export { operationNameOf, operationTerm, readOperationTerm } from './impls/operation-term';
 export type { ParserResult, ParseTaskResult, TaskTypeName } from './impls/parser-peggy';
 export {
   deserializeTerm,
   fromNarsese,
-  parseTaskTolerant,
   ParseError,
   PUNCTUATION_BY_TASK_TYPE,
+  parseTaskTolerant,
   TermParser,
   taskTypeForPunctuation,
   termParser,
@@ -77,6 +75,8 @@ export {
   VALID_ATOM_CHARS,
 } from './impls/valid-atom';
 export { isInvalidTaskTerm, isTautology, validateTaskTerm } from './impls/validation';
+export { canonicalTerm, TERM_REDUCERS, type TermReducer } from './reduce';
+export { canonicalTask, TASK_REDUCERS, type TaskReducer } from './reduce-task';
 export type { AtomicTerm, CompoundTerm, OperatorKey, OperatorSymbol, Term } from './types';
 export {
   COPULA_SYMBOLS,

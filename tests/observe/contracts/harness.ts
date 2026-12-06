@@ -1,9 +1,9 @@
 import * as fc from 'fast-check';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 /**
  * Contract Test Harness
- * 
+ *
  * Unified fast-check + Zod harness for property-based testing and contract validation.
  * PBT generates contract counterexamples; Zod validates runtime invariants.
  */
@@ -37,10 +37,10 @@ export function testSchemaContract<T>(
     );
     return { passed: true, counterexample: undefined };
   } catch (error) {
-    return { 
-      passed: false, 
+    return {
+      passed: false,
       counterexample: undefined,
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }
@@ -72,10 +72,10 @@ export function testRoundTripContract<T>(
     );
     return { passed: true, counterexample: undefined };
   } catch (error) {
-    return { 
-      passed: false, 
+    return {
+      passed: false,
       counterexample: undefined,
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }
@@ -90,7 +90,7 @@ export function testSchemaRejection<T>(
   numRuns = 100
 ): ContractTestResult<unknown> {
   let foundRejection = false;
-  
+
   try {
     fc.assert(
       fc.property(invalidArbitrary, (value: unknown) => {
@@ -106,10 +106,10 @@ export function testSchemaRejection<T>(
     );
     return { passed: foundRejection, counterexample: undefined };
   } catch (error) {
-    return { 
-      passed: false, 
+    return {
+      passed: false,
       counterexample: undefined,
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }
@@ -135,10 +135,10 @@ export function testProperty<T>(
     );
     return { passed: true, counterexample: undefined };
   } catch (error) {
-    return { 
-      passed: false, 
+    return {
+      passed: false,
       counterexample: undefined,
-      error: error instanceof Error ? error.message : String(error)
+      error: error instanceof Error ? error.message : String(error),
     };
   }
 }
@@ -154,13 +154,15 @@ export interface ContractSuite {
   }>;
 }
 
-export async function runContractSuite(suite: ContractSuite): Promise<{ passed: number; failed: number; details: string[] }> {
+export async function runContractSuite(
+  suite: ContractSuite
+): Promise<{ passed: number; failed: number; details: string[] }> {
   const details: string[] = [];
   let passed = 0;
   let failed = 0;
 
   console.log(`\n📋 Running contract suite: ${suite.name}`);
-  
+
   for (const test of suite.tests) {
     try {
       const result = await test.fn();

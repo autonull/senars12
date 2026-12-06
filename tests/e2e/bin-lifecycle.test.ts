@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
 import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
 
 // The lane runs one bin's lifecycle per child process (drivers/bin-lifecycle-driver.ts):
 // node-llama-cpp generation segfaults inside vitest workers, and a real child is the

@@ -24,17 +24,17 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
-import { CognitiveEventSchema, type CognitiveEvent } from '@senars/schemas/cognitive-events';
+import { replayCognitiveState } from '@senars/kernel';
 import {
-  ProposalReplayError,
   isProposalEvent,
   isProposalStream,
+  ProposalReplayError,
   recordedSchemaVersions,
   replayProposalStream,
   staleAdmissions,
 } from '@senars/proposal';
-import { replayCognitiveState } from '@senars/kernel';
+import { type CognitiveEvent, CognitiveEventSchema } from '@senars/schemas/cognitive-events';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 import { moduleClosure, specifiersOf } from './lib/codegen/module-closure.ts';
 import { fromRoot } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';

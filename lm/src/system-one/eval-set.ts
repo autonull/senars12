@@ -6,10 +6,10 @@
  */
 
 import { promises as fs } from 'node:fs';
+import { SenarsError } from '@senars/errors';
 import { groupBy, mapToRecord } from '@senars/util/collections';
 import { writeJsonFile } from '@senars/util/fs';
 import { sha256Prefixed } from '@senars/util/hash';
-import { SenarsError } from '@senars/errors';
 import { identityECE, meanBrier } from './calibration-fit';
 import type { JudgmentDataset } from './distill';
 import { frozenRegression } from './metrics';

@@ -33,27 +33,27 @@ import { CognitiveController } from '@senars/nar/cognitive';
 import { CognitiveParameters } from '@senars/nar/config/cognitive-parameters';
 
 const controller = new CognitiveController(registry, memory, processor, metrics, rlfp, params);
-controller.adapt();  // Auto-tune strategies based on performance
+controller.adapt(); // Auto-tune strategies based on performance
 
 // Attention models
-SimpleAttention | SpreadingActivation | GoalRelevanceAttention | CompositeAttention
+SimpleAttention | SpreadingActivation | GoalRelevanceAttention | CompositeAttention;
 
 // Drives (intrinsic motivation)
-CuriosityDrive | CompetenceDrive | CoherenceDrive | SocialDrive
+CuriosityDrive | CompetenceDrive | CoherenceDrive | SocialDrive;
 ```
 
 **Cognitive Analyzers (8 specialized monitors):**
 
-| Analyzer | Purpose |
-|----------|---------|
-| `capabilities` | Tracks reasoning capability metrics |
-| `corrections` | Detects and logs reasoning errors |
-| `performance` | Monitors throughput, latency, resource usage |
-| `policy` | Validates actions against guardrails |
-| `quality` | Assesses coherence, relevance, completeness |
-| `reasoning-patterns` | Identifies recurring derivation structures |
-| `resources` | Tracks memory/CPU pressure, bag utilization |
-| `term-patterns` | Analyzes term usage and concept relationships |
+| Analyzer             | Purpose                                       |
+| -------------------- | --------------------------------------------- |
+| `capabilities`       | Tracks reasoning capability metrics           |
+| `corrections`        | Detects and logs reasoning errors             |
+| `performance`        | Monitors throughput, latency, resource usage  |
+| `policy`             | Validates actions against guardrails          |
+| `quality`            | Assesses coherence, relevance, completeness   |
+| `reasoning-patterns` | Identifies recurring derivation structures    |
+| `resources`          | Tracks memory/CPU pressure, bag utilization   |
+| `term-patterns`      | Analyzes term usage and concept relationships |
 
 **Schema Induction — Learning Reusable Patterns:**
 
@@ -73,9 +73,9 @@ const schemas = await inductor.induceFromDerivations(derivations);
 import { ReasoningAboutReasoning } from '@senars/nar/self';
 
 const self = nar.getSelfAnalyzer();
-await self.performMetaCognitiveReasoning();  // Analyzes own reasoning quality
-await self.performSelfCorrection();          // Applies optimizations
-const gaps = await self.analyzeReasoningGaps();  // Missing rules, low-confidence beliefs
-const quality = await self.assessQuality();  // { coherence, relevance, completeness }
-const state = self.querySystemState();       // Full system snapshot
+await self.performMetaCognitiveReasoning(); // Analyzes own reasoning quality
+await self.performSelfCorrection(); // Applies optimizations
+const gaps = await self.analyzeReasoningGaps(); // Missing rules, low-confidence beliefs
+const quality = await self.assessQuality(); // { coherence, relevance, completeness }
+const state = self.querySystemState(); // Full system snapshot
 ```

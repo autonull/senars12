@@ -3,11 +3,10 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from '../oracle';
-import { OraclePinStore } from '../pins';
-import type { BudgetSlice, BudgetResource } from '../../budget/budget';
+import type { BudgetResource, BudgetSlice } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for MiniSat SAT solving. */
 export interface MiniSatWasmInput extends OracleInput {
@@ -83,7 +82,10 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
     this.isReplay = replay;
   }
 
-  async call(input: MiniSatWasmInput, budgetSlice?: BudgetSlice): Promise<OracleOutput<MiniSatWasmResult>> {
+  async call(
+    input: MiniSatWasmInput,
+    budgetSlice?: BudgetSlice
+  ): Promise<OracleOutput<MiniSatWasmResult>> {
     // Charge budget if configured
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
@@ -112,7 +114,7 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: MiniSatWasmResult;
 
@@ -120,7 +122,13 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -142,7 +150,14 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -176,7 +191,10 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith('c') || trimmed.startsWith('p')) continue;
 
-      const literals = trimmed.split(/\s+/).map(Number).filter(n => n !== 0);
+      const literals = trimmed
+        .split(/\s+/)
+        .map(Number)
+        .filter((n) => n !== 0);
       if (literals.length > 0) {
         clauses.push(literals);
         for (const lit of literals) {
@@ -222,7 +240,7 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
               solver.forbid(`v${-lit}`);
             }
           } else {
-            const formulas = clause.map(lit => lit > 0 ? `v${lit}` : not(`v${-lit}`));
+            const formulas = clause.map((lit) => (lit > 0 ? `v${lit}` : not(`v${-lit}`)));
             solver.require(or(...formulas));
           }
         }
@@ -269,9 +287,7 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -292,7 +308,9 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
 }
 
 /** Create a MiniSat WASM oracle. */
-export function createMiniSatWasmOracle(config: Partial<Omit<MiniSatWasmOracleConfig, 'operation'>> = {}): MiniSatWasmOracle {
+export function createMiniSatWasmOracle(
+  config: Partial<Omit<MiniSatWasmOracleConfig, 'operation'>> = {}
+): MiniSatWasmOracle {
   return new MiniSatWasmOracle({
     operation: 'engine.minisat',
     provider: 'minisat-wasm',

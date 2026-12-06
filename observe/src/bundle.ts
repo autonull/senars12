@@ -1,10 +1,15 @@
-import { promises as fs } from 'node:fs';
-import { accessSync, readdirSync } from 'node:fs';
+import { accessSync, promises as fs, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'crypto';
-import type { Manifest, Verdict, Finding, CheckResult, Mark } from './schema.js';
+import {
+  assertBundleValid,
+  BundleVerifier,
+  type BundleVerifierOptions,
+  type VerificationResult,
+  verifyBundle,
+} from './bundle-verifier.js';
 import type { ObserveProgram } from './programs.js';
-import { BundleVerifier, verifyBundle, assertBundleValid, type VerificationResult, type BundleVerifierOptions } from './bundle-verifier.js';
+import type { CheckResult, Finding, Manifest, Mark, Verdict } from './schema.js';
 
 /** Create SHA-256 hash of content. */
 export function hashContent(content: string | Buffer): string {
@@ -25,13 +30,20 @@ export const Paths = {
   scenarioProfiles: join(process.cwd(), 'src', 'tools', 'adapters', 'scenario-profiles.ts'),
 } as const;
 
-const BUNDLE_LOCATIONS = [Paths.cacheObservations, Paths.generatedObservations, Paths.fixturesObserve] as const;
+const BUNDLE_LOCATIONS = [
+  Paths.cacheObservations,
+  Paths.generatedObservations,
+  Paths.fixturesObserve,
+] as const;
 
 /** Find a bundle directory by run ID. */
 export function findBundle(runId: string): string | null {
   for (const location of BUNDLE_LOCATIONS) {
     const path = join(location, runId);
-    try { accessSync(path); return path; } catch {}
+    try {
+      accessSync(path);
+      return path;
+    } catch {}
   }
   return null;
 }
@@ -46,17 +58,32 @@ export const findFixtureBundle = findIn(Paths.fixturesObserve);
 export function findBundles(prefix: string): string[] {
   const results: string[] = [];
   for (const location of BUNDLE_LOCATIONS) {
-    try { for (const entry of readdirSync(location)) if (entry.startsWith(prefix)) results.push(join(location, entry)); } catch {}
+    try {
+      for (const entry of readdirSync(location))
+        if (entry.startsWith(prefix)) results.push(join(location, entry));
+    } catch {}
   }
   return results;
 }
 
 async function readJSON<T>(bundleDir: string, filename: string): Promise<T | null> {
-  try { return JSON.parse(await fs.readFile(join(bundleDir, filename), 'utf-8')); } catch { return null; }
+  try {
+    return JSON.parse(await fs.readFile(join(bundleDir, filename), 'utf-8'));
+  } catch {
+    return null;
+  }
 }
 
 async function readJSONL<T>(bundleDir: string, filename: string): Promise<T[]> {
-  try { return (await fs.readFile(join(bundleDir, filename), 'utf-8')).trim().split('\n').filter(Boolean).map((l: string) => JSON.parse(l)); } catch { return []; }
+  try {
+    return (await fs.readFile(join(bundleDir, filename), 'utf-8'))
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((l: string) => JSON.parse(l));
+  } catch {
+    return [];
+  }
 }
 
 export interface BundleData {
@@ -80,7 +107,15 @@ export async function readBundle(bundleDir: string): Promise<BundleData> {
     readJSONL<{ seq: number; ts: number; event: any }>(bundleDir, 'events.jsonl'),
   ]);
 
-  return { manifest, verdict, checks: checks ?? [], marks: marks ?? [], frames: frames ?? [], events: events ?? [], program: manifest?.program as ObserveProgram ?? null };
+  return {
+    manifest,
+    verdict,
+    checks: checks ?? [],
+    marks: marks ?? [],
+    frames: frames ?? [],
+    events: events ?? [],
+    program: (manifest?.program as ObserveProgram) ?? null,
+  };
 }
 
 /**
@@ -111,7 +146,9 @@ export async function readBundleWithVerification(
  * Stream events from a bundle without loading all into memory.
  * Useful for large bundles where events can be numerous.
  */
-export async function* streamEvents(bundleDir: string): AsyncGenerator<{ seq: number; ts: number; event: any }> {
+export async function* streamEvents(
+  bundleDir: string
+): AsyncGenerator<{ seq: number; ts: number; event: any }> {
   const { createReadStream } = await import('node:fs');
   const { createInterface } = await import('node:readline');
   const { join } = await import('node:path');
@@ -171,7 +208,14 @@ export async function readBundleMetadata(bundleDir: string): Promise<Omit<Bundle
     readJSON<Array<{ hash: string; timestamp: number; markId: string }>>(bundleDir, 'frames.json'),
   ]);
 
-  return { manifest, verdict, checks: checks ?? [], marks: marks ?? [], frames: frames ?? [], program: manifest?.program as ObserveProgram ?? null };
+  return {
+    manifest,
+    verdict,
+    checks: checks ?? [],
+    marks: marks ?? [],
+    frames: frames ?? [],
+    program: (manifest?.program as ObserveProgram) ?? null,
+  };
 }
 
 /** Write standard bundle files. */
@@ -192,7 +236,10 @@ export async function writeBundle(options: WriteBundleOptions): Promise<void> {
     // Compute hash from sorted-keys stringification for deterministic verification
     const manifestForHash = { ...options.manifest };
     delete manifestForHash.contentHash;
-    const manifestHashContent = JSON.stringify(manifestForHash, Object.keys(manifestForHash).sort());
+    const manifestHashContent = JSON.stringify(
+      manifestForHash,
+      Object.keys(manifestForHash).sort()
+    );
     options.manifest.contentHash = createHash('sha256').update(manifestHashContent).digest('hex');
     // Write with pretty formatting
     writers.push(['manifest.json', JSON.stringify(options.manifest, null, 2)]);
@@ -205,10 +252,14 @@ export async function writeBundle(options: WriteBundleOptions): Promise<void> {
     writers.push(['verdict.json', JSON.stringify(options.verdict, null, 2)]);
   }
   if (options.checks) writers.push(['checks.json', JSON.stringify(options.checks, null, 2)]);
-  if (options.marks) writers.push(['marks.jsonl', options.marks.map((m) => JSON.stringify(m)).join('\n') + '\n']);
+  if (options.marks)
+    writers.push(['marks.jsonl', options.marks.map((m) => JSON.stringify(m)).join('\n') + '\n']);
   if (options.frames) writers.push(['frames.json', JSON.stringify(options.frames, null, 2)]);
-  if (options.events) writers.push(['events.jsonl', options.events.map((e) => JSON.stringify(e)).join('\n') + '\n']);
-  await Promise.all(writers.map(([name, content]) => fs.writeFile(join(options.bundleDir, name), content)));
+  if (options.events)
+    writers.push(['events.jsonl', options.events.map((e) => JSON.stringify(e)).join('\n') + '\n']);
+  await Promise.all(
+    writers.map(([name, content]) => fs.writeFile(join(options.bundleDir, name), content))
+  );
 }
 
 /** Find the first mark that has a finding associated with it. */

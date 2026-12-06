@@ -71,10 +71,10 @@ architectural choice that makes the system more modular, powerful, and easier to
   composable, and debuggable sequences of operations (e.g., `prompt | llm | output_parser`).
 
 - **Modular Components**: `langchain.js` provides robust components for:
-    - **Prompt Templates**: Managing and composing prompts.
-    - **LLM Wrappers**: Standardizing the interface to different LLM providers.
-    - **Output Parsers**: Reliably parsing LLM output from natural language into structured formats like JSON or
-      directly into Prolog syntax.
+  - **Prompt Templates**: Managing and composing prompts.
+  - **LLM Wrappers**: Standardizing the interface to different LLM providers.
+  - **Output Parsers**: Reliably parsing LLM output from natural language into structured formats like JSON or
+    directly into Prolog syntax.
 
 - **Simplified Strategy Execution**: The `StrategyExecutor`'s role becomes orchestrating the invocation of these
   pre-defined `langchain.js` chains, simplifying the core logic and delegating the complexities of the LLM interaction
@@ -171,6 +171,7 @@ The project includes a comprehensive test suite for the backend services.
 
 - **Run All Tests (Jest):**
   From the project root:
+
   ```bash
   npm test
   ```

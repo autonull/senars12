@@ -1,27 +1,23 @@
-import { describe, it, expect } from 'vitest';
-import { z } from 'zod';
 import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
-  createContractTest,
-  observeArbitraries,
-  assertSchema,
-} from './harness.js';
-import {
-  FindingSchema,
-  FindingKindSchema,
-  FindingSeveritySchema,
   CheckKindSchema,
   CheckResultSchema,
-  VerdictSchema,
-  VerdictOverallSchema,
-  RepairTaskSchema,
-  PatchProposalSchema,
-  ManifestSchema,
-  EvidenceRefSchema,
-  createFindingSignature,
   createCheckId,
+  createFindingSignature,
+  EvidenceRefSchema,
+  FindingKindSchema,
+  FindingSchema,
+  FindingSeveritySchema,
   generateId,
+  ManifestSchema,
+  PatchProposalSchema,
+  RepairTaskSchema,
+  VerdictOverallSchema,
+  VerdictSchema,
 } from '../../src/schema.js';
+import { assertSchema, createContractTest, observeArbitraries } from './harness.js';
 
 describe('Observe Schema Contracts', () => {
   // Test FindingKind enum
@@ -54,7 +50,14 @@ describe('Observe Schema Contracts', () => {
 
 describe('Observe Schema Contracts - Specific Validations', () => {
   it('FindingKind only accepts valid values', () => {
-    const validKinds = ['wrong-output', 'loop', 'stalled', 'broken-ui', 'narration-divergence', 'unmet-expectation'];
+    const validKinds = [
+      'wrong-output',
+      'loop',
+      'stalled',
+      'broken-ui',
+      'narration-divergence',
+      'unmet-expectation',
+    ];
     for (const kind of validKinds) {
       expect(FindingKindSchema.safeParse(kind).success).toBe(true);
     }
@@ -113,7 +116,12 @@ describe('Observe Schema Contracts - Specific Validations', () => {
       checks: [],
       evidenceIndex: {},
       hint: { owner: undefined, hypothesis: undefined },
-      acceptance: { resolve: [], noNewFindingsAtOrAbove: 'warn' as const, checksMustPass: true, maxDurationMs: 60000 },
+      acceptance: {
+        resolve: [],
+        noNewFindingsAtOrAbove: 'warn' as const,
+        checksMustPass: true,
+        maxDurationMs: 60000,
+      },
       doNotEdit: [],
       riskTier: 'low' as const,
     };
@@ -140,10 +148,18 @@ describe('Observe Schema Contracts - Specific Validations', () => {
       agentSignature: 'test',
       correlationId: 'test',
     };
-    expect(PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'LOW' }).success).toBe(true);
-    expect(PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'MEDIUM' }).success).toBe(true);
-    expect(PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'HIGH' }).success).toBe(true);
-    expect(PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'LOW ' }).success).toBe(false);
+    expect(PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'LOW' }).success).toBe(
+      true
+    );
+    expect(
+      PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'MEDIUM' }).success
+    ).toBe(true);
+    expect(
+      PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'HIGH' }).success
+    ).toBe(true);
+    expect(
+      PatchProposalSchema.safeParse({ ...basePatch, riskSelfAssessment: 'LOW ' }).success
+    ).toBe(false);
   });
 });
 
@@ -156,7 +172,9 @@ describe('Observe Schema - Property-Based Tests', () => {
         fc.option(fc.string({ minLength: 1, maxLength: 50 })),
         (kind, expectationId, markId) => {
           const sig = createFindingSignature(kind, expectationId, markId);
-          expect(sig).toMatch(/^(wrong-output|loop|stalled|broken-ui|narration-divergence|unmet-expectation):/);
+          expect(sig).toMatch(
+            /^(wrong-output|loop|stalled|broken-ui|narration-divergence|unmet-expectation):/
+          );
           return true;
         }
       ),
@@ -247,7 +265,14 @@ describe('Observe Schema - Property-Based Tests', () => {
   it('Finding kind matches enum', () => {
     fc.assert(
       fc.property(observeArbitraries.finding, (finding) => {
-        expect(['wrong-output', 'loop', 'stalled', 'broken-ui', 'narration-divergence', 'unmet-expectation']).toContain(finding.kind);
+        expect([
+          'wrong-output',
+          'loop',
+          'stalled',
+          'broken-ui',
+          'narration-divergence',
+          'unmet-expectation',
+        ]).toContain(finding.kind);
         return true;
       }),
       { numRuns: 100 }

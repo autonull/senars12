@@ -3,15 +3,15 @@
  * This file contains ONLY data definitions. Code generation is in separate modules.
  */
 
-import { ENGINE_ORIGINS } from '../../util/origins';
 import {
-  TASK_TYPES,
   TASK_BAG_KINDS,
-  TASK_PUNCTUATIONS,
-  TOLERANT_PUNCTUATIONS,
   TASK_PUNCTUATION,
+  TASK_PUNCTUATIONS,
+  TASK_TYPES,
+  TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
 } from '../../schemas/task';
+import { ENGINE_ORIGINS } from '../../util/origins';
 
 export const Defs = {
   // Enums (values only, types derived)
@@ -145,15 +145,14 @@ export const Defs = {
       'metta-rule-adoption',
     ] as const,
     GOVERNANCE_ACTIONS: ['AUTO_MERGE', 'CREATE_PR', 'REQUIRE_HUMAN_REVIEW', 'REJECT'] as const,
-    GOVERNANCE_DECISIONS: ['AUTO_MERGED', 'PR_CREATED', 'HUMAN_REVIEW_REQUIRED', 'REJECTED'] as const,
-    GOVERNANCE_DECIDED_BY: ['governance-runner', 'human-reviewer', 'security-team'] as const,
-    ACTIVATION_SOURCES: [
-      'perception',
-      'goal',
-      'derivation',
-      'decay',
-      'associative',
+    GOVERNANCE_DECISIONS: [
+      'AUTO_MERGED',
+      'PR_CREATED',
+      'HUMAN_REVIEW_REQUIRED',
+      'REJECTED',
     ] as const,
+    GOVERNANCE_DECIDED_BY: ['governance-runner', 'human-reviewer', 'security-team'] as const,
+    ACTIVATION_SOURCES: ['perception', 'goal', 'derivation', 'decay', 'associative'] as const,
     KERNEL_CONTROL_STATES: ['running', 'paused', 'stepping'] as const,
     CONFLICT_TYPES: ['frequency', 'semantic'] as const,
     HEALTH_STATUSES: ['healthy', 'degraded', 'stuck', 'crashed'] as const,

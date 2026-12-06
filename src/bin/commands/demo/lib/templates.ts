@@ -4,7 +4,7 @@
  * Uses stringified check functions for portability (can be serialized to JSON).
  */
 
-import type { TourStep, TourAssertion } from './types';
+import type { TourAssertion, TourStep } from './types';
 
 export interface TourConfig {
   id: string;
@@ -32,7 +32,8 @@ export const TOUR_TEMPLATES: Record<string, Omit<TourConfig, 'steps' | 'assertio
     id: 'arcade',
     name: 'Arcade Tournament',
     description: 'Cognitive games tournament with multiple arms',
-    cliCommand: 'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render',
+    cliCommand:
+      'pnpm senars demo arcade --games snake,tetris,2048 --arms heuristic,random,manifold --episodes 2 --render',
     uiUrl: '/',
     defaultDurationSec: 120,
     resolution: { width: 1280, height: 720 },
@@ -52,7 +53,8 @@ export const TOUR_TEMPLATES: Record<string, Omit<TourConfig, 'steps' | 'assertio
     id: 'observe',
     name: 'Observe Program Run',
     description: 'Observe derivation correctness with UI and console recording',
-    cliCommand: 'pnpm senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000',
+    cliCommand:
+      'pnpm senars observe run --program derivation_correctness --surfaces console,ui --ui-url http://localhost:3000',
     uiUrl: '/observe/runs',
     defaultDurationSec: 180,
     resolution: { width: 1280, height: 720 },
@@ -127,7 +129,7 @@ export const ASSERTION_TEMPLATES: Record<string, SerializableTourAssertion> = {
   },
 };
 
-export function getTourTemplate(id: string): typeof TOUR_TEMPLATES[string] | undefined {
+export function getTourTemplate(id: string): (typeof TOUR_TEMPLATES)[string] | undefined {
   return TOUR_TEMPLATES[id];
 }
 

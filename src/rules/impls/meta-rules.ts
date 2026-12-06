@@ -25,8 +25,8 @@ import {
   type TruthType,
 } from '../../terms';
 import { operationTerm } from '../../terms/impls/operation-term';
-import type { InferenceTable, RegisteredRule } from '../types';
 import { createLogger } from '../../util/logger';
+import type { InferenceTable, RegisteredRule } from '../types';
 
 const logger = createLogger({ scope: 'rules:meta-rules' });
 
@@ -146,7 +146,9 @@ export function buildMetaRules(): RegisteredRule[] {
     metaRule('meta-test-repair', (p1, p2) => {
       const errorPattern = extractVariableBinding(p2, 'error_pattern');
       if (!extractVariableBinding(p1, 'test_failed') || !errorPattern) return undefined;
-      return buildOperationTerm('apply_fix', [atom(FIX_PATTERNS[errorPattern] ?? 'fix_pattern:generic')]);
+      return buildOperationTerm('apply_fix', [
+        atom(FIX_PATTERNS[errorPattern] ?? 'fix_pattern:generic'),
+      ]);
     }),
 
     // Schema promotion: (schema --> $s) & (confidence($s) > 0.9) & (frequency($s) > 10) ==> (^promote_rule($s))!

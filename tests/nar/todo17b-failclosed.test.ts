@@ -1,16 +1,16 @@
 import { promises as fs } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createLogger } from '@senars/utils';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { BaseConnection } from '@senars/io/connections/base';
-import type { ConnectionConfig, ConnectionDeps, IOMessage } from '@senars/io/types';
-import { PersistentSpace } from '@senars/metta/extensions/persistent-space';
 import type { CognitiveTaskResult } from '@senars/cooperation/delegation';
 import { createDelegation, handleDelegationMessage } from '@senars/cooperation/delegation';
+import { BaseConnection } from '@senars/io/connections/base';
+import type { ConnectionConfig, ConnectionDeps, IOMessage } from '@senars/io/types';
 import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
 import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import { PersistentSpace } from '@senars/metta/extensions/persistent-space';
+import { createLogger } from '@senars/utils';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * Bench 36 — Fail-Closed Integrity (TODO17b Phase A)

@@ -2,20 +2,44 @@
  * `senars demo record` — Record video tours for demos, regression detection, and self-improvement.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { parseFlags } from '@senars/util/cli';
-import { recordCli, type CliRecordOptions, type CliRecordResult } from './cli-record';
-import { runTour, type TourExecutionResult, type TourControllerOptions, type VideoMode, type VideoOnFailure } from './tour-controller';
-import { TOUR_REGISTRY, getTour, getAllTourIds, type TourDefinition, type TourId } from './tours';
-import { writeFileSync, mkdirSync, existsSync, readFileSync, copyFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { getDemoRoot } from './lib/paths';
-import { getDemoRunsDir, getDemoBaselinesDir, getTourRunDir, getTourBaselineDir, getManifestPath, getCastPath, getTracePath, getBaselineMetaPath, getBaselineIndexPath } from './lib/paths';
-import { type Manifest, hashFile, writeManifest, copyTraceIfExists, collectArtifactHashes, convertToMp4, normalizeVideoName } from './lib/manifest';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
+import { type CliRecordOptions, type CliRecordResult, recordCli } from './cli-record';
+import {
+  collectArtifactHashes,
+  convertToMp4,
+  copyTraceIfExists,
+  hashFile,
+  type Manifest,
+  normalizeVideoName,
+  writeManifest,
+} from './lib/manifest';
+import {
+  getBaselineIndexPath,
+  getBaselineMetaPath,
+  getCastPath,
+  getDemoBaselinesDir,
+  getDemoRoot,
+  getDemoRunsDir,
+  getManifestPath,
+  getTourBaselineDir,
+  getTourRunDir,
+  getTracePath,
+} from './lib/paths';
 import type { TourControllerOptions as TourControllerOptionsType } from './tour-controller';
+import {
+  runTour,
+  type TourControllerOptions,
+  type TourExecutionResult,
+  type VideoMode,
+  type VideoOnFailure,
+} from './tour-controller';
+import { getAllTourIds, getTour, TOUR_REGISTRY, type TourDefinition, type TourId } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -93,12 +117,15 @@ async function recordUi(
   }
 
   console.log('Recording UI...');
-  const resolution = options.draft ?? !options.final ? { width: 854, height: 480 } : tour.resolution;
+  const resolution =
+    (options.draft ?? !options.final) ? { width: 854, height: 480 } : tour.resolution;
   const controllerOptions: TourControllerOptionsType = {
     headless: options.headless ?? true,
     viewport: resolution,
     recordVideo: options.noVideo ? undefined : { dir: outputDir, size: resolution },
-    recordTrace: options.noTrace ? undefined : { path: getTracePath(outputDir), screenshots: true, snapshots: true },
+    recordTrace: options.noTrace
+      ? undefined
+      : { path: getTracePath(outputDir), screenshots: true, snapshots: true },
     baseUrl: options.baseUrl,
     autoStartUI: !options.baseUrl && hasUIUrl,
     uiPort: 0,
@@ -130,7 +157,7 @@ function buildManifest(
 ): Manifest {
   const hasUIUrl = tour.uiUrl && tour.uiUrl.length > 0;
   const shouldRecordUI = hasUIUrl && (!options.noVideo || !options.noTrace);
-  
+
   let videoStatus: VideoStatus | undefined;
   if (!shouldRecordUI) {
     videoStatus = 'skipped';
@@ -150,14 +177,15 @@ function buildManifest(
     draftMode,
     gitSha,
     artifacts: {},
-    marks: uiResult?.marks.map(m => ({
-      id: m.id,
-      label: m.label,
-      t: m.timestamp,
-      castT: m.castTime,
-      videoT: m.videoTime,
-    })) ?? [],
-    steps: tour.steps.map(s => ({
+    marks:
+      uiResult?.marks.map((m) => ({
+        id: m.id,
+        label: m.label,
+        t: m.timestamp,
+        castT: m.castTime,
+        videoT: m.videoTime,
+      })) ?? [],
+    steps: tour.steps.map((s) => ({
       id: s.id,
       label: s.label,
       durationSec: s.durationSec,
@@ -179,10 +207,16 @@ async function finalizeManifest(
   options: RecordOptions,
   draftMode: boolean
 ): Promise<Manifest> {
-  let updated = collectArtifactHashes(manifest, cliCastPath, uiResult?.videoPath, uiResult?.tracePath);
+  const updated = collectArtifactHashes(
+    manifest,
+    cliCastPath,
+    uiResult?.videoPath,
+    uiResult?.tracePath
+  );
 
   if (uiResult) {
-    for (const assertion of TOUR_REGISTRY[manifest.tourId as keyof typeof TOUR_REGISTRY]?.assertions ?? []) {
+    for (const assertion of TOUR_REGISTRY[manifest.tourId as keyof typeof TOUR_REGISTRY]
+      ?.assertions ?? []) {
       const result = uiResult.assertionResults[assertion.id];
       updated.assertions.push({
         id: assertion.id,
@@ -234,7 +268,10 @@ async function collectMetrics(
   if (uiResult?.videoPath) {
     try {
       const { execSync } = await import('node:child_process');
-      const probe = execSync(`ffprobe -v error -show_entries format=duration,bit_rate -of csv=p=0 "${uiResult.videoPath}"`, { encoding: 'utf-8' }).trim();
+      const probe = execSync(
+        `ffprobe -v error -show_entries format=duration,bit_rate -of csv=p=0 "${uiResult.videoPath}"`,
+        { encoding: 'utf-8' }
+      ).trim();
       const [duration, bitrate] = probe.split(',');
       metrics.video_duration_sec = parseFloat(duration) || 0;
       metrics.video_bitrate_kbps = parseInt(bitrate, 10) / 1000 || 0;
@@ -247,9 +284,10 @@ async function collectMetrics(
   if (uiResult?.assertionResults) {
     const results = Object.values(uiResult.assertionResults);
     metrics.assertions_total = results.length;
-    metrics.assertions_passed = results.filter(r => r.pass).length;
-    metrics.assertions_failed = results.filter(r => !r.pass).length;
-    metrics.assertion_pass_rate = results.length > 0 ? results.filter(r => r.pass).length / results.length : 0;
+    metrics.assertions_passed = results.filter((r) => r.pass).length;
+    metrics.assertions_failed = results.filter((r) => !r.pass).length;
+    metrics.assertion_pass_rate =
+      results.length > 0 ? results.filter((r) => r.pass).length / results.length : 0;
   }
 
   // Console/JS error metrics
@@ -258,7 +296,7 @@ async function collectMetrics(
 
   // Filter metrics if requested
   if (filter) {
-    const filterKeys = filter.split(',').map(k => k.trim());
+    const filterKeys = filter.split(',').map((k) => k.trim());
     const filtered: Record<string, number> = {};
     for (const key of filterKeys) {
       if (key in metrics) filtered[key] = metrics[key];
@@ -269,13 +307,12 @@ async function collectMetrics(
   return metrics;
 }
 
-async function recordSingleTour(
-  tourId: TourId,
-  options: RecordOptions
-): Promise<Manifest> {
+async function recordSingleTour(tourId: TourId, options: RecordOptions): Promise<Manifest> {
   const tour = getTour(tourId);
   const runId = generateRunId(tourId);
-  const outputDir = options.outputDir ? resolve(options.outputDir) : getTourRunDir(ROOT, runId, tourId);
+  const outputDir = options.outputDir
+    ? resolve(options.outputDir)
+    : getTourRunDir(ROOT, runId, tourId);
   const draftMode = options.draft ?? !options.final;
 
   mkdirSync(outputDir, { recursive: true });
@@ -294,8 +331,24 @@ async function recordSingleTour(
 
   if (uiResult) uiResult.videoPath = normalizeVideoName(uiResult.videoPath, outputDir);
 
-  const manifest = buildManifest(tour, runId, cliResult, uiResult, options, draftMode, gitSha, resolution);
-  const finalManifest = await finalizeManifest(manifest, cliCastPath, uiResult, outputDir, options, draftMode);
+  const manifest = buildManifest(
+    tour,
+    runId,
+    cliResult,
+    uiResult,
+    options,
+    draftMode,
+    gitSha,
+    resolution
+  );
+  const finalManifest = await finalizeManifest(
+    manifest,
+    cliCastPath,
+    uiResult,
+    outputDir,
+    options,
+    draftMode
+  );
   await writeFinalManifest(finalManifest, outputDir);
 
   console.log(`Tour ${tourId} recorded successfully`);
@@ -307,11 +360,16 @@ async function recordAllTours(options: RecordOptions): Promise<Manifest[]> {
   const tourIds = options.tour === 'all' ? getAllTourIds() : [options.tour];
   const manifests: Manifest[] = [];
 
-  const baseOutputDir = options.outputDir ? resolve(options.outputDir) : join(getDemoRunsDir(ROOT), `all-${Date.now()}`);
+  const baseOutputDir = options.outputDir
+    ? resolve(options.outputDir)
+    : join(getDemoRunsDir(ROOT), `all-${Date.now()}`);
 
   for (const tourId of tourIds) {
     try {
-      const manifest = await recordSingleTour(tourId, { ...options, outputDir: join(baseOutputDir, tourId) });
+      const manifest = await recordSingleTour(tourId, {
+        ...options,
+        outputDir: join(baseOutputDir, tourId),
+      });
       manifests.push(manifest);
     } catch (error) {
       console.error(`Failed to record tour ${tourId}: ${error}`);
@@ -321,7 +379,11 @@ async function recordAllTours(options: RecordOptions): Promise<Manifest[]> {
   return manifests;
 }
 
-async function recordBaseline(tourId: TourId | 'all', baselineName: string, options: RecordOptions): Promise<void> {
+async function recordBaseline(
+  tourId: TourId | 'all',
+  baselineName: string,
+  options: RecordOptions
+): Promise<void> {
   const baselineDir = getDemoBaselinesDir(ROOT);
   const tourIds = tourId === 'all' ? getAllTourIds() : [tourId];
 
@@ -331,36 +393,59 @@ async function recordBaseline(tourId: TourId | 'all', baselineName: string, opti
 
     // Write baseline metadata
     const metaPath = getBaselineMetaPath(tourDir);
-    writeFileSync(metaPath, JSON.stringify({
-      tourId: id,
-      baselineName,
-      manifest,
-      recordedAt: new Date().toISOString(),
-      gitSha: manifest.gitSha,
-    }, null, 2));
+    writeFileSync(
+      metaPath,
+      JSON.stringify(
+        {
+          tourId: id,
+          baselineName,
+          manifest,
+          recordedAt: new Date().toISOString(),
+          gitSha: manifest.gitSha,
+        },
+        null,
+        2
+      )
+    );
   }
 
   // Write baseline index
   const indexPath = getBaselineIndexPath(join(getDemoBaselinesDir(ROOT), baselineName));
-  writeFileSync(indexPath, JSON.stringify({
-    version: baselineName,
-    date: new Date().toISOString(),
-    gitSha: (await getGitSha()),
-    tours: tourIds,
-  }, null, 2));
+  writeFileSync(
+    indexPath,
+    JSON.stringify(
+      {
+        version: baselineName,
+        date: new Date().toISOString(),
+        gitSha: await getGitSha(),
+        tours: tourIds,
+      },
+      null,
+      2
+    )
+  );
 
   console.log(`Baseline ${baselineName} saved to ${join(getDemoBaselinesDir(ROOT), baselineName)}`);
 }
 
-async function compareWithBaseline(tourId: TourId | 'all', baselineName: string, currentName: string, options: RecordOptions): Promise<void> {
+async function compareWithBaseline(
+  tourId: TourId | 'all',
+  baselineName: string,
+  currentName: string,
+  options: RecordOptions
+): Promise<void> {
   const { demoDiffModule } = await import('./diff');
   const { runCLI } = await import('../../lib/cli-utils');
 
   // Run the diff command programmatically
   process.argv = [
-    'senars', 'demo', 'diff',
-    '--baseline', baselineName,
-    '--current', currentName,
+    'senars',
+    'demo',
+    'diff',
+    '--baseline',
+    baselineName,
+    '--current',
+    currentName,
     ...(tourId !== 'all' ? ['--tour', tourId] : []),
   ];
 

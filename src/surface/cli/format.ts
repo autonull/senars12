@@ -45,7 +45,7 @@ export class FormatManager {
   private toText(data: unknown): string {
     if (data === null || data === undefined) return '';
     if (typeof data === 'string') return data;
-    if (Array.isArray(data)) return data.map(d => this.toText(d)).join('\n');
+    if (Array.isArray(data)) return data.map((d) => this.toText(d)).join('\n');
     if (typeof data === 'object') return JSON.stringify(data, null, 2);
     return String(data);
   }
@@ -58,7 +58,7 @@ export class FormatManager {
     if (typeof data === 'string') return `${spaces}${data}`;
     if (typeof data === 'number' || typeof data === 'boolean') return `${spaces}${data}`;
     if (Array.isArray(data)) {
-      return data.map(item => `${spaces}- ${this.toYAML(item, 0).trim()}`).join('\n');
+      return data.map((item) => `${spaces}- ${this.toYAML(item, 0).trim()}`).join('\n');
     }
     if (typeof data === 'object') {
       return Object.entries(data as Record<string, unknown>)
@@ -76,13 +76,13 @@ export class FormatManager {
 
     const first = data[0];
     if (typeof first !== 'object' || first === null) {
-      return [['value'], data.map(d => [d])];
+      return [['value'], data.map((d) => [d])];
     }
 
     const headers = Object.keys(first as object);
-    const rows = data.map(item => {
+    const rows = data.map((item) => {
       const obj = item as Record<string, unknown>;
-      return headers.map(h => obj[h] ?? '');
+      return headers.map((h) => obj[h] ?? '');
     });
 
     return [headers, rows];

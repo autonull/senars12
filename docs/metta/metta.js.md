@@ -15,9 +15,9 @@
 ### 1.1 Core Philosophy
 
 | Principle              | Rationale                                                             |
-|------------------------|-----------------------------------------------------------------------|
+| ---------------------- | --------------------------------------------------------------------- |
 | **Unified Language**   | Single language (JS) eliminates FFI complexity and impedance mismatch |
-| **Functional Essence** | Categorize by *what* things do, not *how* original was structured     |
+| **Functional Essence** | Categorize by _what_ things do, not _how_ original was structured     |
 | **Defer Optimization** | Working proof-of-concept before any performance work                  |
 | **Modern JS**          | ES modules, async/await, iterators, functional patterns               |
 | **Composable**         | Small, focused modules that combine cleanly                           |
@@ -25,7 +25,7 @@
 ### 1.2 Departures from OpenCog
 
 | OpenCog Issue                          | Our Approach                      |
-|----------------------------------------|-----------------------------------|
+| -------------------------------------- | --------------------------------- |
 | Multi-language stack (Rust/C++/Python) | Pure JavaScript                   |
 | Separate triemap/WAM/ZAM backends      | Single unified interpreter        |
 | Atomspace as separate component        | Space integrated with interpreter |
@@ -147,10 +147,10 @@ BaseMeTTaComponent
 class BaseMeTTaComponent extends BaseComponent {
   constructor(config, name, eventBus, termFactory) {
     super(config, name, eventBus);
-    this.termFactory = termFactory;  // Create SeNARS Terms
+    this.termFactory = termFactory; // Create SeNARS Terms
     this._mettaMetrics = new Map();
   }
-  
+
   // Automatic operation tracking
   trackOperation(opName, fn) {
     const start = Date.now();
@@ -164,19 +164,23 @@ class BaseMeTTaComponent extends BaseComponent {
       throw error;
     }
   }
-  
+
   // MeTTa-namespaced events
   emitMeTTaEvent(eventName, data) {
     this.emitEvent(`metta:${eventName}`, {
       component: this._name,
       timestamp: Date.now(),
-      ...data
+      ...data,
     });
   }
-  
+
   // Access to metrics
-  getMeTTaMetrics() { /* ... */ }
-  getStats() { /* ... */ }
+  getMeTTaMetrics() {
+    /* ... */
+  }
+  getStats() {
+    /* ... */
+  }
 }
 ```
 
@@ -187,18 +191,18 @@ class MatchEngine extends BaseMeTTaComponent {
   constructor(config, eventBus, termFactory) {
     super(config, 'MatchEngine', eventBus, termFactory);
   }
-  
+
   unify(pattern, term, bindings = {}) {
     return this.trackOperation('unify', () => {
       // Automatic timing and error handling
       const result = Unification.unify(pattern, term, bindings);
-      
+
       if (result) {
         this.emitMeTTaEvent('unification-success', {
-          bindingCount: Object.keys(result).length
+          bindingCount: Object.keys(result).length,
         });
       }
-      
+
       return result;
     });
   }
@@ -228,34 +232,62 @@ The specification describes atoms with a unified representation:
 // CONCEPTUAL - Used in this spec for clarity
 class Atom {
   constructor(kind, value, children = null) {
-    this.kind = kind;       // 'symbol' | 'variable' | 'expression' | 'grounded'
-    this.value = value;     // string (name) or function (grounded)
+    this.kind = kind; // 'symbol' | 'variable' | 'expression' | 'grounded'
+    this.value = value; // string (name) or function (grounded)
     this.children = children; // Array<Atom> | null
   }
-  
+
   // Factory methods
-  static symbol(name)     { return new Atom('symbol', name); }
-  static variable(name)   { return new Atom('variable', name); }
-  static expr(...atoms)   { return new Atom('expression', null, atoms); }
-  static grounded(fn)     { return new Atom('grounded', fn); }
-  
+  static symbol(name) {
+    return new Atom('symbol', name);
+  }
+  static variable(name) {
+    return new Atom('variable', name);
+  }
+  static expr(...atoms) {
+    return new Atom('expression', null, atoms);
+  }
+  static grounded(fn) {
+    return new Atom('grounded', fn);
+  }
+
   // Predicates
-  get isSymbol()     { return this.kind === 'symbol'; }
-  get isVariable()   { return this.kind === 'variable'; }
-  get isExpression() { return this.kind === 'expression'; }
-  get isGrounded()   { return this.kind === 'grounded'; }
-  get isAtomic()     { return !this.isExpression; }
-  
+  get isSymbol() {
+    return this.kind === 'symbol';
+  }
+  get isVariable() {
+    return this.kind === 'variable';
+  }
+  get isExpression() {
+    return this.kind === 'expression';
+  }
+  get isGrounded() {
+    return this.kind === 'grounded';
+  }
+  get isAtomic() {
+    return !this.isExpression;
+  }
+
   // Expression accessors
-  get head()  { return this.children?.[0] ?? null; }
-  get tail()  { return this.children?.slice(1) ?? []; }
-  get arity() { return this.children?.length ?? 0; }
-  
+  get head() {
+    return this.children?.[0] ?? null;
+  }
+  get tail() {
+    return this.children?.slice(1) ?? [];
+  }
+  get arity() {
+    return this.children?.length ?? 0;
+  }
+
   // Structural equality
-  equals(other) { /* deep equality check */ }
-  
+  equals(other) {
+    /* deep equality check */
+  }
+
   // Pretty printing
-  toString() { /* S-expression format */ }
+  toString() {
+    /* S-expression format */
+  }
 }
 ```
 
@@ -270,20 +302,20 @@ class MeTTaComponent extends BaseMeTTaComponent {
     super(config, 'ComponentName', eventBus, termFactory);
     // this.termFactory is now available
   }
-  
+
   createTerms() {
     // Atomic terms (symbols)
     const symbol = this.termFactory.atomic('foo');
-    
+
     // Variables ($-prefixed)
     const variable = this.termFactory.variable('$x');
-    
+
     // Compound terms (expressions)
     const expr = this.termFactory.compound('^', [
       this.termFactory.atomic('greet'),
-      this.termFactory.variable('$name')
+      this.termFactory.variable('$name'),
     ]);
-    
+
     // Operators determine term type
     // '^' = application
     // '=' = definition
@@ -295,7 +327,7 @@ class MeTTaComponent extends BaseMeTTaComponent {
 ### 3.3 Conceptual vs Actual Mappings
 
 | Conceptual (Spec)     | Actual (Implementation)                      | Notes                          |
-|-----------------------|----------------------------------------------|--------------------------------|
+| --------------------- | -------------------------------------------- | ------------------------------ |
 | `Atom.symbol('foo')`  | `termFactory.atomic('foo')`                  | Creates atomic term            |
 | `Atom.variable('$x')` | `termFactory.variable('$x')`                 | Creates variable               |
 | `Atom.expr(a, b, c)`  | `termFactory.compound('^', [a, b, c])`       | Creates compound with operator |
@@ -322,7 +354,7 @@ const rule = Atom.expr(
 ```javascript
 const rule = termFactory.compound('=', [
   termFactory.compound('greet', [termFactory.variable('$name')]),
-  termFactory.compound('Hello', [termFactory.variable('$name')])
+  termFactory.compound('Hello', [termFactory.variable('$name')]),
 ]);
 ```
 
@@ -344,12 +376,12 @@ const A = {
   var: Atom.variable,
   expr: Atom.expr,
   fn: Atom.grounded,
-  
+
   // Common atoms
-  True:  Atom.symbol('True'),
+  True: Atom.symbol('True'),
   False: Atom.symbol('False'),
   Empty: Atom.symbol('Empty'),
-  Type:  Atom.symbol('Type')
+  Type: Atom.symbol('Type'),
 };
 
 // Example usage in spec
@@ -359,7 +391,7 @@ const listExpr = A.expr(A.sym('cons'), A.var('$x'), A.var('$xs'));
 
 **In actual code**, these would be:
 
-```javascript
+````javascript
 const truthAtom = termFactory.atomic('True');
 const listExpr = termFactory.compound('cons', [
   termFactory.variable('$x'),
@@ -450,7 +482,7 @@ class MeTTaSpace extends BaseMeTTaComponent {
     };
   }
 }
-```
+````
 
 ### 4.2 SeNARS Memory Integration
 
@@ -458,15 +490,14 @@ class MeTTaSpace extends BaseMeTTaComponent {
 
 ```javascript
 // MeTTa → NARS: When MeTTa adds atom, sync to NARS memory
-mettaSpace.addAtom(termFactory.compound('parent', [
-  termFactory.atomic('Alice'),
-  termFactory.atomic('Bob')
-]));
+mettaSpace.addAtom(
+  termFactory.compound('parent', [termFactory.atomic('Alice'), termFactory.atomic('Bob')])
+);
 
 // NARS → MeTTa: Use SeNARSBridge to import beliefs
 const bridge = new SeNARSBridge(reasoner, mettaInterpreter);
 const mettaTerms = bridge.exportFromSeNARS();
-mettaTerms.forEach(term => mettaSpace.addAtom(term));
+mettaTerms.forEach((term) => mettaSpace.addAtom(term));
 ```
 
 **Hybrid Reasoning:**
@@ -478,17 +509,17 @@ class HybridQuery {
     this.metta = metta;
     this.nars = nars;
   }
-  
+
   query(pattern) {
     // Try MeTTa pattern matching first (fast)
     const mettaResults = [...this.metta.space.match(pattern)];
-    
+
     // If no results, use NARS inference (slower but more powerful)
     if (mettaResults.length === 0 && this.nars) {
       const narsResults = this.nars.derive(pattern);
-      return narsResults.map(r => ({ atom: r.term, bindings: {} }));
+      return narsResults.map((r) => ({ atom: r.term, bindings: {} }));
     }
-    
+
     return mettaResults;
   }
 }
@@ -515,29 +546,29 @@ class MatchEngine extends BaseMeTTaComponent {
   constructor(config, eventBus, termFactory) {
     super(config, 'MatchEngine', eventBus, termFactory);
   }
-  
+
   // Unify pattern with term
   unify(pattern, term, bindings = {}) {
     return this.trackOperation('unify', () => {
       const result = Unification.unify(pattern, term, bindings);
-      
+
       if (result) {
         this.emitMeTTaEvent('unification-success', {
-          bindingCount: Object.keys(result).length
+          bindingCount: Object.keys(result).length,
         });
       }
-      
+
       return result;
     });
   }
-  
+
   // Substitute variables in template
   substitute(template, bindings) {
     return this.trackOperation('substitute', () => {
       return Unification.subst(template, bindings, this.termFactory);
     });
   }
-  
+
   // Execute match query
   executeMatch(space, pattern, template) {
     return this.trackOperation('executeMatch', () => {
@@ -546,12 +577,12 @@ class MatchEngine extends BaseMeTTaComponent {
         const bindings = this.unify(pattern, atom);
         return bindings ? [...acc, this.substitute(template, bindings)] : acc;
       }, []);
-      
+
       this.emitMeTTaEvent('match-query-executed', {
         atomsChecked: atoms.length,
-        resultsFound: results.length
+        resultsFound: results.length,
       });
-      
+
       return results;
     });
   }
@@ -571,17 +602,17 @@ function unify(pattern, term, bindings = {}) {
     }
     return { ...bindings, [name]: term };
   }
-  
+
   // Variable in term (bidirectional)
   if (term.isVariable) {
     return unify(term, pattern, bindings);
   }
-  
+
   // Both atomic
   if (pattern.isAtomic && term.isAtomic) {
     return pattern.equals(term) ? bindings : null;
   }
-  
+
   // Both expressions
   if (pattern.isExpression && term.isExpression) {
     if (pattern.arity !== term.arity) return null;
@@ -591,7 +622,7 @@ function unify(pattern, term, bindings = {}) {
     }
     return bindings;
   }
-  
+
   return null;
 }
 ```
@@ -605,7 +636,7 @@ function substitute(template, bindings) {
     return bound ? substitute(bound, bindings) : template;
   }
   if (template.isExpression) {
-    return Atom.expr(...template.children.map(c => substitute(c, bindings)));
+    return Atom.expr(...template.children.map((c) => substitute(c, bindings)));
   }
   return template;
 }
@@ -620,7 +651,7 @@ class Context {
     this.parent = parent;
     this.bindings = new Map();
   }
-  
+
   // Lookup with shadowing
   get(name) {
     if (this.bindings.has(name)) {
@@ -628,7 +659,7 @@ class Context {
     }
     return this.parent?.get(name) ?? null;
   }
-  
+
   // Create child scope
   child() {
     return new Context(this);
@@ -660,7 +691,7 @@ class Context {
 
 ### 6.1 Evaluation Model
 
-```javascript
+````javascript
 class Reducer {
   constructor(space, grounded, nondet) {
     this.space = space;
@@ -739,12 +770,12 @@ class Reducer {
     return head?.isSymbol && ['if', 'quote', 'lambda', 'let', 'match'].includes(head.value);
   }
 }
-```
+````
 
 **Special Forms (Lazy Evaluation):**
 
 | Form     | Evaluation                                      |
-|----------|-------------------------------------------------|
+| -------- | ----------------------------------------------- |
 | `if`     | Condition evaluated, then only one branch       |
 | `quote`  | Arguments **not** evaluated                     |
 | `lambda` | Body **not** evaluated until applied            |
@@ -758,8 +789,8 @@ class Reducer {
   // (match &space pattern template)
   evalMatch(args) {
     const [spaceRef, pattern, template] = args;
-    const space = this.resolveSpace(spaceRef);  // &self -> this.space
-    
+    const space = this.resolveSpace(spaceRef); // &self -> this.space
+
     const results = [];
     for (const atom of space.all()) {
       const bindings = unify(pattern, atom);
@@ -767,13 +798,15 @@ class Reducer {
         results.push(substitute(template, bindings));
       }
     }
-    
+
     // Return superposition of all results
-    return results.length === 0 ? A.Empty :
-           results.length === 1 ? results[0] :
-           this.nondet.superpose(results);
+    return results.length === 0
+      ? A.Empty
+      : results.length === 1
+        ? results[0]
+        : this.nondet.superpose(results);
   }
-  
+
   resolveSpace(ref) {
     if (ref.isSymbol && ref.value === '&self') {
       return this.space;
@@ -792,10 +825,10 @@ class Reducer {
   evalIf(args) {
     const [cond, thenExpr, elseExpr] = args;
     const condResult = this.reduce(cond);
-    
+
     // Truthy: anything except False or Empty
     const isTruthy = !condResult.equals(A.False) && !condResult.equals(A.Empty);
-    
+
     return isTruthy ? this.reduce(thenExpr) : this.reduce(elseExpr);
   }
 }
@@ -807,21 +840,23 @@ class Reducer {
 class Closure extends Atom {
   constructor(params, body, capturedEnv) {
     super('closure', null); // 'closure' is a placeholder type, null value
-    this.params = params;      // Array of variable names (strings)
-    this.body = body;          // Expression to evaluate
-    this.env = capturedEnv;    // Captured bindings (closure)
+    this.params = params; // Array of variable names (strings)
+    this.body = body; // Expression to evaluate
+    this.env = capturedEnv; // Captured bindings (closure)
     this.isExpression = false; // Closures are not expressions in the traditional sense
-    this.isAtomic = true;      // Treat as atomic for unification purposes
+    this.isAtomic = true; // Treat as atomic for unification purposes
   }
-  
+
   equals(other) {
-    return other instanceof Closure &&
-           this.params.length === other.params.length &&
-           this.params.every((p, i) => p === other.params[i]) &&
-           this.body.equals(other.body) &&
-           // Environment comparison is tricky, often by reference or deep equality
-           // For now, assume closures are unique unless explicitly made equal
-           this.env === other.env; 
+    return (
+      other instanceof Closure &&
+      this.params.length === other.params.length &&
+      this.params.every((p, i) => p === other.params[i]) &&
+      this.body.equals(other.body) &&
+      // Environment comparison is tricky, often by reference or deep equality
+      // For now, assume closures are unique unless explicitly made equal
+      this.env === other.env
+    );
   }
 
   toString() {
@@ -833,23 +868,23 @@ class Reducer {
   // (lambda ($x $y) (+ $x $y))
   createClosure(args) {
     const [paramsExpr, body] = args;
-    
+
     // Capture current environment
     const capturedEnv = new Map(this.context.bindings); // Deep copy bindings
-    
+
     return new Closure(
-      paramsExpr.children.map(p => p.value),  // ['$x', '$y']
+      paramsExpr.children.map((p) => p.value), // ['$x', '$y']
       body,
       capturedEnv
     );
   }
-  
+
   // Apply closure: ((lambda ($x) (* $x 2)) 5)
   applyClosure(closure, args) {
     // Create new scope with captured environment as parent
     const newContext = new Context();
     newContext.bindings = new Map(closure.env); // Start with captured env
-    
+
     // Bind parameters
     if (closure.params.length !== args.length) {
       throw new Error(`Closure expected ${closure.params.length} arguments, got ${args.length}`);
@@ -857,11 +892,11 @@ class Reducer {
     closure.params.forEach((param, i) => {
       newContext.bindings.set(param, args[i]);
     });
-    
+
     // Evaluate body in new context
     return this.reduce(closure.body, newContext);
   }
-  
+
   // step method is already updated above
 }
 ```
@@ -894,10 +929,10 @@ class Reducer {
   // (let (($x 1) ($y 2)) (+ $x $y))
   evalLet(args) {
     const [bindingsExpr, body] = args;
-    
+
     // Create new scope
     const newContext = this.context.child();
-    
+
     // Evaluate and bind each binding
     for (const binding of bindingsExpr.children) {
       const [varAtom, valueExpr] = binding.children;
@@ -905,7 +940,7 @@ class Reducer {
       const value = this.reduce(valueExpr, this.context);
       newContext.bindings.set(varAtom.value, value);
     }
-    
+
     // Evaluate body in new scope
     return this.reduce(body, newContext);
   }
@@ -918,9 +953,9 @@ class Reducer {
 class Reducer {
   // (quote expr) - Return expression unevaluated
   evalQuote(args) {
-    return args[0];  // Don't evaluate
+    return args[0]; // Don't evaluate
   }
-  
+
   // (unquote expr) - Evaluate quoted expression
   evalUnquote(args) {
     return this.reduce(args[0]);
@@ -964,7 +999,7 @@ class NonDeterminism extends BaseMeTTaComponent {
     super(config, 'NonDeterminism', eventBus, termFactory);
     this.rng = config.rng ?? Math.random;
   }
-  
+
   // Create superposition (all possible values)
   superpose(...values) {
     return this.trackOperation('superpose', () => {
@@ -972,42 +1007,42 @@ class NonDeterminism extends BaseMeTTaComponent {
         type: 'superposition',
         values: values.flat(), // Flatten nested arrays
         toString() {
-          return `(superpose ${this.values.map(v => v.toString ? v.toString() : v).join(' ')})`;
-        }
+          return `(superpose ${this.values.map((v) => (v.toString ? v.toString() : v)).join(' ')})`;
+        },
       };
-      
+
       this.emitMeTTaEvent('superposition-created', {
-        count: result.values.length
+        count: result.values.length,
       });
-      
+
       return result;
     });
   }
-  
+
   // Check if value is superposition
   isSuperposition(value) {
     return value?.type === 'superposition';
   }
-  
+
   // Collapse to single value (non-deterministic choice)
   collapse(superposition) {
     return this.trackOperation('collapse', () => {
       if (!this.isSuperposition(superposition)) {
         return superposition;
       }
-      
+
       const idx = Math.floor(this.rng() * superposition.values.length);
       const selected = superposition.values[idx];
-      
+
       this.emitMeTTaEvent('superposition-collapsed', {
         totalValues: superposition.values.length,
-        selectedIndex: idx
+        selectedIndex: idx,
       });
-      
+
       return selected;
     });
   }
-  
+
   // Collapse to first value (deterministic)
   collapseFirst(superposition) {
     if (!this.isSuperposition(superposition)) {
@@ -1015,7 +1050,7 @@ class NonDeterminism extends BaseMeTTaComponent {
     }
     return superposition.values[0];
   }
-  
+
   // Collapse to all values (deterministic)
   collapseAll(superposition) {
     if (!this.isSuperposition(superposition)) {
@@ -1023,66 +1058,66 @@ class NonDeterminism extends BaseMeTTaComponent {
     }
     return superposition.values;
   }
-  
+
   // Map function over superposition
   mapSuperpose(superposition, fn) {
     return this.trackOperation('mapSuperpose', () => {
       if (!this.isSuperposition(superposition)) {
         return fn(superposition);
       }
-      
-      const mappedValues = superposition.values.flatMap(v => {
+
+      const mappedValues = superposition.values.flatMap((v) => {
         const result = fn(v);
         return this.isSuperposition(result) ? result.values : result;
       });
-      
+
       return this.superpose(...mappedValues);
     });
   }
-  
+
   // Filter superposition values
   filterSuperpose(superposition, predicate) {
     return this.trackOperation('filterSuperpose', () => {
       if (!this.isSuperposition(superposition)) {
         return predicate(superposition) ? superposition : null;
       }
-      
+
       const filtered = superposition.values.filter(predicate);
-      
-      return filtered.length === 0 ? null :
-             filtered.length === 1 ? filtered[0] :
-             this.superpose(...filtered);
+
+      return filtered.length === 0
+        ? null
+        : filtered.length === 1
+          ? filtered[0]
+          : this.superpose(...filtered);
     });
   }
-  
+
   // Bind operation (monadic bind)
   bind(superposition, bindFn) {
     return this.trackOperation('bind', () => {
       if (!this.isSuperposition(superposition)) {
         return bindFn(superposition);
       }
-      
-      const results = superposition.values.flatMap(val => {
+
+      const results = superposition.values.flatMap((val) => {
         const result = bindFn(val);
         return this.isSuperposition(result) ? result.values : result;
       });
-      
+
       if (results.length === 0) return null;
       if (results.length === 1) return results[0];
       return this.superpose(...results);
     });
   }
-  
+
   // Combine (cartesian product)
   combine(s1, s2, combineFn) {
     return this.trackOperation('combine', () => {
       const vals1 = this.isSuperposition(s1) ? s1.values : [s1];
       const vals2 = this.isSuperposition(s2) ? s2.values : [s2];
-      
-      const results = vals1.flatMap(v1 =>
-        vals2.map(v2 => combineFn(v1, v2))
-      );
-      
+
+      const results = vals1.flatMap((v1) => vals2.map((v2) => combineFn(v1, v2)));
+
       return results.length === 1 ? results[0] : this.superpose(...results);
     });
   }
@@ -1120,14 +1155,10 @@ const allColors = nondet.collapseAll(colors);
 // → [Term('red'), Term('green'), Term('blue')]
 
 // Map over superposition
-const upperColors = nondet.mapSuperpose(colors, c => 
-  termFactory.atomic(c.name.toUpperCase())
-);
+const upperColors = nondet.mapSuperpose(colors, (c) => termFactory.atomic(c.name.toUpperCase()));
 
 // Filter superposition
-const notRed = nondet.filterSuperpose(colors, c => 
-  c.name !== 'red'
-);
+const notRed = nondet.filterSuperpose(colors, (c) => c.name !== 'red');
 ```
 
 ### 7.3 Memory Efficiency
@@ -1164,23 +1195,23 @@ Object-based approach provides:
 ```javascript
 class Types {
   constructor() {
-    this.declarations = new Map();  // symbol -> type
-    this.predicates = new Map();    // typeName -> (atom) => boolean
+    this.declarations = new Map(); // symbol -> type
+    this.predicates = new Map(); // typeName -> (atom) => boolean
     this.registerBuiltins();
   }
-  
+
   registerBuiltins() {
-    this.predicates.set('Symbol', a => a.isSymbol);
-    this.predicates.set('Variable', a => a.isVariable);
-    this.predicates.set('Expression', a => a.isExpression);
-    this.predicates.set('Number', a => a.isSymbol && !isNaN(Number(a.value)));
+    this.predicates.set('Symbol', (a) => a.isSymbol);
+    this.predicates.set('Variable', (a) => a.isVariable);
+    this.predicates.set('Expression', (a) => a.isExpression);
+    this.predicates.set('Number', (a) => a.isSymbol && !isNaN(Number(a.value)));
     this.predicates.set('Atom', () => true);
   }
-  
+
   declare(symbol, type) {
     this.declarations.set(symbol.value, type);
   }
-  
+
   infer(atom) {
     // Check declarations first
     if (atom.isSymbol && this.declarations.has(atom.value)) {
@@ -1192,7 +1223,7 @@ class Types {
     }
     return 'Atom';
   }
-  
+
   check(atom, expected) {
     const actual = this.infer(atom);
     return actual === expected || this.isSubtype(actual, expected);
@@ -1220,35 +1251,32 @@ class Grounded {
     this.functions = new Map();
     this.registerBuiltins();
   }
-  
+
   registerBuiltins() {
     // Arithmetic
     this.register('+', (a, b) => A.sym(String(num(a) + num(b))));
     this.register('-', (a, b) => A.sym(String(num(a) - num(b))));
     this.register('*', (a, b) => A.sym(String(num(a) * num(b))));
     this.register('/', (a, b) => A.sym(String(num(a) / num(b))));
-    
+
     // Comparison
-    this.register('<', (a, b) => num(a) < num(b) ? A.True : A.False);
-    this.register('>', (a, b) => num(a) > num(b) ? A.True : A.False);
-    this.register('==', (a, b) => a.equals(b) ? A.True : A.False);
-    
+    this.register('<', (a, b) => (num(a) < num(b) ? A.True : A.False));
+    this.register('>', (a, b) => (num(a) > num(b) ? A.True : A.False));
+    this.register('==', (a, b) => (a.equals(b) ? A.True : A.False));
+
     // Logic
-    this.register('and', (...args) => 
-      args.every(a => a.equals(A.True)) ? A.True : A.False);
-    this.register('or', (...args) => 
-      args.some(a => a.equals(A.True)) ? A.True : A.False);
-    this.register('not', (a) => 
-      a.equals(A.True) ? A.False : A.True);
+    this.register('and', (...args) => (args.every((a) => a.equals(A.True)) ? A.True : A.False));
+    this.register('or', (...args) => (args.some((a) => a.equals(A.True)) ? A.True : A.False));
+    this.register('not', (a) => (a.equals(A.True) ? A.False : A.True));
   }
-  
+
   register(name, fn) {
     this.functions.set(name, fn);
   }
-  
+
   call(name, args) {
     const fn = this.functions.get(name);
-    if (!fn) return null;  // Not a grounded function
+    if (!fn) return null; // Not a grounded function
     return fn(...args);
   }
 }
@@ -1260,9 +1288,7 @@ const num = (atom) => Number(atom.value);
 
 ```javascript
 // Add custom grounded function
-metta.grounded.register('sqrt', (a) => 
-  A.sym(String(Math.sqrt(num(a))))
-);
+metta.grounded.register('sqrt', (a) => A.sym(String(Math.sqrt(num(a)))));
 
 // Add async grounded function (for I/O)
 metta.grounded.register('fetch-url', async (url) => {
@@ -1286,12 +1312,12 @@ function parse(input) {
 function tokenize(input) {
   // Handle: ( ) whitespace symbols strings comments
   return input
-    .replace(/;[^\n]*/g, '')       // Remove comments
+    .replace(/;[^\n]*/g, '') // Remove comments
     .replace(/\(/g, ' ( ')
     .replace(/\)/g, ' ) ')
     .trim()
     .split(/\s+/)
-    .filter(t => t.length > 0);
+    .filter((t) => t.length > 0);
 }
 
 function parseTokens(tokens) {
@@ -1304,20 +1330,20 @@ function parseTokens(tokens) {
 
 function parseOne(tokens) {
   const token = tokens.shift();
-  
+
   if (token === '(') {
     const children = [];
     while (tokens[0] !== ')') {
       children.push(parseOne(tokens));
     }
-    tokens.shift();  // consume ')'
+    tokens.shift(); // consume ')'
     return Atom.expr(...children);
   }
-  
+
   if (token.startsWith('$')) {
     return Atom.variable(token);
   }
-  
+
   return Atom.symbol(token);
 }
 ```
@@ -1337,7 +1363,7 @@ class MeTTa {
     this.nondet = new Nondet();
     this.reducer = new Reducer(this.space, this.grounded, this.nondet);
   }
-  
+
   // Load definitions
   load(code) {
     const atoms = parse(code);
@@ -1345,42 +1371,40 @@ class MeTTa {
       this.processTopLevel(atom);
     }
   }
-  
+
   // Run ! expressions
   run(code) {
     const atoms = parse(code);
-    return atoms
-      .filter(a => a.head?.value === '!')
-      .map(a => this.reducer.reduce(a));
+    return atoms.filter((a) => a.head?.value === '!').map((a) => this.reducer.reduce(a));
   }
-  
+
   // Evaluate single expression
   eval(atom) {
     return this.reducer.reduce(atom);
   }
-  
+
   // Query with pattern matching
   query(patternCode) {
     const pattern = parse(patternCode)[0];
     return [...this.space.match(pattern)];
   }
-  
+
   processTopLevel(atom) {
     if (!atom.isExpression) {
       this.space.add(atom);
       return;
     }
-    
+
     const head = atom.head?.value;
-    
+
     switch (head) {
-      case '=':  // Rule definition
+      case '=': // Rule definition
         this.space.addRule(atom.children[1], atom.children[2]);
         break;
-      case ':':  // Type declaration
+      case ':': // Type declaration
         this.types.declare(atom.children[1], atom.children[2]);
         break;
-      case '!':  // Evaluation (handled in run)
+      case '!': // Evaluation (handled in run)
         break;
       default:
         this.space.add(atom);
@@ -1420,7 +1444,7 @@ class Inference {
   constructor(metta) {
     this.metta = metta;
   }
-  
+
   // Forward chaining: apply all matching rules once
   *forwardStep() {
     for (const atom of this.metta.space.all()) {
@@ -1432,7 +1456,7 @@ class Inference {
       }
     }
   }
-  
+
   // Forward chain until fixpoint
   forwardChain(maxSteps = 100) {
     for (let i = 0; i < maxSteps; i++) {
@@ -1443,17 +1467,17 @@ class Inference {
       }
     }
   }
-  
+
   // Backward chaining: prove goal by finding matching rules
   *backwardChain(goal, depth = 10) {
     if (depth === 0) return;
-    
+
     // Direct match in space?
     for (const atom of this.metta.space.all()) {
       const bindings = unify(goal, atom);
       if (bindings) yield bindings;
     }
-    
+
     // Match rule conclusions
     for (const { pattern, result } of this.metta.space.getRules()) {
       const bindings = unify(result, goal);
@@ -1470,8 +1494,10 @@ class Inference {
 
 ```javascript
 class PatternMiner {
-  constructor(metta) { this.metta = metta; }
-  
+  constructor(metta) {
+    this.metta = metta;
+  }
+
   // Find frequent patterns in space
   *frequentPatterns(minSupport = 2) {
     // Simple frequency counting with generalization
@@ -1519,7 +1545,7 @@ class PatternMiner {
 ### 14.1 Core
 
 | Operation  | Syntax                            | Description      |
-|------------|-----------------------------------|------------------|
+| ---------- | --------------------------------- | ---------------- |
 | **Define** | `(= pattern result)`              | Add rewrite rule |
 | **Type**   | `(: symbol Type)`                 | Declare type     |
 | **Eval**   | `(! expr)`                        | Force evaluation |
@@ -1528,7 +1554,7 @@ class PatternMiner {
 ### 14.2 Space
 
 | Operation               | Description             |
-|-------------------------|-------------------------|
+| ----------------------- | ----------------------- |
 | `(addAtom &space atom)` | Add atom                |
 | `(remAtom &space atom)` | Remove atom             |
 | `(get-atoms &space)`    | Get all atoms           |
@@ -1537,7 +1563,7 @@ class PatternMiner {
 ### 14.3 Control
 
 | Operation             | Description |
-|-----------------------|-------------|
+| --------------------- | ----------- |
 | `(if cond then else)` | Conditional |
 | `(superpose (a b c))` | All values  |
 | `(collapse expr)`     | One value   |
@@ -1545,7 +1571,7 @@ class PatternMiner {
 ### 14.4 Arithmetic
 
 | Op                      | Description |
-|-------------------------|-------------|
+| ----------------------- | ----------- |
 | `+`, `-`, `*`, `/`, `%` | Math        |
 | `<`, `>`, `==`, `!=`    | Comparison  |
 | `and`, `or`, `not`      | Logic       |
@@ -1556,7 +1582,7 @@ class PatternMiner {
 class Grounded {
   registerBuiltins() {
     // ... existing operations
-    
+
     // List construction
     this.register('cons', (head, tail) => {
       if (!tail.isExpression) {
@@ -1564,51 +1590,49 @@ class Grounded {
       }
       return Atom.expr(head, ...tail.children);
     });
-    
+
     this.register('list', (...items) => {
       return items.length === 0 ? A.Empty : Atom.expr(...items);
     });
-    
+
     // List deconstruction
     this.register('car', (list) => {
       return list.head ?? A.Empty;
     });
-    
+
     this.register('cdr', (list) => {
       const tail = list.tail;
-      return tail.length === 0 ? A.Empty : 
-             tail.length === 1 ? tail[0] :
-             Atom.expr(...tail);
+      return tail.length === 0 ? A.Empty : tail.length === 1 ? tail[0] : Atom.expr(...tail);
     });
-    
+
     this.register('head', (list) => this.call('car', [list]));
     this.register('tail', (list) => this.call('cdr', [list]));
-    
+
     // List predicates
     this.register('null?', (list) => {
       return list.equals(A.Empty) ? A.True : A.False;
     });
-    
+
     this.register('list?', (atom) => {
       return atom.isExpression ? A.True : A.False;
     });
-    
+
     // List utilities
     this.register('length', (list) => {
       return A.sym(String(list.arity || 0));
     });
-    
+
     this.register('nth', (list, n) => {
       const index = Number(n.value);
       return list.children?.[index] ?? A.Empty;
     });
-    
+
     this.register('append', (list1, list2) => {
       if (list1.equals(A.Empty)) return list2;
       if (list2.equals(A.Empty)) return list1;
       return Atom.expr(...list1.children, ...list2.children);
     });
-    
+
     this.register('reverse', (list) => {
       if (!list.isExpression) return list;
       return Atom.expr(...list.children.reverse());
@@ -1651,57 +1675,57 @@ class Grounded {
 class Grounded {
   registerBuiltins() {
     // ... existing operations
-    
+
     // String utilities
     this.register('str-concat', (...strings) => {
-      return A.sym(strings.map(s => s.value).join(''));
+      return A.sym(strings.map((s) => s.value).join(''));
     });
-    
+
     this.register('str-length', (str) => {
       return A.sym(String(str.value.length));
     });
-    
+
     this.register('str-slice', (str, start, end) => {
       const s = Number(start.value);
       const e = end ? Number(end.value) : undefined;
       return A.sym(str.value.slice(s, e));
     });
-    
+
     this.register('str-split', (str, delim) => {
       const parts = str.value.split(delim.value);
-      return Atom.expr(...parts.map(p => A.sym(p)));
+      return Atom.expr(...parts.map((p) => A.sym(p)));
     });
-    
+
     this.register('str-join', (list, delim) => {
-      const parts = list.children.map(c => c.value);
+      const parts = list.children.map((c) => c.value);
       return A.sym(parts.join(delim.value));
     });
-    
+
     this.register('str-upper', (str) => {
       return A.sym(str.value.toUpperCase());
     });
-    
+
     this.register('str-lower', (str) => {
       return A.sym(str.value.toLowerCase());
     });
-    
+
     this.register('str-contains?', (str, substr) => {
       return str.value.includes(substr.value) ? A.True : A.False;
     });
-    
+
     this.register('str-starts-with?', (str, prefix) => {
       return str.value.startsWith(prefix.value) ? A.True : A.False;
     });
-    
+
     this.register('str-ends-with?', (str, suffix) => {
       return str.value.endsWith(suffix.value) ? A.True : A.False;
     });
-    
+
     this.register('str->number', (str) => {
       const num = Number(str.value);
       return isNaN(num) ? A.Empty : A.sym(String(num));
     });
-    
+
     this.register('number->str', (num) => {
       return A.sym(num.value);
     });
@@ -1727,7 +1751,7 @@ class Grounded {
 **Core stdlib to implement:**
 
 | Module            | Functions                                                                                               |
-|-------------------|---------------------------------------------------------------------------------------------------------|
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
 | **math.metta**    | `sqrt`, `pow`, `sin`, `cos`, `tan`, `atan`, `log`, `exp`, `abs`, `min`, `max`, `floor`, `ceil`, `round` |
 | **list.metta**    | `map`, `filter`, `reduce`, `fold`, `zip`, `range`, `take`, `drop`, `flatten`                            |
 | **string.metta**  | All str-* functions above                                                                               |
@@ -2018,24 +2042,22 @@ const metta = new MeTTa();
 metta.load(`(= (double $x) (+ $x $x))`);
 
 // Run evaluations
-metta.run('!(double 5)');  // => [Atom(10)]
+metta.run('!(double 5)'); // => [Atom(10)]
 
 // Query space
-metta.query('(parent $x $y)');  // => [{$x: Alice, $y: Bob}, ...]
+metta.query('(parent $x $y)'); // => [{$x: Alice, $y: Bob}, ...]
 
 // Direct eval
 metta.eval(Atom.expr(A.sym('+'), A.sym('1'), A.sym('2')));
 
 // Register custom grounded function
-metta.grounded.register('random', () => 
-  Atom.symbol(String(Math.random()))
-);
+metta.grounded.register('random', () => Atom.symbol(String(Math.random())));
 
 // Access components
-metta.space     // Space instance
-metta.types     // Types instance
-metta.grounded  // Grounded instance
-metta.reducer   // Reducer instance
+metta.space; // Space instance
+metta.types; // Types instance
+metta.grounded; // Grounded instance
+metta.reducer; // Reducer instance
 ```
 
 ---
@@ -2064,7 +2086,7 @@ Total: ~820 LOC for complete implementation
 ## 18. Non-Goals (For Now)
 
 | Feature                  | Why Deferred                     |
-|--------------------------|----------------------------------|
+| ------------------------ | -------------------------------- |
 | Distributed atomspace    | Premature; single-process first  |
 | Persistent storage       | Use JSON serialization if needed |
 | JVM/WASM backends        | JS is the backend                |
@@ -2111,8 +2133,11 @@ class ReductionError extends MeTTaError {
 
 class TypeError extends MeTTaError {
   constructor(expected, actual, atom) {
-    super(`Type mismatch: expected ${expected}, got ${actual}`, 
-          { expected, actual, atom: atom.toString() });
+    super(`Type mismatch: expected ${expected}, got ${actual}`, {
+      expected,
+      actual,
+      atom: atom.toString(),
+    });
     this.name = 'TypeError';
   }
 }
@@ -2121,7 +2146,7 @@ class TypeError extends MeTTaError {
 ### 19.2 Error Handling Strategy
 
 | Scenario                     | Strategy                        |
-|------------------------------|---------------------------------|
+| ---------------------------- | ------------------------------- |
 | **Parse errors**             | Throw immediately with position |
 | **Unification failures**     | Return `null` (normal flow)     |
 | **Type mismatches**          | Warn or throw based on config   |
@@ -2135,13 +2160,13 @@ class TypeError extends MeTTaError {
 class MeTTa {
   constructor(config = {}) {
     this.config = {
-      strictTypes: false,      // Throw on type errors
+      strictTypes: false, // Throw on type errors
       maxReductionSteps: 1000,
-      errorHandler: null,      // Custom error handler
-      ...config
+      errorHandler: null, // Custom error handler
+      ...config,
     };
   }
-  
+
   handleError(error) {
     if (this.config.errorHandler) {
       this.config.errorHandler(error);
@@ -2168,43 +2193,43 @@ import { MeTTa } from '../core/src/metta/index.js';
 
 describe('MeTTa Core', () => {
   const metta = new MeTTa();
-  
+
   describe('Atoms', () => {
     it('should create symbols', () => {
       const atom = Atom.symbol('foo');
       expect(atom.isSymbol).toBe(true);
       expect(atom.value).toBe('foo');
     });
-    
+
     it('should create expressions', () => {
       const expr = Atom.expr(Atom.symbol('f'), Atom.symbol('x'));
       expect(expr.isExpression).toBe(true);
       expect(expr.arity).toBe(2);
     });
   });
-  
+
   describe('Unification', () => {
     it('should unify variables', () => {
       const pattern = Atom.variable('$x');
       const term = Atom.symbol('foo');
       const bindings = unify(pattern, term);
-      expect(bindings).toEqual({ '$x': term });
+      expect(bindings).toEqual({ $x: term });
     });
-    
+
     it('should fail mismatched arity', () => {
       const p1 = Atom.expr(Atom.symbol('f'), Atom.symbol('a'));
       const p2 = Atom.expr(Atom.symbol('f'), Atom.symbol('a'), Atom.symbol('b'));
       expect(unify(p1, p2)).toBeNull();
     });
   });
-  
+
   describe('Reduction', () => {
     it('should evaluate arithmetic', () => {
       metta.load('(= (double $x) (+ $x $x))');
       const result = metta.run('!(double 5)');
       expect(result[0].value).toBe('10');
     });
-    
+
     it('should handle recursion', () => {
       metta.load(`
         (= (fact 0) 1)
@@ -2220,7 +2245,7 @@ describe('MeTTa Core', () => {
 ### 20.2 Test Categories
 
 | Category        | Focus                                | Tools         |
-|-----------------|--------------------------------------|---------------|
+| --------------- | ------------------------------------ | ------------- |
 | **Unit**        | Individual functions                 | Vitest        |
 | **Integration** | Component interaction                | Vitest        |
 | **End-to-end**  | Full programs                        | Example suite |
@@ -2250,14 +2275,14 @@ export class MeTTaREPL {
     this.rl = createInterface({
       input: process.stdin,
       output: process.stdout,
-      prompt: 'metta> '
+      prompt: 'metta> ',
     });
   }
-  
+
   start() {
     console.log('MeTTa v0.1.0 - Type :help for commands');
     this.rl.prompt();
-    
+
     this.rl.on('line', (line) => {
       try {
         this.handleInput(line.trim());
@@ -2267,28 +2292,28 @@ export class MeTTaREPL {
       this.rl.prompt();
     });
   }
-  
+
   handleInput(line) {
     // Commands
     if (line.startsWith(':')) {
       return this.handleCommand(line.slice(1));
     }
-    
+
     // Evaluation
     if (line.startsWith('!')) {
       const results = this.metta.run(line);
-      results.forEach(r => console.log(r.toString()));
+      results.forEach((r) => console.log(r.toString()));
       return;
     }
-    
+
     // Loading
     this.metta.load(line);
     console.log('Loaded.');
   }
-  
+
   handleCommand(cmd) {
     const [command, ...args] = cmd.split(/\s+/);
-    
+
     switch (command) {
       case 'help':
         console.log(`
@@ -2309,7 +2334,7 @@ Commands:
         console.log('Space cleared.');
         break;
       case 'atoms':
-        this.metta.space.all().forEach(a => console.log(a.toString()));
+        this.metta.space.all().forEach((a) => console.log(a.toString()));
         break;
       case 'rules':
         this.metta.space.getRules().forEach(({ pattern, result }) => {
@@ -2347,20 +2372,16 @@ if (import.meta.url === `file://${process.argv[1]}`) {
 class ModuleLoader {
   constructor(metta) {
     this.metta = metta;
-    this.loaded = new Map();  // path -> atoms
-    this.resolvers = [
-      this.resolveLocal,
-      this.resolveHttp,
-      this.resolvePackage
-    ];
+    this.loaded = new Map(); // path -> atoms
+    this.resolvers = [this.resolveLocal, this.resolveHttp, this.resolvePackage];
   }
-  
+
   async import(path) {
     // Check cache
     if (this.loaded.has(path)) {
       return this.loaded.get(path);
     }
-    
+
     // Try resolvers
     for (const resolver of this.resolvers) {
       const code = await resolver(path);
@@ -2370,10 +2391,10 @@ class ModuleLoader {
         return;
       }
     }
-    
+
     throw new Error(`Module not found: ${path}`);
   }
-  
+
   async resolveLocal(path) {
     if (!path.startsWith('./') && !path.startsWith('/')) return null;
     const fs = await import('fs/promises');
@@ -2383,13 +2404,13 @@ class ModuleLoader {
       return null;
     }
   }
-  
+
   async resolveHttp(path) {
     if (!path.startsWith('http://') && !path.startsWith('https://')) return null;
     const response = await fetch(path);
     return response.ok ? await response.text() : null;
   }
-  
+
   async resolvePackage(path) {
     // Look in node_modules/.metta/
     return this.resolveLocal(`./node_modules/.metta/${path}.metta`);
@@ -2400,12 +2421,12 @@ class ModuleLoader {
 class Grounded {
   registerBuiltins() {
     // ... existing builtins
-    
+
     this.register('import!', async (pathAtom) => {
       await this.moduleLoader.import(pathAtom.value);
       return A.Empty;
     });
-    
+
     this.register('include!', async (pathAtom) => {
       // Same as import but no caching
       const code = await fs.readFile(pathAtom.value, 'utf-8');
@@ -2441,24 +2462,24 @@ class MacroExpander {
     this.metta = metta;
     this.macros = new Map();
   }
-  
+
   // Define macro: transforms code before evaluation
   defineMacro(name, transformer) {
     this.macros.set(name, transformer);
   }
-  
+
   // Expand macros in atom
   expand(atom) {
     if (!atom.isExpression) return atom;
-    
+
     const head = atom.head;
     if (head?.isSymbol && this.macros.has(head.value)) {
       const transformer = this.macros.get(head.value);
       return this.expand(transformer(atom.tail));
     }
-    
+
     // Recursively expand children
-    return Atom.expr(...atom.children.map(c => this.expand(c)));
+    return Atom.expr(...atom.children.map((c) => this.expand(c)));
   }
 }
 
@@ -2467,12 +2488,9 @@ metta.macros.defineMacro('let', (args) => {
   // (let (($x 1) ($y 2)) (+ $x $y))
   // => ((lambda ($x $y) (+ $x $y)) 1 2)
   const [bindings, body] = args;
-  const vars = bindings.children.map(b => b.children[0]);
-  const vals = bindings.children.map(b => b.children[1]);
-  return Atom.expr(
-    Atom.expr(Atom.symbol('lambda'), Atom.expr(...vars), body),
-    ...vals
-  );
+  const vars = bindings.children.map((b) => b.children[0]);
+  const vals = bindings.children.map((b) => b.children[1]);
+  return Atom.expr(Atom.expr(Atom.symbol('lambda'), Atom.expr(...vars), body), ...vals);
 });
 ```
 
@@ -2487,9 +2505,9 @@ class Context {
   constructor(parent = null) {
     this.parent = parent;
     this.bindings = new Map();
-    this.space = null;  // Current space reference
+    this.space = null; // Current space reference
   }
-  
+
   // Scoped binding lookup
   get(name) {
     if (this.bindings.has(name)) {
@@ -2497,11 +2515,11 @@ class Context {
     }
     return this.parent?.get(name) ?? null;
   }
-  
+
   set(name, value) {
     this.bindings.set(name, value);
   }
-  
+
   // Create child context
   child() {
     return new Context(this);
@@ -2513,9 +2531,9 @@ class Reducer {
     this.space = space;
     this.grounded = grounded;
     this.nondet = nondet;
-    this.context = new Context();  // Global context
+    this.context = new Context(); // Global context
   }
-  
+
   // Reduce with context
   reduce(atom, context = this.context) {
     // Pass context through reduction
@@ -2533,18 +2551,18 @@ class MeTTa {
     this.spaces.set('default', new Space());
     this.currentSpace = 'default';
   }
-  
+
   createSpace(name) {
     this.spaces.set(name, new Space());
   }
-  
+
   switchSpace(name) {
     if (!this.spaces.has(name)) {
       throw new Error(`Space not found: ${name}`);
     }
     this.currentSpace = name;
   }
-  
+
   get space() {
     return this.spaces.get(this.currentSpace);
   }
@@ -2564,29 +2582,29 @@ class Reducer {
     this.trace = config.trace || false;
     this.traceLog = [];
   }
-  
+
   step(atom) {
     if (this.trace) {
       this.traceLog.push({
         step: this.traceLog.length,
         input: atom.toString(),
-        rules: this.space.getRules().length
+        rules: this.space.getRules().length,
       });
     }
-    
+
     // ... normal step logic
-    
+
     if (this.trace && result !== atom) {
       this.traceLog[this.traceLog.length - 1].output = result.toString();
     }
-    
+
     return result;
   }
-  
+
   getTrace() {
     return this.traceLog;
   }
-  
+
   clearTrace() {
     this.traceLog = [];
   }
@@ -2603,10 +2621,10 @@ console.table(metta.reducer.getTrace());
 ```javascript
 class Reducer {
   constructor(space, grounded, nondet, config = {}) {
-    this.breakpoints = new Set();  // Atom patterns to break on
+    this.breakpoints = new Set(); // Atom patterns to break on
     this.breakCallback = config.onBreak || null;
   }
-  
+
   step(atom) {
     // Check breakpoints
     for (const bp of this.breakpoints) {
@@ -2614,14 +2632,14 @@ class Reducer {
         if (this.breakCallback) {
           this.breakCallback(atom, this);
         } else {
-          debugger;  // Built-in JS debugger
+          debugger; // Built-in JS debugger
         }
       }
     }
-    
+
     // ... continue normally
   }
-  
+
   addBreakpoint(pattern) {
     this.breakpoints.add(pattern);
   }
@@ -2639,7 +2657,7 @@ class Grounded {
   async callAsync(name, args) {
     const fn = this.functions.get(name);
     if (!fn) return null;
-    
+
     // Support both sync and async functions
     const result = fn(...args);
     return result instanceof Promise ? await result : result;
@@ -2656,14 +2674,14 @@ class Reducer {
     }
     throw new Error('Max reduction steps exceeded');
   }
-  
+
   async stepAsync(atom) {
     // Try built-in operations (may be async)
     if (atom.isExpression) {
       const result = await this.evaluateBuiltinAsync(atom);
       if (result) return result;
     }
-    
+
     // ... rest of step logic
   }
 }
@@ -2683,7 +2701,7 @@ const result = await metta.evalAsync(parse('!(fetch "https://example.com")')[0])
 class Nondet {
   // Evaluate all branches in parallel
   async *parallelSuperpose(atoms) {
-    const promises = atoms.map(a => this.metta.evalAsync(a));
+    const promises = atoms.map((a) => this.metta.evalAsync(a));
     const results = await Promise.all(promises);
     for (const result of results) {
       yield result;
@@ -2699,7 +2717,7 @@ class Nondet {
 ### 27.1 Concerns
 
 | Issue                | Mitigation                              |
-|----------------------|-----------------------------------------|
+| -------------------- | --------------------------------------- |
 | **Atom duplication** | Interning/atom table for deduplication  |
 | **Large spaces**     | Weak references for unused atoms        |
 | **Deep recursion**   | Tail call optimization (limited in JS)  |
@@ -2710,19 +2728,19 @@ class Nondet {
 ```javascript
 class AtomTable {
   constructor() {
-    this.symbols = new Map();      // string -> Atom
+    this.symbols = new Map(); // string -> Atom
     this.expressions = new WeakMap(); // children -> Atom
   }
-  
+
   internSymbol(name) {
     if (!this.symbols.has(name)) {
       this.symbols.set(name, new Atom('symbol', name));
     }
     return this.symbols.get(name);
   }
-  
+
   internExpression(children) {
-    const key = children.map(c => c.id).join(',');
+    const key = children.map((c) => c.id).join(',');
     // Use WeakMap for expressions (GC eligible)
     // Return existing or create new
   }
@@ -2740,19 +2758,19 @@ class MeTTa {
   // Serialize space to JSON
   toJSON() {
     return {
-      atoms: this.space.all().map(a => atomToJSON(a)),
+      atoms: this.space.all().map((a) => atomToJSON(a)),
       rules: this.space.getRules().map(({ pattern, result }) => ({
         pattern: atomToJSON(pattern),
-        result: atomToJSON(result)
+        result: atomToJSON(result),
       })),
-      types: [...this.types.declarations.entries()]
+      types: [...this.types.declarations.entries()],
     };
   }
-  
+
   // Restore from JSON
   fromJSON(json) {
     this.space.clear();
-    json.atoms.forEach(a => this.space.add(atomFromJSON(a)));
+    json.atoms.forEach((a) => this.space.add(atomFromJSON(a)));
     json.rules.forEach(({ pattern, result }) => {
       this.space.addRule(atomFromJSON(pattern), atomFromJSON(result));
     });
@@ -2784,24 +2802,24 @@ class MeTTa {
   // Export space as MeTTa code
   toCode() {
     const lines = [];
-    
+
     // Export type declarations
     for (const [sym, type] of this.types.declarations) {
       lines.push(`(: ${sym} ${type})`);
     }
-    
+
     // Export rules
     for (const { pattern, result } of this.space.getRules()) {
       lines.push(`(= ${pattern.toString()} ${result.toString()})`);
     }
-    
+
     // Export atoms
     for (const atom of this.space.all()) {
       if (!atom.isExpression || atom.head?.value !== '=') {
         lines.push(atom.toString());
       }
     }
-    
+
     return lines.join('\n');
   }
 }
@@ -2909,9 +2927,9 @@ export const isBrowser = typeof window !== 'undefined';
 export const isNode = typeof process !== 'undefined' && process.versions?.node;
 
 // Use appropriate APIs
-export const readFile = isBrowser 
-  ? (url) => fetch(url).then(r => r.text())
-  : (path) => import('fs/promises').then(fs => fs.readFile(path, 'utf-8'));
+export const readFile = isBrowser
+  ? (url) => fetch(url).then((r) => r.text())
+  : (path) => import('fs/promises').then((fs) => fs.readFile(path, 'utf-8'));
 ```
 
 ---
@@ -2927,7 +2945,7 @@ class SeNARSBridge {
     this.metta = metta;
     this.memory = senarsMemory;
   }
-  
+
   // Convert MeTTa atom to NARS term
   toNARSTerm(atom) {
     if (atom.isSymbol) {
@@ -2937,18 +2955,18 @@ class SeNARSBridge {
       const [head, ...args] = atom.children;
       return this.termFactory.compound(
         head.value,
-        args.map(a => this.toNARSTerm(a))
+        args.map((a) => this.toNARSTerm(a))
       );
     }
     return null;
   }
-  
+
   // Convert NARS task to MeTTa atom
   toMeTTaAtom(task) {
     // Convert task.term to Atom representation
     return this.convertTerm(task.term);
   }
-  
+
   // Sync: push MeTTa atoms to NARS
   syncToNARS() {
     for (const atom of this.metta.space.all()) {
@@ -2957,12 +2975,12 @@ class SeNARSBridge {
         this.memory.addTask({
           term,
           punctuation: '.',
-          truth: { frequency: 0.9, confidence: 0.9 }
+          truth: { frequency: 0.9, confidence: 0.9 },
         });
       }
     }
   }
-  
+
   // Sync: pull NARS beliefs to MeTTa
   syncFromNARS() {
     const beliefs = this.memory.getHighestPriorityTasks(100);
@@ -2985,18 +3003,18 @@ class HybridReasoner {
     this.metta = metta;
     this.nars = nars;
   }
-  
+
   // Query both systems
   query(pattern) {
     // Try MeTTa pattern matching first
     const mettaResults = this.metta.query(pattern);
-    
+
     // Fall back to NARS inference
     if (mettaResults.length === 0) {
       const narsResults = this.nars.query(pattern);
-      return narsResults.map(r => this.bridge.toMeTTaAtom(r));
+      return narsResults.map((r) => this.bridge.toMeTTaAtom(r));
     }
-    
+
     return mettaResults;
   }
 }
@@ -3009,7 +3027,7 @@ class HybridReasoner {
 ### 32.1 Design Tradeoffs
 
 | Choice                     | Benefit                | Cost              |
-|----------------------------|------------------------|-------------------|
+| -------------------------- | ---------------------- | ----------------- |
 | **Single Atom class**      | Simpler, unified       | No type safety    |
 | **Generator-based nondet** | Lazy, memory efficient | More complex flow |
 | **No mandatory types**     | Easier adoption        | Runtime errors    |
@@ -3019,7 +3037,7 @@ class HybridReasoner {
 ### 32.2 Known Limitations
 
 | Limitation                    | Workaround           | Future Fix         |
-|-------------------------------|----------------------|--------------------|
+| ----------------------------- | -------------------- | ------------------ |
 | **Deep recursion**            | Iterative rewrites   | Trampoline/CPS     |
 | **Large spaces**              | Limit atom count     | Indices/pagination |
 | **No tail-call optimization** | JS limitation        | Worker threads     |
@@ -3029,7 +3047,7 @@ class HybridReasoner {
 ### 32.3 Security Concerns
 
 | Concern                      | Mitigation                            |
-|------------------------------|---------------------------------------|
+| ---------------------------- | ------------------------------------- |
 | **Code injection**           | Parse untrusted input carefully       |
 | **Resource exhaustion**      | Limits on space size, reduction steps |
 | **Grounded function safety** | Whitelist/sandbox grounded functions  |
@@ -3046,7 +3064,7 @@ class HybridReasoner {
 function unify(pattern, term, bindings = {}) {
   if (pattern.isVariable) {
     if (occursIn(pattern, term)) {
-      return null;  // Infinite structure
+      return null; // Infinite structure
     }
     // ... rest of unification
   }
@@ -3055,7 +3073,7 @@ function unify(pattern, term, bindings = {}) {
 function occursIn(variable, term) {
   if (term.equals(variable)) return true;
   if (term.isExpression) {
-    return term.children.some(c => occursIn(variable, c));
+    return term.children.some((c) => occursIn(variable, c));
   }
   return false;
 }
@@ -3067,10 +3085,10 @@ function occursIn(variable, term) {
 // Generators are consumed once!
 const gen = nondet.superpose([1, 2, 3]);
 for (const val of gen) {
-  console.log(val);  // Works
+  console.log(val); // Works
 }
 for (const val of gen) {
-  console.log(val);  // Empty! Generator exhausted
+  console.log(val); // Empty! Generator exhausted
 }
 
 // Solution: collapseAll or recreate generator
@@ -3083,14 +3101,14 @@ const values = nondet.collapseAll(nondet.superpose([1, 2, 3]));
 // Structural equality
 const a1 = Atom.symbol('foo');
 const a2 = Atom.symbol('foo');
-a1 === a2;        // false (different objects)
-a1.equals(a2);    // true (same structure)
+a1 === a2; // false (different objects)
+a1.equals(a2); // true (same structure)
 
 // Use atom interning for identity
 const table = new AtomTable();
 const a3 = table.internSymbol('foo');
 const a4 = table.internSymbol('foo');
-a3 === a4;        // true (same object)
+a3 === a4; // true (same object)
 ```
 
 ---
@@ -3108,7 +3126,7 @@ a3 === a4;        // true (same object)
 **Then consider:**
 
 | Optimization      | Impact                   | Complexity |
-|-------------------|--------------------------|------------|
+| ----------------- | ------------------------ | ---------- |
 | Atom interning    | High (reduce memory)     | Medium     |
 | Space indices     | High (faster queries)    | Medium     |
 | Compiled patterns | Medium (faster matching) | High       |
@@ -3124,15 +3142,15 @@ class MeTTa {
     this.stats = {
       reductions: 0,
       unifications: 0,
-      queries: 0
+      queries: 0,
     };
   }
-  
+
   getStats() {
     return {
       ...this.stats,
       atomCount: this.space.all().length,
-      ruleCount: this.space.getRules().length
+      ruleCount: this.space.getRules().length,
     };
   }
 }
@@ -3145,7 +3163,7 @@ class MeTTa {
 ### 35.1 Theoretical Foundations
 
 | Resource                                             | Topic                          |
-|------------------------------------------------------|--------------------------------|
+| ---------------------------------------------------- | ------------------------------ |
 | [arXiv:2112.08272](https://arxiv.org/abs/2112.08272) | Reflective metagraph rewriting |
 | [arXiv:2310.18318](https://arxiv.org/abs/2310.18318) | OpenCog Hyperon framework      |
 | [MeTTa Language](https://metta-lang.dev)             | Official documentation         |
@@ -3153,7 +3171,7 @@ class MeTTa {
 ### 35.2 Implementation References
 
 | Project              | Relevance                        |
-|----------------------|----------------------------------|
+| -------------------- | -------------------------------- |
 | OpenCog Hyperon      | Original Rust/C++ implementation |
 | hyperon-experimental | Reference interpreter            |
 | metta-wam            | Prolog WAM backend               |
@@ -3161,7 +3179,7 @@ class MeTTa {
 ### 35.3 Related Systems
 
 | System     | Similarity                     |
-|------------|--------------------------------|
+| ---------- | ------------------------------ |
 | Prolog     | Unification, pattern matching  |
 | miniKanren | Relational programming, nondet |
 | Scheme     | S-expressions, macros          |
@@ -3186,7 +3204,7 @@ Current `core/src/metta/` already has:
 ### 36.2 Changes Required
 
 | File          | Changes                                           |
-|---------------|---------------------------------------------------|
+| ------------- | ------------------------------------------------- |
 | All           | Remove `BaseMeTTaComponent` dependency            |
 | `MeTTaSpace`  | Simplify to pure `Space` (remove SeNARS coupling) |
 | `MatchEngine` | Extract to standalone `unify()`/`substitute()`    |
@@ -3277,7 +3295,7 @@ class PLNExtension {
     this.metta = metta;
     this.registerRules();
   }
-  
+
   registerRules() {
     // Deduction: A→B, B→C ⊢ A→C
     this.metta.space.addRule(
@@ -3288,7 +3306,7 @@ class PLNExtension {
         return parse(`(Implication ${bindings['$A']} ${bindings['$C']} (tv ${f} ${c}))`)[0];
       }
     );
-    
+
     // Induction: A→B, A→C ⊢ B→C
     this.metta.space.addRule(
       parse('(induction (Implication $A $B (tv $f1 $c1)) (Implication $A $C (tv $f2 $c2)))')[0],
@@ -3299,22 +3317,22 @@ class PLNExtension {
       }
     );
   }
-  
+
   // Query with confidence threshold
   queryWithConfidence(pattern, minConfidence = 0.5) {
     const results = this.metta.query(pattern);
-    return results.filter(r => {
+    return results.filter((r) => {
       const tv = this.extractTruthValue(r);
       return tv && tv.confidence >= minConfidence;
     });
   }
-  
+
   extractTruthValue(term) {
     // Extract (tv freq conf) from term
     if (term.operator === 'tv' && term.components?.length === 2) {
       return {
         frequency: parseFloat(term.components[0].name),
-        confidence: parseFloat(term.components[1].name)
+        confidence: parseFloat(term.components[1].name),
       };
     }
     return null;
@@ -3325,7 +3343,7 @@ class PLNExtension {
 ### 38.3 PLN vs NAL
 
 | Feature          | NAL (SeNARS)        | PLN (MeTTa Extension)        |
-|------------------|---------------------|------------------------------|
+| ---------------- | ------------------- | ---------------------------- |
 | **Primary use**  | Real-time reasoning | Knowledge integration        |
 | **Truth values** | Built-in            | Symbolic atoms               |
 | **Temporal**     | Yes (events)        | Limited                      |
@@ -3340,23 +3358,23 @@ class PLNNALBridge {
     this.metta = metta;
     this.nars = narsReasoner;
   }
-  
+
   // Convert NAL truth value to PLN tv atom
   nalToPlnTruth(narsTruth) {
     return this.metta.termFactory.compound('tv', [
       this.metta.termFactory.atomic(narsTruth.frequency.toFixed(3)),
-      this.metta.termFactory.atomic(narsTruth.confidence.toFixed(3))
+      this.metta.termFactory.atomic(narsTruth.confidence.toFixed(3)),
     ]);
   }
-  
+
   // Use PLN for knowledge integration, NAL for reasoning
   hybridQuery(pattern) {
     // First: PLN knowledge lookup
     const plnResults = this.metta.query(pattern);
-    
+
     // Then: NAL temporal/procedural reasoning
     const narsDerivations = this.nars.derive(this.mettaToNars(pattern));
-    
+
     // Merge with confidence-weighted selection
     return this.mergeResults(plnResults, narsDerivations);
   }
@@ -3381,10 +3399,7 @@ const expr = Atom.expr(Atom.symbol('f'), Atom.variable('$x'));
 
 // Implementation (actual)
 const term = termFactory.atomic('foo');
-const expr = termFactory.compound('^', [
-  termFactory.atomic('f'),
-  termFactory.variable('$x')
-]);
+const expr = termFactory.compound('^', [termFactory.atomic('f'), termFactory.variable('$x')]);
 ```
 
 ### 39.2 Component Pattern
@@ -3396,10 +3411,10 @@ All MeTTa components extend `BaseMeTTaComponent`:
 class MeTTaSpace extends BaseMeTTaComponent {
   constructor(memory, termFactory) {
     super({}, 'MeTTaSpace', null, termFactory);
-    this.memory = memory;  // SeNARS integration
+    this.memory = memory; // SeNARS integration
     this.atoms = new Set();
   }
-  
+
   addAtom(term) {
     return this.trackOperation('addAtom', () => {
       this.atoms.add(term);

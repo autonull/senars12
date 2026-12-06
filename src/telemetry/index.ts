@@ -1,5 +1,4 @@
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
-import { decisionSpan, tracingEnabled } from '../otel/index';
 import {
   bagPressure,
   gateDecisionsTotal,
@@ -7,6 +6,7 @@ import {
   handoversTotal,
   schemaPromotionsTotal,
 } from '../metrics/prometheus';
+import { decisionSpan, tracingEnabled } from '../otel/index';
 
 /**
  * O1/O4: one call per gate verdict — Prometheus counter + fire-and-forget span.
@@ -54,10 +54,14 @@ export function pressureToString(pressure: number): string {
 
 export function pressureToNumber(pressure: string): number {
   switch (pressure) {
-    case 'critical': return 1.0;
-    case 'elevated': return 0.8;
-    case 'normal': return 0.3;
-    default: return 0;
+    case 'critical':
+      return 1.0;
+    case 'elevated':
+      return 0.8;
+    case 'normal':
+      return 0.3;
+    default:
+      return 0;
   }
 }
 

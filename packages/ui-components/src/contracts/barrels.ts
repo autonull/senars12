@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { BarrelFiles } from '../core/registry.js';
+import type { BarrelFiles, ComponentRegistry } from '../core/registry.js';
 
 export function generateBarrelFiles(registry: ComponentRegistry): BarrelFiles {
   return registry.generateBarrels();

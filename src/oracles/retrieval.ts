@@ -3,8 +3,8 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig, OracleOperation } from './oracle';
-import { OraclePinStore } from './pins';
+import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for retrieval query. */
 export interface RetrievalInput extends OracleInput {
@@ -114,7 +114,7 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
   async call(input: RetrievalInput): Promise<OracleOutput<RetrievalResult>> {
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: RetrievalResult;
 
@@ -122,7 +122,13 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -144,7 +150,14 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -184,9 +197,7 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -204,11 +215,14 @@ export function createRetrievalOracle(
   backend: RetrievalBackend,
   config: Partial<Omit<RetrievalOracleConfig, 'operation'>> = {}
 ): RetrievalOracle {
-  return new RetrievalOracle({
-    operation: 'retrieval.query',
-    provider: 'retrieval',
-    ...config,
-  }, backend);
+  return new RetrievalOracle(
+    {
+      operation: 'retrieval.query',
+      provider: 'retrieval',
+      ...config,
+    },
+    backend
+  );
 }
 
 /** In-memory retrieval backend for testing. */
@@ -221,12 +235,24 @@ export class InMemoryRetrievalBackend implements RetrievalBackend {
   }> = [];
 
   /** Add a document to the index. */
-  addDocument(id: string, content: string, embedding?: number[], metadata?: Record<string, unknown>): void {
+  addDocument(
+    id: string,
+    content: string,
+    embedding?: number[],
+    metadata?: Record<string, unknown>
+  ): void {
     this.documents.push({ id, content, embedding, metadata });
   }
 
   /** Add multiple documents. */
-  addDocuments(docs: Array<{ id: string; content: string; embedding?: number[]; metadata?: Record<string, unknown> }>): void {
+  addDocuments(
+    docs: Array<{
+      id: string;
+      content: string;
+      embedding?: number[];
+      metadata?: Record<string, unknown>;
+    }>
+  ): void {
     this.documents.push(...docs);
   }
 
@@ -238,10 +264,10 @@ export class InMemoryRetrievalBackend implements RetrievalBackend {
     // Simple keyword search for in-memory backend
     const queryLower = query.toLowerCase();
     const results = this.documents
-      .map(doc => {
+      .map((doc) => {
         const contentLower = doc.content.toLowerCase();
         let score = 0;
-        const queryWords = queryLower.split(/\s+/).filter(w => w.length > 0);
+        const queryWords = queryLower.split(/\s+/).filter((w) => w.length > 0);
         for (const word of queryWords) {
           if (contentLower.includes(word)) {
             score += 1 / queryWords.length;
@@ -249,10 +275,10 @@ export class InMemoryRetrievalBackend implements RetrievalBackend {
         }
         return { ...doc, score };
       })
-      .filter(doc => doc.score >= threshold)
+      .filter((doc) => doc.score >= threshold)
       .sort((a, b) => b.score - a.score)
       .slice(0, topK)
-      .map(doc => ({
+      .map((doc) => ({
         id: doc.id,
         content: doc.content,
         score: doc.score,
@@ -298,13 +324,22 @@ export class VectorRetrievalBackend implements RetrievalBackend {
   }
 
   /** Add a document with automatic embedding. */
-  async addDocument(id: string, content: string, metadata?: Record<string, unknown>): Promise<void> {
+  async addDocument(
+    id: string,
+    content: string,
+    metadata?: Record<string, unknown>
+  ): Promise<void> {
     const embedding = await this.embedFn(content);
     this.documents.push({ id, content, embedding, metadata });
   }
 
   /** Add a document with pre-computed embedding. */
-  addDocumentWithEmbedding(id: string, content: string, embedding: number[], metadata?: Record<string, unknown>): void {
+  addDocumentWithEmbedding(
+    id: string,
+    content: string,
+    embedding: number[],
+    metadata?: Record<string, unknown>
+  ): void {
     this.documents.push({ id, content, embedding, metadata });
   }
 
@@ -316,14 +351,14 @@ export class VectorRetrievalBackend implements RetrievalBackend {
     const queryEmbedding = await this.embedFn(query);
 
     const results = this.documents
-      .map(doc => {
+      .map((doc) => {
         const score = cosineSimilarity(queryEmbedding, doc.embedding);
         return { ...doc, score };
       })
-      .filter(doc => doc.score >= threshold)
+      .filter((doc) => doc.score >= threshold)
       .sort((a, b) => b.score - a.score)
       .slice(0, topK)
-      .map(doc => ({
+      .map((doc) => ({
         id: doc.id,
         content: doc.content,
         score: doc.score,

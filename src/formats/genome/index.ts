@@ -4,25 +4,24 @@
  * Run: tsx src/formats/genome/index.ts
  */
 
-import { writeFileSync, mkdirSync } from 'fs';
+import { mkdirSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-
-import { generatePrimitives } from './primitives';
-import { generateEnums } from './enums';
 import { generateConstants } from './constants';
+import { generateEnums } from './enums';
+import { generatePrimitives } from './primitives';
 import { generateBasicSchemas } from './schemas/basic';
-import { generateFormalizationSchemas } from './schemas/formalization';
-import { generateOracleSchemas } from './schemas/oracle';
-import { generateKernelSchemas } from './schemas/kernel';
-import { generateGateSchemas } from './schemas/gates';
-import { generateGovernanceSchemas } from './schemas/governance';
-import { generateRuleSchemas } from './schemas/rules';
+import { generateBudgetSchemas } from './schemas/budget';
 import { generateEventBaseSchemas } from './schemas/events/base';
 import { generateCognitiveEventSchemas } from './schemas/events/cognitive';
 import { generateNarEventSchemas } from './schemas/events/nar';
 import { generateProposalEventSchemas } from './schemas/events/proposal';
-import { generateBudgetSchemas } from './schemas/budget';
+import { generateFormalizationSchemas } from './schemas/formalization';
+import { generateGateSchemas } from './schemas/gates';
+import { generateGovernanceSchemas } from './schemas/governance';
+import { generateKernelSchemas } from './schemas/kernel';
+import { generateOracleSchemas } from './schemas/oracle';
+import { generateRuleSchemas } from './schemas/rules';
 import { generateUnionSchemas } from './schemas/unions';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

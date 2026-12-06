@@ -6,7 +6,7 @@
  * Generated artifacts must be reproducible from the genome; hand-edits fail.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 

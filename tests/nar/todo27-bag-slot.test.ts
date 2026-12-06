@@ -1,13 +1,9 @@
-import { PriorityBag, resolveBagSlot } from '@senars/agent';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  validateParameters,
-} from '@senars/reflex';
+import { ConfigurationError, PriorityBag, resolveBagSlot } from '@senars/agent';
 import { Memory } from '@senars/memory';
-import { ConfigurationError } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
+import { DEFAULT_COGNITIVE_PARAMETERS, validateParameters } from '@senars/reflex';
 import { atom, Truth } from '@senars/terms/index';
 import { createTaskWeight } from '@senars/types/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 107 — the bag slot is a contract.

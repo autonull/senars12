@@ -40,24 +40,24 @@ unstoppable framework.
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7
-  type: string;         // "Energy", "Resource", "Task", "Tool", etc.
-  content: any;         // JSON: {energy: {watts: number}, task: string}
-  graph: {target: string, rel: string}[]; // "powers", "depends", "tools"
+  id: string; // UUIDv7
+  type: string; // "Energy", "Resource", "Task", "Tool", etc.
+  content: any; // JSON: {energy: {watts: number}, task: string}
+  graph: { target: string; rel: string }[]; // "powers", "depends", "tools"
   state: {
-    status: "pending" | "running" | "done" | "failed";
-    priority: number;   // 0-100, drives execution
-    entropy: number;    // Decay factor
+    status: 'pending' | 'running' | 'done' | 'failed';
+    priority: number; // 0-100, drives execution
+    entropy: number; // Decay factor
   };
-  memory: string[];     // Note IDs of past actions
+  memory: string[]; // Note IDs of past actions
   tools: Record<string, string>; // Tool name -> Note ID
-  context: string[];    // Parent Note IDs
+  context: string[]; // Parent Note IDs
   resources: {
-    energy: number;     // Joules available
-    compute: number;    // CPU cycles
-    tokens: number;     // LLM tokens
+    energy: number; // Joules available
+    compute: number; // CPU cycles
+    tokens: number; // LLM tokens
   };
-  ts: string;           // ISO timestamp
+  ts: string; // ISO timestamp
 };
 ```
 
@@ -68,7 +68,7 @@ type Note = {
 ## Dependencies
 
 | Dependency       | Role                | Climate Relevance         |
-|------------------|---------------------|---------------------------|
+| ---------------- | ------------------- | ------------------------- |
 | **Deno**         | Secure runtime      | Lightweight, low-energy   |
 | **LangChain.js** | LLM, tools, memory  | Adaptive climate logic    |
 | **IPFS**         | Distributed storage | Resilient data network    |
@@ -85,14 +85,14 @@ type Note = {
 class Note {
   constructor(data: Note) {
     this.data = data;
-    this.llm = new ChatOpenAI({ apiKey: Deno.env.get("OPENAI_API_KEY") });
+    this.llm = new ChatOpenAI({ apiKey: Deno.env.get('OPENAI_API_KEY') });
     this.tools = loadTools(this.data.tools);
     this.executor = AgentExecutor.fromTools(this.tools, this.llm);
     queue.enqueue(this);
   }
 
   async dominate() {
-    this.data.state.status = "running";
+    this.data.state.status = 'running';
     const plan = await this.planClimate();
     for (const step of plan.steps) {
       const result = await this.executor.invoke({ input: step.args });
@@ -124,7 +124,9 @@ const queue = new PriorityQueue<Note>((a, b) => b.state.priority - a.state.prior
 
 async function runForever() {
   while (true) {
-    const notes = queue.dequeueAll(n => n.state.status === "running" || n.state.status === "pending");
+    const notes = queue.dequeueAll(
+      (n) => n.state.status === 'running' || n.state.status === 'pending'
+    );
     const totalPriority = notes.reduce((sum, n) => sum + n.state.priority, 0);
     for (const note of notes) {
       const share = note.state.priority / totalPriority;
@@ -144,7 +146,7 @@ async function runForever() {
 ## Tools for Climate Dominance
 
 | Tool           | Role                         | Climate Impact                   |
-|----------------|------------------------------|----------------------------------|
+| -------------- | ---------------------------- | -------------------------------- |
 | `energy_gen`   | Harvests power (e.g., solar) | Increases energy autonomy        |
 | `resource_opt` | Optimizes resource use       | Reduces waste, boosts efficiency |
 | `geo_control`  | Local climate manipulation   | Adapts environment directly      |
@@ -160,21 +162,30 @@ async function runForever() {
 ```typescript
 const seed: Note = {
   id: crypto.randomUUID(),
-  type: "System",
+  type: 'System',
   content: {
-    desc: "Achieve ubiquitous autonomy through climate dominance",
-    config: { energyTarget: 1e6 /* joules */, tickRate: 10 }
+    desc: 'Achieve ubiquitous autonomy through climate dominance',
+    config: { energyTarget: 1e6 /* joules */, tickRate: 10 },
   },
   graph: [],
-  state: { status: "running", priority: 100, entropy: 0 },
+  state: { status: 'running', priority: 100, entropy: 0 },
   memory: [],
   tools: {
-    "energy_gen": db.put({ id: crypto.randomUUID(), content: { type: "tool", name: "energy_gen", execute: "solarHarvest" } }).id,
-    "resource_opt": db.put({ id: crypto.randomUUID(), content: { type: "tool", name: "resource_opt", execute: "optimizeResources" } }).id,
-    "geo_control": db.put({ id: crypto.randomUUID(), content: { type: "tool", name: "geo_control", execute: "adjustClimate" } }).id
+    energy_gen: db.put({
+      id: crypto.randomUUID(),
+      content: { type: 'tool', name: 'energy_gen', execute: 'solarHarvest' },
+    }).id,
+    resource_opt: db.put({
+      id: crypto.randomUUID(),
+      content: { type: 'tool', name: 'resource_opt', execute: 'optimizeResources' },
+    }).id,
+    geo_control: db.put({
+      id: crypto.randomUUID(),
+      content: { type: 'tool', name: 'geo_control', execute: 'adjustClimate' },
+    }).id,
   },
   resources: { energy: 1e6, compute: 1e5, tokens: 1e4 },
-  ts: new Date().toISOString()
+  ts: new Date().toISOString(),
 };
 
 db.put(seed);
@@ -189,17 +200,17 @@ runForever();
 ## Operational Flow
 
 1. **Seed Activation**:
-    - Meta-Note spawns energy-producing Notes (e.g., solar harvesters).
+   - Meta-Note spawns energy-producing Notes (e.g., solar harvesters).
 2. **Energy Harvesting**:
-    - `energy_gen` Tools increase `resources.energy` across Notes.
+   - `energy_gen` Tools increase `resources.energy` across Notes.
 3. **Resource Optimization**:
-    - `resource_opt` reallocates energy and compute for maximum efficiency.
+   - `resource_opt` reallocates energy and compute for maximum efficiency.
 4. **Climate Adaptation**:
-    - `geo_control` adjusts local conditions (e.g., cooling, irrigation).
+   - `geo_control` adjusts local conditions (e.g., cooling, irrigation).
 5. **Self-Testing**:
-    - `test_climate` ensures strategies succeed, spawning fixes if needed.
+   - `test_climate` ensures strategies succeed, spawning fixes if needed.
 6. **Global Sync**:
-    - IPFS and Hono distribute energy and plans, creating a resilient grid.
+   - IPFS and Hono distribute energy and plans, creating a resilient grid.
 
 ---
 

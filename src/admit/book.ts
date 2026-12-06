@@ -5,12 +5,12 @@
  * reproducible reasoning and sharing.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
-import type { Term } from '../kernel/terms';
-import type { TruthValue } from '../kernel/truth';
+import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
+import type { Term } from '../kernel/terms';
+import type { TruthValue } from '../kernel/truth';
+import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 
 /** Book entry. */
 export interface BookEntry {
@@ -69,7 +69,7 @@ export interface BookBuilderStep extends BuilderStepRecord {}
 function computeHash(content: string): string {
   let hash = 0;
   for (let i = 0; i < content.length; i++) {
-    hash = ((hash << 5) - hash) + content.charCodeAt(i);
+    hash = (hash << 5) - hash + content.charCodeAt(i);
     hash = hash & hash;
   }
   return Math.abs(hash).toString(16);
@@ -90,7 +90,13 @@ export class BookBuilder extends BaseBuilder<Book, BookBuilderStep> {
   }
 
   /** Helper: set field and record step. */
-  private setAndRecord<T>(field: string, value: T, stepName: string, present = true, detail?: Record<string, unknown>): this {
+  private setAndRecord<T>(
+    field: string,
+    value: T,
+    stepName: string,
+    present = true,
+    detail?: Record<string, unknown>
+  ): this {
     (this as Record<string, unknown>)[field] = value;
     return this.recordStep(stepName, present, detail);
   }
@@ -143,7 +149,10 @@ export class BookBuilder extends BaseBuilder<Book, BookBuilderStep> {
     };
 
     // Compute hash
-    const content = JSON.stringify({ metadata: { ...fullMetadata, hash: '' }, entries: this.entries });
+    const content = JSON.stringify({
+      metadata: { ...fullMetadata, hash: '' },
+      entries: this.entries,
+    });
     fullMetadata.hash = computeHash(content);
 
     return {
@@ -184,7 +193,9 @@ export class BookLibrary {
   getBooksByTag(tag: string): Book[] {
     const ids = this.byTag.get(tag);
     if (!ids) return [];
-    return Array.from(ids).map(id => this.books.get(id)!).filter(Boolean);
+    return Array.from(ids)
+      .map((id) => this.books.get(id)!)
+      .filter(Boolean);
   }
 
   /** Get all books. */
@@ -204,8 +215,8 @@ export class BookLibrary {
     if (!parent) return null;
 
     // Start with parent entries minus removals
-    const entries = parent.entries.filter(e => !removals.includes(e.artifactId));
-    const existingIds = new Set(entries.map(e => e.artifactId));
+    const entries = parent.entries.filter((e) => !removals.includes(e.artifactId));
+    const existingIds = new Set(entries.map((e) => e.artifactId));
 
     // Add new artifacts
     for (const artifact of additions) {
@@ -224,14 +235,13 @@ export class BookLibrary {
     }
 
     // Build derived book
-    const builder = new BookBuilder(this.clock, this.rng)
-      .setMetadata({
-        title: newTitle,
-        description: `Derived from ${parent.metadata.title}`,
-        author,
-        parentId,
-        tags: [...parent.metadata.tags, 'derived'],
-      });
+    const builder = new BookBuilder(this.clock, this.rng).setMetadata({
+      title: newTitle,
+      description: `Derived from ${parent.metadata.title}`,
+      author,
+      parentId,
+      tags: [...parent.metadata.tags, 'derived'],
+    });
 
     for (const entry of entries) {
       builder.addArtifact({
@@ -266,7 +276,10 @@ export class BookLibrary {
     }
 
     const errors: string[] = [];
-    const content = JSON.stringify({ metadata: { ...book.metadata, hash: '' }, entries: book.entries });
+    const content = JSON.stringify({
+      metadata: { ...book.metadata, hash: '' },
+      entries: book.entries,
+    });
     const computedHash = computeHash(content);
 
     if (computedHash !== book.metadata.hash) {

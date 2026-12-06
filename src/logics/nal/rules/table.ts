@@ -1,12 +1,12 @@
-import type { RuleId, RuleCategory } from '../../../kernel/step';
-import type { NALRule } from './types';
-import { CORE_RULES } from './core-rules';
+import type { RuleCategory, RuleId } from '../../../kernel/step';
 import { COMPARISON_RULES } from './comparison-rules';
+import { CORE_RULES } from './core-rules';
+import { HIGHER_ORDER_RULES } from './higher-order-rules';
+import { META_RULES } from './meta-rules';
 import { STRUCTURAL_RULES } from './structural-rules';
 import { NAL_TEMPORAL_RULES } from './temporal-rules';
-import { HIGHER_ORDER_RULES } from './higher-order-rules';
+import type { NALRule } from './types';
 import { VARIABLE_RULES } from './variable-rules';
-import { META_RULES } from './meta-rules';
 
 /** All NAL rules combined. */
 export const NAL_RULES: NALRule[] = [
@@ -32,12 +32,12 @@ export function getRule(id: RuleId): NALRule | undefined {
 
 /** Get rules by category. */
 export function getRulesByCategory(category: RuleCategory): NALRule[] {
-  return NAL_RULES.filter(r => r.category === category);
+  return NAL_RULES.filter((r) => r.category === category);
 }
 
 /** Get all rule IDs. */
 export function getAllRuleIds(): RuleId[] {
-  return NAL_RULES.map(r => r.id);
+  return NAL_RULES.map((r) => r.id);
 }
 
 /** Check if a rule is built-in (always present). */

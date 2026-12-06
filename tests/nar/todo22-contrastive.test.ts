@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   ContrastiveMemory,
   cosineF32,
@@ -6,11 +5,9 @@ import {
   rubricOf,
 } from '@senars/lm/system-one/contrastive';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
-import {
-  mineHardNegatives,
-  seedContrastiveMemory,
-} from '@senars/lm/system-one/hard-negatives';
+import { mineHardNegatives, seedContrastiveMemory } from '@senars/lm/system-one/hard-negatives';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const dim = 32;
 

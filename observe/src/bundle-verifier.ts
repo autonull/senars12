@@ -1,9 +1,9 @@
 import { promises as fs } from 'node:fs';
-import { createHash } from 'crypto';
 import { join } from 'node:path';
-import type { Manifest, Verdict, Finding, CheckResult, Mark, RepairTask } from './schema.js';
 import { governanceArtifactRegistry } from '@senars/governance/artifacts';
+import { createHash } from 'crypto';
 import { getLogger } from './logger.js';
+import type { CheckResult, Finding, Manifest, Mark, RepairTask, Verdict } from './schema.js';
 
 const logger = getLogger('BundleVerifier');
 
@@ -122,7 +122,7 @@ export interface BundleVerifierOptions {
 
 /**
  * BundleVerifier - Centralized bundle integrity verification
- * 
+ *
  * Used by readBundle, replay, verify to ensure bundle integrity
  * before processing. Implements DI1-DI4 from Phase 6.
  */
@@ -205,7 +205,11 @@ export class BundleVerifier {
     const valid = errors.length === 0;
 
     if (!valid) {
-      logger.warn('Bundle verification failed', { bundleDir, errors: errors.length, warnings: warnings.length });
+      logger.warn('Bundle verification failed', {
+        bundleDir,
+        errors: errors.length,
+        warnings: warnings.length,
+      });
     }
 
     return { valid, errors, warnings, details };
@@ -214,13 +218,23 @@ export class BundleVerifier {
   /**
    * Verify manifest integrity
    */
-  private async verifyManifest(bundleDir: string, manifest: Manifest | null): Promise<ManifestVerification> {
+  private async verifyManifest(
+    bundleDir: string,
+    manifest: Manifest | null
+  ): Promise<ManifestVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
     if (!manifest) {
       errors.push('manifest.json not found or invalid');
-      return { exists: false, valid: false, hashMatches: false, immutableFieldsIntact: false, errors, warnings };
+      return {
+        exists: false,
+        valid: false,
+        hashMatches: false,
+        immutableFieldsIntact: false,
+        errors,
+        warnings,
+      };
     }
 
     let hashMatches = true;
@@ -232,10 +246,14 @@ export class BundleVerifier {
       const parsed = JSON.parse(content);
       const { contentHash: _contentHash, ...manifestWithoutHash } = parsed;
       const expectedHash = manifest.contentHash ?? this.computeContentHash(manifestWithoutHash);
-      const actualHash = createHash('sha256').update(JSON.stringify(manifestWithoutHash, Object.keys(manifestWithoutHash).sort())).digest('hex');
+      const actualHash = createHash('sha256')
+        .update(JSON.stringify(manifestWithoutHash, Object.keys(manifestWithoutHash).sort()))
+        .digest('hex');
       hashMatches = expectedHash === actualHash;
       if (!hashMatches) {
-        errors.push(`Manifest checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`);
+        errors.push(
+          `Manifest checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`
+        );
       }
     }
 
@@ -250,19 +268,37 @@ export class BundleVerifier {
       }
     }
 
-    return { exists: true, valid: errors.length === 0, hashMatches, immutableFieldsIntact, errors, warnings };
+    return {
+      exists: true,
+      valid: errors.length === 0,
+      hashMatches,
+      immutableFieldsIntact,
+      errors,
+      warnings,
+    };
   }
 
   /**
    * Verify verdict consistency with manifest
    */
-  private async verifyVerdict(bundleDir: string, verdict: Verdict | null, manifest: Manifest | null): Promise<VerdictVerification> {
+  private async verifyVerdict(
+    bundleDir: string,
+    verdict: Verdict | null,
+    manifest: Manifest | null
+  ): Promise<VerdictVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
     if (!verdict) {
       warnings.push('verdict.json not found (may not exist yet during review)');
-      return { exists: false, valid: true, hashMatches: false, consistentWithManifest: false, errors, warnings };
+      return {
+        exists: false,
+        valid: true,
+        hashMatches: false,
+        consistentWithManifest: false,
+        errors,
+        warnings,
+      };
     }
 
     let hashMatches = true;
@@ -273,37 +309,61 @@ export class BundleVerifier {
       const parsed = JSON.parse(content);
       const { contentHash: _contentHash, ...verdictWithoutHash } = parsed;
       const expectedHash = verdict.contentHash ?? this.computeContentHash(verdictWithoutHash);
-      const actualHash = createHash('sha256').update(JSON.stringify(verdictWithoutHash, Object.keys(verdictWithoutHash).sort())).digest('hex');
+      const actualHash = createHash('sha256')
+        .update(JSON.stringify(verdictWithoutHash, Object.keys(verdictWithoutHash).sort()))
+        .digest('hex');
       hashMatches = expectedHash === actualHash;
       if (!hashMatches) {
-        errors.push(`Verdict checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`);
+        errors.push(
+          `Verdict checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`
+        );
       }
     }
 
     if (manifest) {
       consistentWithManifest = verdict.runId === manifest.runId;
       if (!consistentWithManifest) {
-        errors.push(`Verdict runId (${verdict.runId}) does not match manifest runId (${manifest.runId})`);
+        errors.push(
+          `Verdict runId (${verdict.runId}) does not match manifest runId (${manifest.runId})`
+        );
       }
     }
 
-    return { exists: true, valid: errors.length === 0, hashMatches, consistentWithManifest, errors, warnings };
+    return {
+      exists: true,
+      valid: errors.length === 0,
+      hashMatches,
+      consistentWithManifest,
+      errors,
+      warnings,
+    };
   }
 
   /**
    * Verify checks consistency with verdict
    */
-  private async verifyChecks(bundleDir: string, checks: CheckResult[], verdict: Verdict | null): Promise<CheckVerification> {
+  private async verifyChecks(
+    bundleDir: string,
+    checks: CheckResult[],
+    verdict: Verdict | null
+  ): Promise<CheckVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
     if (!checks || checks.length === 0) {
       warnings.push('No checks found in bundle');
-      return { exists: true, valid: true, hashMatches: true, consistentWithVerdict: true, errors, warnings };
+      return {
+        exists: true,
+        valid: true,
+        hashMatches: true,
+        consistentWithVerdict: true,
+        errors,
+        warnings,
+      };
     }
 
-    let hashMatches = true;
-    let consistentWithVerdict = true;
+    const hashMatches = true;
+    const consistentWithVerdict = true;
 
     if (this.options.verifyChecksums) {
       const content = await fs.readFile(join(bundleDir, 'checks.json'), 'utf-8');
@@ -313,15 +373,24 @@ export class BundleVerifier {
 
     if (verdict) {
       // Verify that verdict findings reference actual checks
-      const checkIds = new Set(checks.map(c => c.checkId));
+      const checkIds = new Set(checks.map((c) => c.checkId));
       for (const finding of verdict.findings) {
         if (finding.expectationId && !checkIds.has(finding.expectationId)) {
-          warnings.push(`Finding ${finding.signature} references unknown expectationId: ${finding.expectationId}`);
+          warnings.push(
+            `Finding ${finding.signature} references unknown expectationId: ${finding.expectationId}`
+          );
         }
       }
     }
 
-    return { exists: true, valid: errors.length === 0, hashMatches, consistentWithVerdict, errors, warnings };
+    return {
+      exists: true,
+      valid: errors.length === 0,
+      hashMatches,
+      consistentWithVerdict,
+      errors,
+      warnings,
+    };
   }
 
   /**
@@ -333,7 +402,14 @@ export class BundleVerifier {
     const sequenceGaps: number[] = [];
 
     if (!marks || marks.length === 0) {
-      return { exists: true, valid: true, sequenceGaps: [], sequenceContinuous: true, errors, warnings };
+      return {
+        exists: true,
+        valid: true,
+        sequenceGaps: [],
+        sequenceContinuous: true,
+        errors,
+        warnings,
+      };
     }
 
     if (this.options.verifySequenceGaps) {
@@ -342,7 +418,10 @@ export class BundleVerifier {
         const curr = marks[i];
         if (curr.seq !== prev.seq + 1) {
           sequenceGaps.push(prev.seq);
-          if (this.options.maxSequenceGap === 0 || curr.seq - prev.seq > this.options.maxSequenceGap) {
+          if (
+            this.options.maxSequenceGap === 0 ||
+            curr.seq - prev.seq > this.options.maxSequenceGap
+          ) {
             warnings.push(`Mark sequence gap detected: ${prev.seq} -> ${curr.seq}`);
           }
         }
@@ -362,7 +441,10 @@ export class BundleVerifier {
   /**
    * Verify frames integrity
    */
-  private async verifyFrames(bundleDir: string, frames: FrameData | null): Promise<FrameVerification> {
+  private async verifyFrames(
+    bundleDir: string,
+    frames: FrameData | null
+  ): Promise<FrameVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
@@ -370,13 +452,17 @@ export class BundleVerifier {
       return { exists: false, valid: true, hashMatches: true, errors, warnings }; // frames are optional
     }
 
-    let hashMatches = true;
+    const hashMatches = true;
 
     if (this.options.verifyChecksums) {
       const content = await fs.readFile(join(bundleDir, 'frames.json'), 'utf-8');
       const expectedHash = createHash('sha256').update(content).digest('hex');
       // Just verify file can be parsed
-      try { JSON.parse(content); } catch { errors.push('frames.json is invalid JSON'); }
+      try {
+        JSON.parse(content);
+      } catch {
+        errors.push('frames.json is invalid JSON');
+      }
     }
 
     return { exists: true, valid: errors.length === 0, hashMatches, errors, warnings };
@@ -391,16 +477,27 @@ export class BundleVerifier {
     const sequenceGaps: number[] = [];
 
     if (!events || events.length === 0) {
-      return { exists: true, valid: true, sequenceGaps: [], sequenceContinuous: true, count: 0, errors, warnings };
+      return {
+        exists: true,
+        valid: true,
+        sequenceGaps: [],
+        sequenceContinuous: true,
+        count: 0,
+        errors,
+        warnings,
+      };
     }
 
     if (this.options.verifySequenceGaps) {
       for (let i = 1; i < events.length; i++) {
-        const prev = events[i - 1];
-        const curr = events[i];
+        const prev = events[i - 1]!;
+        const curr = events[i]!;
         if (curr.seq !== prev.seq + 1) {
           sequenceGaps.push(prev.seq);
-          if (this.options.maxSequenceGap === 0 || curr.seq - prev.seq > this.options.maxSequenceGap) {
+          if (
+            this.options.maxSequenceGap === 0 ||
+            curr.seq - prev.seq > this.options.maxSequenceGap
+          ) {
             warnings.push(`Event sequence gap detected: ${prev.seq} -> ${curr.seq}`);
           }
         }
@@ -421,12 +518,23 @@ export class BundleVerifier {
   /**
    * Verify repair task integrity
    */
-  private async verifyRepairTask(bundleDir: string, repairTask: RepairTask | null): Promise<RepairTaskVerification> {
+  private async verifyRepairTask(
+    bundleDir: string,
+    repairTask: RepairTask | null
+  ): Promise<RepairTaskVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
     if (!repairTask) {
-      return { exists: false, valid: true, hashMatches: true, governanceRegistered: false, governanceChainIntact: true, errors, warnings };
+      return {
+        exists: false,
+        valid: true,
+        hashMatches: true,
+        governanceRegistered: false,
+        governanceChainIntact: true,
+        errors,
+        warnings,
+      };
     }
 
     let hashMatches = true;
@@ -435,20 +543,26 @@ export class BundleVerifier {
 
     if (this.options.verifyChecksums) {
       const content = await fs.readFile(join(bundleDir, 'repair-task.json'), 'utf-8');
-      const expectedHash = repairTask.contentHash ?? createHash('sha256').update(content).digest('hex');
+      const expectedHash =
+        repairTask.contentHash ?? createHash('sha256').update(content).digest('hex');
       const actualHash = createHash('sha256').update(content).digest('hex');
       hashMatches = expectedHash === actualHash;
       if (!hashMatches) {
-        errors.push(`Repair task checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`);
+        errors.push(
+          `Repair task checksum mismatch: expected ${expectedHash.slice(0, 16)}, got ${actualHash.slice(0, 16)}`
+        );
       }
     }
 
     if (this.options.verifyGovernanceChain) {
       const artifacts = governanceArtifactRegistry.getByKind('self-improvement-task' as any);
-      const artifact = artifacts.find(a => a.artifactId === repairTask.taskId);
+      const artifact = artifacts.find((a) => a.artifactId === repairTask.taskId);
       if (artifact) {
         governanceRegistered = true;
-        const contentHash = createHash('sha256').update(JSON.stringify(repairTask)).digest('hex').substring(0, 32);
+        const contentHash = createHash('sha256')
+          .update(JSON.stringify(repairTask))
+          .digest('hex')
+          .substring(0, 32);
         governanceChainIntact = artifact.contentHash === contentHash;
         if (!governanceChainIntact) {
           errors.push(`Governance artifact contentHash does not match repair task`);
@@ -459,18 +573,37 @@ export class BundleVerifier {
       }
     }
 
-    return { exists: true, valid: errors.length === 0, hashMatches, governanceRegistered, governanceChainIntact, errors, warnings };
+    return {
+      exists: true,
+      valid: errors.length === 0,
+      hashMatches,
+      governanceRegistered,
+      governanceChainIntact,
+      errors,
+      warnings,
+    };
   }
 
   /**
    * Verify governance artifact chain
    */
-  private async verifyGovernanceChain(bundleDir: string, manifest: Manifest | null, repairTask: RepairTask | null): Promise<GovernanceChainVerification> {
+  private async verifyGovernanceChain(
+    bundleDir: string,
+    manifest: Manifest | null,
+    repairTask: RepairTask | null
+  ): Promise<GovernanceChainVerification> {
     const errors: string[] = [];
     const warnings: string[] = [];
 
     if (!this.options.verifyGovernanceChain) {
-      return { valid: true, artifactFound: true, derivationChainValid: true, contentHashMatches: true, errors, warnings };
+      return {
+        valid: true,
+        artifactFound: true,
+        derivationChainValid: true,
+        contentHashMatches: true,
+        errors,
+        warnings,
+      };
     }
 
     let artifactFound = false;
@@ -497,10 +630,13 @@ export class BundleVerifier {
 
     if (repairTask) {
       const artifacts = governanceArtifactRegistry.getByKind('self-improvement-task' as any);
-      const artifact = artifacts.find(a => a.artifactId === repairTask.taskId);
+      const artifact = artifacts.find((a) => a.artifactId === repairTask.taskId);
       if (artifact) {
         artifactFound = true;
-        const contentHash = createHash('sha256').update(JSON.stringify(repairTask)).digest('hex').substring(0, 32);
+        const contentHash = createHash('sha256')
+          .update(JSON.stringify(repairTask))
+          .digest('hex')
+          .substring(0, 32);
         contentHashMatches = artifact.contentHash === contentHash;
         if (!contentHashMatches) {
           errors.push(`Governance artifact contentHash mismatch for repair task`);
@@ -509,7 +645,14 @@ export class BundleVerifier {
       }
     }
 
-    return { valid: errors.length === 0, artifactFound, derivationChainValid, contentHashMatches, errors, warnings };
+    return {
+      valid: errors.length === 0,
+      artifactFound,
+      derivationChainValid,
+      contentHashMatches,
+      errors,
+      warnings,
+    };
   }
 
   private computeContentHash(content: unknown): string {
@@ -527,7 +670,11 @@ export class BundleVerifier {
   private async readFileLines<T>(bundleDir: string, filename: string): Promise<T[]> {
     try {
       const content = await fs.readFile(join(bundleDir, filename), 'utf-8');
-      return content.trim().split('\n').filter(Boolean).map((l: string) => JSON.parse(l)) as T[];
+      return content
+        .trim()
+        .split('\n')
+        .filter(Boolean)
+        .map((l: string) => JSON.parse(l)) as T[];
     } catch {
       return [];
     }
@@ -548,7 +695,10 @@ interface EventLine {
 /**
  * Convenience function to verify a bundle
  */
-export async function verifyBundle(bundleDir: string, options?: BundleVerifierOptions): Promise<VerificationResult> {
+export async function verifyBundle(
+  bundleDir: string,
+  options?: BundleVerifierOptions
+): Promise<VerificationResult> {
   const verifier = new BundleVerifier(options);
   return verifier.verify(bundleDir);
 }
@@ -556,7 +706,10 @@ export async function verifyBundle(bundleDir: string, options?: BundleVerifierOp
 /**
  * Verify bundle and throw if invalid
  */
-export async function assertBundleValid(bundleDir: string, options?: BundleVerifierOptions): Promise<VerificationResult> {
+export async function assertBundleValid(
+  bundleDir: string,
+  options?: BundleVerifierOptions
+): Promise<VerificationResult> {
   const result = await verifyBundle(bundleDir, options);
   if (!result.valid) {
     throw new Error(`Bundle verification failed: ${result.errors.join('; ')}`);

@@ -33,7 +33,7 @@ import { circularChains } from './lib/rl/dpdm.ts';
  * Circular chain in `nar/src/agent/` resolved by extracting `createAgent` to separate file.
  *
  * Current baseline (Session 4): 4 cycles with `--transform` (44 raw).
- * 
+ *
  * Session 28 update: +2 cycles in kernel/terms (term-internal/index -> variable -> unify -> intern).
  * This is tracked as W24 (Circular Dependency Audit). */
 const BASELINE = 6;

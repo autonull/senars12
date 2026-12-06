@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { createEmbeddingCache } from '@senars/lm';
 import type { EmbeddingPointer } from '@senars/lm';
+import { createEmbeddingCache } from '@senars/lm';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { fakeEmbeddingGenerator } from '../helpers/fake-embedding';
 
 /**

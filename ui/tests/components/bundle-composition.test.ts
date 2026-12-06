@@ -2,44 +2,44 @@
  * Bundle/app composition tests.
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { capabilityFor, resetCapabilities } from '../../src/client/core/capabilities';
+import { configFieldFor, resetConfigFields } from '../../src/client/core/config-catalog';
+import type { ViewAdapter } from '../../src/client/core/view-adapter';
+import { resetViewAdapters, viewAdapterRegistry } from '../../src/client/core/view-adapter';
 import {
-  defineBundle,
-  registerBundle,
-  bundleFor,
-  getBundles,
-  bundleIds,
-  resetBundles,
   applyBundle,
+  type BundleBackends,
+  type BundleCapabilities,
+  type BundleConfigFields,
   type BundleDescriptor,
-  type BundleSurfaces,
-  type BundleViewAdapters,
   type BundleFacets,
   type BundleIntents,
   type BundleProjectors,
   type BundleProtocol,
-  type BundleBackends,
-  type BundleCapabilities,
-  type BundleConfigFields,
-  type ConfigFieldDescriptor,
+  type BundleSurfaces,
+  type BundleViewAdapters,
+  bundleFor,
+  bundleIds,
   type CapabilityDescriptor,
+  type ConfigFieldDescriptor,
+  defineBundle,
+  getBundles,
+  registerBundle,
+  resetBundles,
 } from '../../src/client/framework/bundle';
-import { resetSurfaces, surfaceRegistry } from '../../src/client/framework/surface';
-import { resetViewAdapters, viewAdapterRegistry } from '../../src/client/core/view-adapter';
-import { resetFacets, facetFor } from '../../src/client/framework/facet';
-import { resetIntents, intentFor } from '../../src/client/framework/intent';
-import { resetProjectors, getProjector } from '../../src/client/framework/projector';
-import { resetProtocols, protocolFor } from '../../src/client/framework/protocol';
-import { resetBackends, backendFor } from '../../src/client/kernel/backends';
-import { resetCapabilities, capabilityFor } from '../../src/client/core/capabilities';
-import { resetConfigFields, configFieldFor } from '../../src/client/core/config-catalog';
-import type { SurfaceDescriptor, Placement } from '../../src/client/framework/surface';
-import type { ViewAdapter } from '../../src/client/core/view-adapter';
 import type { FacetDescriptor } from '../../src/client/framework/facet';
+import { facetFor, resetFacets } from '../../src/client/framework/facet';
 import type { IntentDescriptor } from '../../src/client/framework/intent';
+import { intentFor, resetIntents } from '../../src/client/framework/intent';
 import type { Projector } from '../../src/client/framework/projector';
+import { getProjector, resetProjectors } from '../../src/client/framework/projector';
 import type { ProtocolEntry } from '../../src/client/framework/protocol';
+import { protocolFor, resetProtocols } from '../../src/client/framework/protocol';
+import type { Placement, SurfaceDescriptor } from '../../src/client/framework/surface';
+import { resetSurfaces, surfaceRegistry } from '../../src/client/framework/surface';
 import type { ReasoningBackend } from '../../src/client/kernel/backends';
+import { backendFor, resetBackends } from '../../src/client/kernel/backends';
 
 // Test helpers
 const createTestSurface = (id: string, placement: Placement = 'viewport'): SurfaceDescriptor => ({

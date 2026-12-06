@@ -1,6 +1,6 @@
 import { AutonomyMode, type SelfImprovementProposal } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
 import { SandboxValidator } from '@senars/governance/pipeline';
+import { describe, expect, it } from 'vitest';
 
 describe('SystemOne Knob Validation', () => {
   const validator = new SandboxValidator();

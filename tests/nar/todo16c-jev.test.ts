@@ -1,6 +1,4 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { bandOrdinal } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import { ActionGateTransducer } from '@senars/lm/system-one/action-transducer';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
@@ -22,6 +20,8 @@ import type {
   ModelDigest,
   QueryId,
 } from '@senars/lm/system-one/types';
+import { bandOrdinal } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 import { fakeEmbeddingGenerator } from '../helpers/fake-embedding';
 
 const budget: ReasoningBudget = {

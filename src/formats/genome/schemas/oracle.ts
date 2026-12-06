@@ -154,7 +154,7 @@ export function generateOracleSchemas(): string[] {
   lines.push('');
 
   lines.push('export const EngineZ3CertSchema = z.object({');
-  lines.push('  engine: z.literal(\'z3\'),');
+  lines.push("  engine: z.literal('z3'),");
   lines.push('  formulaHash: z.string(),');
   lines.push('  proof: z.string().optional(),');
   lines.push('});');
@@ -181,7 +181,7 @@ export function generateOracleSchemas(): string[] {
   lines.push('');
 
   lines.push('export const EngineClingoCertSchema = z.object({');
-  lines.push('  engine: z.literal(\'clingo\'),');
+  lines.push("  engine: z.literal('clingo'),");
   lines.push('  programHash: z.string(),');
   lines.push('  modelHash: z.string().optional(),');
   lines.push('});');
@@ -209,7 +209,7 @@ export function generateOracleSchemas(): string[] {
   lines.push('');
 
   lines.push('export const EngineMiniSatCertSchema = z.object({');
-  lines.push('  engine: z.literal(\'minisat\'),');
+  lines.push("  engine: z.literal('minisat'),");
   lines.push('  cnfHash: z.string(),');
   lines.push('  modelHash: z.string().optional(),');
   lines.push('});');
@@ -237,7 +237,7 @@ export function generateOracleSchemas(): string[] {
   lines.push('');
 
   lines.push('export const EngineTauPrologCertSchema = z.object({');
-  lines.push('  engine: z.literal(\'tau-prolog\'),');
+  lines.push("  engine: z.literal('tau-prolog'),");
   lines.push('  programHash: z.string(),');
   lines.push('  queryHash: z.string(),');
   lines.push('});');
@@ -263,7 +263,7 @@ export function generateOracleSchemas(): string[] {
   lines.push('');
 
   lines.push('export const EngineMettaCertSchema = z.object({');
-  lines.push('  engine: z.literal(\'metta\'),');
+  lines.push("  engine: z.literal('metta'),");
   lines.push('  programHash: z.string(),');
   lines.push('  queryHash: z.string().optional(),');
   lines.push('});');
@@ -300,7 +300,9 @@ export function generateOracleSchemas(): string[] {
   lines.push('  text: z.string(),');
   lines.push('  context: z.record(z.string(), z.any()).optional(),');
   lines.push('});');
-  lines.push('export type FormalizationNLToFormalQuery = z.infer<typeof FormalizationNLToFormalQuerySchema>;');
+  lines.push(
+    'export type FormalizationNLToFormalQuery = z.infer<typeof FormalizationNLToFormalQuerySchema>;'
+  );
   lines.push('');
 
   lines.push('export const FormalizationNLToFormalResultSchema = z.object({');
@@ -313,14 +315,18 @@ export function generateOracleSchemas(): string[] {
   lines.push('    confidence: unitInterval(),');
   lines.push('  })).optional(),');
   lines.push('});');
-  lines.push('export type FormalizationNLToFormalResult = z.infer<typeof FormalizationNLToFormalResultSchema>;');
+  lines.push(
+    'export type FormalizationNLToFormalResult = z.infer<typeof FormalizationNLToFormalResultSchema>;'
+  );
   lines.push('');
 
   lines.push('export const FormalizationNLToFormalCertSchema = z.object({');
   lines.push('  model: z.string().optional(),');
   lines.push('  textHash: z.string(),');
   lines.push('});');
-  lines.push('export type FormalizationNLToFormalCert = z.infer<typeof FormalizationNLToFormalCertSchema>;');
+  lines.push(
+    'export type FormalizationNLToFormalCert = z.infer<typeof FormalizationNLToFormalCertSchema>;'
+  );
   lines.push('');
 
   // Formalization Formal to NL
@@ -328,21 +334,27 @@ export function generateOracleSchemas(): string[] {
   lines.push('  narsese: z.string(),');
   lines.push('  context: z.record(z.string(), z.any()).optional(),');
   lines.push('});');
-  lines.push('export type FormalizationFormalToNLQuery = z.infer<typeof FormalizationFormalToNLQuerySchema>;');
+  lines.push(
+    'export type FormalizationFormalToNLQuery = z.infer<typeof FormalizationFormalToNLQuerySchema>;'
+  );
   lines.push('');
 
   lines.push('export const FormalizationFormalToNLResultSchema = z.object({');
   lines.push('  text: z.string(),');
   lines.push('  confidence: unitInterval(),');
   lines.push('});');
-  lines.push('export type FormalizationFormalToNLResult = z.infer<typeof FormalizationFormalToNLResultSchema>;');
+  lines.push(
+    'export type FormalizationFormalToNLResult = z.infer<typeof FormalizationFormalToNLResultSchema>;'
+  );
   lines.push('');
 
   lines.push('export const FormalizationFormalToNLCertSchema = z.object({');
   lines.push('  model: z.string().optional(),');
   lines.push('  narseseHash: z.string(),');
   lines.push('});');
-  lines.push('export type FormalizationFormalToNLCert = z.infer<typeof FormalizationFormalToNLCertSchema>;');
+  lines.push(
+    'export type FormalizationFormalToNLCert = z.infer<typeof FormalizationFormalToNLCertSchema>;'
+  );
   lines.push('');
 
   return lines;

@@ -7,25 +7,24 @@
  * negative ones: a bound port that hangs, refuses, abstains or invents an option
  * must leave the cycle's committed state exactly as an unbound one left it.
  */
-import { describe, expect, it } from 'vitest';
+
+import type { BackendId, CalibrationVersion, ModelDigest, QueryId } from '@senars/agent';
 import {
   ADMISSION_ORDER_CALL_SITE,
+  askSafely,
+  type CycleDecisionRequest,
+  DECISION_ASK_TIMEOUT_MS,
   DECISION_CALL_SITE_IDS,
   DECISION_CALL_SITES,
   DECISION_POSITIONS,
   DECISION_QUERIES,
-} from '@senars/agent';
-import { manifestViolations } from '../../scripts/lib/analysis/decision-manifest.js';
-import {
-  askSafely,
-  DECISION_ASK_TIMEOUT_MS,
-  type CycleDecisionRequest,
   type DecisionPort,
+  PROPOSAL_SCHEMA_VERSION,
 } from '@senars/agent';
-import { PROPOSAL_SCHEMA_VERSION } from '@senars/agent';
-import { rankDerivations } from '@senars/rules';
 import { BUDGET_SCOPE_IDS } from '@senars/kernel';
-import type { QueryId, ModelDigest, BackendId, CalibrationVersion } from '@senars/agent';
+import { rankDerivations } from '@senars/rules';
+import { describe, expect, it } from 'vitest';
+import { manifestViolations } from '../../scripts/lib/analysis/decision-manifest.js';
 
 const branded = <T extends string>(value: string): T => value as T;
 

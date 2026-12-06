@@ -1,9 +1,6 @@
 /** System One status / subcommands: heads|dispatcher|cortex|reflexes|eval-set */
 
 import { attempted, cmdFactory } from '@senars/cli';
-import type { SubHandler } from '../args';
-import { dispatchSub } from '../args';
-import type { BotRuntime } from '../context';
 import {
   formatSystemOneCortex,
   formatSystemOneDispatcher,
@@ -15,11 +12,14 @@ import {
   createFrozenEvalSet,
   evalMetrics,
   headMetrics,
+  JudgmentDataset,
   loadEvalSet,
   writeEvalSet,
-  JudgmentDataset,
 } from '@senars/lm/system-one';
-import { EVAL_SET_PATH, datasetPathOf } from './constants';
+import type { SubHandler } from '../args';
+import { dispatchSub } from '../args';
+import type { BotRuntime } from '../context';
+import { datasetPathOf, EVAL_SET_PATH } from './constants';
 
 const statusHandlers: Record<string, SubHandler> = {
   status: (rt: BotRuntime) => formatSystemOneStatus(rt.wired.nar, rt.conversationGame),
@@ -35,21 +35,18 @@ const statusHandlers: Record<string, SubHandler> = {
       return `Eval set frozen: ${set.rows.length} rows (conversation-captured excluded) → ${EVAL_SET_PATH}\ndigest=${set.digest}\nbrier=${m.brier.toFixed(4)} ece=${m.ece.toFixed(4)}`;
     }
     if (action === 'show') {
-      return attempted(
-        'eval-set load failed (run .systemone eval-set create)',
-        async () => {
-          const set = await loadEvalSet(EVAL_SET_PATH);
-          const lines = [
-            `Eval set: ${set.rows.length} rows, digest=${set.digest}`,
-            `frozen at ${new Date(set.createdAt).toISOString()}`,
-            ...Object.entries(headMetrics(set.rows)).map(
-              ([head, m]) =>
-                `  ${head}: n=${m.count} brier=${m.brier.toFixed(4)} ece=${m.ece.toFixed(4)}`
-            ),
-          ];
-          return lines.join('\n');
-        }
-      );
+      return attempted('eval-set load failed (run .systemone eval-set create)', async () => {
+        const set = await loadEvalSet(EVAL_SET_PATH);
+        const lines = [
+          `Eval set: ${set.rows.length} rows, digest=${set.digest}`,
+          `frozen at ${new Date(set.createdAt).toISOString()}`,
+          ...Object.entries(headMetrics(set.rows)).map(
+            ([head, m]) =>
+              `  ${head}: n=${m.count} brier=${m.brier.toFixed(4)} ece=${m.ece.toFixed(4)}`
+          ),
+        ];
+        return lines.join('\n');
+      });
     }
     return 'Usage: .systemone eval-set create|show|regenerate (regenerate is explicit + logged)';
   },
@@ -68,14 +65,10 @@ export const systemoneCommand = cmdFactory(
       if (!nar.isSystemOneEnabled?.()) {
         return 'System One: disabled (enable via config systemOne.enabled + restart)';
       }
-      return dispatchSub(
-        args,
-        statusHandlers,
-        {
-          defaults: ['status'],
-          usage: 'Usage: .systemone heads|dispatcher|cortex|reflexes|eval-set',
-        }
-      );
+      return dispatchSub(args, statusHandlers, {
+        defaults: ['status'],
+        usage: 'Usage: .systemone heads|dispatcher|cortex|reflexes|eval-set',
+      });
     };
   }
 );

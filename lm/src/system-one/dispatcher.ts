@@ -1,11 +1,11 @@
-import type { ReasoningBudget } from '@senars/schemas';
-import { accumulate, indexBy, maxBy, rankBy } from '@senars/util/collections';
-import { clamp01, retain, safeRatio } from '@senars/util/numeric';
-import { monotonicNow, stopwatch } from '@senars/util/async';
 import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import type { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
+import type { ReasoningBudget } from '@senars/schemas';
 import { Stamp } from '@senars/terms/impls/Stamp';
 import { Truth } from '@senars/terms/impls/Truth';
+import { monotonicNow, stopwatch } from '@senars/util/async';
+import { accumulate, indexBy, maxBy, rankBy } from '@senars/util/collections';
+import { clamp01, retain, safeRatio } from '@senars/util/numeric';
 import { failClosed, isSafetyFloor, validateBatchQueries } from './algebra';
 import { DeterministicManifold, Tier3SymbolicManifold } from './constant-manifold';
 import { type ContrastiveMemory, candidateProximity } from './contrastive';

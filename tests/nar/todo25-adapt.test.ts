@@ -1,8 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { RetrospectiveAdapter } from '@senars/dialogue';
 import type { Retrospective } from '@senars/dialogue';
-import { emptyReactionDistribution } from '@senars/dialogue';
+import { emptyReactionDistribution, RetrospectiveAdapter } from '@senars/dialogue';
 import type { StrategyType } from '@senars/strategies/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO25 Bench 77 — Phase A falsifier: retrospective-driven strategy

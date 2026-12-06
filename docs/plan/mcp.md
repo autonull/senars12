@@ -3,8 +3,8 @@
 The Anthropic engineering post on "Code Execution with MCP" outlines the **Model Context Protocol (MCP)**, an open
 standard launched in November 2024 for scalable, secure integration of AI agents (like those powered by models such as
 Claude) with external tools, data sources, and services. MCP addresses inefficiencies in traditional tool-calling by
-enabling a universal client-server architecture, where agents can both *consume* tools from remote MCP servers (e.g.,
-Google Drive or Salesforce integrations) and *expose* their own tools as MCP servers for others to consume. A key
+enabling a universal client-server architecture, where agents can both _consume_ tools from remote MCP servers (e.g.,
+Google Drive or Salesforce integrations) and _expose_ their own tools as MCP servers for others to consume. A key
 innovation is **code execution mode**, which allows agents to generate and run code (e.g., in TypeScript) in a sandboxed
 environment to compose tools programmatically, reducing token usage in the AI model by processing data locally rather
 than passing it through the model's context window repeatedly.
@@ -36,7 +36,7 @@ which provide reusable components for clients, servers, and adapters. MCP treats
 schemas (name, description, parameters, returns), wrapped as code APIs in execution mode.
 
 | Spec Component                               | MCP Mapping                                                                                                                                                                | Key Benefits for SeNARS                                                                                                            |
-|----------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | **index.js** (Unified MCP interface)         | MCP's core protocol loop: Handles tool definitions, calls (e.g., `TOOL CALL: toolName(params)`), and responses in a message-based flow.                                    | Single entry point for mode-switching; e.g., same API for calling external tools or responding as a server.                        |
 | **Client.js** (External service consumption) | MCP Client: Loads tool schemas on-demand (e.g., via filesystem tree like `./servers/google-drive/getDocument.ts`), orchestrates calls, and supports progressive discovery. | Enables SeNARS to integrate external MCP ecosystems scalably; code execution loads only relevant tools, avoiding context bloat.    |
 | **Server.js** (SeNARS service exposure)      | MCP Server: Exposes tools with authentication (e.g., API keys) and limits; community servers demonstrate easy provisioning.                                                | Turns SeNARS' ToolEngine into discoverable MCP tools; e.g., expose reasoning workflows as async functions for external agents.     |

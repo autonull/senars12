@@ -3,18 +3,24 @@
  * Trains linear/logistic regression heads on (embedding, action) → target.
  */
 
+import { sha256Prefixed } from '@senars/util/hash';
 import { clamp01, pearson, sigmoid } from '@senars/util/numeric';
-import { meanBrierOf } from './metrics';
 import { holdoutSplit, mulberry32 } from '@senars/util/random';
 import { SenarsError } from '../../errors/senars-error';
+import { DEFAULT_EMBEDDING_DIMENSION, DEFAULT_EMBEDDING_MODEL_ID } from '../../memory/embedding';
+import { ACTION_FEATURE_SEED, actionFeatures, GAME_FEATURE_SEED } from './features';
 import { solveLinearSystem } from './linear-algebra';
-import { actionFeatures, ACTION_FEATURE_SEED, GAME_FEATURE_SEED } from './features';
-import { sha256Prefixed } from '@senars/util/hash';
-import {
-  DEFAULT_EMBEDDING_DIMENSION,
-  DEFAULT_EMBEDDING_MODEL_ID,
-} from '../../memory/embedding';
-import type { TrainingRow, TrainingOptions, HeadMetrics, HeadIdentity, HeadGeometry, TrainedHeadModel, CognitiveAxis, RubricId } from './types';
+import { meanBrierOf } from './metrics';
+import type {
+  CognitiveAxis,
+  HeadGeometry,
+  HeadIdentity,
+  HeadMetrics,
+  RubricId,
+  TrainedHeadModel,
+  TrainingOptions,
+  TrainingRow,
+} from './types';
 
 /** Internal: build feature vector for one training row. */
 function buildFeatures(
@@ -86,7 +92,8 @@ export function trainHead(
   const patience = options.patience ?? 50;
   const rng = mulberry32(options.seed ?? 42);
 
-  if (rows.length < 4) throw new SenarsError(`Insufficient training rows: ${rows.length}`, 'OPERATION_ERROR');
+  if (rows.length < 4)
+    throw new SenarsError(`Insufficient training rows: ${rows.length}`, 'OPERATION_ERROR');
   const embeddingDim = rows[0]!.embedding.length;
   // Hadamard conditioning keeps the action-conditioned space at the embedding
   // dimension; the game block (shared heads) appends gameFeatureDim hashed dims.

@@ -6,9 +6,9 @@
  * Spec data is in ./data.ts to keep this file focused on types and logic.
  */
 
+import type { Truth } from '@senars/terms';
 import type { Term } from '../kernel/terms';
 import type { Task } from '../kernel/types';
-import type { Truth } from '@senars/terms';
 import type { OracleOperation } from '../oracles/oracle';
 import { NameRegistry } from '../util/registry';
 import { CORE_FACULTIES } from './specs/data';
@@ -183,12 +183,12 @@ export class FacultyRegistry extends NameRegistry<FacultySpec> {
 
   /** Get faculties by category. */
   getByCategory(category: FacultyCategory): FacultySpec[] {
-    return this.getAll().filter(s => s.category === category);
+    return this.getAll().filter((s) => s.category === category);
   }
 
   /** Get enabled faculties. */
   getEnabled(): FacultySpec[] {
-    return this.getAll().filter(s => s.enabled);
+    return this.getAll().filter((s) => s.enabled);
   }
 
   /** Get fallback for a faculty. */

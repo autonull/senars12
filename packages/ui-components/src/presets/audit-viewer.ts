@@ -25,9 +25,15 @@ export const auditViewerPreset: PresetConfig = {
     exporting: { formats: ['csv', 'json', 'pdf'] },
   },
   components: {
-    header: { component: 'action-bar', capabilities: { layouting: { groups: ['search', 'filter', 'export'] } } },
+    header: {
+      component: 'action-bar',
+      capabilities: { layouting: { groups: ['search', 'filter', 'export'] } },
+    },
     filters: { component: 'field', capabilities: { 'data-driven': { schema: 'audit-filter' } } },
-    timeline: { component: 'chart', capabilities: { rendering: { backend: 'chartjs', projection: '2d' } } },
+    timeline: {
+      component: 'chart',
+      capabilities: { rendering: { backend: 'chartjs', projection: '2d' } },
+    },
     list: { component: 'tree', capabilities: { layouting: { virtualized: true } } },
     details: { component: 'diff', capabilities: { rendering: { backend: 'diff2html' } } },
   },

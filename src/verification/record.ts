@@ -8,10 +8,10 @@
  * - Proof certificates
  */
 
-import { Term } from '../kernel/terms/intern';
-import { TruthValue } from '../kernel/truth';
-import { Stamp } from '../kernel/stamp';
-import type { RuleId, RuleCategory } from '../kernel/step';
+import type { Stamp } from '../kernel/stamp';
+import type { RuleCategory, RuleId } from '../kernel/step';
+import type { Term } from '../kernel/terms/intern';
+import type { TruthValue } from '../kernel/truth';
 
 /** A single derivation step record. */
 export interface DerivationStepRecord {
@@ -138,7 +138,7 @@ export function recordStep(
     ts: Date.now(),
     ruleId: step.ruleId,
     ruleCategory: step.ruleCategory,
-    premiseIds: step.premises.map(p => p.stamp.id),
+    premiseIds: step.premises.map((p) => p.stamp.id),
     premises: step.premises,
     conclusion: step.conclusion,
     truth: step.truth,
@@ -163,10 +163,10 @@ export function createDerivationRecord(
   oraclePins: string[] = []
 ): DerivationRecord {
   const conclusions = steps
-    .filter(s => s.depth === Math.max(...steps.map(s => s.depth)))
-    .map(s => ({ term: s.conclusion, truth: s.truth, stamp: s.stamp }));
+    .filter((s) => s.depth === Math.max(...steps.map((s) => s.depth)))
+    .map((s) => ({ term: s.conclusion, truth: s.truth, stamp: s.stamp }));
 
-  const success = conclusions.some(c => c.truth.f >= goalTruth.f && c.truth.c >= goalTruth.c);
+  const success = conclusions.some((c) => c.truth.f >= goalTruth.f && c.truth.c >= goalTruth.c);
 
   return {
     id: `derivation-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -211,7 +211,9 @@ export function verifyStep(
     expectedTruth: step.truth,
     actualTruth,
     diff,
-    error: passed ? undefined : `Truth mismatch: expected ${JSON.stringify(step.truth)}, got ${JSON.stringify(actualTruth)}`,
+    error: passed
+      ? undefined
+      : `Truth mismatch: expected ${JSON.stringify(step.truth)}, got ${JSON.stringify(actualTruth)}`,
   };
 }
 
@@ -220,9 +222,9 @@ export function verifyDerivation(
   record: DerivationRecord,
   truthFn: (premises: Array<{ term: Term; truth: TruthValue; stamp: Stamp }>) => TruthValue | null
 ): DerivationVerificationResult {
-  const stepResults = record.steps.map(step => verifyStep(step, truthFn));
-  const passed = stepResults.every(r => r.passed);
-  const maxDiff = Math.max(...stepResults.map(r => r.diff), 0);
+  const stepResults = record.steps.map((step) => verifyStep(step, truthFn));
+  const passed = stepResults.every((r) => r.passed);
+  const maxDiff = Math.max(...stepResults.map((r) => r.diff), 0);
 
   return {
     recordId: record.id,
@@ -231,8 +233,8 @@ export function verifyDerivation(
     maxDiff,
     summary: {
       totalSteps: record.steps.length,
-      passedSteps: stepResults.filter(r => r.passed).length,
-      failedSteps: stepResults.filter(r => !r.passed).length,
+      passedSteps: stepResults.filter((r) => r.passed).length,
+      failedSteps: stepResults.filter((r) => !r.passed).length,
       maxTruthDiff: maxDiff,
     },
   };
@@ -309,7 +311,10 @@ export class DerivationRecorder {
 }
 
 /** Create a derivation recorder. */
-export function createDerivationRecorder(engine: string, engineVersion: string): DerivationRecorder {
+export function createDerivationRecorder(
+  engine: string,
+  engineVersion: string
+): DerivationRecorder {
   return new DerivationRecorder(engine, engineVersion);
 }
 
@@ -340,7 +345,7 @@ export function createProofCertificate(
     goal: record.goal,
     conclusion: record.conclusions[0]?.term ?? record.goal,
     truth: record.conclusions[0]?.truth ?? { f: 0, c: 0 },
-    steps: record.steps.map(s => ({
+    steps: record.steps.map((s) => ({
       rule: s.ruleId,
       premises: s.premiseIds,
       conclusion: s.stamp.id,
@@ -367,7 +372,7 @@ export function verifyProofCertificate(
     ruleId: s.rule,
     ruleCategory: 'deduction', // Would need to be stored
     premiseIds: s.premises,
-    premises: s.premises.map(id => ({
+    premises: s.premises.map((id) => ({
       term: termStore.get(id)!,
       truth: { f: 0.5, c: 0.9 }, // Would need to be stored
       stamp: stampStore.get(id)!,
@@ -382,22 +387,22 @@ export function verifyProofCertificate(
   }));
 
   const lastStep = certificate.steps[certificate.steps.length - 1];
-    const lastStamp = lastStep ? stampStore.get(lastStep.conclusion) : undefined;
-    const record: DerivationRecord = {
-      id: certificate.derivationId,
-      goal: certificate.goal,
-      goalTruth: certificate.truth,
-      steps,
-      conclusions: [{ term: certificate.conclusion, truth: certificate.truth, stamp: lastStamp! }],
-      success: certificate.verified,
-      startTs: certificate.timestamp,
-      endTs: certificate.timestamp,
-      stepCount: steps.length,
-      engine: certificate.verifier,
-      engineVersion: '1.0',
-      seed: 0,
-      oraclePins: [],
-    };
+  const lastStamp = lastStep ? stampStore.get(lastStep.conclusion) : undefined;
+  const record: DerivationRecord = {
+    id: certificate.derivationId,
+    goal: certificate.goal,
+    goalTruth: certificate.truth,
+    steps,
+    conclusions: [{ term: certificate.conclusion, truth: certificate.truth, stamp: lastStamp! }],
+    success: certificate.verified,
+    startTs: certificate.timestamp,
+    endTs: certificate.timestamp,
+    stepCount: steps.length,
+    engine: certificate.verifier,
+    engineVersion: '1.0',
+    seed: 0,
+    oraclePins: [],
+  };
 
   return verifyDerivation(record, truthFn);
 }

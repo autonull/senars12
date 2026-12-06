@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import { createTestNAR } from '@senars/nar';
 import { createAgent } from '@senars/agent/index';
 import { createMockLMService } from '@senars/lm';
+import { createTestNAR } from '@senars/nar';
+import { describe, expect, it } from 'vitest';
 
 const scriptedLM = createMockLMService({
   available: true,

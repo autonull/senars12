@@ -1,8 +1,8 @@
 import { createGameFocus } from '@senars/focus';
 import { createGridWorldGame } from '@senars/game';
+import { createGateRegistry } from '@senars/kernel';
 import { TabularQReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel';
 
 describe('M3.5 GridWorld Validation - New Architecture', () => {
   const gridConfig = {

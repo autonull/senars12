@@ -2,10 +2,13 @@
  * Consistency Repair — repairs for consistency and gate anomalies.
  */
 
-import type { RepairContext, RepairAction, Anomaly, RepairPolicy } from './types';
+import type { Anomaly, RepairAction, RepairContext, RepairPolicy } from './types';
 
 /** Generate consistency repair actions. */
-export function generateConsistencyRepairs(context: RepairContext, anomaly: Anomaly): RepairAction[] {
+export function generateConsistencyRepairs(
+  context: RepairContext,
+  anomaly: Anomaly
+): RepairAction[] {
   const actions: RepairAction[] = [];
 
   // Retry the failed operation

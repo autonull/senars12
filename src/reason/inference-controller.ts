@@ -3,6 +3,7 @@
  */
 
 import { sleep } from '@senars/util/async';
+import type { InferenceConfig as CognitiveInferenceConfig } from '../config/cognitive-parameters';
 import { type ControlBudgetPort, UNBUDGETED } from '../kernel/control-budgets';
 import type { MemoryView } from '../memory/view';
 import type { RuleProcessor } from '../rules';
@@ -12,10 +13,9 @@ import type {
   DerivationStrategy,
   SamplingStrategy,
 } from '../strategies';
+import type { Strategy } from '../strategies/types';
 import type { Task } from '../types';
 import { createCircularDetector, exceedsDepthLimit } from './inference-utils';
-import type { Strategy } from '../strategies/types';
-import type { InferenceConfig as CognitiveInferenceConfig } from '../config/cognitive-parameters';
 
 /**
  * What one cycle reads, plus the derivation-chain sink.

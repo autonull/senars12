@@ -3,12 +3,12 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from '../oracle';
-import { OraclePinStore } from '../pins';
+import type { BudgetResource, BudgetSlice } from '../../budget/budget';
 import { parseMeTTa } from '../../metta/parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../../metta/runtime/builder';
 import type { MeTTaAtom } from '../../metta/types/ast';
-import type { BudgetSlice, BudgetResource } from '../../budget/budget';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from '../oracle';
+import type { OraclePinStore } from '../pins';
 
 /** Input for MeTTa evaluation. */
 export interface MettaInput extends OracleInput {
@@ -125,7 +125,7 @@ export class MettaOracle implements Oracle<MettaInput, MettaResult> {
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: MettaResult;
 
@@ -133,7 +133,13 @@ export class MettaOracle implements Oracle<MettaInput, MettaResult> {
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
@@ -155,7 +161,14 @@ export class MettaOracle implements Oracle<MettaInput, MettaResult> {
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -243,9 +256,7 @@ export class MettaOracle implements Oracle<MettaInput, MettaResult> {
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) =>
-      typeof v === 'bigint' ? v.toString() : v
-    );
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -267,7 +278,9 @@ export class MettaOracle implements Oracle<MettaInput, MettaResult> {
 }
 
 /** Create a MeTTa oracle. */
-export function createMettaOracle(config: Partial<Omit<MettaOracleConfig, 'operation'>> = {}): MettaOracle {
+export function createMettaOracle(
+  config: Partial<Omit<MettaOracleConfig, 'operation'>> = {}
+): MettaOracle {
   return new MettaOracle({
     operation: 'engine.metta',
     provider: 'metta',

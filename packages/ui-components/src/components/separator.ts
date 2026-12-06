@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const separatorPropsSchema = z.object({
   orientation: z.enum(['horizontal', 'vertical']).default('horizontal'),
@@ -78,7 +78,12 @@ export const SeparatorComponent = composeComponent({
     related: ['divider', 'hr', 'spacer'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['separator'], ariaAttributes: ['label', 'orientation', 'valuenow', 'valuemin', 'valuemax'], keyboardSupport: false, screenReaderSupport: true },
+    accessibility: {
+      roles: ['separator'],
+      ariaAttributes: ['label', 'orientation', 'valuenow', 'valuemin', 'valuemax'],
+      keyboardSupport: false,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const separatorProps = props as SeparatorProps;

@@ -6,16 +6,25 @@
  * All external calls in src/ must go through a Portal.
  */
 
-import type { OracleOperation, Oracle, OracleInput, OracleOutput, OracleMeta, OracleConfig, OracleStats, OracleTelemetrySink } from '../oracles/oracle';
-import type { Logic, LogicCodec, RuleAST, Premise, StepResult } from '../logics/port';
-import type { UUID, TimestampMs } from '../generated/schemas';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { createOracleRegistry, type OracleRegistry } from '../oracles/oracle';
-import { createLogicRegistry, type LogicRegistry } from '../logics/port';
-import { FUZZY_LOGIC } from '../logics/fuzzy';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { TimestampMs, UUID } from '../generated/schemas';
+import { Stamp } from '../kernel/stamp';
 import { Term } from '../kernel/terms/intern';
 import { TruthValue } from '../kernel/types';
-import { Stamp } from '../kernel/stamp';
+import { FUZZY_LOGIC } from '../logics/fuzzy';
+import type { Logic, LogicCodec, Premise, RuleAST, StepResult } from '../logics/port';
+import { createLogicRegistry, type LogicRegistry } from '../logics/port';
+import type {
+  Oracle,
+  OracleConfig,
+  OracleInput,
+  OracleMeta,
+  OracleOperation,
+  OracleOutput,
+  OracleStats,
+  OracleTelemetrySink,
+} from '../oracles/oracle';
+import { createOracleRegistry, type OracleRegistry } from '../oracles/oracle';
 import { FunctionRegistry } from '../util/registry';
 
 /** Portal types. */
@@ -137,12 +146,12 @@ export class PortalRegistry extends FunctionRegistry<string, AnyPortal> {
 
   /** Get all oracle portals. */
   getAllOraclePortals(): OraclePortal[] {
-    return this.getAll().filter(p => p.type === 'oracle') as OraclePortal[];
+    return this.getAll().filter((p) => p.type === 'oracle') as OraclePortal[];
   }
 
   /** Get all logic portals. */
   getAllLogicPortals(): LogicPortal[] {
-    return this.getAll().filter(p => p.type === 'logic') as LogicPortal[];
+    return this.getAll().filter((p) => p.type === 'logic') as LogicPortal[];
   }
 
   /** Check if a portal is registered. */
@@ -185,20 +194,80 @@ export const STANDARD_ORACLE_DEFINITIONS: ReadonlyArray<{
   description: string;
 }> = [
   // LM oracles (3)
-  { id: 'lm.generateText', operation: 'lm.generateText', provider: 'openai', version: '1.0.0', description: 'Generate text from LM' },
-  { id: 'lm.generateObject', operation: 'lm.generateObject', provider: 'openai', version: '1.0.0', description: 'Generate structured object from LM' },
-  { id: 'lm.stream', operation: 'lm.stream', provider: 'openai', version: '1.0.0', description: 'Stream text from LM' },
+  {
+    id: 'lm.generateText',
+    operation: 'lm.generateText',
+    provider: 'openai',
+    version: '1.0.0',
+    description: 'Generate text from LM',
+  },
+  {
+    id: 'lm.generateObject',
+    operation: 'lm.generateObject',
+    provider: 'openai',
+    version: '1.0.0',
+    description: 'Generate structured object from LM',
+  },
+  {
+    id: 'lm.stream',
+    operation: 'lm.stream',
+    provider: 'openai',
+    version: '1.0.0',
+    description: 'Stream text from LM',
+  },
 
   // Formalization oracles (2)
-  { id: 'formalization.nlToFormal', operation: 'formalization.nlToFormal', provider: 'internal', version: '1.0.0', description: 'Natural language to formal terms' },
-  { id: 'formalization.formalToNl', operation: 'formalization.formalToNl', provider: 'internal', version: '1.0.0', description: 'Formal terms to natural language' },
+  {
+    id: 'formalization.nlToFormal',
+    operation: 'formalization.nlToFormal',
+    provider: 'internal',
+    version: '1.0.0',
+    description: 'Natural language to formal terms',
+  },
+  {
+    id: 'formalization.formalToNl',
+    operation: 'formalization.formalToNl',
+    provider: 'internal',
+    version: '1.0.0',
+    description: 'Formal terms to natural language',
+  },
 
   // Engine oracles (5)
-  { id: 'engine.z3', operation: 'engine.z3', provider: 'z3-wasm', version: '1.0.0', description: 'Z3 SMT solver (WASM)' },
-  { id: 'engine.clingo', operation: 'engine.clingo', provider: 'clingo-wasm', version: '1.0.0', description: 'Clingo ASP solver (WASM)' },
-  { id: 'engine.minisat', operation: 'engine.minisat', provider: 'minisat-wasm', version: '1.0.0', description: 'MiniSat SAT solver (WASM)' },
-  { id: 'engine.tau-prolog', operation: 'engine.tau-prolog', provider: 'tau-prolog', version: '1.0.0', description: 'Tau Prolog engine' },
-  { id: 'engine.metta', operation: 'engine.metta', provider: 'metta', version: '1.0.0', description: 'MeTTa engine' },
+  {
+    id: 'engine.z3',
+    operation: 'engine.z3',
+    provider: 'z3-wasm',
+    version: '1.0.0',
+    description: 'Z3 SMT solver (WASM)',
+  },
+  {
+    id: 'engine.clingo',
+    operation: 'engine.clingo',
+    provider: 'clingo-wasm',
+    version: '1.0.0',
+    description: 'Clingo ASP solver (WASM)',
+  },
+  {
+    id: 'engine.minisat',
+    operation: 'engine.minisat',
+    provider: 'minisat-wasm',
+    version: '1.0.0',
+    description: 'MiniSat SAT solver (WASM)',
+  },
+  {
+    id: 'engine.tau-prolog',
+    operation: 'engine.tau-prolog',
+    provider: 'tau-prolog',
+    version: '1.0.0',
+    description: 'Tau Prolog engine',
+  },
+  {
+    id: 'engine.metta',
+    operation: 'engine.metta',
+    provider: 'metta',
+    version: '1.0.0',
+    description: 'MeTTa engine',
+  },
 ] as const;
 
 /** Standard logic definitions for the 3 core logics. */
@@ -208,14 +277,34 @@ export const STANDARD_LOGIC_DEFINITIONS: ReadonlyArray<{
   version: string;
   description: string;
 }> = [
-  { id: 'nal', name: 'NAL', version: '1.0.0', description: 'Non-Axiomatic Logic with temporal extension' },
-  { id: 'axiomatic', name: 'Axiomatic', version: '1.0.0', description: 'Axiomatic logic (SLD resolution + model checking)' },
-  { id: 'fuzzy', name: 'Fuzzy', version: '1.0.0', description: 'Fuzzy logic with membership degrees' },
+  {
+    id: 'nal',
+    name: 'NAL',
+    version: '1.0.0',
+    description: 'Non-Axiomatic Logic with temporal extension',
+  },
+  {
+    id: 'axiomatic',
+    name: 'Axiomatic',
+    version: '1.0.0',
+    description: 'Axiomatic logic (SLD resolution + model checking)',
+  },
+  {
+    id: 'fuzzy',
+    name: 'Fuzzy',
+    version: '1.0.0',
+    description: 'Fuzzy logic with membership degrees',
+  },
 ] as const;
 
 /** Create a fully configured portal registry with all 13 standard portals. */
 export async function createStandardPortalRegistry(
-  lmService?: { hasModel(): boolean; getModel(task: string): unknown; provider?: string; model?: string } | null,
+  lmService?: {
+    hasModel(): boolean;
+    getModel(task: string): unknown;
+    provider?: string;
+    model?: string;
+  } | null,
   pinStore?: any
 ): Promise<PortalRegistry> {
   const registry = new PortalRegistry();

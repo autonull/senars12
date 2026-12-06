@@ -6,8 +6,8 @@
 import type { ResolvedBagSlot } from '../bag/registration';
 import { LINK } from '../constants';
 import type { EmbeddingGenerator } from './embedding';
-import type { LinkForgetPolicy } from './links/types';
 import type { ForgettingPolicy } from './lifecycle';
+import type { LinkForgetPolicy } from './links/types';
 
 export interface MemoryConfig {
   maxConcepts?: number;

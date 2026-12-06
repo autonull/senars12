@@ -1,32 +1,98 @@
+export type {
+  BoundProjection,
+  BoundRange,
+  CognitiveBounds,
+  FlatBoundProjection,
+  NarCoreBounds,
+  SystemOneBounds,
+} from './bound-table';
+export {
+  boundTables,
+  buildDefaultsFromBounds,
+  cognitiveBound,
+  cognitiveBounds,
+  flatBounds,
+  narCoreBound,
+  narCoreBounds,
+  narCoreDefaultedNumber,
+  narCoreDefaults,
+  narCoreDefaultsSchema,
+  narCoreNumber,
+  nestedBounds,
+  systemOneBound,
+  validateAgainstBounds,
+} from './bound-table';
+export {
+  intAtLeast,
+  intBetween,
+  nonEmpty,
+  nonNegativeInt,
+  positiveInt,
+  signedUnitInterval,
+  temperature,
+  timestamp,
+  unitInterval,
+  uuid,
+} from './boundary';
+export { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from './cognitive-parameters';
+export { DEFAULT_APP_CONFIG, withDefaults } from './defaults';
+export { type DialogueConfig, dialogueDefaults, dialogueSchema } from './dialogue';
+export {
+  envBool,
+  envCsv,
+  envFirst,
+  envInt,
+  envNum,
+  envNumOr,
+  envPositive,
+  envSet,
+  envStr,
+  envStrOr,
+  isBooleanSpelling,
+  isTruthy,
+  parseEnvValue,
+  readEnvOverrides,
+  SENARS_ENV_MAP,
+} from './env';
+export { type LMSettingsShape, lmSettingsSchema, lmSettingsShape } from './lm-schema';
+export { loadConfig, loadConfigFromEnv } from './loader';
 export type { ParameterImprovement, ParameterRecord } from './parameter-ledger';
 export { DEFAULT_LEDGER_PATH, OutcomeLinker, ParameterLedger } from './parameter-ledger';
-export { ParameterTable, type ParameterSpec, type ParameterScope, ParameterScopeError } from './parameter-table';
-export { dialogueDefaults, dialogueSchema, type DialogueConfig } from './dialogue';
-export { intBetween, nonEmpty, positiveInt, unitInterval, uuid, nonNegativeInt, timestamp, intAtLeast, signedUnitInterval, temperature } from './boundary';
-export { lmSettingsSchema, lmSettingsShape, type LMSettingsShape } from './lm-schema';
-export { systemOneDefaults, systemOneSchema, type SystemOneConfig, CRITICALITY_LEVELS, type CriticalityLevel, criticalitySchema } from './system-one';
-export { narCoreBounds, narCoreDefaults, narCoreDefaultsSchema, narCoreNumber, narCoreDefaultedNumber } from './bound-table';
-export { readEnvOverrides, SENARS_ENV_MAP, envBool, envCsv, envFirst, envInt, envNum, envPositive, envSet, envStr, envStrOr, isTruthy, parseEnvValue, envNumOr, isBooleanSpelling } from './env';
+export {
+  type ParameterScope,
+  ParameterScopeError,
+  type ParameterSpec,
+  ParameterTable,
+} from './parameter-table';
 export { CACHE_DIR, cachePath } from './paths';
 export { PRESSURE } from './pressure';
-export { contextOptsSchema, agentOptionsSchema, ZodValidationError, parseOrThrow, validatorFor } from './validation';
 export type { AppConfig, BotConfig, BotProfile, LmConfig, NarCoreConfig } from './schema';
-export { appConfigSchema } from './schema';
-export { botConfigSchema } from './schema';
-export { botProfileSchema } from './schema';
-export { lmSchema } from './schema';
-export { narCoreSchema } from './schema';
-export { memorySchema } from './schema';
-export { inferenceSchema } from './schema';
-export { backendsSchema } from './schema';
-export { ircSchema } from './schema';
-export { routingSchema } from './schema';
-export { agentSectionSchema } from './schema';
-export { connectionsSchema } from './schema';
-export { loadConfig, loadConfigFromEnv } from './loader';
-export { DEFAULT_APP_CONFIG, withDefaults } from './defaults';
-export { DEFAULT_COGNITIVE_PARAMETERS, type CognitiveParameters } from './cognitive-parameters';
-export { boundTables, cognitiveBounds, cognitiveBound, narCoreBound, systemOneBound } from './bound-table';
-export type { CognitiveBounds, NarCoreBounds, SystemOneBounds } from './bound-table';
-export type { BoundRange, BoundProjection, FlatBoundProjection } from './bound-table';
-export { flatBounds, nestedBounds, validateAgainstBounds, buildDefaultsFromBounds } from './bound-table';
+export {
+  agentSectionSchema,
+  appConfigSchema,
+  backendsSchema,
+  botConfigSchema,
+  botProfileSchema,
+  connectionsSchema,
+  inferenceSchema,
+  ircSchema,
+  lmSchema,
+  memorySchema,
+  narCoreSchema,
+  routingSchema,
+} from './schema';
+export {
+  CRITICALITY_LEVELS,
+  type CriticalityLevel,
+  criticalitySchema,
+  type SystemOneConfig,
+  systemOneDefaults,
+  systemOneSchema,
+} from './system-one';
+export {
+  agentOptionsSchema,
+  contextOptsSchema,
+  parseOrThrow,
+  validatorFor,
+  ZodValidationError,
+} from './validation';

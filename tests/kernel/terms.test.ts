@@ -2,38 +2,38 @@
  * Kernel Terms Tests — test the term representation, interning, and canonicalization.
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  TermFactory,
-  TermOp,
-  Term,
-  VariableTerm,
-  ConstantTerm,
-  CompoundTerm,
-  termInterner,
-  termEquals,
-  termHash,
-  termComplexity,
-  termFromJSON,
-  termToJSON,
-  visitTerm,
-  mapTerm,
-  findSubterms,
-  getVariables,
-  getConstants,
-  substitute,
-  containsVariable,
-  getVariableSet,
-  renameVariables,
-  standardizeApart,
-  isUnifiable,
-  createCanonicalIndex,
-  canonicalize,
+  type CompoundTerm,
+  type ConstantTerm,
   canonicalEquals,
   canonicalHash,
+  canonicalize,
+  canonicalize as canonicalizeTerm,
+  containsVariable,
+  createCanonicalIndex,
+  findSubterms,
+  getConstants,
+  getVariableSet,
+  getVariables,
   isCompound,
+  isUnifiable,
+  mapTerm,
+  renameVariables,
+  standardizeApart,
+  substitute,
+  type Term,
+  TermFactory,
+  TermOp,
+  termComplexity,
+  termEquals,
+  termFromJSON,
+  termHash,
+  termInterner,
+  termToJSON,
+  type VariableTerm,
+  visitTerm,
 } from '@senars/kernel/terms';
-import { canonicalize as canonicalizeTerm } from '@senars/kernel/terms';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('TermFactory', () => {
   beforeEach(() => {
@@ -144,9 +144,18 @@ describe('Term Interning', () => {
     const term = factory.inheritance(factory.constant('A'), factory.constant('B'));
     const visited: Term[] = [];
     visitTerm(term, {
-      visitVariable: (t) => { visited.push(t); return undefined as never; },
-      visitConstant: (t) => { visited.push(t); return undefined as never; },
-      visitCompound: (t) => { visited.push(t); return undefined as never; },
+      visitVariable: (t) => {
+        visited.push(t);
+        return undefined as never;
+      },
+      visitConstant: (t) => {
+        visited.push(t);
+        return undefined as never;
+      },
+      visitCompound: (t) => {
+        visited.push(t);
+        return undefined as never;
+      },
     });
     expect(visited.length).toBe(3);
   });
@@ -154,9 +163,9 @@ describe('Term Interning', () => {
   it('should map term trees', () => {
     const factory = TermFactory.getInstance();
     const term = factory.inheritance(factory.constant('A'), factory.constant('B'));
-    const mapped = mapTerm(term, t => t.op === TermOp.CONSTANT && t.value === 'A'
-      ? factory.constant('X')
-      : t);
+    const mapped = mapTerm(term, (t) =>
+      t.op === TermOp.CONSTANT && t.value === 'A' ? factory.constant('X') : t
+    );
     const mappedCompound = mapped as CompoundTerm;
     const arg0 = mappedCompound.args[0] as ConstantTerm;
     const arg1 = mappedCompound.args[1] as ConstantTerm;
@@ -167,7 +176,7 @@ describe('Term Interning', () => {
   it('should find subterms', () => {
     const factory = TermFactory.getInstance();
     const term = factory.inheritance(factory.constant('A'), factory.constant('B'));
-    const constants = findSubterms(term, t => t.op === TermOp.CONSTANT);
+    const constants = findSubterms(term, (t) => t.op === TermOp.CONSTANT);
     expect(constants.length).toBe(2);
   });
 
@@ -273,11 +282,7 @@ describe('Canonical Terms', () => {
 
   it('should create canonical index', () => {
     const factory = TermFactory.getInstance();
-    const terms = [
-      factory.parse('(A & B)'),
-      factory.parse('(B & A)'),
-      factory.parse('(C & D)'),
-    ];
+    const terms = [factory.parse('(A & B)'), factory.parse('(B & A)'), factory.parse('(C & D)')];
     const index = createCanonicalIndex(terms);
     expect(index.size()).toBe(2); // (A&B) and (B&A) are same
     expect(index.has(factory.parse('(A & B)'))).toBe(true);

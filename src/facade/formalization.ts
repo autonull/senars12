@@ -1,13 +1,13 @@
-import type { NLContext } from '../nl/understanding';
+import type { ConflictExplanation, Explanation, ExplanationSource } from '../nl/explanation';
+import { ExplanationGenerator } from '../nl/explanation';
 import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
 import { createFormalizer, validateInterpretation } from '../nl/formalizer';
-import type { Explanation, ConflictExplanation, ExplanationSource } from '../nl/explanation';
-import { ExplanationGenerator } from '../nl/explanation';
-import { getArgs, termsEqual, type Term } from '../terms';
+import type { NLContext } from '../nl/understanding';
+import { getArgs, type Term, termsEqual } from '../terms';
 import type { NARFacadePort } from './ports';
 
-let formalizerCache = new WeakMap<NARFacadePort, Formalizer>();
-let explanationGeneratorCache = new WeakMap<NARFacadePort, ExplanationGenerator>();
+const formalizerCache = new WeakMap<NARFacadePort, Formalizer>();
+const explanationGeneratorCache = new WeakMap<NARFacadePort, ExplanationGenerator>();
 
 export function getFormalizer(nar: NARFacadePort): Formalizer {
   if (!formalizerCache.has(nar)) {
@@ -16,11 +16,19 @@ export function getFormalizer(nar: NARFacadePort): Formalizer {
   return formalizerCache.get(nar)!;
 }
 
-export function formalize(nar: NARFacadePort, text: string, ctx?: NLContext): Promise<PerceivedInterpretation> {
+export function formalize(
+  nar: NARFacadePort,
+  text: string,
+  ctx?: NLContext
+): Promise<PerceivedInterpretation> {
   return getFormalizer(nar).nlToFormal(text, ctx);
 }
 
-export async function perceive(nar: NARFacadePort, text: string, ctx?: NLContext): Promise<PerceivedAdmission> {
+export async function perceive(
+  nar: NARFacadePort,
+  text: string,
+  ctx?: NLContext
+): Promise<PerceivedAdmission> {
   const raw = await getFormalizer(nar).nlToFormal(text, ctx);
   const { interpretation, rejected: invalid } = validateInterpretation(raw);
   const llm = interpretation.createdBy === 'llm-proposed';
@@ -54,7 +62,10 @@ function getExplanationGenerator(nar: NARFacadePort): ExplanationGenerator {
   return explanationGeneratorCache.get(nar)!;
 }
 
-export async function explainDerivation(nar: NARFacadePort, conclusion: string | Term): Promise<Explanation> {
+export async function explainDerivation(
+  nar: NARFacadePort,
+  conclusion: string | Term
+): Promise<Explanation> {
   const term = typeof conclusion === 'string' ? conclusion : conclusion.toString();
   const explanation = await getExplanationGenerator(nar).explain(term);
   nar.getSystemEventBus().emit('explanation', {
@@ -91,7 +102,11 @@ function contradicts(a: Term, b: Term): boolean {
   return (!!aArg && termsEqual(aArg, b)) || (!!bArg && termsEqual(bArg, a));
 }
 
-export async function explainConflict(nar: NARFacadePort, a: string | Term, b: string | Term): Promise<ConflictExplanation> {
+export async function explainConflict(
+  nar: NARFacadePort,
+  a: string | Term,
+  b: string | Term
+): Promise<ConflictExplanation> {
   const asString = (term: string | Term) => (typeof term === 'string' ? term : term.toString());
   const conflict = await getExplanationGenerator(nar).explainConflict(asString(a), asString(b));
   nar.getSystemEventBus().emit('explanation', {

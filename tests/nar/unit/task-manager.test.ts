@@ -1,12 +1,5 @@
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
-import {
-  createTaskWeight,
-  createTask,
-  Memory,
-  TaskManager,
-  TermBuilder,
-  Truth,
-} from '@senars/nar';
+import { createTask, createTaskWeight, Memory, TaskManager, TermBuilder, Truth } from '@senars/nar';
 
 describe('TaskManager', () => {
   let mem: Memory;

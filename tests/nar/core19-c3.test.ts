@@ -1,15 +1,14 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { verifyRecord } from '@senars/agent';
+import type { NARConfig } from '@senars/agent';
+import { NAR, verifyRecord } from '@senars/agent';
+import { NarEventBus } from '@senars/nar';
 import { SeededRNG, sequentialIdSource } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
-import type { NARConfig } from '@senars/agent';
-import { NAR } from '@senars/agent';
-import { NarEventBus } from '@senars/nar';
-import { e2eNARConfig } from '../e2e/fixtures';
-import { createLogStore } from '../../src/log/store';
 import type { LogStore } from '../../src/log/store';
+import { createLogStore } from '../../src/log/store';
+import { e2eNARConfig } from '../e2e/fixtures';
 
 /**
  * CORE.19 C3 — gate observation & provenance records.

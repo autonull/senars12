@@ -44,7 +44,9 @@ export class IRCTransport extends TransportBase {
 
   override onMessage(handler: (message: TransportMessage) => void): () => void {
     this.messageHandler = handler;
-    return () => { this.messageHandler = undefined; };
+    return () => {
+      this.messageHandler = undefined;
+    };
   }
 }
 

@@ -1,7 +1,6 @@
-import { toolOk } from '@senars/types/engine';
-import { type Term, TermBuilder } from '@senars/terms';
 import type { NAR } from '@senars/agent';
-import { operationTerm } from '@senars/terms';
+import { operationTerm, type Term, TermBuilder } from '@senars/terms';
+import { toolOk } from '@senars/types/engine';
 import type { RandomSource } from '@senars/util/random';
 import type { QBeliefStore } from '../QBeliefStore';
 import { RewardBeliefAdapter } from '../RewardBeliefAdapter';

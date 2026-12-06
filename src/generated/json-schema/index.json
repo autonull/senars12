@@ -3,38 +3,19 @@
   "definitions": {
     "TASK_TYPES": {
       "type": "string",
-      "enum": [
-        "belief",
-        "goal",
-        "question",
-        "command"
-      ]
+      "enum": ["belief", "goal", "question", "command"]
     },
     "TASK_BAG_KINDS": {
       "type": "string",
-      "enum": [
-        "belief",
-        "goal",
-        "question"
-      ]
+      "enum": ["belief", "goal", "question"]
     },
     "TASK_PUNCTUATIONS": {
       "type": "string",
-      "enum": [
-        ".",
-        "!",
-        "?",
-        ";"
-      ]
+      "enum": [".", "!", "?", ";"]
     },
     "TOLERANT_PUNCTUATIONS": {
       "type": "string",
-      "enum": [
-        "",
-        ".",
-        "!",
-        "?"
-      ]
+      "enum": ["", ".", "!", "?"]
     },
     "SOURCE_QUALITY": {
       "type": "string",
@@ -63,30 +44,15 @@
     },
     "AMBIGUITY_SEVERITIES": {
       "type": "string",
-      "enum": [
-        "low",
-        "medium",
-        "high"
-      ]
+      "enum": ["low", "medium", "high"]
     },
     "DETECTED_INTENTS": {
       "type": "string",
-      "enum": [
-        "chat",
-        "command",
-        "reasoning",
-        "learning"
-      ]
+      "enum": ["chat", "command", "reasoning", "learning"]
     },
     "STIMULUS_SOURCES": {
       "type": "string",
-      "enum": [
-        "user",
-        "llm",
-        "derivation",
-        "reflex",
-        "sensor"
-      ]
+      "enum": ["user", "llm", "derivation", "reflex", "sensor"]
     },
     "AUTONOMY_MODES": {
       "type": "string",
@@ -100,34 +66,19 @@
     },
     "AUTONOMITY_AUTHORITIES": {
       "type": "string",
-      "enum": [
-        "system",
-        "human",
-        "external-governance"
-      ]
+      "enum": ["system", "human", "external-governance"]
     },
     "RISK_LEVELS": {
       "type": "string",
-      "enum": [
-        "LOW",
-        "MEDIUM",
-        "HIGH"
-      ]
+      "enum": ["LOW", "MEDIUM", "HIGH"]
     },
     "CAPABILITY_RISKS": {
       "type": "string",
-      "enum": [
-        "low",
-        "medium",
-        "high"
-      ]
+      "enum": ["low", "medium", "high"]
     },
     "GAME_DOMAINS": {
       "type": "string",
-      "enum": [
-        "external",
-        "self"
-      ]
+      "enum": ["external", "self"]
     },
     "REWARD_DOMAINS": {
       "type": "string",
@@ -157,26 +108,15 @@
     },
     "RULE_PROVENANCE_KINDS": {
       "type": "string",
-      "enum": [
-        "builtin",
-        "proposal",
-        "import"
-      ]
+      "enum": ["builtin", "proposal", "import"]
     },
     "ENGINE_ORIGINS": {
       "type": "string",
-      "enum": [
-        "nar",
-        "proposer",
-        "metta"
-      ]
+      "enum": ["nar", "proposer", "metta"]
     },
     "PROPOSAL_KINDS": {
       "type": "string",
-      "enum": [
-        "content",
-        "rule"
-      ]
+      "enum": ["content", "rule"]
     },
     "PROPOSAL_REJECTIONS": {
       "type": "string",
@@ -202,12 +142,7 @@
     },
     "BUDGET_TYPES": {
       "type": "string",
-      "enum": [
-        "cycles",
-        "depth",
-        "memory",
-        "llm"
-      ]
+      "enum": ["cycles", "depth", "memory", "llm"]
     },
     "TERMINATION_REASONS": {
       "type": "string",
@@ -240,12 +175,7 @@
     },
     "GATE_NAMES": {
       "type": "string",
-      "enum": [
-        "perception",
-        "action",
-        "reward",
-        "budget"
-      ]
+      "enum": ["perception", "action", "reward", "budget"]
     },
     "REWARD_TYPES": {
       "type": "string",
@@ -259,12 +189,7 @@
     },
     "REWARD_TARGET_TYPES": {
       "type": "string",
-      "enum": [
-        "attention-priority",
-        "policy-weights",
-        "truth-frequency",
-        "truth-confidence"
-      ]
+      "enum": ["attention-priority", "policy-weights", "truth-frequency", "truth-confidence"]
     },
     "VIOLATION_TYPES": {
       "type": "string",
@@ -278,11 +203,7 @@
     },
     "SEVERITY_LEVELS": {
       "type": "string",
-      "enum": [
-        "warn",
-        "block",
-        "quarantine"
-      ]
+      "enum": ["warn", "block", "quarantine"]
     },
     "SELF_IMPROVEMENT_KINDS": {
       "type": "string",
@@ -299,83 +220,43 @@
     },
     "GOVERNANCE_ACTIONS": {
       "type": "string",
-      "enum": [
-        "AUTO_MERGE",
-        "CREATE_PR",
-        "REQUIRE_HUMAN_REVIEW",
-        "REJECT"
-      ]
+      "enum": ["AUTO_MERGE", "CREATE_PR", "REQUIRE_HUMAN_REVIEW", "REJECT"]
     },
     "GOVERNANCE_DECISIONS": {
       "type": "string",
-      "enum": [
-        "AUTO_MERGED",
-        "PR_CREATED",
-        "HUMAN_REVIEW_REQUIRED",
-        "REJECTED"
-      ]
+      "enum": ["AUTO_MERGED", "PR_CREATED", "HUMAN_REVIEW_REQUIRED", "REJECTED"]
     },
     "GOVERNANCE_DECIDED_BY": {
       "type": "string",
-      "enum": [
-        "governance-runner",
-        "human-reviewer",
-        "security-team"
-      ]
+      "enum": ["governance-runner", "human-reviewer", "security-team"]
     },
     "ACTIVATION_SOURCES": {
       "type": "string",
-      "enum": [
-        "perception",
-        "goal",
-        "derivation",
-        "decay",
-        "associative"
-      ]
+      "enum": ["perception", "goal", "derivation", "decay", "associative"]
     },
     "KERNEL_CONTROL_STATES": {
       "type": "string",
-      "enum": [
-        "running",
-        "paused",
-        "stepping"
-      ]
+      "enum": ["running", "paused", "stepping"]
     },
     "CONFLICT_TYPES": {
       "type": "string",
-      "enum": [
-        "frequency",
-        "semantic"
-      ]
+      "enum": ["frequency", "semantic"]
     },
     "HEALTH_STATUSES": {
       "type": "string",
-      "enum": [
-        "healthy",
-        "degraded",
-        "unhealthy"
-      ]
+      "enum": ["healthy", "degraded", "unhealthy"]
     },
     "SHADOW_SOURCES": {
       "type": "string",
-      "enum": [
-        "llm",
-        "bridge-llm"
-      ]
+      "enum": ["llm", "bridge-llm"]
     },
     "STAMP_TYPES": {
       "type": "string",
-      "enum": [
-        "standard",
-        "provisional"
-      ]
+      "enum": ["standard", "provisional"]
     },
     "EGRESS_GATES": {
       "type": "string",
-      "enum": [
-        "groundedness",
-        "risk"
-      ]
+      "enum": ["groundedness", "risk"]
     }
   }
 }

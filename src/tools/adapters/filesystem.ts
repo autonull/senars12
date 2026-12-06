@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { normalize, resolve } from 'node:path';
-import { containsPath, ensureParentDir } from '@senars/util/fs';
 import { errMsg } from '@senars/util/error';
+import { containsPath, ensureParentDir } from '@senars/util/fs';
 import { tool } from 'ai';
 import { z } from 'zod';
 import { SenarsError } from '../../errors/senars-error';
@@ -16,7 +16,10 @@ export interface FileSystemDeps {
 function enforceWorkspaceScope(requestedPath: string, workspaceRoot: string): string {
   const resolved = normalize(resolve(workspaceRoot, requestedPath));
   if (!containsPath(workspaceRoot, resolved)) {
-    throw new SenarsError(`Path must be within workspace: ${workspaceRoot}`, 'VALIDATION_ERROR', { requestedPath, workspaceRoot });
+    throw new SenarsError(`Path must be within workspace: ${workspaceRoot}`, 'VALIDATION_ERROR', {
+      requestedPath,
+      workspaceRoot,
+    });
   }
   return resolved;
 }

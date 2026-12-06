@@ -14,8 +14,8 @@
  */
 import { escapeRegExp } from '@senars/util/text';
 import { importEdges, maskNonCode } from '../codegen/imports.js';
-import type { Verdict } from '../core/verdicts.js';
 import { lineAt, scanSubject as scanSourceSubject } from '../codegen/source-scan.js';
+import type { Verdict } from '../core/verdicts.js';
 
 export { lineAt };
 

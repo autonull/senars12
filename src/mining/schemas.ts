@@ -4,11 +4,11 @@
  * Extracts structural patterns from execution logs for learning.
  */
 
+import type { Clock, RNG, TimestampMs } from '../kernel/env';
+import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 
 /** Convert term to string key. */
 function termToKey(term: Term): string {
@@ -89,10 +89,7 @@ export class SchemaMiner {
   }
 
   /** Mine schemas from log entries. */
-  mine(
-    entries: LogEntry[],
-    existingSchemas: MinedSchema[] = []
-  ): MinedSchema[] {
+  mine(entries: LogEntry[], existingSchemas: MinedSchema[] = []): MinedSchema[] {
     const newSchemas: MinedSchema[] = [];
 
     // Mine sequential patterns
@@ -114,14 +111,13 @@ export class SchemaMiner {
     newSchemas.push(...hierarchical);
 
     // Filter by thresholds
-    const filtered = newSchemas.filter(s =>
-      s.support >= this.config.minSupport &&
-      s.confidence >= this.config.minConfidence
+    const filtered = newSchemas.filter(
+      (s) => s.support >= this.config.minSupport && s.confidence >= this.config.minConfidence
     );
 
     // Merge with existing
     for (const schema of filtered) {
-      const existing = existingSchemas.find(e => this.schemasEqual(e, schema));
+      const existing = existingSchemas.find((e) => this.schemasEqual(e, schema));
       if (existing) {
         this.mergeSchemas(existing, schema);
       } else {
@@ -152,8 +148,8 @@ export class SchemaMiner {
       for (let len = 2; len <= Math.min(this.config.maxPatternLength, seq.length); len++) {
         for (let i = 0; i <= seq.length - len; i++) {
           const subseq = seq.slice(i, i + len);
-          const key = subseq.map(e => e.term).join(' -> ');
-          const existing = schemas.find(s => s.id === key);
+          const key = subseq.map((e) => e.term).join(' -> ');
+          const existing = schemas.find((s) => s.id === key);
           if (existing) {
             existing.support++;
             existing.examples.push(this.entryToExample(subseq));
@@ -165,7 +161,7 @@ export class SchemaMiner {
               examples: [this.entryToExample(subseq)],
               confidence: 1.0,
               support: 1,
-              terms: subseq.map(e => e.term),
+              terms: subseq.map((e) => e.term),
               metadata: { correlationId: corrId, length: len },
             });
           }
@@ -185,8 +181,8 @@ export class SchemaMiner {
     for (const entry of entries) {
       if (!entry.correlationId) continue;
       const terms = entries
-        .filter(e => e.correlationId === entry.correlationId && e.id !== entry.id)
-        .map(e => e.term);
+        .filter((e) => e.correlationId === entry.correlationId && e.id !== entry.id)
+        .map((e) => e.term);
 
       const key = termToKey(entry.term);
       for (const term of terms) {
@@ -201,7 +197,7 @@ export class SchemaMiner {
     for (const [termA, related] of cooccurrence) {
       for (const [termB, count] of related) {
         if (count >= this.config.minSupport) {
-          const confidence = count / entries.filter(e => termToKey(e.term) === termA).length;
+          const confidence = count / entries.filter((e) => termToKey(e.term) === termA).length;
           if (confidence >= this.config.minConfidence) {
             schemas.push({
               id: `assoc-${termA}-${termB}`,
@@ -234,7 +230,7 @@ export class SchemaMiner {
       if (cause.timestamp >= effect.timestamp) continue;
 
       const key = `causal-${cause.term}-${effect.term}`;
-      const existing = schemas.find(s => s.id === key);
+      const existing = schemas.find((s) => s.id === key);
       if (existing) {
         existing.support++;
       } else {
@@ -273,23 +269,28 @@ export class SchemaMiner {
     const now = this.clock.now();
     return {
       id: `ex-${now}-${this.rng.next().toString(36).slice(2, 8)}`,
-      terms: entries.map(e => e.term),
-      truths: entries.map(e => e.truth),
-      timestamps: entries.map(e => e.timestamp),
+      terms: entries.map((e) => e.term),
+      truths: entries.map((e) => e.truth),
+      timestamps: entries.map((e) => e.timestamp),
       context: {},
     };
   }
 
   /** Check if two schemas are equal. */
   private schemasEqual(a: MinedSchema, b: MinedSchema): boolean {
-    return a.type === b.type && a.terms.length === b.terms.length &&
-      a.terms.every((t, i) => t === b.terms[i]);
+    return (
+      a.type === b.type &&
+      a.terms.length === b.terms.length &&
+      a.terms.every((t, i) => t === b.terms[i])
+    );
   }
 
   /** Merge schemas. */
   private mergeSchemas(target: MinedSchema, source: MinedSchema): void {
     target.support += source.support;
-    target.confidence = (target.confidence * (target.support - source.support) + source.confidence * source.support) / target.support;
+    target.confidence =
+      (target.confidence * (target.support - source.support) + source.confidence * source.support) /
+      target.support;
     target.examples.push(...source.examples);
   }
 

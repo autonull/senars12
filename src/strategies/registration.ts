@@ -11,10 +11,10 @@
  * strategies→lm→nar SCC.
  */
 
-import { ensureArray } from '@senars/util/guards';
-import { formatIssues } from '@senars/util/diagnostics';
-import { indexBy } from '@senars/util/collections';
 import { configDigest } from '@senars/config/digest';
+import { indexBy } from '@senars/util/collections';
+import { formatIssues } from '@senars/util/diagnostics';
+import { ensureArray } from '@senars/util/guards';
 import { stableStringify } from '@senars/util/json';
 import { type ZodError, z } from 'zod';
 import { describeStrategyExpression, type StrategyExpression } from '../reason/strategy-algebra';

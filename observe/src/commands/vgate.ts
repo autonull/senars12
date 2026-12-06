@@ -1,15 +1,14 @@
-import type { Flags } from '@senars/util/cli';
-import { getObserveProgram, type ScenarioProfile } from '../programs.js';
-import { observeRun, type ObserveRunResult } from '../run/index.js';
-import { readBundle, type Manifest } from '../bundle.js';
-import { fail, applySurfaceOptions } from './helpers.js';
-import { join } from 'node:path';
-import { existsSync, readdirSync, readFileSync, promises as fs } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { runDriftGate } from '../drift.js';
 import { execSync } from 'node:child_process';
-import { Paths } from '../bundle.js';
+import { createHash } from 'node:crypto';
+import { existsSync, promises as fs, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { Flags } from '@senars/util/cli';
+import { type Manifest, Paths, readBundle } from '../bundle.js';
+import { runDriftGate } from '../drift.js';
+import { getObserveProgram, type ScenarioProfile } from '../programs.js';
+import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { readRepairTask } from '../task.js';
+import { applySurfaceOptions, fail } from './helpers.js';
 
 /**
  * V1: Deterministic Replay Gate
@@ -24,10 +23,10 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
   const count = flags.num('--count', 5);
 
   const seedsToUse = Array.from({ length: count }, () => seed);
-  
+
   const out = process.stdout;
   out.write(`V1 Replay Gate: Running ${programId} with ${seedsToUse.length} runs (same seed)...\n`);
-  
+
   const bundles: ObserveRunResult[] = [];
   let firstVerdict: any = null;
   let firstFindings: any[] = null;
@@ -42,46 +41,66 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
     out.write(`  [${i + 1}/${seedsToUse.length}] Seed: ${seed}\n`);
     const program = await getObserveProgram(programId as ScenarioProfile, seed);
     applySurfaceOptions(program, flags);
-    
+
     try {
       const result = await observeRun({ program, deps, runReview: false, seed: seedNum });
       out.write(`    Verdict: ${result.verdict.overall.toUpperCase()}\n`);
       out.write(`    Findings: ${result.verdict.findings.length}\n`);
-      out.write(`    Checks: ${result.checks.filter((c: any) => c.passed).length}/${result.checks.length} passed\n`);
+      out.write(
+        `    Checks: ${result.checks.filter((c: any) => c.passed).length}/${result.checks.length} passed\n`
+      );
       bundles.push(result);
-      
+
       // Compare semantic content: verdict, findings, checks
       if (firstVerdict === null) {
         firstVerdict = result.verdict;
         firstFindings = result.verdict.findings;
-        firstChecks = result.checks.map((c: any) => ({ checkId: c.checkId, kind: c.kind, passed: c.passed, score: c.score }));
+        firstChecks = result.checks.map((c: any) => ({
+          checkId: c.checkId,
+          kind: c.kind,
+          passed: c.passed,
+          score: c.score,
+        }));
       } else {
         let match = true;
-        
+
         // Compare verdict
         if (result.verdict.overall !== firstVerdict.overall) {
-          out.write(`    ❌ MISMATCH: Verdict differs (${result.verdict.overall} vs ${firstVerdict.overall})\n`);
+          out.write(
+            `    ❌ MISMATCH: Verdict differs (${result.verdict.overall} vs ${firstVerdict.overall})\n`
+          );
           match = false;
         }
-        
+
         // Compare findings
         if (result.verdict.findings.length !== firstFindings.length) {
-          out.write(`    ❌ MISMATCH: Finding count differs (${result.verdict.findings.length} vs ${firstFindings.length})\n`);
+          out.write(
+            `    ❌ MISMATCH: Finding count differs (${result.verdict.findings.length} vs ${firstFindings.length})\n`
+          );
           match = false;
         } else {
           for (let j = 0; j < result.verdict.findings.length; j++) {
             const f1 = result.verdict.findings[j];
             const f2 = firstFindings[j];
-            if (f1.signature !== f2.signature || f1.severity !== f2.severity || f1.claim !== f2.claim) {
+            if (
+              f1.signature !== f2.signature ||
+              f1.severity !== f2.severity ||
+              f1.claim !== f2.claim
+            ) {
               out.write(`    ❌ MISMATCH: Finding ${j} differs\n`);
               match = false;
               break;
             }
           }
         }
-        
+
         // Compare checks
-        const currentChecks = result.checks.map((c: any) => ({ checkId: c.checkId, kind: c.kind, passed: c.passed, score: c.score }));
+        const currentChecks = result.checks.map((c: any) => ({
+          checkId: c.checkId,
+          kind: c.kind,
+          passed: c.passed,
+          score: c.score,
+        }));
         if (currentChecks.length !== firstChecks.length) {
           out.write(`    ❌ MISMATCH: Check count differs\n`);
           match = false;
@@ -89,14 +108,19 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
           for (let j = 0; j < currentChecks.length; j++) {
             const c1 = currentChecks[j];
             const c2 = firstChecks[j];
-            if (c1.checkId !== c2.checkId || c1.kind !== c2.kind || c1.passed !== c2.passed || c1.score !== c2.score) {
+            if (
+              c1.checkId !== c2.checkId ||
+              c1.kind !== c2.kind ||
+              c1.passed !== c2.passed ||
+              c1.score !== c2.score
+            ) {
               out.write(`    ❌ MISMATCH: Check ${j} differs\n`);
               match = false;
               break;
             }
           }
         }
-        
+
         if (match) {
           out.write(`    ✅ MATCH: Semantic content identical\n`);
         } else {
@@ -110,13 +134,15 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
   }
 
   if (allMatch && firstVerdict) {
-    out.write(`\n✅ V1 PASSED: All ${seedsToUse.length} runs produced identical semantic outcomes\n`);
+    out.write(
+      `\n✅ V1 PASSED: All ${seedsToUse.length} runs produced identical semantic outcomes\n`
+    );
   } else {
     out.write(`\n❌ V1 FAILED: Outcomes are not deterministic\n`);
   }
-  
+
   // Flush stdout before exit
-  await new Promise(resolve => setTimeout(resolve, 100));
+  await new Promise((resolve) => setTimeout(resolve, 100));
   return allMatch && firstVerdict ? 0 : 1;
 }
 
@@ -130,7 +156,7 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
   if (!runId) return fail('Error: --run required (runId of repair task to verify)');
 
   console.log(`V2 Promotion Gate: Verifying repair task from run ${runId}...`);
-  
+
   // Load the repair task
   const { readRepairTask } = await import('../task.js');
   const { RepairTask } = await import('../schema.js');
@@ -138,7 +164,9 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
   try {
     repairTask = await readRepairTask(runId);
   } catch (error) {
-    return fail(`Failed to read repair task: ${error instanceof Error ? error.message : String(error)}`);
+    return fail(
+      `Failed to read repair task: ${error instanceof Error ? error.message : String(error)}`
+    );
   }
 
   if (repairTask.status !== 'promoted') {
@@ -146,21 +174,21 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
   }
 
   // Run the full observation suite on the promoted commit
-  const programs = await import('../programs.js').then(m => m.listObservePrograms());
-  
+  const programs = await import('../programs.js').then((m) => m.listObservePrograms());
+
   // For quick test, only run the regression program
-  const programsToRun = quick ? programs.filter(p => p.name === 'regression') : programs;
-  
+  const programsToRun = quick ? programs.filter((p) => p.name === 'regression') : programs;
+
   if (quick) {
     console.log(`  Quick mode: running ${programsToRun.length} program(s)`);
   }
-  
+
   let allPassed = true;
   for (const program of programsToRun) {
     applySurfaceOptions(program, flags);
     console.log(`  Running ${program.name}...`);
     const result = await observeRun({ program, deps, runReview: false });
-    
+
     if (result.verdict.overall !== 'pass') {
       console.log(`    ❌ ${program.name}: ${result.verdict.overall.toUpperCase()}`);
       allPassed = false;
@@ -204,7 +232,9 @@ async function cmdVgatePerf(flags: Flags, { deps }: { deps: any }): Promise<numb
     return 0;
   }
 
-  console.log(`V3 Performance Gate: Checking for regressions > ${(threshold * 100).toFixed(1)}%...`);
+  console.log(
+    `V3 Performance Gate: Checking for regressions > ${(threshold * 100).toFixed(1)}%...`
+  );
 
   const baselines = await loadBaselines(baselineDir);
   if (Object.keys(baselines).length === 0) {
@@ -234,7 +264,9 @@ async function cmdVgatePerf(flags: Flags, { deps }: { deps: any }): Promise<numb
   }
 
   if (hasRegression) {
-    console.log(`\n❌ V3 FAILED: Performance regression detected > ${(threshold * 100).toFixed(1)}%`);
+    console.log(
+      `\n❌ V3 FAILED: Performance regression detected > ${(threshold * 100).toFixed(1)}%`
+    );
     return 1;
   } else {
     console.log(`\n✅ V3 PASSED: No performance regressions`);
@@ -254,16 +286,16 @@ function eventsPerSecond(result: ObserveRunResult): number {
  */
 async function cmdVgateDrift(flags: Flags, { deps }: { deps: any }): Promise<number> {
   console.log('V4 Schema Drift Gate: Checking for schema drift...');
-  
+
   // Run drift check against baseline fixtures
-  const programs = await import('../programs.js').then(m => m.listObservePrograms());
+  const programs = await import('../programs.js').then((m) => m.listObservePrograms());
   let hasDrift = false;
-  
+
   for (const program of programs) {
     applySurfaceOptions(program, flags);
     const result = await observeRun({ program, deps, runReview: false });
     const driftResult = await runDriftGate(result.runId);
-    
+
     if (!driftResult.passed) {
       console.log(`  ❌ ${program.name}: Drift detected`);
       for (const detail of driftResult.details) {
@@ -290,9 +322,9 @@ async function cmdVgateDrift(flags: Flags, { deps }: { deps: any }): Promise<num
  */
 async function cmdVgateAudit(flags: Flags): Promise<number> {
   console.log('V5 Audit Gate: Verifying repair lineage...');
-  
+
   const result = await verifyAuditTrail();
-  
+
   if (result.valid) {
     console.log(`\n✅ V5 PASSED: Audit trail valid (${result.tasksChecked} tasks checked)`);
     return 0;
@@ -308,21 +340,25 @@ async function cmdVgateAudit(flags: Flags): Promise<number> {
 /**
  * Verify audit trail for all repair tasks
  */
-async function verifyAuditTrail(): Promise<{ valid: boolean; tasksChecked: number; issues: string[] }> {
+async function verifyAuditTrail(): Promise<{
+  valid: boolean;
+  tasksChecked: number;
+  issues: string[];
+}> {
   const { join } = await import('node:path');
-  
+
   const issues: string[] = [];
   let tasksChecked = 0;
-  
+
   try {
     const entries = await fs.readdir(Paths.tasks);
     for (const entry of entries) {
       if (!entry.endsWith('.json')) continue;
-      
+
       try {
         const task = await readRepairTask(entry.replace('.json', ''));
         tasksChecked++;
-        
+
         // Verify task has required fields for traceability
         if (!task.taskId) issues.push(`${entry}: missing taskId`);
         if (!task.baselineRunId) issues.push(`${entry}: missing baselineRunId`);
@@ -332,7 +368,7 @@ async function verifyAuditTrail(): Promise<{ valid: boolean; tasksChecked: numbe
         if (!task.suggestedPatches && task.status === 'promoted') {
           issues.push(`${entry}: promoted but no suggestedPatches`);
         }
-        
+
         // Verify git SHA exists
         if (task.baselineGitSha) {
           try {
@@ -342,7 +378,7 @@ async function verifyAuditTrail(): Promise<{ valid: boolean; tasksChecked: numbe
             issues.push(`${entry}: baselineGitSha ${task.baselineGitSha} not found in git history`);
           }
         }
-        
+
         // Verify baseline run bundle exists
         if (task.baselineRunId) {
           const { findBundle } = await import('../bundle.js');
@@ -351,13 +387,15 @@ async function verifyAuditTrail(): Promise<{ valid: boolean; tasksChecked: numbe
           }
         }
       } catch (error) {
-        issues.push(`${entry}: failed to read - ${error instanceof Error ? error.message : String(error)}`);
+        issues.push(
+          `${entry}: failed to read - ${error instanceof Error ? error.message : String(error)}`
+        );
       }
     }
   } catch {
     // No tasks directory is OK
   }
-  
+
   return { valid: issues.length === 0, tasksChecked, issues };
 }
 
@@ -366,7 +404,7 @@ async function verifyAuditTrail(): Promise<{ valid: boolean; tasksChecked: numbe
  */
 async function cmdVgateAll(flags: Flags, { deps }: { deps: any }): Promise<number> {
   console.log('Running all V-gates...\n');
-  
+
   const gates = [
     { name: 'V1 Replay', fn: cmdVgateReplay },
     { name: 'V2 Promotion', fn: cmdVgatePromote },
@@ -374,20 +412,22 @@ async function cmdVgateAll(flags: Flags, { deps }: { deps: any }): Promise<numbe
     { name: 'V4 Drift', fn: cmdVgateDrift },
     { name: 'V5 Audit', fn: cmdVgateAudit },
   ];
-  
+
   let allPassed = true;
-  
+
   for (const gate of gates) {
     console.log(`\n=== ${gate.name} ===`);
     try {
       const result = await gate.fn(flags, { deps });
       if (result !== 0) allPassed = false;
     } catch (error) {
-      console.log(`❌ ${gate.name} errored: ${error instanceof Error ? error.message : String(error)}`);
+      console.log(
+        `❌ ${gate.name} errored: ${error instanceof Error ? error.message : String(error)}`
+      );
       allPassed = false;
     }
   }
-  
+
   console.log(`\n${'='.repeat(40)}`);
   console.log(allPassed ? '✅ ALL V-GATES PASSED' : '❌ SOME V-GATES FAILED');
   return allPassed ? 0 : 1;
@@ -395,9 +435,9 @@ async function cmdVgateAll(flags: Flags, { deps }: { deps: any }): Promise<numbe
 
 async function computeBundleHash(bundleDir: string): Promise<string> {
   const files = readdirSync(bundleDir, { recursive: true })
-    .filter(f => typeof f === 'string' && f.endsWith('.json'))
+    .filter((f) => typeof f === 'string' && f.endsWith('.json'))
     .sort();
-  
+
   const hash = createHash('sha256');
   for (const file of files) {
     const content = readFileSync(join(bundleDir, file));
@@ -406,10 +446,12 @@ async function computeBundleHash(bundleDir: string): Promise<string> {
   return hash.digest('hex');
 }
 
-async function loadBaselines(baselineDir: string): Promise<Record<string, { durationMs: number; eventsPerSecond: number }>> {
+async function loadBaselines(
+  baselineDir: string
+): Promise<Record<string, { durationMs: number; eventsPerSecond: number }>> {
   const baselineFile = join(baselineDir, 'perf-baselines.json');
   if (!existsSync(baselineFile)) return {};
-  
+
   try {
     return JSON.parse(readFileSync(baselineFile, 'utf-8'));
   } catch {
@@ -420,10 +462,11 @@ async function loadBaselines(baselineDir: string): Promise<Record<string, { dura
 export const vgateCommand = {
   name: 'vgate',
   description: 'Run validation gates (V1-V5)',
-  usage: 'senars observe vgate <replay|promote|perf|drift|audit|all> [--capture-baseline] [--threshold <ratio>] [options]',
+  usage:
+    'senars observe vgate <replay|promote|perf|drift|audit|all> [--capture-baseline] [--threshold <ratio>] [options]',
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const subcommand = flags.positional[0] || 'all';
-    
+
     switch (subcommand) {
       case 'replay':
         return cmdVgateReplay(flags, { deps });

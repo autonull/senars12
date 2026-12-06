@@ -13,12 +13,13 @@
  * independence is enforced by the dependency graph rather than by convention.
  */
 
-import { confidenceToWeight, weightToConfidence } from '@senars/util/truth-algebra';
 import { formatIssues } from '@senars/util/diagnostics';
 import { nearlyEqual, safeRatio, softSquash } from '@senars/util/numeric';
+import { confidenceToWeight, weightToConfidence } from '@senars/util/truth-algebra';
 
 const c2w = confidenceToWeight;
 const w2c = weightToConfidence;
+
 import type { DerivationRecord, DerivationStep } from '../schemas/derivation-records';
 import { DerivationRecordSchema } from '../schemas/derivation-records';
 import type { TruthValue } from '../schemas/truth';

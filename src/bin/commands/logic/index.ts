@@ -12,25 +12,35 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { parseFlags } from '../../../util/cli';
-import { check, convert, counterexample, model, prove, type ConvertTarget } from '../../../logic/commands';
+import {
+  type ConvertTarget,
+  check,
+  convert,
+  counterexample,
+  model,
+  prove,
+} from '../../../logic/commands';
 import type { CommandResult } from '../../../logic/verdict';
 import type { Formula } from '../../../logics/axiomatic/ast';
-import type { CommonFlags } from '../../lib/cli-utils';
-import { runCLI, standardSections, type HelpSection } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
+import { parseFlags } from '../../../util/cli';
 import type { CommandModule } from '../../lib/cli';
+import type { CommonFlags } from '../../lib/cli-utils';
+import { type HelpSection, runCLI, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 
 export const sections: HelpSection[] = [
-  standardSections.usage('senars logic', 'Stand-alone logic tool over deterministic axiomatic core'),
+  standardSections.usage(
+    'senars logic',
+    'Stand-alone logic tool over deterministic axiomatic core'
+  ),
   {
     title: 'Commands',
     lines: [
       'prove "<program>" "<goal>"        SLD proof + re-checkable certificate',
-      'model \'<formula-json>\'           Finite model of the formula',
-      'counterexample \'<formula-json>\'  Model of the negation',
-      'check \'<certificate-json>\'       Re-check a certificate',
-      'convert \'<input>\' --to <fmt>     Convert between formats',
+      "model '<formula-json>'           Finite model of the formula",
+      "counterexample '<formula-json>'  Model of the negation",
+      "check '<certificate-json>'       Re-check a certificate",
+      "convert '<input>' --to <fmt>     Convert between formats",
     ],
   },
   {
@@ -61,7 +71,9 @@ const formulaOf = (json: string | undefined): Formula => {
   try {
     return JSON.parse(json ?? '') as Formula;
   } catch (error) {
-    console.error(`invalid formula JSON: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(
+      `invalid formula JSON: ${error instanceof Error ? error.message : String(error)}`
+    );
     process.exit(2);
   }
 };

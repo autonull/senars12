@@ -1,20 +1,26 @@
-import type { CognitiveEvent } from '../schemas/index';
 import { PushQueue } from '@senars/events/push-queue';
-import type { ChatOptions, ChatStreamEvent } from './chat';
-import type { LLMCortex } from '../cortex/LLMCortex';
-import type { CognitiveStimulus, Context, Derivation, GroundednessGate, TraceGrader, EgressVerdict } from '@senars/types/cognitive';
+import type {
+  CognitiveStimulus,
+  Context,
+  Derivation,
+  EgressVerdict,
+  GroundednessGate,
+  TraceGrader,
+} from '@senars/types/cognitive';
+import type { Engine, ToolResult } from '@senars/types/engine';
+import type { EpisodicMemory } from '@senars/types/episodic-memory';
 import type { LMTask } from '@senars/types/llm';
-import type { Engine } from '@senars/types/engine';
-import type { ToolResult } from '@senars/types/engine';
+import type { Middleware } from '@senars/util/middleware';
+import type { LLMCortex } from '../cortex/LLMCortex';
 import type { EventLog } from '../log/index';
 import type { MemoryService } from '../memory/MemoryService';
 import type { ToolRegistry } from '../motor/ToolRegistry';
 import { motorToToolSet } from '../motor/toToolSet';
-import type { PolicyEngine } from './PolicyEngine';
+import type { CognitiveEvent } from '../schemas/index';
+import type { ChatOptions, ChatStreamEvent } from './chat';
 import type { CorrelationScopeStore } from './correlation-scope';
-import type { EpisodicMemory } from '@senars/types/episodic-memory';
+import type { PolicyEngine } from './PolicyEngine';
 import type { ParsedCommand } from './types';
-import type { Middleware } from '@senars/util/middleware';
 
 /**
  * Shared macro-cycle pipeline (REFACTOR.todo1 Phase A).

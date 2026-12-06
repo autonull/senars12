@@ -1,12 +1,13 @@
+import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config';
+import { cachePath } from '@senars/config';
 import type { ReasoningBudget } from '@senars/schemas';
 import { BoundedMap } from '@senars/util/bounded-map';
-import { cachePath } from '@senars/config';
 import { createLogger } from '@senars/util/logger';
 import { randomSourceOf } from '@senars/util/random';
-import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config';
 import type { ReflexBindable } from '../focus/GameFocus';
 import { threadScope } from '../kernel/thread-scope';
 import type { LMService } from '../lm';
+import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
 import { ContrastiveMemory } from '../lm/system-one/contrastive';
 import { createLMServiceCortex } from '../lm/system-one/cortex-adapter';
 import {
@@ -17,13 +18,9 @@ import {
   type DecideResult,
   type Decider,
 } from '../lm/system-one/decide';
-import {
-  createDispatcher,
-  type DispatcherOptions,
-  StubCortex,
-} from '../lm/system-one/dispatcher';
+import { createDispatcher, type DispatcherOptions, StubCortex } from '../lm/system-one/dispatcher';
 import { JudgmentDataset } from '../lm/system-one/distill';
-import { createEmbeddingCache, type EmbeddingCache } from '../lm/system-one/embedding-cache';import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
+import { createEmbeddingCache, type EmbeddingCache } from '../lm/system-one/embedding-cache';
 import { createGroundednessGate } from '../lm/system-one/groundedness-gate';
 import {
   type BeliefSource,
@@ -50,9 +47,9 @@ import type {
 import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from '../lm/system-one/types';
 import { composeModelDigest, encoderDigest } from '../lm/system-one/wasi-runtime';
 import { recordEmbeddingCacheEvent } from '../metrics/prometheus';
+import type { NARConfig } from '../nar/config';
 import { EpsilonGreedyReflex } from '../reflex/EpsilonGreedyReflex';
 import type { Reflex } from '../reflex/Reflex';
-import type { NARConfig } from '../nar/config';
 
 /**
  * System One runtime (extracted from NAR — M2): owns the Tier-1 manifold,

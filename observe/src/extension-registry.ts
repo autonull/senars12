@@ -1,12 +1,19 @@
-import type { CheckExtension, RecorderExtension, RepairGenerator, ProgramGenerator, CapabilityRequirement, ObserveProgramWithCapabilities } from './extension-points.js';
-import type { Migration } from './extension-points.js';
+import type {
+  CapabilityRequirement,
+  CheckExtension,
+  Migration,
+  ObserveProgramWithCapabilities,
+  ProgramGenerator,
+  RecorderExtension,
+  RepairGenerator,
+} from './extension-points.js';
 import { getLogger } from './logger.js';
 
 const logger = getLogger('ExtensionRegistry');
 
 /**
  * DI-integrated Extension Registry for the Observe System.
- * 
+ *
  * Allows third-party code to register custom checks, recorders,
  * repair generators, program generators, capabilities, and schema migrations
  * through the DI container.
@@ -91,7 +98,10 @@ export class ExtensionRegistry {
     return this.#capabilities.get(name);
   }
 
-  validateCapabilities(program: ObserveProgramWithCapabilities): { valid: boolean; missing: string[] } {
+  validateCapabilities(program: ObserveProgramWithCapabilities): {
+    valid: boolean;
+    missing: string[];
+  } {
     const missing: string[] = [];
     for (const cap of program.capabilities || []) {
       if (!this.#capabilities.has(cap.name) && !cap.optional) {
@@ -114,7 +124,8 @@ export class ExtensionRegistry {
     const schemaMigrations = this.#migrations.get(schemaName) || [];
     let result = data;
     const currentVersion = data._version || 0;
-    const target = targetVersion ?? Math.max(...schemaMigrations.map(m => m.version), currentVersion);
+    const target =
+      targetVersion ?? Math.max(...schemaMigrations.map((m) => m.version), currentVersion);
 
     for (const m of schemaMigrations) {
       if (m.version > currentVersion && m.version <= target) {

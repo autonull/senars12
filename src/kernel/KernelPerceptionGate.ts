@@ -1,33 +1,25 @@
+import { mintCognitiveEvent } from '@senars/schemas';
 import type {
   CognitiveEvent,
   ShadowValidationDropEvent,
   TaskAdmittedEvent,
 } from '@senars/schemas/cognitive-events';
+import type { Budget } from '@senars/schemas/common';
+import type { FormalizationBatch } from '@senars/schemas/formalization';
 import type {
   GateOutcome,
   PerceptionGateInput,
   PerceptionGateOutput,
 } from '@senars/schemas/gate-io';
-import type {
-  FormalizationBatch,
-} from '@senars/schemas/formalization';
-import type {
-  Budget,
-} from '@senars/schemas/common';
-import type {
-  SourceQuality,
-} from '@senars/schemas/truth';
-import type {
-  TruthLike,
-} from '@senars/types/truth';
-import { mintCognitiveEvent } from '@senars/schemas';
-import { asBeliefTruth } from '@senars/types/truth';
-import { confidenceCeiling, SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import { TASK_PUNCTUATION, TOLERANT_PUNCTUATIONS } from '@senars/schemas/task';
-import { clamp01 } from '@senars/util/numeric';
+import type { SourceQuality } from '@senars/schemas/truth';
+import { confidenceCeiling, SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
+import type { TruthLike } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/types/truth';
+import { TimeoutError, withDeadline } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
-import { TimeoutError, withDeadline } from '@senars/util/async';
+import { clamp01 } from '@senars/util/numeric';
 import { normalizeNarsese } from '../nl/normalize';
 import { recordGateDecision } from '../telemetry/index';
 import type { TaskTypeName, Term } from '../terms';

@@ -115,9 +115,11 @@ export function createCLIOutput(format: CLIFormat = 'text'): CLIOutput {
     write: (text: string) => console.log(text),
     json: (data: unknown) => console.log(JSON.stringify(data, null, 2)),
     table: (headers: string[], rows: unknown[][]) => {
-      const widths = headers.map((h, i) => Math.max(h.length, ...rows.map(r => String(r[i] ?? '').length)));
+      const widths = headers.map((h, i) =>
+        Math.max(h.length, ...rows.map((r) => String(r[i] ?? '').length))
+      );
       const headerLine = headers.map((h, i) => h.padEnd(widths[i]!)).join(' | ');
-      const sepLine = widths.map(w => '-'.repeat(w)).join('-+-');
+      const sepLine = widths.map((w) => '-'.repeat(w)).join('-+-');
       console.log(headerLine);
       console.log(sepLine);
       for (const row of rows) {
@@ -125,7 +127,9 @@ export function createCLIOutput(format: CLIFormat = 'text'): CLIOutput {
       }
     },
     error: (text: string) => console.error(text),
-    setFormat: (f: CLIFormat) => { /* format is stored externally */ },
+    setFormat: (f: CLIFormat) => {
+      /* format is stored externally */
+    },
   };
 }
 
@@ -137,7 +141,11 @@ export const defaultCLIConfig: CLIConfig = {
 };
 
 /** Generate CLI config from package.json. */
-export function generateCLIConfig(pkg: { name: string; version: string; description: string }): CLIConfig {
+export function generateCLIConfig(pkg: {
+  name: string;
+  version: string;
+  description: string;
+}): CLIConfig {
   return {
     name: pkg.name,
     version: pkg.version,

@@ -4,8 +4,8 @@
  * Zero dependencies, captures stdin/stdout/stderr with timing.
  */
 
-import { spawn, type ChildProcess } from 'node:child_process';
-import { writeFileSync, createWriteStream, type WriteStream } from 'node:fs';
+import { type ChildProcess, spawn } from 'node:child_process';
+import { createWriteStream, type WriteStream, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 export interface AsciicastHeader {
@@ -67,7 +67,13 @@ export async function recordCli(options: CliRecordOptions): Promise<CliRecordRes
     width,
     height,
     timestamp: Math.floor(startTime / 1000),
-    env: { ...process.env, ...env, TERM: 'xterm-256color', COLUMNS: String(width), LINES: String(height) },
+    env: {
+      ...process.env,
+      ...env,
+      TERM: 'xterm-256color',
+      COLUMNS: String(width),
+      LINES: String(height),
+    },
     title,
   };
 
@@ -79,7 +85,13 @@ export async function recordCli(options: CliRecordOptions): Promise<CliRecordRes
 
   return new Promise((resolvePromise, reject) => {
     const child = spawn(command, args, {
-      env: { ...process.env, ...env, TERM: 'xterm-256color', COLUMNS: String(width), LINES: String(height) },
+      env: {
+        ...process.env,
+        ...env,
+        TERM: 'xterm-256color',
+        COLUMNS: String(width),
+        LINES: String(height),
+      },
       stdio: captureStdin ? ['pipe', 'pipe', 'pipe'] : ['ignore', 'pipe', 'pipe'],
     });
 
@@ -134,7 +146,11 @@ export async function recordCli(options: CliRecordOptions): Promise<CliRecordRes
   });
 }
 
-export async function recordCliSimple(command: string, outputPath: string, options: Partial<CliRecordOptions> = {}): Promise<CliRecordResult> {
+export async function recordCliSimple(
+  command: string,
+  outputPath: string,
+  options: Partial<CliRecordOptions> = {}
+): Promise<CliRecordResult> {
   const [cmd, ...args] = command.split(' ');
   return recordCli({ command: cmd, args, outputPath, ...options });
 }
@@ -142,7 +158,10 @@ export async function recordCliSimple(command: string, outputPath: string, optio
 /**
  * Parse an asciicast file and return events.
  */
-export function parseAsciicast(filePath: string): { header: AsciicastHeader; events: AsciicastEvent[] } {
+export function parseAsciicast(filePath: string): {
+  header: AsciicastHeader;
+  events: AsciicastEvent[];
+} {
   const { readFileSync } = require('node:fs');
   const content = readFileSync(filePath, 'utf-8');
   const lines = content.trim().split('\n');

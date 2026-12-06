@@ -1,22 +1,22 @@
 /** System One commands barrel — builds all System One command groups. */
 
 import type { BotRuntime } from '../context';
-import { systemoneCommand } from './systemone';
-import { judgeCommand } from './judge';
-import { decideCommand } from './decide';
-import { routeCommand } from './route';
-import { cortexCommand } from './cortex';
-import { manifoldCommand } from './manifold';
 import { calibrateCommand } from './calibrate';
+import { cortexCommand } from './cortex';
+import { decideCommand } from './decide';
 import { distillCommand } from './distill';
-import { groundCommand } from './ground';
-import { traceCommand } from './trace';
-import { reflexCommand } from './reflex';
-import { routingAutoCommand } from './routing-auto';
-import { provisionalCommand } from './provisional';
-import { metaCommand } from './meta';
 import { driveCommand } from './drive';
+import { groundCommand } from './ground';
+import { judgeCommand } from './judge';
+import { manifoldCommand } from './manifold';
+import { metaCommand } from './meta';
+import { provisionalCommand } from './provisional';
+import { reflexCommand } from './reflex';
+import { routeCommand } from './route';
+import { routingAutoCommand } from './routing-auto';
 import { s1ConfigCommand } from './s1-config';
+import { systemoneCommand } from './systemone';
+import { traceCommand } from './trace';
 
 export const systemOneCommandsFor = (rt: BotRuntime) => [
   systemoneCommand(rt),

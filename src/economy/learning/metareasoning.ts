@@ -2,9 +2,16 @@
  * Metareasoning — think vs act decisions for the economy scheduler.
  */
 
-import type { EconomyTask, MetareasoningResult, MetareasoningDecision, SchedulerConfig, Successor, Overlay } from '../types';
-import { calculateTaskUtility } from '../utility-voi';
 import { SenarsError } from '../../errors/senars-error';
+import type {
+  EconomyTask,
+  MetareasoningDecision,
+  MetareasoningResult,
+  Overlay,
+  SchedulerConfig,
+  Successor,
+} from '../types';
+import { calculateTaskUtility } from '../utility-voi';
 
 /** Metareasoning context. */
 export interface MetareasoningContext {
@@ -156,22 +163,20 @@ export function evaluateMetareasoningOutcome(
   if (decision === 'think') {
     // Thinking is good if it led to better utility than expected
     score = utilityRatio > 1 ? 1.0 : Math.max(0, utilityRatio);
-    feedback = utilityRatio > 1
-      ? 'Thinking improved outcome beyond expectation'
-      : 'Thinking did not yield expected improvement';
+    feedback =
+      utilityRatio > 1
+        ? 'Thinking improved outcome beyond expectation'
+        : 'Thinking did not yield expected improvement';
   } else if (decision === 'act') {
     // Acting is good if utility meets expectation
     score = utilityRatio > 0.8 ? 1.0 : utilityRatio;
-    feedback = utilityRatio > 0.8
-      ? 'Action met expectations'
-      : 'Action fell short of expectations';
+    feedback = utilityRatio > 0.8 ? 'Action met expectations' : 'Action fell short of expectations';
   } else if (decision === 'delegate') {
     // Delegation is good if sub-task succeeded
     score = utilityRatio > 0.7 ? 1.0 : utilityRatio * 0.8;
-    feedback = utilityRatio > 0.7
-      ? 'Delegation succeeded'
-      : 'Delegation partially succeeded';
-  } else { // defer
+    feedback = utilityRatio > 0.7 ? 'Delegation succeeded' : 'Delegation partially succeeded';
+  } else {
+    // defer
     // Deferring is neutral unless it caused missed opportunity
     score = 0.5;
     feedback = 'Task deferred';

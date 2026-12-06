@@ -5,8 +5,8 @@
  * regression detection, and certificate generation.
  */
 
-import type { Scorecard, EpisodeResult, ScorecardMetrics } from './pack';
 import type { HabitatConfig, HabitatId } from './habitat';
+import type { EpisodeResult, Scorecard, ScorecardMetrics } from './pack';
 
 /** Fold identifier. */
 export type FoldId = string & { readonly __brand: unique symbol };
@@ -124,9 +124,9 @@ function createScorecardFromEpisodes(
   episodes: EpisodeResult[],
   seed: number
 ): Scorecard {
-  const rewards = episodes.map(e => e.totalReward);
-  const steps = episodes.map(e => e.steps);
-  const successes = episodes.filter(e => e.termination === 'goalAchieved').length;
+  const rewards = episodes.map((e) => e.totalReward);
+  const steps = episodes.map((e) => e.steps);
+  const successes = episodes.filter((e) => e.termination === 'goalAchieved').length;
 
   const meanReward = rewards.reduce((a, b) => a + b, 0) / rewards.length;
   const stdReward = Math.sqrt(
@@ -158,9 +158,9 @@ function createScorecardFromEpisodes(
 
 /** Compute fold aggregates from scorecards. */
 function computeFoldAggregates(scorecards: Scorecard[]): FoldAggregates {
-  const rewards = scorecards.map(s => s.metrics.meanReward);
-  const successRates = scorecards.map(s => s.metrics.successRate);
-  const fairness = scorecards.map(s => s.metrics.fairnessViolations);
+  const rewards = scorecards.map((s) => s.metrics.meanReward);
+  const successRates = scorecards.map((s) => s.metrics.successRate);
+  const fairness = scorecards.map((s) => s.metrics.fairnessViolations);
 
   const meanReward = rewards.reduce((a, b) => a + b, 0) / rewards.length;
   const stdReward = Math.sqrt(
@@ -188,12 +188,27 @@ function generateCertificate(
   thresholds: Record<string, number>
 ): EvaluationCertificate {
   const thresholdResults: ThresholdResult[] = [
-    { metric: 'meanReward', threshold: thresholds.meanReward ?? 0.5, actual: aggregates.meanReward, passed: aggregates.meanReward >= (thresholds.meanReward ?? 0.5) },
-    { metric: 'successRate', threshold: thresholds.successRate ?? 0.7, actual: aggregates.meanSuccessRate, passed: aggregates.meanSuccessRate >= (thresholds.successRate ?? 0.7) },
-    { metric: 'fairnessViolations', threshold: thresholds.fairnessViolations ?? 0, actual: aggregates.maxFairnessViolations, passed: aggregates.maxFairnessViolations <= (thresholds.fairnessViolations ?? 0) },
+    {
+      metric: 'meanReward',
+      threshold: thresholds.meanReward ?? 0.5,
+      actual: aggregates.meanReward,
+      passed: aggregates.meanReward >= (thresholds.meanReward ?? 0.5),
+    },
+    {
+      metric: 'successRate',
+      threshold: thresholds.successRate ?? 0.7,
+      actual: aggregates.meanSuccessRate,
+      passed: aggregates.meanSuccessRate >= (thresholds.successRate ?? 0.7),
+    },
+    {
+      metric: 'fairnessViolations',
+      threshold: thresholds.fairnessViolations ?? 0,
+      actual: aggregates.maxFairnessViolations,
+      passed: aggregates.maxFairnessViolations <= (thresholds.fairnessViolations ?? 0),
+    },
   ];
 
-  const passed = thresholdResults.every(t => t.passed);
+  const passed = thresholdResults.every((t) => t.passed);
 
   // Simple signature (in production, use proper crypto)
   const payload = `${foldId}:${passed}:${Date.now()}`;
@@ -214,7 +229,7 @@ function hashString(s: string): string {
   let hash = 0;
   for (let i = 0; i < s.length; i++) {
     const char = s.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
+    hash = (hash << 5) - hash + char;
     hash = hash & hash;
   }
   return Math.abs(hash).toString(16);
@@ -228,15 +243,19 @@ export function verifyEvaluationCertificate(cert: EvaluationCertificate): boolea
 
 /** Export scorecard as JSON. */
 export function exportScorecard(scorecard: Scorecard): string {
-  return JSON.stringify(scorecard, (key, value) => {
-    if (value instanceof Map) {
-      return Object.fromEntries(value);
-    }
-    if (value instanceof Set) {
-      return Array.from(value);
-    }
-    return value;
-  }, 2);
+  return JSON.stringify(
+    scorecard,
+    (key, value) => {
+      if (value instanceof Map) {
+        return Object.fromEntries(value);
+      }
+      if (value instanceof Set) {
+        return Array.from(value);
+      }
+      return value;
+    },
+    2
+  );
 }
 
 /** Import scorecard from JSON. */

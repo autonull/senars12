@@ -19,13 +19,7 @@ import {
 } from './head-ontology';
 import type { HeadFactoryOptions } from './heads/factory';
 import { getScorer } from './scoring';
-import type {
-  ClassifyQuery,
-  EvaluateQuery,
-  JudgmentHead,
-  JudgmentQuery,
-  RubricId,
-} from './types';
+import type { ClassifyQuery, EvaluateQuery, JudgmentHead, JudgmentQuery, RubricId } from './types';
 
 export type { HeadGroup, HeadId, HeadSpec } from './head-ontology';
 export type { HeadFactoryOptions } from './heads/factory';
@@ -101,7 +95,11 @@ export function createHeadsForGroup(
   group: HeadGroup,
   options: HeadFactoryOptions
 ): Map<RubricId, JudgmentHead> {
-  return indexBy(headSpecsInGroup(group), (spec) => spec.rubric, (spec) => createHead(spec, options));
+  return indexBy(
+    headSpecsInGroup(group),
+    (spec) => spec.rubric,
+    (spec) => createHead(spec, options)
+  );
 }
 
 export function createHeadById(id: HeadId, options: HeadFactoryOptions) {
@@ -110,7 +108,11 @@ export function createHeadById(id: HeadId, options: HeadFactoryOptions) {
 
 /** Every head in one map, in ontology order — what the manifold judges with. */
 export function createAllHeads(options: HeadFactoryOptions): Map<RubricId, JudgmentHead> {
-  return indexBy(ALL_HEAD_SPECS, (spec) => spec.rubric, (spec) => createHead(spec, options));
+  return indexBy(
+    ALL_HEAD_SPECS,
+    (spec) => spec.rubric,
+    (spec) => createHead(spec, options)
+  );
 }
 
 export function groupQueries(group: HeadGroup): JudgmentQuery[] {

@@ -29,13 +29,13 @@ has no screenshot cell. The gallery is the primary "is it working?" artifact.
 
 ## Gates (commands that must stay green)
 
-| Gate | Command | Guards |
-|------|---------|--------|
-| Types | `pnpm --dir ui typecheck` | compile-time invariants |
-| Units | `pnpm --dir ui test:unit` | projection, registries, helpers |
-| Behaviour | `pnpm --dir ui test:e2e` | real boot path scenarios |
-| **Visual** | `pnpm --dir ui test:visual:ci` | baselines + `ui:gallery` contact sheet |
-| Coverage | (part of units) `visual-coverage.test.ts` | every registered surface has a cell |
+| Gate       | Command                                   | Guards                                 |
+| ---------- | ----------------------------------------- | -------------------------------------- |
+| Types      | `pnpm --dir ui typecheck`                 | compile-time invariants                |
+| Units      | `pnpm --dir ui test:unit`                 | projection, registries, helpers        |
+| Behaviour  | `pnpm --dir ui test:e2e`                  | real boot path scenarios               |
+| **Visual** | `pnpm --dir ui test:visual:ci`            | baselines + `ui:gallery` contact sheet |
+| Coverage   | (part of units) `visual-coverage.test.ts` | every registered surface has a cell    |
 
 `ui:gate` currently runs typecheck + units. **CI/GitHub is disabled entirely** (O4): every gate runs
 locally via one `ui:verify` entry point. The visual/e2e runs use a **real compact offline LM — no
@@ -48,6 +48,7 @@ P0 ─▶ P1 ─┬─▶ P2 ─┐
           │       ├─▶ P3 ─▶ P4
           └───────┘
 ```
+
 - **P0 Green base** — fixes today's red typecheck; finishes the in-flight `2.5 parity` WIP.
 - **P1 Visual contract** — screenshot coverage + gallery; independent of P2/P3, do it early.
 - **P2 WP6 quality** — live graph, composer, graph polish.
@@ -58,61 +59,61 @@ P0 ─▶ P1 ─┬─▶ P2 ─┐
 
 ## P0 — Green base (S)
 
-| # | Item | Files | Acceptance |
-|---|------|-------|------------|
-| 0.1 | **Fix typecheck errors** — `derivation-record` in `BLOCK_KIND_LABEL` map (`block-labels.ts`, `graph-projection.ts`, `toc.ts`); export `ConfigChangeData`; `CognitiveEvent`→`CognitiveMeta` import (`store.ts`); `BackendNode`/`BackendVocabulary` (`workspace-projection.ts`); `tool-registry` schema `properties`; `SemanticLinkKind` index sigs (`metta/nars-backend.ts`); `DerivationRecord` export from `@senars/core` used by `server/index.ts` | listed | `pnpm --dir ui typecheck` clean |
-| 0.2 | **Finish `2.5 parity`** — correct the WIP `RendererParity` so `rendererKind` reflects the real surface kind (`s-view`/`spacegraph-viewport`/`notebook`), not derived from `parity`; route palette/shell gating through `rendererParity`; canonical-loop + per-pair round-trip tests | `core/workspace-renderer.ts`, `components/renderers/*`, `tests/components/renderer-parity.test.ts` | `rendererParity()` is the single source for gating; pair round-trips notebook↔graph↔graph3d |
+| #   | Item                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Files                                                                                              | Acceptance                                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 0.1 | **Fix typecheck errors** — `derivation-record` in `BLOCK_KIND_LABEL` map (`block-labels.ts`, `graph-projection.ts`, `toc.ts`); export `ConfigChangeData`; `CognitiveEvent`→`CognitiveMeta` import (`store.ts`); `BackendNode`/`BackendVocabulary` (`workspace-projection.ts`); `tool-registry` schema `properties`; `SemanticLinkKind` index sigs (`metta/nars-backend.ts`); `DerivationRecord` export from `@senars/core` used by `server/index.ts` | listed                                                                                             | `pnpm --dir ui typecheck` clean                                                             |
+| 0.2 | **Finish `2.5 parity`** — correct the WIP `RendererParity` so `rendererKind` reflects the real surface kind (`s-view`/`spacegraph-viewport`/`notebook`), not derived from `parity`; route palette/shell gating through `rendererParity`; canonical-loop + per-pair round-trip tests                                                                                                                                                                  | `core/workspace-renderer.ts`, `components/renderers/*`, `tests/components/renderer-parity.test.ts` | `rendererParity()` is the single source for gating; pair round-trips notebook↔graph↔graph3d |
 
 ---
 
-## P1 — WP9 Visual coverage & gallery (M) *(new — the at-a-glance contract)*
+## P1 — WP9 Visual coverage & gallery (M) _(new — the at-a-glance contract)_
 
 Existing harness: `tests/visual/{visual.spec.ts,matrix.ts,reporter.ts,playwright.config.ts}`,
 `scripts/build-gallery.ts`, `baselines/chromium/`. Work is **coverage + automation**, not a rebuild.
 
-| # | Item | Files | Acceptance |
-|---|------|-------|------------|
-| 1.1 | **Registry-driven matrix** — derive cells from `overlay-registry`, `workspace-renderer`, layout registries, `view-adapter` shapes, panel ids; keep hand-curated cells as overrides | `tests/visual/matrix.ts` | every registered overlay/renderer/layout/view-shape appears as a cell |
-| 1.2 | **Coverage test** — fail when a registered surface lacks a cell; keep a small explicit `KNOWN_GAPS` ledger that must be empty at P4 | `tests/components/visual-coverage.test.ts` | adding a renderer/overlay/layout without a cell turns the suite red |
-| 1.3 | **Scenario matrix** — canonical scenarios per group: bootstrap, derivation, conflicting-evidence, metta, tool-approval, budget/gate-decision, error/empty, disconnected | `tests/visual/matrix.ts`, `server/scenarios.ts` | each scenario has ≥1 committed baseline |
-| 1.4 | **State matrix** — empty, loading, disconnected, error-boundary, reduced-motion, narrow (640), wide (1920), dark (+ light if supported) | `matrix.ts` | states enumerated; each captured or explicitly N/A |
-| 1.5 | **Gallery as artifact** — group, summary, baseline+actual+diff; add `docs/readme/ui-gallery.md` (generated) linking the sheet; decide publish vs local (O2) | `scripts/build-gallery.ts`, `docs/readme/*` | one page answers "is it working?" |
-| 1.6 | **Local verification entry** — `ui:gate` += visual-coverage unit test; add `ui:verify` = typecheck + unit + visual:ci + gallery; **no CI/GitHub wiring** (O4) | `package.json` | one local command fails on baseline drift or uncovered surface |
+| #   | Item                                                                                                                                                                               | Files                                           | Acceptance                                                            |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------- |
+| 1.1 | **Registry-driven matrix** — derive cells from `overlay-registry`, `workspace-renderer`, layout registries, `view-adapter` shapes, panel ids; keep hand-curated cells as overrides | `tests/visual/matrix.ts`                        | every registered overlay/renderer/layout/view-shape appears as a cell |
+| 1.2 | **Coverage test** — fail when a registered surface lacks a cell; keep a small explicit `KNOWN_GAPS` ledger that must be empty at P4                                                | `tests/components/visual-coverage.test.ts`      | adding a renderer/overlay/layout without a cell turns the suite red   |
+| 1.3 | **Scenario matrix** — canonical scenarios per group: bootstrap, derivation, conflicting-evidence, metta, tool-approval, budget/gate-decision, error/empty, disconnected            | `tests/visual/matrix.ts`, `server/scenarios.ts` | each scenario has ≥1 committed baseline                               |
+| 1.4 | **State matrix** — empty, loading, disconnected, error-boundary, reduced-motion, narrow (640), wide (1920), dark (+ light if supported)                                            | `matrix.ts`                                     | states enumerated; each captured or explicitly N/A                    |
+| 1.5 | **Gallery as artifact** — group, summary, baseline+actual+diff; add `docs/readme/ui-gallery.md` (generated) linking the sheet; decide publish vs local (O2)                        | `scripts/build-gallery.ts`, `docs/readme/*`     | one page answers "is it working?"                                     |
+| 1.6 | **Local verification entry** — `ui:gate` += visual-coverage unit test; add `ui:verify` = typecheck + unit + visual:ci + gallery; **no CI/GitHub wiring** (O4)                      | `package.json`                                  | one local command fails on baseline drift or uncovered surface        |
 
 ---
 
 ## P2 — WP6 rendering quality (M×5)
 
-| # | Item | Files | Acceptance |
-|---|------|-------|------------|
-| 2.1 | **`2.1 growth`** — incremental animated growth of the workspace layer (replace-by-diff today) | `core/workspace-projection.ts`, `components/renderers/graph.ts` | new blocks animate in; no full relayout; screenshot shows stable topology |
-| 2.2 | **`2.1 clusters`** — compound clusters from chat `contains`/headings; set `children` on turns | `core/workspace-projection.ts` | a multi-turn chat collapses into a cluster cell |
-| 2.3 | **`1.2/2.3 floating composer`** — anchored to block/node/subgraph, summoned not persistent; cy→DOM handoff | `components/input-hud.ts`, `core/commands.ts` | composer opens anchored; capability-gated modes; screenshot cell |
-| 2.4 | **`1.2 composer sweep`** — mode bar ↔ palette share one action source; `composer.prefill`; per-segment preview; guard `decomposeInput` over-splitting; extract `ComposerFocus` | `components/input-hud.ts`, `core/commands.ts` | one action source; prefill from `tool-result`; decimal/abbrev safe |
-| 2.5 | **`2.x graph polish`** — unify lens/capability styling in adapter; exclude hidden layer from `fit`; bind `graph.ask-selection` (`a`); HUD/palette layout group + `graph.layout.cycle`; register `chronological-flow`/`source-view` SpaceGraph surfaces when storyboard adapter exists | `components/renderers/graph.ts`, `core/workspace-renderer.ts`, `components/graph-toolbar.ts` | hidden layer not fitted; layout cycle reachable; suite green |
+| #   | Item                                                                                                                                                                                                                                                                                  | Files                                                                                        | Acceptance                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| 2.1 | **`2.1 growth`** — incremental animated growth of the workspace layer (replace-by-diff today)                                                                                                                                                                                         | `core/workspace-projection.ts`, `components/renderers/graph.ts`                              | new blocks animate in; no full relayout; screenshot shows stable topology |
+| 2.2 | **`2.1 clusters`** — compound clusters from chat `contains`/headings; set `children` on turns                                                                                                                                                                                         | `core/workspace-projection.ts`                                                               | a multi-turn chat collapses into a cluster cell                           |
+| 2.3 | **`1.2/2.3 floating composer`** — anchored to block/node/subgraph, summoned not persistent; cy→DOM handoff                                                                                                                                                                            | `components/input-hud.ts`, `core/commands.ts`                                                | composer opens anchored; capability-gated modes; screenshot cell          |
+| 2.4 | **`1.2 composer sweep`** — mode bar ↔ palette share one action source; `composer.prefill`; per-segment preview; guard `decomposeInput` over-splitting; extract `ComposerFocus`                                                                                                        | `components/input-hud.ts`, `core/commands.ts`                                                | one action source; prefill from `tool-result`; decimal/abbrev safe        |
+| 2.5 | **`2.x graph polish`** — unify lens/capability styling in adapter; exclude hidden layer from `fit`; bind `graph.ask-selection` (`a`); HUD/palette layout group + `graph.layout.cycle`; register `chronological-flow`/`source-view` SpaceGraph surfaces when storyboard adapter exists | `components/renderers/graph.ts`, `core/workspace-renderer.ts`, `components/graph-toolbar.ts` | hidden layer not fitted; layout cycle reachable; suite green              |
 
 ---
 
 ## P3 — WP7 human/agent control (M/L)
 
-| # | Item | Files | Acceptance |
-|---|------|-------|------------|
+| #   | Item                                                                                                                                                                                                                                             | Files                                                                 | Acceptance                                                 |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------- |
 | 3.1 | **`5.1 execution`** — `ui.command` over the workspace (renderer, focus, explain, highlight, ToC/search, artifact, embed, compose, narrate, scrub); round-trip test through `applyServerMessage`; executed commands visible in timeline/telemetry | `core/commands.ts`, `core/ws-client.ts`, `core/workspace-bindings.ts` | engine-emitted `ui.command` drives UI; one round-trip test |
-| 3.2 | **`5.1 args`** — parameterised commands with `params` descriptor; type-check args; `available()`-aware palette badge | `core/commands.ts`, `components/overlays/palette.ts` | palette prompts for args; invalid args rejected |
-| 3.3 | **`5.2 control mode`** — default off → suggestions; on → execution + visible command log + HUD **stop**; budget/stop in HUD | `components/workspace-hud.ts`, `core/commands.ts` | toggle observable; stop halts an in-flight run |
-| 3.4 | **`5.3 demonstrations`** — "show me how you got that" switches renderers, focuses refs, opens provenance, narrates | `core/commands.ts` | one narrative sequence scripted + screenshot |
+| 3.2 | **`5.1 args`** — parameterised commands with `params` descriptor; type-check args; `available()`-aware palette badge                                                                                                                             | `core/commands.ts`, `components/overlays/palette.ts`                  | palette prompts for args; invalid args rejected            |
+| 3.3 | **`5.2 control mode`** — default off → suggestions; on → execution + visible command log + HUD **stop**; budget/stop in HUD                                                                                                                      | `components/workspace-hud.ts`, `core/commands.ts`                     | toggle observable; stop halts an in-flight run             |
+| 3.4 | **`5.3 demonstrations`** — "show me how you got that" switches renderers, focuses refs, opens provenance, narrates                                                                                                                               | `core/commands.ts`                                                    | one narrative sequence scripted + screenshot               |
 
 ---
 
 ## P4 — WP8 product (L)
 
-| # | Item | Files | Acceptance |
-|---|------|-------|------------|
-| 4.1 | **`0.7 bridge`** — legacy nodes/events/chat as overlays/embedded views; ViewSpec adapters usable in overlays | `components/overlays/*`, `components/views/*` | legacy surfaces reachable; screenshot cells |
-| 4.2 | **`7.2 standalone`** — engine-free build (LM provider + segmentation + semantic links + Notebook/Graph) | build config, `entry.ts` | UI runs with no NARS backend (O3) |
-| 4.3 | ~~`6 Graph3D`~~ — **deferred** (O6); Graph is the priority and is partially complete | `components/renderers/graph3d.ts` | — |
-| 4.4 | **`7.3 performance`** — op batching, virtualization, decimation, latency budgets; memoise ToC/explain/commands; shared adjacency index | `core/workspace-projection.ts`, `core/toc.ts` | budgets met under high-throughput scenario |
-| 4.5 | **`7.3 quality`** — error taxonomy; plugin/descriptor API; docs-as-code; visual-regression net re-expanded (a11y deferred, O7) | `core/`, `tests/visual` | error states captured |
+| #   | Item                                                                                                                                   | Files                                         | Acceptance                                  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| 4.1 | **`0.7 bridge`** — legacy nodes/events/chat as overlays/embedded views; ViewSpec adapters usable in overlays                           | `components/overlays/*`, `components/views/*` | legacy surfaces reachable; screenshot cells |
+| 4.2 | **`7.2 standalone`** — engine-free build (LM provider + segmentation + semantic links + Notebook/Graph)                                | build config, `entry.ts`                      | UI runs with no NARS backend (O3)           |
+| 4.3 | ~~`6 Graph3D`~~ — **deferred** (O6); Graph is the priority and is partially complete                                                   | `components/renderers/graph3d.ts`             | —                                           |
+| 4.4 | **`7.3 performance`** — op batching, virtualization, decimation, latency budgets; memoise ToC/explain/commands; shared adjacency index | `core/workspace-projection.ts`, `core/toc.ts` | budgets met under high-throughput scenario  |
+| 4.5 | **`7.3 quality`** — error taxonomy; plugin/descriptor API; docs-as-code; visual-regression net re-expanded (a11y deferred, O7)         | `core/`, `tests/visual`                       | error states captured                       |
 
 ---
 
@@ -126,6 +127,7 @@ RL parity non-stationary adaptation (`tests/nar/rl/parity/cognitive-advantage.te
 ## Decisions & open questions
 
 Resolved:
+
 - **O1 Platform** — Linux-only (`chromium/linux`) baselines.
 - **O2 Gallery** — commit baselines; gallery generated locally.
 - **O3 Deployment** — `ENABLE_WEB_UI=true pnpm bot` (engine attached) is the usability bar; standalone
@@ -165,7 +167,7 @@ rich text; `4.4` controls; `0.5` tool approval + `prompt_user`; `4.5` pinning; `
   `@senars/core` root (via `VERIFIER_TRUTH_TABLE`, `taskTypeForPunctuation`, `IncomingFromServer`,
   `shared/constants`, `shared/index`), which evaluated `process.cwd()` and crashed the app at module
   load. Routed those imports to `@senars/core/{verify-derivation,schemas,protocol}` + added the Vite
-  aliases. *(This was the real reason the visual harness could never populate a graph.)*
+  aliases. _(This was the real reason the visual harness could never populate a graph.)_
 - `[x]` **cross-cutting: overlay positioning** — `OverlayManager.open()` forced inline bounds on
   **every** overlay, overriding each overlay's centred CSS (settings/palette/telemetry/toc/provider sat
   off-screen; windowed overlays double-offset). Bounds now apply only to overlays that declare
@@ -240,7 +242,7 @@ rich text; `4.4` controls; `0.5` tool approval + `prompt_user`; `4.5` pinning; `
   `derivation`/`claim`.
 - **`overlay:inspector`** is satisfied by the `selection-node-detail` cell (isolates to one
   concept, selects it → `syncInspector` opens the inspector). Kept as one cell on purpose: the
-  drawer *is* the inspector.
+  drawer _is_ the inspector.
 - **tool-approval** has a test seam: `__testApi.toolApproval.request(args)` calls the real
   `callTool('prompt_user', …)` path (mounted by the overlay's `connectedCallback`); the overlay must
   be opened first so its element mounts and registers the approval handler.

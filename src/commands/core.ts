@@ -1,7 +1,7 @@
-import { QUIT_SENTINEL } from './types';
 import { sumBy } from '@senars/util/numeric';
-import { narOf, requiring } from './utils';
 import type { CommandDefinition } from './types';
+import { QUIT_SENTINEL } from './types';
+import { narOf, requiring } from './utils';
 
 export const coreCommands: CommandDefinition[] = [
   {

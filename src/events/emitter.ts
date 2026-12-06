@@ -4,9 +4,9 @@
  * Replaces ad-hoc event emission patterns across the codebase.
  */
 
-import { defaultLogger, type Logger } from '../util/logger';
 import { getOrInsert } from '../util/collections';
-import { type NAREventMap, type CanonicalEventName, eventName, EventChannel } from './taxonomy';
+import { defaultLogger, type Logger } from '../util/logger';
+import { type CanonicalEventName, EventChannel, eventName, type NAREventMap } from './taxonomy';
 
 /** Event receiver function. */
 export type EventReceiver<T> = (event: T) => void;
@@ -70,10 +70,7 @@ export class EventEmitter<T extends Record<string, any> = NAREventMap> {
   private readonly logger: Logger;
   private readonly clock: () => number;
 
-  constructor(
-    logger: Logger = defaultLogger,
-    clock: () => number = () => Date.now()
-  ) {
+  constructor(logger: Logger = defaultLogger, clock: () => number = () => Date.now()) {
     this.logger = logger;
     this.clock = clock;
   }
@@ -117,7 +114,10 @@ export class EventEmitter<T extends Record<string, any> = NAREventMap> {
   }
 
   /** Emit a raw event (for migration compatibility). */
-  emitRaw<K extends keyof T>(eventName: K & string, event: T[K] & { type?: string; timestamp?: number; correlationId?: string; iteration?: number }): void {
+  emitRaw<K extends keyof T>(
+    eventName: K & string,
+    event: T[K] & { type?: string; timestamp?: number; correlationId?: string; iteration?: number }
+  ): void {
     const bag = this.bags.get(eventName);
     if (!bag) return;
     bag.emit(event);

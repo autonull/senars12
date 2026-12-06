@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest';
 import { BanditGame } from '@senars/game/impls/BanditGame';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
+import { describe, expect, test } from 'vitest';
 
 describe('Games (DQ2: Game is the only environment interface)', () => {
   describe('GridWorldGame slip', () => {

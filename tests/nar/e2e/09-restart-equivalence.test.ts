@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { createNAR, termKey, Truth, TermBuilder } from '@senars/nar';
-import { rm, mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
 import { createLogStore } from '@senars/log';
+import { createNAR, TermBuilder, Truth, termKey } from '@senars/nar';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-restart-equivalence');
 

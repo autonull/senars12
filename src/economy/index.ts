@@ -4,40 +4,75 @@
  * Pure functions operating on EconomyState. No mutation, no event bus, deterministic.
  */
 
-export * from './types';
-export * from './scheduler';
-export * from './utility-voi';
+export * from './aging';
 export * from './learning';
 export * from './overlays-drives';
-export * from './aging';
+export * from './scheduler';
 export type { PickRecord } from './types';
+export * from './types';
+export * from './utility-voi';
 
-import type { EconomyTask, SchedulerConfig, EconomyState, Successor } from './types';
-import { applyAging, calculateAgedPriority, getAgingPolicyForKind, isStale, getTasksForReview } from './aging';
-import { calculateTaskUtility, calculateTotalUtility, rankTasksByUtility, calculateVoI } from './utility-voi';
-import { metareason, calculateMetareasoningBudget, evaluateMetareasoningOutcome } from './learning/';
-import { generateSuccessors, type SuccessorContext, type GeneratedSuccessor } from './learning/';
-import { calculateDetailedVoI, rankByVoI, selectByVoI, type VoIContext, type VoIBreakdown } from './utility-voi';
-import { createTimePressureOverlay, createLearningOverlay, createMaintenanceOverlay, createCrisisOverlay, createExplorationOverlay, getBuiltinOverlays, applyOverlays, calculateEffectiveWeight, createOverlay, mergeOverlays } from './overlays-drives';
-import { getDriveContribution, type Drive, type DriveType, DEFAULT_DRIVES } from './overlays-drives';
 import {
-  createInitialState,
+  applyAging,
+  calculateAgedPriority,
+  getAgingPolicyForKind,
+  getTasksForReview,
+  isStale,
+} from './aging';
+import {
+  calculateMetareasoningBudget,
+  evaluateMetareasoningOutcome,
+  type GeneratedSuccessor,
+  generateSuccessors,
+  metareason,
+  type SuccessorContext,
+} from './learning/';
+import {
+  applyOverlays,
+  calculateEffectiveWeight,
+  createCrisisOverlay,
+  createExplorationOverlay,
+  createLearningOverlay,
+  createMaintenanceOverlay,
+  createOverlay,
+  createTimePressureOverlay,
+  DEFAULT_DRIVES,
+  type Drive,
+  type DriveType,
+  getBuiltinOverlays,
+  getDriveContribution,
+  mergeOverlays,
+} from './overlays-drives';
+import {
+  activateOverlay,
+  addTask,
   createEconomyState,
   createEconomyStateFromEnv,
-  addTask,
-  removeTask,
-  updateTask,
-  getTask,
-  getTasksByKind,
-  getAllTasks,
-  activateOverlay,
+  createInitialState,
   deactivateOverlay,
-  schedule,
-  getStats,
-  getPickHistory,
-  setSeed,
   defaultEconomyState,
-  type SchedulerResult,
   type FairnessCheck,
   type FairnessViolation,
+  getAllTasks,
+  getPickHistory,
+  getStats,
+  getTask,
+  getTasksByKind,
+  removeTask,
+  type SchedulerResult,
+  schedule,
+  setSeed,
+  updateTask,
 } from './scheduler';
+import type { EconomyState, EconomyTask, SchedulerConfig, Successor } from './types';
+import {
+  calculateDetailedVoI,
+  calculateTaskUtility,
+  calculateTotalUtility,
+  calculateVoI,
+  rankByVoI,
+  rankTasksByUtility,
+  selectByVoI,
+  type VoIBreakdown,
+  type VoIContext,
+} from './utility-voi';

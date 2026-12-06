@@ -2,24 +2,26 @@
  * `senars demo diff` — Compare demo recordings between baseline and current.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { parseFlags } from '@senars/util/cli';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 import { loadManifest, type Manifest } from './lib/manifest';
-import { getDemoBaselinesDir, getDemoRunsDir } from './lib/paths';
-import { getDemoRoot } from './lib/paths';
+import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import type { DiffReport } from './lib/types';
 
 const ROOT = getDemoRoot(import.meta.url);
 
 const ARTIFACT_NAMES = ['cast', 'webm', 'mp4', 'trace'] as const;
 
-function mapToDiff<T>(baselineMap: Map<string, T>, currentMap: Map<string, T>): Array<{ name: string; baseline: T | undefined; current: T | undefined; changed: boolean }> {
+function mapToDiff<T>(
+  baselineMap: Map<string, T>,
+  currentMap: Map<string, T>
+): Array<{ name: string; baseline: T | undefined; current: T | undefined; changed: boolean }> {
   const allKeys = new Set([...baselineMap.keys(), ...currentMap.keys()]);
-  return Array.from(allKeys).map(name => {
+  return Array.from(allKeys).map((name) => {
     const b = baselineMap.get(name);
     const c = currentMap.get(name);
     return {
@@ -32,11 +34,11 @@ function mapToDiff<T>(baselineMap: Map<string, T>, currentMap: Map<string, T>): 
 }
 
 export function compareManifests(baseline: Manifest, current: Manifest): DiffReport {
-  const assertionMap = new Map(baseline.assertions.map(a => [a.id, a]));
-  const currentAssertionMap = new Map(current.assertions.map(a => [a.id, a]));
+  const assertionMap = new Map(baseline.assertions.map((a) => [a.id, a]));
+  const currentAssertionMap = new Map(current.assertions.map((a) => [a.id, a]));
 
   const allAssertionIds = new Set([...assertionMap.keys(), ...currentAssertionMap.keys()]);
-  const assertions = Array.from(allAssertionIds).map(id => {
+  const assertions = Array.from(allAssertionIds).map((id) => {
     const b = assertionMap.get(id);
     const c = currentAssertionMap.get(id);
     return {
@@ -47,7 +49,7 @@ export function compareManifests(baseline: Manifest, current: Manifest): DiffRep
     };
   });
 
-  const artifacts = ARTIFACT_NAMES.map(name => ({
+  const artifacts = ARTIFACT_NAMES.map((name) => ({
     name,
     baseline: baseline.artifacts[name],
     current: current.artifacts[name],
@@ -58,7 +60,7 @@ export function compareManifests(baseline: Manifest, current: Manifest): DiffRep
   const baselineMetrics = baseline.metrics ?? {};
   const currentMetrics = current.metrics ?? {};
   const allMetricKeys = new Set([...Object.keys(baselineMetrics), ...Object.keys(currentMetrics)]);
-  const metrics = Array.from(allMetricKeys).map(name => {
+  const metrics = Array.from(allMetricKeys).map((name) => {
     const b = baselineMetrics[name];
     const c = currentMetrics[name];
     return {
@@ -84,7 +86,10 @@ export function compareManifests(baseline: Manifest, current: Manifest): DiffRep
 }
 
 const sections: HelpSection[] = [
-  standardSections.usage('senars demo diff', 'Compare demo recordings between baseline and current'),
+  standardSections.usage(
+    'senars demo diff',
+    'Compare demo recordings between baseline and current'
+  ),
   {
     title: 'Options',
     lines: [
@@ -132,17 +137,17 @@ export const demoDiffModule: CommandModule = {
 
     // Dynamically discover tour directories
     const baselineTourDirs = readdirSync(baselineDir, { withFileTypes: true })
-      .filter(e => e.isDirectory())
-      .map(e => e.name);
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
     const currentTourDirs = readdirSync(currentDir, { withFileTypes: true })
-      .filter(e => e.isDirectory())
-      .map(e => e.name);
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
 
     // Find common tours
-    let tours = baselineTourDirs.filter(t => currentTourDirs.includes(t));
+    let tours = baselineTourDirs.filter((t) => currentTourDirs.includes(t));
 
     if (tourFilter && tourFilter !== 'all') {
-      tours = tours.filter(t => t === tourFilter);
+      tours = tours.filter((t) => t === tourFilter);
     }
 
     const reports: DiffReport[] = [];
@@ -184,8 +189,9 @@ export const demoDiffModule: CommandModule = {
     }
 
     // Exit with error if any assertions changed from pass to fail
-    const regressions = reports.flatMap(r => r.assertions)
-      .filter(a => a.baseline && !a.current && a.changed);
+    const regressions = reports
+      .flatMap((r) => r.assertions)
+      .filter((a) => a.baseline && !a.current && a.changed);
     if (regressions.length > 0) {
       console.error(`\n⚠️  ${regressions.length} regression(s) detected!`);
       process.exit(1);
@@ -195,7 +201,13 @@ export const demoDiffModule: CommandModule = {
   subcommands: new Map(),
 };
 
-function printTourReport(tourId: string, baseline: Manifest, current: Manifest, report: DiffReport, assertOnly: boolean): void {
+function printTourReport(
+  tourId: string,
+  baseline: Manifest,
+  current: Manifest,
+  report: DiffReport,
+  assertOnly: boolean
+): void {
   console.log(`\n=== ${tourId} ===`);
   console.log(`Baseline: ${baseline.runId} (${baseline.gitSha.substring(0, 8)})`);
   console.log(`Current:  ${current.runId} (${current.gitSha.substring(0, 8)})`);
@@ -205,7 +217,9 @@ function printTourReport(tourId: string, baseline: Manifest, current: Manifest, 
     console.log('\nArtifacts:');
     for (const a of report.artifacts) {
       const status = a.changed ? 'CHANGED' : 'same';
-      console.log(`  ${a.name}: ${status} (baseline: ${a.baseline ?? 'none'}, current: ${a.current ?? 'none'})`);
+      console.log(
+        `  ${a.name}: ${status} (baseline: ${a.baseline ?? 'none'}, current: ${a.current ?? 'none'})`
+      );
     }
   }
 
@@ -223,19 +237,22 @@ function printTourReport(tourId: string, baseline: Manifest, current: Manifest, 
       const status = m.changed ? 'CHANGED' : 'same';
       const baselineStr = m.baseline !== undefined ? m.baseline.toFixed(3) : 'N/A';
       const currentStr = m.current !== undefined ? m.current.toFixed(3) : 'N/A';
-      const deltaStr = m.delta !== 0 ? (m.delta > 0 ? `+${m.delta.toFixed(3)}` : m.delta.toFixed(3)) : '0';
-      console.log(`  ${m.name}: ${status} (baseline: ${baselineStr}, current: ${currentStr}, Δ: ${deltaStr})`);
+      const deltaStr =
+        m.delta !== 0 ? (m.delta > 0 ? `+${m.delta.toFixed(3)}` : m.delta.toFixed(3)) : '0';
+      console.log(
+        `  ${m.name}: ${status} (baseline: ${baselineStr}, current: ${currentStr}, Δ: ${deltaStr})`
+      );
     }
   }
 }
 
 function printSummary(reports: DiffReport[]): void {
-  const totalAssertions = reports.flatMap(r => r.assertions).length;
-  const changedAssertions = reports.flatMap(r => r.assertions).filter(a => a.changed).length;
-  const totalArtifacts = reports.flatMap(r => r.artifacts).length;
-  const changedArtifacts = reports.flatMap(r => r.artifacts).filter(a => a.changed).length;
-  const totalMetrics = reports.flatMap(r => r.metrics).length;
-  const changedMetrics = reports.flatMap(r => r.metrics).filter(m => m.changed).length;
+  const totalAssertions = reports.flatMap((r) => r.assertions).length;
+  const changedAssertions = reports.flatMap((r) => r.assertions).filter((a) => a.changed).length;
+  const totalArtifacts = reports.flatMap((r) => r.artifacts).length;
+  const changedArtifacts = reports.flatMap((r) => r.artifacts).filter((a) => a.changed).length;
+  const totalMetrics = reports.flatMap((r) => r.metrics).length;
+  const changedMetrics = reports.flatMap((r) => r.metrics).filter((m) => m.changed).length;
 
   console.log('\n=== Summary ===');
   console.log(`Tours compared: ${reports.length}`);

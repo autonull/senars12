@@ -2,24 +2,23 @@
  * Contract Consumers — functions that process and act on contract instances.
  */
 
-import type {
-  Candidate,
-  Judgment,
-  ConsequenceReport,
-  Conflict,
-  Diagnostic,
-  RepairRequest,
-  Verdict,
-  Outcome,
-  Lesson,
-  WorkItem,
-  AnyContract,
-  ContractType,
-} from './schemas';
+import { SenarsError } from '../../errors/senars-error';
 import type { Term } from '../../kernel/terms';
 import type { Truth } from '../../kernel/truth';
-import { SenarsError } from '../../errors/senars-error';
-
+import type {
+  AnyContract,
+  Candidate,
+  Conflict,
+  ConsequenceReport,
+  ContractType,
+  Diagnostic,
+  Judgment,
+  Lesson,
+  Outcome,
+  RepairRequest,
+  Verdict,
+  WorkItem,
+} from './schemas';
 
 // ============================================================================
 // Candidate consumers
@@ -72,7 +71,7 @@ export function filterCandidatesByKind(
   candidates: Candidate[],
   kind: Candidate['kind']
 ): Candidate[] {
-  return candidates.filter(c => c.kind === kind);
+  return candidates.filter((c) => c.kind === kind);
 }
 
 /** Get top N candidates by priority. */
@@ -105,13 +104,13 @@ export function aggregateJudgments(judgments: Judgment[]): {
     averageScore: judgments.reduce((sum, j) => sum + j.score, 0) / judgments.length,
     averageConfidence: judgments.reduce((sum, j) => sum + j.confidence, 0) / judgments.length,
     count: judgments.length,
-    faculties: [...new Set(judgments.map(j => j.faculty))],
+    faculties: [...new Set(judgments.map((j) => j.faculty))],
   };
 }
 
 /** Get judgment by faculty. */
 export function getJudgmentByFaculty(judgments: Judgment[], faculty: string): Judgment | undefined {
-  return judgments.find(j => j.faculty === faculty);
+  return judgments.find((j) => j.faculty === faculty);
 }
 
 // ============================================================================
@@ -125,7 +124,7 @@ export function computePredictionAccuracy(report: ConsequenceReport): number {
   }
   let totalError = 0;
   for (const obs of report.observed) {
-    const pred = report.predicted.find(p => p.term.hash === obs.term.hash);
+    const pred = report.predicted.find((p) => p.term.hash === obs.term.hash);
     if (pred) {
       totalError += Math.abs(pred.probability - obs.actualProbability);
     }
@@ -153,12 +152,12 @@ export function isConflictResolved(conflict: Conflict): boolean {
 
 /** Get unresolved conflicts. */
 export function getUnresolvedConflicts(conflicts: Conflict[]): Conflict[] {
-  return conflicts.filter(c => !c.resolved);
+  return conflicts.filter((c) => !c.resolved);
 }
 
 /** Get conflicts involving a candidate. */
 export function getConflictsForCandidate(conflicts: Conflict[], candidateId: string): Conflict[] {
-  return conflicts.filter(c => c.candidateIds.includes(candidateId));
+  return conflicts.filter((c) => c.candidateIds.includes(candidateId));
 }
 
 /** Resolve a conflict with a resolution. */
@@ -185,7 +184,7 @@ export function isCriticalDiagnostic(diagnostic: Diagnostic): boolean {
 
 /** Get unacknowledged diagnostics. */
 export function getUnacknowledgedDiagnostics(diagnostics: Diagnostic[]): Diagnostic[] {
-  return diagnostics.filter(d => !d.acknowledged);
+  return diagnostics.filter((d) => !d.acknowledged);
 }
 
 /** Acknowledge a diagnostic. */
@@ -198,7 +197,7 @@ export function diagnosticToRepairRequests(
   diagnostic: Diagnostic,
   targetId: string
 ): Omit<RepairRequest, 'id' | 'createdAt' | 'status'>[] {
-  return diagnostic.suggestedRepairs.map(repair => ({
+  return diagnostic.suggestedRepairs.map((repair) => ({
     diagnosticId: diagnostic.id,
     strategy: repair.type,
     targetId: repair.targetId ?? targetId,
@@ -213,12 +212,14 @@ export function diagnosticToRepairRequests(
 
 /** Check if repair request is complete. */
 export function isRepairComplete(request: RepairRequest): boolean {
-  return request.status === 'completed' || request.status === 'failed' || request.status === 'vetoed';
+  return (
+    request.status === 'completed' || request.status === 'failed' || request.status === 'vetoed'
+  );
 }
 
 /** Get pending repair requests. */
 export function getPendingRepairs(requests: RepairRequest[]): RepairRequest[] {
-  return requests.filter(r => r.status === 'pending');
+  return requests.filter((r) => r.status === 'pending');
 }
 
 /** Start a repair request. */
@@ -273,8 +274,11 @@ export function verdictAllowsAction(verdict: Verdict, minConfidence = 0.7): bool
 export function getDeliberationCost(verdict: Verdict): number {
   const baseCost = verdict.deliberationDepth * 0.1;
   const irreversibilityMultiplier =
-    verdict.irreversibility === 'irreversible' ? 3 :
-    verdict.irreversibility === 'semi_reversible' ? 1.5 : 1;
+    verdict.irreversibility === 'irreversible'
+      ? 3
+      : verdict.irreversibility === 'semi_reversible'
+        ? 1.5
+        : 1;
   return baseCost * irreversibilityMultiplier;
 }
 
@@ -301,7 +305,7 @@ export function isSurprisingOutcome(outcome: Outcome, threshold = 0.3): boolean 
 
 /** Get effects by type. */
 export function getEffectsByType(outcome: Outcome, type: string): Outcome['effects'] {
-  return outcome.effects.filter(e => e.type === type);
+  return outcome.effects.filter((e) => e.type === type);
 }
 
 // ============================================================================
@@ -315,7 +319,7 @@ export function isLessonApplicable(lesson: Lesson, threshold = 0.6): boolean {
 
 /** Get lessons by type. */
 export function getLessonsByType(lessons: Lesson[], type: Lesson['type']): Lesson[] {
-  return lessons.filter(l => l.type === type && l.active);
+  return lessons.filter((l) => l.type === type && l.active);
 }
 
 /** Compute lesson confidence from supporting/contradicting outcomes. */
@@ -337,36 +341,34 @@ export function isWorkItemReady(item: WorkItem): boolean {
 
 /** Get work items by type. */
 export function getWorkItemsByType(items: WorkItem[], type: WorkItem['type']): WorkItem[] {
-  return items.filter(i => i.type === type);
+  return items.filter((i) => i.type === type);
 }
 
 /** Get work items by status. */
 export function getWorkItemsByStatus(items: WorkItem[], status: WorkItem['status']): WorkItem[] {
-  return items.filter(i => i.status === status);
+  return items.filter((i) => i.status === status);
 }
 
 /** Compute work item queue depth. */
 export function getQueueDepth(items: WorkItem[]): number {
-  return items.filter(i => i.status === 'queued').length;
+  return items.filter((i) => i.status === 'queued').length;
 }
 
 /** Get average completion time. */
 export function getAverageCompletionTime(items: WorkItem[]): number {
-  const completed = items.filter(
-    i => i.status === 'completed' && i.startedAt && i.completedAt
-  );
+  const completed = items.filter((i) => i.status === 'completed' && i.startedAt && i.completedAt);
   if (completed.length === 0) return 0;
   return completed.reduce((sum, i) => sum + (i.completedAt! - i.startedAt!), 0) / completed.length;
 }
 
 /** Get work item tree (with subgoals). */
 export function getWorkItemTree(items: WorkItem[], rootId: string): WorkItem | null {
-  const root = items.find(i => i.id === rootId);
+  const root = items.find((i) => i.id === rootId);
   if (!root) return null;
   const subgoals = root.subgoalIds
-    .map(id => getWorkItemTree(items, id))
+    .map((id) => getWorkItemTree(items, id))
     .filter((i): i is WorkItem => i !== null);
-  return { ...root, subgoalIds: subgoals.map(s => s.id) };
+  return { ...root, subgoalIds: subgoals.map((s) => s.id) };
 }
 
 // ============================================================================

@@ -6,19 +6,15 @@ export type { InputType } from './classifier';
 export { classify } from './classifier';
 export type { ContextAssemblerOpts } from './context-assembler';
 export { ContextAssembler } from './context-assembler';
+export type {
+  ConflictExplanation,
+  Explanation,
+  ExplanationGeneratorOptions,
+  ExplanationSource,
+} from './explanation';
+export { ExplanationGenerator } from './explanation';
 export type { FirewallOptions, FirewallVerdict } from './firewall';
 export { defaultFirewall, SymbolicFirewall } from './firewall';
-export type {
-  BeliefInfo,
-  ConflictInfo,
-  DerivationTrace,
-  GenerationInput,
-  GenerationOutput,
-} from './generation';
-export type { Explanation, ExplanationGeneratorOptions, ExplanationSource } from './explanation';
-export type { ConflictExplanation } from './explanation';
-export { ExplanationGenerator } from './explanation';
-export { NLGenerationService } from './generation';
 export type {
   Formalizer,
   InterpretationValidation,
@@ -33,6 +29,14 @@ export {
   StructuredFormalizer,
   validateInterpretation,
 } from './formalizer';
+export type {
+  BeliefInfo,
+  ConflictInfo,
+  DerivationTrace,
+  GenerationInput,
+  GenerationOutput,
+} from './generation';
+export { NLGenerationService } from './generation';
 export type { NarseseIntent } from './narsese-intent';
 export { dispatchNarseseIntent } from './narsese-intent';
 export type {

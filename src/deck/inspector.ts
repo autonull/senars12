@@ -82,7 +82,7 @@ export function setFilter(state: InspectorState, key: string, value: unknown): v
 
 /** Render current view. */
 export function renderInspector(state: InspectorState, data: unknown): string {
-  const panel = state.panels.find(p => p.id === state.view);
+  const panel = state.panels.find((p) => p.id === state.view);
   if (!panel) return `Unknown view: ${state.view}`;
   return panel.render(data);
 }
@@ -156,7 +156,7 @@ function renderHabitat(data: unknown): string {
 
 /** Get panel by ID. */
 export function getPanel(state: InspectorState, id: string): InspectorPanel | undefined {
-  return state.panels.find(p => p.id === id);
+  return state.panels.find((p) => p.id === id);
 }
 
 /** Add custom panel. */
@@ -166,7 +166,7 @@ export function addPanel(state: InspectorState, panel: InspectorPanel): void {
 
 /** Remove panel. */
 export function removePanel(state: InspectorState, id: string): boolean {
-  const index = state.panels.findIndex(p => p.id === id);
+  const index = state.panels.findIndex((p) => p.id === id);
   if (index === -1) return false;
   state.panels.splice(index, 1);
   return true;

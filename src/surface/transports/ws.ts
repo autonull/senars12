@@ -2,15 +2,17 @@
  * WebSocket Transport — WebSocket transport for surface.
  */
 
-import { TransportBase } from './TransportBase';
-import type { WSTransportConfig, TransportMessage } from './types';
 import { SenarsError } from '../../errors/senars-error';
-
+import { TransportBase } from './TransportBase';
+import type { TransportMessage, WSTransportConfig } from './types';
 
 /** WebSocket transport state. */
 interface WSState {
   ws: WebSocket | null;
-  pending: Map<string, { resolve: (value: TransportMessage) => void; reject: (error: Error) => void }>;
+  pending: Map<
+    string,
+    { resolve: (value: TransportMessage) => void; reject: (error: Error) => void }
+  >;
   reconnectAttempts: number;
   closed: boolean;
 }
@@ -33,7 +35,7 @@ export class WSTransport extends TransportBase {
   protected override async doConnect(): Promise<void> {
     const cfg = this.config as WSTransportConfig;
     const url = `ws${cfg.tls ? 's' : ''}://${cfg.host}:${cfg.port}${cfg.path ?? ''}`;
-    
+
     await new Promise<void>((resolve, reject) => {
       this.state.ws = new WebSocket(url);
 
@@ -115,7 +117,9 @@ export class WSTransport extends TransportBase {
 
   override onMessage(handler: (message: TransportMessage) => void): () => void {
     this.messageHandler = handler;
-    return () => { this.messageHandler = undefined; };
+    return () => {
+      this.messageHandler = undefined;
+    };
   }
 }
 

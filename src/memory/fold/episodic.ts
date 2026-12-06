@@ -2,53 +2,45 @@
  * Episodic Fold — log replay and projection building.
  */
 
+import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
+import { EPISODE_TYPES } from '@senars/types/episodic-memory';
+import type { BeliefTruth } from '@senars/types/truth';
 import { BoundedRing, getOrInsert, selectTopN, sortBy } from '@senars/util/collections';
 import { nextInt, type RandomSource } from '@senars/util/random';
-import type { BeliefTruth } from '@senars/types/truth';
 import { LINK, PRESSURE } from '../../constants';
 import { NullAttentionModel } from '../../strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '../../strategies/types';
-import {
-  Stamp,
-  type Term,
-  TermMap,
-  type TermMapEntry,
-  TermSet,
-  Truth,
-  termKey,
-} from '../../terms';
+import { Stamp, type Term, TermMap, type TermMapEntry, TermSet, Truth, termKey } from '../../terms';
 import { atom } from '../../terms/impls/factory';
 import type { Budget, Task } from '../../types';
 import { NEUTRAL_BUDGET } from '../../types';
 import { AssociativeRegistry, GraphMemory } from '../associative';
 import type { ConceptGraph } from '../ConceptGraph';
 import {
-  Concept,
+  type Concept,
+  ConceptConfig,
   type ConceptMergeResult,
   type ConceptTaskType,
-  taskFromBagItem,
   type TaskData,
+  taskFromBagItem,
 } from '../concept';
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type ResolvedMemoryConfig } from '../config';
+import type { EpisodicMemory } from '../EpisodicMemory';
 import { type EmbeddingGenerator, MockEmbeddingGenerator } from '../embedding';
-import { Focus } from '../focus';
+import type { Focus } from '../focus';
 import type { MemoryHealth } from '../health';
 import { Archive, Forgetting } from '../lifecycle';
-import { LinkManager } from '../links/LinkManager';
 import { EmbeddingLayer } from '../links/EmbeddingLayer';
+import { LinkManager } from '../links/LinkManager';
 import { LINK_LAYER } from '../links/types';
 import { MemoryIndex } from '../memory-index';
-import type { MemoryPorts, LinkPort, MemoryStatistics, StorePressure } from '../ports/index';
+import type { LinkPort, MemoryPorts, MemoryStatistics, StorePressure } from '../ports/index';
 import type { EvictionReport } from '../pressure';
 import { evictUnderPressure } from '../pressure';
 import { selectSimilar } from '../similarity';
 import { calculateConceptStats, storePressure, tallyConcepts } from '../state';
 import { filterByTerm } from '../term-filter';
-import { EpisodicMemory } from '../EpisodicMemory';
-import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
-import { EPISODE_TYPES } from '@senars/types/episodic-memory';
-import { ConceptConfig } from '../concept';
-import type { Belief, Question, MemoryStats } from '../view';
+import type { Belief, MemoryStats, Question } from '../view';
 
 /** Stateless, so one instance serves every memory that was not given a model. */
 const NULL_ATTENTION = new NullAttentionModel();
@@ -325,7 +317,12 @@ export function logLinkAdded(
 }
 
 /** Log a link removal. */
-export function logLinkRemoved(log: EpisodicMemory, source: Term, target: Term, layer: string): () => Promise<void> {
+export function logLinkRemoved(
+  log: EpisodicMemory,
+  source: Term,
+  target: Term,
+  layer: string
+): () => Promise<void> {
   return () =>
     createFoldAppender(log)('link_removed', {
       linkSource: termKey(source),

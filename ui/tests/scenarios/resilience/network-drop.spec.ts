@@ -14,10 +14,9 @@ test('a dropped websocket connection self-heals @critical', async ({ page }) => 
   });
 
   await page.goto('/');
-  await page.waitForFunction(
-    () => (window as Record<string, unknown>).__testApi !== undefined,
-    { timeout: 10000 }
-  );
+  await page.waitForFunction(() => (window as Record<string, unknown>).__testApi !== undefined, {
+    timeout: 10000,
+  });
 
   await expect
     .poll(

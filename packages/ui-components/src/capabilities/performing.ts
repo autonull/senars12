@@ -12,7 +12,11 @@ export interface PerformingConfig {
 
 export interface PerformingApi {
   readonly Lazy: <T>(component: () => Promise<T>, fallback?: T) => T;
-  readonly VirtualList: <T>(items: T[], render: (item: T, index: number) => HTMLElement, options?: VirtualListOptions) => HTMLElement;
+  readonly VirtualList: <T>(
+    items: T[],
+    render: (item: T, index: number) => HTMLElement,
+    options?: VirtualListOptions
+  ) => HTMLElement;
   readonly Skeleton: (variant: 'text' | 'card' | 'table' | 'chart') => HTMLElement;
   readonly Memo: <T extends HTMLElement>(component: T, deps: unknown[]) => T;
   readonly Transition: (element: HTMLElement, from: string, to: string, duration?: number) => void;
@@ -45,7 +49,10 @@ export const PerformingCapability = createCapability<PerformingConfig, Performin
       const itemHeight = options?.itemHeight ?? 50;
       const overscan = options?.overscan ?? 5;
       const start = Math.max(0, Math.floor(container.scrollTop / itemHeight) - overscan);
-      const end = Math.min(items.length, start + Math.ceil(container.clientHeight / itemHeight) + overscan * 2);
+      const end = Math.min(
+        items.length,
+        start + Math.ceil(container.clientHeight / itemHeight) + overscan * 2
+      );
       for (let i = start; i < end; i++) {
         const itemData = items[i];
         if (itemData === undefined) continue;

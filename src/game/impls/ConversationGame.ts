@@ -1,4 +1,4 @@
-import type { Game, Perception, GameOutcome } from '../Game';
+import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
 
 export interface ConversationState {
@@ -71,12 +71,7 @@ export class ConversationGame extends GameBase<ConversationState, ConversationAc
   }
 
   override legalActions(_state: ConversationState): ConversationAction[] {
-    return [
-      { type: 'acknowledge' },
-      { type: 'clarify' },
-      { type: 'answer' },
-      { type: 'defer' },
-    ];
+    return [{ type: 'acknowledge' }, { type: 'clarify' }, { type: 'answer' }, { type: 'defer' }];
   }
 
   override state(): ConversationState {

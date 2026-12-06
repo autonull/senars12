@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { unitInterval } from '../config/boundary';
 import { clamp, clamp01 } from '../util/numeric';
 import {
-  WEIGHT_AT_CERTAINTY,
   confidenceToWeight,
-  weightToConfidence,
+  WEIGHT_AT_CERTAINTY,
   weakenConfidence,
+  weightToConfidence,
 } from '../util/truth-algebra';
 import { BeliefTruthSchema, TermTruthSchema } from '../util/truth-schema';
 

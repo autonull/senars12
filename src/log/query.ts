@@ -5,9 +5,15 @@
  * and transforming log events without full replay.
  */
 
-import type { LogEntry, CognitiveEvent } from './events';
+import type { CognitiveEvent, LogEntry } from './events';
+import {
+  isBudgetEvent,
+  isDerivationAcceptedEvent,
+  isGateEvent,
+  isProposalEvent,
+  isTaskAdmittedEvent,
+} from './events';
 import type { LogStore } from './store';
-import { isTaskAdmittedEvent, isDerivationAcceptedEvent, isGateEvent, isBudgetEvent, isProposalEvent } from './events';
 
 /** Query filter operators. */
 export type FilterOp =
@@ -192,10 +198,7 @@ function applyProjection(entry: LogEntry, projection?: Projection): unknown {
 /**
  * Execute a query against the log store.
  */
-export async function query(
-  store: LogStore,
-  options: QueryOptions = {}
-): Promise<QueryResult> {
+export async function query(store: LogStore, options: QueryOptions = {}): Promise<QueryResult> {
   const {
     filter,
     projection,
@@ -254,7 +257,13 @@ export async function aggregate(
   store: LogStore,
   query: AggregationQuery
 ): Promise<AggregationResult> {
-  const { groupBy = [], aggregations, filter, fromSeq = store.getFirstSeq(), toSeq = store.getLastSeq() } = query;
+  const {
+    groupBy = [],
+    aggregations,
+    filter,
+    fromSeq = store.getFirstSeq(),
+    toSeq = store.getLastSeq(),
+  } = query;
 
   const startTime = Date.now();
   const groups = new Map<string, Map<string, unknown[]>>();
@@ -305,7 +314,9 @@ export async function aggregate(
   const resultGroups = Array.from(groups.entries()).map(([key, aggs]) => {
     const keys: Record<string, unknown> = {};
     const keyParts = key.split('|');
-    groupBy.forEach((field, i) => { keys[field] = keyParts[i]; });
+    groupBy.forEach((field, i) => {
+      keys[field] = keyParts[i];
+    });
 
     const values: Record<string, unknown> = {};
     for (const [name, values_] of aggs) {
@@ -379,10 +390,7 @@ export async function queryDerivations(
   let filter: Filter = { field: 'event.type', op: { eq: 'derivation.accepted' } };
   if (options.ruleId) {
     filter = {
-      and: [
-        filter,
-        { field: 'event.payload.ruleId', op: { eq: options.ruleId } },
-      ],
+      and: [filter, { field: 'event.payload.ruleId', op: { eq: options.ruleId } }],
     };
   }
   return query(store, {
@@ -428,12 +436,17 @@ export async function queryBudgets(
   store: LogStore,
   options: { scope?: string; exhausted?: boolean; limit?: number; fromSeq?: number } = {}
 ): Promise<QueryResult> {
-  const filters: Filter[] = [{ field: 'event.type', op: { in: ['BudgetConsumed', 'BudgetExhausted'] } }];
+  const filters: Filter[] = [
+    { field: 'event.type', op: { in: ['BudgetConsumed', 'BudgetExhausted'] } },
+  ];
   if (options.scope) {
     filters.push({ field: 'event.scope', op: { eq: options.scope } });
   }
   if (options.exhausted !== undefined) {
-    filters.push({ field: 'event.type', op: { eq: options.exhausted ? 'BudgetExhausted' : 'BudgetConsumed' } });
+    filters.push({
+      field: 'event.type',
+      op: { eq: options.exhausted ? 'BudgetExhausted' : 'BudgetConsumed' },
+    });
   }
   return query(store, {
     filter: filters.length > 1 ? { and: filters } : filters[0],

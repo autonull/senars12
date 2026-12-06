@@ -1,35 +1,31 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdir, rm } from 'node:fs/promises';
 import { mkdtempSync } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { GateRegistry } from '@senars/kernel/GateRegistry';
+import { createSeNARSRegistry } from '@senars/lm';
+import { createLMService } from '@senars/lm/lm-service';
+import { createNAR, NAR } from '@senars/nar';
+import { type ConsistencyBoundary, decodeBoundary, encodeBoundary } from '@senars/state/boundary';
+import { encodeState } from '@senars/state/codec';
+import { termParser } from '@senars/terms/index';
+// readPersistedBoundary is for the old file-based boundary; new persistence uses LogStore snapshots
+// import { readPersistedBoundary } from '@senars/state/persisted';
+import { NarEventBus } from '@senars/types/events';
 import {
   currentIdCount,
   makeId,
   type RandomSource,
   SeededRNG,
-  sequentialIdSource,
   type StatefulRandomSource,
+  sequentialIdSource,
 } from '@senars/utils';
-import { createNAR, NAR } from '@senars/nar';
-import { e2eNARConfig } from '../e2e/fixtures';
-import { createSeNARSRegistry } from '@senars/lm';
-import { createLMService } from '@senars/lm/lm-service';
-import { GateRegistry } from '@senars/kernel/GateRegistry';
-import { termParser } from '@senars/terms/index';
-import {
-  type ConsistencyBoundary,
-  decodeBoundary,
-  encodeBoundary,
-} from '@senars/state/boundary';
-import { encodeState } from '@senars/state/codec';
-// readPersistedBoundary is for the old file-based boundary; new persistence uses LogStore snapshots
-// import { readPersistedBoundary } from '@senars/state/persisted';
-import { NarEventBus } from '@senars/types/events';
-import { createLogStore } from '../../src/log/store';
-import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createLogStoreDerivationLedger } from '../../src/log/DerivationLedger';
+import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
 import type { LogStore } from '../../src/log/store';
+import { createLogStore } from '../../src/log/store';
+import { e2eNARConfig } from '../e2e/fixtures';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-core19-c4');
 
@@ -174,7 +170,12 @@ describe('CORE.19 C4.3 — restore replays the persisted gate log', () => {
     expect(action.getAutonomyLog().some((e) => e.correlationId === 'corr-c4-3')).toBe(true);
 
     // The perception ring is re-seeded with the pre-restart admission.
-    const perceptionTypes = new Set(nar2.gates.getPerceptionGate().getEventLog().map((e) => e.type));
+    const perceptionTypes = new Set(
+      nar2.gates
+        .getPerceptionGate()
+        .getEventLog()
+        .map((e) => e.type)
+    );
     expect(perceptionTypes.has('task.admitted')).toBe(true);
 
     // Adopted: a flush re-appends nothing that was replayed.
@@ -255,9 +256,7 @@ describe('CORE.19 C3.4 — the kernel emits derivation.record, the ledger keeps 
     const bus = new NarEventBus();
     const seen: Array<{ timestamp: number; steps: Array<{ timestamp?: number }> }> = [];
     bus.on('derivation:record', (record) => seen.push(record));
-    const nar = new NAR(
-      e2eNARConfig({ eventBus: bus, clock: () => 4242, persistState: false })
-    );
+    const nar = new NAR(e2eNARConfig({ eventBus: bus, clock: () => 4242, persistState: false }));
     await nar.initialize();
     await nar.start();
     await derive(nar);
@@ -303,7 +302,11 @@ describe('CORE.19 C3.4 — the kernel emits derivation.record, the ledger keeps 
     await nar2.initialize();
     await nar2.start();
     const restored = new Set(
-      nar2.getProcessor().getRecorder().records().map((r) => r.derivationId)
+      nar2
+        .getProcessor()
+        .getRecorder()
+        .records()
+        .map((r) => r.derivationId)
     );
     for (const id of ids) expect(restored.has(id)).toBe(true);
 

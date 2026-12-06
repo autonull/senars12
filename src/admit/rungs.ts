@@ -9,10 +9,10 @@
  * Rung 5: Demoted/Retired
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
-import type { GateResult } from './lifecycle';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
+import type { GateResult } from './lifecycle';
+import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 
 /** Admission rung. */
 export const RUNGS = [
@@ -118,24 +118,36 @@ export const defaultRungRequirements: RungRequirements[] = [
 /** Map status to rung. */
 export function statusToRung(status: ArtifactStatus): Rung {
   switch (status) {
-    case 'candidate': return 'candidate';
-    case 'admitted': return 'admitted';
-    case 'demoted': return 'demoted';
-    case 'retired': return 'retired';
-    case 'quarantined': return 'review';
+    case 'candidate':
+      return 'candidate';
+    case 'admitted':
+      return 'admitted';
+    case 'demoted':
+      return 'demoted';
+    case 'retired':
+      return 'retired';
+    case 'quarantined':
+      return 'review';
   }
 }
 
 /** Map rung to status. */
 export function rungToStatus(rung: Rung): ArtifactStatus {
   switch (rung) {
-    case 'candidate': return 'candidate';
-    case 'validated': return 'candidate'; // Still candidate until admitted
-    case 'admitted': return 'admitted';
-    case 'active': return 'admitted';
-    case 'review': return 'admitted';
-    case 'demoted': return 'demoted';
-    case 'retired': return 'retired';
+    case 'candidate':
+      return 'candidate';
+    case 'validated':
+      return 'candidate'; // Still candidate until admitted
+    case 'admitted':
+      return 'admitted';
+    case 'active':
+      return 'admitted';
+    case 'review':
+      return 'admitted';
+    case 'demoted':
+      return 'demoted';
+    case 'retired':
+      return 'retired';
   }
 }
 
@@ -147,7 +159,7 @@ export function meetsRungRequirements(
   requirements: RungRequirements[] = defaultRungRequirements,
   clock?: Clock
 ): { met: boolean; failures: string[] } {
-  const req = requirements.find(r => r.rung === rung);
+  const req = requirements.find((r) => r.rung === rung);
   if (!req) {
     return { met: false, failures: [`Unknown rung: ${rung}`] };
   }
@@ -165,7 +177,7 @@ export function meetsRungRequirements(
 
   // Gate checks
   for (const gateName of req.requiredGates) {
-    const result = gateResults.find(g => g.gate === gateName);
+    const result = gateResults.find((g) => g.gate === gateName);
     if (!result || result.verdict !== 'pass') {
       failures.push(`Required gate failed: ${gateName}`);
     }
@@ -212,9 +224,15 @@ export function getNextRung(
   // Check if should demote
   if (currentRung === 'admitted' || currentRung === 'active') {
     const { met } = meetsRungRequirements(artifact, 'demoted', gateResults, requirements);
-    if (!met) { // demoted has no requirements, so this checks if it should be demoted
+    if (!met) {
+      // demoted has no requirements, so this checks if it should be demoted
       // Actually check if it fails admitted requirements
-      const { met: admittedMet } = meetsRungRequirements(artifact, 'admitted', gateResults, requirements);
+      const { met: admittedMet } = meetsRungRequirements(
+        artifact,
+        'admitted',
+        gateResults,
+        requirements
+      );
       if (!admittedMet) {
         return 'demoted';
       }

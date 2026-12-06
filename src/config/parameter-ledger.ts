@@ -11,15 +11,10 @@
  */
 
 import { dirname } from 'node:path';
-import {
-  BaseLedgerEntrySchema,
-  createLedger,
-  type Ledger,
-  type LedgerQuery,
-} from '../util/ledger';
-import { cachePath } from './paths';
-import { mean } from '../util/numeric';
 import { z } from 'zod';
+import { BaseLedgerEntrySchema, createLedger, type Ledger, type LedgerQuery } from '../util/ledger';
+import { mean } from '../util/numeric';
+import { cachePath } from './paths';
 
 export interface ParameterRecord {
   /** Subsystem that performed the write (e.g. 'self-meta-game', 'rlfp'). */

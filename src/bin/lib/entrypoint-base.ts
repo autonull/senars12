@@ -4,13 +4,12 @@
  * Only exports what's actually used by entry points.
  */
 
-import { createAgentFromEnv, runAgent, type AgentFromEnvResult } from './lifecycle';
-import { readAppEnvConfig } from './env-config';
+import type { ExtendedAgent, NAR } from '@senars/agent';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import type { ExtendedAgent } from '@senars/agent';
-import type { NAR } from '@senars/agent';
 import { maybeStartWebUI } from './cli-utils';
+import { readAppEnvConfig } from './env-config';
+import { type AgentFromEnvResult, createAgentFromEnv, runAgent } from './lifecycle';
 
 const logger = createLogger({ scope: 'entrypoint-base' });
 
@@ -33,6 +32,6 @@ export async function createWiredAgent(): Promise<WiredAgent> {
   };
 }
 
-export { runEntrypoint } from './fatal-error';
 export { createLogger } from '@senars/util/logger';
+export { runEntrypoint } from './fatal-error';
 export { maybeStartWebUI };

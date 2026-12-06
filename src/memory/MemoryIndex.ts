@@ -5,10 +5,9 @@
  * SQLite, VectorDB backends (follow-up).
  */
 
-import { type Term } from '../terms/index';
-import { type AssociativeRegistry } from './associative';
-import { type Concept } from './concept';
-import { type RecallOptions, type RecallHit } from './associative';
+import type { Term } from '../terms/index';
+import type { AssociativeRegistry, RecallHit, RecallOptions } from './associative';
+import type { Concept } from './concept';
 
 /** Index statistics. */
 export interface IndexStats {
@@ -23,15 +22,15 @@ export interface MemoryIndex {
   /** Associative recall */
   recall(layer: string, term: Term, options?: RecallOptions): RecallHit[];
   associate(layer: string, from: Term, to: Term, options?: { strength?: number }): boolean;
-  
+
   /** Embeddings */
   similarity(a: Term, b: Term): number;
   nearest(term: Term, k: number): { term: Term; score: number }[];
-  
+
   /** Maintenance */
   compact(): Promise<void>;
   stats(): IndexStats;
-  
+
   /** Get the underlying associative registry */
   getAssociativeRegistry(): AssociativeRegistry;
 }
@@ -40,48 +39,52 @@ export interface MemoryIndex {
 export class InMemoryIndex implements MemoryIndex {
   private readonly associativeRegistry: AssociativeRegistry;
   private readonly embeddingVectors = new Map<string, Float32Array>();
-  
+
   constructor(associativeRegistry?: AssociativeRegistry) {
-    this.associativeRegistry = associativeRegistry ?? new (require('./associative').AssociativeRegistry)();
+    this.associativeRegistry =
+      associativeRegistry ?? new (require('./associative').AssociativeRegistry)();
   }
-  
+
   recall(layer: string, term: Term, options?: RecallOptions): RecallHit[] {
     return this.associativeRegistry.recall(layer, term, options);
   }
-  
+
   associate(layer: string, from: Term, to: Term, options?: { strength?: number }): boolean {
     return this.associativeRegistry.associate(layer, from, to, options);
   }
-  
+
   similarity(a: Term, b: Term): number {
     const vecA = this.embeddingVectors.get(a.toString());
     const vecB = this.embeddingVectors.get(b.toString());
     if (!vecA || !vecB) return 0;
     return cosineSimilarity(vecA, vecB);
   }
-  
+
   nearest(term: Term, k: number): { term: Term; score: number }[] {
     const queryVec = this.embeddingVectors.get(term.toString());
     if (!queryVec) return [];
-    
+
     const scores: { term: Term; score: number }[] = [];
     for (const [termStr, vec] of this.embeddingVectors) {
       if (termStr === term.toString()) continue;
       if (!vec) continue;
-      scores.push({ term: { toString: () => termStr } as Term, score: cosineSimilarity(queryVec, vec) });
+      scores.push({
+        term: { toString: () => termStr } as Term,
+        score: cosineSimilarity(queryVec, vec),
+      });
     }
-    
+
     return scores.sort((a, b) => b.score - a.score).slice(0, k);
   }
-  
+
   setEmbedding(term: Term, vector: Float32Array): void {
     this.embeddingVectors.set(term.toString(), vector);
   }
-  
+
   async compact(): Promise<void> {
     // No-op for in-memory
   }
-  
+
   stats(): IndexStats {
     return {
       termLinks: 0, // TODO: implement link counting
@@ -90,7 +93,7 @@ export class InMemoryIndex implements MemoryIndex {
       memoryUsage: this.embeddingVectors.size * 4 * 384, // rough estimate
     };
   }
-  
+
   getAssociativeRegistry(): AssociativeRegistry {
     return this.associativeRegistry;
   }
@@ -99,7 +102,9 @@ export class InMemoryIndex implements MemoryIndex {
 /** Cosine similarity helper. */
 function cosineSimilarity(a: Float32Array, b: Float32Array): number {
   if (a.length === 0 || b.length === 0 || a.length !== b.length) return 0;
-  let dot = 0, normA = 0, normB = 0;
+  let dot = 0,
+    normA = 0,
+    normB = 0;
   for (let i = 0; i < a.length; i++) {
     const ai = a[i];
     const bi = b[i];
@@ -113,7 +118,10 @@ function cosineSimilarity(a: Float32Array, b: Float32Array): number {
 }
 
 /** Factory for creating MemoryIndex instances. */
-export function createMemoryIndex(backend: 'memory' | 'sqlite' | 'vectordb' = 'memory', options?: any): MemoryIndex {
+export function createMemoryIndex(
+  backend: 'memory' | 'sqlite' | 'vectordb' = 'memory',
+  options?: any
+): MemoryIndex {
   switch (backend) {
     case 'memory':
       return new InMemoryIndex(options?.associativeRegistry);

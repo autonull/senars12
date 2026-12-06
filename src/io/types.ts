@@ -5,5 +5,14 @@
  * its copy of the factory made an `io` factory unassignable to the
  * `util` contract `core` builds transports against.
  */
-export type { Connection, ConnectionConfig, ConnectionDeps, ConnectionFactory, ConnectionState, IOMessage, TransportDeps } from '@senars/types/transport';
+
 export type { ConnectionError } from '@senars/errors';
+export type {
+  Connection,
+  ConnectionConfig,
+  ConnectionDeps,
+  ConnectionFactory,
+  ConnectionState,
+  IOMessage,
+  TransportDeps,
+} from '@senars/types/transport';

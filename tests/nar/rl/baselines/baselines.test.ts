@@ -1,6 +1,6 @@
-import { describe, expect, test } from 'vitest';
 import { BanditGame } from '@senars/game/impls/BanditGame';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
+import { describe, expect, test } from 'vitest';
 import { EpsilonGreedy, UCB1 } from './bandit';
 import { QLearning, SARSA } from './gridworld';
 

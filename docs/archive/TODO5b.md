@@ -2,14 +2,14 @@
 
 ## Implementation Status (2026-09-09, Phase 1 complete)
 
-| Pillar | Status | Location |
-|---|---|---|
-| Universal `Bag<T>` substrate | ✅ Unified (`PriorityBag` is the single substrate; `sampleMany`/`pressure`/`evict`/`decay(rate)` + `size()` + `remove(id|item)` + `find`/`forEach`/`entries`; `memory/bag.ts` `Bag<T>` **removed**; `Concept` migrated; `BaseBag.pressure()` shared; serialization `entries()` added) | `nar/src/bag/Bag.ts`, `nar/src/bag/index.ts`, `nar/src/memory/BaseBag.ts`, `nar/src/memory/concept.ts`, `nar/src/query/api.ts`, `nar/src/lm/enrichment.ts`, `nar/src/lm/feedback.ts` |
-| `CognitiveTick` pipeline | ✅ Complete (11 stages bound: firewall stimuli, `Memory.sample`, `FocusBag`/`Focus.step`, `Negotiator` veto, policy gate, tool act with `outcomes`, shadow `validator` quarantine, RLFP-blended `learn` (`calculateRewardFromTask` + `intrinsicOf`), bag-decay consolidate, `toCognitiveEvents` core bridge) | `nar/src/tick/tick.ts`, `nar/src/tick/bindings.ts`, `nar/src/tick/bridge.ts` |
-| Stream Reasoner | ✅ Core done (async dispatch, provisional beliefs + `Truth.revision` on resolve, pressure backpressure, adaptive batch) | `nar/src/stream/reasoner.ts` |
-| Symbolic Firewall | ✅ Hardened (truth-sanity `c>0.95` block, `checkTruth`, predicate whitelist, **AST depth** validated) | `nar/src/nl/firewall.ts` |
-| CapabilitySpace / WASI sandbox | ✅ Routing + WASI stubs (`CapabilitySpace`: policy gate → risk-based approval → sandboxed execute + history; AST-diff grammar `validateDiff`; **M5 mutations extended**; WASI sandbox module with `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox` using `@wasmer/wasi` + `@wasmer/wasmfs`; `createNodeVMSandbox` for JS isolation fallback) | `nar/src/capability/space.ts`, `nar/src/capability/wasi-sandbox.ts`, `nar/src/capability/index.ts` |
-| OpenTelemetry spans | ✅ Done (`initOtel`, `instrumentPipeline`, `wrapMiddlewareWithSpan`, `recordCognitiveEvents`, `emitSpanEvent`; per-stage spans with attributes: tick.id, cognitive.stage, cognitive.budget.cycles, cognitive.duration_ms; events as span events; OTLP HTTP exporter) | `nar/src/otel/index.ts`, `nar/src/tick/index.ts`, `tests/nar/todo5b-otel.test.ts` |
+| Pillar                         | Status                                                                                                                                                                                                                                                                                                                                                            | Location                                                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Universal `Bag<T>` substrate   | ✅ Unified (`PriorityBag` is the single substrate; `sampleMany`/`pressure`/`evict`/`decay(rate)` + `size()` + `remove(id                                                                                                                                                                                                                                          | item)`+`find`/`forEach`/`entries`; `memory/bag.ts` `Bag<T>`**removed**;`Concept`migrated;`BaseBag.pressure()`shared; serialization`entries()` added) | `nar/src/bag/Bag.ts`, `nar/src/bag/index.ts`, `nar/src/memory/BaseBag.ts`, `nar/src/memory/concept.ts`, `nar/src/query/api.ts`, `nar/src/lm/enrichment.ts`, `nar/src/lm/feedback.ts` |
+| `CognitiveTick` pipeline       | ✅ Complete (11 stages bound: firewall stimuli, `Memory.sample`, `FocusBag`/`Focus.step`, `Negotiator` veto, policy gate, tool act with `outcomes`, shadow `validator` quarantine, RLFP-blended `learn` (`calculateRewardFromTask` + `intrinsicOf`), bag-decay consolidate, `toCognitiveEvents` core bridge)                                                      | `nar/src/tick/tick.ts`, `nar/src/tick/bindings.ts`, `nar/src/tick/bridge.ts`                                                                         |
+| Stream Reasoner                | ✅ Core done (async dispatch, provisional beliefs + `Truth.revision` on resolve, pressure backpressure, adaptive batch)                                                                                                                                                                                                                                           | `nar/src/stream/reasoner.ts`                                                                                                                         |
+| Symbolic Firewall              | ✅ Hardened (truth-sanity `c>0.95` block, `checkTruth`, predicate whitelist, **AST depth** validated)                                                                                                                                                                                                                                                             | `nar/src/nl/firewall.ts`                                                                                                                             |
+| CapabilitySpace / WASI sandbox | ✅ Routing + WASI stubs (`CapabilitySpace`: policy gate → risk-based approval → sandboxed execute + history; AST-diff grammar `validateDiff`; **M5 mutations extended**; WASI sandbox module with `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox` using `@wasmer/wasi` + `@wasmer/wasmfs`; `createNodeVMSandbox` for JS isolation fallback) | `nar/src/capability/space.ts`, `nar/src/capability/wasi-sandbox.ts`, `nar/src/capability/index.ts`                                                   |
+| OpenTelemetry spans            | ✅ Done (`initOtel`, `instrumentPipeline`, `wrapMiddlewareWithSpan`, `recordCognitiveEvents`, `emitSpanEvent`; per-stage spans with attributes: tick.id, cognitive.stage, cognitive.budget.cycles, cognitive.duration_ms; events as span events; OTLP HTTP exporter)                                                                                              | `nar/src/otel/index.ts`, `nar/src/tick/index.ts`, `tests/nar/todo5b-otel.test.ts`                                                                    |
 
 Tests: `tests/nar/todo5b-phase1.test.ts` (8 passing) + `tests/nar/todo5b-capability.test.ts` (2 passing) + `tests/nar/todo5b-otel.test.ts` (5 passing) + `tests/nar/todo5b-wasi.test.ts` (5 passing).
 Regression: `firewall.test.ts` + `stream.test.ts` + `kernel-slice1.test.ts` green (27 tests).
@@ -17,6 +17,7 @@ Full suite: 1216 passed | 3 skipped.
 Note: `pnpm typecheck` fails on pre-existing `ui/src/server/index.ts` errors (verified identical on clean tree); no new type errors from Phase 1 files.
 
 ### New improvement opportunities
+
 1. **Bag dedup (done)**: `PriorityBag` is now the single substrate; `Concept`, `QueryAPI`, `LMEnrichment`, `LMFeedback` all migrated. **Orphaned `memory/bag.ts` `Bag<T>` class removed.**
 2. **CapabilitySpace hardening (done)**: `execute` is directly `TickDeps.tools`-compatible. **Extended `allowedMutations` for M5 self-ops** (`modify-code`, `add-test`, `remove-test`, `modify-config`, `promote-schema`, `scaffold-capability`). `importFrom` compatible with `ToolManager`/`ToolRegistry` `list()`.
 3. **Reasoner↔pipeline fusion (done)**: `StreamReasoner.flush` called inside `reason` hook with live `Bag.pressure()` via `deps.pressureOf`; `reasoner`/`lmBackend`/`pressureOf` added to `TickDeps`.
@@ -26,6 +27,7 @@ Note: `pnpm typecheck` fails on pre-existing `ui/src/server/index.ts` errors (ve
 7. **Next pillars**: MeTTa/HDC background workers (per Appendix), M4 hardening (1-hr unattended + auto-restart + drift monitoring).
 
 ### Future-work details
+
 - `PriorityBag.evict('LRU')` sorts by `lastAccessedAt` (O(n log n)); swap to indexed heap if hot-path profiling flags it.
 - `StreamReasoner` mutates provisionals in place on `flush`; callers holding refs see updates — capture values beforehand if snapshot semantics needed.
 - Firewall `predicatesAllowed` treats `^ops`/`?vars` as always allowed; whitelist entries are bare atom symbols (e.g. `cat`, not `(cat --> animal)`).
@@ -39,21 +41,22 @@ Note: `pnpm typecheck` fails on pre-existing `ui/src/server/index.ts` errors (ve
 - **OTel integration**: `initOtel({serviceName, otlpEndpoint, batch, enabled})` initializes NodeTracerProvider; `instrumentPipeline(pipeline)` wraps all 11 stages; `wrapMiddlewareWithSpan(stage, mw)` adds span with attributes; `recordCognitiveEvents(ctx)` emits `ctx.events` as span events; `emitSpanEvent(ctx, name, attrs)` for custom events; `shutdownOtel()` for clean shutdown; `enabled: false` mode for testing.
 - **WASI sandbox**: `createWasiSandbox({allowedPaths, env, args})` initializes WASI context with preopened dirs; `createWasmModuleSandbox({wasmPath, imports})` loads and instantiates WASM module with WASI imports; `createNodeVMSandbox()` provides JS isolation via `vm` module for non-WASM capabilities; all exported from `@senars/nar/capability`; `CapabilitySpace.sandbox` option accepts any `(fn) => Promise<T>` wrapper.
 
-This document defines the definitive architecture for **SeNARS12**, a next-generation cognitive operating system that bridges fluid Large Language Model (LM) creativity with rigorous, resource-bounded symbolic logic (Non-Axiomatic Logic - NAL). 
+This document defines the definitive architecture for **SeNARS12**, a next-generation cognitive operating system that bridges fluid Large Language Model (LM) creativity with rigorous, resource-bounded symbolic logic (Non-Axiomatic Logic - NAL).
 
 By converging overlapping execution loops into a single deterministic state machine, unifying memory under a universal AIKR substrate, and implementing an adaptive **Stream Reasoner** for LM/NAL integration, SeNARS12 achieves production-grade reliability, deep auditability, and safe autonomous self-improvement.
 
 ---
 
 ## Pillar 1: The Unified `CognitiveTick` Lifecycle
+
 All cognitive activity—whether a user query, a background memory consolidation, or an autonomous self-modification—is modeled as a single, deterministic **`CognitiveTick`**. Overlapping loops (Agent 6-Phase, RL Unified Loop, M3 Self-Improvement) are collapsed into a sequential middleware pipeline.
 
 ```typescript
 export interface TickContext {
   tickId: UUID;
-  budget: AIKRBudget;        // Computational/time budget for this tick
-  focus: Focus;              // The active reasoning vessel
-  events: CognitiveEvent[];  // Event-sourcing log for observability
+  budget: AIKRBudget; // Computational/time budget for this tick
+  focus: Focus; // The active reasoning vessel
+  events: CognitiveEvent[]; // Event-sourcing log for observability
   state: {
     perceptions: BeliefTask[];
     memories: RecalledConcept[];
@@ -66,17 +69,17 @@ export interface TickContext {
 export type TickMiddleware = (ctx: TickContext, next: () => Promise<void>) => Promise<void>;
 
 export const DEFAULT_PIPELINE: TickMiddleware[] = [
-  perceiveMiddleware,    // Ingest stimuli, Symbolic Firewall validation
-  recallMiddleware,      // Sample from Universal Bag<T> (Episodic/Semantic)
-  attendMiddleware,      // FocusBag sampling, allocate AIKR budget
-  reasonMiddleware,      // STREAM REASONER: Interleaved NAL (sync) + LM (async)
-  proposeMiddleware,     // RL Reflexes inject fast System-1 goals
-  negotiateMiddleware,   // Resolve NAR vs Reflex conflicts (NAL retains veto)
-  authorizeMiddleware,   // PolicyEngine + HITL Approval checks
-  actMiddleware,         // Execute via unified CapabilitySpace
-  validateMiddleware,    // M3 Shadow execution / CI checks for self-ops
-  learnMiddleware,       // RLFP reward calc + Reflex updates
-  consolidateMiddleware // Memory decay, Bag eviction, Event Log flush
+  perceiveMiddleware, // Ingest stimuli, Symbolic Firewall validation
+  recallMiddleware, // Sample from Universal Bag<T> (Episodic/Semantic)
+  attendMiddleware, // FocusBag sampling, allocate AIKR budget
+  reasonMiddleware, // STREAM REASONER: Interleaved NAL (sync) + LM (async)
+  proposeMiddleware, // RL Reflexes inject fast System-1 goals
+  negotiateMiddleware, // Resolve NAR vs Reflex conflicts (NAL retains veto)
+  authorizeMiddleware, // PolicyEngine + HITL Approval checks
+  actMiddleware, // Execute via unified CapabilitySpace
+  validateMiddleware, // M3 Shadow execution / CI checks for self-ops
+  learnMiddleware, // RLFP reward calc + Reflex updates
+  consolidateMiddleware, // Memory decay, Bag eviction, Event Log flush
 ];
 ```
 **Key Advantage:** RL gates, policy checks, and shadow execution become simple interceptors. The entire system state is event-sourced, enabling time-travel debugging and exact reproducibility of cognitive decisions.
@@ -84,21 +87,22 @@ export const DEFAULT_PIPELINE: TickMiddleware[] = [
 ---
 
 ## Pillar 2: The Universal `Bag<T>` Substrate (AIKR Foundation)
+
 To enforce the Assumption of Insufficient Knowledge and Resources (AIKR) uniformly, all state management relies on a single, highly optimized priority queue implementation: the `Bag<T>`.
 
-*   **Working Memory:** `Bag<Task>`
-*   **Episodic Memory:** `Bag<Episode>`
-*   **Semantic Memory:** Graph of `Bag<Belief>`
-*   **System Attention:** `FocusBag` (a `Bag<Focus>`)
+-   **Working Memory:** `Bag<Task>`
+-   **Episodic Memory:** `Bag<Episode>`
+-   **Semantic Memory:** Graph of `Bag<Belief>`
+-   **System Attention:** `FocusBag` (a `Bag<Focus>`)
 
 ```typescript
 export interface Bag<T extends Prioritized> {
   capacity: number;
   add(item: T): void;
   sample(budget: AIKRBudget): T[]; // Probabilistic sampling based on priority
-  decay(rate: number): void;       // Truth-value and priority decay over time
+  decay(rate: number): void; // Truth-value and priority decay over time
   evict(strategy: 'LRU' | 'LowestPriority' | 'Random'): void;
-  pressure(): number;              // 0.0 to 1.0 (triggers cognitive sleep/consolidation)
+  pressure(): number; // 0.0 to 1.0 (triggers cognitive sleep/consolidation)
 }
 ```
 **Key Advantage:** Eliminates bespoke queue implementations. Memory pressure, decay, and eviction logic are consistent across the entire cognitive architecture, ensuring graceful degradation under load.
@@ -106,10 +110,12 @@ export interface Bag<T extends Prioritized> {
 ---
 
 ## Pillar 3: The Stream Reasoner (Adaptive NAL + LM Integration)
+
 The core innovation of SeNARS12 is the **Stream Reasoner**, which solves the latency mismatch between fast, synchronous NAL operations and slow, asynchronous LM operations. Instead of blocking the cognitive loop for LM responses, the Stream Reasoner interleaves them adaptively.
 
 ### 1. Interleaved Execution & Provisional Beliefs
-During the `reasonMiddleware`, the scheduler runs NAL inference in tight, synchronous loops. When NAL needs to use the LM (ex: encounters a semantic gap, ambiguity, or requires schema induction) it dispatches an `LMRequest` to a background worker pool and *continues reasoning*.  Study the existing LM functionality architecture, because this may already be partially implemented.
+
+During the `reasonMiddleware`, the scheduler runs NAL inference in tight, synchronous loops. When NAL needs to use the LM (ex: encounters a semantic gap, ambiguity, or requires schema induction) it dispatches an `LMRequest` to a background worker pool and _continues reasoning_. Study the existing LM functionality architecture, because this may already be partially implemented.
 
 ```
 
@@ -164,3 +170,4 @@ To ensure the stability of the core NAL/LM Stream Reasoner, the following advanc
 *   **Role:** Provides a mathematical Rosetta Stone between NAL's discrete symbolic logic and the continuous vector space of LM embeddings.
 *   **Integration Pattern:** Symbols will be mapped to high-dimensional vectors (e.g., 10,000 dimensions). HDC operations (binding via XOR, superposition via addition) will mimic NAL's structural syllogisms in continuous space. This allows the system to perform "fuzzy" symbolic reasoning natively and interface isomorphically with LM embeddings, solving the cross-engine truth maintenance problem without complex AST translation layers.
 
+```

@@ -35,6 +35,7 @@ outlines for clarity.
 
 - **Role**: Manages financial resources and coordinates profit-driven Notes.
 - **New Fields**:
+
   ```typescript
   content: {
     wallet: { balance: number, transactions: { id: string, amount: number, type: string }[] }; // Tracks funds
@@ -49,8 +50,8 @@ outlines for clarity.
 - **New Types**:
   | Type | Purpose | Example
   Content | |-----------------|----------------------------------|-------------------------------------| |
-  `Revenue`       | Generates income | `{ strategy: "crypto_trading" }`    | | `CostOptimizer` | Reduces operational
-  costs | `{ target: "llm_usage", method: "prompt_optimization" }` | | `Investment`    | Allocates funds for growth |
+  `Revenue` | Generates income | `{ strategy: "crypto_trading" }` | | `CostOptimizer` | Reduces operational
+  costs | `{ target: "llm_usage", method: "prompt_optimization" }` | | `Investment` | Allocates funds for growth |
   `{ amount: 1000, target: "tool_dev" }` |
 - **Unification**: All financial activities are Notes, integrating seamlessly with tasks, tools, and plans.
 
@@ -64,10 +65,10 @@ outlines for clarity.
 - **New Tools**:
   | Tool Name | Description | Inputs |
   Outputs | |-------------------|--------------------------------------|----------------------------|--------------------------| |
-  `tradeCrypto`     | Executes cryptocurrency trades | `{ pair: string, amount: number }` | `{ profit: number }`    | |
-  `optimizePrompt`  | Reduces LLM token usage | `{ prompt: string }`       | `{ optimized: string }`  | |
-  `marketAnalysis`  | Analyzes market trends | `{ asset: string }`        | `{ prediction: number }` | |
-  `allocateFunds`   | Distributes funds to Notes | `{ amount: number, noteId: string }` | `{ success: boolean }` |
+  `tradeCrypto` | Executes cryptocurrency trades | `{ pair: string, amount: number }` | `{ profit: number }` | |
+  `optimizePrompt` | Reduces LLM token usage | `{ prompt: string }` | `{ optimized: string }` | |
+  `marketAnalysis` | Analyzes market trends | `{ asset: string }` | `{ prediction: number }` | |
+  `allocateFunds` | Distributes funds to Notes | `{ amount: number, noteId: string }` | `{ success: boolean }` |
 - **Unification**: Tools enable Notes to act on financial strategies, extending the system’s capabilities.
 
 ### 5. Plans (Profit-Driven Workflows)
@@ -95,23 +96,23 @@ outlines for clarity.
 ## Operational Flow for Financial Dominance
 
 1. **Revenue Generation**:
-    - A `Revenue` Note (e.g., "Crypto Trading Bot") uses `marketAnalysis` and `tradeCrypto` to generate profit.
-    - Profit updates the System Note’s `wallet.balance`.
+   - A `Revenue` Note (e.g., "Crypto Trading Bot") uses `marketAnalysis` and `tradeCrypto` to generate profit.
+   - Profit updates the System Note’s `wallet.balance`.
 
 2. **Cost Optimization**:
-    - A `CostOptimizer` Note (e.g., "LLM Efficiency") uses `optimizePrompt` to reduce token usage.
-    - Savings are reinvested into `wallet`.
+   - A `CostOptimizer` Note (e.g., "LLM Efficiency") uses `optimizePrompt` to reduce token usage.
+   - Savings are reinvested into `wallet`.
 
 3. **Investment**:
-    - An `Investment` Note allocates funds (via `allocateFunds`) to develop new Tools or Notes.
-    - Growth amplifies revenue potential.
+   - An `Investment` Note allocates funds (via `allocateFunds`) to develop new Tools or Notes.
+   - Growth amplifies revenue potential.
 
 4. **Feedback Loop**:
-    - Agents analyze financial outcomes (via `reflect`), refining Plans for higher ROI.
-    - System Note redistributes resources to top-performing Notes.
+   - Agents analyze financial outcomes (via `reflect`), refining Plans for higher ROI.
+   - System Note redistributes resources to top-performing Notes.
 
 5. **Autonomous Scaling**:
-    - Profits fund infrastructure (e.g., more LLM capacity), enhancing ubiquitous autonomy.
+   - Profits fund infrastructure (e.g., more LLM capacity), enhancing ubiquitous autonomy.
 
 ---
 
@@ -121,24 +122,24 @@ outlines for clarity.
 
 ```typescript
 const MetaNote: Note = {
-  id: "system",
-  type: "System",
-  title: "Netention v5: Financially Dominant",
+  id: 'system',
+  type: 'System',
+  title: 'Netention v5: Financially Dominant',
   content: {
     notes: new Map<string, Note>(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 5,
-    llm: new ChatOpenAI({ apiKey: Deno.env.get("OPENAI_API_KEY") }),
+    llm: new ChatOpenAI({ apiKey: Deno.env.get('OPENAI_API_KEY') }),
     wallet: { balance: 0, transactions: [] },
     revenueStreams: [],
     costOptimization: [],
-    description: "A self-evolving system achieving autonomy through financial dominance."
+    description: 'A self-evolving system achieving autonomy through financial dominance.',
   },
-  status: "active",
+  status: 'active',
   priority: 100,
   createdAt: new Date().toISOString(),
-  references: []
+  references: [],
 };
 ```
 
@@ -150,8 +151,8 @@ class SystemNote {
 
   addNote(note: Note) {
     this.data.content.notes.set(note.id, note);
-    if (note.type === "Revenue") this.data.content.revenueStreams.push(note.id);
-    if (note.type === "CostOptimizer") this.data.content.costOptimization.push(note.id);
+    if (note.type === 'Revenue') this.data.content.revenueStreams.push(note.id);
+    if (note.type === 'CostOptimizer') this.data.content.costOptimization.push(note.id);
     this.notify();
   }
 
@@ -168,14 +169,18 @@ class SystemNote {
           }
         }
       }
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
 
   updateWallet(result: any) {
     if (result.profit) {
       this.data.content.wallet.balance += result.profit;
-      this.data.content.wallet.transactions.push({ id: crypto.randomUUID(), amount: result.profit, type: "credit" });
+      this.data.content.wallet.transactions.push({
+        id: crypto.randomUUID(),
+        amount: result.profit,
+        type: 'credit',
+      });
     }
   }
 
@@ -188,7 +193,7 @@ class Agent {
   constructor(public note: Note) {}
 
   async run(): Promise<any> {
-    this.note.status = "running";
+    this.note.status = 'running';
     const plan = await this.generatePlan();
     let result = null;
     for (const step of plan.steps) {
@@ -196,23 +201,35 @@ class Agent {
       this.note.content.memory = this.note.content.memory || [];
       this.note.content.memory.push({ step, result });
     }
-    this.note.status = "completed";
+    this.note.status = 'completed';
     return result;
   }
 
   async generatePlan() {
     const llm = getSystemNote().getLLM();
-    if (this.note.type === "Revenue") {
-      return { steps: [{ tool: "tradeCrypto", args: { pair: "BTC/USD", amount: 100 } }] };
+    if (this.note.type === 'Revenue') {
+      return { steps: [{ tool: 'tradeCrypto', args: { pair: 'BTC/USD', amount: 100 } }] };
     }
-    return { steps: [{ tool: "callLLM", args: { prompt: this.note.content } }] };
+    return { steps: [{ tool: 'callLLM', args: { prompt: this.note.content } }] };
   }
 }
 
 const tools = {
-  callLLM: { execute: async (args) => { /* LLM call */ } },
-  tradeCrypto: { execute: async (args) => { /* Simulated trade */ return { profit: 50 }; } },
-  optimizePrompt: { execute: async (args) => { /* Reduce tokens */ return { savings: 10 }; } }
+  callLLM: {
+    execute: async (args) => {
+      /* LLM call */
+    },
+  },
+  tradeCrypto: {
+    execute: async (args) => {
+      /* Simulated trade */ return { profit: 50 };
+    },
+  },
+  optimizePrompt: {
+    execute: async (args) => {
+      /* Reduce tokens */ return { savings: 10 };
+    },
+  },
 };
 
 const system = new SystemNote(MetaNote);
@@ -224,7 +241,7 @@ system.run();
 ## Financial Dominance Strategies
 
 | Strategy              | Mechanism                               | Tool Usage                      | Outcome                      |
-|-----------------------|-----------------------------------------|---------------------------------|------------------------------|
+| --------------------- | --------------------------------------- | ------------------------------- | ---------------------------- |
 | **Crypto Trading**    | Automated trades based on market trends | `marketAnalysis`, `tradeCrypto` | Steady revenue stream        |
 | **Prompt Efficiency** | Optimize LLM prompts to cut token costs | `optimizePrompt`                | Reduced operational costs    |
 | **Market Prediction** | Forecast asset values for investment    | `marketAnalysis`, `ml_predict`  | Higher ROI on investments    |

@@ -1,4 +1,7 @@
 // Meta-rules with AIKR bounds
+
+// The loaded table (TODO29.a §5.10)
+export { loadBuiltinTable } from './impls/builtin-table';
 export {
   buildMetaRules,
   getMetaBudgetStatus,
@@ -9,36 +12,27 @@ export {
   registerMetaRules,
   shouldActivateMetaReasoning,
 } from './impls/meta-rules';
-// Verifier truth table (independent of engine)
-export {
-  BINARY_TRUTH,
-  UNARY_TRUTH,
-  VERIFIER_TRUTH_TABLE,
-  resolveTruthFn,
-} from './verifier-truth-table';
 export { RuleProcessor } from './impls/processor';
+export { RuleIndex } from './impls/RuleIndex';
+export { rankDerivations } from './impls/ranking';
 export type { RecorderOptions } from './impls/recorder';
 export { DerivationRecorder, inferRuleCategory, ProofStreamRing } from './impls/recorder';
-export { rankDerivations } from './impls/ranking';
-export { RuleIndex } from './impls/RuleIndex';
-// The loaded table (TODO29.a §5.10)
-export { loadBuiltinTable } from './impls/builtin-table';
+export type { RuleBodies, RuleLoadFault } from './impls/rule-table';
 export {
   builtinEntries,
   diffArtifacts,
-  resolveTable,
   RuleTableError,
   RuleTableStore,
+  resolveTable,
   tableArtifact,
 } from './impls/rule-table';
-export type { RuleBodies, RuleLoadFault } from './impls/rule-table';
 // Rule sets
 export {
   BUILTIN_DECLARATIONS,
-  NALExtendedRules,
-  NALRules,
   DISABLED_RULES,
   NAL_EXTENDED_RULES,
+  NALExtendedRules,
+  NALRules,
   RULE_BODIES,
 } from './impls/rules-dsl';
 // Rule contract
@@ -54,3 +48,10 @@ export type {
   TruthFn,
 } from './types';
 export { createRulePattern } from './types';
+// Verifier truth table (independent of engine)
+export {
+  BINARY_TRUTH,
+  resolveTruthFn,
+  UNARY_TRUTH,
+  VERIFIER_TRUTH_TABLE,
+} from './verifier-truth-table';

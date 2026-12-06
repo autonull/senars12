@@ -2,12 +2,12 @@
  * Rule processor for applying inference rules
  */
 
-import { CallTallySeries, createCallTally } from '@senars/util/tally';
-import { formatNarseseTruth } from '@senars/types/truth';
-import { keyedBy, pushCapped, takeFirst } from '@senars/util/collections';
-import { stopwatch } from '@senars/util/async';
-import { toError } from '@senars/util/error';
 import type { DerivationRecord, DerivationStep } from '@senars/schemas';
+import { formatNarseseTruth } from '@senars/types/truth';
+import { stopwatch } from '@senars/util/async';
+import { keyedBy, pushCapped, takeFirst } from '@senars/util/collections';
+import { toError } from '@senars/util/error';
+import { CallTallySeries, createCallTally } from '@senars/util/tally';
 import { countContradictions } from '../../cognitive/impls/conflict-utils';
 import type { DriveManager } from '../../drives';
 import { type ControlBudgetPort, UNBUDGETED } from '../../kernel/control-budgets';
@@ -21,9 +21,9 @@ import type { NarEventBus, Task } from '../../types';
 import type {
   InferenceTable,
   ModelRule,
+  ModelRuleStats,
   ModelRuleWork,
   ModelRuleWorkSink,
-  ModelRuleStats,
   RegisteredRule,
   RuleInput,
   RulePromptContext,

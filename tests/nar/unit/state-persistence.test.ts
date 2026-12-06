@@ -1,27 +1,27 @@
-import { mkdir, rm } from 'node:fs/promises';
-import { join } from 'node:path';
 import { mkdtempSync } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { EventBus } from '@senars/utils';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { join } from 'node:path';
+import type { CognitiveController } from '@senars/cognitive';
+import { createGateRegistry } from '@senars/kernel';
+import { createSeNARSRegistry } from '@senars/lm';
+import { createLMService } from '@senars/lm/lm-service';
 import {
-  createTaskWeight,
   createNAR,
+  createTaskWeight,
   DEFAULT_CONFIG,
   Memory,
   TaskManager,
   TermBuilder,
   Truth,
 } from '@senars/nar';
-import type { CognitiveController } from '@senars/cognitive';
-import { createGateRegistry } from '@senars/kernel';
-import { createSeNARSRegistry } from '@senars/lm';
-import { createLMService } from '@senars/lm/lm-service';
 import { NARExecution } from '@senars/nar-execution';
 import type { RLFPLearner } from '@senars/rlfp';
-import { createTestController } from '../fixtures/cognitive';
-import { createLogStore } from '../../../src/log/store';
+import { EventBus } from '@senars/utils';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import type { LogStore } from '../../../src/log/store';
+import { createLogStore } from '../../../src/log/store';
+import { createTestController } from '../fixtures/cognitive';
 
 // Persistence assertions are LM-independent; default to the mock provider so
 // this file stays hermetic (avoids downloading real weights). Explicit

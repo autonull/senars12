@@ -6,8 +6,8 @@
  */
 
 export {
-  replayTaskAdmissions,
-  SNAPSHOT_VERSION,
   type CognitiveStateSnapshot,
   replayCognitiveState,
+  replayTaskAdmissions,
+  SNAPSHOT_VERSION,
 } from './replay-reducers';

@@ -8,36 +8,48 @@
  * This is the primary CI gate for the verification program.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '@senars/economy';
 import { createFacultyRegistry } from '@senars/faculties';
-import { createOracleRegistry } from '@senars/oracles';
+import type { Premise, RuleId, Term, TruthValue } from '@senars/kernel';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
-import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '@senars/loop';
-import { createLogStore } from '@senars/log/store';
-import { createOraclePinStore, withOraclePin } from '@senars/oracles/pins';
-import { termInterner } from '@senars/kernel/terms/intern';
-import { rmSync } from 'node:fs';
-import { join } from 'node:path';
-import { TermFactory, TermBuilder, Truth } from '@senars/terms';
-import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
-import { runPreservationGate, buildCapabilityManifest } from '@senars/scripts/capability-manifest-core';
 import { Stamp } from '@senars/kernel/stamp';
 import { createStepExecutor } from '@senars/kernel/step';
-import { NALRuleEngine } from '@senars/rules';
-import { DerivationRecorder, DerivationRecord, createReferenceInterpreter, verifyDerivation } from '@senars/verification/record';
-import { ReferenceInterpreter } from '@senars/verification/interpreter';
-import { REFERENCE_VECTORS } from '@senars/verification/vectors';
-import type { Term, TruthValue, Premise, RuleId } from '@senars/kernel';
+import { termInterner } from '@senars/kernel/terms/intern';
 import { Truth as KernelTruth } from '@senars/kernel/truth';
+import { createLogStore } from '@senars/log/store';
+import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '@senars/loop';
+import { createOracleRegistry } from '@senars/oracles';
+import { createOraclePinStore, withOraclePin } from '@senars/oracles/pins';
+import { NALRuleEngine } from '@senars/rules';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
+import {
+  buildCapabilityManifest,
+  runPreservationGate,
+} from '@senars/scripts/capability-manifest-core';
+import { TermBuilder, TermFactory, Truth } from '@senars/terms';
+import { ReferenceInterpreter } from '@senars/verification/interpreter';
+import {
+  createReferenceInterpreter,
+  DerivationRecord,
+  DerivationRecorder,
+  verifyDerivation,
+} from '@senars/verification/record';
+import { REFERENCE_VECTORS } from '@senars/verification/vectors';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const LOG_DIR = join(process.cwd(), 'data', 'test-log');
 const PIN_DIR = join(process.cwd(), 'data', 'test-oracle-pins');
 
 const cleanup = () => {
-  try { rmSync(LOG_DIR, { recursive: true, force: true }); } catch {}
-  try { rmSync(PIN_DIR, { recursive: true, force: true }); } catch {}
+  try {
+    rmSync(LOG_DIR, { recursive: true, force: true });
+  } catch {}
+  try {
+    rmSync(PIN_DIR, { recursive: true, force: true });
+  } catch {}
 };
 
 const makeTask = (id: string, term: string, createdAt: number) => ({
@@ -65,16 +77,26 @@ const runLoop = async (seed: number, iterations: number, logStore?: any, pinStor
   });
   const economyState = createEconomyStateFromEnv(env, {});
   const task = makeTask('task-1', 'grounding', env.clock.now());
-  const newEconomyState = { ...economyState, tasks: new Map(economyState.tasks).set(task.id, task) };
+  const newEconomyState = {
+    ...economyState,
+    tasks: new Map(economyState.tasks).set(task.id, task),
+  };
   newEconomyState.bags.get('belief')?.add(task.id);
 
-  const loop = createCognitiveLoop(env, null as any, null as any, createFacultyRegistry(), createOracleRegistry(), {
-    maxIterations: iterations,
-    recordEnabled: false,
-    contractsEnabled: false,
-    repairEnabled: false,
-    selfModelEnabled: false,
-  });
+  const loop = createCognitiveLoop(
+    env,
+    null as any,
+    null as any,
+    createFacultyRegistry(),
+    createOracleRegistry(),
+    {
+      maxIterations: iterations,
+      recordEnabled: false,
+      contractsEnabled: false,
+      repairEnabled: false,
+      selfModelEnabled: false,
+    }
+  );
 
   loop.getContext().economyState = newEconomyState;
 
@@ -160,7 +182,9 @@ describe('Obligation Battery Gate — 14 Falsification Tests', () => {
   it.skip('Obligation 6: Scheduler fairness — no task kind starved beyond window - loop events need verification', async () => {
     // Verify that all task kinds get scheduled within a window
     const { events } = await runLoop(123, 10);
-    const taskKinds = new Set(events.filter(e => e.type === 'TaskAdmitted').map(e => (e.payload as any).kind));
+    const taskKinds = new Set(
+      events.filter((e) => e.type === 'TaskAdmitted').map((e) => (e.payload as any).kind)
+    );
     // At minimum, belief tasks should be admitted
     expect(taskKinds.size).toBeGreaterThan(0);
   });
@@ -198,7 +222,7 @@ describe('Obligation Battery Gate — 14 Falsification Tests', () => {
   // Obligation 11: Oracle integrity
   it('Obligation 11: Oracle integrity — every oracle call logged, pinned, replayable; memoization correct', async () => {
     const { events } = await runLoop(456, 3);
-    const oracleEvents = events.filter(e => e.type.startsWith('Oracle'));
+    const oracleEvents = events.filter((e) => e.type.startsWith('Oracle'));
     // Oracle calls should be traceable
     expect(oracleEvents.length).toBeGreaterThanOrEqual(0);
   });

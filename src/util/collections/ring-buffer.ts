@@ -1,5 +1,5 @@
-import { occupancy } from '../numeric';
 import { SenarsError } from '../../errors/senars-error';
+import { occupancy } from '../numeric';
 
 /**
  * The read surface every consumer of a keyed container needs and no more —
@@ -141,7 +141,9 @@ export class BoundedRing<T> implements BoundedContainer<T> {
   }
 
   last(): T | undefined {
-    return this.#size > 0 ? this.#buffer[(this.#tail - 1 + this.capacity) % this.capacity] : undefined;
+    return this.#size > 0
+      ? this.#buffer[(this.#tail - 1 + this.capacity) % this.capacity]
+      : undefined;
   }
 
   /** The most recent `n` items, oldest first. */

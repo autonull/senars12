@@ -10,8 +10,8 @@ import {
   Truth,
   termsEqual,
 } from '@senars/nar';
-import { createTimestamp } from '@senars/types';
 import { fromNarsese, serializeTerm } from '@senars/terms';
+import { createTimestamp } from '@senars/types';
 
 function time(name: string, iterations: number, fn: (i: number) => void): number {
   for (let i = 0; i < Math.min(100, iterations); i++) fn(i);

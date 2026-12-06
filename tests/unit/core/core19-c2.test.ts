@@ -1,5 +1,4 @@
-import { Agent } from '@senars/agent';
-import { NAR } from '@senars/agent';
+import { Agent, NAR } from '@senars/agent';
 import { InMemoryEventLog } from '@senars/log';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -101,7 +100,10 @@ describe('CORE.19 C2.5 — honest capabilities', () => {
   });
 
   it('reflects the subsystems the composition root wired', () => {
-    const agent = new Agent({ log: new InMemoryEventLog(), capabilities: { drives: true, rlfp: true, selfReasoning: true } });
+    const agent = new Agent({
+      log: new InMemoryEventLog(),
+      capabilities: { drives: true, rlfp: true, selfReasoning: true },
+    });
     expect(agent.capabilities().supports).toMatchObject({
       drives: true,
       rlfp: true,
@@ -188,9 +190,7 @@ describe('CORE.19 C2.3/C2.6 — declared-partial rewind', () => {
     const { ctx, frames } = fakeCtx(nar);
     await handleCycleRewind(ctx as never, { type: 'cycle.rewind', cycles: 1 });
 
-    expect(
-      frames.some((f) => f.type === 'reasoning.control.response' && f.ok)
-    ).toBe(true);
+    expect(frames.some((f) => f.type === 'reasoning.control.response' && f.ok)).toBe(true);
     expect(frames.some((f) => f.type === 'cycle.state')).toBe(true);
     expect(nar.getCycleCount()).toBe(1);
 

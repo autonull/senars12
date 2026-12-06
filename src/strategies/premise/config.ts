@@ -9,8 +9,8 @@
  * or filter widens the schema automatically.
  */
 
-import { positiveInt, unitInterval } from '../../config';
 import { z } from 'zod';
+import { positiveInt, unitInterval } from '../../config';
 import {
   type FilterName,
   type FilterSpec,

@@ -5,13 +5,13 @@
  * with truth computation, stamp derivation, and metadata.
  */
 
-import { Term, CompoundTerm } from './terms/intern';
-import { Stamp } from './stamp';
-import type { TruthValue } from './types';
-import type { TruthOp } from './truth';
-import { Truth } from './truth';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
+import type { Stamp } from './stamp';
+import type { CompoundTerm, Term } from './terms/intern';
+import type { TruthOp } from './truth';
+import { Truth } from './truth';
+import type { TruthValue } from './types';
 
 /** Inference rule identifier. */
 export type RuleId = string;
@@ -133,7 +133,7 @@ export class StepExecutor {
   #getRulesByArity(arity: number): InferenceRule[] {
     let cached = this.rulesByArity.get(arity);
     if (!cached) {
-      cached = Array.from(this.rules.values()).filter(r => r.arity === arity);
+      cached = Array.from(this.rules.values()).filter((r) => r.arity === arity);
       this.rulesByArity.set(arity, cached);
     }
     return cached;
@@ -142,7 +142,7 @@ export class StepExecutor {
   #getRulesByCategory(category: RuleCategory): InferenceRule[] {
     let cached = this.rulesByCategory.get(category);
     if (!cached) {
-      cached = Array.from(this.rules.values()).filter(r => r.category === category);
+      cached = Array.from(this.rules.values()).filter((r) => r.category === category);
       this.rulesByCategory.set(category, cached);
     }
     return cached;
@@ -188,7 +188,9 @@ export class StepExecutor {
 
     if (premises.length === 1) {
       const p0 = premises[0]!;
-      truth = Truth[truthOp as 'negation' | 'conversion' | 'structuralDeduction' | 'structuralReduction'](p0.truth);
+      truth = Truth[
+        truthOp as 'negation' | 'conversion' | 'structuralDeduction' | 'structuralReduction'
+      ](p0.truth);
     } else if (premises.length === 2) {
       const p0 = premises[0]!;
       const p1 = premises[1]!;
@@ -209,7 +211,7 @@ export class StepExecutor {
     }
 
     // Derive stamp
-    const parentStamps = premises.map(p => p.stamp);
+    const parentStamps = premises.map((p) => p.stamp);
     const stamp = this.deriveStamp(parentStamps, ruleId);
 
     this.seq++;
@@ -225,7 +227,7 @@ export class StepExecutor {
       meta: {
         seq: this.seq,
         ts: this.clock.now(),
-        depth: Math.max(...premises.map(p => p.stamp.evidence)) + 1,
+        depth: Math.max(...premises.map((p) => p.stamp.evidence)) + 1,
         selected: false,
         priority: options.priority ?? rule.priority,
         custom: options.customMeta,
@@ -239,9 +241,9 @@ export class StepExecutor {
       return { id: '', ts: this.clock.now(), parents: [], derivation: [ruleId], evidence: 0 };
     }
 
-    const parentIds = parents.map(p => p.id);
-    const maxEvidence = Math.max(...parents.map(p => p.evidence));
-    const allDerivations = [...new Set([...parents.flatMap(p => p.derivation), ruleId])];
+    const parentIds = parents.map((p) => p.id);
+    const maxEvidence = Math.max(...parents.map((p) => p.evidence));
+    const allDerivations = [...new Set([...parents.flatMap((p) => p.derivation), ruleId])];
 
     return {
       id: '', // Will be filled by bag
@@ -267,12 +269,12 @@ export class StepExecutor {
     } else {
       candidateRules = Array.from(this.rules.values());
       if (categories) {
-        candidateRules = candidateRules.filter(r => categories.includes(r.category));
+        candidateRules = candidateRules.filter((r) => categories.includes(r.category));
       }
     }
 
     // Filter by arity matching premises
-    candidateRules = candidateRules.filter(r => r.arity === premises.length);
+    candidateRules = candidateRules.filter((r) => r.arity === premises.length);
 
     for (const rule of candidateRules) {
       if (results.length >= limit) break;
@@ -296,7 +298,7 @@ export class StepExecutor {
     const results: StepResult[] = [];
 
     // Convert to premises once
-    const premises: Premise[] = bagEntries.map(e => ({
+    const premises: Premise[] = bagEntries.map((e) => ({
       term: e.term,
       truth: e.truth,
       stamp: e.stamp,
@@ -305,7 +307,7 @@ export class StepExecutor {
     // Pre-filter binary rules
     let binaryRules = this.#getRulesByArity(2);
     if (categories) {
-      binaryRules = binaryRules.filter(r => categories.includes(r.category));
+      binaryRules = binaryRules.filter((r) => categories.includes(r.category));
     }
     if (binaryRules.length === 0) return results;
 
@@ -369,13 +371,19 @@ function registerBuiltinRules(executor: StepExecutor): void {
       const m = premises[0]!;
       const n = premises[1]!;
       // Check if predicate of first matches subject of second
-      return isInheritance(m.term) && isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getSubject(n.term));
+      return (
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getPredicate(m.term), getSubject(n.term))
+      );
     },
     buildConclusion: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return createInheritance(getSubject(m.term as CompoundTerm), getPredicate(n.term as CompoundTerm));
+      return createInheritance(
+        getSubject(m.term as CompoundTerm),
+        getPredicate(n.term as CompoundTerm)
+      );
     },
   });
 
@@ -392,13 +400,19 @@ function registerBuiltinRules(executor: StepExecutor): void {
     condition: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return isInheritance(m.term) && isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getPredicate(n.term));
+      return (
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getPredicate(m.term), getPredicate(n.term))
+      );
     },
     buildConclusion: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return createInheritance(getSubject(m.term as CompoundTerm), getSubject(n.term as CompoundTerm));
+      return createInheritance(
+        getSubject(m.term as CompoundTerm),
+        getSubject(n.term as CompoundTerm)
+      );
     },
   });
 
@@ -415,13 +429,19 @@ function registerBuiltinRules(executor: StepExecutor): void {
     condition: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return isInheritance(m.term) && isInheritance(n.term) &&
-        termsEqual(getSubject(m.term), getSubject(n.term));
+      return (
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getSubject(m.term), getSubject(n.term))
+      );
     },
     buildConclusion: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return createInheritance(getPredicate(m.term as CompoundTerm), getPredicate(n.term as CompoundTerm));
+      return createInheritance(
+        getPredicate(m.term as CompoundTerm),
+        getPredicate(n.term as CompoundTerm)
+      );
     },
   });
 
@@ -447,17 +467,16 @@ function registerBuiltinRules(executor: StepExecutor): void {
   const twoInheritanceCondition = (premises: Premise[]) =>
     isInheritance(premises[0]!.term) && isInheritance(premises[1]!.term);
 
-  const buildProductPairConclusion = (
-    createRelation: (subject: Term, predicate: Term) => Term
-  ) => (premises: Premise[]) => {
-    const m = premises[0]!;
-    const n = premises[1]!;
-    const s1 = getSubject(m.term as CompoundTerm);
-    const s2 = getSubject(n.term as CompoundTerm);
-    const p1 = getPredicate(m.term as CompoundTerm);
-    const p2 = getPredicate(n.term as CompoundTerm);
-    return createRelation(createProduct(s1, s2), createProduct(p1, p2));
-  };
+  const buildProductPairConclusion =
+    (createRelation: (subject: Term, predicate: Term) => Term) => (premises: Premise[]) => {
+      const m = premises[0]!;
+      const n = premises[1]!;
+      const s1 = getSubject(m.term as CompoundTerm);
+      const s2 = getSubject(n.term as CompoundTerm);
+      const p1 = getPredicate(m.term as CompoundTerm);
+      const p2 = getPredicate(n.term as CompoundTerm);
+      return createRelation(createProduct(s1, s2), createProduct(p1, p2));
+    };
 
   executor.registerRule({
     id: 'comparison',
@@ -498,13 +517,19 @@ function registerBuiltinRules(executor: StepExecutor): void {
     condition: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return isInheritance(m.term) && isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getPredicate(n.term));
+      return (
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getPredicate(m.term), getPredicate(n.term))
+      );
     },
     buildConclusion: (premises) => {
       const m = premises[0]!;
       const n = premises[1]!;
-      return createSimilarity(getSubject(m.term as CompoundTerm), getSubject(n.term as CompoundTerm));
+      return createSimilarity(
+        getSubject(m.term as CompoundTerm),
+        getSubject(n.term as CompoundTerm)
+      );
     },
   });
 
@@ -607,12 +632,12 @@ export class StepRecorder {
 
   /** Get steps by rule. */
   getByRule(ruleId: RuleId): StepResult[] {
-    return this.steps.filter(s => s.ruleId === ruleId);
+    return this.steps.filter((s) => s.ruleId === ruleId);
   }
 
   /** Get steps by category. */
   getByCategory(category: RuleCategory): StepResult[] {
-    return this.steps.filter(s => s.ruleCategory === category);
+    return this.steps.filter((s) => s.ruleCategory === category);
   }
 
   /** Clear recorded steps. */
@@ -621,7 +646,11 @@ export class StepRecorder {
   }
 
   /** Get statistics. */
-  getStats(): { total: number; byRule: Record<string, number>; byCategory: Record<string, number> } {
+  getStats(): {
+    total: number;
+    byRule: Record<string, number>;
+    byCategory: Record<string, number>;
+  } {
     const byRule: Record<string, number> = {};
     const byCategory: Record<string, number> = {};
 

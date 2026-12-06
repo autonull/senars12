@@ -3,12 +3,12 @@
  * Extracted to break context.ts <-> nar.ts cycle.
  */
 
-import type { RLFPLearner } from '../../../rlfp/RLFPLearner';
+import type { ApprovalService } from '../../../agent/ApprovalService';
 import type { CognitiveController } from '../../../cognitive/impls/CognitiveController';
+import type { NARExecution } from '../../../nar-execution';
+import type { RLFPLearner } from '../../../rlfp/RLFPLearner';
 import type { RuleProcessor } from '../../../rules/impls/processor';
 import type { ToolManager } from '../../impls/tool-registry';
-import type { ApprovalService } from '../../../agent/ApprovalService';
-import type { NARExecution } from '../../../nar-execution';
 
 export interface SelfToolsNAR {
   getExecution(): NARExecution | undefined;

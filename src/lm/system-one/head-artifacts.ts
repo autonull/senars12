@@ -5,13 +5,18 @@
 
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { z } from 'zod';
+import { nonEmpty, nonNegativeInt, positiveInt } from '@senars/config';
 import { ensureDir, writeJsonFile } from '@senars/util/fs';
 import { sha256Prefixed } from '@senars/util/hash';
-import { composeModelDigest, encoderDigest, DigestMismatchError } from './wasi-runtime';
-import type { HeadGeometry, TrainedHeadModel, HeadArtifactBundle, HeadArtifactConfig } from './types';
-import { nonEmpty, nonNegativeInt, positiveInt } from '@senars/config';
+import { z } from 'zod';
 import { cognitiveAxisSchema, rubricIdSchema } from '../../decision/types';
+import type {
+  HeadArtifactBundle,
+  HeadArtifactConfig,
+  HeadGeometry,
+  TrainedHeadModel,
+} from './types';
+import { composeModelDigest, DigestMismatchError, encoderDigest } from './wasi-runtime';
 
 /** Parameters as bytes: the vector, then the bias as a trailing f32. */
 function weightsBytes(weights: Float32Array, bias: number): Buffer {

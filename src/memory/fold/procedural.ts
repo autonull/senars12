@@ -2,17 +2,14 @@
  * Procedural Fold — task bags and procedural memory operations.
  */
 
-import { type Term, termKey } from '../../terms';
-import { Truth } from '../../terms';
-import { Stamp } from '../../terms';
+import { Stamp, type Term, Truth, termKey } from '../../terms';
 import { atom } from '../../terms/impls/factory';
 import type { Budget, Task, TaskType } from '../../types';
 import { NEUTRAL_BUDGET } from '../../types';
-import { Concept } from '../concept';
-import type { TaskProjection, ConceptProjection } from './episodic';
 import type { TaskData } from '../concept';
-import type { Belief, Question, MemoryStats } from '../view';
-import { taskFromBagItem } from '../concept';
+import { type Concept, taskFromBagItem } from '../concept';
+import type { Belief, MemoryStats, Question } from '../view';
+import type { ConceptProjection, TaskProjection } from './episodic';
 
 /** Procedural view over task bags. */
 export class ProceduralFold {
@@ -31,13 +28,7 @@ export class ProceduralFold {
   }
 
   /** Add a task to a concept's bag. */
-  addTask(
-    term: Term,
-    type: TaskType,
-    truth?: any,
-    budget?: Budget,
-    stamp?: Stamp
-  ): boolean {
+  addTask(term: Term, type: TaskType, truth?: any, budget?: Budget, stamp?: Stamp): boolean {
     const concept = this.#concepts.get(termKey(term));
     if (!concept) return false;
 

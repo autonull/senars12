@@ -1,9 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "string",
-  "enum": [
-    "low",
-    "medium",
-    "high"
-  ]
+  "enum": ["low", "medium", "high"]
 }

@@ -23,7 +23,12 @@ export class CLITransport extends TransportBase {
 
   protected override async doSend(message: TransportMessage): Promise<TransportMessage> {
     // In real implementation, spawn process and communicate
-    return { type: 'response', payload: { result: 'cli response' }, correlationId: message.correlationId, timestamp: Date.now() };
+    return {
+      type: 'response',
+      payload: { result: 'cli response' },
+      correlationId: message.correlationId,
+      timestamp: Date.now(),
+    };
   }
 
   protected override onMessageInternal(message: TransportMessage): void {
@@ -32,7 +37,9 @@ export class CLITransport extends TransportBase {
 
   override onMessage(handler: (message: TransportMessage) => void): () => void {
     this.messageHandler = handler;
-    return () => { this.messageHandler = undefined; };
+    return () => {
+      this.messageHandler = undefined;
+    };
   }
 }
 

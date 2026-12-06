@@ -1,11 +1,9 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { OutcomeLinker, ParameterLedger } from '@senars/agent';
+import { EpisodicMemory, OutcomeLinker, ParameterLedger } from '@senars/agent';
 import { ParameterTable } from '@senars/config';
-import { RetrospectiveAdapter } from '@senars/dialogue';
-import { retrospect } from '@senars/dialogue';
-import { EpisodicMemory } from '@senars/agent';
+import { RetrospectiveAdapter, retrospect } from '@senars/dialogue';
 import { RLFPLearner } from '@senars/reflex';
 import { afterAll, describe, expect, it } from 'vitest';
 

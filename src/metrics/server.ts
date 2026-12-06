@@ -1,5 +1,5 @@
-import { createServer, IncomingMessage, ServerResponse } from 'node:http';
-import { getMetricsAsText, getMetricsAsJson } from '@senars/metrics/prometheus';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { getMetricsAsJson, getMetricsAsText } from '@senars/metrics/prometheus';
 
 /**
  * Metrics HTTP server for Prometheus scraping
@@ -17,7 +17,9 @@ let server: ReturnType<typeof createServer> | null = null;
 /**
  * Start the metrics HTTP server
  */
-export async function startMetricsServer(options: MetricsServerOptions = {}): Promise<{ port: number; url: string }> {
+export async function startMetricsServer(
+  options: MetricsServerOptions = {}
+): Promise<{ port: number; url: string }> {
   const port = options.port ?? 9090;
   const host = options.host ?? '0.0.0.0';
   const path = options.path ?? '/metrics';

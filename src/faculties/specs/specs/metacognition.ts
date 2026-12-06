@@ -33,7 +33,13 @@ export const governanceSpec: FacultySpec = {
     },
   },
   oracleOperation: 'engine.custom',
-  fallback: createFallback('governance', { allowed: true, violations: [], requiredApprovals: [] }, 0.9, 'Governance fallback', 0.9),
+  fallback: createFallback(
+    'governance',
+    { allowed: true, violations: [], requiredApprovals: [] },
+    0.9,
+    'Governance fallback',
+    0.9
+  ),
   enabled: true,
   priority: 1.0,
   budgetCost: 0.05,
@@ -69,7 +75,13 @@ export const communicationSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateText',
-  fallback: createFallback('communication', { message: '', format: 'text', metadata: {} }, 0.5, 'Communication fallback', 0.5),
+  fallback: createFallback(
+    'communication',
+    { message: '', format: 'text', metadata: {} },
+    0.5,
+    'Communication fallback',
+    0.5
+  ),
   enabled: true,
   priority: 0.7,
   budgetCost: 0.1,
@@ -105,7 +117,13 @@ export const narrateExplainSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateText',
-  fallback: createFallback('narrate.explain', { explanation: '', confidence: 0.1, keyPoints: [] }, 0.1, 'Explanation fallback', 0.1),
+  fallback: createFallback(
+    'narrate.explain',
+    { explanation: '', confidence: 0.1, keyPoints: [] },
+    0.1,
+    'Explanation fallback',
+    0.1
+  ),
   enabled: true,
   priority: 0.7,
   budgetCost: 0.2,
@@ -239,7 +257,13 @@ export const proposeRepairSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('propose.repair', { repairs: [] }, 0.15, 'Repair proposal fallback', 0.15),
+  fallback: createFallback(
+    'propose.repair',
+    { repairs: [] },
+    0.15,
+    'Repair proposal fallback',
+    0.15
+  ),
   enabled: true,
   priority: 0.75,
   budgetCost: 0.2,
@@ -278,7 +302,13 @@ export const mirrorPostmortemSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('mirror.postmortem', { insights: [], lessons: [], recommendations: [] }, 0.05, 'Postmortem fallback', 0.05),
+  fallback: createFallback(
+    'mirror.postmortem',
+    { insights: [], lessons: [], recommendations: [] },
+    0.05,
+    'Postmortem fallback',
+    0.05
+  ),
   enabled: true,
   priority: 0.3,
   budgetCost: 0.4,

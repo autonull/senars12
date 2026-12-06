@@ -6,23 +6,22 @@
  * existing code without changing the interface.
  */
 
+import { PushQueue } from '@senars/events';
 import { z } from 'zod';
-import type { LogStore } from './store';
-import { createLogStore, createInMemoryLogStore } from './store';
+import { SenarsError } from '../errors/senars-error';
+import { CognitiveEventSchema } from '../generated/schemas';
 import type {
-  LogEntry,
   CognitiveEvent,
-  UUID,
-  TimestampMs,
   EventLog,
   EventLogConfig,
   EventLogQuery,
+  LogEntry,
+  TimestampMs,
+  UUID,
 } from './events';
 import { createLogEntry, hashEntry } from './events';
-import { CognitiveEventSchema } from '../generated/schemas';
-import { PushQueue } from '@senars/events';
-import { SenarsError } from '../errors/senars-error';
-
+import type { LogStore } from './store';
+import { createInMemoryLogStore, createLogStore } from './store';
 
 interface Subscription {
   filter?: (event: CognitiveEvent) => boolean;
@@ -162,7 +161,11 @@ export class LogStoreEventLog implements EventLog {
     let count = 0;
 
     // Read from newest to oldest for limit efficiency
-    for (let seq = this.store.getLastSeq(); seq >= this.store.getFirstSeq() && count < limit; seq--) {
+    for (
+      let seq = this.store.getLastSeq();
+      seq >= this.store.getFirstSeq() && count < limit;
+      seq--
+    ) {
       const entry = await this.store.read(seq);
       if (!entry) continue;
 
@@ -170,7 +173,11 @@ export class LogStoreEventLog implements EventLog {
 
       if (query.correlationId && event.correlationId !== query.correlationId) continue;
       if (typesSet && !typesSet.has(event.type)) continue;
-      if (query.timeRange && (event.timestamp < query.timeRange[0] || event.timestamp > query.timeRange[1])) continue;
+      if (
+        query.timeRange &&
+        (event.timestamp < query.timeRange[0] || event.timestamp > query.timeRange[1])
+      )
+        continue;
 
       results.push(event);
       count++;
@@ -247,7 +254,7 @@ export function createLogStoreEventLogFromStore(store: LogStore): LogStoreEventL
 
 /**
  * InMemoryEventLog — legacy-compatible in-memory event log.
- * 
+ *
  * This is a compatibility wrapper for tests that still use the old InMemoryEventLog interface.
  * New code should use LogStoreEventLog directly with createLogStoreEventLog().
  */

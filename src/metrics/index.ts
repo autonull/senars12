@@ -1,5 +1,5 @@
-import { perSecond } from '@senars/util/numeric';
 import { systemClock } from '@senars/util/clock';
+import { perSecond } from '@senars/util/numeric';
 
 /** What the kernel counts about itself. Every field is bumped in place. */
 export interface SystemStats {
@@ -76,14 +76,6 @@ export class MetricsCollector {
 // Prometheus metrics
 export { handleMetricsRequest } from './http';
 export {
-  createReasoningRoute,
-  DEFAULT_ASK_RUNS,
-  MAX_ASK_RUNS,
-  REASONING_HTTP_ENV,
-  type ReasoningAnswer,
-  type ReasoningHttpEngine,
-} from './reasoning-http';
-export {
   getMetricsAsJson,
   getMetricsAsText,
   prometheusRegistry,
@@ -93,11 +85,19 @@ export {
   recordLmSpend,
   updateCognitiveStateMetrics,
 } from './prometheus';
+export {
+  createReasoningRoute,
+  DEFAULT_ASK_RUNS,
+  MAX_ASK_RUNS,
+  REASONING_HTTP_ENV,
+  type ReasoningAnswer,
+  type ReasoningHttpEngine,
+} from './reasoning-http';
 
 // Metrics HTTP server
 export {
-  startMetricsServer,
-  stopMetricsServer,
   getMetricsServer,
   type MetricsServerOptions,
+  startMetricsServer,
+  stopMetricsServer,
 } from './server';

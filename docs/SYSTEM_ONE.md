@@ -4,7 +4,7 @@
 > - https://github.com/valentynkit/awesome-jev-typesafe
 > - https://github.com/cobanov/awesome-jev
 
-Based on the provided architectural specifications (`TODO16`, `TODO16b`, `TODO16c`) and the broader ecosystem context from the `awesome-jev` repositories, SeNARS does not merely *use* a Jev-like API—it natively instantiates the **System One paradigm** as a bounded, neuro-symbolic cognitive reflex layer.
+Based on the provided architectural specifications (`TODO16`, `TODO16b`, `TODO16c`) and the broader ecosystem context from the `awesome-jev` repositories, SeNARS does not merely _use_ a Jev-like API—it natively instantiates the **System One paradigm** as a bounded, neuro-symbolic cognitive reflex layer.
 
 While the TypeSafe Jev ecosystem treats System One models as cloud-hosted routing and guardrail layers for software engineering, SeNARS embeds these capabilities directly into a cognitive kernel governed by Non-Axiomatic Logic (NAL).
 
@@ -16,18 +16,19 @@ Here is an exploration of SeNARS’s Jev-like capabilities, mapping the external
 
 The Jev ecosystem defines three core primitives for software decisions. SeNARS anticipated this taxonomy and collapsed it into a mathematically rigorous **Judgment Algebra** consisting of exactly two primitives.
 
-| Jev Primitive | SeNARS Algebraic Equivalent | Implementation Detail |
-| :--- | :--- | :--- |
-| **`Choice`** (Pick from a known set) | **`Classify`** | Returns a probability simplex $\Delta^{k-1}$ over a closed, unordered option set (e.g., `task_type`, `intent`). |
-| **`Score`** (Position on a rubric) | **`Evaluate`** | Returns a calibrated scalar $s \in [0, 1]$ under a named rubric (e.g., `groundedness`, `risk`). |
-| **`Noul`** (Probability of truth) | **`Evaluate`** (Binary) | A `Noul` is simply an `Evaluate` query with semantic anchors `["false", "true"]`. |
+| Jev Primitive                        | SeNARS Algebraic Equivalent | Implementation Detail                                                                                           |
+| :----------------------------------- | :-------------------------- | :-------------------------------------------------------------------------------------------------------------- |
+| **`Choice`** (Pick from a known set) | **`Classify`**              | Returns a probability simplex $\Delta^{k-1}$ over a closed, unordered option set (e.g., `task_type`, `intent`). |
+| **`Score`** (Position on a rubric)   | **`Evaluate`**              | Returns a calibrated scalar $s \in [0, 1]$ under a named rubric (e.g., `groundedness`, `risk`).                 |
+| **`Noul`** (Probability of truth)    | **`Evaluate`** (Binary)     | A `Noul` is simply an `Evaluate` query with semantic anchors `["false", "true"]`.                               |
 
 **The SeNARS Divergence: Teleological Purity**
 In the standard Jev paradigm, a model returns a probability, and the application code decides what to do. SeNARS enforces **Teleological Purity** at the type level. Every judgment query must declare an axis:
-*   **Epistemic (Beliefs):** Evaluates the state of the world. Maps to NAL `Truth(frequency, confidence)`.
-*   **Teleological (Goals/Desires):** Evaluates utility or preference. Maps to NAL `Desire(value, confidence)`.
 
-A Jev-style "tool selection" judgment in SeNARS updates the agent's *Desire* to execute a tool, but it is mathematically forbidden from mutating the agent's factual *Beliefs* about the world. This preserves the **Epistemic Firewall**, preventing reward signals or utility judgments from corrupting factual confidence.
+-   **Epistemic (Beliefs):** Evaluates the state of the world. Maps to NAL `Truth(frequency, confidence)`.
+-   **Teleological (Goals/Desires):** Evaluates utility or preference. Maps to NAL `Desire(value, confidence)`.
+
+A Jev-style "tool selection" judgment in SeNARS updates the agent's _Desire_ to execute a tool, but it is mathematically forbidden from mutating the agent's factual _Beliefs_ about the world. This preserves the **Epistemic Firewall**, preventing reward signals or utility judgments from corrupting factual confidence.
 
 ---
 
@@ -36,12 +37,16 @@ A Jev-style "tool selection" judgment in SeNARS updates the agent's *Desire* to 
 The `awesome-jev` ecosystem highlights **Speculative Fan-out** (asking many questions in one call) and the **Model Harness** (routing traffic based on confidence). SeNARS implements these natively via the **Judgment Manifold**.
 
 #### Zero-Copy Speculative Fan-out
-Instead of serializing text for every query, SeNARS encodes the cognitive context once into an AIKR-bounded `EmbeddingCache`. The `judgeBatch` interface then fires up to 64 heterogeneous queries (e.g., *"Is this malicious?", "What is the tense?", "Which tool is best?"*) through the Manifold in a **single joint feed-forward pass**.
-*   **Jev Ecosystem:** Relies on API latency and network batching.
-*   **SeNARS:** Achieves $\le 33$ms P99 latency locally via zero-copy `EmbeddingPointer`s, avoiding serialization bottlenecks entirely.
+
+Instead of serializing text for every query, SeNARS encodes the cognitive context once into an AIKR-bounded `EmbeddingCache`. The `judgeBatch` interface then fires up to 64 heterogeneous queries (e.g., _"Is this malicious?", "What is the tense?", "Which tool is best?"_) through the Manifold in a **single joint feed-forward pass**.
+
+-   **Jev Ecosystem:** Relies on API latency and network batching.
+-   **SeNARS:** Achieves $\le 33$ms P99 latency locally via zero-copy `EmbeddingPointer`s, avoiding serialization bottlenecks entirely.
 
 #### The 4-Tier Thermodynamic Ladder (The Harness)
+
 SeNARS uses the Manifold as a high-speed harness to bypass the expensive Generative Cortex (LLMs).
+
 1.  **Tier 0 (Deterministic):** Regex, Zod, MeTTa equality (µs).
 2.  **Tier 1 (Manifold):** Fast encoders evaluate `injection` and `task_type` (~33ms).
 3.  **Tier 2 (Cortex):** Autoregressive LLMs (1–30s).
@@ -55,9 +60,9 @@ If the Manifold is highly confident (e.g., `injection` score is low, `task_type`
 
 A prominent pattern in the Jev ecosystem is real-time game control (e.g., Jev playing Doom or Pokémon), where deterministic code generates legal actions and the model chooses one per tick. SeNARS generalizes this into a **species-agnostic Reinforcement Learning substrate**.
 
-*   **The Capability:** The `ManifoldRLAgent` proves that the Judgment Manifold is a general decision API, not just a NARS-specific accelerator.
-*   **The Mechanism:** The agent observes a state, writes it to the `EmbeddingCache`, and issues a joint `judgeBatch` for `reflex_value` (teleological utility), `feasibility` (masking illegal moves), and `risk` (safety floors).
-*   **The Result:** An $\epsilon$-greedy or UCB policy selects actions based *entirely* on Manifold scores. **No NAL logic, no RuleProcessor, and no kernel gates are in the loop.** This demonstrates that the System One substrate can drive autonomous agents in GridWorld or continuous environments independently of the symbolic engine.
+-   **The Capability:** The `ManifoldRLAgent` proves that the Judgment Manifold is a general decision API, not just a NARS-specific accelerator.
+-   **The Mechanism:** The agent observes a state, writes it to the `EmbeddingCache`, and issues a joint `judgeBatch` for `reflex_value` (teleological utility), `feasibility` (masking illegal moves), and `risk` (safety floors).
+-   **The Result:** An $\epsilon$-greedy or UCB policy selects actions based _entirely_ on Manifold scores. **No NAL logic, no RuleProcessor, and no kernel gates are in the loop.** This demonstrates that the System One substrate can drive autonomous agents in GridWorld or continuous environments independently of the symbolic engine.
 
 ---
 
@@ -65,13 +70,13 @@ A prominent pattern in the Jev ecosystem is real-time game control (e.g., Jev pl
 
 SeNARS implements several advanced patterns identified in the `awesome-jev` repositories, but integrates them into its cognitive event loop:
 
-| Jev Ecosystem Pattern | SeNARS Implementation |
-| :--- | :--- |
-| **Confidence-Gated Routing** | **`ConfidenceRouter` & `ActionGateTransducer`:** Routes actions to `act`, `review` (HITL), or `block` bands based on calibrated probabilities, enforcing monotonic safety (can only restrict, never relax). |
-| **Agent-Trace Observability** | **Trace Grading:** After a reasoning cycle, SeNARS uses `groundedness` and `risk` heads to grade the completed trace, feeding labels into the RLFP (Reinforcement Learning from Reasoning Feedback) pipeline. |
-| **Calibration (`jevcal`)** | **Isotonic Calibration & Lock Files:** SeNARS fits isotonic calibrators from real labeled data, generating digest-pinned `calibration-lock.json` files. It refuses to fake calibration (no self-supervised `observed: predicted` no-ops). |
-| **Composite Scoring** | **`compositeScore`:** Normalizes and aggregates multiple `Evaluate` propositions (e.g., `candidate_select` + `feasibility` + `conflict`) for candidate ranking in the `proposeAndJudge` cycle. |
-| **Hierarchical Classification** | **`judgeCascade`:** Stage-2 query spaces are dynamically derived from Stage-1 top choices, enabling deep taxonomies without wasting compute on irrelevant branches. |
+| Jev Ecosystem Pattern           | SeNARS Implementation                                                                                                                                                                                                                     |
+| :------------------------------ | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Confidence-Gated Routing**    | **`ConfidenceRouter` & `ActionGateTransducer`:** Routes actions to `act`, `review` (HITL), or `block` bands based on calibrated probabilities, enforcing monotonic safety (can only restrict, never relax).                               |
+| **Agent-Trace Observability**   | **Trace Grading:** After a reasoning cycle, SeNARS uses `groundedness` and `risk` heads to grade the completed trace, feeding labels into the RLFP (Reinforcement Learning from Reasoning Feedback) pipeline.                             |
+| **Calibration (`jevcal`)**      | **Isotonic Calibration & Lock Files:** SeNARS fits isotonic calibrators from real labeled data, generating digest-pinned `calibration-lock.json` files. It refuses to fake calibration (no self-supervised `observed: predicted` no-ops). |
+| **Composite Scoring**           | **`compositeScore`:** Normalizes and aggregates multiple `Evaluate` propositions (e.g., `candidate_select` + `feasibility` + `conflict`) for candidate ranking in the `proposeAndJudge` cycle.                                            |
+| **Hierarchical Classification** | **`judgeCascade`:** Stage-2 query spaces are dynamically derived from Stage-1 top choices, enabling deep taxonomies without wasting compute on irrelevant branches.                                                                       |
 
 ---
 
@@ -79,17 +84,18 @@ SeNARS implements several advanced patterns identified in the `awesome-jev` repo
 
 The most significant difference between SeNARS and the standard Jev API is **weight ownership and the distillation flywheel**.
 
-*   **Jev Ecosystem:** You send data to TypeSafe; they update the model. You are a consumer of the decision boundary.
-*   **SeNARS:** The agent runtime *proposes* head changes based on event-sourced labels (corrections, shadow validation, RL outcomes). An external CI/CD runner trains linear/logistic heads over frozen 384-d embeddings using **RLCD-shaped objectives** (optimizing Brier score/ECE, not just accuracy).
-*   **The Loop:** Cortex (LLM) proposes $\rightarrow$ NAL validates $\rightarrow$ Labels harvested to `JudgmentDataset` $\rightarrow$ Distilled into local Encoder heads (WASM/WebGPU) $\rightarrow$ Hot-swapped via governed promotion.
+-   **Jev Ecosystem:** You send data to TypeSafe; they update the model. You are a consumer of the decision boundary.
+-   **SeNARS:** The agent runtime _proposes_ head changes based on event-sourced labels (corrections, shadow validation, RL outcomes). An external CI/CD runner trains linear/logistic heads over frozen 384-d embeddings using **RLCD-shaped objectives** (optimizing Brier score/ECE, not just accuracy).
+-   **The Loop:** Cortex (LLM) proposes $\rightarrow$ NAL validates $\rightarrow$ Labels harvested to `JudgmentDataset` $\rightarrow$ Distilled into local Encoder heads (WASM/WebGPU) $\rightarrow$ Hot-swapped via governed promotion.
 
 ### Summary
 
 SeNARS takes the "System One" concept—fast, constrained, probabilistic judgment—and elevates it from a **software routing layer** to a **cognitive reflex system**. By enforcing teleological purity, bounding resources via AIKR, and maintaining a symbolic veto (System Three), SeNARS ensures that its Jev-like capabilities accelerate the agent without ever bypassing epistemic control.
 
-----
+---
 
-# SeNARS Improvement Proposal  
+# SeNARS Improvement Proposal
+
 ## System-One Proposer Layer: A Jev-like, Online-Improving Perception/Decision Module
 
 **Status:** Draft / Implementation Proposal  
@@ -163,17 +169,17 @@ Therefore, SeNARS needs a **disciplined System-One adapter**, not just a generic
 
 This proposal does not attempt to reproduce TypeSafe’s exact model architecture. Instead, it approximates the operationally important properties of Jev.
 
-| Jev Property | SeNARS Approximation |
-|---|---|
-| Structured, type-safe outputs | Constrained JSON / restricted Narsese subset / Zod validation |
-| No free-form string answers | Provider must return schema-conforming decision objects |
-| Calibrated probabilities | Logprob extraction + calibration wrapper |
-| Fast System One decisions | Small LM, short prompts, restricted schemas, caching, fallbacks |
-| Parallel decision style | Score fixed choices via logprobs where possible, instead of long generation |
-| Software-usable function call | `proposeSystemOne(request) -> SystemOneProposal` |
-| Cannot produce type errors | Constrained decoding when available; otherwise reject invalid outputs |
-| Learns from experience | Experience store, retrieval-augmented prompting, calibration updates |
-| Safe integration | All outputs pass through SeNARS gates; no direct truth mutation |
+| Jev Property                  | SeNARS Approximation                                                        |
+| ----------------------------- | --------------------------------------------------------------------------- |
+| Structured, type-safe outputs | Constrained JSON / restricted Narsese subset / Zod validation               |
+| No free-form string answers   | Provider must return schema-conforming decision objects                     |
+| Calibrated probabilities      | Logprob extraction + calibration wrapper                                    |
+| Fast System One decisions     | Small LM, short prompts, restricted schemas, caching, fallbacks             |
+| Parallel decision style       | Score fixed choices via logprobs where possible, instead of long generation |
+| Software-usable function call | `proposeSystemOne(request) -> SystemOneProposal`                            |
+| Cannot produce type errors    | Constrained decoding when available; otherwise reject invalid outputs       |
+| Learns from experience        | Experience store, retrieval-augmented prompting, calibration updates        |
+| Safe integration              | All outputs pass through SeNARS gates; no direct truth mutation             |
 
 ---
 
@@ -315,26 +321,26 @@ The PoC should be implementable without fine-tuning, without distributed systems
 
 ## 6.1 Foundational Capability Matrix
 
-| Capability | Required for PoC | Notes |
-|---|---:|---|
-| Structured System-One request API | Yes | Typed request object |
-| Restricted task schemas | Yes | Classification, extraction, routing, formalization |
-| Constrained or strictly validated outputs | Yes | Prefer grammar/structured output |
-| Narsese-subset output | Yes | Do not allow arbitrary Narsese initially |
-| Confidence extraction | Yes | Logprobs preferred; verbalized confidence fallback |
-| Calibration wrapper | Yes | Temperature/binning/Platt scaling |
-| Experience store | Yes | SQLite/JSONL |
-| Online prompt improvement | Yes | Retrieve corrected examples |
-| Integration with PerceptionGate | Yes | Proposals remain untrusted |
-| Event logging | Yes | All proposals/outcomes append-only |
-| Budget enforcement | Yes | Latency/token/cost caps |
-| Fallback path | Yes | Symbolic rules, slower LM, or human escalation |
-| Evaluation harness | Yes | Golden tasks + regression metrics |
-| Streaming QLoRA/DPO | No | Optional optimization |
-| Custom parallel sampler | No | Optional optimization |
-| Semantic cache | Recommended | Optional but useful |
-| Distillation to XGBoost/MLP | No | Optional optimization |
-| Multi-model bandit routing | No | Optional optimization |
+| Capability                                | Required for PoC | Notes                                              |
+| ----------------------------------------- | ---------------: | -------------------------------------------------- |
+| Structured System-One request API         |              Yes | Typed request object                               |
+| Restricted task schemas                   |              Yes | Classification, extraction, routing, formalization |
+| Constrained or strictly validated outputs |              Yes | Prefer grammar/structured output                   |
+| Narsese-subset output                     |              Yes | Do not allow arbitrary Narsese initially           |
+| Confidence extraction                     |              Yes | Logprobs preferred; verbalized confidence fallback |
+| Calibration wrapper                       |              Yes | Temperature/binning/Platt scaling                  |
+| Experience store                          |              Yes | SQLite/JSONL                                       |
+| Online prompt improvement                 |              Yes | Retrieve corrected examples                        |
+| Integration with PerceptionGate           |              Yes | Proposals remain untrusted                         |
+| Event logging                             |              Yes | All proposals/outcomes append-only                 |
+| Budget enforcement                        |              Yes | Latency/token/cost caps                            |
+| Fallback path                             |              Yes | Symbolic rules, slower LM, or human escalation     |
+| Evaluation harness                        |              Yes | Golden tasks + regression metrics                  |
+| Streaming QLoRA/DPO                       |               No | Optional optimization                              |
+| Custom parallel sampler                   |               No | Optional optimization                              |
+| Semantic cache                            |      Recommended | Optional but useful                                |
+| Distillation to XGBoost/MLP               |               No | Optional optimization                              |
+| Multi-model bandit routing                |               No | Optional optimization                              |
 
 ---
 
@@ -506,16 +512,16 @@ Instead, support a small formalization subset:
 ```ts
 type NarseseFormalization =
   | {
-      form: "inheritance";
+      form: 'inheritance';
       subject: string;
       predicate: string;
-      polarity: "belief" | "goal" | "question";
+      polarity: 'belief' | 'goal' | 'question';
     }
   | {
-      form: "implication";
+      form: 'implication';
       antecedent: string;
       consequent: string;
-      polarity: "belief" | "goal" | "question";
+      polarity: 'belief' | 'goal' | 'question';
     };
 ```
 
@@ -530,12 +536,7 @@ This gives most of the benefit of LM formalization while avoiding fragile free-t
 The following interfaces can be adapted to the SeNARS codebase.
 
 ```ts
-export type SystemOneTaskType =
-  | "classify"
-  | "extract"
-  | "route"
-  | "formalize"
-  | "score";
+export type SystemOneTaskType = 'classify' | 'extract' | 'route' | 'formalize' | 'score';
 
 export interface SystemOneBudget {
   maxLatencyMs: number;
@@ -569,12 +570,12 @@ export interface SystemOneChoice {
 }
 
 export interface SystemOneFormalization {
-  form: "inheritance" | "implication";
+  form: 'inheritance' | 'implication';
   subject?: string;
   predicate?: string;
   antecedent?: string;
   consequent?: string;
-  polarity: "belief" | "goal" | "question";
+  polarity: 'belief' | 'goal' | 'question';
 }
 
 export interface SystemOneProposal {
@@ -594,12 +595,12 @@ export interface SystemOneProposal {
 }
 
 export type SystemOneOutcomeKind =
-  | "accepted"
-  | "rejected"
-  | "corrected"
-  | "timeout"
-  | "fallback"
-  | "error";
+  | 'accepted'
+  | 'rejected'
+  | 'corrected'
+  | 'timeout'
+  | 'fallback'
+  | 'error';
 
 export interface SystemOneOutcome {
   proposalId: string;
@@ -782,11 +783,7 @@ function toNalTruth(
 ) {
   const frequency = clamp(calibratedProbability, 0, 1);
 
-  const confidence = clamp(
-    sourceQuality * (0.5 + 0.5 * calibrationMaturity),
-    0.05,
-    0.95
-  );
+  const confidence = clamp(sourceQuality * (0.5 + 0.5 * calibrationMaturity), 0.05, 0.95);
 
   return { f: frequency, c: confidence };
 }
@@ -1032,11 +1029,11 @@ The PoC must define fallback behavior.
 
 Recommended defaults:
 
-| Condition | Behavior |
-|---|---|
-| `calibratedProbability >= 0.8` | Admit normally |
+| Condition                            | Behavior                               |
+| ------------------------------------ | -------------------------------------- |
+| `calibratedProbability >= 0.8`       | Admit normally                         |
 | `0.6 <= calibratedProbability < 0.8` | Admit as provisional/low-weight belief |
-| `calibratedProbability < 0.6` | Escalate, fallback, or mark uncertain |
+| `calibratedProbability < 0.6`        | Escalate, fallback, or mark uncertain  |
 
 Thresholds should be configurable per task.
 
@@ -1059,16 +1056,16 @@ Create a small golden set:
 
 ### Metrics
 
-| Metric | Target for PoC |
-|---|---:|
-| Accepted outputs schema-valid | 100% |
-| Invalid outputs admitted to kernel | 0 |
-| Deterministic replay works | Yes |
-| Latency p50 | Task-dependent, ideally < 500ms for small tasks |
-| Latency p95 | Preferably < 2s for small local model |
-| Calibration error | Better than raw confidence |
-| Correction rate | Should decrease after experience retrieval |
-| Fallback correctness | Invalid/uncertain cases do not corrupt kernel |
+| Metric                             |                                  Target for PoC |
+| ---------------------------------- | ----------------------------------------------: |
+| Accepted outputs schema-valid      |                                            100% |
+| Invalid outputs admitted to kernel |                                               0 |
+| Deterministic replay works         |                                             Yes |
+| Latency p50                        | Task-dependent, ideally < 500ms for small tasks |
+| Latency p95                        |           Preferably < 2s for small local model |
+| Calibration error                  |                      Better than raw confidence |
+| Correction rate                    |      Should decrease after experience retrieval |
+| Fallback correctness               |   Invalid/uncertain cases do not corrupt kernel |
 
 Latency targets are aspirational for the PoC and depend heavily on hardware/provider. The hard requirement is budget enforcement, not absolute speed.
 
@@ -1440,7 +1437,7 @@ The PoC is successful if all of the following are true.
 1. SeNARS can call:
 
 ```ts
-systemOne.propose(request)
+systemOne.propose(request);
 ```
 
 and receive a structured proposal.
@@ -1510,11 +1507,12 @@ and receive a structured proposal.
 19. A golden task suite exists.
 
 20. The eval suite reports:
-   - Schema validity.
-   - Latency.
-   - Correction rate.
-   - Calibration error.
-   - Fallback rate.
+
+- Schema validity.
+- Latency.
+- Correction rate.
+- Calibration error.
+- Fallback rate.
 
 ---
 
@@ -1537,17 +1535,17 @@ To keep the proof-of-concept realistic, the following are explicitly out of scop
 
 # 13. Risks and Mitigations
 
-| Risk | Impact | Mitigation |
-|---|---|---|
-| Provider cannot guarantee structured output | Invalid proposals | Strict validation + retry + fallback |
-| Calibration data is sparse | Bad confidence | Use conservative confidence and provisional admission |
-| Experience retrieval poisons prompts | Degraded behavior | Only retrieve verified/corrected examples; cap examples |
-| Prompt injection | Unsafe formalizations | Treat input as data; validate outputs; no raw Narsese |
-| Latency too high | Blocks cognitive loop | Budgets, timeout, fallback, caching |
-| PII stored in experience store | Privacy issue | Redaction, retention limits, local storage |
-| Model drift | Degraded accuracy | Eval harness, calibration drift detection |
-| Overtrust in System-One | Bad beliefs enter kernel | Source-quality limits, thresholding, shadow validation |
-| Online learning becomes unstable | Unpredictable behavior | PoC uses non-parametric learning first |
+| Risk                                        | Impact                   | Mitigation                                              |
+| ------------------------------------------- | ------------------------ | ------------------------------------------------------- |
+| Provider cannot guarantee structured output | Invalid proposals        | Strict validation + retry + fallback                    |
+| Calibration data is sparse                  | Bad confidence           | Use conservative confidence and provisional admission   |
+| Experience retrieval poisons prompts        | Degraded behavior        | Only retrieve verified/corrected examples; cap examples |
+| Prompt injection                            | Unsafe formalizations    | Treat input as data; validate outputs; no raw Narsese   |
+| Latency too high                            | Blocks cognitive loop    | Budgets, timeout, fallback, caching                     |
+| PII stored in experience store              | Privacy issue            | Redaction, retention limits, local storage              |
+| Model drift                                 | Degraded accuracy        | Eval harness, calibration drift detection               |
+| Overtrust in System-One                     | Bad beliefs enter kernel | Source-quality limits, thresholding, shadow validation  |
+| Online learning becomes unstable            | Unpredictable behavior   | PoC uses non-parametric learning first                  |
 
 ---
 
@@ -1599,4 +1597,3 @@ For the first implementable version, build exactly this:
 - Shadow validation expansion.
 
 This gives SeNARS a realistic, low-infrastructure path to Jev-like System-One behavior while preserving the symbolic kernel’s safety, auditability, and epistemic discipline.
-

@@ -2,8 +2,8 @@
  * Concept Tests - Refactored for DRY and Coverage
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
 import { Concept, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('Concept', () => {
   let concept: Concept;

@@ -16,7 +16,12 @@ import { events } from './emitter';
 type Handler = (data: unknown) => CognitiveEvent | null;
 
 /** Add handler for both old and new event names. */
-function addHandler(map: Map<string, Handler>, oldName: string, newName: string, handler: Handler): void {
+function addHandler(
+  map: Map<string, Handler>,
+  oldName: string,
+  newName: string,
+  handler: Handler
+): void {
   map.set(oldName, handler);
   map.set(newName, handler);
 }
@@ -75,7 +80,12 @@ addHandler(handlers, 'lm:call', events.kernel.lmCall(), (data) => {
   const d = data as NAREventMap['lm:call'];
   return mint('lm.call', {
     engine: 'nar',
-    payload: { modelId: d.modelId, inputTokens: d.inputTokens, outputTokens: d.outputTokens, duration: d.duration },
+    payload: {
+      modelId: d.modelId,
+      inputTokens: d.inputTokens,
+      outputTokens: d.outputTokens,
+      duration: d.duration,
+    },
   });
 });
 
@@ -264,7 +274,11 @@ addHandler(handlers, 'lm-rule:executed', events.system.lmRuleExecuted(), (data) 
   const d = data as NAREventMap['lm-rule:executed'];
   return mint('lm_rule.executed', {
     engine: 'nar',
-    payload: { ruleId: d.ruleId, input: `duration-${d.durationMs}`, output: `tasks-${d.tasksGenerated}` },
+    payload: {
+      ruleId: d.ruleId,
+      input: `duration-${d.durationMs}`,
+      output: `tasks-${d.tasksGenerated}`,
+    },
   });
 });
 
@@ -296,7 +310,10 @@ addHandler(handlers, 'directive:execute', events.system.directiveExecute(), (dat
   const d = data as NAREventMap['directive:execute'];
   return mint('directive.execute', {
     engine: 'nar',
-    payload: { directive: String(d.directive), args: { success: d.success, result: d.result, error: d.error } },
+    payload: {
+      directive: String(d.directive),
+      args: { success: d.success, result: d.result, error: d.error },
+    },
   });
 });
 
@@ -317,29 +334,44 @@ addHandler(handlers, 'loop:pass', events.system.loopPass(), (data) => {
 });
 
 // Conversation events
-addHandler(handlers, 'conversation:message-added', events.system.conversationMessageAdded(), (data) => {
-  const d = data as NAREventMap['conversation:message-added'];
-  return mint('conversation.message_added', {
-    engine: 'nar',
-    payload: { role: 'assistant', content: String(d.message) },
-  });
-});
+addHandler(
+  handlers,
+  'conversation:message-added',
+  events.system.conversationMessageAdded(),
+  (data) => {
+    const d = data as NAREventMap['conversation:message-added'];
+    return mint('conversation.message_added', {
+      engine: 'nar',
+      payload: { role: 'assistant', content: String(d.message) },
+    });
+  }
+);
 
-addHandler(handlers, 'conversation:artifact-added', events.system.conversationArtifactAdded(), (data) => {
-  const d = data as NAREventMap['conversation:artifact-added'];
-  return mint('conversation.artifact_added', {
-    engine: 'nar',
-    payload: { type: 'artifact', content: String(d.artifact) },
-  });
-});
+addHandler(
+  handlers,
+  'conversation:artifact-added',
+  events.system.conversationArtifactAdded(),
+  (data) => {
+    const d = data as NAREventMap['conversation:artifact-added'];
+    return mint('conversation.artifact_added', {
+      engine: 'nar',
+      payload: { type: 'artifact', content: String(d.artifact) },
+    });
+  }
+);
 
-addHandler(handlers, 'conversation:belief-pinned', events.system.conversationBeliefPinned(), (data) => {
-  const d = data as NAREventMap['conversation:belief-pinned'];
-  return mint('conversation.belief_pinned', {
-    engine: 'nar',
-    payload: { term: d.belief, pinned: true },
-  });
-});
+addHandler(
+  handlers,
+  'conversation:belief-pinned',
+  events.system.conversationBeliefPinned(),
+  (data) => {
+    const d = data as NAREventMap['conversation:belief-pinned'];
+    return mint('conversation.belief_pinned', {
+      engine: 'nar',
+      payload: { term: d.belief, pinned: true },
+    });
+  }
+);
 
 addHandler(handlers, 'conversation:summarized', events.system.conversationSummarized(), (data) => {
   const d = data as NAREventMap['conversation:summarized'];
@@ -406,13 +438,18 @@ addHandler(handlers, 'system:lm.rule:circuit:open', events.lm.ruleCircuitOpen(),
   });
 });
 
-addHandler(handlers, 'system:lm.rule:circuit:half-open', events.lm.ruleCircuitHalfOpen(), (data) => {
-  const d = data as NAREventMap['system:lm.rule:circuit:half-open'];
-  return mint('system_lm_rule.circuit_half_open', {
-    engine: 'nar',
-    payload: { ruleId: d.ruleId },
-  });
-});
+addHandler(
+  handlers,
+  'system:lm.rule:circuit:half-open',
+  events.lm.ruleCircuitHalfOpen(),
+  (data) => {
+    const d = data as NAREventMap['system:lm.rule:circuit:half-open'];
+    return mint('system_lm_rule.circuit_half_open', {
+      engine: 'nar',
+      payload: { ruleId: d.ruleId },
+    });
+  }
+);
 
 addHandler(handlers, 'system:lm.rule:circuit:closed', events.lm.ruleCircuitClosed(), (data) => {
   const d = data as NAREventMap['system:lm.rule:circuit:closed'];
@@ -545,4 +582,6 @@ export function narEventToCognitive(
 }
 
 /** All NAR event keys that have a CognitiveEvent mapping. */
-export const MAPPED_NAR_EVENTS: Array<keyof NAREventMap> = [...handlers.keys()] as Array<keyof NAREventMap>;
+export const MAPPED_NAR_EVENTS: Array<keyof NAREventMap> = [...handlers.keys()] as Array<
+  keyof NAREventMap
+>;

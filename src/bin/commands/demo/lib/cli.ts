@@ -3,8 +3,8 @@
  */
 
 import { parseFlags } from '@senars/util/cli';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
 
 export interface DemoCommandOptions {
   tour?: string;

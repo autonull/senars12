@@ -1,11 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { ConceptGraph } from '@senars/memory/ConceptGraph';
 import { AssociativeRegistry, GraphMemory } from '@senars/memory/associative';
+import { ConceptGraph } from '@senars/memory/ConceptGraph';
 import { Layer, LinkManager } from '@senars/memory/links';
 import { LINK_LAYER } from '@senars/memory/links/types';
 import { Memory } from '@senars/memory/memory';
 import { atom, Truth } from '@senars/terms';
 import { createBeliefTask, createTaskWeight } from '@senars/types';
+import { describe, expect, it } from 'vitest';
 
 const cat = atom('cat');
 const animal = atom('animal');

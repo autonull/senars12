@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_COGNITIVE_PARAMETERS,
   mergeParameters,
@@ -10,6 +9,7 @@ import {
   rankDerivations,
   scoreDerivation,
 } from '@senars/rules/impls/ranking';
+import { describe, expect, it } from 'vitest';
 
 const t = (s: string, f?: number, c?: number) => ({
   term: { toString: () => s },

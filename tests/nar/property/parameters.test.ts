@@ -1,11 +1,11 @@
-import fc from 'fast-check';
 import {
+  type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,
   mergeParameters,
   PARAMETER_SPACE,
   validateParameters,
-  type CognitiveParameters,
 } from '@senars/config/cognitive-parameters';
+import fc from 'fast-check';
 
 type Bound = { min: number; max: number; default: number };
 type SpaceLeaf = Bound;

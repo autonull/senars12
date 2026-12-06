@@ -1,11 +1,10 @@
-import { TruthValue } from '../../kernel/truth';
-import { Truth } from '../../kernel/truth';
+import { Truth, type TruthValue } from '../../kernel/truth';
 import type { LawResult } from './types';
 
 /** Law 5: Negation Involution */
 export function verifyNegationInvolution(): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   const testValues: TruthValue[] = [
     Truth.TRUE,

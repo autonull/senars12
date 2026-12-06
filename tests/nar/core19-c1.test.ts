@@ -1,12 +1,16 @@
-import { Agent, isDurableEvent, recalledEventTypes, LogStoreEventLog } from '@senars/agent';
-import { createInMemoryLogStore } from '@senars/log';
-import { mintCognitiveEvent } from '@senars/agent';
-import { NAREngine } from '@senars/agent';
-import { describe, expect, it, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { rmSync } from 'node:fs';
+import {
+  Agent,
+  isDurableEvent,
+  LogStoreEventLog,
+  mintCognitiveEvent,
+  NAREngine,
+  recalledEventTypes,
+} from '@senars/agent';
+import { createInMemoryLogStore } from '@senars/log';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /**
  * CORE.19 C1 — one event stream.
@@ -18,7 +22,11 @@ import { rmSync } from 'node:fs';
  * fields verify against the schema.
  */
 
-const startedAgent = async (): Promise<{ agent: Agent; log: LogStoreEventLog; nar: NAREngine['nar'] }> => {
+const startedAgent = async (): Promise<{
+  agent: Agent;
+  log: LogStoreEventLog;
+  nar: NAREngine['nar'];
+}> => {
   const log = new LogStoreEventLog(createInMemoryLogStore());
   await log.store.open();
   const agent = new Agent({ id: 'core19-c1', log });
@@ -29,7 +37,9 @@ const startedAgent = async (): Promise<{ agent: Agent; log: LogStoreEventLog; na
 };
 
 describe('CORE.19 C1 — one event stream', () => {
-  it('persists the bridge output in the durable log, family by family', { timeout: 30000 }, async () => {
+  it('persists the bridge output in the durable log, family by family', {
+    timeout: 30000,
+  }, async () => {
     const { agent, log, nar } = await startedAgent();
 
     await nar.input('(a --> b).');
@@ -82,7 +92,14 @@ describe('CORE.19 C1 — one event stream', () => {
       engine: 'nar',
       cycle: 1,
       derived: 0,
-      payload: { cycle: 1, derived: 0, state: 'running', phase: 'idle', activeTasks: 0, budget: {} },
+      payload: {
+        cycle: 1,
+        derived: 0,
+        state: 'running',
+        phase: 'idle',
+        activeTasks: 0,
+        budget: {},
+      },
     });
     expect(isDurableEvent(cycle)).toBe(false);
 

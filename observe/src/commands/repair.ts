@@ -1,10 +1,10 @@
-import type { Flags } from '@senars/util/cli';
 import { readFile, writeFile } from 'node:fs/promises';
 import { ShadowWorktreeManager } from '@senars/tools/adapters/shadow-worktree';
-import { generateRepairPatches, applyPatchesToTask } from '../repair-gen.js';
+import type { Flags } from '@senars/util/cli';
+import { getLogger } from '../logger.js';
+import { applyPatchesToTask, generateRepairPatches } from '../repair-gen.js';
 import { verifyTask } from '../verify.js';
 import { fail } from './helpers.js';
-import { getLogger } from '../logger.js';
 
 const logger = getLogger('ObserveRepair');
 
@@ -58,7 +58,9 @@ async function cmdRepair(flags: Flags): Promise<number> {
       // 5. Run tests in worktree
       console.log('Running tests in shadow worktree...');
       const testResult = await shadowManager.runTestsInWorktree(worktreePath);
-      console.log(`Tests: ${testResult.testPassed ? 'PASS' : 'FAIL'} (${testResult.passed}/${testResult.total})`);
+      console.log(
+        `Tests: ${testResult.testPassed ? 'PASS' : 'FAIL'} (${testResult.passed}/${testResult.total})`
+      );
       console.log(`Typecheck: ${testResult.typecheckPassed ? 'PASS' : 'FAIL'}`);
       console.log(`Lint: ${testResult.lintPassed ? 'PASS' : 'FAIL'}`);
 
@@ -131,6 +133,7 @@ async function applyPatchInWorktree(worktreePath: string, patch: any): Promise<v
 export const repairCommand = {
   name: 'repair',
   description: 'Execute repair in shadow worktree',
-  usage: 'senars observe repair --task <file> [--worktree-id <id>] [--auto-promote] [--skip-verify]',
+  usage:
+    'senars observe repair --task <file> [--worktree-id <id>] [--auto-promote] [--skip-verify]',
   execute: cmdRepair,
 };

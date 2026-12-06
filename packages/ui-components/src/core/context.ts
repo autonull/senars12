@@ -13,7 +13,9 @@ export function inject<K extends keyof ContextMap>(key: K): ContextMap[K] | unde
 export function consume<K extends keyof ContextMap>(key: K): ContextMap[K] {
   const value = contextStore.get(key);
   if (value === undefined) {
-    throw new Error(`Context '${String(key)}' not provided. Ensure it's provided before consumption.`);
+    throw new Error(
+      `Context '${String(key)}' not provided. Ensure it's provided before consumption.`
+    );
   }
   return value as ContextMap[K];
 }

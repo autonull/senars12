@@ -1,6 +1,6 @@
 /**
  * Primitive generators for the genome.
- * 
+ *
  * NOTE: These are inlined zod schemas for the generated code to be self-contained.
  * The canonical definitions live in config/boundary.ts — keep them in sync.
  */

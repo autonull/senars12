@@ -58,10 +58,10 @@ The `Focus` class is refactored to contain **all** mutable state required for a 
 **Forking Mechanism:**
 `control.fork(sessionId)` creates a **Shallow Copy** of the `Focus` instance.
 
-* **Terms/Tasks:** Shared by reference (Immutable).
-* **Priority Queues:** Cloned (Mutable).
-* **Policy:** Cloned (Mutable).
-* **Cost:** O (N) where N is the size of the Focus buffer (very fast).
+- **Terms/Tasks:** Shared by reference (Immutable).
+- **Priority Queues:** Cloned (Mutable).
+- **Policy:** Cloned (Mutable).
+- **Cost:** O (N) where N is the size of the Focus buffer (very fast).
 
 ---
 
@@ -80,7 +80,7 @@ interface ReasonerControlSurface extends BaseComponent {
   createSession(config?: Partial<SystemConfig>): string; // Returns sessionID
   forkSession(sourceSessionId: string): string;
   deleteSession(sessionId: string): void;
-  
+
   /**
    * Execution Control
    * Operates on specific sessions or broadcasts to all.
@@ -88,19 +88,19 @@ interface ReasonerControlSurface extends BaseComponent {
   step(sessionId: string, cycles?: number): Promise<void>;
   runUntilDecision(sessionId: string): Promise<DecisionContext>;
   pause(sessionId: string): void;
-  
+
   /**
    * State Inspection
    * Returns a serializable snapshot for the View Layer.
    */
   captureFrame(sessionId: string): ReasoningFrame;
-  
+
   /**
    * Policy Injection (The "Knobs")
    * Hot-swap parameters for RL exploration.
    */
   overridePolicy(sessionId: string, overrides: PolicyOverrides): void;
-  
+
   /**
    * Intervention (The "Steering Wheel")
    * Force a specific action at a decision point.
@@ -125,12 +125,12 @@ type ReasoningFrame = {
   sessionId: string;
   timestamp: number;
   cycleIndex: number;
-  
+
   // Observability: What is the system attending to?
   focusState: {
     tasks: Array<TaskView>; // Simplified Task objects
     concepts: Array<ConceptView>; // Active concepts
-    metrics: { diversity: number, avgPriority: number };
+    metrics: { diversity: number; avgPriority: number };
   };
 
   // Decision Context: If paused at a decision point
@@ -154,9 +154,9 @@ type ReasoningFrame = {
 
 This component subscribes to the `EventBus` and the `ControlSurface`. It handles:
 
-* **Throttling:** Emitting frames at 60fps (or on-demand) to prevent UI flooding.
-* **Diffing:** Sending only deltas (changed priorities) to reduce bandwidth.
-* **Serialization:** Converting circular references and internal IDs into safe JSON.
+- **Throttling:** Emitting frames at 60fps (or on-demand) to prevent UI flooding.
+- **Diffing:** Sending only deltas (changed priorities) to reduce bandwidth.
+- **Serialization:** Converting circular references and internal IDs into safe JSON.
 
 ---
 
@@ -170,10 +170,10 @@ This is the integration point where "How to Think" is decided. It sits inside th
 1. **Cycle** reaches a decision point (e.g., "Which Rule?").
 2. **Cycle** calls `PolicyArbiter.resolve(context)`.
 3. **PolicyArbiter** checks the Session Mode:
-    * **Mode: HEURISTIC (Default):** Returns result of standard NAL math.
-    * **Mode: RL_INFERENCE:** Queries the loaded `RLFPLearner` model for a probability distribution.
-    * **Mode: INTERACTIVE:** Pauses the `ControlSurface`, emits a `pendingDecision` frame, and waits for
-      `injectDecision()`.
+   - **Mode: HEURISTIC (Default):** Returns result of standard NAL math.
+   - **Mode: RL_INFERENCE:** Queries the loaded `RLFPLearner` model for a probability distribution.
+   - **Mode: INTERACTIVE:** Pauses the `ControlSurface`, emits a `pendingDecision` frame, and waits for
+     `injectDecision()`.
 
 ---
 
@@ -185,12 +185,12 @@ The UI is a React application designed for **Comparative Feedback**.
 
 A specialized view for RLFP data collection.
 
-* **Left Panel (Session A):** Displays the reasoning trajectory of the Baseline Policy.
-* **Right Panel (Session B):** Displays the reasoning trajectory of the Experimental Policy.
-* **Center Controls:**
-    * **Sync Scrubber:** A timeline slider that moves both sessions forward/backward in lockstep.
-    * **Divergence Marker:** Visual indicator of exactly where the two sessions made different choices.
-    * **Feedback Buttons:** `< Prefer Left`, `Equal`, `Prefer Right >`.
+- **Left Panel (Session A):** Displays the reasoning trajectory of the Baseline Policy.
+- **Right Panel (Session B):** Displays the reasoning trajectory of the Experimental Policy.
+- **Center Controls:**
+  - **Sync Scrubber:** A timeline slider that moves both sessions forward/backward in lockstep.
+  - **Divergence Marker:** Visual indicator of exactly where the two sessions made different choices.
+  - **Feedback Buttons:** `< Prefer Left`, `Equal`, `Prefer Right >`.
 
 ### 6.2 The "Intervention" Overlay
 
@@ -282,13 +282,12 @@ class HeadlessTeacher {
 
 ## 9. Feature Completeness Checklist
 
-* **Mutable State Isolation:** ✅ Handled via `Focus` class forking.
-* **Time Travel:** ✅ Achieved via `fork` (branching) and `snapshot` (serialization).
-* **Intervention:** ✅ `PolicyArbiter` supports `INTERACTIVE` mode.
-* **Headless Support:** ✅ `ControlSurface` is API-first, UI-agnostic.
-* **RL Integration:** ✅ `ReasoningFrame` provides the Observation (O), `injectDecision` provides the Action (A).
-* **Performance:** ✅ Shared LTM prevents memory explosion; View Layer throttles updates.
+- **Mutable State Isolation:** ✅ Handled via `Focus` class forking.
+- **Time Travel:** ✅ Achieved via `fork` (branching) and `snapshot` (serialization).
+- **Intervention:** ✅ `PolicyArbiter` supports `INTERACTIVE` mode.
+- **Headless Support:** ✅ `ControlSurface` is API-first, UI-agnostic.
+- **RL Integration:** ✅ `ReasoningFrame` provides the Observation (O), `injectDecision` provides the Action (A).
+- **Performance:** ✅ Shared LTM prevents memory explosion; View Layer throttles updates.
 
 This specification provides a robust, flexible foundation for teaching SeNARS. It transforms the system from a "Black
 Box" into a "Glass Box" that can be observed, paused, rewound, and steered by both humans and algorithms.
-

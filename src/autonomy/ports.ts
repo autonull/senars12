@@ -3,12 +3,12 @@
  * Extracted to break nar.ts <-> autonomy/wiring.ts cycle.
  */
 
-import type { Concept } from '../memory/concept';
-import type { NarEventBus } from '../types/events';
-import type { TaskType, TruthType } from '../types';
-import type { Term } from '../terms';
-import type { AutonomyConfigInput } from './config';
 import type { Clock } from '@senars/util/clock';
+import type { Concept } from '../memory/concept';
+import type { Term } from '../terms';
+import type { TaskType, TruthType } from '../types';
+import type { NarEventBus } from '../types/events';
+import type { AutonomyConfigInput } from './config';
 
 export interface AutonomyNAR {
   getCycleCount(): number;
@@ -23,7 +23,12 @@ export interface AutonomyNAR {
     evictionReport(): { archived: number; forgotten: number } | undefined;
   };
   listConcepts(): Concept[];
-  input(input: string | Term, type?: TaskType, truth?: TruthType, correlationId?: string): Promise<void>;
+  input(
+    input: string | Term,
+    type?: TaskType,
+    truth?: TruthType,
+    correlationId?: string
+  ): Promise<void>;
   checkpointConsolidation(cycle: number): void;
   getEventBus(): NarEventBus;
 }

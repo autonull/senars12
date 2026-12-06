@@ -58,7 +58,9 @@ export function generateCognitiveEventSchemas(): string[] {
   lines.push('  payload: z.object({');
   lines.push('    term: z.string(),');
   lines.push('    priority: z.number(),');
-  lines.push("    activationSource: z.enum(['perception', 'goal', 'derivation', 'decay', 'associative']).optional(),");
+  lines.push(
+    "    activationSource: z.enum(['perception', 'goal', 'derivation', 'decay', 'associative']).optional(),"
+  );
   lines.push('  }),');
   lines.push('});');
   lines.push('');
@@ -78,7 +80,9 @@ export function generateCognitiveEventSchemas(): string[] {
   lines.push("  type: z.literal('policy.violation'),");
   lines.push('  payload: z.object({');
   lines.push('    policyId: z.string(),');
-  lines.push("    violationType: z.enum(['unauthorized-tool', 'budget-exceeded', 'epistemic-firewall', 'sandbox-escape', 'self-mod-unauthorized']),");
+  lines.push(
+    "    violationType: z.enum(['unauthorized-tool', 'budget-exceeded', 'epistemic-firewall', 'sandbox-escape', 'self-mod-unauthorized']),"
+  );
   lines.push('    detail: z.string(),');
   lines.push("    severity: z.enum(['warn', 'block', 'quarantine']),");
   lines.push('  }),');

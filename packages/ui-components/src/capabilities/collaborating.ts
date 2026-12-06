@@ -55,8 +55,14 @@ export const CollaboratingCapability = createCapability<CollaboratingConfig, Col
     cursor: (room, position) => emit('cursor', { room, position }),
     lock: async (resource, user) => true,
     unlock: async (resource, user) => emit('unlock', { resource, user }),
-    onPresence: (callback) => { emit('presence', []); return () => {}; },
-    onCursor: (callback) => { emit('cursors', []); return () => {}; },
+    onPresence: (callback) => {
+      emit('presence', []);
+      return () => {};
+    },
+    onCursor: (callback) => {
+      emit('cursors', []);
+      return () => {};
+    },
   }),
   dependencies: ['persisting'],
 });

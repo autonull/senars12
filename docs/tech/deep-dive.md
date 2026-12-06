@@ -1,10 +1,11 @@
 ---
+
 theme: dracula
 title: 'SeNARS: A Technical Deep Dive'
 background: https://source.unsplash.com/1600x900/?neural-network
 highlighter:
-  engine: shiki
-  theme: 'dracula'
+engine: shiki
+theme: 'dracula'
 lineNumbers: true
 transition: slide-up
 ---
@@ -124,14 +125,14 @@ flowchart TD
     F --> A
 ```
 
-| Phase                      | Description                                                                                                                            | Cognitive Load | Output                                         |
-|----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|----------------|------------------------------------------------|
-| **perceive** | Ingest the stimulus through the PerceptionGate into `Task`s. | Low to Medium | Admitted `Task`s |
-| **attend** | Select salient `Task`s from the bounded bags. | Medium | Prioritized task selection |
-| **reason** | Apply NAL rules to selected tasks; each derivation is gated and recorded. | High | Derived `Task`s with traces |
-| **authorize** | Policy/autonomy check before any side effect. | Low | Gate decision |
-| **propose** | Off-cycle producer work (LM-backed candidates) at a boundary. | Variable | Proposals for admission |
-| **learn** | Decay, revision and consolidation of memory. | Medium | Updated knowledge base |
+| Phase         | Description                                                               | Cognitive Load | Output                      |
+| ------------- | ------------------------------------------------------------------------- | -------------- | --------------------------- |
+| **perceive**  | Ingest the stimulus through the PerceptionGate into `Task`s.              | Low to Medium  | Admitted `Task`s            |
+| **attend**    | Select salient `Task`s from the bounded bags.                             | Medium         | Prioritized task selection  |
+| **reason**    | Apply NAL rules to selected tasks; each derivation is gated and recorded. | High           | Derived `Task`s with traces |
+| **authorize** | Policy/autonomy check before any side effect.                             | Low            | Gate decision               |
+| **propose**   | Off-cycle producer work (LM-backed candidates) at a boundary.             | Variable       | Proposals for admission     |
+| **learn**     | Decay, revision and consolidation of memory.                              | Medium         | Updated knowledge base      |
 
 Each region is timed by `CycleTrace` (`CYCLE_STAGES`), so "no `propose` work inside `reason`" is an
 assertable property (`findInCycleProposals`) rather than a convention.
@@ -149,7 +150,7 @@ enables precise expression of complex relationships and supports sophisticated c
 reasoning and causal analysis.
 
 | Type                          | Syntax                      | Example                             | Cognitive Purpose                                                |
-|-------------------------------|-----------------------------|-------------------------------------|------------------------------------------------------------------|
+| ----------------------------- | --------------------------- | ----------------------------------- | ---------------------------------------------------------------- |
 | **Inheritance**               | `(subject --> predicate)`   | `(cat --> mammal)`                  | Represents "is-a" relationships and hierarchical knowledge.      |
 | **Implication**               | `(premise ==> conclusion)`  | `(raining ==> wet_streets)`         | Represents predictive or causal links with temporal aspects.     |
 | **Conjunction**               | `(&, term1, term2, ...)`    | `(&, cat, furry, pet)`              | Represents logical AND and complex, multi-faceted concepts.      |
@@ -252,7 +253,7 @@ understanding of dynamic situations.
 ### Temporal Term Types & Operations
 
 | Type                          | Syntax               | Example                               | Cognitive Application                                  |
-|-------------------------------|----------------------|---------------------------------------|--------------------------------------------------------|
+| ----------------------------- | -------------------- | ------------------------------------- | ------------------------------------------------------ |
 | **Predictive Implication**    | `(task1 =/> task2)`  | `(see_lightning =/> hear_thunder)`    | Predicting future events based on current observations |
 | **Retrospective Implication** | `(task1 \\> task2)`  | `(wet_streets \\> rained_last_night)` | Diagnostic reasoning and cause identification          |
 | **Concurrent Implication**    | `(task1 <=> task2)`  | `(lightning <=> thunder)`             | Understanding simultaneous events                      |
@@ -265,7 +266,7 @@ The system supports sophisticated planning strategies with intelligent selection
 
 - **Hierarchical Task Networks (HTN)**: The default planner decomposes complex goals into structured networks of
   subtasks
-- **A* Search**: Optimal pathfinding planner for problems requiring optimal solutions
+- _*A* Search_*: Optimal pathfinding planner for problems requiring optimal solutions
 - **Temporal Planning**: Planning with temporal constraints and scheduling requirements
 - **Multi-Agent Planning**: Coordinating actions across multiple cognitive agents
 - **Contingency Planning**: Creating alternative plans for different potential future states
@@ -273,7 +274,7 @@ The system supports sophisticated planning strategies with intelligent selection
 ### Planning Features & Capabilities
 
 | Feature                        | Implementation                                                     | Realizable Potential                               |
-|--------------------------------|--------------------------------------------------------------------|----------------------------------------------------|
+| ------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------- |
 | **Plan Cost Calculation**      | Sophisticated cost models considering resources, time, and risk    | Optimization of resource allocation and efficiency |
 | **Task Difficulty Assessment** | Dynamic difficulty evaluation based on knowledge availability      | Intelligent allocation of cognitive resources      |
 | **Dynamic Strategy Selection** | Automatic selection of planning strategy based on problem type     | Adaptive problem-solving capabilities              |
@@ -311,7 +312,7 @@ SeNARS features sophisticated contradiction handling through multiple layered me
 ### Resolution Strategies & Implementation
 
 | Strategy                      | Approach                                                    | Application Domain                   | Cognitive Benefit                                        |
-|-------------------------------|-------------------------------------------------------------|--------------------------------------|----------------------------------------------------------|
+| ----------------------------- | ----------------------------------------------------------- | ------------------------------------ | -------------------------------------------------------- |
 | **Bayesian Revision**         | Statistical updating of truth values based on new evidence  | Uncertain or probabilistic knowledge | Gradual, evidence-based belief updating                  |
 | **Contextual Resolution**     | Resolution based on situational context and constraints     | Context-dependent knowledge          | Preservation of valid beliefs in different contexts      |
 | **Evidence Gathering**        | Generation of questions to collect additional information   | Insufficient information scenarios   | Informed decision-making through information acquisition |
@@ -341,7 +342,7 @@ SeNARS implements multiple layers of optimization to ensure efficient cognitive 
 ### Scalability Mechanisms
 
 | Component            | Scalability Strategy                                                  | Performance Benefit                           |
-|----------------------|-----------------------------------------------------------------------|-----------------------------------------------|
+| -------------------- | --------------------------------------------------------------------- | --------------------------------------------- |
 | **Memory**           | Dual-store architecture with intelligent consolidation and forgetting | Maintains performance as knowledge base grows |
 | **Reasoning**        | Focus-set selection and priority-based processing                     | Processes most important tasks first          |
 | **Neural Services**  | Batch processing and pipeline optimization                            | Efficient neural computation                  |
@@ -479,7 +480,7 @@ flowchart TD
 ```
 
 | Phase              | Description                                                                      |
-|--------------------|----------------------------------------------------------------------------------|
+| ------------------ | -------------------------------------------------------------------------------- |
 | **Perception**     | Ingests new information from the environment into `Task`s.                       |
 | **Prioritization** | Calculates the priority of all `Task`s in `Memory`.                              |
 | **Meta-Cognition** | Scans for contradictions and reasoning failures, generating goals to fix them.   |
@@ -493,7 +494,7 @@ flowchart TD
 SeNARS uses a rich, formal grammar called Narsese to represent knowledge with precision.
 
 | Type                     | Syntax                     | Example                            | Purpose                                 |
-|--------------------------|----------------------------|------------------------------------|-----------------------------------------|
+| ------------------------ | -------------------------- | ---------------------------------- | --------------------------------------- |
 | **Inheritance**          | `(subject --> predicate)`  | `(cat --> mammal)`                 | Represents an "is-a" relationship.      |
 | **Implication**          | `(premise ==> conclusion)` | `(raining ==> wet_streets)`        | Represents a predictive or causal link. |
 | **Conjunction**          | `(&, term1, term2, ...)`   | `(&, cat, furry)`                  | Represents a logical AND.               |
@@ -558,7 +559,7 @@ The system supports multiple planning strategies, selectable via configuration.
 
 - **HTN (Hierarchical Task Network)**: The default planner, which decomposes complex goals into primitive, executable
   actions. It's robust and well-suited for structured problems.
-- **A* Search**: An experimental, heuristic-based planner that can find optimal paths in a state space.
+- _*A* Search_*: An experimental, heuristic-based planner that can find optimal paths in a state space.
 
 ---
 

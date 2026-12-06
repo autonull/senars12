@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TOKENS, THEME_NAMES } from '../../src/client/styles/tokens.generated';
+import { THEME_NAMES, TOKENS } from '../../src/client/styles/tokens.generated';
 
 /** Parse a color string (hex, rgb, rgba) to RGB values 0-255 */
 function parseColor(color: string): { r: number; g: number; b: number; a: number } | null {
@@ -41,7 +41,7 @@ function parseColor(color: string): { r: number; g: number; b: number; a: number
 function luminance({ r, g, b }: { r: number; g: number; b: number }): number {
   const toLinear = (c: number) => {
     const c255 = c / 255;
-    return c255 <= 0.03928 ? c255 / 12.92 : Math.pow((c255 + 0.055) / 1.055, 2.4);
+    return c255 <= 0.03928 ? c255 / 12.92 : ((c255 + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
 }
@@ -79,22 +79,118 @@ const CONTRAST_PAIRS: Array<{
   minRatio: number;
   level: 'AA' | 'AAA' | 'AA-large' | 'AAA-large';
 }> = [
-  { name: 'Primary text on base', fg: 'colors.semantic.text-primary', bg: 'colors.semantic.bg-base', minRatio: 4.5, level: 'AA' },
-  { name: 'Secondary text on base', fg: 'colors.semantic.text-secondary', bg: 'colors.semantic.bg-base', minRatio: 4.5, level: 'AA' },
-  { name: 'Muted text on base', fg: 'colors.semantic.text-muted', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Primary text on panel', fg: 'colors.semantic.text-primary', bg: 'colors.semantic.bg-panel', minRatio: 4.5, level: 'AA' },
-  { name: 'Secondary text on panel', fg: 'colors.semantic.text-secondary', bg: 'colors.semantic.bg-panel', minRatio: 4.5, level: 'AA' },
-  { name: 'Primary text on panel-solid', fg: 'colors.semantic.text-primary', bg: 'colors.semantic.bg-panel-solid', minRatio: 4.5, level: 'AA' },
-  { name: 'Border default on base', fg: 'colors.semantic.border-default', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Border focus on base', fg: 'colors.semantic.border-focus', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Focus ring on base', fg: 'colors.semantic.focus-ring', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Accent primary on base', fg: 'colors.semantic.accent-primary', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Text on accent', fg: 'colors.semantic.text-on-accent', bg: 'colors.semantic.accent-primary', minRatio: 4.5, level: 'AA' },
-  { name: 'Status connected on base', fg: 'colors.semantic.status-connected', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Status disconnected on base', fg: 'colors.semantic.status-disconnected', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Error on base', fg: 'colors.primitive.error', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Warning on base', fg: 'colors.primitive.warning', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
-  { name: 'Success on base', fg: 'colors.primitive.success', bg: 'colors.semantic.bg-base', minRatio: 3, level: 'AA-large' },
+  {
+    name: 'Primary text on base',
+    fg: 'colors.semantic.text-primary',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Secondary text on base',
+    fg: 'colors.semantic.text-secondary',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Muted text on base',
+    fg: 'colors.semantic.text-muted',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Primary text on panel',
+    fg: 'colors.semantic.text-primary',
+    bg: 'colors.semantic.bg-panel',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Secondary text on panel',
+    fg: 'colors.semantic.text-secondary',
+    bg: 'colors.semantic.bg-panel',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Primary text on panel-solid',
+    fg: 'colors.semantic.text-primary',
+    bg: 'colors.semantic.bg-panel-solid',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Border default on base',
+    fg: 'colors.semantic.border-default',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Border focus on base',
+    fg: 'colors.semantic.border-focus',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Focus ring on base',
+    fg: 'colors.semantic.focus-ring',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Accent primary on base',
+    fg: 'colors.semantic.accent-primary',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Text on accent',
+    fg: 'colors.semantic.text-on-accent',
+    bg: 'colors.semantic.accent-primary',
+    minRatio: 4.5,
+    level: 'AA',
+  },
+  {
+    name: 'Status connected on base',
+    fg: 'colors.semantic.status-connected',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Status disconnected on base',
+    fg: 'colors.semantic.status-disconnected',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Error on base',
+    fg: 'colors.primitive.error',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Warning on base',
+    fg: 'colors.primitive.warning',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
+  {
+    name: 'Success on base',
+    fg: 'colors.primitive.success',
+    bg: 'colors.semantic.bg-base',
+    minRatio: 3,
+    level: 'AA-large',
+  },
 ];
 
 describe('craft: contrast', () => {

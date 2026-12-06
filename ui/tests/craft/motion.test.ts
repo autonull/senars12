@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TOKENS, THEME_NAMES } from '../../src/client/styles/tokens.generated';
+import { THEME_NAMES, TOKENS } from '../../src/client/styles/tokens.generated';
 import { LOD_TRANSITION } from '../../src/client/utils/graph-scaling';
 
 const DURATION_KEYS = [
@@ -25,11 +25,7 @@ const REDUCED_MOTION_KEYS = [
   'motion.reducedMotion.durations.slower',
 ] as const;
 
-const TRANSITION_KEYS = [
-  'transitions.fast',
-  'transitions.normal',
-  'transitions.slow',
-] as const;
+const TRANSITION_KEYS = ['transitions.fast', 'transitions.normal', 'transitions.slow'] as const;
 
 describe('craft: motion', () => {
   for (const theme of THEME_NAMES) {
@@ -81,7 +77,12 @@ describe('craft: motion', () => {
     for (const theme of THEME_NAMES.slice(1)) {
       if (theme === 'high-contrast') continue; // High contrast may have different motion
       const tokens = TOKENS[theme];
-      for (const key of [...DURATION_KEYS, ...EASING_KEYS, ...REDUCED_MOTION_KEYS, ...TRANSITION_KEYS]) {
+      for (const key of [
+        ...DURATION_KEYS,
+        ...EASING_KEYS,
+        ...REDUCED_MOTION_KEYS,
+        ...TRANSITION_KEYS,
+      ]) {
         expect(tokens[key]).toBe(baseTheme[key]);
       }
     }

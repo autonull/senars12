@@ -42,8 +42,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { roundTrip } from './lib/codegen/narsese-literals.js';
-import { ROOT } from './lib/core/root.js';
 import { lineAt } from './lib/codegen/source-scan.js';
+import { ROOT } from './lib/core/root.js';
 
 const TARGET_DIRS = ['nar/src', 'src', 'scripts', 'examples'];
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.js', '.mjs'];
@@ -188,9 +188,7 @@ async function main() {
         const verdict = roundTrip(literal);
         if (verdict.failure) {
           failedLiterals++;
-          failures.push(
-            `${relative(ROOT, file)}:${lineAt(content, index)} — ${verdict.failure}`
-          );
+          failures.push(`${relative(ROOT, file)}:${lineAt(content, index)} — ${verdict.failure}`);
         }
       }
     }

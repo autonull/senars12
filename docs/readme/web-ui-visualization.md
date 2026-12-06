@@ -28,11 +28,11 @@ import { LensSpec, ModulationSchema, builtinLensSpecs, isBuiltinLens } from '@se
 
 **Built-in Lenses:**
 
-| Lens | Description | Visual Mapping |
-|------|-------------|----------------|
-| `belief` | What the system knows | Color=truth frequency, Opacity=confidence |
-| `goal` | What the system wants | Size=priority, Color=cyan |
-| `contradiction` | Where beliefs conflict | Color=orange, Dashed stroke |
+| Lens            | Description            | Visual Mapping                            |
+| --------------- | ---------------------- | ----------------------------------------- |
+| `belief`        | What the system knows  | Color=truth frequency, Opacity=confidence |
+| `goal`          | What the system wants  | Size=priority, Color=cyan                 |
+| `contradiction` | Where beliefs conflict | Color=orange, Dashed stroke               |
 
 **Modulation AST** (composable):
 
@@ -49,20 +49,20 @@ Operations: `const`, `field`, `channel`, `when`, `union` — enabling arbitrary 
 
 Real-time WebSocket protocol for UI synchronization:
 
-| Message Type | Direction | Purpose |
-|--------------|-----------|---------|
-| `chat.user` / `chat.agent.complete` | ↔ | Chat streaming |
-| `cognitive.delta` | Server→Client | Graph ops (add/update/remove nodes/edges) |
-| `config.schema` / `config.set` | ↔ | Live parameter tuning |
-| `lens.list` / `lens.define` | ↔ | Lens management |
-| `sync.request` / `state.snapshot` | ↔ | Full state sync |
-| `viewport.set` / `focus.set` | Client→Server | Camera/selection |
-| `history.request` | ↔ | Node derivation history |
+| Message Type                        | Direction     | Purpose                                   |
+| ----------------------------------- | ------------- | ----------------------------------------- |
+| `chat.user` / `chat.agent.complete` | ↔             | Chat streaming                            |
+| `cognitive.delta`                   | Server→Client | Graph ops (add/update/remove nodes/edges) |
+| `config.schema` / `config.set`      | ↔             | Live parameter tuning                     |
+| `lens.list` / `lens.define`         | ↔             | Lens management                           |
+| `sync.request` / `state.snapshot`   | ↔             | Full state sync                           |
+| `viewport.set` / `focus.set`        | Client→Server | Camera/selection                          |
+| `history.request`                   | ↔             | Node derivation history                   |
 
 **Graph Node Types:**
 
-| Type | Source | Fields |
-|------|--------|--------|
-| `NarConceptNode` | NAR | term, truth, priority, revision history |
-| `MettaAtomNode` | MeTTa | atom, type, space |
-| `MettaSkillNode` | MeTTa | skill name, code, I/O schema |
+| Type             | Source | Fields                                  |
+| ---------------- | ------ | --------------------------------------- |
+| `NarConceptNode` | NAR    | term, truth, priority, revision history |
+| `MettaAtomNode`  | MeTTa  | atom, type, space                       |
+| `MettaSkillNode` | MeTTa  | skill name, code, I/O schema            |

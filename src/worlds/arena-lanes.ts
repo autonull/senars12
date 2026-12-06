@@ -5,19 +5,19 @@
  * deliberation budget differs. Publishes cost/quality surface.
  */
 
-import type { HabitatConfig, HabitatRegistry } from './habitat';
-import type { ArenaAgent, ArenaMatch, ArenaTournament } from './arena';
-import type { EpisodeResult } from './pack';
-import { createHabitatRegistry } from './habitat';
-import { createArenaAgent } from './arena';
 import {
   BASELINE_ARM_CONFIGS,
-  type BaselineArmConfig,
   type BaselineAlgorithm,
+  type BaselineArmConfig,
   createBaselineAlgorithm,
   runBaselineArm,
 } from '@senars/rl/baselines';
 import { SenarsError } from '../errors/senars-error';
+import type { ArenaAgent, ArenaMatch, ArenaTournament } from './arena';
+import { createArenaAgent } from './arena';
+import type { HabitatConfig, HabitatRegistry } from './habitat';
+import { createHabitatRegistry } from './habitat';
+import type { EpisodeResult } from './pack';
 
 /** Lane identifier. */
 export type ArenaLaneId = 'A' | 'B' | 'C' | 'D';
@@ -119,36 +119,120 @@ export interface CostQualitySurface {
 export function createDefaultLaneConfigs(): LaneConfig[] {
   return [
     // Lane A: fast
-    { id: 'A', tier: 'fast', budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast', maxOracleCalls: 2, maxSteps: 50, temperature: 0.3 },
-    { id: 'A', tier: 'balanced', budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced', maxOracleCalls: 4, maxSteps: 100, temperature: 0.5 },
-    { id: 'A', tier: 'deliberate', budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality', maxOracleCalls: 8, maxSteps: 200, temperature: 0.7 },
+    {
+      id: 'A',
+      tier: 'fast',
+      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
+      modelTier: 'fast',
+      maxOracleCalls: 2,
+      maxSteps: 50,
+      temperature: 0.3,
+    },
+    {
+      id: 'A',
+      tier: 'balanced',
+      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
+      modelTier: 'balanced',
+      maxOracleCalls: 4,
+      maxSteps: 100,
+      temperature: 0.5,
+    },
+    {
+      id: 'A',
+      tier: 'deliberate',
+      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
+      modelTier: 'quality',
+      maxOracleCalls: 8,
+      maxSteps: 200,
+      temperature: 0.7,
+    },
 
     // Lane B: fast
-    { id: 'B', tier: 'fast', budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast', maxOracleCalls: 2, maxSteps: 50, temperature: 0.3 },
-    { id: 'B', tier: 'balanced', budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced', maxOracleCalls: 4, maxSteps: 100, temperature: 0.5 },
-    { id: 'B', tier: 'deliberate', budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality', maxOracleCalls: 8, maxSteps: 200, temperature: 0.7 },
+    {
+      id: 'B',
+      tier: 'fast',
+      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
+      modelTier: 'fast',
+      maxOracleCalls: 2,
+      maxSteps: 50,
+      temperature: 0.3,
+    },
+    {
+      id: 'B',
+      tier: 'balanced',
+      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
+      modelTier: 'balanced',
+      maxOracleCalls: 4,
+      maxSteps: 100,
+      temperature: 0.5,
+    },
+    {
+      id: 'B',
+      tier: 'deliberate',
+      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
+      modelTier: 'quality',
+      maxOracleCalls: 8,
+      maxSteps: 200,
+      temperature: 0.7,
+    },
 
     // Lane C: fast
-    { id: 'C', tier: 'fast', budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast', maxOracleCalls: 2, maxSteps: 50, temperature: 0.3 },
-    { id: 'C', tier: 'balanced', budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced', maxOracleCalls: 4, maxSteps: 100, temperature: 0.5 },
-    { id: 'C', tier: 'deliberate', budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality', maxOracleCalls: 8, maxSteps: 200, temperature: 0.7 },
+    {
+      id: 'C',
+      tier: 'fast',
+      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
+      modelTier: 'fast',
+      maxOracleCalls: 2,
+      maxSteps: 50,
+      temperature: 0.3,
+    },
+    {
+      id: 'C',
+      tier: 'balanced',
+      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
+      modelTier: 'balanced',
+      maxOracleCalls: 4,
+      maxSteps: 100,
+      temperature: 0.5,
+    },
+    {
+      id: 'C',
+      tier: 'deliberate',
+      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
+      modelTier: 'quality',
+      maxOracleCalls: 8,
+      maxSteps: 200,
+      temperature: 0.7,
+    },
 
     // Lane D: fast
-    { id: 'D', tier: 'fast', budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
-      modelTier: 'fast', maxOracleCalls: 2, maxSteps: 50, temperature: 0.3 },
-    { id: 'D', tier: 'balanced', budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
-      modelTier: 'balanced', maxOracleCalls: 4, maxSteps: 100, temperature: 0.5 },
-    { id: 'D', tier: 'deliberate', budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
-      modelTier: 'quality', maxOracleCalls: 8, maxSteps: 200, temperature: 0.7 },
+    {
+      id: 'D',
+      tier: 'fast',
+      budget: { maxTokens: 512, maxLatencyMs: 100, maxCost: 0.001, maxCalls: 2 },
+      modelTier: 'fast',
+      maxOracleCalls: 2,
+      maxSteps: 50,
+      temperature: 0.3,
+    },
+    {
+      id: 'D',
+      tier: 'balanced',
+      budget: { maxTokens: 1024, maxLatencyMs: 500, maxCost: 0.005, maxCalls: 4 },
+      modelTier: 'balanced',
+      maxOracleCalls: 4,
+      maxSteps: 100,
+      temperature: 0.5,
+    },
+    {
+      id: 'D',
+      tier: 'deliberate',
+      budget: { maxTokens: 2048, maxLatencyMs: 2000, maxCost: 0.02, maxCalls: 8 },
+      modelTier: 'quality',
+      maxOracleCalls: 8,
+      maxSteps: 200,
+      temperature: 0.7,
+    },
   ];
 }
 
@@ -167,7 +251,11 @@ export function createSymmetricArms(
     id: `${lane}-${tier}-arm-${i + 1}`,
     lane,
     seed,
-    modelConfig: { tier: tier === 'fast' ? 'fast' : tier === 'balanced' ? 'balanced' : 'quality', provider: modelProvider, model: modelName },
+    modelConfig: {
+      tier: tier === 'fast' ? 'fast' : tier === 'balanced' ? 'balanced' : 'quality',
+      provider: modelProvider,
+      model: modelName,
+    },
     toolConfig: { ...toolConfig },
     schemaVersion,
   }));
@@ -189,7 +277,12 @@ export class LaneArenaRunner {
     agent: ArenaAgent,
     habitat: HabitatConfig,
     laneConfig: LaneConfig,
-    agentActFn: (agent: ArenaAgent, state: any, habitat: HabitatConfig, budget: LaneBudget) => Promise<any>
+    agentActFn: (
+      agent: ArenaAgent,
+      state: any,
+      habitat: HabitatConfig,
+      budget: LaneBudget
+    ) => Promise<any>
   ): Promise<EpisodeResult> {
     const startTime = Date.now();
     let state = {
@@ -260,12 +353,21 @@ export class LaneArenaRunner {
     tier: DeliberationTier,
     habitat: HabitatConfig,
     agentFactory: (laneConfig: LaneConfig) => ArenaAgent,
-    agentActFn: (agent: ArenaAgent, state: any, habitat: HabitatConfig, budget: LaneBudget) => Promise<any>,
+    agentActFn: (
+      agent: ArenaAgent,
+      state: any,
+      habitat: HabitatConfig,
+      budget: LaneBudget
+    ) => Promise<any>,
     seeds: number[] = [42, 123, 456, 789],
     episodesPerSeed = 5
   ): Promise<CostQualityPoint> {
-    const laneConfig = this.laneConfigs.find(c => c.id === lane && c.tier === tier);
-    if (!laneConfig) throw new SenarsError(`Lane config not found: ${lane}-${tier}`, 'CONFIGURATION_ERROR', { lane, tier });
+    const laneConfig = this.laneConfigs.find((c) => c.id === lane && c.tier === tier);
+    if (!laneConfig)
+      throw new SenarsError(`Lane config not found: ${lane}-${tier}`, 'CONFIGURATION_ERROR', {
+        lane,
+        tier,
+      });
 
     const allEpisodes: EpisodeResult[] = [];
     let totalLmCalls = 0;
@@ -284,10 +386,12 @@ export class LaneArenaRunner {
       }
     }
 
-    const rewards = allEpisodes.map(e => e.totalReward);
-    const steps = allEpisodes.map(e => e.steps);
+    const rewards = allEpisodes.map((e) => e.totalReward);
+    const steps = allEpisodes.map((e) => e.steps);
     const meanReward = rewards.reduce((a, b) => a + b, 0) / rewards.length;
-    const stdReward = Math.sqrt(rewards.reduce((a, b) => a + (b - meanReward) ** 2, 0) / rewards.length);
+    const stdReward = Math.sqrt(
+      rewards.reduce((a, b) => a + (b - meanReward) ** 2, 0) / rewards.length
+    );
     const meanSteps = steps.reduce((a, b) => a + b, 0) / steps.length;
 
     return {
@@ -306,7 +410,12 @@ export class LaneArenaRunner {
   async evaluateSurface(
     habitat: HabitatConfig,
     agentFactory: (laneConfig: LaneConfig) => ArenaAgent,
-    agentActFn: (agent: ArenaAgent, state: any, habitat: HabitatConfig, budget: LaneBudget) => Promise<any>,
+    agentActFn: (
+      agent: ArenaAgent,
+      state: any,
+      habitat: HabitatConfig,
+      budget: LaneBudget
+    ) => Promise<any>,
     seeds: number[] = [42, 123, 456, 789],
     episodesPerSeed = 5,
     modelProvider = 'builtin',
@@ -370,7 +479,11 @@ export async function runNalAbAsLane(
   for (const seed of config.seeds) {
     const game = makeGame();
     const reflex = makeReflex();
-    const result = await runNalAB(() => game, () => reflex, config.ticks);
+    const result = await runNalAB(
+      () => game,
+      () => reflex,
+      config.ticks
+    );
 
     points.push({
       lane: 'A',
@@ -412,7 +525,11 @@ export function createBaselineArms(): BaselineArm[] {
 }
 
 /** Create a habitat for a baseline arm. */
-export function createBaselineHabitat(arm: BaselineArm, seed: number, maxSteps: number): HabitatConfig {
+export function createBaselineHabitat(
+  arm: BaselineArm,
+  seed: number,
+  maxSteps: number
+): HabitatConfig {
   const gameType = arm.config.habitatType;
   const baseConfig = arm.config.config;
 
@@ -477,8 +594,8 @@ export async function runBaselineArms(
   const points: CostQualityPoint[] = [];
 
   for (const arm of arms) {
-    let totalLmCalls = 0;
-    let totalOracleCalls = 0;
+    const totalLmCalls = 0;
+    const totalOracleCalls = 0;
     let totalWallTime = 0;
     const allRewards: number[] = [];
     const allSteps: number[] = [];
@@ -528,15 +645,15 @@ export async function runBaselineArms(
     // Map baseline to a valid lane/tier for CostQualityPoint
     const laneMap: Record<BaselineAlgorithm, ArenaLaneId> = {
       'epsilon-greedy': 'A',
-      'ucb1': 'B',
+      ucb1: 'B',
       'q-learning': 'C',
-      'sarsa': 'D',
+      sarsa: 'D',
     };
     const tierMap: Record<BaselineAlgorithm, DeliberationTier> = {
       'epsilon-greedy': 'fast',
-      'ucb1': 'balanced',
+      ucb1: 'balanced',
       'q-learning': 'fast',
-      'sarsa': 'balanced',
+      sarsa: 'balanced',
     };
 
     points.push({

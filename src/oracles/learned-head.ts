@@ -4,18 +4,32 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import { loadHeadBundle, type LoadedHeadBundle, type HeadBundleArtifacts } from '../lm/system-one/wasi-head-bundle';
-import { verifyModelDigest, composeModelDigest, encoderDigest, type HeadRuntimeConfig } from '../lm/system-one/wasi-runtime';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-
+import {
+  type HeadBundleArtifacts,
+  type LoadedHeadBundle,
+  loadHeadBundle,
+} from '../lm/system-one/wasi-head-bundle';
+import {
+  composeModelDigest,
+  encoderDigest,
+  type HeadRuntimeConfig,
+  verifyModelDigest,
+} from '../lm/system-one/wasi-runtime';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for loading a head bundle. */
 export interface LearnedHeadLoadInput extends OracleInput {
   operation: 'learnedHead.load';
-  args: [wasmPath: string, modelDigest: string, dimension: number, allowedPaths?: string[], timeoutMs?: number];
+  args: [
+    wasmPath: string,
+    modelDigest: string,
+    dimension: number,
+    allowedPaths?: string[],
+    timeoutMs?: number,
+  ];
 }
 
 /** Input for evaluating with a loaded head. */
@@ -37,10 +51,13 @@ export interface LearnedHeadOracleConfig extends OracleConfig {
 }
 
 /** Learned Head Oracle implementation. */
-export class LearnedHeadOracle implements Oracle<
-  LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput,
-  LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
-> {
+export class LearnedHeadOracle
+  implements
+    Oracle<
+      LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput,
+      LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
+    >
+{
   public readonly operation: LearnedHeadOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -80,7 +97,11 @@ export class LearnedHeadOracle implements Oracle<
   async call(
     input: LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput,
     budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }>> {
+  ): Promise<
+    OracleOutput<
+      LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
+    >
+  > {
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
       const { consume } = await import('../budget/budget');
@@ -93,28 +114,52 @@ export class LearnedHeadOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
-    let value: LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number };
+    let value:
+      | LoadedHeadBundle
+      | number
+      | { status: string; modelDigest: string; dimension: number };
 
     this.stats.totalCalls++;
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -123,7 +168,14 @@ export class LearnedHeadOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -136,13 +188,23 @@ export class LearnedHeadOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
   private async execute(
     input: LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput
-  ): Promise<LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }> {
+  ): Promise<
+    LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
+  > {
     switch (this.operation) {
       case 'learnedHead.load': {
         const args = input.args as [string, string, number, string[]?, number?];
@@ -153,14 +215,24 @@ export class LearnedHeadOracle implements Oracle<
           timeoutMs,
           allowedPaths,
         };
-        this.loadedHead = await loadHeadBundle({ wasmPath, modelDigest, dimension, allowedPaths, timeoutMs });
+        this.loadedHead = await loadHeadBundle({
+          wasmPath,
+          modelDigest,
+          dimension,
+          allowedPaths,
+          timeoutMs,
+        });
         return this.loadedHead;
       }
 
       case 'learnedHead.evaluate': {
         const args = input.args as [Float32Array];
         const [embedding] = args;
-        if (!this.loadedHead) throw new SenarsError('Head bundle not loaded', 'OPERATION_ERROR', { operation: 'learnedHead.evaluate', modelDigest: this.currentConfig?.modelDigest });
+        if (!this.loadedHead)
+          throw new SenarsError('Head bundle not loaded', 'OPERATION_ERROR', {
+            operation: 'learnedHead.evaluate',
+            modelDigest: this.currentConfig?.modelDigest,
+          });
         return this.loadedHead.evaluate(embedding);
       }
 
@@ -176,12 +248,15 @@ export class LearnedHeadOracle implements Oracle<
       }
 
       default:
-        throw new SenarsError(`Unknown learned-head operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown learned-head operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -228,9 +303,7 @@ export function createLearnedHeadHealthOracle(
 }
 
 /** Register all learned-head oracles with the registry. */
-export function registerLearnedHeadOracles(
-  pinStore?: OraclePinStore
-): LearnedHeadOracle[] {
+export function registerLearnedHeadOracles(pinStore?: OraclePinStore): LearnedHeadOracle[] {
   const oracles: LearnedHeadOracle[] = [
     createLearnedHeadLoadOracle(),
     createLearnedHeadEvaluateOracle(),

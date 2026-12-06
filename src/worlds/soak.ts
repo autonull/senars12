@@ -3,22 +3,27 @@
  * one-hour unattended soak, replayable and recoverable — evolution included.
  */
 
-import type { HabitatConfig, HabitatRegistry } from './habitat';
-import type { ArenaAgent, ArenaMatch } from './arena';
-import type { LaneConfig, SymmetricArmConfig, CostQualitySurface, CostQualityPoint } from './arena-lanes';
-import type { WorldPackConfig } from './world-packs';
-import { createHabitatRegistry } from './habitat';
-import { createArenaAgent } from './arena';
-import { createLaneArenaRunner, runNalAbAsLane } from './arena-lanes';
-import { createWorldEvaluator } from './world-packs';
-import type { Term } from '../kernel/terms';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Repertoire } from '../admit/repertoire';
 import { createRepertoire } from '../admit/repertoire';
-import type { EvaluationFold } from './scorecard';
-import { createLogger } from '../util/logger';
+import type { Clock, RNG, TimestampMs } from '../kernel/env';
+import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Term } from '../kernel/terms';
 import { sleep } from '../util/async';
+import { createLogger } from '../util/logger';
+import type { ArenaAgent, ArenaMatch } from './arena';
+import { createArenaAgent } from './arena';
+import type {
+  CostQualityPoint,
+  CostQualitySurface,
+  LaneConfig,
+  SymmetricArmConfig,
+} from './arena-lanes';
+import { createLaneArenaRunner, runNalAbAsLane } from './arena-lanes';
+import type { HabitatConfig, HabitatRegistry } from './habitat';
+import { createHabitatRegistry } from './habitat';
+import type { EvaluationFold } from './scorecard';
+import type { WorldPackConfig } from './world-packs';
+import { createWorldEvaluator } from './world-packs';
 
 const logger = createLogger({ scope: 'worlds:soak' });
 
@@ -68,7 +73,10 @@ export const defaultSoakConfig: SoakConfig = {
       episode: 0,
       entities: new Map(),
       agent: { position: { x: 0, y: 0 }, inventory: [], energy: 100, internal: new Map() },
-      env: new Map<string, unknown>([['size', 10], ['goal', { x: 9, y: 9 }]]),
+      env: new Map<string, unknown>([
+        ['size', 10],
+        ['goal', { x: 9, y: 9 }],
+      ]),
       rngState: '42',
     },
     transition: 'gridworld',
@@ -76,7 +84,11 @@ export const defaultSoakConfig: SoakConfig = {
     termination: { maxSteps: true, goalAchieved: true },
     metadata: {},
   },
-  agentFactory: (laneConfig) => createArenaAgent(`agent-${laneConfig.id}-${laneConfig.tier}`, 'Soak Agent', 'soak', { lane: laneConfig.id, tier: laneConfig.tier }),
+  agentFactory: (laneConfig) =>
+    createArenaAgent(`agent-${laneConfig.id}-${laneConfig.tier}`, 'Soak Agent', 'soak', {
+      lane: laneConfig.id,
+      tier: laneConfig.tier,
+    }),
   agentActFn: async () => ({ type: 'move', params: { dx: 1, dy: 0 }, lmCalls: 0, oracleCalls: 0 }),
   laneConfigs: [],
   checkpointIntervalMs: 5 * 60 * 1000, // 5 minutes
@@ -217,7 +229,11 @@ export class SoakRunner {
       return {
         success: false,
         durationMs: this.clock.now() - this.startTime,
-        surface: { points: [], generatedAt: this.clock.now(), config: { seeds: [], episodesPerSeed: 0, modelProvider: '' } },
+        surface: {
+          points: [],
+          generatedAt: this.clock.now(),
+          config: { seeds: [], episodesPerSeed: 0, modelProvider: '' },
+        },
         checkpoints: this.checkpoints,
         finalRepertoire: this.repertoire,
         evolutionLog: this.evolutionLog,
@@ -230,7 +246,8 @@ export class SoakRunner {
 
   /** Run continuous seeded world (D7). */
   private async runContinuousWorld(): Promise<void> {
-    const { seeds, episodesPerSeed, habitat, agentFactory, agentActFn, checkpointIntervalMs } = this.config;
+    const { seeds, episodesPerSeed, habitat, agentFactory, agentActFn, checkpointIntervalMs } =
+      this.config;
 
     for (let seedIdx = 0; seedIdx < seeds.length && this.running; seedIdx++) {
       this.currentSeedIndex = seedIdx;
@@ -252,7 +269,10 @@ export class SoakRunner {
         }
 
         // Evolution step
-        if (this.config.enableEvolution && this.evolutionCycle % this.config.evolutionInterval === 0) {
+        if (
+          this.config.enableEvolution &&
+          this.evolutionCycle % this.config.evolutionInterval === 0
+        ) {
           await this.runEvolutionStep(seed!);
         }
         this.evolutionCycle++;
@@ -266,7 +286,7 @@ export class SoakRunner {
   /** Run side-by-side lanes (D8). */
   private async runSideBySideLanes(): Promise<void> {
     // Run symmetric arms comparison
-    const arms = this.config.laneConfigs.map(c => `${c.id}-${c.tier}`);
+    const arms = this.config.laneConfigs.map((c) => `${c.id}-${c.tier}`);
     logger.info(`[Soak] Running side-by-side comparison for ${arms.length} arms`);
 
     // This would run the full symmetric arms comparison
@@ -281,7 +301,9 @@ export class SoakRunner {
 
   /** Check if should save checkpoint. */
   private shouldCheckpoint(): boolean {
-    return this.clock.now() - this.startTime > this.checkpoints.length * this.config.checkpointIntervalMs;
+    return (
+      this.clock.now() - this.startTime > this.checkpoints.length * this.config.checkpointIntervalMs
+    );
   }
 
   /** Save checkpoint for recovery. */
@@ -344,7 +366,8 @@ export class SoakRunner {
   } {
     const elapsed = this.clock.now() - this.startTime;
     const totalEpisodes = this.config.seeds.length * this.config.episodesPerSeed;
-    const completedEpisodes = this.currentSeedIndex * this.config.episodesPerSeed + this.currentEpisode;
+    const completedEpisodes =
+      this.currentSeedIndex * this.config.episodesPerSeed + this.currentEpisode;
     return {
       running: this.running,
       elapsedMs: elapsed,
@@ -362,23 +385,25 @@ export function createSoakRunner(config?: Partial<SoakConfig>): SoakRunner {
 }
 
 /** Run a full soak test and export results. */
-export async function runSoakTest(
-  config: Partial<SoakConfig> = {}
-): Promise<SoakResult> {
+export async function runSoakTest(config: Partial<SoakConfig> = {}): Promise<SoakResult> {
   const runner = createSoakRunner(config);
   return runner.run();
 }
 
 /** Export soak result for replay. */
 export function exportSoakResult(result: SoakResult): string {
-  return JSON.stringify({
-    ...result,
-    checkpoints: Array.from(result.checkpoints),
-    surface: {
-      ...result.surface,
-      points: result.surface.points,
+  return JSON.stringify(
+    {
+      ...result,
+      checkpoints: Array.from(result.checkpoints),
+      surface: {
+        ...result.surface,
+        points: result.surface.points,
+      },
     },
-  }, null, 2);
+    null,
+    2
+  );
 }
 
 /** Import soak result for replay. */

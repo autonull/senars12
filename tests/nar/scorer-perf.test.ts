@@ -1,8 +1,7 @@
-import { describe, test, expect } from 'vitest';
-import { Memory } from '@senars/memory';
-import { atom, TermBuilder, Stamp, Truth, type Term } from '@senars/nar';
+import { ConceptGraph, Memory } from '@senars/memory';
 import { LinkManager } from '@senars/memory/links';
-import { ConceptGraph } from '@senars/memory';
+import { atom, Stamp, type Term, TermBuilder, Truth } from '@senars/nar';
+import { describe, expect, test } from 'vitest';
 
 function time(name: string, iterations: number, fn: (i: number) => void): number {
   for (let i = 0; i < Math.min(100, iterations); i++) fn(i);

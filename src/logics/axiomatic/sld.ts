@@ -5,20 +5,27 @@
  * This is the deterministic, synchronous inference engine for the axiomatic module.
  */
 
-import { Term, VariableTerm, TermOp, termInterner, CompoundTerm, ConstantTerm } from '../../kernel/terms/intern';
-import {
-  Atom,
-  Clause,
-  Literal,
-  Formula,
-  SLDStep,
-  MGU,
-  isAtom,
-  freeVariables,
-  clause,
-  literal,
-} from './ast';
 import { SenarsError } from '../../errors/senars-error';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
+import {
+  type Atom,
+  type Clause,
+  clause,
+  Formula,
+  freeVariables,
+  isAtom,
+  type Literal,
+  literal,
+  type MGU,
+  type SLDStep,
+} from './ast';
 
 /** SLD engine configuration. */
 export interface SLDConfig {
@@ -144,7 +151,10 @@ export class SLDResolver {
       if (!mgu) continue;
 
       // Apply MGU to clause body and remaining goals
-      const newBody = this.applySubstitution(clause.literals.slice(1).map(l => l.atom), mgu.substitution);
+      const newBody = this.applySubstitution(
+        clause.literals.slice(1).map((l) => l.atom),
+        mgu.substitution
+      );
       const newRemainingGoals = this.applySubstitution(remainingGoals, mgu.substitution);
 
       // Build new goal list: body literals + remaining goals
@@ -183,9 +193,14 @@ export class SLDResolver {
 
   /** Find clauses whose head unifies with the goal. */
   private findApplicableClauses(goal: Atom): Clause[] {
-    return this.clauses.filter(clause => {
+    return this.clauses.filter((clause) => {
       const head = clause.literals[0];
-      return head && head.sign && head.atom.predicate === goal.predicate && head.atom.args.length === goal.args.length;
+      return (
+        head &&
+        head.sign &&
+        head.atom.predicate === goal.predicate &&
+        head.atom.args.length === goal.args.length
+      );
     });
   }
 
@@ -282,7 +297,7 @@ export class SLDResolver {
     if (t.op === TermOp.CONSTANT) return false;
 
     const ct = t as CompoundTerm;
-    return ct.args.some(arg => this.occursCheck(v, arg, substitution));
+    return ct.args.some((arg) => this.occursCheck(v, arg, substitution));
   }
 
   /** Apply substitution to a term. */
@@ -293,7 +308,7 @@ export class SLDResolver {
     if (term.op === TermOp.CONSTANT) return term;
 
     const ct = term as CompoundTerm;
-    const newArgs = ct.args.map(arg => this.applySubstitutionToTerm(arg, substitution));
+    const newArgs = ct.args.map((arg) => this.applySubstitutionToTerm(arg, substitution));
 
     if (newArgs.every((arg, i) => arg === ct.args[i])) return term;
 
@@ -302,9 +317,9 @@ export class SLDResolver {
 
   /** Apply substitution to array of atoms. */
   private applySubstitution(atoms: readonly Atom[], substitution: Substitution): Atom[] {
-    return atoms.map(atom => ({
+    return atoms.map((atom) => ({
       ...atom,
-      args: atom.args.map(arg => this.applySubstitutionToTerm(arg, substitution)),
+      args: atom.args.map((arg) => this.applySubstitutionToTerm(arg, substitution)),
     }));
   }
 
@@ -363,22 +378,23 @@ export function parseRule(rule: string): Clause | null {
 
   const headAtom: Atom = {
     predicate: headPred,
-    args: headArgs.split(',').map(s => termInterner.constant(s.trim())),
+    args: headArgs.split(',').map((s) => termInterner.constant(s.trim())),
     negated: false,
   };
 
-  const bodyLiterals: Literal[] = bodyStr.split(',').map(s => {
+  const bodyLiterals: Literal[] = bodyStr.split(',').map((s) => {
     const trimmed = s.trim();
     const negated = trimmed.startsWith('~');
     const pred = negated ? trimmed.slice(1) : trimmed;
     const predMatch = /^(\w+)\(([^)]*)\)$/.exec(pred);
-    if (!predMatch) throw new SenarsError(`Invalid literal: ${trimmed}`, 'PARSE_ERROR', { literal: trimmed });
+    if (!predMatch)
+      throw new SenarsError(`Invalid literal: ${trimmed}`, 'PARSE_ERROR', { literal: trimmed });
     const p = predMatch[1]!;
     const args = predMatch[2]!;
     return {
       atom: {
         predicate: p,
-        args: args.split(',').map(a => termInterner.constant(a.trim())),
+        args: args.split(',').map((a) => termInterner.constant(a.trim())),
         negated: false,
       },
       sign: !negated,

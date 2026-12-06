@@ -1,19 +1,34 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const popoverPropsSchema = z.object({
   open: z.boolean().default(false),
   trigger: z.enum(['click', 'hover', 'focus', 'manual']).default('click'),
-  placement: z.enum(['top', 'bottom', 'left', 'right', 'top-start', 'top-end', 'bottom-start', 'bottom-end', 'left-start', 'left-end', 'right-start', 'right-end']).default('bottom'),
+  placement: z
+    .enum([
+      'top',
+      'bottom',
+      'left',
+      'right',
+      'top-start',
+      'top-end',
+      'bottom-start',
+      'bottom-end',
+      'left-start',
+      'left-end',
+      'right-start',
+      'right-end',
+    ])
+    .default('bottom'),
   offset: z.number().default(8),
   flip: z.boolean().default(true),
   shift: z.boolean().default(true),
@@ -95,7 +110,12 @@ export const PopoverComponent = composeComponent({
     related: ['tooltip', 'menu', 'dialog', 'dropdown'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: false, lazyLoad: true, bundleSize: 'small' },
-    accessibility: { roles: ['dialog', 'tooltip', 'menu'], ariaAttributes: ['label', 'describedby', 'expanded', 'controls'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['dialog', 'tooltip', 'menu'],
+      ariaAttributes: ['label', 'describedby', 'expanded', 'controls'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const popoverProps = props as PopoverProps;
@@ -103,15 +123,27 @@ export const PopoverComponent = composeComponent({
     return html`
     <div
       class=${theme.classes({ variant: 'popover-wrapper', open: popoverState.open })}
-      @click=${(e: MouseEvent) => { if (popoverProps.trigger === 'click') emit('openChange', !popoverState.open); }}
-      @mouseenter=${() => { if (popoverProps.trigger === 'hover') emit('openChange', true); }}
-      @mouseleave=${() => { if (popoverProps.trigger === 'hover') emit('openChange', false); }}
-      @focusin=${() => { if (popoverProps.trigger === 'focus') emit('openChange', true); }}
-      @focusout=${() => { if (popoverProps.trigger === 'focus') emit('openChange', false); }}
+      @click=${(e: MouseEvent) => {
+        if (popoverProps.trigger === 'click') emit('openChange', !popoverState.open);
+      }}
+      @mouseenter=${() => {
+        if (popoverProps.trigger === 'hover') emit('openChange', true);
+      }}
+      @mouseleave=${() => {
+        if (popoverProps.trigger === 'hover') emit('openChange', false);
+      }}
+      @focusin=${() => {
+        if (popoverProps.trigger === 'focus') emit('openChange', true);
+      }}
+      @focusout=${() => {
+        if (popoverProps.trigger === 'focus') emit('openChange', false);
+      }}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
       <slot name="trigger"></slot>
-      ${popoverState.open ? html`
+      ${
+        popoverState.open
+          ? html`
         <div
           class=${theme.classes({ variant: 'popover-content', placement: popoverProps.placement })}
           role=${popoverProps.modal ? 'dialog' : 'tooltip'}
@@ -125,7 +157,9 @@ export const PopoverComponent = composeComponent({
           ${popoverProps.arrow ? html`<div class=${theme.classes({ variant: 'popover-arrow' })}></div>` : nothing}
           <div class=${theme.classes({ variant: 'popover-body' })}><slot></slot></div>
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
     </div>
   `;
   },

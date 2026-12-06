@@ -3,7 +3,7 @@
  * Includes both the loop economy contracts and the iteration artifact schemas.
  */
 
-export * from './schemas';
-export * from './producers';
 export * from './consumers';
 export * from './iteration-schemas';
+export * from './producers';
+export * from './schemas';

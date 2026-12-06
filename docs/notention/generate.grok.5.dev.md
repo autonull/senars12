@@ -30,21 +30,21 @@ This creates a recursive, self-improving developer agent that grows from a seed 
 The strategy, dubbed **Speculative Boundary Probing (SBP)**, rapidly gathers meaningful specifications by:
 
 1. **Zero-Shot Speculation**:
-    - Uses the LLM to generate an initial set of plausible requirements based on the starting specification, assuming
-      typical use cases and constraints.
-    - Example: For "Build a task manager", it speculates: "Add tasks", "Set priorities", "Track status".
+   - Uses the LLM to generate an initial set of plausible requirements based on the starting specification, assuming
+     typical use cases and constraints.
+   - Example: For "Build a task manager", it speculates: "Add tasks", "Set priorities", "Track status".
 2. **Boundary Exploration**:
-    - Proactively probes edge cases and ambiguities by generating "what-if" scenarios (e.g., "What if a task has no
-      priority?") and testing them against the LLM’s reasoning or user input.
-    - Defines acceptable boundary conditions (e.g., "Priority must be 0-100; default is 50").
+   - Proactively probes edge cases and ambiguities by generating "what-if" scenarios (e.g., "What if a task has no
+     priority?") and testing them against the LLM’s reasoning or user input.
+   - Defines acceptable boundary conditions (e.g., "Priority must be 0-100; default is 50").
 3. **Iterative Refinement**:
-    - Implements a minimal version, tests it against speculated requirements, and refines based on failures or user
-      feedback.
-    - Uses test failures to pinpoint unclear requirements, triggering targeted clarification.
+   - Implements a minimal version, tests it against speculated requirements, and refines based on failures or user
+     feedback.
+   - Uses test failures to pinpoint unclear requirements, triggering targeted clarification.
 4. **Active User Engagement**:
-    - Asks concise, high-impact questions to resolve ambiguities (e.g., "Should tasks support due dates?") rather than
-      exhaustive queries.
-    - Prioritizes questions based on implementation impact and test failures.
+   - Asks concise, high-impact questions to resolve ambiguities (e.g., "Should tasks support due dates?") rather than
+     exhaustive queries.
+   - Prioritizes questions based on implementation impact and test failures.
 
 ### Why It’s Clever
 
@@ -61,11 +61,11 @@ The strategy, dubbed **Speculative Boundary Probing (SBP)**, rapidly gathers mea
 
 ```typescript
 const DevSeedNote: Note = {
-  id: "devseed",
-  type: "System",
-  title: "Software Developer Agent",
+  id: 'devseed',
+  type: 'System',
+  title: 'Software Developer Agent',
   content: {
-    spec: "Build a task manager", // Starting specification
+    spec: 'Build a task manager', // Starting specification
     requirements: [], // Gathered requirements (e.g., { id: "R1", desc: "Add tasks", boundary: "Title non-empty" })
     implementations: [], // Code artifacts (e.g., { id: "I1", code: "function addTask(title) {...}" })
     tests: [], // Test cases (e.g., { id: "T1", requirementId: "R1", code: "expect(addTask('Test')).toBeDefined()" })
@@ -74,12 +74,12 @@ const DevSeedNote: Note = {
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 1,
-    llm: new ChatOpenAI({ modelName: "gpt-4", apiKey: Deno.env.get("OPENAI_API_KEY") })
+    llm: new ChatOpenAI({ modelName: 'gpt-4', apiKey: Deno.env.get('OPENAI_API_KEY') }),
   },
-  status: "active",
+  status: 'active',
   priority: 100,
-  permissions: ["filesystem:rw", "processes:rwx", "network:rw"],
-  references: []
+  permissions: ['filesystem:rw', 'processes:rwx', 'network:rw'],
+  references: [],
 };
 ```
 
@@ -87,6 +87,7 @@ const DevSeedNote: Note = {
 
 - **Role**: Drives the development process, balancing requirements gathering and implementation.
 - **Class**:
+
   ```typescript
   class DevSeedAgent {
     constructor(public note: Note) {}
@@ -227,37 +228,37 @@ const DevSeedNote: Note = {
 ### 3. Tools for Computer Use
 
 - **Integration**: Leverages existing tools from the unified Netention design:
-    - `fileWrite`: Saves generated code to disk.
-    - `execProgram`: Runs tests or builds.
-    - `notifyUser`: Engages the user for clarification.
+  - `fileWrite`: Saves generated code to disk.
+  - `execProgram`: Runs tests or builds.
+  - `notifyUser`: Engages the user for clarification.
 
 ---
 
 ## Operational Flow
 
 1. **Initialization**:
-    - DevSeed starts with "Build a task manager".
-    - Zero-shot speculation yields: "Add tasks", "List tasks", "Delete tasks".
+   - DevSeed starts with "Build a task manager".
+   - Zero-shot speculation yields: "Add tasks", "List tasks", "Delete tasks".
 
 2. **Requirements Gathering**:
-    - **SBP Step 1**: Probes boundaries (e.g., "Add tasks: Title required, max length 100").
-    - **SBP Step 2**: Asks user: "Should tasks support due dates?" → Refines based on response.
+   - **SBP Step 1**: Probes boundaries (e.g., "Add tasks: Title required, max length 100").
+   - **SBP Step 2**: Asks user: "Should tasks support due dates?" → Refines based on response.
 
 3. **Implementation**:
-    - Generates `addTask(title)` function for "Add tasks".
-    - Writes it to `taskManager.ts` using `fileWrite`.
+   - Generates `addTask(title)` function for "Add tasks".
+   - Writes it to `taskManager.ts` using `fileWrite`.
 
 4. **Testing**:
-    - Generates test: `expect(addTask("Test")).toBeDefined()`.
-    - Runs via `execProgram` (e.g., `jest test.js`).
-    - If fails (e.g., empty title), refines requirement or code.
+   - Generates test: `expect(addTask("Test")).toBeDefined()`.
+   - Runs via `execProgram` (e.g., `jest test.js`).
+   - If fails (e.g., empty title), refines requirement or code.
 
 5. **Effort Balancing**:
-    - Completeness < 0.8 → Focuses on requirements (e.g., "Edit tasks").
-    - Completeness ≥ 0.8 → Implements remaining features.
+   - Completeness < 0.8 → Focuses on requirements (e.g., "Edit tasks").
+   - Completeness ≥ 0.8 → Implements remaining features.
 
 6. **Iteration**:
-    - Repeats until all requirements are implemented and tested.
+   - Repeats until all requirements are implemented and tested.
 
 ---
 

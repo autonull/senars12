@@ -1,9 +1,9 @@
-import type { ContainerStats } from '@senars/util/collections';
 import type { EvictionOrder } from '@senars/util/bounded-map';
 import { BoundedMap } from '@senars/util/bounded-map';
+import { type Clock, systemClock } from '@senars/util/clock';
+import type { ContainerStats } from '@senars/util/collections';
 import { addToSet, collectUpTo, containerStats, removeFromSet } from '@senars/util/collections';
 import { occupancy, retain } from '@senars/util/numeric';
-import { type Clock, systemClock } from '@senars/util/clock';
 import { LINK } from '../../constants';
 import { type Term, termKey } from '../../terms';
 import type { RandomSource } from '../../types/primitives';

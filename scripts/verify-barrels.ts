@@ -30,8 +30,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { importEdges } from './lib/codegen/imports.ts';
 import { entryTargets, readPackageJson } from './lib/codegen/pkg.ts';
-import { ROOT } from './lib/core/root.ts';
 import { moduleSource, sourceFiles } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 
 const PACKAGES = ['util', 'core', 'nar', 'io', 'metta'];
 

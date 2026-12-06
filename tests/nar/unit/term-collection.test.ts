@@ -1,8 +1,7 @@
-import { describe, expect, test } from 'vitest';
-
 import { TermMap, TermSet } from '@senars/terms';
 import { TermBuilder } from '@senars/terms/impls/factory';
 import type { AtomicTerm, CompoundTerm } from '@senars/terms/types';
+import { describe, expect, test } from 'vitest';
 
 /** Locally-built terms are not frozen or factory-cached, so collections must
  *  fall back to structural identity rather than reference identity. */

@@ -4,9 +4,9 @@
 
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { JudgmentContext, JudgmentResult, JudgmentCandidate, JudgmentStage } from './cascade';
-import type { CalibrationResult } from './calibration';
 import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
+import type { CalibrationResult } from './calibration';
+import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './cascade';
 
 /** Telemetry event types. */
 export const TELEMETRY_EVENT_TYPES = [
@@ -277,7 +277,7 @@ export class FileTelemetrySink implements TelemetrySink {
     await this.ensureFile();
 
     const events = this.buffer.splice(0);
-    const lines = events.map(e => JSON.stringify(e)).join('\n') + '\n';
+    const lines = events.map((e) => JSON.stringify(e)).join('\n') + '\n';
     await this.fileHandle.write(lines);
   }
 
@@ -325,7 +325,7 @@ export class MemoryTelemetrySink implements TelemetrySink {
 
   /** Get events by type. */
   getEventsByType(type: TelemetryEventType): AnyTelemetryEvent[] {
-    return this.events.filter(e => e.type === type);
+    return this.events.filter((e) => e.type === type);
   }
 
   /** Clear events. */
@@ -342,12 +342,16 @@ export class TelemetryCollector {
   private readonly clock: Clock;
   private readonly ids: IDGenerator;
 
-  constructor(
-    correlationId?: string,
-    options: { clock?: Clock; ids?: IDGenerator } = {}
-  ) {
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
-    this.ids = options.ids ?? { uuid: () => crypto.randomUUID(), short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+  constructor(correlationId?: string, options: { clock?: Clock; ids?: IDGenerator } = {}) {
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
+    this.ids = options.ids ?? {
+      uuid: () => crypto.randomUUID(),
+      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
     this.correlationId = correlationId ?? this.ids.uuid();
   }
 
@@ -368,7 +372,9 @@ export class TelemetryCollector {
   }
 
   /** Emit an event. */
-  async emit(event: Omit<AnyTelemetryEvent, 'timestamp' | 'eventId' | 'correlationId'>): Promise<void> {
+  async emit(
+    event: Omit<AnyTelemetryEvent, 'timestamp' | 'eventId' | 'correlationId'>
+  ): Promise<void> {
     if (!this.enabled) return;
 
     const fullEvent = {
@@ -378,7 +384,7 @@ export class TelemetryCollector {
       correlationId: this.correlationId,
     } as AnyTelemetryEvent;
 
-    await Promise.all(this.sinks.map(s => s.write(fullEvent).catch(console.error)));
+    await Promise.all(this.sinks.map((s) => s.write(fullEvent).catch(console.error)));
   }
 
   /** Convenience methods for each event type. */
@@ -422,7 +428,11 @@ export class TelemetryCollector {
     });
   }
 
-  async selected(candidate: JudgmentCandidate, rank: number, totalCandidates: number): Promise<void> {
+  async selected(
+    candidate: JudgmentCandidate,
+    rank: number,
+    totalCandidates: number
+  ): Promise<void> {
     await this.emit({
       type: 'judgment.selected',
       payload: {
@@ -469,14 +479,25 @@ export class TelemetryCollector {
     });
   }
 
-  async outcome(candidateId: string, predictedConfidence: number, actualOutcome: number, outcomeScore: number): Promise<void> {
+  async outcome(
+    candidateId: string,
+    predictedConfidence: number,
+    actualOutcome: number,
+    outcomeScore: number
+  ): Promise<void> {
     await this.emit({
       type: 'judgment.outcome',
       payload: { candidateId, predictedConfidence, actualOutcome, outcomeScore },
     });
   }
 
-  async calibrationUpdate(method: string, params: Record<string, number>, ece: number, mce: number, dataPoints: number): Promise<void> {
+  async calibrationUpdate(
+    method: string,
+    params: Record<string, number>,
+    ece: number,
+    mce: number,
+    dataPoints: number
+  ): Promise<void> {
     await this.emit({
       type: 'calibration.update',
       payload: { method, ...params, ece, mce, dataPoints },
@@ -519,11 +540,20 @@ export class TelemetryCollector {
   async judgeDemoted(judgeType: string, ece: number, cycle: number): Promise<void> {
     await this.emit({
       type: 'judge.weight-change',
-      payload: { modelType: judgeType, weightDelta: ece, trainingExamples: 0, epoch: cycle, loss: ece },
+      payload: {
+        modelType: judgeType,
+        weightDelta: ece,
+        trainingExamples: 0,
+        epoch: cycle,
+        loss: ece,
+      },
     });
   }
 
-  async parityEvaluated(path: string, status: { brierScore: number; ece: number; parityAchieved: boolean }): Promise<void> {
+  async parityEvaluated(
+    path: string,
+    status: { brierScore: number; ece: number; parityAchieved: boolean }
+  ): Promise<void> {
     await this.emit({
       type: 'judgment.complete',
       payload: {
@@ -532,7 +562,14 @@ export class TelemetryCollector {
         totalCandidates: 1,
         totalDurationMs: 0,
         fallbackUsed: !status.parityAchieved,
-        timings: { candidates: 0, symbolic_veto: 0, evidence_support: 0, lm_rubric: 0, learned_judge: 0, calibrate: 0 },
+        timings: {
+          candidates: 0,
+          symbolic_veto: 0,
+          evidence_support: 0,
+          lm_rubric: 0,
+          learned_judge: 0,
+          calibrate: 0,
+        },
       },
     });
   }
@@ -546,19 +583,26 @@ export class TelemetryCollector {
         totalCandidates: pathsConsolidated,
         totalDurationMs: 0,
         fallbackUsed: false,
-        timings: { candidates: 0, symbolic_veto: 0, evidence_support: 0, lm_rubric: 0, learned_judge: 0, calibrate: 0 },
+        timings: {
+          candidates: 0,
+          symbolic_veto: 0,
+          evidence_support: 0,
+          lm_rubric: 0,
+          learned_judge: 0,
+          calibrate: 0,
+        },
       },
     });
   }
 
   /** Flush all sinks. */
   async flush(): Promise<void> {
-    await Promise.all(this.sinks.map(s => s.flush()));
+    await Promise.all(this.sinks.map((s) => s.flush()));
   }
 
   /** Close all sinks. */
   async close(): Promise<void> {
-    await Promise.all(this.sinks.map(s => s.close()));
+    await Promise.all(this.sinks.map((s) => s.close()));
   }
 }
 

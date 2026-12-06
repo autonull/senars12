@@ -1,9 +1,9 @@
-import type { ReasoningBudget } from '@senars/schemas';
-import { LruCache } from '@senars/util/lru-cache';
-import { rankBy } from '@senars/util/collections';
 import type { Perception } from '@senars/game';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
+import type { ReasoningBudget } from '@senars/schemas';
 import type { Truth } from '@senars/terms/impls/Truth';
+import { rankBy } from '@senars/util/collections';
+import { LruCache } from '@senars/util/lru-cache';
 import { actionGrammar } from './action-grammar';
 import type { ContrastiveMemory } from './contrastive';
 import { createDecider, type Decider } from './decide';

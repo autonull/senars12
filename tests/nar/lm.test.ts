@@ -1,5 +1,5 @@
-import { createBotNAR } from '@senars/nar';
 import { LMResponseParser } from '@senars/lm';
+import { createBotNAR } from '@senars/nar';
 
 describe('LMResponseParser', () => {
   describe('parse', () => {

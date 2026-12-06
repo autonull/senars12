@@ -3,8 +3,8 @@
  * implication deduction (distinct from their NAL core counterparts).
  */
 import { binaryOf, TermBuilder, termsEqual } from '../../terms';
-import { analogy, exemplification } from '../nal/comparison';
 import { buildBinaryInhRule, buildImplicationPairRule } from '../impls/rule-builder';
+import { analogy, exemplification } from '../nal/comparison';
 import type { RuleFn } from '../types';
 
 export { analogy, exemplification };
@@ -38,7 +38,9 @@ export const revisionWeak: RuleFn = ([inh1, inh2]) => {
 
 export const contrapositionRule: RuleFn = ([imp]) => {
   const pair = binaryOf('implication', imp);
-  return pair ? TermBuilder.implication(TermBuilder.negation(pair[1]), TermBuilder.negation(pair[0])) : undefined;
+  return pair
+    ? TermBuilder.implication(TermBuilder.negation(pair[1]), TermBuilder.negation(pair[0]))
+    : undefined;
 };
 
 /** `A==>B, B==>C ⊢ A==>C` — chaining two implications at their shared endpoint. */

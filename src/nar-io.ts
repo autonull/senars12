@@ -1,20 +1,17 @@
 import { promises as fs } from 'node:fs';
-import type {
-  SourceQuality,
-  StimulusSource,
-  TaskAdmittedEvent,
-} from '@senars/schemas';
-import type { RewardGateOutput } from '@senars/schemas/gate-io';
-import { clamp, clampSigned } from '@senars/util/numeric';
-import { makeId } from '@senars/util/id';
-import { writeJsonFile } from '@senars/util/fs';
 import type { EventBus } from '@senars/events';
+import type { SourceQuality, StimulusSource, TaskAdmittedEvent } from '@senars/schemas';
+import type { RewardGateOutput } from '@senars/schemas/gate-io';
+import { writeJsonFile } from '@senars/util/fs';
+import { makeId } from '@senars/util/id';
+import { clamp, clampSigned } from '@senars/util/numeric';
 import type { CognitiveParameters } from './config/cognitive-parameters';
-import type { NARConfig } from './nar/config';
+import { SenarsError } from './errors/senars-error';
 import type { GateRegistry, IPerceptionGate, IRewardGate } from './kernel';
 import { ExternalRewardGate } from './kernel/KernelRewardGate';
 import { seedTruth } from './lm/system-one/seed';
 import type { Memory } from './memory';
+import type { NARConfig } from './nar/config';
 import type { RLFPLearner } from './rlfp';
 import type { TaskManager } from './task';
 import type { Term } from './terms';
@@ -28,7 +25,6 @@ import {
 import type { Truth as TruthType } from './terms/impls/Truth';
 import type { TaskType } from './types';
 import { createTaskWeight } from './types';
-import { SenarsError } from './errors/senars-error';
 
 /** The admitted task the gate hands back — what every caller stores. */
 type TaskAdmittedPayload = TaskAdmittedEvent['payload'];

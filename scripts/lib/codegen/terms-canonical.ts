@@ -17,22 +17,25 @@
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createTask, NEUTRAL_BUDGET } from '@senars/types';
-import { termDepth, termKey, termsEqual } from '@senars/terms';
-import { TermBuilder } from '@senars/terms';
-import { operationTerm, readOperationTerm } from '@senars/terms';
-import { termParser } from '@senars/terms';
-import { serializeTerm } from '@senars/terms';
-import { OPERATORS } from '@senars/terms';
+import type { OperatorKey, Term } from '@senars/terms';
 import {
   canonicalTask,
   canonicalTerm,
+  OPERATORS,
+  operationTerm,
+  readOperationTerm,
   Stamp,
+  serializeTerm,
   TASK_REDUCERS,
   TERM_REDUCERS,
+  TermBuilder,
   Truth,
+  termDepth,
+  termKey,
+  termParser,
+  termsEqual,
 } from '@senars/terms';
-import type { OperatorKey, Term } from '@senars/terms';
+import { createTask, NEUTRAL_BUDGET } from '@senars/types';
 import { ROOT } from '../core/root.js';
 
 /**

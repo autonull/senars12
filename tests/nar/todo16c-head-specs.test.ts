@@ -1,28 +1,28 @@
-import { describe, expect, it } from 'vitest';
-import {
-  createAllHeads,
-  createHead,
-  createHeadsForGroup,
-  createHeadById,
-  ingressQueries,
-  actionQueries,
-  selectQuery,
-} from '@senars/lm/system-one/head-specs';
+import { createDefaultCalibrationSuite } from '@senars/lm/system-one/calibration';
+import type { HeadSpec } from '@senars/lm/system-one/head-ontology';
+import * as headOntologyNs from '@senars/lm/system-one/head-ontology';
 import {
   ALL_HEAD_SPECS,
-  headRubrics,
   HEAD_SPECS,
+  headRubrics,
   headSpecsInGroup,
 } from '@senars/lm/system-one/head-ontology';
-import { createDefaultCalibrationSuite } from '@senars/lm/system-one/calibration';
-import { DEFAULT_PIPELINE_STAGES } from '@senars/lm/system-one/judgment-pipeline';
-import * as headOntologyNs from '@senars/lm/system-one/head-ontology';
 import * as headSpecsNs from '@senars/lm/system-one/head-specs';
-import * as systemOneNs from '@senars/lm/system-one/index';
-import { findKnobSpec, KNOB_SPECS, createKnobSet } from '@senars/rlfp/knobs';
+import {
+  actionQueries,
+  createAllHeads,
+  createHead,
+  createHeadById,
+  createHeadsForGroup,
+  ingressQueries,
+  selectQuery,
+} from '@senars/lm/system-one/head-specs';
 import type { HeadFactoryOptions } from '@senars/lm/system-one/heads/factory';
+import * as systemOneNs from '@senars/lm/system-one/index';
+import { DEFAULT_PIPELINE_STAGES } from '@senars/lm/system-one/judgment-pipeline';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
-import type { HeadSpec } from '@senars/lm/system-one/head-ontology';
+import { createKnobSet, findKnobSpec, KNOB_SPECS } from '@senars/rlfp/knobs';
+import { describe, expect, it } from 'vitest';
 
 const makeOptions = (): HeadFactoryOptions => ({
   calibrationVersion: 'v1.0.0' as never,

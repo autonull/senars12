@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { createTaskWeight, Stamp, TermBuilder, Truth } from '@senars/nar';
 import { deserialize, Memory, repair, serialize, validate } from '@senars/memory';
+import { createTaskWeight, Stamp, TermBuilder, Truth } from '@senars/nar';
+import { describe, expect, it } from 'vitest';
 
 describe('Phase 5.4: Memory Serialization', () => {
   it('should serialize empty memory', () => {

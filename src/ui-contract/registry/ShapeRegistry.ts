@@ -4,7 +4,7 @@
  * Thin wrapper over the unified factory's shape registry.
  */
 
-import { getUIContractRegistryFactory, type ShapeEntry, type Registry } from './index';
+import { getUIContractRegistryFactory, type Registry, type ShapeEntry } from './index';
 
 /** Shape registry interface. */
 export interface ShapeRegistry extends Registry<ShapeEntry> {}

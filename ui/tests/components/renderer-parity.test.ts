@@ -23,7 +23,8 @@ const must = <T>(value: T | undefined): T => {
   return value;
 };
 
-const fullRenderers = () => workspaceRenderers().filter((renderer) => renderer.capabilities().parity === 'full');
+const fullRenderers = () =>
+  workspaceRenderers().filter((renderer) => renderer.capabilities().parity === 'full');
 
 const sorted = (refs: readonly string[]): string[] => [...refs].sort();
 
@@ -49,7 +50,9 @@ describe('renderer parity (§10, Phase 2.5)', () => {
       const caps = must(workspaceRenderer(row.id)).capabilities();
       const fromTable = must(rendererParityFor(row.id));
       expect(fromTable.parity).toBe(caps.parity);
-      expect(sorted(fromTable.interactions as readonly string[])).toEqual(sorted(caps.interactions));
+      expect(sorted(fromTable.interactions as readonly string[])).toEqual(
+        sorted(caps.interactions)
+      );
       expect(fromTable.rendererKind).toBe(caps.surface ?? row.id);
     }
   });

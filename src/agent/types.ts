@@ -1,29 +1,35 @@
-import type { AgentOptions as UtilAgentOptions, HealthStatus, ParsedCommand, SkillDefinition, BridgeOptions as UtilBridgeOptions } from '@senars/types/agent';
+import type { ToolFeedbackObserver } from '@senars/feedback';
+import type {
+  HealthStatus,
+  ParsedCommand,
+  SkillDefinition,
+  AgentOptions as UtilAgentOptions,
+  BridgeOptions as UtilBridgeOptions,
+} from '@senars/types/agent';
+import type { GroundednessGate, TraceGrader } from '@senars/types/cognitive';
 import type { EpisodicMemory } from '@senars/types/episodic-memory';
 import type { LMTask } from '@senars/types/llm';
-import type { ToolFeedbackObserver } from '@senars/feedback';
 import type { ChatOptions, ChatStreamEvent } from './chat';
-import type { GroundednessGate, TraceGrader } from '@senars/types/cognitive';
+
 /**
  * Agent public type definitions.
  */
 
-import type { LLMCortex } from '../cortex/LLMCortex';
-import type { CognitiveStimulus, Context, Derivation } from '@senars/types/cognitive';
-import type { Engine } from '@senars/types/engine';
-import type { ToolResult } from '@senars/types/engine';
-import type { PersistableSessionManager } from '../memory/types';
 import type { LogStore } from '@senars/log/store';
-import type { PinStore } from '../motor/builtin-tools';
+import type { CognitiveStimulus, Context, Derivation } from '@senars/types/cognitive';
+import type { Engine, ToolResult } from '@senars/types/engine';
+import type { LLMCortex } from '../cortex/LLMCortex';
 import type { EventLog } from '../log/index';
+import type { PersistableSessionManager } from '../memory/types';
+import type { PinStore } from '../motor/builtin-tools';
 import type { AgentCapabilities } from '../protocol/index';
 import type { CognitiveEvent } from '../schemas/index';
-import type { MacroPhase } from './pipeline';
 import type { CorrelationScopeStore } from './correlation-scope';
+import type { MacroPhase } from './pipeline';
 
+export type { CorrelationScopeStore } from './correlation-scope';
 /** `util` owns the shape; re-exported so `core` importers keep one spelling. */
 export type { CognitiveStimulus, Context, Derivation, ParsedCommand, ToolResult };
-export type { CorrelationScopeStore } from './correlation-scope';
 
 export interface AgentOptions extends UtilAgentOptions {
   log?: EventLog;

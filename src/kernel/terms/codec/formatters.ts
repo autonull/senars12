@@ -5,16 +5,16 @@
  * and the Term class's toString method.
  */
 
-import type { Term, VariableTerm, ConstantTerm, CompoundTerm } from '../term-internal';
-import { TermOp } from '../term-ops';
+import type { CompoundTerm, ConstantTerm, Term, VariableTerm } from '../term-internal';
 import { getArgs } from '../term-internal/compound';
+import { TermOp } from '../term-ops';
 
 /** Operator symbols for Narsese. */
 const OPERATOR_SYMBOLS: Record<TermOp, string> = {
   [TermOp.INHERITANCE]: '-->',
   [TermOp.SIMILARITY]: '<->',
   [TermOp.IMPLICATION]: '==>',
-  [TermOp.PREDICTIVE_IMPLICATION]: '=/>' ,
+  [TermOp.PREDICTIVE_IMPLICATION]: '=/>',
   [TermOp.EQUIVALENCE]: '<=>',
   [TermOp.CONJUNCTION]: '&',
   [TermOp.DISJUNCTION]: '|',
@@ -138,7 +138,7 @@ export function formatTerm(term: Term, parentPrec = 0): string {
         result = `${leftStr} ${op} ${rightStr}`;
       } else if (NARY_OPS.has(term.op)) {
         const op = getOperatorSymbol(term.op);
-        const parts = args!.map(arg => formatTerm(arg, opPrec + 1));
+        const parts = args!.map((arg) => formatTerm(arg, opPrec + 1));
         result = parts.join(` ${op} `);
       } else {
         // Should not reach here for valid terms
@@ -154,9 +154,13 @@ export function formatTerm(term: Term, parentPrec = 0): string {
 /** Get punctuation for a term (., ?, !). */
 export function getPunctuation(term: Term): string | null {
   switch (term.op) {
-    case TermOp.STATEMENT: return '.';
-    case TermOp.QUESTION: return '?';
-    case TermOp.GOAL: return '!';
-    default: return null;
+    case TermOp.STATEMENT:
+      return '.';
+    case TermOp.QUESTION:
+      return '?';
+    case TermOp.GOAL:
+      return '!';
+    default:
+      return null;
   }
 }

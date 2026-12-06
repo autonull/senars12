@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { StorybookConfig } from '../core/registry.js';
+import type { ComponentRegistry, StorybookConfig } from '../core/registry.js';
 
 export function generateStorybookConfig(registry: ComponentRegistry): StorybookConfig {
   return registry.generateStorybook();

@@ -4,10 +4,10 @@
  * Conflict, Diagnostic, RepairRequest, Verdict, Outcome, Lesson, WorkItem.
  */
 
+import { nonEmpty, nonNegativeInt, unitInterval, uuid } from '@senars/config';
 import { z } from 'zod';
 import type { Term } from '../../kernel/terms';
 import type { Truth } from '../../kernel/truth';
-import { uuid, nonNegativeInt, unitInterval, nonEmpty } from '@senars/config';
 
 // ============================================================================
 // Base schemas
@@ -36,14 +36,7 @@ export const TruthRefSchema = z.object({
 });
 
 /** Task bag kind. */
-export const TaskBagKindSchema = z.enum([
-  'belief',
-  'goal',
-  'skill',
-  'faculty',
-  'rule',
-  'plan',
-]);
+export const TaskBagKindSchema = z.enum(['belief', 'goal', 'skill', 'faculty', 'rule', 'plan']);
 
 /** Task source. */
 export const TaskSourceSchema = z.enum([
@@ -114,11 +107,13 @@ export const JudgmentSchema = z.object({
   /** Whether fallback was used. */
   fallbackUsed: z.boolean(),
   /** Evidence supporting judgment. */
-  evidence: z.array(z.object({
-    source: z.string(),
-    description: z.string(),
-    strength: unitInterval,
-  })),
+  evidence: z.array(
+    z.object({
+      source: z.string(),
+      description: z.string(),
+      strength: unitInterval,
+    })
+  ),
 });
 
 export type Judgment = z.infer<typeof JudgmentSchema>;
@@ -133,18 +128,24 @@ export const ConsequenceReportSchema = z.object({
   /** Action/candidate that produced consequences. */
   actionId: IdSchema,
   /** Predicted consequences. */
-  predicted: z.array(z.object({
-    term: TermRefSchema,
-    probability: unitInterval,
-    utilityDelta: z.number(),
-  })),
+  predicted: z.array(
+    z.object({
+      term: TermRefSchema,
+      probability: unitInterval,
+      utilityDelta: z.number(),
+    })
+  ),
   /** Observed consequences (after execution). */
-  observed: z.array(z.object({
-    term: TermRefSchema,
-    actualProbability: unitInterval,
-    utilityDelta: z.number(),
-    timestamp: TimestampSchema,
-  })).optional(),
+  observed: z
+    .array(
+      z.object({
+        term: TermRefSchema,
+        actualProbability: unitInterval,
+        utilityDelta: z.number(),
+        timestamp: TimestampSchema,
+      })
+    )
+    .optional(),
   /** Overall consequence utility. */
   totalUtilityDelta: z.number(),
   /** Timestamp. */
@@ -163,13 +164,7 @@ export const ConflictSchema = z.object({
   /** Conflicting candidate IDs. */
   candidateIds: z.array(IdSchema).min(2),
   /** Conflict type. */
-  type: z.enum([
-    'contradiction',
-    'resource',
-    'precondition',
-    'mutual_exclusion',
-    'priority',
-  ]),
+  type: z.enum(['contradiction', 'resource', 'precondition', 'mutual_exclusion', 'priority']),
   /** Severity [0,1]. */
   severity: unitInterval,
   /** Description. */
@@ -177,11 +172,13 @@ export const ConflictSchema = z.object({
   /** Detected at timestamp. */
   detectedAt: TimestampSchema,
   /** Suggested resolutions. */
-  resolutions: z.array(z.object({
-    type: z.enum(['drop', 'defer', 'merge', 'reorder', 'repair']),
-    candidateId: IdSchema,
-    reason: z.string(),
-  })),
+  resolutions: z.array(
+    z.object({
+      type: z.enum(['drop', 'defer', 'merge', 'reorder', 'repair']),
+      candidateId: IdSchema,
+      reason: z.string(),
+    })
+  ),
   /** Whether resolved. */
   resolved: z.boolean().default(false),
   /** Resolution timestamp. */
@@ -217,11 +214,13 @@ export const DiagnosticSchema = z.object({
   /** Context snapshot. */
   context: z.record(z.string(), z.unknown()),
   /** Suggested repairs. */
-  suggestedRepairs: z.array(z.object({
-    type: z.enum(['param_fix', 'precondition_subgoal', 'alternate_operator', 'explained_veto']),
-    description: z.string(),
-    targetId: IdSchema.optional(),
-  })),
+  suggestedRepairs: z.array(
+    z.object({
+      type: z.enum(['param_fix', 'precondition_subgoal', 'alternate_operator', 'explained_veto']),
+      description: z.string(),
+      targetId: IdSchema.optional(),
+    })
+  ),
   /** Whether acknowledged. */
   acknowledged: z.boolean().default(false),
 });
@@ -238,12 +237,7 @@ export const RepairRequestSchema = z.object({
   /** Diagnostic that triggered this repair. */
   diagnosticId: IdSchema,
   /** Repair strategy. */
-  strategy: z.enum([
-    'param_fix',
-    'precondition_subgoal',
-    'alternate_operator',
-    'explained_veto',
-  ]),
+  strategy: z.enum(['param_fix', 'precondition_subgoal', 'alternate_operator', 'explained_veto']),
   /** Target candidate/task ID. */
   targetId: IdSchema,
   /** Repair parameters. */
@@ -257,11 +251,13 @@ export const RepairRequestSchema = z.object({
   /** Status. */
   status: z.enum(['pending', 'in_progress', 'completed', 'failed', 'vetoed']).default('pending'),
   /** Result (when completed). */
-  result: z.object({
-    success: z.boolean(),
-    description: z.string(),
-    newCandidateId: IdSchema.optional(),
-  }).optional(),
+  result: z
+    .object({
+      success: z.boolean(),
+      description: z.string(),
+      newCandidateId: IdSchema.optional(),
+    })
+    .optional(),
   /** Completed at timestamp. */
   completedAt: TimestampSchema.optional(),
 });
@@ -284,11 +280,13 @@ export const VerdictSchema = z.object({
   /** Reasoning trace. */
   reasoning: z.string(),
   /** Evidence. */
-  evidence: z.array(z.object({
-    source: z.string(),
-    description: z.string(),
-    strength: unitInterval,
-  })),
+  evidence: z.array(
+    z.object({
+      source: z.string(),
+      description: z.string(),
+      strength: unitInterval,
+    })
+  ),
   /** Deliberation depth (iterations). */
   deliberationDepth: nonNegativeInt,
   /** Irreversibility level. */
@@ -319,12 +317,14 @@ export const OutcomeSchema = z.object({
   /** Surprise (|actual - expected|). */
   surprise: z.number().nonnegative(),
   /** Effects applied. */
-  effects: z.array(z.object({
-    type: z.string(),
-    term: TermRefSchema,
-    success: z.boolean(),
-    newTruth: TruthRefSchema.optional(),
-  })),
+  effects: z.array(
+    z.object({
+      type: z.string(),
+      term: TermRefSchema,
+      success: z.boolean(),
+      newTruth: TruthRefSchema.optional(),
+    })
+  ),
   /** Duration (ms). */
   durationMs: nonNegativeInt,
   /** Timestamp. */

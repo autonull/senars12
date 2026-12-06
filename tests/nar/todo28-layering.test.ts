@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { importEdges, maskNonCode } from '../../scripts/lib/codegen/imports.js';
@@ -40,10 +40,7 @@ describe('TODO28 — module specifier extraction', () => {
   });
 
   it('finds re-exports', () => {
-    expect(specifiersOf(`export { x } from './x';\nexport * from './y';`)).toEqual([
-      './x',
-      './y',
-    ]);
+    expect(specifiersOf(`export { x } from './x';\nexport * from './y';`)).toEqual(['./x', './y']);
   });
 
   it('finds dynamic imports, and marks them dynamic', () => {

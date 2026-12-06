@@ -1,29 +1,29 @@
-import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
 import { readFileSync } from 'node:fs';
 import { cognitiveBounds } from '@senars/config';
+import { createParameterTable, ParameterScopeError } from '@senars/config/parameter-table';
+import { MetaGame } from '@senars/game/impls/MetaGame';
+import { createSelfMetaGame } from '@senars/game/impls/SelfMetaGame';
 import {
   ActionRegistry,
-  RewardRegistry,
-  SensorRegistry,
   ASK_LM,
+  actionsForTier,
   CYCLE,
+  composeReward,
+  createCognitionRegistries,
   DEFAULT_ACTIONS,
   DEFAULT_REWARDS,
   DEFAULT_SENSORS,
   GROUNDEDNESS_REWARD,
+  RewardRegistry,
+  SensorRegistry,
   SPEND_EFFICIENCY_REWARD,
   TASK_SETTLED_REWARD,
-  VETO_PENALTY,
-  actionsForTier,
-  composeReward,
-  createCognitionRegistries,
   tuneAction,
+  VETO_PENALTY,
 } from '@senars/game/index';
-import { ParameterScopeError, createParameterTable } from '@senars/config/parameter-table';
-import { createSelfMetaGame } from '@senars/game/impls/SelfMetaGame';
 import { describeMetaGameActions } from '@senars/game/meta-spec';
-import { MetaGame } from '@senars/game/impls/MetaGame';
+import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 43 — Component Contracts (TODO19 Phase A)

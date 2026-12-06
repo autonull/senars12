@@ -1,9 +1,8 @@
-import type { Agent } from './Agent';
+import type { SystemOneConfig } from '@senars/config';
 import type { PromptBuilder } from '@senars/cortex';
-import type { MettaPort } from './metta-port';
+import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import type { SystemOneConfig } from '@senars/config';
 import { CognitiveRegistry } from '../cognitive/impls/CognitiveRegistry';
 import {
   type CognitiveParameters,
@@ -18,15 +17,16 @@ import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';
 import { withSpan } from '../otel/index';
+import type { Agent } from './Agent';
+import type { MettaPort } from './metta-port';
 import type { CapabilityTier } from './profiles';
 import { resolveProfile } from './profiles';
-import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 
 export type { CapabilityTier, NARProfileName, NARProfileSpec } from './profiles';
 export { NAR_PROFILES, resolveProfile } from './profiles';
 
-import { NAR } from '../nar/core';
 import type { NARConfig } from '../nar/config';
+import { NAR } from '../nar/core';
 import type { CreateAgentConfig } from './config';
 
 export interface CapabilitySpec {
@@ -92,7 +92,13 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
   private capabilityOntologyEnabled = false;
 
   /** Helper: set field and record step. */
-  private setAndRecord<T>(field: string, value: T, stepName: string, present = true, detail?: Record<string, unknown>): this {
+  private setAndRecord<T>(
+    field: string,
+    value: T,
+    stepName: string,
+    present = true,
+    detail?: Record<string, unknown>
+  ): this {
     (this as Record<string, unknown>)[field] = value;
     return this.recordStep(stepName, present, detail);
   }
@@ -131,13 +137,21 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
 
   /** Partial parameters merge over defaults (ParameterTable seeds, F5 substrate). */
   withParameters(cognitiveParams: CognitiveParameters): this {
-    return this.setAndRecord('cognitiveParams', { ...DEFAULT_COGNITIVE_PARAMETERS, ...cognitiveParams }, 'parameters');
+    return this.setAndRecord(
+      'cognitiveParams',
+      { ...DEFAULT_COGNITIVE_PARAMETERS, ...cognitiveParams },
+      'parameters'
+    );
   }
 
   /** Per-instance kernel gates (F2) — a fresh `createGateRegistry()` (isolation) or init config. */
   withGates(spec?: GateRegistry | GateRegistryInit): this {
-    const gates = spec instanceof Object && 'initialize' in spec ? (spec as GateRegistry) : createGateRegistry();
-    const gateConfig = spec instanceof Object && 'initialize' in spec ? undefined : (spec as GateRegistryInit);
+    const gates =
+      spec instanceof Object && 'initialize' in spec
+        ? (spec as GateRegistry)
+        : createGateRegistry();
+    const gateConfig =
+      spec instanceof Object && 'initialize' in spec ? undefined : (spec as GateRegistryInit);
     (this as Record<string, unknown>).gates = gates;
     (this as Record<string, unknown>).gateConfig = gateConfig;
     return this.recordStep('gates', true);
@@ -157,7 +171,12 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
   }
 
   withSessionManager(sessionManager: CreateAgentConfig['sessionManager']): this {
-    return this.setAndRecord('sessionManager', sessionManager, 'sessionManager', Boolean(sessionManager));
+    return this.setAndRecord(
+      'sessionManager',
+      sessionManager,
+      'sessionManager',
+      Boolean(sessionManager)
+    );
   }
 
   withProfile(profile: CreateAgentConfig['profile']): this {
@@ -173,7 +192,12 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
   }
 
   withPromptBuilder(promptBuilder: PromptBuilder): this {
-    return this.setAndRecord('promptBuilder', promptBuilder, 'promptBuilder', Boolean(promptBuilder));
+    return this.setAndRecord(
+      'promptBuilder',
+      promptBuilder,
+      'promptBuilder',
+      Boolean(promptBuilder)
+    );
   }
 
   withEngines(engines: CreateAgentConfig['engines']): this {
@@ -196,7 +220,12 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
 
   /** Phase A (REFACTOR.todo2): macro-cycle learning consolidation config. */
   withConsolidation(consolidation: CreateAgentConfig['consolidation']): this {
-    return this.setAndRecord('consolidation', consolidation, 'consolidation', consolidation?.enabled !== false);
+    return this.setAndRecord(
+      'consolidation',
+      consolidation,
+      'consolidation',
+      consolidation?.enabled !== false
+    );
   }
 
   /** Phase A (REFACTOR.todo4): per-correlationId scope for ContrastiveMemory isolation. */
@@ -206,7 +235,9 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
 
   /** P7: the tier-0 head, compiled to a zero-import WASM bundle and loaded sandboxed. */
   withDeviceHead(spec: { wasmPath: string; modelDigest: string; dimension: number }): this {
-    return this.setAndRecord('deviceHeadSpec', spec, 'deviceHead', true, { wasmPath: spec.wasmPath });
+    return this.setAndRecord('deviceHeadSpec', spec, 'deviceHead', true, {
+      wasmPath: spec.wasmPath,
+    });
   }
 
   /** Phase E: enable CapabilityOntology — registers tools, rules, skills into CapabilitySpace. */

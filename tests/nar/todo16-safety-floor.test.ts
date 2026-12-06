@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
-import type { ReasoningBudget, EvaluateProposition } from '@senars/lm/system-one/types';
+import type { EvaluateProposition, ReasoningBudget } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 describe('System One — Explicit Safety Floor (R6)', () => {
   const mockBudget: ReasoningBudget = {

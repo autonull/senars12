@@ -1,8 +1,8 @@
 import type { Concept } from '../memory/concept';
 import type { MemoryView } from '../memory/view';
 import type { ModelRule, RuleEngine } from '../rules/types';
-import type { Task } from '../types';
 import type { Term } from '../terms';
+import type { Task } from '../types';
 
 // ── Shared ───────────────────────────────────
 export interface ComponentMetadata {

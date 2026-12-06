@@ -13,43 +13,43 @@ The Netention system is a recursive, self-evolving knowledge and task management
 users and other Notes. Below is the unified conceptual framework, integrating ideas from all documents:
 
 1. **Core Metaphor: Active Notes**
-    - A Note is a dynamic entity encapsulating a goal, content, state, and behavior.
-    - Each Note has an associated agent (intrinsically linked) that interprets user input, manages plans, executes
-      tasks, and updates state.
-    - Notes are nodes in a graph database, with relationships (e.g., dependencies, references) represented as edges.
-    - Notes can spawn sub-Notes, creating a recursive structure for task breakdown and system growth.
+   - A Note is a dynamic entity encapsulating a goal, content, state, and behavior.
+   - Each Note has an associated agent (intrinsically linked) that interprets user input, manages plans, executes
+     tasks, and updates state.
+   - Notes are nodes in a graph database, with relationships (e.g., dependencies, references) represented as edges.
+   - Notes can spawn sub-Notes, creating a recursive structure for task breakdown and system growth.
 
 2. **Key Components and Their Relationships**
-    - **Notes**: Contain metadata (id, type, title, status, priority), content (text, JSON, messages), and references to
-      other Notes.
-    - **Agents**: Embedded within Notes, agents use LLMs (e.g., LangChain) for reasoning, planning, and decision-making.
-    - **Plans**: Each Note has a Plan (a graph of steps) that defines how its goal is achieved. Plans are dynamic and
-      can evolve based on execution outcomes.
-    - **Tools**: Extend agent capabilities (e.g., code generation, user interaction). Tools are executed asynchronously
-      by an Executor.
-    - **Memory**: A Note’s memory logs all interactions, updates, and outcomes, providing context for future decisions.
-    - **UI**: A "Flow Note" UI displays the graph of Notes, their states, and interactions, allowing users to navigate
-      and manipulate the system.
-    - **Executor**: Manages asynchronous tool execution, ensuring seamless operation of synchronous and asynchronous
-      tasks.
+   - **Notes**: Contain metadata (id, type, title, status, priority), content (text, JSON, messages), and references to
+     other Notes.
+   - **Agents**: Embedded within Notes, agents use LLMs (e.g., LangChain) for reasoning, planning, and decision-making.
+   - **Plans**: Each Note has a Plan (a graph of steps) that defines how its goal is achieved. Plans are dynamic and
+     can evolve based on execution outcomes.
+   - **Tools**: Extend agent capabilities (e.g., code generation, user interaction). Tools are executed asynchronously
+     by an Executor.
+   - **Memory**: A Note’s memory logs all interactions, updates, and outcomes, providing context for future decisions.
+   - **UI**: A "Flow Note" UI displays the graph of Notes, their states, and interactions, allowing users to navigate
+     and manipulate the system.
+   - **Executor**: Manages asynchronous tool execution, ensuring seamless operation of synchronous and asynchronous
+     tasks.
 
 3. **Flow of Information and Control**
-    - **User Interaction**: Users create or interact with Notes via console commands or UI (e.g.,
-      `spawn task "Plan my day"`).
-    - **Agent Interpretation**: The Note’s agent interprets the input and updates the Note’s Plan.
-    - **Planning**: The agent creates or modifies a Plan (a graph of steps) using anticipatory planning to handle
-      various scenarios.
-    - **Tool Execution**: The agent selects Tools (e.g., `code_gen`, `reflect`) and the Executor runs them
-      asynchronously.
-    - **Result Integration**: Execution results update the Note’s memory and Plan status.
-    - **Iteration**: The cycle repeats, with the agent adapting based on new data.
+   - **User Interaction**: Users create or interact with Notes via console commands or UI (e.g.,
+     `spawn task "Plan my day"`).
+   - **Agent Interpretation**: The Note’s agent interprets the input and updates the Note’s Plan.
+   - **Planning**: The agent creates or modifies a Plan (a graph of steps) using anticipatory planning to handle
+     various scenarios.
+   - **Tool Execution**: The agent selects Tools (e.g., `code_gen`, `reflect`) and the Executor runs them
+     asynchronously.
+   - **Result Integration**: Execution results update the Note’s memory and Plan status.
+   - **Iteration**: The cycle repeats, with the agent adapting based on new data.
 
 4. **Unifying Principles**
-    - **Recursion**: Notes can spawn sub-Notes, creating nested structures for tasks and subsystems.
-    - **Self-Evolution**: The system can extend itself (e.g., generating new Tools) and optimize behavior (e.g.,
-      adjusting priorities via reflection).
-    - **User as Co-Creator**: Users guide the system through natural interactions, not explicit programming.
-    - **Intelligence in Interaction**: Intelligence emerges from the interplay of users, Notes, agents, and Tools.
+   - **Recursion**: Notes can spawn sub-Notes, creating nested structures for tasks and subsystems.
+   - **Self-Evolution**: The system can extend itself (e.g., generating new Tools) and optimize behavior (e.g.,
+     adjusting priorities via reflection).
+   - **User as Co-Creator**: Users guide the system through natural interactions, not explicit programming.
+   - **Intelligence in Interaction**: Intelligence emerges from the interplay of users, Notes, agents, and Tools.
 
 ---
 
@@ -99,13 +99,29 @@ import { z } from 'zod';
 
 export const NoteSchema = z.object({
   id: z.string().uuid(),
-  type: z.enum(['Root', 'Task', 'Plan', 'Step', 'Tool', 'Memory', 'System', 'Data', 'Prompt', 'Config']).default('Task'),
+  type: z
+    .enum(['Root', 'Task', 'Plan', 'Step', 'Tool', 'Memory', 'System', 'Data', 'Prompt', 'Config'])
+    .default('Task'),
   title: z.string().default('Untitled Note'),
   content: z.any().optional(),
   logic: z.string().optional(),
-  status: z.enum(['pending', 'active', 'running', 'completed', 'failed', 'dormant', 'bypassed', 'pendingRefinement']).default('pending'),
+  status: z
+    .enum([
+      'pending',
+      'active',
+      'running',
+      'completed',
+      'failed',
+      'dormant',
+      'bypassed',
+      'pendingRefinement',
+    ])
+    .default('pending'),
   priority: z.number().int().default(0),
-  createdAt: z.string().datetime().default(() => new Date().toISOString()),
+  createdAt: z
+    .string()
+    .datetime()
+    .default(() => new Date().toISOString()),
   updatedAt: z.string().datetime().nullable().default(null),
   references: z.array(z.string().uuid()).default([]),
   config: z.record(z.any()).optional(),
@@ -132,7 +148,13 @@ export const initializeSystemNote = (llm: ChatOpenAI) => {
     id: 'system',
     type: 'System',
     title: 'Netention System',
-    content: { notes: new Map<string, Note>(), activeQueue: [], runningCount: 0, concurrencyLimit: 5, llm },
+    content: {
+      notes: new Map<string, Note>(),
+      activeQueue: [],
+      runningCount: 0,
+      concurrencyLimit: 5,
+      llm,
+    },
     status: 'active',
     priority: 100,
     createdAt: new Date().toISOString(),
@@ -168,7 +190,7 @@ class SystemNote {
   };
   deleteNote = (id: string) => {
     this.data.content.notes.delete(id);
-    this.data.content.activeQueue = this.data.content.activeQueue.filter(n => n !== id);
+    this.data.content.activeQueue = this.data.content.activeQueue.filter((n) => n !== id);
     this.notify();
     systemLog.info(`🗑️ Deleted Note ${id}`);
   };
@@ -181,7 +203,9 @@ class SystemNote {
   };
   dequeueNote = () => {
     if (!this.data.content.activeQueue.length) return;
-    this.data.content.activeQueue.sort((a, b) => (this.getNote(b)?.priority ?? 0) - (this.getNote(a)?.priority ?? 0));
+    this.data.content.activeQueue.sort(
+      (a, b) => (this.getNote(b)?.priority ?? 0) - (this.getNote(a)?.priority ?? 0)
+    );
     return this.data.content.activeQueue.shift();
   };
 
@@ -199,7 +223,7 @@ class SystemNote {
     }
   };
 
-  private notify = () => listeners.forEach(l => l());
+  private notify = () => listeners.forEach((l) => l());
 }
 
 export const onSystemNoteChange = (listener: Listener) => {
@@ -224,7 +248,7 @@ class SystemLog {
     this.logs.push(entry);
     if (this.logs.length > this.maxLogs) this.logs.shift();
     console[level](entry);
-    this.listeners.forEach(l => l());
+    this.listeners.forEach((l) => l());
   };
 
   info = (msg: string, src?: string) => this.log('info', msg, src);
@@ -233,7 +257,7 @@ class SystemLog {
 
   getLogHistory = () => [...this.logs];
   addListener = (l: Listener) => this.listeners.push(l);
-  removeListener = (l: Listener) => this.listeners = this.listeners.filter(x => x !== l);
+  removeListener = (l: Listener) => (this.listeners = this.listeners.filter((x) => x !== l));
 }
 
 export const systemLog = new SystemLog();
@@ -257,19 +281,24 @@ export class NoteImpl {
     getSystemNote().incrementRunning();
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise((resolve) => setTimeout(resolve, 1500));
       if (Math.random() < 0.2) throw new Error('Simulated task failure!');
 
       this.data.status = 'completed';
       systemLog.info(`✅ Note ${this.data.id}: ${this.data.title} completed.`, this.data.type);
       if (this.data.type === 'Task') {
-        this.addSystemMessage(`Task completed successfully at ${new Date().toLocaleTimeString()} 🎉`);
+        this.addSystemMessage(
+          `Task completed successfully at ${new Date().toLocaleTimeString()} 🎉`
+        );
       }
     } catch (e: any) {
       systemLog.error(`🔥 Error in Note ${this.data.id}: ${e.message}`, this.data.type);
       this.data.status = 'failed';
       if (this.data.type === 'Task') {
-        this.addSystemMessage(`Task failed with error: ${e.message} ❌ at ${new Date().toLocaleTimeString()}.`, 'error');
+        this.addSystemMessage(
+          `Task failed with error: ${e.message} ❌ at ${new Date().toLocaleTimeString()}.`,
+          'error'
+        );
       }
     } finally {
       getSystemNote().decrementRunning();
@@ -279,12 +308,19 @@ export class NoteImpl {
   };
 
   private addSystemMessage = (content: string, messageType: 'system' | 'error' = 'system') => {
-    if (this.data.type === 'Task' && typeof this.data.content === 'object' && Array.isArray(this.data.content.messages)) {
-      this.data.content.messages = [...this.data.content.messages, {
-        type: messageType,
-        content,
-        timestamp: new Date().toISOString(),
-      }];
+    if (
+      this.data.type === 'Task' &&
+      typeof this.data.content === 'object' &&
+      Array.isArray(this.data.content.messages)
+    ) {
+      this.data.content.messages = [
+        ...this.data.content.messages,
+        {
+          type: messageType,
+          content,
+          timestamp: new Date().toISOString(),
+        },
+      ];
       this.update();
     }
   };
@@ -292,41 +328,53 @@ export class NoteImpl {
   private schedule = () => getSystemNote().enqueueNote(this.data.id);
   private update = () => getSystemNote().updateNote(this.data);
 
-  static createRootNote = async (llm: any): Promise<NoteImpl> => new NoteImpl({
-    id: 'root',
-    type: 'Root',
-    title: 'Netention Root',
-    content: 'System root note',
-    status: 'active',
-    priority: 100,
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-    references: [],
-  });
+  static createRootNote = async (llm: any): Promise<NoteImpl> =>
+    new NoteImpl({
+      id: 'root',
+      type: 'Root',
+      title: 'Netention Root',
+      content: 'System root note',
+      status: 'active',
+      priority: 100,
+      createdAt: new Date().toISOString(),
+      updatedAt: null,
+      references: [],
+    });
 
-  static createTaskNote = async (title: string, content: string, priority = 50): Promise<NoteImpl> => new NoteImpl({
-    id: crypto.randomUUID(),
-    type: 'Task',
-    title,
-    content: { messages: [], text: content },
-    priority,
-    status: 'pending',
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-    references: [],
-  });
+  static createTaskNote = async (
+    title: string,
+    content: string,
+    priority = 50
+  ): Promise<NoteImpl> =>
+    new NoteImpl({
+      id: crypto.randomUUID(),
+      type: 'Task',
+      title,
+      content: { messages: [], text: content },
+      priority,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      updatedAt: null,
+      references: [],
+    });
 
-  static createToolNote = async (name: string, desc: string, execute: string, priority = 60): Promise<NoteImpl> => new NoteImpl({
-    id: crypto.randomUUID(),
-    type: 'Tool',
-    title: `Tool: ${name}`,
-    content: { type: 'tool', name, desc, execute },
-    priority,
-    status: 'active',
-    createdAt: new Date().toISOString(),
-    updatedAt: null,
-    references: [],
-  });
+  static createToolNote = async (
+    name: string,
+    desc: string,
+    execute: string,
+    priority = 60
+  ): Promise<NoteImpl> =>
+    new NoteImpl({
+      id: crypto.randomUUID(),
+      type: 'Tool',
+      title: `Tool: ${name}`,
+      content: { type: 'tool', name, desc, execute },
+      priority,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: null,
+      references: [],
+    });
 }
 ```
 
@@ -487,25 +535,130 @@ export default TaskListItem;
 ##### **src/components/TaskList/TaskList.module.css**
 
 ```css
-.taskList { width: 280px; background: #f0f0f0; display: flex; padding: 10px; border: 1px solid #ccc; flex-direction: column; height: 100vh; overflow-y: auto; padding-bottom: 20px; }
-.taskList h2 { text-align: center; margin-bottom: 10px; color: #333; }
-.taskListActions { display: flex; padding: 10px; border: 1px solid #ccc; padding: 10px 0; justify-content: space-around; border-bottom: 1px solid #ddd; margin-bottom: 10px; }
-.taskListActions button { padding: 8px 12px; border: none; border-radius: 5px; background-color: #007bff; color: white; cursor: pointer; transition: background-color 0.2s ease-in-out; font-size: 0.9em; }
-.taskListActions button:hover { background-color: darken(#007bff, 10%); }
-.taskListActions button.deleteButton { background-color: #f44336; }
-.taskListActions button.deleteButton:hover { background-color: darken(#f44336, 10%); }
-.taskListFilters { display: flex; padding: 10px; border: 1px solid #ccc; justify-content: space-around; padding: 10px 0; border-bottom: 1px solid #ddd; margin-bottom: 10px; }
-.taskListFilters select { padding: 8px; border: 1px solid #bbb; border-radius: 5px; font-size: 0.9em; background-color: #fff; color: #333; }
-.taskListItems { overflow-y: auto; }
-.taskListItem { display: flex; padding: 10px; border: 1px solid #ccc; align-items: center; margin-bottom: 5px; border-bottom: 1px solid #ddd; cursor: pointer; transition: background-color 0.15s ease-in-out; justify-content: space-between; padding: 8px 12px; }
-.taskListItem:hover { background-color: #e8e8e8; }
-.taskListItem.selected { background: #e0e0e0; }
-.taskTitle { flex-grow: 1; margin-right: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #333; }
-.priorityControl { display: flex; align-items: center; margin-left: auto; }
-.priorityInput { width: 40px; padding: 5px; border: 1px solid #bbb; border-radius: 3px; text-align: center; margin: 0 5px; -webkit-appearance: none; -moz-appearance: textfield; appearance: textfield; }
-.priorityInput::-webkit-outer-spin-button, .priorityInput::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-.priorityButton { background: none; border: none; font-size: 1.1em; padding: 0 5px; cursor: pointer; color: #007bff; font-weight: bold; }
-.taskStatus { font-size: 1.1em; margin-left: 8px; }
+.taskList {
+  width: 280px;
+  background: #f0f0f0;
+  display: flex;
+  padding: 10px;
+  border: 1px solid #ccc;
+  flex-direction: column;
+  height: 100vh;
+  overflow-y: auto;
+  padding-bottom: 20px;
+}
+.taskList h2 {
+  text-align: center;
+  margin-bottom: 10px;
+  color: #333;
+}
+.taskListActions {
+  display: flex;
+  padding: 10px;
+  border: 1px solid #ccc;
+  padding: 10px 0;
+  justify-content: space-around;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+.taskListActions button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 5px;
+  background-color: #007bff;
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+  font-size: 0.9em;
+}
+.taskListActions button:hover {
+  background-color: darken(#007bff, 10%);
+}
+.taskListActions button.deleteButton {
+  background-color: #f44336;
+}
+.taskListActions button.deleteButton:hover {
+  background-color: darken(#f44336, 10%);
+}
+.taskListFilters {
+  display: flex;
+  padding: 10px;
+  border: 1px solid #ccc;
+  justify-content: space-around;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+.taskListFilters select {
+  padding: 8px;
+  border: 1px solid #bbb;
+  border-radius: 5px;
+  font-size: 0.9em;
+  background-color: #fff;
+  color: #333;
+}
+.taskListItems {
+  overflow-y: auto;
+}
+.taskListItem {
+  display: flex;
+  padding: 10px;
+  border: 1px solid #ccc;
+  align-items: center;
+  margin-bottom: 5px;
+  border-bottom: 1px solid #ddd;
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.taskListItem:hover {
+  background-color: #e8e8e8;
+}
+.taskListItem.selected {
+  background: #e0e0e0;
+}
+.taskTitle {
+  flex-grow: 1;
+  margin-right: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #333;
+}
+.priorityControl {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.priorityInput {
+  width: 40px;
+  padding: 5px;
+  border: 1px solid #bbb;
+  border-radius: 3px;
+  text-align: center;
+  margin: 0 5px;
+  -webkit-appearance: none;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.priorityInput::-webkit-outer-spin-button,
+.priorityInput::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.priorityButton {
+  background: none;
+  border: none;
+  font-size: 1.1em;
+  padding: 0 5px;
+  cursor: pointer;
+  color: #007bff;
+  font-weight: bold;
+}
+.taskStatus {
+  font-size: 1.1em;
+  margin-left: 8px;
+}
 ```
 
 ##### **src/App.tsx**
@@ -590,13 +743,43 @@ export default App;
 ##### **src/App.css**
 
 ```css
-.appContainer { display: flex; padding: 10px; border: 1px solid #ccc; height: 100vh; display: flex; font-family: sans-serif; color: #333; }
-.appHeader { background-color: #333; color: white; padding: 1rem; text-align: center; }
-.appNav { margin-top: 0.5rem; }
-.appNav button { margin: 0 0.5rem; padding: 0.5rem 1rem; background-color: #555; color: white; border: none; cursor: pointer; border-radius: 4px; }
-.appNav button.activeViewButton { background-color: #007bff; }
-.appNav button:hover { background-color: #777; }
-.appBody { display: flex; flex-grow: 1; }
+.appContainer {
+  display: flex;
+  padding: 10px;
+  border: 1px solid #ccc;
+  height: 100vh;
+  display: flex;
+  font-family: sans-serif;
+  color: #333;
+}
+.appHeader {
+  background-color: #333;
+  color: white;
+  padding: 1rem;
+  text-align: center;
+}
+.appNav {
+  margin-top: 0.5rem;
+}
+.appNav button {
+  margin: 0 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: #555;
+  color: white;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.appNav button.activeViewButton {
+  background-color: #007bff;
+}
+.appNav button:hover {
+  background-color: #777;
+}
+.appBody {
+  display: flex;
+  flex-grow: 1;
+}
 ```
 
 ##### **src/index.tsx**
@@ -686,12 +869,13 @@ interactions.
 - **Activity**: Create and execute a daily task plan.
 - **Input**: `create Task "Plan my day"`
 - **Steps**:
-    1. Spawns a Task Note `task-plan-my-day-<uuid>` with `status: pending`.
-    2. User edits the Note via the UI (TaskList -> Edit Note) to define tasks (e.g., "Email team, Write report").
-    3. Agent breaks down the task into sub-Notes (`task-email-team-<uuid>`, `task-write-report-<uuid>`) using the
-       `breakdown` command or automatic planning.
-    4. Run the task with `run <task_id>`.
+  1. Spawns a Task Note `task-plan-my-day-<uuid>` with `status: pending`.
+  2. User edits the Note via the UI (TaskList -> Edit Note) to define tasks (e.g., "Email team, Write report").
+  3. Agent breaks down the task into sub-Notes (`task-email-team-<uuid>`, `task-write-report-<uuid>`) using the
+     `breakdown` command or automatic planning.
+  4. Run the task with `run <task_id>`.
 - **UI Outcome**:
+
   ```
   ● root [100]
     ├─ ● task-plan-my-day-<uuid> [50]
@@ -707,20 +891,22 @@ interactions.
 - **Activity**: Generate a new Tool to summarize text.
 - **Input**: `create Task "Create a summarize tool"`
 - **Steps**:
-    1. Spawns a Task Note `task-create-summarize-tool-<uuid>`.
-    2. Agent uses `code_gen` logic (simulated as `NoteImpl.createToolNote`) to create a Tool Note:
-       ```json
-       {
-         "id": "tool-summarize-<uuid>",
-         "type": "Tool",
-         "title": "Tool: summarize",
-         "content": { "type": "tool", "name": "summarize", "desc": "Summarize text", "execute": "langChain.summarize" },
-         "status": "active",
-         "priority": 60
-       }
-       ```
-    3. Run the task to integrate the Tool into the system.
+  1. Spawns a Task Note `task-create-summarize-tool-<uuid>`.
+  2. Agent uses `code_gen` logic (simulated as `NoteImpl.createToolNote`) to create a Tool Note:
+
+     ```json
+     {
+       "id": "tool-summarize-<uuid>",
+       "type": "Tool",
+       "title": "Tool: summarize",
+       "content": { "type": "tool", "name": "summarize", "desc": "Summarize text", "execute": "langChain.summarize" },
+       "status": "active",
+       "priority": 60
+     }
+     ```
+  3. Run the task to integrate the Tool into the system.
 - **UI Outcome**:
+
   ```
   ● root [100]
     ├─ ● tool-summarize-<uuid> [60]
@@ -734,10 +920,11 @@ interactions.
 - **Activity**: Reflect on system state to optimize priorities.
 - **Input**: `create Task "Reflect on active Notes"`
 - **Steps**:
-    1. Spawns a Task Note `task-reflect-on-active-notes-<uuid>`.
-    2. Agent analyzes active Notes, adjusts priorities (e.g., increases `task-email-team-<uuid>` priority to 90).
-    3. Updates are reflected in the UI.
+  1. Spawns a Task Note `task-reflect-on-active-notes-<uuid>`.
+  2. Agent analyzes active Notes, adjusts priorities (e.g., increases `task-email-team-<uuid>` priority to 90).
+  3. Updates are reflected in the UI.
 - **UI Outcome**:
+
   ```
   ● root [100]
     ├─ ● task-email-team-<uuid> [90]
@@ -751,19 +938,21 @@ interactions.
 - **Activity**: Log a quick note for later use.
 - **Input**: `create Task "Log meeting notes: Discussed project timeline"`
 - **Steps**:
-    1. Spawns a Task Note `task-log-meeting-notes-<uuid>`.
-    2. Adds a Memory Note:
-       ```json
-       {
-         "id": "memory-log-meeting-notes-<uuid>",
-         "type": "Memory",
-         "title": "Meeting Notes",
-         "content": "Discussed project timeline",
-         "references": ["task-log-meeting-notes-<uuid>"]
-       }
-       ```
-    3. Logs the action in the SystemLog.
+  1. Spawns a Task Note `task-log-meeting-notes-<uuid>`.
+  2. Adds a Memory Note:
+
+     ```json
+     {
+       "id": "memory-log-meeting-notes-<uuid>",
+       "type": "Memory",
+       "title": "Meeting Notes",
+       "content": "Discussed project timeline",
+       "references": ["task-log-meeting-notes-<uuid>"]
+     }
+     ```
+  3. Logs the action in the SystemLog.
 - **UI Outcome**:
+
   ```
   Log:
   🟢 task-log-meeting-notes-<uuid>: Discussed project timeline
@@ -775,10 +964,11 @@ interactions.
 - **Activity**: Bootstrap a new subsystem (e.g., project management).
 - **Input**: `create System "Project Management"`
 - **Steps**:
-    1. Spawns a System Note `system-project-management-<uuid>`.
-    2. Agent generates sub-Notes (e.g., `task-create-project-<uuid>`, `tool-track-progress-<uuid>`).
-    3. Updates are reflected in the UI.
+  1. Spawns a System Note `system-project-management-<uuid>`.
+  2. Agent generates sub-Notes (e.g., `task-create-project-<uuid>`, `tool-track-progress-<uuid>`).
+  3. Updates are reflected in the UI.
 - **UI Outcome**:
+
   ```
   ● root [100]
     ├─ ● system-project-management-<uuid> [80]
@@ -796,15 +986,15 @@ interactions.
 To run the unified Netention system:
 
 1. **Setup**:
-    - Create a new directory and copy the unified code structure into it.
-    - Install dependencies: `npm install`.
-    - Create a `.env` file with `REACT_APP_OPENAI_API_KEY=your-key`.
-    - Start the app: `npm start`.
+   - Create a new directory and copy the unified code structure into it.
+   - Install dependencies: `npm install`.
+   - Create a `.env` file with `REACT_APP_OPENAI_API_KEY=your-key`.
+   - Start the app: `npm start`.
 
 2. **Execute Activities**:
-    - Use the console commands (e.g., `create Task "Plan my day"`) or interact via the UI (e.g., TaskList -> + Add
-      Task).
-    - Observe logs and UI updates in the browser.
+   - Use the console commands (e.g., `create Task "Plan my day"`) or interact via the UI (e.g., TaskList -> + Add
+     Task).
+   - Observe logs and UI updates in the browser.
 
 ---
 

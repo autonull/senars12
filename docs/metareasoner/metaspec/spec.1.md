@@ -27,19 +27,28 @@ From `synthesize.md` menu. Resolves all elegance/safety/power conflicts below.
 
 ## 2. One Ontology
 
-| Primitive | Type | Meaning |
-|---|---|---|
+| Primitive     | Type                                                                              | Meaning                                                                                    |
+| ------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `Transaction` | `T = { id, parent?, axis, op, in, out?, budget, trust, risk, proof?, fallbacks }` | Sole unit of work. Perception, derivation, tool call, learning step, self-mod are all `T`. |
-| `Event` | `E = { seq, time, txId, kind, payload, causationId }` | Append-only fact. State is `fold(E)` — never stored independently. |
-| `ControlWord` | `κ` | Declarative program over stage generators (`· + * p? ‖`). The only sequencing construct. |
-| `Gate` | `G : T × State → Admit \| Provisional \| Defer \| Reject \| Escalate` | Typed boundary check. All `G` share one interface. |
-| `Budget` | `B = { reserve, charge, price, backpressure }` | Spendable dimensions (per `core/budget` `BUDGET_RESOURCES`); economy policy pluggable. |
-| `Judgment` | `J : Proposal → ScoredClaim` | Calibrated scoring. Proposers never write truth directly (`propose ⊣ admit`). |
-| `Commit` | `Ledger.append(E*)` | Single mutation authority. No second write path exists. |
+| `Event`       | `E = { seq, time, txId, kind, payload, causationId }`                             | Append-only fact. State is `fold(E)` — never stored independently.                         |
+| `ControlWord` | `κ`                                                                               | Declarative program over stage generators (`· + * p? ‖`). The only sequencing construct.   |
+| `Gate`        | `G : T × State → Admit \| Provisional \| Defer \| Reject \| Escalate`             | Typed boundary check. All `G` share one interface.                                         |
+| `Budget`      | `B = { reserve, charge, price, backpressure }`                                    | Spendable dimensions (per `core/budget` `BUDGET_RESOURCES`); economy policy pluggable.     |
+| `Judgment`    | `J : Proposal → ScoredClaim`                                                      | Calibrated scoring. Proposers never write truth directly (`propose ⊣ admit`).              |
+| `Commit`      | `Ledger.append(E*)`                                                               | Single mutation authority. No second write path exists.                                    |
 
 ```typescript
 type Axis = 'epistemic' | 'teleological';
-type Transaction = { id: Id; parent?: Id; axis: Axis; op: OpId; budget: Reservation; trust: Trust; risk: Risk; proof?: ProofObligation };
+type Transaction = {
+  id: Id;
+  parent?: Id;
+  axis: Axis;
+  op: OpId;
+  budget: Reservation;
+  trust: Trust;
+  risk: Risk;
+  proof?: ProofObligation;
+};
 type Verdict = 'commit' | 'provisional' | 'defer' | 'reject' | 'escalate' | 'degrade';
 ```
 
@@ -50,7 +59,17 @@ type Verdict = 'commit' | 'provisional' | 'defer' | 'reject' | 'escalate' | 'deg
 All `synth/` content kinds collapse to `Content = attitude × Axis × grade`:
 
 ```typescript
-type Attitude = 'Belief' | 'Goal' | 'Question' | 'Hypothesis' | 'Assumption' | 'Plan' | 'Obligation' | 'Permission' | 'ActionIntent' | 'Lesson';
+type Attitude =
+  | 'Belief'
+  | 'Goal'
+  | 'Question'
+  | 'Hypothesis'
+  | 'Assumption'
+  | 'Plan'
+  | 'Obligation'
+  | 'Permission'
+  | 'ActionIntent'
+  | 'Lesson';
 type Grade = 'epistemic' | 'teleological' | 'normative' | 'procedural' | 'provisional';
 ```
 
@@ -70,8 +89,8 @@ The smallest load-bearing core. Everything else is an optional port behind it.
 └──────────────────────────────────────────────┘
 ```
 
-| Kernel owns | Kernel never owns |
-|---|---|
+| Kernel owns                                                                                                                                                              | Kernel never owns                                                                                         |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | `Ledger` (sole `append`), `EventLog` shape, `κ` interpreter, `B` arithmetic (`budgetAffords/charge/refusal` once), `G` interface + firewall typing, `fold/replay/verify` | Any inference rule, any LM call, any scheduling heuristic, any memory eviction policy, any price function |
 
 Kernel API (complete):
@@ -97,7 +116,7 @@ Propose → Judge → Schedule → Reserve → Execute → Verify → Gate → C
 
 - **Propose:** any substrate (`NAL`, `MeTTa`, `LM`, `reflex`, `peer`, `self-mod`) emits candidates. Untrusted by construction.
 - **Judge:** `Judgment Manifold` (or symbolic stub when degraded) scores `task_type · risk · feasibility · ambiguity · source_quality` in one batched pass. Low-risk fast path, high-risk full proof — same interface, different policy (judgment continuum). Priced judgment depth: cheap heads first, simulator/human only when risk × irreversibility warrants.
-- **Schedule:** `κ` + `π` decide *what runs next*. Never the substrate itself (`H6`).
+- **Schedule:** `κ` + `π` decide _what runs next_. Never the substrate itself (`H6`).
 - **Reserve/Execute/Verify:** budget reservation first (`H5`); execution sandboxed by `CapabilityTier` + `CapabilityToken`; verification per portfolio (§4.1).
 - **Gate:** four kernel gates collapse to one interface with four policies: `ingress (fail-closed) · egress/action (fail-open, risk-gated) · reward (axis-typed) · budget (afford/refuse)`. Declared once, configured per deployment. Orientation algebra: `interior = fail-closed`, `closure = fail-open`, `g1 ▷ g2` fallback chain.
 - **Commit:** typed `Ledger.append`. `epistemic` commits require proof + independence flags; `teleological` commits require risk authorization; `provisional` commits carry ceiling + expiry.
@@ -109,7 +128,13 @@ Failure is a value: every stage returns `Verdict`, never swallows (`H9`); `degra
 One `Verifier` port, five policies composed per risk (`flexible.oc1` §verification, `ambitious.oc1` §portfolio, `meta.qw3` §V):
 
 ```typescript
-type Verifier = 'exact-replay' | 'calibrated-judge' | 'independence-check' | 'simulation' | 'shadow' | 'human';
+type Verifier =
+  | 'exact-replay'
+  | 'calibrated-judge'
+  | 'independence-check'
+  | 'simulation'
+  | 'shadow'
+  | 'human';
 ```
 
 - `exact-replay`: standalone `verify-derivation` (zero engine deps, transcribed truth table, drift-pinned).
@@ -119,7 +144,12 @@ type Verifier = 'exact-replay' | 'calibrated-judge' | 'independence-check' | 'si
 - `human`: only for irreversible / high-blast-radius `T`; priced in `humanAttention` budget dimension.
 
 ```typescript
-type Failure = { stage: Stage; polarity: 'fail-closed' | 'fail-open'; typed: FaultKind; fallback: Verdict };
+type Failure = {
+  stage: Stage;
+  polarity: 'fail-closed' | 'fail-open';
+  typed: FaultKind;
+  fallback: Verdict;
+};
 ```
 
 Directional polarity: boundary failures close, interior degrades; every fault carries `correlationId + budget context + retry/shadow/degrade` path. No silent failure (`H9`); no irreversible action without risk classification + authorization (`H10`).
@@ -131,16 +161,16 @@ Default SeNARS's rigidity (fixed macro 8-phase + micro 6-stage for-loop) becomes
 ```typescript
 // default SeNARS = one κ string, not architecture
 const defaultKappa = `perceive · attend · reason · authorize · propose · learn`;
-const macroKappa   = `perceive · recall · reason · narrate · consolidate · act · record · announce`;
-const servoKappa   = `sense · estimate · evaluate · decide · reserve · execute · verify · commit · settle · record · meta`; // cybernetic
+const macroKappa = `perceive · recall · reason · narrate · consolidate · act · record · announce`;
+const servoKappa = `sense · estimate · evaluate · decide · reserve · execute · verify · commit · settle · record · meta`; // cybernetic
 ```
 
-| construct | form | use |
-|---|---|---|
-| sequence / choice / loop / guard | `a·b`, `a+b`, `a*`, `p?` | conditional stage graph (SG) |
-| parallel / claim queue | `a ‖ b`, `queue(claims)` | blackboard (BB): stages pull highest-utility claims |
-| learned emission | `π(state,history) → κ'` | meta-controller (MC): emits control words, never raw mutations |
-| nesting / iteration | `a ↪ b`, `a^n` | operad / morphogenetic compositions (bio) compile to guarded `κ` |
+| construct                        | form                     | use                                                              |
+| -------------------------------- | ------------------------ | ---------------------------------------------------------------- |
+| sequence / choice / loop / guard | `a·b`, `a+b`, `a*`, `p?` | conditional stage graph (SG)                                     |
+| parallel / claim queue           | `a ‖ b`, `queue(claims)` | blackboard (BB): stages pull highest-utility claims              |
+| learned emission                 | `π(state,history) → κ'`  | meta-controller (MC): emits control words, never raw mutations   |
+| nesting / iteration              | `a ↪ b`, `a^n`           | operad / morphogenetic compositions (bio) compile to guarded `κ` |
 
 `wf(κ)` decidable at load: no `infer → commit` without `verify`; every path budget-annotated; every mutation behind `★` cut-point (= `Ledger`); `abort: κ → 1` + `hotswap` only at stage boundaries. `MC` output is always a `κ` string — inspectable, replayable, diffable (`H6`).
 
@@ -163,22 +193,29 @@ L1 micro-tick (default κ) · L2 deliberation · L3 consolidation · L4 identity
 
 Sheaf/manifold/CW/fibration vocabularies describe the **same** `κ + Ledger` machine:
 
-| Topological claim | Kernel realization |
-|---|---|
-| local DAG sections + gluing | `κ` fragments + `queue.merge` (gluing = claim-queue union) |
-| base `B` = causal DAG, `π: E → B` covering | `correlationId/parentId` DAG; replay = unique path-lift |
-| spine `★` / cut-point law | `Ledger`: every write-path factors through `commit` |
-| compactness / finite measure / polytope | boundedness (`H5`): `μ(C) < ∞`, exhaustion = `∂Π` faces = degradation modes |
-| trust metric `g` / connection `∇` / price `ρ = dν/dμ` | `TrustProfile` scalar field + `Economy.price` function (no Riemannian machinery in kernel) |
-| non-Hausdorff / `H¹` paraconsistency | contradiction tolerated as coexisting beliefs + `ContradictionSet` watch; consistency = asymptote |
-| homotopy / 2-cell program identity | `κ`-equivalence checked as string/DAG equality at load, not runtime homotopy |
+| Topological claim                                     | Kernel realization                                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| local DAG sections + gluing                           | `κ` fragments + `queue.merge` (gluing = claim-queue union)                                        |
+| base `B` = causal DAG, `π: E → B` covering            | `correlationId/parentId` DAG; replay = unique path-lift                                           |
+| spine `★` / cut-point law                             | `Ledger`: every write-path factors through `commit`                                               |
+| compactness / finite measure / polytope               | boundedness (`H5`): `μ(C) < ∞`, exhaustion = `∂Π` faces = degradation modes                       |
+| trust metric `g` / connection `∇` / price `ρ = dν/dμ` | `TrustProfile` scalar field + `Economy.price` function (no Riemannian machinery in kernel)        |
+| non-Hausdorff / `H¹` paraconsistency                  | contradiction tolerated as coexisting beliefs + `ContradictionSet` watch; consistency = asymptote |
+| homotopy / 2-cell program identity                    | `κ`-equivalence checked as string/DAG equality at load, not runtime homotopy                      |
 
 ### 5.3 Cellular deployment (all bio lenses hosted)
 
 Bio is a **deployment topology** over the same cell (= one `Ω₀` + one genome `κ` + membranes):
 
 ```typescript
-type Cell = { membrane: Gate[5]; metabolism: Economy; genome: KappaRegistry; cytosol: MemoryPorts; nucleus: Governor; lineage: EventLog };
+type Cell = {
+  membrane: Gate[5];
+  metabolism: Economy;
+  genome: KappaRegistry;
+  cytosol: MemoryPorts;
+  nucleus: Governor;
+  lineage: EventLog;
+};
 ```
 
 - Membrane = 5-channel gate (`ingress/egress/commit/signal/division`); firewall-as-membrane-typing.
@@ -189,28 +226,28 @@ type Cell = { membrane: Gate[5]; metabolism: Economy; genome: KappaRegistry; cyt
 
 All synth control geometries compile to `κ`:
 
-| Lens | Becomes |
-|---|---|
-| `universal/meta` KAT / 7-sort | canonical `κ` + `R=<S,C,B,G,V,M,P>` notation (this spec's language) |
-| `topological` sheaf/DAG | `κ` with `‖` + locality tags; gluing = queue merge (§5.2) |
-| `cybernetic` servo loop | `servoKappa` + `J` objective + tower clocks (§5.1) |
-| `bio` cellular | deployment topology: cells run genome `κ`; membranes = gates (§5.3) |
-| `math/category` coalgebra | semantics of `κ`: `tick = Commit(Judge(Φ_κ), G)`; `M = fold(L)`; verifier = independent functor |
-| `thermodynamic` free-energy | budget/scheduling policy: `T` + `P ∝ exp(-ΔF/T)` inside `reserve/schedule` (§8) |
+| Lens                          | Becomes                                                                                         |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `universal/meta` KAT / 7-sort | canonical `κ` + `R=<S,C,B,G,V,M,P>` notation (this spec's language)                             |
+| `topological` sheaf/DAG       | `κ` with `‖` + locality tags; gluing = queue merge (§5.2)                                       |
+| `cybernetic` servo loop       | `servoKappa` + `J` objective + tower clocks (§5.1)                                              |
+| `bio` cellular                | deployment topology: cells run genome `κ`; membranes = gates (§5.3)                             |
+| `math/category` coalgebra     | semantics of `κ`: `tick = Commit(Judge(Φ_κ), G)`; `M = fold(L)`; verifier = independent functor |
+| `thermodynamic` free-energy   | budget/scheduling policy: `T` + `P ∝ exp(-ΔF/T)` inside `reserve/schedule` (§8)                 |
 
 ## 6. Guarantee Conservation
 
 > Flexibility is bought with auditability. No free adaptivity.
 
-| Gain | Mandatory payment |
-|---|---|
-| conditional branch / parallelism | branch event + guard value logged (`H3`) |
-| claim-queue / BB reordering | priority + utility + preemption reason per claim |
-| learned `π` / market pricing | inspectable `κ'` output + reservation ledger + shadow evaluation before promotion |
-| provisional admission | ceiling + provenance + expiry + contradiction watch |
-| self-mod proposal | sandbox + test suite + external/governed approval (`H4`) + rollback plan |
-| reflex bypass / async horizon | bypass event + ceiling + post-hoc judgment |
-| cellular division / differentiation | genesis/seal events + genome diff + lineage link |
+| Gain                                | Mandatory payment                                                                 |
+| ----------------------------------- | --------------------------------------------------------------------------------- |
+| conditional branch / parallelism    | branch event + guard value logged (`H3`)                                          |
+| claim-queue / BB reordering         | priority + utility + preemption reason per claim                                  |
+| learned `π` / market pricing        | inspectable `κ'` output + reservation ledger + shadow evaluation before promotion |
+| provisional admission               | ceiling + provenance + expiry + contradiction watch                               |
+| self-mod proposal                   | sandbox + test suite + external/governed approval (`H4`) + rollback plan          |
+| reflex bypass / async horizon       | bypass event + ceiling + post-hoc judgment                                        |
+| cellular division / differentiation | genesis/seal events + genome diff + lineage link                                  |
 
 Feasibility predicate `Φ(r)`: a configuration is loadable iff `H1–H6` typecheck + every fluidity feature declares its payment. Unpaid configs fail closed at load time.
 
@@ -222,13 +259,13 @@ Coexisting engines behind one `Proposer` port; arbitration boundary explicit:
 type Proposer = { id: OpId; propose(ctx: Ctx, b: Budget): Promise<Candidate[]> };
 ```
 
-| Island | Role | Hard boundary |
-|---|---|---|
-| `NAL` (uncertain inference) | truth-preserving derivation with `{f,c}` + lineage | revision/independence laws; temporal projection explicit |
-| `MeTTa`/e-graph (exact) | equality saturation, rewriting, types | never unions on NAR similarity; `definitional-equality ≠ uncertain-equivalence` (`H8`) |
-| `LM/neural/reflex/peer` (System 1) | candidate synthesis, translation, value priors | `LLM_PRIOR` ceiling; shadow-validated; symbolic fallback on outage (`A5`) |
-| `Manifold` heads | judgment/calibration, not generation | judges; never commits |
-| `tools/actuators` | typed operator library (`cost/trust/event` signatures) | `ActionGate` + `CapabilityToken`; simulation before irreversible |
+| Island                             | Role                                                   | Hard boundary                                                                          |
+| ---------------------------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `NAL` (uncertain inference)        | truth-preserving derivation with `{f,c}` + lineage     | revision/independence laws; temporal projection explicit                               |
+| `MeTTa`/e-graph (exact)            | equality saturation, rewriting, types                  | never unions on NAR similarity; `definitional-equality ≠ uncertain-equivalence` (`H8`) |
+| `LM/neural/reflex/peer` (System 1) | candidate synthesis, translation, value priors         | `LLM_PRIOR` ceiling; shadow-validated; symbolic fallback on outage (`A5`)              |
+| `Manifold` heads                   | judgment/calibration, not generation                   | judges; never commits                                                                  |
+| `tools/actuators`                  | typed operator library (`cost/trust/event` signatures) | `ActionGate` + `CapabilityToken`; simulation before irreversible                       |
 
 Rule tables are **loaded data** (versioned, enumerable, revertible); dispatch is exact kind-pair, no wildcards. Verifier (`verify-derivation`) shares no engine deps — drift pinned by test, not asserted. Distillation flywheel (`play → JudgmentDataset → train → calibrate → bake-off → head swap`) is a governed `self-mod T` (§11), never a side channel.
 
@@ -237,7 +274,11 @@ Rule tables are **loaded data** (versioned, enumerable, revertible); dispatch is
 Kernel arithmetic fixed (`BUDGET_RESOURCES` single table; `scopeLimitKey/scopeTerminationReason` derive from it). Policy pluggable:
 
 ```typescript
-type Economy = { price(op: OpId, ctx: Ctx): Cost; allocate(claims: Claim[], b: Budget): Ordering; onExhaustion: 'backpressure' | 'degrade' | 'preempt' };
+type Economy = {
+  price(op: OpId, ctx: Ctx): Cost;
+  allocate(claims: Claim[], b: Budget): Ordering;
+  onExhaustion: 'backpressure' | 'degrade' | 'preempt';
+};
 ```
 
 - Minimal: static quotas + `backpressure` refusal (embedded default).
@@ -259,16 +300,16 @@ type ThermoPolicy = { temperature(t: State): T; freeEnergy(c: Claim): F; entropy
 
 One codebase, declarative composition. A profile = `κ + scheduler + substrates + economy + governance + memory bounds + clocks`.
 
-| Profile | κ | Scheduler | Substrates | Economy | Governance |
-|---|---|---|---|---|---|
-| `nano` (edge) | frozen 3-stage `perceive·reason·commit` | fixed | NAL only | static quotas | fail-closed, no self-mod |
-| `default` (current SeNARS) | frozen 8+6 `κ` (§5) | fixed outer + adaptive inner (bags/focus) | NAL + MeTTa + LM-proposers + manifold | 4-dim budgets | 4 gates, autonomy ladder |
-| `reflex` | `urgent?·fastpath + full` | preemptive L0 + L1 | reflex + NAL | capped bypass budget | post-hoc judgment mandatory |
-| `sg` | conditional graph | SG | + claim queues | reservations | per-claim risk |
-| `bb` | queue-driven `κ` | BB blackboard | + peers | utility ordering | capability tokens |
-| `mc` | learned `π → κ'` | MC (shadow-promoted) | full neuro-symbolic | market/thermodynamic | simulation-before-action, rollback |
-| `cellular` (bio deployment) | per-cell genome `κ` | local + membrane routing | per-cell subset | local + shared pools | division/differentiation protocols |
-| `ecology` (deferred, `A6`) | federated `κ` set | collective BB | + delegation | provenance-fusion pricing | mutual-trust calibration, tokens |
+| Profile                     | κ                                       | Scheduler                                 | Substrates                            | Economy                   | Governance                         |
+| --------------------------- | --------------------------------------- | ----------------------------------------- | ------------------------------------- | ------------------------- | ---------------------------------- |
+| `nano` (edge)               | frozen 3-stage `perceive·reason·commit` | fixed                                     | NAL only                              | static quotas             | fail-closed, no self-mod           |
+| `default` (current SeNARS)  | frozen 8+6 `κ` (§5)                     | fixed outer + adaptive inner (bags/focus) | NAL + MeTTa + LM-proposers + manifold | 4-dim budgets             | 4 gates, autonomy ladder           |
+| `reflex`                    | `urgent?·fastpath + full`               | preemptive L0 + L1                        | reflex + NAL                          | capped bypass budget      | post-hoc judgment mandatory        |
+| `sg`                        | conditional graph                       | SG                                        | + claim queues                        | reservations              | per-claim risk                     |
+| `bb`                        | queue-driven `κ`                        | BB blackboard                             | + peers                               | utility ordering          | capability tokens                  |
+| `mc`                        | learned `π → κ'`                        | MC (shadow-promoted)                      | full neuro-symbolic                   | market/thermodynamic      | simulation-before-action, rollback |
+| `cellular` (bio deployment) | per-cell genome `κ`                     | local + membrane routing                  | per-cell subset                       | local + shared pools      | division/differentiation protocols |
+| `ecology` (deferred, `A6`)  | federated `κ` set                       | collective BB                             | + delegation                          | provenance-fusion pricing | mutual-trust calibration, tokens   |
 
 Each `synth/` lens maps to a profile + policy choice (§5 table + App. A), not a rewrite. Future models = new profile file + optional port implementation; kernel untouched. `SpecLiteral` + `Φ` load-time check reject unpaid configs (§6).
 
@@ -306,12 +347,12 @@ Dedup extractions that make §3–§11 real (spec, not plan — listed as requir
 
 Eliminated redundancy (either/or resolved):
 
-| Before (duplicated) | After (once) |
-|---|---|
-| macro-phase list × micro-stage list × dead `tick.ts` stages | one `κ` language, three constants |
-| 4 gate impls × manifold judges × NAL veto × egress checks | one `Gate` interface; policies as data |
-| budget counters × scope table × spend summaries × refusal strings | one `BUDGET_RESOURCES` table + `Economy` policy |
-| LM-rule matrix × V2 matrix × reflex policies × peer delegation | one `Proposer` port; matrices become registrations |
+| Before (duplicated)                                                   | After (once)                                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| macro-phase list × micro-stage list × dead `tick.ts` stages           | one `κ` language, three constants                                              |
+| 4 gate impls × manifold judges × NAL veto × egress checks             | one `Gate` interface; policies as data                                         |
+| budget counters × scope table × spend summaries × refusal strings     | one `BUDGET_RESOURCES` table + `Economy` policy                                |
+| LM-rule matrix × V2 matrix × reflex policies × peer delegation        | one `Proposer` port; matrices become registrations                             |
 | 15 `space.*` coordinate notations (7-sort/12-genome/37-dim/29-axis/…) | one `R=<S,C,B,G,V,M,P>` + `κ` + `Φ`; old genomes render as profile coordinates |
 
 ## 13. Conformance
@@ -322,35 +363,35 @@ A build claims this spec iff: `H1–H6` hold by type + gate test; `tick(κ)` run
 
 Every file below hosts as profile + policy + port registration. Kernel diff = ∅ in all rows.
 
-| File | Control claim | Host (§) |
-|---|---|---|
-| `ambitious.oc1` SeNARS⁺ plane | 10-step commit pipeline, 3-layer scheduler, memory fabric, verification portfolio, drives | §4 + §4.1 + §5 + §10 + §11 |
-| `ambitious.qw1` conditional graph | `ControlGraph` DAG + heterochronous tower + autonomy + shadow-CI | §5 + §5.1 + §11 |
-| `flexible.oc1` UCP | 14-step lifecycle, blackboard, counterfactual, simulation, introspection, arch-search, L1–L5 scaling | §4 + §4.1 + §9 (`bb→ecology`) + §11 |
-| `flexible.qw1` AEGIS DAG | 4-axis content, 3-level firewall, market/thermo option, tower + drives, `SpecLiteral` + tokens | §2.1 + §5 + §8.1 + §9 |
-| `universal.qw1` Ω-Calculus | KAT `𝒞` × 3 presentations, 8-sorts, guarantee conservation | §5 (canonical notation) + §6 |
-| `universal.qw2` UCCP | guarded parallel DAG + Boltzmann + 4-loop async horizon + filtration | §5 + §5.1 + §8.1 + §11 |
-| `meta.qw1` Ω 7-sorts | `R=<S,C,B,G,V,M,P>` + `ControlWord` + `ConditionalDAG` + `Φ` ops | §5 (canonical) + §12 |
-| `meta.qw2` recursive algebra | tower of interpreters, `Reflect`, resource semiring, admission lattice | §5.1 + §8 + §11 (`ReflectionAPI`) |
-| `meta.qw3` ULTIMA | 8-tuple, `S0–S4` ladder, `Γ` risk surface, priced judgment, `EIG` | §4.1 + §5 + §9 + §11 |
-| `math.qw1` unified calculus | 4-plane octuple, revision algebra, `wf/abort/hotswap`, dual charts | §2.1 + §4.1 + §5 + §8.1 |
-| `math.qw2` NOUS | coalgebra lifecycle, gate lattice + firewall ideal, filtration, L1–L10 | §5 + §6 + §11 |
-| `math.qw3` NOEMA Kleisli | graded monad `bind_{r,s}`, 7 axioms, nucleus gates, epi replay split | §4 + §5 (`wf`) + §10 (`replay∘log≅id`) |
-| `bio.qw1` ACS | cell/organism, membrane algebra, genome registry, autopoiesis | §5.3 + §9 (`cellular`) |
-| `bio.qw2` AUTON | operad composition, polarity field, tower, division protocols | §5 + §5.3 + §11 |
-| `bio.qw3` CYTOS | 8-sorts, 5-channel membrane, organelle registry, stem pool, shared metabolism | §5.3 + §7 + §8 |
-| `thermodynamic.qw1` Θ | free-energy postulate, 3 laws, `T`-dynamics, annealing, landscape | §8.1 + §5.1 |
-| `thermodynamic.qw2` control plane | 7 axioms, `EIF`, revision/forgetting-as-decay, flywheel, blended meta-controller | §8.1 + §10 + §11 |
-| `thermodynamic.qw3` HELMHOLTZ | `F=U−T·S≤Φ`, entropy ceiling/export, heterochronous slices, failure polarity | §8.1 + §4.1 + §5.1 |
-| `category.qw1` ℜ coalgebraic | `α:X→F(X)`, 5 generators, quantale, cofree provenance, filtration | §5 (semantics) + §8 + §10 |
-| `category.qw2` cognitive coalgebra | pointed coalgebra, topos firewall, trace `νF`, `W`-monad pricing | §2.1 + §5 + §10 |
-| `category.qw3` unified coalgebraic | container + linear `⊗`/`!`, attitude fibration, traced iteration | §2.1 + §5 (`wf`) + §8 |
-| `topological.qw1` ℭ manifold | fibered `E→B`, sheaf gluing, budget connection, trust metric | §5.2 (presentation theorem) |
-| `topological.qw2` ATLAS | CW-complex paths + homotopy, measure pricing, spine `Λ` | §5.2 + §8 |
-| `topological.qw3` fibration F | 2-complex + `★` cut-point, flat connection, polytope/simplex pricing | §5.2 + §4 (★ = Ledger) |
-| `cybernetic.qw1` AEGIS servo | 11-step loop, Lyapunov, actuator library, portfolio, drives | §5 (`servoKappa`) + §5.1 + §4.1 |
-| `cybernetic.qw2` five-plane | L0–L4 tower, coupling laws, `Ẋ` dynamics, arbitration algebra | §5.1 + §7 |
-| `cybernetic.qw3` control plane | 11-tuple, `J` objective, kinded governance, tick/meta-tick/reflex-arc | §5.1 + §9 + §11 |
+| File                               | Control claim                                                                                        | Host (§)                               |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `ambitious.oc1` SeNARS⁺ plane      | 10-step commit pipeline, 3-layer scheduler, memory fabric, verification portfolio, drives            | §4 + §4.1 + §5 + §10 + §11             |
+| `ambitious.qw1` conditional graph  | `ControlGraph` DAG + heterochronous tower + autonomy + shadow-CI                                     | §5 + §5.1 + §11                        |
+| `flexible.oc1` UCP                 | 14-step lifecycle, blackboard, counterfactual, simulation, introspection, arch-search, L1–L5 scaling | §4 + §4.1 + §9 (`bb→ecology`) + §11    |
+| `flexible.qw1` AEGIS DAG           | 4-axis content, 3-level firewall, market/thermo option, tower + drives, `SpecLiteral` + tokens       | §2.1 + §5 + §8.1 + §9                  |
+| `universal.qw1` Ω-Calculus         | KAT `𝒞` × 3 presentations, 8-sorts, guarantee conservation                                           | §5 (canonical notation) + §6           |
+| `universal.qw2` UCCP               | guarded parallel DAG + Boltzmann + 4-loop async horizon + filtration                                 | §5 + §5.1 + §8.1 + §11                 |
+| `meta.qw1` Ω 7-sorts               | `R=<S,C,B,G,V,M,P>` + `ControlWord` + `ConditionalDAG` + `Φ` ops                                     | §5 (canonical) + §12                   |
+| `meta.qw2` recursive algebra       | tower of interpreters, `Reflect`, resource semiring, admission lattice                               | §5.1 + §8 + §11 (`ReflectionAPI`)      |
+| `meta.qw3` ULTIMA                  | 8-tuple, `S0–S4` ladder, `Γ` risk surface, priced judgment, `EIG`                                    | §4.1 + §5 + §9 + §11                   |
+| `math.qw1` unified calculus        | 4-plane octuple, revision algebra, `wf/abort/hotswap`, dual charts                                   | §2.1 + §4.1 + §5 + §8.1                |
+| `math.qw2` NOUS                    | coalgebra lifecycle, gate lattice + firewall ideal, filtration, L1–L10                               | §5 + §6 + §11                          |
+| `math.qw3` NOEMA Kleisli           | graded monad `bind_{r,s}`, 7 axioms, nucleus gates, epi replay split                                 | §4 + §5 (`wf`) + §10 (`replay∘log≅id`) |
+| `bio.qw1` ACS                      | cell/organism, membrane algebra, genome registry, autopoiesis                                        | §5.3 + §9 (`cellular`)                 |
+| `bio.qw2` AUTON                    | operad composition, polarity field, tower, division protocols                                        | §5 + §5.3 + §11                        |
+| `bio.qw3` CYTOS                    | 8-sorts, 5-channel membrane, organelle registry, stem pool, shared metabolism                        | §5.3 + §7 + §8                         |
+| `thermodynamic.qw1` Θ              | free-energy postulate, 3 laws, `T`-dynamics, annealing, landscape                                    | §8.1 + §5.1                            |
+| `thermodynamic.qw2` control plane  | 7 axioms, `EIF`, revision/forgetting-as-decay, flywheel, blended meta-controller                     | §8.1 + §10 + §11                       |
+| `thermodynamic.qw3` HELMHOLTZ      | `F=U−T·S≤Φ`, entropy ceiling/export, heterochronous slices, failure polarity                         | §8.1 + §4.1 + §5.1                     |
+| `category.qw1` ℜ coalgebraic       | `α:X→F(X)`, 5 generators, quantale, cofree provenance, filtration                                    | §5 (semantics) + §8 + §10              |
+| `category.qw2` cognitive coalgebra | pointed coalgebra, topos firewall, trace `νF`, `W`-monad pricing                                     | §2.1 + §5 + §10                        |
+| `category.qw3` unified coalgebraic | container + linear `⊗`/`!`, attitude fibration, traced iteration                                     | §2.1 + §5 (`wf`) + §8                  |
+| `topological.qw1` ℭ manifold       | fibered `E→B`, sheaf gluing, budget connection, trust metric                                         | §5.2 (presentation theorem)            |
+| `topological.qw2` ATLAS            | CW-complex paths + homotopy, measure pricing, spine `Λ`                                              | §5.2 + §8                              |
+| `topological.qw3` fibration F      | 2-complex + `★` cut-point, flat connection, polytope/simplex pricing                                 | §5.2 + §4 (★ = Ledger)                 |
+| `cybernetic.qw1` AEGIS servo       | 11-step loop, Lyapunov, actuator library, portfolio, drives                                          | §5 (`servoKappa`) + §5.1 + §4.1        |
+| `cybernetic.qw2` five-plane        | L0–L4 tower, coupling laws, `Ẋ` dynamics, arbitration algebra                                        | §5.1 + §7                              |
+| `cybernetic.qw3` control plane     | 11-tuple, `J` objective, kinded governance, tick/meta-tick/reflex-arc                                | §5.1 + §9 + §11                        |
 
 Open/beyond items flagged inside synth files (ensemble mutual-trust, paraconsistent saturation, continuous-time revision, full organism organs, federated fusion) all route to the deferred `ecology` profile — specified interfaces (§11), no kernel debt.
 

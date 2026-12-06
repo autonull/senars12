@@ -64,12 +64,18 @@ function generateSurfaceDocsMarkdown(): string {
     const groupDocs = groups.get(groupName);
     if (!groupDocs || groupDocs.length === 0) continue;
 
-    const displayName = groupName === 'workspace' ? 'Renderers' :
-                        groupName === 'overlay' ? 'Overlays' :
-                        groupName === 'component' ? 'Components' :
-                        groupName === 'panel' ? 'Panels' :
-                        groupName === 'layout' ? 'Layouts' :
-                        groupName;
+    const displayName =
+      groupName === 'workspace'
+        ? 'Renderers'
+        : groupName === 'overlay'
+          ? 'Overlays'
+          : groupName === 'component'
+            ? 'Components'
+            : groupName === 'panel'
+              ? 'Panels'
+              : groupName === 'layout'
+                ? 'Layouts'
+                : groupName;
 
     lines.push(`### ${displayName}`);
     lines.push('');

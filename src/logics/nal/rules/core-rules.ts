@@ -1,8 +1,8 @@
-import { Term, TermOp, termInterner } from '../../../kernel/terms/intern';
-import { Truth, type TruthOp, type TruthValue } from '../../../kernel/truth';
-import { getArgs } from '../../../kernel/terms/term-internal/compound';
-import type { Premise } from '../../../kernel/step';
 import { SenarsError } from '../../../errors/senars-error';
+import type { Premise } from '../../../kernel/step';
+import { type Term, TermOp, termInterner } from '../../../kernel/terms/intern';
+import { getArgs } from '../../../kernel/terms/term-internal/compound';
+import { Truth, type TruthOp, type TruthValue } from '../../../kernel/truth';
 import type { NALRule } from './types';
 
 /** Wrap a function to check premises length matches arity. */
@@ -12,7 +12,11 @@ function withArity<const N extends 1 | 2, R>(
 ): (premises: Premise[]) => R {
   return (premises: Premise[]) => {
     if (premises.length < arity) {
-      throw new SenarsError(`Expected at least ${arity} premises, got ${premises.length}`, 'VALIDATION_ERROR', { expected: arity, got: premises.length });
+      throw new SenarsError(
+        `Expected at least ${arity} premises, got ${premises.length}`,
+        'VALIDATION_ERROR',
+        { expected: arity, got: premises.length }
+      );
     }
     return fn(premises as N extends 1 ? [Premise] : [Premise, Premise]);
   };
@@ -29,13 +33,21 @@ function isSimilarity(term: Term): boolean {
 
 function getSubject(term: Term): Term {
   const args = getArgs(term);
-  if (!args || args.length < 1) throw new SenarsError('Expected compound term with at least 1 arg', 'VALIDATION_ERROR', { term: term.toString(), argCount: args?.length ?? 0 });
+  if (!args || args.length < 1)
+    throw new SenarsError('Expected compound term with at least 1 arg', 'VALIDATION_ERROR', {
+      term: term.toString(),
+      argCount: args?.length ?? 0,
+    });
   return args[0]!;
 }
 
 function getPredicate(term: Term): Term {
   const args = getArgs(term);
-  if (!args || args.length < 2) throw new SenarsError('Expected compound term with at least 2 args', 'VALIDATION_ERROR', { term: term.toString(), argCount: args?.length ?? 0 });
+  if (!args || args.length < 2)
+    throw new SenarsError('Expected compound term with at least 2 args', 'VALIDATION_ERROR', {
+      term: term.toString(),
+      argCount: args?.length ?? 0,
+    });
   return args[1]!;
 }
 
@@ -70,9 +82,12 @@ export const CORE_RULES: NALRule[] = [
     premiseRoles: ['major', 'minor'],
     truthOp: 'deduction',
     priority: 100,
-    condition: withArity(2, ([m, n]) =>
-      isInheritance(m.term) && isInheritance(n.term) &&
-      termsEqual(getPredicate(m.term), getSubject(n.term))
+    condition: withArity(
+      2,
+      ([m, n]) =>
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getPredicate(m.term), getSubject(n.term))
     ),
     buildConclusion: withArity(2, ([m, n]) =>
       createInheritance(getSubject(m.term), getPredicate(n.term))
@@ -88,9 +103,12 @@ export const CORE_RULES: NALRule[] = [
     premiseRoles: ['major', 'minor'],
     truthOp: 'induction',
     priority: 90,
-    condition: withArity(2, ([m, n]) =>
-      isInheritance(m.term) && isInheritance(n.term) &&
-      termsEqual(getPredicate(m.term), getPredicate(n.term))
+    condition: withArity(
+      2,
+      ([m, n]) =>
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getPredicate(m.term), getPredicate(n.term))
     ),
     buildConclusion: withArity(2, ([m, n]) =>
       createInheritance(getSubject(m.term), getSubject(n.term))
@@ -106,9 +124,12 @@ export const CORE_RULES: NALRule[] = [
     premiseRoles: ['major', 'minor'],
     truthOp: 'abduction',
     priority: 80,
-    condition: withArity(2, ([m, n]) =>
-      isInheritance(m.term) && isInheritance(n.term) &&
-      termsEqual(getSubject(m.term), getSubject(n.term))
+    condition: withArity(
+      2,
+      ([m, n]) =>
+        isInheritance(m.term) &&
+        isInheritance(n.term) &&
+        termsEqual(getSubject(m.term), getSubject(n.term))
     ),
     buildConclusion: withArity(2, ([m, n]) =>
       createInheritance(getPredicate(m.term), getPredicate(n.term))

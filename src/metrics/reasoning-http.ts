@@ -14,7 +14,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { envBool } from '@senars/config';
 import { SenarsError } from '../errors/senars-error';
 
-
 /** Env flag guarding the production reasoning surface. */
 export const REASONING_HTTP_ENV = 'ENABLE_REASONING_HTTP';
 
@@ -55,7 +54,8 @@ const readJsonBody = async (req: IncomingMessage): Promise<Record<string, unknow
   const text = Buffer.concat(chunks).toString('utf-8');
   if (!text) return {};
   const parsed: unknown = JSON.parse(text);
-  if (typeof parsed !== 'object' || parsed === null) throw new SenarsError('body must be a JSON object', 'VALIDATION_ERROR');
+  if (typeof parsed !== 'object' || parsed === null)
+    throw new SenarsError('body must be a JSON object', 'VALIDATION_ERROR');
   return parsed as Record<string, unknown>;
 };
 
@@ -100,11 +100,13 @@ export const createReasoningRoute =
       return send(res, 400, TYPED_ERROR('INVALID_JSON', (e as Error).message));
     }
     const term = requireTerm(body);
-    if (!term) return send(res, 400, TYPED_ERROR('INVALID_TERM', '`term` must be a non-empty string'));
+    if (!term)
+      return send(res, 400, TYPED_ERROR('INVALID_TERM', '`term` must be a non-empty string'));
 
     try {
       if (path === BELIEVE_PATH) {
-        if (!engine.believe) return send(res, 501, TYPED_ERROR('UNSUPPORTED', 'Kernel cannot believe'));
+        if (!engine.believe)
+          return send(res, 501, TYPED_ERROR('UNSUPPORTED', 'Kernel cannot believe'));
         await Promise.resolve(engine.believe(term));
         return send(res, 200, { ok: true, operation: 'believe', term });
       }

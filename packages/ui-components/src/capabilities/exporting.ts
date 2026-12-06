@@ -13,7 +13,11 @@ export interface ExportingConfig {
 export interface ExportingApi {
   readonly exportCsv: (data: unknown[][], options?: CSVOptions) => Blob;
   readonly exportJson: (data: unknown, options?: JSONOptions) => Blob;
-  readonly exportImage: (element: HTMLElement, format: 'png' | 'svg', options?: ImageOptions) => Promise<Blob>;
+  readonly exportImage: (
+    element: HTMLElement,
+    format: 'png' | 'svg',
+    options?: ImageOptions
+  ) => Promise<Blob>;
   readonly exportPdf: (element: HTMLElement, options?: PDFOptions) => Promise<Blob>;
 }
 
@@ -56,9 +60,12 @@ export const ExportingCapability = createCapability<ExportingConfig, ExportingAp
     exportCsv: (data, options) => {
       const delimiter = options?.delimiter ?? ',';
       const headers = options?.headers ?? (data[0] ? Object.keys(data[0] as object) : []);
-      const rows = [headers.join(delimiter), ...data.map((row) =>
-        (headers.map((h) => (row as Record<string, unknown>)[h] ?? '')).join(delimiter)
-      )];
+      const rows = [
+        headers.join(delimiter),
+        ...data.map((row) =>
+          headers.map((h) => (row as Record<string, unknown>)[h] ?? '').join(delimiter)
+        ),
+      ];
       const csv = rows.join('\n');
       return new Blob([options?.bom ? '\uFEFF' : '', csv], { type: 'text/csv' });
     },

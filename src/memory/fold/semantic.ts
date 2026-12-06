@@ -2,17 +2,17 @@
  * Semantic Fold — concept management and semantic memory operations.
  */
 
+import type { AttentionModel } from '../../strategies/types';
 import { type Term, termKey } from '../../terms';
 import { Concept } from '../concept';
-import type { ConceptProjection } from './episodic';
+import type { ResolvedMemoryConfig } from '../config';
+import type { EmbeddingGenerator } from '../embedding';
 import { Focus } from '../focus';
 import { Archive } from '../lifecycle';
-import { MemoryIndex } from '../memory-index';
-import type { ResolvedMemoryConfig } from '../config';
 import { LinkManager } from '../links/LinkManager';
+import { MemoryIndex } from '../memory-index';
 import type { MemoryPorts } from '../ports/index';
-import type { AttentionModel } from '../../strategies/types';
-import type { EmbeddingGenerator } from '../embedding';
+import type { ConceptProjection } from './episodic';
 
 /** Semantic view over concepts. */
 export class SemanticFold {
@@ -89,9 +89,7 @@ export class SemanticFold {
 
   /** List all resident concepts. */
   listConcepts(): Concept[] {
-    return [...this.#concepts.values()]
-      .filter((c) => !c.isArchived)
-      .map((c) => c.concept);
+    return [...this.#concepts.values()].filter((c) => !c.isArchived).map((c) => c.concept);
   }
 
   /** Iterate over resident concepts. */
@@ -281,7 +279,9 @@ export class SemanticFold {
   getStatistics(): MemoryStatistics {
     const totals = this.totals();
     const pressure = this.pressureBreakdown();
-    let lowPriority = 0, mediumPriority = 0, highPriority = 0;
+    let lowPriority = 0,
+      mediumPriority = 0,
+      highPriority = 0;
 
     for (const c of this.#concepts.values()) {
       if (!c.isArchived) {
@@ -353,8 +353,8 @@ export class SemanticFold {
 
 // Type imports
 import { nextInt, type RandomSource } from '@senars/util/random';
-import { EmbeddingLayer } from '../links/EmbeddingLayer';
 import { MockEmbeddingGenerator } from '../embedding';
-import { filterByTerm } from '../term-filter';
+import { EmbeddingLayer } from '../links/EmbeddingLayer';
+import type { MemoryHealth, MemoryStatistics, StorePressure } from '../ports/index';
 import { selectSimilar } from '../similarity';
-import type { MemoryStatistics, StorePressure, MemoryHealth } from '../ports/index';
+import { filterByTerm } from '../term-filter';

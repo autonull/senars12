@@ -15,11 +15,7 @@ import type {
   WorkspaceGraph,
 } from '../core/workspace-graph.js';
 import { type FocusRef, focusRefId } from './coordinates.js';
-import {
-  PROVENANCE_LINK_KINDS,
-  HISTORY_LINK_KINDS,
-  TRACE_LINK_KINDS,
-} from './link-kinds.js';
+import { HISTORY_LINK_KINDS, PROVENANCE_LINK_KINDS, TRACE_LINK_KINDS } from './link-kinds.js';
 
 /** Convert link kind arrays to sets for the linkedBy function. */
 const PROVENANCE_LINKS = new Set(PROVENANCE_LINK_KINDS);
@@ -143,7 +139,15 @@ export const resolveFocus = (
     return {
       ref,
       content: {
-        block: traceBlocks[0] ?? { id: ref.correlationId, kind: 'command', role: 'system', title: 'Trace', text: '', createdAt: 0, createdBy: 'system' },
+        block: traceBlocks[0] ?? {
+          id: ref.correlationId,
+          kind: 'command',
+          role: 'system',
+          title: 'Trace',
+          text: '',
+          createdAt: 0,
+          createdBy: 'system',
+        },
         children: traceBlocks.slice(1),
       },
       provenance: { records: traceBlocks },

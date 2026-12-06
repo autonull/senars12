@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { createNAR, Truth, termKey, termParser } from '@senars/nar';
+import { mkdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
-import { rm, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createNAR, Truth, termKey, termParser } from '@senars/nar';
 import { verifyRecord } from '@senars/verification';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-derivation-explainability');
 

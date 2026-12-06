@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { getRegisteredComponents, registerComponentForAI } from './ai-registry.js';
 import type { Capability } from './capability.js';
 import { createCapability } from './capability.js';
-import type { Component, AIHints, AISystem, AIConfig, AIApi } from './types.js';
-import { registerComponentForAI, getRegisteredComponents } from './ai-registry.js';
+import type { AIApi, AIConfig, AIHints, AISystem, Component } from './types.js';
 
-export { registerComponentForAI, getRegisteredComponents } from './ai-registry.js';
+export { getRegisteredComponents, registerComponentForAI } from './ai-registry.js';
 
 export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
   name: 'ai-enabling',
@@ -18,8 +18,10 @@ export const AIEnablingCapability = createCapability<AIConfig, AIApi>({
   api: {} as AIApi,
   defaultImpl: (config, emit) => ({
     toPrompt: (context: unknown) => `AI-enabled component (context: ${JSON.stringify(context)})`,
-    explain: (detail?: 'brief' | 'full') => detail === 'brief' ? 'AI-enabled component' : 'This component has AI capabilities enabled.',
-    generateExample: (variant?: string) => `<component${variant ? ` variant="${variant}"` : ''}></component>`,
+    explain: (detail?: 'brief' | 'full') =>
+      detail === 'brief' ? 'AI-enabled component' : 'This component has AI capabilities enabled.',
+    generateExample: (variant?: string) =>
+      `<component${variant ? ` variant="${variant}"` : ''}></component>`,
     generateCodemod: (from: Component, to: Component) => `// Codemod: ${from.name} -> ${to.name}`,
     suggest: (task: string, context?: unknown) => suggestComponents(task, context),
   }),
@@ -73,7 +75,9 @@ function generateExplanation(component: Component, detail: 'brief' | 'full' = 'b
     component.ai.related.map((r) => `- ${r}`).join('\n'),
     '',
     `## Capabilities`,
-    Object.entries(component.capabilities).map(([name, cap]) => `- ${name} v${cap.version}`).join('\n'),
+    Object.entries(component.capabilities)
+      .map(([name, cap]) => `- ${name} v${cap.version}`)
+      .join('\n'),
     '',
     `## AI Hints`,
     `- Complexity: ${component.ai.complexity}`,
@@ -84,7 +88,9 @@ function generateExplanation(component: Component, detail: 'brief' | 'full' = 'b
 
 function generateExample(component: Component, variant?: string): string {
   const variantStr = variant ? ` variant="${variant}"` : '';
-  const props = Object.keys(component.spec.props.shape ?? {}).map((k) => `${k}="..."`).join(' ');
+  const props = Object.keys(component.spec.props.shape ?? {})
+    .map((k) => `${k}="..."`)
+    .join(' ');
   return `<${component.name}${variantStr} ${props}></${component.name}>`;
 }
 
@@ -107,7 +113,8 @@ function suggestComponents(task: string, context?: unknown): Component[] {
   const keywords = task.toLowerCase().split(/\s+/);
   return getRegisteredComponents()
     .filter((comp) => {
-      const searchText = `${comp.name} ${comp.ai.purpose} ${comp.ai.patterns.join(' ')}`.toLowerCase();
+      const searchText =
+        `${comp.name} ${comp.ai.purpose} ${comp.ai.patterns.join(' ')}`.toLowerCase();
       return keywords.some((kw) => searchText.includes(kw));
     })
     .slice(0, 5);

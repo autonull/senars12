@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * `pnpm senars` / `npx senars` — unified CLI entry point.
  *
@@ -9,34 +10,63 @@
  * This file is a thin router that dispatches to the command registry.
  */
 
-import { runEntrypoint } from './lib/fatal-error';
-import { dispatch, registerCommand, getCommand, listCommands } from './lib/cli';
-import { getProfileRegistry, profileHelpSection, standardSections, type HelpSection, parseCommonFlags, runCLI } from './lib/cli-utils';
-import { startPlayground, startMCPServer, generateSchema, showSchema } from './lib/senars-commands';
-import { listProfiles as listProfilesCmd, listPacks as listPacksCmd } from './lib/senars-commands';
 import { commandManifest } from './commands/manifest';
+import { dispatch, getCommand, listCommands, registerCommand } from './lib/cli';
+import {
+  getProfileRegistry,
+  type HelpSection,
+  parseCommonFlags,
+  profileHelpSection,
+  runCLI,
+  standardSections,
+} from './lib/cli-utils';
+import { runEntrypoint } from './lib/fatal-error';
+import {
+  generateSchema,
+  listPacks as listPacksCmd,
+  listProfiles as listProfilesCmd,
+  showSchema,
+  startMCPServer,
+  startPlayground,
+} from './lib/senars-commands';
 
 /** Build help sections dynamically from profile registry and command manifest. */
 async function buildRootHelpSections(): Promise<HelpSection[]> {
   const registry = await getProfileRegistry();
   const profiles = registry.getAll();
-  const profileInfos = profiles.map((p) => ({ kind: p.kind, name: p.name, description: p.description }));
+  const profileInfos = profiles.map((p) => ({
+    kind: p.kind,
+    name: p.name,
+    description: p.description,
+  }));
 
   // Build command lines from manifest + registered subcommands
   const commandLines: string[] = [];
   for (const entry of commandManifest) {
     const mod = getCommand(entry.name);
-    const desc = mod?.sections[0]?.lines[0]?.replace(/^  /, '') ?? entry.description;
+    const desc = mod?.sections[0]?.lines[0]?.replace(/^ {2}/, '') ?? entry.description;
     commandLines.push(`  ${entry.name.padEnd(20)} ${desc}`);
   }
 
   // Add subcommands for known groups
-  const subcommandGroups = ['serve', 'doctor', 'config', 'session', 'memory', 'model', 'experiment', 'data', 'dev', 'plugin', 'demo'];
+  const subcommandGroups = [
+    'serve',
+    'doctor',
+    'config',
+    'session',
+    'memory',
+    'model',
+    'experiment',
+    'data',
+    'dev',
+    'plugin',
+    'demo',
+  ];
   for (const group of subcommandGroups) {
     const mod = getCommand(group);
     if (mod?.subcommands) {
       for (const [name, subMod] of mod.subcommands) {
-        const desc = subMod.sections[0]?.lines[0]?.replace(/^  /, '') ?? '';
+        const desc = subMod.sections[0]?.lines[0]?.replace(/^ {2}/, '') ?? '';
         commandLines.push(`  ${group} ${name.padEnd(18)} ${desc}`);
       }
     }
@@ -68,7 +98,7 @@ function parseCustomFlags(argv: string[]): Record<string, unknown> {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg.startsWith('--')) {
-      let key = arg.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+      const key = arg.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
       const nextArg = argv[i + 1];
       if (nextArg && !nextArg.startsWith('--')) {
         customArgs[key] = nextArg;
@@ -158,7 +188,16 @@ async function main(): Promise<void> {
     console.log(getVersion());
     process.exit(0);
   }
-  if (!hasSubcommand && !hasProfileFlag && !hasMCPFlag && !hasPlaygroundFlag && !hasListProfiles && !hasListPacks && !hasGenerate && !hasSchema) {
+  if (
+    !hasSubcommand &&
+    !hasProfileFlag &&
+    !hasMCPFlag &&
+    !hasPlaygroundFlag &&
+    !hasListProfiles &&
+    !hasListPacks &&
+    !hasGenerate &&
+    !hasSchema
+  ) {
     const sections = await buildRootHelpSections();
     const { showHelpAndExit } = await import('./lib/cli-utils');
     showHelpAndExit(sections);
@@ -184,7 +223,9 @@ async function main(): Promise<void> {
       return;
     }
     if (customFlags.mcp) {
-      await startMCPServer(typeof customFlags.mcpPort === 'number' ? customFlags.mcpPort : undefined);
+      await startMCPServer(
+        typeof customFlags.mcpPort === 'number' ? customFlags.mcpPort : undefined
+      );
       return;
     }
     if (customFlags.playground) {

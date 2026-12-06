@@ -8,9 +8,9 @@
  * C3/Phase-B benches).
  */
 
-import { clamp } from '@senars/util/numeric';
-import { joinKey, splitKey } from '@senars/util/collections';
 import { SenarsError } from '@senars/errors';
+import { joinKey, splitKey } from '@senars/util/collections';
+import { clamp } from '@senars/util/numeric';
 
 import type { ParameterLedger, ParameterRecord } from './parameter-ledger';
 

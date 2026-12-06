@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createCognitiveAgent } from '@senars/agent';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createCognitiveAgent } from '@senars/agent';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 describe('TODO26 T1 — createCognitiveAgent demo @load-sensitive', () => {
   let stateDir: string;

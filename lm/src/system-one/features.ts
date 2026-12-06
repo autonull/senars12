@@ -3,8 +3,8 @@
  * Deterministic per-action/game feature blocks via seeded hashing.
  */
 
-import { fillSeededUnitRangePooled, releaseFeatureVector } from '@senars/util/random';
 import { seededStringHash } from '@senars/util/hash';
+import { fillSeededUnitRangePooled, releaseFeatureVector } from '@senars/util/random';
 
 /** Action-block seed. Distinct from the game block's so the two never collide. */
 export const ACTION_FEATURE_SEED = 0x9e3779b9;

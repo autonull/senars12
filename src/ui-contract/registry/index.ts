@@ -5,7 +5,7 @@
  * into a single unified factory with consistent API.
  */
 
-import type { UITerm, UIArtifact, UIProtocolMessage } from '../types';
+import type { UIArtifact, UIProtocolMessage, UITerm } from '../types';
 
 /** Base registry interface. */
 export interface Registry<T> {
@@ -137,7 +137,13 @@ export class UIContractRegistryFactory {
 
   /** Get total count across all registries. */
   totalCount(): number {
-    return this.shapes.size + this.viewSpecs.size + this.channels.size + this.artifacts.size + this.protocols.size;
+    return (
+      this.shapes.size +
+      this.viewSpecs.size +
+      this.channels.size +
+      this.artifacts.size +
+      this.protocols.size
+    );
   }
 }
 

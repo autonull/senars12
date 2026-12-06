@@ -2,9 +2,10 @@
  * Zod schemas for LM rule definitions (REFACTOR.todo4 Phase B).
  * Moved from nl/schemas.ts to break the rule-builders → rule-templates → nl → nar cycle.
  */
+
+import { unitInterval } from '@senars/config';
 import { AmbiguityReportSchema, DetectedIntentSchema } from '@senars/schemas/formalization';
 import { z } from 'zod';
-import { unitInterval } from '@senars/config';
 
 export const NarseseBeliefSchema = z.object({
   narsese: z.string().describe('A single valid Narsese statement, e.g. (bird --> animal).'),

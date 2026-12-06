@@ -3,9 +3,8 @@
  * Fluent DSL for specifying multi-cycle reasoning tests
  */
 
-import type { Truth as TruthType } from '@senars/terms';
-import type { Term } from '@senars/terms';
 import type { TaskType } from '@senars/agent';
+import type { Term, Truth as TruthType } from '@senars/terms';
 import type { NARConfig } from '../../../src';
 import { NAR } from '../../../src';
 

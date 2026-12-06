@@ -7,7 +7,7 @@ import { keyedRank } from './iteration';
  * Each field removes a chained array stage that every caller otherwise spells
  * as its own `.filter().sort().slice()` pipeline.
  */
-export { type RankOptions } from './iteration';
+export type { RankOptions } from './iteration';
 
 /** Ascending copy sorted by a derived numeric key — never mutates the input. */
 export function sortBy<T>(items: Iterable<T>, score: (item: T) => number): T[] {

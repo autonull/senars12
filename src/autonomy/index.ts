@@ -1,3 +1,8 @@
+export type {
+  AutonomyPolicyOptimizerOptions,
+  AutonomyTickOutcome,
+} from './AutonomyPolicyOptimizer';
+export { AutonomyPolicyOptimizer } from './AutonomyPolicyOptimizer';
 export {
   AUTONOMY_MODES,
   AUTONOMY_POLICIES,
@@ -9,7 +14,10 @@ export {
   resolveAutonomyConfig,
 } from './config';
 export { AutonomyHeartbeat } from './heartbeat';
-export type { AutonomyPorts, AutonomyProvenance, AutonomyTickReport, ConceptObservation } from './types';
+export type {
+  AutonomyPorts,
+  AutonomyProvenance,
+  AutonomyTickReport,
+  ConceptObservation,
+} from './types';
 export { createAutonomyHeartbeat } from './wiring';
-export { AutonomyPolicyOptimizer } from './AutonomyPolicyOptimizer';
-export type { AutonomyPolicyOptimizerOptions, AutonomyTickOutcome } from './AutonomyPolicyOptimizer';

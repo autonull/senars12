@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { createLMService } from '@senars/lm/lm-service';
 import { ProviderRuntime } from '@senars/lm/provider-runtime';
 import { CallAccounting, textCodec } from '@senars/lm/service/accounting';
-import { createLMService } from '@senars/lm/lm-service';
+import { describe, expect, it } from 'vitest';
 
 const TRANSPORT_FAILURE = new Error('fetch failed: ECONNREFUSED');
 const LOGIC_FAILURE = new Error('schema mismatch');

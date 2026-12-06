@@ -1,8 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "string",
-  "enum": [
-    "llm",
-    "bridge-llm"
-  ]
+  "enum": ["llm", "bridge-llm"]
 }

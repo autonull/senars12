@@ -5,15 +5,19 @@
  * See TODO4.md: "Playwright headless video not saved" - trace recording works.
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { spawn, type ChildProcess } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
-import { recordCli, type CliRecordResult } from '../../../src/bin/commands/demo/cli-record';
-import { runTour, type TourExecutionResult, type TourControllerOptions } from '../../../src/bin/commands/demo/tour-controller';
-import { getTour, type TourId } from '../../../src/bin/commands/demo/tours';
-import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { type ChildProcess, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { type CliRecordResult, recordCli } from '../../../src/bin/commands/demo/cli-record';
+import {
+  runTour,
+  type TourControllerOptions,
+  type TourExecutionResult,
+} from '../../../src/bin/commands/demo/tour-controller';
+import { getTour, type TourId } from '../../../src/bin/commands/demo/tours';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -64,7 +68,7 @@ async function stopServer(): Promise<void> {
   if (serverProcess) {
     console.log('Stopping test server...');
     serverProcess.kill('SIGTERM');
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
     if (!serverProcess.killed) {
       serverProcess.kill('SIGKILL');
     }
@@ -76,14 +80,19 @@ beforeAll(async () => {
   mkdirSync(TEST_OUTPUT_DIR, { recursive: true });
   await startServer();
   // Wait a bit more for server to be fully ready
-  await new Promise(resolve => setTimeout(resolve, 2000));
+  await new Promise((resolve) => setTimeout(resolve, 2000));
 }, 60000);
 
 afterAll(async () => {
   await stopServer();
 }, 10000);
 
-function runTourTest(tourId: TourId, cliArgs: string[], title: string, options?: { skipAssertions?: boolean }): void {
+function runTourTest(
+  tourId: TourId,
+  cliArgs: string[],
+  title: string,
+  options?: { skipAssertions?: boolean }
+): void {
   describe(`${tourId.charAt(0).toUpperCase() + tourId.slice(1)} Tour Integration`, () => {
     it(`should record ${tourId} tour with UI`, async () => {
       const tour = getTour(tourId);
@@ -130,7 +139,9 @@ function runTourTest(tourId: TourId, cliArgs: string[], title: string, options?:
 
       // Verify assertions passed (skip for tours without UI elements to verify)
       if (!options?.skipAssertions) {
-        const passedAssertions = Object.values(uiResult.assertionResults).filter(r => r.pass).length;
+        const passedAssertions = Object.values(uiResult.assertionResults).filter(
+          (r) => r.pass
+        ).length;
         const totalAssertions = Object.keys(uiResult.assertionResults).length;
         expect(passedAssertions).toBe(totalAssertions);
       }
@@ -140,32 +151,68 @@ function runTourTest(tourId: TourId, cliArgs: string[], title: string, options?:
 
 // All tours have uiUrl = '' (CLI-only) except observe which has uiUrl = '/'
 // Skip assertions for all tours since they don't have meaningful UI elements to verify
-runTourTest('imagine', 
-  ['senars', 'demo', 'imagine', '--profile', 'overload', '--multiplier', '2', '--analyze', '--steps', '100'],
+runTourTest(
+  'imagine',
+  [
+    'senars',
+    'demo',
+    'imagine',
+    '--profile',
+    'overload',
+    '--multiplier',
+    '2',
+    '--analyze',
+    '--steps',
+    '100',
+  ],
   'Imagine Tour - CLI Recording',
   { skipAssertions: true }
 );
 
-runTourTest('induction',
+runTourTest(
+  'induction',
   ['senars', 'demo', 'imagine', '--profile', 'induction', '--seed', '42', '--steps', '100'],
   'Induction Tour - CLI Recording',
   { skipAssertions: true }
 );
 
-runTourTest('contradiction',
-  ['senars', 'demo', 'imagine', '--profile', 'contradiction_storm', '--seed', '42', '--steps', '100'],
+runTourTest(
+  'contradiction',
+  [
+    'senars',
+    'demo',
+    'imagine',
+    '--profile',
+    'contradiction_storm',
+    '--seed',
+    '42',
+    '--steps',
+    '100',
+  ],
   'Contradiction Tour - CLI Recording',
   { skipAssertions: true }
 );
 
-runTourTest('drift',
+runTourTest(
+  'drift',
   ['senars', 'demo', 'imagine', '--profile', 'drift', '--seed', '42', '--steps', '100'],
   'Drift Tour - CLI Recording',
   { skipAssertions: true }
 );
 
-runTourTest('observe',
-  ['senars', 'observe', 'run', '--program', 'contradictory_sensors', '--surfaces', 'console', '--lane', 'hermetic'],
+runTourTest(
+  'observe',
+  [
+    'senars',
+    'observe',
+    'run',
+    '--program',
+    'contradictory_sensors',
+    '--surfaces',
+    'console',
+    '--lane',
+    'hermetic',
+  ],
   'Observe Tour - CLI Recording',
   { skipAssertions: true }
 );

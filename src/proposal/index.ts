@@ -1,9 +1,9 @@
 export type { CycleStageEvent, StageOverlap } from './cycle-trace';
 export { CycleTrace, findInCycleProposals, findStageOverlaps } from './cycle-trace';
-export type { ProposalEventSink } from './lifecycle';
 export type {
   AdmissionVerdict,
   ProposalBoundary,
+  ProposalEventSink,
   ProposalLifecycleStats,
   ProposalQueueLimits,
 } from './lifecycle';

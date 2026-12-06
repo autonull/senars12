@@ -18,26 +18,22 @@
  */
 
 import type {
-  FormalizationCandidate,
   FormalizationBatch,
+  FormalizationCandidate,
   TaskAdmittedEvent,
 } from '@senars/schemas';
 import { asBeliefTruth } from '@senars/types/truth';
 import { makeId } from '@senars/util/id';
 import type { ILMService } from '../lm/interfaces';
 import { parseTaskTolerant } from '../terms';
-import { defaultFirewall, SymbolicFirewall } from './firewall';
-import {
-  type GenerationInput,
-  type GenerationOutput,
-  NLGenerationService,
-} from './generation';
+import { defaultFirewall, type SymbolicFirewall } from './firewall';
+import { type GenerationInput, type GenerationOutput, NLGenerationService } from './generation';
 import { normalizeNarsese } from './normalize';
 import {
   detectAmbiguityFlags,
   locateSpan,
-  NLUnderstandingService,
   type NLContext,
+  NLUnderstandingService,
 } from './understanding';
 
 /** Where an interpretation came from — the D17 tag a proposal carries. */
@@ -167,8 +163,7 @@ export class StructuredFormalizer implements Formalizer {
   ): { candidate: FormalizationCandidate } | { reason: string } {
     const trimmed = text.trim();
     const parsed = parseTaskTolerant(trimmed);
-    if (!parsed)
-      return { reason: 'not Narsese (no LM configured to formalize natural language)' };
+    if (!parsed) return { reason: 'not Narsese (no LM configured to formalize natural language)' };
     // The firewall reads the surface utterance with its sentence mark, and the
     // utterance may already carry that mark (`term;`). Appending again yields
     // `term;;`, which no grammar accepts — this is how an explicitly-marked

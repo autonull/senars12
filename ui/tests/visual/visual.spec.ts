@@ -7,7 +7,10 @@ import { VISUAL_CELLS, type VisualContext } from './matrix';
  * the custom reporter turns the run into `visual-report.json` for the gallery.
  */
 for (const cell of VISUAL_CELLS) {
-  test(cell.id, { annotation: { type: 'group', description: cell.group } }, async ({ page, testControl }) => {
+  test(cell.id, { annotation: { type: 'group', description: cell.group } }, async ({
+    page,
+    testControl,
+  }) => {
     if (cell.viewport) await page.setViewportSize(cell.viewport);
 
     // Isolation: force the baseline scenario, then load this cell's scenario.

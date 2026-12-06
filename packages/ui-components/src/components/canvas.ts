@@ -1,15 +1,15 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
+import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { InternationalizingCapability } from '../capabilities/internationalizing.js';
-import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { RenderingCapability } from '../core/renderer.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { RenderingCapability } from '../core/renderer.js';
+import { html, nothing } from '../core/types.js';
 
 export const canvasPropsSchema = z.object({
   projection: z.enum(['2d', '3d', 'fractal']).default('2d'),
@@ -49,7 +49,8 @@ export const canvasSpec = defineSpec({
     isFractal: (props: any) => props.projection === 'fractal',
     isWebGL: (props: any) => props.backend === 'three' || props.backend === 'webgl',
     hasFallback: (props: any) => typeof props.fallback === 'string' && props.fallback.length > 0,
-    aspectLabel: (props: any) => props.projection === '3d' ? '3D' : props.projection === 'fractal' ? 'Fractal' : '2D',
+    aspectLabel: (props: any) =>
+      props.projection === '3d' ? '3D' : props.projection === 'fractal' ? 'Fractal' : '2D',
   },
 });
 
@@ -96,7 +97,12 @@ export const CanvasComponent = composeComponent({
     related: ['graph', 'canvas2d', 'canvas3d', 'chart'],
     complexity: 'complex',
     performance: { memoize: false, virtualize: false, lazyLoad: true, bundleSize: 'large' },
-    accessibility: { roles: ['img', 'application'], ariaAttributes: ['label', 'describedby'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['img', 'application'],
+      ariaAttributes: ['label', 'describedby'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const canvasProps = props as CanvasProps;
@@ -120,12 +126,16 @@ export const CanvasComponent = composeComponent({
           data-preserve-drawing-buffer=${canvasProps.preserveDrawingBuffer}
           aria-hidden="true"
         ></canvas>
-        ${canvasState.failed && canvasProps.fallback
-          ? html`<div class=${theme.classes({ variant: 'canvas-fallback' })} role="status">${canvasProps.fallback}</div>`
-          : nothing}
-        ${canvasState.ready && canvasState.width > 0
-          ? html`<span class=${theme.classes({ variant: 'canvas-caption' })} aria-hidden="true">${canvasState.width}×${canvasState.height} ${canvasProps.projection}</span>`
-          : nothing}
+        ${
+          canvasState.failed && canvasProps.fallback
+            ? html`<div class=${theme.classes({ variant: 'canvas-fallback' })} role="status">${canvasProps.fallback}</div>`
+            : nothing
+        }
+        ${
+          canvasState.ready && canvasState.width > 0
+            ? html`<span class=${theme.classes({ variant: 'canvas-caption' })} aria-hidden="true">${canvasState.width}×${canvasState.height} ${canvasProps.projection}</span>`
+            : nothing
+        }
       </div>
     `;
   },

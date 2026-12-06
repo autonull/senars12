@@ -58,7 +58,10 @@ export interface Capability<TCfg = unknown, TApi = unknown> {
   readonly configSchema: ZodSchema<TCfg>;
   readonly defaultConfig: TCfg;
   readonly api: TApi;
-  readonly defaultImpl: (config: TCfg, emit: <K extends string>(event: K, payload: unknown) => void) => TApi;
+  readonly defaultImpl: (
+    config: TCfg,
+    emit: <K extends string>(event: K, payload: unknown) => void
+  ) => TApi;
   readonly dependencies: string[];
 }
 
@@ -66,7 +69,10 @@ export type CapabilitySet = Record<string, Capability<any, any>>;
 
 export type CapabilityImpls = Record<string, unknown>;
 
-export type PluginSlots = Record<string, { id: string; version: string; capabilities: unknown; provides: unknown; requires: unknown }>;
+export type PluginSlots = Record<
+  string,
+  { id: string; version: string; capabilities: unknown; provides: unknown; requires: unknown }
+>;
 
 export interface AIHints {
   purpose: string;
@@ -261,16 +267,55 @@ export interface AIApi {
   readonly toPrompt: (context: unknown) => string;
   readonly explain: (detail?: 'brief' | 'full') => string;
   readonly generateExample: (variant?: string) => string;
-  readonly generateCodemod: (from: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }, to: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }) => string;
-  readonly suggest: (task: string, context?: unknown) => { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }[];
+  readonly generateCodemod: (
+    from: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints },
+    to: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }
+  ) => string;
+  readonly suggest: (
+    task: string,
+    context?: unknown
+  ) => { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }[];
 }
 
 export interface AISystem {
-  toPrompt(component: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }, context?: unknown): string;
-  explain(component: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }, detail?: 'brief' | 'full'): string;
-  generateExample(component: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }, variant?: string): string;
-  generateCodemod(from: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }, to: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }): string;
-  suggest(task: string, context?: unknown): { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }[];
+  toPrompt(
+    component: {
+      name: string;
+      version: string;
+      spec: Spec;
+      capabilities: CapabilitySet;
+      ai: AIHints;
+    },
+    context?: unknown
+  ): string;
+  explain(
+    component: {
+      name: string;
+      version: string;
+      spec: Spec;
+      capabilities: CapabilitySet;
+      ai: AIHints;
+    },
+    detail?: 'brief' | 'full'
+  ): string;
+  generateExample(
+    component: {
+      name: string;
+      version: string;
+      spec: Spec;
+      capabilities: CapabilitySet;
+      ai: AIHints;
+    },
+    variant?: string
+  ): string;
+  generateCodemod(
+    from: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints },
+    to: { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }
+  ): string;
+  suggest(
+    task: string,
+    context?: unknown
+  ): { name: string; version: string; spec: Spec; capabilities: CapabilitySet; ai: AIHints }[];
 }
 
 export interface AnalyticsSystem {

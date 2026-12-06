@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { createNAR, Truth, termKey, termParser, TermBuilder } from '@senars/nar';
-import { canonicalTerm, TERM_REDUCERS } from '@senars/terms';
+import { mkdir, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
-import { rm, mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { createNAR, TermBuilder, Truth, termKey, termParser } from '@senars/nar';
+import { canonicalTerm, TERM_REDUCERS } from '@senars/terms';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-derivation-quality');
 

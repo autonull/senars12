@@ -91,126 +91,107 @@ driven by LLM-powered reasoning and user interaction. It’s simpler, more unifi
   #### **Core Components**
 
 1. **Node**
-
-    - **Definition**: A single entity representing data, behavior, or functionality.
-    - **Properties**:
-        - `id`: Unique identifier (UUID).
-        - `type`: String (e.g., "data", "task", "tool", "prompt", "system").
-        - `content`: Flexible data (text, code, JSON, etc.).
-        - `priority`: Float (0-1, dynamically updated).
-        - `state`: Enum ("active", "dormant", "archived").
-        - `created_at`: Timestamp.
-        - `last_accessed`: Timestamp (for forgetting).
-    - **Behavior**: Nodes can "act" by invoking the LLM with their content as context, guided by their type and edges.
-
+   - **Definition**: A single entity representing data, behavior, or functionality.
+   - **Properties**:
+     - `id`: Unique identifier (UUID).
+     - `type`: String (e.g., "data", "task", "tool", "prompt", "system").
+     - `content`: Flexible data (text, code, JSON, etc.).
+     - `priority`: Float (0-1, dynamically updated).
+     - `state`: Enum ("active", "dormant", "archived").
+     - `created_at`: Timestamp.
+     - `last_accessed`: Timestamp (for forgetting).
+   - **Behavior**: Nodes can "act" by invoking the LLM with their content as context, guided by their type and edges.
 
 2. **Edges**
-
-    - **Definition**: Relationships between Nodes, defining structure and dependencies.
-    - **Properties**:
-        - `source`: Node ID.
-        - `target`: Node ID.
-        - `type`: String (e.g., "depends", "contains", "executes", "references").
-        - `weight`: Float (0-1, influences priority propagation).
-    - **Role**: Edges determine execution order, data flow, and system topology.
-
+   - **Definition**: Relationships between Nodes, defining structure and dependencies.
+   - **Properties**:
+     - `source`: Node ID.
+     - `target`: Node ID.
+     - `type`: String (e.g., "depends", "contains", "executes", "references").
+     - `weight`: Float (0-1, influences priority propagation).
+   - **Role**: Edges determine execution order, data flow, and system topology.
 
 3. **Seed Node**
+   - **Definition**: The initial Node from which the system grows.
+   - **Content**:
 
-    - **Definition**: The initial Node from which the system grows.
-    - **Content**:
+     {
 
-      {
+     "description": "Netention: A living graph system that evolves to manage knowledge and tasks.",
 
-      "description": "Netention: A living graph system that evolves to manage knowledge and tasks.",
+     "metamodel": {
 
-      "metamodel": {
+         "node\_types": \["data", "task", "tool", "prompt", "system"\],  
 
-          "node\_types": \["data", "task", "tool", "prompt", "system"\],  
-        
           "edge\_types": \["depends", "contains", "executes", "references"\],  
-        
+
           "rules": \[  
-        
+
             "Nodes can create new Nodes via LLM.",  
-        
+
             "Edges define execution order and priority.",  
-        
+
             "Priority propagates through edges."  
-        
+
           \]  
 
-      },
+     },
 
-      "initial\_plan": "Grow the system by defining core tools and a basic UI."
+     "initial\_plan": "Grow the system by defining core tools and a basic UI."
 
-      }
+     }
 
-    - **Role**: Acts as the root, initiating the self-evolution process.
-
+   - **Role**: Acts as the root, initiating the self-evolution process.
 
 4. **LLM Engine**
-
-    - **Definition**: The sole intelligence source, accessed by Nodes via a minimal interface.
-    - **Capabilities**: Code generation, reasoning, planning, summarization, analysis.
-    - **Invocation**: Nodes construct prompts from their content and edges, sending them to the LLM.
-
+   - **Definition**: The sole intelligence source, accessed by Nodes via a minimal interface.
+   - **Capabilities**: Code generation, reasoning, planning, summarization, analysis.
+   - **Invocation**: Nodes construct prompts from their content and edges, sending them to the LLM.
 
 5. **Graph Runtime**
+   - **Definition**: A lightweight runtime managing the graph’s state and execution.
+   - **Functions**:
+     - `add_node(content, type)`: Creates a new Node.
+     - `add_edge(source, target, type, weight)`: Connects Nodes.
+     - `execute(node_id)`: Triggers a Node’s LLM invocation.
+     - `prune()`: Manages resource use by archiving low-priority, stale Nodes.
 
-    - **Definition**: A lightweight runtime managing the graph’s state and execution.
-    - **Functions**:
-        - `add_node(content, type)`: Creates a new Node.
-        - `add_edge(source, target, type, weight)`: Connects Nodes.
-        - `execute(node_id)`: Triggers a Node’s LLM invocation.
-        - `prune()`: Manages resource use by archiving low-priority, stale Nodes.
+     #### **System Dynamics**
 
-      #### **System Dynamics**
+6. **Initialization**
+   - Start with the Seed Node in a minimal graph database (any graph DB can work initially).
+   - A tiny runtime (written by humans, \~100 lines) loads the Seed Node and begins execution.
 
-1. **Initialization**
+7. **Self-Evolution Loop**
+   - **Reflection**: The runtime selects the highest-priority "system" Node (initially the Seed Node) and examines its
+     content and edges.
+   - **Planning**: The Node uses the LLM to generate a plan (new Nodes and Edges) based on its content (e.g., "Grow the
+     system").
+   - **Execution**: The runtime adds new Nodes (e.g., a "tool" Node for `search`) and Edges (e.g., "executes" from Seed
+     to tool).
+   - **Feedback**: Results (LLM outputs) become new Nodes or update existing ones, linked by "references" Edges.
+   - **Prioritization**: Priority propagates through Edges (e.g., a "depends" Edge increases a dependency’s priority).
 
-    - Start with the Seed Node in a minimal graph database (any graph DB can work initially).
-    - A tiny runtime (written by humans, \~100 lines) loads the Seed Node and begins execution.
+8. **Emergent Capabilities**
+   - **Tools**: Emerge as "tool" Nodes (e.g., `search`, `summarize`) with executable code in their content.
+   - **UI**: Evolves as "ui" Nodes, starting with a basic CLI and growing into a graphical interface as needed.
+   - **Planning**: Task Nodes create subgraphs of dependent Nodes, forming plans dynamically.
+   - **Memory**: The graph itself is the memory; no separate log—Nodes and Edges retain history.
 
+9. **Resource Management**
+   - **Prioritization**: Nodes with higher priority (influenced by user input, deadlines, edge weights) are executed
+     first.
+   - **Forgetting**: The `prune()` function archives Nodes with low priority and old `last_accessed` timestamps,
+     replacing them with summarized versions (via LLM).
 
-2. **Self-Evolution Loop**
+     #### **Development Plan**
 
-    - **Reflection**: The runtime selects the highest-priority "system" Node (initially the Seed Node) and examines its
-      content and edges.
-    - **Planning**: The Node uses the LLM to generate a plan (new Nodes and Edges) based on its content (e.g., "Grow the
-      system").
-    - **Execution**: The runtime adds new Nodes (e.g., a "tool" Node for `search`) and Edges (e.g., "executes" from Seed
-      to tool).
-    - **Feedback**: Results (LLM outputs) become new Nodes or update existing ones, linked by "references" Edges.
-    - **Prioritization**: Priority propagates through Edges (e.g., a "depends" Edge increases a dependency’s priority).
-
-
-3. **Emergent Capabilities**
-
-    - **Tools**: Emerge as "tool" Nodes (e.g., `search`, `summarize`) with executable code in their content.
-    - **UI**: Evolves as "ui" Nodes, starting with a basic CLI and growing into a graphical interface as needed.
-    - **Planning**: Task Nodes create subgraphs of dependent Nodes, forming plans dynamically.
-    - **Memory**: The graph itself is the memory; no separate log—Nodes and Edges retain history.
-
-
-4. **Resource Management**
-
-    - **Prioritization**: Nodes with higher priority (influenced by user input, deadlines, edge weights) are executed
-      first.
-    - **Forgetting**: The `prune()` function archives Nodes with low priority and old `last_accessed` timestamps,
-      replacing them with summarized versions (via LLM).
-
-      #### **Development Plan**
-
-1. **Human Effort (Minimal)**:
-
+10. **Human Effort (Minimal)**:
     - Write the Seed Node content (\~50 lines of JSON).
     - Create a minimal runtime (\~100 lines of code) to load and execute the Seed Node.
     - Provide an LLM API key.
 
-
-2. **System-Driven Growth**:
-
+11. **System-Driven Growth**:
     - **Stage 1**: Seed Node generates core tool Nodes (`search`, `summarize`, `execute_code`).
     - **Stage 2**: System creates a basic CLI Node, then iterates to a graphical UI.
     - **Stage 3**: Task Nodes emerge, forming dynamic plans as subgraphs.
@@ -235,4 +216,4 @@ driven by LLM-powered reasoning and user interaction. It’s simpler, more unifi
   self-evolution.
 
 Netention 4.0 is a leaner, more unified system that starts small and grows smartly, embodying the spirit of its
-predecessors while shedding their baggage. It’s a living, breathing graph ready to adapt to any challenge.  
+predecessors while shedding their baggage. It’s a living, breathing graph ready to adapt to any challenge.

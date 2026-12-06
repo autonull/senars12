@@ -1,32 +1,24 @@
+import type { LMExecutionStats, LMGenerateOptions, LMTask } from '@senars/types/llm';
 import { stopwatch } from '@senars/util/async';
 import { generateObject, generateText, type LanguageModel, streamText, zodSchema } from 'ai';
 import type { ZodSchema } from 'zod';
 import { z } from 'zod';
 import { withSpan } from '../../otel/index';
+import { LM_PROVIDER_NAMES } from '../env-config';
 import type { ILMService } from '../interfaces';
 import { toCachedJsonSchema } from '../json';
 import { getProviderRuntime, type ProviderRuntime } from '../provider-runtime';
-import { LM_PROVIDER_NAMES } from '../env-config';
-import type {
-  LMProviderName,
-  ModelDownloadProgressCallback,
-  SeNARSRegistry,
-} from '../providers';
-import type {
-  LMGenerateOptions,
-  LMTask,
-  LMExecutionStats,
-} from '@senars/types/llm';
+import type { LMProviderName, ModelDownloadProgressCallback, SeNARSRegistry } from '../providers';
 import {
-  createSeNARSRegistry,
   createLazySeNARSRegistry,
+  createSeNARSRegistry,
   getLMSettings,
   getLmProvider,
   getModelForTask,
   resolveActiveProvider,
   setBuiltinProgressCallback,
 } from '../providers';
-import { CallAccounting, type CallEnvelope, type AccountingGate, textCodec } from './accounting';
+import { type AccountingGate, CallAccounting, type CallEnvelope, textCodec } from './accounting';
 import { buildCacheKey } from './cache';
 import { LMUnavailableError, temperatureLadder } from './errors';
 import { enforceLMOutputSize, LMOutputTooLargeError, maxLMOutputChars } from './sanitize';
@@ -142,7 +134,9 @@ export class LMService implements ILMService {
       const key = REGISTRY_KEY[id];
       let available = false;
       try {
-        this.registry.languageModel(`${key}:fast` as Parameters<SeNARSRegistry['languageModel']>[0]);
+        this.registry.languageModel(
+          `${key}:fast` as Parameters<SeNARSRegistry['languageModel']>[0]
+        );
         available = true;
       } catch {
         available = false;
@@ -351,7 +345,10 @@ export class LMService implements ILMService {
   }
 
   /** Resolve the active model and pass the breaker gate; fail closed. */
-  private open(task: LMTask, modelOverride?: string): { model: LanguageModel; gate: AccountingGate } {
+  private open(
+    task: LMTask,
+    modelOverride?: string
+  ): { model: LanguageModel; gate: AccountingGate } {
     const model = this.getModel(task, modelOverride);
     if (!model) {
       throw new LMUnavailableError(
@@ -378,9 +375,10 @@ export class LMService implements ILMService {
   }
 }
 
-export function createLMService(options?: { providerRuntime?: ProviderRuntime; lazy?: boolean }): LMService {
-  const registry = options?.lazy !== false
-    ? createLazySeNARSRegistry()
-    : createSeNARSRegistry();
+export function createLMService(options?: {
+  providerRuntime?: ProviderRuntime;
+  lazy?: boolean;
+}): LMService {
+  const registry = options?.lazy !== false ? createLazySeNARSRegistry() : createSeNARSRegistry();
   return new LMService(registry, undefined, options?.providerRuntime);
 }

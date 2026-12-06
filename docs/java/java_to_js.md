@@ -40,7 +40,7 @@ const ASSOCIATIVE_OPERATORS = new Set(['&', '|', '||', '&&']);
 ### 1.2 Critical Incompatibilities to Address
 
 | Issue                     | Current State              | Required Change            | Phase                 |
-|---------------------------|----------------------------|----------------------------|-----------------------|
+| ------------------------- | -------------------------- | -------------------------- | --------------------- |
 | **No `dt` field in Term** | Term has no temporal delta | Add optional `dt` property | Temporal              |
 | **Missing operators**     | 9 operators                | Add 10 more from Op.java   | Primary               |
 | **Pattern variable `%`**  | Not parsed                 | Add to Variable rule       | Primary               |
@@ -76,7 +76,7 @@ const ASSOCIATIVE_OPERATORS = new Set(['&', '|', '||', '&&']);
 **Classification of Rule Files:**
 
 | Category          | Files                                  | Can Migrate Without Temporal   |
-|-------------------|----------------------------------------|--------------------------------|
+| ----------------- | -------------------------------------- | ------------------------------ |
 | **Structural**    | `inh.nal`, `sim.nal`                   | ✅ Yes                         |
 | **Sets**          | `set.*.nal` (3 files)                  | ✅ Yes                         |
 | **Conversion**    | `conversion.nal`, `contraposition.nal` | ✅ Yes                         |
@@ -96,52 +96,52 @@ const ASSOCIATIVE_OPERATORS = new Set(['&', '|', '||', '&&']);
 ```javascript
 // Add operator constants (non-temporal subset)
 export const OP = Object.freeze({
-    // Atomic types
-    ATOM: { str: '.', arity: [0,0] },
-    INT: { str: '+', arity: [0,0] },
-    BOOL: { str: 'B', arity: [0,0] },
-    IMG: { str: '/', arity: [0,0] },
-    
-    // Variables
-    VAR_INDEP: { str: '$', ch: '$' },
-    VAR_DEP: { str: '#', ch: '#' },
-    VAR_QUERY: { str: '?', ch: '?' },
-    VAR_PATTERN: { str: '%', ch: '%' },
-    
-    // Statements (binary, non-temporal)
-    INH: { str: '-->', arity: [2,2], statement: true },
-    SIM: { str: '<->', arity: [2,2], statement: true, commutative: true },
-    EQ: { str: '=', arity: [2,2], commutative: true },
-    DIFF: { str: '<~>', arity: [2,2], commutative: true },
-    
-    // Compounds
-    NEG: { str: '--', arity: [1,1] },
-    PROD: { str: '*', arity: [0,Infinity] },
-    SETi: { str: '[', ch: '[', arity: [1,Infinity], commutative: true },
-    SETe: { str: '{', ch: '{', arity: [1,Infinity], commutative: true },
-    DELTA: { str: 'Δ', ch: 'Δ', arity: [1,1] },
-    
-    // Deferred temporal operators (defined but not fully implemented)
-    CONJ: { str: '&&', arity: [2,Infinity], commutative: true, temporal: true },
-    IMPL: { str: '==>', arity: [2,2], statement: true, temporal: true },
+  // Atomic types
+  ATOM: { str: '.', arity: [0, 0] },
+  INT: { str: '+', arity: [0, 0] },
+  BOOL: { str: 'B', arity: [0, 0] },
+  IMG: { str: '/', arity: [0, 0] },
+
+  // Variables
+  VAR_INDEP: { str: '$', ch: '$' },
+  VAR_DEP: { str: '#', ch: '#' },
+  VAR_QUERY: { str: '?', ch: '?' },
+  VAR_PATTERN: { str: '%', ch: '%' },
+
+  // Statements (binary, non-temporal)
+  INH: { str: '-->', arity: [2, 2], statement: true },
+  SIM: { str: '<->', arity: [2, 2], statement: true, commutative: true },
+  EQ: { str: '=', arity: [2, 2], commutative: true },
+  DIFF: { str: '<~>', arity: [2, 2], commutative: true },
+
+  // Compounds
+  NEG: { str: '--', arity: [1, 1] },
+  PROD: { str: '*', arity: [0, Infinity] },
+  SETi: { str: '[', ch: '[', arity: [1, Infinity], commutative: true },
+  SETe: { str: '{', ch: '{', arity: [1, Infinity], commutative: true },
+  DELTA: { str: 'Δ', ch: 'Δ', arity: [1, 1] },
+
+  // Deferred temporal operators (defined but not fully implemented)
+  CONJ: { str: '&&', arity: [2, Infinity], commutative: true, temporal: true },
+  IMPL: { str: '==>', arity: [2, 2], statement: true, temporal: true },
 });
 
 // Punctuation
 export const PUNCTUATION = Object.freeze({
-    BELIEF: '.',
-    QUESTION: '?',
-    GOAL: '!',
-    QUEST: '@',
-    COMMAND: ';',
+  BELIEF: '.',
+  QUESTION: '?',
+  GOAL: '!',
+  QUEST: '@',
+  COMMAND: ';',
 });
 
 // Syntax characters
 export const SYNTAX = Object.freeze({
-    ARGUMENT_SEPARATOR: ',',
-    SETi_CLOSE: ']',
-    SETe_CLOSE: '}',
-    COMPOUND_OPEN: '(',
-    COMPOUND_CLOSE: ')',
+  ARGUMENT_SEPARATOR: ',',
+  SETi_CLOSE: ']',
+  SETe_CLOSE: '}',
+  COMPOUND_OPEN: '(',
+  COMPOUND_CLOSE: ')',
 });
 ```
 
@@ -150,6 +150,7 @@ export const SYNTAX = Object.freeze({
 **Changes required:**
 
 1. Add missing operators to `COMMUTATIVE_OPERATORS`:
+
    ```javascript
    const COMMUTATIVE_OPERATORS = new Set([
        '&', '|', '+', '*', '<->', '=', '||', '&&',
@@ -158,12 +159,14 @@ export const SYNTAX = Object.freeze({
    ```
 
 2. Add `CANONICAL_NAME_PATTERNS` for new operators:
+
    ```javascript
    '<~>': (n) => `(<~>, ${n[0]}, ${n[1]})`,
    'Δ': (n) => `Δ${n[0]}`,
    ```
 
 3. Add factory methods:
+
    ```javascript
    difference(a, b) { return this._createCompound('<~>', [a, b]); }
    delta(term) { return this._createCompound('Δ', [term]); }
@@ -285,24 +288,24 @@ Create a `.nal` rule parser that handles the subset of rules without temporal op
 
 ```javascript
 export class NALRuleParser {
-    constructor() {
-        this.temporalPatterns = /&&\+|&&-|&\||=\|>|dt|XTERNAL|DTERNAL/;
+  constructor() {
+    this.temporalPatterns = /&&\+|&&-|&\||=\|>|dt|XTERNAL|DTERNAL/;
+  }
+
+  isNonTemporal(ruleText) {
+    return !this.temporalPatterns.test(ruleText);
+  }
+
+  parseFile(content) {
+    const rules = [];
+    // Parse .nal format, filter non-temporal rules
+    for (const rule of this.extractRules(content)) {
+      if (this.isNonTemporal(rule.text)) {
+        rules.push(this.compileRule(rule));
+      }
     }
-    
-    isNonTemporal(ruleText) {
-        return !this.temporalPatterns.test(ruleText);
-    }
-    
-    parseFile(content) {
-        const rules = [];
-        // Parse .nal format, filter non-temporal rules
-        for (const rule of this.extractRules(content)) {
-            if (this.isNonTemporal(rule.text)) {
-                rules.push(this.compileRule(rule));
-            }
-        }
-        return rules;
-    }
+    return rules;
+  }
 }
 ```
 
@@ -311,7 +314,7 @@ export class NALRuleParser {
 **Fully Migratable (no temporal references):**
 
 | File                 | Rules | Description                                       |
-|----------------------|-------|---------------------------------------------------|
+| -------------------- | ----- | ------------------------------------------------- |
 | `inh.nal`            | ~10   | Inheritance deduction/abduction (filter temporal) |
 | `sim.nal`            | ~8    | Similarity rules                                  |
 | `conversion.nal`     | ~4    | Conversion rules                                  |
@@ -323,7 +326,7 @@ export class NALRuleParser {
 **Partially Migratable (extract non-temporal rules):**
 
 | File              | Non-temporal % | Approach                   |
-|-------------------|----------------|----------------------------|
+| ----------------- | -------------- | -------------------------- |
 | `impl.syl.nal`    | ~40%           | Extract eternal-only rules |
 | `impl.strong.nal` | ~30%           | Filter `Time:Union` rules  |
 | `analogy.*.nal`   | ~50%           | Skip temporal analogy      |
@@ -333,26 +336,26 @@ export class NALRuleParser {
 ```javascript
 // core/src/reason/rules/nal/Preconditions.js
 export const Preconditions = {
-    // --var(X) - X has no variables
-    noVar: (term) => !hasVariables(term),
-    
-    // --var({X,Y,Z}) - None of X,Y,Z have variables  
-    noVarSet: (...terms) => terms.every(t => !hasVariables(t)),
-    
-    // hasBelief() - Belief premise exists
-    hasBelief: (belief) => belief != null,
-    
-    // neq(X,Y) - X not equal Y
-    neq: (x, y) => !x.equals(y),
-    
-    // eqPN(X,Y) - X equals Y or --X equals Y
-    eqPN: (x, y) => x.equals(y) || negEquals(x, y),
-    
-    // ceqPN(X,Y) - X equals Y considering polarity
-    ceqPN: (x, y) => structurallyEqual(x.unneg(), y.unneg()),
-    
-    // --taskBeliefEq() - Task and belief not equal
-    taskBeliefNeq: (task, belief) => !task.term.equals(belief.term),
+  // --var(X) - X has no variables
+  noVar: (term) => !hasVariables(term),
+
+  // --var({X,Y,Z}) - None of X,Y,Z have variables
+  noVarSet: (...terms) => terms.every((t) => !hasVariables(t)),
+
+  // hasBelief() - Belief premise exists
+  hasBelief: (belief) => belief != null,
+
+  // neq(X,Y) - X not equal Y
+  neq: (x, y) => !x.equals(y),
+
+  // eqPN(X,Y) - X equals Y or --X equals Y
+  eqPN: (x, y) => x.equals(y) || negEquals(x, y),
+
+  // ceqPN(X,Y) - X equals Y considering polarity
+  ceqPN: (x, y) => structurallyEqual(x.unneg(), y.unneg()),
+
+  // --taskBeliefEq() - Task and belief not equal
+  taskBeliefNeq: (task, belief) => !task.term.equals(belief.term),
 };
 ```
 
@@ -366,31 +369,38 @@ export const Preconditions = {
 
 ```javascript
 export class TermSerializer {
-    stringify(term, options = {}) {
-        switch (term.operator) {
-            case 'SETi': return this.printSet(term, '[', ']');
-            case 'SETe': return this.printSet(term, '{', '}');
-            case 'PROD': return this.printProduct(term);
-            case 'NEG': case '--': return this.printNegation(term);
-            case 'EQ': case '=': return this.printEquality(term);
-            case 'DELTA': case 'Δ': return this.printDelta(term);
-            default:
-                return term.components?.length === 2 
-                    ? this.printBinary(term)
-                    : this.printCompound(term);
-        }
+  stringify(term, options = {}) {
+    switch (term.operator) {
+      case 'SETi':
+        return this.printSet(term, '[', ']');
+      case 'SETe':
+        return this.printSet(term, '{', '}');
+      case 'PROD':
+        return this.printProduct(term);
+      case 'NEG':
+      case '--':
+        return this.printNegation(term);
+      case 'EQ':
+      case '=':
+        return this.printEquality(term);
+      case 'DELTA':
+      case 'Δ':
+        return this.printDelta(term);
+      default:
+        return term.components?.length === 2 ? this.printBinary(term) : this.printCompound(term);
     }
-    
-    printNegation(term) {
-        const inner = term.components[0];
-        return `(--,${this.stringify(inner)})`;
-    }
-    
-    printDelta(term) {
-        return `Δ${this.stringify(term.components[0])}`;
-    }
-    
-    // ... other methods
+  }
+
+  printNegation(term) {
+    const inner = term.components[0];
+    return `(--,${this.stringify(inner)})`;
+  }
+
+  printDelta(term) {
+    return `Δ${this.stringify(term.components[0])}`;
+  }
+
+  // ... other methods
 }
 ```
 
@@ -423,23 +433,23 @@ npm test -- --grep "NALRule"
 **Tests to add:**
 
 1. **Operator Tests** (`test/term/operators.test.js`)
-    - Test each new operator creation
-    - Test canonical name generation
-    - Test equality for commutative operators
+   - Test each new operator creation
+   - Test canonical name generation
+   - Test equality for commutative operators
 
 2. **Parser Tests** (`test/parser/narsese.test.js`)
-    - Test pattern variable parsing
-    - Test negation syntax
-    - Test compact inheritance
-    - Test all punctuation types
+   - Test pattern variable parsing
+   - Test negation syntax
+   - Test compact inheritance
+   - Test all punctuation types
 
 3. **Truth Function Tests** (`test/Truth.test.js`)
-    - Test intersection, union, difference
-    - Test exemplification
-    - Test structural functions
+   - Test intersection, union, difference
+   - Test exemplification
+   - Test structural functions
 
 4. **Rule Tests** (`test/reason/rules/*.test.js`)
-    - Test each migrated rule against expected outputs
+   - Test each migrated rule against expected outputs
 
 ### 6.2 Integration Tests
 
@@ -459,6 +469,7 @@ npm run test:integration
 **If proceeding with dt representation:**
 
 1. **Extend Term class:**
+
    ```javascript
    class Term {
        constructor(type, name, components, operator, dt = null) {
@@ -472,6 +483,7 @@ npm run test:integration
    ```
 
 2. **Add temporal constants:**
+
    ```javascript
    export const TEMPORAL = Object.freeze({
        DTERNAL: null,           // Eternal (no timing)
@@ -480,12 +492,13 @@ npm run test:integration
    ```
 
 3. **Extend parser for temporal:**
+
    ```peggy
    TemporalOperator
-     = op:("&&" / "==>") dt:TimeDelta { 
-         return { op, dt }; 
+     = op:("&&" / "==>") dt:TimeDelta {
+         return { op, dt };
        }
-   
+
    TimeDelta
      = "+-" { return XTERNAL; }
      / "+" n:Integer { return parseInt(n); }
@@ -514,7 +527,7 @@ static conduct(t1, t2, weak = false) { /* ... */ }
 ### 8.1 Breaking Changes Risk
 
 | Risk                    | Impact             | Mitigation                                    |
-|-------------------------|--------------------|-----------------------------------------------|
+| ----------------------- | ------------------ | --------------------------------------------- |
 | Term structure change   | All existing terms | Keep backward compatible; dt defaults to null |
 | Operator string changes | Term matching      | Use constants, not hardcoded strings          |
 | Parser changes          | Existing NARsese   | Ensure backward compatible parsing            |
@@ -522,7 +535,7 @@ static conduct(t1, t2, weak = false) { /* ... */ }
 ### 8.2 Performance Concerns
 
 | Concern                 | Mitigation              |
-|-------------------------|-------------------------|
+| ----------------------- | ----------------------- |
 | Larger Term objects     | Only add dt if temporal |
 | More complex parsing    | Profile critical paths  |
 | Truth function overhead | Use static methods      |
@@ -540,7 +553,7 @@ static conduct(t1, t2, weak = false) { /* ... */ }
 ### Primary Phases (Non-Temporal)
 
 | File                                         | Action  | Changes                            |
-|----------------------------------------------|---------|------------------------------------|
+| -------------------------------------------- | ------- | ---------------------------------- |
 | `core/src/config/constants.js`               | Extend  | Add OP, PUNCTUATION, SYNTAX        |
 | `core/src/term/Term.js`                      | Minimal | No changes needed for non-temporal |
 | `core/src/term/TermFactory.js`               | Extend  | Add operators, methods             |
@@ -554,7 +567,7 @@ static conduct(t1, t2, weak = false) { /* ... */ }
 ### Temporal Phases (Deferred)
 
 | File                            | Action | Changes                      |
-|---------------------------------|--------|------------------------------|
+| ------------------------------- | ------ | ---------------------------- |
 | `core/src/term/Term.js`         | Extend | Add optional dt property     |
 | `core/src/config/constants.js`  | Extend | Add TEMPORAL constants       |
 | `core/src/parser/narsese.peggy` | Extend | Add temporal parsing         |
@@ -570,7 +583,7 @@ JavaScript implementation.
 ### 10.1 Core Rules (Always Enabled via `core()`)
 
 | Class                          | Purpose                                          | Temporal?  | Priority |
-|--------------------------------|--------------------------------------------------|------------|----------|
+| ------------------------------ | ------------------------------------------------ | ---------- | -------- |
 | `BeliefResolve`                | Resolves beliefs for premise matching            | No         | High     |
 | `Decompose1`                   | Generic compound decomposition                   | No         | **High** |
 | `DecomposeStatement(INH, SIM)` | Extract subject/predicate from statements        | No         | **High** |
@@ -583,7 +596,7 @@ JavaScript implementation.
 ### 10.2 Optional Rules
 
 | Class                             | Method                | Purpose                               | Temporal? | Priority |
-|-----------------------------------|-----------------------|---------------------------------------|-----------|----------|
+| --------------------------------- | --------------------- | ------------------------------------- | --------- | -------- |
 | `STMLinker`                       | `stm()`               | Short-term memory linking             | Yes       | Deferred |
 | `ImageUnfold`                     | `images()`            | Unfold image terms to relations       | No        | Low      |
 | `ImageAlign.ImageAlignBidi`       | `images()`            | Bidirectional image alignment         | No        | Low      |
@@ -596,28 +609,33 @@ JavaScript implementation.
 **Phase 3A - High Priority Native Rules:**
 
 1. **`Decompose1`** - Extract subterms from any compound
+
    ```javascript
    // (A && B) -> derive A, derive B
    // {A, B, C} -> derive A, derive B, derive C
    ```
 
 2. **`DecomposeStatement`** - Extract from INH/SIM
+
    ```javascript
    // (A --> B) -> can use A as subject concept, B as predicate concept
    ```
 
 3. **`TermLinking`** - Build concept graph
+
    ```javascript
    // Link A to B when (A --> B) is believed
    // Enables spreading activation for premise selection
    ```
 
 4. **`VariableIntroduction`** - Generalization
+
    ```javascript
    // (cat --> animal), (dog --> animal) -> ($x --> animal)
    ```
 
 5. **`Evaluate`** - Functor execution
+
    ```javascript
    // add(1, 2) -> 3
    // intersect({A,B}, {B,C}) -> {B}
@@ -665,7 +683,7 @@ JavaScript implementation.
 ### 12.1 Assessment Summary
 
 | Question                         | Answer                                  |
-|----------------------------------|-----------------------------------------|
+| -------------------------------- | --------------------------------------- |
 | **Is it worth doing?**           | Yes, with focused scope                 |
 | **Total effort (non-temporal)**  | ~2 weeks                                |
 | **Total effort (with temporal)** | ~4 weeks                                |
@@ -685,7 +703,7 @@ This gets ~80% of inference capability in ~1 week.
 ### 12.3 Concerns and Caveats
 
 | Item                 | Concern                         | Recommendation                          |
-|----------------------|---------------------------------|-----------------------------------------|
+| -------------------- | ------------------------------- | --------------------------------------- |
 | `DELTA` (Δ)          | Low usage, unclear value        | Defer unless needed                     |
 | `DIFF` (<~>)         | Rarely used in enabled rules    | Low priority                            |
 | `IMG` (/)            | NAL4-specific, complex          | Skip unless relational reasoning needed |
@@ -704,7 +722,7 @@ This gets ~80% of inference capability in ~1 week.
 ## 13. Document History
 
 | Version | Date       | Changes                                                 |
-|---------|------------|---------------------------------------------------------|
+| ------- | ---------- | ------------------------------------------------------- |
 | 1.0     | 2025-12-10 | Initial draft with gap analysis                         |
 | 2.0     | 2025-12-10 | Added complete operator/parsing/printing specs          |
 | 3.0     | 2025-12-10 | Separated temporal phases, added compatibility analysis |
@@ -712,6 +730,6 @@ This gets ~80% of inference capability in ~1 week.
 
 ---
 
-*Document Version: 4.0 (Final)*  
-*Created: 2025-12-10*  
-*Status: Complete - Ready for Execution*
+_Document Version: 4.0 (Final)_  
+_Created: 2025-12-10_  
+_Status: Complete - Ready for Execution_

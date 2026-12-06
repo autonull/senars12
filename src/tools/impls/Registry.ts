@@ -1,6 +1,6 @@
+import { toolError } from '@senars/types/engine';
 import { errMsg } from '@senars/util/error';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
-import { toolError } from '@senars/types/engine';
 import { ToolError } from '../../types';
 import type {
   Tool,

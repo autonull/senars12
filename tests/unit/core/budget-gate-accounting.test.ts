@@ -8,13 +8,11 @@ import {
 import {
   BUDGET_SCOPE_IDS,
   BUDGET_SCOPES,
-  scopeLimitKey,
-  scopeTerminationReason,
-} from '@senars/kernel';
-import { ControlBudgets } from '@senars/kernel';
-import {
+  ControlBudgets,
   createDefaultReasoningBudget,
   KernelBudgetGate,
+  scopeLimitKey,
+  scopeTerminationReason,
 } from '@senars/kernel';
 import { describe, expect, it } from 'vitest';
 

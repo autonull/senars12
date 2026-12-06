@@ -15,12 +15,12 @@ export type { SemanticLinkKind };
 
 /** The semantic purpose(s) a link kind serves. */
 export type LinkPurpose =
-  | 'provenance'   // how the focus came to be — derivation/evidence
-  | 'history'      // the focus over time — revisions/predecessors
-  | 'trace'        // the process instance — gate decisions, tool calls
-  | 'containment'  // parent/child containment (children in content slice)
+  | 'provenance' // how the focus came to be — derivation/evidence
+  | 'history' // the focus over time — revisions/predecessors
+  | 'trace' // the process instance — gate decisions, tool calls
+  | 'containment' // parent/child containment (children in content slice)
   | 'neighborhood' // graph neighbors (references, supports, etc.)
-  | 'thread';      // conversational threading (responds-to, answers, etc.)
+  | 'thread'; // conversational threading (responds-to, answers, etc.)
 
 /** The declared table: every SemanticLinkKind maps to its purpose(s). */
 export const LINK_KIND_PURPOSES: Readonly<Record<SemanticLinkKind, readonly LinkPurpose[]>> = {

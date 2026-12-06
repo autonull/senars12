@@ -1,3 +1,5 @@
+import { schedulerReward } from '@senars/focus/scheduler-reward';
+import { TermBuilder, TermMap } from '@senars/terms';
 import {
   addToSet,
   getOrInsert,
@@ -10,8 +12,6 @@ import {
   shuffleInPlace,
 } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
-import { schedulerReward } from '@senars/focus/scheduler-reward';
-import { TermBuilder, TermMap } from '@senars/terms';
 
 const items = [
   { id: 'b', priority: 2 },

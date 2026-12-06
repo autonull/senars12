@@ -6,16 +6,10 @@ import {
   type SpawnResult,
   ThreadPool,
 } from '@senars/agent';
-import {
-  type BudgetSlice,
-  consumeCycles,
-  createBudgetSlice,
-  isExhausted,
-} from '@senars/budget';
-import { createFocusTree, type FocusTree, type FocusTreeOptions } from '@senars/focus';
-import { Focus } from '@senars/focus';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { type BudgetSlice, consumeCycles, createBudgetSlice, isExhausted } from '@senars/budget';
+import { createFocusTree, Focus, type FocusTree, type FocusTreeOptions } from '@senars/focus';
 import { createGateRegistry } from '@senars/kernel';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 function createMockFocusOptions(id: string): FocusTreeOptions['rootFocus'] {
   return {

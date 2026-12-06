@@ -28,10 +28,9 @@ export type TermSymbol = string;
 // Budget and priority system — one shape, validated by the schema that admits it
 import type { Budget, TaskType } from '@senars/schemas';
 
-export type { Budget, TaskType };
-
 // Core Task interface — defined in ./task.js to break cycle with reduce-task.ts
 export type { Task } from './task';
+export type { Budget, TaskType };
 
 // Memory concepts
 export interface ConceptLike {

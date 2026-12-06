@@ -1,7 +1,7 @@
 import type { LMGenerateOptions } from '@senars/types/llm';
-import { LruCache } from '@senars/util/lru-cache';
+import { type Clock, systemClock } from '@senars/util/clock';
 import { sha256HexParts } from '@senars/util/hash';
-import { systemClock, type Clock } from '@senars/util/clock';
+import { LruCache } from '@senars/util/lru-cache';
 
 const CACHE_TTL_MS = 60_000;
 

@@ -4,32 +4,32 @@
  * Handles all MCP methods with deterministic, replayable responses.
  */
 
+import { SenarsError } from '../../errors/senars-error';
+import { cleanTasks, getTask, updateTask } from './server';
 import type {
-  MCPServer,
-  MCPTool,
-  MCPResource,
-  MCPPrompt,
-  MCPRequest,
-  MCPResponse,
-  MCPNotification,
+  CallToolParams,
+  GetPromptParams,
   InitializeParams,
   InitializeResult,
-  ListToolsParams,
-  ListToolsResult,
-  CallToolParams,
-  ListResourcesParams,
-  ListResourcesResult,
-  ReadResourceParams,
-  ReadResourceResult,
   ListPromptsParams,
   ListPromptsResult,
-  MCPToolResult,
-  MCPPromptResult,
-  GetPromptParams,
+  ListResourcesParams,
+  ListResourcesResult,
+  ListToolsParams,
+  ListToolsResult,
   MCPError,
+  MCPNotification,
+  MCPPrompt,
+  MCPPromptResult,
+  MCPRequest,
+  MCPResource,
+  MCPResponse,
+  MCPServer,
+  MCPTool,
+  MCPToolResult,
+  ReadResourceParams,
+  ReadResourceResult,
 } from './types';
-import { SenarsError } from '../../errors/senars-error';
-import { getTask, updateTask, cleanTasks } from './server';
 
 /** Create initialize handler. */
 export function createInitializeHandler(server: MCPServer) {
@@ -78,7 +78,12 @@ export function createCallToolHandler(server: MCPServer) {
       return result;
     } catch (error) {
       return {
-        content: [{ type: 'text', text: `Tool execution failed: ${error instanceof Error ? error.message : String(error)}` }],
+        content: [
+          {
+            type: 'text',
+            text: `Tool execution failed: ${error instanceof Error ? error.message : String(error)}`,
+          },
+        ],
         isError: true,
       };
     }
@@ -98,16 +103,20 @@ export function createReadResourceHandler(server: MCPServer) {
   return async (params: ReadResourceParams): Promise<ReadResourceResult> => {
     const resource = server.resources.get(params.uri);
     if (!resource) {
-      throw new SenarsError(`Resource not found: ${params.uri}`, 'OPERATION_ERROR', { uri: params.uri });
+      throw new SenarsError(`Resource not found: ${params.uri}`, 'OPERATION_ERROR', {
+        uri: params.uri,
+      });
     }
 
     // In a real implementation, fetch resource content
     return {
-      contents: [{
-        uri: resource.uri,
-        mimeType: resource.mimeType,
-        text: JSON.stringify({ uri: resource.uri, name: resource.name }),
-      }],
+      contents: [
+        {
+          uri: resource.uri,
+          mimeType: resource.mimeType,
+          text: JSON.stringify({ uri: resource.uri, name: resource.name }),
+        },
+      ],
     };
   };
 }
@@ -125,7 +134,9 @@ export function createGetPromptHandler(server: MCPServer) {
   return async (params: GetPromptParams): Promise<MCPPromptResult> => {
     const prompt = server.prompts.get(params.name);
     if (!prompt) {
-      throw new SenarsError(`Prompt not found: ${params.name}`, 'OPERATION_ERROR', { name: params.name });
+      throw new SenarsError(`Prompt not found: ${params.name}`, 'OPERATION_ERROR', {
+        name: params.name,
+      });
     }
 
     return await prompt.handler(params.arguments ?? {});
@@ -134,10 +145,14 @@ export function createGetPromptHandler(server: MCPServer) {
 
 /** Create task get handler. */
 export function createTaskGetHandler(server: MCPServer) {
-  return async (params: { taskId: string }): Promise<{ task: { id: string; status: string; result?: unknown; error?: string } }> => {
+  return async (params: {
+    taskId: string;
+  }): Promise<{ task: { id: string; status: string; result?: unknown; error?: string } }> => {
     const task = getTask(server, params.taskId);
     if (!task) {
-      throw new SenarsError(`Task not found: ${params.taskId}`, 'OPERATION_ERROR', { taskId: params.taskId });
+      throw new SenarsError(`Task not found: ${params.taskId}`, 'OPERATION_ERROR', {
+        taskId: params.taskId,
+      });
     }
 
     return {
@@ -155,7 +170,7 @@ export function createTaskGetHandler(server: MCPServer) {
 export function createTaskListHandler(server: MCPServer) {
   return async (): Promise<{ tasks: Array<{ id: string; tool: string; status: string }> }> => {
     cleanTasks(server);
-    const tasks = Array.from(server.tasks.values()).map(t => ({
+    const tasks = Array.from(server.tasks.values()).map((t) => ({
       id: t.id,
       tool: t.tool,
       status: t.status,
@@ -165,10 +180,7 @@ export function createTaskListHandler(server: MCPServer) {
 }
 
 /** Route MCP request to handler. */
-export async function routeRequest(
-  server: MCPServer,
-  request: MCPRequest
-): Promise<MCPResponse> {
+export async function routeRequest(server: MCPServer, request: MCPRequest): Promise<MCPResponse> {
   const handlers: Record<string, (params: unknown) => Promise<unknown>> = {
     initialize: createInitializeHandler(server) as (params: unknown) => Promise<unknown>,
     'tools/list': createListToolsHandler(server) as (params: unknown) => Promise<unknown>,
@@ -210,10 +222,7 @@ export async function routeRequest(
 }
 
 /** Handle MCP notification. */
-export function handleNotification(
-  server: MCPServer,
-  notification: MCPNotification
-): void {
+export function handleNotification(server: MCPServer, notification: MCPNotification): void {
   // Notifications don't require responses
   switch (notification.method) {
     case 'notifications/initialized':

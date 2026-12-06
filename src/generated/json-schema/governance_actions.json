@@ -1,10 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "string",
-  "enum": [
-    "AUTO_MERGE",
-    "CREATE_PR",
-    "REQUIRE_HUMAN_REVIEW",
-    "REJECT"
-  ]
+  "enum": ["AUTO_MERGE", "CREATE_PR", "REQUIRE_HUMAN_REVIEW", "REJECT"]
 }

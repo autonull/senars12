@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { EpisodicMemory } from '@senars/agent';
 import { ProofStreamRing } from '@senars/rules';
-import { createLogStoreEventLog } from '../../src/log/EventLogAdapter';
 import { afterAll, describe, expect, it } from 'vitest';
+import { createLogStoreEventLog } from '../../src/log/EventLogAdapter';
 
 const dirs: string[] = [];
 const tmpBase = async (): Promise<string> => {

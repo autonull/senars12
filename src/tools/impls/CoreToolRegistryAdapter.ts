@@ -1,8 +1,8 @@
-import type { SkillFeedback, ToolRegistryDelegate, ToolSpec } from '@senars/motor';
 import { toSkillFeedback } from '@senars/feedback';
+import type { SkillFeedback, ToolRegistryDelegate, ToolSpec } from '@senars/motor';
 import type { ToolContext, ToolResult } from '@senars/types/tools';
-import type { ToolManager } from './ToolManager';
 import type { Tool } from '../types';
+import type { ToolManager } from './ToolManager';
 
 /**
  * Makes nar's `ToolManager` satisfy core's `ToolRegistryDelegate`.

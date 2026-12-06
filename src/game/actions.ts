@@ -1,7 +1,6 @@
-import type { ActionExecutionContext, CognitionAction } from './types';
 import type { ParameterScope } from '../config/parameter-table';
 import { SenarsError } from '../errors/senars-error';
-
+import type { ActionExecutionContext, CognitionAction } from './types';
 
 /**
  * C3: seed actions. `cycle`/`revise`/`rest` are tier-0 reflex; manifold

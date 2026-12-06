@@ -1,27 +1,29 @@
 import type { Flags } from '@senars/util/cli';
 import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '../programs.js';
-import { observeRun, type ObserveRunResult } from '../run/index.js';
-import { fail, applySurfaceOptions, publishRun } from './helpers.js';
+import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { runLiveWithTour } from '../tour-controller.js';
+import { applySurfaceOptions, fail, publishRun } from './helpers.js';
 
 async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
   console.log('Running all observe programs...');
   const programs = await listObservePrograms();
-  
+
   let exitCode = 0;
   for (const program of programs) {
     applySurfaceOptions(program, flags);
     console.log(`\n--- Running: ${program.name} ---`);
     try {
       const result = await observeRun({ program, deps, runReview: true });
-      console.log(`Verdict: ${result.verdict.overall.toUpperCase()} | Findings: ${result.verdict.findings.length} | Duration: ${(result.duration_ms / 1000).toFixed(1)}s`);
+      console.log(
+        `Verdict: ${result.verdict.overall.toUpperCase()} | Findings: ${result.verdict.findings.length} | Duration: ${(result.duration_ms / 1000).toFixed(1)}s`
+      );
       if (result.verdict.overall !== 'pass') exitCode = 1;
     } catch (error) {
       console.error(`Failed: ${error instanceof Error ? error.message : String(error)}`);
       exitCode = 1;
     }
   }
-  
+
   console.log(`\n=== All programs completed (exit code: ${exitCode}) ===`);
   return exitCode;
 }
@@ -45,7 +47,9 @@ async function runWithWatch(programId: string, flags: Flags, deps: any): Promise
       const result = await observeRun({ program, deps, runReview: true });
       currentRun = { runId: result.runId, verdict: result.verdict };
 
-      console.log(`   Verdict: ${result.verdict.overall.toUpperCase()} | Findings: ${result.verdict.findings.length} | ${(result.duration_ms / 1000).toFixed(1)}s`);
+      console.log(
+        `   Verdict: ${result.verdict.overall.toUpperCase()} | Findings: ${result.verdict.findings.length} | ${(result.duration_ms / 1000).toFixed(1)}s`
+      );
     } catch (error) {
       console.error(`   Failed: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
@@ -119,7 +123,8 @@ async function runLiveWithTourCommand(flags: Flags, deps: any): Promise<number> 
 export const runCommand = {
   name: 'run',
   description: 'Run a program with observation (use --program all for all programs)',
-  usage: 'senars observe run --program <id|all> [--seed <n>] [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
+  usage:
+    'senars observe run --program <id|all> [--seed <n>] [--live] [--surfaces console,ui] [--ui-url <url>] [--publish] [--watch] [--live-tour]',
   execute: async (flags: Flags, { deps }: { deps: any }): Promise<number> => {
     const programId = flags.str('--program', '') || flags.str('-p', '');
     if (!programId) return fail('Error: --program required');
@@ -144,7 +149,10 @@ export const runCommand = {
     applySurfaceOptions(program, flags);
 
     console.log(`Running observe program: ${program.name} (${program.observe.lane})`);
-    if (program.observe.surfaces.includes('ui')) console.log(`  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`);
+    if (program.observe.surfaces.includes('ui'))
+      console.log(
+        `  UI recording enabled${program.observe.uiUrl ? ` -> ${program.observe.uiUrl}` : ''}`
+      );
 
     const result = await observeRun({
       program,

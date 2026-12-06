@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import '../../src/client/components/overlays/block-menu';
-import { $capabilities, defaultCapabilities, setCapability } from '../../src/client/core/capabilities';
+import {
+  $capabilities,
+  defaultCapabilities,
+  setCapability,
+} from '../../src/client/core/capabilities';
 import { $embeddedViews, embeddedViewsShown } from '../../src/client/core/embedded-views';
 import { eventBus } from '../../src/client/core/events';
 import { $activeRenderer, $workspaceGraph } from '../../src/client/core/store';
@@ -29,7 +33,13 @@ const build = (withProvenance: boolean) =>
       ? ([
           {
             op: 'link.add',
-            link: { id: 'l1', source: 'c', target: 'p', kind: 'derived-from', createdBy: 'reasoner' },
+            link: {
+              id: 'l1',
+              source: 'c',
+              target: 'p',
+              kind: 'derived-from',
+              createdBy: 'reasoner',
+            },
           },
         ] satisfies WorkspaceOp[])
       : []),

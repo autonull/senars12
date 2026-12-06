@@ -1,20 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import type { Capability } from '../../src/client/core/capabilities';
 import {
+  availableComposerModes,
   COMPOSER_MODE_DEFS,
   COMPOSER_MODE_IDS,
   composerModeDef,
   composerModeIdsWhere,
-  availableComposerModes,
   DEFAULT_COMPOSER_MODE,
 } from '../../src/client/core/composer-modes';
-import type { Capability } from '../../src/client/core/capabilities';
 
 const sorted = (ids: readonly string[]): string[] => [...ids].sort();
 
 describe('composer mode definitions (D7)', () => {
   it('derives ComposerMode from the catalog keys (one source)', () => {
     expect(sorted(COMPOSER_MODE_IDS)).toEqual(
-      sorted(['ask', 'reply', 'question', 'command', 'explain', 'demonstrate', 'transform', 'believe', 'goal', 'tool'])
+      sorted([
+        'ask',
+        'reply',
+        'question',
+        'command',
+        'explain',
+        'demonstrate',
+        'transform',
+        'believe',
+        'goal',
+        'tool',
+      ])
     );
     expect(COMPOSER_MODE_IDS).toEqual(Object.keys(COMPOSER_MODE_DEFS.definition));
   });
@@ -33,7 +44,9 @@ describe('composer mode definitions (D7)', () => {
       sorted(['believe', 'goal'])
     );
     expect(sorted(composerModeIdsWhere((def) => def.capability === 'tools'))).toEqual(['tool']);
-    expect(sorted(composerModeIdsWhere((def) => def.structured))).toEqual(sorted(['believe', 'goal', 'tool']));
+    expect(sorted(composerModeIdsWhere((def) => def.structured))).toEqual(
+      sorted(['believe', 'goal', 'tool'])
+    );
     expect(sorted(composerModeIdsWhere((def) => !def.structured))).toEqual(
       sorted(['ask', 'reply', 'question', 'command', 'explain', 'demonstrate', 'transform'])
     );
@@ -53,7 +66,16 @@ describe('composer mode definitions (D7)', () => {
 
   it('catalog order matches declaration order', () => {
     expect(COMPOSER_MODE_IDS).toEqual([
-      'ask', 'reply', 'question', 'command', 'explain', 'demonstrate', 'transform', 'believe', 'goal', 'tool',
+      'ask',
+      'reply',
+      'question',
+      'command',
+      'explain',
+      'demonstrate',
+      'transform',
+      'believe',
+      'goal',
+      'tool',
     ]);
   });
 });

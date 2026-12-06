@@ -1,5 +1,5 @@
 import { expect, test } from '../../framework/fixtures/senars-app';
-import { setComposerMode, sendMessage, waitConnected } from '../../framework/utils/interactions';
+import { sendMessage, setComposerMode, waitConnected } from '../../framework/utils/interactions';
 
 /**
  * The golden path (P2): the essential reasoning loop, driven through the real
@@ -16,8 +16,9 @@ test('the operator can assert, ask, see why, and steer — on the real app @gold
 
   // Reasoning is a composition, off by default; enable it as the HUD would.
   await page.evaluate(() => {
-    const api = (window as unknown as { __testApi?: { capabilities?: { enable: (id: string) => void } } })
-      .__testApi;
+    const api = (
+      window as unknown as { __testApi?: { capabilities?: { enable: (id: string) => void } } }
+    ).__testApi;
     api?.capabilities?.enable('reasoning');
   });
   await expect(page.locator('bottom-bar .modes button[data-mode="believe"]')).toBeVisible();
@@ -35,7 +36,9 @@ test('the operator can assert, ask, see why, and steer — on the real app @gold
   await sendMessage(page, '<finch --> animal>?');
 
   // ANSWER — the deduction surfaces as its own node.
-  await expect.poll(() => testApi.getAllNodeIds(), { timeout: 30000 }).toContain('(finch-->animal)');
+  await expect
+    .poll(() => testApi.getAllNodeIds(), { timeout: 30000 })
+    .toContain('(finch-->animal)');
 
   // WHY — selecting the answer offers its proof in one click (no modifier).
   await testApi.clickNode('(finch-->animal)');

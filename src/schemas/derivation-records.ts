@@ -3,12 +3,12 @@
  * Re-exported from generated genome for backward compatibility.
  */
 export {
-  RuleCategorySchema,
-  type RuleCategory,
-  RULE_CATEGORIES,
-  DerivationStepSchema,
-  type DerivationStep,
-  DerivationRecordSchema,
   type DerivationRecord,
+  DerivationRecordSchema,
+  type DerivationStep,
+  DerivationStepSchema,
+  RULE_CATEGORIES,
+  type RuleCategory,
+  RuleCategorySchema,
   validateDerivationRecord,
 } from '@senars/generated';

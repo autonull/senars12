@@ -1,4 +1,5 @@
 # THE HELMHOLTZ ARCHITECTURE
+
 ## A Thermodynamic, Free-Energy Specification for Bounded Governed Cognition
 
 **Version 1.0 · Self-contained reference specification**
@@ -10,23 +11,27 @@
 This specification is synthesized under the following selections from the design-objective menu. These selections are the constitution against which every internal conflict below is resolved.
 
 ### Prime Objectives
-| ID | Objective | Role in this design |
-|---|---|---|
+
+| ID     | Objective                   | Role in this design                                                                |
+| ------ | --------------------------- | ---------------------------------------------------------------------------------- |
 | **O1** | Maximum epistemic integrity | Belief/goal firewall, paraconsistency, evidence independence, calibrated admission |
-| **O2** | Auditable causal provenance | Correlation manifold, replayable control, standalone verification |
-| **O3** | Control-plane fluidity | Declarative conditional cognitive graph, not fixed loops |
-| **O4** | Resource economics | **Recast as thermodynamics: free-energy pool, temperature, entropy budget** |
-| **O6** | Governed reflexivity | All learning/self-modification as governed proposals |
-| **O7** | Neuro-symbolic synergy | Neural/LM propose; symbolic/manifold judge, calibrate, veto |
-| **O8** | Unified commit ledger | One typed commit surface for all durable mutation |
+| **O2** | Auditable causal provenance | Correlation manifold, replayable control, standalone verification                  |
+| **O3** | Control-plane fluidity      | Declarative conditional cognitive graph, not fixed loops                           |
+| **O4** | Resource economics          | **Recast as thermodynamics: free-energy pool, temperature, entropy budget**        |
+| **O6** | Governed reflexivity        | All learning/self-modification as governed proposals                               |
+| **O7** | Neuro-symbolic synergy      | Neural/LM propose; symbolic/manifold judge, calibrate, veto                        |
+| **O8** | Unified commit ledger       | One typed commit surface for all durable mutation                                  |
 
 ### Hard Constraints (all held)
+
 **H1** reward ∤ truth · **H2** untrusted ⇒ judged/provisional · **H3** mutation ⇒ event · **H4** no self-approved self-modification · **H5** no unbounded path · **H6** no opaque scheduling · **H7** verifier ⊥ engine · **H8** exact substrates never union on similarity · **H9** no silent cognitive failure · **H10** irreversible ⇒ risk-classified.
 
 ### Anti-Goals
+
 **A2** no opaque scheduler · **A4** no audit bloat · **A5** no monolithic LM authority.
 
 ### Architectural Bias
+
 **D3 Elegance/Unification** as the primary bias, tempered by **D1 Auditability** and **D4 Robustness**, with **D6 Adaptivity** enabled under hard constraint. The governing thesis:
 
 > **A reasoner is a bounded thermodynamic system that minimizes variational free energy under a finite Helmholtz budget, where every mutation is a governed proposal, every decision is a causal event, and the control flow itself is data.**
@@ -40,18 +45,23 @@ Everything below is one mechanism serving that thesis.
 The architecture rests on five axioms. Each is a load-bearing invariant enforced structurally, not by convention.
 
 ### Axiom I — Bounded Free Energy (the thermodynamic AIKR)
+
 Cognition has a finite allocatable free-energy pool **Φ**. No reasoning path may draw unbounded energy, time, memory, or model calls. Scarcity is not an operational accident; it is the founding postulate. Budgets, interruption, yielding, forgetting, and backpressure are first-class.
 
 ### Axiom II — Epistemic Separation
+
 Factual truth and desiderative value occupy disjoint type spaces with disjoint mutation authority. No reward, desire, goal, or utility signal may write to a belief's truth value. Desire may modulate attention and policy; it may never alter evidence.
 
 ### Axiom III — Provenance by Construction
+
 State is an append-only causal event log. Snapshots are caches. Every perception, inference, proposal, judgment, reservation, commit, and failure carries a correlation identity joinable to its stimulus. Replay and independent verification are guaranteed by the substrate, not bolted on.
 
 ### Axiom IV — Governed Change
-No subsystem may approve its own durable mutation. Learning, rule induction, strategy change, and code modification produce *proposals* that traverse shadow validation, risk classification, and an authority ladder whose top rungs are external to the mutating process.
+
+No subsystem may approve its own durable mutation. Learning, rule induction, strategy change, and code modification produce _proposals_ that traverse shadow validation, risk classification, and an authority ladder whose top rungs are external to the mutating process.
 
 ### Axiom V — Anytime, Interruptible, Degradable
+
 Every operation is preemptible, yields partial results, and has a declared degradation mode. On fault or exhaustion the system transitions to a known weaker mode; it never produces undefined behavior and never silently swallows a cognitive fault.
 
 ---
@@ -62,13 +72,13 @@ This is the spine of the architecture. All scheduling, budgeting, attention, for
 
 ### 2.1 State variables
 
-| Symbol | Name | Meaning |
-|---|---|---|
-| **Φ** | Free-energy pool | Total allocatable cognitive resource (the Helmholtz budget) |
-| **U** | Internal energy | Current activation load across active tasks, beliefs, derivations |
-| **S** | Cognitive entropy | Aggregate uncertainty + open-task disorder |
-| **T** | Temperature | Exploration/exploitation dial; modulated by drives and pressure |
-| **F** | Free energy | **F = U − T·S** (Helmholtz); the quantity cognition minimizes |
+| Symbol | Name              | Meaning                                                           |
+| ------ | ----------------- | ----------------------------------------------------------------- |
+| **Φ**  | Free-energy pool  | Total allocatable cognitive resource (the Helmholtz budget)       |
+| **U**  | Internal energy   | Current activation load across active tasks, beliefs, derivations |
+| **S**  | Cognitive entropy | Aggregate uncertainty + open-task disorder                        |
+| **T**  | Temperature       | Exploration/exploitation dial; modulated by drives and pressure   |
+| **F**  | Free energy       | **F = U − T·S** (Helmholtz); the quantity cognition minimizes     |
 
 The system maintains the operating invariant:
 
@@ -80,7 +90,7 @@ For a belief state approximating posterior **q(s)** given observations **o**:
 
 $$\mathcal{F}[q] \;=\; \mathbb{E}_{q}\big[\ln q(s) - \ln p(o, s)\big] \;=\; D_{KL}\big(q(s)\,\|\,p(s\mid o)\big) - \ln p(o)$$
 
-**Inference is minimization of 𝓕 with respect to q.** Evidence revision is the variational update that merges two evidence sources while *minimizing* the free-energy bound and *respecting evidence independence* (so the same evidence cannot be counted twice — this is the structural prevention of evidence laundering).
+**Inference is minimization of 𝓕 with respect to q.** Evidence revision is the variational update that merges two evidence sources while _minimizing_ the free-energy bound and _respecting evidence independence_ (so the same evidence cannot be counted twice — this is the structural prevention of evidence laundering).
 
 ### 2.3 Expected free-energy reduction (the utility signal)
 
@@ -96,11 +106,11 @@ The scheduler selects among enabled operations by a temperature-controlled softm
 
 $$P(\text{select } o) \;=\; \frac{\exp\big(\Delta\mathcal{F}(o)\,/\,T\big)}{\sum_{o'} \exp\big(\Delta\mathcal{F}(o')\,/\,T\big)}$$
 
-| Regime | Behavior |
-|---|---|
-| **T → 0** | Greedy exploitation: always take the highest-Δ𝓕 operation |
-| **T high** | Broad exploration: stochastic sampling across candidates (curiosity) |
-| **T modulated** | Continuous interpolation; no discrete strategy switch required |
+| Regime          | Behavior                                                             |
+| --------------- | -------------------------------------------------------------------- |
+| **T → 0**       | Greedy exploitation: always take the highest-Δ𝓕 operation            |
+| **T high**      | Broad exploration: stochastic sampling across candidates (curiosity) |
+| **T modulated** | Continuous interpolation; no discrete strategy switch required       |
 
 **This replaces fixed sequencing and discrete strategy slots with one continuous, auditable law.** Because the selection is a logged event carrying all Δ𝓕 estimates and the active T, the scheduler is never opaque (**H6**, anti-goal **A2**).
 
@@ -120,7 +130,7 @@ Entropy **S** is bounded by a ceiling **S_max** (bounded memory). When **S → S
 
 - **Decay** reduces activation of low-access items (LRU, priority-weighted).
 - **Consolidation** compresses episodic traces into schemas (raises information density per unit entropy).
-- **Truth-decay is decoupled from attention-decay**: a belief's truth degrades only on evidence-invalidation, never merely because it is unattended. Forgetting removes *access*, not *justified truth*.
+- **Truth-decay is decoupled from attention-decay**: a belief's truth degrades only on evidence-invalidation, never merely because it is unattended. Forgetting removes _access_, not _justified truth_.
 
 ### 2.7 The generalized control equation
 
@@ -141,16 +151,16 @@ All durable cognitive content is strongly typed. Types enforce the firewall (**H
 
 ### 3.1 Cognitive types
 
-| Type | Value structure | Mutation authority |
-|---|---|---|
-| **Belief** | (frequency *f*, confidence *c*) | **Evidence only** |
-| **Goal** | (desire *d*, confidence *c*) | Reward + evidence |
-| **Question** | (priority, expected information gain) | Curiosity drive, attention |
-| **Hypothesis** | (plausibility, evidence requirement) | Proposal + testing |
-| **Assumption** | (scope, validity window) | Local reasoning context |
-| **Plan** | (utility, feasibility, risk) | Goal + simulation |
-| **ActionIntent** | (reversibility, authorization) | Risk manifold |
-| **Lesson** | (source, trust, applicability) | Distillation, governance |
+| Type             | Value structure                       | Mutation authority         |
+| ---------------- | ------------------------------------- | -------------------------- |
+| **Belief**       | (frequency _f_, confidence _c_)       | **Evidence only**          |
+| **Goal**         | (desire _d_, confidence _c_)          | Reward + evidence          |
+| **Question**     | (priority, expected information gain) | Curiosity drive, attention |
+| **Hypothesis**   | (plausibility, evidence requirement)  | Proposal + testing         |
+| **Assumption**   | (scope, validity window)              | Local reasoning context    |
+| **Plan**         | (utility, feasibility, risk)          | Goal + simulation          |
+| **ActionIntent** | (reversibility, authorization)        | Risk manifold              |
+| **Lesson**       | (source, trust, applicability)        | Distillation, governance   |
 
 ### 3.2 The firewall as a type invariant
 
@@ -203,17 +213,17 @@ Budgets are not counters; they are an economy of free energy. This realizes O4 u
 
 Every transaction draws from a multi-dimensional resource vector, but all dimensions are priced into a single free-energy scalar for scheduling:
 
-| Dimension | Meaning |
-|---|---|
-| control-steps | Scheduler iterations |
-| derivations | Symbolic inference steps |
-| premises | Premise selections |
-| memory-ops | Reads/writes |
-| model-calls / tokens | Neural/LM invocations |
-| latency | Wall-clock time |
-| attention | Focus slots |
-| risk | Irreversibility quota |
-| human-attention | Approval/clarification cost |
+| Dimension            | Meaning                     |
+| -------------------- | --------------------------- |
+| control-steps        | Scheduler iterations        |
+| derivations          | Symbolic inference steps    |
+| premises             | Premise selections          |
+| memory-ops           | Reads/writes                |
+| model-calls / tokens | Neural/LM invocations       |
+| latency              | Wall-clock time             |
+| attention            | Focus slots                 |
+| risk                 | Irreversibility quota       |
+| human-attention      | Approval/clarification cost |
 
 ### 5.2 Reservation, execution, settlement
 
@@ -232,6 +242,7 @@ Operations are scored by utility per scarce resource:
 $$\text{score}(tx) \;=\; \frac{\Delta\mathcal{F}(tx)}{\lambda_c\,\widehat{\text{cost}} \;+\; \lambda_r\,\widehat{\text{risk}} \;+\; \lambda_h\,\widehat{\text{human-cost}}}$$
 
 The Boltzmann scheduler (§2.4) selects over these scores. Under pressure the economy naturally:
+
 - **low pressure** → explore, elaborate, enrich (high effective T);
 - **medium pressure** → prioritize goals and proofs;
 - **high pressure** → conserve, degrade to symbolic core, request human help only when necessary.
@@ -239,6 +250,7 @@ The Boltzmann scheduler (§2.4) selects over these scores. Under pressure the ec
 ### 5.4 Thermodynamic backpressure
 
 When the free-energy pool or entropy ceiling is approached, the system raises **thermodynamic pressure**, which:
+
 1. Lowers temperature toward exploitation.
 2. Triggers entropy export (forgetting/consolidation).
 3. Applies cooperative yielding and preemption.
@@ -263,18 +275,19 @@ Perceive → Attend → Retrieve → Infer → Propose → Verify → Rank
 
 with conditional edges whose guards are predicates over thermodynamic and epistemic state:
 
-| Edge | Guard |
-|---|---|
-| Infer → Propose | `freeEnergy.remaining > threshold` |
-| Propose → Verify | `proposer.untrusted == true` |
-| Verify → Commit | `proof.ok ∨ judge.calibratedScore > admissionThreshold` |
-| Commit → Act | `risk ≤ autonomy.allowedRisk` |
-| Learn → MetaPropose | `learning.domain ≠ forbidden` |
-| any → Triage | `pressure.starved(control)` |
+| Edge                | Guard                                                   |
+| ------------------- | ------------------------------------------------------- |
+| Infer → Propose     | `freeEnergy.remaining > threshold`                      |
+| Propose → Verify    | `proposer.untrusted == true`                            |
+| Verify → Commit     | `proof.ok ∨ judge.calibratedScore > admissionThreshold` |
+| Commit → Act        | `risk ≤ autonomy.allowedRisk`                           |
+| Learn → MetaPropose | `learning.domain ≠ forbidden`                           |
+| any → Triage        | `pressure.starved(control)`                             |
 
 ### 6.2 Invariants compiled into the graph
 
 What is elsewhere enforced by review is here enforced by the graph topology itself:
+
 - no write outside **Commit**;
 - no untrusted proposal outside **Verify**;
 - no reward update to belief truth;
@@ -286,13 +299,13 @@ What is elsewhere enforced by review is here enforced by the graph topology itse
 
 Multiple rates coexist, each an instance of the same graph runner with its own clock, free-energy slice, and trust posture. Lower levels may interrupt higher (reflex veto); higher levels configure lower.
 
-| Level | Timescale | Function |
-|---|---|---|
-| L4 Identity | ≪ 1/cycle | Constitution review, capability scaffold |
-| L3 Consolidation | every K cycles | Decay, episodic merge, schema induction |
-| L2 Deliberation | macro turn | Perceive → reason → narrate → act |
-| L1 Tick | micro cycle | Perceive → attend → infer → commit → learn |
-| L0 Reflex arc | sub-cycle interrupt | Fast judge, safety veto |
+| Level            | Timescale           | Function                                   |
+| ---------------- | ------------------- | ------------------------------------------ |
+| L4 Identity      | ≪ 1/cycle           | Constitution review, capability scaffold   |
+| L3 Consolidation | every K cycles      | Decay, episodic merge, schema induction    |
+| L2 Deliberation  | macro turn          | Perceive → reason → narrate → act          |
+| L1 Tick          | micro cycle         | Perceive → attend → infer → commit → learn |
+| L0 Reflex arc    | sub-cycle interrupt | Fast judge, safety veto                    |
 
 The free-energy slices across levels sum to the global Φ (Axiom I preserved).
 
@@ -371,14 +384,14 @@ interface GovernanceProfile {
 
 The commit path is determined by a policy surface:
 
-| Trust | Risk | Reversibility | Path |
-|---|---|---|---|
-| High | Low | High | Auto-commit |
-| High | Medium | High | Shadow-commit then promote |
-| Medium | Low | High | Provisional commit with decay |
-| Medium | Medium | Medium | Human review |
-| Low | High | Low | Reject |
-| Any | High | Low | Strong proof or human approval required |
+| Trust  | Risk   | Reversibility | Path                                    |
+| ------ | ------ | ------------- | --------------------------------------- |
+| High   | Low    | High          | Auto-commit                             |
+| High   | Medium | High          | Shadow-commit then promote              |
+| Medium | Low    | High          | Provisional commit with decay           |
+| Medium | Medium | Medium        | Human review                            |
+| Low    | High   | Low           | Reject                                  |
+| Any    | High   | Low           | Strong proof or human approval required |
 
 Actions are typed by reversibility (informational → reversible-local → reversible-external → hard-to-reverse → irreversible → forbidden), and irreversible actions require risk classification and authorization (**H10**).
 
@@ -390,15 +403,15 @@ All learning and self-modification are proposals, never direct rewrites of epist
 
 ### 9.1 The learning ladder
 
-| Domain | Mutates | Direct? | Governance |
-|---|---|---|---|
-| Attention weights | Focus allocation | Sometimes auto | Low risk |
-| Strategy / temperature | Inference behavior | Proposal or auto | Medium risk |
-| Parameter tuning | Budgets/thresholds | Proposal | Medium risk |
-| Rule induction | Symbolic rules | Proposal | Proof + shadow validation |
-| Patch generation | Code/config | Proposal | CI + approval |
-| Governance change | Gates/policies | **Never self-applied** | External governance |
-| Reward function | Utility weights | **Never direct** | Human/external approval |
+| Domain                 | Mutates            | Direct?                | Governance                |
+| ---------------------- | ------------------ | ---------------------- | ------------------------- |
+| Attention weights      | Focus allocation   | Sometimes auto         | Low risk                  |
+| Strategy / temperature | Inference behavior | Proposal or auto       | Medium risk               |
+| Parameter tuning       | Budgets/thresholds | Proposal               | Medium risk               |
+| Rule induction         | Symbolic rules     | Proposal               | Proof + shadow validation |
+| Patch generation       | Code/config        | Proposal               | CI + approval             |
+| Governance change      | Gates/policies     | **Never self-applied** | External governance       |
+| Reward function        | Utility weights    | **Never direct**       | Human/external approval   |
 
 ### 9.2 The self-improvement cycle
 
@@ -450,6 +463,7 @@ interface Provenance {
 ```
 
 This makes the following queries well-formed at any depth:
+
 - Which stimulus caused this belief?
 - Which derivation led to this action?
 - Which judge vetoed this candidate?
@@ -495,20 +509,20 @@ Every swallowed or degraded fault emits a typed event (`engine.fault`, `reservat
 
 The hard constraints, stated as formal predicates. A design point is valid iff all hold.
 
-| # | Law | Formal statement |
-|---|---|---|
-| **Φ1** | Epistemic firewall | `write(reward) ∩ Belief.truth = ∅` |
-| **Φ2** | Judged admission | `untrusted(x) ⇒ judged(x) ∨ provisional(x)` before commit |
-| **Φ3** | Provenance completeness | `∀ mutation m, ∃ event e : causes(e, m)` |
-| **Φ4** | No self-approval | `selfmod(x) ⇒ approved_by(x, external ∨ higher_rung)` |
-| **Φ5** | Boundedness | `∀ path p, cost(p) ≤ Φ ∧ memory(p) ≤ S_max` |
-| **Φ6** | Scheduler transparency | `∀ selection s, logged(s) ∧ inspectable(Δ𝓕, T, candidates)` |
-| **Φ7** | Verifier independence | `imports(verifier) ∩ imports(engine) = ∅` |
-| **Φ8** | Exact isolation | `union_egraph(a,b) ⇒ ¬uncertain_similarity(a,b)` |
-| **Φ9** | No silent failure | `fault(f) ∧ cognitive(f) ⇒ emitted(f)` |
-| **Φ10** | Irreversibility gating | `irreversible(a) ⇒ risk_classified(a) ∧ authorized(a)` |
-| **Φ11** | Evidence independence | `revision(e₁,e₂) requires independent(e₁,e₂)` |
-| **Φ12** | Replay determinism | `replay(log) ≡ original_state` via pure reducers |
+| #       | Law                     | Formal statement                                            |
+| ------- | ----------------------- | ----------------------------------------------------------- |
+| **Φ1**  | Epistemic firewall      | `write(reward) ∩ Belief.truth = ∅`                          |
+| **Φ2**  | Judged admission        | `untrusted(x) ⇒ judged(x) ∨ provisional(x)` before commit   |
+| **Φ3**  | Provenance completeness | `∀ mutation m, ∃ event e : causes(e, m)`                    |
+| **Φ4**  | No self-approval        | `selfmod(x) ⇒ approved_by(x, external ∨ higher_rung)`       |
+| **Φ5**  | Boundedness             | `∀ path p, cost(p) ≤ Φ ∧ memory(p) ≤ S_max`                 |
+| **Φ6**  | Scheduler transparency  | `∀ selection s, logged(s) ∧ inspectable(Δ𝓕, T, candidates)` |
+| **Φ7**  | Verifier independence   | `imports(verifier) ∩ imports(engine) = ∅`                   |
+| **Φ8**  | Exact isolation         | `union_egraph(a,b) ⇒ ¬uncertain_similarity(a,b)`            |
+| **Φ9**  | No silent failure       | `fault(f) ∧ cognitive(f) ⇒ emitted(f)`                      |
+| **Φ10** | Irreversibility gating  | `irreversible(a) ⇒ risk_classified(a) ∧ authorized(a)`      |
+| **Φ11** | Evidence independence   | `revision(e₁,e₂) requires independent(e₁,e₂)`               |
+| **Φ12** | Replay determinism      | `replay(log) ≡ original_state` via pure reducers            |
 
 **Φ1, Φ4, Φ7, Φ8, Φ11** are the deep load-bearing laws; the others are their operational projections.
 
@@ -556,13 +570,13 @@ Substrates, schedulers, judges, memory backends, governance policies, and action
 
 The Helmholtz Architecture is the point in the reasoner design space where:
 
-- **Resource governance** is *thermodynamic* — a finite Helmholtz free-energy pool, a governed temperature, and a bounded entropy ceiling replace static counters, and Boltzmann selection over expected free-energy reduction replaces fixed sequencing.
-- **Control** is *data* — a declarative, conditional, heterochronous cognitive graph, with a meta-controller that proposes programs under governance.
-- **Mutation** is *unified* — every perception, inference, proposal, action, learning step, and self-modification is one typed transaction passing through one commit ledger.
-- **Epistemics** are *firewalled* — belief and goal are disjoint types with disjoint mutation authority; paraconsistency is tolerated; evidence independence prevents laundering.
-- **Trust** is *manifold* — calibrated trust, risk, reversibility, and proof jointly determine the commit path, with a governed autonomy ladder.
-- **Provenance** is *causal* — correlation-threaded, replayable, independently verifiable, and graded against bloat.
-- **Reflexivity** is *governed* — the system may propose changes to its strategies, rules, and code, but never self-approves and never rewrites the laws of epistemic commitment.
+- **Resource governance** is _thermodynamic_ — a finite Helmholtz free-energy pool, a governed temperature, and a bounded entropy ceiling replace static counters, and Boltzmann selection over expected free-energy reduction replaces fixed sequencing.
+- **Control** is _data_ — a declarative, conditional, heterochronous cognitive graph, with a meta-controller that proposes programs under governance.
+- **Mutation** is _unified_ — every perception, inference, proposal, action, learning step, and self-modification is one typed transaction passing through one commit ledger.
+- **Epistemics** are _firewalled_ — belief and goal are disjoint types with disjoint mutation authority; paraconsistency is tolerated; evidence independence prevents laundering.
+- **Trust** is _manifold_ — calibrated trust, risk, reversibility, and proof jointly determine the commit path, with a governed autonomy ladder.
+- **Provenance** is _causal_ — correlation-threaded, replayable, independently verifiable, and graded against bloat.
+- **Reflexivity** is _governed_ — the system may propose changes to its strategies, rules, and code, but never self-approves and never rewrites the laws of epistemic commitment.
 
 It is simultaneously **powerful** (continuous adaptive scheduling, hybrid substrates, concurrent multi-rate cognition), **safe** (epistemic firewall, judged admission, external governance, irreversibility gating), **auditable** (causal replay, standalone verification, transparent thermodynamic scheduling), and **elegant** (one calculus, one transaction, one ledger, one governance vocabulary, one resource model).
 
@@ -570,4 +584,4 @@ The deepest unification: **scarcity, attention, curiosity, forgetting, and contr
 
 ---
 
-*End of specification. The constitution (§13) is the acceptance test; the kernel (§14) is the migration target; the calculus (§2) is the soul.*
+_End of specification. The constitution (§13) is the acceptance test; the kernel (§14) is the migration target; the calculus (§2) is the soul._

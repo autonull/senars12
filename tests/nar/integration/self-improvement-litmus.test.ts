@@ -9,7 +9,6 @@
  * meta-reasoning beliefs, meta-rule registration, and the enabled subsystems.
  */
 
-import { createLogger } from '@senars/utils';
 import { createSeNARSRegistry } from '@senars/lm/index';
 import { createLMService } from '@senars/lm/lm-service';
 import { createNAR } from '@senars/nar-presets';
@@ -20,6 +19,7 @@ import {
 } from '@senars/rules/impls/meta-rules';
 import { operationNameOf, operationTerm } from '@senars/terms/index';
 import { initializeSelfConcept } from '@senars/tools/impls/self-concept';
+import { createLogger } from '@senars/utils';
 
 const logger = createLogger({ scope: 'self-improvement-litmus' });
 
@@ -35,9 +35,7 @@ describe('M3 Litmus Test — Autonomous Self-Improvement Loop', () => {
 
     // Create NAR with cognitive architecture for controller
     const { CognitiveRegistry } = await import('@senars/cognitive/index');
-    const { DEFAULT_COGNITIVE_PARAMETERS } = await import(
-      '@senars/config/cognitive-parameters'
-    );
+    const { DEFAULT_COGNITIVE_PARAMETERS } = await import('@senars/config/cognitive-parameters');
     const cognitiveRegistry = new CognitiveRegistry();
     cognitiveRegistry.initializeDefaults();
 

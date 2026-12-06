@@ -63,8 +63,8 @@ To ensure consistent communication behavior, both UIs use a shared communication
 - **Location**: `common/services/AgentCommunicationService.js`
 - **Purpose**: Provides consistent connection management, message queuing, and reconnection logic
 - **Adaptation**:
-    - Web UI: Uses browser WebSocket API
-    - TUI: Uses Node.js `ws` library
+  - Web UI: Uses browser WebSocket API
+  - TUI: Uses Node.js `ws` library
 
 ## Integration Points
 

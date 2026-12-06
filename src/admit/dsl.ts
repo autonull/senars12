@@ -5,12 +5,12 @@
  * It is fuel-metered and has no dangerous words.
  */
 
-import type { Term } from '../kernel/terms';
-import type { TruthValue } from '../kernel/truth';
-import type { SandboxAST, SandboxFunction, SandboxLimits, Sandbox } from './sandbox';
-import { createSandbox } from './sandbox';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
+import type { Term } from '../kernel/terms';
+import type { TruthValue } from '../kernel/truth';
+import type { Sandbox, SandboxAST, SandboxFunction, SandboxLimits } from './sandbox';
+import { createSandbox } from './sandbox';
 
 /** DSL expression. */
 export type DSLExpr =
@@ -104,7 +104,16 @@ export class DSLCompiler {
       {
         name: 'internal_for',
         params: ['var', 'range', 'body', 'maxIterations'],
-        body: { type: 'call', function: 'internal_for_impl', args: [{ type: 'variable', name: 'var' }, { type: 'variable', name: 'range' }, { type: 'variable', name: 'body' }, { type: 'variable', name: 'maxIterations' }] },
+        body: {
+          type: 'call',
+          function: 'internal_for_impl',
+          args: [
+            { type: 'variable', name: 'var' },
+            { type: 'variable', name: 'range' },
+            { type: 'variable', name: 'body' },
+            { type: 'variable', name: 'maxIterations' },
+          ],
+        },
         fuelCost: 50,
       },
       {
@@ -116,7 +125,15 @@ export class DSLCompiler {
       {
         name: 'internal_while',
         params: ['cond', 'body', 'maxIterations'],
-        body: { type: 'call', function: 'internal_while_impl', args: [{ type: 'variable', name: 'cond' }, { type: 'variable', name: 'body' }, { type: 'variable', name: 'maxIterations' }] },
+        body: {
+          type: 'call',
+          function: 'internal_while_impl',
+          args: [
+            { type: 'variable', name: 'cond' },
+            { type: 'variable', name: 'body' },
+            { type: 'variable', name: 'maxIterations' },
+          ],
+        },
         fuelCost: 50,
       },
       {
@@ -129,7 +146,14 @@ export class DSLCompiler {
       {
         name: 'map',
         params: ['list', 'fn'],
-        body: { type: 'call', function: 'internal_map', args: [{ type: 'variable', name: 'list' }, { type: 'variable', name: 'fn' }] },
+        body: {
+          type: 'call',
+          function: 'internal_map',
+          args: [
+            { type: 'variable', name: 'list' },
+            { type: 'variable', name: 'fn' },
+          ],
+        },
         fuelCost: 20,
       },
       {
@@ -141,7 +165,14 @@ export class DSLCompiler {
       {
         name: 'filter',
         params: ['list', 'fn'],
-        body: { type: 'call', function: 'internal_filter', args: [{ type: 'variable', name: 'list' }, { type: 'variable', name: 'fn' }] },
+        body: {
+          type: 'call',
+          function: 'internal_filter',
+          args: [
+            { type: 'variable', name: 'list' },
+            { type: 'variable', name: 'fn' },
+          ],
+        },
         fuelCost: 20,
       },
       {
@@ -153,7 +184,15 @@ export class DSLCompiler {
       {
         name: 'reduce',
         params: ['list', 'fn', 'init'],
-        body: { type: 'call', function: 'internal_reduce', args: [{ type: 'variable', name: 'list' }, { type: 'variable', name: 'fn' }, { type: 'variable', name: 'init' }] },
+        body: {
+          type: 'call',
+          function: 'internal_reduce',
+          args: [
+            { type: 'variable', name: 'list' },
+            { type: 'variable', name: 'fn' },
+            { type: 'variable', name: 'init' },
+          ],
+        },
         fuelCost: 20,
       },
       {
@@ -165,7 +204,11 @@ export class DSLCompiler {
       {
         name: 'head',
         params: ['list'],
-        body: { type: 'call', function: 'internal_head', args: [{ type: 'variable', name: 'list' }] },
+        body: {
+          type: 'call',
+          function: 'internal_head',
+          args: [{ type: 'variable', name: 'list' }],
+        },
         fuelCost: 5,
       },
       {
@@ -177,7 +220,11 @@ export class DSLCompiler {
       {
         name: 'tail',
         params: ['list'],
-        body: { type: 'call', function: 'internal_tail', args: [{ type: 'variable', name: 'list' }] },
+        body: {
+          type: 'call',
+          function: 'internal_tail',
+          args: [{ type: 'variable', name: 'list' }],
+        },
         fuelCost: 5,
       },
       {
@@ -205,13 +252,13 @@ export class DSLCompiler {
         return {
           type: 'call',
           function: expr.fn,
-          args: expr.args.map(arg => this.compile(arg)),
+          args: expr.args.map((arg) => this.compile(arg)),
         };
       case 'op':
         return {
           type: 'operator',
           operator: expr.op,
-          args: expr.args.map(arg => this.compile(arg)),
+          args: expr.args.map((arg) => this.compile(arg)),
         };
       case 'if':
         return {
@@ -236,7 +283,7 @@ export class DSLCompiler {
       case 'list':
         return {
           type: 'list',
-          elements: expr.items.map(item => this.compile(item)),
+          elements: expr.items.map((item) => this.compile(item)),
         };
       case 'get':
         return {
@@ -295,9 +342,7 @@ export class DSLCompiler {
         return {
           type: 'call',
           function: 'compose',
-          args: [
-            { type: 'list', elements: expr.items.map(item => this.compile(item)) },
-          ],
+          args: [{ type: 'list', elements: expr.items.map((item) => this.compile(item)) }],
         };
       case 'match':
         return {
@@ -305,7 +350,13 @@ export class DSLCompiler {
           function: 'match',
           args: [
             this.compile(expr.value),
-            { type: 'literal', value: expr.cases.map(c => ({ pattern: this.compile(c.pattern), body: this.compile(c.body) })) },
+            {
+              type: 'literal',
+              value: expr.cases.map((c) => ({
+                pattern: this.compile(c.pattern),
+                body: this.compile(c.body),
+              })),
+            },
           ],
         };
       case 'for':
@@ -334,11 +385,17 @@ export class DSLCompiler {
 
   /** Compile program. */
   compileProgram(program: DSLProgram): SandboxAST[] {
-    return program.body.map(expr => this.compile(expr));
+    return program.body.map((expr) => this.compile(expr));
   }
 
   /** Execute DSL program. */
-  execute(program: DSLProgram): { results: unknown[]; fuel: number; timeMs: number; success: boolean; error?: string } {
+  execute(program: DSLProgram): {
+    results: unknown[];
+    fuel: number;
+    timeMs: number;
+    success: boolean;
+    error?: string;
+  } {
     const compiled = this.compileProgram(program);
     const results: unknown[] = [];
     let totalFuel = 0;
@@ -417,13 +474,16 @@ export const DSL_STDLIB = {
 
   /** Object operations. */
   get: <T>(obj: Record<string, T>, key: string) => obj[key],
-  set: <T>(obj: Record<string, T>, key: string, value: T) => { obj[key] = value; return obj; },
+  set: <T>(obj: Record<string, T>, key: string, value: T) => {
+    obj[key] = value;
+    return obj;
+  },
   has: <T>(obj: Record<string, T>, key: string) => key in obj,
   keys: <T>(obj: Record<string, T>) => Object.keys(obj),
   values: <T>(obj: Record<string, T>) => Object.values(obj),
 
   /** Control flow. */
-  if: <T>(cond: boolean, then: T, else_: T) => cond ? then : else_,
+  if: <T>(cond: boolean, then: T, else_: T) => (cond ? then : else_),
 
   /** Print. */
   print: (...args: unknown[]) => console.log(...args),

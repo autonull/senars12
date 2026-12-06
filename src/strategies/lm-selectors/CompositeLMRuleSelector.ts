@@ -1,7 +1,7 @@
 import type { ModelRule } from '../../rules/types';
-import type { ComponentMetadata, ModelRuleSelectionContext, ModelRuleSelector } from '../types';
-import { createCappedUnionComposite, type Composable } from '../composite';
 import { ConfigurableStrategy } from '../base';
+import { type Composable, createCappedUnionComposite } from '../composite';
+import type { ComponentMetadata, ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 
 interface CompositeLMRuleSelectorConfig {
   selectors: ModelRuleSelector[];
@@ -12,8 +12,10 @@ interface CompositeLMRuleSelectorConfig {
  * deduped by rule id and capped at the caller's `maxRules`. The complement of
  * (TODO27 §2.5) a selector set is a union, not a lottery.
  */
-export class CompositeLMRuleSelector extends ConfigurableStrategy<CompositeLMRuleSelectorConfig>
-  implements ModelRuleSelector {
+export class CompositeLMRuleSelector
+  extends ConfigurableStrategy<CompositeLMRuleSelectorConfig>
+  implements ModelRuleSelector
+{
   constructor(selectors: ModelRuleSelector[]) {
     super('composite', 'Union of several LM-rule selectors', { selectors });
   }

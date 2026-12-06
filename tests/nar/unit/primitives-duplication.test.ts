@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { shannonEntropy, topOption } from '@senars/lm/system-one/distribution';
-import { rewardBeliefTerm, rewardLevel } from '@senars/rl/impls/reward-term';
-import { filterByTerm, termMatches } from '@senars/memory/term-filter';
 import { recallEpisodes } from '@senars/agent/recall';
+import { shannonEntropy, topOption } from '@senars/lm/system-one/distribution';
+import { filterByTerm, termMatches } from '@senars/memory/term-filter';
+import { rewardBeliefTerm, rewardLevel } from '@senars/rl/impls/reward-term';
+import { describe, expect, it } from 'vitest';
 
 const termOf = (s: string) => ({ toString: () => s });
 const dist = (pairs: [string, number][]) => pairs.map(([option, p]) => ({ option, p }));

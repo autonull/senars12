@@ -1,5 +1,5 @@
-import { perPart } from '@senars/util/collections';
 import { periodic } from '@senars/util/async';
+import { perPart } from '@senars/util/collections';
 import type { AutonomyConfig } from './config';
 import type { AutonomyPorts, AutonomyTickReport, ConceptObservation } from './types';
 
@@ -157,9 +157,12 @@ export class AutonomyHeartbeat {
     if (this.#running) return;
     if (!this.config.enabled || this.config.mode !== 'continuous') return;
     this.#running = true;
-    this.#stopInterval = periodic(() => {
-      void this.tick();
-    }, perPart(1000, this.config.hz));
+    this.#stopInterval = periodic(
+      () => {
+        void this.tick();
+      },
+      perPart(1000, this.config.hz)
+    );
   }
 
   stop(): void {

@@ -1,5 +1,5 @@
-import { createLogger } from '@senars/util/logger';
 import { isBooleanSpelling } from '@senars/config';
+import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'env:validate' });
 

@@ -1,7 +1,3 @@
-import type { JudgmentResolvedEvent } from '@senars/schemas';
-import { validateCognitiveEvent } from '@senars/schemas';
-import { fnv1aCombine } from '@senars/utils';
-import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
 import { createMockLMService } from '@senars/lm/lm-service';
 import { createSeNARSRegistry } from '@senars/lm/providers';
@@ -10,7 +6,11 @@ import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import type { EvaluateProposition } from '@senars/lm/system-one/types';
 import { getMetricsAsJson } from '@senars/metrics/prometheus';
 import { NAR } from '@senars/nar';
+import type { JudgmentResolvedEvent } from '@senars/schemas';
+import { validateCognitiveEvent } from '@senars/schemas';
 import { DEFAULT_CONFIG } from '@senars/types/index';
+import { fnv1aCombine } from '@senars/utils';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * Deterministic fake encoder — avoids model download in the test environment

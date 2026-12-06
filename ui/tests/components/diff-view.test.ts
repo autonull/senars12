@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/views/index';
+import type { DiffView } from '../../src/client/components/views/diff-view';
 import { diffLines } from '../../src/client/core/diff';
-import { DiffView } from '../../src/client/components/views/diff-view';
 import type { DiffDataset } from '../../src/client/core/view-spec';
 
 describe('diffLines', () => {

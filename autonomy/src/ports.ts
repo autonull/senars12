@@ -4,11 +4,11 @@
  */
 
 import type { Concept } from '@senars/memory/concept';
-import type { NarEventBus } from '@senars/types/events';
-import type { TaskType, TruthType } from '@senars/types';
 import type { Term } from '@senars/terms';
-import type { AutonomyConfigInput } from './config';
+import type { TaskType, TruthType } from '@senars/types';
+import type { NarEventBus } from '@senars/types/events';
 import type { Clock } from '@senars/util/clock';
+import type { AutonomyConfigInput } from './config';
 
 export interface AutonomyNAR {
   getCycleCount(): number;
@@ -23,7 +23,12 @@ export interface AutonomyNAR {
     evictionReport(): { archived: number; forgotten: number } | undefined;
   };
   listConcepts(): Concept[];
-  input(input: string | Term, type?: TaskType, truth?: TruthType, correlationId?: string): Promise<void>;
+  input(
+    input: string | Term,
+    type?: TaskType,
+    truth?: TruthType,
+    correlationId?: string
+  ): Promise<void>;
   checkpointConsolidation(cycle: number): void;
   getEventBus(): NarEventBus;
 }

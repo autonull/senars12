@@ -23,13 +23,13 @@ MCR is built on a foundation designed for limitless growth.
 
 ## ✨ Features (The Foundation)
 
-* **Library-First API**: A clean, modern `async/await` API that integrates directly into your application.
-* **Stateful Reasoning Sessions**: Create isolated reasoning contexts, each with its own independent, persistent
+- **Library-First API**: A clean, modern `async/await` API that integrates directly into your application.
+- **Stateful Reasoning Sessions**: Create isolated reasoning contexts, each with its own independent, persistent
   knowledge graph.
-* **Pluggable LLMs & Strategies**: Swap LLM providers and reasoning strategies with configuration changes.
-* **Direct & Hybrid Reasoning**: Execute pure symbolic logic for speed and precision, or allow the system to fall back
+- **Pluggable LLMs & Strategies**: Swap LLM providers and reasoning strategies with configuration changes.
+- **Direct & Hybrid Reasoning**: Execute pure symbolic logic for speed and precision, or allow the system to fall back
   to the LLM for sub-symbolic queries when formal deduction yields no answer.
-* **Rich, Explainable Outputs**: Queries don't just return an answer; they return the answer *and* the logical steps
+- **Rich, Explainable Outputs**: Queries don't just return an answer; they return the answer _and_ the logical steps
   used to reach it, along with confidence scores.
 
 ## 🏗️ Ontology Support
@@ -40,8 +40,8 @@ MCR now supports ontologies to constrain your knowledge graph:
 const session = mcr.createSession({
   ontology: {
     types: ['bird', 'canary'],
-    relationships: ['has_wings', 'can_fly']
-  }
+    relationships: ['has_wings', 'can_fly'],
+  },
 });
 
 // This will succeed
@@ -87,7 +87,7 @@ const { OpenAI } = require('openai'); // NEW: Import OpenAI client if using it d
 async function main() {
   // Option 1: Configure MCR with API Key (Recommended for OpenAI)
   const mcr = new MCR({
-    llm: { provider: 'openai', apiKey: process.env.OPENAI_API_KEY }
+    llm: { provider: 'openai', apiKey: process.env.OPENAI_API_KEY },
   });
 
   // Option 2: Provide a pre-initialized LLM client (for any provider conforming to OpenAI's chat API)
@@ -98,38 +98,44 @@ async function main() {
 
   // Option 3: Use MCR without LLM capabilities (for symbolic reasoning only)
   // const mcr = new MCR({});
-  
+
   const session = mcr.createSession();
-  
+
   await session.assert('All canaries are birds.');
   await session.assert('All birds have wings.');
   await session.assert('Tweety is a canary.');
-  
+
   // Query with Prolog
   const prologResult = await session.query('has_wings(tweety)');
   console.log(`Prolog answer: ${prologResult.success ? 'Yes' : 'No'}`);
   console.log(`Confidence: ${prologResult.confidence}`);
-  
+
   // Query with natural language and fallback (requires LLM)
   // Note: if mcr was initialized without an LLM, this will fail or return default
-  const naturalResult = await session.nquery('Does tweety have wings?', { allowSubSymbolicFallback: true });
+  const naturalResult = await session.nquery('Does tweety have wings?', {
+    allowSubSymbolicFallback: true,
+  });
   console.log(`Natural language query result:`);
   console.log(`  Success: ${naturalResult.success}`);
   console.log(`  Bindings: ${naturalResult.bindings ? naturalResult.bindings.join(', ') : 'None'}`);
   console.log(`  Explanation: ${naturalResult.explanation.join('\n    ')}`);
   console.log(`  Confidence: ${naturalResult.confidence}`);
-  
+
   // Demonstrating direct Prolog assertion and retraction
   console.log('\n--- Direct Prolog Management ---');
   const assertPrologResult = session.assertProlog('mammal(elephant).');
   console.log(`Direct Assert 'mammal(elephant).': Success: ${assertPrologResult.success}`);
   let directQueryResult = await session.query('mammal(X).');
-  console.log(`Query 'mammal(X).': Bindings: ${directQueryResult.bindings ? directQueryResult.bindings.join(', ') : 'None'}`);
+  console.log(
+    `Query 'mammal(X).': Bindings: ${directQueryResult.bindings ? directQueryResult.bindings.join(', ') : 'None'}`
+  );
 
   const retractPrologResult = session.retractProlog('mammal(elephant).');
   console.log(`Direct Retract 'mammal(elephant).': Success: ${retractPrologResult.success}`);
   directQueryResult = await session.query('mammal(X).');
-  console.log(`Query 'mammal(X).': Bindings: ${directQueryResult.bindings ? directQueryResult.bindings.join(', ') : 'None'}`); // Should be None
+  console.log(
+    `Query 'mammal(X).': Bindings: ${directQueryResult.bindings ? directQueryResult.bindings.join(', ') : 'None'}`
+  ); // Should be None
 
   // Demonstrating high-level fact/relationship/rule management
   console.log('\n--- High-Level Fact/Relationship/Rule Management ---');
@@ -148,13 +154,20 @@ async function main() {
   console.log(`Add Rule 'eats_pizza(X) :- ...': Success: ${addRuleResult.success}`);
 
   let kgCurrent = session.getKnowledgeGraph().prolog;
-  console.log(`Current KG (excerpt):\n${kgCurrent.split('\n').filter(l => l.includes('alice') || l.includes('pizza') || l.includes('eats_pizza')).join('\n')}`);
+  console.log(
+    `Current KG (excerpt):\n${kgCurrent
+      .split('\n')
+      .filter((l) => l.includes('alice') || l.includes('pizza') || l.includes('eats_pizza'))
+      .join('\n')}`
+  );
 
   let queryPizza = await session.query('eats_pizza(alice).');
   console.log(`Query 'eats_pizza(alice).': Success: ${queryPizza.success}`);
 
   const removeRelationshipResult = session.removeRelationship('alice', 'likes', 'pizza');
-  console.log(`Remove Relationship 'alice likes pizza': Success: ${removeRelationshipResult.success}`);
+  console.log(
+    `Remove Relationship 'alice likes pizza': Success: ${removeRelationshipResult.success}`
+  );
   queryPizza = await session.query('eats_pizza(alice).');
   console.log(`Query 'eats_pizza(alice).': Success after removal: ${queryPizza.success}`); // Should be false
 
@@ -164,11 +177,12 @@ async function main() {
   const removeRuleResult = session.removeRule('eats_pizza(X) :- person(X), likes(X, pizza).');
   console.log(`Remove Rule 'eats_pizza(X) :- ...': Success: ${removeRuleResult.success}`);
 
-
   // Demonstrating Ontology Management (beyond initial setup)
   console.log('\n--- Ontology Management ---');
   session.addConstraint('unique_name');
-  console.log(`Added constraint 'unique_name'. Current constraints: ${Array.from(session.ontology.constraints).join(', ')}`);
+  console.log(
+    `Added constraint 'unique_name'. Current constraints: ${Array.from(session.ontology.constraints).join(', ')}`
+  );
 
   // Demonstrating session state management
   console.log('\n--- Session State Management ---');
@@ -189,19 +203,22 @@ async function main() {
   session.addType('animal'); // Add 'animal' type to allow asserting 'animal(cat).'
   session.assertProlog('animal(cat).');
   console.log(`KG before ontology reload: ${session.getKnowledgeGraph().prolog}`);
-  
+
   session.reloadOntology({
     types: ['pet'], // 'animal' is removed, 'pet' is new
     relationships: [],
     constraints: [],
-    synonyms: {}
+    synonyms: {},
   });
-  console.log(`KG after ontology reload (animal(cat) should be gone due to revalidation): ${session.getKnowledgeGraph().prolog}`); // Should be empty
+  console.log(
+    `KG after ontology reload (animal(cat) should be gone due to revalidation): ${session.getKnowledgeGraph().prolog}`
+  ); // Should be empty
   console.log(`New ontology types: ${Array.from(session.ontology.types).join(', ')}`);
 
-
   // Reason about task (requires LLM)
-  const reasoning = await session.reason('Determine if Tweety can migrate.', { allowSubSymbolicFallback: true });
+  const reasoning = await session.reason('Determine if Tweety can migrate.', {
+    allowSubSymbolicFallback: true,
+  });
   console.log(`\nReasoning Task Result:`);
   console.log(`  Answer: ${reasoning.answer}`);
   console.log(`  Steps:\n    ${reasoning.steps.join('\n    ')}`);
@@ -290,7 +307,7 @@ Total LLM Calls: <some-number>
 Total LLM Prompt Tokens: <some-number>
 Total LLM Completion Tokens: <some-number>
 Total LLM Latency (ms): <some-number>
-````
+```
 
 ````javascript
 src/translation/agenticReasoning.js
@@ -444,3 +461,4 @@ MCR is architected to evolve. The foundational features are the launchpad for a 
 *   **Automated Knowledge Acquisition**: Future versions will be able to ingest and understand unstructured documents, websites, or API documentation, automatically building and updating their own knowledge graphs.
 *   **Multi-Modal Reasoning**: The architecture is designed to support future strategies that can translate inputs from other modalities—such as image recognition or data streams—into the symbolic core, enabling reasoning across different types of information.
 *   **Goal-Oriented Agency**: The `reason()` method will evolve into a true agentic loop, capable of breaking down complex goals into smaller, solvable steps of assertion and querying.
+````

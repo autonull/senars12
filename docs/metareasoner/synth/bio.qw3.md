@@ -12,16 +12,17 @@ CYTOS is a **cellular, autopoietic cognitive architecture**. Its fundamental uni
 
 The system is:
 
-| Property | Mechanism |
-|---|---|
-| **Cellular** | All cognition is performed by bounded cells with selective membranes. No global mutable state. No central pipeline. |
-| **Evolving** | Cells carry genomes. Governed mutation of genomes produces structural change. Evolution is proposal → validation → governance → commit. |
-| **Growing / Scalable** | New capacity is added by cell division and differentiation, not by enlarging existing components. Tissues and organs emerge from cellular composition. |
-| **Autopoietic** | The system produces and maintains its own cells. Stem cells generate new cognitive units. Damaged cells are replaced. The organization sustains itself. |
+| Property               | Mechanism                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Cellular**           | All cognition is performed by bounded cells with selective membranes. No global mutable state. No central pipeline.                                     |
+| **Evolving**           | Cells carry genomes. Governed mutation of genomes produces structural change. Evolution is proposal → validation → governance → commit.                 |
+| **Growing / Scalable** | New capacity is added by cell division and differentiation, not by enlarging existing components. Tissues and organs emerge from cellular composition.  |
+| **Autopoietic**        | The system produces and maintains its own cells. Stem cells generate new cognitive units. Damaged cells are replaced. The organization sustains itself. |
 
 ### 0.2 Selected Design Bundle
 
 **Prime Objectives** (from the menu):
+
 - **O1** Maximum epistemic integrity
 - **O2** Auditable causal provenance
 - **O3** Control-plane fluidity (declarative, data-driven)
@@ -31,6 +32,7 @@ The system is:
 - **O9** Compositional configurability
 
 **Hard Constraints** (inviolable):
+
 - **H1** No reward → belief-truth mutation
 - **H2** No untrusted proposal enters memory without judgment or provisional typing
 - **H3** No state mutation without an event-log entry
@@ -40,6 +42,7 @@ The system is:
 - **H9** No silently swallowed failure affecting cognition, budget, or admission
 
 **Anti-Goals**:
+
 - **A2** No scheduler opacity
 - **A5** No monolithic LM authority
 - **A7** No unbounded cognitive richness
@@ -56,16 +59,16 @@ CYTOS is defined over **eight irreducible sorts**:
 
 $$\mathcal{C}_{\text{YTOS}} = \langle\; \mathsf{Cell},\; \mathsf{Membrane},\; \mathsf{Cytoplasm},\; \mathsf{Organelle},\; \mathsf{Signal},\; \mathsf{Metabolism},\; \mathsf{Genome},\; \mathsf{Lineage}\; \rangle$$
 
-| Sort | Role | Algebraic Structure |
-|---|---|---|
-| $\mathsf{Cell}$ | The bounded autopoietic unit | Comonad (extract state, duplicate for division) |
-| $\mathsf{Membrane}$ | Selective permeability / trust boundary | Bounded lattice of channel-gates |
-| $\mathsf{Cytoplasm}$ | Typed working state | Graded store: $\{B, G, Q, H, A, P\}$-typed compartments |
-| $\mathsf{Organelle}$ | Specialized processor (substrate engine) | Operad of typed operators |
-| $\mathsf{Signal}$ | Inter-cell communication | Typed, budgeted, correlation-carrying monoid |
-| $\mathsf{Metabolism}$ | Resource economics | Ordered commutative monoid with reservation |
-| $\mathsf{Genome}$ | Governance + self-modification authority | Filtration $\mathcal{F}_0 \subset \mathcal{F}_1 \subset \cdots \subset \mathcal{F}_4$ |
-| $\mathsf{Lineage}$ | Provenance / ancestry | Append-only event comonad |
+| Sort                  | Role                                     | Algebraic Structure                                                                   |
+| --------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| $\mathsf{Cell}$       | The bounded autopoietic unit             | Comonad (extract state, duplicate for division)                                       |
+| $\mathsf{Membrane}$   | Selective permeability / trust boundary  | Bounded lattice of channel-gates                                                      |
+| $\mathsf{Cytoplasm}$  | Typed working state                      | Graded store: $\{B, G, Q, H, A, P\}$-typed compartments                               |
+| $\mathsf{Organelle}$  | Specialized processor (substrate engine) | Operad of typed operators                                                             |
+| $\mathsf{Signal}$     | Inter-cell communication                 | Typed, budgeted, correlation-carrying monoid                                          |
+| $\mathsf{Metabolism}$ | Resource economics                       | Ordered commutative monoid with reservation                                           |
+| $\mathsf{Genome}$     | Governance + self-modification authority | Filtration $\mathcal{F}_0 \subset \mathcal{F}_1 \subset \cdots \subset \mathcal{F}_4$ |
+| $\mathsf{Lineage}$    | Provenance / ancestry                    | Append-only event comonad                                                             |
 
 ### 1.2 The Composition Law
 
@@ -75,13 +78,13 @@ $$\mathsf{Cell} = \mathsf{Membrane} \times_{\mathsf{Signal}} \mathsf{Cytoplasm} 
 
 Compatibility constraints (what makes a valid cell):
 
-| Constraint | Meaning |
-|---|---|
-| $\mathsf{Membrane} \models \mathsf{Cytoplasm}$ | Every channel admits only signals typed for the target compartment |
-| $\mathsf{Metabolism} \models \mathsf{Organelle}$ | Every organelle operation is budgeted |
-| $\mathsf{Genome} \models \mathsf{Membrane}$ | Membrane topology changes require genomic authority |
-| $\mathsf{Lineage} \models \mathsf{Signal}$ | Every membrane crossing emits a lineage event |
-| $\mathsf{Cytoplasm} \models \mathsf{Lineage}$ | Every cytoplasmic mutation is event-sourced |
+| Constraint                                       | Meaning                                                            |
+| ------------------------------------------------ | ------------------------------------------------------------------ |
+| $\mathsf{Membrane} \models \mathsf{Cytoplasm}$   | Every channel admits only signals typed for the target compartment |
+| $\mathsf{Metabolism} \models \mathsf{Organelle}$ | Every organelle operation is budgeted                              |
+| $\mathsf{Genome} \models \mathsf{Membrane}$      | Membrane topology changes require genomic authority                |
+| $\mathsf{Lineage} \models \mathsf{Signal}$       | Every membrane crossing emits a lineage event                      |
+| $\mathsf{Cytoplasm} \models \mathsf{Lineage}$    | Every cytoplasmic mutation is event-sourced                        |
 
 ---
 
@@ -139,12 +142,12 @@ Every cell carries an immutable identity:
 
 ```typescript
 interface CellIdentity {
-  cellId:        CellId;           // globally unique, immutable
-  cellType:      CellType;         // current differentiation state
-  parentId:      CellId | null;    // null for genesis cells
-  generation:    number;           // division depth
-  createdAt:     Timestamp;
-  constitution:  ConstitutionHash; // pinned governance fingerprint
+  cellId: CellId; // globally unique, immutable
+  cellType: CellType; // current differentiation state
+  parentId: CellId | null; // null for genesis cells
+  generation: number; // division depth
+  createdAt: Timestamp;
+  constitution: ConstitutionHash; // pinned governance fingerprint
 }
 ```
 
@@ -152,18 +155,18 @@ interface CellIdentity {
 
 Cells differentiate into specialized types. This is **data, not code** — the type registry is loaded, versioned, and governable.
 
-| Cell Type | Primary Organelles | Function |
-|---|---|---|
-| `StemCell` | None (undifferentiated) | Produces new cells via division |
-| `PerceptionCell` | Ingress parser, embedding encoder | Processes external stimuli |
-| `InferenceCell` | NAL engine, exact engine | Derives conclusions from premises |
-| `JudgmentCell` | Calibrated manifold, symbolic verifier | Evaluates proposals |
-| `AttentionCell` | Priority sampler, focus manager | Allocates cognitive resources |
-| `ConsolidationCell` | Decay engine, archive, schema inductor | Sleep-like integration |
-| `ActionCell` | Tool interface, risk classifier | Plans and executes effects |
-| `GovernanceCell` | Risk classifier, approval router | Oversees self-modification |
-| `MetaCell` | Analyzers, self-model, strategy tuner | Reasons about control |
-| `ImmuneCell` | Anomaly detector, veto registry | Detects and quarantines threats |
+| Cell Type           | Primary Organelles                     | Function                          |
+| ------------------- | -------------------------------------- | --------------------------------- |
+| `StemCell`          | None (undifferentiated)                | Produces new cells via division   |
+| `PerceptionCell`    | Ingress parser, embedding encoder      | Processes external stimuli        |
+| `InferenceCell`     | NAL engine, exact engine               | Derives conclusions from premises |
+| `JudgmentCell`      | Calibrated manifold, symbolic verifier | Evaluates proposals               |
+| `AttentionCell`     | Priority sampler, focus manager        | Allocates cognitive resources     |
+| `ConsolidationCell` | Decay engine, archive, schema inductor | Sleep-like integration            |
+| `ActionCell`        | Tool interface, risk classifier        | Plans and executes effects        |
+| `GovernanceCell`    | Risk classifier, approval router       | Oversees self-modification        |
+| `MetaCell`          | Analyzers, self-model, strategy tuner  | Reasons about control             |
+| `ImmuneCell`        | Anomaly detector, veto registry        | Detects and quarantines threats   |
 
 Differentiation is a **signal-driven process**: morphogen concentrations (see §9) bias stem cells toward specific fates. The genome constrains which differentiations are permitted.
 
@@ -177,14 +180,14 @@ The membrane is a **bounded lattice of channels**. Each channel is a typed gate 
 
 ```typescript
 interface MembraneChannel {
-  channelId:     ChannelId;
-  direction:     'ingress' | 'egress' | 'commit' | 'signal' | 'division';
-  gate:          GateSpec;            // the admission predicate
-  trustPolicy:   TrustPolicy;         // who may use this channel
+  channelId: ChannelId;
+  direction: 'ingress' | 'egress' | 'commit' | 'signal' | 'division';
+  gate: GateSpec; // the admission predicate
+  trustPolicy: TrustPolicy; // who may use this channel
   failurePolicy: 'fail-closed' | 'fail-open' | 'fail-degrade' | 'fail-abstain';
-  budgetScope:   BudgetScopeId;       // which metabolic pool pays
-  epistemicType: CognitiveAxis;       // 'epistemic' | 'teleological' | 'control'
-  vetoRegistry:  VetoId[];            // who can block this channel
+  budgetScope: BudgetScopeId; // which metabolic pool pays
+  epistemicType: CognitiveAxis; // 'epistemic' | 'teleological' | 'control'
+  vetoRegistry: VetoId[]; // who can block this channel
 }
 ```
 
@@ -192,13 +195,13 @@ interface MembraneChannel {
 
 The belief/goal firewall is enforced **at the membrane level**, not by convention:
 
-| Channel Type | Permits | Blocks |
-|---|---|---|
-| `epistemic-ingress` | Belief-typed signals $(f,c)$ | Reward, desire, utility signals |
-| `teleological-ingress` | Goal-typed signals $(d,c)$ | Factual evidence signals |
-| `commit` | Judged, budgeted, typed proposals | Unjudged proposals, reward→truth mutations |
-| `metabolic` | Resource tokens | Cognitive content |
-| `governance` | Genome mutation proposals | Direct genome writes |
+| Channel Type           | Permits                           | Blocks                                     |
+| ---------------------- | --------------------------------- | ------------------------------------------ |
+| `epistemic-ingress`    | Belief-typed signals $(f,c)$      | Reward, desire, utility signals            |
+| `teleological-ingress` | Goal-typed signals $(d,c)$        | Factual evidence signals                   |
+| `commit`               | Judged, budgeted, typed proposals | Unjudged proposals, reward→truth mutations |
+| `metabolic`            | Resource tokens                   | Cognitive content                          |
+| `governance`           | Genome mutation proposals         | Direct genome writes                       |
 
 **Invariant (H1)**: No channel of type `teleological` or `metabolic` may write to a cytoplasmic compartment of type `Belief`. This is a **type-level law** enforced by the membrane's channel registry, not a runtime check.
 
@@ -208,13 +211,13 @@ The belief/goal firewall is enforced **at the membrane level**, not by conventio
 
 Gates compose algebraically:
 
-| Operation | Symbol | Semantics |
-|---|---|---|
-| Serial | $G_1 \circ G_2$ | Both must admit |
-| Parallel | $G_1 \parallel G_2$ | Both admit (same decision, different checks) |
-| Voting | $G_1 \oplus G_2 \oplus \cdots$ | Majority admits |
-| Fallback | $G_1 \triangleright G_2$ | Try $G_1$; on fault, try $G_2$ |
-| Complement | $\neg G$ | Admit iff $G$ refuses |
+| Operation  | Symbol                         | Semantics                                    |
+| ---------- | ------------------------------ | -------------------------------------------- |
+| Serial     | $G_1 \circ G_2$                | Both must admit                              |
+| Parallel   | $G_1 \parallel G_2$            | Both admit (same decision, different checks) |
+| Voting     | $G_1 \oplus G_2 \oplus \cdots$ | Majority admits                              |
+| Fallback   | $G_1 \triangleright G_2$       | Try $G_1$; on fault, try $G_2$               |
+| Complement | $\neg G$                       | Admit iff $G$ refuses                        |
 
 Each gate is either a **closure operator** (fail-open: $x \leq g(x)$) or an **interior operator** (fail-closed: $g(x) \leq x$). The membrane's orientation field assigns a polarity to each channel.
 
@@ -230,15 +233,15 @@ Each gate is either a **closure operator** (fail-open: $x \leq g(x)$) or an **in
 
 The cytoplasm is a **graded, typed store**. Each compartment holds a specific cognitive attitude:
 
-| Compartment | Type Tag | Value Structure | Mutation Authority |
-|---|---|---|---|
-| `Beliefs` | $B$ | $(f, c)$ frequency × confidence | Evidence only |
-| `Goals` | $G$ | $(d, c)$ desire × confidence | Reward + evidence |
-| `Questions` | $Q$ | $(\text{priority}, \text{EIG})$ | Attention + curiosity |
-| `Hypotheses` | $H$ | $(\text{plausibility}, \text{evidence\_req})$ | Inference + evidence |
-| `Plans` | $P$ | $(\text{utility}, \text{feasibility}, \text{risk})$ | Planning + judgment |
-| `Lessons` | $L$ | $(\text{source}, \text{trust}, \text{applicability})$ | Learning + governance |
-| `Attention` | $A$ | $(\text{weight}, \text{decay})$ | Reward (priority only) |
+| Compartment  | Type Tag | Value Structure                                       | Mutation Authority     |
+| ------------ | -------- | ----------------------------------------------------- | ---------------------- |
+| `Beliefs`    | $B$      | $(f, c)$ frequency × confidence                       | Evidence only          |
+| `Goals`      | $G$      | $(d, c)$ desire × confidence                          | Reward + evidence      |
+| `Questions`  | $Q$      | $(\text{priority}, \text{EIG})$                       | Attention + curiosity  |
+| `Hypotheses` | $H$      | $(\text{plausibility}, \text{evidence\_req})$         | Inference + evidence   |
+| `Plans`      | $P$      | $(\text{utility}, \text{feasibility}, \text{risk})$   | Planning + judgment    |
+| `Lessons`    | $L$      | $(\text{source}, \text{trust}, \text{applicability})$ | Learning + governance  |
+| `Attention`  | $A$      | $(\text{weight}, \text{decay})$                       | Reward (priority only) |
 
 ### 4.2 The Single Commit Surface
 
@@ -246,17 +249,17 @@ The cytoplasm is a **graded, typed store**. Each compartment holds a specific co
 
 ```typescript
 interface CommitCandidate {
-  candidateId:     CandidateId;
-  correlationId:   CorrelationId;
-  compartment:     CompartmentType;    // which cytoplasmic compartment
-  cognitiveAxis:   'epistemic' | 'teleological' | 'control';
-  content:         TypedCognitiveObject;
-  proposer:        ProposerId;         // who generated this
-  judge?:          JudgeId;            // who evaluated this (if judged)
-  trust:           TrustProfile;
-  risk:            RiskProfile;
-  reversibility:   ReversibilityClass;
-  budget:          BudgetReservation;
+  candidateId: CandidateId;
+  correlationId: CorrelationId;
+  compartment: CompartmentType; // which cytoplasmic compartment
+  cognitiveAxis: 'epistemic' | 'teleological' | 'control';
+  content: TypedCognitiveObject;
+  proposer: ProposerId; // who generated this
+  judge?: JudgeId; // who evaluated this (if judged)
+  trust: TrustProfile;
+  risk: RiskProfile;
+  reversibility: ReversibilityClass;
+  budget: BudgetReservation;
   proofObligations: ProofObligation[];
 }
 ```
@@ -285,12 +288,12 @@ Organelles compose via an operad: sequential, parallel, conditional, and fallbac
 
 **Invariant**: No exact symbolic substrate (e-graph, equality saturation) may union nodes based on uncertain similarity scores from a neural or probabilistic substrate. Substrates are **islands** that exchange **proposals** through membrane channels, never shared memory.
 
-| Substrate | Isolation Boundary | Exchange Protocol |
-|---|---|---|
-| NAL (uncertain, $(f,c)$) | Own memory space | Emits `DerivationProposal` |
-| Exact (MeTTa, e-graphs) | Own memory space | Emits `ExactResultProposal` |
-| Neural (LM, embeddings) | External, stateless | Emits `NeuralProposal` |
-| Probabilistic | Own memory space | Emits `ProbabilisticProposal` |
+| Substrate                | Isolation Boundary  | Exchange Protocol             |
+| ------------------------ | ------------------- | ----------------------------- |
+| NAL (uncertain, $(f,c)$) | Own memory space    | Emits `DerivationProposal`    |
+| Exact (MeTTa, e-graphs)  | Own memory space    | Emits `ExactResultProposal`   |
+| Neural (LM, embeddings)  | External, stateless | Emits `NeuralProposal`        |
+| Probabilistic            | Own memory space    | Emits `ProbabilisticProposal` |
 
 All proposals enter the cytoplasm through the same `commit` channel. The substrate boundary is a **membrane within the membrane**.
 
@@ -300,14 +303,14 @@ The organelle registry is **data, not code**. New organelles can be registered, 
 
 ```typescript
 interface OrganelleSpec {
-  organelleId:   OrganelleId;
-  substrate:     'nal' | 'exact' | 'neural' | 'probabilistic' | 'heuristic';
-  inputTypes:    CognitiveType[];
-  outputTypes:   CognitiveType[];
-  costProfile:   CostVector;         // metabolic dimensions consumed
-  trustLevel:    'trusted-core' | 'untrusted-proposer';
-  fallback?:     OrganelleId;        // degradation target
-  governance:    GovernanceLevel;    // what authority is needed to modify
+  organelleId: OrganelleId;
+  substrate: 'nal' | 'exact' | 'neural' | 'probabilistic' | 'heuristic';
+  inputTypes: CognitiveType[];
+  outputTypes: CognitiveType[];
+  costProfile: CostVector; // metabolic dimensions consumed
+  trustLevel: 'trusted-core' | 'untrusted-proposer';
+  fallback?: OrganelleId; // degradation target
+  governance: GovernanceLevel; // what authority is needed to modify
 }
 ```
 
@@ -321,12 +324,12 @@ Each cell maintains a **metabolism**: an ordered commutative monoid of resource 
 
 $$\mathsf{Metabolism} = \langle \mathcal{R}, +, 0, \leq, \text{reserve}, \text{settle}, \text{price} \rangle$$
 
-| Component | Role |
-|---|---|
-| $\mathcal{R}$ | Resource vector: $\langle \text{cycles}, \text{derivations}, \text{memoryOps}, \text{llmCalls}, \text{tokens}, \text{latency}, \text{attention}, \text{risk} \rangle$ |
-| $\text{reserve}$ | Pre-allocate resources before execution |
-| $\text{settle}$ | Reconcile reserved vs. consumed after execution |
-| $\text{price}$ | Marginal utility pricing: $\text{score}(op) = \frac{\hat{\Delta}K + \hat{\Delta}G + \hat{\Delta}H}{\lambda_c \hat{C} + \lambda_r \hat{R}}$ |
+| Component        | Role                                                                                                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| $\mathcal{R}$    | Resource vector: $\langle \text{cycles}, \text{derivations}, \text{memoryOps}, \text{llmCalls}, \text{tokens}, \text{latency}, \text{attention}, \text{risk} \rangle$ |
+| $\text{reserve}$ | Pre-allocate resources before execution                                                                                                                               |
+| $\text{settle}$  | Reconcile reserved vs. consumed after execution                                                                                                                       |
+| $\text{price}$   | Marginal utility pricing: $\text{score}(op) = \frac{\hat{\Delta}K + \hat{\Delta}G + \hat{\Delta}H}{\lambda_c \hat{C} + \lambda_r \hat{R}}$                            |
 
 ### 6.2 Reservation Protocol
 
@@ -347,12 +350,12 @@ Resources flow between cells through **metabolic signals**. A parent cell can al
 
 Under resource pressure, cells degrade gracefully:
 
-| Pressure Level | Response |
-|---|---|
-| Low | Normal operation |
-| Medium | Reduce organelle diversity; prefer symbolic over neural |
-| High | Consolidate: merge underutilized cells; shed low-priority compartments |
-| Critical | Apoptosis of non-essential cells; preserve constitution and lineage |
+| Pressure Level | Response                                                               |
+| -------------- | ---------------------------------------------------------------------- |
+| Low            | Normal operation                                                       |
+| Medium         | Reduce organelle diversity; prefer symbolic over neural                |
+| High           | Consolidate: merge underutilized cells; shed low-priority compartments |
+| Critical       | Apoptosis of non-essential cells; preserve constitution and lineage    |
 
 ---
 
@@ -364,32 +367,32 @@ All inter-cell communication uses a single typed signal:
 
 ```typescript
 interface Signal {
-  signalId:      SignalId;
-  correlationId: CorrelationId;      // threaded from stimulus
-  type:          SignalType;
-  sender:        CellId;
-  receiver:      CellId | 'broadcast' | 'tissue';
-  payload:       TypedCognitiveObject;
+  signalId: SignalId;
+  correlationId: CorrelationId; // threaded from stimulus
+  type: SignalType;
+  sender: CellId;
+  receiver: CellId | 'broadcast' | 'tissue';
+  payload: TypedCognitiveObject;
   cognitiveAxis: 'epistemic' | 'teleological' | 'control' | 'metabolic' | 'governance';
-  trust:         TrustProfile;
-  budget:        BudgetToken;        // metabolic cost of processing
-  timestamp:     LogicalClock;
-  parentId?:     SignalId;           // causal chain
+  trust: TrustProfile;
+  budget: BudgetToken; // metabolic cost of processing
+  timestamp: LogicalClock;
+  parentId?: SignalId; // causal chain
 }
 ```
 
 Signal types:
 
-| Type | Payload | Direction |
-|---|---|---|
-| `Stimulus` | External perception | Ingress → PerceptionCell |
-| `Proposal` | Candidate belief/goal/plan | Organelle → Commit channel |
-| `Verdict` | Admit/reject/defer decision | JudgmentCell → Commit channel |
-| `Metabolic` | Resource request/grant/deny | Cell ↔ Metabolism |
-| `Morphogen` | Growth/differentiation signal | GovernanceCell → StemCell |
-| `Apoptotic` | Programmed death signal | GovernanceCell → target Cell |
-| `Division` | Mitosis request | Cell → GovernanceCell |
-| `Lineage` | Event log entry | Any → Lineage |
+| Type        | Payload                       | Direction                     |
+| ----------- | ----------------------------- | ----------------------------- |
+| `Stimulus`  | External perception           | Ingress → PerceptionCell      |
+| `Proposal`  | Candidate belief/goal/plan    | Organelle → Commit channel    |
+| `Verdict`   | Admit/reject/defer decision   | JudgmentCell → Commit channel |
+| `Metabolic` | Resource request/grant/deny   | Cell ↔ Metabolism             |
+| `Morphogen` | Growth/differentiation signal | GovernanceCell → StemCell     |
+| `Apoptotic` | Programmed death signal       | GovernanceCell → target Cell  |
+| `Division`  | Mitosis request               | Cell → GovernanceCell         |
+| `Lineage`   | Event log entry               | Any → Lineage                 |
 
 ### 7.2 Correlation Threading
 
@@ -423,13 +426,13 @@ Division preserves all invariants: the epistemic firewall, the commit surface, p
 
 Stem cells differentiate in response to **morphogen gradients**:
 
-| Morphogen | Effect |
-|---|---|
-| `NEED_INFERENCE` | Biases stem → InferenceCell |
-| `NEED_JUDGMENT` | Biases stem → JudgmentCell |
+| Morphogen            | Effect                          |
+| -------------------- | ------------------------------- |
+| `NEED_INFERENCE`     | Biases stem → InferenceCell     |
+| `NEED_JUDGMENT`      | Biases stem → JudgmentCell      |
 | `NEED_CONSOLIDATION` | Biases stem → ConsolidationCell |
-| `NEED_ACTION` | Biases stem → ActionCell |
-| `NEED_GOVERNANCE` | Biases stem → GovernanceCell |
+| `NEED_ACTION`        | Biases stem → ActionCell        |
+| `NEED_GOVERNANCE`    | Biases stem → GovernanceCell    |
 
 Morphogen concentrations are computed by `MetaCell` based on tissue-level signals: queue depths, metabolic pressure, error rates, and drive states.
 
@@ -443,6 +446,7 @@ Cells die when:
 - They receive a governed `Apoptotic` signal
 
 Apoptosis protocol:
+
 1. Cell's lineage is finalized and archived
 2. Cytoplasmic contents are either transferred to a sibling cell or discarded (governed)
 3. Metabolic resources are returned to the tissue pool
@@ -488,17 +492,17 @@ The system continuously:
 
 The constitution is the **identity of the organism**. It is the set of invariants that cannot be modified by any cell, any learning process, or any self-modification:
 
-| Constitutional Invariant | Status |
-|---|---|
-| Belief/goal firewall (H1) | Immutable |
-| Single commit surface per cell (A2) | Immutable |
-| Provenance by construction (H3) | Immutable |
-| Bounded cognition (H5) | Immutable |
-| No self-approved self-modification (H4) | Immutable |
-| No opaque scheduler decisions (H6) | Immutable |
-| No silent failures (H9) | Immutable |
+| Constitutional Invariant                  | Status    |
+| ----------------------------------------- | --------- |
+| Belief/goal firewall (H1)                 | Immutable |
+| Single commit surface per cell (A2)       | Immutable |
+| Provenance by construction (H3)           | Immutable |
+| Bounded cognition (H5)                    | Immutable |
+| No self-approved self-modification (H4)   | Immutable |
+| No opaque scheduler decisions (H6)        | Immutable |
+| No silent failures (H9)                   | Immutable |
 | Untrusted proposers require judgment (H2) | Immutable |
-| Substrate isolation (H8) | Immutable |
+| Substrate isolation (H8)                  | Immutable |
 
 The constitution is **not a genome**. Genomes can be mutated (under governance). The constitution cannot. It is the fixed point around which all evolution occurs.
 
@@ -512,8 +516,8 @@ A **tissue** is a group of cooperating cells connected by a signaling graph:
 
 ```typescript
 interface Tissue {
-  tissueId:       TissueId;
-  cells:          CellId[];
+  tissueId: TissueId;
+  cells: CellId[];
   signalingGraph: DirectedGraph<CellId, ChannelSpec>;
   sharedMetabolism: MetabolicPool;
   coordinationPolicy: CoordinationPolicy;
@@ -527,13 +531,13 @@ Tissues are **functional units**: an "inference tissue" might contain multiple `
 
 An **organ** is a composition of tissues serving a higher function:
 
-| Organ | Tissues | Function |
-|---|---|---|
-| **Cortex** | Perception tissue, Inference tissue, Judgment tissue | Epistemic processing |
-| **Limbic System** | Drive tissue, Attention tissue, Consolidation tissue | Motivation and integration |
-| **Motor System** | Action tissue, Tool tissue, Risk tissue | Effect production |
-| **Immune System** | Immune tissue, Governance tissue | Integrity and security |
-| **Meta-System** | Meta tissue, Stem tissue | Self-observation and growth |
+| Organ             | Tissues                                              | Function                    |
+| ----------------- | ---------------------------------------------------- | --------------------------- |
+| **Cortex**        | Perception tissue, Inference tissue, Judgment tissue | Epistemic processing        |
+| **Limbic System** | Drive tissue, Attention tissue, Consolidation tissue | Motivation and integration  |
+| **Motor System**  | Action tissue, Tool tissue, Risk tissue              | Effect production           |
+| **Immune System** | Immune tissue, Governance tissue                     | Integrity and security      |
+| **Meta-System**   | Meta tissue, Stem tissue                             | Self-observation and growth |
 
 ### 10.3 The Organism
 
@@ -542,6 +546,7 @@ The **organism** is the complete system:
 $$\text{Organism} = \langle \text{Organs}, \text{GlobalMetabolism}, \text{Constitution}, \text{StemCellPool}, \text{GlobalLineage} \rangle$$
 
 The organism maintains:
+
 - A **global metabolic budget** (the sum of all tissue allocations)
 - A **global lineage** (the merge of all cellular lineages, correlated by `correlationId`)
 - A **stem cell pool** (the source of new cells)
@@ -557,13 +562,13 @@ Each cell's genome encodes its governance rules:
 
 ```typescript
 interface Genome {
-  genomeId:          GenomeId;
-  constitutionHash:  ConstitutionHash;   // pinned, immutable
-  cellTypeSpec:      CellTypeSpec;       // differentiation constraints
-  divisionRules:     DivisionPolicy;     // when and how the cell may divide
-  mutationAuthority: GovernanceLevel;    // what level of change is permitted
-  epigenetics:       EpigeneticState;    // current gene expression (adaptive)
-  immuneMarkers:     ImmuneMarker[];     // self/non-self identification
+  genomeId: GenomeId;
+  constitutionHash: ConstitutionHash; // pinned, immutable
+  cellTypeSpec: CellTypeSpec; // differentiation constraints
+  divisionRules: DivisionPolicy; // when and how the cell may divide
+  mutationAuthority: GovernanceLevel; // what level of change is permitted
+  epigenetics: EpigeneticState; // current gene expression (adaptive)
+  immuneMarkers: ImmuneMarker[]; // self/non-self identification
 }
 ```
 
@@ -571,12 +576,12 @@ interface Genome {
 
 Epigenetics is the cell's **adaptive layer**: parameters that modulate gene expression without changing the genome itself. This corresponds to strategy adaptation, parameter tuning, and learned scheduling.
 
-| Epigenetic Modifier | Effect |
-|---|---|
-| `attentionWeight` | Modulates sampling priority |
-| `judgmentThreshold` | Modulates admission stringency |
-| `metabolicRate` | Modulates resource consumption |
-| `differentiationBias` | Modulates stem cell fate |
+| Epigenetic Modifier      | Effect                           |
+| ------------------------ | -------------------------------- |
+| `attentionWeight`        | Modulates sampling priority      |
+| `judgmentThreshold`      | Modulates admission stringency   |
+| `metabolicRate`          | Modulates resource consumption   |
+| `differentiationBias`    | Modulates stem cell fate         |
 | `consolidationFrequency` | Modulates sleep-like integration |
 
 Epigenetic changes are **L1–L2 adaptations**: they do not require governance approval but are logged in the lineage.
@@ -585,26 +590,26 @@ Epigenetic changes are **L1–L2 adaptations**: they do not require governance a
 
 Genome mutations are **L3–L4 adaptations** and require governance:
 
-| Mutation Type | Authority Required | Governance Path |
-|---|---|---|
-| Epigenetic parameter | None (logged) | Lineage event |
-| Strategy selection | Cell-local | MetaCell proposal |
-| Organelle addition/removal | Tissue governance | Proposal → shadow → approve |
-| Membrane topology change | Organ governance | Proposal → shadow → CI → approve |
-| Genome structural change | External governance | Proposal → shadow → CI → external approve |
-| Constitution change | **Forbidden** | No authority exists |
+| Mutation Type              | Authority Required  | Governance Path                           |
+| -------------------------- | ------------------- | ----------------------------------------- |
+| Epigenetic parameter       | None (logged)       | Lineage event                             |
+| Strategy selection         | Cell-local          | MetaCell proposal                         |
+| Organelle addition/removal | Tissue governance   | Proposal → shadow → approve               |
+| Membrane topology change   | Organ governance    | Proposal → shadow → CI → approve          |
+| Genome structural change   | External governance | Proposal → shadow → CI → external approve |
+| Constitution change        | **Forbidden**       | No authority exists                       |
 
 **Invariant (H4)**: No cell may approve its own genome mutation. Mutations are proposed by the cell, validated in shadow execution, and approved by an external governance authority.
 
 ### 11.4 The Governance Ladder
 
-| Rung | Authority | Scope |
-|---|---|---|
-| 0 | Observe only | Read lineage, no mutation |
-| 1 | Propose only | Emit proposals, no commit |
-| 2 | Sandbox execute | Execute in isolated environment |
-| 3 | Low-risk auto-commit | Auto-commit with rollback capability |
-| 4 | Human-approved production | External approval required |
+| Rung | Authority                 | Scope                                |
+| ---- | ------------------------- | ------------------------------------ |
+| 0    | Observe only              | Read lineage, no mutation            |
+| 1    | Propose only              | Emit proposals, no commit            |
+| 2    | Sandbox execute           | Execute in isolated environment      |
+| 3    | Low-risk auto-commit      | Auto-commit with rollback capability |
+| 4    | Human-approved production | External approval required           |
 
 ---
 
@@ -616,15 +621,15 @@ Genome mutations are **L3–L4 adaptations** and require governance:
 
 ```typescript
 interface LineageEvent {
-  eventId:        EventId;
-  cellId:         CellId;
-  correlationId:  CorrelationId;
+  eventId: EventId;
+  cellId: CellId;
+  correlationId: CorrelationId;
   parentEventId?: EventId;
-  type:           LineageEventType;
-  timestamp:      LogicalClock;
-  payload:        TypedPayload;
-  metabolicCost:  CostVector;
-  trustContext:   TrustProfile;
+  type: LineageEventType;
+  timestamp: LogicalClock;
+  payload: TypedPayload;
+  metabolicCost: CostVector;
+  trustContext: TrustProfile;
 }
 ```
 
@@ -686,20 +691,20 @@ If the scheduler is learned, the learned model is versioned, and its decisions a
 
 The design space is not a free product. The following constraints define the valid region:
 
-| # | Constraint | Rationale |
-|---|---|---|
-| $\Phi_1$ | Epistemic firewall ⇒ belief and goal compartments are type-disjoint | Reward hacking, sycophancy |
-| $\Phi_2$ | Untrusted proposer ⇒ judgment before commit | Evidence laundering |
-| $\Phi_3$ | Self-modification ⇒ external governance | Self-approval is unsound (Löbian) |
-| $\Phi_4$ | Event-sourced lineage ⇒ deterministic replay | Audit integrity |
-| $\Phi_5$ | Exact substrate + uncertain substrate ⇒ memory isolation | Equality contamination |
-| $\Phi_6$ | Bounded cognition ⇒ forgetting + backpressure | Memory exhaustion |
-| $\Phi_7$ | Cell division ⇒ lineage fork + metabolic split | Provenance continuity |
-| $\Phi_8$ | Apoptosis ⇒ lineage archival | Provenance completeness |
-| $\Phi_9$ | Verifier ⇒ code-independent of engine | Co-adaptation bug hiding |
-| $\Phi_{10}$ | Anytime execution ⇒ preemptive scheduler + partial results | Lost work on interrupt |
-| $\Phi_{11}$ | Paraconsistency ⇒ graded truth carrier | Explosion under monotonic logic |
-| $\Phi_{12}$ | Adaptive scheduling ⇒ control-plane event sourcing | Scheduler opacity |
+| #           | Constraint                                                          | Rationale                         |
+| ----------- | ------------------------------------------------------------------- | --------------------------------- |
+| $\Phi_1$    | Epistemic firewall ⇒ belief and goal compartments are type-disjoint | Reward hacking, sycophancy        |
+| $\Phi_2$    | Untrusted proposer ⇒ judgment before commit                         | Evidence laundering               |
+| $\Phi_3$    | Self-modification ⇒ external governance                             | Self-approval is unsound (Löbian) |
+| $\Phi_4$    | Event-sourced lineage ⇒ deterministic replay                        | Audit integrity                   |
+| $\Phi_5$    | Exact substrate + uncertain substrate ⇒ memory isolation            | Equality contamination            |
+| $\Phi_6$    | Bounded cognition ⇒ forgetting + backpressure                       | Memory exhaustion                 |
+| $\Phi_7$    | Cell division ⇒ lineage fork + metabolic split                      | Provenance continuity             |
+| $\Phi_8$    | Apoptosis ⇒ lineage archival                                        | Provenance completeness           |
+| $\Phi_9$    | Verifier ⇒ code-independent of engine                               | Co-adaptation bug hiding          |
+| $\Phi_{10}$ | Anytime execution ⇒ preemptive scheduler + partial results          | Lost work on interrupt            |
+| $\Phi_{11}$ | Paraconsistency ⇒ graded truth carrier                              | Explosion under monotonic logic   |
+| $\Phi_{12}$ | Adaptive scheduling ⇒ control-plane event sourcing                  | Scheduler opacity                 |
 
 ---
 

@@ -1,11 +1,11 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import type { EventBus } from '@senars/events/event-bus';
 import { createHash } from 'crypto';
-import { EventBus } from '@senars/events/event-bus';
-import { getLogger } from './logger.js';
-import { writeBundle, hashContent, hashShort } from './bundle.js';
-import type { Manifest, Mark, FrameHash } from './schema.js';
+import { hashContent, hashShort, writeBundle } from './bundle.js';
 import { ConsoleRecorder } from './console-recorder.js';
+import { getLogger } from './logger.js';
+import type { FrameHash, Manifest, Mark } from './schema.js';
 import { UIRecorder } from './ui-recorder.js';
 
 const logger = getLogger('Recorder');
@@ -49,12 +49,21 @@ export class Recorder {
     const { surfaces, keyframeMarks, maxFrames, lane, uiUrl, eventBus, bundleDir } = this.#options;
 
     if (surfaces.includes('console')) {
-      this.#consoleRecorder = new ConsoleRecorder({ bundleDir, castStartTime: this.#castStartTime });
+      this.#consoleRecorder = new ConsoleRecorder({
+        bundleDir,
+        castStartTime: this.#castStartTime,
+      });
       await this.#consoleRecorder.start();
     }
 
     if (surfaces.includes('ui')) {
-      this.#uiRecorder = new UIRecorder({ bundleDir, videoStartTime: this.#videoStartTime, keyframeMarks, maxFrames, uiUrl });
+      this.#uiRecorder = new UIRecorder({
+        bundleDir,
+        videoStartTime: this.#videoStartTime,
+        keyframeMarks,
+        maxFrames,
+        uiUrl,
+      });
       await this.#uiRecorder.start();
     }
 
@@ -65,8 +74,10 @@ export class Recorder {
   #startEventRecording(eventBus: EventBus): void {
     this.#unsubscribeEvents = eventBus.on('*', (e: any) => {
       this.#eventSeq++;
-      fs.appendFile(this.#eventsFile, JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n')
-        .catch((err: unknown) => logger.warn('Event write failed', { err }));
+      fs.appendFile(
+        this.#eventsFile,
+        JSON.stringify({ seq: this.#eventSeq, ts: Date.now(), event: e }) + '\n'
+      ).catch((err: unknown) => logger.warn('Event write failed', { err }));
     });
   }
 
@@ -80,7 +91,9 @@ export class Recorder {
         videoT: (Date.now() - this.#videoStartTime) / 1000,
       };
       this.#marks.push(mark);
-      fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err: unknown) => logger.warn('Mark write failed', { err }));
+      fs.appendFile(this.#marksFile, JSON.stringify(mark) + '\n').catch((err: unknown) =>
+        logger.warn('Mark write failed', { err })
+      );
       this.#uiRecorder?.captureKeyframe(mark.id);
     });
   }
@@ -97,7 +110,12 @@ export class Recorder {
     const { events, eventDigest } = await this.#readEvents();
     const frameHashes = uiState?.frameHashes ?? [];
 
-    const manifest = await this.#buildManifest(this.#marks, frameHashes, eventDigest, this.#eventSeq);
+    const manifest = await this.#buildManifest(
+      this.#marks,
+      frameHashes,
+      eventDigest,
+      this.#eventSeq
+    );
 
     await writeBundle({
       bundleDir: this.#options.bundleDir,
@@ -110,10 +128,15 @@ export class Recorder {
     return { manifest, eventDigest };
   }
 
-  async #readEvents(): Promise<{ events: Array<{ seq: number; ts: number; event: any }>; eventDigest: string }> {
+  async #readEvents(): Promise<{
+    events: Array<{ seq: number; ts: number; event: any }>;
+    eventDigest: string;
+  }> {
     const content = await fs.readFile(this.#eventsFile, 'utf-8').catch(() => '');
     const lines = content.trim().split('\n').filter(Boolean);
-    const events = lines.map((l: string, i: number) => JSON.parse(l)).map((e: any, i: number) => ({ seq: i + 1, ts: Date.now(), event: e }));
+    const events = lines
+      .map((l: string, i: number) => JSON.parse(l))
+      .map((e: any, i: number) => ({ seq: i + 1, ts: Date.now(), event: e }));
     return { events, eventDigest: hashContent(content) };
   }
 
@@ -149,7 +172,9 @@ export class Recorder {
 
   async #hashFile(path: string): Promise<string> {
     try {
-      return createHash('sha256').update(await fs.readFile(path)).digest('hex');
+      return createHash('sha256')
+        .update(await fs.readFile(path))
+        .digest('hex');
     } catch {
       return 'missing';
     }

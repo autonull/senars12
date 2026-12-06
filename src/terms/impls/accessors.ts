@@ -1,5 +1,5 @@
-import { type EqualityDialect, structuralEqual } from '@senars/util/unify';
 import { getOrInsert } from '@senars/util/collections';
+import { type EqualityDialect, structuralEqual } from '@senars/util/unify';
 import type { AtomicTerm, CompoundTerm, OperatorKey, Term } from '../types.ts';
 import { isAtomic, isVariableSymbol, type OPERATORS } from '../types.ts';
 
@@ -317,7 +317,8 @@ const deriveAtoms = (term: Term): readonly AtomicTerm[] => {
   return atoms;
 };
 
-export const atomicTerms = (term: Term): readonly AtomicTerm[] => memoFact(term, 'atoms', deriveAtoms);
+export const atomicTerms = (term: Term): readonly AtomicTerm[] =>
+  memoFact(term, 'atoms', deriveAtoms);
 
 /**
  * `termKey` of every node in the term's subtree, the root included.

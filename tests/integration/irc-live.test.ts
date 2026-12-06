@@ -2,14 +2,14 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { InMemorySessionManager } from '@senars/memory';
-import { bindAgentToConnection, CommandRegistry, IRCConnection } from '@senars/transport';
 import { createAgent } from '@senars/agent';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createMockLMService } from '@senars/lm';
+import { InMemorySessionManager } from '@senars/memory';
+import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { NAR } from '@senars/nar';
 import { createTestNAR } from '@senars/nar';
-import { createMockLMService } from '@senars/lm';
-import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import { bindAgentToConnection, CommandRegistry, IRCConnection } from '@senars/transport';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 class MockIRCServer {
   public port = 0;

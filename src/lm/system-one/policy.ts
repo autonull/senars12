@@ -4,9 +4,10 @@
  * `compositeScore` (normalized weighted aggregation), `judgeCascade`
  * (two-stage dependency). Code owns composition — weights are declared, never learned.
  */
+
+import { assertDefined } from '@senars/util/assert';
 import { BANDS } from '@senars/util/cognitive-schemas';
 import { renormalize, sumBy } from '@senars/util/numeric';
-import { assertDefined } from '@senars/util/assert';
 import { HEAD_SPECS } from './head-ontology';
 import type {
   BandDecision,

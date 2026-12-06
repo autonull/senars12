@@ -7,14 +7,22 @@
 
 import { existsSync, statSync } from 'node:fs';
 import {
-  chromium,
   type Browser,
   type BrowserContext,
   type ConsoleMessage,
+  chromium,
   type Page,
   type Video,
 } from 'playwright-core';
-import type { TourStep, TourAssertion, TourDefinition, TourExecutionResult, TourMark, VideoMode, VideoOnFailure } from './lib/types';
+import type {
+  TourAssertion,
+  TourDefinition,
+  TourExecutionResult,
+  TourMark,
+  TourStep,
+  VideoMode,
+  VideoOnFailure,
+} from './lib/types';
 
 export interface BrowserControllerOptions {
   headless?: boolean;
@@ -48,7 +56,8 @@ const DEV_CLIENT_NOISE = [
   /WebSocket closed without opened/,
 ];
 
-const isDevClientNoise = (text: string): boolean => DEV_CLIENT_NOISE.some((pattern) => pattern.test(text));
+const isDevClientNoise = (text: string): boolean =>
+  DEV_CLIENT_NOISE.some((pattern) => pattern.test(text));
 
 export interface UIServerHandle {
   address: () => { port: number };
@@ -131,7 +140,10 @@ export class TourController {
       await this.page.locator('canvas').first().waitFor({ state: 'visible', timeout: 30000 });
       console.log('[TourController] Canvas ready');
     } catch (error) {
-      console.warn('[TourController] Canvas ready wait timed out:', error instanceof Error ? error.message : String(error));
+      console.warn(
+        '[TourController] Canvas ready wait timed out:',
+        error instanceof Error ? error.message : String(error)
+      );
     }
   }
 
@@ -157,14 +169,17 @@ export class TourController {
       console.log(`[TourController] Auto-started UI server at ${this.options.baseUrl}`);
     } catch (error) {
       console.error('[TourController] Failed to auto-start UI server:', error);
-      throw new Error(`UI server auto-start failed: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(
+        `UI server auto-start failed: ${error instanceof Error ? error.message : String(error)}`
+      );
     }
   }
 
   private async checkPortInUse(port: number): Promise<boolean> {
     return new Promise((resolve) => {
       const net = require('node:net');
-      const tester = net.createServer()
+      const tester = net
+        .createServer()
         .once('error', () => resolve(true))
         .once('listening', () => {
           tester.once('close', () => resolve(false)).close();
@@ -187,9 +202,7 @@ export class TourController {
 
   async navigate(url: string): Promise<void> {
     if (!this.page) throw new Error('Browser not launched');
-    const fullUrl = this.options.baseUrl
-      ? new URL(url, this.options.baseUrl).toString()
-      : url;
+    const fullUrl = this.options.baseUrl ? new URL(url, this.options.baseUrl).toString() : url;
     await this.page.goto(fullUrl, { waitUntil: 'networkidle', timeout: 60000 });
   }
 
@@ -240,7 +253,9 @@ export class TourController {
     }
   }
 
-  async evaluateAssertions(assertions: TourAssertion[]): Promise<Record<string, { pass: boolean; details: string }>> {
+  async evaluateAssertions(
+    assertions: TourAssertion[]
+  ): Promise<Record<string, { pass: boolean; details: string }>> {
     if (!this.page) throw new Error('Browser not launched');
 
     const results: Record<string, { pass: boolean; details: string }> = {};
@@ -263,7 +278,9 @@ export class TourController {
     return results;
   }
 
-  private async saveVideo(video: Video): Promise<{ path: string | undefined; status: VideoStatus }> {
+  private async saveVideo(
+    video: Video
+  ): Promise<{ path: string | undefined; status: VideoStatus }> {
     const videoMode = this.options.videoMode ?? 'on';
 
     if (videoMode === 'off' || !this.options.recordVideo) {
@@ -281,11 +298,18 @@ export class TourController {
         console.warn('[TourController] Video file not found at path:', videoPath);
         return { path: undefined, status: 'failed' };
       }
-      console.log('[TourController] Video saved:', videoPath, `(${statSync(videoPath).size} bytes)`);
+      console.log(
+        '[TourController] Video saved:',
+        videoPath,
+        `(${statSync(videoPath).size} bytes)`
+      );
       return { path: videoPath, status: 'recorded' };
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      console.warn('[TourController] Failed to get video path (known headless limitation):', errorMsg);
+      console.warn(
+        '[TourController] Failed to get video path (known headless limitation):',
+        errorMsg
+      );
 
       // Handle videoOnFailure option
       const onFailure = this.options.videoOnFailure ?? 'warn';
@@ -321,7 +345,10 @@ export class TourController {
         await this.context.tracing.stop({ path: this.options.recordTrace.path });
         this.tracePath = this.options.recordTrace.path;
       } catch (error) {
-        console.warn('[TourController] Failed to stop tracing:', error instanceof Error ? error.message : String(error));
+        console.warn(
+          '[TourController] Failed to stop tracing:',
+          error instanceof Error ? error.message : String(error)
+        );
       }
     }
 
@@ -330,7 +357,9 @@ export class TourController {
     try {
       await this.context.close();
     } catch {}
-    const videoResult = video ? await this.saveVideo(video) : { path: undefined, status: 'unsupported' as VideoStatus };
+    const videoResult = video
+      ? await this.saveVideo(video)
+      : { path: undefined, status: 'unsupported' as VideoStatus };
     this.videoPath = videoResult.path;
 
     try {

@@ -1,14 +1,13 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { getLogger } from './logger.js';
 import { governanceArtifactRegistry } from '@senars/governance/artifacts';
-import { generateId } from './schema.js';
-import { hashContent } from './bundle.js';
-import type { Manifest, Verdict, Finding, CheckResult, RepairTask, EvidenceRef } from './schema.js';
+import { findFirstDivergentMark, hashContent } from './bundle.js';
+import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import { findFirstDivergentMark } from './bundle.js';
-import { deriveDoNotEdit, classifyRisk, makeRiskPatch } from './task-guardrails.js';
 import { generateRepairPatches } from './repair-gen.js';
+import type { CheckResult, EvidenceRef, Finding, Manifest, RepairTask, Verdict } from './schema.js';
+import { generateId } from './schema.js';
+import { classifyRisk, deriveDoNotEdit, makeRiskPatch } from './task-guardrails.js';
 
 const logger = getLogger('ObserveTask');
 const SELF_IMPROVEMENT_TASK_KIND_CONST = 'self-improvement-task' as const;
@@ -71,7 +70,13 @@ export async function emitTask(
   await fs.writeFile(taskPath, JSON.stringify(task, null, 2));
   await registerGovernanceArtifact(task);
 
-  logger.info('Repair task emitted', { taskId, taskPath, riskTier, signatures: signatures.length, checkIds: checkIds.length });
+  logger.info('Repair task emitted', {
+    taskId,
+    taskPath,
+    riskTier,
+    signatures: signatures.length,
+    checkIds: checkIds.length,
+  });
   return taskPath;
 }
 
@@ -80,7 +85,11 @@ function findExistingTask(signatures: string[], checkIds: string[]): RepairTask 
   for (const artifact of artifacts) {
     const task = artifact.content as RepairTask;
     const taskSignatures = task.acceptance.resolve;
-    if (signatures.some((s) => taskSignatures.includes(s)) || checkIds.some((c) => taskSignatures.includes(c))) return task;
+    if (
+      signatures.some((s) => taskSignatures.includes(s)) ||
+      checkIds.some((c) => taskSignatures.includes(c))
+    )
+      return task;
   }
   return null;
 }
@@ -91,16 +100,27 @@ function buildEvidenceIndex(findings: Finding[]): Record<string, EvidenceRef[]> 
 
 async function registerGovernanceArtifact(task: RepairTask): Promise<void> {
   const artifact = {
-    artifactId: task.taskId, kind: SELF_IMPROVEMENT_TASK_KIND_CONST, content: task, version: 1,
-    createdAt: Date.now(), createdBy: 'observe-runner' as const, immutableByAgent: true,
-    contentHash: '', derivationChain: [],
+    artifactId: task.taskId,
+    kind: SELF_IMPROVEMENT_TASK_KIND_CONST,
+    content: task,
+    version: 1,
+    createdAt: Date.now(),
+    createdBy: 'observe-runner' as const,
+    immutableByAgent: true,
+    contentHash: '',
+    derivationChain: [],
   };
   artifact.contentHash = hashContent(JSON.stringify(task));
   governanceArtifactRegistry.register(artifact as any);
 }
 
+export {
+  classifyRisk,
+  deriveDoNotEdit,
+  GUARDRAIL_FILES,
+  makeRiskPatch,
+} from './task-guardrails.js';
 export { SELF_IMPROVEMENT_TASK_KIND_CONST as SELF_IMPROVEMENT_TASK_KIND };
-export { GUARDRAIL_FILES, deriveDoNotEdit, classifyRisk, makeRiskPatch } from './task-guardrails.js';
 
 /**
  * Read a repair task from a bundle directory
@@ -109,12 +129,12 @@ export async function readRepairTask(runId: string): Promise<RepairTask> {
   const { findBundle } = await import('./bundle.js');
   const fs = await import('node:fs/promises');
   const { join } = await import('node:path');
-  
+
   const bundleDir = findBundle(runId);
   if (!bundleDir) {
     throw new Error(`Bundle not found for runId: ${runId}`);
   }
-  
+
   const taskPath = join(bundleDir, 'repair-task.json');
   const content = await fs.readFile(taskPath, 'utf-8');
   return JSON.parse(content) as RepairTask;

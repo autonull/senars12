@@ -1,11 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { CognitiveRegistry } from '@senars/cognitive';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  validateParameters,
-} from '@senars/reflex';
 import { TermLinkStrategy } from '@senars/agent';
+import { CognitiveRegistry } from '@senars/cognitive';
+import { DEFAULT_COGNITIVE_PARAMETERS, validateParameters } from '@senars/reflex';
 import type { Strategy } from '@senars/strategies/types';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 100 — the dead composition surface is gone.

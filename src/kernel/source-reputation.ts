@@ -8,11 +8,11 @@
  * REFACTOR.todo4 Phase B: now backed by the generic `Ledger<T>` primitive from `@senars/io`.
  */
 
-import { accumulate, indexMap } from '@senars/util/collections';
-import { clamp01, flooredRatio } from '@senars/util/numeric';
 import { cachePath } from '@senars/config';
-import { LruCache } from '@senars/util/lru-cache';
+import { accumulate, indexMap } from '@senars/util/collections';
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
+import { LruCache } from '@senars/util/lru-cache';
+import { clamp01, flooredRatio } from '@senars/util/numeric';
 import { z } from 'zod';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
@@ -118,7 +118,10 @@ export class SourceReputation {
 
   /** Reputation table for `.status` / retrospective audits. */
   table(): ReadonlyMap<string, ReputationEntry & { multiplier: number }> {
-    return indexMap(this.#entries, (entry, key) => ({ ...entry, multiplier: this.multiplier(key) }));
+    return indexMap(this.#entries, (entry, key) => ({
+      ...entry,
+      multiplier: this.multiplier(key),
+    }));
   }
 
   get size(): number {

@@ -2,7 +2,7 @@
  * Budget Repair — repairs for resource exhaustion and budget anomalies.
  */
 
-import type { RepairContext, RepairAction, Anomaly, RepairPolicy } from './types';
+import type { Anomaly, RepairAction, RepairContext, RepairPolicy } from './types';
 
 /** Generate budget repair actions. */
 export function generateBudgetRepairs(context: RepairContext, anomaly: Anomaly): RepairAction[] {
@@ -12,7 +12,10 @@ export function generateBudgetRepairs(context: RepairContext, anomaly: Anomaly):
   actions.push({
     type: 'reduce_scope',
     description: 'Reduce goal scope to fit within token budget',
-    params: { currentUsage: context.resources.tokensUsed, budget: context.resources.tokensRemaining },
+    params: {
+      currentUsage: context.resources.tokensUsed,
+      budget: context.resources.tokensRemaining,
+    },
     confidence: 0.9,
     cost: 5,
   });

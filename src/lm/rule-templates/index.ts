@@ -9,7 +9,6 @@
  * builder importing the registry is what closed the seven-module cycle.
  */
 
-
 import { assertDefined } from '@senars/util/assert';
 import { beliefRules } from './belief-rules';
 import type { LMRuleDefinition } from './definition';

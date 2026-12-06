@@ -3,7 +3,7 @@
 ## Executive Summary
 
 This document outlines a revised, highly-integrated development plan for SeNARS. The focus is on creating a *
-*self-leveraging architecture** where each phase builds logically upon the last, creating feedback loops that accelerate
+_self-leveraging architecture_* where each phase builds logically upon the last, creating feedback loops that accelerate
 development and enhance the system's intelligence. The core principle is to build a system that can **observe,
 understand, and improve its own operations**, making it a true learning system.
 
@@ -36,18 +36,18 @@ self-improvement. We will unify performance monitoring and reasoning introspecti
 foundational metacognitive layer.
 
 - **5.1: Universal Introspection**:
-    - Instrument the backend reasoning engine and frontend UI to expose key performance and operational metrics via the
-      existing `EventBus`. This goes beyond simple performance to include metrics like rule application frequency,
-      concept complexity, and memory usage.
+  - Instrument the backend reasoning engine and frontend UI to expose key performance and operational metrics via the
+    existing `EventBus`. This goes beyond simple performance to include metrics like rule application frequency,
+    concept complexity, and memory usage.
 - **5.2: Metacognitive Foundation**:
-    - Enhance the reasoning engine to ingest its own introspection data. The system will begin to form beliefs about its
-      own state (e.g., `(self, has, low_performance)`).
+  - Enhance the reasoning engine to ingest its own introspection data. The system will begin to form beliefs about its
+    own state (e.g., `(self, has, low_performance)`).
 - **5.3: Basic Self-Optimization**:
-    - Implement simple feedback loops where the metacognitive layer can adjust system parameters. For example, if
-      performance is low, the system could automatically reduce the complexity of its reasoning cycle.
+  - Implement simple feedback loops where the metacognitive layer can adjust system parameters. For example, if
+    performance is low, the system could automatically reduce the complexity of its reasoning cycle.
 - **5.4: Integrated Performance & Reasoning Dashboard**:
-    - Create a unified UI panel that visualizes both the system's reasoning and its real-time performance metrics,
-      making the connection between them explicit.
+  - Create a unified UI panel that visualizes both the system's reasoning and its real-time performance metrics,
+    making the connection between them explicit.
 
 **Architectural Leverage**: The same `EventBus` and monitoring infrastructure serves both developers for debugging and
 the system for self-reflection. This is a core "more with less" principle.

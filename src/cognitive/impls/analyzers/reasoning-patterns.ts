@@ -1,8 +1,8 @@
-import type { ModelRuleStats } from '../../../lm';
 /**
  * Reasoning pattern analysis - extracted from SelfAnalyzerService
  */
 import { takeLast } from '@senars/util/collections';
+import type { ModelRuleStats } from '../../../lm';
 import type { SelfHost } from '../../../self/host';
 import type { InferenceChain, PatternAnalysis, ReasoningStep } from '../../types';
 import type { MetacognitiveMonitor } from '../MetacognitiveMonitor';

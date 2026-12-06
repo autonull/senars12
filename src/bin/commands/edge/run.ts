@@ -6,13 +6,19 @@
  * no Python. Single-file bundle with vendored .wasm modules.
  */
 
-import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
+import { createLogger } from '@senars/util/logger';
+import {
+  type CommonFlags,
+  getProfileRegistry,
+  type HelpSection,
+  profileHelpSection,
+  standardSections,
+} from '../../lib/cli-utils';
+import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { maybeStartWebUI } from '../../lib/entrypoint-base';
 import { readAppEnvConfig } from '../../lib/env-config';
 import { runEntrypoint } from '../../lib/fatal-error';
-import { maybeStartWebUI } from '../../lib/entrypoint-base';
-import { standardSections, profileHelpSection, type CommonFlags, type HelpSection, getProfileRegistry } from '../../lib/cli-utils';
-import { createLogger } from '@senars/util/logger';
-import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'edge:run' });
 
@@ -67,32 +73,57 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
   }
 }
 
-export const sections = createCommandModule({
-  name: 'edge run',
-  description: 'Run edge worker (zero-LM, WASM-only)',
-  usage: 'senars edge run [options]',
-  sections: [
-    profileHelpSection(
-      ['device', 'logic', 'coprocessor'].map((p) => ({ kind: p, name: p, description: 'Zero-LM profile' }))
-    ),
-    { lines: ['-p, --profile <kind>     Select profile: device | logic | coprocessor (default: device)', '--web-ui                 Enable Web UI', '--port <number>          Web UI port (default: 8765)', '-v, --version            Show version', '--verbose                Verbose output', '--quiet                  Suppress non-error output'] },
-  ],
-  examples: [
-    'senars edge run',
-    'senars edge run --profile logic --web-ui --port 3000',
-    'npx senars edge run --profile coprocessor',
-  ],
-}, async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
-  await handleErrors(async () => {
-    const config: EdgeWorkerConfig = {
-      profile: (flagHelpers.str(rawFlags, '--profile', flags.profile as string) as EdgeWorkerConfig['profile']) ?? 'device',
-      enableWebUI: flags.webUI,
-      webUIPort: flags.webUIPort,
-    };
+export const sections = createCommandModule(
+  {
+    name: 'edge run',
+    description: 'Run edge worker (zero-LM, WASM-only)',
+    usage: 'senars edge run [options]',
+    sections: [
+      profileHelpSection(
+        ['device', 'logic', 'coprocessor'].map((p) => ({
+          kind: p,
+          name: p,
+          description: 'Zero-LM profile',
+        }))
+      ),
+      {
+        lines: [
+          '-p, --profile <kind>     Select profile: device | logic | coprocessor (default: device)',
+          '--web-ui                 Enable Web UI',
+          '--port <number>          Web UI port (default: 8765)',
+          '-v, --version            Show version',
+          '--verbose                Verbose output',
+          '--quiet                  Suppress non-error output',
+        ],
+      },
+    ],
+    examples: [
+      'senars edge run',
+      'senars edge run --profile logic --web-ui --port 3000',
+      'npx senars edge run --profile coprocessor',
+    ],
+  },
+  async (flags: CommonFlags, positional: string[], rawFlags): Promise<void> => {
+    await handleErrors(
+      async () => {
+        const config: EdgeWorkerConfig = {
+          profile:
+            (flagHelpers.str(
+              rawFlags,
+              '--profile',
+              flags.profile as string
+            ) as EdgeWorkerConfig['profile']) ?? 'device',
+          enableWebUI: flags.webUI,
+          webUIPort: flags.webUIPort,
+        };
 
-    await runEdgeWorker(config);
-  }, flags, 'edge run');
-});
+        await runEdgeWorker(config);
+      },
+      flags,
+      'edge run'
+    );
+  }
+);
 
 export const edgeRunModule: CommandModule = { main: sections.main, sections: sections.sections };
 

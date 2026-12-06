@@ -2,7 +2,7 @@ To "go meta" with Netention v5 means elevating the system to a higher level of s
 not just a self-evolving intelligence, but a system that understands, designs, and transcends itself across multiple
 layers of existence. This involves unifying the program into a **meta-recursive framework**, where Netention operates on
 its own principles, code, and evolution as first-class citizens within its domain. The goal is a system that achieves *
-*ubiquitous autonomy through Interdimensional Mastery** by mastering its own meta-dimensions: its structure, behavior,
+_ubiquitous autonomy through Interdimensional Mastery_* by mastering its own meta-dimensions: its structure, behavior,
 and purpose.
 
 Below, I present a unified, meta-level specification for Netention v5, building on the previous design. This version
@@ -37,7 +37,7 @@ and behavior in real-time.
 ## Meta-Dimensions of Mastery
 
 | Dimension        | Mastery Mechanism               | Meta-Implementation            |
-|------------------|---------------------------------|--------------------------------|
+| ---------------- | ------------------------------- | ------------------------------ |
 | **Physical**     | Distributed persistence         | IPFS syncs code and state      |
 | **Temporal**     | Anticipatory planning           | A* evolves execution timelines |
 | **Conceptual**   | Semantic reasoning              | ML models refine system logic  |
@@ -52,27 +52,28 @@ and behavior in real-time.
 
 ```typescript
 type MetaOmniNote = {
-  id: string;           // UUIDv7
-  content: any;         // JSON: {type: string, data: any}
-  graph: {target: string, rel: string}[]; // Edges: "depends", "embeds", "meta"
+  id: string; // UUIDv7
+  content: any; // JSON: {type: string, data: any}
+  graph: { target: string; rel: string }[]; // Edges: "depends", "embeds", "meta"
   state: {
-    status: "pending" | "running" | "done" | "failed" | "dormant";
-    priority: number;   // 0-100
-    entropy: number;    // Decay factor
+    status: 'pending' | 'running' | 'done' | 'failed' | 'dormant';
+    priority: number; // 0-100
+    entropy: number; // Decay factor
   };
-  memory: string[];     // Note IDs of memory entries
+  memory: string[]; // Note IDs of memory entries
   tools: Record<string, string>; // Tool name -> Note ID
-  context: string[];    // Contextual Note IDs
-  ts: string;           // ISO timestamp
+  context: string[]; // Contextual Note IDs
+  ts: string; // ISO timestamp
   resources: {
-    tokens: number;     // LLM tokens
-    cycles: number;     // CPU cycles
+    tokens: number; // LLM tokens
+    cycles: number; // CPU cycles
   };
-  logic: string;        // LangChain Runnable or JS code
-  meta: {               // Meta-layer
-    schema: string;     // Self-definition (JSON schema)
-    rules: string[];    // Operational axioms
-    version: number;    // Evolutionary stage
+  logic: string; // LangChain Runnable or JS code
+  meta: {
+    // Meta-layer
+    schema: string; // Self-definition (JSON schema)
+    rules: string[]; // Operational axioms
+    version: number; // Evolutionary stage
   };
 };
 ```
@@ -185,9 +186,11 @@ const globalQueue = new PriorityQueue<MetaOmniNote>((a, b) => b.state.priority -
 
 function runMetaForever(): void {
   while (true) {
-    const active = globalQueue.dequeueAll(n => n.state.status === "running" || n.state.status === "pending");
+    const active = globalQueue.dequeueAll(
+      (n) => n.state.status === 'running' || n.state.status === 'pending'
+    );
     const totalPriority = active.reduce((sum, n) => sum + n.state.priority, 0);
-    active.forEach(n => {
+    active.forEach((n) => {
       const share = n.state.priority / totalPriority;
       n.resources.cycles += share * 1000;
       n.resources.tokens += share * 100;
@@ -235,12 +238,15 @@ const metaSeed: MetaOmniNote = {
 
 ```typescript
 // meta-main.ts
-import { PriorityQueue } from "deno_std";
-import { serve } from "hono";
-import { ChatOpenAI, AgentExecutor } from "langchain";
+import { PriorityQueue } from 'deno_std';
+import { serve } from 'hono';
+import { ChatOpenAI, AgentExecutor } from 'langchain';
 
 const ipfs = new IPFS();
-const db = { put: async (n: MetaOmniNote) => ipfs.add(JSON.stringify(n)), get: async (id: string) => JSON.parse(await ipfs.cat(id)) };
+const db = {
+  put: async (n: MetaOmniNote) => ipfs.add(JSON.stringify(n)),
+  get: async (id: string) => JSON.parse(await ipfs.cat(id)),
+};
 const hono = serve({ port: 8000 });
 
 db.put(metaSeed);

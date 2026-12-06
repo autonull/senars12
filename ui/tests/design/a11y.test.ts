@@ -3,7 +3,11 @@ import '../../src/client/components/overlays/index';
 import '../../src/client/components/renderers/notebook';
 import '../../src/client/components/contradiction-badge';
 import '../../src/client/core/view-host';
-import { surfaceA11y, generateSurfaces, validateSurfaceA11y } from '../../src/client/core/surface-codegen';
+import {
+  generateSurfaces,
+  surfaceA11y,
+  validateSurfaceA11y,
+} from '../../src/client/core/surface-codegen';
 import { getSurfaces } from '../../src/client/core/surface-registry';
 
 describe('design: surface accessibility', () => {
@@ -33,6 +37,8 @@ describe('design: surface accessibility', () => {
     expect(() => validateSurfaceA11y([{ ...base, label: '' }])).toThrow(/label/);
     expect(() => validateSurfaceA11y([{ ...base, role: '' }])).toThrow(/role/);
     expect(() => validateSurfaceA11y([{ ...base, keyboard: false }])).toThrow(/keyboard/);
-    expect(() => validateSurfaceA11y([{ ...base, keyboard: false, keyboardReason: 'read-only ticker' }])).not.toThrow();
+    expect(() =>
+      validateSurfaceA11y([{ ...base, keyboard: false, keyboardReason: 'read-only ticker' }])
+    ).not.toThrow();
   });
 });

@@ -1,7 +1,7 @@
+import type { ZodSchema } from 'zod';
 import { z } from 'zod';
 import type { Capability } from '../core/capability.js';
 import { createCapability } from '../core/capability.js';
-import type { ZodSchema } from 'zod';
 import { createSignal, derived, type Signal } from '../core/signal.js';
 
 export interface DataDrivenConfig {
@@ -83,7 +83,10 @@ export const DataDrivenCapability = createCapability<DataDrivenConfig, DataDrive
   dependencies: ['schema'],
 });
 
-export function createDataDrivenConfig<T>(schema: ZodSchema<T>, overrides: Partial<DataDrivenConfig> = {}): DataDrivenConfig {
+export function createDataDrivenConfig<T>(
+  schema: ZodSchema<T>,
+  overrides: Partial<DataDrivenConfig> = {}
+): DataDrivenConfig {
   return {
     schema,
     validateOnChange: true,

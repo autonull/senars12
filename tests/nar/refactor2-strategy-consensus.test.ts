@@ -7,31 +7,33 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-import { Effect } from 'effect';
-import { atom, createMinimalNAR, createTask, TermBuilder, Truth } from '@senars/agent';
-import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/reflex';
-import { selectProbes } from '@senars/dialogue';
-import { SystemOneIngressJudge } from '@senars/lm';
-import { KernelPerceptionGate } from '@senars/kernel';
-import { domainKey, providerKey } from '@senars/kernel';
-import { SourceReputation } from '@senars/kernel';
-import { EmbeddingCache } from '@senars/lm';
-import { RuleProcessor } from '@senars/rules';
-import { MettaProposer } from '@senars/reflex';
-import { Negotiator } from '@senars/reflex';
-import { NalVetoArbitration, WeightedQuorum } from '@senars/reflex';
-import { CognitiveRegistry } from '@senars/cognitive';
-import { MetricsCollector } from '@senars/metrics';
+import type { DerivationContext, DerivationStrategy, Task } from '@senars/agent';
 import {
+  atom,
+  CognitiveController,
   composeStrategy,
+  createMinimalNAR,
+  createTask,
   describeStrategyExpression,
+  TermBuilder,
+  Truth,
 } from '@senars/agent';
-import { CognitiveController } from '@senars/agent';
-import type { DerivationContext, DerivationStrategy } from '@senars/agent';
-import type { Task } from '@senars/agent';
+import { CognitiveRegistry } from '@senars/cognitive';
+import { selectProbes } from '@senars/dialogue';
+import { domainKey, KernelPerceptionGate, providerKey, SourceReputation } from '@senars/kernel';
 import type { JudgmentManifold, JudgmentProposition } from '@senars/lm';
+import { EmbeddingCache, SystemOneIngressJudge } from '@senars/lm';
+import { MetricsCollector } from '@senars/metrics';
 import { createMeTTa, parseMeTTa } from '@senars/metta-runtime';
+import {
+  DEFAULT_COGNITIVE_PARAMETERS,
+  MettaProposer,
+  NalVetoArbitration,
+  Negotiator,
+  WeightedQuorum,
+} from '@senars/reflex';
+import { RuleProcessor } from '@senars/rules';
+import { Effect } from 'effect';
 import { describe, expect, it } from 'vitest';
 
 /** A reputation ledger of this test's own: the default path is the repo's cache, so

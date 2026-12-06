@@ -231,7 +231,10 @@ describe('SerialLanes', () => {
     const lanes = new SerialLanes<string>();
     await expect(lanes.idle()).resolves.toBeUndefined();
 
-    const pending = Promise.all([lanes.run('a', async () => settle(15)), lanes.run('b', async () => settle(5))]);
+    const pending = Promise.all([
+      lanes.run('a', async () => settle(15)),
+      lanes.run('b', async () => settle(5)),
+    ]);
     let settled = false;
     void lanes.idle().then(() => {
       settled = true;

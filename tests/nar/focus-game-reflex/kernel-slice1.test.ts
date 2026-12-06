@@ -1,8 +1,8 @@
 import { createFocus, createGameFocus, Focus, FocusBag, GameFocus } from '@senars/focus';
 import { createGridWorldGame, GridWorldGame } from '@senars/game';
+import { createGateRegistry } from '@senars/kernel';
 import { Negotiator, TabularQReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
-import { createGateRegistry } from '@senars/kernel';
 
 describe('Focus-Game-Reflex Kernel - Slice 1', () => {
   describe('Focus', () => {

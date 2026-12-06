@@ -1,8 +1,8 @@
-import type { Flags } from '@senars/util/cli';
-import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '../tour.js';
-import { Paths } from '../bundle.js';
-import { fail } from './helpers.js';
 import { join } from 'node:path';
+import type { Flags } from '@senars/util/cli';
+import { Paths } from '../bundle.js';
+import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '../tour.js';
+import { fail } from './helpers.js';
 
 async function cmdTour(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();

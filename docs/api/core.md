@@ -284,7 +284,7 @@
 
 - `ReasoningSubmitMsg`
 
-- `ReasoningAskMsg` — Ask the engine a question and get the answer *with* its verified derivation
+- `ReasoningAskMsg` — Ask the engine a question and get the answer _with_ its verified derivation
 
 - `ReasoningStepMsg`
 
@@ -652,11 +652,11 @@ _Re-export barrel._
 
 - `AmbiguityFlagSchema` — The flag as the kernel weighs it — the report plus the severity its kind carries.
 
-- `AmbiguityReportSchema` — The flag as a proposer reports it: *what* is ambiguous, not how much it costs.
+- `AmbiguityReportSchema` — The flag as a proposer reports it: _what_ is ambiguous, not how much it costs.
 
 - `ambiguitySeverityOf` — The severity an ambiguity of this kind carries.
 
-- `DETECTED_INTENTS` — What the translator decided an utterance was *for*. The rule-template generator
+- `DETECTED_INTENTS` — What the translator decided an utterance was _for_. The rule-template generator
 
 - `DetectedIntentSchema`
 
@@ -924,7 +924,7 @@ _Dynamic subpath (no single entry file)._
 
 - `JoinResult`
 
-- `ThreadMailbox` — A bounded FIFO of messages. A mailbox is a bounded ring that *refuses* rather
+- `ThreadMailbox` — A bounded FIFO of messages. A mailbox is a bounded ring that _refuses_ rather
 
 - `CognitiveThread`
 

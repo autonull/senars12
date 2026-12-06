@@ -9,21 +9,17 @@
  */
 
 import { LMRule } from '@senars/lm';
-import { parseJsonObject as layerParseJsonObject } from '@senars/utils';
 import { CYCLE_PATH_PREFIXES } from '@senars/lm/in-cycle-inventory';
-import {
-  createEmbeddingGenerator,
-  isMockLM,
-  MockEmbeddingGenerator,
-} from '@senars/memory';
-import { RuleProcessor } from '@senars/rules/impls/processor';
-import { loadBuiltinTable } from '@senars/rules/impls/builtin-table';
-import { RuleTableStore } from '@senars/rules/impls/rule-table';
-import { BUILTIN_DECLARATIONS, RULE_BODIES } from '@senars/rules/impls/registration';
+import { createEmbeddingGenerator, isMockLM, MockEmbeddingGenerator } from '@senars/memory';
 import type { ModelRule } from '@senars/rules';
-import { parseJsonObject } from '@senars/utils';
+import { loadBuiltinTable } from '@senars/rules/impls/builtin-table';
+import { RuleProcessor } from '@senars/rules/impls/processor';
+import { BUILTIN_DECLARATIONS, RULE_BODIES } from '@senars/rules/impls/registration';
+import { RuleTableStore } from '@senars/rules/impls/rule-table';
+import { parseJsonObject as layerParseJsonObject, parseJsonObject } from '@senars/utils';
 
 const A2_TABLE = 'A2 — the shipped table is exactly the registered NAL rules';
+
 import { describe, expect, it } from 'vitest';
 import {
   coreLayerViolations,
@@ -90,9 +86,7 @@ describe('A2 — the gate sees both directions and grants no exemption', () => {
 
   it('a workspace subpath of the layer fails, and both spellings resolve alike', () => {
     expect(at("import { LMRule } from '@senars/lm';")).toHaveLength(1);
-    expect(resolveInNar(`${ROOT}/src/rules/x.ts`, '@senars/lm/json')).toBe(
-      `${ROOT}/src/lm/json`
-    );
+    expect(resolveInNar(`${ROOT}/src/rules/x.ts`, '@senars/lm/json')).toBe(`${ROOT}/src/lm/json`);
   });
 
   it('a dynamic import of the layer fails — it is a value edge at runtime', () => {

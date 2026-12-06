@@ -6,7 +6,7 @@
  * a reducer function to reconstruct any derived state.
  */
 
-import type { LogEntry, CognitiveEvent } from './events';
+import type { CognitiveEvent, LogEntry } from './events';
 import type { LogStore } from './store';
 
 /** Reducer function for replay: (state, event) -> newState. */
@@ -74,10 +74,7 @@ export async function replay<S>(
   let eventsProcessed = 0;
   const startTime = Date.now();
 
-  const totalExpected = Math.min(
-    limit ?? Number.MAX_SAFE_INTEGER,
-    toSeq - fromSeq + 1
-  );
+  const totalExpected = Math.min(limit ?? Number.MAX_SAFE_INTEGER, toSeq - fromSeq + 1);
 
   for (let seq = fromSeq; seq <= toSeq; seq++) {
     if (limit && eventsProcessed >= limit) break;
@@ -145,15 +142,12 @@ export async function replayWithCheckpoints<S>(
   // Try to resume from checkpoint
   const checkpoint = await loadCheckpoint();
   let state = checkpoint?.state ?? initialState;
-  let startSeq = (checkpoint?.seq ?? fromSeq - 1) + 1;
+  const startSeq = (checkpoint?.seq ?? fromSeq - 1) + 1;
   let eventsProcessed = 0;
   let lastCheckpointSeq = checkpoint?.seq ?? fromSeq - 1;
   const startTime = Date.now();
 
-  const totalExpected = Math.min(
-    limit ?? Number.MAX_SAFE_INTEGER,
-    toSeq - startSeq + 1
-  );
+  const totalExpected = Math.min(limit ?? Number.MAX_SAFE_INTEGER, toSeq - startSeq + 1);
 
   for (let seq = startSeq; seq <= toSeq; seq++) {
     if (limit && eventsProcessed >= limit) break;
@@ -310,9 +304,7 @@ export async function verifyReplay<S>(
 /**
  * Create a reducer that collects all events of a specific type.
  */
-export function createCollectorReducer<T extends CognitiveEvent>(
-  type: T['type']
-): Reducer<T[], T> {
+export function createCollectorReducer<T extends CognitiveEvent>(type: T['type']): Reducer<T[], T> {
   return (events, event) => {
     if (event.type === type) {
       return [...events, event as T];

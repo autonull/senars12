@@ -32,11 +32,16 @@ export const TASK_PUNCTUATION: Record<TaskType, TaskPunctuation> = {
 /** Infer task type from punctuation mark. */
 export const taskTypeForPunctuation = (p: string): TaskType | null => {
   switch (p) {
-    case '.': return 'belief';
-    case '!': return 'goal';
-    case '?': return 'question';
-    case ';': return 'command';
-    default: return null;
+    case '.':
+      return 'belief';
+    case '!':
+      return 'goal';
+    case '?':
+      return 'question';
+    case ';':
+      return 'command';
+    default:
+      return null;
   }
 };
 

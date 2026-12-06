@@ -1,10 +1,10 @@
-import type { Flags } from '@senars/util/cli';
-import { findBundle, readBundle, Paths } from '../bundle.js';
-import { fail, requireBundle } from './helpers.js';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { loadLedger } from '../parameter-ledger.js';
 import { governanceArtifactRegistry } from '@senars/governance/artifacts';
+import type { Flags } from '@senars/util/cli';
+import { findBundle, Paths, readBundle } from '../bundle.js';
+import { loadLedger } from '../parameter-ledger.js';
+import { fail, requireBundle } from './helpers.js';
 
 async function cmdView(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
@@ -30,7 +30,12 @@ async function cmdView(flags: Flags): Promise<number> {
   }
 }
 
-async function serveDashboard(bundle: any, bundleDir: string, port: number, openBrowser: boolean): Promise<number> {
+async function serveDashboard(
+  bundle: any,
+  bundleDir: string,
+  port: number,
+  openBrowser: boolean
+): Promise<number> {
   const { createServer } = await import('node:http');
   const { promises: fs } = await import('node:fs');
 
@@ -68,7 +73,9 @@ async function generateStaticDashboard(bundle: any, bundleDir: string): Promise<
 function generateDashboardHTML(bundle: any, bundleDir: string): string {
   const { manifest, verdict, checks, marks, events, frames, program } = bundle;
 
-  const checksHtml = (checks || []).map((c: any) => `
+  const checksHtml = (checks || [])
+    .map(
+      (c: any) => `
     <tr>
       <td>${c.checkId || 'unknown'}</td>
       <td>${c.kind || 'unknown'}</td>
@@ -76,21 +83,31 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
       <td>${c.score?.toFixed(2) || 'N/A'}</td>
       <td>${c.details || ''}</td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 
-  const findingsHtml = (verdict.findings || []).map((f: any) => `
+  const findingsHtml = (verdict.findings || [])
+    .map(
+      (f: any) => `
     <div class="finding ${f.severity}">
       <strong>${f.signature}</strong> (${f.severity})
       <p>${f.claim}</p>
       ${f.repairHint ? `<p class="hint">💡 ${f.repairHint}</p>` : ''}
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 
-  const eventTypesHtml = Object.entries(groupEventsByType(events || [])).map(([type, evs]) => `
+  const eventTypesHtml = Object.entries(groupEventsByType(events || []))
+    .map(
+      ([type, evs]) => `
     <div class="event-type">
       <strong>${type}</strong>: ${(evs as any[]).length} events
     </div>
-  `).join('');
+  `
+    )
+    .join('');
 
   const programName = program?.name || manifest.program?.name || 'unknown';
   const runId = manifest.runId || bundleDir.split('/').pop() || 'unknown';
@@ -98,7 +115,9 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
   // Load RLFP ledger data
   const ledger = loadLedgerSync();
   const recentEntries = ledger.entries.slice(-20).reverse();
-  const ledgerHtml = recentEntries.map((e: any) => `
+  const ledgerHtml = recentEntries
+    .map(
+      (e: any) => `
     <tr>
       <td>${new Date(e.timestamp).toLocaleTimeString()}</td>
       <td>${e.parameterPath}</td>
@@ -108,13 +127,16 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
       <td>${e.verdictBefore ?? 'N/A'} → ${e.verdictAfter ?? 'N/A'}</td>
       <td>${e.promoted ? '✅' : '⏳'}</td>
     </tr>
-  `).join('');
+  `
+    )
+    .join('');
 
   // Get governance artifacts for self-improvement tasks
   const taskArtifacts = governanceArtifactRegistry.getByKind('self-improvement-task' as any);
-  const governanceHtml = taskArtifacts.map((a: any) => {
-    const task = a.content;
-    return `
+  const governanceHtml = taskArtifacts
+    .map((a: any) => {
+      const task = a.content;
+      return `
       <div class="governance-item">
         <div class="gov-header">
           <strong>${task.taskId?.slice(0, 20) || 'unknown'}</strong>
@@ -132,7 +154,8 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
         </div>
       </div>
     `;
-  }).join('');
+    })
+    .join('');
 
   return `<!DOCTYPE html>
 <html>
@@ -241,12 +264,16 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
     <div class="grid">
       <div class="card">
         <h2>Parameter Ledger (Recent Changes)</h2>
-        ${ledger.entries.length > 0 ? `
+        ${
+          ledger.entries.length > 0
+            ? `
         <table>
           <thead><tr><th>Time</th><th>Parameter</th><th>Old</th><th>New</th><th>Quality Δ</th><th>Verdict</th><th>Promoted</th></tr></thead>
           <tbody>${ledgerHtml || '<tr><td colspan="7" style="text-align:center;color:#666">No entries</td></tr>'}</tbody>
         </table>
-        ` : '<p style="color:#666">No parameter changes recorded yet</p>'}
+        `
+            : '<p style="color:#666">No parameter changes recorded yet</p>'
+        }
       </div>
 
       <div class="card">
@@ -301,7 +328,9 @@ function generateDashboardHTML(bundle: any, bundleDir: string): string {
 </html>`;
 }
 
-function groupEventsByType(events: Array<{ seq: number; ts: number; event: any }>): Record<string, any[]> {
+function groupEventsByType(
+  events: Array<{ seq: number; ts: number; event: any }>
+): Record<string, any[]> {
   const groups: Record<string, any[]> = {};
   for (const e of events) {
     const type = e.event?.type || 'unknown';

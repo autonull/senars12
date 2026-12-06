@@ -1,6 +1,6 @@
+import type { TermTruth } from '@senars/types/truth';
 import { serializeTruth } from '@senars/types/truth';
 import { takeFirst } from '@senars/util/collections';
-import type { TermTruth } from '@senars/types/truth';
 import type { TranslationCacheEntry } from '../cache';
 
 const NARSESE_GRAMMAR = `Narsese syntax:

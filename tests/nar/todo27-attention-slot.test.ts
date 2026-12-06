@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { NAR } from '@senars/nar';
-import { CognitiveRegistry, CognitiveController, resolveSlot } from '@senars/cognitive';
+import type { AttentionModel } from '@senars/cognitive';
 import {
-  type CognitiveParameters,
-  DEFAULT_COGNITIVE_PARAMETERS,
-} from '@senars/reflex';
+  CognitiveController,
+  CognitiveRegistry,
+  NullAttentionModel,
+  resolveSlot,
+} from '@senars/cognitive';
 import { Memory } from '@senars/memory';
 import { MetricsCollector } from '@senars/metrics';
+import { DEFAULT_CONFIG, NAR } from '@senars/nar';
+import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/reflex';
 import { RuleProcessor } from '@senars/rules';
-import { NullAttentionModel } from '@senars/cognitive';
-import { DEFAULT_CONFIG } from '@senars/nar';
-import type { AttentionModel } from '@senars/cognitive';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 — the `attention` slot is a slot.

@@ -6,10 +6,10 @@
  * a reload continues the window rather than restarting it.
  */
 
-import { createLedger, DEFAULT_MIRROR_SIZE } from '@senars/util/ledger';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createLedger, DEFAULT_MIRROR_SIZE } from '@senars/util/ledger';
 import { afterEach, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

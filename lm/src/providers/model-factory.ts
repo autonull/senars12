@@ -9,12 +9,7 @@ import {
   type LanguageModelMiddleware,
   wrapLanguageModel,
 } from 'ai';
-import {
-  builtinModels,
-  cloudApiKey,
-  defaultModelFor,
-  type LMSettings,
-} from '../env-config';
+import { builtinModels, cloudApiKey, defaultModelFor, type LMSettings } from '../env-config';
 
 import { delegate } from '../provider-runtime';
 import { createEmbeddedLlamaCppLanguageModel } from './embedded-llamacpp';
@@ -189,9 +184,7 @@ export type SeNARSModelId = Parameters<SeNARSRegistry['languageModel']>[0];
  * This implements OPT4 (Lazy LM loading) - reduces startup time by not loading
  * transformers.js models until they're actually needed.
  */
-export function createLazySeNARSRegistry(
-  settings?: LMSettings
-): SeNARSRegistry {
+export function createLazySeNARSRegistry(settings?: LMSettings): SeNARSRegistry {
   let realRegistry: SeNARSRegistry | null = null;
   let initPromise: Promise<SeNARSRegistry> | null = null;
 

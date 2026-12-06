@@ -2,33 +2,46 @@
  * Loop Context — creates and manages the loop execution context.
  */
 
-import { createActionSelector, type ActionSelector } from './select';
-import { createLoopRecorder, type LoopRecorder } from './record';
-import { createSelfModelManager, type SelfModelManager } from './self-model';
-import type { ContractRegistry } from './contract';
-import { createRepairLoop, type RepairLoop, type RepairLoopConfig, type RepairPolicy, type AnomalyDetector } from './repair';
 import {
+  activateOverlay,
+  addTask,
   createEconomyState,
   createEconomyStateFromEnv,
+  deactivateOverlay,
   type EconomyState,
-  schedule,
-  addTask,
-  removeTask,
-  updateTask,
+  getAllTasks,
+  getPickHistory,
+  getStats,
   getTask,
   getTasksByKind,
-  getAllTasks,
-  activateOverlay,
-  deactivateOverlay,
-  getStats,
-  getPickHistory,
-  setSeed,
   type Overlay,
+  removeTask,
+  schedule,
+  setSeed,
+  updateTask,
 } from '../economy/index';
 import type { FacultyRegistry } from '../faculties/specs';
+import type { Clock, Env, RNG } from '../kernel/env';
 import type { OracleRegistry } from '../oracles/oracle';
-import type { Env, RNG, Clock } from '../kernel/env';
-import type { LoopConfig, LoopContext, FacultyInvoker, FacultySpec, FacultyInput, FacultyOutput } from './types';
+import type { ContractRegistry } from './contract';
+import { createLoopRecorder, type LoopRecorder } from './record';
+import {
+  type AnomalyDetector,
+  createRepairLoop,
+  type RepairLoop,
+  type RepairLoopConfig,
+  type RepairPolicy,
+} from './repair';
+import { type ActionSelector, createActionSelector } from './select';
+import { createSelfModelManager, type SelfModelManager } from './self-model';
+import type {
+  FacultyInput,
+  FacultyInvoker,
+  FacultyOutput,
+  FacultySpec,
+  LoopConfig,
+  LoopContext,
+} from './types';
 import { defaultLoopConfig } from './types';
 
 /** Creates the loop context with all dependencies. */
@@ -45,8 +58,12 @@ export function createLoopContext(
 
   const economyState = createEconomyStateFromEnv(env, {});
 
-  const recorder = mergedConfig.recordEnabled ? createLoopRecorder(undefined, correlationId, { clock: env.clock, ids: env.ids }) : undefined;
-  const selfModel = mergedConfig.selfModelEnabled ? createSelfModelManager(undefined, { clock: env.clock }) : undefined;
+  const recorder = mergedConfig.recordEnabled
+    ? createLoopRecorder(undefined, correlationId, { clock: env.clock, ids: env.ids })
+    : undefined;
+  const selfModel = mergedConfig.selfModelEnabled
+    ? createSelfModelManager(undefined, { clock: env.clock })
+    : undefined;
   const selector = createActionSelector(undefined, { rng: env.rng, clock: env.clock });
   const repair = mergedConfig.repairEnabled
     ? createRepairLoop({

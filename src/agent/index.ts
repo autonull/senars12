@@ -1,8 +1,11 @@
-import { createAgent, type CreateAgentConfig, type BinAgentApi, type ExtendedAgent } from './create-agent';
+import {
+  type BinAgentApi,
+  type CreateAgentConfig,
+  createAgent,
+  type ExtendedAgent,
+} from './create-agent';
 
-export { createAgent, type CreateAgentConfig, type BinAgentApi, type ExtendedAgent } from './create-agent';
-
-export { Agent } from './Agent';
+export { CommandRegistry } from '@senars/commands';
 export { createCortexFromLM } from '@senars/cortex';
 export type { JsonlSessionManagerConfig } from '@senars/memory';
 export {
@@ -11,23 +14,37 @@ export {
   InMemorySessionManager,
   JsonlSessionManager,
 } from '@senars/memory';
-export { dispatchToolCalls, registerAgentTools, ToolRegistry, type ToolRegistryDelegate, type ToolSpec } from '@senars/motor';
-export { emitDomainEvent, setDomainEventSink, hasDomainEventSink, type DomainEventPayload } from './event-sink';
-export { PolicyEngine } from './PolicyEngine';
-export { ApprovalService, type ApprovalManager, InMemoryApprovalManager } from './ApprovalService';
-export { ModelRunner, type ModelRunnerDeps } from './ModelRunner';
-export type { MettaPort } from './metta-port';
-export type { CapabilitySpec, CapabilitySurface, WiredNAR } from './builder';
-export { BuilderError, NARBuilder } from './builder';
 export {
-  type AnswerEnvelope,
-  type CognitiveAgent,
-  type CognitiveAgentConfig,
-  type CognitiveAgentPreset,
-  createCognitiveAgent,
-} from './cognitive-agent';
-export type { NARProfileName, NARProfileSpec } from './profiles';
-export { NAR_PROFILES, resolveProfile } from './profiles';
+  dispatchToolCalls,
+  registerAgentTools,
+  ToolRegistry,
+  type ToolRegistryDelegate,
+  type ToolSpec,
+} from '@senars/motor';
+export { createLogger } from '@senars/util/logger';
+export {
+  AUTONOMY_MODES,
+  AUTONOMY_POLICIES,
+  type AutonomyConfigInput,
+  DEFAULT_AUTONOMY_CONFIG,
+  resolveAutonomyConfig,
+} from '../autonomy/config';
+export { bagSlotErrors, PriorityBag, resolveBagSlot } from '../bag/index';
+export {
+  assertWasmPathContained,
+  containsPath,
+  createNodeVMSandbox,
+  SandboxTimeoutError,
+  sanitizePreopens,
+  withSandboxTimeout,
+} from '../capability/index';
+export { CognitiveController, CognitiveRegistry, createDefaultRegistry } from '../cognitive/index';
+export {
+  type CognitiveParameters,
+  DEFAULT_COGNITIVE_PARAMETERS,
+  validateParameters,
+} from '../config/cognitive-parameters';
+export { OutcomeLinker, ParameterLedger } from '../config/parameter-ledger';
 export {
   ADMISSION_ORDER_CALL_SITE,
   DECISION_AXES,
@@ -37,125 +54,156 @@ export {
   DECISION_QUERIES,
   type DecisionCallSite,
 } from '../decision/index';
-
+export { createDriveMetaGoalPolicy, DRIVE_META_GOAL_TABLE, DriveManager } from '../drives/index';
+export { NAREngine } from '../engine/index';
+export {
+  ConfigurationError,
+  type ErrorCode,
+  OperationError,
+  SenarsError,
+  ValidationError,
+} from '../errors/index';
+export {
+  BrierHarness,
+  isResumable,
+  loadSession,
+  saveSession,
+  startArcadeTickSpan,
+} from '../eval/index';
+export { MAPPED_NAR_EVENTS, narEventToCognitive } from '../events/index';
+export { createSelfMetaGame, createTetrisGame, TetrisGame } from '../game/index';
 // Re-export shared types from main index to avoid duplication
 export type {
-  NARConfig,
-  RLFPConfig,
-  NarEventBus,
-  NAREventMap,
-  ConnectionConfig,
-  Connection,
-  CognitiveEvent,
-  TermSymbol,
-  Task,
-  TruthType,
-  Source,
-  Hash,
-  CoreConfig,
-  Term,
   AtomicTerm,
+  CognitiveEvent,
   CompoundTerm,
-  Stamp,
-  SerializedStamp,
+  Connection,
+  ConnectionConfig,
+  CoreConfig,
   deserializeStamp,
+  Hash,
+  NARConfig,
+  NAREventMap,
+  NarEventBus,
   observeStampId,
+  RLFPConfig,
+  SerializedStamp,
+  Source,
+  Stamp,
   serializeStamp,
+  Task,
+  Term,
+  TermSymbol,
+  TruthType,
 } from '../index';
-
-export { NAR, Truth, isTruthEqual, createBotNAR, createMinimalNAR, createNAR, createTestNAR } from '../index';
-export { readPersistedBoundary } from '../index';
-export { createCognitiveThread, ThreadPool, type ThreadMessage, type ThreadStatus, type BackpressureReason, type SpawnResult, type JoinResult } from './cognitive-thread';
-export { composeStrategy, describeStrategyExpression } from '../reason/strategy-algebra';
-export { ParameterLedger, OutcomeLinker } from '../config/parameter-ledger';
-export { createDriveMetaGoalPolicy, DriveManager, DRIVE_META_GOAL_TABLE } from '../drives/index';
-export { validateInterpretation, type PerceivedInterpretation } from '../nl/formalizer';
-export { IncomingFromClient, type IncomingFromClient as IncomingFromClientType } from '../protocol/unions';
-export { createLogStoreEventLog, LogStoreEventLog, createLogStore } from '../log/index';
-export { mintCognitiveEvent, isDurableEvent, recalledEventTypes } from '../schemas/index';
-export { withinWorkspace } from '../motor/workspace';
 export {
-  AUTONOMY_MODES,
-  AUTONOMY_POLICIES,
-  DEFAULT_AUTONOMY_CONFIG,
-  resolveAutonomyConfig,
-  type AutonomyConfigInput,
-} from '../autonomy/config';
-export { createLogger } from '@senars/util/logger';
-export { BaseComponent } from './Lifecycle';
-export { CommandRegistry } from '@senars/commands';
-export { validateParameters, DEFAULT_COGNITIVE_PARAMETERS, type CognitiveParameters } from '../config/cognitive-parameters';
-export { ok, err, isOk, isErr, map, mapErr, flatMap, unwrapOrThrow, attempt, attemptAsync, type Result, type Ok, type Err } from '../util/result';
-export { SenarsError, ConfigurationError, OperationError, ValidationError, type ErrorCode } from '../errors/index';
+  createBotNAR,
+  createMinimalNAR,
+  createNAR,
+  createTestNAR,
+  isTruthEqual,
+  NAR,
+  readPersistedBoundary,
+  Truth,
+} from '../index';
+export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '../learning/index';
+export { createMockLMService } from '../lm/lm-service';
+export { createEmbeddingCache, EmbeddingCache } from '../lm/system-one/index';
+export { createLogStore, createLogStoreEventLog, LogStoreEventLog } from '../log/index';
+export { DEFAULT_MEMORY_CONFIG } from '../memory/config';
+export {
+  type AssociativeMemory,
+  AssociativeRegistry,
+  causalConnections,
+  EpisodeConsolidator,
+  EpisodeSchema,
+  EpisodicMemory,
+  episodeSalience,
+  type KnownLinkLayer,
+  Layer,
+  LINK_LAYER,
+  LinkLayerMemory,
+  Memory,
+  symbolicSummary,
+} from '../memory/index';
 export { ProposalBag } from '../meta/index';
-export { resolveBagSlot, bagSlotErrors } from '../bag/index';
+export { withinWorkspace } from '../motor/workspace';
+export { NARExecution } from '../nar-execution';
+export { type PerceivedInterpretation, validateInterpretation } from '../nl/formalizer';
+export { askSafely, DECISION_ASK_TIMEOUT_MS } from '../ports/decision';
+export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '../proposal/index';
 export {
-  TASK_BAG_KINDS,
-  TASK_TYPES,
-  TOLERANT_PUNCTUATIONS,
-  taskTypeForPunctuation,
-  TASK_PUNCTUATION,
-  TASK_PUNCTUATIONS,
-  TaskTypeSchema,
-  FormalizationCandidateSchema,
-  FormalizationBatchSchema,
-  ProposalSchema,
-  PROPOSAL_KINDS,
-} from '../schemas/index';
-export type {
-  TaskType,
-  TaskBagKind,
-  TaskPunctuation,
-  TolerantPunctuation,
-} from '../schemas/index';
-export { DETECTED_INTENTS } from '../schemas/index';
-export { DetectedIntentSchema } from '../schemas/index';
-export { ChatMessage, NarConceptNode, GraphNodeDataView } from '../protocol/index';
-export { CognitiveRegistry, createDefaultRegistry } from '../cognitive/index';
-export { verifyRecord } from '../verification/index';
+  CYCLE_STAGES,
+  CycleTrace,
+  findInCycleProposals,
+  findStageOverlaps,
+  LMProposalProducer,
+  ProposalLifecycle,
+} from '../proposal/index';
+// Types not in main index - import from original sources
+export type { Tool } from '../protocol/index';
+export { ChatMessage, GraphNodeDataView, NarConceptNode } from '../protocol/index';
 export {
-  VERIFIER_TRUTH_TABLE,
+  IncomingFromClient,
+  type IncomingFromClient as IncomingFromClientType,
+} from '../protocol/unions';
+export { composeStrategy, describeStrategyExpression } from '../reason/strategy-algebra';
+export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '../resources/index';
+export {
+  ProofStreamRing,
+  RuleProcessor,
+  rankDerivations,
   resolveTruthFn,
+  VERIFIER_TRUTH_TABLE,
 } from '../rules/index';
-export { NAREngine } from '../engine/index';
-export { CompositeSampling } from '../strategies/sampling/CompositeSampling';
-export { CognitiveController } from '../cognitive/index';
-export { Memory, EpisodicMemory, EpisodeSchema } from '../memory/index';
-export { PriorityBag } from '../bag/index';
 export { isEventType, validateCognitiveEvent } from '../schemas/cognitive-events';
 export { validateDerivationRecord } from '../schemas/derivation-records';
+export type {
+  TaskBagKind,
+  TaskPunctuation,
+  TaskType,
+  TolerantPunctuation,
+} from '../schemas/index';
+export {
+  BUILTIN_RULE_ARTIFACT_VERSION,
+  DETECTED_INTENTS,
+  DetectedIntentSchema,
+  FormalizationBatchSchema,
+  FormalizationCandidateSchema,
+  isDurableEvent,
+  mintCognitiveEvent,
+  PROPOSAL_KINDS,
+  PROPOSAL_SCHEMA_VERSION,
+  ProposalSchema,
+  RULE_TABLE_SCHEMA_VERSION,
+  recalledEventTypes,
+  SOURCE_QUALITY_CONFIDENCE,
+  TASK_BAG_KINDS,
+  TASK_PUNCTUATION,
+  TASK_PUNCTUATIONS,
+  TASK_TYPES,
+  TaskTypeSchema,
+  TOLERANT_PUNCTUATIONS,
+  taskTypeForPunctuation,
+} from '../schemas/index';
+export {
+  CompositeAttention,
+  CompositeLMRuleSelector,
+  CompositeStrategy,
+  canonicalJson,
+  configDigest,
+  TermLinkStrategy,
+} from '../strategies/index';
+export { CompositeSampling } from '../strategies/sampling/CompositeSampling';
 export { StreamReasoner } from '../stream/index';
-export { LMProposalProducer, CycleTrace, findInCycleProposals, findStageOverlaps, CYCLE_STAGES, ProposalLifecycle } from '../proposal/index';
-export type { CycleStageEvent, StageOverlap, ProposalQueueLimits } from '../proposal/index';
-export { canonicalJson, configDigest } from '../strategies/index';
-export { CompositeStrategy, CompositeLMRuleSelector, CompositeAttention, TermLinkStrategy } from '../strategies/index';
-export { LINK_LAYER, type KnownLinkLayer } from '../memory/index';
-export { Layer } from '../memory/index';
-export { AssociativeRegistry, LinkLayerMemory, type AssociativeMemory, EpisodeConsolidator, symbolicSummary, episodeSalience, causalConnections } from '../memory/index';
-export { BrierHarness, isResumable, loadSession, startArcadeTickSpan, saveSession } from '../eval/index';
-export { SeededRNG } from '../util/random';
-export { createTimestamp, type Timestamp } from '../types/primitives';
+export { type Budget as TaskBudget, TaskManager } from '../task/index';
 export {
-  sanitizePreopens,
-  containsPath,
-  withSandboxTimeout,
-  createNodeVMSandbox,
-  SandboxTimeoutError,
-  assertWasmPathContained,
-} from '../capability/index';
-export { askSafely, DECISION_ASK_TIMEOUT_MS } from '../ports/decision';
-export { createTetrisGame, TetrisGame, createSelfMetaGame } from '../game/index';
-export { SOURCE_QUALITY_CONFIDENCE } from '../schemas/index';
-export { SchedulerAdapter, SchemaInductor, AIKRProcessor } from '../learning/index';
-export { TaskManager, type Budget as TaskBudget } from '../task/index';
-export { createTask, createTaskWeight, NEUTRAL_BUDGET, createSecondaryTask } from '../types/core';
-export { RuleProcessor, ProofStreamRing, rankDerivations } from '../rules/index';
-export { DEFAULT_CONFIG } from '../types/core';
-export {
+  type AtomicTerm as TermsAtomicTerm,
   atom,
   atomicSymbols,
   atomKey,
   bareInheritancePair,
+  type CompoundTerm as TermsCompoundTerm,
   containsSubterm,
   foldTerm,
   getAntecedent,
@@ -183,6 +231,7 @@ export {
   serializeTerm,
   sharesInheritanceEnd,
   sharesSymbol,
+  type Term as TermsTerm,
   TermBuilder,
   TermCollection,
   type TermEdge,
@@ -197,20 +246,70 @@ export {
   termsEqual,
   visitTerms,
   walkTerms,
-  type AtomicTerm as TermsAtomicTerm,
-  type CompoundTerm as TermsCompoundTerm,
-  type Term as TermsTerm,
 } from '../terms/index';
-export { NARExecution } from '../nar-execution';
-export { PROPOSAL_SCHEMA_VERSION, RULE_TABLE_SCHEMA_VERSION, BUILTIN_RULE_ARTIFACT_VERSION } from '../schemas/index';
-export { createMockLMService } from '../lm/lm-service';
-export { narEventToCognitive, MAPPED_NAR_EVENTS } from '../events/index';
-export { EmbeddingCache, createEmbeddingCache } from '../lm/system-one/index';
-export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '../resources/index';
-export { DEFAULT_MEMORY_CONFIG } from '../memory/config';
-
-// Types not in main index - import from original sources
-export type { Tool } from '../protocol/index';
-export type { ChatStreamEvent } from './chat';
-export type { AgentOptions } from '../types/agent';
 export { AgentOptionsSchema, ConnectionConfigSchema } from '../tools/index';
+export type { AgentOptions } from '../types/agent';
+export {
+  createSecondaryTask,
+  createTask,
+  createTaskWeight,
+  DEFAULT_CONFIG,
+  NEUTRAL_BUDGET,
+} from '../types/core';
+export { createTimestamp, type Timestamp } from '../types/primitives';
+export { SeededRNG } from '../util/random';
+export {
+  attempt,
+  attemptAsync,
+  type Err,
+  err,
+  flatMap,
+  isErr,
+  isOk,
+  map,
+  mapErr,
+  type Ok,
+  ok,
+  type Result,
+  unwrapOrThrow,
+} from '../util/result';
+export { verifyRecord } from '../verification/index';
+export { Agent } from './Agent';
+export { type ApprovalManager, ApprovalService, InMemoryApprovalManager } from './ApprovalService';
+export type { CapabilitySpec, CapabilitySurface, WiredNAR } from './builder';
+export { BuilderError, NARBuilder } from './builder';
+export type { ChatStreamEvent } from './chat';
+export {
+  type AnswerEnvelope,
+  type CognitiveAgent,
+  type CognitiveAgentConfig,
+  type CognitiveAgentPreset,
+  createCognitiveAgent,
+} from './cognitive-agent';
+export {
+  type BackpressureReason,
+  createCognitiveThread,
+  type JoinResult,
+  type SpawnResult,
+  type ThreadMessage,
+  ThreadPool,
+  type ThreadStatus,
+} from './cognitive-thread';
+export {
+  type BinAgentApi,
+  type CreateAgentConfig,
+  createAgent,
+  type ExtendedAgent,
+} from './create-agent';
+export {
+  type DomainEventPayload,
+  emitDomainEvent,
+  hasDomainEventSink,
+  setDomainEventSink,
+} from './event-sink';
+export { BaseComponent } from './Lifecycle';
+export { ModelRunner, type ModelRunnerDeps } from './ModelRunner';
+export type { MettaPort } from './metta-port';
+export { PolicyEngine } from './PolicyEngine';
+export type { NARProfileName, NARProfileSpec } from './profiles';
+export { NAR_PROFILES, resolveProfile } from './profiles';

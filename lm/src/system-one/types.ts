@@ -7,7 +7,8 @@
  * §5.11's "typed in the layer's own vocabulary" needs to be satisfiable at all.
  */
 export * from '@senars/decision/types';
-import type { RubricId, CognitiveAxis } from '@senars/decision/types';
+
+import type { CognitiveAxis, RubricId } from '@senars/decision/types';
 
 // ─── Training data ────────────────────────────────────────────────────────────
 

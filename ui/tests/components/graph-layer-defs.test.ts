@@ -23,7 +23,9 @@ describe('graph layer definitions (D6)', () => {
 
   it('selects exactly the expected layers for each facet', () => {
     expect(sorted(graphLayerKindsWhere((def) => def.label === 'Both'))).toEqual(['both']);
-    expect(sorted(graphLayerKindsWhere((def) => def.label === 'Conversation'))).toEqual(['conversation']);
+    expect(sorted(graphLayerKindsWhere((def) => def.label === 'Conversation'))).toEqual([
+      'conversation',
+    ]);
     expect(sorted(graphLayerKindsWhere((def) => def.label === 'Concepts'))).toEqual(['concepts']);
   });
 

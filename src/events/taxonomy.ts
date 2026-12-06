@@ -6,8 +6,7 @@
  */
 
 import type { Term } from '../kernel/terms';
-import type { Truth } from '../kernel/truth';
-import type { TruthValue } from '../kernel/truth';
+import type { Truth, TruthValue } from '../kernel/truth';
 import type { CognitiveEvent } from '../schemas/cognitive-events';
 
 /** Event channel prefixes. */
@@ -79,7 +78,12 @@ export interface KernelEventMap {
   /** Memory consolidated event. */
   'kernel:memory:consolidated': { conceptsRemoved: number; conceptsArchived: number };
   /** LM call event. */
-  'kernel:lm:call': { modelId: string; inputTokens: number; outputTokens: number; duration: number };
+  'kernel:lm:call': {
+    modelId: string;
+    inputTokens: number;
+    outputTokens: number;
+    duration: number;
+  };
   /** LM error event. */
   'kernel:lm:error': { ruleId: string; error: Error; duration: number };
   /** Kernel cycle state. */
@@ -131,7 +135,10 @@ export interface CognitionEventMap {
   /** Concept created. */
   'cognition:concept:created': { term: Term; priority: number };
   /** Concept removed. */
-  'cognition:concept:removed': { term: Term; reason: 'forgotten' | 'archived' | 'evicted' | 'retracted' };
+  'cognition:concept:removed': {
+    term: Term;
+    reason: 'forgotten' | 'archived' | 'evicted' | 'retracted';
+  };
   /** Derivation accepted. */
   'cognition:derivation:accepted': Omit<import('../schemas/index').DerivationStep, 'timestamp'>;
   /** Derivation record. */
@@ -174,13 +181,24 @@ export interface LoopEventMap {
   /** Action executed. */
   'loop:action_executed': { iteration: number; faculty: string; taskId: string; oracle?: string };
   /** Judgment complete. */
-  'loop:judgment_complete': { iteration: number; judgmentId: string; score: number; confidence: number };
+  'loop:judgment_complete': {
+    iteration: number;
+    judgmentId: string;
+    score: number;
+    confidence: number;
+  };
   /** Contract checked. */
-  'loop:contract_checked': { iteration: number; result: import('../loop/types').ContractCheckResult };
+  'loop:contract_checked': {
+    iteration: number;
+    result: import('../loop/types').ContractCheckResult;
+  };
   /** Repair complete. */
   'loop:repair_complete': { iteration: number; result: import('../loop/types').LoopRepairResult };
   /** Appraisal complete. */
-  'loop:appraisal_complete': { iteration: number; appraisal: import('../loop/types').LoopAppraisal };
+  'loop:appraisal_complete': {
+    iteration: number;
+    appraisal: import('../loop/types').LoopAppraisal;
+  };
   /** Max iterations reached. */
   'loop:max_iterations_reached': { iterations: number };
   /** Timeout. */
@@ -322,11 +340,22 @@ export interface LMEventMap {
   /** LM rule structured output. */
   'lm:rule:structured': { ruleId: string; schema: string; output: string; timestamp: number };
   /** LM rule tool called. */
-  'lm:rule:tool:called': { ruleId: string; tool: string; args: Record<string, unknown>; timestamp: number };
+  'lm:rule:tool:called': {
+    ruleId: string;
+    tool: string;
+    args: Record<string, unknown>;
+    timestamp: number;
+  };
   /** LM rule tool result. */
   'lm:rule:tool:result': { ruleId: string; tool: string; result: unknown; timestamp: number };
   /** LM rule failed. */
-  'lm:rule:failed': { ruleId: string; ruleName: string; error: string; durationMs: number; timestamp: number };
+  'lm:rule:failed': {
+    ruleId: string;
+    ruleName: string;
+    error: string;
+    durationMs: number;
+    timestamp: number;
+  };
   /** LM rule circuit open. */
   'lm:rule:circuit:open': { ruleId: string; ruleName: string; timestamp: number };
   /** LM rule circuit half-open. */
@@ -352,7 +381,12 @@ export interface SystemEventMap {
   /** Classify result. */
   'system:classify:result': { input: string; classification: unknown };
   /** Trigger score. */
-  'system:trigger:score': { heuristicScore: number; lmScore: number; total: number; activated: boolean };
+  'system:trigger:score': {
+    heuristicScore: number;
+    lmScore: number;
+    total: number;
+    activated: boolean;
+  };
   /** Reasoning start. */
   'system:reasoning:start': { inputType: string; steps: number };
   /** Reasoning end. */
@@ -374,7 +408,12 @@ export interface SystemEventMap {
   /** Directive found. */
   'system:directive:found': { directive: unknown };
   /** Directive execute. */
-  'system:directive:execute': { directive: unknown; success: boolean; result?: unknown; error?: string };
+  'system:directive:execute': {
+    directive: unknown;
+    success: boolean;
+    result?: unknown;
+    error?: string;
+  };
   /** Directive loop requested. */
   'system:directive:loop-requested': { type: string };
   /** Loop pass. */
@@ -390,18 +429,17 @@ export interface SystemEventMap {
 }
 
 /** Combined event map for the main NAR event bus. */
-export type NAREventMap =
-  & KernelEventMap
-  & CognitionEventMap
-  & LoopEventMap
-  & MiningEventMap
-  & TelemetryEventMap
-  & AgentEventMap
-  & ToolEventMap
-  & NLEventMap
-  & AutonomyEventMap
-  & LMEventMap
-  & SystemEventMap;
+export type NAREventMap = KernelEventMap &
+  CognitionEventMap &
+  LoopEventMap &
+  MiningEventMap &
+  TelemetryEventMap &
+  AgentEventMap &
+  ToolEventMap &
+  NLEventMap &
+  AutonomyEventMap &
+  LMEventMap &
+  SystemEventMap;
 
 /** Extract event payload type from event map. */
 export type EventPayload<E extends NAREventMap, K extends keyof E> = E[K];
@@ -410,7 +448,10 @@ export type EventPayload<E extends NAREventMap, K extends keyof E> = E[K];
 export type CanonicalEventName = keyof NAREventMap;
 
 /** Event catalog for documentation generation. */
-export const EVENT_CATALOG: Record<CanonicalEventName, { channel: ChannelPrefix; description: string }> = {
+export const EVENT_CATALOG: Record<
+  CanonicalEventName,
+  { channel: ChannelPrefix; description: string }
+> = {
   // Kernel
   'kernel:budget:slice:created': { channel: 'kernel', description: 'Budget slice created' },
   'kernel:budget:slice:consumed': { channel: 'kernel', description: 'Budget slice consumed' },
@@ -521,8 +562,17 @@ export const EVENT_CATALOG: Record<CanonicalEventName, { channel: ChannelPrefix;
   'system:directive:execute': { channel: 'system', description: 'Directive execute' },
   'system:directive:loop-requested': { channel: 'system', description: 'Directive loop requested' },
   'system:loop:pass': { channel: 'system', description: 'Loop pass' },
-  'system:conversation:message-added': { channel: 'system', description: 'Conversation message added' },
-  'system:conversation:artifact-added': { channel: 'system', description: 'Conversation artifact added' },
-  'system:conversation:belief-pinned': { channel: 'system', description: 'Conversation belief pinned' },
+  'system:conversation:message-added': {
+    channel: 'system',
+    description: 'Conversation message added',
+  },
+  'system:conversation:artifact-added': {
+    channel: 'system',
+    description: 'Conversation artifact added',
+  },
+  'system:conversation:belief-pinned': {
+    channel: 'system',
+    description: 'Conversation belief pinned',
+  },
   'system:conversation:summarized': { channel: 'system', description: 'Conversation summarized' },
 };

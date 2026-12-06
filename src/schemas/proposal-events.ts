@@ -3,8 +3,8 @@
  * Re-exported from generated genome for backward compatibility.
  */
 export {
-  ProposalAdmittedEventSchema,
   type ProposalAdmittedEvent,
-  ProposalRejectedEventSchema,
+  ProposalAdmittedEventSchema,
   type ProposalRejectedEvent,
+  ProposalRejectedEventSchema,
 } from '@senars/generated';

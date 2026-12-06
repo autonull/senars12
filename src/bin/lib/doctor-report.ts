@@ -12,28 +12,28 @@
  */
 
 import { cpus } from 'node:os';
-import { createLogger } from '@senars/util/logger';
-import { errMsg } from '@senars/util/error';
-import { keyedBy, mapValues } from '@senars/util/collections';
-import { parseFlags, jsonMode } from '@senars/util/cli';
+import { cloudApiKey, resolveLMConfig, resolveLMSettings, setRouting } from '@senars/lm';
 import type { HealthReport } from '@senars/types/health';
 import { LM_TASKS } from '@senars/types/llm';
+import { jsonMode, parseFlags } from '@senars/util/cli';
+import { keyedBy, mapValues } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
 import {
   createDiagnosticNAR,
+  getCircuitBreakers,
+  getCredentials,
+  getRoutingInfo,
+  getRoutingLogStatus,
+  getRoutingMatrix,
   loadDiagnosticConfig,
-  readPersistedState,
+  probeEmbedded,
   probeLMProvider,
   probeOllama,
-  probeEmbedded,
+  readPersistedState,
   runDeepHealthChecks,
   runDerivationBenchmarks,
-  getRoutingMatrix,
-  getRoutingInfo,
-  getCircuitBreakers,
-  getRoutingLogStatus,
-  getCredentials,
 } from './diagnostics';
-import { cloudApiKey, resolveLMConfig, resolveLMSettings, setRouting } from '@senars/lm';
 
 const logger = createLogger({ scope: 'doctor' });
 
@@ -173,7 +173,11 @@ const main = async (): Promise<void> => {
         failures: v.failures,
       })),
       offlineTier: output.offlineTier,
-      credentials: keyedBy(creds, (c) => c.key, (c) => c.present),
+      credentials: keyedBy(
+        creds,
+        (c) => c.key,
+        (c) => c.present
+      ),
     };
   }
 
@@ -254,7 +258,8 @@ const main = async (): Promise<void> => {
 
     if (showBenchmarks) {
       console.log('\n--- Costly Derivations (measured rule fires) ---');
-      if (!output.benchmarks?.length) console.log('(no rule fires produced by the benchmark workload)');
+      if (!output.benchmarks?.length)
+        console.log('(no rule fires produced by the benchmark workload)');
       else
         for (const b of output.benchmarks)
           console.log(

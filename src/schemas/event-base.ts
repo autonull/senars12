@@ -5,6 +5,6 @@
 export {
   CognitiveEventBaseSchema,
   EngineOriginSchema,
-  PROPOSER_ORIGIN,
   NAR_ORIGIN,
+  PROPOSER_ORIGIN,
 } from '@senars/generated';

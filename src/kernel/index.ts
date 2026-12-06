@@ -1,21 +1,33 @@
+export { PriorityBag } from '../bag/index';
+export {
+  type CognitiveStateSnapshot as KernelCognitiveStateSnapshot,
+  SNAPSHOT_VERSION,
+} from '../log/replay-reducers';
+export {
+  conceptValue,
+  type EvictionReason,
+  type EvictionReport,
+  evictionOrder,
+  evictUnderPressure,
+} from '../memory/pressure/index';
 export {
   BUDGET_SCOPE_IDS,
   BUDGET_SCOPES,
   type BudgetDimension,
   type BudgetScopeId,
   type BudgetScopeSpec,
+  DECISION_DERIVATIONS_SCOPE,
   scopeBudget,
   scopeLimit,
   scopeLimitKey,
   scopeSpec,
   scopeTerminationReason,
-  DECISION_DERIVATIONS_SCOPE,
 } from './budget-scopes';
 export {
   type ControlBudgetOverrides,
   type ControlBudgetPort,
-  UNBUDGETED,
   ControlBudgets,
+  UNBUDGETED,
 } from './control-budgets';
 export type { AutonomyClock } from './cycle-driver';
 export { driveCycles } from './cycle-driver';
@@ -39,6 +51,21 @@ export {
   KernelRewardGate,
   SelfRewardGate,
 } from './KernelRewardGate';
+export {
+  type CognitiveStateSnapshot,
+  computeReplayStateHash,
+  type FullReplayOptions,
+  loadGateEvents,
+  persistDerivationRecords,
+  type ReplayResult,
+  type ReplaySnapshotFile,
+  type ReplayTally,
+  replayCognitiveState,
+  replayIntoMemory,
+  replayTaskAdmissions,
+  serializeReplayResult,
+  verifyReplayStateHash,
+} from './replay-compat';
 export { domainKey, providerKey } from './reputation-keys';
 export {
   DEFAULT_REPUTATION_CAPACITY,
@@ -50,43 +77,16 @@ export {
 } from './source-reputation';
 export type { ThreadScopeState } from './thread-scope';
 export { ThreadScope, threadScope } from './thread-scope';
-
 export {
-  type FullReplayOptions,
-  type ReplayResult,
-  type ReplayTally,
-  type ReplaySnapshotFile,
-  type CognitiveStateSnapshot,
-  replayIntoMemory,
-  computeReplayStateHash,
-  verifyReplayStateHash,
-  serializeReplayResult,
-  persistDerivationRecords,
-  loadGateEvents,
-  replayTaskAdmissions,
-  replayCognitiveState,
-} from './replay-compat';
-export { SNAPSHOT_VERSION, type CognitiveStateSnapshot as KernelCognitiveStateSnapshot } from '../log/replay-reducers';
-
-export {
-  type TruthValue,
-  Truth,
-  normalize,
   createTruth,
+  normalize,
+  Truth,
+  type TruthValue,
   verifyTruthLaws,
 } from './truth';
 export type { TruthLike } from './types';
 export {
+  fromSchemaTruth,
   type TruthValueSchema,
   toSchemaTruth,
-  fromSchemaTruth,
 } from './types';
-
-export {
-  conceptValue,
-  evictionOrder,
-  evictUnderPressure,
-  type EvictionReason,
-  type EvictionReport,
-} from '../memory/pressure/index';
-export { PriorityBag } from '../bag/index';

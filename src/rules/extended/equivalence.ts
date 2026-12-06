@@ -2,8 +2,8 @@
  * Equivalence extended NAL rules: equivalence, variable introduction, decomposition.
  */
 import { TermBuilder } from '../../terms';
-import { equivalenceIntro } from '../nal/propositional';
 import { buildInhRule } from '../impls/rule-builder';
+import { equivalenceIntro } from '../nal/propositional';
 import type { RuleFn } from '../types';
 
 /**

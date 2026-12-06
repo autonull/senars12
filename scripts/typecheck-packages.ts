@@ -15,7 +15,9 @@ const result = spawnSync('pnpm', ['exec', 'tsc', '--noEmit', '-p', 'tsconfig.roo
 });
 
 if (result.status !== 0) {
-  console.error(`typecheck:packages FAILED — root typecheck failed:\n${result.stdout ?? ''}${result.stderr ?? ''}`);
+  console.error(
+    `typecheck:packages FAILED — root typecheck failed:\n${result.stdout ?? ''}${result.stderr ?? ''}`
+  );
   process.exit(1);
 }
 

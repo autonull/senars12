@@ -1,8 +1,6 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { clamp01, mulberry32 } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import {
   assertLockMatches,
   extractLabeledDataWithDerivedOutcomes,
@@ -14,6 +12,8 @@ import { JudgmentDataset, validateHeadCandidate } from '@senars/lm/system-one/di
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { ModelDigest } from '@senars/lm/system-one/types';
+import { clamp01, mulberry32 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /** Synthetic miscalibrated head: predicted systematically inflated by 0.25 over a noisy truth. */
 function miscalibratedDataset(rows: number): JudgmentDataset {

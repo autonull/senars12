@@ -4,8 +4,8 @@
 import { unique } from '@senars/util/collections';
 import { z } from 'zod';
 import { LENS_FIELDS, type LensFieldDescriptor } from '../agent/constants';
-import { LensSpecSchema } from './lens-schema';
 import { msg } from './envelope';
+import { LensSpecSchema } from './lens-schema';
 
 type LensFieldType = LensFieldDescriptor['type'];
 

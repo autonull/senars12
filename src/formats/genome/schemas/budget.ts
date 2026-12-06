@@ -18,7 +18,9 @@ export function generateBudgetSchemas(): string[] {
   lines.push('export type TerminationReason = z.infer<typeof TerminationReasonSchema>;');
   lines.push('');
 
-  lines.push('export const zeroConsumed = (): ConsumedBudget => ({ cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 });');
+  lines.push(
+    'export const zeroConsumed = (): ConsumedBudget => ({ cycles: 0, depth: 0, memoryOps: 0, llmCalls: 0 });'
+  );
   lines.push('');
 
   lines.push('export const ReasoningBudgetSchema = z.object({');
@@ -57,7 +59,7 @@ export function generateBudgetSchemas(): string[] {
   lines.push('');
 
   lines.push('/** The decision shape: a grant, and why not when refused. */');
-  lines.push('export type Verdict<Granted extends string, Reason extends string = \'reason\'> = {');
+  lines.push("export type Verdict<Granted extends string, Reason extends string = 'reason'> = {");
   lines.push('  [K in Granted]: boolean;');
   lines.push('} & {');
   lines.push('  [K in Reason]?: string;');

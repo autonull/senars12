@@ -7,11 +7,10 @@
  * general Prolog front end.
  */
 
+import { SenarsError } from '../errors/senars-error';
 import { termInterner } from '../kernel/terms/intern';
 import type { Atom, Clause, Literal } from '../logics/axiomatic/ast';
 import { clause, literal } from '../logics/axiomatic/ast';
-import { SenarsError } from '../errors/senars-error';
-
 
 const VARIABLE = /^[A-Z_][A-Za-z0-9_]*$/;
 

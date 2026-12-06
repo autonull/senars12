@@ -8,9 +8,9 @@ import { ToolManager } from '@senars/self';
 import { describe, expect, it } from 'vitest';
 import {
   registerNARRegistryTools,
+  registerNARTools,
   toolAnnotations,
   zodFromSchema,
-  registerNARTools,
 } from '../../../src/bin/lib/mcp';
 
 const makeTool = (overrides: Partial<Tool> = {}): Tool =>
@@ -212,7 +212,7 @@ describe('registerNARTools (agent-specific MCP surface)', () => {
     await client.close();
   });
 
-it('sandboxes read_file to the workspace root', async () => {
+  it('sandboxes read_file to the workspace root', async () => {
     const manager = new ToolManager();
     // Register read_file tool with workspace sandboxing (like core motor does)
     manager.register({

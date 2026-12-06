@@ -90,9 +90,9 @@ export const buildInhRule =
  * only in *which* end pair has to match, so each of the three bodies below reads
  * as the one equation it is.
  */
-export const buildImplicationPairRule =
-  (derive: (left: TermPair, right: TermPair) => Term | undefined): RuleFn =>
-  buildPairRule(['implication', 'implication'], derive);
+export const buildImplicationPairRule = (
+  derive: (left: TermPair, right: TermPair) => Term | undefined
+): RuleFn => buildPairRule(['implication', 'implication'], derive);
 
 /**
  * A rule pairing one premise's role pair with the other's single argument — an
@@ -153,8 +153,10 @@ export const buildSequenceRule = (builder: (p1: Term, p2: Term) => Term) =>
  * `S--P` against a one-argument set, converting the matched end and swapping it
  * into the position the set occupies — `{P} ⊢ S--P` for `matchOn: 'predicate'`.
  */
-export const deductionFromType =
-  (typeKind: 'setExt' | 'setInt', matchOn: 'subject' | 'predicate'): RuleFn =>
+export const deductionFromType = (
+  typeKind: 'setExt' | 'setInt',
+  matchOn: 'subject' | 'predicate'
+): RuleFn =>
   buildSetMemberRule(typeKind)(([subject, predicate], member) => {
     if (!termsEqual(matchOn === 'subject' ? subject : predicate, member)) return undefined;
     return matchOn === 'subject'

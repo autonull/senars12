@@ -7,10 +7,13 @@ import type {
   LanguageModelV3StreamResult,
 } from '@ai-sdk/provider';
 import { envBool, envStr } from '@senars/config';
-import { errMsg } from '@senars/util/error';
-import { extractLastUserMessage } from '@senars/util/prompt';
+import { SenarsError } from '@senars/errors';
+import type { LMTask } from '@senars/types/llm';
 import { SerialQueue } from '@senars/util/async';
 import { mapValues } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { extractLastUserMessage } from '@senars/util/prompt';
 import type { LanguageModel } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
 import {
@@ -23,6 +26,7 @@ import {
   LlamaChatSession,
   type LlamaGrammar,
 } from 'node-llama-cpp';
+import { getLMSettings } from '../providers/settings';
 import {
   createSequence,
   getChatWrapper,
@@ -32,13 +36,8 @@ import {
   isLoaded,
 } from '../runtime/llama-runtime';
 import { grammarScope } from './llamacpp';
-import { getLMSettings } from '../providers/settings';
-import type { LMTask } from '@senars/types/llm';
-import { SenarsError } from '@senars/errors';
-import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'lm:providers:embedded-llamacpp' });
-
 
 function extractSystemPrompt(prompt: LanguageModelV3CallOptions['prompt']): string | undefined {
   if (!prompt || prompt.length === 0) return undefined;
@@ -130,7 +129,10 @@ export async function ensureRuntimeLoaded(): Promise<void> {
   const settings = getLMSettings();
   const modelPath = settings.llamacppModelPath ?? envStr('LM_LLAMACPP_MODEL');
   if (!modelPath) {
-    throw new SenarsError('LM_LLAMACPP_MODEL not set. Run `pnpm exec tsx scripts/fetch-model.ts` first.', 'OPERATION_ERROR');
+    throw new SenarsError(
+      'LM_LLAMACPP_MODEL not set. Run `pnpm exec tsx scripts/fetch-model.ts` first.',
+      'OPERATION_ERROR'
+    );
   }
   const { loadModel } = await import('../runtime/llama-runtime');
   await loadModel({

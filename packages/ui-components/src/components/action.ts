@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const actionPropsSchema = z.object({
   variant: z.enum(['primary', 'secondary', 'destructive', 'ghost', 'outline']).default('primary'),
@@ -97,7 +97,12 @@ export const ActionComponent = composeComponent({
     related: ['action-bar', 'chip', 'menu'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['button'], ariaAttributes: ['pressed', 'expanded', 'controls', 'label'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['button'],
+      ariaAttributes: ['pressed', 'expanded', 'controls', 'label'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const actionProps = props as z.infer<typeof actionPropsSchema>;
@@ -112,7 +117,9 @@ export const ActionComponent = composeComponent({
       aria-controls=${actionProps.ariaControls ?? ''}
       aria-label=${actionProps.ariaLabel ?? ''}
       aria-busy=${actionState.loading}
-      @click=${(e: MouseEvent) => { if (!actionState.isDisabled) emit('click', e); }}
+      @click=${(e: MouseEvent) => {
+        if (!actionState.isDisabled) emit('click', e);
+      }}
       @mousedown=${() => emit('hover', true)}
       @mouseup=${() => emit('hover', false)}
       @mouseleave=${() => emit('hover', false)}
@@ -120,15 +127,19 @@ export const ActionComponent = composeComponent({
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
-      ${actionState.loading
-        ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>`
-        : actionProps.icon && actionProps.iconPosition === 'start'
-        ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
-        : nothing}
+      ${
+        actionState.loading
+          ? html`<sg-loader size="sm" aria-hidden="true"></sg-loader>`
+          : actionProps.icon && actionProps.iconPosition === 'start'
+            ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
+            : nothing
+      }
       <slot></slot>
-      ${actionProps.icon && actionProps.iconPosition === 'end'
-        ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
-        : nothing}
+      ${
+        actionProps.icon && actionProps.iconPosition === 'end'
+          ? html`<sg-glyph name=${actionProps.icon} aria-hidden="true"></sg-glyph>`
+          : nothing
+      }
     </button>
   `;
   },

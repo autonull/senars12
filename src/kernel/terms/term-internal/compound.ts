@@ -2,8 +2,8 @@
  * Compound Term Operations — utilities for compound terms.
  */
 
-import type { Term, CompoundTerm } from './types';
 import { TermOp } from '../term-ops';
+import type { CompoundTerm, Term } from './types';
 
 /** Get term arguments. */
 export function getArgs(term: Term): readonly Term[] {
@@ -40,7 +40,10 @@ export function isSimilarity(term: Term): boolean {
 
 /** Check if term is an implication. */
 export function isImplication(term: Term): boolean {
-  return isCompound(term) && (term.op === TermOp.IMPLICATION || term.op === TermOp.PREDICTIVE_IMPLICATION);
+  return (
+    isCompound(term) &&
+    (term.op === TermOp.IMPLICATION || term.op === TermOp.PREDICTIVE_IMPLICATION)
+  );
 }
 
 /** Check if term is an equivalence. */
@@ -50,12 +53,14 @@ export function isEquivalence(term: Term): boolean {
 
 /** Check if term is a statement (inheritance, similarity, etc.). */
 export function isStatement(term: Term): boolean {
-  return isCompound(term) &&
+  return (
+    isCompound(term) &&
     (term.op === TermOp.INHERITANCE ||
       term.op === TermOp.SIMILARITY ||
       term.op === TermOp.IMPLICATION ||
       term.op === TermOp.PREDICTIVE_IMPLICATION ||
-      term.op === TermOp.EQUIVALENCE);
+      term.op === TermOp.EQUIVALENCE)
+  );
 }
 
 /** Check if term is a question (uses STATEMENT/QUESTION/GOAL punctuation). */

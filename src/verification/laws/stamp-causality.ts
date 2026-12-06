@@ -1,22 +1,22 @@
-import { DerivationRecord } from '../record';
+import type { DerivationRecord } from '../record';
 import type { LawResult } from './types';
 
 /** Law 12: Stamp Causality */
 export function verifyStampCausality(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     for (const step of record.steps) {
       // Stamp evidence should be >= max premise evidence + 1
-      const maxPremiseEvidence = Math.max(...step.premises.map(p => p.stamp.evidence), 0);
+      const maxPremiseEvidence = Math.max(...step.premises.map((p) => p.stamp.evidence), 0);
       if (step.stamp.evidence < maxPremiseEvidence + 1) {
         holds = false;
         counterexample = { step: step.id, maxPremiseEvidence, stepEvidence: step.stamp.evidence };
         break;
       }
       // Stamp timestamp should be >= max premise timestamp
-      const maxPremiseTs = Math.max(...step.premises.map(p => p.stamp.ts), 0);
+      const maxPremiseTs = Math.max(...step.premises.map((p) => p.stamp.ts), 0);
       if (step.stamp.ts < maxPremiseTs) {
         holds = false;
         counterexample = { step: step.id, maxPremiseTs, stepTs: step.stamp.ts };

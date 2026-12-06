@@ -1,6 +1,6 @@
-import { describe, expect, it, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dispose, isLoaded } from '@senars/lm/runtime/llama-runtime';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('llama-runtime.dispose', () => {
   beforeEach(async () => {

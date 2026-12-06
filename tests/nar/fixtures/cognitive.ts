@@ -1,16 +1,11 @@
 import { CognitiveController } from '@senars/agent';
 import { createDefaultRegistry } from '@senars/cognitive';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  type CognitiveParameters,
-} from '@senars/config';
-import { MetricsCollector } from '@senars/metrics';
-import { RuleProcessor } from '@senars/rules';
-import { createRulePattern, type RegisteredRule } from '@senars/rules';
-import { TermBuilder, getPredicate, getSubject, termsEqual } from '@senars/terms';
-import { Truth } from '@senars/terms';
+import { type CognitiveParameters, DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config';
 import type { Memory } from '@senars/memory';
+import { MetricsCollector } from '@senars/metrics';
 import type { RLFPLearner } from '@senars/reflex';
+import { createRulePattern, type RegisteredRule, RuleProcessor } from '@senars/rules';
+import { getPredicate, getSubject, TermBuilder, Truth, termsEqual } from '@senars/terms';
 
 /**
  * A real `CognitiveController` over a real `RuleProcessor` with no rules

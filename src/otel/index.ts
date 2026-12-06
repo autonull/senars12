@@ -1,5 +1,11 @@
-import { type Attributes, type Span, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
-import { context } from '@opentelemetry/api';
+import {
+  type Attributes,
+  context,
+  type Span,
+  SpanKind,
+  SpanStatusCode,
+  trace,
+} from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { resourceFromAttributes } from '@opentelemetry/resources';
@@ -10,8 +16,8 @@ import {
   TracerProvider,
 } from '@opentelemetry/sdk-trace';
 import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
-import { registerLogEnricher, errMsg } from '../util/index';
 import { setDomainEventSink } from '../agent/event-sink';
+import { errMsg, registerLogEnricher } from '../util/index';
 
 let provider: TracerProvider | null = null;
 let initialized = false;

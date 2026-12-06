@@ -1,15 +1,14 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
+import { findBundle, Paths, readBundle } from '../bundle.js';
 import { getLogger } from '../logger.js';
-import { generateId } from '../schema.js';
-import { Paths } from '../bundle.js';
-import type { Manifest, Verdict } from '../schema.js';
 import type { ObserveProgram } from '../programs.js';
-import { findBundle, readBundle } from '../bundle.js';
-import { findFixedVerdict } from './fixed-verdict.js';
+import type { Manifest, Verdict } from '../schema.js';
+import { generateId } from '../schema.js';
 import { findClearedSignatures } from './cleared-signatures.js';
-import { generateHardeningSuggestion } from './hardening-suggestion.js';
+import { findFixedVerdict } from './fixed-verdict.js';
 import { registerRegressionFixture } from './fixture-registration.js';
+import { generateHardeningSuggestion } from './hardening-suggestion.js';
 
 const logger = getLogger('ObservePromote');
 
@@ -48,7 +47,10 @@ export async function promoteRun(runId: string): Promise<PromoteResult> {
 
   const fixtureProgram: ObserveProgram = {
     ...program,
-    metadata: { ...(program.metadata ?? { seed: '', generated_at: '', profile: 'regression' }), profile: 'regression' },
+    metadata: {
+      ...(program.metadata ?? { seed: '', generated_at: '', profile: 'regression' }),
+      profile: 'regression',
+    },
   };
 
   const fixtureManifest = {
@@ -64,7 +66,9 @@ export async function promoteRun(runId: string): Promise<PromoteResult> {
     fs.writeFile(join(fixtureDir, 'program.json'), JSON.stringify(fixtureProgram, null, 2)),
     fs.writeFile(join(fixtureDir, 'manifest.json'), JSON.stringify(fixtureManifest, null, 2)),
     fs.writeFile(join(fixtureDir, 'verdict.json'), JSON.stringify(verdict, null, 2)),
-    fixedVerdict ? fs.writeFile(join(fixtureDir, 'fixed-verdict.json'), JSON.stringify(fixedVerdict, null, 2)) : Promise.resolve(),
+    fixedVerdict
+      ? fs.writeFile(join(fixtureDir, 'fixed-verdict.json'), JSON.stringify(fixedVerdict, null, 2))
+      : Promise.resolve(),
   ]);
 
   const hardeningSuggestion = generateHardeningSuggestion(verdict, program);
@@ -74,7 +78,12 @@ export async function promoteRun(runId: string): Promise<PromoteResult> {
 
   await registerRegressionFixture(profileName, fixtureManifest);
 
-  logger.info('Run promoted to fixture', { runId, profileName, fixtureDir, clearedSignatures: clearedSignatures.length });
+  logger.info('Run promoted to fixture', {
+    runId,
+    profileName,
+    fixtureDir,
+    clearedSignatures: clearedSignatures.length,
+  });
 
   return { fixturePath: fixtureDir, profileName, hardeningSuggestion };
 }
@@ -94,7 +103,10 @@ export async function promoteRunBatch(options: BatchPromoteOptions): Promise<Bat
       succeeded++;
       totalClearedSignatures += result.hardeningSuggestion ? 1 : 0;
     } catch (error) {
-      logger.error(`Failed to promote ${runId}`, error instanceof Error ? error : new Error(String(error)));
+      logger.error(
+        `Failed to promote ${runId}`,
+        error instanceof Error ? error : new Error(String(error))
+      );
       failed++;
       result = { fixturePath: '', profileName: '', hardeningSuggestion: String(error) };
     }
@@ -105,7 +117,7 @@ export async function promoteRunBatch(options: BatchPromoteOptions): Promise<Bat
   return { results, summary: { total: runIds.length, succeeded, failed, totalClearedSignatures } };
 }
 
-export * from './fixed-verdict.js';
 export * from './cleared-signatures.js';
-export * from './hardening-suggestion.js';
+export * from './fixed-verdict.js';
 export * from './fixture-registration.js';
+export * from './hardening-suggestion.js';

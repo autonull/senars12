@@ -1,6 +1,6 @@
-import { DerivationRecord, DerivationStepRecord } from '../record';
-import { Term, TermOp } from '../../kernel/terms/intern';
+import { type Term, TermOp } from '../../kernel/terms/intern';
 import { Truth } from '../../kernel/truth';
+import { type DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';
 
 function getArgs(term: Term): readonly Term[] {
@@ -33,11 +33,12 @@ function getPredicate(term: Term): Term {
 /** Law 8: Conversion Symmetry */
 export function verifyConversionSymmetry(records: DerivationRecord[]): LawResult {
   let holds = true;
-  let counterexample: unknown = undefined;
+  let counterexample: unknown;
 
   for (const record of records) {
     for (const step of record.steps) {
-      if (step.ruleId !== 'conversion_inheritance' && step.ruleId !== 'conversion_similarity') continue;
+      if (step.ruleId !== 'conversion_inheritance' && step.ruleId !== 'conversion_similarity')
+        continue;
 
       const premise = step.premises[0];
       if (!premise) {
@@ -54,7 +55,10 @@ export function verifyConversionSymmetry(records: DerivationRecord[]): LawResult
           counterexample = { step: step.id, premise: premise.term, conclusion };
           break;
         }
-        if (getSubject(conclusion) !== getPredicate(premise.term) || getPredicate(conclusion) !== getSubject(premise.term)) {
+        if (
+          getSubject(conclusion) !== getPredicate(premise.term) ||
+          getPredicate(conclusion) !== getSubject(premise.term)
+        ) {
           holds = false;
           counterexample = { step: step.id, premise: premise.term, conclusion };
           break;
@@ -65,7 +69,10 @@ export function verifyConversionSymmetry(records: DerivationRecord[]): LawResult
           counterexample = { step: step.id, premise: premise.term, conclusion };
           break;
         }
-        if (getSubject(conclusion) !== getPredicate(premise.term) || getPredicate(conclusion) !== getSubject(premise.term)) {
+        if (
+          getSubject(conclusion) !== getPredicate(premise.term) ||
+          getPredicate(conclusion) !== getSubject(premise.term)
+        ) {
           holds = false;
           counterexample = { step: step.id, premise: premise.term, conclusion };
           break;
@@ -75,7 +82,11 @@ export function verifyConversionSymmetry(records: DerivationRecord[]): LawResult
       // Truth should be preserved (conversion is truth-preserving)
       if (!Truth.equals(premise.truth, step.truth)) {
         holds = false;
-        counterexample = { step: step.id, premiseTruth: premise.truth, conclusionTruth: step.truth };
+        counterexample = {
+          step: step.id,
+          premiseTruth: premise.truth,
+          conclusionTruth: step.truth,
+        };
         break;
       }
     }

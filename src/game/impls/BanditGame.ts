@@ -1,10 +1,9 @@
-import { clamp01, safeRatio } from '@senars/util/numeric';
 import { maxScore } from '@senars/util/collections';
+import { clamp01, safeRatio } from '@senars/util/numeric';
 import { SeededRNG } from '@senars/util/random';
+import { SenarsError } from '../../errors/senars-error';
 import type { GameOutcome, Perception } from '../Game';
 import { GameBase } from '../GameBase';
-import { SenarsError } from '../../errors/senars-error';
-
 
 export interface BanditDriftConfig {
   changeInterval: number;

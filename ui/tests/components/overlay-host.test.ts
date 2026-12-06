@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  $capabilities,
+  defaultCapabilities,
+  setCapability,
+} from '../../src/client/core/capabilities';
 import { activeCommands } from '../../src/client/core/commands';
-import { $capabilities, defaultCapabilities, setCapability } from '../../src/client/core/capabilities';
 import { OverlayHost } from '../../src/client/core/overlay-host';
 import { OverlayManager } from '../../src/client/core/overlay-manager';
 import {

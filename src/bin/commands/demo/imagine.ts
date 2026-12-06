@@ -6,15 +6,15 @@
 
 import type { NAR } from '@senars/agent';
 import { createNAR } from '@senars/agent';
-import { DEFAULT_CONFIG } from '@senars/types/core';
 import type { ScenarioProfile } from '@senars/imagination';
 import { CognitiveTreadmill, ScenarioGenerator } from '@senars/imagination';
 import { ArchitectureDriver } from '@senars/self';
+import { DEFAULT_CONFIG } from '@senars/types/core';
 import { divider, formatDuration, pct, section } from '@senars/util/format';
 import { writeJsonFile } from '@senars/util/fs';
-import { runEntrypoint } from '../../lib/fatal-error';
-import { runCLI, standardSections, type CommonFlags, type HelpSection } from '../../lib/cli-utils';
 import type { CommandModule } from '../../lib/cli';
+import { type CommonFlags, type HelpSection, runCLI, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 
 interface ImagineOptions {
   profile: ScenarioProfile;
@@ -31,7 +31,11 @@ interface ImagineOptions {
 const profiles: Array<{ kind: string; name: string; description: string }> = [
   { kind: 'induction', name: 'Induction', description: 'Test inductive reasoning chains' },
   { kind: 'transitive', name: 'Transitive', description: 'Test transitive inference' },
-  { kind: 'contradiction_storm', name: 'Contradiction Storm', description: 'Stress test with contradictory beliefs' },
+  {
+    kind: 'contradiction_storm',
+    name: 'Contradiction Storm',
+    description: 'Stress test with contradictory beliefs',
+  },
   { kind: 'overload', name: 'Overload', description: 'Test degradation under load' },
   { kind: 'drift', name: 'Drift', description: 'Test concept drift over time' },
   { kind: 'narrative', name: 'Narrative', description: 'Test narrative reasoning' },
@@ -84,7 +88,11 @@ async function runScenario(
   return { scenario, result, treadmill };
 }
 
-async function runOverloadSweep(nar: NAR, seed: number, multipliers: number[]): Promise<{ baseScenario: any; curve: any; treadmill: any }> {
+async function runOverloadSweep(
+  nar: NAR,
+  seed: number,
+  multipliers: number[]
+): Promise<{ baseScenario: any; curve: any; treadmill: any }> {
   const baseGenerator = ScenarioGenerator.createForProfile('overload', seed);
   const baseScenario = baseGenerator.generate();
 

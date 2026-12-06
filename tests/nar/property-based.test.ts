@@ -1,14 +1,7 @@
-import fc from 'fast-check';
 import { PriorityBag } from '@senars/bag';
-import {
-  canonicalTerm,
-  Stamp,
-  serializeTerm,
-  TermBuilder,
-  Truth,
-  termsEqual,
-} from '@senars/terms';
+import { canonicalTerm, Stamp, serializeTerm, TermBuilder, Truth, termsEqual } from '@senars/terms';
 import { VALID_ATOM_CHARS } from '@senars/terms/impls/valid-atom';
+import fc from 'fast-check';
 
 // Valid atom name arbitrary matching Narsese grammar: alphanumerics and underscore only
 const validAtomName = fc.string({

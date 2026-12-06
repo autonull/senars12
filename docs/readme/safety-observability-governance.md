@@ -10,8 +10,8 @@ import { initOtel, getTracer } from '@senars/nar/otel';
 
 initOtel({
   serviceName: 'senars-cognitive-kernel',
-  otlpEndpoint: 'http://localhost:4318/v1/traces',  // optional
-  batch: true,  // use BatchSpanProcessor (recommended for production)
+  otlpEndpoint: 'http://localhost:4318/v1/traces', // optional
+  batch: true, // use BatchSpanProcessor (recommended for production)
   enabled: true,
 });
 
@@ -25,14 +25,19 @@ getTracer().addEvent('cycle.stage', { stage: 'reason', cycle: 12 });
 `CapabilitySpace` supports **WebAssembly sandboxing via WASI** for safe execution of self-modification tools and untrusted code:
 
 ```typescript
-import { CapabilitySpace, createWasiSandbox, createWasmModuleSandbox, createNodeVMSandbox } from '@senars/nar/capability';
+import {
+  CapabilitySpace,
+  createWasiSandbox,
+  createWasmModuleSandbox,
+  createNodeVMSandbox,
+} from '@senars/nar/capability';
 
 // 1. WASI sandbox with preopened directories (deny-by-default)
 const wasiSandbox = await createWasiSandbox({
-  allowedPaths: ['/workspace', '/tmp'],  // explicit allowlist
-  env: { MY_VAR: 'value' },              // explicit env only (deny-by-default)
+  allowedPaths: ['/workspace', '/tmp'], // explicit allowlist
+  env: { MY_VAR: 'value' }, // explicit env only (deny-by-default)
   args: ['--flag'],
-  timeoutMs: 30000,                      // enforced wall-clock timeout
+  timeoutMs: 30000, // enforced wall-clock timeout
   // deny-by-default: no network, no clock, no env vars unless explicitly provided
 });
 
@@ -53,6 +58,7 @@ await space.execute('run_wasm');
 ```
 
 **Hardening Features:**
+
 - **Env leak closed** — both sandboxes receive explicit `env` only (default `{}`); no `process.env` spread
 - **Path containment** — `sanitizePreopens()` normalizes paths, drops `..` escapes; `assertWasmPathContained()` enforces `wasmPath` stays within `allowedPaths` (guards sibling-prefix confusion)
 - **Timeouts** — `timeoutMs` option (default 30s) enforced via `withTimeout()` → `SandboxTimeoutError`; all wrappers race execution against it
@@ -60,12 +66,12 @@ await space.execute('run_wasm');
 
 **Sandbox Options:**
 
-| Option | Type | Description |
-|--------|------|-------------|
-| `allowedPaths` | `string[]` | Directories preopened for WASI file access (deny-by-default) |
-| `env` | `Record<string,string>` | Environment variables for WASI process (deny-by-default) |
-| `args` | `string[]` | Command-line arguments for WASI process |
-| `timeoutMs` | `number` | Wall-clock timeout in ms (default 30000) |
+| Option         | Type                    | Description                                                  |
+| -------------- | ----------------------- | ------------------------------------------------------------ |
+| `allowedPaths` | `string[]`              | Directories preopened for WASI file access (deny-by-default) |
+| `env`          | `Record<string,string>` | Environment variables for WASI process (deny-by-default)     |
+| `args`         | `string[]`              | Command-line arguments for WASI process                      |
+| `timeoutMs`    | `number`                | Wall-clock timeout in ms (default 30000)                     |
 
 **Exports:** `createWasiSandbox`, `createWasmModuleSandbox`, `createNodeVMSandbox`, `SandboxTimeoutError`, `DEFAULT_SANDBOX_TIMEOUT_MS`, `sanitizePreopens`, `containsPath`, `assertWasmPathContained`, `withTimeout` from `@senars/nar/capability`.
 

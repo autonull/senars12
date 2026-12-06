@@ -2,7 +2,12 @@
  * Budget event vocabulary — shared by budget.ts and budget-otel.ts to break cycle.
  */
 
-import type { BudgetLimits, BudgetResource, ConsumedBudget, TerminationReason } from './budget-resources';
+import type {
+  BudgetLimits,
+  BudgetResource,
+  ConsumedBudget,
+  TerminationReason,
+} from './budget-resources';
 
 /** Every `budget:slice:*` payload, so a bus can be typed against this alone. */
 export interface BudgetEventMap {

@@ -3,13 +3,13 @@
  * Re-exported from generated genome for backward compatibility.
  */
 export {
-  TruthValueSchema,
-  type TruthValue,
-  SourceQualitySchema,
-  type SourceQuality,
-  SOURCE_QUALITY,
-  SOURCE_QUALITY_CONFIDENCE,
-  confidenceCeiling,
   type CeilingLimits,
   type CeilingReputation,
+  confidenceCeiling,
+  SOURCE_QUALITY,
+  SOURCE_QUALITY_CONFIDENCE,
+  type SourceQuality,
+  SourceQualitySchema,
+  type TruthValue,
+  TruthValueSchema,
 } from '@senars/generated';

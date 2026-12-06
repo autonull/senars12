@@ -5,29 +5,29 @@
  * No mutation, no event bus, deterministic.
  */
 
-import { weightedPick } from '@senars/util/random';
 import type { RandomSource } from '@senars/util/random';
-import {
-  type EconomyTask,
-  type EconomyTaskBagKind as TaskBagKind,
-  type TaskSource,
-  type SchedulerConfig,
-  type SchedulerStats,
-  type EconomyState,
-  type EconomyEvent,
-  type EconomyEventType,
-  type Overlay,
-  type AgingPolicy,
-  type Successor,
-  type PickRecord,
-  ECONOMY_TASK_BAG_KINDS as TASK_BAG_KINDS,
-  ECONOMY_EVENTS,
-  defaultSchedulerConfig,
-} from './types';
-import { calculateTotalUtility, calculateTaskUtility } from './utility-voi';
-import type { Truth } from '../kernel/truth';
+import { weightedPick } from '@senars/util/random';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
+import type { Truth } from '../kernel/truth';
+import {
+  type AgingPolicy,
+  defaultSchedulerConfig,
+  ECONOMY_EVENTS,
+  type EconomyEvent,
+  type EconomyEventType,
+  type EconomyState,
+  type EconomyTask,
+  type Overlay,
+  type PickRecord,
+  type SchedulerConfig,
+  type SchedulerStats,
+  type Successor,
+  ECONOMY_TASK_BAG_KINDS as TASK_BAG_KINDS,
+  type EconomyTaskBagKind as TaskBagKind,
+  type TaskSource,
+} from './types';
+import { calculateTaskUtility, calculateTotalUtility } from './utility-voi';
 
 /** Scheduler result. */
 export interface SchedulerResult {
@@ -142,11 +142,21 @@ export function removeTask(state: EconomyState, taskId: string): EconomyState {
 }
 
 /** Update a task in the economy state. */
-export function updateTask(state: EconomyState, taskId: string, updates: Partial<EconomyTask>, clock: Clock): EconomyState {
+export function updateTask(
+  state: EconomyState,
+  taskId: string,
+  updates: Partial<EconomyTask>,
+  clock: Clock
+): EconomyState {
   const task = state.tasks.get(taskId);
   if (!task) return state;
 
-  const updated = { ...task, ...updates, lastAccessed: clock.now(), accessCount: task.accessCount + 1 };
+  const updated = {
+    ...task,
+    ...updates,
+    lastAccessed: clock.now(),
+    accessCount: task.accessCount + 1,
+  };
   const newTasks = new Map(state.tasks);
   newTasks.set(taskId, updated);
 
@@ -165,7 +175,7 @@ export function getTask(state: EconomyState, taskId: string): EconomyTask | unde
 export function getTasksByKind(state: EconomyState, kind: TaskBagKind): EconomyTask[] {
   const ids = state.bags.get(kind);
   if (!ids) return [];
-  return [...ids].map(id => state.tasks.get(id)!).filter(Boolean);
+  return [...ids].map((id) => state.tasks.get(id)!).filter(Boolean);
 }
 
 /** Get all tasks. */
@@ -188,10 +198,10 @@ export function activateOverlay(state: EconomyState, overlay: Overlay): EconomyS
 
 /** Deactivate an overlay. */
 export function deactivateOverlay(state: EconomyState, overlayId: string): EconomyState {
-  const newConfigOverlays = state.config.overlays.map(o =>
+  const newConfigOverlays = state.config.overlays.map((o) =>
     o.id === overlayId ? { ...o, active: false } : o
   );
-  const newActiveOverlays = state.activeOverlays.map(o =>
+  const newActiveOverlays = state.activeOverlays.map((o) =>
     o.id === overlayId ? { ...o, active: false } : o
   );
 
@@ -215,7 +225,9 @@ function applyAgingToState(state: EconomyState, clock: Clock): EconomyState {
     task.activation *= decayRate;
 
     // Boost from recent access
-    const ageIterations = state.iteration - (task.lastAccessed > 0 ? Math.floor(task.lastAccessed / 1000) : state.iteration);
+    const ageIterations =
+      state.iteration -
+      (task.lastAccessed > 0 ? Math.floor(task.lastAccessed / 1000) : state.iteration);
     if (ageIterations < 10) {
       task.activation = Math.min(1, task.activation + accessBoost);
     }
@@ -225,7 +237,8 @@ function applyAgingToState(state: EconomyState, clock: Clock): EconomyState {
 
     // Remove stale tasks
     const ageMs = now - task.createdAt;
-    if (ageMs > maxAge * 60 * 60 * 1000) { // maxAge in hours
+    if (ageMs > maxAge * 60 * 60 * 1000) {
+      // maxAge in hours
       newTasks.delete(id);
       const bag = newBags.get(task.kind);
       if (bag) bag.delete(id);
@@ -267,7 +280,12 @@ function checkFairness(state: EconomyState, candidates: EconomyTask[]): Fairness
 
     // Violation if significantly underrepresented (less than 50% of expected)
     if (expected > 2 && actual < expected * 0.5) {
-      violations.push({ kind, expected: Math.round(expected), actual, window: state.config.fairnessWindow });
+      violations.push({
+        kind,
+        expected: Math.round(expected),
+        actual,
+        window: state.config.fairnessWindow,
+      });
     }
   }
 
@@ -289,8 +307,10 @@ export function schedule(
   agedState = { ...agedState, iteration: newIteration };
 
   // Get all tasks with weight > minWeight
-  const candidates = getAllTasks(agedState)
-    .filter(t => t.weight > agedState.config.minWeight && t.activation > agedState.config.aging.minActivation);
+  const candidates = getAllTasks(agedState).filter(
+    (t) =>
+      t.weight > agedState.config.minWeight && t.activation > agedState.config.aging.minActivation
+  );
 
   if (candidates.length === 0) {
     return emptyResult(agedState, startTs, clock);
@@ -300,21 +320,30 @@ export function schedule(
   const totalUtility = calculateTotalUtility(candidates, agedState.config.overlays);
   agedState = { ...agedState, totalUtility };
 
-  const ranked = candidates.map(task => {
+  const ranked = candidates.map((task) => {
     const taskSuccessors = successors.get(task.id) ?? [];
-    const utility = calculateTaskUtility(task, taskSuccessors, totalUtility, agedState.config, agedState.config.overlays);
+    const utility = calculateTaskUtility(
+      task,
+      taskSuccessors,
+      totalUtility,
+      agedState.config,
+      agedState.config.overlays
+    );
     return { task, utility: utility.total };
   });
 
   ranked.sort((a, b) => b.utility - a.utility);
 
   // Fairness check
-  const fairnessCheck = checkFairness(agedState, ranked.map(r => r.task));
+  const fairnessCheck = checkFairness(
+    agedState,
+    ranked.map((r) => r.task)
+  );
 
   // Metareasoning: think vs act
   let explored = false;
   let selected: EconomyTask | null = null;
-  let newStats = { ...agedState.schedulerStats };
+  const newStats = { ...agedState.schedulerStats };
 
   if (agedState.config.metareasoningEnabled && ranked.length > 0) {
     const top = ranked[0]!;
@@ -328,7 +357,7 @@ export function schedule(
       if (rngSource() < agedState.config.explorationRate) {
         // Explore: weighted random from top candidates
         const topCandidates = ranked.slice(0, Math.min(5, ranked.length));
-        selected = weightedPick(topCandidates, c => c.utility, rngSource)?.task ?? null;
+        selected = weightedPick(topCandidates, (c) => c.utility, rngSource)?.task ?? null;
         explored = true;
         newStats.explorationPicks++;
       } else {
@@ -349,14 +378,19 @@ export function schedule(
 
   if (selected) {
     // Update task access
-    finalState = updateTask(finalState, selected.id, { lastAccessed: clock.now(), accessCount: selected.accessCount + 1 }, clock);
+    finalState = updateTask(
+      finalState,
+      selected.id,
+      { lastAccessed: clock.now(), accessCount: selected.accessCount + 1 },
+      clock
+    );
 
     // Record pick for fairness
     const pickRecord: PickRecord = {
       taskId: selected.id,
       kind: selected.kind,
       iteration: newIteration,
-      utility: ranked.find(r => r.task.id === selected.id)?.utility ?? 0,
+      utility: ranked.find((r) => r.task.id === selected.id)?.utility ?? 0,
     };
 
     const newPickHistory = [...finalState.pickHistory, pickRecord];
@@ -438,7 +472,10 @@ export function createEconomyState(config?: Partial<SchedulerConfig>): EconomySt
 }
 
 /** Create initial economy state from Env. */
-export function createEconomyStateFromEnv(env: { rng: RNG; clock: Clock }, config?: Partial<SchedulerConfig>): EconomyState {
+export function createEconomyStateFromEnv(
+  env: { rng: RNG; clock: Clock },
+  config?: Partial<SchedulerConfig>
+): EconomyState {
   return createInitialState({
     ...config,
     rng: env.rng,

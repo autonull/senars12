@@ -1,8 +1,6 @@
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mulberry32 } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import { induceEpisodeSchemas } from '@senars/focus/episode-schemas';
 import { SchemaStore } from '@senars/focus/schema-store';
 import { JudgmentDataset } from '@senars/lm/system-one/distill';
@@ -20,6 +18,8 @@ import {
   wrapReflex,
 } from '@senars/reflex/adapters';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
+import { mulberry32 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 45 — Learning Closure (TODO19 Phase C)

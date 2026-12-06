@@ -17,7 +17,9 @@ test('studio preset mounts its composed surfaces @app @studio', async ({ page })
   await expect(page.locator('app-chrome')).toContainText('Studio');
 
   await expect(page.locator('section[data-area="a"] ask-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('section[data-area="b"] graph-surface')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('section[data-area="b"] graph-surface')).toBeVisible({
+    timeout: 10000,
+  });
 });
 
 test('studio renders a nested composition @app @studio', async ({ page }) => {
@@ -25,10 +27,18 @@ test('studio renders a nested composition @app @studio', async ({ page }) => {
   await page.goto('/apps/studio/?preset=study');
   await waitConnectedDirect(page);
 
-  const nested = page.locator('section[data-area="a"] composition-view[data-composition="chat-graph"]');
-  await expect(nested.locator('section[data-area="a"] ask-surface')).toBeVisible({ timeout: 10000 });
-  await expect(nested.locator('section[data-area="b"] graph-surface')).toBeVisible({ timeout: 10000 });
-  await expect(page.locator('section[data-area="b"] notebook-surface')).toBeVisible({ timeout: 10000 });
+  const nested = page.locator(
+    'section[data-area="a"] composition-view[data-composition="chat-graph"]'
+  );
+  await expect(nested.locator('section[data-area="a"] ask-surface')).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(nested.locator('section[data-area="b"] graph-surface')).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.locator('section[data-area="b"] notebook-surface')).toBeVisible({
+    timeout: 10000,
+  });
 });
 
 test('studio controls mutate the URL @app @studio', async ({ page }) => {

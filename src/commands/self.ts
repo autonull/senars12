@@ -1,6 +1,6 @@
-import type { CommandDefinition } from './types';
 import type { NAR } from '../nar/core';
 import type { ReasoningAboutReasoning } from '../self/ReasoningAboutReasoning';
+import type { CommandDefinition } from './types';
 import { requiring } from './utils';
 
 interface ExtendedNAR extends NAR {

@@ -1,4 +1,3 @@
-import type { Task } from '../types';
 import type { Term } from '../terms';
 import {
   getArgs,
@@ -9,6 +8,7 @@ import {
   isCompound,
   operationNameOf,
 } from '../terms';
+import type { Task } from '../types';
 
 /** Typed semantic signals emitted by task classification. */
 export type TaskSignal =

@@ -1,16 +1,15 @@
-import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { runNalAB } from '@senars/focus/nal-ab';
-import { createArcadeRegistry, registerReasoningGames } from '@senars/game/registry';
-import { NARBuilder, BuilderError, resolveProfile } from '@senars/agent/builder';
-import { createParameterTable, ParameterScopeError } from '@senars/config/parameter-table';
-import type { Game } from '@senars/game/Game';
-import type { Reflex, ActionProposal, LearningEvent } from '@senars/reflex/Reflex';
-import { createGridWorldGame } from '@senars/game/impls/GridWorldGame';
-import { trainHead } from '@senars/lm/system-one/train';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { BuilderError, NARBuilder, resolveProfile } from '@senars/agent/builder';
+import { createParameterTable, ParameterScopeError } from '@senars/config/parameter-table';
+import { runNalAB } from '@senars/focus/nal-ab';
+import type { Game } from '@senars/game/Game';
+import { createGridWorldGame } from '@senars/game/impls/GridWorldGame';
+import { createArcadeRegistry, registerReasoningGames } from '@senars/game/registry';
+import { trainHead } from '@senars/lm/system-one/train';
+import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 46 — Domain Deployment (TODO19 Phase D)

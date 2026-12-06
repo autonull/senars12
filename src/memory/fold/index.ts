@@ -11,14 +11,16 @@
  * - episodic: log replay and link/revision/archive projections
  */
 
+import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
+import { EPISODE_TYPES } from '@senars/types/episodic-memory';
+import type { BeliefTruth } from '@senars/types/truth';
 import { BoundedRing, getOrInsert } from '@senars/util/collections';
 import { nextInt, type RandomSource } from '@senars/util/random';
-import type { BeliefTruth } from '@senars/types/truth';
 import { LINK, PRESSURE } from '../../constants';
 import { NullAttentionModel } from '../../strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '../../strategies/types';
 import {
-  Stamp,
+  type Stamp,
   type Term,
   TermMap,
   type TermMapEntry,
@@ -32,49 +34,46 @@ import { NEUTRAL_BUDGET } from '../../types';
 import { AssociativeRegistry, GraphMemory } from '../associative';
 import type { ConceptGraph } from '../ConceptGraph';
 import {
-  Concept,
+  type Concept,
+  ConceptConfig,
   type ConceptMergeResult,
   type ConceptTaskType,
-  taskFromBagItem,
   type TaskData,
+  taskFromBagItem,
 } from '../concept';
 import { DEFAULT_MEMORY_CONFIG, type MemoryConfig, type ResolvedMemoryConfig } from '../config';
+import type { EpisodicMemory } from '../EpisodicMemory';
 import { type EmbeddingGenerator, MockEmbeddingGenerator } from '../embedding';
 import { Focus } from '../focus';
 import type { MemoryHealth } from '../health';
 import { Archive, Forgetting } from '../lifecycle';
-import { LinkManager } from '../links/LinkManager';
 import { EmbeddingLayer } from '../links/EmbeddingLayer';
+import type { LinkManager } from '../links/LinkManager';
 import { LINK_LAYER } from '../links/types';
 import { MemoryIndex } from '../memory-index';
-import type { MemoryPorts, LinkPort, MemoryStatistics, StorePressure } from '../ports/index';
+import type { LinkPort, MemoryPorts, MemoryStatistics, StorePressure } from '../ports/index';
 import type { EvictionReport } from '../pressure';
 import { evictUnderPressure } from '../pressure';
 import { selectSimilar } from '../similarity';
 import { calculateConceptStats, storePressure, tallyConcepts } from '../state';
 import { filterByTerm } from '../term-filter';
-import { EpisodicMemory } from '../EpisodicMemory';
-import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
-import { EPISODE_TYPES } from '@senars/types/episodic-memory';
-import { ConceptConfig } from '../concept';
-import type { Belief, Question, MemoryStats } from '../view';
-
-import { SemanticFold } from './semantic';
-import { ProceduralFold } from './procedural';
+import type { Belief, MemoryStats, Question } from '../view';
 import {
   buildProjectionsFromLog,
   createFoldAppender,
   logConceptAdded,
-  logTaskAdmitted,
-  logConceptRemoved,
   logConceptArchived,
+  logConceptRemoved,
+  logConsolidation,
+  logEviction,
   logLinkAdded,
   logLinkRemoved,
   logRevision,
-  logConsolidation,
-  logEviction,
+  logTaskAdmitted,
   rebuildFocus,
 } from './episodic';
+import { ProceduralFold } from './procedural';
+import { SemanticFold } from './semantic';
 
 /** Fold Memory — pure projections over the episodic log. */
 export class FoldMemory implements MemoryPorts {
@@ -105,7 +104,9 @@ export class FoldMemory implements MemoryPorts {
     }
   ) {
     this.#log = log;
-    this.#config = { ...DEFAULT_MEMORY_CONFIG, ...config } as ResolvedMemoryConfig & { embeddingGenerator?: EmbeddingGenerator };
+    this.#config = { ...DEFAULT_MEMORY_CONFIG, ...config } as ResolvedMemoryConfig & {
+      embeddingGenerator?: EmbeddingGenerator;
+    };
     this.#clock = options?.clock ?? (() => Date.now());
 
     // Build initial projections from log (async, non-blocking)
@@ -117,7 +118,10 @@ export class FoldMemory implements MemoryPorts {
   /** Build projections from the log. */
   async #buildProjectionsFromLog(): Promise<void> {
     const episodes = await this.#log.getEpisodes({ limit: 10000 });
-    const { concepts, tasks, links, revisions, archiveLog } = buildProjectionsFromLog(episodes, this.#config);
+    const { concepts, tasks, links, revisions, archiveLog } = buildProjectionsFromLog(
+      episodes,
+      this.#config
+    );
 
     this.#semantic = new SemanticFold(concepts, this.#config, { clock: this.#clock });
     this.#procedural = new ProceduralFold(tasks, concepts, this.#clock);
@@ -243,13 +247,7 @@ export class FoldMemory implements MemoryPorts {
 
   // --- TaskAdmission ---
 
-  addTask(
-    term: Term,
-    type: ConceptTaskType,
-    truth?: any,
-    budget?: Budget,
-    stamp?: Stamp
-  ): boolean {
+  addTask(term: Term, type: ConceptTaskType, truth?: any, budget?: Budget, stamp?: Stamp): boolean {
     this.#ensureProjections();
     if (!this.#semantic || !this.#procedural) return false;
     const concept = this.#semantic.addConcept(term);
@@ -316,7 +314,17 @@ export class FoldMemory implements MemoryPorts {
   }
 
   getStatistics(): MemoryStatistics {
-    if (!this.#semantic) return { totalConcepts: 0, totalTasks: 0, focusedConcepts: 0, archivedConcepts: 0, memoryPressure: 0, utilization: 0, pressureByBound: { concepts: 0, tasks: 0 }, conceptDistribution: { lowPriority: 0, mediumPriority: 0, highPriority: 0 } };
+    if (!this.#semantic)
+      return {
+        totalConcepts: 0,
+        totalTasks: 0,
+        focusedConcepts: 0,
+        archivedConcepts: 0,
+        memoryPressure: 0,
+        utilization: 0,
+        pressureByBound: { concepts: 0, tasks: 0 },
+        conceptDistribution: { lowPriority: 0, mediumPriority: 0, highPriority: 0 },
+      };
     return this.#semantic.getStatistics();
   }
 
@@ -389,7 +397,9 @@ export class FoldMemory implements MemoryPorts {
     const layer = options?.layer ?? 'term';
     const priority = options?.priority ?? 1.0;
 
-    const entry = this.#semantic.getLinkManager().addLink(sourceTerm, targetTerm, { layer, priority });
+    const entry = this.#semantic
+      .getLinkManager()
+      .addLink(sourceTerm, targetTerm, { layer, priority });
     if (!entry) return null;
 
     this.#queueAppend(logLinkAdded(this.#log, sourceTerm, targetTerm, layer, priority));
@@ -407,7 +417,9 @@ export class FoldMemory implements MemoryPorts {
     this.#ensureProjections();
     if (!this.#semantic) return false;
     const layer = 'term';
-    const removed = this.#semantic.getLinkManager().removeByTerm(sourceTerm, targetTerm, type as any);
+    const removed = this.#semantic
+      .getLinkManager()
+      .removeByTerm(sourceTerm, targetTerm, type as any);
     if (removed) {
       this.#queueAppend(logLinkRemoved(this.#log, sourceTerm, targetTerm, layer));
     }
@@ -447,7 +459,11 @@ export class FoldMemory implements MemoryPorts {
       this.#semantic.getLinkManager().applyDecay();
       this.#applyForgetting();
       this.#semantic.getFocus().clearFocus();
-      rebuildFocus(this.#semantic.getFocus(), (this.#semantic as any).concepts, this.#config.focusMaxConcepts);
+      rebuildFocus(
+        this.#semantic.getFocus(),
+        (this.#semantic as any).concepts,
+        this.#config.focusMaxConcepts
+      );
 
       this.#queueAppend(logConsolidation(this.#log, cycles));
     }
@@ -520,7 +536,14 @@ export class FoldMemory implements MemoryPorts {
   }
 
   checkHealth(): MemoryHealth {
-    if (!this.#semantic) return { isHealthy: true, pressureLevel: 0, consolidationNeeded: false, forgettingNeeded: false, recommendations: [] };
+    if (!this.#semantic)
+      return {
+        isHealthy: true,
+        pressureLevel: 0,
+        consolidationNeeded: false,
+        forgettingNeeded: false,
+        recommendations: [],
+      };
     return this.#semantic.checkHealth();
   }
 

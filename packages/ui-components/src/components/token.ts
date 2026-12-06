@@ -1,17 +1,19 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { InternationalizingCapability } from '../capabilities/internationalizing.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InternationalizingCapability } from '../capabilities/internationalizing.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const tokenPropsSchema = z.object({
-  category: z.enum(['color', 'spacing', 'typography', 'radius', 'shadow', 'z-index', 'transition', 'mixed']).default('color'),
+  category: z
+    .enum(['color', 'spacing', 'typography', 'radius', 'shadow', 'z-index', 'transition', 'mixed'])
+    .default('color'),
   name: z.string().default(''),
   value: z.string().default(''),
   prefix: z.string().default('--sg'),
@@ -44,7 +46,10 @@ export const tokenSpec = defineSpec({
   derived: {
     cssName: (props: any) => `${props.prefix}-${props.name}`.replace(/--+/g, '--'),
     isEmpty: (props: any) => !props.name && !props.value,
-    displayValue: (props: any) => props.format === 'css-var' && props.value ? `var(${`${props.prefix}-${props.name}`.replace(/--+/g, '--')})` : props.value,
+    displayValue: (props: any) =>
+      props.format === 'css-var' && props.value
+        ? `var(${`${props.prefix}-${props.name}`.replace(/--+/g, '--')})`
+        : props.value,
   },
 });
 
@@ -103,7 +108,12 @@ export const TokenComponent = composeComponent({
     related: ['swatch', 'token-list', 'theme-inspector', 'code'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['figure', 'code'], ariaAttributes: ['label', 'describedby'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['figure', 'code'],
+      ariaAttributes: ['label', 'describedby'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const tokenProps = props as TokenProps;
@@ -123,14 +133,18 @@ export const TokenComponent = composeComponent({
       >
         ${tokenProps.name ? html`<span class=${theme.classes({ variant: 'token-name' })}>${tokenProps.name}</span>` : nothing}
         ${tokenProps.showValue && tokenProps.value ? html`<span class=${theme.classes({ variant: 'token-value' })}>${tokenProps.value}</span>` : nothing}
-        ${tokenProps.copyable ? html`
+        ${
+          tokenProps.copyable
+            ? html`
           <button
             class=${theme.classes({ variant: 'token-copy' })}
             type="button"
             aria-label=${copyLabel}
             @click=${() => emit('copy', formatted)}
           >${copyLabel}</button>
-        ` : html`<code class=${theme.classes({ variant: 'token-code' })}>${formatted}</code>`}
+        `
+            : html`<code class=${theme.classes({ variant: 'token-code' })}>${formatted}</code>`
+        }
       </span>
     `;
   },

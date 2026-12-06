@@ -20,7 +20,11 @@ export const driveCycles = async (
   signal?: AbortSignal
 ): Promise<number> => {
   if (autonomy.enabled && autonomy.mode !== 'manual') {
-    throw new SenarsError(`kernel is in autonomous '${autonomy.mode}' mode; the heartbeat drives cycles`, 'OPERATION_ERROR', { mode: autonomy.mode });
+    throw new SenarsError(
+      `kernel is in autonomous '${autonomy.mode}' mode; the heartbeat drives cycles`,
+      'OPERATION_ERROR',
+      { mode: autonomy.mode }
+    );
   }
   let ran = 0;
   for (let i = 0; i < cycles; i++) {

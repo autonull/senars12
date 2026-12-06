@@ -5,10 +5,10 @@
  * for poorly calibrated judges.
  */
 
-import type { JudgmentCalibration } from './cascade';
-import { IsotonicCalibrator } from './judge';
 import type { Clock, TimestampMs } from '../../kernel/env';
 import { clamp } from '../../util/numeric';
+import type { JudgmentCalibration } from './cascade';
+import { IsotonicCalibrator } from './judge';
 import type { TelemetryCollector } from './telemetry';
 
 /** Calibration method. */
@@ -187,7 +187,7 @@ export class TemperatureScaler {
 
   /** Compute ECE for a given temperature. */
   private computeECEForTemp(temp: number): number {
-    const bins = computeBinStats(this.data, p => this.applyTemperature(p, temp));
+    const bins = computeBinStats(this.data, (p) => this.applyTemperature(p, temp));
     return computeECEFromBins(bins, this.data.length);
   }
 
@@ -207,7 +207,7 @@ export class TemperatureScaler {
   /** Calibrate a confidence value. */
   calibrate(confidence: number): CalibrationResult {
     const calibrated = this.applyTemperature(confidence);
-    const bins = computeBinStats(this.data, p => this.applyTemperature(p));
+    const bins = computeBinStats(this.data, (p) => this.applyTemperature(p));
     const ece = computeECEFromBins(bins, this.data.length);
     const mce = computeMCEFromBins(bins);
 
@@ -222,13 +222,13 @@ export class TemperatureScaler {
 
   /** Compute ECE with current temperature. */
   computeECE(): number {
-    const bins = computeBinStats(this.data, p => this.applyTemperature(p));
+    const bins = computeBinStats(this.data, (p) => this.applyTemperature(p));
     return computeECEFromBins(bins, this.data.length);
   }
 
   /** Compute MCE (Maximum Calibration Error). */
   computeMCE(): number {
-    const bins = computeBinStats(this.data, p => this.applyTemperature(p));
+    const bins = computeBinStats(this.data, (p) => this.applyTemperature(p));
     return computeMCEFromBins(bins);
   }
 
@@ -264,12 +264,12 @@ export class BetaCalibrator {
     }
 
     // Method of moments for Beta distribution
-    const calibrated = this.data.map(d => this.applyBeta(d.predicted));
+    const calibrated = this.data.map((d) => this.applyBeta(d.predicted));
     const mean = calibrated.reduce((sum, v) => sum + v, 0) / calibrated.length;
     const variance = calibrated.reduce((sum, v) => sum + (v - mean) ** 2, 0) / calibrated.length;
 
     if (variance > 0 && mean > 0 && mean < 1) {
-      const phi = mean * (1 - mean) / variance - 1;
+      const phi = (mean * (1 - mean)) / variance - 1;
       this.a = mean * phi;
       this.b = (1 - mean) * phi;
       // Clamp to reasonable bounds
@@ -292,7 +292,7 @@ export class BetaCalibrator {
   /** Calibrate a confidence value. */
   calibrate(confidence: number): CalibrationResult {
     const calibrated = this.applyBeta(confidence);
-    const bins = computeBinStats(this.data, p => this.applyBeta(p));
+    const bins = computeBinStats(this.data, (p) => this.applyBeta(p));
     const ece = computeECEFromBins(bins, this.data.length);
     const mce = computeMCEFromBins(bins);
 
@@ -307,13 +307,13 @@ export class BetaCalibrator {
 
   /** Compute ECE. */
   computeECE(): number {
-    const bins = computeBinStats(this.data, p => this.applyBeta(p));
+    const bins = computeBinStats(this.data, (p) => this.applyBeta(p));
     return computeECEFromBins(bins, this.data.length);
   }
 
   /** Compute MCE. */
   computeMCE(): number {
-    const bins = computeBinStats(this.data, p => this.applyBeta(p));
+    const bins = computeBinStats(this.data, (p) => this.applyBeta(p));
     return computeMCEFromBins(bins);
   }
 }
@@ -335,12 +335,20 @@ export class CalibrationManager {
     options: { clock?: Clock; telemetry?: TelemetryCollector } = {}
   ) {
     this.config = { ...defaultCalibrationConfig, ...config };
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
     this.telemetry = options.telemetry;
   }
 
   /** Record a judgment outcome. */
-  async recordOutcome(predicted: number, actual: number, metadata?: Record<string, unknown>): Promise<void> {
+  async recordOutcome(
+    predicted: number,
+    actual: number,
+    metadata?: Record<string, unknown>
+  ): Promise<void> {
     const point: CalibrationPoint = {
       predicted,
       actual,
@@ -360,7 +368,11 @@ export class CalibrationManager {
       if (this.telemetry) {
         await this.telemetry.calibrationUpdate(
           this.config.method,
-          { temperature: recalResult.temperature, betaA: recalResult.beta.a, betaB: recalResult.beta.b },
+          {
+            temperature: recalResult.temperature,
+            betaA: recalResult.beta.a,
+            betaB: recalResult.beta.b,
+          },
           this.temperatureScaler.computeECE(),
           this.temperatureScaler.computeMCE(),
           this.temperatureScaler.getDataCount()
@@ -376,14 +388,22 @@ export class CalibrationManager {
         this.demotionFactor = this.config.demotionFactor;
         // Emit demotion telemetry instead of console.warn
         if (this.telemetry) {
-          await this.telemetry.demotion(ece, this.config.demotionThreshold, this.config.demotionFactor);
+          await this.telemetry.demotion(
+            ece,
+            this.config.demotionThreshold,
+            this.config.demotionFactor
+          );
         }
       }
     }
   }
 
   /** Recalibrate all calibrators. */
-  async recalibrate(): Promise<{ temperature: number; beta: { a: number; b: number }; isotonic: number }> {
+  async recalibrate(): Promise<{
+    temperature: number;
+    beta: { a: number; b: number };
+    isotonic: number;
+  }> {
     const tempResult = this.temperatureScaler.recalibrate();
     const betaResult = this.betaCalibrator.recalibrate();
     this.isotonicCalibrator.recompute();
@@ -441,7 +461,9 @@ export class CalibrationManager {
     }
 
     // Apply demotion factor if demoted
-    const finalCalibrated = this.demoted ? result.calibrated * this.demotionFactor : result.calibrated;
+    const finalCalibrated = this.demoted
+      ? result.calibrated * this.demotionFactor
+      : result.calibrated;
 
     return {
       applied: true,

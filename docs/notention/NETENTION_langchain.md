@@ -21,207 +21,186 @@ intervention. Think of it as a digital organism: rooted in a single "Root Note,"
 ### **Conceptual / Metalinguistic Refactorings**
 
 1. **Unify (Note, Agent) \=\> Note**
-
-    - **Concept**: Eliminate the distinction between `Note` and `Agent`. Every `Note` is inherently an agent—capable of
-      reasoning, planning, and acting. This unifies behavior and data into a single entity, simplifying the system’s
-      ontology and aligning with the recursive self-unification ethos.
-    - **Implication**: A `Note` is no longer just a passive container; it’s an active, self-contained intelligence with
-      its own `plan`, `tools`, and `memory`. This makes the system more cohesive and reduces complexity by removing a
-      separate `Agent` class.
-
+   - **Concept**: Eliminate the distinction between `Note` and `Agent`. Every `Note` is inherently an agent—capable of
+     reasoning, planning, and acting. This unifies behavior and data into a single entity, simplifying the system’s
+     ontology and aligning with the recursive self-unification ethos.
+   - **Implication**: A `Note` is no longer just a passive container; it’s an active, self-contained intelligence with
+     its own `plan`, `tools`, and `memory`. This makes the system more cohesive and reduces complexity by removing a
+     separate `Agent` class.
 
 2. **Rename 'Primordial Note' to 'Root Note'**
-
-    - **Concept**: "Root Note" better reflects its role as the foundational node of a growing system, akin to a tree’s
-      root, emphasizing its generative and structural significance over a mystical "primordial" connotation.
-    - **Implication**: The Root Note remains the seed from which the system evolves, containing the metamodel and
-      initial behaviors, but its name aligns with a more organic, extensible metaphor.
-
+   - **Concept**: "Root Note" better reflects its role as the foundational node of a growing system, akin to a tree’s
+     root, emphasizing its generative and structural significance over a mystical "primordial" connotation.
+   - **Implication**: The Root Note remains the seed from which the system evolves, containing the metamodel and
+     initial behaviors, but its name aligns with a more organic, extensible metaphor.
 
 3. **Metalinguistic Shift: Notes as Programs**
-
-    - **Concept**: Reframe `Notes` as executable programs within a unified runtime. Each `Note` defines its own behavior
-      (via a `plan`) and can modify itself or other `Notes`, making the system a distributed, self-programming
-      environment.
-    - **Implication**: This elevates the system to a metalinguistic level where `Notes` are both data and code, enabling
-      recursive self-definition and evolution without external scaffolding.
-
+   - **Concept**: Reframe `Notes` as executable programs within a unified runtime. Each `Note` defines its own behavior
+     (via a `plan`) and can modify itself or other `Notes`, making the system a distributed, self-programming
+     environment.
+   - **Implication**: This elevates the system to a metalinguistic level where `Notes` are both data and code, enabling
+     recursive self-definition and evolution without external scaffolding.
 
 4. **Intelligence as Emergence**
-
-    - **Concept**: Shift from explicit "intelligence" in agents to emergent intelligence arising from the interactions
-      of `Notes`, their plans, and the LLM-driven runtime. Intelligence is no longer centralized but distributed across
-      the ecosystem.
-    - **Implication**: Reduces the need for predefined intelligent behaviors, allowing the system to adapt organically
-      and unpredictably, cranking the innovation to 11\.
+   - **Concept**: Shift from explicit "intelligence" in agents to emergent intelligence arising from the interactions
+     of `Notes`, their plans, and the LLM-driven runtime. Intelligence is no longer centralized but distributed across
+     the ecosystem.
+   - **Implication**: Reduces the need for predefined intelligent behaviors, allowing the system to adapt organically
+     and unpredictably, cranking the innovation to 11\.
 
 ---
 
 ### **Changes in Data Structures and Their Meaning**
 
 1. **`Note` (Unified Entity)**
+   - **Old Structure**: Separate `Note` (data) and `Agent` (behavior), linked by IDs.
+   - **New Structure**:
 
-    - **Old Structure**: Separate `Note` (data) and `Agent` (behavior), linked by IDs.
-    - **New Structure**:
+     const NoteSchema \= z.object ({
 
-      const NoteSchema \= z.object ({
+     id: z.string ().uuid (),
 
-      id: z.string ().uuid (),
+     type: z.enum (\["root", "task", "knowledge", "tool", "plan", "domain"\]), // Flexible typing
 
-      type: z.enum (\["root", "task", "knowledge", "tool", "plan", "domain"\]), // Flexible typing
+     content: z.any (), // Text, code, JSON, etc.
 
-      content: z.any (), // Text, code, JSON, etc.
+     status: z.enum (\["pending", "running", "completed", "failed", "dormant", "archived"\]),
 
-      status: z.enum (\["pending", "running", "completed", "failed", "dormant", "archived"\]),
+     createdAt: z.string ().datetime (),
 
-      createdAt: z.string ().datetime (),
+     updatedAt: z.string ().datetime (),
 
-      updatedAt: z.string ().datetime (),
+     plan: PlanSchema.optional (), // Embedded plan (graph of steps)
 
-      plan: PlanSchema.optional (), // Embedded plan (graph of steps)
+     memory: z.array (MessageSchema), // Persistent interaction history
 
-      memory: z.array (MessageSchema), // Persistent interaction history
+     tools: z.array (ToolSchema), // Embedded tools specific to this Note
 
-      tools: z.array (ToolSchema), // Embedded tools specific to this Note
+     priority: z.number ().int ().default (0), // For scheduling and resource allocation
 
-      priority: z.number ().int ().default (0), // For scheduling and resource allocation
+     deadline: z.string ().datetime ().nullable (),
 
-      deadline: z.string ().datetime ().nullable (),
+     memoryUsage: z.number ().int ().default (0), // Tracks resource footprint
 
-      memoryUsage: z.number ().int ().default (0), // Tracks resource footprint
+     dependencies: z.array (z.string ().uuid ()), // Links to other Notes
 
-      dependencies: z.array (z.string ().uuid ()), // Links to other Notes
+     domainId: z.string ().uuid ().nullable (), // Categorization link
 
-      domainId: z.string ().uuid ().nullable (), // Categorization link
+     });
 
-      });
-
-    - **Meaning**: A `Note` is now a self-sufficient unit with embedded behavior (`plan`, `tools`), memory, and
-      relationships. The `type` field allows specialization (e.g., `root`, `task`), but all share the same structure,
-      enhancing uniformity.
-
+   - **Meaning**: A `Note` is now a self-sufficient unit with embedded behavior (`plan`, `tools`), memory, and
+     relationships. The `type` field allows specialization (e.g., `root`, `task`), but all share the same structure,
+     enhancing uniformity.
 
 2. **`Plan` (Simplified and Embedded)**
+   - **Old Structure**: Separate entity with `goals`, `constraints`, and steps as nodes in a graph.
+   - **New Structure**: Embedded within `Note`, simplified to a list of steps with implicit graph behavior via
+     dependencies.
 
-    - **Old Structure**: Separate entity with `goals`, `constraints`, and steps as nodes in a graph.
-    - **New Structure**: Embedded within `Note`, simplified to a list of steps with implicit graph behavior via
-      dependencies.
+     const PlanSchema \= z.object ({
 
-      const PlanSchema \= z.object ({
+     steps: z.array (z.object ({
 
-      steps: z.array (z.object ({
+         id: z.string().uuid(),  
 
-          id: z.string().uuid(),  
-        
           description: z.string(),  
-        
+
           status: z.enum(\["pending", "running", "completed", "failed", "waiting"\]),  
-        
+
           tool: z.string().optional(), // Tool name or ID  
-        
+
           args: z.record(z.any()).optional(),  
-        
+
           result: z.any().optional(),  
-        
+
           priority: z.number().int().default(0),  
-        
+
           dependencies: z.array(z.string().uuid()), // Step or Note IDs  
 
-      })),
+     })),
 
-      });
+     });
 
-    - **Meaning**: Plans are no longer standalone; they’re intrinsic to each `Note`, reducing overhead and aligning with
-      the unified `Note` concept. Dependencies define the graph structure implicitly.
-
+   - **Meaning**: Plans are no longer standalone; they’re intrinsic to each `Note`, reducing overhead and aligning with
+     the unified `Note` concept. Dependencies define the graph structure implicitly.
 
 3. **`Tool` (Dynamic and Contextual)**
+   - **Old Structure**: Defined in a separate registry with static schemas.
+   - **New Structure**: Embedded within `Notes`, allowing context-specific customization.
 
-    - **Old Structure**: Defined in a separate registry with static schemas.
-    - **New Structure**: Embedded within `Notes`, allowing context-specific customization.
+     const ToolSchema \= z.object ({
 
-      const ToolSchema \= z.object ({
+     name: z.string (),
 
-      name: z.string (),
+     description: z.string (),
 
-      description: z.string (),
+     execute: z.function ().args (z.any ()).returns (z.any ()), // Dynamic function
 
-      execute: z.function ().args (z.any ()).returns (z.any ()), // Dynamic function
+     inputSchema: z.any ().optional (), // Optional for flexibility
 
-      inputSchema: z.any ().optional (), // Optional for flexibility
+     outputSchema: z.any ().optional (),
 
-      outputSchema: z.any ().optional (),
+     });
 
-      });
-
-    - **Meaning**: Tools are now part of a `Note`’s toolkit, dynamically generated or adapted by the `Note` itself,
-      reducing reliance on a centralized registry.
-
+   - **Meaning**: Tools are now part of a `Note`’s toolkit, dynamically generated or adapted by the `Note` itself,
+     reducing reliance on a centralized registry.
 
 4. **`Memory` (Enhanced Contextual Awareness)**
+   - **Old Structure**: Simple array of messages.
+   - **New Structure**: Enriched with metadata for better pruning and retrieval.
 
-    - **Old Structure**: Simple array of messages.
-    - **New Structure**: Enriched with metadata for better pruning and retrieval.
+     const MessageSchema \= z.object ({
 
-      const MessageSchema \= z.object ({
+     id: z.string ().uuid (),
 
-      id: z.string ().uuid (),
+     role: z.enum (\["user", "system", "note", "tool"\]),
 
-      role: z.enum (\["user", "system", "note", "tool"\]),
+     content: z.any (),
 
-      content: z.any (),
+     timestamp: z.string ().datetime (),
 
-      timestamp: z.string ().datetime (),
+     relevance: z.number ().min (0).max (1).default (0.5), // For forgetting prioritization
 
-      relevance: z.number ().min (0).max (1).default (0.5), // For forgetting prioritization
+     toolCall: z.object ({ name: z.string (), args: z.any (), result: z.any () }).optional (),
 
-      toolCall: z.object ({ name: z.string (), args: z.any (), result: z.any () }).optional (),
+     });
 
-      });
-
-    - **Meaning**: Memory now tracks relevance, aiding in intelligent forgetting and context-aware reasoning.
+   - **Meaning**: Memory now tracks relevance, aiding in intelligent forgetting and context-aware reasoning.
 
 ---
 
 ### **Dependencies Leveraged to Reduce Code**
 
 1. **LangChain.js**
-
-    - **Purpose**: A powerful library for building LLM-powered applications, reducing boilerplate code for common AI
-      functionalities.
-    - **Usage**:
-        - **LM Interface**: Replace custom `LLMInterface` with LangChain’s `ChatModel` for provider-agnostic LLM calls.
-        - **Tool Use**: Use LangChain’s `Tool` abstraction for defining and executing tools, integrating seamlessly with
-          LLM function calling.
-        - **Memory**: Leverage LangChain’s `BufferMemory` or `VectorStore` for `Note` memory management, enabling
-          contextual recall and summarization.
-        - **Prompts**: Utilize LangChain’s `PromptTemplate` for managing and optimizing prompt templates dynamically.
-        - **Agents**: Adapt LangChain’s `AgentExecutor` for `Note` execution logic, replacing custom agent loops with a
-          battle-tested framework.
-    - **Impact**: Reduces custom code by \~30-40%, offloading LLM orchestration, memory handling, and tool execution to
-      LangChain.js, while maintaining flexibility.
-
+   - **Purpose**: A powerful library for building LLM-powered applications, reducing boilerplate code for common AI
+     functionalities.
+   - **Usage**:
+     - **LM Interface**: Replace custom `LLMInterface` with LangChain’s `ChatModel` for provider-agnostic LLM calls.
+     - **Tool Use**: Use LangChain’s `Tool` abstraction for defining and executing tools, integrating seamlessly with
+       LLM function calling.
+     - **Memory**: Leverage LangChain’s `BufferMemory` or `VectorStore` for `Note` memory management, enabling
+       contextual recall and summarization.
+     - **Prompts**: Utilize LangChain’s `PromptTemplate` for managing and optimizing prompt templates dynamically.
+     - **Agents**: Adapt LangChain’s `AgentExecutor` for `Note` execution logic, replacing custom agent loops with a
+       battle-tested framework.
+   - **Impact**: Reduces custom code by \~30-40%, offloading LLM orchestration, memory handling, and tool execution to
+     LangChain.js, while maintaining flexibility.
 
 2. **Cytoscape.js**
-
-    - **Purpose**: A graph visualization library for rendering the "Flow Note" UI and internal graph structures.
-    - **Usage**: Visualize `Note` plans and dependencies dynamically in the UI, replacing custom graph rendering logic.
-    - **Impact**: Eliminates need for bespoke graph visualization, saving UI development time.
-
+   - **Purpose**: A graph visualization library for rendering the "Flow Note" UI and internal graph structures.
+   - **Usage**: Visualize `Note` plans and dependencies dynamically in the UI, replacing custom graph rendering logic.
+   - **Impact**: Eliminates need for bespoke graph visualization, saving UI development time.
 
 3. **LevelGraph**
-
-    - **Purpose**: Lightweight graph database (already in use), optimized for interconnected data.
-    - **Usage**: Fully leverage its querying capabilities (e.g., subgraph searches) for `Note` relationships and plan
-      dependencies.
-    - **Impact**: Reduces database interaction code by relying on LevelGraph’s native features.
-
+   - **Purpose**: Lightweight graph database (already in use), optimized for interconnected data.
+   - **Usage**: Fully leverage its querying capabilities (e.g., subgraph searches) for `Note` relationships and plan
+     dependencies.
+   - **Impact**: Reduces database interaction code by relying on LevelGraph’s native features.
 
 4. **Node.js Ecosystem**
-
-    - **Purpose**: Use existing modules for utilities (e.g., `uuid`, `zod`, `pino`).
-    - **Usage**: Continue using these for ID generation, schema validation, and logging, avoiding reinvention.
-    - **Impact**: Keeps the codebase lean by outsourcing standard functionalities.
+   - **Purpose**: Use existing modules for utilities (e.g., `uuid`, `zod`, `pino`).
+   - **Usage**: Continue using these for ID generation, schema validation, and logging, avoiding reinvention.
+   - **Impact**: Keeps the codebase lean by outsourcing standard functionalities.
 
 ---
 
@@ -230,9 +209,9 @@ intervention. Think of it as a digital organism: rooted in a single "Root Note,"
 #### **Root Note**
 
 - **Role**: The singular seed `Note` (type: `root`) from which the system grows. It contains:
-    - The metamodel (schemas, rules for evolution).
-    - Initial tools (`codegen`, `filewrite`, `reflect`, `interact`).
-    - The "Evolve Netention" plan.
+  - The metamodel (schemas, rules for evolution).
+  - Initial tools (`codegen`, `filewrite`, `reflect`, `interact`).
+  - The "Evolve Netention" plan.
 - **Behavior**: Executes its plan to bootstrap the system, creating child `Notes` for functionality (e.g., UI, tools).
 
   #### **Notes**
@@ -240,22 +219,22 @@ intervention. Think of it as a digital organism: rooted in a single "Root Note,"
 - **Behavior**: Each `Note` runs its own `plan` using embedded `tools`, interacting with other `Notes` via dependencies.
   They self-reflect and adapt using LangChain’s `AgentExecutor`.
 - **Types**:
-    - `task`: User-defined tasks.
-    - `knowledge`: Information storage and reasoning.
-    - `tool`: Custom tool definitions.
-    - `plan`: Sub-plans for complex tasks.
-    - `domain`: Categorization and grouping.
+  - `task`: User-defined tasks.
+  - `knowledge`: Information storage and reasoning.
+  - `tool`: Custom tool definitions.
+  - `plan`: Sub-plans for complex tasks.
+  - `domain`: Categorization and grouping.
 
-      #### **Runtime**
+    #### **Runtime**
 
 - **Concept**: A lightweight runtime coordinates `Note` execution, leveraging LangChain.js for LLM-driven operations and
   LevelGraph for persistence.
 - **Components**:
-    - **Scheduler**: Prioritizes `Notes` and `Plan` steps based on `priority`, `deadline`, and resource availability.
-    - **Executor**: Executes `Note` plans using LangChain’s `AgentExecutor`, handling async operations.
-    - **MemoryManager**: Manages `Note` memory with summarization and forgetting, using LangChain’s memory tools.
+  - **Scheduler**: Prioritizes `Notes` and `Plan` steps based on `priority`, `deadline`, and resource availability.
+  - **Executor**: Executes `Note` plans using LangChain’s `AgentExecutor`, handling async operations.
+  - **MemoryManager**: Manages `Note` memory with summarization and forgetting, using LangChain’s memory tools.
 
-      #### **UI**
+    #### **UI**
 
 - **Concept**: A dynamic "Flow Note" UI emerges from `Notes` of type `ui`, visualized with Cytoscape.js. Users interact
   directly with `Note` plans and content.
@@ -266,28 +245,21 @@ intervention. Think of it as a digital organism: rooted in a single "Root Note,"
 ### **Execution Flow**
 
 1. **Initialization**:
-
-    - Hardcode a minimal runtime with the Root Note, containing the metamodel and initial tools.
-    - Use LangChain.js to execute the Root Note’s "Evolve Netention" plan.
-
+   - Hardcode a minimal runtime with the Root Note, containing the metamodel and initial tools.
+   - Use LangChain.js to execute the Root Note’s "Evolve Netention" plan.
 
 2. **Bootstrap**:
-
-    - Root Note generates child `Notes` for core components (e.g., `Scheduler`, `Executor`, `UI`).
-    - Leverages `codegen` (powered by LangChain) to write code, validated by `reflect`.
-
+   - Root Note generates child `Notes` for core components (e.g., `Scheduler`, `Executor`, `UI`).
+   - Leverages `codegen` (powered by LangChain) to write code, validated by `reflect`.
 
 3. **Self-Evolution**:
-
-    - `Notes` continuously refine their plans, tools, and memory.
-    - Scheduler prioritizes high-impact tasks (e.g., user tasks, system optimization).
-    - MemoryManager prunes low-relevance data.
-
+   - `Notes` continuously refine their plans, tools, and memory.
+   - Scheduler prioritizes high-impact tasks (e.g., user tasks, system optimization).
+   - MemoryManager prunes low-relevance data.
 
 4. **User Interaction**:
-
-    - Users create `task` or `knowledge` Notes via the UI.
-    - `Notes` autonomously plan and execute, interacting with users as needed.
+   - Users create `task` or `knowledge` Notes via the UI.
+   - `Notes` autonomously plan and execute, interacting with users as needed.
 
 ---
 
@@ -332,38 +304,31 @@ embedded contexts, simplifying the design and amplifying its power.
 ### **Conceptual and Metalinguistic Refactorings**
 
 1. **Unify (Note, Agent) \=\> Note**:
-
-    - **Rationale**: Agents were previously distinct entities managing Notes. By unifying them, a Note becomes a
-      self-contained unit with intrinsic intelligence, reducing redundancy and aligning with recursive design.
-    - **Implication**: A Note now has a `behavior` field (replacing `agentId`), which defines its reasoning and
-      execution logic. This eliminates the separate Agent class, streamlining the system.
-    - **Metalinguistic Shift**: Notes are no longer passive data containers but active, self-managing entities—akin to "
-      living documents" with embedded agency.
-
+   - **Rationale**: Agents were previously distinct entities managing Notes. By unifying them, a Note becomes a
+     self-contained unit with intrinsic intelligence, reducing redundancy and aligning with recursive design.
+   - **Implication**: A Note now has a `behavior` field (replacing `agentId`), which defines its reasoning and
+     execution logic. This eliminates the separate Agent class, streamlining the system.
+   - **Metalinguistic Shift**: Notes are no longer passive data containers but active, self-managing entities—akin to "
+     living documents" with embedded agency.
 
 2. **Rename 'Primordial Note' to 'Root Note'**:
-
-    - **Rationale**: "Root Note" better reflects its role as the foundational node in a graph-based system, especially
-      with Cytoscape.js integration, and avoids the esoteric tone of "primordial."
-    - **Implication**: The Root Note remains the seed from which the system grows, but its naming aligns with graph
-      theory and UI conventions.
-
+   - **Rationale**: "Root Note" better reflects its role as the foundational node in a graph-based system, especially
+     with Cytoscape.js integration, and avoids the esoteric tone of "primordial."
+   - **Implication**: The Root Note remains the seed from which the system grows, but its naming aligns with graph
+     theory and UI conventions.
 
 3. **Recursive Virtual/Embedded Contexts**:
-
-    - **Concept**: Every Note can act as a root node in its own context, meaning any Note can spawn a sub-system with
-      its own graph of Notes. This recursive nesting simplifies the design by making the system fractal-like—each part
-      mirrors the whole.
-    - **Simplification**: Eliminates the need for a singular, privileged Root Note; the system becomes a network of
-      potentially independent roots, reducing special-case logic and enhancing modularity.
-
+   - **Concept**: Every Note can act as a root node in its own context, meaning any Note can spawn a sub-system with
+     its own graph of Notes. This recursive nesting simplifies the design by making the system fractal-like—each part
+     mirrors the whole.
+   - **Simplification**: Eliminates the need for a singular, privileged Root Note; the system becomes a network of
+     potentially independent roots, reducing special-case logic and enhancing modularity.
 
 4. **Graph as First-Class Citizen**:
-
-    - **Rationale**: With Cytoscape.js as the GUI foundation, the graph structure is no longer just a backend storage
-      mechanism (LevelGraph) but the primary interface and runtime model.
-    - **Implication**: Notes, Plans, and Tools are all graph nodes, with edges defining relationships (dependencies,
-      containment). This unifies data, behavior, and visualization.
+   - **Rationale**: With Cytoscape.js as the GUI foundation, the graph structure is no longer just a backend storage
+     mechanism (LevelGraph) but the primary interface and runtime model.
+   - **Implication**: Notes, Plans, and Tools are all graph nodes, with edges defining relationships (dependencies,
+     containment). This unifies data, behavior, and visualization.
 
 ---
 
@@ -437,45 +402,36 @@ resourceUsage: z.number ().int ().default (0), // Tracks memory/token usage
 ### **Dependencies Leveraged**
 
 1. **LangChain.js**:
-
-    - **Purpose**: Replaces custom LLM interfaces, memory management, and agent logic.
-    - **Features Used**:
-        - **LM Interface**: Handles LLM calls (e.g., OpenAI, Anthropic) with provider abstraction.
-        - **Tool Use**: Manages tool definitions and execution, integrating with Note’s `behavior.tools`.
-        - **Memory**: Provides conversational context management, mapped to Note’s `state.memory`.
-        - **Prompts**: Uses LangChain’s prompt templates for consistent LLM interactions, stored in
-          `behavior.promptTemplate`.
-        - **Agents**: Leverages LangChain’s agent framework for reasoning, reducing custom behavior code.
-    - **Benefit**: Cuts significant custom code for AI-related functionality, enhancing reliability and maintainability.
-
+   - **Purpose**: Replaces custom LLM interfaces, memory management, and agent logic.
+   - **Features Used**:
+     - **LM Interface**: Handles LLM calls (e.g., OpenAI, Anthropic) with provider abstraction.
+     - **Tool Use**: Manages tool definitions and execution, integrating with Note’s `behavior.tools`.
+     - **Memory**: Provides conversational context management, mapped to Note’s `state.memory`.
+     - **Prompts**: Uses LangChain’s prompt templates for consistent LLM interactions, stored in
+       `behavior.promptTemplate`.
+     - **Agents**: Leverages LangChain’s agent framework for reasoning, reducing custom behavior code.
+   - **Benefit**: Cuts significant custom code for AI-related functionality, enhancing reliability and maintainability.
 
 2. **Cytoscape.js**:
-
-    - **Purpose**: Foundation for GUI and runtime graph structure.
-    - **Features Used**:
-        - **Graph Visualization**: Displays Notes as nodes and relationships as edges.
-        - **HTML Fragments**: Attaches interactive HTML to nodes/edges (e.g., forms, buttons) via CSS
-          scaling/translation.
-        - **Event Handling**: Captures user interactions (e.g., clicks, drags) to trigger Note behaviors.
-    - **Benefit**: Unifies data model and UI, enabling real-time study and configuration of the system as it grows.
-
+   - **Purpose**: Foundation for GUI and runtime graph structure.
+   - **Features Used**:
+     - **Graph Visualization**: Displays Notes as nodes and relationships as edges.
+     - **HTML Fragments**: Attaches interactive HTML to nodes/edges (e.g., forms, buttons) via CSS
+       scaling/translation.
+     - **Event Handling**: Captures user interactions (e.g., clicks, drags) to trigger Note behaviors.
+   - **Benefit**: Unifies data model and UI, enabling real-time study and configuration of the system as it grows.
 
 3. **LevelDB/LevelGraph**:
-
-    - **Purpose**: Persistent storage for Notes and their relationships.
-    - **Benefit**: Lightweight, embedded graph database aligns with Cytoscape.js model, reducing storage complexity.
-
+   - **Purpose**: Persistent storage for Notes and their relationships.
+   - **Benefit**: Lightweight, embedded graph database aligns with Cytoscape.js model, reducing storage complexity.
 
 4. **Zod**:
-
-    - **Purpose**: Schema validation for Note data structures.
-    - **Benefit**: Ensures type safety and consistency with minimal overhead.
-
+   - **Purpose**: Schema validation for Note data structures.
+   - **Benefit**: Ensures type safety and consistency with minimal overhead.
 
 5. **Node.js**:
-
-    - **Purpose**: Runtime environment for cross-platform compatibility.
-    - **Benefit**: Leverages existing ecosystem (e.g., npm packages) for rapid development.
+   - **Purpose**: Runtime environment for cross-platform compatibility.
+   - **Benefit**: Leverages existing ecosystem (e.g., npm packages) for rapid development.
 
 ---
 
@@ -498,20 +454,20 @@ resourceUsage: z.number ().int ().default (0), // Tracks memory/token usage
   #### **Execution Loop**
 
 - **Process**:
-    1. **Self-Reflection**: A Note uses `selfReflect` (LangChain.js agent) to analyze its state, content, and graph
-       context.
-    2. **Plan Refinement**: Updates its `state.plan` (a Plan Note) with new steps, prioritizing based on `priority`.
-    3. **Execution**: Executes steps using tools via LangChain.js, updating `state.status` and `state.memory`.
-    4. **Resource Check**: Monitors `resourceUsage`, triggering forgetting (summarization, archiving) if limits are
-       exceeded.
+  1. **Self-Reflection**: A Note uses `selfReflect` (LangChain.js agent) to analyze its state, content, and graph
+     context.
+  2. **Plan Refinement**: Updates its `state.plan` (a Plan Note) with new steps, prioritizing based on `priority`.
+  3. **Execution**: Executes steps using tools via LangChain.js, updating `state.status` and `state.memory`.
+  4. **Resource Check**: Monitors `resourceUsage`, triggering forgetting (summarization, archiving) if limits are
+     exceeded.
 - **Visualization**: Cytoscape.js renders the graph, with HTML fragments showing status, forms, or outputs.
 
   #### **GUI Foundation**
 
 - **Cytoscape.js Integration**:
-    - **Nodes**: Represent Notes with attached HTML (e.g., title, status, input fields).
-    - **Edges**: Show dependencies or containment, styled via CSS.
-    - **Interactivity**: Clicking a node triggers its behavior (e.g., running a plan step).
+  - **Nodes**: Represent Notes with attached HTML (e.g., title, status, input fields).
+  - **Edges**: Show dependencies or containment, styled via CSS.
+  - **Interactivity**: Clicking a node triggers its behavior (e.g., running a plan step).
 - **Early Adoption**: Built into Stage 1, replacing CLI with a visual interface from the start.
 
 ---
@@ -521,39 +477,39 @@ resourceUsage: z.number ().int ().default (0), // Tracks memory/token usage
 #### **Stage 0: Seed Setup (Minimal Human Effort)**
 
 - **Tasks**:
-    1. Define `RootNote` content (JSON with metamodel, tools, plan).
-    2. Write minimal `bootstrap.js`:
-        - Initializes Cytoscape.js graph with Root Note.
-        - Sets up LangChain.js with basic LLM config and tools.
-        - Runs initial execution loop.
-    3. Install dependencies (Node.js, LangChain.js, Cytoscape.js, LevelDB, Zod).
+  1. Define `RootNote` content (JSON with metamodel, tools, plan).
+  2. Write minimal `bootstrap.js`:
+     - Initializes Cytoscape.js graph with Root Note.
+     - Sets up LangChain.js with basic LLM config and tools.
+     - Runs initial execution loop.
+  3. Install dependencies (Node.js, LangChain.js, Cytoscape.js, LevelDB, Zod).
 - **Effort**: \~100 lines of code, 1-2 hours.
 
   #### **Stage 1: Core Bootstrap (LLM-Driven)**
 
 - **Tasks** (Executed by Root Note):
-    1. Generate `note.js` with unified Note schema and behavior logic.
-    2. Implement core tools (`codeGen`, `fileWrite`, `selfReflect`) using LangChain.js.
-    3. Set up LevelGraph persistence (`storage.js`).
-    4. Create basic Cytoscape.js GUI (`gui.js`) with HTML fragments.
-    5. Generate initial tests (`tests.js`).
+  1. Generate `note.js` with unified Note schema and behavior logic.
+  2. Implement core tools (`codeGen`, `fileWrite`, `selfReflect`) using LangChain.js.
+  3. Set up LevelGraph persistence (`storage.js`).
+  4. Create basic Cytoscape.js GUI (`gui.js`) with HTML fragments.
+  5. Generate initial tests (`tests.js`).
 - **Effort**: Human monitors, corrects critical LLM outputs (\~1 day).
 
   #### **Stage 2: Expansion (System-Driven)**
 
 - **Tasks**:
-    1. Refine Note behavior with LangChain.js agents.
-    2. Add tools (e.g., `search`, `summarize`) via LLM generation.
-    3. Enhance GUI with interactive elements (e.g., forms, buttons).
-    4. Implement prioritization and forgetting mechanisms.
+  1. Refine Note behavior with LangChain.js agents.
+  2. Add tools (e.g., `search`, `summarize`) via LLM generation.
+  3. Enhance GUI with interactive elements (e.g., forms, buttons).
+  4. Implement prioritization and forgetting mechanisms.
 - **Effort**: Human provides feedback, approves changes (\~2-3 days).
 
   #### **Stage 3: Autonomy (Fully System-Driven)**
 
 - **Tasks**:
-    1. Self-refactor code for efficiency.
-    2. Evolve metamodel (within constraints).
-    3. Add advanced features (e.g., collaboration, voice UI) as Notes.
+  1. Self-refactor code for efficiency.
+  2. Evolve metamodel (within constraints).
+  3. Add advanced features (e.g., collaboration, voice UI) as Notes.
 - **Effort**: Human oversees sporadically (\~1 hour/week).
 
 ---
@@ -621,9 +577,9 @@ as needed.
 - **Rationale**: Separating `Note` (data/context) and `Agent` (behavior) creates an artificial dichotomy. Unifying them
   makes every `Note` an active, self-contained entity with intrinsic intelligence, aligning with the recursive vision.
 - **Impact**:
-    - Eliminates the `Agent` class and its associated IDs (`agentId`).
-    - Embeds agent-like behavior (`think()`, `act()`, `run()`) directly into `Note`.
-    - Simplifies the data model and reduces dependency tracking.
+  - Eliminates the `Agent` class and its associated IDs (`agentId`).
+  - Embeds agent-like behavior (`think()`, `act()`, `run()`) directly into `Note`.
+  - Simplifies the data model and reduces dependency tracking.
 - **New `Note` Definition**: A `Note` is now a self-describing, self-executing unit with embedded context.
 
   ### **2\. Rename `Primordial Note` to `Root Note`**
@@ -637,12 +593,12 @@ as needed.
 
 - **Concept**: Every `Note` can instantiate as a root node within its own context, embedding sub-`Notes`, `Plans`,
   `Tools`, and `Memory`. This recursive structure simplifies the design by:
-    - Removing the need for a singular, privileged "Root Note" beyond initialization.
-    - Allowing any `Note` to spawn a fully functional subsystem.
+  - Removing the need for a singular, privileged "Root Note" beyond initialization.
+  - Allowing any `Note` to spawn a fully functional subsystem.
 - **Implications**:
-    - **Scalability**: Systems can nest indefinitely, each `Note` acting as a microcosm of the whole.
-    - **Simplification**: No special-case logic for the Root Note; all `Notes` share the same potential.
-    - **Feasibility**: Reduces code complexity by standardizing behavior across all levels.
+  - **Scalability**: Systems can nest indefinitely, each `Note` acting as a microcosm of the whole.
+  - **Simplification**: No special-case logic for the Root Note; all `Notes` share the same potential.
+  - **Feasibility**: Reduces code complexity by standardizing behavior across all levels.
 
 ---
 
@@ -689,12 +645,12 @@ resourceUsage: z.object ({ // Track resource consumption
 });
 
 - **Changes**:
-    - Removed `planId` and `agentId`; `Plan` is now a subtype of `Note` (`type: "Plan"`), and agent behavior is
-      intrinsic.
-    - Added `context` to link to a parent `Note`, enabling recursive embedding.
-    - Added `subNotes` for hierarchical structure.
-    - `memory` leverages LangChain.js `Memory` abstractions.
-    - `tools` embeds tool definitions directly, reducing reliance on a separate registry.
+  - Removed `planId` and `agentId`; `Plan` is now a subtype of `Note` (`type: "Plan"`), and agent behavior is
+    intrinsic.
+  - Added `context` to link to a parent `Note`, enabling recursive embedding.
+  - Added `subNotes` for hierarchical structure.
+  - `memory` leverages LangChain.js `Memory` abstractions.
+  - `tools` embeds tool definitions directly, reducing reliance on a separate registry.
 
   ### **Plan (as a Note Subtype)**
 
@@ -733,15 +689,15 @@ dependencies: z.array (z.string ().uuid ()), // IDs of dependent PlanStep Notes
 
 - **Purpose**: Leverage LangChain.js to offload complex functionality, reducing custom code.
 - **Features Utilized**:
-    - **LM Interface**: Use `ChatOpenAI` or similar for LLM interactions, replacing custom `LLMInterface`.
-    - **Tool Management**: Adopt `Tool` class for defining and executing tools, simplifying the `Executor`.
-    - **Memory**: Use `BufferMemory` or `VectorStoreMemory` for contextual memory, replacing custom `MemoryManager`.
-    - **Prompts**: Utilize `PromptTemplate` for reusable, dynamic prompts, eliminating `PromptManager`.
-    - **Agents**: Leverage `AgentExecutor` for planning and execution logic, reducing custom `Agent` code.
+  - **LM Interface**: Use `ChatOpenAI` or similar for LLM interactions, replacing custom `LLMInterface`.
+  - **Tool Management**: Adopt `Tool` class for defining and executing tools, simplifying the `Executor`.
+  - **Memory**: Use `BufferMemory` or `VectorStoreMemory` for contextual memory, replacing custom `MemoryManager`.
+  - **Prompts**: Utilize `PromptTemplate` for reusable, dynamic prompts, eliminating `PromptManager`.
+  - **Agents**: Leverage `AgentExecutor` for planning and execution logic, reducing custom `Agent` code.
 - **Impact**:
-    - Cuts thousands of lines of custom code.
-    - Provides battle-tested implementations with community support.
-    - Enables rapid prototyping and scaling.
+  - Cuts thousands of lines of custom code.
+  - Provides battle-tested implementations with community support.
+  - Enables rapid prototyping and scaling.
 
   ### **Additional Dependencies**
 
@@ -786,9 +742,9 @@ HTML/CSS for interactivity.
 - **HTML Fragments**: Attach interactive HTML (e.g., forms, buttons) to nodes/edges, scaled/translated by CSS for visual
   clarity.
 - **Zooming**:
-    - **High-Level**: Displays a network of `Notes` with summarized titles and statuses.
-    - **Mid-Level**: Shows `Plan` sub-`Notes` and their `PlanStep` graphs.
-    - **Detail-Level**: Reveals `content`, `memory`, and `tools` for configuration.
+  - **High-Level**: Displays a network of `Notes` with summarized titles and statuses.
+  - **Mid-Level**: Shows `Plan` sub-`Notes` and their `PlanStep` graphs.
+  - **Detail-Level**: Reveals `content`, `memory`, and `tools` for configuration.
 - **Adaptability**: Starts generic, specializing into task-specific GUIs (e.g., note-taking, project management) as
   `Notes` define them.
 
@@ -849,27 +805,22 @@ external dependencies to minimize code and maximize autonomy, with a **Zooming U
 ## **Conceptual / Metalinguistic Refactorings**
 
 1. **Unify (Note, Agent) \=\> Note**
-
-    - **Old**: Note (data) \+ Agent (behavior) were distinct, linked by `agentId`.
-    - **New**: Note *is* the agent. Behavior (planning, execution) is intrinsic, defined by `logic` (code or LLM
-      prompts). Simplifies the model: no separate Agent class, just Notes with agency.
-    - **Impact**: Reduces redundancy, aligns with recursive design—every Note can think, act, and evolve.
-
+   - **Old**: Note (data) \+ Agent (behavior) were distinct, linked by `agentId`.
+   - **New**: Note _is_ the agent. Behavior (planning, execution) is intrinsic, defined by `logic` (code or LLM
+     prompts). Simplifies the model: no separate Agent class, just Notes with agency.
+   - **Impact**: Reduces redundancy, aligns with recursive design—every Note can think, act, and evolve.
 
 2. **Primordial Note \=\> Root Note**
-
-    - **Old**: Primordial Note as a unique bootstrap entity.
-    - **New**: Root Note is any Note instantiated as the system’s origin. Any Note can be a Root Note in its own
-      context, supporting recursive virtualization.
-    - **Impact**: Generalizes the seed concept, enabling nested systems.
-
+   - **Old**: Primordial Note as a unique bootstrap entity.
+   - **New**: Root Note is any Note instantiated as the system’s origin. Any Note can be a Root Note in its own
+     context, supporting recursive virtualization.
+   - **Impact**: Generalizes the seed concept, enabling nested systems.
 
 3. **Recursive Virtual Contexts**
-
-    - **Concept**: Every Note is a potential Root Note, embedding its own subsystem (sub-Notes, plans, tools). Contexts
-      are virtual—defined by instantiation scope, not hierarchy.
-    - **Impact**: Simplifies design by removing fixed root dependency; any Note can spawn a standalone instance,
-      reducing structural complexity.
+   - **Concept**: Every Note is a potential Root Note, embedding its own subsystem (sub-Notes, plans, tools). Contexts
+     are virtual—defined by instantiation scope, not hierarchy.
+   - **Impact**: Simplifies design by removing fixed root dependency; any Note can spawn a standalone instance,
+     reducing structural complexity.
 
 ---
 
@@ -905,7 +856,7 @@ updatedAt: z.string ().datetime (),
 
 });
 
-- **Meaning**: A Note is a self-contained unit of data *and* behavior. `logic` defines its agency (e.g., "generate code"
+- **Meaning**: A Note is a self-contained unit of data _and_ behavior. `logic` defines its agency (e.g., "generate code"
   for a Tool Note). `context` links it to a parent, enabling recursive embedding. No separate `planId` or `agentId`
   —plans and agency are intrinsic.
 
@@ -933,32 +884,25 @@ updatedAt: z.string ().datetime (),
 ## **Dependencies Leveraged**
 
 1. **LangChain.js**
-
-    - **LM Interface**: Replaces custom `LLMInterface`. Handles LLM calls (OpenAI, Anthropic) with built-in retries,
-      formatting.
-    - **Tool Use**: `Tool` abstraction for defining/executing tools, integrated with Notes via `logic`.
-    - **Memory**: `MemoryContext` for per-Note memory, replacing `MemoryManager`.
-    - **Prompts**: `PromptTemplate` for reusable prompts, stored as Notes.
-    - **Agents**: `AgentExecutor` for Note behavior, reducing custom logic.
-    - **Impact**: Cuts \~50% of core code, offloads complexity to a mature library.
-
+   - **LM Interface**: Replaces custom `LLMInterface`. Handles LLM calls (OpenAI, Anthropic) with built-in retries,
+     formatting.
+   - **Tool Use**: `Tool` abstraction for defining/executing tools, integrated with Notes via `logic`.
+   - **Memory**: `MemoryContext` for per-Note memory, replacing `MemoryManager`.
+   - **Prompts**: `PromptTemplate` for reusable prompts, stored as Notes.
+   - **Agents**: `AgentExecutor` for Note behavior, reducing custom logic.
+   - **Impact**: Cuts \~50% of core code, offloads complexity to a mature library.
 
 2. **Cytoscape.js**
-
-    - **Graph Visualization**: Renders Note graph in UI, with HTML fragments on nodes/edges.
-    - **Impact**: Eliminates custom graph rendering, leverages robust library.
-
+   - **Graph Visualization**: Renders Note graph in UI, with HTML fragments on nodes/edges.
+   - **Impact**: Eliminates custom graph rendering, leverages robust library.
 
 3. **LevelGraph**
-
-    - **Persistent Storage**: Stores Notes and relationships as triples.
-    - **Impact**: No change, but fully utilized for recursive contexts.
-
+   - **Persistent Storage**: Stores Notes and relationships as triples.
+   - **Impact**: No change, but fully utilized for recursive contexts.
 
 4. **Node.js**
-
-    - **Runtime**: Async operations via Promises, minimal overhead.
-    - **Impact**: Keeps system lightweight, cross-platform.
+   - **Runtime**: Async operations via Promises, minimal overhead.
+   - **Impact**: Keeps system lightweight, cross-platform.
 
 ---
 
@@ -973,25 +917,25 @@ updatedAt: z.string ().datetime (),
 
   ### **Bootstrap Process**
 
-1. **Root Note Creation**: Single Note with `type: "Root"`, `content` as metamodel (schemas, rules), `logic` as:
+1.  **Root Note Creation**: Single Note with `type: "Root"`, `content` as metamodel (schemas, rules), `logic` as:
 
-   async function bootstrap () {
+    async function bootstrap () {
 
-   const root \= this; // Self-reference
+    const root \= this; // Self-reference
 
-   const subNotes \= await langChain.agentExecutor.run ({
+    const subNotes \= await langChain.agentExecutor.run ({
 
-       prompt: "Generate core Notes (Task, Tool, Memory) from metamodel",  
-     
-       tools: \[codeGenTool, fileWriteTool\],  
-     
-       context: root.content  
+        prompt: "Generate core Notes (Task, Tool, Memory) from metamodel",  
 
-   });
+    tools: \[codeGenTool, fileWriteTool\],
 
-   await graphDB.put (subNotes.map (n \=\> ({ subject: root.id, predicate: "contains", object: n.id })));
+    context: root.content
 
-   }
+    });
+
+    await graphDB.put (subNotes.map (n \=\> ({ subject: root.id, predicate: "contains", object: n.id })));
+
+    }
 
 2. **Self-Expansion**: Root Note spawns sub-Notes (Tools, Tasks), which spawn more Notes recursively.
 3. **Execution Loop**: Each Note runs its `logic`, querying graph for dependencies/context.
@@ -1050,9 +994,9 @@ ui.nodes ().forEach (n \=\> n.style ("display", zoom \> 0.5 ? "element" : "none"
 ## **Prioritization & Resource Management**
 
 - **Priority**: `state.priority` updated by:
-    - User input (direct setting).
-    - Dependencies (boosts dependent Notes).
-    - LLM inference ("How urgent is this task?").
+  - User input (direct setting).
+  - Dependencies (boosts dependent Notes).
+  - LLM inference ("How urgent is this task?").
 - **Forgetting**: Memory Notes summarized/archived when `memoryUsage` exceeds threshold (e.g., 1MB), using LangChain.js
   `summarize` tool.
 - **Resource Limits**: Token budget tracked via LangChain.js, throttling low-priority Notes.
@@ -1062,17 +1006,17 @@ ui.nodes ().forEach (n \=\> n.style ("display", zoom \> 0.5 ? "element" : "none"
 ## **Development Plan**
 
 1. **Seed (Human)**:
-    - Define Root Note `content` (metamodel, schemas).
-    - Hardcode minimal `bootstrap()` in `logic`.
-    - Install dependencies (LangChain.js, Cytoscape.js, LevelGraph).
+   - Define Root Note `content` (metamodel, schemas).
+   - Hardcode minimal `bootstrap()` in `logic`.
+   - Install dependencies (LangChain.js, Cytoscape.js, LevelGraph).
 2. **Bootstrap (System)**:
-    - Root Note generates core Tools (codeGen, fileWrite).
-    - Spawns UI Note to render graph.
+   - Root Note generates core Tools (codeGen, fileWrite).
+   - Spawns UI Note to render graph.
 3. **Expansion (System)**:
-    - Generate Task/Memory Notes.
-    - Refine `logic` for optimization.
+   - Generate Task/Memory Notes.
+   - Refine `logic` for optimization.
 4. **Autonomy (System)**:
-    - Self-refine UI, tools, and metamodel.
+   - Self-refine UI, tools, and metamodel.
 
 ---
 
@@ -1091,4 +1035,3 @@ ui.nodes ().forEach (n \=\> n.style ("display", zoom \> 0.5 ? "element" : "none"
 Netention v4 is a lean, recursive powerhouse. Unifying Note/Agent simplifies the model; Root Note generalization enables
 virtual contexts; LangChain.js slashes code; and the Zooming UI delivers a visually engaging, generic frontend. It’s
 cranked to 11—autonomous, scalable, and feasible with strategic human nudges at the start.
-

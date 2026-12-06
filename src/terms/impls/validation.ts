@@ -2,8 +2,8 @@
  * Term validation - detect tautologies, contradictions, and invalid task terms
  */
 
-import { getPredicate, getSubject, termsEqual, walkTerms } from './accessors';
 import type { Term } from '../types';
+import { getPredicate, getSubject, termsEqual, walkTerms } from './accessors';
 import { isBoolAtom } from './intern';
 
 const INVALID_TASK_SYMBOLS = new Set(['TRUE', 'FALSE', 'NULL']);

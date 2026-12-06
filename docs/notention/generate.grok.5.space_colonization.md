@@ -25,9 +25,9 @@ enables this by:
 
 - **Initial Seed Note**: Deploy a Meta-Note to each target planet (e.g., Mars, Moon, Titan) via a robotic spacecraft.
   This Note contains:
-    - Core system logic (System Note class).
-    - Initial tools (e.g., `code_gen`, `file_write`, `reflect`).
-    - A Plan to establish a colony (e.g., "Build habitat, secure resources").
+  - Core system logic (System Note class).
+  - Initial tools (e.g., `code_gen`, `file_write`, `reflect`).
+  - A Plan to establish a colony (e.g., "Build habitat, secure resources").
 - **Execution**: The spacecraft’s onboard computer runs the Meta-Note’s `start()` method, initiating a self-contained
   Netention instance.
 
@@ -35,17 +35,18 @@ enables this by:
 
 - **Agent Activation**: The Meta-Note’s Agent uses the LLM (e.g., `ChatOpenAI`) to interpret the environment (via
   sensors) and generate sub-Notes:
-    - **Task Notes**: "Extract water", "Construct shelter".
-    - **Tool Notes**: "Drill", "3D_print_structure".
+  - **Task Notes**: "Extract water", "Construct shelter".
+  - **Tool Notes**: "Drill", "3D_print_structure".
 - **Plan Generation**: The Agent creates a graph-based Plan with steps like:
-    - Step 1: Survey terrain (`tool: scan`).
-    - Step 2: Mine resources (`tool: extract`).
-    - Step 3: Build habitat (`tool: 3D_print`).
+  - Step 1: Survey terrain (`tool: scan`).
+  - Step 2: Mine resources (`tool: extract`).
+  - Step 3: Build habitat (`tool: 3D_print`).
 - **Resource Use**: Local materials (e.g., Martian regolith) are processed by Tools, reducing Earth dependency.
 
 ### 3. Autonomous Operation
 
 - **Execution Loop**: Each colony’s System Note runs a continuous loop:
+
   ```typescript
   async start() {
     while (true) {
@@ -65,8 +66,8 @@ enables this by:
 ### 4. Interplanetary Network
 
 - **Graph Database**: Use IPFS or a distributed LevelGraph to sync Notes across colonies, storing:
-    - Colony states (e.g., Mars: "Habitat built").
-    - Shared Tools (e.g., "Solar_panel_repair").
+  - Colony states (e.g., Mars: "Habitat built").
+  - Shared Tools (e.g., "Solar_panel_repair").
 - **Communication**: Low-bandwidth, delay-tolerant protocols (e.g., DTN) link colonies, allowing knowledge exchange
   without real-time Earth control.
 - **Unification**: Each colony’s System Note references others’ Notes, forming a resilient, galaxy-spanning graph.
@@ -85,26 +86,32 @@ enables this by:
 
 ```typescript
 const MetaNote: Note = {
-  id: "colony-mars",
-  type: "System",
-  title: "Mars Colony",
+  id: 'colony-mars',
+  type: 'System',
+  title: 'Mars Colony',
   content: {
     notes: new Map(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 3,
-    llm: new ChatOpenAI({ modelName: "gpt-4", apiKey: "..." }),
+    llm: new ChatOpenAI({ modelName: 'gpt-4', apiKey: '...' }),
     plan: {
-      goals: ["Establish self-sufficient colony"],
+      goals: ['Establish self-sufficient colony'],
       steps: [
-        { id: "s1", tool: "scan", args: { target: "terrain" }, status: "pending" },
-        { id: "s2", tool: "extract", args: { resource: "water" }, status: "pending", dependencies: ["s1"] }
-      ]
-    }
+        { id: 's1', tool: 'scan', args: { target: 'terrain' }, status: 'pending' },
+        {
+          id: 's2',
+          tool: 'extract',
+          args: { resource: 'water' },
+          status: 'pending',
+          dependencies: ['s1'],
+        },
+      ],
+    },
   },
-  status: "active",
+  status: 'active',
   priority: 100,
-  createdAt: new Date().toISOString()
+  createdAt: new Date().toISOString(),
 };
 
 class ColonySystem extends SystemNote {

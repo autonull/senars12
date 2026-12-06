@@ -1,11 +1,11 @@
 import { PriorityBag } from '@senars/bag';
 import { META_FOCUS_DEFAULTS } from '../constants';
-import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
+import { SenarsError } from '../errors/senars-error';
 import type { SafeSelfAction } from '../game/Game';
+import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
 import { atom } from '../terms';
 import { Focus, type FocusOptions, type FocusStepReport } from './Focus';
 import { focusTask } from './task';
-import { SenarsError } from '../errors/senars-error';
 
 /** Unauthorized tool categories that MetaFocus must reject. */
 const UNAUTHORIZED_TOOL_CATEGORIES = [
@@ -28,10 +28,7 @@ const FORBIDDEN_TOOL_NAMES = new Set([
 ]);
 
 /** Allowed tool names for MetaFocus (safe self-modification only). */
-const ALLOWED_TOOL_NAMES = new Set([
-  'tune_knob',
-  'switch_strategy',
-]);
+const ALLOWED_TOOL_NAMES = new Set(['tune_knob', 'switch_strategy']);
 
 export interface MetaFocusOptions extends FocusOptions {
   selfMetaGame: SelfMetaGameImpl;
@@ -104,11 +101,10 @@ export class MetaFocus extends Focus {
     }
     if (!ALLOWED_TOOL_NAMES.has(toolName)) {
       // Unknown tool - deny by default
-      throw new SenarsError(
-        `MetaFocus: tool '${toolName}' is not in allowlist`,
-        'GATE_DENIED',
-        { toolName, allowed: Array.from(ALLOWED_TOOL_NAMES) }
-      );
+      throw new SenarsError(`MetaFocus: tool '${toolName}' is not in allowlist`, 'GATE_DENIED', {
+        toolName,
+        allowed: Array.from(ALLOWED_TOOL_NAMES),
+      });
     }
   }
 

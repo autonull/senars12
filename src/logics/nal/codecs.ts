@@ -5,8 +5,15 @@
  * All codecs implement encode/decode with round-trip property tests.
  */
 
-import { Term, TermOp, termInterner, CompoundTerm, ConstantTerm, VariableTerm } from '../../kernel/terms/intern';
-import { Stamp } from '../../kernel/stamp';
+import type { Stamp } from '../../kernel/stamp';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from '../../kernel/terms/intern';
 import type { TruthValue } from '../../kernel/types';
 
 /** Belief with truth and stamp. */
@@ -65,11 +72,15 @@ export const NARSESE_CODEC: NalCodec = {
   },
 
   encodeBatch(beliefs) {
-    return beliefs.map(b => this.encode(b)).join('\n');
+    return beliefs.map((b) => this.encode(b)).join('\n');
   },
 
   decodeBatch(input) {
-    return input.trim().split('\n').map(l => this.decode(l)).filter((b): b is Belief => b !== null);
+    return input
+      .trim()
+      .split('\n')
+      .map((l) => this.decode(l))
+      .filter((b): b is Belief => b !== null);
   },
 };
 
@@ -108,18 +119,20 @@ export const JSON_CODEC: NalCodec = {
   },
 
   encodeBatch(beliefs) {
-    return JSON.stringify(beliefs.map(b => ({
-      term: termInterner.format(b.term),
-      truth: b.truth,
-      stamp: b.stamp,
-    })));
+    return JSON.stringify(
+      beliefs.map((b) => ({
+        term: termInterner.format(b.term),
+        truth: b.truth,
+        stamp: b.stamp,
+      }))
+    );
   },
 
   decodeBatch(input) {
     try {
       const data = JSON.parse(input);
       if (!Array.isArray(data)) return [];
-      return data.map(d => this.decode(JSON.stringify(d))).filter((b): b is Belief => b !== null);
+      return data.map((d) => this.decode(JSON.stringify(d))).filter((b): b is Belief => b !== null);
     } catch {
       return [];
     }
@@ -139,7 +152,9 @@ export const TPTP_CODEC: NalCodec = {
   decode(input) {
     // Simplified TPTP parsing - real implementation would be more robust
     // Allow optional trailing dot after closing paren
-    const match = /cnf\([^,]+,\s*axiom,\s*([^,]+)(?:,\s*\[([\d.]+),\s*([\d.]+)\])?\)\.?/.exec(input);
+    const match = /cnf\([^,]+,\s*axiom,\s*([^,]+)(?:,\s*\[([\d.]+),\s*([\d.]+)\])?\)\.?/.exec(
+      input
+    );
     if (!match) return null;
 
     const formula = match[1]!.trim();
@@ -159,11 +174,17 @@ export const TPTP_CODEC: NalCodec = {
   },
 
   encodeBatch(beliefs) {
-    return beliefs.map((b, i) => this.encode({ ...b, stamp: { ...b.stamp, id: b.stamp.id || String(i) } })).join('\n');
+    return beliefs
+      .map((b, i) => this.encode({ ...b, stamp: { ...b.stamp, id: b.stamp.id || String(i) } }))
+      .join('\n');
   },
 
   decodeBatch(input) {
-    return input.trim().split('\n').map(l => this.decode(l)).filter((b): b is Belief => b !== null);
+    return input
+      .trim()
+      .split('\n')
+      .map((l) => this.decode(l))
+      .filter((b): b is Belief => b !== null);
   },
 };
 
@@ -179,7 +200,9 @@ export const SMTLIB_CODEC: NalCodec = {
 
   decode(input) {
     // Simplified SMT-LIB parsing
-    const match = /\(assert\s+\(and\s+(.+?)\s+\(>= f ([\d.]+)\)\s+\(<= c ([\d.]+)\)\)\)/.exec(input);
+    const match = /\(assert\s+\(and\s+(.+?)\s+\(>= f ([\d.]+)\)\s+\(<= c ([\d.]+)\)\)\)/.exec(
+      input
+    );
     if (!match) return null;
 
     const formula = match[1]!.trim();
@@ -199,13 +222,13 @@ export const SMTLIB_CODEC: NalCodec = {
   },
 
   encodeBatch(beliefs) {
-    return `(and\n${beliefs.map(b => `  ${this.encode(b)}`).join('\n')}\n)`;
+    return `(and\n${beliefs.map((b) => `  ${this.encode(b)}`).join('\n')}\n)`;
   },
 
   decodeBatch(input) {
     // For batch, we expect multiple assertions
     const assertions = input.match(/\(assert\s+\(and\s+.+?\)\)/g) ?? [];
-    return assertions.map(a => this.decode(a)).filter((b): b is Belief => b !== null);
+    return assertions.map((a) => this.decode(a)).filter((b): b is Belief => b !== null);
   },
 };
 
@@ -218,7 +241,7 @@ export const DIMACS_CODEC: NalCodec = {
     const cnf = termToCNF(belief.term);
     const lines = [
       `p cnf ${cnf.variables} ${cnf.clauses.length}`,
-      ...cnf.clauses.map(cl => cl.map(l => l.toString()).join(' ') + ' 0'),
+      ...cnf.clauses.map((cl) => cl.map((l) => l.toString()).join(' ') + ' 0'),
       `c truth ${belief.truth.f.toFixed(4)} ${belief.truth.c.toFixed(4)}`,
     ];
     return lines.join('\n');
@@ -231,7 +254,7 @@ export const DIMACS_CODEC: NalCodec = {
   },
 
   encodeBatch(beliefs) {
-    return beliefs.map(b => this.encode(b)).join('\n');
+    return beliefs.map((b) => this.encode(b)).join('\n');
   },
 
   decodeBatch(input) {
@@ -283,11 +306,11 @@ function termToTPTP(term: Term): string {
 function tptpToTerm(formula: string): Term | null {
   // Convert TPTP operators to Narsese operators
   // Use negative lookbehind to avoid replacing ==> (NAL implication)
-  let narseseFormula = formula
-    .replace(/<=>/g, '<->')        // equivalence -> similarity
-    .replace(/(?<!=)=>/g, '-->')   // TPTP implication -> NAL inheritance (not preceded by =)
+  const narseseFormula = formula
+    .replace(/<=>/g, '<->') // equivalence -> similarity
+    .replace(/(?<!=)=>/g, '-->') // TPTP implication -> NAL inheritance (not preceded by =)
     // Note: &, |, ~ are the same in both
-    .replace(/\s+/g, ' ')          // normalize whitespace
+    .replace(/\s+/g, ' ') // normalize whitespace
     .trim();
 
   try {
@@ -339,8 +362,23 @@ function smtlibToTerm(formula: string): Term | null {
 
     // Check if the formula is already in Narsese format (infix notation)
     // This happens for term ops not explicitly handled by termToSMTLIB
-    const narseseOperators = ['==>', '<=>', '<->', '-->', '|>', ';', '*', '||', '|~', '@', '#', '&', '|', '~'];
-    const looksLikeNarsese = narseseOperators.some(op => narseseFormula.includes(op));
+    const narseseOperators = [
+      '==>',
+      '<=>',
+      '<->',
+      '-->',
+      '|>',
+      ';',
+      '*',
+      '||',
+      '|~',
+      '@',
+      '#',
+      '&',
+      '|',
+      '~',
+    ];
+    const looksLikeNarsese = narseseOperators.some((op) => narseseFormula.includes(op));
 
     if (looksLikeNarsese) {
       // Parse directly as Narsese
@@ -404,7 +442,10 @@ function parseSMTLIBExpr(input: string): SMTLIBExpr | null {
     if (tokens.length === 0) return null;
 
     const op = tokens[0]!;
-    const args = tokens.slice(1).map(parseSMTLIBExpr).filter((a): a is SMTLIBExpr => a !== null);
+    const args = tokens
+      .slice(1)
+      .map(parseSMTLIBExpr)
+      .filter((a): a is SMTLIBExpr => a !== null);
 
     return { type: 'app', op, args };
   }
@@ -460,9 +501,9 @@ function formatNarseseFromAST(expr: SMTLIBExpr): string {
     const opMap: Record<string, string> = {
       '=>': '-->',
       '=': '<->',
-      'and': '&',
-      'or': '|',
-      'not': '~',
+      and: '&',
+      or: '|',
+      not: '~',
     };
 
     const narseseOp = opMap[expr.op] ?? expr.op;
@@ -513,7 +554,7 @@ function termToCNF(term: Term): CNFResult {
       }
       case TermOp.DISJUNCTION: {
         const args = (t as CompoundTerm).args;
-        return [args.map(a => getVar(a))];
+        return [args.map((a) => getVar(a))];
       }
       default:
         return [[getVar(t)]];
@@ -538,7 +579,10 @@ export function getCodec(name: keyof typeof CODECS): NalCodec {
 }
 
 /** Test round-trip property for a codec. */
-export function testRoundTrip(codec: NalCodec, beliefs: readonly Belief[]): { passed: number; failed: number; errors: string[] } {
+export function testRoundTrip(
+  codec: NalCodec,
+  beliefs: readonly Belief[]
+): { passed: number; failed: number; errors: string[] } {
   let passed = 0;
   let failed = 0;
   const errors: string[] = [];
@@ -557,14 +601,17 @@ export function testRoundTrip(codec: NalCodec, beliefs: readonly Belief[]): { pa
       // Check term equality (interned)
       const termEqual = belief.term === decoded.term;
       // Check truth equality within epsilon
-      const truthEqual = Math.abs(belief.truth.f - decoded.truth.f) < 1e-9 &&
-                         Math.abs(belief.truth.c - decoded.truth.c) < 1e-9;
+      const truthEqual =
+        Math.abs(belief.truth.f - decoded.truth.f) < 1e-9 &&
+        Math.abs(belief.truth.c - decoded.truth.c) < 1e-9;
 
       if (termEqual && truthEqual) {
         passed++;
       } else {
         failed++;
-        errors.push(`Round-trip mismatch for ${codec.name}: termEqual=${termEqual}, truthEqual=${truthEqual}`);
+        errors.push(
+          `Round-trip mismatch for ${codec.name}: termEqual=${termEqual}, truthEqual=${truthEqual}`
+        );
       }
     } catch (e) {
       failed++;
@@ -576,7 +623,9 @@ export function testRoundTrip(codec: NalCodec, beliefs: readonly Belief[]): { pa
 }
 
 /** Test all codecs round-trip. */
-export function testAllCodecs(beliefs: readonly Belief[]): Record<string, { passed: number; failed: number; errors: string[] }> {
+export function testAllCodecs(
+  beliefs: readonly Belief[]
+): Record<string, { passed: number; failed: number; errors: string[] }> {
   const results: Record<string, { passed: number; failed: number; errors: string[] }> = {};
 
   for (const [name, codec] of Object.entries(CODECS)) {

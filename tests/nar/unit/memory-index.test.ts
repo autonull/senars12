@@ -1,6 +1,6 @@
 import type { Concept as ConceptType } from '@senars/agent';
-import { TermBuilder, Truth } from '@senars/nar';
 import { Concept, MemoryIndex } from '@senars/memory';
+import { TermBuilder, Truth } from '@senars/nar';
 
 function createTestConcept(symbol: string): ConceptType {
   const concept = new Concept(TermBuilder.atom(symbol));

@@ -398,7 +398,7 @@ _Dynamic subpath (no single entry file)._
 
 - `AnytimeDerivation`
 
-- `CompositeAttention` — A weighted *mean* of its members, not a sum.
+- `CompositeAttention` — A weighted _mean_ of its members, not a sum.
 
 - `DefaultDerivation`
 
@@ -1092,7 +1092,7 @@ _Dynamic subpath (no single entry file)._
 
 - `MockEmbeddingGenerator`
 
-- `isMockLM` — The transformers (`MiniLM`) provider is the only real embedder *here*; any
+- `isMockLM` — The transformers (`MiniLM`) provider is the only real embedder _here_; any
 
 - `createEmbeddingGenerator`
 
@@ -1204,7 +1204,7 @@ _Dynamic subpath (no single entry file)._
 
 - `withSpan` — O1 helper: run `fn` inside an active span; attributes settable via the handle.
 
-- `tracingEnabled` — Whether anything will collect a span. A high-frequency caller checks this *before*
+- `tracingEnabled` — Whether anything will collect a span. A high-frequency caller checks this _before_
 
 - `decisionSpan` — O1/O4 helper: fire-and-forget span for high-frequency decisions (gate verdicts).
 
@@ -1276,7 +1276,7 @@ _Re-export barrel._
 
 - `loadBuiltinTable` — Load the shipped table. The one place the built-ins enter the system.
 
-- `builtinEntries` — Build the shipped table from its declarations, as *entries at revision 0*.
+- `builtinEntries` — Build the shipped table from its declarations, as _entries at revision 0_.
 
 - `diffArtifacts`
 

@@ -1,14 +1,17 @@
 **Next: Phase 3 Final Cleanup — remaining pre-existing test failures (monoliths, fundamentals-gate, surface D24, LM service, manifold, kernel gates, governance, goal system, RL, oracle). Circular dependency issues RESOLVED. Import type/runtime fixes COMPLETE (BoundedMap, BoundedRing, clamp01, mintCognitiveEvent). Vitest deep alias resolution issue BLOCKS most tests — needs config fix. Core consolidation logic COMPLETE.**
 **Export Subpaths:**
+
 - Before: nar: 43 subpaths
 - After: Consolidated into root `src/` structure (imports migrated)
 - Total export subpaths: 89 → ~65 (nar imports migrated, API compat issues resolved)
-**Current Persistence Sites (3 → target 1):**
+  **Current Persistence Sites (3 → target 1):**
+
 1. `src/log/store.ts` — LogStore (primary, append-only) ✅
 2. `src/log/EventLogPersistence.ts` — pure replay reducers (replayCognitiveState, replayTaskAdmissions) ✅
 3. `core/src/eventlog/` — legacy SqliteEventLog/InMemoryEventLog (replaced by LogStoreEventLog adapter) ✅
 4. `nar/src/facade/persistence.js` — deleted, replaced by LogStoreStatePersister ✅
-**Gates Status After Migration:**
+   **Gates Status After Migration:**
+
 - `pnpm typecheck` ❌ FAIL (UI out of scope; core src/ mostly clean)
 - `pnpm typecheck:bin` ⚠️ FAIL (bin/UI — pre-existing, out of scope)
 - `pnpm typecheck:packages` ⚠️ FAIL (runs root typecheck incl. UI; core packages clean when isolated)
@@ -18,18 +21,20 @@
 - `pnpm deps:gate` ⚠️ FAIL (61 cycles — consolidation revealed pre-existing architectural cycles; baseline 0)
 - `pnpm docs:drift` ❌ FAIL (pre-existing nar runtime error in `valid-atom.ts`)
 - `pnpm env:grammar` ❌ FAIL (pre-existing UI issue — out of scope)
-**Export Subpaths Reduced:**
+  **Export Subpaths Reduced:**
 - Before: util:13 subpaths
 - After: Consolidated into root `src/` structure (util/types/events/errors/commands/feedback/bag/config/memory)
 - Total export subpaths: 89 → 76 (util package exports merged into root)
 ### Consolidation Plan (M1-M3)
+
 **Phase 1: Core Package Migration (util → core → io → metta → nar)**
+
 - ✅ **util**: Move `util/src/` → `src/util/`, `src/types/`, `src/events/`, `src/errors/`, `src/commands/`, `src/feedback/`, `src/bag/`, `src/config/`, `src/memory/` (merge with existing). Update imports. Remove `util/` package.
 - ✅ **core**: Move `core/src/` → `src/` (merge: agent, engine, cortex, motor, memory, protocol, schemas, budget, etc.). Update imports. Remove `core/` package.
 - ✅ **io**: Move `io/src/` → `src/io/` (merge with existing). Update imports. Remove `io/` package.
 - ✅ **metta**: Move `metta/src/` → `src/metta/` (merge with existing). Update imports. Remove `metta/` package.
 - ✅ **nar**: Move `nar/src/` → `src/` (merge: kernel, lm, memory, rules, terms, bag, cognitive, etc.). **COMPLETE** - Import/export migration done, API compatibility fixes resolved.
-**Phase 1B: API Compatibility Fixes (COMPLETE)**
+  **Phase 1B: API Compatibility Fixes (COMPLETE)**
 - ✅ Fix `Focus` class BagItem implementation & FocusTask/Concept API mismatches (focus/Focus.ts, focus/FocusBag.ts, focus/GameFocus.ts)
 - ✅ Fix `AikrShell`/`Bag` API mismatches in learning/aikr-processor.ts (removeAll, pressure, decay calls)
 - ✅ Fix `Number` callable errors in lm/feedback.ts, lm/system-one/contrastive.ts (pressure(), decayRateValue())
@@ -48,9 +53,10 @@
 - ✅ Fix `lm/system-one/contrastive.ts` Bag API (size, decay)
 - ✅ Fix `query/trace.ts` Bag.toArray → all()
 - ✅ Fix `facade/games.ts` ContradictionEvent handler typing
-**Phase 2: SKIPPED — UI packages never completed, out of scope for core consolidation**
+  **Phase 2: SKIPPED — UI packages never completed, out of scope for core consolidation**
 
 **Phase 3: Final Cleanup (core packages only) — CORE CONSOLIDATION COMPLETE. Import type/runtime fixes COMPLETE. Vitest deep alias resolution issue blocks test execution (~81% logic passes when tests can run). Remaining: pre-existing logic failures + vitest config fix needed.**
+
 - ✅ Update root `package.json`: remove workspace dependencies (util, core, io, metta, nar), add consolidated dependencies (better-sqlite3, effect, immutable, valibot, @types/better-sqlite3), update exports
 - ✅ Update `pnpm-workspace.yaml`: remove util, core, io, metta, nar, log sub-packages (keep ui, ui-contract, ui-backend-2d, ui-backend-fractal, ui-shell)
 - ✅ Update `tsconfig.root.json` and `tsconfig.json`: add comprehensive `@senars/*` path aliases mapping to consolidated `src/` structure
@@ -118,7 +124,7 @@
   - Memory tests (state codec, stores)
 - ⚠️ Run core gates: typecheck ❌ (UI), lint ✅, exports:check ✅, exports:barrels ✅, typecheck:packages ⚠️ (runs root)
 - ✅ Core test suite: path resolution fixed, layering/surface tests updated, all circular dependency chains broken, barrel imports migrated to specific aliases, all `import type` → runtime import fixes complete
-**Dependency Order (topological — core only):**
-util (leaf) → core → io → metta → nar
-**Current Session: Phase 3 Core Consolidation COMPLETE. All script imports migrated, test path resolution fixed, layering/surface tests updated, ADRs removed, ALL circular dependency chains broken, barrel imports migrated, ALL import type → runtime import fixes complete (BoundedMap, BoundedRing, clamp01, mintCognitiveEvent, minScore, wasi-sandbox). Deep import → barrel migration for vitest compatibility (7 source files). Test framework Bag API fixed. Vitest deep alias resolution BLOCKS test execution — needs config fix (alias precedence). When tests run, ~81% logic passes. Fixed: todo20-monoliths, property-based, todo16-evidence, todo22-contrastive, lm-accounting, nal1-rules (2 tests via framework fix), import resolution for all bounded containers. Remaining: pre-existing test logic failures in surface D24, fundamentals-gate, RL/oracle, governance, goal system, LM service + vitest config fix.**
-**Revised Timeline: Core consolidation complete (UI remains out of scope). All consolidation-related import/circular dependency issues resolved. Remaining: vitest deep alias config fix + pre-existing logic issues in specific subsystems.**
+  **Dependency Order (topological — core only):**
+  util (leaf) → core → io → metta → nar
+  **Current Session: Phase 3 Core Consolidation COMPLETE. All script imports migrated, test path resolution fixed, layering/surface tests updated, ADRs removed, ALL circular dependency chains broken, barrel imports migrated, ALL import type → runtime import fixes complete (BoundedMap, BoundedRing, clamp01, mintCognitiveEvent, minScore, wasi-sandbox). Deep import → barrel migration for vitest compatibility (7 source files). Test framework Bag API fixed. Vitest deep alias resolution BLOCKS test execution — needs config fix (alias precedence). When tests run, ~81% logic passes. Fixed: todo20-monoliths, property-based, todo16-evidence, todo22-contrastive, lm-accounting, nal1-rules (2 tests via framework fix), import resolution for all bounded containers. Remaining: pre-existing test logic failures in surface D24, fundamentals-gate, RL/oracle, governance, goal system, LM service + vitest config fix.**
+  **Revised Timeline: Core consolidation complete (UI remains out of scope). All consolidation-related import/circular dependency issues resolved. Remaining: vitest deep alias config fix + pre-existing logic issues in specific subsystems.**

@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { createNAR, type NAR } from '@senars/agent';
+import { createNAR, DECISION_CALL_SITES, type NAR } from '@senars/agent';
 import type { LMService } from '@senars/lm';
-import { DECISION_CALL_SITES } from '@senars/agent';
+import { describe, expect, it } from 'vitest';
 import { manifestViolations } from '../../scripts/lib/analysis/decision-manifest.js';
 
 /**

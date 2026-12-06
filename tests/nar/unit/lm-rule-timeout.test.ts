@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import type { LMService } from '@senars/lm';
 
 import { LMRule } from '@senars/lm';
-import type { LMService } from '@senars/lm';
 import { atom } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 
 const never = <T>(): Promise<T> => new Promise<T>(() => {});
 

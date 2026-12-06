@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { glob } from 'glob';
 import { resolve } from 'node:path';
+import { glob } from 'glob';
+import { describe, expect, it } from 'vitest';
 
 const COMPONENTS_DIR = resolve('./src/client/components');
 const PRIMITIVES_DIR = resolve('./src/client/components/primitives');
@@ -10,7 +10,8 @@ const VIEWS_DIR = resolve('./src/client/components/views');
 const RENDERERS_DIR = resolve('./src/client/components/renderers');
 
 /** Matches any emoji character (extended pictographic) */
-const EMOJI_REGEX = /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{1F100}-\u{1F1FF}\u{1F200}-\u{1F2FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/gu;
+const EMOJI_REGEX =
+  /[\u{1F300}-\u{1F9FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}\u{1F000}-\u{1F02F}\u{1F0A0}-\u{1F0FF}\u{1F100}-\u{1F1FF}\u{1F200}-\u{1F2FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F900}-\u{1F9FF}\u{1FA70}-\u{1FAFF}]/gu;
 
 /** Allowlist for emoji in specific contexts (empty states, test files, etc.) */
 const EMOJI_ALLOWLIST = new Set<string>([
@@ -57,10 +58,10 @@ describe('craft: icon/emoji lint', () => {
     }
 
     if (violations.length > 0) {
-      const details = violations
-        .map((v) => `${v.file}:${v.line} - ${v.content}`)
-        .join('\n');
-      throw new Error(`Emoji found in chrome components:\n${details}\n\nUse <s-icon> from the icon registry instead.`);
+      const details = violations.map((v) => `${v.file}:${v.line} - ${v.content}`).join('\n');
+      throw new Error(
+        `Emoji found in chrome components:\n${details}\n\nUse <s-icon> from the icon registry instead.`
+      );
     }
   });
 

@@ -1,25 +1,25 @@
 import type { MettaPort } from '@senars/agent';
-import type { AutonomyMode } from '@senars/schemas/governance';
-import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
-import type { Clock } from '@senars/util/clock';
-import type { IdSource } from '@senars/util/id';
-import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
-import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config';
-import type { ToolFeedbackObserver } from '@senars/util/feedback';
 import type { AutonomyConfigInput } from '@senars/autonomy/config';
-import type { MetaGoalPolicy } from '@senars/drives/meta-goals';
 import type { CognitiveRegistry } from '@senars/cognitive';
+import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
+import type { MetaGoalPolicy } from '@senars/drives/meta-goals';
 import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 import type { GateRegistry } from '@senars/kernel/GateRegistry';
 import type { LMService, SeNARSRegistry } from '@senars/lm';
 import type { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '@senars/lm/system-one/types';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
+import type { DecisionPort } from '@senars/ports/decision';
+import type { AutonomyMode } from '@senars/schemas/governance';
+import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/types/primitives';
-import type { DecisionPort } from '@senars/ports/decision';
+import type { Clock } from '@senars/util/clock';
+import type { ToolFeedbackObserver } from '@senars/util/feedback';
+import type { IdSource } from '@senars/util/id';
+import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
 
 export interface RLFPConfig {
   optimizeInterval?: number;

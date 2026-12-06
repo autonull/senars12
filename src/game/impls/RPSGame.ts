@@ -1,6 +1,6 @@
+import { SeededRNG } from '@senars/util/random';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
-import { SeededRNG } from '@senars/util/random';
 
 export interface RPSGameConfig extends GameConfig {
   /** Rounds per episode (one step per round). */

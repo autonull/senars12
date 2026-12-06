@@ -8,8 +8,8 @@ import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import { createNAR, createLogStore } from '@senars/agent';
 import type { ExtendedAgent } from '@senars/agent';
+import { createLogStore, createNAR } from '@senars/agent';
 import { afterEach, describe, expect, it } from 'vitest';
 import { registerMCPResources } from '../../../src/bin/lib/mcp';
 
@@ -95,7 +95,12 @@ describe('CORE.19 C7.3 — MCP resources report real state', () => {
     // Create a new LogStore for the resumed NAR (original LogStore will be closed by afterEach)
     const logStore2 = createLogStore({ dir: join(statePath, 'log') });
     await logStore2.open();
-    const resumed = createNAR({ enableSelf: true, persistState: true, statePath, logStore: logStore2 });
+    const resumed = createNAR({
+      enableSelf: true,
+      persistState: true,
+      statePath,
+      logStore: logStore2,
+    });
     disposables.push(resumed);
     await resumed.start();
 

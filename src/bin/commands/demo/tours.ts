@@ -5,14 +5,15 @@
  */
 
 import type { Page } from 'playwright-core';
-import { type TourDefinition, type TourId, type TourStep, type TourAssertion } from './lib/types';
+import type { TourAssertion, TourDefinition, TourId, TourStep } from './lib/types';
 
 const createAssertion = {
   noJsErrors: (): TourAssertion => ({
     id: 'no-js-errors',
     description: 'No JavaScript errors',
     severity: 'error' as const,
-    check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) => jsErrors.length === 0,
+    check: async (_page: Page, _consoleErrors: string[], jsErrors: string[]) =>
+      jsErrors.length === 0,
   }),
   noConsoleErrors: (): TourAssertion => ({
     id: 'no-console-errors',
@@ -24,7 +25,8 @@ const createAssertion = {
     id: 'cli-completes',
     description: 'CLI command completes successfully',
     severity: 'error' as const,
-    check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) => consoleErrors.length === 0 && jsErrors.length === 0,
+    check: async (_page: Page, consoleErrors: string[], jsErrors: string[]) =>
+      consoleErrors.length === 0 && jsErrors.length === 0,
   }),
   traceRenders: (): TourAssertion => ({
     id: 'trace-renders',
@@ -43,11 +45,7 @@ const createAssertion = {
     description: 'The previous trace stays dimmed beside the active one',
     severity: 'error' as const,
     check: async (page: Page) =>
-      Boolean(
-        await page.evaluate(
-          `window.__testApi?.spacegraph?.getTraceOverlayCount?.() === 2`
-        )
-      ),
+      Boolean(await page.evaluate(`window.__testApi?.spacegraph?.getTraceOverlayCount?.() === 2`)),
   }),
 };
 
@@ -73,10 +71,12 @@ const traceExpression = (payload: unknown): string =>
   `window.__testApi.spacegraph.trace(${JSON.stringify(payload)})`;
 
 function createAssertions(...keys: Array<keyof typeof createAssertion>): TourAssertion[] {
-  return keys.map(k => createAssertion[k]());
+  return keys.map((k) => createAssertion[k]());
 }
 
-function createCommonSteps(baseSteps: Omit<TourStep, 'id' | 'label' | 'durationSec' | 'action'>[]): TourStep[] {
+function createCommonSteps(
+  baseSteps: Omit<TourStep, 'id' | 'label' | 'durationSec' | 'action'>[]
+): TourStep[] {
   return baseSteps.map((step, i) => ({
     id: `step-${i + 1}`,
     label: `Step ${i + 1}`,
@@ -176,7 +176,8 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
     id: 'observe',
     name: 'Observe Program Run',
     description: 'Observe derivation correctness with console recording',
-    cliCommand: 'pnpm senars observe run --program contradictory_sensors --surfaces console --lane hermetic',
+    cliCommand:
+      'pnpm senars observe run --program contradictory_sensors --surfaces console --lane hermetic',
     uiUrl: '/apps/studio/?preset=chat-graph&mode=3d',
     defaultDurationSec: 60,
     resolution: COMMON_CONFIG.resolution,
@@ -184,13 +185,35 @@ export const TOUR_REGISTRY: Record<string, TourDefinition> = {
     steps: [
       { id: 'start', label: 'Start observe run', durationSec: 3, action: 'mark' },
       { id: 'ready', label: 'Studio graph ready', durationSec: 2, action: 'wait' },
-      { id: 'trace-one', label: 'Show deduction trace', durationSec: 1, action: 'evaluate', expression: traceExpression(TRACE_PAYLOAD) },
+      {
+        id: 'trace-one',
+        label: 'Show deduction trace',
+        durationSec: 1,
+        action: 'evaluate',
+        expression: traceExpression(TRACE_PAYLOAD),
+      },
       { id: 'hold-one', label: 'Hold labelled proof DAG', durationSec: 8, action: 'wait' },
-      { id: 'trace-two', label: 'Compare a second trace', durationSec: 1, action: 'evaluate', expression: traceExpression(COMPARE_TRACE_PAYLOAD) },
-      { id: 'hold-two', label: 'First trace dimmed behind the second', durationSec: 8, action: 'wait' },
+      {
+        id: 'trace-two',
+        label: 'Compare a second trace',
+        durationSec: 1,
+        action: 'evaluate',
+        expression: traceExpression(COMPARE_TRACE_PAYLOAD),
+      },
+      {
+        id: 'hold-two',
+        label: 'First trace dimmed behind the second',
+        durationSec: 8,
+        action: 'wait',
+      },
       { id: 'complete', label: 'Observe run complete', durationSec: 2, action: 'mark' },
     ],
-    assertions: createAssertions('noConsoleErrors', 'cliCompletes', 'traceRenders', 'twoTraceOverlays'),
+    assertions: createAssertions(
+      'noConsoleErrors',
+      'cliCompletes',
+      'traceRenders',
+      'twoTraceOverlays'
+    ),
   },
 };
 

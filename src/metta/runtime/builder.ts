@@ -1,3 +1,4 @@
+import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import type { Effect } from 'effect';
 import type { MeTTaConfig } from '../core/config';
 import { createConfig } from '../core/config';
@@ -7,7 +8,6 @@ import { MeTTaInterpreter } from '../engine/interpreter';
 import { bootstrapStdLib } from '../stdlib/index';
 import type { MeTTaAtom } from '../types/ast';
 import { DEFAULT_MEMORY_LIMIT, type MeTTaContext } from './context';
-import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 
 /** MeTTa builder step record. */
 export interface MeTTaBuilderStep extends BuilderStepRecord {}
@@ -25,7 +25,13 @@ export class MeTTaBuilder extends BaseBuilder<MeTTaRuntime, MeTTaBuilderStep> {
   }
 
   /** Helper: set field and record step. */
-  private setAndRecord<T>(field: string, value: T, stepName: string, present = true, detail?: Record<string, unknown>): this {
+  private setAndRecord<T>(
+    field: string,
+    value: T,
+    stepName: string,
+    present = true,
+    detail?: Record<string, unknown>
+  ): this {
     (this as Record<string, unknown>)[field] = value;
     return this.recordStep(stepName, present, detail);
   }

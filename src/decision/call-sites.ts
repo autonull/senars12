@@ -16,8 +16,7 @@
  * eight call sites.
  */
 
-import { JUDGMENT_SHAPES } from '@senars/util/cognitive-schemas';
-import { COGNITIVE_AXES } from '@senars/util/cognitive-schemas';
+import { COGNITIVE_AXES, JUDGMENT_SHAPES } from '@senars/util/cognitive-schemas';
 import type { Witness } from '@senars/util/witness';
 import type { BudgetScopeId } from '../kernel/budget-scopes';
 import {

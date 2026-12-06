@@ -1,11 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { CompositeAttention, ConfigurationError } from '@senars/agent';
 import { CognitiveRegistry } from '@senars/cognitive';
-import { ConfigurationError } from '@senars/agent';
-import { CompositeAttention } from '@senars/agent';
-import { validateParameters } from '@senars/reflex';
 import { Memory } from '@senars/memory';
-import { atom } from '@senars/terms/index';
+import { validateParameters } from '@senars/reflex';
 import type { AttentionModel } from '@senars/strategies/types';
+import { atom } from '@senars/terms/index';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 108 — a composite is a named strategy with configuration.

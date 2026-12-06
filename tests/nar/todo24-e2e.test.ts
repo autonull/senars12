@@ -1,18 +1,18 @@
-import { describe, expect, it } from 'vitest';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { v4 as uuidv4 } from 'uuid';
-import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
-import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
-import { JudgmentDataset } from '@senars/lm/system-one/distill';
-import { ProposalRouter } from '@senars/governance/pipeline';
 import { DialogueCapture } from '@senars/dialogue/impls/DialogueCapture';
 import {
   loadRetrospectives,
   persistRetrospective,
   retrospect,
 } from '@senars/dialogue/impls/retrospect';
+import { ProposalRouter } from '@senars/governance/pipeline';
+import { JudgmentDataset } from '@senars/lm/system-one/distill';
+import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 
 const makeEpisodic = async (): Promise<EpisodicMemory> =>
   new EpisodicMemory({

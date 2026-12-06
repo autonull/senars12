@@ -59,8 +59,8 @@ export type {
   SeNARSRegistry,
 } from './providers/model-factory';
 export {
-  createSeNARSRegistry,
   createLazySeNARSRegistry,
+  createSeNARSRegistry,
   getBuiltinProgressCallback,
   localModel,
   mockModel,

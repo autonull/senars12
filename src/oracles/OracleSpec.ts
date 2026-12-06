@@ -6,9 +6,15 @@
  */
 
 import { z } from 'zod';
-import { nonEmpty, positiveInt, nonNegativeInt, intBetween, unitInterval, temperature } from '../config/boundary';
+import {
+  intBetween,
+  nonEmpty,
+  nonNegativeInt,
+  positiveInt,
+  temperature,
+  unitInterval,
+} from '../config/boundary';
 import { SenarsError } from '../errors/senars-error';
-
 
 export type OracleProvider =
   | 'openai'
@@ -67,252 +73,336 @@ export interface OracleSpec {
 }
 
 /** Input schema for LM text generation. */
-const LmGenerateInput = z.object({
-  prompt: nonEmpty,
-  systemPrompt: z.string().optional(),
-  temperature: temperature.optional(),
-  maxTokens: positiveInt.optional(),
-  stopSequences: z.array(z.string()).optional(),
-  seed: z.number().int().optional(),
-}).strict();
+const LmGenerateInput = z
+  .object({
+    prompt: nonEmpty,
+    systemPrompt: z.string().optional(),
+    temperature: temperature.optional(),
+    maxTokens: positiveInt.optional(),
+    stopSequences: z.array(z.string()).optional(),
+    seed: z.number().int().optional(),
+  })
+  .strict();
 
 /** Output schema for LM text generation. */
-const LmGenerateOutput = z.object({
-  text: z.string(),
-  usage: z.object({
-    promptTokens: nonNegativeInt,
-    completionTokens: nonNegativeInt,
-    totalTokens: nonNegativeInt,
-  }).optional(),
-  finishReason: z.enum(['stop', 'length', 'content_filter', 'tool_calls', 'error']).optional(),
-}).strict();
+const LmGenerateOutput = z
+  .object({
+    text: z.string(),
+    usage: z
+      .object({
+        promptTokens: nonNegativeInt,
+        completionTokens: nonNegativeInt,
+        totalTokens: nonNegativeInt,
+      })
+      .optional(),
+    finishReason: z.enum(['stop', 'length', 'content_filter', 'tool_calls', 'error']).optional(),
+  })
+  .strict();
 
 /** Input schema for LM embedding. */
-const LmEmbedInput = z.object({
-  texts: z.array(nonEmpty).min(1),
-  model: z.string().optional(),
-}).strict();
+const LmEmbedInput = z
+  .object({
+    texts: z.array(nonEmpty).min(1),
+    model: z.string().optional(),
+  })
+  .strict();
 
 /** Output schema for LM embedding. */
-const LmEmbedOutput = z.object({
-  embeddings: z.array(z.array(z.number())),
-  usage: z.object({
-    promptTokens: nonNegativeInt,
-    totalTokens: nonNegativeInt,
-  }).optional(),
-}).strict();
+const LmEmbedOutput = z
+  .object({
+    embeddings: z.array(z.array(z.number())),
+    usage: z
+      .object({
+        promptTokens: nonNegativeInt,
+        totalTokens: nonNegativeInt,
+      })
+      .optional(),
+  })
+  .strict();
 
 /** Input schema for engine Z3. */
-const Z3Input = z.object({
-  smtLib: nonEmpty,
-  timeoutMs: positiveInt.optional(),
-}).strict();
+const Z3Input = z
+  .object({
+    smtLib: nonEmpty,
+    timeoutMs: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for engine Z3. */
-const Z3Output = z.object({
-  result: z.enum(['sat', 'unsat', 'unknown']),
-  model: z.record(z.string(), z.unknown()).optional(),
-  proof: z.string().optional(),
-  timeMs: nonNegativeInt,
-}).strict();
+const Z3Output = z
+  .object({
+    result: z.enum(['sat', 'unsat', 'unknown']),
+    model: z.record(z.string(), z.unknown()).optional(),
+    proof: z.string().optional(),
+    timeMs: nonNegativeInt,
+  })
+  .strict();
 
 /** Input schema for semantic retrieval. */
-const RetrievalInput = z.object({
-  query: nonEmpty,
-  topK: positiveInt.optional(),
-  filter: z.record(z.string(), z.unknown()).optional(),
-}).strict();
+const RetrievalInput = z
+  .object({
+    query: nonEmpty,
+    topK: positiveInt.optional(),
+    filter: z.record(z.string(), z.unknown()).optional(),
+  })
+  .strict();
 
 /** Output schema for semantic retrieval. */
-const RetrievalOutput = z.object({
-  results: z.array(z.object({
-    id: nonEmpty,
-    score: unitInterval,
-    content: z.string(),
-    metadata: z.record(z.string(), z.unknown()).optional(),
-  })),
-}).strict();
+const RetrievalOutput = z
+  .object({
+    results: z.array(
+      z.object({
+        id: nonEmpty,
+        score: unitInterval,
+        content: z.string(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
+      })
+    ),
+  })
+  .strict();
 
 /** Input schema for formalization narsese. */
-const FormalizationNarseseInput = z.object({
-  text: nonEmpty,
-  context: z.string().optional(),
-}).strict();
+const FormalizationNarseseInput = z
+  .object({
+    text: nonEmpty,
+    context: z.string().optional(),
+  })
+  .strict();
 
 /** Output schema for formalization narsese. */
-const FormalizationNarseseOutput = z.object({
-  term: nonEmpty,
-  confidence: unitInterval,
-}).strict();
+const FormalizationNarseseOutput = z
+  .object({
+    term: nonEmpty,
+    confidence: unitInterval,
+  })
+  .strict();
 
 /** Input schema for formalization prolog. */
-const FormalizationPrologInput = z.object({
-  text: nonEmpty,
-  context: z.string().optional(),
-}).strict();
+const FormalizationPrologInput = z
+  .object({
+    text: nonEmpty,
+    context: z.string().optional(),
+  })
+  .strict();
 
 /** Output schema for formalization prolog. */
-const FormalizationPrologOutput = z.object({
-  clauses: z.array(nonEmpty),
-}).strict();
+const FormalizationPrologOutput = z
+  .object({
+    clauses: z.array(nonEmpty),
+  })
+  .strict();
 
 /** Input schema for distillation train. */
-const DistillationTrainInput = z.object({
-  dataset: z.array(z.object({
-    input: z.string(),
-    output: z.string(),
-  })),
-  epochs: positiveInt.optional(),
-}).strict();
+const DistillationTrainInput = z
+  .object({
+    dataset: z.array(
+      z.object({
+        input: z.string(),
+        output: z.string(),
+      })
+    ),
+    epochs: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for distillation train. */
-const DistillationTrainOutput = z.object({
-  modelPath: z.string(),
-  metrics: z.object({
-    loss: z.number(),
-    accuracy: unitInterval,
-  }),
-}).strict();
+const DistillationTrainOutput = z
+  .object({
+    modelPath: z.string(),
+    metrics: z.object({
+      loss: z.number(),
+      accuracy: unitInterval,
+    }),
+  })
+  .strict();
 
 /** Input schema for distillation predict. */
-const DistillationPredictInput = z.object({
-  input: nonEmpty,
-  modelPath: z.string(),
-}).strict();
+const DistillationPredictInput = z
+  .object({
+    input: nonEmpty,
+    modelPath: z.string(),
+  })
+  .strict();
 
 /** Output schema for distillation predict. */
-const DistillationPredictOutput = z.object({
-  output: z.string(),
-  confidence: unitInterval,
-}).strict();
+const DistillationPredictOutput = z
+  .object({
+    output: z.string(),
+    confidence: unitInterval,
+  })
+  .strict();
 
 /** Input schema for GBNF generate. */
-const GbnfGenerateInput = z.object({
-  grammar: nonEmpty,
-  prompt: z.string().optional(),
-  maxTokens: positiveInt.optional(),
-}).strict();
+const GbnfGenerateInput = z
+  .object({
+    grammar: nonEmpty,
+    prompt: z.string().optional(),
+    maxTokens: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for GBNF generate. */
-const GbnfGenerateOutput = z.object({
-  text: z.string(),
-  valid: z.boolean(),
-}).strict();
+const GbnfGenerateOutput = z
+  .object({
+    text: z.string(),
+    valid: z.boolean(),
+  })
+  .strict();
 
 /** Input schema for credit assignment evaluate. */
-const CreditAssignmentInput = z.object({
-  derivationId: nonEmpty,
-  premises: z.array(nonEmpty),
-  conclusion: nonEmpty,
-}).strict();
+const CreditAssignmentInput = z
+  .object({
+    derivationId: nonEmpty,
+    premises: z.array(nonEmpty),
+    conclusion: nonEmpty,
+  })
+  .strict();
 
 /** Output schema for credit assignment evaluate. */
-const CreditAssignmentOutput = z.object({
-  credit: unitInterval,
-  breakdown: z.record(z.string(), z.number()),
-}).strict();
+const CreditAssignmentOutput = z
+  .object({
+    credit: unitInterval,
+    breakdown: z.record(z.string(), z.number()),
+  })
+  .strict();
 
 /** Input schema for cascade gates execute. */
-const CascadeGatesInput = z.object({
-  gates: z.array(z.object({
-    name: nonEmpty,
-    condition: z.string(),
-  })),
-  context: z.record(z.string(), z.unknown()),
-}).strict();
+const CascadeGatesInput = z
+  .object({
+    gates: z.array(
+      z.object({
+        name: nonEmpty,
+        condition: z.string(),
+      })
+    ),
+    context: z.record(z.string(), z.unknown()),
+  })
+  .strict();
 
 /** Output schema for cascade gates execute. */
-const CascadeGatesOutput = z.object({
-  passed: z.boolean(),
-  failedGates: z.array(nonEmpty),
-  trace: z.array(z.object({
-    gate: nonEmpty,
-    result: z.boolean(),
-    reason: z.string().optional(),
-  })),
-}).strict();
+const CascadeGatesOutput = z
+  .object({
+    passed: z.boolean(),
+    failedGates: z.array(nonEmpty),
+    trace: z.array(
+      z.object({
+        gate: nonEmpty,
+        result: z.boolean(),
+        reason: z.string().optional(),
+      })
+    ),
+  })
+  .strict();
 
 /** Input schema for learned head predict. */
-const LearnedHeadInput = z.object({
-  features: z.array(z.number()),
-  headId: nonEmpty,
-}).strict();
+const LearnedHeadInput = z
+  .object({
+    features: z.array(z.number()),
+    headId: nonEmpty,
+  })
+  .strict();
 
 /** Output schema for learned head predict. */
-const LearnedHeadOutput = z.object({
-  prediction: z.number(),
-  confidence: unitInterval,
-}).strict();
+const LearnedHeadOutput = z
+  .object({
+    prediction: z.number(),
+    confidence: unitInterval,
+  })
+  .strict();
 
 /** Input schema for imagination simulate. */
-const ImaginationInput = z.object({
-  state: z.record(z.string(), z.unknown()),
-  horizon: positiveInt.optional(),
-  numTrajectories: positiveInt.optional(),
-}).strict();
+const ImaginationInput = z
+  .object({
+    state: z.record(z.string(), z.unknown()),
+    horizon: positiveInt.optional(),
+    numTrajectories: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for imagination simulate. */
-const ImaginationOutput = z.object({
-  trajectories: z.array(z.object({
-    states: z.array(z.record(z.string(), z.unknown())),
-    rewards: z.array(z.number()),
-    totalReward: z.number(),
-  })),
-}).strict();
+const ImaginationOutput = z
+  .object({
+    trajectories: z.array(
+      z.object({
+        states: z.array(z.record(z.string(), z.unknown())),
+        rewards: z.array(z.number()),
+        totalReward: z.number(),
+      })
+    ),
+  })
+  .strict();
 
 /** Input schema for lemma promotion score. */
-const LemmaPromotionInput = z.object({
-  lemma: nonEmpty,
-  evidence: z.array(z.object({
-    premise: nonEmpty,
-    weight: unitInterval,
-  })),
-}).strict();
+const LemmaPromotionInput = z
+  .object({
+    lemma: nonEmpty,
+    evidence: z.array(
+      z.object({
+        premise: nonEmpty,
+        weight: unitInterval,
+      })
+    ),
+  })
+  .strict();
 
 /** Output schema for lemma promotion score. */
-const LemmaPromotionOutput = z.object({
-  score: unitInterval,
-  shouldPromote: z.boolean(),
-}).strict();
+const LemmaPromotionOutput = z
+  .object({
+    score: unitInterval,
+    shouldPromote: z.boolean(),
+  })
+  .strict();
 
 /** Input schema for engine clingo. */
-const ClingoInput = z.object({
-  program: nonEmpty,
-  timeoutMs: positiveInt.optional(),
-}).strict();
+const ClingoInput = z
+  .object({
+    program: nonEmpty,
+    timeoutMs: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for engine clingo. */
-const ClingoOutput = z.object({
-  result: z.enum(['sat', 'unsat', 'unknown']),
-  models: z.array(z.record(z.string(), z.unknown())).optional(),
-  timeMs: nonNegativeInt,
-}).strict();
+const ClingoOutput = z
+  .object({
+    result: z.enum(['sat', 'unsat', 'unknown']),
+    models: z.array(z.record(z.string(), z.unknown())).optional(),
+    timeMs: nonNegativeInt,
+  })
+  .strict();
 
 /** Input schema for engine minisat. */
-const MinisatInput = z.object({
-  cnf: nonEmpty,
-  timeoutMs: positiveInt.optional(),
-}).strict();
+const MinisatInput = z
+  .object({
+    cnf: nonEmpty,
+    timeoutMs: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for engine minisat. */
-const MinisatOutput = z.object({
-  result: z.enum(['sat', 'unsat', 'unknown']),
-  model: z.array(z.number().int()).optional(),
-  timeMs: nonNegativeInt,
-}).strict();
+const MinisatOutput = z
+  .object({
+    result: z.enum(['sat', 'unsat', 'unknown']),
+    model: z.array(z.number().int()).optional(),
+    timeMs: nonNegativeInt,
+  })
+  .strict();
 
 /** Input schema for engine tau-prolog. */
-const TauPrologInput = z.object({
-  program: nonEmpty,
-  query: nonEmpty,
-  timeoutMs: positiveInt.optional(),
-}).strict();
+const TauPrologInput = z
+  .object({
+    program: nonEmpty,
+    query: nonEmpty,
+    timeoutMs: positiveInt.optional(),
+  })
+  .strict();
 
 /** Output schema for engine tau-prolog. */
-const TauPrologOutput = z.object({
-  solutions: z.array(z.record(z.string(), z.unknown())),
-  timeMs: nonNegativeInt,
-}).strict();
+const TauPrologOutput = z
+  .object({
+    solutions: z.array(z.record(z.string(), z.unknown())),
+    timeMs: nonNegativeInt,
+  })
+  .strict();
 
 /** All oracle specifications — single source of truth. */
 export const ORACLE_SPECS: Record<string, OracleSpec> = {

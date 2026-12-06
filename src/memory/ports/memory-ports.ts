@@ -8,13 +8,13 @@
 
 import type { ContainerStats } from '@senars/util/collections';
 import type { Term } from '../../terms/index';
+import type { RandomSource } from '../../types/primitives';
+import type { AssociativeRegistry } from '../associative';
 import type { Concept } from '../concept';
+import type { Focus } from '../focus';
+import type { MemoryHealth } from '../health';
 import type { Layer } from '../links/Layer';
 import type { LinkEntry, LinkType } from '../links/types';
-import type { RandomSource } from '../../types/primitives';
-import type { Focus } from '../focus';
-import type { AssociativeRegistry } from '../associative';
-import type { MemoryHealth } from '../health';
 
 /** The two bounds a store's occupancy is measured against. */
 export interface StoreBounds {
@@ -96,5 +96,3 @@ export interface MemoryClock {
 }
 
 export type { MemoryHealth } from '../health';
-
-

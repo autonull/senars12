@@ -9,7 +9,14 @@
  * - Redundant operator elimination
  */
 
-import { Term, TermOp, VariableTerm, ConstantTerm, CompoundTerm, termInterner } from './intern';
+import {
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  TermOp,
+  termInterner,
+  type VariableTerm,
+} from './intern';
 import { getArgs } from './term-internal/compound';
 
 /** Canonical term representation. */
@@ -224,8 +231,11 @@ function hashString(str: string): number {
 export function canonicalEquals(a: Term, b: Term, options?: Partial<CanonicalOptions>): boolean {
   const ca = canonicalize(a, options);
   const cb = canonicalize(b, options);
-  return ca.hash === cb.hash && ca.freeVars.length === cb.freeVars.length &&
-    ca.freeVars.every((v, i) => v === cb.freeVars[i]);
+  return (
+    ca.hash === cb.hash &&
+    ca.freeVars.length === cb.freeVars.length &&
+    ca.freeVars.every((v, i) => v === cb.freeVars[i])
+  );
 }
 
 /**
@@ -270,7 +280,7 @@ export class CanonicalIndex {
     const hash = canonicalHash(term, options);
     const existing = this.index.get(hash) ?? [];
     // Check for actual equality (hash collision possible)
-    if (!existing.some(e => canonicalEquals(e, term, options))) {
+    if (!existing.some((e) => canonicalEquals(e, term, options))) {
       existing.push(term);
       this.index.set(hash, existing);
     }
@@ -280,7 +290,7 @@ export class CanonicalIndex {
   find(term: Term, options?: Partial<CanonicalOptions>): Term[] {
     const hash = canonicalHash(term, options);
     const candidates = this.index.get(hash) ?? [];
-    return candidates.filter(c => canonicalEquals(c, term, options));
+    return candidates.filter((c) => canonicalEquals(c, term, options));
   }
 
   /** Check if a canonically equal term exists. */
@@ -311,7 +321,10 @@ export class CanonicalIndex {
 /**
  * Create a canonical index from a collection of terms.
  */
-export function createCanonicalIndex(terms: Term[], options?: Partial<CanonicalOptions>): CanonicalIndex {
+export function createCanonicalIndex(
+  terms: Term[],
+  options?: Partial<CanonicalOptions>
+): CanonicalIndex {
   const index = new CanonicalIndex();
   for (const term of terms) index.add(term, options);
   return index;

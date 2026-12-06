@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { createAgent } from '@senars/agent/index';
-import { createNAR } from '@senars/nar-presets';
-import { createMettaPort } from '@senars/metta-runtime';
-import { rm, mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { createAgent } from '@senars/agent/index';
+import { createMettaPort } from '@senars/metta-runtime';
+import { createNAR } from '@senars/nar-presets';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-metta-tool');
 const testLogDir = join(testStateDir, 'log');

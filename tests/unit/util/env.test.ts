@@ -1,4 +1,3 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import {
   envBool,
   envCsv,
@@ -15,6 +14,7 @@ import {
   readEnvOverrides,
   SENARS_ENV_MAP,
 } from '@senars/config/env';
+import { afterEach, describe, expect, it } from 'vitest';
 
 const KEYS = [
   'SENARS_TEST_A',

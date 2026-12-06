@@ -5,21 +5,15 @@
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp';
-import type { NAR } from '../../../agent/index';
-import { readPersistedBoundary } from '../../../agent/index';
-import type { ExtendedAgent as Agent } from '../../../agent/index';
-import { cloudApiKey, getRoutingStatus } from '../../../lm/index';
+import { LM_TASKS } from '@senars/types/llm';
 import { keyedBy } from '@senars/util/collections';
 import { sumBy } from '@senars/util/numeric';
-import { LM_TASKS } from '@senars/types/llm';
-import type { JobManager } from './jobs';
-import {
-  formatBeliefsForMCP,
-  jsonContents,
-  registerJsonResource,
-  textContents,
-} from './core';
 import { z } from 'zod';
+import type { ExtendedAgent as Agent, NAR } from '../../../agent/index';
+import { readPersistedBoundary } from '../../../agent/index';
+import { cloudApiKey, getRoutingStatus } from '../../../lm/index';
+import { formatBeliefsForMCP, jsonContents, registerJsonResource, textContents } from './core';
+import type { JobManager } from './jobs';
 
 /* ============================================================================
  * Resources (from mcp-resources.ts)

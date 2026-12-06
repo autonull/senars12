@@ -2,15 +2,14 @@
  * `senars demo replay` — Replay recorded demo tours.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { parseFlags } from '@senars/util/cli';
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 import { findManifest, loadManifest, type Manifest } from './lib/manifest';
-import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
-import { getDemoRoot } from './lib/paths';
+import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import { getAllTourIds } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
@@ -111,9 +110,7 @@ export const demoReplayModule: CommandModule = {
 
     // Dynamically discover tour directories
     const allTours = getAllTourIds();
-    const tours = tourFilter && tourFilter !== 'all'
-      ? [tourFilter]
-      : allTours;
+    const tours = tourFilter && tourFilter !== 'all' ? [tourFilter] : allTours;
 
     for (const tourId of tours) {
       const tourDir = join(baseDir, tourId);

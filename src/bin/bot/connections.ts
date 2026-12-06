@@ -4,39 +4,53 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
-  AuthManager,
+  type AuthManager,
   bindAgentToConnection,
   CLIConnection,
   type Connection,
-  ConnectionManager,
+  type ConnectionManager,
   createConnectionConfigsFromEnv,
   HTTPConnection,
   IRCConnection,
   MCPConnection,
   WSConnection,
 } from '@senars/io';
-import { createReasoningRoute, handleMetricsRequest, type ReasoningHttpEngine } from '@senars/metrics';
+import {
+  createReasoningRoute,
+  handleMetricsRequest,
+  type ReasoningHttpEngine,
+} from '@senars/metrics';
 import { createLogger, type Logger } from '@senars/util/logger';
 
 /** HTTP routes served ahead of auth. */
 let httpKernel: ReasoningHttpEngine | undefined;
 const reasoningRoute = createReasoningRoute(() => httpKernel);
 
-export const serveHttpRoutes = async (req: IncomingMessage, res: ServerResponse): Promise<boolean> =>
-  (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
+export const serveHttpRoutes = async (
+  req: IncomingMessage,
+  res: ServerResponse
+): Promise<boolean> => (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
 
 /** Connection types the bot can construct. */
-export const createConnectionFactories = (logger: Logger) => ({
-  cli: (cfg: never) => new CLIConnection(cfg, { emit: () => undefined, logger } as never),
-  irc: (cfg: never) => new IRCConnection(cfg, { emit: () => undefined, logger } as never),
-  websocket: (cfg: never) => new WSConnection(cfg, { emit: () => undefined, logger } as never),
-  http: (cfg: never) =>
-    new HTTPConnection(cfg, { emit: () => undefined, logger, httpRoute: serveHttpRoutes } as never),
-  mcp: (cfg: never) => new MCPConnection(cfg, { emit: () => undefined, logger } as never),
-} as const);
+export const createConnectionFactories = (logger: Logger) =>
+  ({
+    cli: (cfg: never) => new CLIConnection(cfg, { emit: () => undefined, logger } as never),
+    irc: (cfg: never) => new IRCConnection(cfg, { emit: () => undefined, logger } as never),
+    websocket: (cfg: never) => new WSConnection(cfg, { emit: () => undefined, logger } as never),
+    http: (cfg: never) =>
+      new HTTPConnection(cfg, {
+        emit: () => undefined,
+        logger,
+        httpRoute: serveHttpRoutes,
+      } as never),
+    mcp: (cfg: never) => new MCPConnection(cfg, { emit: () => undefined, logger } as never),
+  }) as const;
 
 /** Register connection factories with the manager. */
-export function registerConnectionFactories(cm: ConnectionManager, factories: ReturnType<typeof createConnectionFactories>): void {
+export function registerConnectionFactories(
+  cm: ConnectionManager,
+  factories: ReturnType<typeof createConnectionFactories>
+): void {
   for (const [type, create] of Object.entries(factories)) {
     cm.registerFactory({ type, create: create as never });
   }

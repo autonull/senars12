@@ -43,10 +43,10 @@ through `processStructuredResponse` → `validateFn` → the same parser for eac
 2. **Custom one-off** — `createCustomRule(id, lm, config)` from
    `rule-builders.ts`, then `processor.registerLMRule(rule)`.
 3. **Direct** — `new LMRule(id, lmService, config)` + `registerLMRule`.
-Selection per step is governed by an `LMRuleSelector` (see
-`nar/src/lm/rule-selectors/` — `hasLowConfidence`, `hasConflictingBeliefs`,
-`hasHighCuriosity`, `isUnderconnected`, ...) via
-`processor.setLMSelector(selector, maxRules)`.
+   Selection per step is governed by an `LMRuleSelector` (see
+   `nar/src/lm/rule-selectors/` — `hasLowConfidence`, `hasConflictingBeliefs`,
+   `hasHighCuriosity`, `isUnderconnected`, ...) via
+   `processor.setLMSelector(selector, maxRules)`.
 
 ## Event typing
 
@@ -74,8 +74,7 @@ export const createContradictionRule = (lm: LMService | null): LMRule =>
     singlePremise: true,
     activationCondition: (primary, _secondary, context) =>
       typeof context?.['conflictCount'] === 'number' && context['conflictCount'] > 0,
-    promptTemplate:
-      'Resolve the conflict around {{primaryTerm}} into one Narsese judgment.',
+    promptTemplate: 'Resolve the conflict around {{primaryTerm}} into one Narsese judgment.',
     lmOptions: { temperature: 0.2, maxTokens: 200 },
     // Pure-NAL fallback on LM failure (escalation → null): keep the primary.
     fallback: (primary: Term): Task[] | null => null,

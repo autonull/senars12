@@ -5,7 +5,14 @@
  * into the deck for unified inspection and debugging.
  */
 
-import type { Catalog, CatalogDefinition, CatalogKey, CatalogEntryOf, KeyOf, EntryOf } from '@senars/ui-contract/framework';
+import type {
+  Catalog,
+  CatalogDefinition,
+  CatalogEntryOf,
+  CatalogKey,
+  EntryOf,
+  KeyOf,
+} from '@senars/ui-contract/framework';
 
 /**
  * Generic catalog view for deck.
@@ -100,7 +107,7 @@ export function filterDeckCatalog<Def extends CatalogDefinition>(
 export const CatalogFormatters = {
   /** Format a shape catalog entry. */
   shape: (key: string, entry: { label?: string; title: string; icon?: string }): string =>
-    `${(entry.icon ?? '·')} ${entry.title} (${key})`,
+    `${entry.icon ?? '·'} ${entry.title} (${key})`,
 
   /** Format a view adapter catalog entry. */
   viewAdapter: (key: string, entry: { budgets?: string[]; interactions?: string[] }): string =>
@@ -115,11 +122,11 @@ export const CatalogFormatters = {
     `${entry.label ?? entry.title ?? key} (${key})`,
 } as const;
 
+import { SenarsError } from '../errors/senars-error';
 /**
  * Multi-catalog registry for deck — aggregates all catalogs.
  */
 import { KeyedRegistry } from '../util/keyed-collection';
-import { SenarsError } from '../errors/senars-error';
 
 /** Catalog entry for the registry. */
 interface DeckCatalogEntry {
@@ -137,7 +144,11 @@ export class DeckCatalogRegistry {
   constructor() {
     this.custom = new KeyedRegistry<DeckCatalogEntry>({
       keyOf: (e) => e.name,
-      onDuplicate: (name) => { throw new SenarsError(`Custom catalog '${name}' already registered`, 'VALIDATION_ERROR', { name }); },
+      onDuplicate: (name) => {
+        throw new SenarsError(`Custom catalog '${name}' already registered`, 'VALIDATION_ERROR', {
+          name,
+        });
+      },
     });
   }
 
@@ -225,7 +236,9 @@ export function renderDeckCatalogRegistry(registry: DeckCatalogRegistry): string
   }
 
   lines.push(`╠══════════════════════════════════════════════════════════════╣`);
-  lines.push(`║ Total: ${String(totalEntries).padStart(3)} entries across ${String(catalogCount).padStart(2)} catalogs          ║`);
+  lines.push(
+    `║ Total: ${String(totalEntries).padStart(3)} entries across ${String(catalogCount).padStart(2)} catalogs          ║`
+  );
   lines.push(`╚═══════════════════════════════════════════════════════════════╝`);
 
   return lines.join('\n');

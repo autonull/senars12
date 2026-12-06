@@ -4,36 +4,41 @@
  */
 
 import type { LanguageModel } from 'ai';
+import type { CognitiveController } from '../cognitive';
+import type { GovernanceResolver } from '../governance/pipeline';
+import type { GateRegistry } from '../kernel/GateRegistry';
+import type { KernelPerceptionGate } from '../kernel/KernelPerceptionGate';
+import type { SchemaInductor } from '../learning/schema-induction';
+import type { SeNARSRegistry } from '../lm';
+import type { LMService } from '../lm/lm-service';
+import type { LMRule } from '../lm/rule/LMRule';
+import type { ContrastiveMemory } from '../lm/system-one/contrastive';
+import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
+import type { MiningBag } from '../lm/system-one/hard-negatives';
+import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
+import type { Memory } from '../memory';
+import type { EpisodeConsolidator } from '../memory/episode-consolidator';
+import type { ProofMettaProposer } from '../meta/index';
+import type { NARConfig } from '../nar/config';
+import type { NARExecution } from '../nar-execution';
+import type { NARIO } from '../nar-io';
+import type { QueryAPI } from '../query/api';
+import type { RLFPLearner } from '../rlfp';
+import type { RuleProcessor } from '../rules/impls/processor';
 import type { Term } from '../terms';
 import type { Tool } from '../tools';
-import type { LMRule } from '../lm/rule/LMRule';
-import type { SeNARSRegistry } from '../lm';
-import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
-import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
-import type { NarEventBus } from '../types/events';
-import type { RuleProcessor } from '../rules/impls/processor';
 import type { ToolManager } from '../tools/impls/ToolManager';
-import type { CognitiveController } from '../cognitive';
-import type { RLFPLearner } from '../rlfp';
-import type { GovernanceResolver } from '../governance/pipeline';
-import type { SchemaInductor } from '../learning/schema-induction';
-import type { ContrastiveMemory } from '../lm/system-one/contrastive';
-import type { EpisodeConsolidator } from '../memory/episode-consolidator';
-import type { Memory } from '../memory';
-import type { MiningBag } from '../lm/system-one/hard-negatives';
-import type { ProofMettaProposer } from '../meta/index';
-import type { QueryAPI } from '../query/api';
-import type { LMService } from '../lm/lm-service';
-import type { NARConfig } from '../nar/config';
-import type { TaskType, TruthType, Task } from '../types';
-import type { NARExecution } from '../nar-execution';
-import type { GateRegistry } from '../kernel/GateRegistry';
-import type { NARIO } from '../nar-io';
-import type { KernelPerceptionGate } from '../kernel/KernelPerceptionGate';
+import type { Task, TaskType, TruthType } from '../types';
+import type { NarEventBus } from '../types/events';
 
 export interface NARFacadePort {
   getProviderRegistry(): SeNARSRegistry | undefined;
-  input(input: string | Term, type?: TaskType, truth?: TruthType, correlationId?: string): Promise<void>;
+  input(
+    input: string | Term,
+    type?: TaskType,
+    truth?: TruthType,
+    correlationId?: string
+  ): Promise<void>;
   executeTool(tool: string, args: Record<string, unknown>): Promise<unknown>;
   getSystemOneDispatcher(): CognitiveDispatcher | undefined;
   getCycleCount(): number;

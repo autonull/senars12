@@ -1,11 +1,11 @@
 import { createInterface, type Interface } from 'node:readline';
+import { isQuitResult, QUIT_SENTINEL } from '@senars/commands';
+import { withDefaults } from '@senars/config';
 import { BoundedRing } from '@senars/util/collections';
-import { createLogger } from '@senars/util/logger';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';
-import { isQuitResult, QUIT_SENTINEL } from '@senars/commands';
+import { createLogger } from '@senars/util/logger';
 import { splitWords } from '@senars/util/text';
-import { withDefaults } from '@senars/config';
 import type { ConnectionConfig, ConnectionDeps, IOMessage } from '../types';
 import { BaseConnection } from './base';
 

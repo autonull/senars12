@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { MDXFiles } from '../core/registry.js';
+import type { ComponentRegistry, MDXFiles } from '../core/registry.js';
 
 export function generateDocs(registry: ComponentRegistry): MDXFiles {
   return registry.generateDocs();

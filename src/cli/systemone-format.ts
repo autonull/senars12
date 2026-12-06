@@ -4,12 +4,11 @@
  */
 
 import type { NAR } from '@senars/agent';
+import { type AttachedGame, reflexesOf } from '@senars/cli/conversation-game';
 import type { ContrastiveMemory } from '@senars/lm/system-one';
 import { readCalibrationLockOrNull } from '@senars/lm/system-one';
+import { formatDuration, pct } from '@senars/util/format';
 import { flooredRatio } from '@senars/util/numeric';
-import { pct } from '@senars/util/format';
-import { formatDuration } from '@senars/util/format';
-import { type AttachedGame, reflexesOf } from '@senars/cli/conversation-game';
 
 export function formatSystemOneStatus(nar: NAR, conversationGame: AttachedGame | null): string {
   const manifold = nar.getSystemOneManifold?.();

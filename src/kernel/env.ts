@@ -6,9 +6,9 @@
  * substituting deterministic implementations.
  */
 
-import type { UUID, TimestampMs } from '../generated/schemas';
-import type { OracleRegistry } from '../oracles/oracle';
 import type { FacultyRegistry } from '../faculties/specs';
+import type { TimestampMs, UUID } from '../generated/schemas';
+import type { OracleRegistry } from '../oracles/oracle';
 
 /** Re-export TimestampMs for consumers. */
 export type { TimestampMs } from '../generated/schemas';
@@ -98,7 +98,7 @@ export class DeterministicRNG implements RNG {
 
   setSeed(seed: number): void {
     // 32-bit seed expansion (Math.imul keeps every step exact in JS numbers).
-    let s = (seed >>> 0) || 0x9e3779b9;
+    let s = seed >>> 0 || 0x9e3779b9;
     for (let i = 0; i < 4; i++) {
       s = (Math.imul(s ^ (s >>> 16), 0x45d9f3b) + i) >>> 0;
       this.state[i] = s;
@@ -121,7 +121,7 @@ export class DeterministicRNG implements RNG {
     this.state[0] = s1;
     this.state[1] = s2;
     this.state[2] = s3;
-    this.state[3] = (s3 ^ (s3 >>> 19)) ^ (t ^ (t >>> 8));
+    this.state[3] = s3 ^ (s3 >>> 19) ^ (t ^ (t >>> 8));
     return ((this.state[3] ?? 0) >>> 0) / 0x100000000;
   }
 
@@ -194,9 +194,10 @@ export function createEnvCore(options: { seed?: number; initialTime?: TimestampM
 
 /** Create a new Env from deterministic sources and the given parts. */
 export function createEnv(config: EnvConfig): Env {
-  const core = config.rng && config.clock && config.ids
-    ? { rng: config.rng, clock: config.clock, ids: config.ids }
-    : createEnvCore({ seed: config.seed, initialTime: config.initialTime });
+  const core =
+    config.rng && config.clock && config.ids
+      ? { rng: config.rng, clock: config.clock, ids: config.ids }
+      : createEnvCore({ seed: config.seed, initialTime: config.initialTime });
   return {
     ...core,
     oracles: config.oracles,

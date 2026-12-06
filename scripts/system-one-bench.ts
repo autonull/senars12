@@ -9,14 +9,15 @@
  *   pnpm bench:system-one                       # mock leg → .reports/system-one-onoff.{json,md}
  *   LM_PROVIDER=llamacpp-embedded ... pnpm bench:system-one   # real leg (overwrites the report)
  */
-import { percentile } from '@senars/util/format';
+
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createNAR } from '@senars/nar';
 import { LMRuleFactory } from '@senars/lm/lm-rule-factory.js';
 import { createSystemOneLMRuleAdapter } from '@senars/lm/system-one/rule-adapter.js';
-import { termParser } from '@senars/terms';
 import type { NAR } from '@senars/nar';
+import { createNAR } from '@senars/nar';
+import { termParser } from '@senars/terms';
+import { percentile } from '@senars/util/format';
 
 const UTTERANCES = [
   'the robin is a bird',

@@ -2,11 +2,11 @@
  * Repair Loop Types — shared type definitions.
  */
 
+import type { FacultyInput, FacultyOutput } from '../../faculties/specs';
+import type { Clock } from '../../kernel/env';
 import type { Term } from '../../kernel/terms';
 import type { Truth } from '../../kernel/truth';
 import type { Task, TimestampMs } from '../../kernel/types';
-import type { FacultyInput, FacultyOutput } from '../../faculties/specs';
-import type { Clock } from '../../kernel/env';
 
 /** Anomaly types. */
 export const ANOMALY_TYPES = [
@@ -118,10 +118,7 @@ export const REPAIR_OPERATIONAL_ACTIONS = [
   'escalate',
 ] as const;
 
-export const REPAIR_ACTIONS = [
-  ...REPAIR_LADDER_ACTIONS,
-  ...REPAIR_OPERATIONAL_ACTIONS,
-] as const;
+export const REPAIR_ACTIONS = [...REPAIR_LADDER_ACTIONS, ...REPAIR_OPERATIONAL_ACTIONS] as const;
 
 export type RepairActionType = (typeof REPAIR_ACTIONS)[number];
 export type RepairLadderActionType = (typeof REPAIR_LADDER_ACTIONS)[number];

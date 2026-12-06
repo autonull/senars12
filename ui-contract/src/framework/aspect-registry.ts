@@ -6,9 +6,9 @@
  * are registered by default; extensions add their own.
  */
 
-import type { FocusResolution } from './resolver.js';
-import type { WorkspaceGraph } from '../core/workspace-graph.js';
 import { createRegistry } from '../core/registry-factory.js';
+import type { WorkspaceGraph } from '../core/workspace-graph.js';
+import type { FocusResolution } from './resolver.js';
 
 /** Context passed to aspect projectors. */
 export interface ProjectionContext {

@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import {
   PolicyOptimizer,
   PreferenceCollector,
   RewardModel,
   type TrajectoryStep,
 } from '@senars/rlfp';
+import { describe, expect, it } from 'vitest';
 
 describe('RewardModel', () => {
   it('should compute reward from trajectory', () => {

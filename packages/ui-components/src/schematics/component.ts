@@ -81,38 +81,42 @@ ${defaults}
 }
 
 function generateZodSchema(spec: ComponentSpec, suffix: string): string {
-  const fields = Object.entries(spec[suffix.toLowerCase() as keyof ComponentSpec] as Record<string, PropSpec | EventSpec>).map(([key, value]) => {
-    if ('payload' in value) {
-      return `  ${key}: z.any(), // ${value.description ?? ''}`;
-    }
-    const prop = value as PropSpec;
-    let zodType: string;
-    switch (prop.type) {
-      case 'string':
-        zodType = 'z.string()';
-        break;
-      case 'number':
-        zodType = 'z.number()';
-        break;
-      case 'boolean':
-        zodType = 'z.boolean()';
-        break;
-      case 'enum':
-        zodType = `z.enum([${prop.enum?.map((e) => `'${e}'`).join(', ')}])`;
-        break;
-      case 'object':
-        zodType = 'z.object({})';
-        break;
-      case 'array':
-        zodType = 'z.array(z.unknown())';
-        break;
-      default:
-        zodType = 'z.unknown()';
-    }
-    if (!prop.required) zodType += '.optional()';
-    if (prop.default !== undefined) zodType += `.default(${JSON.stringify(prop.default)})`;
-    return `  ${key}: ${zodType}, // ${prop.description ?? ''}`;
-  }).join('\n');
+  const fields = Object.entries(
+    spec[suffix.toLowerCase() as keyof ComponentSpec] as Record<string, PropSpec | EventSpec>
+  )
+    .map(([key, value]) => {
+      if ('payload' in value) {
+        return `  ${key}: z.any(), // ${value.description ?? ''}`;
+      }
+      const prop = value as PropSpec;
+      let zodType: string;
+      switch (prop.type) {
+        case 'string':
+          zodType = 'z.string()';
+          break;
+        case 'number':
+          zodType = 'z.number()';
+          break;
+        case 'boolean':
+          zodType = 'z.boolean()';
+          break;
+        case 'enum':
+          zodType = `z.enum([${prop.enum?.map((e) => `'${e}'`).join(', ')}])`;
+          break;
+        case 'object':
+          zodType = 'z.object({})';
+          break;
+        case 'array':
+          zodType = 'z.array(z.unknown())';
+          break;
+        default:
+          zodType = 'z.unknown()';
+      }
+      if (!prop.required) zodType += '.optional()';
+      if (prop.default !== undefined) zodType += `.default(${JSON.stringify(prop.default)})`;
+      return `  ${key}: ${zodType}, // ${prop.description ?? ''}`;
+    })
+    .join('\n');
 
   return `export const ${spec.name}${suffix}Schema = z.object({
 ${fields}

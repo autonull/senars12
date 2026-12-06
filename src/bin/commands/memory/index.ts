@@ -4,9 +4,9 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { memoryInspectModule } from './inspect';
 import { memoryExportModule } from './export';
 import { memoryImportModule } from './import';
+import { memoryInspectModule } from './inspect';
 
 // Register memory subcommands
 registerCommand('memory inspect', memoryInspectModule);

@@ -1,8 +1,9 @@
 /**
  * Goal-oriented LM rule definitions.
  */
-import type { LMRuleDefinition } from './definition';
+
 import { isComplexGoal } from '../rule-selectors/conditions';
+import type { LMRuleDefinition } from './definition';
 import { conjunctionDecomposition } from './fallbacks';
 import { GoalDecompositionSchema } from './schemas';
 

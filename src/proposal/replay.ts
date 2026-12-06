@@ -28,12 +28,12 @@
  *    skipped by a caller that replays without a lifecycle.
  */
 
+import { SenarsError } from '@senars/errors';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { ProposalRejection } from '@senars/schemas/proposal';
-import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
+import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { unique } from '@senars/util/collections';
-import { SenarsError } from '@senars/errors';
 
 /** One admission, as the log states it. */
 export interface ReplayedAdmission {

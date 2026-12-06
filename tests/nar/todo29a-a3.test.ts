@@ -8,10 +8,20 @@
  * admission — each with the reason code the document promises.
  */
 
-import type { CognitiveEvent, ContentProposal, Proposal, RuleProposal } from '@senars/agent';
-import { PROPOSAL_KINDS, PROPOSAL_SCHEMA_VERSION, ProposalSchema } from '@senars/agent';
-import type { AdmissionVerdict } from '@senars/agent';
-import { ProposalLifecycle, type ProposalQueueLimits } from '@senars/agent';
+import type {
+  AdmissionVerdict,
+  CognitiveEvent,
+  ContentProposal,
+  Proposal,
+  RuleProposal,
+} from '@senars/agent';
+import {
+  PROPOSAL_KINDS,
+  PROPOSAL_SCHEMA_VERSION,
+  ProposalLifecycle,
+  type ProposalQueueLimits,
+  ProposalSchema,
+} from '@senars/agent';
 import { describe, expect, it } from 'vitest';
 import {
   DECISIONS,

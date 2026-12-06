@@ -4,11 +4,11 @@
  * Can be trained on judgment outcomes to improve calibration and selection.
  */
 
+import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { JudgmentCandidate, JudgmentContext, JudgmentCalibration } from './cascade';
+import type { JudgmentCalibration, JudgmentCandidate, JudgmentContext } from './cascade';
 import type { TelemetryCollector } from './telemetry';
-import { flooredRatio, sigmoid } from '@senars/util/numeric';
 
 /** Judge training example. */
 export interface JudgeTrainingExample {
@@ -63,7 +63,11 @@ export interface JudgeModel {
   /** Get model info. */
   getInfo(): JudgeModelInfo;
   /** Extract features from candidate and context. */
-  extractFeatures(candidate: JudgmentCandidate, context: JudgmentContext, numCandidates: number): JudgeFeatures;
+  extractFeatures(
+    candidate: JudgmentCandidate,
+    context: JudgmentContext,
+    numCandidates: number
+  ): JudgeFeatures;
 }
 
 /** Judge model info. */
@@ -95,21 +99,36 @@ export class LogisticJudge implements JudgeModel {
   private readonly now: () => number;
   private readonly telemetry?: TelemetryCollector;
 
-  constructor(options: { rng?: () => number; now?: () => number; telemetry?: TelemetryCollector } = {}) {
+  constructor(
+    options: { rng?: () => number; now?: () => number; telemetry?: TelemetryCollector } = {}
+  ) {
     this.rng = options.rng ?? (() => Math.random());
     this.now = options.now ?? (() => Date.now());
     this.telemetry = options.telemetry;
   }
 
   /** Extract features from candidate and context. */
-  extractFeatures(candidate: JudgmentCandidate, context: JudgmentContext, numCandidates: number): JudgeFeatures {
-    const evidenceStrength = candidate.evidence.reduce((sum, e) => sum + e.strength, 0) * flooredRatio(1, candidate.evidence.length);
+  extractFeatures(
+    candidate: JudgmentCandidate,
+    context: JudgmentContext,
+    numCandidates: number
+  ): JudgeFeatures {
+    const evidenceStrength =
+      candidate.evidence.reduce((sum, e) => sum + e.strength, 0) *
+      flooredRatio(1, candidate.evidence.length);
 
     // Encode faculty
     const facultyMap: Record<string, number> = {
-      abduction: 0, inference: 1, analogy: 2, induction: 3,
-      planning: 4, evaluation: 5, communication: 6, governance: 7,
-      grounding: 8, goal: 9,
+      abduction: 0,
+      inference: 1,
+      analogy: 2,
+      induction: 3,
+      planning: 4,
+      evaluation: 5,
+      communication: 6,
+      governance: 7,
+      grounding: 8,
+      goal: 9,
     };
 
     return {
@@ -123,7 +142,9 @@ export class LogisticJudge implements JudgeModel {
       riskTolerance: context.riskTolerance,
       budgetFraction: context.budget > 0 ? 0.5 : 0, // Simplified
       numCandidates,
-      stageReached: ['candidates', 'filter', 'score', 'select', 'calibrate'].indexOf(candidate.stageReached),
+      stageReached: ['candidates', 'filter', 'score', 'select', 'calibrate'].indexOf(
+        candidate.stageReached
+      ),
     };
   }
 
@@ -257,9 +278,16 @@ export class LogisticJudge implements JudgeModel {
 
       // Emit weight-change telemetry per epoch
       if (this.telemetry) {
-        const weightDelta = this.weights.reduce((sum, w, idx) => sum + Math.abs(w - (oldWeights[idx] ?? 0)), 0)
-          + Math.abs(this.bias - oldBias);
-        await this.telemetry.judgeWeightChange('logistic', weightDelta, examples.length, epoch, totalLoss);
+        const weightDelta =
+          this.weights.reduce((sum, w, idx) => sum + Math.abs(w - (oldWeights[idx] ?? 0)), 0) +
+          Math.abs(this.bias - oldBias);
+        await this.telemetry.judgeWeightChange(
+          'logistic',
+          weightDelta,
+          examples.length,
+          epoch,
+          totalLoss
+        );
       }
 
       if (totalLoss < 1e-4) break;
@@ -294,13 +322,20 @@ export class LogisticJudge implements JudgeModel {
     const dir = join(process.cwd(), 'data', 'judge');
     await fs.mkdir(dir, { recursive: true });
     const path = join(dir, 'logistic-judge.json');
-    await fs.writeFile(path, JSON.stringify({
-      weights: this.weights,
-      bias: this.bias,
-      version: this.version,
-      trainingExamples: this.trainingExamples,
-      lastTrained: this.lastTrained,
-    }, null, 2));
+    await fs.writeFile(
+      path,
+      JSON.stringify(
+        {
+          weights: this.weights,
+          bias: this.bias,
+          version: this.version,
+          trainingExamples: this.trainingExamples,
+          lastTrained: this.lastTrained,
+        },
+        null,
+        2
+      )
+    );
   }
 
   /** Load model from storage. */
@@ -360,17 +395,17 @@ export class JudgeEnsemble implements JudgeModel {
 
   /** Train all models. */
   async train(examples: JudgeTrainingExample[]): Promise<void> {
-    await Promise.all(this.models.map(m => m.train(examples)));
+    await Promise.all(this.models.map((m) => m.train(examples)));
   }
 
   /** Save all models. */
   async save(): Promise<void> {
-    await Promise.all(this.models.map(m => m.save()));
+    await Promise.all(this.models.map((m) => m.save()));
   }
 
   /** Load all models. */
   async load(): Promise<void> {
-    await Promise.all(this.models.map(m => m.load()));
+    await Promise.all(this.models.map((m) => m.load()));
   }
 
   /** Get ensemble info. */
@@ -379,18 +414,24 @@ export class JudgeEnsemble implements JudgeModel {
       type: 'ensemble',
       version: '1.0.0',
       trainingExamples: this.models[0]?.getInfo().trainingExamples ?? 0,
-      lastTrained: Math.max(...this.models.map(m => m.getInfo().lastTrained)),
+      lastTrained: Math.max(...this.models.map((m) => m.getInfo().lastTrained)),
     };
   }
 
   /** Extract features from candidate and context (delegates to first model). */
-  extractFeatures(candidate: JudgmentCandidate, context: JudgmentContext, numCandidates: number): JudgeFeatures {
+  extractFeatures(
+    candidate: JudgmentCandidate,
+    context: JudgmentContext,
+    numCandidates: number
+  ): JudgeFeatures {
     if (this.models.length === 0) {
       // Return default features
       return {
         candidateConfidence: candidate.confidence,
         evidenceCount: candidate.evidence.length,
-        avgEvidenceStrength: candidate.evidence.reduce((sum, e) => sum + e.strength, 0) * flooredRatio(1, candidate.evidence.length),
+        avgEvidenceStrength:
+          candidate.evidence.reduce((sum, e) => sum + e.strength, 0) *
+          flooredRatio(1, candidate.evidence.length),
         sourceFaculty: -1,
         goalAlignment: 0,
         beliefSupport: 0,
@@ -450,7 +491,8 @@ export class IsotonicCalibrator {
         if (last.observed < prev.observed) {
           // Pool
           const totalWeight = last.weight + prev.weight;
-          const pooledObserved = (last.observed * last.weight + prev.observed * prev.weight) / totalWeight;
+          const pooledObserved =
+            (last.observed * last.weight + prev.observed * prev.weight) / totalWeight;
           blocks[blocks.length - 2] = {
             pred: prev.pred,
             observed: pooledObserved,

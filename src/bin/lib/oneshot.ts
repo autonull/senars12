@@ -12,10 +12,10 @@
  * path working with no LM configured.
  */
 
-import { createNAR, type NAR } from '../../agent/index';
-import { PUNCTUATION_BY_TASK_TYPE, taskTypeForPunctuation, Truth } from '../../terms/index';
-import { escapeRegExp } from '@senars/util/text';
 import type { Flags } from '@senars/util/cli';
+import { escapeRegExp } from '@senars/util/text';
+import { createNAR, type NAR } from '../../agent/index';
+import { PUNCTUATION_BY_TASK_TYPE, Truth, taskTypeForPunctuation } from '../../terms/index';
 
 /** The answer surface `askWithDerivation` returns, without a `./query` subpath. */
 type Answer = Awaited<ReturnType<NAR['askWithDerivation']>>;
@@ -74,7 +74,7 @@ export interface OneShotResult {
     truth: { f: number; c: number } | null;
     derivation: Array<{ rule: string; premises: readonly string[]; conclusion: string }> | null;
   }>;
-};
+}
 
 const toResult = (
   request: OneShotRequest,

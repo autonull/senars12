@@ -4,17 +4,17 @@ on:
   workflow_dispatch:
   schedule:
     # Nightly baseline capture and regression comparison (V3 input).
-    - cron: '0 4 * * *'
+    - cron: "0 4 * * *"
   push:
     paths:
-      - 'observe/**'
-      - 'tests/observe/**'
-      - '.github/workflows/observe.yml'
+      - "observe/**"
+      - "tests/observe/**"
+      - ".github/workflows/observe.yml"
   pull_request:
     paths:
-      - 'observe/**'
-      - 'tests/observe/**'
-      - '.github/workflows/observe.yml'
+      - "observe/**"
+      - "tests/observe/**"
+      - ".github/workflows/observe.yml"
 
 jobs:
   # C1: Matrix test - run observe tests across Node versions

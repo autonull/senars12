@@ -8,10 +8,10 @@
  * 4. No duplicate declarations exist
  */
 
-import { describe, it, expect, beforeAll } from 'vitest';
 import { execSync } from 'child_process';
-import { readFileSync, existsSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..', '..');
 const GENOME = join(ROOT, 'src', 'formats', 'genome.ts');
@@ -36,7 +36,9 @@ describe('Schema Genome Generator', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     expect(content).toContain('export const uuid = () => z.string().uuid();');
     expect(content).toContain('export const nonEmpty = () => z.string().min(1);');
-    expect(content).toContain('export const nonNegativeInt = () => z.number().int().nonnegative();');
+    expect(content).toContain(
+      'export const nonNegativeInt = () => z.number().int().nonnegative();'
+    );
     expect(content).toContain('export const positiveInt = () => z.number().int().positive();');
     expect(content).toContain('export const unitInterval = () => z.number().min(0).max(1);');
     expect(content).toContain('export const signedUnitInterval = () => z.number().min(-1).max(1);');
@@ -46,7 +48,7 @@ describe('Schema Genome Generator', () => {
   it('should contain all enum declarations', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     // Task types are imported from canonical @senars/schemas/task
-    expect(content).toContain("import { TASK_TYPES, TASK_BAG_KINDS");
+    expect(content).toContain('import { TASK_TYPES, TASK_BAG_KINDS');
     expect(content).toContain("from '@senars/schemas/task';");
     expect(content).toContain('export type TASK_TYPE = TaskType;');
     expect(content).toContain('export type TASK_BAG_KIND = TaskBagKind;');
@@ -57,7 +59,9 @@ describe('Schema Genome Generator', () => {
     expect(content).toContain('export const AMBIGUITY_TYPES = [');
     expect(content).toContain('export type AMBIGUITY_TYPE = (typeof AMBIGUITY_TYPES)[number];');
     expect(content).toContain('export const AMBIGUITY_SEVERITIES = [');
-    expect(content).toContain('export type AMBIGUITY_SEVERITY = (typeof AMBIGUITY_SEVERITIES)[number];');
+    expect(content).toContain(
+      'export type AMBIGUITY_SEVERITY = (typeof AMBIGUITY_SEVERITIES)[number];'
+    );
     // Stimulus sources
     expect(content).toContain('export const STIMULUS_SOURCES = [');
     expect(content).toContain('export type STIMULUS_SOURCE = (typeof STIMULUS_SOURCES)[number];');
@@ -76,7 +80,9 @@ describe('Schema Genome Generator', () => {
     expect(content).toContain('export const BUDGET_TYPES = [');
     expect(content).toContain('export type BUDGET_TYPE = (typeof BUDGET_TYPES)[number];');
     expect(content).toContain('export const TERMINATION_REASONS = [');
-    expect(content).toContain('export type TERMINATION_REASON = (typeof TERMINATION_REASONS)[number];');
+    expect(content).toContain(
+      'export type TERMINATION_REASON = (typeof TERMINATION_REASONS)[number];'
+    );
     // Gate names
     expect(content).toContain('export const GATE_NAMES = [');
     expect(content).toContain('export type GATE_NAME = (typeof GATE_NAMES)[number];');
@@ -120,8 +126,12 @@ describe('Schema Genome Generator', () => {
     expect(content).toContain('export const RuleTableSchema = z.object({');
     // Events
     expect(content).toContain('export const CognitiveEventBaseSchema = z.object({');
-    expect(content).toContain('export const TaskAdmittedEventSchema = CognitiveEventBaseSchema.extend({');
-    expect(content).toContain('export const DerivationAcceptedEventSchema = CognitiveEventBaseSchema.extend({');
+    expect(content).toContain(
+      'export const TaskAdmittedEventSchema = CognitiveEventBaseSchema.extend({'
+    );
+    expect(content).toContain(
+      'export const DerivationAcceptedEventSchema = CognitiveEventBaseSchema.extend({'
+    );
     // Proposals
     expect(content).toContain('export const ContentProposalSchema = EnvelopeSchema.extend({');
     expect(content).toContain('export const RuleProposalSchema = EnvelopeSchema.extend({');
@@ -141,7 +151,7 @@ describe('Schema Genome Generator', () => {
     // Check for duplicate const declarations (not type declarations)
     const lines = content.split('\n');
     const declarations = new Map<string, number>();
-    
+
     for (const line of lines) {
       const match = line.match(/^export const\s+(\w+)/);
       if (match) {
@@ -149,7 +159,7 @@ describe('Schema Genome Generator', () => {
         declarations.set(name, (declarations.get(name) ?? 0) + 1);
       }
     }
-    
+
     // These should only appear once as const declarations
     const shouldBeUnique = [
       'TASK_PUNCTUATION',
@@ -167,7 +177,7 @@ describe('Schema Genome Generator', () => {
       'KERNEL_CONTROL_STATES',
       'STIMULUS_SOURCES',
     ];
-    
+
     for (const name of shouldBeUnique) {
       const count = declarations.get(name) ?? 0;
       expect(count).toBeLessThanOrEqual(1);
@@ -178,7 +188,7 @@ describe('Schema Genome Generator', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     const termReasonIndex = content.indexOf('export const TerminationReasonSchema');
     const budgetGateOutputIndex = content.indexOf('export const BudgetGateOutputSchema');
-    
+
     expect(termReasonIndex).toBeGreaterThan(-1);
     expect(budgetGateOutputIndex).toBeGreaterThan(-1);
     expect(termReasonIndex).toBeLessThan(budgetGateOutputIndex);
@@ -188,7 +198,7 @@ describe('Schema Genome Generator', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     const reasoningBudgetIndex = content.indexOf('export const ReasoningBudgetSchema');
     const budgetGateInputIndex = content.indexOf('export const BudgetGateInputSchema');
-    
+
     expect(reasoningBudgetIndex).toBeGreaterThan(-1);
     expect(budgetGateInputIndex).toBeGreaterThan(-1);
     expect(reasoningBudgetIndex).toBeLessThan(budgetGateInputIndex);
@@ -198,7 +208,7 @@ describe('Schema Genome Generator', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     const taskAdmittedIndex = content.indexOf('export const TaskAdmittedEventSchema');
     const perceptionGateOutputIndex = content.indexOf('export const PerceptionGateOutputSchema');
-    
+
     expect(taskAdmittedIndex).toBeGreaterThan(-1);
     expect(perceptionGateOutputIndex).toBeGreaterThan(-1);
     expect(taskAdmittedIndex).toBeLessThan(perceptionGateOutputIndex);
@@ -208,7 +218,7 @@ describe('Schema Genome Generator', () => {
     const content = readFileSync(GENERATED, 'utf-8');
     const derivationRecordIndex = content.indexOf('export const DerivationRecordSchema');
     const derivationRecordEventIndex = content.indexOf('export const DerivationRecordEventSchema');
-    
+
     expect(derivationRecordIndex).toBeGreaterThan(-1);
     expect(derivationRecordEventIndex).toBeGreaterThan(-1);
     expect(derivationRecordIndex).toBeLessThan(derivationRecordEventIndex);

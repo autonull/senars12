@@ -1,7 +1,7 @@
-import { defineConfig, mergeConfig, type UserConfig } from 'vite';
-import tailwindcss from '@tailwindcss/vite';
-import { resolve, dirname } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import { defineConfig, mergeConfig, type UserConfig } from 'vite';
 
 const __dirname = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -37,8 +37,14 @@ export const baseConfig = defineConfig({
             if (id.includes('cytoscape')) return 'cytoscape';
             if (id.includes('gsap')) return 'gsap';
             if (id.includes('chart.js')) return 'chartjs';
-            if (id.includes('marked') || id.includes('dompurify') || id.includes('katex')) return 'vendor';
-            if (id.includes('@preact/signals') || id.includes('@tanstack/store') || id.includes('zod')) return 'state';
+            if (id.includes('marked') || id.includes('dompurify') || id.includes('katex'))
+              return 'vendor';
+            if (
+              id.includes('@preact/signals') ||
+              id.includes('@tanstack/store') ||
+              id.includes('zod')
+            )
+              return 'state';
             if (id.includes('@lit/')) return 'lit';
             return 'vendor';
           }

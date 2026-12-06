@@ -2,10 +2,10 @@
  * TD Learning — online temporal difference learning for value estimation.
  */
 
-import type { EconomyTask } from '../types';
-import type { TDLearningConfig, ValueWeights, SuccessorFeatures } from './features';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
+import type { EconomyTask } from '../types';
+import type { SuccessorFeatures, TDLearningConfig, ValueWeights } from './features';
 import { defaultTDConfig, extractFeatures, predictValueFromSF } from './features';
 
 /**
@@ -62,11 +62,13 @@ export function successorFeaturesToSuccessors(
   valueWeights: ValueWeights
 ): import('../types').Successor[] {
   const value = predictValueFromSF(sf, valueWeights);
-  return [{
-    tasks: [], // Would need to reconstruct tasks
-    probability: 1.0,
-    utilityDelta: value,
-  }];
+  return [
+    {
+      tasks: [], // Would need to reconstruct tasks
+      probability: 1.0,
+      utilityDelta: value,
+    },
+  ];
 }
 
 /** Merge multiple successor feature estimates (e.g., from different log segments). */
@@ -92,4 +94,3 @@ export function mergeSuccessorFeatures(
     features: merged,
   };
 }
-

@@ -1,5 +1,6 @@
 /** Transport-level connection error. @public */
 
+export type { CommandContext, CommandDefinition, CommandHandler } from '../commands/types';
 /** Authentication manager. @public */
 export { AuthManager } from './auth';
 /** Agent↔connection binding + middleware + env config. @public */
@@ -19,7 +20,6 @@ export {
 export { createAuthCommands } from './commands/auth';
 /** Builtin connection-management commands. @public */
 export { connectionCommands } from './commands/connection';
-export type { CommandContext, CommandDefinition, CommandHandler } from '../commands/types';
 /** Command registry. @public */
 export { CommandRegistry } from './commands/registry';
 /** Connection registry/lookup. @public */
@@ -49,11 +49,11 @@ export type {
   Connection,
   ConnectionConfig,
   ConnectionDeps,
+  ConnectionError,
   ConnectionFactory,
   ConnectionState,
   IOMessage,
 } from './types';
-export type { ConnectionError } from './types';
 export type { ServerStartupOptions } from './utils/http';
 /** HTTP/WS server helpers. @public */
 export {

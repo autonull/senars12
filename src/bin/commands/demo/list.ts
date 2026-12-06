@@ -2,17 +2,16 @@
  * `senars demo list` — List available tours and recorded runs.
  */
 
-import { runEntrypoint } from '../../lib/fatal-error';
-import { standardSections, type HelpSection } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { parseFlags } from '@senars/util/cli';
-import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import type { CommandModule } from '../../lib/cli';
+import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { runEntrypoint } from '../../lib/fatal-error';
 import { loadManifest } from './lib/manifest';
-import { getDemoRunsDir, getDemoBaselinesDir } from './lib/paths';
-import { getDemoRoot } from './lib/paths';
-import { TOUR_REGISTRY, getAllTourIds } from './tours';
+import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import type { Manifest } from './lib/types';
+import { getAllTourIds, TOUR_REGISTRY } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
 
@@ -26,7 +25,7 @@ async function listRuns(baseDir: string, label: string): Promise<void> {
   }
 
   const entries = readdirSync(baseDir, { withFileTypes: true })
-    .filter(e => e.isDirectory())
+    .filter((e) => e.isDirectory())
     .sort((a, b) => {
       const aStat = statSync(join(baseDir, a.name));
       const bStat = statSync(join(baseDir, b.name));
@@ -43,8 +42,8 @@ async function listRuns(baseDir: string, label: string): Promise<void> {
     const stat = statSync(runDir);
 
     const tourDirs = readdirSync(runDir, { withFileTypes: true })
-      .filter(e => e.isDirectory())
-      .map(e => e.name);
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
 
     const tourInfos: string[] = [];
 
@@ -52,8 +51,8 @@ async function listRuns(baseDir: string, label: string): Promise<void> {
       const tourDir = join(runDir, tourId);
       const manifest = await loadManifest(tourDir);
       if (manifest) {
-        const status = manifest.assertions.every(a => a.pass) ? '✓' : '✗';
-        const artifactCount = Object.values(manifest.artifacts).filter(v => v).length;
+        const status = manifest.assertions.every((a) => a.pass) ? '✓' : '✗';
+        const artifactCount = Object.values(manifest.artifacts).filter((v) => v).length;
         tourInfos.push(`${tourId}:${status}(${artifactCount}/4)`);
       } else {
         tourInfos.push(`${tourId}:?`);
@@ -104,7 +103,7 @@ export const demoListModule: CommandModule = {
   main: async () => {
     const { has, str, list } = parseFlags();
 
-    const showRuns = has('--runs') || !has('--baselines') && !has('--tours') && !has('--all');
+    const showRuns = has('--runs') || (!has('--baselines') && !has('--tours') && !has('--all'));
     const showBaselines = has('--baselines') || has('--all');
     const showTours = has('--tours') || has('--all');
 

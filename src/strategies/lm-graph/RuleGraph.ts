@@ -1,6 +1,6 @@
 import type { Clock } from '@senars/util/clock';
-import { clamp01, flooredRatio } from '@senars/util/numeric';
 import { incrementCount, selectTopN, shareCount } from '@senars/util/collections';
+import { clamp01, flooredRatio } from '@senars/util/numeric';
 import type { CallTally } from '@senars/util/tally';
 
 /**
@@ -35,8 +35,8 @@ import { ConceptGraph } from '../../memory/ConceptGraph';
 import type { ModelRule } from '../../rules/types';
 import { termKey } from '../../terms';
 import type { Term } from '../../terms/index';
-import type { ComponentMetadata, ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 import { Strategy as BaseStrategy } from '../base';
+import type { ComponentMetadata, ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 
 export interface RuleGraphOptions {
   maxNodes?: number;

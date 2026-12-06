@@ -4,11 +4,10 @@
  * left here is the part that needs a schema.
  */
 
+import { SenarsError } from '@senars/errors';
 import { extractJsonObject, parseJsonObject } from '@senars/util/json';
 import type { ZodType } from 'zod';
 import { z } from 'zod';
-import { SenarsError } from '@senars/errors';
-
 
 export { extractJsonObject, parseJsonObject };
 

@@ -18,7 +18,10 @@ export const inferenceSpec: FacultySpec = {
       context: {
         type: 'object',
         properties: {
-          inferenceType: { type: 'string', enum: ['deduction', 'induction', 'abduction', 'revision'] },
+          inferenceType: {
+            type: 'string',
+            enum: ['deduction', 'induction', 'abduction', 'revision'],
+          },
           maxSteps: { type: 'number' },
         },
       },
@@ -42,7 +45,13 @@ export const inferenceSpec: FacultySpec = {
     },
   },
   oracleOperation: 'engine.tau-prolog',
-  fallback: createFallback('inference', { conclusions: [] }, 0.2, 'Symbolic inference fallback', 0.2),
+  fallback: createFallback(
+    'inference',
+    { conclusions: [] },
+    0.2,
+    'Symbolic inference fallback',
+    0.2
+  ),
   enabled: true,
   priority: 0.95,
   budgetCost: 0.2,
@@ -168,7 +177,13 @@ export const revisionSpec: FacultySpec = {
     },
   },
   oracleOperation: 'engine.custom',
-  fallback: createFallback('revision', { revised: null, truth: null, method: 'fallback' }, 0.2, 'Revision fallback', 0.2),
+  fallback: createFallback(
+    'revision',
+    { revised: null, truth: null, method: 'fallback' },
+    0.2,
+    'Revision fallback',
+    0.2
+  ),
   enabled: true,
   priority: 0.8,
   budgetCost: 0.15,
@@ -205,7 +220,13 @@ export const evaluationSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('evaluation', { score: 0, passed: false, details: {} }, 0.3, 'Evaluation fallback', 0.3),
+  fallback: createFallback(
+    'evaluation',
+    { score: 0, passed: false, details: {} },
+    0.3,
+    'Evaluation fallback',
+    0.3
+  ),
   enabled: true,
   priority: 0.8,
   budgetCost: 0.2,
@@ -252,7 +273,13 @@ export const judgeRubricSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('judge.rubric', { scores: [], overall: 0, passed: false }, 0.2, 'Rubric fallback', 0.2),
+  fallback: createFallback(
+    'judge.rubric',
+    { scores: [], overall: 0, passed: false },
+    0.2,
+    'Rubric fallback',
+    0.2
+  ),
   enabled: true,
   priority: 0.75,
   budgetCost: 0.25,
@@ -296,7 +323,13 @@ export const proposeHypothesisSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('propose.hypothesis', { hypotheses: [] }, 0.2, 'Hypothesis fallback', 0.2),
+  fallback: createFallback(
+    'propose.hypothesis',
+    { hypotheses: [] },
+    0.2,
+    'Hypothesis fallback',
+    0.2
+  ),
   enabled: true,
   priority: 0.65,
   budgetCost: 0.3,

@@ -3,45 +3,52 @@
  */
 
 export {
-  createBudget,
-  snapshotBudget,
-  zeroConsumed,
-  createBudgetSlice,
-  isExhausted,
-  pressure,
-  remainingAll,
-  remainingCycles,
-  type BudgetSlice,
+  createCapturePhase,
+  createReflectPhase,
+  DEFAULT_MACRO_PIPELINE,
+  runCycle,
+} from '../agent/phases';
+export { BUDGET_TYPES, BUDGET_TYPES_MAP, BudgetTypeSchema } from '../schemas/reasoning-budget';
+export {
   type AIKRBudget,
-  mergeConsumed,
-  mergeConsumption,
-  sliceBudget,
-  type BudgetSliceOptions,
-  freshBudget,
   type BudgetAllocation,
-  resolveAllocation,
-  chargeAllocation,
   type BudgetEventBus,
-  budgetLimitsOf,
-  budgetLimit,
-  budgetRemaining,
+  type BudgetSlice,
+  type BudgetSliceOptions,
   budgetAffords,
+  budgetLimit,
+  budgetLimitsOf,
   budgetPressure,
   budgetRefusal,
+  budgetRemaining,
+  chargeAllocation,
   chargeBudget,
   consume,
   consumeCycles,
   consumeDepth,
-  consumeMemoryOps,
   consumeLMCalls,
+  consumeMemoryOps,
+  createBudget,
+  createBudgetSlice,
+  freshBudget,
   isCapacityExhausted,
-  sliceCreatedPayload,
+  isExhausted,
+  mergeConsumed,
+  mergeConsumption,
+  pressure,
+  remainingAll,
+  remainingCycles,
+  resolveAllocation,
+  sliceBudget,
   sliceConsumedPayload,
+  sliceCreatedPayload,
   sliceExhaustedPayload,
   sliceMergedPayload,
+  snapshotBudget,
+  zeroConsumed,
 } from './budget';
-export { BUDGET_TYPES, BUDGET_TYPES_MAP, BudgetTypeSchema } from '../schemas/reasoning-budget';
-export { createCapturePhase, createReflectPhase, DEFAULT_MACRO_PIPELINE, runCycle } from '../agent/phases';
+export type { BudgetEventMap } from './budget-events';
+export { announceBudgetTrace } from './budget-otel';
 export {
   ALL_RESOURCES,
   BUDGET_RESOURCES,
@@ -50,5 +57,3 @@ export {
   type ConsumedBudget,
   traceDimensions,
 } from './budget-resources';
-export type { BudgetEventMap } from './budget-events';
-export { announceBudgetTrace } from './budget-otel';

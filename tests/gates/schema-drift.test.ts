@@ -5,11 +5,11 @@
  * Generated artifacts must be reproducible from the genome; hand-edits fail.
  */
 
-import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
@@ -131,8 +131,8 @@ describe('Schema Drift Gate', () => {
     }
 
     // TaskTypeSchema is imported from @senars/schemas/task (canonical location)
-    expect(content).toContain("import { TASK_TYPES, TASK_BAG_KINDS");
-    expect(content).toContain("TaskTypeSchema");
+    expect(content).toContain('import { TASK_TYPES, TASK_BAG_KINDS');
+    expect(content).toContain('TaskTypeSchema');
     expect(content).toContain("from '@senars/schemas/task';");
   });
 });

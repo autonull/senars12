@@ -166,8 +166,10 @@ export function applyWorkspaceOp(graph: WorkspaceGraph, op: WorkspaceOp): Worksp
 }
 
 /** Fold an op stream onto a graph, in order. */
-export const applyWorkspaceOps = (graph: WorkspaceGraph, ops: readonly WorkspaceOp[]): WorkspaceGraph =>
-  ops.reduce(applyWorkspaceOp, graph);
+export const applyWorkspaceOps = (
+  graph: WorkspaceGraph,
+  ops: readonly WorkspaceOp[]
+): WorkspaceGraph => ops.reduce(applyWorkspaceOp, graph);
 
 /** The links touching a block, in either direction. */
 export const linksTouching = (graph: WorkspaceGraph, id: Ref): SemanticLink[] =>

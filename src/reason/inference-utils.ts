@@ -3,7 +3,7 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import type { RuleInput, RuleResult } from '../rules';
 import { termKey } from '../terms';
 import type { Task } from '../types';
-import { createTaskWeight, createTask } from '../types';
+import { createTask, createTaskWeight } from '../types';
 
 const MAX_RECENT_CONCLUSIONS = 1000;
 

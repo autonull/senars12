@@ -6,10 +6,10 @@
 
 import type { Flags } from '@senars/util/cli';
 import { parseFlags } from '@senars/util/cli';
-import type { CommonFlags, HelpSection } from './cli-utils';
-import { parseCommonFlags, runCLI, standardSections, formatError } from './cli-utils';
 import type { CommandModule } from './cli';
 import { createStubCommand } from './cli';
+import type { CommonFlags, HelpSection } from './cli-utils';
+import { formatError, parseCommonFlags, runCLI, standardSections } from './cli-utils';
 
 /** Options for creating a command module. */
 export interface CommandOptions {
@@ -33,15 +33,17 @@ export interface CommandOptions {
 export function createHelpSections(options: CommandOptions): HelpSection[] {
   // Remove [options] from usage if present, as standardSections.usage adds it automatically
   const usage = options.usage.replace(/\s*\[options\]\s*$/, '');
-  const sections: HelpSection[] = [
-    standardSections.usage(usage, options.description),
-  ];
+  const sections: HelpSection[] = [standardSections.usage(usage, options.description)];
 
   if (options.sections && options.sections.length > 0) {
-    sections.push(...options.sections.map((s, i) => ({
-      title: ['Arguments', 'Options', 'Transport', 'Authentication', 'Profile'][i] ?? `Section ${i + 1}`,
-      lines: s.lines,
-    })));
+    sections.push(
+      ...options.sections.map((s, i) => ({
+        title:
+          ['Arguments', 'Options', 'Transport', 'Authentication', 'Profile'][i] ??
+          `Section ${i + 1}`,
+        lines: s.lines,
+      }))
+    );
   }
 
   if (options.examples && options.examples.length > 0) {
@@ -78,24 +80,19 @@ export function createStubModule(name: string, issueUrl?: string): CommandModule
 /** Standard flag helpers for common patterns. */
 export const flagHelpers = {
   /** Get string flag with fallback. */
-  str: (flags: Flags, name: string, fallback: string): string =>
-    flags.str(name, fallback),
+  str: (flags: Flags, name: string, fallback: string): string => flags.str(name, fallback),
 
   /** Get number flag with fallback. */
-  num: (flags: Flags, name: string, fallback: number): number =>
-    flags.num(name, fallback),
+  num: (flags: Flags, name: string, fallback: number): number => flags.num(name, fallback),
 
   /** Get boolean flag. */
-  has: (flags: Flags, ...names: string[]): boolean =>
-    flags.has(...names),
+  has: (flags: Flags, ...names: string[]): boolean => flags.has(...names),
 
   /** Check if JSON output is requested. */
-  jsonMode: (flags: Flags): boolean =>
-    flags.has('--json'),
+  jsonMode: (flags: Flags): boolean => flags.has('--json'),
 
   /** Get positional arguments. */
-  positional: (flags: Flags): string[] =>
-    flags.positional,
+  positional: (flags: Flags): string[] => flags.positional,
 };
 
 /** Common error handling wrapper. */

@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { unique } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
-import { unique } from '@senars/util/collections';
 import { tool } from 'ai';
 import { z } from 'zod';
 import { runProcess } from './proc';

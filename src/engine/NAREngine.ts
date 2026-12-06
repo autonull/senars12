@@ -1,22 +1,16 @@
-import type {
-  CognitiveStimulus,
-  Context,
-  Derivation,
-  EngineId,
-  ToolResult,
-} from '@senars/types';
-import { BaseEngine } from './BaseEngine';
 import type { CognitiveEvent } from '@senars/schemas';
+import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/types';
 import { asBeliefTruth } from '@senars/types/truth';
-import { createLogger } from '@senars/util/logger';
+import { takeLast } from '@senars/util/collections';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';
-import { takeLast } from '@senars/util/collections';
+import { createLogger } from '@senars/util/logger';
 import { MAPPED_NAR_EVENTS, narEventToCognitive } from '../events/bridge';
 import { filterByTerm } from '../memory/term-filter';
 import { NAR } from '../nar/core';
 import { dispatchNarseseIntent } from '../nl/narsese-intent';
 import { DEFAULT_CONFIG } from '../types/index';
+import { BaseEngine } from './BaseEngine';
 
 export type CognitiveEventEmitter = (event: CognitiveEvent) => void;
 

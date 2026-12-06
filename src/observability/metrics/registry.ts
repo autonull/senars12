@@ -2,11 +2,11 @@
  * Metrics Registry — unified metrics collection for Prometheus and OpenTelemetry.
  */
 
-import { metrics, MeterProvider } from '@opentelemetry/api-metrics';
+import { type MeterProvider, metrics } from '@opentelemetry/api-metrics';
 import { PrometheusExporter } from '@opentelemetry/exporter-prometheus';
-import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { resourceFromAttributes } from '@opentelemetry/resources';
 import * as sdkMetrics from '@opentelemetry/sdk-metrics';
+import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
 
 const MeterProviderValue = sdkMetrics.MeterProvider;
@@ -46,7 +46,10 @@ export async function initMetrics(config: MetricsConfig = {}): Promise<void> {
   if (enablePrometheus) {
     _prometheusExporter = new PrometheusExporter(
       { port: prometheusPort, endpoint: prometheusEndpoint },
-      () => console.log(`Prometheus metrics available at http://localhost:${prometheusPort}${prometheusEndpoint}`)
+      () =>
+        console.log(
+          `Prometheus metrics available at http://localhost:${prometheusPort}${prometheusEndpoint}`
+        )
     );
     // Prometheus exporter is pull-based, add directly to readers
     readers.push(_prometheusExporter);

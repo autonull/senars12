@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { v4 as uuidv4 } from 'uuid';
+import { projectOutcome } from '@senars/kernel/gate-base';
 import { KernelActionGate } from '@senars/kernel/KernelActionGate';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { KernelRewardGate } from '@senars/kernel/KernelRewardGate';
-import { projectOutcome } from '@senars/kernel/gate-base';
 import { prometheusRegistry } from '@senars/metrics/prometheus';
+import { v4 as uuidv4 } from 'uuid';
+import { describe, expect, it } from 'vitest';
 
 /**
  * The one decision vocabulary, observed the way an operator observes it: as the

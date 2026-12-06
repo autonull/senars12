@@ -255,7 +255,8 @@ const raiseAppError: VisualCell['prepare'] = async ({ page }) => {
       new CustomEvent('app-error', {
         detail: {
           message: 'Projection worker failed to reduce the derivation graph',
-          detail: 'Error: reduce() of undefined\n    at projectDerivations (workspace-projection.ts)',
+          detail:
+            'Error: reduce() of undefined\n    at projectDerivations (workspace-projection.ts)',
         },
       })
     );
@@ -289,14 +290,18 @@ const seedGates: VisualCell['prepare'] = async ({ control, settle }) => {
 };
 
 /** Open a registered overlay through the shell's own test seam. */
-const openOverlay = (id: string): VisualCell['prepare'] => async ({ page }) => {
-  await page.evaluate((overlayId) => {
-    (
-      (window as Record<string, unknown>).__testApi as { overlays?: { open?: (id: string) => void } }
-    ).overlays?.open?.(overlayId);
-  }, id);
-  await page.waitForTimeout(300);
-};
+const openOverlay =
+  (id: string): VisualCell['prepare'] =>
+  async ({ page }) => {
+    await page.evaluate((overlayId) => {
+      (
+        (window as Record<string, unknown>).__testApi as {
+          overlays?: { open?: (id: string) => void };
+        }
+      ).overlays?.open?.(overlayId);
+    }, id);
+    await page.waitForTimeout(300);
+  };
 
 /** Deterministic config-change audit entries, seeded before opening the log overlay. */
 const CONFIG_CHANGE_SEEDS = [
@@ -306,7 +311,13 @@ const CONFIG_CHANGE_SEEDS = [
     role: 'system',
     title: 'Config: density',
     text: 'density: comfortable → compact',
-    data: { before: 'comfortable', after: 'compact', language: 'json', from: 'density', to: 'density' },
+    data: {
+      before: 'comfortable',
+      after: 'compact',
+      language: 'json',
+      from: 'density',
+      to: 'density',
+    },
     status: 'complete',
     createdAt: 1_700_000_000_000,
     createdBy: 'system',
@@ -328,7 +339,13 @@ const CONFIG_CHANGE_SEEDS = [
     role: 'system',
     title: 'Config: showMinimap',
     text: 'showMinimap: true → false',
-    data: { before: 'true', after: 'false', language: 'json', from: 'showMinimap', to: 'showMinimap' },
+    data: {
+      before: 'true',
+      after: 'false',
+      language: 'json',
+      from: 'showMinimap',
+      to: 'showMinimap',
+    },
     status: 'complete',
     createdAt: 1_700_000_120_000,
     createdBy: 'system',
@@ -353,18 +370,23 @@ const openConfigLog: VisualCell['prepare'] = async ({ page }) => {
  * that require a `Ref` (explain/artifact/related/block-menu) render real content.
  */
 const resolveBlockRef = async (page: Page, prefer: readonly string[] = []): Promise<string> => {
-  const ref = await page.evaluate((kinds) => {
-    const graph = (
-      (window as Record<string, unknown>).__testApi as {
-        store?: {
-          getState?: (path: string) => { blocks?: Map<string, { id: string; kind: string }> };
-        };
-      }
-    )?.store?.getState?.('workspaceGraph');
-    const blocks = graph?.blocks ? [...graph.blocks.values()] : [];
-    const preferred = kinds.length ? blocks.find((block) => kinds.includes(block.kind)) : undefined;
-    return (preferred ?? blocks[0])?.id ?? null;
-  }, [...prefer]);
+  const ref = await page.evaluate(
+    (kinds) => {
+      const graph = (
+        (window as Record<string, unknown>).__testApi as {
+          store?: {
+            getState?: (path: string) => { blocks?: Map<string, { id: string; kind: string }> };
+          };
+        }
+      )?.store?.getState?.('workspaceGraph');
+      const blocks = graph?.blocks ? [...graph.blocks.values()] : [];
+      const preferred = kinds.length
+        ? blocks.find((block) => kinds.includes(block.kind))
+        : undefined;
+      return (preferred ?? blocks[0])?.id ?? null;
+    },
+    [...prefer]
+  );
   if (!ref) throw new Error('no workspace block to reference');
   return ref;
 };
@@ -488,7 +510,9 @@ const streamReply: VisualCell['prepare'] = async ({ page, settle }) => {
 const requestToolApproval: VisualCell['prepare'] = async ({ page }) => {
   await page.evaluate(() => {
     (
-      (window as Record<string, unknown>).__testApi as { overlays?: { open?: (id: string) => void } }
+      (window as Record<string, unknown>).__testApi as {
+        overlays?: { open?: (id: string) => void };
+      }
     )?.overlays?.open?.('tool-approval');
   });
   await page.waitForTimeout(150);
@@ -511,9 +535,12 @@ const EMBED_TURNS: readonly SeedTurn[] = [
   {
     id: 'turn-embed',
     role: 'agent',
-    content: ['| Premise | Relation |', '| --- | --- |', '| robin | bird |', '| bird | animal |'].join(
-      '\n'
-    ),
+    content: [
+      '| Premise | Relation |',
+      '| --- | --- |',
+      '| robin | bird |',
+      '| bird | animal |',
+    ].join('\n'),
   },
 ];
 
@@ -541,7 +568,9 @@ const embeddedViewDemo: VisualCell['prepare'] = async ({ page, settle }) => {
   await settle('chronological-flow');
   await page.evaluate(() => {
     (
-      (window as Record<string, unknown>).__testApi as { graph?: { setZoom?: (level: number) => void } }
+      (window as Record<string, unknown>).__testApi as {
+        graph?: { setZoom?: (level: number) => void };
+      }
     )?.graph?.setZoom?.(1.6);
   });
   await page.waitForTimeout(600);
@@ -570,7 +599,9 @@ const manyBodiesDemo =
     await settle('concentric');
     await page.evaluate(() => {
       (
-        (window as Record<string, unknown>).__testApi as { graph?: { setZoom?: (level: number) => void } }
+        (window as Record<string, unknown>).__testApi as {
+          graph?: { setZoom?: (level: number) => void };
+        }
       )?.graph?.setZoom?.(2);
     });
     await page.waitForTimeout(600);
@@ -621,7 +652,9 @@ const derivationRecordDemo: VisualCell['prepare'] = async ({ page, settle }) => 
   await settle('breadthfirst');
   await page.evaluate(() => {
     (
-      (window as Record<string, unknown>).__testApi as { graph?: { setZoom?: (level: number) => void } }
+      (window as Record<string, unknown>).__testApi as {
+        graph?: { setZoom?: (level: number) => void };
+      }
     )?.graph?.setZoom?.(2);
   });
   await page.waitForTimeout(600);
@@ -651,9 +684,33 @@ const openOverlayWithRef =
  */
 const seedGoals: VisualCell['prepare'] = async ({ page }) => {
   const blocks = [
-    { id: 'goal-robin', kind: 'goal', role: 'user', text: 'Achieve (robin-->animal)!', status: 'active', createdAt: 1, createdBy: 'user' },
-    { id: 'goal-bird', kind: 'goal', role: 'user', text: 'Learn (bird-->animal)!', status: 'pending', createdAt: 2, createdBy: 'user' },
-    { id: 'goal-cat', kind: 'goal', role: 'user', text: 'Verify (cat-->mammal)!', status: 'active', createdAt: 3, createdBy: 'user' },
+    {
+      id: 'goal-robin',
+      kind: 'goal',
+      role: 'user',
+      text: 'Achieve (robin-->animal)!',
+      status: 'active',
+      createdAt: 1,
+      createdBy: 'user',
+    },
+    {
+      id: 'goal-bird',
+      kind: 'goal',
+      role: 'user',
+      text: 'Learn (bird-->animal)!',
+      status: 'pending',
+      createdAt: 2,
+      createdBy: 'user',
+    },
+    {
+      id: 'goal-cat',
+      kind: 'goal',
+      role: 'user',
+      text: 'Verify (cat-->mammal)!',
+      status: 'active',
+      createdAt: 3,
+      createdBy: 'user',
+    },
   ];
   await page.evaluate((seeded) => {
     const api = (window as Record<string, unknown>).__testApi as {
@@ -1022,7 +1079,9 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: '#panels=none',
     viewport: { width: 1920, height: 1080 },
     layout: 'breadthfirst',
-    prepare: async ({ settle }) => { await settle('breadthfirst'); },
+    prepare: async ({ settle }) => {
+      await settle('breadthfirst');
+    },
   },
 
   // Responsive.
@@ -1343,7 +1402,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     'study'
   ),
 
-  appPage('app-console', 'Console', 'The REPL mirror of the bot — type Narsese, watch concepts update.', 'apps/console/'),
+  appPage(
+    'app-console',
+    'Console',
+    'The REPL mirror of the bot — type Narsese, watch concepts update.',
+    'apps/console/'
+  ),
   {
     id: 'app-goals',
     group: 'Apps',
@@ -1352,7 +1416,12 @@ const HAND_CURATED_CELLS: VisualCell[] = [
     hash: 'apps/goals/',
     prepare: seedGoals,
   },
-  appPage('app-notebook', 'Notebook', 'The same blocks as a document — headings, claims and derivations.', 'apps/notebook/'),
+  appPage(
+    'app-notebook',
+    'Notebook',
+    'The same blocks as a document — headings, claims and derivations.',
+    'apps/notebook/'
+  ),
 ];
 
 /** Merge generated base cells with hand-curated overrides (by id). */

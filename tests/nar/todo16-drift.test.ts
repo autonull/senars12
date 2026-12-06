@@ -1,8 +1,8 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { beforeEach, describe, expect, it } from 'vitest';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { JudgmentQuery } from '@senars/lm/system-one/types';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('System One — Drift Demotion (Bench 9)', () => {
   let manifold: ReturnType<typeof createManifold>;

@@ -2,8 +2,6 @@ import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReasoningBudget } from '@senars/agent';
-import { clamp01 } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import type { GridWorldState } from '@senars/game/impls/GridWorldGame';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
 import { JudgmentDataset, runBakeOff } from '@senars/lm/system-one/distill';
@@ -18,6 +16,8 @@ import {
   trainHead,
   writeHeadArtifacts,
 } from '@senars/lm/system-one/train';
+import { clamp01 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 import { QLearning } from './rl/baselines/gridworld';
 
 const budget: ReasoningBudget = {

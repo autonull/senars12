@@ -1,10 +1,10 @@
 /** Episodic + concept memory commands (`.consolidate`, `.memory-*`, `.recall`). */
 
-import { errMsg } from '@senars/util/error';
-import { finiteOr } from '@senars/util/numeric';
-import { incrementCount } from '@senars/util/collections';
-import { readJsonlAsync, writeJsonl } from '@senars/util/fs';
 import { attempted, cmd } from '@senars/cli';
+import { incrementCount } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { readJsonlAsync, writeJsonl } from '@senars/util/fs';
+import { finiteOr } from '@senars/util/numeric';
 import { flagsOf, tokenize } from './args';
 import type { BotRuntime } from './context';
 

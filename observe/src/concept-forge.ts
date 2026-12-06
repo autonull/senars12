@@ -3,7 +3,7 @@ import { parseNarseseComplete } from '@senars/kernel/terms/codec/narsese';
 
 /**
  * Concept Forging - Ambiguity Resolution for NARS
- * 
+ *
  * Takes ambiguous natural language and generates 2-3 Narsese interpretations.
  * Human selects the correct interpretation, providing reward signal to RLFP.
  */
@@ -35,7 +35,7 @@ export interface ConceptForgeResult {
  */
 export async function forgeConcepts(input: ConceptForgeInput): Promise<ConceptForgeResult> {
   const interpretations = generateInterpretations(input.ambiguousText, input.context);
-  
+
   return {
     input: input.ambiguousText,
     interpretations,
@@ -43,7 +43,10 @@ export async function forgeConcepts(input: ConceptForgeInput): Promise<ConceptFo
   };
 }
 
-function generateInterpretations(text: string, context?: Record<string, any>): NarseseInterpretation[] {
+function generateInterpretations(
+  text: string,
+  context?: Record<string, any>
+): NarseseInterpretation[] {
   const lower = text.toLowerCase().trim();
   const interpretations: NarseseInterpretation[] = [];
 
@@ -61,9 +64,21 @@ function generateInterpretations(text: string, context?: Record<string, any>): N
   }
 
   // Pattern 4: Question form -> query (checked first to win over "is"/"means")
-  if (lower.endsWith('?') || lower.startsWith('what ') || lower.startsWith('who ') || lower.startsWith('how ') || lower.startsWith('which ')) {
-    const query = toNarseseId(lower.replace(/^what\s+(is\s+)?/, '').replace(/^who\s+(is\s+)?/, '').replace(/\?$/, '').trim());
-    
+  if (
+    lower.endsWith('?') ||
+    lower.startsWith('what ') ||
+    lower.startsWith('who ') ||
+    lower.startsWith('how ') ||
+    lower.startsWith('which ')
+  ) {
+    const query = toNarseseId(
+      lower
+        .replace(/^what\s+(is\s+)?/, '')
+        .replace(/^who\s+(is\s+)?/, '')
+        .replace(/\?$/, '')
+        .trim()
+    );
+
     interpretations.push({
       id: 'question-inheritance',
       narsese: `(${query} --> $what)?`,
@@ -91,7 +106,7 @@ function generateInterpretations(text: string, context?: Record<string, any>): N
     if (parts.length === 2) {
       const subj = toNarseseId(parts[0].trim());
       const pred = toNarseseId(parts[1].replace(/\?$/, '').trim());
-      
+
       interpretations.push({
         id: 'inheritance',
         narsese: `(${subj} --> ${pred}).`,
@@ -115,14 +130,19 @@ function generateInterpretations(text: string, context?: Record<string, any>): N
 
   // Pattern 2: "X causes Y" or "X leads to Y" -> implication
   if (lower.includes(' causes ') || lower.includes(' leads to ') || lower.includes(' implies ')) {
-    const parts = lower.split(lower.includes(' causes ') ? ' causes ' : 
-                              lower.includes(' leads to ') ? ' leads to ' : ' implies ');
+    const parts = lower.split(
+      lower.includes(' causes ')
+        ? ' causes '
+        : lower.includes(' leads to ')
+          ? ' leads to '
+          : ' implies '
+    );
     if (parts.length === 2) {
       const antecedent = toNarseseId(parts[0].trim());
       const consequent = toNarseseId(parts[1].replace(/\?$/, '').trim());
-      
+
       const implicationNarsese = `(${antecedent} ==> ${consequent}).`;
-      
+
       interpretations.push({
         id: 'implication',
         narsese: implicationNarsese,
@@ -151,7 +171,7 @@ function generateInterpretations(text: string, context?: Record<string, any>): N
     if (parts.length === 2) {
       const whole = toNarseseId(parts[0].trim());
       const part = toNarseseId(parts[1].replace(/\?$/, '').trim());
-      
+
       interpretations.push({
         id: 'property',
         narsese: `(${whole} --> ${part}).`,
@@ -211,14 +231,14 @@ export async function recordSelection(
   rlfpLearner?: { reward: (reward: number, correlationId: string) => void }
 ): Promise<void> {
   result.selectedIndex = selectedIndex;
-  
+
   if (rlfpLearner) {
     const selected = result.interpretations[selectedIndex];
     const rejected = result.interpretations.filter((_, i) => i !== selectedIndex);
-    
+
     // Reward for correct selection
     rlfpLearner.reward(selected.confidence, `concept-forge:${selected.id}:accept`);
-    
+
     // Negative reward for rejected interpretations
     for (const r of rejected) {
       rlfpLearner.reward(-0.1 * r.confidence, `concept-forge:${r.id}:reject`);
@@ -234,7 +254,7 @@ export function updateTruthConfidence(
   truthUpdate: (term: Term, frequency: number, confidence: number) => void
 ): void {
   if (result.selectedIndex === undefined) return;
-  
+
   const selected = result.interpretations[result.selectedIndex];
   truthUpdate(selected.term, 1.0, selected.confidence);
 }

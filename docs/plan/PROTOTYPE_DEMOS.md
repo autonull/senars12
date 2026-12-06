@@ -2,7 +2,7 @@
 
 > **Demonstrating Compound Intelligence Through Visible Reasoning**
 >
-> *Empowering a modest LM with advanced reasoning — making the thinking process visible and verifiable.*
+> _Empowering a modest LM with advanced reasoning — making the thinking process visible and verifiable._
 
 ---
 
@@ -11,7 +11,7 @@
 ### ✅ YES — Here's Why
 
 | Demonstration Goal             | How Prototypes Achieve It                              |
-|--------------------------------|--------------------------------------------------------|
+| ------------------------------ | ------------------------------------------------------ |
 | **LM + NAL > Either Alone**    | Category tasks show reasoning the LM cannot do solo    |
 | **Visible Thinking**           | Step-by-step trace shows each inference step           |
 | **Uncertainty Quantification** | Truth values displayed at every step                   |
@@ -42,48 +42,48 @@ With SeNARS, the same model:
 ```javascript
 // Default configuration — extends existing ConfigPanel
 const DEFAULT_DEMO_CONFIG = {
-    // LM Provider — Transformers.js by default (no server required)
-    lm: {
-        provider: 'transformers',           // 'transformers' | 'ollama' | 'openai' | 'dummy'
-        model: 'Xenova/LaMini-Flan-T5-783M', // Compact, capable, auto-downloaded
-        temperature: 0.7,
-        maxTokens: 100,
-        // Fallback if Transformers.js fails
-        fallback: 'dummy'
-    },
-    
-    // Reasoning engine
-    reasoning: {
-        cyclesPerStep: 20,          // NAL cycles per demo step
-        maxCyclesPerDemo: 500,      // Total cycle budget
-        traceDepth: 50,             // Max trace entries to display
-        showIntermediateSteps: true
-    },
-    
-    // Execution mode
-    execution: {
-        mode: 'step',               // 'realtime' | 'slow' | 'step'
-        delayMs: 500,               // Delay between steps in 'slow' mode
-        pauseOnDerivation: false,   // Pause when new derivation produced
-        pauseOnGoalAchieved: true   // Pause when goal resolved
-    },
-    
-    // Demo discovery
-    discovery: {
-        sources: [
-            { path: 'examples/', type: 'example', enabled: true },
-            { path: 'tests/integration/', type: 'test', enabled: true },
-            { path: 'demos/', type: 'curated', enabled: true }
-        ],
-        categories: ['reasoning', 'memory', 'temporal', 'adversarial', 'narl']
-    }
+  // LM Provider — Transformers.js by default (no server required)
+  lm: {
+    provider: 'transformers', // 'transformers' | 'ollama' | 'openai' | 'dummy'
+    model: 'Xenova/LaMini-Flan-T5-783M', // Compact, capable, auto-downloaded
+    temperature: 0.7,
+    maxTokens: 100,
+    // Fallback if Transformers.js fails
+    fallback: 'dummy',
+  },
+
+  // Reasoning engine
+  reasoning: {
+    cyclesPerStep: 20, // NAL cycles per demo step
+    maxCyclesPerDemo: 500, // Total cycle budget
+    traceDepth: 50, // Max trace entries to display
+    showIntermediateSteps: true,
+  },
+
+  // Execution mode
+  execution: {
+    mode: 'step', // 'realtime' | 'slow' | 'step'
+    delayMs: 500, // Delay between steps in 'slow' mode
+    pauseOnDerivation: false, // Pause when new derivation produced
+    pauseOnGoalAchieved: true, // Pause when goal resolved
+  },
+
+  // Demo discovery
+  discovery: {
+    sources: [
+      { path: 'examples/', type: 'example', enabled: true },
+      { path: 'tests/integration/', type: 'test', enabled: true },
+      { path: 'demos/', type: 'curated', enabled: true },
+    ],
+    categories: ['reasoning', 'memory', 'temporal', 'adversarial', 'narl'],
+  },
 };
 ```
 
 ### Runtime Controls (Live Adjustments)
 
 | Control          | UI Element    | Effect                          |
-|------------------|---------------|---------------------------------|
+| ---------------- | ------------- | ------------------------------- |
 | **Speed**        | Slider 0-100% | Real-time ↔ Step-by-step        |
 | **Pause/Resume** | Button        | Freeze execution                |
 | **Step Forward** | Button        | Execute one cycle               |
@@ -186,7 +186,7 @@ Extends existing protocol from `WebSocketManager.js`:
 ### Integration Points
 
 | Existing Component    | Used For                    |
-|-----------------------|-----------------------------|
+| --------------------- | --------------------------- |
 | `DemoRunnerApp.js`    | Main application shell      |
 | `WebSocketManager.js` | Message transport           |
 | `ConfigPanel.js`      | LM/reasoning configuration  |
@@ -202,7 +202,7 @@ Extends existing protocol from `WebSocketManager.js`:
 ### Abstract Model
 
 | System State           | Interpretation      | Mechanism                                   |
-|------------------------|---------------------|---------------------------------------------|
+| ---------------------- | ------------------- | ------------------------------------------- |
 | **Goal truth ranking** | Selection/choice    | Top-scored goal → next action               |
 | **Belief truth**       | Answer/assertion    | `freq > 0.5` = YES, `freq < 0.2` = NOT      |
 | **Negative frequency** | Negation            | `{0.1, 0.9}` ≈ "NOT X" with 90% confidence  |
@@ -214,21 +214,21 @@ Extends existing protocol from `WebSocketManager.js`:
 ```javascript
 // Fluent syntax for registering external handlers
 const embodied = nar
-    .on('goal:achieved', (goal, trace) => {
-        console.log(`✓ ${goal.term} via ${trace.length} steps`);
-    })
-    .on('belief:revised', (old, revised) => {
-        console.log(`⟳ ${old.term}: ${old.truth} → ${revised.truth}`);
-    })
-    .on('action:selected', (goal) => {
-        if (goal.term.includes('call *')) {
-            return executeExternalCall(goal);
-        }
-    })
-    .onFunctor('weather', async (city) => {
-        const data = await fetchWeather(city);
-        return `(${city}_weather --> ${data}). {1.0, 1.0}`;
-    });
+  .on('goal:achieved', (goal, trace) => {
+    console.log(`✓ ${goal.term} via ${trace.length} steps`);
+  })
+  .on('belief:revised', (old, revised) => {
+    console.log(`⟳ ${old.term}: ${old.truth} → ${revised.truth}`);
+  })
+  .on('action:selected', (goal) => {
+    if (goal.term.includes('call *')) {
+      return executeExternalCall(goal);
+    }
+  })
+  .onFunctor('weather', async (city) => {
+    const data = await fetchWeather(city);
+    return `(${city}_weather --> ${data}). {1.0, 1.0}`;
+  });
 ```
 
 ---
@@ -238,7 +238,7 @@ const embodied = nar
 ### Categories A-E (Original)
 
 | Category          | Focus               | Key Demo                    |
-|-------------------|---------------------|-----------------------------|
+| ----------------- | ------------------- | --------------------------- |
 | A: Explainability | Proof traces        | Inference Audit Trail       |
 | B: Temporal       | Time/causation      | Event Ordering              |
 | C: Uncertainty    | Confidence tracking | Chain Degradation           |
@@ -248,7 +248,7 @@ const embodied = nar
 ### Categories F-K (New)
 
 | Category            | Focus          | LM Alone? | SeNARS+LM |
-|---------------------|----------------|-----------|-----------|
+| ------------------- | -------------- | --------- | --------- |
 | F: Analogical       | A:B::C:?       | ~45%      | ~75%      |
 | G: Meta-Cognition   | Self-reasoning | ~10%      | ~80%      |
 | H: Resource-Bounded | AIKR           | ~5%       | ~85%      |
@@ -263,7 +263,7 @@ const embodied = nar
 Integrated with SENI Expeditions:
 
 | Level | Name      | Auto-Pass | SeNARS | LM   |
-|-------|-----------|-----------|--------|------|
+| ----- | --------- | --------- | ------ | ---- |
 | 1     | Trace     | ✅        | 100%   | 0%   |
 | 2     | Revise    |           | ~95%   | ~40% |
 | 3     | Persist   |           | ~90%   | ~50% |
@@ -282,10 +282,10 @@ Integrated with SENI Expeditions:
 ```javascript
 // Automatically discover and register demos
 const sources = [
-    { path: 'examples/reasoning/*.js', type: 'example' },
-    { path: 'examples/advanced/*.js', type: 'example' },
-    { path: 'tests/integration/*.test.js', type: 'test' },
-    { path: 'demos/narl/*.js', type: 'benchmark' }
+  { path: 'examples/reasoning/*.js', type: 'example' },
+  { path: 'examples/advanced/*.js', type: 'example' },
+  { path: 'tests/integration/*.test.js', type: 'test' },
+  { path: 'demos/narl/*.js', type: 'benchmark' },
 ];
 
 // Each discovered file becomes a runnable demo
@@ -308,7 +308,7 @@ From `examples/demos.js`:
 ## Implementation References
 
 | Component         | File                                    | Purpose               |
-|-------------------|-----------------------------------------|-----------------------|
+| ----------------- | --------------------------------------- | --------------------- |
 | Demo Runner UI    | `ui/src/demo-runner/DemoRunnerApp.js`   | Main application      |
 | WebSocket Manager | `ui/src/connection/WebSocketManager.js` | Message protocol      |
 | Config Panel      | `ui/src/components/ConfigPanel.js`      | LM configuration      |
@@ -324,10 +324,10 @@ From `examples/demos.js`:
 ```javascript
 // From ui/src/config/Config.js
 const wsConfig = {
-    host: process.env.BACKEND_WS_HOST || 'localhost',
-    port: process.env.BACKEND_WS_PORT || 8081,
-    reconnectDelay: 2000,
-    maxReconnectAttempts: 5
+  host: process.env.BACKEND_WS_HOST || 'localhost',
+  port: process.env.BACKEND_WS_PORT || 8081,
+  reconnectDelay: 2000,
+  maxReconnectAttempts: 5,
 };
 ```
 
@@ -339,7 +339,7 @@ const wsConfig = {
 
 #### A1. Inference Audit Trail (100% Achievable)
 
-**Problem**: Given a conclusion, can the system explain *exactly* how it arrived there?
+**Problem**: Given a conclusion, can the system explain _exactly_ how it arrived there?
 
 **LM Limitation**: LMs generate plausible-sounding explanations that may not reflect actual "reasoning" — just fluent
 reconstruction.
@@ -903,7 +903,7 @@ The **I (t) Meter** displayed prominently:
 ╚═══════════════════════════════════════════════════════════╝
 ```
 
-This single metric captures the *compound* nature of intelligence emergence.
+This single metric captures the _compound_ nature of intelligence emergence.
 
 ---
 
@@ -965,7 +965,7 @@ This single metric captures the *compound* nature of intelligence emergence.
 ### Test Case Categories
 
 | Level | Type             | Example Test                                       |
-|-------|------------------|----------------------------------------------------|
+| ----- | ---------------- | -------------------------------------------------- |
 | 1     | trace            | "Show derivation of (A-->C) from (A-->B), (B-->C)" |
 | 2     | revision         | "Update belief when contradicted"                  |
 | 3     | persistence      | "Recall belief after 100 distractor queries"       |

@@ -7,10 +7,10 @@
  * deleted (I6-style: the summary is an index, not a replacement).
  */
 import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
+import { type Clock, systemClock } from '@senars/util/clock';
 import { groupBy, rankBy, selectByPriority, takeFirst } from '@senars/util/collections';
 import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import { softFalloff } from '@senars/util/numeric';
-import { systemClock, type Clock } from '@senars/util/clock';
 import { type AikrBagOptions, AikrShell, type ProcessOptions } from '../learning/aikr-processor';
 import type { RandomSource } from '../types/primitives';
 

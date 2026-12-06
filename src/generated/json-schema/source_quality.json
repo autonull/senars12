@@ -1,13 +1,5 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "type": "string",
-  "enum": [
-    "PRIMARY",
-    "SECONDARY",
-    "GENERAL",
-    "TERTIARY",
-    "LLM_PRIOR",
-    "PEER_AGENT",
-    "SELF_METTA"
-  ]
+  "enum": ["PRIMARY", "SECONDARY", "GENERAL", "TERTIARY", "LLM_PRIOR", "PEER_AGENT", "SELF_METTA"]
 }

@@ -1,11 +1,11 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { incrementCount, unique } from '@senars/util/collections';
+import { pct } from '@senars/util/format';
+import { ensureDir } from '@senars/util/fs';
+import { mean, sumBy } from '@senars/util/numeric';
 import { createIsotonicCalibrator } from '../lm/system-one/calibration';
 import { identityECE, meanBrier } from '../lm/system-one/metrics';
-import { ensureDir } from '@senars/util/fs';
-import { incrementCount, unique } from '@senars/util/collections';
-import { mean, sumBy } from '@senars/util/numeric';
-import { pct } from '@senars/util/format';
 
 export interface ArcadeTickRecord {
   arm: string;

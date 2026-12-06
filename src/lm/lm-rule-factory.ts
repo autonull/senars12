@@ -2,6 +2,8 @@
  * LM Rule Factory - Unified factory for LM-based inference rules.
  * Orchestrates the rule templates, builders, and selectors defined in sibling modules.
  */
+
+import { SenarsError } from '../errors/senars-error';
 import type { Term } from '../terms';
 import type { Task } from '../types';
 import type { LMRule } from './LMRule';
@@ -9,12 +11,10 @@ import type { LMService } from './lm-service';
 import type { LMRuleFactoryConfig } from './rule-builders';
 import { createCustomRule, createRule } from './rule-builders';
 import { getRuleDef, ruleDefs } from './rule-templates/index';
-import { SenarsError } from '../errors/senars-error';
 
-
-export type { LMRuleDefinition } from './rule-templates/definition';
 export type { LMRuleFactoryConfig } from './rule-builders';
 export { LMRules } from './rule-selectors/factory';
+export type { LMRuleDefinition } from './rule-templates/definition';
 
 export class LMRuleFactory {
   private readonly config: LMRuleFactoryConfig;
@@ -87,7 +87,11 @@ export class LMRuleFactory {
 
   build(): LMRule {
     const id = this.config.id;
-    if (!id) throw new SenarsError('LMRuleFactory: id is required when building custom rules', 'OPERATION_ERROR');
+    if (!id)
+      throw new SenarsError(
+        'LMRuleFactory: id is required when building custom rules',
+        'OPERATION_ERROR'
+      );
     const def = ruleDefs.find((d) => d.id === id);
     if (def) return createRule(this.lm, def, this.config);
     return createCustomRule(id, this.lm, this.config);

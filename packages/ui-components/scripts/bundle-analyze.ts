@@ -28,5 +28,7 @@ const sizes = result.output.map((o) => ({
 
 console.log('\nBundle sizes:');
 for (const s of sizes) {
-  console.log(`  ${s.file}: ${(s.size / 1024).toFixed(2)} KB (gzip: ~${(s.gzip / 1024).toFixed(2)} KB)`);
+  console.log(
+    `  ${s.file}: ${(s.size / 1024).toFixed(2)} KB (gzip: ~${(s.gzip / 1024).toFixed(2)} KB)`
+  );
 }

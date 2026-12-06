@@ -1,7 +1,9 @@
-import { ChatMessage, GraphNodeDataView, NarConceptNode } from '@senars/agent';
 import {
+  ChatMessage,
   FormalizationBatchSchema,
   FormalizationCandidateSchema,
+  GraphNodeDataView,
+  NarConceptNode,
   TASK_BAG_KINDS,
   TASK_PUNCTUATION,
   TASK_PUNCTUATIONS,

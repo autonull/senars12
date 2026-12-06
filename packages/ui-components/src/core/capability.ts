@@ -44,10 +44,7 @@ export function createCapability<TCfg, TApi>(config: {
   };
 }
 
-export function mergeCapabilities<T extends CapabilitySet>(
-  base: T,
-  overrides: Partial<T>
-): T {
+export function mergeCapabilities<T extends CapabilitySet>(base: T, overrides: Partial<T>): T {
   const result = { ...base } as T;
   for (const [key, override] of Object.entries(overrides)) {
     if (override && result[key]) {

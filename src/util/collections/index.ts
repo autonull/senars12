@@ -3,92 +3,77 @@
  * bounded logs, bags, and priority ordering.
  */
 
+export type { BoundedMapOptions } from '../bounded-map';
+
+export { BoundedMap } from '../bounded-map';
+// Grouping and indexing
+export {
+  buckets,
+  entryKey,
+  groupBy,
+  indexBy,
+  indexMap,
+  keyedBy,
+  mapToRecord,
+  mapValues,
+} from './grouping';
+// Iteration and selection
+export {
+  edgeKey,
+  joinKey,
+  keyedRank,
+  selectByPriority,
+  selectTopN,
+  splitKey,
+} from './iteration';
+export type {
+  BoundedContainer,
+  KeyedSetStore,
+  KeyedStore,
+  OverflowPolicy,
+  ReadOnlyLookup,
+} from './ring-buffer';
 // Ring buffer and capping
 export {
   BoundedRing,
-  pushCapped,
-  trimCapped,
-  takeLast,
-  takeFirst,
-  collectUpTo,
-  shareCount,
-  perPart,
-  shareOf,
   chunk,
+  collectUpTo,
+  perPart,
+  pushCapped,
+  shareCount,
+  shareOf,
+  takeFirst,
+  takeLast,
+  trimCapped,
 } from './ring-buffer';
-
 export {
-  BoundedMap,
-} from '../bounded-map';
-
-export type {
-  ReadOnlyLookup,
-  BoundedContainer,
-  KeyedStore,
-  KeyedSetStore,
-  OverflowPolicy,
-} from './ring-buffer';
-
-export type {
-  BoundedMapOptions,
-} from '../bounded-map';
-
-export {
-  getOrInsert,
   accumulate,
-  incrementCount,
   addToSet,
-  removeFromSet,
+  flatUnique,
+  getOrInsert,
+  incrementCount,
   lastByKey,
+  removeBy,
+  removeFromSet,
+  removeLastBy,
   unique,
   uniqueBy,
-  flatUnique,
-  removeBy,
-  removeLastBy,
 } from './set-map';
-
-// Sorting and ranking
-export {
-  sortBy,
-  rankBy,
-  insertByScoreDesc,
-  minBy,
-  maxBy,
-  minScore,
-  maxScore,
-  victimBy,
-} from './sorting';
-
 export type {
   EvictByScore,
   RankOptions,
 } from './sorting';
-
-// Grouping and indexing
+// Sorting and ranking
 export {
-  groupBy,
-  buckets,
-  keyedBy,
-  indexBy,
-  mapToRecord,
-  indexMap,
-  mapValues,
-  entryKey,
-} from './grouping';
-
-// Iteration and selection
-export {
-  joinKey,
-  splitKey,
-  selectTopN,
-  selectByPriority,
-  keyedRank,
-  edgeKey,
-} from './iteration';
-
-// Statistics
-export {
-  containerStats,
-} from './stats';
-
+  insertByScoreDesc,
+  maxBy,
+  maxScore,
+  minBy,
+  minScore,
+  rankBy,
+  sortBy,
+  victimBy,
+} from './sorting';
 export type { ContainerStats } from './stats';
+// Statistics
+export { containerStats } from './stats';

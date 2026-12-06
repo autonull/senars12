@@ -3,16 +3,16 @@
  * Tests the DSL parser, compiler, sandbox execution, and dry-run episodes.
  */
 
-import { describe, expect, it, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   createDSLCompiler,
-  parseDSL,
-  DSLExpr,
-  DSLProgram,
   DSL_STDLIB,
+  type DSLExpr,
+  type DSLProgram,
   defaultSandboxLimits,
+  parseDSL,
 } from '../../src/admit/dsl';
-import { createSandbox, SandboxLimits } from '../../src/admit/sandbox';
+import { createSandbox, type SandboxLimits } from '../../src/admit/sandbox';
 import { createDefaultClock } from '../../src/kernel/env';
 
 describe('W7 — Skill DSL', () => {
@@ -98,7 +98,14 @@ describe('W7 — Skill DSL', () => {
 
     it('compiles function calls', () => {
       const compiler = createDSLCompiler();
-      const expr: DSLExpr = { type: 'call', fn: 'add', args: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }] };
+      const expr: DSLExpr = {
+        type: 'call',
+        fn: 'add',
+        args: [
+          { type: 'const', value: 1 },
+          { type: 'const', value: 2 },
+        ],
+      };
       const ast = compiler.compile(expr);
       expect(ast.type).toBe('call');
       expect((ast as any).function).toBe('add');
@@ -106,15 +113,25 @@ describe('W7 — Skill DSL', () => {
 
     it('compiles conditionals', () => {
       const compiler = createDSLCompiler();
-      // biome-ignore lint/suspicious/noThenProperty: DSL syntax requires 'then' property
-      const expr: DSLExpr = { type: 'if', cond: { type: 'const', value: true }, then: { type: 'const', value: 1 }, else: { type: 'const', value: 0 } };
+      const expr: DSLExpr = {
+        type: 'if',
+        cond: { type: 'const', value: true },
+        // biome-ignore lint/suspicious/noThenProperty: DSL syntax requires 'then' property
+        then: { type: 'const', value: 1 },
+        else: { type: 'const', value: 0 },
+      };
       const ast = compiler.compile(expr);
       expect(ast.type).toBe('if');
     });
 
     it('compiles let bindings', () => {
       const compiler = createDSLCompiler();
-      const expr: DSLExpr = { type: 'let', name: 'x', value: { type: 'const', value: 10 }, body: { type: 'var', name: 'x' } };
+      const expr: DSLExpr = {
+        type: 'let',
+        name: 'x',
+        value: { type: 'const', value: 10 },
+        body: { type: 'var', name: 'x' },
+      };
       const ast = compiler.compile(expr);
       expect(ast.type).toBe('let');
       expect((ast as any).name).toBe('x');
@@ -122,7 +139,13 @@ describe('W7 — Skill DSL', () => {
 
     it('compiles list literals', () => {
       const compiler = createDSLCompiler();
-      const expr: DSLExpr = { type: 'list', items: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }] };
+      const expr: DSLExpr = {
+        type: 'list',
+        items: [
+          { type: 'const', value: 1 },
+          { type: 'const', value: 2 },
+        ],
+      };
       const ast = compiler.compile(expr);
       expect(ast.type).toBe('list');
       expect((ast as any).elements.length).toBe(2);
@@ -130,7 +153,13 @@ describe('W7 — Skill DSL', () => {
 
     it('compiles admit expressions', () => {
       const compiler = createDSLCompiler();
-      const expr: DSLExpr = { type: 'admit', kind: 'belief', term: {} as any, truth: { f: 1, c: 0.9 }, tags: ['test'] };
+      const expr: DSLExpr = {
+        type: 'admit',
+        kind: 'belief',
+        term: {} as any,
+        truth: { f: 1, c: 0.9 },
+        tags: ['test'],
+      };
       const ast = compiler.compile(expr);
       expect(ast.type).toBe('call');
       expect((ast as any).function).toBe('admit');
@@ -138,7 +167,12 @@ describe('W7 — Skill DSL', () => {
 
     it('compiles bounded for loop', () => {
       const compiler = createDSLCompiler();
-      const expr: DSLExpr = { type: 'for', var: 'i', range: { type: 'call', fn: 'range', args: [{ type: 'const', value: 10 }] }, body: { type: 'const', value: null } };
+      const expr: DSLExpr = {
+        type: 'for',
+        var: 'i',
+        range: { type: 'call', fn: 'range', args: [{ type: 'const', value: 10 }] },
+        body: { type: 'const', value: null },
+      };
       const ast = compiler.compile(expr);
       expect(ast).toBeDefined();
     });
@@ -151,7 +185,14 @@ describe('W7 — Skill DSL', () => {
         id: 'test-1',
         name: 'arithmetic',
         body: [
-          { type: 'op', op: 'add', args: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }] },
+          {
+            type: 'op',
+            op: 'add',
+            args: [
+              { type: 'const', value: 1 },
+              { type: 'const', value: 2 },
+            ],
+          },
         ],
         metadata: {},
       };
@@ -166,7 +207,12 @@ describe('W7 — Skill DSL', () => {
         id: 'test-2',
         name: 'let-binding',
         body: [
-          { type: 'let', name: 'x', value: { type: 'const', value: 10 }, body: { type: 'var', name: 'x' } },
+          {
+            type: 'let',
+            name: 'x',
+            value: { type: 'const', value: 10 },
+            body: { type: 'var', name: 'x' },
+          },
         ],
         metadata: {},
       };
@@ -181,8 +227,13 @@ describe('W7 — Skill DSL', () => {
         id: 'test-3',
         name: 'conditional',
         body: [
-          // biome-ignore lint/suspicious/noThenProperty: DSL syntax requires 'then' property
-          { type: 'if', cond: { type: 'const', value: true }, then: { type: 'const', value: 1 }, else: { type: 'const', value: 0 } },
+          {
+            type: 'if',
+            cond: { type: 'const', value: true },
+            // biome-ignore lint/suspicious/noThenProperty: DSL syntax requires 'then' property
+            then: { type: 'const', value: 1 },
+            else: { type: 'const', value: 0 },
+          },
         ],
         metadata: {},
       };
@@ -200,15 +251,33 @@ describe('W7 — Skill DSL', () => {
           {
             type: 'let',
             name: 'list',
-            value: { type: 'list', items: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }, { type: 'const', value: 3 }] },
+            value: {
+              type: 'list',
+              items: [
+                { type: 'const', value: 1 },
+                { type: 'const', value: 2 },
+                { type: 'const', value: 3 },
+              ],
+            },
             body: {
               type: 'call',
               fn: 'map',
               args: [
                 { type: 'var', name: 'list' },
-                { type: 'fn', params: ['x'], body: { type: 'op', op: 'mul', args: [{ type: 'var', name: 'x' }, { type: 'const', value: 2 }] } }
-              ]
-            }
+                {
+                  type: 'fn',
+                  params: ['x'],
+                  body: {
+                    type: 'op',
+                    op: 'mul',
+                    args: [
+                      { type: 'var', name: 'x' },
+                      { type: 'const', value: 2 },
+                    ],
+                  },
+                },
+              ],
+            },
           },
         ],
         metadata: {},
@@ -226,8 +295,22 @@ describe('W7 — Skill DSL', () => {
         id: 'test-5',
         name: 'fuel-tracking',
         body: [
-          { type: 'op', op: 'add', args: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }] },
-          { type: 'op', op: 'add', args: [{ type: 'const', value: 3 }, { type: 'const', value: 4 }] },
+          {
+            type: 'op',
+            op: 'add',
+            args: [
+              { type: 'const', value: 1 },
+              { type: 'const', value: 2 },
+            ],
+          },
+          {
+            type: 'op',
+            op: 'add',
+            args: [
+              { type: 'const', value: 3 },
+              { type: 'const', value: 4 },
+            ],
+          },
         ],
         metadata: {},
       };
@@ -242,10 +325,29 @@ describe('W7 — Skill DSL', () => {
         id: 'test-6',
         name: 'fuel-limit',
         body: [
-          { type: 'let', name: 'x', value: { type: 'const', value: 0 }, body: {
-            type: 'for', var: 'i', range: { type: 'call', fn: 'range', args: [{ type: 'const', value: 100 }] },
-            body: { type: 'set', obj: { type: 'var', name: 'x' }, key: { type: 'const', value: 'x' }, value: { type: 'op', op: 'add', args: [{ type: 'var', name: 'x' }, { type: 'const', value: 1 }] } }
-          }},
+          {
+            type: 'let',
+            name: 'x',
+            value: { type: 'const', value: 0 },
+            body: {
+              type: 'for',
+              var: 'i',
+              range: { type: 'call', fn: 'range', args: [{ type: 'const', value: 100 }] },
+              body: {
+                type: 'set',
+                obj: { type: 'var', name: 'x' },
+                key: { type: 'const', value: 'x' },
+                value: {
+                  type: 'op',
+                  op: 'add',
+                  args: [
+                    { type: 'var', name: 'x' },
+                    { type: 'const', value: 1 },
+                  ],
+                },
+              },
+            },
+          },
         ],
         metadata: {},
       };
@@ -261,11 +363,26 @@ describe('W7 — Skill DSL', () => {
         id: 'test-7',
         name: 'for-loop',
         body: [
-          { type: 'let', name: 'acc', value: { type: 'const', value: { sum: 0 } }, body: {
-            type: 'let', name: '_', value: {
-              type: 'set', obj: { type: 'var', name: 'acc' }, key: { type: 'const', value: 'sum' }, value: { type: 'const', value: 5 }
-            }, body: { type: 'get', obj: { type: 'var', name: 'acc' }, key: { type: 'const', value: 'sum' } }
-          }},
+          {
+            type: 'let',
+            name: 'acc',
+            value: { type: 'const', value: { sum: 0 } },
+            body: {
+              type: 'let',
+              name: '_',
+              value: {
+                type: 'set',
+                obj: { type: 'var', name: 'acc' },
+                key: { type: 'const', value: 'sum' },
+                value: { type: 'const', value: 5 },
+              },
+              body: {
+                type: 'get',
+                obj: { type: 'var', name: 'acc' },
+                key: { type: 'const', value: 'sum' },
+              },
+            },
+          },
         ],
         metadata: {},
       };
@@ -282,7 +399,14 @@ describe('W7 — Skill DSL', () => {
   describe('Sandbox', () => {
     it('executes simple arithmetic', () => {
       const sandbox = createSandbox(defaultSandboxLimits, clock);
-      const ast = { type: 'operator', operator: 'add', args: [{ type: 'literal', value: 1 }, { type: 'literal', value: 2 }] };
+      const ast = {
+        type: 'operator',
+        operator: 'add',
+        args: [
+          { type: 'literal', value: 1 },
+          { type: 'literal', value: 2 },
+        ],
+      };
       const result = sandbox.execute(ast);
       expect(result.success).toBe(true);
       expect(result.value).toBe(3);
@@ -290,7 +414,12 @@ describe('W7 — Skill DSL', () => {
 
     it('executes conditionals', () => {
       const sandbox = createSandbox(defaultSandboxLimits, clock);
-      const ast = { type: 'if', condition: { type: 'literal', value: true }, thenBranch: { type: 'literal', value: 'yes' }, else: { type: 'literal', value: 'no' } };
+      const ast = {
+        type: 'if',
+        condition: { type: 'literal', value: true },
+        thenBranch: { type: 'literal', value: 'yes' },
+        else: { type: 'literal', value: 'no' },
+      };
       const result = sandbox.execute(ast);
       expect(result.success).toBe(true);
       expect(result.value).toBe('yes');
@@ -298,7 +427,12 @@ describe('W7 — Skill DSL', () => {
 
     it('executes let bindings', () => {
       const sandbox = createSandbox(defaultSandboxLimits, clock);
-      const ast = { type: 'let', name: 'x', value: { type: 'literal', value: 10 }, body: { type: 'variable', name: 'x' } };
+      const ast = {
+        type: 'let',
+        name: 'x',
+        value: { type: 'literal', value: 10 },
+        body: { type: 'variable', name: 'x' },
+      };
       const result = sandbox.execute(ast);
       expect(result.success).toBe(true);
       expect(result.value).toBe(10);
@@ -309,7 +443,14 @@ describe('W7 — Skill DSL', () => {
       sandbox.registerFunction({
         name: 'double',
         params: ['x'],
-        body: { type: 'operator', operator: 'mul', args: [{ type: 'variable', name: 'x' }, { type: 'literal', value: 2 }] },
+        body: {
+          type: 'operator',
+          operator: 'mul',
+          args: [
+            { type: 'variable', name: 'x' },
+            { type: 'literal', value: 2 },
+          ],
+        },
         fuelCost: 5,
       });
       const ast = { type: 'call', function: 'double', args: [{ type: 'literal', value: 5 }] };
@@ -329,7 +470,14 @@ describe('W7 — Skill DSL', () => {
     it('enforces fuel limits', () => {
       const limits: SandboxLimits = { ...defaultSandboxLimits, maxFuel: 5 };
       const sandbox = createSandbox(limits, clock);
-      const ast = { type: 'operator', operator: 'add', args: [{ type: 'literal', value: 1 }, { type: 'literal', value: 2 }] };
+      const ast = {
+        type: 'operator',
+        operator: 'add',
+        args: [
+          { type: 'literal', value: 1 },
+          { type: 'literal', value: 2 },
+        ],
+      };
       // Execute multiple times to exhaust fuel
       for (let i = 0; i < 3; i++) {
         sandbox.execute(ast);
@@ -345,7 +493,32 @@ describe('W7 — Skill DSL', () => {
       sandbox.registerFunction({
         name: 'recurse',
         params: ['n'],
-        body: { type: 'if', condition: { type: 'operator', operator: 'gt', args: [{ type: 'variable', name: 'n' }, { type: 'literal', value: 0 }] }, thenBranch: { type: 'call', function: 'recurse', args: [{ type: 'operator', operator: 'sub', args: [{ type: 'variable', name: 'n' }, { type: 'literal', value: 1 }] }] }, else: { type: 'literal', value: 0 } },
+        body: {
+          type: 'if',
+          condition: {
+            type: 'operator',
+            operator: 'gt',
+            args: [
+              { type: 'variable', name: 'n' },
+              { type: 'literal', value: 0 },
+            ],
+          },
+          thenBranch: {
+            type: 'call',
+            function: 'recurse',
+            args: [
+              {
+                type: 'operator',
+                operator: 'sub',
+                args: [
+                  { type: 'variable', name: 'n' },
+                  { type: 'literal', value: 1 },
+                ],
+              },
+            ],
+          },
+          else: { type: 'literal', value: 0 },
+        },
         fuelCost: 10,
       });
       const ast = { type: 'call', function: 'recurse', args: [{ type: 'literal', value: 5 }] };
@@ -356,12 +529,19 @@ describe('W7 — Skill DSL', () => {
 
     it('produces execution trace', () => {
       const sandbox = createSandbox(defaultSandboxLimits, clock);
-      const ast = { type: 'operator', operator: 'add', args: [{ type: 'literal', value: 1 }, { type: 'literal', value: 2 }] };
+      const ast = {
+        type: 'operator',
+        operator: 'add',
+        args: [
+          { type: 'literal', value: 1 },
+          { type: 'literal', value: 2 },
+        ],
+      };
       sandbox.execute(ast);
       const trace = sandbox.getTrace();
       expect(trace.length).toBeGreaterThan(0);
       // The trace includes literal evaluations first, then the operator
-      const addTrace = trace.find(t => t.operation === 'add');
+      const addTrace = trace.find((t) => t.operation === 'add');
       expect(addTrace).toBeDefined();
     });
   });
@@ -373,7 +553,12 @@ describe('W7 — Skill DSL', () => {
         id: 'dry-run-1',
         name: 'dry-run-test',
         body: [
-          { type: 'let', name: 'x', value: { type: 'const', value: 10 }, body: { type: 'var', name: 'x' } },
+          {
+            type: 'let',
+            name: 'x',
+            value: { type: 'const', value: 10 },
+            body: { type: 'var', name: 'x' },
+          },
         ],
         metadata: { dryRun: true },
       };
@@ -388,7 +573,14 @@ describe('W7 — Skill DSL', () => {
         id: 'dry-run-2',
         name: 'dry-run-metrics',
         body: [
-          { type: 'op', op: 'add', args: [{ type: 'const', value: 1 }, { type: 'const', value: 2 }] },
+          {
+            type: 'op',
+            op: 'add',
+            args: [
+              { type: 'const', value: 1 },
+              { type: 'const', value: 2 },
+            ],
+          },
         ],
         metadata: { dryRun: true },
       };

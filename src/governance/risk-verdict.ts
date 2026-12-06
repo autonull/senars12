@@ -68,10 +68,7 @@ const GATE_MATRIX: Readonly<Record<RiskClass, Record<Verdict['status'], GateDeci
 /**
  * Evaluate the risk–verdict gate for a given risk class and verdict.
  */
-export const evaluateGate = (
-  riskClass: RiskClass,
-  verdict: Verdict
-): RiskVerdict => {
+export const evaluateGate = (riskClass: RiskClass, verdict: Verdict): RiskVerdict => {
   const decision = GATE_MATRIX[riskClass][verdict.status];
 
   switch (decision) {
@@ -108,10 +105,8 @@ export const evaluateGate = (
  * Evaluate the gate from a capability risk and verdict.
  * This is the main entry point for callers that have a CapabilityRisk.
  */
-export const evaluateGateFromRisk = (
-  risk: CapabilityRisk,
-  verdict: Verdict
-): RiskVerdict => evaluateGate(riskClassOf(risk), verdict);
+export const evaluateGateFromRisk = (risk: CapabilityRisk, verdict: Verdict): RiskVerdict =>
+  evaluateGate(riskClassOf(risk), verdict);
 
 /**
  * Check if an operation is permitted to execute based on gate result.

@@ -1,8 +1,6 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ZodValidationError } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import {
   actionFeatures,
   exportArtifacts,
@@ -12,6 +10,8 @@ import {
   trainHead,
   writeHeadArtifacts,
 } from '@senars/lm/system-one/train';
+import { ZodValidationError } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /**
  * A trained head is the one artifact in the system that is read from disk as JSON

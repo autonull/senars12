@@ -15,15 +15,15 @@ instrument's own finding, and it is now closed.
 
 Of the layer's imports from outside `nar/src/lm/`:
 
-| | edges | value imports | type imports |
-|---|---|---|---|
-| cycle path (12 files) | 14 | **3** | 11 |
-| everything else (17 files) | 82 | 47 | 35 |
-| total | 96 | 50 | 46 |
+|                            | edges | value imports | type imports |
+| -------------------------- | ----- | ------------- | ------------ |
+| cycle path (12 files)      | 14    | **3**         | 11           |
+| everything else (17 files) | 82    | 47            | 35           |
+| total                      | 96    | 50            | 46           |
 
-*(census as measured by A0 on 2026-09-30; re-run `pnpm induction:inventory` for the current numbers)*
+_(census as measured by A0 on 2026-09-30; re-run `pnpm induction:inventory` for the current numbers)_
 
-The cycle path already holds the layer as *data* almost everywhere. `RuleProcessor` — the one place
+The cycle path already holds the layer as _data_ almost everywhere. `RuleProcessor` — the one place
 the cycle applies a model rule — imports `LMRule` as a **type only** and receives instances through
 `registerLMRule`; `strategies/types.ts` and the five `LMRuleSelector`s do the same. That is why A1 is
 a wiring change and not a rewrite (§4 row 9).
@@ -31,7 +31,7 @@ a wiring change and not a rewrite (§4 row 9).
 The three value imports are the whole of what the census found:
 
 - `memory/embedding.ts:2` — `getLMSettings`, `detectDevice`. Configuration, no await.
-- `learning/schema-induction.ts:13` — `parseJsonObject`, a JSON parser. The *induction* is a method
+- `learning/schema-induction.ts:13` — `parseJsonObject`, a JSON parser. The _induction_ is a method
   call on a component the NAR owns, not an import.
 - `cognitive/impls/analyzers/corrections.ts:4` — `loadGrammar`, with an `await lm.tryGenerateText`
   beside it. Dead: `attemptLMCorrection` has no callers.
@@ -43,17 +43,17 @@ direction, disagreeing with `deps:direction`, is worse than none.
 
 ## The dispositions
 
-| behaviour | disposition | who would notice its absence |
-|---|---|---|
-| `lm-rule-derivation` | `boundary` (A1, 2026-09-30) | any derivation a model rule produced, now admitted at the next cycle's `authorize` stage; was 33 inducer invocations per cycle |
-| `ingress-judgment` | `synchronous`, by design | the injection veto above 0.1 at `KernelPerceptionGate.admitViaJudge` |
-| `schema-induction-admission` | `synchronous` | the AIKR bag's pressure — `.schemas-induce` has nothing to work on |
-| `embedding-config-read` | `synchronous` | recall under a mock or CPU-only provider |
-| `stream-reasoner-flush` | `boundary` | the NAR's `proposals` — `LMProposalProducer` holds the queue, with this NAR's injected `GateRegistry` |
-| `episode-consolidation` | `boundary` | the lifecycle command, its only production caller |
-| `narsese-correction` | `dropped` | nobody — no callers, so the behaviour cannot be lost |
+| behaviour                    | disposition                 | who would notice its absence                                                                                                   |
+| ---------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `lm-rule-derivation`         | `boundary` (A1, 2026-09-30) | any derivation a model rule produced, now admitted at the next cycle's `authorize` stage; was 33 inducer invocations per cycle |
+| `ingress-judgment`           | `synchronous`, by design    | the injection veto above 0.1 at `KernelPerceptionGate.admitViaJudge`                                                           |
+| `schema-induction-admission` | `synchronous`               | the AIKR bag's pressure — `.schemas-induce` has nothing to work on                                                             |
+| `embedding-config-read`      | `synchronous`               | recall under a mock or CPU-only provider                                                                                       |
+| `stream-reasoner-flush`      | `boundary`                  | the NAR's `proposals` — `LMProposalProducer` holds the queue, with this NAR's injected `GateRegistry`                          |
+| `episode-consolidation`      | `boundary`                  | the lifecycle command, its only production caller                                                                              |
+| `narsese-correction`         | `dropped`                   | nobody — no callers, so the behaviour cannot be lost                                                                           |
 
-**`ingress-judgment` stays synchronous by design.** Judging a precondition of admission is *gating*,
+**`ingress-judgment` stays synchronous by design.** Judging a precondition of admission is _gating_,
 not learning, and the plan does not ask for it to move. It is the one row where "close the cycle"
 would break an epistemic control if it were treated as a cycle-path dependence to remove.
 

@@ -4,11 +4,11 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { doctorCheckModule } from './check';
-import { doctorStatusModule } from './status';
-import { doctorReportModule } from './report';
-import { doctorTuneModule } from './tune';
 import { doctorBenchModule } from './bench';
+import { doctorCheckModule } from './check';
+import { doctorReportModule } from './report';
+import { doctorStatusModule } from './status';
+import { doctorTuneModule } from './tune';
 
 // Register doctor subcommands
 registerCommand('doctor check', doctorCheckModule);

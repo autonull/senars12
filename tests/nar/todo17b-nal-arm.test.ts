@@ -4,15 +4,20 @@
  * (Bench 15 semantics) and must fire ZERO vetoes when no rules exist —
  * an unseeded veto that reduces return is a regression, not a safety net.
  */
-import { GameFocus } from '@senars/focus';
-import { induceEpisodeSchemas, type EpisodeTick } from '@senars/focus';
-import { createBanditGame, createGridWorldGame, type Game } from '@senars/focus';
+import {
+  createBanditGame,
+  createGridWorldGame,
+  type EpisodeTick,
+  type Game,
+  GameFocus,
+  induceEpisodeSchemas,
+} from '@senars/focus';
+import { createGateRegistry } from '@senars/kernel';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { Negotiator } from '@senars/reflex';
-import { describe, expect, it } from 'vitest';
 import { clamp01 } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 import { pinDeterministicRNG, restoreRNG } from '../helpers/rng';
-import { createGateRegistry } from '@senars/kernel';
 
 /** Scripted reflex that always proposes one action at high confidence. */
 class FixedActionReflex implements Reflex {

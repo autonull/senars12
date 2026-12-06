@@ -1,11 +1,10 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { Agent } from '@senars/agent';
 import { createLogStoreEventLog } from '@senars/log';
 import type { Engine } from '@senars/utils';
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { rmSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 function mockEngine(id: string): Engine {
   return {

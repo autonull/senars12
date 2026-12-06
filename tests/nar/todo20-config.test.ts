@@ -1,8 +1,9 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
+import { LogStoreStatePersister } from '@senars/log/StatePersister';
+import { createLogStore } from '@senars/log/store';
 import { Memory } from '@senars/memory/index';
 import {
   decodeMemoryState,
@@ -10,13 +11,11 @@ import {
   MEMORY_VERSION,
   validate,
 } from '@senars/memory/state/serialization';
-import { NAR_STATE_SCHEMA_VERSION } from '@senars/state/codec';
-import { LogStoreStatePersister } from '@senars/log/StatePersister';
-import { createLogStore } from '@senars/log/store';
-import { decodeState, encodeState } from '@senars/state/codec';
-import { appConfigSchema } from '../../src/config/schema';
+import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '@senars/state/codec';
 import { MIGRATIONS, migrateConfig, migrateConfigFile } from '@senars/util/config-migrate';
 import { deepFreeze } from '@senars/util/index';
+import { describe, expect, it } from 'vitest';
+import { appConfigSchema } from '../../src/config/schema';
 
 /** Bench 66 — Configuration Hardening (TODO20 Phase 5: C1/C2/C3/C4, X7). */
 

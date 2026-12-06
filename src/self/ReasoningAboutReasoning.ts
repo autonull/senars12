@@ -1,7 +1,7 @@
-import { createLogger } from '@senars/util/logger';
-import { errMsg } from '@senars/util/error';
 import { periodic } from '@senars/util/async';
 import { takeLast } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
 import { MetacognitiveMonitor, MONITOR_DEFAULTS } from '../cognitive/impls/MetacognitiveMonitor';
 import {
   type MetaCognitiveResult,

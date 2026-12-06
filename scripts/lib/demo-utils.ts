@@ -3,15 +3,15 @@
  * Consolidates common patterns from demo-bugfix-verify, demo-ci-regression, self-improve-with-demo.
  */
 
-import { join, resolve, dirname } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { parseFlags } from '@senars/util/cli';
-import { loadManifest, hashFile } from '../../src/bin/commands/demo/lib/manifest';
-import { getDemoRunsDir, getDemoBaselinesDir } from '../../src/bin/commands/demo/lib/paths';
-import { getAllTourIds } from '../../src/bin/commands/demo/tours';
+import { hashFile, loadManifest } from '../../src/bin/commands/demo/lib/manifest';
+import { getDemoBaselinesDir, getDemoRunsDir } from '../../src/bin/commands/demo/lib/paths';
 import type { Manifest } from '../../src/bin/commands/demo/lib/types';
-import { runCommand, type RunCommandResult } from './scripts';
+import { getAllTourIds } from '../../src/bin/commands/demo/tours';
+import { type RunCommandResult, runCommand } from './scripts';
 
 // Re-export runCommand for consumers
 export { runCommand };
@@ -67,7 +67,12 @@ export async function diffDemoTours(
 
 export async function validateDemoArtifacts(
   root: string,
-  options: { baseline?: string; tour?: string; checkManifests?: boolean; checkAssertions?: boolean } = {}
+  options: {
+    baseline?: string;
+    tour?: string;
+    checkManifests?: boolean;
+    checkAssertions?: boolean;
+  } = {}
 ): Promise<RunCommandResult> {
   const args = ['demo:validate'];
   if (options.baseline) args.push('--baseline', options.baseline);
@@ -164,14 +169,28 @@ export async function runDiff(
     totalRegressions += tourRegressions;
     totalWarnings += tourWarnings;
     totalImprovements += tourImprovements;
-    details.push({ tour, regressions: tourRegressions, warnings: tourWarnings, improvements: tourImprovements });
-    console.log(`  ${tour}: ${tourRegressions} regression(s), ${tourWarnings} warning(s), ${tourImprovements} improvement(s)`);
+    details.push({
+      tour,
+      regressions: tourRegressions,
+      warnings: tourWarnings,
+      improvements: tourImprovements,
+    });
+    console.log(
+      `  ${tour}: ${tourRegressions} regression(s), ${tourWarnings} warning(s), ${tourImprovements} improvement(s)`
+    );
   }
 
-  return { regressions: totalRegressions, warnings: totalWarnings, improvements: totalImprovements, details };
+  return {
+    regressions: totalRegressions,
+    warnings: totalWarnings,
+    improvements: totalImprovements,
+    details,
+  };
 }
 
-export async function validateManifestFile(manifestPath: string): Promise<{ valid: boolean; errors: string[] }> {
+export async function validateManifestFile(
+  manifestPath: string
+): Promise<{ valid: boolean; errors: string[] }> {
   const errors: string[] = [];
 
   if (!existsSync(manifestPath)) {
@@ -186,9 +205,18 @@ export async function validateManifestFile(manifestPath: string): Promise<{ vali
   }
 
   const requiredFields = [
-    'tourId', 'runId', 'recordedAt', 'durationMs',
-    'resolution', 'fps', 'draftMode', 'gitSha',
-    'artifacts', 'marks', 'steps', 'assertions'
+    'tourId',
+    'runId',
+    'recordedAt',
+    'durationMs',
+    'resolution',
+    'fps',
+    'draftMode',
+    'gitSha',
+    'artifacts',
+    'marks',
+    'steps',
+    'assertions',
   ];
 
   for (const field of requiredFields) {
@@ -202,7 +230,13 @@ export async function validateManifestFile(manifestPath: string): Promise<{ vali
       if (hash) {
         const artifactDir = join(manifestPath, '..');
         const possibleNames = [
-          key === 'cast' ? 'cli.cast' : key === 'webm' ? 'ui.webm' : key === 'mp4' ? 'ui.mp4' : 'trace.zip'
+          key === 'cast'
+            ? 'cli.cast'
+            : key === 'webm'
+              ? 'ui.webm'
+              : key === 'mp4'
+                ? 'ui.mp4'
+                : 'trace.zip',
         ];
         let found = false;
         for (const name of possibleNames) {
@@ -226,7 +260,8 @@ export async function validateManifestFile(manifestPath: string): Promise<{ vali
   if (manifest.assertions) {
     for (const assertion of manifest.assertions) {
       if (!assertion.id) errors.push('Assertion missing id');
-      if (typeof assertion.pass !== 'boolean') errors.push(`Assertion ${assertion.id}: pass must be boolean`);
+      if (typeof assertion.pass !== 'boolean')
+        errors.push(`Assertion ${assertion.id}: pass must be boolean`);
       if (!assertion.details) errors.push(`Assertion ${assertion.id}: missing details`);
       if (!['error', 'warning'].includes(assertion.severity)) {
         errors.push(`Assertion ${assertion.id}: invalid severity ${assertion.severity}`);
@@ -266,7 +301,7 @@ export async function collectRuns(baseDir: string): Promise<GalleryRun[]> {
   if (!existsSync(baseDir)) return runs;
 
   const entries = readdirSync(baseDir, { withFileTypes: true })
-    .filter(e => e.isDirectory())
+    .filter((e) => e.isDirectory())
     .sort((a, b) => {
       const aStat = statSync(join(baseDir, a.name));
       const bStat = statSync(join(baseDir, b.name));
@@ -358,7 +393,9 @@ export async function generateGallery(
     <div class="section">
       <h2>📹 Recorded Runs (${runs.length})</h2>
       ${runs.length === 0 ? '<p class="no-runs">No recorded runs found. Run <code>pnpm senars demo record --tour all</code> to create some.</p>' : ''}
-      ${runs.map(run => `
+      ${runs
+        .map(
+          (run) => `
         <div class="run-card">
           <div class="run-header">
             <span class="run-name">${run.name}</span>
@@ -366,44 +403,70 @@ export async function generateGallery(
           </div>
           <div class="run-meta">Recorded: ${run.date.toISOString().replace('T', ' ').split('.')[0]}</div>
           <div class="tours-grid">
-            ${Object.entries(run.tours).map(([tourId, manifest]) => `
+            ${Object.entries(run.tours)
+              .map(
+                ([tourId, manifest]) => `
               <div class="tour-card">
                 <div class="tour-name">${tourId}</div>
                 <div class="tour-artifacts">
-                  ${(['cast', 'webm', 'mp4', 'trace'] as const).map(a => `
+                  ${(['cast', 'webm', 'mp4', 'trace'] as const)
+                    .map(
+                      (a) => `
                     <span class="artifact ${manifest.artifacts[a] ? 'available' : 'missing'}">${a}: ${manifest.artifacts[a] ? '✓' : '✗'}</span>
-                  `).join('')}
+                  `
+                    )
+                    .join('')}
                 </div>
                 <div class="assertions">
-                  ${manifest.assertions.map(a => `
+                  ${manifest.assertions
+                    .map(
+                      (a) => `
                     <span class="assertion ${a.pass ? 'pass' : 'fail'}">${a.id}: ${a.pass ? '✓' : '✗'}</span>
-                  `).join('')}
+                  `
+                    )
+                    .join('')}
                 </div>
-                ${manifest.artifacts.cast ? `
+                ${
+                  manifest.artifacts.cast
+                    ? `
                   <div class="player-container">
                     <asciinema-player src="../.reports/demo-runs/${run.name}/${tourId}/cli.cast" cols="120" rows="40" preload></asciinema-player>
                   </div>
-                ` : ''}
-                ${manifest.artifacts.mp4 ? `
+                `
+                    : ''
+                }
+                ${
+                  manifest.artifacts.mp4
+                    ? `
                   <div class="player-container">
                     <video controls src="../.reports/demo-runs/${run.name}/${tourId}/ui.mp4"></video>
                   </div>
-                ` : manifest.artifacts.webm ? `
+                `
+                    : manifest.artifacts.webm
+                      ? `
                   <div class="player-container">
                     <video controls src="../.reports/demo-runs/${run.name}/${tourId}/ui.webm"></video>
                   </div>
-                ` : ''}
+                `
+                      : ''
+                }
               </div>
-            `).join('')}
+            `
+              )
+              .join('')}
           </div>
         </div>
-      `).join('')}
+      `
+        )
+        .join('')}
     </div>
 
     <div class="section">
       <h2>📌 Baselines (${baselines.length})</h2>
       ${baselines.length === 0 ? '<p class="no-runs">No baselines found. Run <code>pnpm senars demo record --tour all --baseline v1.0</code> to create a baseline.</p>' : ''}
-      ${baselines.map(run => `
+      ${baselines
+        .map(
+          (run) => `
         <div class="run-card">
           <div class="run-header">
             <span class="run-name">${run.name}</span>
@@ -411,38 +474,62 @@ export async function generateGallery(
           </div>
           <div class="run-meta">Recorded: ${run.date.toISOString().replace('T', ' ').split('.')[0]}</div>
           <div class="tours-grid">
-            ${Object.entries(run.tours).map(([tourId, manifest]) => `
+            ${Object.entries(run.tours)
+              .map(
+                ([tourId, manifest]) => `
               <div class="tour-card">
                 <div class="tour-name">${tourId}</div>
                 <div class="tour-artifacts">
-                  ${(['cast', 'webm', 'mp4', 'trace'] as const).map(a => `
+                  ${(['cast', 'webm', 'mp4', 'trace'] as const)
+                    .map(
+                      (a) => `
                     <span class="artifact ${manifest.artifacts[a] ? 'available' : 'missing'}">${a}: ${manifest.artifacts[a] ? '✓' : '✗'}</span>
-                  `).join('')}
+                  `
+                    )
+                    .join('')}
                 </div>
                 <div class="assertions">
-                  ${manifest.assertions.map(a => `
+                  ${manifest.assertions
+                    .map(
+                      (a) => `
                     <span class="assertion ${a.pass ? 'pass' : 'fail'}">${a.id}: ${a.pass ? '✓' : '✗'}</span>
-                  `).join('')}
+                  `
+                    )
+                    .join('')}
                 </div>
-                ${manifest.artifacts.cast ? `
+                ${
+                  manifest.artifacts.cast
+                    ? `
                   <div class="player-container">
                     <asciinema-player src="../.reports/demo-baselines/${run.name}/${tourId}/cli.cast" cols="120" rows="40" preload></asciinema-player>
                   </div>
-                ` : ''}
-                ${manifest.artifacts.mp4 ? `
+                `
+                    : ''
+                }
+                ${
+                  manifest.artifacts.mp4
+                    ? `
                   <div class="player-container">
                     <video controls src="../.reports/demo-baselines/${run.name}/${tourId}/ui.mp4"></video>
                   </div>
-                ` : manifest.artifacts.webm ? `
+                `
+                    : manifest.artifacts.webm
+                      ? `
                   <div class="player-container">
                     <video controls src="../.reports/demo-baselines/${run.name}/${tourId}/ui.webm"></video>
                   </div>
-                ` : ''}
+                `
+                      : ''
+                }
               </div>
-            `).join('')}
+            `
+              )
+              .join('')}
           </div>
         </div>
-      `).join('')}
+      `
+        )
+        .join('')}
     </div>
   </div>
 

@@ -1,9 +1,9 @@
 import { validateCognitiveEvent } from '@senars/agent';
-import { beforeEach, describe, expect, it } from 'vitest';
 import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
 import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
 import type { CognitiveContext, ReasoningBudget } from '@senars/lm/system-one/types';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('System One — Thermodynamic Fallback (Bench 13)', () => {
   let dispatcher: ReturnType<typeof createDispatcher>;

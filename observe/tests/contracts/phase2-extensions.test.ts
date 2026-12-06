@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ExtensionRegistry } from '../../src/extension-registry.js';
-import { registerObserveMigrations, migrateToLatest } from '../../src/migrations.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { forgeConcepts, recordSelection } from '../../src/concept-forge.js';
+import { ExtensionRegistry } from '../../src/extension-registry.js';
+import { migrateToLatest, registerObserveMigrations } from '../../src/migrations.js';
 
 describe('ExtensionRegistry', () => {
   let registry: ExtensionRegistry;
@@ -14,7 +14,13 @@ describe('ExtensionRegistry', () => {
     registry.registerCheck({
       kind: 'validator',
       expectationId: 'custom_check',
-      run: () => ({ checkId: 'validator:custom_check', kind: 'validator', passed: true, score: 1, details: 'ok' }),
+      run: () => ({
+        checkId: 'validator:custom_check',
+        kind: 'validator',
+        passed: true,
+        score: 1,
+        details: 'ok',
+      }),
     });
     const ext = registry.getCheckExtension('validator', 'custom_check');
     expect(ext).toBeDefined();
@@ -123,7 +129,12 @@ describe('Concept Forge', () => {
   });
 
   it('all interpretations parse to valid terms', async () => {
-    for (const text of ['cat is animal', 'smoke causes fire', 'car has wheel', '(cat --> animal)']) {
+    for (const text of [
+      'cat is animal',
+      'smoke causes fire',
+      'car has wheel',
+      '(cat --> animal)',
+    ]) {
       const result = await forgeConcepts({ ambiguousText: text });
       expect(result.interpretations.length).toBeGreaterThan(0);
       for (const interp of result.interpretations) {

@@ -1,25 +1,21 @@
-import { describe, expect, it } from 'vitest';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
-import {
-  JudgmentDataset,
-  runBakeOff,
-  type BakeOffCase,
-} from '@senars/lm/system-one/distill';
+import { type BakeOffCase, JudgmentDataset, runBakeOff } from '@senars/lm/system-one/distill';
 import {
   assertFrozenNonRegression,
   createFrozenEvalSet,
   digestRows,
-  evalMetrics,
   EvalRegressionError,
+  evalMetrics,
+  type FrozenEvalSet,
   headMetrics,
   loadEvalSet,
   splitOod,
   writeEvalSet,
-  type FrozenEvalSet,
 } from '@senars/lm/system-one/eval-set';
+import { DigestMismatchError } from '@senars/lm/system-one/wasi-runtime';
+import { describe, expect, it } from 'vitest';
 
 const datasetWith = (
   rows: { rubric: string; score?: number; observed?: number; source: string }[]

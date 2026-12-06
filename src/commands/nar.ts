@@ -1,7 +1,7 @@
 import type { CommandDefinition } from '../commands/types';
-import { formatNarseseTruth } from '../types/truth';
 import { filterByTerm } from '../memory/term-filter';
 import { termParser } from '../terms';
+import { formatNarseseTruth } from '../types/truth';
 import { narOf, requiring } from './utils';
 
 export const narCommands: CommandDefinition[] = [

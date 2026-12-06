@@ -22,9 +22,9 @@
  * rule — not that the list is exhaustive.
  */
 
-import { DEFAULT_MEMORY_CONFIG } from '../memory/config';
 import { GATE_LOG_CAPACITY } from '../kernel/event-ring';
 import { DEFAULT_REPUTATION_CAPACITY } from '../kernel/source-reputation';
+import { DEFAULT_MEMORY_CONFIG } from '../memory/config';
 import { DEFAULT_QUEUE_LIMITS, PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
 import { DEFAULT_QBELIEF_CAPACITY } from '../rl/impls/QBeliefStore';
 import { RULE_TABLE_MAX_HISTORY } from '../rules/impls/rule-table';
@@ -185,7 +185,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
     pressureSignal: null,
   },
   {
-    id: 'kernel.source-reputation',    holds: 'per-source reputation, keyed by a source id that arrives on the wire',
+    id: 'kernel.source-reputation',
+    holds: 'per-source reputation, keyed by a source id that arrives on the wire',
     owner: 'src/kernel/source-reputation.ts',
     capacity: {
       module: 'src/kernel/source-reputation.ts',

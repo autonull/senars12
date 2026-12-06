@@ -5,10 +5,9 @@
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types';
-import type { NAR } from '../../../agent/index';
-import type { Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '../../../agent/index';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { type ZodTypeAny, z } from 'zod';
+import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '../../../agent/index';
 
 /* ============================================================================
  * Response Helpers (from mcp-response.ts)

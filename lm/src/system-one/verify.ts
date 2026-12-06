@@ -5,8 +5,8 @@
  */
 
 import { budgetRemaining } from '@senars/budget';
-import { clamp } from '@senars/util/numeric';
 import { sha256Hex } from '@senars/util/hash';
+import { clamp } from '@senars/util/numeric';
 import { type JudgmentProvenance, stageProvenance } from './decide';
 import { HEAD_SPECS } from './head-ontology';
 import type { BandDecision } from './policy';

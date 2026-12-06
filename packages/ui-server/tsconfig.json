@@ -11,5 +11,13 @@
     "customConditions": ["development", "production", "node"]
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.stories.ts", "vitest.config.ts", "*.config.ts"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "**/*.stories.ts",
+    "vitest.config.ts",
+    "*.config.ts"
+  ]
 }

@@ -7,10 +7,11 @@
  */
 
 import { proposalRisk, type SelfImprovementProposal } from '@senars/schemas/governance';
-import { createLogger } from '@senars/util/logger';
+import { toolError, toolOk } from '@senars/types/engine';
+import type { ToolSpec } from '@senars/types/tools';
 import { degrade, errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
-import { toolError, toolOk } from '@senars/types/engine';
+import { createLogger } from '@senars/util/logger';
 import { truncate } from '@senars/util/text';
 import type { LanguageModel } from 'ai';
 import { createBootstrapTasks } from '../drives';
@@ -20,10 +21,8 @@ import { LMRules } from '../lm/rule-selectors/factory';
 import { seedContrastiveMemory } from '../lm/system-one/hard-negatives';
 import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
 import type { ProofMettaProposer } from '../meta/index';
-import type { NARFacadePort } from './ports';
 import type { Answer } from '../query/api';
 import { selectVerifiedDerivation } from '../query/derivation';
-import type { Tool } from '../tools';
 import {
   containsSubterm,
   getArgs,
@@ -33,9 +32,10 @@ import {
   termParser,
   termsEqual,
 } from '../terms';
-import type { ToolSpec } from '@senars/types/tools';
-import { discoverTools } from '../tools/impls/decorator';
+import type { Tool } from '../tools';
 import { createSelfTools } from '../tools/adapters/self-tools';
+import { discoverTools } from '../tools/impls/decorator';
+import type { NARFacadePort } from './ports';
 
 const logger = createLogger({ scope: 'nar:facade' });
 
@@ -45,7 +45,10 @@ const METTA_UNCONFIGURED = 'metta engine not configured';
 const initialized = new WeakSet<object>();
 const toolsInitialized = new WeakSet<object>();
 
-export const getModelWithFallback = (nar: NARFacadePort, prefix: string): LanguageModel | undefined => {
+export const getModelWithFallback = (
+  nar: NARFacadePort,
+  prefix: string
+): LanguageModel | undefined => {
   const registry = nar.getProviderRegistry();
   if (!registry) return undefined;
   const id = (candidate: string) =>
@@ -267,7 +270,10 @@ export const consolidateLearning = async (
  * validate them through the metta tool, then submit the result to the
  * GovernanceResolver for low-risk auto-apply.
  */
-const adoptLearnedMettaRules = async (nar: NARFacadePort, proposer: ProofMettaProposer): Promise<void> => {
+const adoptLearnedMettaRules = async (
+  nar: NARFacadePort,
+  proposer: ProofMettaProposer
+): Promise<void> => {
   const rules = proposer.getRules();
   if (rules.length === 0) return;
   logger.debug('Metta rules learned', { count: rules.length });
@@ -360,10 +366,10 @@ export const askNaturalLanguage = async (nar: NARFacadePort, question: string): 
 };
 
 export {
-  getFormalizer,
-  formalize,
-  perceive,
+  explainConflict,
   explainDerivation,
   findContradictions,
-  explainConflict,
+  formalize,
+  getFormalizer,
+  perceive,
 } from './formalization';

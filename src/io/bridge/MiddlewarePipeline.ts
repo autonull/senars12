@@ -1,7 +1,12 @@
+import type { SessionManager } from '@senars/memory/types';
+import type { BridgeOptions } from '@senars/types/agent';
+import type { IOMessage } from '@senars/types/transport';
 import { errMsg } from '@senars/util/error';
-import { isQuitResult } from '../../commands/types';
+import type { Logger } from '@senars/util/logger';
+import type { Middleware } from '@senars/util/middleware';
 import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';
 import { splitWords } from '@senars/util/text';
+import { isQuitResult } from '../../commands/types';
 import type { CommandRegistry } from '../commands/registry';
 import {
   ctxAsRecord,
@@ -9,11 +14,6 @@ import {
   type MessageMiddleware,
   resolveSessionKey,
 } from '../router';
-import type { BridgeOptions } from '@senars/types/agent';
-import type { IOMessage } from '@senars/types/transport';
-import type { SessionManager } from '@senars/memory/types';
-import type { Middleware } from '@senars/util/middleware';
-import type { Logger } from '@senars/util/logger';
 
 /** The auth contract `BridgeOptions.auth` exposes — any compatible implementation qualifies. */
 type BridgeAuth = NonNullable<BridgeOptions['auth']>;

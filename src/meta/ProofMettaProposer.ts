@@ -9,7 +9,13 @@
 
 import type { DerivationRecord, DerivationStep } from '@senars/schemas';
 import { BoundedMap } from '@senars/util/bounded-map';
-import { BoundedRing, getOrInsert, incrementCount, pushCapped, rankBy } from '@senars/util/collections';
+import {
+  BoundedRing,
+  getOrInsert,
+  incrementCount,
+  pushCapped,
+  rankBy,
+} from '@senars/util/collections';
 import { mean } from '@senars/util/numeric';
 import { agreeByExactAlgebra } from '../reflex/algebra-vote';
 import type { IProposer, NegotiationInput, ProposerContribution } from '../reflex/Negotiator';

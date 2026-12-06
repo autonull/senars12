@@ -10,7 +10,9 @@ export function generateBasicSchemas(): string[] {
   lines.push('');
 
   // --- Basic schemas (no dependencies) ---
-  lines.push('/** The 0..1 truth pair every event payload, derivation record, and formalization candidate carries. */');
+  lines.push(
+    '/** The 0..1 truth pair every event payload, derivation record, and formalization candidate carries. */'
+  );
   lines.push('export const TruthValueSchema = z.object({');
   lines.push('  frequency: unitInterval(),');
   lines.push('  confidence: unitInterval(),');
@@ -23,7 +25,9 @@ export function generateBasicSchemas(): string[] {
   lines.push('export type SourceQuality = z.infer<typeof SourceQualitySchema>;');
   lines.push('');
 
-  lines.push("/** A source's track record, as the one thing it is allowed to do to a ceiling: lower it. */");
+  lines.push(
+    "/** A source's track record, as the one thing it is allowed to do to a ceiling: lower it. */"
+  );
   lines.push('export interface CeilingReputation {');
   lines.push('  effectiveCeiling(base: number, key: string): number;');
   lines.push('}');
@@ -37,11 +41,19 @@ export function generateBasicSchemas(): string[] {
   lines.push('}');
   lines.push('');
 
-  lines.push('export const confidenceCeiling = (quality: SourceQuality, limits: CeilingLimits = {}): number => {');
+  lines.push(
+    'export const confidenceCeiling = (quality: SourceQuality, limits: CeilingLimits = {}): number => {'
+  );
   lines.push('  const base = SOURCE_QUALITY_CONFIDENCE[quality];');
-  lines.push('  const rated = limits.reputation && limits.sourceKey ? limits.reputation.effectiveCeiling(base, limits.sourceKey) : base;');
-  lines.push('  const bounded = limits.atMost === undefined ? rated : Math.min(limits.atMost, rated);');
-  lines.push('  return Math.min(1, Math.max(0, limits.scaledBy === undefined ? bounded : bounded * limits.scaledBy));');
+  lines.push(
+    '  const rated = limits.reputation && limits.sourceKey ? limits.reputation.effectiveCeiling(base, limits.sourceKey) : base;'
+  );
+  lines.push(
+    '  const bounded = limits.atMost === undefined ? rated : Math.min(limits.atMost, rated);'
+  );
+  lines.push(
+    '  return Math.min(1, Math.max(0, limits.scaledBy === undefined ? bounded : bounded * limits.scaledBy));'
+  );
   lines.push('};');
   lines.push('');
 

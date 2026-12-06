@@ -1,12 +1,10 @@
+import type { Container } from './container.js';
 import type { InjectionToken } from './tokens.js';
-import { Container } from './container.js';
 
 /**
  * Module registration function type
  */
-export interface ModuleRegistration {
-  (container: Container): void | Promise<void>;
-}
+export type ModuleRegistration = (container: Container) => void | Promise<void>;
 
 /**
  * Creates a module registration function from a setup function.

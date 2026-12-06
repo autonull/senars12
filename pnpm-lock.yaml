@@ -338,6 +338,9 @@ importers:
       fast-check:
         specifier: ^4.11.0
         version: 4.11.0
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.8(publint@0.3.25)(tsx@4.23.15)(typescript@7.0.2)
       typescript:
         specifier: 7.0.2
         version: 7.0.2
@@ -599,6 +602,9 @@ importers:
       onnxruntime-web:
         specifier: 'catalog:'
         version: 1.31.1
+      senars:
+        specifier: workspace:*
+        version: link:..
       three:
         specifier: 'catalog:'
         version: 0.187.0

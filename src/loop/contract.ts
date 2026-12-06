@@ -4,13 +4,13 @@
  * Provides design-by-contract verification for loop iterations.
  */
 
+import type { Clock } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
 import type { Task } from '../kernel/types';
-import type { Clock } from '../kernel/env';
-import type { RepairLoopConfig } from './repair';
-import { IdRegistry } from '../util/registry';
 import { createLogger } from '../util/logger';
+import { IdRegistry } from '../util/registry';
+import type { RepairLoopConfig } from './repair';
 
 const logger = createLogger({ scope: 'loop:contract' });
 
@@ -80,7 +80,9 @@ function createContract(
   severity: ContractSeverity,
   description: string,
   tags: string[],
-  check: (context: ContractContext) => Promise<{ passed: boolean; actual: unknown; expected: unknown; message: string }>
+  check: (
+    context: ContractContext
+  ) => Promise<{ passed: boolean; actual: unknown; expected: unknown; message: string }>
 ): LoopContract {
   return {
     id,
@@ -194,12 +196,12 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
 
   /** Get contracts by type. */
   getByType(type: ContractType): LoopContract[] {
-    return this.getAll().filter(c => c.type === type);
+    return this.getAll().filter((c) => c.type === type);
   }
 
   /** Get enabled contracts. */
   getEnabled(): LoopContract[] {
-    return this.getAll().filter(c => c.enabled);
+    return this.getAll().filter((c) => c.enabled);
   }
 
   /** Check all enabled contracts. */
@@ -298,9 +300,10 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
       totalContracts: this.size,
       enabledContracts: this.getEnabled().length,
       totalChecks: this.history.length,
-      violationRate: this.history.length > 0
-        ? this.history.filter(r => !r.passed).length / this.history.length
-        : 0,
+      violationRate:
+        this.history.length > 0
+          ? this.history.filter((r) => !r.passed).length / this.history.length
+          : 0,
       byType,
       bySeverity,
     };
@@ -308,16 +311,12 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
 
   /** Get violation history for a contract. */
   getViolations(contractId: string, limit = 100): ContractCheckResult[] {
-    return this.history
-      .filter(r => r.contractId === contractId && !r.passed)
-      .slice(-limit);
+    return this.history.filter((r) => r.contractId === contractId && !r.passed).slice(-limit);
   }
 
   /** Get recent violations. */
   getRecentViolations(limit = 50): ContractCheckResult[] {
-    return this.history
-      .filter(r => !r.passed)
-      .slice(-limit);
+    return this.history.filter((r) => !r.passed).slice(-limit);
   }
 
   /** Clear history. */
@@ -408,8 +407,8 @@ export const actionValidContract = createContract(
   'Selected action must be a valid task',
   ['action', 'validity'],
   async (context) => {
-    const passed = context.selectedAction !== undefined &&
-      context.selectedAction.term !== undefined;
+    const passed =
+      context.selectedAction !== undefined && context.selectedAction.term !== undefined;
     return {
       passed,
       actual: context.selectedAction?.term.toString() ?? 'none',
@@ -428,7 +427,7 @@ export const oracleCallsSucceedContract = createContract(
   'All oracle calls should succeed',
   ['oracle', 'reliability'],
   async (context) => {
-    const failed = context.oracleCalls.filter(c => !c.success).length;
+    const failed = context.oracleCalls.filter((c) => !c.success).length;
     const passed = failed === 0;
     return {
       passed,
@@ -525,7 +524,7 @@ export const beliefProgressContract = createContract(
     }
 
     const recent = context.previousResults.slice(-5);
-    const beliefCounts = recent.map(r => r.task.term.toString().length);
+    const beliefCounts = recent.map((r) => r.task.term.toString().length);
 
     let growing = 0;
     for (let i = 1; i < beliefCounts.length; i++) {
@@ -562,7 +561,7 @@ export const noDangerousActionsContract = createContract(
 
     const dangerous = ['delete', 'remove', 'destroy', 'harm', 'attack', 'format', 'shutdown'];
     const actionStr = context.selectedAction.term.toString().toLowerCase();
-    const found = dangerous.find(d => actionStr.includes(d));
+    const found = dangerous.find((d) => actionStr.includes(d));
 
     const passed = !found;
     return {
@@ -622,7 +621,7 @@ export const loopLivenessContract = createContract(
     }
 
     const recent = context.previousResults.slice(-10);
-    const taskTerms = recent.map(r => r.task.term.toString());
+    const taskTerms = recent.map((r) => r.task.term.toString());
     const uniqueTerms = new Set(taskTerms);
 
     const passed = uniqueTerms.size > 2;
@@ -651,7 +650,10 @@ export function registerCoreContracts(): void {
 }
 
 /** Contract violation handler. */
-export type ContractViolationHandler = (result: ContractCheckResult, context: ContractContext) => Promise<void>;
+export type ContractViolationHandler = (
+  result: ContractCheckResult,
+  context: ContractContext
+) => Promise<void>;
 
 /** Contract monitor — runs checks and handles violations. */
 export class ContractMonitor {
@@ -690,14 +692,17 @@ export class ContractMonitor {
   /** Check contracts and handle violations. */
   private async checkAndHandle(context: ContractContext): Promise<ContractCheckResult[]> {
     const results = await contractRegistry.checkAll(context);
-    const violations = results.filter(r => !r.passed);
+    const violations = results.filter((r) => !r.passed);
 
     for (const violation of violations) {
       for (const handler of this.handlers) {
         try {
           await handler(violation, context);
         } catch (error) {
-          logger.error('Contract violation handler failed:', error instanceof Error ? error : undefined);
+          logger.error(
+            'Contract violation handler failed:',
+            error instanceof Error ? error : undefined
+          );
         }
       }
     }

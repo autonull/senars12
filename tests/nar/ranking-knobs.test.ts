@@ -1,10 +1,7 @@
-import { describe, expect, it } from 'vitest';
-import {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  mergeParameters,
-} from '@senars/config/cognitive-parameters';
+import { DEFAULT_COGNITIVE_PARAMETERS, mergeParameters } from '@senars/config/cognitive-parameters';
 import { createKnobSet, knobSchema } from '@senars/rlfp/knobs';
 import { rankDerivations } from '@senars/rules/impls/ranking';
+import { describe, expect, it } from 'vitest';
 
 const t = (s: string) => ({ term: { toString: () => s }, truth: { f: 0.9, c: 0.9 } });
 

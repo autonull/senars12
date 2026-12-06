@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ScenarioSpec, ScenarioProfile } from '@senars/tools/adapters/scenario-execute';
+import type { ScenarioProfile, ScenarioSpec } from '@senars/tools/adapters/scenario-execute';
 import { SCENARIO_PROFILES } from '@senars/tools/adapters/scenario-profiles';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -43,7 +43,10 @@ async function loadConfig(): Promise<ProgramConfig> {
   return configCache!;
 }
 
-function createProgram(baseObserve: ProgramConfig['baseObserve'], spec: ProgramConfig['programs'][0]): ObserveProgram {
+function createProgram(
+  baseObserve: ProgramConfig['baseObserve'],
+  spec: ProgramConfig['programs'][0]
+): ObserveProgram {
   return {
     name: spec.name,
     description: spec.description,
@@ -66,7 +69,10 @@ async function initPrograms(): Promise<Record<ScenarioProfile, ObserveProgram>> 
   return seedPrograms;
 }
 
-export async function getObserveProgram(profile: ScenarioProfile, seed: string): Promise<ObserveProgram> {
+export async function getObserveProgram(
+  profile: ScenarioProfile,
+  seed: string
+): Promise<ObserveProgram> {
   const programs = await initPrograms();
   const base = programs[profile] ?? programs.contradictory_sensors;
   return { ...base, metadata: { ...base.metadata, seed, generated_at: new Date().toISOString() } };
@@ -74,8 +80,10 @@ export async function getObserveProgram(profile: ScenarioProfile, seed: string):
 
 export async function listObservePrograms(): Promise<ObserveProgram[]> {
   const programs = await initPrograms();
-  return Promise.all(SCENARIO_PROFILES.map((p: ScenarioProfile) => getObserveProgram(p, 'default-seed')));
+  return Promise.all(
+    SCENARIO_PROFILES.map((p: ScenarioProfile) => getObserveProgram(p, 'default-seed'))
+  );
 }
 
-export { SCENARIO_PROFILES };
 export type { ScenarioProfile };
+export { SCENARIO_PROFILES };

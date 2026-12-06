@@ -14,36 +14,34 @@
  * which is what keeps `strategies/ → memory/` one-way and acyclic.
  */
 
+export type { AttentionOwner } from './attention-ports';
 export type {
   ConceptReader,
   ConceptWriter,
 } from './concept-ports';
 
 export type {
-  TaskAdmission,
-  BeliefTable,
-  GoalEnumeration,
-} from './task-ports';
-
-export type {
-  StoreBounds,
-  StorePressure,
-  MemoryStatistics,
-  StatisticsView,
-  SymbolIndex,
   LinkPort,
   MemoryClock,
   MemoryHealth,
+  MemoryStatistics,
+  StatisticsView,
+  StoreBounds,
+  StorePressure,
+  SymbolIndex,
 } from './memory-ports';
+export type {
+  BeliefTable,
+  GoalEnumeration,
+  TaskAdmission,
+} from './task-ports';
 
-export type { AttentionOwner } from './attention-ports';
-
-import type { ConceptReader, ConceptWriter } from './concept-ports';
-import type { TaskAdmission, BeliefTable, GoalEnumeration } from './task-ports';
-import type { AttentionOwner } from './attention-ports';
-import type { StatisticsView, SymbolIndex, LinkPort, MemoryClock } from './memory-ports';
 import type { ConceptGraph } from '../ConceptGraph';
 import type { MemoryView } from '../view';
+import type { AttentionOwner } from './attention-ports';
+import type { ConceptReader, ConceptWriter } from './concept-ports';
+import type { LinkPort, MemoryClock, StatisticsView, SymbolIndex } from './memory-ports';
+import type { BeliefTable, GoalEnumeration, TaskAdmission } from './task-ports';
 
 /**
  * What a consumer reads. One owner per quantity: concepts here, task admission

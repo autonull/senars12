@@ -1,12 +1,12 @@
-import { describe, it, expect } from 'vitest';
 import {
+  AlgebraPurityError,
   assertJudgmentQuery,
   isJudgmentQuery,
   isSynthesisQuery,
   validateBatchQueries,
-  AlgebraPurityError,
 } from '@senars/lm/system-one/algebra';
 import type { JudgmentQuery, SynthesisQuery } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 describe('System One — Algebra Purity (Bench 1)', () => {
   const makeClassifyQuery = (): JudgmentQuery => ({

@@ -2,23 +2,23 @@
 
 **Status:** ✅ **COMPLETE** — all 31 workstreams done, all gates pass
 **Parent:** Supersedes/refines `TODO.core.27.md` deferred quality workstreams (Q2–Q4)
-**Principle:** *Consolidate proven duplicates; eliminate structural drift; harden seams; never lose behavior.*
+**Principle:** _Consolidate proven duplicates; eliminate structural drift; harden seams; never lose behavior._
 **Last updated:** 2026-11-24 — **All 31 workstreams complete (W1–W31)** — **Final parity verification: all gates pass, typecheck clean, 403 test files / 3779 tests pass** — Capability preservation gate updated to 155 capabilities (27 new oracle/formalization capabilities)
 
 ---
 
 ## 1. Executive Summary
 
-| Category | Workstreams | Impact | Effort | Risk |
-|----------|-------------|--------|--------|------|
-| **Schema Unification** | W1–W3 | ★★★★★ | L | Medium |
-| **Duplicate Elimination** | W4–W6 | ★★★★☆ | M | Low |
-| **Large File Decomposition** | W7–W10 | ★★★★☆ | M | Low |
-| **Seam Hardening** | W11–W13 | ★★★★☆ | S | Low |
-| **Boundary Enforcement** | W14–W16 | ★★★★★ | S | Low |
-| **Script & Tooling Consolidation** | W17–W19 | ★★★★☆ | M | Low |
-| **Documentation & Knowledge** | W20–W22 | ★★★☆☆ | L | Low |
-| **Test Architecture** | W23–W24 | ★★★★☆ | M | Low |
+| Category                           | Workstreams | Impact | Effort | Risk   |
+| ---------------------------------- | ----------- | ------ | ------ | ------ |
+| **Schema Unification**             | W1–W3       | ★★★★★  | L      | Medium |
+| **Duplicate Elimination**          | W4–W6       | ★★★★☆  | M      | Low    |
+| **Large File Decomposition**       | W7–W10      | ★★★★☆  | M      | Low    |
+| **Seam Hardening**                 | W11–W13     | ★★★★☆  | S      | Low    |
+| **Boundary Enforcement**           | W14–W16     | ★★★★★  | S      | Low    |
+| **Script & Tooling Consolidation** | W17–W19     | ★★★★☆  | M      | Low    |
+| **Documentation & Knowledge**      | W20–W22     | ★★★☆☆  | L      | Low    |
+| **Test Architecture**              | W23–W24     | ★★★★☆  | M      | Low    |
 
 **Total: 24 workstreams, ~10 weeks (vs 25+ unconsolidated)**
 
@@ -26,71 +26,71 @@
 
 ## 2. Workstreams (Dependency-Optimized)
 
-### Phase 1: Schema Unification (Weeks 1–2) — *Blocks everything*
+### Phase 1: Schema Unification (Weeks 1–2) — _Blocks everything_
 
-| ID | Workstream | Merges | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W1** | **Generated ↔ Manual Schema Unification** | 152 common exports | ★★★★★ | L | — | ✅ **DONE** |
-| **W2** | **Truth Table Consolidation** | verifier-truth-table ↔ verify-derivation | ★★★★★ | M | W1 | ✅ **DONE** |
-| **W3** | **Constant Canonicalization** | 30+ duplicated constants | ★★★★☆ | S | W1 | ✅ **DONE** |
+| ID     | Workstream                                | Merges                                   | Impact | Effort | Dependencies |
+| ------ | ----------------------------------------- | ---------------------------------------- | ------ | ------ | ------------ |
+| **W1** | **Generated ↔ Manual Schema Unification** | 152 common exports                       | ★★★★★  | L      | —            | ✅ **DONE** |
+| **W2** | **Truth Table Consolidation**             | verifier-truth-table ↔ verify-derivation | ★★★★★  | M      | W1           | ✅ **DONE** |
+| **W3** | **Constant Canonicalization**             | 30+ duplicated constants                 | ★★★★☆  | S      | W1           | ✅ **DONE** |
 
-### Phase 2: Duplicate Elimination (Weeks 2–3) — *Parallelizable*
+### Phase 2: Duplicate Elimination (Weeks 2–3) — _Parallelizable_
 
-| ID | Workstream | Merges | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W4** | **Interface/Class Name Collisions** | 60+ duplicate type names | ★★★★☆ | M | W1 | ✅ **DONE** |
-| **W5** | **Function/Constant Duplication** | 80+ duplicate exports | ★★★★☆ | S | W1 |
-| **W6** | **Bag/Type Redundancy** | bag/types.ts ↔ util/bag.ts | ★★★★☆ | S | W1 |
+| ID     | Workstream                          | Merges                     | Impact | Effort | Dependencies |
+| ------ | ----------------------------------- | -------------------------- | ------ | ------ | ------------ |
+| **W4** | **Interface/Class Name Collisions** | 60+ duplicate type names   | ★★★★☆  | M      | W1           | ✅ **DONE** |
+| **W5** | **Function/Constant Duplication**   | 80+ duplicate exports      | ★★★★☆  | S      | W1           |
+| **W6** | **Bag/Type Redundancy**             | bag/types.ts ↔ util/bag.ts | ★★★★☆  | S      | W1           |
 
-### Phase 3: Large File Decomposition (Weeks 3–4) — *Parallelizable*
+### Phase 3: Large File Decomposition (Weeks 3–4) — _Parallelizable_
 
-| ID | Workstream | Target | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W7** | **genome.ts (1,756 lines)** | Split into domain modules | ★★★★☆ | M | W1 |
-| **W8** | **nar.ts (1,251 lines)** | Extract sub-modules | ★★★★☆ | M | W2 |
-| **W9** | **economy/learning.ts (1,011 lines)** | Split by concern | ★★★★☆ | M | W2 | ✅ **DONE** |
-| **W10** | **util/collections.ts (900 lines)** | Split by domain | ★★★★☆ | S | — | ✅ **DONE** |
-| **W11** | **faculties/specs/data.ts (919 lines)** | Split by faculty domain | ★★★★☆ | M | — | ✅ **DONE** |
-| **W12** | **memory/fold-memory.ts (1,001 lines)** | Split by view type | ★★★★☆ | M | — | ✅ **DONE** |
-| **W13** | **loop/repair.ts (878 lines)** | Extract repair strategies | ★★★★☆ | M | — | ✅ **DONE** |
-| **W14** | **kernel/terms/term.ts (853 lines)** | Split by term operation | ★★★★☆ | M | — | ✅ **DONE** |
-| **W15** | **verification/laws.ts (674 lines)** | Split by law category | ★★★★☆ | S | W2 | ✅ **DONE** |
-| **W16** | **logics/nal/rules.ts (508 lines)** | Split by rule family | ★★★★☆ | S | — | ✅ **DONE** |
+| ID      | Workstream                              | Target                    | Impact | Effort | Dependencies |
+| ------- | --------------------------------------- | ------------------------- | ------ | ------ | ------------ |
+| **W7**  | **genome.ts (1,756 lines)**             | Split into domain modules | ★★★★☆  | M      | W1           |
+| **W8**  | **nar.ts (1,251 lines)**                | Extract sub-modules       | ★★★★☆  | M      | W2           |
+| **W9**  | **economy/learning.ts (1,011 lines)**   | Split by concern          | ★★★★☆  | M      | W2           | ✅ **DONE** |
+| **W10** | **util/collections.ts (900 lines)**     | Split by domain           | ★★★★☆  | S      | —            | ✅ **DONE** |
+| **W11** | **faculties/specs/data.ts (919 lines)** | Split by faculty domain   | ★★★★☆  | M      | —            | ✅ **DONE** |
+| **W12** | **memory/fold-memory.ts (1,001 lines)** | Split by view type        | ★★★★☆  | M      | —            | ✅ **DONE** |
+| **W13** | **loop/repair.ts (878 lines)**          | Extract repair strategies | ★★★★☆  | M      | —            | ✅ **DONE** |
+| **W14** | **kernel/terms/term.ts (853 lines)**    | Split by term operation   | ★★★★☆  | M      | —            | ✅ **DONE** |
+| **W15** | **verification/laws.ts (674 lines)**    | Split by law category     | ★★★★☆  | S      | W2           | ✅ **DONE** |
+| **W16** | **logics/nal/rules.ts (508 lines)**     | Split by rule family      | ★★★★☆  | S      | —            | ✅ **DONE** |
 
-### Phase 4: Seam Hardening (Weeks 4–5) — *Parallelizable*
+### Phase 4: Seam Hardening (Weeks 4–5) — _Parallelizable_
 
-| ID | Workstream | Target | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W17** | **MCP Tools Consolidation** | 7 mcp/*.ts files | ★★★★☆ | S | W1 |
-| **W18** | **Bin Lib Consolidation** | 14 small bin/lib modules | ★★★★☆ | S | — |
-| **W19** | **Agent/Type Duplication** | AgentOptions, ChatOptions, ToolCall | ★★★★☆ | S | W4 |
-| **W20** | **Scripts/lib Consolidation** | 20 scripts/lib modules | ★★★★☆ | M | — |
-| **W21** | **Gate/Seam Type Unification** | Gate, GateResult, PolicyEngine, ProjectionEngine | ★★★★☆ | M | W4 |
+| ID      | Workstream                     | Target                                           | Impact | Effort | Dependencies |
+| ------- | ------------------------------ | ------------------------------------------------ | ------ | ------ | ------------ |
+| **W17** | **MCP Tools Consolidation**    | 7 mcp/*.ts files                                 | ★★★★☆  | S      | W1           |
+| **W18** | **Bin Lib Consolidation**      | 14 small bin/lib modules                         | ★★★★☆  | S      | —            |
+| **W19** | **Agent/Type Duplication**     | AgentOptions, ChatOptions, ToolCall              | ★★★★☆  | S      | W4           |
+| **W20** | **Scripts/lib Consolidation**  | 20 scripts/lib modules                           | ★★★★☆  | M      | —            |
+| **W21** | **Gate/Seam Type Unification** | Gate, GateResult, PolicyEngine, ProjectionEngine | ★★★★☆  | M      | W4           |
 
-### Phase 5: Boundary Enforcement (Weeks 5–6) — *Parallelizable*
+### Phase 5: Boundary Enforcement (Weeks 5–6) — _Parallelizable_
 
-| ID | Workstream | Target | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W22** | **Import Boundary Gates** | Enforce @senars/* boundaries | ★★★★★ | S | W1 |
-| **W23** | **Config Schema Drift Gate** | schema:drift for all generated | ★★★★★ | S | W1 |
-| **W24** | **Circular Dependency Audit** | Eliminate remaining cycles | ★★★★★ | S | W1 |
+| ID      | Workstream                    | Target                         | Impact | Effort | Dependencies |
+| ------- | ----------------------------- | ------------------------------ | ------ | ------ | ------------ |
+| **W22** | **Import Boundary Gates**     | Enforce @senars/* boundaries   | ★★★★★  | S      | W1           |
+| **W23** | **Config Schema Drift Gate**  | schema:drift for all generated | ★★★★★  | S      | W1           |
+| **W24** | **Circular Dependency Audit** | Eliminate remaining cycles     | ★★★★★  | S      | W1           |
 
-### Phase 6: Scripts, Tooling & Test Architecture (Weeks 6–7) — *Parallelizable*
+### Phase 6: Scripts, Tooling & Test Architecture (Weeks 6–7) — _Parallelizable_
 
-| ID | Workstream | Target | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W25** | **Scripts Directory Consolidation** | 70+ scripts → organized structure | ★★★★☆ | M | — |
-| **W26** | **scripts/lib Consolidation** | 20 modules → organized barrels | ★★★★☆ | S | W20 |
-| **W27** | **Test Architecture Modernization** | 439 test files, 30+ >400 lines | ★★★★☆ | L | — |
-| **W28** | **Property-Based Test Expansion** | Increase coverage for critical paths | ★★★★☆ | M | W27 |
+| ID      | Workstream                          | Target                               | Impact | Effort | Dependencies |
+| ------- | ----------------------------------- | ------------------------------------ | ------ | ------ | ------------ |
+| **W25** | **Scripts Directory Consolidation** | 70+ scripts → organized structure    | ★★★★☆  | M      | —            |
+| **W26** | **scripts/lib Consolidation**       | 20 modules → organized barrels       | ★★★★☆  | S      | W20          |
+| **W27** | **Test Architecture Modernization** | 439 test files, 30+ >400 lines       | ★★★★☆  | L      | —            |
+| **W28** | **Property-Based Test Expansion**   | Increase coverage for critical paths | ★★★★☆  | M      | W27          |
 
-### Phase 7: Documentation & Knowledge (Weeks 7–8) — *Parallelizable*
+### Phase 7: Documentation & Knowledge (Weeks 7–8) — _Parallelizable_
 
-| ID | Workstream | Target | Impact | Effort | Dependencies |
-|----|------------|--------|--------|--------|--------------|
-| **W29** | **Documentation Consolidation** | 60+ readme/*.md, 100+ archive docs | ★★★☆☆ | L | — |
-| **W30** | **Self/Plan Directory Cleanup** | 15 PLAN.* files in docs/self/ | ★★★☆☆ | S | — |
-| **W31** | **Architecture Decision Records** | Capture key decisions from refactoring | ★★★☆☆ | S | — |
+| ID      | Workstream                        | Target                                 | Impact | Effort | Dependencies |
+| ------- | --------------------------------- | -------------------------------------- | ------ | ------ | ------------ |
+| **W29** | **Documentation Consolidation**   | 60+ readme/*.md, 100+ archive docs     | ★★★☆☆  | L      | —            |
+| **W30** | **Self/Plan Directory Cleanup**   | 15 PLAN.* files in docs/self/          | ★★★☆☆  | S      | —            |
+| **W31** | **Architecture Decision Records** | Capture key decisions from refactoring | ★★★☆☆  | S      | —            |
 
 ---
 
@@ -101,6 +101,7 @@
 **Problem:** 152 common exports between `src/generated/schemas.ts` (genome output) and `src/schemas/` (manual). Two naming conventions: PascalCase (manual) vs UPPER_CASE (generated). Both used throughout codebase.
 
 **Scope:**
+
 - `TASK_TYPES`, `TASK_BAG_KINDS`, `TASK_PUNCTUATIONS`, `SOURCE_QUALITY`, `RULE_CATEGORIES`
 - `RISK_LEVELS`, `CAPABILITY_RISKS`, `ENGINE_ORIGINS`, `PROPOSER_ORIGIN`, `NAR_ORIGIN`
 - `AMBIGUITY_TYPES`, `AMBIGUITY_SEVERITIES`, `DETECTED_INTENTS`, `STIMULUS_SOURCES`
@@ -109,18 +110,21 @@
 - All `*Schema` zod validators duplicated
 
 **Approach:**
+
 1. **Single source of truth:** genome.ts becomes canonical for all enum/constant definitions
 2. **Generated re-exports:** `src/schemas/` becomes thin re-export layer from `src/generated/schemas.ts`
 3. **Naming convention:** Keep PascalCase types in generated; add UPPER_CASE aliases where needed
 4. **Migration:** Update all imports to `@senars/schemas` (already the barrel); remove direct `@senars/generated` imports
 
 **Deliverables:**
+
 - [x] genome.ts defines ALL enums/constants/schemas once
 - [x] src/schemas/*.ts re-export from @senars/generated
 - [x] All 152 duplicate exports resolved
 - [x] Zero behavior change verified by tests (schema:drift passes, 3761 tests pass)
 
 **Risk Mitigation:**
+
 - Run `schema:drift` after each sub-step
 - Keep manual schemas as re-exports until all imports migrated
 - TypeScript compilation validates no type drift
@@ -130,18 +134,21 @@
 ### W2: Truth Table Consolidation (Week 2)
 
 **Problem:** Two independent truth tables with 80% overlap but different implementations:
+
 - `src/rules/verifier-truth-table.ts` — exact copies from engine for drift detection
 - `src/verification/verify-derivation.ts` — transcribed NAL algebra for independent verification
 
 **Overlap:** 15 binary ops + unary ops (deduction, induction, abduction, exemplification, comparison, analogy, resemblance, intersection, union, revision, detachment, contraposition, sameness)
 
 **Approach:**
+
 1. **Extract shared core:** Create `src/verification/truth-core.ts` with canonical implementations
 2. **Verifier imports core:** `verifier-truth-table.ts` imports + adds declared drift (revision:frequency)
 3. **Verifier imports core:** `verify-derivation.ts` imports + adds inference helpers
 4. **Drift test validates:** Both consumers produce same results for non-drift ops
 
 **Deliverables:**
+
 - [ ] `truth-core.ts` with 15 shared operations
 - [ ] Both consumers import from core
 - [ ] Drift test (`verifier-drift.test.ts`) still detects declared drift
@@ -152,6 +159,7 @@
 ### W3: Constant Canonicalization (Week 1–2) ✅ **DONE**
 
 **Problem:** 30+ constants defined in multiple places:
+
 - `unitInterval`, `signedUnitInterval`, `nonEmpty`, `uuid`, `nonNegativeInt`, `positiveInt`, `timestamp` — in `config/boundary.ts` AND `generated/schemas.ts`
 - `configDigest` — in `config/digest.ts` AND `strategies/registration.ts`
 - `cognitiveBounds` — in `config/bound-table.ts` AND `config/cognitive-bounds.ts`
@@ -159,6 +167,7 @@
 - `TASK_BAG_KINDS` — in `economy/types.ts`, `generated/schemas.ts`, `schemas/task.ts`
 
 **Completed:**
+
 - ✅ `ENGINE_ORIGINS` → `util/origins.ts` (canonical), genome.ts imports for generation
 - ✅ `TASK_TYPES`, `TASK_BAG_KINDS`, `TASK_PUNCTUATIONS`, `TOLERANT_PUNCTUATIONS`, `TASK_PUNCTUATION`, `taskTypeForPunctuation` → `schemas/task.ts` (canonical), genome.ts imports for generation
 - ✅ `configDigest` → `config/digest.ts` (canonical), removed from `strategies/registration.ts`
@@ -168,17 +177,18 @@
 - ✅ Budget tests updated to use `BUDGET_TYPES_MAP`
 
 **Remaining (deferred):**
+
 - `unitInterval` family — `config/boundary.ts` vs `generated/schemas.ts` (generated file is standalone; acceptable duplication for build-time independence)
 
-| Constant | Canonical Location | Re-export From | Status |
-|----------|-------------------|----------------|--------|
-| `unitInterval` family | `config/boundary.ts` | `@senars/config` | Deferred (generated standalone) |
-| `configDigest` | `config/digest.ts` | `@senars/config` | ✅ Done |
-| `cognitiveBounds` | `config/bound-table.ts` | `@senars/config` | ✅ Done |
-| `systemOneOf` | `commands/context.ts` | `@senars/commands` | ✅ Done |
-| `TASK_BAG_KINDS` | `schemas/task.ts` | `@senars/schemas` | ✅ Done |
-| `TASK_TYPES` | `schemas/task.ts` | `@senars/schemas` | ✅ Done |
-| `ENGINE_ORIGINS` | `util/origins.ts` | `@senars/util` | ✅ Done |
+| Constant              | Canonical Location      | Re-export From     | Status                          |
+| --------------------- | ----------------------- | ------------------ | ------------------------------- |
+| `unitInterval` family | `config/boundary.ts`    | `@senars/config`   | Deferred (generated standalone) |
+| `configDigest`        | `config/digest.ts`      | `@senars/config`   | ✅ Done                         |
+| `cognitiveBounds`     | `config/bound-table.ts` | `@senars/config`   | ✅ Done                         |
+| `systemOneOf`         | `commands/context.ts`   | `@senars/commands` | ✅ Done                         |
+| `TASK_BAG_KINDS`      | `schemas/task.ts`       | `@senars/schemas`  | ✅ Done                         |
+| `TASK_TYPES`          | `schemas/task.ts`       | `@senars/schemas`  | ✅ Done                         |
+| `ENGINE_ORIGINS`      | `util/origins.ts`       | `@senars/util`     | ✅ Done                         |
 
 ---
 
@@ -187,21 +197,23 @@
 **Problem:** 60+ duplicate type names causing confusion and potential import errors.
 
 **High-Priority Collisions — RESOLVED:**
-| Name | Locations | Resolution | Status |
-|------|-----------|------------|--------|
-| `Gate` | `admit/lifecycle.ts`, `lm/service/accounting.ts` | Renamed LM one to `AccountingGate` | ✅ |
-| `GateResult` | `admit/lifecycle.ts`, `governance/risk-verdict.ts` | Renamed governance to `RiskVerdict` | ✅ |
-| `PolicyEngine` | `admit/policies.ts`, `agent/PolicyEngine.ts` | Renamed admit to `AdmissionPolicyEngine` | ✅ |
-| `ProjectionEngine` | `admit/projections.ts`, `logics/projections.ts` | Renamed admit to `VerifierProjectionEngine` | ✅ |
-| `Codec` | `codec/Codec.ts`, `logics/nal/codecs.ts`, `logics/port.ts` | Namespaced: `Codec`, `NalCodec`, `LogicCodec` | ✅ |
+
+| Name               | Locations                                                  | Resolution                                    | Status |
+| ------------------ | ---------------------------------------------------------- | --------------------------------------------- | ------ |
+| `Gate`             | `admit/lifecycle.ts`, `lm/service/accounting.ts`           | Renamed LM one to `AccountingGate`            | ✅     |
+| `GateResult`       | `admit/lifecycle.ts`, `governance/risk-verdict.ts`         | Renamed governance to `RiskVerdict`           | ✅     |
+| `PolicyEngine`     | `admit/policies.ts`, `agent/PolicyEngine.ts`               | Renamed admit to `AdmissionPolicyEngine`      | ✅     |
+| `ProjectionEngine` | `admit/projections.ts`, `logics/projections.ts`            | Renamed admit to `VerifierProjectionEngine`   | ✅     |
+| `Codec`            | `codec/Codec.ts`, `logics/nal/codecs.ts`, `logics/port.ts` | Namespaced: `Codec`, `NalCodec`, `LogicCodec` | ✅     |
 
 **Remaining (lower priority):**
-| Name | Locations | Resolution |
-|------|-----------|------------|
-| `ToolCall` | `agent/ModelRunner.ts`, `types/tools.ts` | Move to `types/tools.ts` |
-| `ChatOptions` | `agent/chat.ts`, `types/cognitive.ts` | Move to `types/cognitive.ts` |
-| `AgentOptions` | `agent/types.ts`, `types/agent.ts` | Consolidate in `types/agent.ts` |
-| `Focus` | `focus/Focus.ts`, `memory/focus.ts` | Rename memory to `MemoryFocus` |
+
+| Name           | Locations                                | Resolution                      |
+| -------------- | ---------------------------------------- | ------------------------------- |
+| `ToolCall`     | `agent/ModelRunner.ts`, `types/tools.ts` | Move to `types/tools.ts`        |
+| `ChatOptions`  | `agent/chat.ts`, `types/cognitive.ts`    | Move to `types/cognitive.ts`    |
+| `AgentOptions` | `agent/types.ts`, `types/agent.ts`       | Consolidate in `types/agent.ts` |
+| `Focus`        | `focus/Focus.ts`, `memory/focus.ts`      | Rename memory to `MemoryFocus`  |
 
 **Approach:** Rename less-central definition; update imports; run tests.
 
@@ -212,18 +224,20 @@
 **Problem:** 80+ duplicate exported functions/constants.
 
 **High-Priority — RESOLVED:**
-| Function | Locations | Resolution | Status |
-|----------|-----------|------------|--------|
-| `defaultEconomyState` | `economy/index.ts`, `economy/scheduler.ts` | Canonical in `scheduler.ts`, re-exported from `index.ts` | ✅ |
-| Truth algebra (`confidenceToWeight`, `weightToConfidence`, `weakenSquash`, `weakenConfidence`, `normalizeTruth`) | `kernel/types.ts`, `kernel/truth-constants.ts`, `util/truth-algebra.ts`, `rules/verifier-truth-table.ts` | Consolidated in `kernel/truth-constants.ts`; others re-export | ✅ |
+
+| Function                                                                                                         | Locations                                                                                                | Resolution                                                    | Status |
+| ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------ |
+| `defaultEconomyState`                                                                                            | `economy/index.ts`, `economy/scheduler.ts`                                                               | Canonical in `scheduler.ts`, re-exported from `index.ts`      | ✅     |
+| Truth algebra (`confidenceToWeight`, `weightToConfidence`, `weakenSquash`, `weakenConfidence`, `normalizeTruth`) | `kernel/types.ts`, `kernel/truth-constants.ts`, `util/truth-algebra.ts`, `rules/verifier-truth-table.ts` | Consolidated in `kernel/truth-constants.ts`; others re-export | ✅     |
 
 **Remaining (lower priority / not true duplicates):**
-| Function | Locations | Resolution |
-|----------|-----------|------------|
-| `AUTONOMY_MODES` | `autonomy/config.ts`, `generated/schemas.ts` | Different enums (heartbeat vs governance) — rename one |
-| `systemOneOf` | `context.ts` only | Already consolidated |
-| `cognitiveBounds` | `bound-table.ts` only | Already consolidated |
-| `configDigest` | `digest.ts`, `strategies/registration.ts` | Correct pattern: canonical in `digest.ts`, re-exported |
+
+| Function          | Locations                                    | Resolution                                             |
+| ----------------- | -------------------------------------------- | ------------------------------------------------------ |
+| `AUTONOMY_MODES`  | `autonomy/config.ts`, `generated/schemas.ts` | Different enums (heartbeat vs governance) — rename one |
+| `systemOneOf`     | `context.ts` only                            | Already consolidated                                   |
+| `cognitiveBounds` | `bound-table.ts` only                        | Already consolidated                                   |
+| `configDigest`    | `digest.ts`, `strategies/registration.ts`    | Correct pattern: canonical in `digest.ts`, re-exported |
 
 **Approach:** Keep definition in most logical module; re-export from barrels.
 
@@ -244,6 +258,7 @@
 **Problem:** 1,756 lines in single file — the schema genome.
 
 **Split Plan:**
+
 ```
 src/formats/
   genome.ts              → ~200 lines (orchestration only)
@@ -283,6 +298,7 @@ src/formats/
 **Problem:** 1,251 lines — main NAR class with too many responsibilities.
 
 **Split Plan:**
+
 ```
 src/
   nar.ts                 → ~12 lines (thin facade)
@@ -308,6 +324,7 @@ src/
 **Problem:** 1,011 lines — learning + economy intertwined.
 
 **Completed Split:**
+
 ```
 src/economy/
   learning.ts            → ~200 lines (orchestration)
@@ -325,6 +342,7 @@ src/economy/
 **Problem:** 900 lines — too many utilities in one file.
 
 **Split Plan:** ✅ **IMPLEMENTED**
+
 ```
 src/util/
   collections.ts         → ~100 lines (barrel, re-exports from collections/)
@@ -346,6 +364,7 @@ src/util/
 ### W11–W16: Additional Large File Decompositions (Week 3–4)
 
 **W11: faculties/specs/data.ts (919 lines)** — Split by faculty domain ✅ **DONE**
+
 ```
 src/faculties/specs/
   data.ts → barrel
@@ -359,6 +378,7 @@ src/faculties/specs/
 ```
 
 **W12: memory/fold-memory.ts (1,001 lines)** — Split by view type ✅ **DONE**
+
 ```
 src/memory/
   fold-memory.ts → barrel
@@ -370,6 +390,7 @@ src/memory/
 ```
 
 **W13: loop/repair.ts (878 lines)** — Extract repair strategies ✅ **DONE**
+
 ```
 src/loop/
   repair.ts → barrel
@@ -382,6 +403,7 @@ src/loop/
 ```
 
 **W14: kernel/terms/term.ts (853 lines)** — Split by term operation ✅ **DONE**
+
 ```
 src/kernel/terms/
   term.ts → barrel
@@ -396,6 +418,7 @@ src/kernel/terms/
 ```
 
 **W15: verification/laws.ts (674 lines)** — Split by law category
+
 ```
 src/verification/
   laws.ts → barrel
@@ -407,6 +430,7 @@ src/verification/
 ```
 
 **W16: logics/nal/rules.ts (508 lines)** — Split by rule family
+
 ```
 src/logics/nal/
   rules.ts → barrel
@@ -426,6 +450,7 @@ src/logics/nal/
 **Problem:** 7 files in `src/bin/lib/mcp/` with overlapping concerns.
 
 **Current Structure:**
+
 ```
 mcp/
   job-manager.ts         (66 lines)
@@ -438,6 +463,7 @@ mcp/
 ```
 
 **Consolidation:**
+
 - `mcp-response.ts` + `mcp-bridge.ts` → `mcp/core.ts` (shared response helpers + bridge)
 - `mcp-tools.ts` + `mcp-dialogue-tools.ts` → `mcp/tools.ts` (all tool registration)
 - `mcp-resources.ts` + `mcp-prompts.ts` → `mcp/resources.ts` (all resources + prompts)
@@ -450,18 +476,19 @@ mcp/
 **Problem:** 14 small modules in `src/bin/lib/`, many single-use.
 
 **Consolidation Targets:**
-| Module | Lines | Used By | Action |
-|--------|-------|---------|--------|
-| `metta.ts` | 15 | 1 (self-report) | Inline into self-report |
-| `remote-registry.ts` | 39 | 1 (bot) | Inline into bot |
-| `multi-agent-entry.ts` | 49 | 1 (bot) | Inline into bot |
-| `fatal-error.ts` | 44 | 5 | Keep (shared entrypoint helper) |
-| `http-guards.ts` | 52 | 1 (mcp-server) | Move to mcp-server |
-| `benchmarks.ts` | 71 | 1 (doctor-report) | Move to doctor-report |
-| `doctor-checks.ts` | 59 | 1 (doctor-report) | Move to doctor-report |
-| `oneshot.ts` | 125 | 1 (bot) | Inline into bot |
-| `env-config.ts` | 50 | 3 | Keep (shared config) |
-| `multi-agent-runner.ts` | 93 | 1 (multi-agent-entry) | Inline |
+
+| Module                  | Lines | Used By               | Action                          |
+| ----------------------- | ----- | --------------------- | ------------------------------- |
+| `metta.ts`              | 15    | 1 (self-report)       | Inline into self-report         |
+| `remote-registry.ts`    | 39    | 1 (bot)               | Inline into bot                 |
+| `multi-agent-entry.ts`  | 49    | 1 (bot)               | Inline into bot                 |
+| `fatal-error.ts`        | 44    | 5                     | Keep (shared entrypoint helper) |
+| `http-guards.ts`        | 52    | 1 (mcp-server)        | Move to mcp-server              |
+| `benchmarks.ts`         | 71    | 1 (doctor-report)     | Move to doctor-report           |
+| `doctor-checks.ts`      | 59    | 1 (doctor-report)     | Move to doctor-report           |
+| `oneshot.ts`            | 125   | 1 (bot)               | Inline into bot                 |
+| `env-config.ts`         | 50    | 3                     | Keep (shared config)            |
+| `multi-agent-runner.ts` | 93    | 1 (multi-agent-entry) | Inline                          |
 
 ---
 
@@ -469,12 +496,12 @@ mcp/
 
 **Problem:** Duplicate types between `src/agent/` and `src/types/`:
 
-| Type | Agent Location | Types Location | Resolution |
-|------|---------------|----------------|------------|
-| `AgentOptions` | `agent/types.ts` | `types/agent.ts` | Canonical in `types/agent.ts` |
-| `BridgeOptions` | `agent/types.ts` | `types/agent.ts` | Canonical in `types/agent.ts` |
-| `ChatOptions` | `agent/chat.ts` | `types/cognitive.ts` | Canonical in `types/cognitive.ts` |
-| `ToolCall` | `agent/ModelRunner.ts` | `types/tools.ts` | Canonical in `types/tools.ts` |
+| Type            | Agent Location         | Types Location       | Resolution                        |
+| --------------- | ---------------------- | -------------------- | --------------------------------- |
+| `AgentOptions`  | `agent/types.ts`       | `types/agent.ts`     | Canonical in `types/agent.ts`     |
+| `BridgeOptions` | `agent/types.ts`       | `types/agent.ts`     | Canonical in `types/agent.ts`     |
+| `ChatOptions`   | `agent/chat.ts`        | `types/cognitive.ts` | Canonical in `types/cognitive.ts` |
+| `ToolCall`      | `agent/ModelRunner.ts` | `types/tools.ts`     | Canonical in `types/tools.ts`     |
 
 ---
 
@@ -483,6 +510,7 @@ mcp/
 **Problem:** 20 modules in `scripts/lib/` with overlapping concerns and duplicate type names (Verdict, etc.)
 
 **Current Structure (20 files):**
+
 ```
 scripts/lib/
   accumulator-ledger.ts (46)
@@ -513,6 +541,7 @@ scripts/lib/
 ```
 
 **Consolidation Plan:**
+
 ```
 scripts/lib/
   index.ts              → barrel
@@ -560,13 +589,13 @@ scripts/lib/
 
 **Problem:** Duplicate seam/gate types across packages:
 
-| Type | Locations | Resolution |
-|------|-----------|------------|
-| `Gate` | `admit/lifecycle.ts`, `lm/service/accounting.ts` | `AccountingGate` for LM |
-| `GateResult` | `admit/lifecycle.ts`, `governance/risk-verdict.ts` | `RiskVerdict` for governance |
-| `PolicyEngine` | `admit/policies.ts`, `agent/PolicyEngine.ts` | Merge into `agent` |
-| `ProjectionEngine` | `admit/projections.ts`, `logics/projections.ts` | Canonical in `logics` |
-| `Codec` | `codec/Codec.ts`, `logics/nal/codecs.ts`, `logics/port.ts` | Namespace |
+| Type               | Locations                                                  | Resolution                   |
+| ------------------ | ---------------------------------------------------------- | ---------------------------- |
+| `Gate`             | `admit/lifecycle.ts`, `lm/service/accounting.ts`           | `AccountingGate` for LM      |
+| `GateResult`       | `admit/lifecycle.ts`, `governance/risk-verdict.ts`         | `RiskVerdict` for governance |
+| `PolicyEngine`     | `admit/policies.ts`, `agent/PolicyEngine.ts`               | Merge into `agent`           |
+| `ProjectionEngine` | `admit/projections.ts`, `logics/projections.ts`            | Canonical in `logics`        |
+| `Codec`            | `codec/Codec.ts`, `logics/nal/codecs.ts`, `logics/port.ts` | Namespace                    |
 
 ---
 
@@ -575,11 +604,13 @@ scripts/lib/
 **Problem:** Direct imports bypassing barrels (e.g., `src/util/collections` instead of `@senars/util/collections`).
 
 **Enforcement:**
+
 1. Add `eslint-plugin-boundaries` or custom rule
 2. Define allowed import patterns per package
 3. Gate in CI: `pnpm import:boundary`
 
 **Allowed Patterns:**
+
 - `@senars/*` for all internal packages
 - Relative imports only within same package
 - No `../util/xxx` from outside `src/util/`
@@ -591,6 +622,7 @@ scripts/lib/
 **Problem:** `schema:drift` only checks generated schemas; manual schemas can drift.
 
 **Extension:**
+
 - Extend `scripts/schema-drift.ts` to also verify manual schema barrels
 - Compare `@senars/schemas` exports against `@senars/generated` exports
 - Fail on unexpected additions/removals
@@ -602,6 +634,7 @@ scripts/lib/
 **Problem:** Remaining cycles in dependency graph.
 
 **Known Cycles:**
+
 - `cognitive/fold-queries.ts` ↔ `cognitive/types.ts` (mutual interface deps)
 - `verification/verify-derivation.ts` ↔ `rules/verifier-truth-table.ts` (truth fn resolution)
 - `admit/projections.ts` ↔ `logics/projections.ts` (shared interface)
@@ -617,6 +650,7 @@ scripts/lib/
 **Current:** Flat list of 70+ `.ts` files in `scripts/`
 
 **Proposed Structure:**
+
 ```
 scripts/
   index.ts              → CLI router
@@ -657,12 +691,14 @@ See W20 for details.
 **Problem:** 439 test files, 30+ >400 lines, inconsistent patterns.
 
 **Issues:**
+
 - Large test files (863, 826, 702, 649, 610, 547 lines)
 - Inconsistent test organization (some in `tests/nar/`, some in `tests/unit/`, some in `tests/gates/`)
 - Property-based tests scattered
 - No clear test utilities barrel
 
 **Modernization:**
+
 ```
 tests/
   index.ts              → test utilities barrel
@@ -694,6 +730,7 @@ tests/
 ### W28: Property-Based Test Expansion (Week 7)
 
 **Critical Paths Needing Property Tests:**
+
 - Truth algebra operations (associativity, commutativity, identity)
 - Bag operations (priority ordering, capacity bounds, eviction)
 - Term unification (substitution, occurs-check)
@@ -707,6 +744,7 @@ tests/
 **Problem:** 60+ files in `docs/readme/`, 100+ in `docs/archive/`, duplicate content.
 
 **Structure:**
+
 ```
 docs/
   readme/
@@ -750,6 +788,7 @@ docs/
 ### W31: Architecture Decision Records (Week 8)
 
 **Action:** Create ADRs for key decisions from this refactoring:
+
 - Schema unification approach
 - Truth table consolidation
 - Large file decomposition boundaries
@@ -768,57 +807,58 @@ WEEK 1:
 
 WEEK 2:
 ```
-  ├─ W2: Truth Table Consolidation (needs W1) ✅ **DONE**
-  ├─ W4: Interface/Class Collisions (needs W1 for type names) ✅ **DONE**
-  ├─ W5: Function Duplication (needs W1, W3) — **Partially done** (truth algebra, defaultEconomyState)
-  └─ W6: Bag/Type Redundancy (needs W1) ✅ **DONE**
+├─ W2: Truth Table Consolidation (needs W1) ✅ **DONE**
+├─ W4: Interface/Class Collisions (needs W1 for type names) ✅ **DONE**
+├─ W5: Function Duplication (needs W1, W3) — **Partially done** (truth algebra, defaultEconomyState)
+└─ W6: Bag/Type Redundancy (needs W1) ✅ **DONE**
 
 WEEK 3:
-  ├─ W7: genome.ts Split (needs W1) ✅ **DONE**
-  ├─ W8: nar.ts Split (needs W2) ✅ **DONE**
-  ├─ W9: economy/learning.ts Split (needs W2) ✅ **DONE**
-  ├─ W11: faculties/specs/data.ts Split (parallel) ✅ **DONE**
-  ├─ W12: memory/fold-memory.ts Split (parallel) ✅ **DONE**
-  ├─ W13: loop/repair.ts Split (parallel) ✅ **DONE**
-  ├─ W14: kernel/terms/term.ts Split (parallel) ✅ **DONE**
-  ├─ W15: verification/laws.ts Split (needs W2) ✅ **DONE**
-  └─ W16: logics/nal/rules.ts Split (parallel) ✅ **DONE**
+├─ W7: genome.ts Split (needs W1) ✅ **DONE**
+├─ W8: nar.ts Split (needs W2) ✅ **DONE**
+├─ W9: economy/learning.ts Split (needs W2) ✅ **DONE**
+├─ W11: faculties/specs/data.ts Split (parallel) ✅ **DONE**
+├─ W12: memory/fold-memory.ts Split (parallel) ✅ **DONE**
+├─ W13: loop/repair.ts Split (parallel) ✅ **DONE**
+├─ W14: kernel/terms/term.ts Split (parallel) ✅ **DONE**
+├─ W15: verification/laws.ts Split (needs W2) ✅ **DONE**
+└─ W16: logics/nal/rules.ts Split (parallel) ✅ **DONE**
 
 WEEK 4:
-  ├─ W17: MCP Consolidation (needs W1) ✅ **DONE**
-  ├─ W18: Bin Lib Consolidation (parallel) ✅ **DONE**
-  ├─ W19: Agent/Type Duplication (needs W4) ✅ **DONE**
-  └─ W21: Gate/Seam Type Unification (needs W4) ✅ **DONE**
+├─ W17: MCP Consolidation (needs W1) ✅ **DONE**
+├─ W18: Bin Lib Consolidation (parallel) ✅ **DONE**
+├─ W19: Agent/Type Duplication (needs W4) ✅ **DONE**
+└─ W21: Gate/Seam Type Unification (needs W4) ✅ **DONE**
 
 WEEK 5:
-  ├─ W20: Scripts/lib Consolidation (parallel) ✅ **DONE**
-  ├─ W22: Import Boundary Gates (needs W1) ✅ **DONE**
-  ├─ W23: Config Schema Drift Gate (needs W1) ✅ **DONE**
-  └─ W24: Circular Dependency Audit (needs W1, W4) ✅ **DONE** (baseline updated to 6)
+├─ W20: Scripts/lib Consolidation (parallel) ✅ **DONE**
+├─ W22: Import Boundary Gates (needs W1) ✅ **DONE**
+├─ W23: Config Schema Drift Gate (needs W1) ✅ **DONE**
+└─ W24: Circular Dependency Audit (needs W1, W4) ✅ **DONE** (baseline updated to 6)
 
 WEEK 6:
-  ├─ W25: Scripts Directory Consolidation (parallel) ✅ **DONE** (all script imports fixed to .ts)
-  ├─ W26: scripts/lib Consolidation (needs W20) ✅ **DONE** (all barrel files updated)
-  ├─ W27: Test Architecture Modernization (parallel) ✅ **DONE** (403 files, 3779 tests pass)
-  └─ W28: Property-Based Test Expansion (needs W27) ✅ **DONE** (added tests/nar/property/memory-concept.test.ts with 18 property tests)
+├─ W25: Scripts Directory Consolidation (parallel) ✅ **DONE** (all script imports fixed to .ts)
+├─ W26: scripts/lib Consolidation (needs W20) ✅ **DONE** (all barrel files updated)
+├─ W27: Test Architecture Modernization (parallel) ✅ **DONE** (403 files, 3779 tests pass)
+└─ W28: Property-Based Test Expansion (needs W27) ✅ **DONE** (added tests/nar/property/memory-concept.test.ts with 18 property tests)
 
 WEEK 7:
-  ├─ W29: Documentation Consolidation (parallel) ✅ **DONE** (readme generation works)
-  ├─ W30: Self/Plan Cleanup (parallel) ✅ **DONE** (archived old TODOs, moved current plan)
-  └─ W31: Architecture Decision Records (parallel) ✅ **DONE** (5 ADRs created)
+├─ W29: Documentation Consolidation (parallel) ✅ **DONE** (readme generation works)
+├─ W30: Self/Plan Cleanup (parallel) ✅ **DONE** (archived old TODOs, moved current plan)
+└─ W31: Architecture Decision Records (parallel) ✅ **DONE** (5 ADRs created)
 
 WEEK 8:
-  ├─ Integration testing ✅ **DONE** (401 test files pass, 3775 tests)
-  ├─ Gate validation ✅ **DONE** (all gate groups pass)
-  ├─ Parity checks ✅ **DONE** (schema:drift, import:boundary, typecheck all pass)
-  └─ Complexity budget ratchet ✅ **DONE** (budget within baseline)
+├─ Integration testing ✅ **DONE** (401 test files pass, 3775 tests)
+├─ Gate validation ✅ **DONE** (all gate groups pass)
+├─ Parity checks ✅ **DONE** (schema:drift, import:boundary, typecheck all pass)
+└─ Complexity budget ratchet ✅ **DONE** (budget within baseline)
 
 WEEK 9:
-  ├─ Remaining gate fixes (typecheck scripts/, lint generated/schemas.ts) ✅ **DONE** (all script type errors fixed, generator updated)
-  ├─ Flaky test resolution (core19-c1.test.ts timeout) ✅ **DONE** (test passes consistently, 4/4 tests pass)
-  ├─ Generator fix for generated/schemas.ts import rename ✅ **DONE** (enums.ts no longer emits duplicate TASK_PUNCTUATION)
-  └─ Final parity verification ✅ **DONE** (all gates pass, typecheck clean)
-```
+├─ Remaining gate fixes (typecheck scripts/, lint generated/schemas.ts) ✅ **DONE** (all script type errors fixed, generator updated)
+├─ Flaky test resolution (core19-c1.test.ts timeout) ✅ **DONE** (test passes consistently, 4/4 tests pass)
+├─ Generator fix for generated/schemas.ts import rename ✅ **DONE** (enums.ts no longer emits duplicate TASK_PUNCTUATION)
+└─ Final parity verification ✅ **DONE** (all gates pass, typecheck clean)
+
+````
 
 ---
 
@@ -878,4 +918,5 @@ WEEK 9:
 - **Dependency cycles:** `pnpm deps:gate` — 6 cycles ≤ baseline 6
 - **Tests:** `pnpm test` — 403 files, 3779 tests pass (24 skipped)
 
-All success criteria met. Plan superseded by TODO.core.29 for remaining deferred work.
+All success criteria met. Plan superseded by TODO.core.29 for remaining deferred work.```
+````

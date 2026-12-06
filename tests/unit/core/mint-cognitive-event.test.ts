@@ -1,8 +1,4 @@
-import {
-  type CognitiveEventOf,
-  mintCognitiveEvent,
-  validateCognitiveEvent,
-} from '@senars/schemas';
+import { type CognitiveEventOf, mintCognitiveEvent, validateCognitiveEvent } from '@senars/schemas';
 import { describe, expect, it } from 'vitest';
 
 const cycleDraft = () => ({

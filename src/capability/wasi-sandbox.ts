@@ -1,6 +1,6 @@
-import { containsPath } from '@senars/util/fs';
-import { withTimeout } from '@senars/util/async';
 import { SenarsError } from '@senars/errors';
+import { withTimeout } from '@senars/util/async';
+import { containsPath } from '@senars/util/fs';
 import { createLogger } from '../util/logger';
 
 const logger = createLogger({ scope: 'capability:wasi-sandbox' });
@@ -121,7 +121,9 @@ let vmDeprecationWarned = false;
 export function createNodeVMSandbox(): <T>(fn: () => Promise<T>) => Promise<T> {
   if (!vmDeprecationWarned) {
     vmDeprecationWarned = true;
-    logger.warn('[senars] createNodeVMSandbox is deprecated: not a security boundary, use createWasiSandbox for untrusted code.');
+    logger.warn(
+      '[senars] createNodeVMSandbox is deprecated: not a security boundary, use createWasiSandbox for untrusted code.'
+    );
   }
   // biome-ignore lint/style/useNodejsImportProtocol: deprecated CJS helper, kept synchronous
   const vm = require('vm');

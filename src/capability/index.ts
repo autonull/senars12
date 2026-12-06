@@ -1,3 +1,10 @@
+export {
+  CapabilityOntology,
+  type CapabilityOntologyEntry,
+  type CapabilitySchema,
+  type CapabilityType,
+  createCapabilityOntology,
+} from './ontology';
 export type {
   AstDiff,
   CapabilityApproval,
@@ -9,13 +16,6 @@ export type {
   CapabilitySpaceOptions,
 } from './space';
 export { CapabilitySpace } from './space';
-export {
-  CapabilityOntology,
-  createCapabilityOntology,
-  type CapabilityOntologyEntry,
-  type CapabilitySchema,
-  type CapabilityType,
-} from './ontology';
 export type { WasiSandboxOptions, WasmModuleOptions } from './wasi-sandbox';
 export {
   assertWasmPathContained,

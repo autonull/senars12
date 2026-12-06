@@ -1,6 +1,6 @@
 import type { ModelRule } from '../../rules/types';
-import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 import { Strategy } from '../base';
+import type { ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 
 export class AllSelector extends Strategy implements ModelRuleSelector {
   constructor() {

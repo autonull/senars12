@@ -3,16 +3,21 @@
  */
 
 import { createHash } from 'crypto';
-import type { FacultySpec, FacultyInput, FacultyOutput, FacultyRegistry, FacultyOracleMeta } from './specs';
-import { createFacultyRegistry } from './specs';
+import { SenarsError } from '../errors/senars-error';
 import type { Clock, IDGenerator } from '../kernel/env';
 import { DeterministicClock, DeterministicIDGenerator, DeterministicRNG } from '../kernel/env';
+import type { ILMService } from '../lm/interfaces';
 import type { Oracle, OracleInput, OracleOutput, OracleRegistry } from '../oracles/oracle';
 import { createOracleRegistry, createStandardOracleRegistry } from '../oracles/oracle';
-import { OraclePinStore } from '../oracles/pins';
-import type { ILMService } from '../lm/interfaces';
-import { SenarsError } from '../errors/senars-error';
-
+import type { OraclePinStore } from '../oracles/pins';
+import type {
+  FacultyInput,
+  FacultyOracleMeta,
+  FacultyOutput,
+  FacultyRegistry,
+  FacultySpec,
+} from './specs';
+import { createFacultyRegistry } from './specs';
 
 /** Faculty engine configuration. */
 export interface FacultyEngineConfig {
@@ -50,8 +55,6 @@ export interface FacultyInvocationContext {
   oracleMeta?: FacultyOracleMeta;
 }
 
-
-
 /** Faculty engine statistics. */
 export interface FacultyEngineStats {
   totalInvocations: number;
@@ -60,12 +63,15 @@ export interface FacultyEngineStats {
   fallbackInvocations: number;
   pinnedInvocations: number;
   totalDurationMs: number;
-  byFaculty: Record<string, {
-    calls: number;
-    successes: number;
-    fallbacks: number;
-    avgDurationMs: number;
-  }>;
+  byFaculty: Record<
+    string,
+    {
+      calls: number;
+      successes: number;
+      fallbacks: number;
+      avgDurationMs: number;
+    }
+  >;
 }
 
 /** Faculty engine. */
@@ -90,11 +96,14 @@ export class FacultyEngine {
     byFaculty: {},
   };
 
-  private telemetryCallbacks: Array<(context: FacultyInvocationContext, output: FacultyOutput) => void> = [];
+  private telemetryCallbacks: Array<
+    (context: FacultyInvocationContext, output: FacultyOutput) => void
+  > = [];
 
   constructor(config: FacultyEngineConfig = {}) {
     this.registry = config.registry ?? createFacultyRegistry();
-    this.oracles = config.oracles ?? createStandardOracleRegistry(config.lmService as any, config.pinStore);
+    this.oracles =
+      config.oracles ?? createStandardOracleRegistry(config.lmService as any, config.pinStore);
     this.clock = config.clock ?? new DeterministicClock();
     this.ids = config.ids ?? new DeterministicIDGenerator(new DeterministicRNG());
     this.pinStore = config.pinStore ?? null;
@@ -151,7 +160,7 @@ export class FacultyEngine {
     facultyStats.calls++;
 
     let output: FacultyOutput<T>;
-    let fallbackUsed = false;
+    const fallbackUsed = false;
 
     try {
       // Build oracle input first (needed for pinning)
@@ -159,7 +168,13 @@ export class FacultyEngine {
 
       // Check pin store first if in replay mode
       if (this.isReplay && this.pinStore) {
-        const pinned = await this.pinStore.getPin(spec.oracleOperation, oracleInput.args, provider, version, oracleInput.context);
+        const pinned = await this.pinStore.getPin(
+          spec.oracleOperation,
+          oracleInput.args,
+          provider,
+          version,
+          oracleInput.context
+        );
         if (pinned !== null) {
           this.stats.pinnedInvocations++;
           this.stats.successfulInvocations++;
@@ -179,7 +194,14 @@ export class FacultyEngine {
       // Pin the result if not in replay mode
       if (!this.isReplay && this.pinStore) {
         const queryDigest = this.pinStore.hashInput(oracleInput.args);
-        await this.pinStore.pin(spec.oracleOperation, queryDigest, provider, version, oracleInput.context, output);
+        await this.pinStore.pin(
+          spec.oracleOperation,
+          queryDigest,
+          provider,
+          version,
+          oracleInput.context,
+          output
+        );
       }
     } catch (error) {
       this.stats.failedInvocations++;
@@ -273,7 +295,10 @@ export class FacultyEngine {
         const query = primary.toString();
         return {
           operation: 'retrieval.query',
-          args: [query, { topK: context?.maxResults ?? 10, threshold: context?.confidenceThreshold ?? 0.7 }],
+          args: [
+            query,
+            { topK: context?.maxResults ?? 10, threshold: context?.confidenceThreshold ?? 0.7 },
+          ],
         };
       }
       case 'engine.z3': {
@@ -307,14 +332,20 @@ export class FacultyEngine {
         };
       }
       case 'formalization.formalToNl': {
-        const genInput = context?.metadata?.generationInput as any ?? { term: primary.toString(), direction: 'to-natural' };
+        const genInput = (context?.metadata?.generationInput as any) ?? {
+          term: primary.toString(),
+          direction: 'to-natural',
+        };
         return {
           operation: 'formalization.formalToNl',
           args: [genInput],
         };
       }
       default:
-        throw new SenarsError(`Unsupported oracle operation: ${spec.oracleOperation}`, 'OPERATION_ERROR');
+        throw new SenarsError(
+          `Unsupported oracle operation: ${spec.oracleOperation}`,
+          'OPERATION_ERROR'
+        );
     }
   }
 
@@ -331,9 +362,10 @@ export class FacultyEngine {
       induction: `Induce general pattern from: ${primaryStr} with examples: ${secondaryStr}`,
       analogy: `Find analogies between: ${primaryStr} and ${secondaryStr}`,
       evaluation: `Evaluate outcome: ${primaryStr} against goal: ${secondaryStr}`,
-      communication: context?.metadata?.direction === 'to-natural'
-        ? `Translate to natural language: ${primaryStr}`
-        : `Translate to Narsese: ${primaryStr}`,
+      communication:
+        context?.metadata?.direction === 'to-natural'
+          ? `Translate to natural language: ${primaryStr}`
+          : `Translate to Narsese: ${primaryStr}`,
       planning: `Decompose goal into plan: ${primaryStr}`,
     };
 
@@ -375,12 +407,14 @@ export class FacultyEngine {
       faculty: spec.name,
       result: oracleOutput.value as T,
       confidence: 0.8,
-      evidence: [{
-        source: 'oracle',
-        description: `Oracle ${spec.oracleOperation} result`,
-        strength: 0.8,
-        oracleCallId: oracleOutput.meta.callId,
-      }],
+      evidence: [
+        {
+          source: 'oracle',
+          description: `Oracle ${spec.oracleOperation} result`,
+          strength: 0.8,
+          oracleCallId: oracleOutput.meta.callId,
+        },
+      ],
       fallbackUsed: false,
       durationMs: oracleOutput.meta.durationMs,
     };
@@ -388,12 +422,15 @@ export class FacultyEngine {
 
   /** Hash faculty input for pinning. */
   private hashInput(input: FacultyInput): string {
-    const json = JSON.stringify({
-      faculty: input.faculty,
-      primary: input.primary?.toString(),
-      secondary: input.secondary?.toString(),
-      context: input.context,
-    }, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(
+      {
+        faculty: input.faculty,
+        primary: input.primary?.toString(),
+        secondary: input.secondary?.toString(),
+        context: input.context,
+      },
+      (_, v) => (typeof v === 'bigint' ? v.toString() : v)
+    );
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 

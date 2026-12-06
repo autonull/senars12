@@ -37,43 +37,43 @@ Exploration landed, no code yet. Where things are:
 
 ## Ready now — unblocked, ordered by leverage
 
-| # | Item | Size | Files | Notes |
-|---|------|------|-------|-------|
-| 1 | **`2.6 scope`** — debounce `folded` writes for bulk fold-all | M | `core/store.ts`, `utils/layout-registry.ts`, `core/layout-ids.ts`, `components/graph-toolbar.ts`, `components/graph-viewport.ts` | **Done** — `syncUrl` debounce (300ms) batches URL writes; immediate mirror keeps `$urlState.folded` in sync. Layout switching + URL round-trip landed. |
-| 2 | **`2.6 context`** — `WorkspaceContext` fields (`renderer`, `setRenderer`, `overlays`) | M | `core/workspace-renderer.ts`, `components/workspace-host.ts` | **Done** — added `renderer` (getter), `setRenderer()`, `overlays()`, `hasOverlays()` to `WorkspaceContext`; `WORKSPACE_CONTEXT` in `workspace-host.ts` uses `$activeRenderer` + `overlayManager` |
-| 13 | **`overlay-header`** — shared `OverlayHeader` component (title, pin, close, drag-handle, resize) + migration of existing overlays | S | `components/overlays/overlay-header.ts` (new), `components/overlays/*.ts` | **Done** — shared `overlay-header` component with drag-handle, resize grip, pin, close; migrated inspector, timeline, explain, artifact, settings, toc, telemetry, related, provider, tool-approval; 9 overlays migrated |
-| 14 | **`overlay-windows`** — full window stack: draggable, resizable, minimize, maximize, cascade/tile, persist state | M | `core/overlay-manager.ts`, `components/overlays/overlay-header.ts`, `core/surface.ts` | **Done** — `OverlayManager` tracks bounds/z-order; drag/resize via overlay-header; minimize/maximize buttons; cascade/tile commands; sessionStorage persistence of position/size/pinned state; window options in `OverlayDescriptor.window` |
-| 3 | **`ops sequencing`** — carry engine `seq`/`eventRefs` on `WorkspaceOp` | M | `core/workspace-graph.ts`, `core/workspace-projection.ts` | **Done** — added optional `seq?: number` and `eventRefs?: Ref[]` to all `WorkspaceOp` variants; 3.6 steer/author producer ready |
-| 4 | **`3.2 formalization`** — claim → candidate → gate → belief/goal/question | L | `core/segmentation.ts`, `core/workspace-projection.ts`, `components/input-hud.ts` | **Done** — `input-hud.ts` routes `believe`/`goal` modes through `narsBackend.control.submit()`; claims decomposed via `decomposeForMode` submitted as `belief`/`goal`; chat history preserved |
-| 5 | **`3.7 MeTTa`** — second `ReasoningBackend` adapter | M | `core/metta-backend.ts`, `core/workspace-bindings.ts`, `core/workspace-projection.ts` | **Done** — `metta-backend.ts` implements `ReasoningBackend` with MeTTa vocabulary (`metta:atom`→`claim`, `metta:skill`→`tool-call`); `projectWorkspace` accepts `backends[]` array; both NARS and MeTTa projected; limited control surface (query-oriented) |
-| 6 | **`3.1 projection` (event-stream half)** — `budget.exhausted` → `budget` blocks, `policy.violation`/`egress.gate.rejected`/`shadow.validation.dropped`/`judgment.resolved` → `gate-decision` blocks | M | `core/workspace-projection.ts`, `core/graph-projection.ts` | **Done** — added `projectCognitiveEvents()` in `workspace-projection.ts`; projects budget/policy/egress/shadow/judgment events to `budget`/`gate-decision` blocks; optional `cognitiveEvents` param on `projectWorkspace()`; server→client `cognitive.events` wire protocol; `$cognitiveEvents` atom + `pushCognitiveEvents()` in store; broadcast from server on every engine event |
-| 7 | **`2.3 node ops`** — "Ask as question" / "Assert as claim" → `WorkspaceOp.block.add` | M | `core/workspace-projection.ts`, `components/renderers/graph.ts` | **Done** — added in `node-detail-drawer.ts` Actions tab; creates `question`/`claim` blocks with `sourceRefs` to engine node; `revealBlock` opens in Notebook |
-| 8 | **`4.3 affordances` (edge half)** — edge popover Open-in-Notebook / Open View | M | `components/overlays/inspector.ts`, `components/node-detail-drawer.ts`, `core/workspace-projection.ts` | **Done** — `linkRefFor` already implemented; added edge actions in `node-detail-drawer.ts` renderEdge() for Open in Notebook / Open View via `linkRefFor(narsBackend, edgeId)` |
-| 9 | **`1.4 rich text`** — inline full tables, view-barrel ownership | S | `core/inline-text.ts`, `components/renderers/notebook.ts` | **Done** — inline tokenizer (code, links, bold, emphasis, citations); tables rendered via `artifactViewSpec` → view barrel (table-view); view barrel registered in `components/views/index.ts` and imported in `entry.ts` |
-| 10 | **`4.4 controls`** — explicit prospective control, announce in overlay header | S | `components/timeline-scrubber.ts` | **Done** — prospective scrub zone (10% beyond max data time) with amber playhead; aria-live assertions for play/pause/live/seek/prospective; status announcer in scrubber |
-| 11 | **`0.5 tool approval + prompt_user tool`** — modal dialog + `prompt_user` tool for system-initiated questions/forms/wizards | M | `overlays/tool-approval.ts` (new), `core/tool-registry.ts` (new), `core/workspace-bindings.ts` | **Done** — `tool-approval.ts` modal overlay with form rendering; `tool-registry.ts` with approval flow + `prompt_user` tool (question/confirm/form/select + JSON Schema); auto-initialized in `workspace-bindings.ts`; reuses `tool-call`/`tool-result` blocks |
-| 12 | **`4.5 pinning`** — per-overlay pin button + `[data-pinned]` CSS | S | `core/overlay-manager.ts`, `styles/primitives.css`, `components/overlays/*.ts` | **Done** — `data-pinned` styles in primitives.css; pin button (📌) added to inspector, timeline, explain, artifact, settings, toc, telemetry, related, provider; `overlayManager.setPinned()` toggles attribute + announces |
+| #   | Item                                                                                                                                                                                                | Size | Files                                                                                                                            | Notes                                                                                                                                                                                                                                                                                                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **`2.6 scope`** — debounce `folded` writes for bulk fold-all                                                                                                                                        | M    | `core/store.ts`, `utils/layout-registry.ts`, `core/layout-ids.ts`, `components/graph-toolbar.ts`, `components/graph-viewport.ts` | **Done** — `syncUrl` debounce (300ms) batches URL writes; immediate mirror keeps `$urlState.folded` in sync. Layout switching + URL round-trip landed.                                                                                                                                                                                                                               |
+| 2   | **`2.6 context`** — `WorkspaceContext` fields (`renderer`, `setRenderer`, `overlays`)                                                                                                               | M    | `core/workspace-renderer.ts`, `components/workspace-host.ts`                                                                     | **Done** — added `renderer` (getter), `setRenderer()`, `overlays()`, `hasOverlays()` to `WorkspaceContext`; `WORKSPACE_CONTEXT` in `workspace-host.ts` uses `$activeRenderer` + `overlayManager`                                                                                                                                                                                     |
+| 13  | **`overlay-header`** — shared `OverlayHeader` component (title, pin, close, drag-handle, resize) + migration of existing overlays                                                                   | S    | `components/overlays/overlay-header.ts` (new), `components/overlays/*.ts`                                                        | **Done** — shared `overlay-header` component with drag-handle, resize grip, pin, close; migrated inspector, timeline, explain, artifact, settings, toc, telemetry, related, provider, tool-approval; 9 overlays migrated                                                                                                                                                             |
+| 14  | **`overlay-windows`** — full window stack: draggable, resizable, minimize, maximize, cascade/tile, persist state                                                                                    | M    | `core/overlay-manager.ts`, `components/overlays/overlay-header.ts`, `core/surface.ts`                                            | **Done** — `OverlayManager` tracks bounds/z-order; drag/resize via overlay-header; minimize/maximize buttons; cascade/tile commands; sessionStorage persistence of position/size/pinned state; window options in `OverlayDescriptor.window`                                                                                                                                          |
+| 3   | **`ops sequencing`** — carry engine `seq`/`eventRefs` on `WorkspaceOp`                                                                                                                              | M    | `core/workspace-graph.ts`, `core/workspace-projection.ts`                                                                        | **Done** — added optional `seq?: number` and `eventRefs?: Ref[]` to all `WorkspaceOp` variants; 3.6 steer/author producer ready                                                                                                                                                                                                                                                      |
+| 4   | **`3.2 formalization`** — claim → candidate → gate → belief/goal/question                                                                                                                           | L    | `core/segmentation.ts`, `core/workspace-projection.ts`, `components/input-hud.ts`                                                | **Done** — `input-hud.ts` routes `believe`/`goal` modes through `narsBackend.control.submit()`; claims decomposed via `decomposeForMode` submitted as `belief`/`goal`; chat history preserved                                                                                                                                                                                        |
+| 5   | **`3.7 MeTTa`** — second `ReasoningBackend` adapter                                                                                                                                                 | M    | `core/metta-backend.ts`, `core/workspace-bindings.ts`, `core/workspace-projection.ts`                                            | **Done** — `metta-backend.ts` implements `ReasoningBackend` with MeTTa vocabulary (`metta:atom`→`claim`, `metta:skill`→`tool-call`); `projectWorkspace` accepts `backends[]` array; both NARS and MeTTa projected; limited control surface (query-oriented)                                                                                                                          |
+| 6   | **`3.1 projection` (event-stream half)** — `budget.exhausted` → `budget` blocks, `policy.violation`/`egress.gate.rejected`/`shadow.validation.dropped`/`judgment.resolved` → `gate-decision` blocks | M    | `core/workspace-projection.ts`, `core/graph-projection.ts`                                                                       | **Done** — added `projectCognitiveEvents()` in `workspace-projection.ts`; projects budget/policy/egress/shadow/judgment events to `budget`/`gate-decision` blocks; optional `cognitiveEvents` param on `projectWorkspace()`; server→client `cognitive.events` wire protocol; `$cognitiveEvents` atom + `pushCognitiveEvents()` in store; broadcast from server on every engine event |
+| 7   | **`2.3 node ops`** — "Ask as question" / "Assert as claim" → `WorkspaceOp.block.add`                                                                                                                | M    | `core/workspace-projection.ts`, `components/renderers/graph.ts`                                                                  | **Done** — added in `node-detail-drawer.ts` Actions tab; creates `question`/`claim` blocks with `sourceRefs` to engine node; `revealBlock` opens in Notebook                                                                                                                                                                                                                         |
+| 8   | **`4.3 affordances` (edge half)** — edge popover Open-in-Notebook / Open View                                                                                                                       | M    | `components/overlays/inspector.ts`, `components/node-detail-drawer.ts`, `core/workspace-projection.ts`                           | **Done** — `linkRefFor` already implemented; added edge actions in `node-detail-drawer.ts` renderEdge() for Open in Notebook / Open View via `linkRefFor(narsBackend, edgeId)`                                                                                                                                                                                                       |
+| 9   | **`1.4 rich text`** — inline full tables, view-barrel ownership                                                                                                                                     | S    | `core/inline-text.ts`, `components/renderers/notebook.ts`                                                                        | **Done** — inline tokenizer (code, links, bold, emphasis, citations); tables rendered via `artifactViewSpec` → view barrel (table-view); view barrel registered in `components/views/index.ts` and imported in `entry.ts`                                                                                                                                                            |
+| 10  | **`4.4 controls`** — explicit prospective control, announce in overlay header                                                                                                                       | S    | `components/timeline-scrubber.ts`                                                                                                | **Done** — prospective scrub zone (10% beyond max data time) with amber playhead; aria-live assertions for play/pause/live/seek/prospective; status announcer in scrubber                                                                                                                                                                                                            |
+| 11  | **`0.5 tool approval + prompt_user tool`** — modal dialog + `prompt_user` tool for system-initiated questions/forms/wizards                                                                         | M    | `overlays/tool-approval.ts` (new), `core/tool-registry.ts` (new), `core/workspace-bindings.ts`                                   | **Done** — `tool-approval.ts` modal overlay with form rendering; `tool-registry.ts` with approval flow + `prompt_user` tool (question/confirm/form/select + JSON Schema); auto-initialized in `workspace-bindings.ts`; reuses `tool-call`/`tool-result` blocks                                                                                                                       |
+| 12  | **`4.5 pinning`** — per-overlay pin button + `[data-pinned]` CSS                                                                                                                                    | S    | `core/overlay-manager.ts`, `styles/primitives.css`, `components/overlays/*.ts`                                                   | **Done** — `data-pinned` styles in primitives.css; pin button (📌) added to inspector, timeline, explain, artifact, settings, toc, telemetry, related, provider; `overlayManager.setPinned()` toggles attribute + announces                                                                                                                                                          |
 
 ---
 
 ## Gated — blocked on prerequisites
 
-| Item | Blocker | Unblocks |
-|------|---------|----------|
-| **`1.5 page`** (turn/page boundary policy) | Section model `pageOf` exists; needs auto-page producer | — |
-| **`1.4 block-level streaming`** | Backend partial assistant text in `$chatMessages` | — |
+| Item                                       | Blocker                                                 | Unblocks |
+| ------------------------------------------ | ------------------------------------------------------- | -------- |
+| **`1.5 page`** (turn/page boundary policy) | Section model `pageOf` exists; needs auto-page producer | —        |
+| **`1.4 block-level streaming`**            | Backend partial assistant text in `$chatMessages`       | —        |
 
 ## Synergies unlocked by `0.5 tool approval + prompt_user`
 
-| Capability | How it's achieved |
-|------------|-------------------|
-| **System prompts user** | `prompt_user` tool → approval dialog → user response → `tool-result` block → system continues |
-| **Wizard/flow engine** | Multi-step `prompt_user` calls with `schema` + `required`; state in `tool-call` block `data` |
+| Capability                     | How it's achieved                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| **System prompts user**        | `prompt_user` tool → approval dialog → user response → `tool-result` block → system continues                             |
+| **Wizard/flow engine**         | Multi-step `prompt_user` calls with `schema` + `required`; state in `tool-call` block `data`                              |
 | **Human-in-the-loop steering** | Reasoner emits `tool-call` for `prompt_user` with `confirm` type before critical actions (retract, revise, budget adjust) |
-| **Form-driven data entry** | `form` type with JSON Schema → structured `tool-result` → parsed into workspace blocks |
-| **Interactive clarification** | `question`/`select` types for disambiguation during formalization (`3.2`) |
-| **Audit trail** | All prompts/responses visible as `tool-call`/`tool-result` blocks in workspace |
-| **Composer integration** | `composer:focus` event with `prefill` from `tool-result` for seamless follow-up |
+| **Form-driven data entry**     | `form` type with JSON Schema → structured `tool-result` → parsed into workspace blocks                                    |
+| **Interactive clarification**  | `question`/`select` types for disambiguation during formalization (`3.2`)                                                 |
+| **Audit trail**                | All prompts/responses visible as `tool-call`/`tool-result` blocks in workspace                                            |
+| **Composer integration**       | `composer:focus` event with `prefill` from `tool-result` for seamless follow-up                                           |
 
 ---
 
@@ -81,63 +81,63 @@ Exploration landed, no code yet. Where things are:
 
 ### WP3 — View & artifact completion (partial)
 
-| Item | Status | Notes |
-|------|--------|-------|
-| `3.3 provenance` | `[x]` | `derivation-record` blocks + `s-tree` view; full `DerivationRecord` payload with evidence lineage, independence, step-by-step proof; `derivation.record` cognitive event; server drains recorder every 2s |
-| `1.5/1.1 section model` | `[~]` | Heading-level boundaries (turn/page policy); "jump to related block" (`2.4` work) |
+| Item                    | Status | Notes                                                                                                                                                                                                     |
+| ----------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `3.3 provenance`        | `[x]`  | `derivation-record` blocks + `s-tree` view; full `DerivationRecord` payload with evidence lineage, independence, step-by-step proof; `derivation.record` cognitive event; server drains recorder every 2s |
+| `1.5/1.1 section model` | `[~]`  | Heading-level boundaries (turn/page policy); "jump to related block" (`2.4` work)                                                                                                                         |
 
 ### WP4 — Timeline present-anchoring (partial)
 
-| Item | Status | Notes |
-|------|--------|-------|
-| `4.4 anchor` | `[x]` | Cursor + admission landed; graph/ToC admission not yet |
-| `4.4 gating` | `[x]` | HUD `⏱` gated on `occurrenceTime` |
+| Item         | Status | Notes                                                  |
+| ------------ | ------ | ------------------------------------------------------ |
+| `4.4 anchor` | `[x]`  | Cursor + admission landed; graph/ToC admission not yet |
+| `4.4 gating` | `[x]`  | HUD `⏱` gated on `occurrenceTime`                      |
 
 ### WP5 — Reasoning vertical slice (active critical path)
 
-| Item | Status | Notes |
-|------|--------|-------|
-| `3.1 projection` (graph) | `[x]` | NAR vocab from `VERIFIER_TRUTH_TABLE`; punctuation → block kinds |
-| `3.1 projection` (events) | `[x]` | Budget/gate blocks from cognitive event log; server→client `cognitive.events` wire; `$cognitiveEvents` atom |
-| `3.2 formalization` | `[x]` | Claim → candidate → gate admission via `input-hud.ts` → `narsBackend.control.submit()` |
-| `3.3 provenance` | `[x]` | `derivation-record` blocks + `s-tree` view; full `DerivationRecord` payload with steps, evidenceLineage, independence; `derivation.record` event; server drains recorder |
-| `3.4 layouts` | `[x]` | `reasoning-provenance`, `gate-pipeline`, `contradiction-neighborhood`, `budget-resource` |
-| `3.5 explanation` | `[x]` | Block/link/event → summary/card/detail/raw via `renderBlockBody` |
-| `3.6 steer/author` | `[x]` | All control methods + palette commands + `config-change` producer |
-| `3.7 MeTTa` | `[x]` | Second `ReasoningBackend` adapter in `metta-backend.ts` |
+| Item                      | Status | Notes                                                                                                                                                                    |
+| ------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `3.1 projection` (graph)  | `[x]`  | NAR vocab from `VERIFIER_TRUTH_TABLE`; punctuation → block kinds                                                                                                         |
+| `3.1 projection` (events) | `[x]`  | Budget/gate blocks from cognitive event log; server→client `cognitive.events` wire; `$cognitiveEvents` atom                                                              |
+| `3.2 formalization`       | `[x]`  | Claim → candidate → gate admission via `input-hud.ts` → `narsBackend.control.submit()`                                                                                   |
+| `3.3 provenance`          | `[x]`  | `derivation-record` blocks + `s-tree` view; full `DerivationRecord` payload with steps, evidenceLineage, independence; `derivation.record` event; server drains recorder |
+| `3.4 layouts`             | `[x]`  | `reasoning-provenance`, `gate-pipeline`, `contradiction-neighborhood`, `budget-resource`                                                                                 |
+| `3.5 explanation`         | `[x]`  | Block/link/event → summary/card/detail/raw via `renderBlockBody`                                                                                                         |
+| `3.6 steer/author`        | `[x]`  | All control methods + palette commands + `config-change` producer                                                                                                        |
+| `3.7 MeTTa`               | `[x]`  | Second `ReasoningBackend` adapter in `metta-backend.ts`                                                                                                                  |
 
 ### WP6 — Parity & rendering quality
 
-| Item | Size | Notes |
-|------|------|-------|
-| `2.5 parity suite` | M | Canonical loop per renderer; `rendererParity`/`rendererSupports` data for gating |
-| `2.1 growth` | M | Incremental animated growth (replace-by-diff today) |
-| `2.1 clusters` | M | Compound clusters from chat `contains`/headings |
-| `1.2/2.3 floating composer` | L | Anchored to block/node/subgraph; cy→DOM handoff |
-| `1.2 composer sweep` | M | Mode bar ↔ palette shared action source; `composer.prefill` |
-| `2.x graph polish` | M | Lens/capability styling; hidden layer `fit`; `graph.ask-selection`; layout cycle |
+| Item                        | Size | Notes                                                                            |
+| --------------------------- | ---- | -------------------------------------------------------------------------------- |
+| `2.5 parity suite`          | M    | Canonical loop per renderer; `rendererParity`/`rendererSupports` data for gating |
+| `2.1 growth`                | M    | Incremental animated growth (replace-by-diff today)                              |
+| `2.1 clusters`              | M    | Compound clusters from chat `contains`/headings                                  |
+| `1.2/2.3 floating composer` | L    | Anchored to block/node/subgraph; cy→DOM handoff                                  |
+| `1.2 composer sweep`        | M    | Mode bar ↔ palette shared action source; `composer.prefill`                      |
+| `2.x graph polish`          | M    | Lens/capability styling; hidden layer `fit`; `graph.ask-selection`; layout cycle |
 
 ### WP7 — Agent-operable
 
-| Item | Size | Notes |
-|------|------|-------|
-| `5.1 execution` | L | `ui.command` over workspace (renderer, focus, explain, scrub, etc.) |
-| `5.1 args` | M | Parameterised commands with `params` descriptor + palette prompt |
-| `5.2 control mode` | L | Suggestions → execution + visible command log + HUD stop |
-| `5.3 demonstrations` | L | "Show me how you got that" |
-| `5.4 screen-record mode` | L | Minimal HUD, focus highlight, captions |
+| Item                     | Size | Notes                                                               |
+| ------------------------ | ---- | ------------------------------------------------------------------- |
+| `5.1 execution`          | L    | `ui.command` over workspace (renderer, focus, explain, scrub, etc.) |
+| `5.1 args`               | M    | Parameterised commands with `params` descriptor + palette prompt    |
+| `5.2 control mode`       | L    | Suggestions → execution + visible command log + HUD stop            |
+| `5.3 demonstrations`     | L    | "Show me how you got that"                                          |
+| `5.4 screen-record mode` | L    | Minimal HUD, focus highlight, captions                              |
 
 ### WP8 — Bridge, hardening, standalone, 3D
 
-| Item | Size | Notes |
-|------|------|-------|
-| `0.7 bridge` | L | Legacy nodes/events/chat as overlays/embedded views |
-| `7.1 boundary` | L | Package split (`semantic-graph` vs SpaceGraphJS) |
-| `7.2 standalone` | L | Engine-free build |
-| `7.3 performance` | L | Op batching, virtualization, decimation, latency budgets |
-| `7.3 quality` | L | Error taxonomy, a11y, plugin API, docs-as-code, visual regression |
-| `tests & parity harness` | L | Unit tests + Graph renderer test + visual baselines |
-| `6 Graph3D` | L | `WorkspaceRenderer` over SpaceGraph, `parity: 'partial'` |
+| Item                     | Size | Notes                                                             |
+| ------------------------ | ---- | ----------------------------------------------------------------- |
+| `0.7 bridge`             | L    | Legacy nodes/events/chat as overlays/embedded views               |
+| `7.1 boundary`           | L    | Package split (`semantic-graph` vs SpaceGraphJS)                  |
+| `7.2 standalone`         | L    | Engine-free build                                                 |
+| `7.3 performance`        | L    | Op batching, virtualization, decimation, latency budgets          |
+| `7.3 quality`            | L    | Error taxonomy, a11y, plugin API, docs-as-code, visual regression |
+| `tests & parity harness` | L    | Unit tests + Graph renderer test + visual baselines               |
+| `6 Graph3D`              | L    | `WorkspaceRenderer` over SpaceGraph, `parity: 'partial'`          |
 
 ---
 
@@ -192,25 +192,25 @@ Overlays, Views, Inline text, Block payloads, Block bodies, Reaching a block, Em
 
 ## Planned — Overlay system evolution
 
-| Item | Description |
-|------|-------------|
-| `overlay-header` | Shared component replacing duplicated headers; adds drag-handle + resize grip opt-in; emits `drag-start`/`drag-end`/`resize` events; `data-draggable`/`data-resizable` on host |
-| `overlay-windows` | **Done** — Full window stack: draggable (header drag), resizable (corner grip), minimize to badge, maximize, cascade/tile commands; `overlayManager` tracks bounds/z-order; `OverlayDescriptor.window` config; sessionStorage persistence of position/size/pinned/minimized/maximized state |
-| `overlay-animations` | Enter/exit transitions (fade/slide); reduced-motion respect; `overlayManager` coordinates stagger |
+| Item                 | Description                                                                                                                                                                                                                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overlay-header`     | Shared component replacing duplicated headers; adds drag-handle + resize grip opt-in; emits `drag-start`/`drag-end`/`resize` events; `data-draggable`/`data-resizable` on host                                                                                                              |
+| `overlay-windows`    | **Done** — Full window stack: draggable (header drag), resizable (corner grip), minimize to badge, maximize, cascade/tile commands; `overlayManager` tracks bounds/z-order; `OverlayDescriptor.window` config; sessionStorage persistence of position/size/pinned/minimized/maximized state |
+| `overlay-animations` | Enter/exit transitions (fade/slide); reduced-motion respect; `overlayManager` coordinates stagger                                                                                                                                                                                           |
 
 All 422 UI tests pass. Core layout-registry tests pass (8).
 
 ## Known Issues (pre-existing, not introduced by overlay-windows)
 
-| Issue | Location | Notes |
-|-------|----------|-------|
+| Issue                                                                       | Location                                                                               | Notes                                                                     |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Type errors: `derivation-record` block kind missing from `BLOCK_KIND_LABEL` | `core/block-labels.ts`, `core/artifacts.ts`, `core/graph-projection.ts`, `core/toc.ts` | DerivationRecordData type missing `rule`, `premises`, `conclusion` fields |
-| Type errors: `BackendVocabulary`/`BackendNode` not found | `core/workspace-projection.ts` | Import/export issue |
-| Type errors: `CognitiveEvent` not found | `core/store.ts` | Should be `CognitiveMeta` or import missing |
-| Type errors: `ConfigChangeData` not exported | `core/config-change-producer.ts` | Missing export from `workspace-graph.ts` |
-| Tool registry: `properties` not in schema type | `core/tool-registry.ts:96` | Schema type definition issue |
-| MeTTa/NARS backend: `SemanticLinkKind` index signature mismatch | `core/metta-backend.ts:40`, `core/nars-backend.ts:73` | Vocabulary type mismatch |
-| Test: `typecheck:bin` fails (1 error) | `tests/nar/refactor4-budget.test.ts` | Bin CLI surface has type errors |
-| Test: RL parity non-stationary adaptation | `tests/nar/rl/parity/cognitive-advantage.test.ts:565` | Q-value for arm 1 is null |
+| Type errors: `BackendVocabulary`/`BackendNode` not found                    | `core/workspace-projection.ts`                                                         | Import/export issue                                                       |
+| Type errors: `CognitiveEvent` not found                                     | `core/store.ts`                                                                        | Should be `CognitiveMeta` or import missing                               |
+| Type errors: `ConfigChangeData` not exported                                | `core/config-change-producer.ts`                                                       | Missing export from `workspace-graph.ts`                                  |
+| Tool registry: `properties` not in schema type                              | `core/tool-registry.ts:96`                                                             | Schema type definition issue                                              |
+| MeTTa/NARS backend: `SemanticLinkKind` index signature mismatch             | `core/metta-backend.ts:40`, `core/nars-backend.ts:73`                                  | Vocabulary type mismatch                                                  |
+| Test: `typecheck:bin` fails (1 error)                                       | `tests/nar/refactor4-budget.test.ts`                                                   | Bin CLI surface has type errors                                           |
+| Test: RL parity non-stationary adaptation                                   | `tests/nar/rl/parity/cognitive-advantage.test.ts:565`                                  | Q-value for arm 1 is null                                                 |
 
 These are pre-existing issues in the codebase, not introduced by the overlay-windows implementation.

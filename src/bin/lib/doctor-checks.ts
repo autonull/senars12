@@ -3,10 +3,10 @@
  * the `.doctor` command in diagnostics.ts.
  */
 
-import { loadConfig } from '../../config/index';
+import { attempted } from '@senars/cli';
 import { envSet } from '@senars/util/config';
 import { errMsg } from '@senars/util/error';
-import { attempted } from '@senars/cli';
+import { loadConfig } from '../../config/index';
 import { probeEmbeddedLlama } from '../../lm/index';
 
 /** Every credential any provider may need. One list, so a key cannot be checked in

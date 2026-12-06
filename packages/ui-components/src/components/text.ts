@@ -1,17 +1,33 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { InternationalizingCapability } from '../capabilities/internationalizing.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InternationalizingCapability } from '../capabilities/internationalizing.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const textPropsSchema = z.object({
-  as: z.enum(['p', 'span', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'label', 'strong', 'em', 'small']).default('p'),
+  as: z
+    .enum([
+      'p',
+      'span',
+      'div',
+      'h1',
+      'h2',
+      'h3',
+      'h4',
+      'h5',
+      'h6',
+      'label',
+      'strong',
+      'em',
+      'small',
+    ])
+    .default('p'),
   variant: z.enum(['body', 'caption', 'heading', 'code', 'muted', 'lead']).default('body'),
   size: z.enum(['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', '4xl']).default('md'),
   weight: z.enum(['normal', 'medium', 'semibold', 'bold']).default('normal'),
@@ -44,7 +60,7 @@ export const textSpec = defineSpec({
   derived: {
     isEmpty: (props: any) => !props.content,
     hasClamp: (props: any) => typeof props.clamp === 'number',
-    headingLevel: (props: any) => /^h[1-6]$/.test(props.as) ? parseInt(props.as.slice(1), 10) : 0,
+    headingLevel: (props: any) => (/^h[1-6]$/.test(props.as) ? parseInt(props.as.slice(1), 10) : 0),
   },
 });
 
@@ -89,7 +105,12 @@ export const TextComponent = composeComponent({
     related: ['heading', 'paragraph', 'label', 'code', 'pre'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['heading', 'paragraph', 'code', 'text'], ariaAttributes: ['label', 'hidden', 'live', 'level'], keyboardSupport: false, screenReaderSupport: true },
+    accessibility: {
+      roles: ['heading', 'paragraph', 'code', 'text'],
+      ariaAttributes: ['label', 'hidden', 'live', 'level'],
+      keyboardSupport: false,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const textProps = props as TextProps;
@@ -102,7 +123,9 @@ export const TextComponent = composeComponent({
         align: textProps.align,
       }),
       textProps.truncate ? theme.classes({ variant: 'text-truncate' }) : '',
-    ].filter(Boolean).join(' ');
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     const ariaLabel = textProps.ariaHidden ? undefined : (textProps.ariaLabel ?? undefined);
     const ariaLive = textProps.ariaHidden ? undefined : textProps.ariaLive;
@@ -112,19 +135,32 @@ export const TextComponent = composeComponent({
       : undefined;
 
     switch (textProps.as) {
-      case 'span': return html`<span class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit('click', undefined)} @mouseenter=${() => emit('hover', true)} @mouseleave=${() => emit('hover', false)}>${textProps.content}</span>`;
-      case 'div': return html`<div class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit('click', undefined)} @mouseenter=${() => emit('hover', true)} @mouseleave=${() => emit('hover', false)}>${textProps.content}</div>`;
-      case 'h1': return html`<h1 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h1>`;
-      case 'h2': return html`<h2 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h2>`;
-      case 'h3': return html`<h3 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h3>`;
-      case 'h4': return html`<h4 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h4>`;
-      case 'h5': return html`<h5 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h5>`;
-      case 'h6': return html`<h6 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h6>`;
-      case 'label': return html`<label class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</label>`;
-      case 'strong': return html`<strong class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</strong>`;
-      case 'em': return html`<em class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</em>`;
-      case 'small': return html`<small class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</small>`;
-      default: return html`<p class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</p>`;
+      case 'span':
+        return html`<span class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit('click', undefined)} @mouseenter=${() => emit('hover', true)} @mouseleave=${() => emit('hover', false)}>${textProps.content}</span>`;
+      case 'div':
+        return html`<div class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style} @click=${() => emit('click', undefined)} @mouseenter=${() => emit('hover', true)} @mouseleave=${() => emit('hover', false)}>${textProps.content}</div>`;
+      case 'h1':
+        return html`<h1 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h1>`;
+      case 'h2':
+        return html`<h2 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h2>`;
+      case 'h3':
+        return html`<h3 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h3>`;
+      case 'h4':
+        return html`<h4 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h4>`;
+      case 'h5':
+        return html`<h5 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h5>`;
+      case 'h6':
+        return html`<h6 class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</h6>`;
+      case 'label':
+        return html`<label class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</label>`;
+      case 'strong':
+        return html`<strong class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</strong>`;
+      case 'em':
+        return html`<em class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</em>`;
+      case 'small':
+        return html`<small class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</small>`;
+      default:
+        return html`<p class=${classes} aria-label=${ariaLabel} aria-hidden=${ariaHidden} aria-live=${ariaLive} style=${style}>${textProps.content}</p>`;
     }
   },
 });

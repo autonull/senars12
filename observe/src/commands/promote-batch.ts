@@ -11,7 +11,14 @@ async function cmdPromoteBatch(flags: Flags): Promise<number> {
 
   const batchResult = await promoteRunBatch({
     runIds,
-    onProgress: (completed: number, total: number, result: { profileName: string; hardeningSuggestion?: string }) => console.log(`  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`),
+    onProgress: (
+      completed: number,
+      total: number,
+      result: { profileName: string; hardeningSuggestion?: string }
+    ) =>
+      console.log(
+        `  [${completed}/${total}] ${result.profileName || 'failed'}: ${result.hardeningSuggestion ? 'hardening suggested' : 'no hardening'}`
+      ),
   });
 
   console.log('\nPromote Batch Summary:');

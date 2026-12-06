@@ -6,7 +6,7 @@
  * because an incompleteness result is a fact, not a failure to launder.
  */
 
-import type { ProofCertificate, Model } from '../logics/axiomatic/ast';
+import type { Model, ProofCertificate } from '../logics/axiomatic/ast';
 
 /** The three-valued logic verdict. Incompleteness is typed, never laundered. */
 export type Verdict =
@@ -22,7 +22,10 @@ export interface CommandResult {
   readonly ok: boolean;
 }
 
-export const proved = (certificate: ProofCertificate): Verdict => ({ status: 'proved', certificate });
+export const proved = (certificate: ProofCertificate): Verdict => ({
+  status: 'proved',
+  certificate,
+});
 export const refuted = (countermodel: Model): Verdict => ({ status: 'refuted', countermodel });
 export const unknown = (reason: string): Verdict => ({ status: 'unknown', reason });
 

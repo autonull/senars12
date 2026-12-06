@@ -5,8 +5,8 @@
  * fabricated answers that the pre-fix tree reported at high confidence.
  */
 
-import { describe, expect, it } from 'vitest';
 import { createNAR, Truth } from '@senars/nar';
+import { describe, expect, it } from 'vitest';
 
 const TRANSCRIPT_FACTS = ['(cat --> animal).', '(kitty --> cat).', '(animal --> mortal).'];
 

@@ -1,7 +1,6 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { AutonomyMode } from '@senars/agent';
-import { describe, expect, it } from 'vitest';
 import { ProposalRouter } from '@senars/governance/pipeline';
 import {
   type BakeOffCase,
@@ -10,6 +9,7 @@ import {
   JudgmentDataset,
   runBakeOff,
 } from '@senars/lm/system-one/distill';
+import { describe, expect, it } from 'vitest';
 
 const incumbent: HeadCandidateSpec = {
   headId: 'candidate_select',

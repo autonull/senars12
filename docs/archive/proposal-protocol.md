@@ -26,22 +26,22 @@ mistake §3.3 warns about.
 
 ```ts
 interface Envelope {
-  proposalId: string
-  schemaVersion: number   // PROPOSAL_SCHEMA_VERSION; a mismatch is rejected loudly
-  baseRevision: number    // the committed revision the proposer observed
-  cyclesPerProposal: number  // the trigger as a work budget, never a rate
-  issuedAtCycle: number
-  references: string[]   // terms this proposal read; on the envelope because
-}                        // both kinds read them and D6 checks them identically
+  proposalId: string;
+  schemaVersion: number; // PROPOSAL_SCHEMA_VERSION; a mismatch is rejected loudly
+  baseRevision: number; // the committed revision the proposer observed
+  cyclesPerProposal: number; // the trigger as a work budget, never a rate
+  issuedAtCycle: number;
+  references: string[]; // terms this proposal read; on the envelope because
+} // both kinds read them and D6 checks them identically
 
 interface ContentProposal extends Envelope {
-  kind: 'content'
-  payload: { taskType; term; truth? }
+  kind: 'content';
+  payload: { taskType; term; truth? };
 }
 
 interface RuleProposal extends Envelope {
-  kind: 'rule'
-  payload: { ruleId; name; pattern; truthFn; priority; symbolicFallback }
+  kind: 'rule';
+  payload: { ruleId; name; pattern; truthFn; priority; symbolicFallback };
 }
 ```
 
@@ -58,7 +58,7 @@ nothing else about the core.
 rules were written for. One derivation would split a two-premise inference in
 half; one episode would put a provider's latency in the way of the whole run.
 
-*Enforced by:* `LMProposalProducer.applyWork` — one staged `ModelRuleWork`, one
+_Enforced by:_ `LMProposalProducer.applyWork` — one staged `ModelRuleWork`, one
 `StreamReasoner` request, one derived batch.
 
 ## D2 — Trigger
@@ -70,36 +70,36 @@ one `stageLMRules` per premise pair, bounded by the queue's `maxPending`. The
 envelope carries `cyclesPerProposal` so the contract travels with the proposal
 rather than living in a config file nobody reads.
 
-*Enforced by:* the `propose` stage's `pump()` being a no-op on an empty queue —
+_Enforced by:_ the `propose` stage's `pump()` being a no-op on an empty queue —
 there is no timer anywhere in the seam.
 
 ## D3 — Overflow, per kind
 
 **Content drops oldest. A rule is refused, never dropped.**
 
-| kind | policy | why | cost of losing one |
-|---|---|---|---|
-| content | drop-oldest, recorded | the next derivation produces another | low |
-| rule | bounded queue, refuse-newest, recorded | it *is* the learned capability | high |
+| kind    | policy                                 | why                                  | cost of losing one |
+| ------- | -------------------------------------- | ------------------------------------ | ------------------ |
+| content | drop-oldest, recorded                  | the next derivation produces another | low                |
+| rule    | bounded queue, refuse-newest, recorded | it _is_ the learned capability       | high               |
 
 Both record a `proposal.rejected` with reason `queue-overflow`. The difference is
 which proposal survives, not whether the refusal is visible. **A queue with no
 declared policy is an unbounded queue with extra steps**, which is why both
 policies are code in `submit` rather than a note.
 
-*Enforced by:* `ProposalLifecycle.submit` — `maxPendingContent` displaces from
+_Enforced by:_ `ProposalLifecycle.submit` — `maxPendingContent` displaces from
 the front, `maxPendingRules` refuses the newcomer and counts `rulesRefused`.
 
 ## D4 — A denied batch
 
 **Retry, bounded; never drop, never raise a second reason.** A `BudgetGate`
 denial re-queues the batch at the head and trims the tail — the pre-existing
-behaviour, and the only path that can grow a backlog. The refusal is *already*
+behaviour, and the only path that can grow a backlog. The refusal is _already_
 visible: the budget gate records `budget.exhausted` with the `llm-budget`
 termination reason. A proposal-specific reason would be a second vocabulary for
 one fact. Dropping a denied batch would discard work the core asked for.
 
-*Enforced by:* `StreamReasoner.flush` — `unshift` then `trimCapped`, no drop
+_Enforced by:_ `StreamReasoner.flush` — `unshift` then `trimCapped`, no drop
 counter touched.
 
 ## D5 — Staleness
@@ -107,13 +107,13 @@ counter touched.
 **A proposal is applied at the next declared boundary, never when it arrives.**
 This is the decision that keeps the cycle closed, and it is structural rather
 than a comment: `pumpProposals` is not awaited, and `takeDerived` is read only in
-`authorize`. Staleness is then *bounded by construction* — everything staged
+`authorize`. Staleness is then _bounded by construction_ — everything staged
 between two `authorize` stages was staged after the last commit, so no proposal
 can be stale unless something outside the seam committed in between. The
 `baseRevision` check catches exactly that case, and rejects with reason
 `stale-revision` naming the base it carried and the revision it met.
 
-*Enforced by:* the stage order (`authorize` before `propose`), and
+_Enforced by:_ the stage order (`authorize` before `propose`), and
 `ProposalLifecycle.judge` comparing `baseRevision` against the committed
 revision.
 
@@ -125,7 +125,7 @@ cannot audit. Rejection is also the simpler of the two answers, and it is
 recorded, so a proposal failing on an eviction is an operator-visible event
 rather than a silent divergence.
 
-*Enforced by:* `ProposalLifecycle.judge` — every entry in `references` must
+_Enforced by:_ `ProposalLifecycle.judge` — every entry in `references` must
 resolve, or the verdict is `evicted-reference` naming them.
 
 ## D7 — Versioning
@@ -137,7 +137,7 @@ produce state the proposer never proposed. Small, boring, and genuinely hard,
 which is why it is a field on every proposal and a check in `judge` rather than
 a migration note.
 
-*Enforced by:* `ProposalLifecycle.judge` returning `schema-version`, and the
+_Enforced by:_ `ProposalLifecycle.judge` returning `schema-version`, and the
 `proposal.admitted` event carrying the version that was applied.
 
 ## D8 — Replay and cancellation
@@ -149,7 +149,7 @@ so an interruption between admission and index update loses nothing. A cancelled
 proposal emits `proposal.rejected` with reason `cancelled`, because a withdrawal
 that leaves no trace is indistinguishable from one that never happened.
 
-*Enforced by:* `fromEvents`, and `cancel` routing through the same `refuse` that
+_Enforced by:_ `fromEvents`, and `cancel` routing through the same `refuse` that
 every other rejection uses.
 
 ---

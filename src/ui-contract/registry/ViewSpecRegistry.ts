@@ -4,7 +4,7 @@
  * Thin wrapper over the unified factory's view spec registry.
  */
 
-import { getUIContractRegistryFactory, type ViewSpecEntry, type Registry } from './index';
+import { getUIContractRegistryFactory, type Registry, type ViewSpecEntry } from './index';
 
 /** View spec registry interface. */
 export interface ViewSpecRegistry extends Registry<ViewSpecEntry> {}

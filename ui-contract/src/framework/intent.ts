@@ -63,7 +63,9 @@ export interface CommandDescriptor<K extends string = string> extends BaseIntent
 }
 
 /** Union of all intent descriptor types. */
-export type IntentDescriptor<K extends string = string> = SignalDescriptor<K> | CommandDescriptor<K>;
+export type IntentDescriptor<K extends string = string> =
+  | SignalDescriptor<K>
+  | CommandDescriptor<K>;
 
 /** The one dispatch entry point. */
 export type IntentDispatch = (id: string, args?: IntentPayload) => boolean;
@@ -81,7 +83,11 @@ export interface IntentCatalog<K extends string, D extends IntentDescriptor<K>> 
 export function defineIntentCatalog<K extends string, D extends IntentDescriptor<K>>(
   defs: Record<K, D>
 ): IntentCatalog<K, D> {
-  const catalog = { ids: Object.keys(defs) as K[], get: (id: K) => defs[id], all: () => Object.values(defs) as D[] };
+  const catalog = {
+    ids: Object.keys(defs) as K[],
+    get: (id: K) => defs[id],
+    all: () => Object.values(defs) as D[],
+  };
 
   const dispatch: IntentDispatch = (id, args = {}) => {
     const intent = catalog.get(id as K);
@@ -111,19 +117,15 @@ export function defineIntentCatalog<K extends string, D extends IntentDescriptor
         .map((id) => catalog.get(id))
         .filter(
           (i): i is D =>
-            i !== undefined &&
-            i.kind === 'command' &&
-            !i.paletteHidden &&
-            i.available?.() !== false
+            i !== undefined && i.kind === 'command' && !i.paletteHidden && i.available?.() !== false
         ),
-    allIntents: () => catalog.ids.map((id) => catalog.get(id)).filter((i): i is D => i !== undefined),
+    allIntents: () =>
+      catalog.ids.map((id) => catalog.get(id)).filter((i): i is D => i !== undefined),
   };
 }
 
 /** Type-safe intent registration helper. */
-export function createIntent<K extends string, D extends IntentDescriptor<K>>(
-  spec: D
-): D {
+export function createIntent<K extends string, D extends IntentDescriptor<K>>(spec: D): D {
   return spec as D;
 }
 
@@ -173,7 +175,14 @@ export function command<K extends string>(
     schema?: unknown;
   }
 ): CommandDescriptor<K> {
-  if (options?.available !== undefined || options?.parse !== undefined || options?.paletteHidden !== undefined || options?.keywords !== undefined || options?.icon !== undefined || options?.schema !== undefined) {
+  if (
+    options?.available !== undefined ||
+    options?.parse !== undefined ||
+    options?.paletteHidden !== undefined ||
+    options?.keywords !== undefined ||
+    options?.icon !== undefined ||
+    options?.schema !== undefined
+  ) {
     return {
       id,
       title,

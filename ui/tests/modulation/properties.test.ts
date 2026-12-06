@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { diffDelta, evaluate } from '../../src/client/modulation/evaluate';
 import { compile } from '../../src/client/modulation/compile';
+import { diffDelta, evaluate } from '../../src/client/modulation/evaluate';
 import { getMemoCache, resetMemoCache } from '../../src/client/modulation/memo';
 import {
   compose,

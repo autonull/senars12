@@ -5,10 +5,10 @@
  * and explanation of inconsistencies.
  */
 
-import { TermOp } from '../../kernel/terms/intern';
-import { Clause, CNFFormula, MUS, Literal } from './ast';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
+import { TermOp } from '../../kernel/terms/intern';
+import type { Clause, CNFFormula, Literal, MUS } from './ast';
 
 /** MUS extraction configuration. */
 export interface MUSConfig {
@@ -160,7 +160,11 @@ class SATChecker {
   }
 
   /** DPLL algorithm. */
-  private dpll(clauses: readonly Clause[], variables: string[], assignment: Map<string, boolean>): boolean {
+  private dpll(
+    clauses: readonly Clause[],
+    variables: string[],
+    assignment: Map<string, boolean>
+  ): boolean {
     // Unit propagation
     let changed = true;
     while (changed) {
@@ -186,7 +190,7 @@ class SATChecker {
         if (!clauseSatisfied) {
           if (unassignedCount === 0) return false;
           if (unassignedCount === 1 && lastUnassigned) {
-            const lit = clause.literals.find(l => this.literalKey(l) === lastUnassigned)!;
+            const lit = clause.literals.find((l) => this.literalKey(l) === lastUnassigned)!;
             assignment.set(lastUnassigned, lit.sign);
             changed = true;
           }
@@ -213,12 +217,12 @@ class SATChecker {
     }
 
     if (allSatisfied) {
-      const unassigned = variables.find(v => !assignment.has(v));
+      const unassigned = variables.find((v) => !assignment.has(v));
       if (!unassigned) return true;
     }
 
     // Branching
-    const branchVar = variables.find(v => !assignment.has(v));
+    const branchVar = variables.find((v) => !assignment.has(v));
     if (!branchVar) return true;
 
     assignment.set(branchVar, true);
@@ -233,11 +237,13 @@ class SATChecker {
   }
 
   private literalKey(lit: Literal): string {
-    const args = lit.atom.args.map(a => {
-      if (a.op === TermOp.VARIABLE) return a.name;
-      if (a.op === TermOp.CONSTANT) return a.value;
-      return a.op;
-    }).join(',');
+    const args = lit.atom.args
+      .map((a) => {
+        if (a.op === TermOp.VARIABLE) return a.name;
+        if (a.op === TermOp.CONSTANT) return a.value;
+        return a.op;
+      })
+      .join(',');
     return `${lit.atom.predicate}(${args})`;
   }
 }

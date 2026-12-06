@@ -12,20 +12,20 @@ setup, with a console-driven and UI-supported workflow.
 The revised framework remains centered on **Active Notes** but emphasizes functional completeness:
 
 1. **Core Features**:
-    - **Recursive Task Management**: Notes can spawn sub-Notes, with Plans as graphs of steps.
-    - **Self-Evolution**: Agents can generate new Tools and optimize priorities via reflection.
-    - **Memory**: Each Note logs its history, accessible for context and knowledge capture.
-    - **UI**: A simple, functional interface (TaskList, ChatView, SystemLog) supports all interactions.
-    - **Executor**: Handles asynchronous execution of Tools (e.g., simulated LLM calls).
+   - **Recursive Task Management**: Notes can spawn sub-Notes, with Plans as graphs of steps.
+   - **Self-Evolution**: Agents can generate new Tools and optimize priorities via reflection.
+   - **Memory**: Each Note logs its history, accessible for context and knowledge capture.
+   - **UI**: A simple, functional interface (TaskList, ChatView, SystemLog) supports all interactions.
+   - **Executor**: Handles asynchronous execution of Tools (e.g., simulated LLM calls).
 
 2. **Functional Priorities**:
-    - All console commands (`create`, `run`, `breakdown`, etc.) are fully operational.
-    - Agents simulate LLM behavior (e.g., task breakdown, code generation) with placeholders for real integration.
-    - UI reflects system state in real-time (e.g., task status, logs).
+   - All console commands (`create`, `run`, `breakdown`, etc.) are fully operational.
+   - Agents simulate LLM behavior (e.g., task breakdown, code generation) with placeholders for real integration.
+   - UI reflects system state in real-time (e.g., task status, logs).
 
 3. **Trade-offs**:
-    - CSS is reduced to basic layout (flexbox, minimal borders) to ensure functionality isn’t delayed by styling.
-    - Focus is on feature implementation (e.g., `breakdown`, `reflect`) over visual polish.
+   - CSS is reduced to basic layout (flexbox, minimal borders) to ensure functionality isn’t delayed by styling.
+   - Focus is on feature implementation (e.g., `breakdown`, `reflect`) over visual polish.
 
 ---
 
@@ -47,7 +47,10 @@ export const NoteSchema = z.object({
   logic: z.string().optional(),
   status: z.enum(['pending', 'active', 'running', 'completed', 'failed']).default('pending'),
   priority: z.number().int().default(0),
-  createdAt: z.string().datetime().default(() => new Date().toISOString()),
+  createdAt: z
+    .string()
+    .datetime()
+    .default(() => new Date().toISOString()),
   updatedAt: z.string().datetime().nullable().default(null),
   references: z.array(z.string().uuid()).default([]),
 });
@@ -75,7 +78,13 @@ export const initializeSystemNote = (llm: ChatOpenAI) => {
     id: 'system',
     type: 'System',
     title: 'Netention System',
-    content: { notes: new Map<string, Note>(), activeQueue: [], runningCount: 0, concurrencyLimit: 5, llm },
+    content: {
+      notes: new Map<string, Note>(),
+      activeQueue: [],
+      runningCount: 0,
+      concurrencyLimit: 5,
+      llm,
+    },
     status: 'active',
     priority: 100,
     createdAt: new Date().toISOString(),
@@ -118,7 +127,7 @@ class SystemNote {
 
   deleteNote(id: string) {
     this.data.content.notes.delete(id);
-    this.data.content.activeQueue = this.data.content.activeQueue.filter(n => n !== id);
+    this.data.content.activeQueue = this.data.content.activeQueue.filter((n) => n !== id);
     this.notify();
     systemLog.info(`Deleted Note ${id}`);
   }
@@ -132,7 +141,9 @@ class SystemNote {
 
   dequeueNote() {
     if (!this.data.content.activeQueue.length) return;
-    this.data.content.activeQueue.sort((a, b) => (this.getNote(b)?.priority ?? 0) - (this.getNote(a)?.priority ?? 0));
+    this.data.content.activeQueue.sort(
+      (a, b) => (this.getNote(b)?.priority ?? 0) - (this.getNote(a)?.priority ?? 0)
+    );
     return this.data.content.activeQueue.shift();
   }
 
@@ -161,7 +172,7 @@ class SystemNote {
   }
 
   private notify() {
-    listeners.forEach(l => l());
+    listeners.forEach((l) => l());
   }
 }
 
@@ -189,12 +200,18 @@ class SystemLog {
     this.logs.push(entry);
     if (this.logs.length > this.maxLogs) this.logs.shift();
     console[level](entry);
-    this.listeners.forEach(l => l());
+    this.listeners.forEach((l) => l());
   }
 
-  info(msg: string) { this.log('info', msg); }
-  warning(msg: string) { this.log('warning', msg); }
-  error(msg: string) { this.log('error', msg); }
+  info(msg: string) {
+    this.log('info', msg);
+  }
+  warning(msg: string) {
+    this.log('warning', msg);
+  }
+  error(msg: string) {
+    this.log('error', msg);
+  }
 
   getLogHistory() {
     return [...this.logs];
@@ -205,7 +222,7 @@ class SystemLog {
   }
 
   removeListener(l: Listener) {
-    this.listeners = this.listeners.filter(x => x !== l);
+    this.listeners = this.listeners.filter((x) => x !== l);
   }
 }
 
@@ -232,7 +249,7 @@ export class NoteImpl {
     getSystemNote().incrementRunning();
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate async work
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate async work
       if (Math.random() < 0.2) throw new Error('Simulated failure');
 
       // Simulate task-specific logic
@@ -262,7 +279,10 @@ export class NoteImpl {
   async breakdown() {
     const system = getSystemNote();
     const content = typeof this.data.content === 'string' ? this.data.content : '';
-    const tasks = content.split(',').map(t => t.trim()).filter(t => t);
+    const tasks = content
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => t);
     for (const task of tasks) {
       const subNote = await NoteImpl.createTaskNote(task, '', this.data.priority);
       subNote.data.status = 'active';
@@ -275,7 +295,12 @@ export class NoteImpl {
   // New: Tool generation logic
   async generateTool() {
     const system = getSystemNote();
-    const toolNote = await NoteImpl.createToolNote('summarize', 'Summarize text', 'langChain.summarize', 60);
+    const toolNote = await NoteImpl.createToolNote(
+      'summarize',
+      'Summarize text',
+      'langChain.summarize',
+      60
+    );
     system.addNote(toolNote.data);
     this.data.references.push(toolNote.data.id);
     systemLog.info(`Note ${this.data.id} generated tool ${toolNote.data.id}`);
@@ -284,7 +309,7 @@ export class NoteImpl {
   // New: Reflection logic
   async reflect() {
     const system = getSystemNote();
-    const activeNotes = system.getAllNotes().filter(n => n.status === 'active');
+    const activeNotes = system.getAllNotes().filter((n) => n.status === 'active');
     for (const note of activeNotes) {
       note.priority += 10; // Simple priority boost
       system.updateNote(note);
@@ -296,7 +321,11 @@ export class NoteImpl {
     if (this.data.type === 'Task') {
       this.data.content = this.data.content || { messages: [] };
       if (typeof this.data.content === 'object' && Array.isArray(this.data.content.messages)) {
-        this.data.content.messages.push({ type: 'system', content, timestamp: new Date().toISOString() });
+        this.data.content.messages.push({
+          type: 'system',
+          content,
+          timestamp: new Date().toISOString(),
+        });
       }
     }
     this.update();
@@ -338,7 +367,12 @@ export class NoteImpl {
     });
   }
 
-  static async createToolNote(name: string, desc: string, execute: string, priority = 60): Promise<NoteImpl> {
+  static async createToolNote(
+    name: string,
+    desc: string,
+    execute: string,
+    priority = 60
+  ): Promise<NoteImpl> {
     return new NoteImpl({
       id: crypto.randomUUID(),
       type: 'Tool',
@@ -352,7 +386,11 @@ export class NoteImpl {
     });
   }
 
-  static async createMemoryNote(title: string, content: string, references: string[]): Promise<NoteImpl> {
+  static async createMemoryNote(
+    title: string,
+    content: string,
+    references: string[]
+  ): Promise<NoteImpl> {
     return new NoteImpl({
       id: crypto.randomUUID(),
       type: 'Memory',
@@ -686,10 +724,10 @@ commands.
 
 - **Input**: `create Task "Plan my day"` or UI: Click "Add Task".
 - **Steps**:
-    1. Create a Task Note titled "Plan my day".
-    2. Edit content via ChatView: "Email team, Write report".
-    3. Set status to 'active' and run via UI "Run" button.
-    4. Agent breaks down into sub-tasks (`task-email-team-<uuid>`, `task-write-report-<uuid>`).
+  1. Create a Task Note titled "Plan my day".
+  2. Edit content via ChatView: "Email team, Write report".
+  3. Set status to 'active' and run via UI "Run" button.
+  4. Agent breaks down into sub-tasks (`task-email-team-<uuid>`, `task-write-report-<uuid>`).
 - **Outcome**: Sub-tasks appear in TaskList; logs show breakdown.
 - **Power**: Recursive task management.
 
@@ -697,9 +735,9 @@ commands.
 
 - **Input**: `create Task "Create a summarize tool"` or UI: Add Task.
 - **Steps**:
-    1. Create the Task Note.
-    2. Set status to 'active' and run.
-    3. Agent generates a Tool Note (`tool-summarize-<uuid>`).
+  1. Create the Task Note.
+  2. Set status to 'active' and run.
+  3. Agent generates a Tool Note (`tool-summarize-<uuid>`).
 - **Outcome**: Tool appears in system logs; linked to the task.
 - **Power**: Self-evolving system via code generation.
 
@@ -707,9 +745,9 @@ commands.
 
 - **Input**: `create Task "Reflect on active Notes"` or UI: Add Task.
 - **Steps**:
-    1. Create the Task Note.
-    2. Set status to 'active' and run.
-    3. Agent boosts priorities of active Notes by 10.
+  1. Create the Task Note.
+  2. Set status to 'active' and run.
+  3. Agent boosts priorities of active Notes by 10.
 - **Outcome**: TaskList shows updated priorities; logs confirm reflection.
 - **Power**: Autonomous optimization.
 
@@ -717,9 +755,9 @@ commands.
 
 - **Input**: `create Task "Log meeting notes: Discussed project timeline"` or UI: Add Task.
 - **Steps**:
-    1. Create the Task Note.
-    2. Set status to 'active' and run.
-    3. Agent creates a Memory Note linked to the task.
+  1. Create the Task Note.
+  2. Set status to 'active' and run.
+  3. Agent creates a Memory Note linked to the task.
 - **Outcome**: Memory Note logged; visible in system state.
 - **Power**: Persistent knowledge capture.
 
@@ -727,9 +765,9 @@ commands.
 
 - **Input**: `create System "Project Management"` or UI: Add Task (manual type change).
 - **Steps**:
-    1. Create a System Note (manually adjust type for now).
-    2. Add sub-tasks via ChatView: "Create project, Track progress".
-    3. Run breakdown logic.
+  1. Create a System Note (manually adjust type for now).
+  2. Add sub-tasks via ChatView: "Create project, Track progress".
+  3. Run breakdown logic.
 - **Outcome**: Sub-tasks spawned; visible in TaskList.
 - **Power**: Recursive subsystem creation.
 
@@ -738,15 +776,15 @@ commands.
 ### **Execution Instructions**
 
 1. **Setup**:
-    - Copy the revised code into a new directory.
-    - Run `npm install`.
-    - Create `.env` with `REACT_APP_OPENAI_API_KEY=your-key`.
-    - Start: `npm start`.
+   - Copy the revised code into a new directory.
+   - Run `npm install`.
+   - Create `.env` with `REACT_APP_OPENAI_API_KEY=your-key`.
+   - Start: `npm start`.
 
 2. **Run Activities**:
-    - Use UI (TaskList: Add, Run, Delete) or console commands (`create`, `run` via browser console with `window.system`
-      exposed if added).
-    - Observe TaskList, ChatView, and SystemLog for updates.
+   - Use UI (TaskList: Add, Run, Delete) or console commands (`create`, `run` via browser console with `window.system`
+     exposed if added).
+   - Observe TaskList, ChatView, and SystemLog for updates.
 
 ---
 

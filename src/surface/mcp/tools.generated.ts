@@ -5,12 +5,12 @@
  * DO NOT EDIT MANUALLY - changes will be overwritten.
  */
 
-import { KeyedRegistry } from '../../util/keyed-collection';
-import type { MCPTool } from './types';
-import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
-import type { Artifact, ArtifactKind } from '../../admit/repertoire';
 import type { Curriculum } from '../../admit/curriculum';
+import type { Artifact, ArtifactKind } from '../../admit/repertoire';
 import { SenarsError } from '../../errors/senars-error';
+import { KeyedRegistry } from '../../util/keyed-collection';
+import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';
+import type { MCPTool } from './types';
 
 /** Tool registration with category. */
 interface ToolRegistration {
@@ -26,11 +26,17 @@ export class GeneratedToolRegistry {
   constructor() {
     this.tools = new KeyedRegistry<MCPTool>({
       keyOf: (t) => t.name,
-      onDuplicate: (name) => { throw new SenarsError(`Tool '${name}' already registered`, 'VALIDATION_ERROR', { name }); },
+      onDuplicate: (name) => {
+        throw new SenarsError(`Tool '${name}' already registered`, 'VALIDATION_ERROR', { name });
+      },
     });
     this.categories = new KeyedRegistry<ToolRegistration>({
       keyOf: (r) => `${r.category}:${r.tool.name}`,
-      onDuplicate: (key) => { throw new SenarsError(`Tool registration '${key}' already registered`, 'VALIDATION_ERROR', { key }); },
+      onDuplicate: (key) => {
+        throw new SenarsError(`Tool registration '${key}' already registered`, 'VALIDATION_ERROR', {
+          key,
+        });
+      },
     });
   }
 
@@ -42,7 +48,8 @@ export class GeneratedToolRegistry {
 
   /** Get tools by category. */
   getToolsByCategory(category: string): MCPTool[] {
-    const names = this.categories.keys()
+    const names = this.categories
+      .keys()
       .filter((k) => k.startsWith(`${category}:`))
       .map((k) => k.slice(category.length + 1));
     return names.map((name) => this.tools.get(name)!).filter(Boolean);
@@ -82,13 +89,24 @@ export const CORE_TOOLS: MCPTool[] = [
     name: 'system.version',
     description: 'Get server version',
     inputSchema: { type: 'object', properties: {}, required: [] },
-    handler: async () => ({ content: [{ type: 'text', text: JSON.stringify({ version: '0.0.0', protocol: '2026-07-28' }) }] }),
+    handler: async () => ({
+      content: [
+        { type: 'text', text: JSON.stringify({ version: '0.0.0', protocol: '2026-07-28' }) },
+      ],
+    }),
   },
   {
     name: 'system.capabilities',
     description: 'Get server capabilities',
     inputSchema: { type: 'object', properties: {}, required: [] },
-    handler: async () => ({ content: [{ type: 'text', text: JSON.stringify({ tools: true, resources: true, prompts: true, tasks: true }) }] }),
+    handler: async () => ({
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ tools: true, resources: true, prompts: true, tasks: true }),
+        },
+      ],
+    }),
   },
 ];
 
@@ -102,7 +120,14 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
     description: 'List all available habitats',
     inputSchema: { type: 'object', properties: {}, required: [] },
     handler: async () => ({
-      content: [{ type: 'text', text: JSON.stringify(habitats.map(h => ({ id: h.id, name: h.name, kind: h.kind, maxSteps: h.maxSteps }))) }],
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(
+            habitats.map((h) => ({ id: h.id, name: h.name, kind: h.kind, maxSteps: h.maxSteps }))
+          ),
+        },
+      ],
     }),
   });
 
@@ -116,7 +141,7 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
     },
     handler: async (args: Record<string, unknown>) => {
       const habitatId = args.habitatId as string;
-      const habitat = habitats.find(h => h.id === habitatId);
+      const habitat = habitats.find((h) => h.id === habitatId);
       if (!habitat) {
         return { content: [{ type: 'text', text: `Not found: ${habitatId}` }], isError: true };
       }
@@ -141,13 +166,24 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
       const habitatId = args.habitatId as string;
       const seed = args.seed as number | undefined;
       const maxSteps = args.maxSteps as number | undefined;
-      const habitat = habitats.find(h => h.id === habitatId);
+      const habitat = habitats.find((h) => h.id === habitatId);
       if (!habitat) {
         return { content: [{ type: 'text', text: `Not found: ${habitatId}` }], isError: true };
       }
       // In real implementation, execute habitat
       return {
-        content: [{ type: 'text', text: JSON.stringify({ habitatId, seed: seed ?? habitat.seed, steps: 0, reward: 0, terminated: true }) }],
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({
+              habitatId,
+              seed: seed ?? habitat.seed,
+              steps: 0,
+              reward: 0,
+              terminated: true,
+            }),
+          },
+        ],
       };
     },
   });
@@ -158,7 +194,9 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
     description: 'List all habitat packs',
     inputSchema: { type: 'object', properties: {}, required: [] },
     handler: async () => ({
-      content: [{ type: 'text', text: JSON.stringify(packs.map(p => ({ id: p.id, habitats: p.order }))) }],
+      content: [
+        { type: 'text', text: JSON.stringify(packs.map((p) => ({ id: p.id, habitats: p.order }))) },
+      ],
     }),
   });
 
@@ -178,12 +216,14 @@ export function generateWorldTools(habitats: HabitatConfig[], packs: HabitatPack
       const packId = args.packId as string;
       const seeds = args.seeds as number[] | undefined;
       const maxEpisodes = args.maxEpisodes as number | undefined;
-      const pack = packs.find(p => p.id === packId);
+      const pack = packs.find((p) => p.id === packId);
       if (!pack) {
         return { content: [{ type: 'text', text: `Not found: ${packId}` }], isError: true };
       }
       return {
-        content: [{ type: 'text', text: JSON.stringify({ packId, seeds: seeds ?? [42], episodes: [] }) }],
+        content: [
+          { type: 'text', text: JSON.stringify({ packId, seeds: seeds ?? [42], episodes: [] }) },
+        ],
       };
     },
   });
@@ -225,14 +265,19 @@ export function generateArtifactTools(): MCPTool[] {
       type: 'object',
       properties: {
         kind: { type: 'string', enum: ['belief', 'skill', 'faculty', 'rule', 'plan', 'concept'] },
-        status: { type: 'string', enum: ['candidate', 'admitted', 'demoted', 'retired', 'quarantined'] },
+        status: {
+          type: 'string',
+          enum: ['candidate', 'admitted', 'demoted', 'retired', 'quarantined'],
+        },
         limit: { type: 'number' },
       },
       required: [],
     },
     handler: async (args: Record<string, unknown>) => {
       // In real implementation, query repertoire
-      return { content: [{ type: 'text', text: JSON.stringify({ artifacts: [], filters: args }) }] };
+      return {
+        content: [{ type: 'text', text: JSON.stringify({ artifacts: [], filters: args }) }],
+      };
     },
   });
 
@@ -258,7 +303,11 @@ export function generateArtifactTools(): MCPTool[] {
       properties: {
         kind: { type: 'string', enum: ['belief', 'skill', 'faculty', 'rule', 'plan', 'concept'] },
         term: { type: 'object' },
-        truth: { type: 'object', properties: { f: { type: 'number' }, c: { type: 'number' } }, required: ['f', 'c'] },
+        truth: {
+          type: 'object',
+          properties: { f: { type: 'number' }, c: { type: 'number' } },
+          required: ['f', 'c'],
+        },
         tags: { type: 'array', items: { type: 'string' } },
       },
       required: ['kind', 'term', 'truth'],
@@ -267,7 +316,14 @@ export function generateArtifactTools(): MCPTool[] {
       const kind = args.kind as ArtifactKind;
       const term = args.term;
       const truth = args.truth as { f: number; c: number };
-      return { content: [{ type: 'text', text: JSON.stringify({ admitted: true, artifactId: `artifact-${Date.now()}` }) }] };
+      return {
+        content: [
+          {
+            type: 'text',
+            text: JSON.stringify({ admitted: true, artifactId: `artifact-${Date.now()}` }),
+          },
+        ],
+      };
     },
   });
 
@@ -295,7 +351,9 @@ export function generateCurriculumTools(): MCPTool[] {
       name: 'curriculum.list',
       description: 'List curricula',
       inputSchema: { type: 'object', properties: {}, required: [] },
-      handler: async () => ({ content: [{ type: 'text', text: JSON.stringify({ curricula: [] }) }] }),
+      handler: async () => ({
+        content: [{ type: 'text', text: JSON.stringify({ curricula: [] }) }],
+      }),
     },
     {
       name: 'curriculum.get',
@@ -307,7 +365,9 @@ export function generateCurriculumTools(): MCPTool[] {
       },
       handler: async (args: Record<string, unknown>) => {
         const curriculumId = args.curriculumId as string;
-        return { content: [{ type: 'text', text: JSON.stringify({ curriculumId, curriculum: null }) }] };
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ curriculumId, curriculum: null }) }],
+        };
       },
     },
     {
@@ -323,7 +383,9 @@ export function generateCurriculumTools(): MCPTool[] {
       },
       handler: async (args: Record<string, unknown>) => {
         const certificateIds = args.certificateIds as string[];
-        return { content: [{ type: 'text', text: JSON.stringify({ generated: true, itemCount: 0 }) }] };
+        return {
+          content: [{ type: 'text', text: JSON.stringify({ generated: true, itemCount: 0 }) }],
+        };
       },
     },
   ];
@@ -350,7 +412,9 @@ export function generateMiningTools(): MCPTool[] {
         properties: { limit: { type: 'number' }, minMagnitude: { type: 'number' } },
         required: [],
       },
-      handler: async () => ({ content: [{ type: 'text', text: JSON.stringify({ surprises: [] }) }] }),
+      handler: async () => ({
+        content: [{ type: 'text', text: JSON.stringify({ surprises: [] }) }],
+      }),
     },
   ];
 }
@@ -373,7 +437,14 @@ export function generateReasoningTools(): MCPTool[] {
       handler: async (args: Record<string, unknown>) => {
         const formula = args.formula as string;
         const engine = args.engine as string | undefined;
-        return { content: [{ type: 'text', text: JSON.stringify({ proven: false, formula, engine: engine ?? 'sld' }) }] };
+        return {
+          content: [
+            {
+              type: 'text',
+              text: JSON.stringify({ proven: false, formula, engine: engine ?? 'sld' }),
+            },
+          ],
+        };
       },
     },
     {
@@ -393,10 +464,7 @@ export function generateReasoningTools(): MCPTool[] {
 }
 
 /** All generated tools combined. */
-export function generateAllTools(
-  habitats: HabitatConfig[],
-  packs: HabitatPack[]
-): MCPTool[] {
+export function generateAllTools(habitats: HabitatConfig[], packs: HabitatPack[]): MCPTool[] {
   return [
     ...CORE_TOOLS,
     ...generateWorldTools(habitats, packs),

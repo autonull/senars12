@@ -1,2 +1,14 @@
-export { AIEnablingCapability, createAISystem, registerComponentForAI, getRegisteredComponents } from '../core/ai.js';
-export type { AIConfig, AIApi, AIHints, PerformanceHints, A11yHints, AISystem } from '../core/types.js';
+export {
+  AIEnablingCapability,
+  createAISystem,
+  getRegisteredComponents,
+  registerComponentForAI,
+} from '../core/ai.js';
+export type {
+  A11yHints,
+  AIApi,
+  AIConfig,
+  AIHints,
+  AISystem,
+  PerformanceHints,
+} from '../core/types.js';

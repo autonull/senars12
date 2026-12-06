@@ -143,7 +143,10 @@ function createRegistryInternal<K, V>(
 export function createRegistry<T>(options: RegistryFactoryOptions<T>): RegistryAPI<T>;
 
 /** Simple API: create a registry keyed by keyOf with optional unique constraint. */
-export function createRegistry<K, V>(keyOf: (value: V) => K, options?: RegistryOptions): Registry<K, V>;
+export function createRegistry<K, V>(
+  keyOf: (value: V) => K,
+  options?: RegistryOptions
+): Registry<K, V>;
 
 /** Implementation for both overloads. */
 export function createRegistry<T, K, V>(
@@ -153,10 +156,11 @@ export function createRegistry<T, K, V>(
   // Factory API: first argument is an options object with registryName, coreEntries, keyOf
   if (typeof keyOrOptions === 'object' && keyOrOptions !== null && 'registryName' in keyOrOptions) {
     const factoryOptions = keyOrOptions as RegistryFactoryOptions<T>;
-    const internal = createRegistryInternal<string, T>(
-      factoryOptions.keyOf,
-      { unique: false, coreEntries: factoryOptions.coreEntries, registryName: factoryOptions.registryName }
-    );
+    const internal = createRegistryInternal<string, T>(factoryOptions.keyOf, {
+      unique: false,
+      coreEntries: factoryOptions.coreEntries,
+      registryName: factoryOptions.registryName,
+    });
     return {
       register: internal.register,
       get: internal.get,
@@ -171,7 +175,11 @@ export function createRegistry<T, K, V>(
   const keyOf = keyOrOptions as (value: V) => K;
   const { unique = false } = options ?? {};
 
-  const internal = createRegistryInternal<K, V>(keyOf, { unique, coreEntries: [], registryName: '' });
+  const internal = createRegistryInternal<K, V>(keyOf, {
+    unique,
+    coreEntries: [],
+    registryName: '',
+  });
 
   // Wrap to present simple API
   return {

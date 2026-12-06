@@ -5,16 +5,16 @@
  * Gates/verifiers are outside the write surface.
  */
 
-export * from './repertoire';
-export * from './lifecycle';
-export * from './curriculum';
+export * from './admission-machinery';
+export * from './autonomy-dial';
 export * from './book';
-export * from './governance';
-export * from './sandbox';
+export * from './books-re-fold';
+export * from './curriculum';
 export * from './dsl';
-export * from './rungs';
+export * from './governance';
+export * from './lifecycle';
 export * from './policies';
 export * from './projections';
-export * from './admission-machinery';
-export * from './books-re-fold';
-export * from './autonomy-dial';
+export * from './repertoire';
+export * from './rungs';
+export * from './sandbox';

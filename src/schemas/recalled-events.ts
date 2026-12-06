@@ -4,7 +4,7 @@
  */
 export {
   DURABLE_EVENT_TYPES,
-  RECALLED_EVENT_TYPES,
   isDurableEvent,
+  RECALLED_EVENT_TYPES,
   recalledEventTypes,
 } from '@senars/generated';

@@ -1,10 +1,14 @@
-import { FocusBag, FocusScheduler, GameFocus, createFocus } from '@senars/focus';
 import { SchedulerAdapter } from '@senars/agent';
-import type { FocusStepReport } from '@senars/focus';
-import type { GameFocus as GameFocusType } from '@senars/focus';
-import { createGridWorldGame } from '@senars/focus';
-import { describe, expect, it } from 'vitest';
+import type { FocusStepReport, GameFocus as GameFocusType } from '@senars/focus';
+import {
+  createFocus,
+  createGridWorldGame,
+  FocusBag,
+  FocusScheduler,
+  GameFocus,
+} from '@senars/focus';
 import { createGateRegistry } from '@senars/kernel';
+import { describe, expect, it } from 'vitest';
 
 const report = (focusId: string, derivations: number, tasksProcessed: number): FocusStepReport => ({
   focusId,

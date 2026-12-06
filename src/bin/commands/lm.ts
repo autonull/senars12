@@ -1,17 +1,17 @@
 /** LM provider/model/routing/circuit-breaker commands (`.lm-*`, `.routing*`, `.circuit-*`). */
 
+import { attempted, cmd } from '@senars/cli';
+import type { BotConfig } from '@senars/config';
 import {
   formatLMConfig,
   isGpuBackend,
   LM_PROVIDER_NAMES,
+  LMTask,
   resolveLMConfig,
   resolveLMSettings,
-  LMTask,
 } from '@senars/lm';
-import { removeBy } from '@senars/util/collections';
 import { LM_TASKS } from '@senars/types/llm';
-import { attempted, cmd } from '@senars/cli';
-import type { BotConfig } from '@senars/config';
+import { removeBy } from '@senars/util/collections';
 import { tokenize } from './args';
 import type { BotRuntime } from './context';
 

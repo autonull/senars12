@@ -8,12 +8,19 @@ export async function waitConnected(api: TestApiClient, timeout = 10000): Promis
 
 /** Poll until the current page reports a live WebSocket (no testApi fixture needed). */
 export async function waitConnectedDirect(page: Page, timeout = 10000): Promise<void> {
-  await expect.poll(async () => {
-    return page.evaluate(() => {
-      const api = (window as Record<string, unknown>).__testApi as Record<string, unknown> | undefined;
-      return api?.connection?.getState?.() ?? 'disconnected';
-    });
-  }, { timeout }).toBe('connected');
+  await expect
+    .poll(
+      async () => {
+        return page.evaluate(() => {
+          const api = (window as Record<string, unknown>).__testApi as
+            | Record<string, unknown>
+            | undefined;
+          return api?.connection?.getState?.() ?? 'disconnected';
+        });
+      },
+      { timeout }
+    )
+    .toBe('connected');
 }
 
 /**

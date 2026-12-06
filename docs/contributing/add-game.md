@@ -9,10 +9,10 @@ actions, and a reward-bearing outcome per step. The NAR plays it through a
 ```ts
 export interface Game<S = unknown, A = unknown> {
   readonly id: string;
-  observe(): Perception;                    // { stateId, features?, confidence?, terminal? }
+  observe(): Perception; // { stateId, features?, confidence?, terminal? }
   state(): S;
   legalActions(state: S): A[];
-  step(action: A): GameOutcome;             // { reward, terminal, info? }
+  step(action: A): GameOutcome; // { reward, terminal, info? }
 }
 ```
 

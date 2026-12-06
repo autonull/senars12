@@ -135,15 +135,15 @@ export class ExplanationGenerator {
     const fire = fires[fires.length - 1];
     if (!fire || visited.has(fire.stepId)) return [];
     visited.add(fire.stepId);
-    const parents = fire.premises.flatMap((premise) =>
-      this.collect(premise, depth - 1, visited)
-    );
+    const parents = fire.premises.flatMap((premise) => this.collect(premise, depth - 1, visited));
     return [...parents, fire];
   }
 
   private basePremises(steps: readonly DerivationStep[]): string[] {
     const derived = new Set(steps.map((step) => step.conclusion));
-    return unique(steps.flatMap((step) => step.premises).filter((premise) => !derived.has(premise)));
+    return unique(
+      steps.flatMap((step) => step.premises).filter((premise) => !derived.has(premise))
+    );
   }
 
   private async maybeParaphrase(

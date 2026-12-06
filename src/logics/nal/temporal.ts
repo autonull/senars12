@@ -5,14 +5,14 @@
  * sequences, predictions, and concurrent processes.
  */
 
-import { Term, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Truth, type TruthValue } from '../../kernel/truth';
-import { getArgs } from '../../kernel/terms/term-internal/compound';
-import { Stamp } from '../../kernel/stamp';
-import type { Premise } from '../../kernel/step';
+import { SenarsError } from '../../errors/senars-error';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
-import { SenarsError } from '../../errors/senars-error';
+import { Stamp } from '../../kernel/stamp';
+import type { Premise } from '../../kernel/step';
+import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
+import { getArgs } from '../../kernel/terms/term-internal/compound';
+import { Truth, type TruthValue } from '../../kernel/truth';
 
 /** Wrap a function to check premises length matches arity. */
 function withArity<const N extends 1 | 2, R>(
@@ -21,7 +21,11 @@ function withArity<const N extends 1 | 2, R>(
 ): (premises: Premise[]) => R {
   return (premises: Premise[]) => {
     if (premises.length < arity) {
-      throw new SenarsError(`Expected at least ${arity} premises, got ${premises.length}`, 'VALIDATION_ERROR', { expected: arity, got: premises.length });
+      throw new SenarsError(
+        `Expected at least ${arity} premises, got ${premises.length}`,
+        'VALIDATION_ERROR',
+        { expected: arity, got: premises.length }
+      );
     }
     return fn(premises as N extends 1 ? [Premise] : [Premise, Premise]);
   };
@@ -44,8 +48,7 @@ export enum TemporalOp {
 /** Temporal truth operations. */
 export const TemporalTruth = {
   /** Sequential: f = f1*f2, c = c1*c2 */
-  sequential: (t1: TruthValue, t2: TruthValue): TruthValue =>
-    Truth.deduction(t1, t2),
+  sequential: (t1: TruthValue, t2: TruthValue): TruthValue => Truth.deduction(t1, t2),
 
   /** Concurrent: f = f1*f2, c = min(c1,c2) */
   concurrent: (t1: TruthValue, t2: TruthValue): TruthValue => ({
@@ -95,7 +98,8 @@ function isParallel(term: Term): boolean {
 /** Get args of a compound term safely. */
 function getCompoundArgs(term: Term): [Term, ...Term[]] {
   const args = getArgs(term);
-  if (!args || args.length === 0) throw new SenarsError('Expected compound term with at least 1 arg', 'VALIDATION_ERROR');
+  if (!args || args.length === 0)
+    throw new SenarsError('Expected compound term with at least 1 arg', 'VALIDATION_ERROR');
   return args as [Term, ...Term[]];
 }
 
@@ -241,9 +245,12 @@ export const TEMPORAL_RULES = [
     condition: withArity(2, ([p1, p2]) => {
       const p1Args = getCompoundArgs(p1.term);
       const p2Args = getCompoundArgs(p2.term);
-      return isPrediction(p1.term) && isPrediction(p2.term) &&
+      return (
+        isPrediction(p1.term) &&
+        isPrediction(p2.term) &&
         termsEqual(p1Args[0]!, p2Args[0]!) &&
-        termsEqual(p1Args[1]!, p2Args[1]!);
+        termsEqual(p1Args[1]!, p2Args[1]!)
+      );
     }),
     buildConclusion: withArity(2, ([p1]) => p1.term),
   },
@@ -286,15 +293,25 @@ export function createTemporalTerm(op: TemporalOp, ...args: Term[]): Term {
     case TemporalOp.CONCURRENT:
       return termInterner.concurrent(...args);
     case TemporalOp.PREDICTION:
-      if (args.length < 2) throw new SenarsError('PREDICTION requires 2 args', 'VALIDATION_ERROR', { required: 2, got: args.length });
+      if (args.length < 2)
+        throw new SenarsError('PREDICTION requires 2 args', 'VALIDATION_ERROR', {
+          required: 2,
+          got: args.length,
+        });
       return termInterner.prediction(args[0]!, args[1]!);
     case TemporalOp.PARALLEL:
       return termInterner.parallel(...args);
     case TemporalOp.RETROSPECTION:
-      if (args.length < 2) throw new SenarsError('RETROSPECTION requires 2 args', 'VALIDATION_ERROR', { required: 2, got: args.length });
+      if (args.length < 2)
+        throw new SenarsError('RETROSPECTION requires 2 args', 'VALIDATION_ERROR', {
+          required: 2,
+          got: args.length,
+        });
       return createRetrospection(args[0]!, args[1]!);
     default:
-      throw new SenarsError(`Unknown temporal operator: ${op}`, 'VALIDATION_ERROR', { operator: op });
+      throw new SenarsError(`Unknown temporal operator: ${op}`, 'VALIDATION_ERROR', {
+        operator: op,
+      });
   }
 }
 
@@ -304,7 +321,9 @@ function createRetrospection(antecedent: Term, consequent: Term): Term {
 }
 
 export function isTemporal(term: Term): boolean {
-  return [TermOp.SEQUENTIAL, TermOp.CONCURRENT, TermOp.PREDICTION, TermOp.PARALLEL].includes(term.op);
+  return [TermOp.SEQUENTIAL, TermOp.CONCURRENT, TermOp.PREDICTION, TermOp.PARALLEL].includes(
+    term.op
+  );
 }
 
 /** Get temporal components. */
@@ -468,10 +487,7 @@ export function mineSequentialPatterns(
       if (parts.length !== 2) continue;
       const [firstStr, secondStr] = parts;
       results.push({
-        pattern: [
-          termInterner.parse(firstStr!),
-          termInterner.parse(secondStr!),
-        ],
+        pattern: [termInterner.parse(firstStr!), termInterner.parse(secondStr!)],
         support: count,
         confidence: count / sorted.length,
         interval: avgInterval,
@@ -489,15 +505,17 @@ export function reviseTemporalBeliefs(
   clock?: Clock
 ): Array<{ term: Term; truth: TruthValue; timestamp: number }> {
   const now = (clock ?? createDefaultClock()).now();
-  return beliefs.map(belief => {
-    const age = now - belief.timestamp;
-    const decay = Math.exp(-decayRate * age);
-    return {
-      ...belief,
-      truth: Truth.damp(belief.truth, decay),
-      timestamp: now,
-    };
-  }).filter(b => b.truth.c > 0.1); // Remove decayed beliefs
+  return beliefs
+    .map((belief) => {
+      const age = now - belief.timestamp;
+      const decay = Math.exp(-decayRate * age);
+      return {
+        ...belief,
+        truth: Truth.damp(belief.truth, decay),
+        timestamp: now,
+      };
+    })
+    .filter((b) => b.truth.c > 0.1); // Remove decayed beliefs
 }
 
 function termsEqual(a: Term, b: Term): boolean {

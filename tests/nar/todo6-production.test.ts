@@ -10,7 +10,9 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createCognitiveThread } from '@senars/agent';
+import { createCognitiveThread, validateCognitiveEvent } from '@senars/agent';
+import type { BagOptions } from '@senars/bag';
+import { createBag } from '@senars/bag';
 import {
   type BudgetSlice,
   consumeCycles,
@@ -18,9 +20,6 @@ import {
   mergeConsumption,
   sliceBudget,
 } from '@senars/budget';
-import { validateCognitiveEvent } from '@senars/agent';
-import { createBag } from '@senars/bag';
-import type { BagOptions } from '@senars/bag';
 import { CognitiveRegistry } from '@senars/cognitive';
 import {
   computeReplayStateHash,
@@ -109,7 +108,10 @@ describe('F1 — OTel span events on the tick pipeline (C22)', () => {
 
   it('emits bag.pressure.transition only on level change', () => {
     withSpan('tick', {}, () => {
-      const bag = createBag<{ id: string; priority: number }>({ capacity: 10, id: 'bag-f1' } as BagOptions<{ id: string; priority: number }>);
+      const bag = createBag<{ id: string; priority: number }>({
+        capacity: 10,
+        id: 'bag-f1',
+      } as BagOptions<{ id: string; priority: number }>);
       bag.pressure();
       for (let i = 0; i < 8; i++) {
         bag.add({ id: `n${i}`, priority: 0.5 });
@@ -123,7 +125,10 @@ describe('F1 — OTel span events on the tick pipeline (C22)', () => {
 
     const transitions = collector.eventsOf('tick', 'bag.pressure.transition');
     // 'normal' is the initial level, so only escalations are reported.
-    expect(transitions.map((a) => a.transition)).toEqual(['normal->elevated', 'elevated->critical']);
+    expect(transitions.map((a) => a.transition)).toEqual([
+      'normal->elevated',
+      'elevated->critical',
+    ]);
     expect(transitions[0]).toMatchObject({ bagId: 'bag-f1', capacity: 10, size: 8 });
   });
 

@@ -47,12 +47,12 @@ Tasks require 2–10 steps, basic multi-turn interaction, or simple environments
 
 - **AgentBench**  
   8 environments (OS, DB, KG, games, puzzles, web shopping). Multi-turn decision-making.  
-  Metrics: Per-environment success (top models ~70–80%).  
+  Metrics: Per-environment success (top models ~70–80%).
   Use: Broad introductory eval; highlights gaps in open-source models.
 
 - **WorkBench**  
   Enterprise tools (email, calendar, CRM); 690 tasks requiring 0–12 tools.  
-  Metrics: Database state correctness (~43% for GPT-4-era, higher now).  
+  Metrics: Database state correctness (~43% for GPT-4-era, higher now).
   Use: Workplace tool proficiency.
 
 - **MetaTool / ToolE**  
@@ -67,12 +67,12 @@ top models; humans ~80–90%.
 - **GAIA**  
   466 real-world questions requiring reasoning, tools, multimodality (images/files), web browsing. Levels 1–3 by step
   count.  
-  Metrics: Exact match (top agents ~70–75% in late 2025; humans 92%).  
+  Metrics: Exact match (top agents ~70–75% in late 2025; humans 92%).
   Use: General assistant proficiency; resistant to contamination.
 
 - **WebArena**  
   Realistic websites (e-commerce, forums, GitLab, CMS); 812 tasks.  
-  Metrics: End-to-end success (~60% top agents; humans ~78%).  
+  Metrics: End-to-end success (~60% top agents; humans ~78%).
   Use: Autonomous web navigation; extensions include VisualWebArena.
 
 - **τ-Bench (TauBench)**  
@@ -92,12 +92,12 @@ persistent gaps in robustness.
 
 - **MLAgentBench / MLE-Bench**  
   End-to-end ML engineering (CIFAR improvement, Kaggle competitions).  
-  Metrics: Performance gain/medals (~40–55% top).  
+  Metrics: Performance gain/medals (~40–55% top).
   Use: Research-like experimentation loops.
 
 - **SWE-Bench**  
   Real GitHub issue resolution in software repos.  
-  Metrics: Resolution rate (~55% on Lite subset).  
+  Metrics: Resolution rate (~55% on Lite subset).
   Use: Agentic coding; polyglot extensions emerging.
 
 - **OpenGameEval** (2025)  

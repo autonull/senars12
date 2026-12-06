@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { CognitiveRegistry } from '@senars/cognitive/impls/CognitiveRegistry';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
-import { createNAR } from '@senars/nar-presets';
 import { createSeNARSRegistry } from '@senars/lm/index';
 import { createLMService } from '@senars/lm/lm-service';
 import type { NAR } from '@senars/nar';
+import { createNAR } from '@senars/nar-presets';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 describe('CognitiveController accessors', () => {
   let nar: NAR;

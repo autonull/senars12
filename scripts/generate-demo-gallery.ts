@@ -1,4 +1,5 @@
 #!/usr/bin/env tsx
+
 /**
  * Generate demo gallery HTML from recorded tours.
  *
@@ -6,9 +7,9 @@
  * and video elements for UI recordings.
  */
 
-import { parseFlags } from '@senars/util/cli';
-import { getScriptRoot, generateGallery } from './lib/demo-utils';
 import { join } from 'node:path';
+import { parseFlags } from '@senars/util/cli';
+import { generateGallery, getScriptRoot } from './lib/demo-utils';
 
 const ROOT = getScriptRoot(import.meta.url);
 

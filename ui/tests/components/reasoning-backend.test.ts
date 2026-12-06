@@ -1,5 +1,6 @@
 import type { GraphNodeData } from '@senars/core';
 import { describe, expect, it } from 'vitest';
+import { payloadOf } from '../../src/client/core/block-payload';
 import { narsBackend } from '../../src/client/core/nars-backend';
 import type {
   BackendEdge,
@@ -7,7 +8,6 @@ import type {
   ReasoningBackend,
 } from '../../src/client/core/reasoning-backend';
 import { $graphEdges, $graphNodes } from '../../src/client/core/store';
-import { payloadOf } from '../../src/client/core/block-payload';
 import {
   blockRefFor,
   claimId,

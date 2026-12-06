@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest';
 import type { GraphNodeData } from '@senars/core';
-import { GRAPH_VIEW_SPEC } from '../../src/client/components/views/graph-view-spec';
+import { afterEach, describe, expect, it } from 'vitest';
 import { graphTable } from '../../src/client/components/views/graph-table';
+import { GRAPH_VIEW_SPEC } from '../../src/client/components/views/graph-view-spec';
 import { $graphNodes } from '../../src/client/core/store';
 
 const node = (id: string, extras: Partial<GraphNodeData> = {}): GraphNodeData => ({

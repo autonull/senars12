@@ -11,10 +11,10 @@ design is dense, terse, and packed with detail as requested.
 
 - **Unify (Note, Agent) \=\> Note**: Eliminate the Agent as a separate entity. A `Note` is inherently an agent—its
   behavior (planning, execution, reflection) is intrinsic, driven by its `Plan` and `Tools`. This unification simplifies
-  the metamodel: a Note *is* its own intelligence, reducing abstraction layers.
+  the metamodel: a Note _is_ its own intelligence, reducing abstraction layers.
 - **Rename 'Primordial Note' to 'Root Note'**: Reflects its role as the origin of the system without implying a
   pre-evolutionary state. Every Note can potentially be a Root Note in a recursive context.
-- **Metalinguistic Shift**: Notes are not just data or tasks—they are *contexts*. Each Note defines a virtual, embedded
+- **Metalinguistic Shift**: Notes are not just data or tasks—they are _contexts_. Each Note defines a virtual, embedded
   system that can instantiate as a standalone root, enabling recursive scalability. This blurs the line between instance
   and metamodel.
 
@@ -34,71 +34,71 @@ design is dense, terse, and packed with detail as requested.
 ### **Note**
 
 - **Fields**:
-    - `id`: UUID, unique within its context.
-    - `type`: Enum (`Root`, `Task`, `Tool`, `Prompt`, `Memory`, `Domain`), extensible via self-definition.
-    - `content`: JSON (text, code, data), schema-validated by `type`.
-    - `graph`: Subgraph reference (edges to other Notes), stored as adjacency list.
-    - `plan`: Embedded `Plan` object or `null`.
-    - `priority`: Int (0-100), dynamic, influences execution order.
-    - `status`: Enum (`pending`, `active`, `done`, `failed`, `dormant`), lifecycle state.
-    - `memory`: Array of `Memory` Notes, capped with forgetting logic.
-    - `tools`: Map of `Tool` Notes, locally scoped.
-    - `context`: Optional parent `Note` ID, defines recursion level (`null` for Root).
-    - `mtime`: Timestamp, last modified, synced with filesystem.
+  - `id`: UUID, unique within its context.
+  - `type`: Enum (`Root`, `Task`, `Tool`, `Prompt`, `Memory`, `Domain`), extensible via self-definition.
+  - `content`: JSON (text, code, data), schema-validated by `type`.
+  - `graph`: Subgraph reference (edges to other Notes), stored as adjacency list.
+  - `plan`: Embedded `Plan` object or `null`.
+  - `priority`: Int (0-100), dynamic, influences execution order.
+  - `status`: Enum (`pending`, `active`, `done`, `failed`, `dormant`), lifecycle state.
+  - `memory`: Array of `Memory` Notes, capped with forgetting logic.
+  - `tools`: Map of `Tool` Notes, locally scoped.
+  - `context`: Optional parent `Note` ID, defines recursion level (`null` for Root).
+  - `mtime`: Timestamp, last modified, synced with filesystem.
 - **Meaning**: A Note is a self-contained unit of intent, behavior, and state. It’s both actor and artifact, unifying
   prior Note/Agent duality.
 
   ### **Plan**
 
 - **Fields**:
-    - `goals`: Array of strings, high-level objectives.
-    - `steps`: Array of `PlanStep` Notes, dynamically generated.
-    - `constraints`: JSON (e.g., `{ "maxTokens": 1000 }`), resource limits.
-    - `priority`: Inherited from parent Note, adjustable.
+  - `goals`: Array of strings, high-level objectives.
+  - `steps`: Array of `PlanStep` Notes, dynamically generated.
+  - `constraints`: JSON (e.g., `{ "maxTokens": 1000 }`), resource limits.
+  - `priority`: Inherited from parent Note, adjustable.
 - **Meaning**: A directed acyclic graph (DAG) of steps, embedded in a Note, driving its evolution or task completion.
 
   ### **PlanStep**
 
 - **Fields**:
-    - `id`: UUID.
-    - `desc`: String, human-readable intent.
-    - `tool`: `Tool` Note ID or inline definition.
-    - `args`: JSON, tool inputs.
-    - `deps`: Array of `PlanStep` IDs, dependency graph.
-    - `result`: JSON or `null`, output of execution.
-    - `status`: Enum (`pending`, `running`, `done`, `failed`).
-    - `priority`: Int, derived from Plan/Note.
+  - `id`: UUID.
+  - `desc`: String, human-readable intent.
+  - `tool`: `Tool` Note ID or inline definition.
+  - `args`: JSON, tool inputs.
+  - `deps`: Array of `PlanStep` IDs, dependency graph.
+  - `result`: JSON or `null`, output of execution.
+  - `status`: Enum (`pending`, `running`, `done`, `failed`).
+  - `priority`: Int, derived from Plan/Note.
 - **Meaning**: Atomic action within a Plan, executed by a Tool.
 
   ### **Tool**
 
 - **Fields**:
-    - `id`: UUID.
-    - `name`: String, unique in context.
-    - `desc`: String, purpose.
-    - `code`: String, JavaScript (sandboxed via `vm2`), or LangChain.js tool spec.
-    - `schema`: JSON (input/output), validated runtime.
+  - `id`: UUID.
+  - `name`: String, unique in context.
+  - `desc`: String, purpose.
+  - `code`: String, JavaScript (sandboxed via `vm2`), or LangChain.js tool spec.
+  - `schema`: JSON (input/output), validated runtime.
 - **Meaning**: Executable capability, scoped to a Note’s context, extensible via self-generation.
 
   ### **Memory**
 
 - **Fields**:
-    - `id`: UUID.
-    - `role`: Enum (`user`, `system`, `tool`, `reflection`), source of entry.
-    - `content`: JSON, event or state snapshot.
-    - `ts`: Timestamp, creation time.
-    - `relevance`: Float (0-1), LLM-assessed, drives forgetting.
+  - `id`: UUID.
+  - `role`: Enum (`user`, `system`, `tool`, `reflection`), source of entry.
+  - `content`: JSON, event or state snapshot.
+  - `ts`: Timestamp, creation time.
+  - `relevance`: Float (0-1), LLM-assessed, drives forgetting.
 - **Meaning**: Contextual history, pruned by relevance and size.
 
 ## **Dependencies Leveraged**
 
 - **LangChain.js**:
-    - **LM Interface**: Replaces custom `LLMInterface` with LangChain’s LLM abstraction (OpenAI, Anthropic, etc.).
-    - **Tool Use**: Integrates LangChain’s tool-calling API, reducing custom executor code.
-    - **Memory**: Uses LangChain’s `ConversationBufferMemory` for Note memory, with custom pruning.
-    - **Prompts**: Adopts `PromptTemplate` for reusable, parameterized prompts.
-    - **Agents**: Leverages `AgentExecutor` for Note behavior, unifying planning/execution.
-    - **Benefits**: Cuts \~50% of custom LM-related code, accelerates development, ensures robustness.
+  - **LM Interface**: Replaces custom `LLMInterface` with LangChain’s LLM abstraction (OpenAI, Anthropic, etc.).
+  - **Tool Use**: Integrates LangChain’s tool-calling API, reducing custom executor code.
+  - **Memory**: Uses LangChain’s `ConversationBufferMemory` for Note memory, with custom pruning.
+  - **Prompts**: Adopts `PromptTemplate` for reusable, parameterized prompts.
+  - **Agents**: Leverages `AgentExecutor` for Note behavior, unifying planning/execution.
+  - **Benefits**: Cuts \~50% of custom LM-related code, accelerates development, ensures robustness.
 - **Cytoscape.js**: Graph visualization for UI, with HTML fragments on nodes/edges via `node-html-label` plugin.
 - **Node.js `fs.watch`**: Filesystem monitoring for external edits, reloads Notes dynamically.
 - **Git (Optional)**: Revision control via `simple-git`, tracks Note evolution, enables rollback.
@@ -107,42 +107,42 @@ design is dense, terse, and packed with detail as requested.
 
 - **Move from LevelGraph**: LevelGraph (LevelDB-based) scales poorly for recursive contexts and lacks native
   revisioning. It’s replaced with:
-    - **Filesystem**: Each Note is a JSON file in a directory tree (e.g., `notes/<id>.json`). Subdirectories represent
-      contexts (e.g., `notes/<parent-id>/<child-id>.json`).
-    - **Benefits**:
-        - Scales via OS filesystem (billions of files).
-        - External edits via any editor, watched by `fs.watch`.
-        - Git integration for versioning (optional).
-    - **Drawbacks**: Slower graph traversal; mitigated by in-memory caching.
+  - **Filesystem**: Each Note is a JSON file in a directory tree (e.g., `notes/<id>.json`). Subdirectories represent
+    contexts (e.g., `notes/<parent-id>/<child-id>.json`).
+  - **Benefits**:
+    - Scales via OS filesystem (billions of files).
+    - External edits via any editor, watched by `fs.watch`.
+    - Git integration for versioning (optional).
+  - **Drawbacks**: Slower graph traversal; mitigated by in-memory caching.
 - **In-Memory Graph**: On startup, load Notes into a `Map<id, Note>`, rebuild graph edges. Sync to disk on changes.
 - **Revisioning**: Git tracks file changes if enabled; otherwise, `mtime` ensures consistency.
 
 ## **Recursive Virtual Contexts**
 
 - **Design**: Every Note can instantiate as a Root Note by:
-    - Setting `context: null`.
-    - Copying its subgraph into a new filesystem root or memory instance.
-    - Running its `Plan` independently.
+  - Setting `context: null`.
+  - Copying its subgraph into a new filesystem root or memory instance.
+  - Running its `Plan` independently.
 - **Simplification**:
-    - Removes explicit Root Note distinction; all Notes are potential roots.
-    - Unifies behavior: no special-casing for "primordial" logic.
-    - Reduces code by \~20% (no separate bootstrapping agent).
+  - Removes explicit Root Note distinction; all Notes are potential roots.
+  - Unifies behavior: no special-casing for "primordial" logic.
+  - Reduces code by \~20% (no separate bootstrapping agent).
 - **Execution**: A Note’s `Plan` runs via LangChain’s `AgentExecutor`, scoped to its `graph` and `tools`.
 
 ## **GUI: Zooming Development Environment**
 
 - **Framework**:
-    - **Cytoscape.js**: Renders Note graph, nodes as circles, edges as arrows.
-    - **HTML Fragments**: Attach `<div>`s to nodes/edges via CSS (scaled/translated), e.g., forms, buttons, text.
-    - **Zooming UI**: Pan/zoom with `cytoscape-panzoom`, reveals detail levels:
-        - High-level: Note titles, status.
-        - Mid-level: Plan steps, priority.
-        - Detail: Memory, tool code, content.
+  - **Cytoscape.js**: Renders Note graph, nodes as circles, edges as arrows.
+  - **HTML Fragments**: Attach `<div>`s to nodes/edges via CSS (scaled/translated), e.g., forms, buttons, text.
+  - **Zooming UI**: Pan/zoom with `cytoscape-panzoom`, reveals detail levels:
+    - High-level: Note titles, status.
+    - Mid-level: Plan steps, priority.
+    - Detail: Memory, tool code, content.
 - **Features**:
-    - Drag-drop Notes to reparent (updates `context`).
-    - Edit `content` via inline forms.
-    - Visualize `Plan` execution (color-coded status).
-    - Configure tools/prompts via popups.
+  - Drag-drop Notes to reparent (updates `context`).
+  - Edit `content` via inline forms.
+  - Visualize `Plan` execution (color-coded status).
+  - Configure tools/prompts via popups.
 - **Evolution**: Starts generic, specializes into task-specific UIs (e.g., project management, code editor) via
   self-generated HTML/CSS.
 - **Feasibility**: \~500 LOC with Cytoscape.js \+ React, extensible by system.
@@ -152,37 +152,37 @@ design is dense, terse, and packed with detail as requested.
 1. **Init**: Load Notes from filesystem into memory, build graph.
 2. **Watch**: `fs.watch` triggers reload on external edits.
 3. **Run**: For each `active` Note:
-    - LangChain `AgentExecutor` interprets `content`, updates `plan`.
-    - Prioritize `steps` by `priority`, execute via `tools`.
-    - Record results in `memory`.
+   - LangChain `AgentExecutor` interprets `content`, updates `plan`.
+   - Prioritize `steps` by `priority`, execute via `tools`.
+   - Record results in `memory`.
 4. **Reflect**: LLM assesses system state, refines `Plan` of Root-equivalent Notes.
 5. **Sync**: Write changes to filesystem, commit to Git if enabled.
 
 ## **Scalability & Resource Management**
 
 - **Prioritization**:
-    - `priority` recalculated: `base + urgency(deadline) + relevance(LLM) - dormancy(age)`.
-    - Steps bubble up to parent Note’s `priority`.
+  - `priority` recalculated: `base + urgency(deadline) + relevance(LLM) - dormancy(age)`.
+  - Steps bubble up to parent Note’s `priority`.
 - **Forgetting**:
-    - Cap `memory` at 100 entries/Note; prune low-`relevance` items.
-    - Archive dormant Notes to `.archive/` subdir.
+  - Cap `memory` at 100 entries/Note; prune low-`relevance` items.
+  - Archive dormant Notes to `.archive/` subdir.
 - **Tokens**: LangChain tracks usage, caps at configurable limit (e.g., 10k/day), switches to smaller models (e.g.,
   Grok) if exceeded.
 
 ## **Implementation Details**
 
 - **Tech Stack**:
-    - **Node.js**: Runtime, filesystem ops.
-    - **LangChain.js**: LM, tools, agents, memory, prompts.
-    - **Cytoscape.js**: Graph UI.
-    - **React**: Dynamic HTML fragments.
-    - **vm2**: Sandbox tool execution.
-    - **simple-git**: Optional revisioning.
+  - **Node.js**: Runtime, filesystem ops.
+  - **LangChain.js**: LM, tools, agents, memory, prompts.
+  - **Cytoscape.js**: Graph UI.
+  - **React**: Dynamic HTML fragments.
+  - **vm2**: Sandbox tool execution.
+  - **simple-git**: Optional revisioning.
 - **Code Size**: \~1k LOC initial, grows via self-generation.
 - **Bootstrap**:
-    - Write minimal Root Note (`root.json`) with seed `content`.
-    - Hardcode \~200 LOC loader: load, watch, run LangChain agent.
-    - System takes over from there.
+  - Write minimal Root Note (`root.json`) with seed `content`.
+  - Hardcode \~200 LOC loader: load, watch, run LangChain agent.
+  - System takes over from there.
 
 ## **Sample Root Note**
 
@@ -313,78 +313,56 @@ needs, execute tasks, and adapt seamlessly. Minimal user friction, maximal auton
 ## **Core Components**
 
 1. **Primordial Note** (`primordial.json`):
-
-    - Content:
-      `{desc: "Self-evolving Netention", metamodel: {schemas, rules}, plan: {id: "evolve", goals: ["build system"]}, tools: ["codeGen", "fileWrite", "userAsk", "reflect"]}`
-    - Agent: Ur-Agent, hardcoded, kickstarts evolution.
-
+   - Content:
+     `{desc: "Self-evolving Netention", metamodel: {schemas, rules}, plan: {id: "evolve", goals: ["build system"]}, tools: ["codeGen", "fileWrite", "userAsk", "reflect"]}`
+   - Agent: Ur-Agent, hardcoded, kickstarts evolution.
 
 2. **Ur-Agent**:
-
-    - Loop: Reflect → Refine Plan → Execute → Eval → Repeat.
-    - Tools: `codeGen` (LangChain LLM), `fileWrite` (fs), `userAsk` (prompt), `reflect` (self-analyze).
-    - Uses LangChain.js AgentExecutor for reasoning.
-
+   - Loop: Reflect → Refine Plan → Execute → Eval → Repeat.
+   - Tools: `codeGen` (LangChain LLM), `fileWrite` (fs), `userAsk` (prompt), `reflect` (self-analyze).
+   - Uses LangChain.js AgentExecutor for reasoning.
 
 3. **FileSystemManager**:
-
-    - Watches `/notes/`, `/plans/`, `/tools/`, `/memory/` via chokidar.
-    - On change: Reloads, validates (Zod), updates in-memory graph.
-    - Saves: Writes JSON/JS files, triggers reload.
-
+   - Watches `/notes/`, `/plans/`, `/tools/`, `/memory/` via chokidar.
+   - On change: Reloads, validates (Zod), updates in-memory graph.
+   - Saves: Writes JSON/JS files, triggers reload.
 
 4. **GraphEngine**:
-
-    - In-memory graph of notes, plans, steps, domains.
-    - Syncs with filesystem, resolves deps, prioritizes tasks.
-
+   - In-memory graph of notes, plans, steps, domains.
+   - Syncs with filesystem, resolves deps, prioritizes tasks.
 
 5. **ToolRegistry**:
-
-    - Scans `/tools/`, loads JS modules, registers with LangChain.js.
-    - Auto-detects new tools on file add.
-
+   - Scans `/tools/`, loads JS modules, registers with LangChain.js.
+   - Auto-detects new tools on file add.
 
 6. **LLMInterface**:
-
-    - LangChain.js: Chains for planning, reflection; tools for actions.
-    - Prompt: Terse, goal-driven, e.g., "Gen JS for Note class, Zod schema, terse."
-
+   - LangChain.js: Chains for planning, reflection; tools for actions.
+   - Prompt: Terse, goal-driven, e.g., "Gen JS for Note class, Zod schema, terse."
 
 7. **Executor**:
-
-    - Runs tools async, tracks status, updates plans/notes.
-
+   - Runs tools async, tracks status, updates plans/notes.
 
 8. **FlowNoteUI**:
-
-    - React app, reads filesystem, shows note list/flow/editor.
-    - Live updates via file watch events.
+   - React app, reads filesystem, shows note list/flow/editor.
+   - Live updates via file watch events.
 
 ## **Evolution Process**
 
 1. **Stage 0: Seed**
-
-    - Human writes `primordial.json`, Ur-Agent (50 LOC).
-    - Ur-Agent runs, generates core files.
-
+   - Human writes `primordial.json`, Ur-Agent (50 LOC).
+   - Ur-Agent runs, generates core files.
 
 2. **Stage 1: Bootstrap**
-
-    - Ur-Agent: Gen `note.js`, `plan.js`, `tools/*.js`, `fsMgr.js`.
-    - Sets up file watching, basic graph.
-
+   - Ur-Agent: Gen `note.js`, `plan.js`, `tools/*.js`, `fsMgr.js`.
+   - Sets up file watching, basic graph.
 
 3. **Stage 2: Expand**
-
-    - Gen `graph.js`, `llm.js`, `executor.js`, more tools.
-    - Adds priority, memory mgmt.
-
+   - Gen `graph.js`, `llm.js`, `executor.js`, more tools.
+   - Adds priority, memory mgmt.
 
 4. **Stage 3: Self-Improve**
-
-    - Refactors code, optimizes prompts, builds UI.
-    - Autonomous feature dev (e.g., search, collab).
+   - Refactors code, optimizes prompts, builds UI.
+   - Autonomous feature dev (e.g., search, collab).
 
 ## **Prioritization & Resource Mgmt**
 
@@ -408,4 +386,4 @@ needs, execute tasks, and adapt seamlessly. Minimal user friction, maximal auton
 ---
 
 This design delivers a terse, potent Netention 4, leveraging LangChain.js for LLM smarts and filesystem persistence for
-simplicity and reactivity. It’s the ultimate: autonomous, concise, and infinitely extensible.  
+simplicity and reactivity. It’s the ultimate: autonomous, concise, and infinitely extensible.

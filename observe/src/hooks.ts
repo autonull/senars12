@@ -1,6 +1,6 @@
-import type { Manifest, Verdict, Finding, CheckResult } from './schema.js';
-import type { ObserveProgram } from './programs.js';
 import { getLogger } from './logger.js';
+import type { ObserveProgram } from './programs.js';
+import type { CheckResult, Finding, Manifest, Verdict } from './schema.js';
 
 const logger = getLogger('ObserveHooks');
 
@@ -23,15 +23,19 @@ export function registerFailureHook(hook: FailureHook): void {
 
 export async function runFailureHooks(bundle: FailureBundle): Promise<void> {
   if (hooks.length === 0) return;
-  
+
   logger.info('Running failure hooks', { runId: bundle.runId, hooks: hooks.length });
-  
+
   await Promise.allSettled(
     hooks.map(async (hook) => {
       try {
         await hook(bundle);
       } catch (error) {
-        logger.error('Failure hook error', error instanceof Error ? error : new Error(String(error)), { runId: bundle.runId });
+        logger.error(
+          'Failure hook error',
+          error instanceof Error ? error : new Error(String(error)),
+          { runId: bundle.runId }
+        );
       }
     })
   );

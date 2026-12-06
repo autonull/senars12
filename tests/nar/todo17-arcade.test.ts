@@ -1,18 +1,17 @@
-import { BrierHarness } from '@senars/agent';
-import { ConfidenceRouter } from '@senars/lm';
-import { GameFocus } from '@senars/focus';
-import { createGridWorldGame, SeededRNG, type Game } from '@senars/focus';
-import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
-import { createGateRegistry } from '@senars/kernel';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
-import { verifyRecord } from '@senars/agent';
 import {
+  type ArcadeSession,
+  BrierHarness,
   isResumable,
   loadSession,
   saveSession,
-  type ArcadeSession,
+  verifyRecord,
 } from '@senars/agent';
+import { createGridWorldGame, type Game, GameFocus, SeededRNG } from '@senars/focus';
+import { createGateRegistry } from '@senars/kernel';
+import { ConfidenceRouter } from '@senars/lm';
+import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
+import { describe, expect, it } from 'vitest';
 
 /** Fixed-confidence scripted reflex (review band lands at p=0.5). */
 class FixedConfidenceReflex implements Reflex {
@@ -257,9 +256,7 @@ describe('TODO17 Bench 34 — Arcade harness & controls', () => {
   });
 
   it('G5 arcade OTel spans: tick spans recorded with arm/game attributes, veto + handover events', async () => {
-    const { InMemorySpanExporter, SimpleSpanProcessor } = await import(
-      '@opentelemetry/sdk-trace'
-    );
+    const { InMemorySpanExporter, SimpleSpanProcessor } = await import('@opentelemetry/sdk-trace');
     const exporter = new InMemorySpanExporter();
     const processor = new SimpleSpanProcessor({ exporter });
     // `initOtel`, not `provider.register()`: the arcade tracer reads the

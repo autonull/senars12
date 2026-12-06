@@ -1,5 +1,4 @@
-import type { ComponentRegistry } from '../core/registry.js';
-import type { SchematicFiles } from '../core/registry.js';
+import type { ComponentRegistry, SchematicFiles } from '../core/registry.js';
 
 export function generateSchematics(registry: ComponentRegistry): SchematicFiles {
   return registry.generateSchematics();

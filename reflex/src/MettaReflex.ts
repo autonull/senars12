@@ -1,8 +1,7 @@
-import type { Reflex, ActionProposal, LearningEvent } from './Reflex';
 import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
-import { MettaOracle } from '../oracles/engines/metta';
-import type { MettaInput, MettaOptions, MettaResult } from '../oracles/engines/metta';
+import type { MettaInput, MettaOptions, MettaOracle, MettaResult } from '../oracles/engines/metta';
+import type { ActionProposal, LearningEvent, Reflex } from './Reflex';
 
 export interface MettaReflexOptions {
   mettaOracle: MettaOracle;
@@ -14,7 +13,7 @@ export interface MettaReflexOptions {
  * MettaReflex — uses MeTTa pattern matching/rewriting as a reflex proposer.
  * Queries the MeTTa space for applicable rules given the current state.
  * Conforms to the Reflex<string, string> interface.
- * 
+ *
  * Uses async oracle calls internally but provides synchronous propose()
  * by caching results and updating them in the background.
  */
@@ -22,7 +21,7 @@ export class MettaReflex implements Reflex<string, string> {
   readonly id: string;
   private readonly oracle: MettaOracle;
   private readonly defaultOptions: MettaOptions;
-  
+
   private cachedProposals: Map<string, ActionProposal[]> = new Map();
   private pendingQueries: Map<string, Promise<ActionProposal[]>> = new Map();
 
@@ -34,16 +33,16 @@ export class MettaReflex implements Reflex<string, string> {
 
   propose(state: string, legalActions: string[]): ActionProposal[] {
     const cacheKey = this.getCacheKey(state, legalActions);
-    
+
     // Return cached proposals if available
     const cached = this.cachedProposals.get(cacheKey);
     if (cached) return cached;
-    
+
     // Trigger async update if not already pending
     if (!this.pendingQueries.has(cacheKey)) {
       this.pendingQueries.set(cacheKey, this.refreshProposals(state, legalActions, cacheKey));
     }
-    
+
     // Return empty array on first call (will be populated on next tick)
     return [];
   }
@@ -71,15 +70,15 @@ export class MettaReflex implements Reflex<string, string> {
 
   private async queryMetta(state: string, legalActions: string[]): Promise<ActionProposal[]> {
     const mettaQuery = this.stateToMettaQuery(state, legalActions);
-    
+
     const input: MettaInput = {
       operation: 'engine.metta',
       args: [mettaQuery, this.defaultOptions],
     };
-    
+
     const output = await this.oracle.call(input);
     const result = output.value;
-    
+
     if (!result.success || !result.results) {
       return [];
     }
@@ -95,7 +94,7 @@ export class MettaReflex implements Reflex<string, string> {
 
   private stateToMettaQuery(state: string, legalActions: string[]): string {
     // Convert state and legal actions to a MeTTa pattern matching query
-    const actions = legalActions.map(a => `(action ${a})`).join(' ');
+    const actions = legalActions.map((a) => `(action ${a})`).join(' ');
     return `(! (match-space default (state ${state}) ${actions} $result))`;
   }
 
@@ -105,27 +104,37 @@ export class MettaReflex implements Reflex<string, string> {
   ): ActionProposal[] {
     const proposals: ActionProposal[] = [];
     const actionSet = new Set(legalActions);
-    
+
     for (const result of results) {
       // Type guard for expression atoms
       if (result.kind !== 'expression') continue;
       if (result.operator?.kind !== 'symbol') continue;
       if (result.operator.value !== 'propose') continue;
-      
+
       const args = result.args;
       if (!args || args.length < 2) continue;
-      
+
       // Explicit type assertion since TypeScript doesn't narrow array element types
-      const actionAtom = args[0] as { kind: 'symbol'; value: string } | { kind: 'number'; value: number } | { kind: 'expression'; operator: any; args: any[] } | { kind: 'variable'; name: string } | { kind: 'grounded'; type: string; value: string };
-      const confidenceAtom = args[1] as { kind: 'symbol'; value: string } | { kind: 'number'; value: number } | { kind: 'expression'; operator: any; args: any[] } | { kind: 'variable'; name: string } | { kind: 'grounded'; type: string; value: string };
-      
+      const actionAtom = args[0] as
+        | { kind: 'symbol'; value: string }
+        | { kind: 'number'; value: number }
+        | { kind: 'expression'; operator: any; args: any[] }
+        | { kind: 'variable'; name: string }
+        | { kind: 'grounded'; type: string; value: string };
+      const confidenceAtom = args[1] as
+        | { kind: 'symbol'; value: string }
+        | { kind: 'number'; value: number }
+        | { kind: 'expression'; operator: any; args: any[] }
+        | { kind: 'variable'; name: string }
+        | { kind: 'grounded'; type: string; value: string };
+
       // Type guards for symbol and number atoms
       if (actionAtom.kind !== 'symbol') continue;
       if (confidenceAtom.kind !== 'number') continue;
-      
+
       const action = actionAtom.value;
       const confidence = confidenceAtom.value ?? 0.5;
-      
+
       if (actionSet.has(action) && typeof confidence === 'number') {
         proposals.push({
           action,
@@ -135,7 +144,7 @@ export class MettaReflex implements Reflex<string, string> {
         });
       }
     }
-    
+
     return proposals;
   }
 }
@@ -173,16 +182,16 @@ export class MettaGame {
     // Query MeTTa for the best action
     const stateId = perception.stateId ?? 'unknown';
     const query = `(! (match-space ${this.space} (situation ${stateId}) $action $confidence))`;
-    
+
     try {
       const input: MettaInput = {
         operation: 'engine.metta',
         args: [query, { maxSteps: 50, timeoutMs: 3000, space: this.space }],
       };
-      
+
       const output = await this.oracle.call(input);
       const result = output.value;
-      
+
       if (result.success && result.results.length > 0) {
         const topResult = result.results[0]!;
         // Type guard for expression atoms
@@ -198,7 +207,7 @@ export class MettaGame {
     } catch (error) {
       console.warn('MettaGame decide failed:', error);
     }
-    
+
     return null;
   }
 
@@ -208,7 +217,7 @@ export class MettaGame {
         operation: 'engine.metta',
         args: [`(= ${fact})`, { space: this.space, maxSteps: 10 }],
       };
-      
+
       const output = await this.oracle.call(input);
       return output.value.success;
     } catch {

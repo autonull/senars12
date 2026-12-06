@@ -13,10 +13,10 @@ Add a `systemOne` section to `senars.config.json`:
   "systemOne": {
     "enabled": true,
     "manifold": {
-      "provider": "off",              // 'off' = deterministic stub; 'wasi' | 'http' | 'peer' for real backends
+      "provider": "off", // 'off' = deterministic stub; 'wasi' | 'http' | 'peer' for real backends
       "encoder": { "modelId": "Xenova/all-MiniLM-L6-v2", "dimension": 384 }
     },
-    "cortex": { "provider": "off" }   // Tier-2 synthesis ('off' = stub candidates)
+    "cortex": { "provider": "off" } // Tier-2 synthesis ('off' = stub candidates)
   }
 }
 ```
@@ -41,12 +41,12 @@ provenance (config file vs default).
 
 All 17 heads are declared in one table (`nar/src/lm/system-one/head-specs.ts`):
 
-| Group | Heads |
-|---|---|
-| Ingress (epistemic) | `task_type`, `illocution`, `injection`, `ambiguity`, `tense`, `source_quality` |
-| Action (teleological) | `tool_dispatch`, `risk`, `feasibility`, `strategy`, `reflex_value` |
-| Synthesis | `candidate_select`, `conflict`, `novelty`, `groundedness` |
-| Memory / others | `relevance`, `episodic_match` |
+| Group                 | Heads                                                                          |
+| --------------------- | ------------------------------------------------------------------------------ |
+| Ingress (epistemic)   | `task_type`, `illocution`, `injection`, `ambiguity`, `tense`, `source_quality` |
+| Action (teleological) | `tool_dispatch`, `risk`, `feasibility`, `strategy`, `reflex_value`             |
+| Synthesis             | `candidate_select`, `conflict`, `novelty`, `groundedness`                      |
+| Memory / others       | `relevance`, `episodic_match`                                                  |
 
 Each head reports a calibrated `ece` and an `abstain` threshold. Registering your own
 head takes one object — see `examples/custom-head.ts`.
@@ -72,10 +72,10 @@ head takes one object — see `examples/custom-head.ts`.
 
 ## Troubleshooting
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| No judgment events on `nar.input` | provider is `'off'` (deterministic stub) | configure a real manifold provider, or inspect heads directly via `:judge` |
-| Config changes have no effect | `systemOne` not flowing from file | `pnpm status` → provenance should read `config-file` |
-| `DigestMismatchError` on head load | encoder or weights changed without re-pinning | retrain/re-fit, or delete `calibration-lock.json` to revert to unfitted |
-| LM hangs on startup | provider probing with unreachable endpoints | `LM_PROVIDER=mock` or `LM_OFFLINE=1`; `pnpm doctor` to probe |
-| Heads behave like hash scorers | `calibration.fitted === false` | run the trainer; untrained heads never gate (mask/floor pass through) |
+| Symptom                            | Cause                                         | Fix                                                                        |
+| ---------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------- |
+| No judgment events on `nar.input`  | provider is `'off'` (deterministic stub)      | configure a real manifold provider, or inspect heads directly via `:judge` |
+| Config changes have no effect      | `systemOne` not flowing from file             | `pnpm status` → provenance should read `config-file`                       |
+| `DigestMismatchError` on head load | encoder or weights changed without re-pinning | retrain/re-fit, or delete `calibration-lock.json` to revert to unfitted    |
+| LM hangs on startup                | provider probing with unreachable endpoints   | `LM_PROVIDER=mock` or `LM_OFFLINE=1`; `pnpm doctor` to probe               |
+| Heads behave like hash scorers     | `calibration.fitted === false`                | run the trainer; untrained heads never gate (mask/floor pass through)      |

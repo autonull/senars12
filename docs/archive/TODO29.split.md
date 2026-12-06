@@ -68,11 +68,11 @@ This is an architectural dependency rule, not a packaging preference.
 
 A NAR constructed with zero proposal producers must:
 
-* initialize successfully;
-* run inference;
-* produce derivations;
-* pass NAL1–8;
-* pass determinism and hermetic replay.
+- initialize successfully;
+- run inference;
+- produce derivations;
+- pass NAL1–8;
+- pass determinism and hermetic replay.
 
 The absence of an induction provider must mean **absence**, not construction followed by a disabled flag.
 
@@ -82,10 +82,10 @@ A reasoning cycle has an explicit beginning and end.
 
 No external provider may:
 
-* block the cycle;
-* await model work inside the cycle;
-* mutate state during a cycle;
-* change the rule set halfway through a cycle.
+- block the cycle;
+- await model work inside the cycle;
+- mutate state during a cycle;
+- change the rule set halfway through a cycle.
 
 External proposals are considered only at declared synchronization boundaries.
 
@@ -97,10 +97,10 @@ A proposal must be serializable and versioned. It must contain enough informatio
 
 A proposal must not contain:
 
-* callbacks into core objects;
-* closures over mutable NAR state;
-* provider-specific objects;
-* references that require the provider to remain alive.
+- callbacks into core objects;
+- closures over mutable NAR state;
+- provider-specific objects;
+- references that require the provider to remain alive.
 
 ### 1.5 State ownership is explicit
 
@@ -108,12 +108,12 @@ Each mutable subsystem has one architectural owner.
 
 At minimum:
 
-* cycle time has one owner;
-* decay has one owner;
-* attention has one owner;
-* proposal admission has one owner;
-* concept storage has one owner;
-* inference dispatch has one owner.
+- cycle time has one owner;
+- decay has one owner;
+- attention has one owner;
+- proposal admission has one owner;
+- concept storage has one owner;
+- inference dispatch has one owner.
 
 Callers request state transitions through owned interfaces instead of writing shared fields directly.
 
@@ -127,12 +127,12 @@ Repeated reads of the same logical object must return stable identity unless an 
 
 Queues, caches, bags, histories, and other accumulators must declare:
 
-* ownership;
-* capacity policy;
-* insertion behavior;
-* overflow behavior;
-* retention/eviction policy;
-* observability when capacity cannot be reclaimed.
+- ownership;
+- capacity policy;
+- insertion behavior;
+- overflow behavior;
+- retention/eviction policy;
+- observability when capacity cannot be reclaimed.
 
 TODO29 does not require an optimized implementation of those policies.
 
@@ -142,20 +142,20 @@ TODO29 does not require an optimized implementation of those policies.
 
 Keep only the instrumentation required to verify architectural changes:
 
-* cycle/phase counters;
-* proposal producer count;
-* proposal application count;
-* derivation count;
-* deterministic replay identifiers;
-* LM-in-cycle detection.
+- cycle/phase counters;
+- proposal producer count;
+- proposal application count;
+- derivation count;
+- deterministic replay identifiers;
+- LM-in-cycle detection.
 
 Keep `scripts/cycle-bench.ts` as a diagnostic tool, but move population-scaling and latency gates to TODO30.
 
 **Acceptance**
 
-* instrumentation has a self-test;
-* architectural tests can prove whether an LM/provider ran during the synchronous cycle;
-* deterministic/hermetic tests remain reproducible.
+- instrumentation has a self-test;
+- architectural tests can prove whether an LM/provider ran during the synchronous cycle;
+- deterministic/hermetic tests remain reproducible.
 
 ### A1 — Close the cycle: Stream Reasoner
 
@@ -169,10 +169,10 @@ Separate the synchronous reasoner from asynchronous induction.
 
 **Acceptance**
 
-* a deliberately hanging provider does not prevent the core from advancing;
-* a zero-provider core advances normally;
-* proposal application occurs only at a declared boundary;
-* NAL1–8, determinism, and hermetic tests pass.
+- a deliberately hanging provider does not prevent the core from advancing;
+- a zero-provider core advances normally;
+- proposal application occurs only at a declared boundary;
+- NAL1–8, determinism, and hermetic tests pass.
 
 ### A2 — Move induction beyond the core
 
@@ -180,14 +180,14 @@ Introduce core-owned contracts such as:
 
 ```ts
 interface Proposal {
-  schemaVersion: string
-  baseRevision: string
-  kind: string
-  payload: unknown
+  schemaVersion: string;
+  baseRevision: string;
+  kind: string;
+  payload: unknown;
 }
 
 interface ProposalSource {
-  request(context: ProposalContext): Promise<Proposal[]>
+  request(context: ProposalContext): Promise<Proposal[]>;
 }
 ```
 
@@ -195,10 +195,10 @@ The exact schema should be finalized before implementation, but the architectura
 
 Move:
 
-* LM construction;
-* LM registration;
-* LM-specific configuration;
-* LM-specific strategy types
+- LM construction;
+- LM registration;
+- LM-specific configuration;
+- LM-specific strategy types
 
 out of the core.
 
@@ -206,24 +206,24 @@ Replace `enableLMRules` / `lm.enabled` with composition-time registration.
 
 **Acceptance**
 
-* dependency gate forbids core → LM imports;
-* the LM can be removed from the build without making the core unusable;
-* no LM-specific type appears in core extension contracts;
-* no provider implementation can reach private core state.
+- dependency gate forbids core → LM imports;
+- the LM can be removed from the build without making the core unusable;
+- no LM-specific type appears in core extension contracts;
+- no provider implementation can reach private core state.
 
 ### A3 — Specify proposal lifecycle
 
 Before implementing provider queues, decide:
 
-* unit of work;
-* trigger semantics;
-* maximum number of pending proposals;
-* overflow policy;
-* stale proposal policy;
-* behavior when referenced concepts no longer exist;
-* version compatibility;
-* cancellation semantics;
-* replay semantics.
+- unit of work;
+- trigger semantics;
+- maximum number of pending proposals;
+- overflow policy;
+- stale proposal policy;
+- behavior when referenced concepts no longer exist;
+- version compatibility;
+- cancellation semantics;
+- replay semantics.
 
 Recommended initial rule:
 
@@ -243,9 +243,9 @@ For attention:
 
 ```ts
 interface Attention {
-  touch(term: Term, reason: AttentionEvent): void
-  topK(limit: number): readonly Term[]
-  commit(now: number): void
+  touch(term: Term, reason: AttentionEvent): void;
+  topK(limit: number): readonly Term[];
+  commit(now: number): void;
 }
 ```
 
@@ -253,7 +253,7 @@ For decay:
 
 ```ts
 interface DecayClock {
-  tick(now: number): void
+  tick(now: number): void;
 }
 ```
 
@@ -261,10 +261,10 @@ The important change is not the implementation. It is that callers no longer dir
 
 **Acceptance**
 
-* every attention mutation passes through one owner;
-* decay has one architectural owner;
-* read paths do not advance decay;
-* the implementation can later be replaced without changing callers.
+- every attention mutation passes through one owner;
+- decay has one architectural owner;
+- read paths do not advance decay;
+- the implementation can later be replaced without changing callers.
 
 ### A5 — Make `Memory` a set of ports
 
@@ -290,10 +290,10 @@ The purpose is dependency inversion:
 
 **Acceptance**
 
-* cycle code depends on ports/interfaces;
-* storage implementation details do not leak into reasoning code;
-* each port has focused unit tests;
-* the current behavior remains covered by existing semantic tests.
+- cycle code depends on ports/interfaces;
+- storage implementation details do not leak into reasoning code;
+- each port has focused unit tests;
+- the current behavior remains covered by existing semantic tests.
 
 ### A6 — Define inference dispatch as an architectural port
 
@@ -313,19 +313,19 @@ The architecture should make it possible to replace the implementation later wit
 
 **Acceptance**
 
-* inference code depends on the dispatch interface;
-* rule representation and dispatch implementation are separate;
-* NAL1–8 remains green;
-* existing rule-ordering behavior is either explicitly preserved or explicitly specified as a semantic change.
+- inference code depends on the dispatch interface;
+- rule representation and dispatch implementation are separate;
+- NAL1–8 remains green;
+- existing rule-ordering behavior is either explicitly preserved or explicitly specified as a semantic change.
 
 ### A7 — Define control budgets as semantics
 
 Retain explicit budgets for work that is conceptually bounded:
 
-* derivations per step;
-* secondary premise consideration;
-* proposal application;
-* control/meta work.
+- derivations per step;
+- secondary premise consideration;
+- proposal application;
+- control/meta work.
 
 Do not prescribe how cheaply those budgets are executed.
 
@@ -335,11 +335,11 @@ The purpose is to prevent an operation from being semantically unbounded merely 
 
 Every budget has:
 
-* a named owner;
-* a default;
-* a configuration source;
-* a defined overflow behavior;
-* a test demonstrating enforcement.
+- a named owner;
+- a default;
+- a configuration source;
+- a defined overflow behavior;
+- a test demonstrating enforcement.
 
 ### A8 — Define memory/resource contracts
 
@@ -381,24 +381,24 @@ Proposal schema/version mismatches must fail explicitly rather than silently rep
 
 **Acceptance**
 
-* live provider is unnecessary for hermetic tests;
-* recorded proposals replay identically;
-* incompatible proposal versions fail loudly.
+- live provider is unnecessary for hermetic tests;
+- recorded proposals replay identically;
+- incompatible proposal versions fail loudly.
 
 ## 3. Explicitly out of scope
 
 TODO29 does not optimize:
 
-* attention indexes;
-* nearest-neighbor structures;
-* premise retrieval;
-* heap-based eviction;
-* `selectTopN`;
-* rule-dispatch indexing;
-* compiler choice;
-* cache implementation;
-* population-scaling behavior;
-* latency/throughput targets.
+- attention indexes;
+- nearest-neighbor structures;
+- premise retrieval;
+- heap-based eviction;
+- `selectTopN`;
+- rule-dispatch indexing;
+- compiler choice;
+- cache implementation;
+- population-scaling behavior;
+- latency/throughput targets.
 
 Those are TODO30.
 
@@ -446,18 +446,18 @@ Run a fresh profile against the post-TODO29 architecture.
 
 Measure:
 
-* wall time per cycle;
-* work per phase;
-* concepts touched;
-* premises considered;
-* rule dispatches;
-* rule applications;
-* derivations;
-* admissions;
-* evictions;
-* provider calls outside the cycle;
-* allocations;
-* memory usage.
+- wall time per cycle;
+- work per phase;
+- concepts touched;
+- premises considered;
+- rule dispatches;
+- rule applications;
+- derivations;
+- admissions;
+- evictions;
+- provider calls outside the cycle;
+- allocations;
+- memory usage.
 
 Run at multiple population sizes while keeping the logical workload fixed.
 
@@ -484,27 +484,27 @@ Replace global ranking with a maintained attention structure.
 
 Candidate implementations may include:
 
-* heap;
-* ordered tree;
-* bucketed priority structure;
-* NARchy-inspired priority structure.
+- heap;
+- ordered tree;
+- bucketed priority structure;
+- NARchy-inspired priority structure.
 
 The implementation is selected from measurements, not architecture preference.
 
 Requirements:
 
-* explicit owner;
-* bounded update cost;
-* efficient top-k;
-* correct deletion;
-* correct stale-entry handling;
-* deterministic tie-breaking.
+- explicit owner;
+- bounded update cost;
+- efficient top-k;
+- correct deletion;
+- correct stale-entry handling;
+- deterministic tie-breaking.
 
 **Acceptance**
 
-* no population-wide ranking on the normal cycle path;
-* top-k results preserve the intended semantic ordering;
-* scaling data demonstrates the claimed working-set behavior.
+- no population-wide ranking on the normal cycle path;
+- top-k results preserve the intended semantic ordering;
+- scaling data demonstrates the claimed working-set behavior.
 
 ## 4. Indexed retrieval
 
@@ -514,11 +514,11 @@ Start from actual post-TODO29 profiles.
 
 Potential structures:
 
-* symbol index;
-* link index;
-* goal index;
-* similarity index;
-* maintained candidate sets.
+- symbol index;
+- link index;
+- goal index;
+- similarity index;
+- maintained candidate sets.
 
 Do not build every index preemptively.
 
@@ -534,9 +534,9 @@ semantic fallback
 
 **Acceptance**
 
-* representative premise queries do not enumerate the full population;
-* candidate recall is measured against the old implementation;
-* derivation/regression corpus remains within the agreed semantic envelope.
+- representative premise queries do not enumerate the full population;
+- candidate recall is measured against the old implementation;
+- derivation/regression corpus remains within the agreed semantic envelope.
 
 ## 5. Rule dispatch
 
@@ -544,28 +544,28 @@ Implement the dispatch port using the measured workload.
 
 Possible implementations:
 
-* direct table;
-* trie;
-* DAG;
-* generated dispatch;
-* decision tree.
+- direct table;
+- trie;
+- DAG;
+- generated dispatch;
+- decision tree.
 
 Do not retain the current catch-all-plus-sort merely because it is familiar.
 
 Measure:
 
-* candidate count;
-* matching work;
-* dispatch time;
-* rule application count.
+- candidate count;
+- matching work;
+- dispatch time;
+- rule application count.
 
 Add an explicit branch-factor budget.
 
 **Acceptance**
 
-* no full candidate sort on the normal dispatch path;
-* rule applications are bounded;
-* NAL1–8 and inference regression fixtures remain green.
+- no full candidate sort on the normal dispatch path;
+- rule applications are bounded;
+- NAL1–8 and inference regression fixtures remain green.
 
 ## 6. Resource/eviction optimization
 
@@ -573,11 +573,11 @@ Implement the policies specified in TODO29 using suitable data structures.
 
 Targets include:
 
-* container eviction;
-* task retention;
-* aggregate task bounds;
-* bounded caches;
-* history storage.
+- container eviction;
+- task retention;
+- aggregate task bounds;
+- bounded caches;
+- history storage.
 
 Candidate structures include heaps, intrusive lists, generation counters, and indexed expiration.
 
@@ -585,10 +585,10 @@ Do not change semantic retention policy and data structure in the same change un
 
 **Acceptance**
 
-* resource occupancy is observable;
-* pressure is monotonic with resource usage;
-* eviction work is measured;
-* no container scan remains where the chosen policy requires maintained ordering.
+- resource occupancy is observable;
+- pressure is monotonic with resource usage;
+- eviction work is measured;
+- no container scan remains where the chosen policy requires maintained ordering.
 
 ## 7. Admission and similarity lookup
 
@@ -596,16 +596,16 @@ Optimize concept admission only after confirming it remains a material cost.
 
 Measure:
 
-* index maintenance cost;
-* neighbor lookup cost;
-* admission latency;
-* total memory overhead.
+- index maintenance cost;
+- neighbor lookup cost;
+- admission latency;
+- total memory overhead.
 
 Possible implementations:
 
-* maintained nearest-neighbor structure;
-* approximate search;
-* bounded candidate index.
+- maintained nearest-neighbor structure;
+- approximate search;
+- bounded candidate index.
 
 The objective is not "fast embeddings" in isolation; it is bounded admission cost in the actual reasoning workload.
 
@@ -615,11 +615,11 @@ Move nonessential statistics out of the critical path where justified by measure
 
 Possible techniques:
 
-* invalidation;
-* incremental aggregation;
-* periodic snapshots;
-* budgeted computation;
-* explicit diagnostic mode.
+- invalidation;
+- incremental aggregation;
+- periodic snapshots;
+- budgeted computation;
+- explicit diagnostic mode.
 
 Do not weaken observability. Define when diagnostics are current versus sampled.
 
@@ -667,21 +667,21 @@ Every major optimization gets two classes of tests.
 
 ### Exact semantic tests
 
-* NAL1–8;
-* deterministic replay;
-* proposal replay;
-* inference fixtures.
+- NAL1–8;
+- deterministic replay;
+- proposal replay;
+- inference fixtures.
 
 ### Behavioral equivalence tests
 
 Compare old and new implementations for:
 
-* candidate-set recall;
-* top-k overlap;
-* derivation counts;
-* conclusion/truth-value differences;
-* eviction decisions;
-* proposal applicability.
+- candidate-set recall;
+- top-k overlap;
+- derivation counts;
+- conclusion/truth-value differences;
+- eviction decisions;
+- proposal applicability.
 
 The exact equivalence requirement may differ by subsystem, but the tolerance must be explicit before the optimization is merged.
 
@@ -717,13 +717,13 @@ TODO30 is complete only when the post-TODO29 architecture has a measured and enf
 
 Required evidence:
 
-* no unexplained population-wide operations on declared cycle paths;
-* working-set bounds are explicit;
-* attention, retrieval, dispatch, and resource-management costs are measured;
-* scaling behavior is demonstrated empirically;
-* performance gates are reproducible;
-* semantic regression suite remains green;
-* memory/resource usage is bounded by policy rather than accidental container behavior.
+- no unexplained population-wide operations on declared cycle paths;
+- working-set bounds are explicit;
+- attention, retrieval, dispatch, and resource-management costs are measured;
+- scaling behavior is demonstrated empirically;
+- performance gates are reproducible;
+- semantic regression suite remains green;
+- memory/resource usage is bounded by policy rather than accidental container behavior.
 
 The final document should report both the achieved measurements and the remaining known scaling costs rather than declaring the architecture "fast" in the abstract.
 
@@ -847,11 +847,11 @@ The existing W0 is mostly a performance harness: multiple population sizes, cost
 
 For TODO29, only keep:
 
-* self-validating instrumentation;
-* cycle/phase counters;
-* LM-in-cycle detection;
-* proposal application counters;
-* deterministic replay hooks.
+- self-validating instrumentation;
+- cycle/phase counters;
+- LM-in-cycle detection;
+- proposal application counters;
+- deterministic replay hooks.
 
 Then TODO30 can consume the same instrumentation instead of building a second harness.
 

@@ -42,7 +42,7 @@ export const AccessibilizingCapability = createCapability<A11yConfig, A11yApi>({
   defaultImpl: (config, emit) => {
     const reducedMotionSignal = createSignal(config.reducedMotion);
     const announcer = createAnnouncer();
-    let focusVisible = config.focusVisible;
+    const focusVisible = config.focusVisible;
     const focusVisibleCallbacks = new Set<(visible: boolean) => void>();
 
     if (config.focusVisible) {
@@ -177,19 +177,27 @@ function setupFocusVisibleDetection() {
     document.addEventListener(event, handlePointer, true);
   }
 
-  document.addEventListener('focus', (e) => {
-    const target = e.target as HTMLElement;
-    if (target && hadKeyboardEvent) {
-      target.classList.add('focus-visible');
-    }
-  }, true);
+  document.addEventListener(
+    'focus',
+    (e) => {
+      const target = e.target as HTMLElement;
+      if (target && hadKeyboardEvent) {
+        target.classList.add('focus-visible');
+      }
+    },
+    true
+  );
 
-  document.addEventListener('blur', (e) => {
-    const target = e.target as HTMLElement;
-    if (target) {
-      target.classList.remove('focus-visible');
-    }
-  }, true);
+  document.addEventListener(
+    'blur',
+    (e) => {
+      const target = e.target as HTMLElement;
+      if (target) {
+        target.classList.remove('focus-visible');
+      }
+    },
+    true
+  );
 }
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
@@ -205,7 +213,12 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
 
   return Array.from(container.querySelectorAll<HTMLElement>(selector)).filter((el) => {
     const style = window.getComputedStyle(el);
-    return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetWidth > 0 && el.offsetHeight > 0;
+    return (
+      style.display !== 'none' &&
+      style.visibility !== 'hidden' &&
+      el.offsetWidth > 0 &&
+      el.offsetHeight > 0
+    );
   });
 }
 

@@ -2,133 +2,119 @@
  * Loop — the one cognitive loop.
  */
 
-// Re-export types with explicit naming to avoid conflicts
 export {
-  createActionSelector,
-  type ActionSelector,
-  type SelectionContext,
-  type SelectionResult,
-  type SelectionCandidate,
-  type SelectionEvidence,
-  type SelectionRecord as SelectSelectionRecord,
-  type SelectionOutcome,
-  type SelectionMetadata,
-  type SelectorConfig,
-  type ScoredCandidate,
-  SELECTION_STRATEGIES,
-  type SelectionStrategy,
-  defaultSelectorConfig,
-} from './select';
-
-export {
-  type Action,
-  type ActionType,
-  type ActionStatus,
-  type ActionPrecondition,
-  type ActionEffect,
-  type RetryPolicy,
-  defaultRetryPolicy,
-  ACTION_TYPES,
   ACTION_STATUS,
+  ACTION_TYPES,
+  type Action,
+  type ActionEffect,
+  type ActionPrecondition,
+  type ActionStatus,
+  type ActionType,
+  defaultRetryPolicy,
+  type RetryPolicy,
 } from './act';
-
-export {
-  createLoopRecorder,
-  type LoopRecorder,
-  type LoopRecord,
-  type IterationRecord as LoopIterationRecord,
-  type SelectionRecord as RecordSelectionRecord,
-  type ActionRecord,
-  type JudgmentRecord,
-  type OracleRecord,
-  type ContractRecord,
-  type RepairRecord,
-  type AppraisalRecord,
-  type RecordType,
-  type RecordStoreConfig,
-  type BaseRecord,
-  RECORD_TYPES,
-  defaultRecordStoreConfig,
-  LoopRecordStore,
-  createLoopRecordStore,
-} from './record';
-
-export * from './contract';
-export {
-  CandidateSchema,
-  JudgmentSchema,
-  ConsequenceReportSchema,
-  ConflictSchema,
-  DiagnosticSchema,
-  RepairRequestSchema,
-  VerdictSchema,
-  OutcomeSchema,
-  LessonSchema,
-  WorkItemSchema,
-  IdSchema,
-  TimestampSchema,
-  TermRefSchema,
-  TruthRefSchema,
-  TaskBagKindSchema,
-  TaskSourceSchema,
-  CONTRACT_SCHEMAS,
-  getContractSchema,
-  validateContract,
-  safeValidateContract,
-} from './contracts/index';
-export type {
-  ContractType,
-  AnyContract,
-  Candidate,
-  Judgment,
-  ConsequenceReport,
-  Conflict,
-  Diagnostic,
-  RepairRequest,
-  Verdict,
-  Outcome,
-  Lesson,
-  WorkItem,
-} from './contracts/index';
-export * from './repair';
 export * from './appraise';
-export * from './self-model';
-
-// Re-export loop types with explicit naming to avoid conflict with contract.js IterationResult
-export { CognitiveLoop, createCognitiveLoop } from './loop';
-export type {
-  LoopConfig,
-  IterationResult as LoopIterationResult,
-  LoopContext,
-  ActionResult,
-  EffectResult,
-  JudgmentResult,
-  LoopEventType,
-  LoopEvent,
-  FacultyInvoker,
-} from './types';
-
-export { LOOP_EVENTS } from './types';
-
 export {
   createLoopContext,
   initializeFacultyInvokers,
 } from './context';
 
+export * from './contract';
+export type {
+  AnyContract,
+  Candidate,
+  Conflict,
+  ConsequenceReport,
+  ContractType,
+  Diagnostic,
+  Judgment,
+  Lesson,
+  Outcome,
+  RepairRequest,
+  Verdict,
+  WorkItem,
+} from './contracts/index';
 export {
-  createLoopEventEmitter,
-} from './events';
-
+  CandidateSchema,
+  CONTRACT_SCHEMAS,
+  ConflictSchema,
+  ConsequenceReportSchema,
+  DiagnosticSchema,
+  getContractSchema,
+  IdSchema,
+  JudgmentSchema,
+  LessonSchema,
+  OutcomeSchema,
+  RepairRequestSchema,
+  safeValidateContract,
+  TaskBagKindSchema,
+  TaskSourceSchema,
+  TermRefSchema,
+  TimestampSchema,
+  TruthRefSchema,
+  VerdictSchema,
+  validateContract,
+  WorkItemSchema,
+} from './contracts/index';
+export { createLoopEventEmitter } from './events';
+export { runIteration } from './iteration';
 export {
-  runIteration,
-} from './iteration';
-
-export {
-  createSelfModelManager,
-} from './self-model';
-
-export {
-  LoopLogAdapter,
   createLoopLogAdapter,
+  LoopLogAdapter,
   wireLoopToLog,
 } from './log-adapter';
+
+// Re-export loop types with explicit naming to avoid conflict with contract.js IterationResult
+export { CognitiveLoop, createCognitiveLoop } from './loop';
+export {
+  type ActionRecord,
+  type AppraisalRecord,
+  type BaseRecord,
+  type ContractRecord,
+  createLoopRecorder,
+  createLoopRecordStore,
+  defaultRecordStoreConfig,
+  type IterationRecord as LoopIterationRecord,
+  type JudgmentRecord,
+  type LoopRecord,
+  type LoopRecorder,
+  LoopRecordStore,
+  type OracleRecord,
+  RECORD_TYPES,
+  type RecordStoreConfig,
+  type RecordType,
+  type RepairRecord,
+  type SelectionRecord as RecordSelectionRecord,
+} from './record';
+export * from './repair';
+// Re-export types with explicit naming to avoid conflicts
+export {
+  type ActionSelector,
+  createActionSelector,
+  defaultSelectorConfig,
+  type ScoredCandidate,
+  SELECTION_STRATEGIES,
+  type SelectionCandidate,
+  type SelectionContext,
+  type SelectionEvidence,
+  type SelectionMetadata,
+  type SelectionOutcome,
+  type SelectionRecord as SelectSelectionRecord,
+  type SelectionResult,
+  type SelectionStrategy,
+  type SelectorConfig,
+} from './select';
+export * from './self-model';
+export { createSelfModelManager } from './self-model';
+export type {
+  ActionResult,
+  EffectResult,
+  FacultyInvoker,
+  IterationResult as LoopIterationResult,
+  JudgmentResult,
+  LoopConfig,
+  LoopContext,
+  LoopEvent,
+  LoopEventType,
+} from './types';
+export { LOOP_EVENTS } from './types';

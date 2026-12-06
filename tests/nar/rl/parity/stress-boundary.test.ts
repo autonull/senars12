@@ -1,7 +1,5 @@
-import { describe, expect, test } from 'vitest';
-import { DEFAULT_CONFIG, TermBuilder } from '@senars/nar';
 import { BanditGame } from '@senars/game/impls/BanditGame';
-import { NAR } from '@senars/nar';
+import { DEFAULT_CONFIG, NAR, TermBuilder } from '@senars/nar';
 import {
   BeliefPerceptionAdapter,
   GoalActionAdapter,
@@ -10,6 +8,7 @@ import {
 } from '@senars/rl/index';
 import type { Term } from '@senars/terms/index';
 import { operationNameOf, operationTerm } from '@senars/terms/index';
+import { describe, expect, test } from 'vitest';
 
 const NUM_ARMS = 3;
 const STATE_ID = 'bandit_state';

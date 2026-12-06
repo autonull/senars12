@@ -8,18 +8,18 @@
  * asserts "it replayed" cannot fail for the reason that matters.
  */
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
 import type { CognitiveEvent, Proposal } from '@senars/agent';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/agent';
 import { replayCognitiveState } from '@senars/kernel';
-import { ProposalLifecycle } from '@senars/proposal';
 import {
-  ProposalReplayError,
   isProposalStream,
+  ProposalLifecycle,
+  ProposalReplayError,
   recordedSchemaVersions,
   replayProposalStream,
   staleAdmissions,
 } from '@senars/proposal';
+import { describe, expect, it } from 'vitest';
 import { fromRoot } from '../../scripts/lib/core/root.js';
 
 const FIXTURE = fromRoot('tests/fixtures/proposal-stream.jsonl');

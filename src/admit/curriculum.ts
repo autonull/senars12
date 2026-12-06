@@ -5,14 +5,14 @@
  * no human annotation required. RLFP preferences provide a second label source.
  */
 
-import type { Artifact, ArtifactKind } from './repertoire';
-import type { EvaluationCertificate } from '../worlds/scorecard';
-import type { Term } from '../kernel/terms';
-import type { TruthValue } from '../kernel/truth';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
+import type { Term } from '../kernel/terms';
+import type { TruthValue } from '../kernel/truth';
 import type { PreferenceData } from '../rlfp/PreferenceCollector';
 import type { TrajectoryStep } from '../rlfp/ReasoningTrajectoryLogger';
+import type { EvaluationCertificate } from '../worlds/scorecard';
+import type { Artifact, ArtifactKind } from './repertoire';
 
 /** RLFP preference label. */
 export interface RlfpPreferenceLabel {
@@ -145,7 +145,9 @@ export class CurriculumGenerator {
   }
 
   /** Derive curriculum label from preference. */
-  private deriveLabelFromPreference(preference: PreferenceData): 'preferred' | 'rejected' | 'neutral' {
+  private deriveLabelFromPreference(
+    preference: PreferenceData
+  ): 'preferred' | 'rejected' | 'neutral' {
     if (preference.preference === 'A') return 'preferred';
     if (preference.preference === 'B') return 'rejected';
     return 'neutral';
@@ -257,17 +259,19 @@ export class CurriculumGenerator {
     artifact: Artifact,
     source: 'proof' | 'countermodel'
   ): CurriculumItem {
-    const difficulty = source === 'proof'
-      ? Math.min(1, Math.max(0, 1 - artifact.metrics.successRate))
-      : Math.min(1, Math.max(0, artifact.metrics.successRate));
+    const difficulty =
+      source === 'proof'
+        ? Math.min(1, Math.max(0, 1 - artifact.metrics.successRate))
+        : Math.min(1, Math.max(0, artifact.metrics.successRate));
 
     return {
       id: `cur-${artifact.id}`,
       kind: artifact.kind,
       term: artifact.term,
-      expectedTruth: source === 'proof'
-        ? { f: artifact.truth.f, c: Math.min(1, artifact.truth.c + 0.1) }
-        : { f: 1 - artifact.truth.f, c: artifact.truth.c },
+      expectedTruth:
+        source === 'proof'
+          ? { f: artifact.truth.f, c: Math.min(1, artifact.truth.c + 0.1) }
+          : { f: 1 - artifact.truth.f, c: artifact.truth.c },
       source,
       difficulty,
       prerequisites: [],
@@ -278,9 +282,8 @@ export class CurriculumGenerator {
   /** Create curriculum item from RLFP preference. */
   private createItemFromRlfpPreference(pref: RlfpPreferenceLabel): CurriculumItem {
     const difficulty = pref.label === 'preferred' ? 0.3 : 0.7;
-    const expectedTruth = pref.label === 'preferred'
-      ? { f: 0.8, c: pref.confidence }
-      : { f: 0.2, c: pref.confidence };
+    const expectedTruth =
+      pref.label === 'preferred' ? { f: 0.8, c: pref.confidence } : { f: 0.2, c: pref.confidence };
 
     return {
       id: `cur-${pref.id}`,
@@ -300,21 +303,23 @@ export class CurriculumGenerator {
     for (let i = 0; i < items.length; i++) {
       const item = items[i]!;
       // Add prerequisites from easier items with same kind
-      const sameKind = items
-        .filter((_, j) => j < i && items[j]!.kind === item.kind)
-        .slice(-3); // Up to 3 prerequisites
-      item.prerequisites = sameKind.map(s => s.id);
+      const sameKind = items.filter((_, j) => j < i && items[j]!.kind === item.kind).slice(-3); // Up to 3 prerequisites
+      item.prerequisites = sameKind.map((s) => s.id);
     }
   }
 
   /** Export curriculum as JSON. */
   exportCurriculum(curriculum: Curriculum): string {
-    return JSON.stringify(curriculum, (key, value) => {
-      if (value instanceof Map) {
-        return Object.fromEntries(value);
-      }
-      return value;
-    }, 2);
+    return JSON.stringify(
+      curriculum,
+      (key, value) => {
+        if (value instanceof Map) {
+          return Object.fromEntries(value);
+        }
+        return value;
+      },
+      2
+    );
   }
 
   /** Import curriculum from JSON. */
@@ -324,6 +329,9 @@ export class CurriculumGenerator {
 }
 
 /** Create a curriculum generator. */
-export function createCurriculumGenerator(config?: CurriculumConfig, clock?: Clock): CurriculumGenerator {
+export function createCurriculumGenerator(
+  config?: CurriculumConfig,
+  clock?: Clock
+): CurriculumGenerator {
   return new CurriculumGenerator(config, clock);
 }

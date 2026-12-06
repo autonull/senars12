@@ -1,19 +1,19 @@
-import type { KernelControlState } from '@senars/schemas';
-import { BoundedRing, indexBy, keyedBy, rankBy } from '@senars/util/collections';
-import { createLogger } from '@senars/util/logger';
-import { mean, roundTo } from '@senars/util/numeric';
-import { errMsg } from '@senars/util/error';
 import { envBool } from '@senars/config';
 import type { EventBus as NarEventBus } from '@senars/events';
+import type { KernelControlState } from '@senars/schemas';
+import { BoundedRing, indexBy, keyedBy, rankBy } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { mean, roundTo } from '@senars/util/numeric';
 import type { CognitiveController } from './cognitive';
 import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from './decision/call-sites';
 import type { DriveManager } from './drives';
-import type { NARConfig } from './nar/config';
 import { DECISION_DERIVATIONS_SCOPE } from './kernel/budget-scopes';
 import { ControlBudgets } from './kernel/control-budgets';
 import type { GateRegistry } from './kernel/GateRegistry';
 import type { KernelBudgetGate } from './kernel/KernelBudgetGate';
 import type { MemoryPorts } from './memory/ports/index';
+import type { NARConfig } from './nar/config';
 import { askSafely, type DecisionPort } from './ports/index';
 import { CycleTrace } from './proposal/cycle-trace';
 import type { LMProposalProducer } from './proposal/lm-rule-producer';
@@ -458,7 +458,11 @@ export class NARExecution {
     // Restricted to the terms the decision was shown and the symbolic ranking
     // already admitted, so an invented option cannot widen the set — only the
     // order of the set that was on offer.
-    const weight = indexBy(answer.distribution, ({ option }) => option, ({ p }) => p);
+    const weight = indexBy(
+      answer.distribution,
+      ({ option }) => option,
+      ({ p }) => p
+    );
     return rankBy(ranked, (task) => weight.get(task.term.toString()) ?? 0);
   }
 

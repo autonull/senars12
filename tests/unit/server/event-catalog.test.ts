@@ -3,9 +3,9 @@ import {
   EVENT_CATALOG,
   EVENT_CATEGORIES,
   EVENT_TYPES,
+  eventMeta,
   eventsByCategory,
   eventsByShape,
-  eventMeta,
 } from '@senars/ui/client/utils/event-catalog';
 import { GRAPH_REDUCERS } from '@senars/ui/server/event-reducers';
 import { describe, expect, it } from 'vitest';

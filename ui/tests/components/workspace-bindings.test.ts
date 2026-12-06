@@ -10,9 +10,7 @@ import { mountWorkspaceProjection } from '../../src/client/core/workspace-bindin
 import { emptyWorkspaceGraph } from '../../src/client/core/workspace-graph';
 import { claimId, turnId } from '../../src/client/core/workspace-projection';
 
-const message = (
-  over: Partial<ChatMessage> & Pick<ChatMessage, 'id' | 'role'>
-): ChatMessage => ({
+const message = (over: Partial<ChatMessage> & Pick<ChatMessage, 'id' | 'role'>): ChatMessage => ({
   content: '',
   timestamp: 0,
   parentId: null,

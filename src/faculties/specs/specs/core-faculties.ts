@@ -5,10 +5,27 @@
  */
 
 import type { FacultySpec } from '../../specs';
-import { groundingSpec, perceiveFormalizeSpec } from './perception';
-import { inferenceSpec, abductionSpec, analogySpec, revisionSpec, evaluationSpec, proposeHypothesisSpec, judgeRubricSpec } from './judgment';
 import { planningSpec, proposeActionSpec, proposePlanSpec, simulateScenarioSpec } from './action';
-import { communicationSpec, governanceSpec, proposeRepairSpec, proposeSkillSpec, inductionSpec, narrateExplainSpec, mirrorPostmortemSpec, retrieveRerankSpec } from './metacognition';
+import {
+  abductionSpec,
+  analogySpec,
+  evaluationSpec,
+  inferenceSpec,
+  judgeRubricSpec,
+  proposeHypothesisSpec,
+  revisionSpec,
+} from './judgment';
+import {
+  communicationSpec,
+  governanceSpec,
+  inductionSpec,
+  mirrorPostmortemSpec,
+  narrateExplainSpec,
+  proposeRepairSpec,
+  proposeSkillSpec,
+  retrieveRerankSpec,
+} from './metacognition';
+import { groundingSpec, perceiveFormalizeSpec } from './perception';
 
 /** The 25 core faculty specifications, in registration order. */
 export const CORE_FACULTIES: FacultySpec[] = [
@@ -40,4 +57,4 @@ export const CORE_FACULTIES: FacultySpec[] = [
 ];
 
 /** Faculty names for quick lookup. */
-export const FACULTY_NAMES = CORE_FACULTIES.map(s => s.name);
+export const FACULTY_NAMES = CORE_FACULTIES.map((s) => s.name);

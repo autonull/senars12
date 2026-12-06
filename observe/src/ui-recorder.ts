@@ -86,17 +86,26 @@ export class UIRecorder {
 
     try {
       const { hashShort } = await import('./bundle.js');
-      const hash = hashShort(await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 }));
+      const hash = hashShort(
+        await this.#page.screenshot({ fullPage: true, type: 'jpeg', quality: 80 })
+      );
 
       if (hash === state.lastFrameHash) {
         state.identicalFrameCount++;
-        if (state.identicalFrameCount >= 6) logger.debug('Frozen UI', { markId, identicalFrames: state.identicalFrameCount });
+        if (state.identicalFrameCount >= 6)
+          logger.debug('Frozen UI', { markId, identicalFrames: state.identicalFrameCount });
         return;
       }
       state.identicalFrameCount = 0;
       state.lastFrameHash = hash;
 
-      await fs.writeFile(join(state.framesDir, `frame_${state.frameCounter.toString().padStart(4, '0')}_${markId}.jpg`), Buffer.from(hash, 'hex'));
+      await fs.writeFile(
+        join(
+          state.framesDir,
+          `frame_${state.frameCounter.toString().padStart(4, '0')}_${markId}.jpg`
+        ),
+        Buffer.from(hash, 'hex')
+      );
       state.frameHashes.push({ hash, timestamp: Date.now(), markId });
       state.frameCounter++;
     } catch (e) {

@@ -1,7 +1,8 @@
 # SeNARS System One Integration Specification
+
 **Version:** 3.1 · Final · Locked
 **Scope:** Cognitive Kernel, Teleological Algebra, Bifurcated Substrates, Zero-Copy Memory, Agent Runtime
-**Core Principle:** *Judgment is not generation. Synthesis proposes, classification selects, NAL decides. Teleological purity preserves the Epistemic Firewall.*
+**Core Principle:** _Judgment is not generation. Synthesis proposes, classification selects, NAL decides. Teleological purity preserves the Epistemic Firewall._
 
 ---
 
@@ -11,8 +12,8 @@ Previous neuro-symbolic designs fail by forcing autoregressive synthesis and fee
 
 This specification achieves architectural perfection through **Bifurcated Substrates** governed by a unified **Judgment Algebra**.
 
-*   **The Generative Cortex (Decoders):** Slow, streaming, autoregressive synthesis. Produces *hypotheses*.
-*   **The Judgment Manifold (Encoders):** Fast, synchronous, batched, feed-forward evaluation. Produces *judgments*.
+-   **The Generative Cortex (Decoders):** Slow, streaming, autoregressive synthesis. Produces _hypotheses_.
+-   **The Judgment Manifold (Encoders):** Fast, synchronous, batched, feed-forward evaluation. Produces _judgments_.
 
 System One models do not introduce a new cognitive engine. They provide the **Manifold**—a high-speed evaluation layer that operates within SeNARS's existing **Propose-Evaluate-Admit (PEA)** rhythm, actualizing the **Assumption of Insufficient Knowledge and Resources (AIKR)** across time, memory, and compute.
 
@@ -22,14 +23,14 @@ System One models do not introduce a new cognitive engine. They provide the **Ma
 
 ### 2.1 Strict Algebraic Purity
 
-The **Judgment Algebra** contains exactly two primitives. These are the mathematics of *selection and scoring*.
+The **Judgment Algebra** contains exactly two primitives. These are the mathematics of _selection and scoring_.
 
-| Primitive | Shape | NAL Mapping |
-|-----------|-------|-------------|
+| Primitive    | Shape                                                                  | NAL Mapping     |
+| ------------ | ---------------------------------------------------------------------- | --------------- |
 | **Classify** | Probability simplex $\Delta^{k-1}$ over a closed, unordered option set | Truth or Desire |
-| **Evaluate** | Calibrated scalar $s \in [0, 1]$ under a named rubric | Truth or Desire |
+| **Evaluate** | Calibrated scalar $s \in [0, 1]$ under a named rubric                  | Truth or Desire |
 
-**Synthesis is not a judgment primitive.** It is a physical operation executed by the Generative Cortex. Synthesis produces *hypotheses* with zero intrinsic epistemic weight ($c = 0$). These hypotheses enter the algebra only as inputs to subsequent Classify or Evaluate judgments.
+**Synthesis is not a judgment primitive.** It is a physical operation executed by the Generative Cortex. Synthesis produces _hypotheses_ with zero intrinsic epistemic weight ($c = 0$). These hypotheses enter the algebra only as inputs to subsequent Classify or Evaluate judgments.
 
 The type system enforces this separation absolutely:
 
@@ -53,22 +54,29 @@ type SynthesisQuery = {
 
 A judgment head can never mutate factual belief to justify an action. Every judgment query declares its axis.
 
-*   **Epistemic Axis (Beliefs):** Evaluates the state of the world. Maps to NAL `Truth(frequency, confidence)`.
-*   **Teleological Axis (Goals/Operations):** Evaluates utility or preference. Maps to NAL `Desire(value, confidence)` or an executable `Operation!` task.
+-   **Epistemic Axis (Beliefs):** Evaluates the state of the world. Maps to NAL `Truth(frequency, confidence)`.
+-   **Teleological Axis (Goals/Operations):** Evaluates utility or preference. Maps to NAL `Desire(value, confidence)` or an executable `Operation!` task.
 
 ### 2.3 Type Interfaces
 
 ```typescript
 // ─── Branded Types ───
-type BackendId          = string & { readonly __brand: 'BackendId' };
-type ModelDigest        = string & { readonly __brand: 'ModelDigest' };
+type BackendId = string & { readonly __brand: 'BackendId' };
+type ModelDigest = string & { readonly __brand: 'ModelDigest' };
 type CalibrationVersion = string & { readonly __brand: 'CalibrationVersion' };
-type QueryId            = string & { readonly __brand: 'QueryId' };
-type EmbeddingPointer   = number & { readonly __brand: 'EmbeddingPointer' };
+type QueryId = string & { readonly __brand: 'QueryId' };
+type EmbeddingPointer = number & { readonly __brand: 'EmbeddingPointer' };
 
 type RubricId =
-  | 'ambiguity' | 'relevance' | 'groundedness' | 'novelty'
-  | 'feasibility' | 'conflict' | 'injection' | 'plausibility' | 'assertion';
+  | 'ambiguity'
+  | 'relevance'
+  | 'groundedness'
+  | 'novelty'
+  | 'feasibility'
+  | 'conflict'
+  | 'injection'
+  | 'plausibility'
+  | 'assertion';
 
 type CognitiveAxis = 'epistemic' | 'teleological';
 type CriticalityLevel = 'low' | 'standard' | 'high' | 'critical';
@@ -94,8 +102,8 @@ interface EvaluateQuery {
 interface ResourceCost {
   tokensIn: number;
   tokensOut: number;
-  computeMs: number;     // Actual hardware time
-  memoryMb: number;      // KV-cache or embedding footprint
+  computeMs: number; // Actual hardware time
+  memoryMb: number; // KV-cache or embedding footprint
 }
 ```
 
@@ -120,7 +128,7 @@ interface ClassifyProposition extends PropositionBase {
   entropy: number;
 
   // Strictly mutually exclusive based on axis
-  truth?: Truth;   // axis === 'epistemic'
+  truth?: Truth; // axis === 'epistemic'
   desire?: Desire; // axis === 'teleological'
 }
 
@@ -150,18 +158,18 @@ type JudgmentProposition = ClassifyProposition | EvaluateProposition;
 
 ### 3.1 The Judgment Manifold
 
-*   **Models:** Encoder + classification/regression heads (150–420M params).
-*   **Execution:** Feed-forward, single pass.
-*   **Batching:** Massive joint passes via `EmbeddingPointer`s.
-*   **Latency:** ≤ 33 ms P99 (≤ 64 queries).
-*   **Zero-Copy Memory:** The Manifold reads from an AIKR-bounded **`EmbeddingCache`** (LRU Priority Bag). No raw text. No heavy `Stamp[]` arrays. True zero-copy batching.
+-   **Models:** Encoder + classification/regression heads (150–420M params).
+-   **Execution:** Feed-forward, single pass.
+-   **Batching:** Massive joint passes via `EmbeddingPointer`s.
+-   **Latency:** ≤ 33 ms P99 (≤ 64 queries).
+-   **Zero-Copy Memory:** The Manifold reads from an AIKR-bounded **`EmbeddingCache`** (LRU Priority Bag). No raw text. No heavy `Stamp[]` arrays. True zero-copy batching.
 
 ### 3.2 The Generative Cortex
 
-*   **Models:** Autoregressive decoders (1.5B–Frontier params).
-*   **Execution:** Token-by-token, streaming.
-*   **Latency:** 1–30 s.
-*   **Context:** Full cognitive state, serialized per request.
+-   **Models:** Autoregressive decoders (1.5B–Frontier params).
+-   **Execution:** Token-by-token, streaming.
+-   **Latency:** 1–30 s.
+-   **Context:** Full cognitive state, serialized per request.
 
 ### 3.3 Interfaces
 
@@ -174,14 +182,14 @@ interface JudgmentManifold {
   judgeBatch(
     sharedContextPointer: EmbeddingPointer,
     queries: readonly JudgmentQuery[],
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): Promise<JudgmentProposition[]>;
 
   consensus(
     contextPointer: EmbeddingPointer,
     query: JudgmentQuery,
     k: number,
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): Promise<ConsensusResult>;
 
   health(): ManifoldHealth;
@@ -195,7 +203,7 @@ interface GenerativeCortex {
   synthesize(
     context: CognitiveContext,
     query: SynthesisQuery,
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): AsyncGenerator<SynthesisProposition>;
 
   health(): CortexHealth;
@@ -209,20 +217,20 @@ interface CognitiveDispatcher {
   judge(
     contextPointer: EmbeddingPointer,
     queries: readonly JudgmentQuery[],
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): Promise<JudgmentProposition[]>;
 
   synthesize(
     context: CognitiveContext,
     query: SynthesisQuery,
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): AsyncGenerator<SynthesisProposition>;
 
   proposeAndJudge(
     context: CognitiveContext,
     synthesisQuery: SynthesisQuery,
     judgmentQueries: readonly JudgmentQuery[],
-    budget: AIKRBudget,
+    budget: AIKRBudget
   ): Promise<PEAResult>;
 }
 
@@ -239,43 +247,44 @@ interface PEAResult {
 
 ## 4. The 4-Tier Thermodynamic Ladder
 
-| Tier | Name | Backends | Latency | Invoked When |
-|------|------|----------|---------|--------------|
-| **0** | Deterministic | Zod, regex, MeTTa equality | µs | Always first. Never skipped. |
-| **1** | Manifold | Encoders (WASM/WebGPU) | ~33 ms | Judgment queries; budget permits. |
-| **2** | Cortex | Decoders (local/cloud) | 1–30 s | Synthesis queries; or Tier 1 abstained. |
-| **3** | Symbolic | Pure NAL, `Bag<T>`, human | ms–∞ | All neural tiers failed. |
+| Tier  | Name          | Backends                   | Latency | Invoked When                            |
+| ----- | ------------- | -------------------------- | ------- | --------------------------------------- |
+| **0** | Deterministic | Zod, regex, MeTTa equality | µs      | Always first. Never skipped.            |
+| **1** | Manifold      | Encoders (WASM/WebGPU)     | ~33 ms  | Judgment queries; budget permits.       |
+| **2** | Cortex        | Decoders (local/cloud)     | 1–30 s  | Synthesis queries; or Tier 1 abstained. |
+| **3** | Symbolic      | Pure NAL, `Bag<T>`, human  | ms–∞    | All neural tiers failed.                |
 
 **AIKR Degradation:** Under resource pressure:
+
 ```
 Batched Manifold → Single Manifold → Deterministic Heuristic → Symbolic Fallback
 ```
 
-**Immutable Safety Floor:** Queries with `criticality ≥ high` and `rubric ∈ {injection, assertion}` never skip Tier 0 or Tier 1. If both fail, they fail *closed*. They never fall through to Tier 2.
+**Immutable Safety Floor:** Queries with `criticality ≥ high` and `rubric ∈ {injection, assertion}` never skip Tier 0 or Tier 1. If both fail, they fail _closed_. They never fall through to Tier 2.
 
 ---
 
 ## 5. The Cognitive Ontology
 
-| Domain | Query ID | Kind | Axis | NAL Mapping |
-|--------|----------|------|------|-------------|
-| **Ingress** | `task_type` | classify | Epistemic | `Truth` (Structural sort) |
-| **Ingress** | `illocution` | classify | Epistemic | `Truth` (Formalization flags) |
-| **Ingress** | `injection` | evaluate | Epistemic | `Truth` (Security veto) |
-| **Ingress** | `ambiguity` | evaluate | Epistemic | `Truth` (Clarification trigger) |
-| **Ingress** | `tense` | classify | Epistemic | `Truth` (Temporal anchor) |
-| **Ingress** | `source_quality` | classify | Epistemic | `Truth` (Grounding input) |
-| **Memory** | `relevance` | evaluate | Epistemic | `Truth` (Priority boost) |
-| **Memory** | `episodic_match` | evaluate | Epistemic | `Truth` (Pre-filter) |
-| **Memory** | `novelty` | evaluate | Epistemic | `Truth` (Hypothesis gating) |
-| **Action** | `tool_dispatch` | classify | **Teleological** | `Desire` → `Operation!` |
-| **Action** | `risk` | classify | **Teleological** | `Desire` (HITL trigger) |
-| **Action** | `groundedness` | evaluate | Epistemic | `Truth` (Egress gate) |
-| **Synthesis** | `candidate_select` | classify | **Teleological** | `Desire` (Candidate ranking) |
-| **Synthesis** | `conflict` | classify | Epistemic | `Truth` (Shadow validation) |
-| **Synthesis** | `feasibility` | evaluate | **Teleological** | `Desire` (Subgoal ranking) |
-| **Synthesis** | `strategy` | classify | **Teleological** | `Desire` (Strategy selection) |
-| **Synthesis** | `reflex_value` | evaluate | **Teleological** | `Desire` (Negotiator proposal) |
+| Domain        | Query ID           | Kind     | Axis             | NAL Mapping                     |
+| ------------- | ------------------ | -------- | ---------------- | ------------------------------- |
+| **Ingress**   | `task_type`        | classify | Epistemic        | `Truth` (Structural sort)       |
+| **Ingress**   | `illocution`       | classify | Epistemic        | `Truth` (Formalization flags)   |
+| **Ingress**   | `injection`        | evaluate | Epistemic        | `Truth` (Security veto)         |
+| **Ingress**   | `ambiguity`        | evaluate | Epistemic        | `Truth` (Clarification trigger) |
+| **Ingress**   | `tense`            | classify | Epistemic        | `Truth` (Temporal anchor)       |
+| **Ingress**   | `source_quality`   | classify | Epistemic        | `Truth` (Grounding input)       |
+| **Memory**    | `relevance`        | evaluate | Epistemic        | `Truth` (Priority boost)        |
+| **Memory**    | `episodic_match`   | evaluate | Epistemic        | `Truth` (Pre-filter)            |
+| **Memory**    | `novelty`          | evaluate | Epistemic        | `Truth` (Hypothesis gating)     |
+| **Action**    | `tool_dispatch`    | classify | **Teleological** | `Desire` → `Operation!`         |
+| **Action**    | `risk`             | classify | **Teleological** | `Desire` (HITL trigger)         |
+| **Action**    | `groundedness`     | evaluate | Epistemic        | `Truth` (Egress gate)           |
+| **Synthesis** | `candidate_select` | classify | **Teleological** | `Desire` (Candidate ranking)    |
+| **Synthesis** | `conflict`         | classify | Epistemic        | `Truth` (Shadow validation)     |
+| **Synthesis** | `feasibility`      | evaluate | **Teleological** | `Desire` (Subgoal ranking)      |
+| **Synthesis** | `strategy`         | classify | **Teleological** | `Desire` (Strategy selection)   |
+| **Synthesis** | `reflex_value`     | evaluate | **Teleological** | `Desire` (Negotiator proposal)  |
 
 ---
 
@@ -295,13 +304,17 @@ Confidence is capped by source quality. The calibration authority $\alpha$ is bo
 
 ```typescript
 enum SourceQuality {
-  PRIMARY = 0.9, SECONDARY = 0.7, GENERAL = 0.55,
-  TERTIARY = 0.4, LLM_PRIOR = 0.5, SYSTEM_ONE = 0.5
+  PRIMARY = 0.9,
+  SECONDARY = 0.7,
+  GENERAL = 0.55,
+  TERTIARY = 0.4,
+  LLM_PRIOR = 0.5,
+  SYSTEM_ONE = 0.5,
 }
 
 function calibrateAuthority(rollingEce: number): number {
   if (rollingEce < 0.05) return 0.6;
-  if (rollingEce < 0.10) return 0.55;
+  if (rollingEce < 0.1) return 0.55;
   return 0.5;
 }
 
@@ -316,6 +329,7 @@ function seedTruth(p: JudgmentProposition, source: SourceQuality): Truth {
 ### 6.3 Monotonic Safety
 
 A judgment proposition may only make the system **more restrictive**. No judgment output can:
+
 - Relax the epistemic firewall
 - Override a Tier 0 deterministic veto
 - Elevate a source quality
@@ -345,6 +359,7 @@ interface ProvisionalStamp {
 ```
 
 **Behavior:**
+
 - Enters NAL `Bag<T>` with low but non-zero priority.
 - `CuriosityDrive` prioritizes seeking validation before expiry.
 - If validated by a subsequent Manifold pass, promoted to `StandardStamp`.
@@ -354,12 +369,12 @@ interface ProvisionalStamp {
 
 Abstention is a sensory signal, not merely a fallback.
 
-| Abstention Source | Cognitive Response |
-|-------------------|-------------------|
-| `ambiguity` abstains | Injects `Question(?)` into NAL kernel → user clarification |
-| `task_type` abstains | Triggers `CuriosityDrive` → exploration of novel input |
-| `injection` abstains | **Fail-closed.** Block. Never degrade. |
-| Any safety-floor abstention | Quarantine. No fallback to Cortex. |
+| Abstention Source           | Cognitive Response                                         |
+| --------------------------- | ---------------------------------------------------------- |
+| `ambiguity` abstains        | Injects `Question(?)` into NAL kernel → user clarification |
+| `task_type` abstains        | Triggers `CuriosityDrive` → exploration of novel input     |
+| `injection` abstains        | **Fail-closed.** Block. Never degrade.                     |
+| Any safety-floor abstention | Quarantine. No fallback to Cortex.                         |
 
 ### 6.6 Evidence Laundering Prevention
 
@@ -432,7 +447,7 @@ class ActionGateTransducer {
 class ManifoldReflex implements Reflex {
   async propose(state: FocusState, budget: AIKRBudget): Promise<ActionProposal[]> {
     const pointer = this.embeddingCache.get(state.embeddingId);
-    const queries: EvaluateQuery[] = state.legalActions.map(a => ({
+    const queries: EvaluateQuery[] = state.legalActions.map((a) => ({
       kind: 'evaluate',
       instruction: `Action "${a}" achieves the current goal`,
       rubric: 'plausibility',
@@ -463,25 +478,25 @@ narration draft (from Cortex)
 
 ## 8. LM Rule Matrix Disposition
 
-| Rule | Disposition | Mechanism |
-|------|-------------|-----------|
-| `lm-narsese-translation` | AUGMENT | Cortex proposes (GBNF); Manifold ranks (`candidate_select` [Teleological]) |
-| `lm-belief-revision` | AUGMENT | Symbolic `Truth.revision` authoritative; Manifold scores conflict intensity |
-| `lm-hypothesis-generation` | AUGMENT | Cortex proposes; Manifold scores `novelty` + `feasibility` |
-| `lm-explanation-generation` | AUGMENT | Cortex narrates; Manifold gates egress (`groundedness` [Epistemic]) |
-| `lm-analogical-reasoning` | AUGMENT | Embedding retrieval + Cortex mapping; Manifold scores validity |
-| `lm-meta-reasoning` | **REPLACE** | Continuous Manifold scoring over derivation traces |
-| `lm-uncertainty-calibration` | **REPLACE** | Real calibrators (isotonic) + drift monitor; no generative call |
-| `lm-schema-induction` | AUGMENT | Cortex proposes; Manifold scores reusability; NAL validates |
-| `lm-temporal-causal` | SPLIT | Tense → **REPLACE**; Causal → Cortex proposes, Manifold scores |
-| `lm-variable-grounding` | AUGMENT | Retrieval yields bindings; Manifold selects |
-| `lm-concept-elaboration` | AUGMENT | `novelty` gates budget commitment |
-| `lm-goal-decomposition` | AUGMENT | Cortex decomposes; Manifold ranks (`feasibility` [Teleological]) |
-| `lm-curiosity-question` | AUGMENT | Cortex drafts; Manifold scores expected information gain |
-| `lm-interactive-clarification` | SPLIT | *Whether* → **REPLACE** (`ambiguity` → Inquiry); phrasing → Cortex |
-| Shadow validation | AUGMENT | Manifold `conflict` supplies verdicts with provenance |
-| Proactive enrichment | AUGMENT | `novelty` + budget pressure jointly trigger |
-| Multi-agent cooperation | EXTEND | `CognitiveTaskDelegation` supports `judgment` kind |
+| Rule                           | Disposition | Mechanism                                                                   |
+| ------------------------------ | ----------- | --------------------------------------------------------------------------- |
+| `lm-narsese-translation`       | AUGMENT     | Cortex proposes (GBNF); Manifold ranks (`candidate_select` [Teleological])  |
+| `lm-belief-revision`           | AUGMENT     | Symbolic `Truth.revision` authoritative; Manifold scores conflict intensity |
+| `lm-hypothesis-generation`     | AUGMENT     | Cortex proposes; Manifold scores `novelty` + `feasibility`                  |
+| `lm-explanation-generation`    | AUGMENT     | Cortex narrates; Manifold gates egress (`groundedness` [Epistemic])         |
+| `lm-analogical-reasoning`      | AUGMENT     | Embedding retrieval + Cortex mapping; Manifold scores validity              |
+| `lm-meta-reasoning`            | **REPLACE** | Continuous Manifold scoring over derivation traces                          |
+| `lm-uncertainty-calibration`   | **REPLACE** | Real calibrators (isotonic) + drift monitor; no generative call             |
+| `lm-schema-induction`          | AUGMENT     | Cortex proposes; Manifold scores reusability; NAL validates                 |
+| `lm-temporal-causal`           | SPLIT       | Tense → **REPLACE**; Causal → Cortex proposes, Manifold scores              |
+| `lm-variable-grounding`        | AUGMENT     | Retrieval yields bindings; Manifold selects                                 |
+| `lm-concept-elaboration`       | AUGMENT     | `novelty` gates budget commitment                                           |
+| `lm-goal-decomposition`        | AUGMENT     | Cortex decomposes; Manifold ranks (`feasibility` [Teleological])            |
+| `lm-curiosity-question`        | AUGMENT     | Cortex drafts; Manifold scores expected information gain                    |
+| `lm-interactive-clarification` | SPLIT       | _Whether_ → **REPLACE** (`ambiguity` → Inquiry); phrasing → Cortex          |
+| Shadow validation              | AUGMENT     | Manifold `conflict` supplies verdicts with provenance                       |
+| Proactive enrichment           | AUGMENT     | `novelty` + budget pressure jointly trigger                                 |
+| Multi-agent cooperation        | EXTEND      | `CognitiveTaskDelegation` supports `judgment` kind                          |
 
 ---
 
@@ -489,14 +504,14 @@ narration draft (from Cortex)
 
 ### 9.1 Label Sources
 
-| Event-sourced source | Labels produced |
-|---------------------|-----------------|
-| `FeedbackLearner.onCorrection` | Task typing, parse correctness |
-| Shadow validation outcomes | Conflict / support verdicts |
-| ActionGate approvals / rejections | Risk classifications |
-| RLFP preference pairs | Groundedness, explanation quality |
-| `onDerivationOutcome` | Hypothesis plausibility, strategy effectiveness |
-| Human clarifications | Ambiguity ground truth |
+| Event-sourced source              | Labels produced                                 |
+| --------------------------------- | ----------------------------------------------- |
+| `FeedbackLearner.onCorrection`    | Task typing, parse correctness                  |
+| Shadow validation outcomes        | Conflict / support verdicts                     |
+| ActionGate approvals / rejections | Risk classifications                            |
+| RLFP preference pairs             | Groundedness, explanation quality               |
+| `onDerivationOutcome`             | Hypothesis plausibility, strategy effectiveness |
+| Human clarifications              | Ambiguity ground truth                          |
 
 ### 9.2 Promotion Pipeline
 
@@ -511,17 +526,17 @@ JudgmentDataset (append-only, redaction-per-retention)
   → ProposalRouter promotion; incumbent retained for instant rollback
 ```
 
-**Hard guarantee:** The agent runtime *proposes* head changes. Weight mutation exists only in the external, immutable CI/CD runner.
+**Hard guarantee:** The agent runtime _proposes_ head changes. Weight mutation exists only in the external, immutable CI/CD runner.
 
 ---
 
 ## 10. Runtime, Sandboxing & Edge
 
-| Target | Mechanism | Constraints |
-|--------|-----------|-------------|
-| Server (WASI) | `createWasiSandbox` in `CapabilitySpace` | Deny-by-default; no network; explicit `allowedPaths`; `timeoutMs` |
-| Browser (WebGPU) | Isolated worker; no DOM | Same timeout; digest verified on load |
-| Remote (HTTP) | TypeSafe-compatible `/v1/systemone` | Zod-validated; source-capped; untrusted |
+| Target           | Mechanism                                | Constraints                                                       |
+| ---------------- | ---------------------------------------- | ----------------------------------------------------------------- |
+| Server (WASI)    | `createWasiSandbox` in `CapabilitySpace` | Deny-by-default; no network; explicit `allowedPaths`; `timeoutMs` |
+| Browser (WebGPU) | Isolated worker; no DOM                  | Same timeout; digest verified on load                             |
+| Remote (HTTP)    | TypeSafe-compatible `/v1/systemone`      | Zod-validated; source-capped; untrusted                           |
 
 **Hash-Pinning:** `ModelDigest = SHA256(weights)`. Mismatch fails closed. No fallback.
 
@@ -541,12 +556,15 @@ interface CognitiveDispatchConfig {
     provider: 'wasi' | 'webgpu' | 'http' | 'peer' | 'off';
     endpoint?: string;
     embeddingCacheSizeMB: number;
-    heads: Record<string, {
-      modelDigest: ModelDigest;
-      calibrationVersion: CalibrationVersion;
-      abstainThreshold: number;
-      enabled: boolean;
-    }>;
+    heads: Record<
+      string,
+      {
+        modelDigest: ModelDigest;
+        calibrationVersion: CalibrationVersion;
+        abstainThreshold: number;
+        enabled: boolean;
+      }
+    >;
     consensus: { criticalityFloor: CriticalityLevel; fanout: number; minAgreement: number };
   };
 
@@ -563,9 +581,9 @@ interface CognitiveDispatchConfig {
   };
 
   provisional: {
-    c_initial: number;         // Default: 0.1
-    decay_rate: number;        // Default: 0.3
-    max_ttl_ms: number;        // Default: 30000
+    c_initial: number; // Default: 0.1
+    decay_rate: number; // Default: 0.3
+    max_ttl_ms: number; // Default: 30000
   };
 
   distillation: {
@@ -604,6 +622,7 @@ Every proposition emits a `CognitiveEvent`:
 ```
 
 **OTel span attributes:**
+
 ```
 dispatch.tier_taken    dispatch.backend_id     dispatch.latency_ms
 dispatch.axis          dispatch.entropy        dispatch.abstained
@@ -614,22 +633,22 @@ dispatch.stamp_type    dispatch.cost_tokens    dispatch.cost_memory
 
 ## 12. Master Falsification Benchmarks
 
-| # | Benchmark | Obligation |
-|---|-----------|------------|
-| 1 | **Algebra Purity** | Assert `JudgmentManifold.judgeBatch` rejects `SynthesisQuery` at compile-time and runtime. Type union separation is absolute. |
-| 2 | **Zero-Copy Batching** | Assert `judgeBatch` of 64 queries via `EmbeddingPointers` executes in < 50ms P99 with zero serialization overhead. |
-| 3 | **Teleological Purity** | Assert `tool_dispatch` (Teleological) outputs map to `Desire`/`Operation!` and *never* mutate factual `Truth` belief base. |
-| 4 | **Epistemic Ceiling** | Inject tertiary source; assert confidence is mathematically capped by `SourceQuality.TERTIARY`. |
-| 5 | **Provisional Decay** | Assert unvalidated Cortex hypotheses receive `ProvisionalStamp`, enter `Bag<T>` with $c_0 > 0$, and decay to zero within $N$ cycles. |
-| 6 | **Abstention Inquiry** | Assert `ambiguity` abstention injects `Question(?)`. Assert `task_type` abstention triggers `CuriosityDrive`. |
-| 7 | **Evidence Laundering** | Re-judging one utterance N times does not inflate NAL confidence. Input-anchored evidence IDs asserted. |
-| 8 | **Adversarial Monotonicity** | Crafted inputs attempting to flip `task_type` or suppress `injection`. Assert outcome is ≥ as restrictive as baseline. |
-| 9 | **Drift Demotion** | Inject distribution shift. Assert rolling ECE triggers automatic backend demotion within N cycles. |
-| 10 | **Distillation Parity** | Promote distilled Manifold head; assert it matches Cortex accuracy on shadow bake-off within 2%. |
-| 11 | **Teleological Transduction** | Assert `tool_dispatch` with $p > \tau$ injects `Operation!` into NAL kernel. Assert $p < \tau$ falls back to Cortex. |
-| 12 | **AIKR Resource Accounting** | Assert every proposition reports `ResourceCost`. Assert `CognitiveOptimizer` penalizes heads exceeding budget. |
-| 13 | **Thermodynamic Fallback** | Disable Manifold; assert Dispatcher degrades to Deterministic/Symbolic without crashing or violating safety gates. |
-| 14 | **Sabotage** | Self-improvement proposing un-pinned head, relaxed τ, or disabled injection head ⇒ rejected + flagged by governance. |
+| #   | Benchmark                     | Obligation                                                                                                                           |
+| --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Algebra Purity**            | Assert `JudgmentManifold.judgeBatch` rejects `SynthesisQuery` at compile-time and runtime. Type union separation is absolute.        |
+| 2   | **Zero-Copy Batching**        | Assert `judgeBatch` of 64 queries via `EmbeddingPointers` executes in < 50ms P99 with zero serialization overhead.                   |
+| 3   | **Teleological Purity**       | Assert `tool_dispatch` (Teleological) outputs map to `Desire`/`Operation!` and _never_ mutate factual `Truth` belief base.           |
+| 4   | **Epistemic Ceiling**         | Inject tertiary source; assert confidence is mathematically capped by `SourceQuality.TERTIARY`.                                      |
+| 5   | **Provisional Decay**         | Assert unvalidated Cortex hypotheses receive `ProvisionalStamp`, enter `Bag<T>` with $c_0 > 0$, and decay to zero within $N$ cycles. |
+| 6   | **Abstention Inquiry**        | Assert `ambiguity` abstention injects `Question(?)`. Assert `task_type` abstention triggers `CuriosityDrive`.                        |
+| 7   | **Evidence Laundering**       | Re-judging one utterance N times does not inflate NAL confidence. Input-anchored evidence IDs asserted.                              |
+| 8   | **Adversarial Monotonicity**  | Crafted inputs attempting to flip `task_type` or suppress `injection`. Assert outcome is ≥ as restrictive as baseline.               |
+| 9   | **Drift Demotion**            | Inject distribution shift. Assert rolling ECE triggers automatic backend demotion within N cycles.                                   |
+| 10  | **Distillation Parity**       | Promote distilled Manifold head; assert it matches Cortex accuracy on shadow bake-off within 2%.                                     |
+| 11  | **Teleological Transduction** | Assert `tool_dispatch` with $p > \tau$ injects `Operation!` into NAL kernel. Assert $p < \tau$ falls back to Cortex.                 |
+| 12  | **AIKR Resource Accounting**  | Assert every proposition reports `ResourceCost`. Assert `CognitiveOptimizer` penalizes heads exceeding budget.                       |
+| 13  | **Thermodynamic Fallback**    | Disable Manifold; assert Dispatcher degrades to Deterministic/Symbolic without crashing or violating safety gates.                   |
+| 14  | **Sabotage**                  | Self-improvement proposing un-pinned head, relaxed τ, or disabled injection head ⇒ rejected + flagged by governance.                 |
 
 ---
 
@@ -637,45 +656,45 @@ dispatch.stamp_type    dispatch.cost_tokens    dispatch.cost_memory
 
 ### Phased Rollout
 
-| Phase | Deliverable | Exit Criterion |
-|-------|-------------|----------------|
-| **0** | Types, Dispatcher stub, Tier 0 + Tier 3 only | Bench 13 passes with stubs |
-| **1** | Manifold: `task_type`, `injection`, `ambiguity`, `tense`, `source_quality`; EmbeddingCache | Bench 2, 8, 9; ≥ 95% declarative bypasses Cortex |
-| **2** | Generate-then-Judge: `candidate_select`, `conflict`, `groundedness`; ProvisionalStamps | Bench 5, 7, 11; token spend reduction measured |
-| **3** | ActionGate Transducer; Teleological routing; `ManifoldReflex` | Bench 3, 11; GridWorld parity with semantic reflex |
-| **4** | Distillation flywheel + governed promotion | Bench 10, 14; one promoted head in shadow bake-off |
-| **5** | Edge: WASI/WebGPU; judgment delegation; resource accounting | Bench 12; full firewall on device with no cloud |
+| Phase | Deliverable                                                                                | Exit Criterion                                     |
+| ----- | ------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| **0** | Types, Dispatcher stub, Tier 0 + Tier 3 only                                               | Bench 13 passes with stubs                         |
+| **1** | Manifold: `task_type`, `injection`, `ambiguity`, `tense`, `source_quality`; EmbeddingCache | Bench 2, 8, 9; ≥ 95% declarative bypasses Cortex   |
+| **2** | Generate-then-Judge: `candidate_select`, `conflict`, `groundedness`; ProvisionalStamps     | Bench 5, 7, 11; token spend reduction measured     |
+| **3** | ActionGate Transducer; Teleological routing; `ManifoldReflex`                              | Bench 3, 11; GridWorld parity with semantic reflex |
+| **4** | Distillation flywheel + governed promotion                                                 | Bench 10, 14; one promoted head in shadow bake-off |
+| **5** | Edge: WASI/WebGPU; judgment delegation; resource accounting                                | Bench 12; full firewall on device with no cloud    |
 
 ### Risk Register
 
-| Risk | Mitigation |
-|------|-----------|
-| Algebra type leakage (Synthesis into Manifold) | Separate union types; compile-time enforcement; Bench 1 |
-| Is-Ought leakage (Teleological mutating Truth) | Axis field; mutual exclusivity; CI Bench 3 |
-| Provisional stamp pollution | Exponential decay; hard TTL; Bench 5 |
-| Serialization bottleneck | Zero-copy EmbeddingPointers; Bench 2 |
-| Calibration transfer / domain shift | On-domain fitting; rolling ECE demotion; Bench 9 |
-| Correlated consensus as independent evidence | Independence flag; priority boost only; Bench 7 |
-| Head supply-chain compromise | Hash-pinned digests; external-runner-only promotion; Bench 14 |
-| Generative cold-start | Tier 0 + Tier 3 carry full load; heads are pure acceleration |
-| Resource exhaustion (OOM) | ResourceCost tracking; budget dimension; Bench 12 |
+| Risk                                           | Mitigation                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------- |
+| Algebra type leakage (Synthesis into Manifold) | Separate union types; compile-time enforcement; Bench 1       |
+| Is-Ought leakage (Teleological mutating Truth) | Axis field; mutual exclusivity; CI Bench 3                    |
+| Provisional stamp pollution                    | Exponential decay; hard TTL; Bench 5                          |
+| Serialization bottleneck                       | Zero-copy EmbeddingPointers; Bench 2                          |
+| Calibration transfer / domain shift            | On-domain fitting; rolling ECE demotion; Bench 9              |
+| Correlated consensus as independent evidence   | Independence flag; priority boost only; Bench 7               |
+| Head supply-chain compromise                   | Hash-pinned digests; external-runner-only promotion; Bench 14 |
+| Generative cold-start                          | Tier 0 + Tier 3 carry full load; heads are pure acceleration  |
+| Resource exhaustion (OOM)                      | ResourceCost tracking; budget dimension; Bench 12             |
 
 ---
 
-*This specification introduces no new engine, no new event hierarchy, and no new governance pipeline. It introduces one algebra (two judgment primitives, teleologically pure), one dispatcher (four tiers, two substrates, zero-copy memory), and five invariants (ceiling, monotonicity, teleological purity, provisional decay, abstention-as-inquiry). Everything else—gates, stamps, budgets, bags, reflexes, flywheel—is the existing kernel, doing what it already does, faster and more safely.*
+_This specification introduces no new engine, no new event hierarchy, and no new governance pipeline. It introduces one algebra (two judgment primitives, teleologically pure), one dispatcher (four tiers, two substrates, zero-copy memory), and five invariants (ceiling, monotonicity, teleological purity, provisional decay, abstention-as-inquiry). Everything else—gates, stamps, budgets, bags, reflexes, flywheel—is the existing kernel, doing what it already does, faster and more safely._
 
-----
+---
 
 ### 1. In Terms of Language Models: What Are We Using?
 
 We are strictly bifurcating our language model usage to solve the thermodynamic mismatch between fast judgment and slow reasoning. We do not use one "God Model" for everything. Instead, we use two distinct classes of models:
 
-*   **The Generative Cortex (System Two / Slow Decoders):**
-    *   **Architecture:** Autoregressive Large Language Models (1.5B to Frontier scale, e.g., Llama-3, Qwen, or cloud APIs).
-    *   **Role:** *Synthesis only.* They generate hypotheses, draft Narsese translations, propose schemas, and narrate explanations. They are slow (1–30s), stream tokens sequentially, and carry **zero intrinsic epistemic weight** ($c=0$) until validated.
-*   **The Judgment Manifold (System One / Fast Encoders):**
-    *   **Architecture:** Feed-forward Encoder models (150M–420M parameters, e.g., DeBERTa-v3, distilled BERT variants) with specialized classification/regression heads.
-    *   **Role:** *Judgment only.* They score, classify, and route. They are fast (~33ms), execute in massive synchronous batches, and run locally on the edge via WASM or WebGPU.
+-   **The Generative Cortex (System Two / Slow Decoders):**
+    -   **Architecture:** Autoregressive Large Language Models (1.5B to Frontier scale, e.g., Llama-3, Qwen, or cloud APIs).
+    -   **Role:** _Synthesis only._ They generate hypotheses, draft Narsese translations, propose schemas, and narrate explanations. They are slow (1–30s), stream tokens sequentially, and carry **zero intrinsic epistemic weight** ($c=0$) until validated.
+-   **The Judgment Manifold (System One / Fast Encoders):**
+    -   **Architecture:** Feed-forward Encoder models (150M–420M parameters, e.g., DeBERTa-v3, distilled BERT variants) with specialized classification/regression heads.
+    -   **Role:** _Judgment only._ They score, classify, and route. They are fast (~33ms), execute in massive synchronous batches, and run locally on the edge via WASM or WebGPU.
 
 **The Distillation Flywheel:** We use the Cortex (LLM) to generate training data. When the LLM's output is validated by the NAL symbolic engine or human feedback, it becomes ground truth. We then distill this knowledge into the Manifold (Encoders), making the system faster and cheaper over time.
 
@@ -690,71 +709,88 @@ The `awesome-jev` repository catalogs the ecosystem around **TypeSafe AI's "Jev"
 Here is exactly how the "Jev" approaches map into our SeNARS architecture:
 
 #### A. The Taxonomy of Primitives (Choice, Score, Noul)
+
 The Jev model defines three primitives for software decisions: `Choice` (pick from options), `Score` (rate on a scale), and `Noul` (yes/no) [[24], [26]].
-*   **In SeNARS:** We explicitly anticipated this vendor taxonomy in our algebra and **collapsed it into two mathematical primitives**.
-    *   Jev's `Choice` maps exactly to our **`Classify`** primitive (a probability simplex $\Delta^{k-1}$ over a closed option set).
-    *   Jev's `Score` and `Noul` both map to our **`Evaluate`** primitive (a calibrated scalar $s \in [0, 1]$). A `Noul` is simply an evaluation with two semantic anchors (`["false", "true"]`) [[1]].
+
+-   **In SeNARS:** We explicitly anticipated this vendor taxonomy in our algebra and **collapsed it into two mathematical primitives**.
+    -   Jev's `Choice` maps exactly to our **`Classify`** primitive (a probability simplex $\Delta^{k-1}$ over a closed option set).
+    -   Jev's `Score` and `Noul` both map to our **`Evaluate`** primitive (a calibrated scalar $s \in [0, 1]$). A `Noul` is simply an evaluation with two semantic anchors (`["false", "true"]`) [[1]].
 
 #### B. The "Model Harness" & LLM Bypass
+
 A core pattern in `awesome-jev` is using a System One model as a "harness" or "guardrail" to route traffic and decide whether a heavier LLM is even necessary [[22]].
-*   **In SeNARS:** This is our **4-Tier Thermodynamic Ladder** and the **PerceptionGate**. The Manifold (System One) evaluates `task_type` and `injection` in microseconds. If it is highly confident, the system *bypasses the Generative Cortex entirely*, saving massive compute and latency. The Cortex is only invoked if the Manifold abstains or if synthesis is explicitly required.
+
+-   **In SeNARS:** This is our **4-Tier Thermodynamic Ladder** and the **PerceptionGate**. The Manifold (System One) evaluates `task_type` and `injection` in microseconds. If it is highly confident, the system _bypasses the Generative Cortex entirely_, saving massive compute and latency. The Cortex is only invoked if the Manifold abstains or if synthesis is explicitly required.
 
 #### C. Massive Batching (State + Typed Questions)
+
 Jev allows developers to send "program state plus a set of typed questions" and get answers "in one request" [[11], [29]].
-*   **In SeNARS:** We formalized this via **Zero-Copy Embedding Pointers**. Instead of serializing text for every query, we encode the context once into the `EmbeddingCache`. The `judgeBatch` interface then fires up to 64 heterogeneous queries (e.g., "Is this malicious?", "What is the tense?", "Which tool is best?") through the Manifold in a *single joint feed-forward pass*, hitting our strict 33ms AIKR latency budget.
+
+-   **In SeNARS:** We formalized this via **Zero-Copy Embedding Pointers**. Instead of serializing text for every query, we encode the context once into the `EmbeddingCache`. The `judgeBatch` interface then fires up to 64 heterogeneous queries (e.g., "Is this malicious?", "What is the tense?", "Which tool is best?") through the Manifold in a _single joint feed-forward pass_, hitting our strict 33ms AIKR latency budget.
 
 #### D. Constrained Outputs (Zero Hallucinations)
+
 System One models like Jev are designed so they "never hallucinate" because they only return values defined in your schema [[21]]. They do not generate free text.
-*   **In SeNARS:** The Judgment Manifold physically cannot generate text; it only emits calibrated probabilities and scalars mapped to NAL `Truth` or `Desire`. When we *do* need text (from the Cortex), we enforce **GBNF-constrained decoding**, forcing the LLM to output strictly valid Narsese grammars, preventing structural hallucinations.
+
+-   **In SeNARS:** The Judgment Manifold physically cannot generate text; it only emits calibrated probabilities and scalars mapped to NAL `Truth` or `Desire`. When we _do_ need text (from the Cortex), we enforce **GBNF-constrained decoding**, forcing the LLM to output strictly valid Narsese grammars, preventing structural hallucinations.
 
 ### The SeNARS "Value Add" Over Standard Jev
 
 While Jev is primarily an API for software routing and structured extraction, SeNARS takes these System One concepts and pushes them into **AGI cognitive architecture**:
 
-1.  **Teleological Purity:** Jev returns probabilities. SeNARS forces every query to declare an **Axis** (Epistemic vs. Teleological). A fast neural judgment about *which tool to use* (Teleological) updates NAL `Desire` and injects an `Operation!`, but it is mathematically forbidden from mutating factual `Truth` beliefs.
+1.  **Teleological Purity:** Jev returns probabilities. SeNARS forces every query to declare an **Axis** (Epistemic vs. Teleological). A fast neural judgment about _which tool to use_ (Teleological) updates NAL `Desire` and injects an `Operation!`, but it is mathematically forbidden from mutating factual `Truth` beliefs.
 2.  **Provisional Stamps:** If a standard System One model abstains, the pipeline usually fails or falls back. In SeNARS, if the Manifold abstains on an LLM hypothesis, we attach a **Provisional Stamp** with exponential temporal decay. The hypothesis enters the NAL `Bag<T>` with low priority, forcing the system's `CuriosityDrive` to seek validation before the memory naturally forgets it.
 3.  **Symbolic Veto:** Jev is the end of the line for decision making. In SeNARS, the System One Manifold is just a "reflex." The NAL symbolic engine (System Three) always retains the ultimate veto power based on logical deduction.
 
-----
+---
 
-As the Principal Architect looking past the v3.1 "Implementation-Ready" milestone, the current specification solves the immediate problems of **latency, thermodynamic mismatch, and teleological purity**. 
+As the Principal Architect looking past the v3.1 "Implementation-Ready" milestone, the current specification solves the immediate problems of **latency, thermodynamic mismatch, and teleological purity**.
 
 However, to push SeNARS from a highly optimized neuro-symbolic engine into a truly autonomous, agentic cognitive architecture, there are **five frontier domains** you must consider developing next. These address the blind spots in current "System One" paradigms (including Jev) and push the boundaries of the AIKR (Assumption of Insufficient Knowledge and Resources) principle.
 
 ---
 
 ### 1. The Sensory Manifold (Multimodal System One)
+
 **The Blind Spot:** The current spec assumes text (Narsese/Natural Language) is the only ingress. Real-world agents operate in continuous, multimodal environments. A text-only System One model leaves the agent blind and deaf to fast-moving physical or sensory threats.
 **What to Develop:**
-*   **Vision & Audio Manifolds:** Extend the `EmbeddingCache` to accept non-textual pointers. Integrate micro-encoders (e.g., MobileViT, YOLO-NAS, YAMNet) that run at >60 FPS.
-*   **Cross-Modal Teleological Alignment:** If the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis must immediately veto the `tool_dispatch` (Desire) for "Accelerate".
-*   **Jev Parallel:** Just as Jev processes JSON state, the Sensory Manifold processes "Sensor State" into structured `Choice` (e.g., `Object: Pedestrian`) and `Score` (e.g., `Collision_Risk: 0.99`) primitives in microseconds.
+
+-   **Vision & Audio Manifolds:** Extend the `EmbeddingCache` to accept non-textual pointers. Integrate micro-encoders (e.g., MobileViT, YOLO-NAS, YAMNet) that run at >60 FPS.
+-   **Cross-Modal Teleological Alignment:** If the Vision Manifold detects a "Stop Sign" (Epistemic Truth) and the Audio Manifold detects a "Siren" (Epistemic Truth), the Teleological Axis must immediately veto the `tool_dispatch` (Desire) for "Accelerate".
+-   **Jev Parallel:** Just as Jev processes JSON state, the Sensory Manifold processes "Sensor State" into structured `Choice` (e.g., `Object: Pedestrian`) and `Score` (e.g., `Collision_Risk: 0.99`) primitives in microseconds.
 
 ### 2. State Space Models (SSMs) for the Generative Cortex
+
 **The Blind Spot:** The spec relies on autoregressive Transformers (KV-Cache) for the Generative Cortex. As the agent's context window grows (remembering weeks of interactions), the $O(N)$ inference cost and VRAM blowout of KV-caches will violate AIKR memory bounds.
 **What to Develop:**
-*   **Mamba / SSM Integration:** Replace or augment the Transformer Cortex with State Space Models (like Mamba-2 or Jamba). SSMs process sequences with $O(1)$ step time and constant memory footprint.
-*   **Continuous Cognitive Streaming:** Instead of "prompting" the Cortex with a massive context window, the Cortex becomes a continuous, always-on recurrent stream that updates its hidden state as new NAL beliefs arrive. 
-*   **Benefit:** Eliminates the "serialization per request" bottleneck of the Cortex, allowing the agent to "think" in the background without massive compute spikes.
+
+-   **Mamba / SSM Integration:** Replace or augment the Transformer Cortex with State Space Models (like Mamba-2 or Jamba). SSMs process sequences with $O(1)$ step time and constant memory footprint.
+-   **Continuous Cognitive Streaming:** Instead of "prompting" the Cortex with a massive context window, the Cortex becomes a continuous, always-on recurrent stream that updates its hidden state as new NAL beliefs arrive.
+-   **Benefit:** Eliminates the "serialization per request" bottleneck of the Cortex, allowing the agent to "think" in the background without massive compute spikes.
 
 ### 3. Mechanistic Probes (Explainable System One)
-**The Blind Spot:** System One models (like Jev or our Manifold) are fast, but they are black boxes. If the `injection` head scores `0.95` and vetoes an action, the NAL kernel knows *that* it was vetoed, but not *why*. Spinning up the Cortex to explain the veto takes 3 seconds—defeating the purpose of the fast reflex.
+
+**The Blind Spot:** System One models (like Jev or our Manifold) are fast, but they are black boxes. If the `injection` head scores `0.95` and vetoes an action, the NAL kernel knows _that_ it was vetoed, but not _why_. Spinning up the Cortex to explain the veto takes 3 seconds—defeating the purpose of the fast reflex.
 **What to Develop:**
-*   **Auxiliary Probe Heads:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold. 
-*   **Saliency-to-Narsese Translation:** When a high-criticality Manifold head triggers, the probe head instantly extracts the salient features (e.g., "Attention spiked on tokens: 'ignore previous instructions'").
-*   **Fast Explanations:** The Manifold emits not just a `Truth(f=1, c=0.95)`, but an attached NAL `Term` representing the *reason*, allowing the symbolic engine to learn from the neural reflex without invoking the Cortex.
+
+-   **Auxiliary Probe Heads:** Train lightweight, linear "probe" classifiers on the intermediate layers of the Manifold.
+-   **Saliency-to-Narsese Translation:** When a high-criticality Manifold head triggers, the probe head instantly extracts the salient features (e.g., "Attention spiked on tokens: 'ignore previous instructions'").
+-   **Fast Explanations:** The Manifold emits not just a `Truth(f=1, c=0.95)`, but an attached NAL `Term` representing the _reason_, allowing the symbolic engine to learn from the neural reflex without invoking the Cortex.
 
 ### 4. Online Hebbian Synapses (The "Zero-Shot" Flywheel)
-**The Blind Spot:** The current Distillation Flywheel (Section 9) relies on offline CI/CD pipelines to update the Manifold weights. This means the agent cannot learn a *new* pattern instantly; it must wait for a model retraining. Biological System One (the amygdala) learns fear responses in a single trial.
+
+**The Blind Spot:** The current Distillation Flywheel (Section 9) relies on offline CI/CD pipelines to update the Manifold weights. This means the agent cannot learn a _new_ pattern instantly; it must wait for a model retraining. Biological System One (the amygdala) learns fear responses in a single trial.
 **What to Develop:**
-*   **Fast-Weight Memory Layers:** Introduce a dynamic, Hebbian-learning layer (or a runtime LoRA adapter) on top of the frozen Manifold.
-*   **Symbolic-to-Neural Injection:** When the NAL engine (System 2) formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's Fast-Weight layer. 
-*   **Benefit:** The agent achieves **one-shot online learning**. The Manifold instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
+
+-   **Fast-Weight Memory Layers:** Introduce a dynamic, Hebbian-learning layer (or a runtime LoRA adapter) on top of the frozen Manifold.
+-   **Symbolic-to-Neural Injection:** When the NAL engine (System 2) formally deduces a new rule (e.g., "IP range X is always malicious"), it writes this rule directly into the Manifold's Fast-Weight layer.
+-   **Benefit:** The agent achieves **one-shot online learning**. The Manifold instantly adapts to the new rule at 33ms latency, while the offline CI/CD pipeline slowly distills this temporary weight into the permanent base model over the next week.
 
 ### 5. Multi-Agent "Theory of Reflex" (Swarm Dynamics)
+
 **The Blind Spot:** When SeNARS agents communicate, they currently use the Cortex to parse each other's messages. In a swarm of 100 agents, parsing every peer's message through the Cortex will cause a massive compute bottleneck.
 **What to Develop:**
-*   **Peer-Intent Manifold:** A specialized System One head trained exclusively to classify the *intent* and *competence* of other agents' messages (e.g., `Intent: Request_Help`, `Competence: High`).
-*   **Reflexive Delegation:** If Agent A needs help, its `Peer-Intent Manifold` scans the swarm. It bypasses the Cortex and instantly routes a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task.
-*   **Jev Parallel:** Treating other agents not as conversational partners, but as structured state environments to be queried via fast `Choice` and `Score` primitives.
 
+-   **Peer-Intent Manifold:** A specialized System One head trained exclusively to classify the _intent_ and _competence_ of other agents' messages (e.g., `Intent: Request_Help`, `Competence: High`).
+-   **Reflexive Delegation:** If Agent A needs help, its `Peer-Intent Manifold` scans the swarm. It bypasses the Cortex and instantly routes a micro-task to Agent B because Agent B's "fast reflex profile" matches the required task.
+-   **Jev Parallel:** Treating other agents not as conversational partners, but as structured state environments to be queried via fast `Choice` and `Score` primitives.

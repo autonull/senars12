@@ -32,7 +32,10 @@ export type FieldCategory = 'telemetry' | 'cognitive' | 'node' | 'truth' | 'budg
 export type ThemeColor = keyof typeof theme.colors;
 
 type TelemetryField = Extract<keyof TelemetryMetrics, string>;
-type CognitiveField = Exclude<Extract<keyof CognitiveMetricsData, string>, 'goalUrgencyDistribution'>;
+type CognitiveField = Exclude<
+  Extract<keyof CognitiveMetricsData, string>,
+  'goalUrgencyDistribution'
+>;
 type TruthField = Extract<keyof TruthValue, string>;
 type ConsumedField = Extract<keyof ConsumedBudget, string>;
 type BudgetScalarField =

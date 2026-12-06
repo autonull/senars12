@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -168,9 +168,7 @@ describe('Bench 62: monolith split — M4 lm-service', () => {
   });
 
   it('X5: single generic breaker lives in util/circuit-breaker', () => {
-    expect(
-      loc(join(import.meta.dirname, '../../src/util/circuit-breaker.ts'))
-    ).toBeGreaterThan(0);
+    expect(loc(join(import.meta.dirname, '../../src/util/circuit-breaker.ts'))).toBeGreaterThan(0);
   });
 });
 

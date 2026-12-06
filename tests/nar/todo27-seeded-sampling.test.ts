@@ -1,9 +1,9 @@
 import { createBag, resolveBagSlot } from '@senars/bag';
 import { createDefaultRegistry } from '@senars/cognitive';
-import { mulberry32 } from '@senars/util/random';
-import { describe, expect, it } from 'vitest';
 import { Memory, TermBuilder } from '@senars/nar';
 import type { SamplingStrategy } from '@senars/strategies';
+import { mulberry32 } from '@senars/util/random';
+import { describe, expect, it } from 'vitest';
 
 /**
  * TODO27 Bench 110 — seeding a NAR seeds everything it samples from.

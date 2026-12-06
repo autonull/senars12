@@ -18,8 +18,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
-import { ROOT } from './lib/core/root.ts';
 import { scanSubject } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 import { collector, report } from './lib/core/verdicts.ts';
 
 /** The pure fold — no ambient I/O, no ambient entropy. */
@@ -47,9 +47,21 @@ interface Violation {
   readonly count: number;
 }
 
-const RULES: readonly { readonly pattern: string; readonly regex: RegExp; readonly detail: string }[] = [
-  { pattern: 'fs', regex: /from\s+['"]node:fs(?:\/promises)?['"]|from\s+['"]fs['"]/, detail: 'filesystem import in the fold' },
-  { pattern: 'net', regex: /from\s+['"]node:(?:net|http|https|dgram)['"]|from\s+['"](?:net|http|https)['"]/, detail: 'network import in the fold' },
+const RULES: readonly {
+  readonly pattern: string;
+  readonly regex: RegExp;
+  readonly detail: string;
+}[] = [
+  {
+    pattern: 'fs',
+    regex: /from\s+['"]node:fs(?:\/promises)?['"]|from\s+['"]fs['"]/,
+    detail: 'filesystem import in the fold',
+  },
+  {
+    pattern: 'net',
+    regex: /from\s+['"]node:(?:net|http|https|dgram)['"]|from\s+['"](?:net|http|https)['"]/,
+    detail: 'network import in the fold',
+  },
   { pattern: 'random', regex: /\bMath\.random\s*\(/, detail: 'ambient entropy; inject `Env.rng`' },
   { pattern: 'clock', regex: /\bDate\.now\s*\(/, detail: 'ambient clock; inject `Env.clock`' },
 ];
@@ -68,7 +80,9 @@ const measure = (): Violation[] => {
       if (count > 0) violations.push({ path, pattern, count });
     }
   }
-  return violations.sort((a, b) => a.path.localeCompare(b.path) || a.pattern.localeCompare(b.pattern));
+  return violations.sort(
+    (a, b) => a.path.localeCompare(b.path) || a.pattern.localeCompare(b.pattern)
+  );
 };
 
 const toBaseline = (violations: readonly Violation[]): Record<string, number> => {
@@ -87,13 +101,16 @@ const violations = measure();
 
 if (update) {
   writeFileSync(BASELINE_PATH, `${JSON.stringify(toBaseline(violations), null, 2)}\n`);
-  console.log(`import:boundary baseline recorded — ${violations.length} site(s), ${violations.reduce((n, v) => n + v.count, 0)} occurrence(s)`);
+  console.log(
+    `import:boundary baseline recorded — ${violations.length} site(s), ${violations.reduce((n, v) => n + v.count, 0)} occurrence(s)`
+  );
   process.exit(0);
 }
 
 const baseline = readBaseline();
 const findings = collector();
-const ruleOf = (v: Violation): (typeof RULES)[number] => RULES.find((rule) => rule.pattern === v.pattern)!;
+const ruleOf = (v: Violation): (typeof RULES)[number] =>
+  RULES.find((rule) => rule.pattern === v.pattern)!;
 
 for (const violation of violations) {
   const key = `${violation.path}:${violation.pattern}`;
@@ -105,7 +122,9 @@ for (const violation of violations) {
       `${violation.count} occurrence(s), ${allowed} allowed — ${ruleOf(violation).detail}`
     );
   } else if (violation.count < allowed) {
-    console.warn(`import:boundary slack — ${key} ${allowed} → ${violation.count}; re-record the baseline`);
+    console.warn(
+      `import:boundary slack — ${key} ${allowed} → ${violation.count}; re-record the baseline`
+    );
   }
 }
 

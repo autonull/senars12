@@ -3,8 +3,8 @@
  */
 import type { Term } from '../../terms';
 import { binaryOf, isDisjunction, isNegation, TermBuilder, termsEqual } from '../../terms';
-import { implicationElim } from '../nal/propositional';
 import { buildInhRule } from '../impls/rule-builder';
+import { implicationElim } from '../nal/propositional';
 import type { RuleFn } from '../types';
 
 /**

@@ -1,6 +1,12 @@
-import { describe, it, expect } from 'vitest';
-import { TextComponent, textSpec, textPropsSchema, textStateSchema, textEventsSchema } from './text.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import {
+  TextComponent,
+  textEventsSchema,
+  textPropsSchema,
+  textSpec,
+  textStateSchema,
+} from './text.js';
 
 describe('text component', () => {
   describe('schemas', () => {
@@ -70,7 +76,13 @@ describe('text component', () => {
     it('exposes the expected capabilities', () => {
       const names = Object.keys(TextComponent.capabilities);
       expect(names).toEqual(
-        expect.arrayContaining(['theming', 'layouting', 'internationalizing', 'accessibilizing', 'ai-enabling'])
+        expect.arrayContaining([
+          'theming',
+          'layouting',
+          'internationalizing',
+          'accessibilizing',
+          'ai-enabling',
+        ])
       );
     });
 

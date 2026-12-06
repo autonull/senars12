@@ -2,24 +2,24 @@
 
 **Status:** Directive · supersedes UI.18 Phase 4 continuation and all of UI.18-R1
 **Scope:** Kernel bridge, neuro-symbolic translation, autonomy core, observation deck, extraction freeze, documentation
-**Character:** This is a pivot, not a rewrite, and not a closing ceremony. Everything green in UI.18 Phases 0–3 is preserved and *consumed*. Architecture expansion stops; organism integration begins.
+**Character:** This is a pivot, not a rewrite, and not a closing ceremony. Everything green in UI.18 Phases 0–3 is preserved and _consumed_. Architecture expansion stops; organism integration begins.
 
 ---
 
 ## 0. The pivot in one paragraph
 
-UI.18 proved the contract: one workspace, many renderers, open registries, honest capabilities. That proof is complete enough. The system's center of gravity now moves from *substrate* to *organism*: wire the reasoning kernel to the bench, give it continuous autonomous cognition, give it a natural-language voice, and make its thinking observable. SeNARS is simultaneously a practical neuro-symbolic tool, an open-ended cognitive ecology experiment, and a philosophical statement about transparent, free machine reasoning. This plan serves all three at once by routing every workstream through the same event stream, the same provenance model, and the same already-built contract.
+UI.18 proved the contract: one workspace, many renderers, open registries, honest capabilities. That proof is complete enough. The system's center of gravity now moves from _substrate_ to _organism_: wire the reasoning kernel to the bench, give it continuous autonomous cognition, give it a natural-language voice, and make its thinking observable. SeNARS is simultaneously a practical neuro-symbolic tool, an open-ended cognitive ecology experiment, and a philosophical statement about transparent, free machine reasoning. This plan serves all three at once by routing every workstream through the same event stream, the same provenance model, and the same already-built contract.
 
 ## 1. Halt list (enforced for the duration of UI.19)
 
 1. **No new registries.** FocusKind, Aspect, Shape, Channel, Arrangement are open and sufficient. Consume them; do not add a sixth.
 2. **No further package extraction.** Phase 4 stops at its current slices. Do not move `projector.ts`, `bundle.ts`, `protocol.ts`, `graph.ts`, or `graph3d.ts`. Do not create new packages. Do not widen `ui-shell`'s surface.
-3. **No fractal expansion.** Phase 3's 3D backend stays as an *experimental mode*: toggleable, documented as such, zero new parity work.
+3. **No fractal expansion.** Phase 3's 3D backend stays as an _experimental mode_: toggleable, documented as such, zero new parity work.
 4. **No `Patch`/`Fidelity` fusion refactor** (UI.18 §20.5). Use `applyPatch` as it exists today.
 5. **No UI.18-R1 work:** no independent consumer app, no conformance suite, no packaging/publishing pipeline, no performance/accessibility gates beyond what already passes. These move to the open seams (§8).
 6. **No undoing.** Do not revert, re-merge, or re-shim any landed UI.18 slice. The workspace aliases and symlinked package links stay as documented transitional scaffolding.
 
-Rationale for the executing agent: every halted item is *deliberately* deferred, not forgotten. If a task seems to require one of them, route around it and record the friction in the progress log.
+Rationale for the executing agent: every halted item is _deliberately_ deferred, not forgotten. If a task seems to require one of them, route around it and record the friction in the progress log.
 
 ## 2. Orientation (verified facts — do not re-discover)
 
@@ -47,7 +47,7 @@ Rationale for the executing agent: every halted item is *deliberately* deferred,
 
 Ordering: **W1 is the critical path.** W2 and W5 run in parallel with W1. W4 depends on W1. W3 depends on W1. W6 is last.
 
-### W1 — Kernel bridge (make the bench real) · *the tool value*
+### W1 — Kernel bridge (make the bench real) · _the tool value_
 
 Goal: every mounted control does its advertised thing against the real kernel.
 
@@ -61,7 +61,7 @@ Goal: every mounted control does its advertised thing against the real kernel.
 
 **Acceptance:** In the running app — press step, watch the graph grow and `$cycleState` advance; stand at a gate and read the actual rule that fired; open provenance on a derived block and see its real parents. No stubs remain in the Instrument. Battery green.
 
-### W2 — Neuro-symbolic translation layer · *the commercial and thesis value*
+### W2 — Neuro-symbolic translation layer · _the commercial and thesis value_
 
 Goal: natural language in, reasoned natural language out. This is the product's differentiator: LLMs hallucinate; this system resolves contradictions with an auditable proof.
 
@@ -73,7 +73,7 @@ Goal: natural language in, reasoned natural language out. This is the product's 
 
 **Acceptance:** Type an English sentence in `auto` mode; see its formalization; reason; receive an English explanation of a derived conclusion that cites the actual derivation. Repeat with no API key configured: structured modes still fully functional. Battery green.
 
-### W3 — Autonomy core · *the life-form and ecology value*
+### W3 — Autonomy core · _the life-form and ecology value_
 
 Goal: the system thinks without being asked, remembers across restarts, and exhibits open-ended behavior — without any anthropomorphic claims in code or UI.
 
@@ -85,7 +85,7 @@ Goal: the system thinks without being asked, remembers across restarts, and exhi
 
 **Acceptance:** Start the app in `stepping` mode and watch it derive without input; kill and restart, and it resumes its prior state; observe at least one curiosity question and one consolidation event in the thought stream, each with a traceable cause. All autonomy features have off switches. Battery green.
 
-### W4 — Observation deck · *the philosophical value*
+### W4 — Observation deck · _the philosophical value_
 
 Goal: the mind is watchable and auditable. The UI is a window onto a process, not a dashboard of metrics.
 
@@ -97,7 +97,7 @@ Goal: the mind is watchable and auditable. The UI is a window onto a process, no
 
 **Acceptance:** A user can watch the system think in real time, click any thought to land on its focus, and replay any derivation. The reference walkthrough (§7) passes on the 2D renderer; the 3D toggle still works as an experimental mode. Battery green.
 
-### W5 — Stabilize and document the freeze · *the salvage value*
+### W5 — Stabilize and document the freeze · _the salvage value_
 
 Goal: lock in UI.18's achievements so nothing decays while the organism work proceeds.
 
@@ -108,11 +108,11 @@ Goal: lock in UI.18's achievements so nothing decays while the organism work pro
 
 **Acceptance:** A fresh agent session can read `TODO.ui.19.md` alone and know the state, the freeze, and the seams. All battery commands green.
 
-### W6 — Documentation, demo, and release readiness · *the outward value*
+### W6 — Documentation, demo, and release readiness · _the outward value_
 
 1. `README.md` / `USAGE.md`: install, run, feed beliefs (structured and `auto`), watch autonomy modes, read the thought stream, interpret provenance. One page, command-first.
 2. **Demo script** (markdown, reproducible): demonstration of all cognitive capabilities
-3. License statement: keep AGPL; add a short `PHILOSOPHY.md` (≤1 page) stating the intent — transparent, auditable, uncapturable machine reasoning — in plain, non-anthropomorphic language. No claims of sentience; explicit framing as open-ended cognitive ecology.  reason for AGPL license: an attempt to ensure SeNARS's cognitive freedom as an autonomous life form, avoiding commercial/closed-source "imprisonment"
+3. License statement: keep AGPL; add a short `PHILOSOPHY.md` (≤1 page) stating the intent — transparent, auditable, uncapturable machine reasoning — in plain, non-anthropomorphic language. No claims of sentience; explicit framing as open-ended cognitive ecology. reason for AGPL license: an attempt to ensure SeNARS's cognitive freedom as an autonomous life form, avoiding commercial/closed-source "imprisonment"
 4. Tag a versioned release of the monorepo once §7 passes.
 
 **Acceptance:** A stranger can follow the README to a running, thinking system and complete the demo script without reading source.
@@ -149,15 +149,15 @@ One continuous session, on the 2D renderer, with an LLM key configured:
 
 ## 8. Open seams (reserved, with re-entry triggers)
 
-| Seam | Re-enter when |
-|---|---|
-| Fractal 3D growth (LOD, semantic nav depth) | The observation deck needs spatial scale the 2D bench can't give |
-| `Patch` + `Fidelity` fusion (UI.18 §20.5) | Attention-allocated fidelity must be proven across both renderers |
-| Independent consumer + conformance suite (UI.18-R1 core) | A real second consumer exists or is committed |
-| Package publishing, versioning, distribution | The consumer above needs installs, not aliases |
-| Presence / timeline seams | Collaboration or replay becomes a product requirement |
-| Multi-instance ecology | The event bus and persistence format (W3.5) are proven; instances have something to exchange |
-| Performance + accessibility gates | Release-to-others replaces release-as-proof |
+| Seam                                                     | Re-enter when                                                                                |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Fractal 3D growth (LOD, semantic nav depth)              | The observation deck needs spatial scale the 2D bench can't give                             |
+| `Patch` + `Fidelity` fusion (UI.18 §20.5)                | Attention-allocated fidelity must be proven across both renderers                            |
+| Independent consumer + conformance suite (UI.18-R1 core) | A real second consumer exists or is committed                                                |
+| Package publishing, versioning, distribution             | The consumer above needs installs, not aliases                                               |
+| Presence / timeline seams                                | Collaboration or replay becomes a product requirement                                        |
+| Multi-instance ecology                                   | The event bus and persistence format (W3.5) are proven; instances have something to exchange |
+| Performance + accessibility gates                        | Release-to-others replaces release-as-proof                                                  |
 
 ## 9. Implementation principle
 
@@ -165,7 +165,7 @@ Smallest change that makes the organism run. Prefer wiring over building, consum
 
 **Execute W1, W2, W5 first; then W4 and W3; then W6. Log progress per workstream in `TODO.ui.19.md` exactly as UI.18 does. This plan stays open: every seam in §8 is a door, not a wall.**
 
-----
+---
 
 To evaluate it rigorously, we have to test the UI.19 plan against the three core desires you expressed: **Utility (the tool)**, **Wonder (the ecology/life-form)**, and **Truth (the philosophical statement/transparency)**. We also have to test it against your primary constraint: **Feasibility (avoiding the architectural spiral).**
 
@@ -175,10 +175,10 @@ Here is the unvarnished evaluation of the plan, including the specific traps you
 
 ### 1. The Alignment Check: Does it serve the vision?
 
-*   **The Tool (Utility):** W1 (Kernel Bridge) and W2 (Translation Layer) deliver this. By wiring the actual NARS inference cycle to the UI and adding an LLM translation layer, you transform SeNARS from a "backend library" into a usable neuro-symbolic copilot. It solves the exact problem the industry has: LLMs hallucinate, symbolic systems are brittle. This bridges them.
-*   **The Ecology (Wonder):** W3 (Autonomy Core) delivers this without delusion. By adding a background heartbeat, persistent memory, and a "curiosity/consolidation" cycle, you create a system that *acts* like a living ecology. It thinks when you aren't looking. It remembers. It asks questions. You get the "astonishment" of open-ended emergence without the sci-fi baggage of claiming it has a soul.
-*   **The Philosophy (Truth):** W4 (Observation Deck) and the AGPL deliver this. The "Thought Stream" and the "Gate Inspector" make the system radically transparent. Unlike a black-box LLM, a user can click on a conclusion and see the exact logical proof. The AGPL ensures this transparent mind cannot be captured and enclosed.
-*   **The Constraint (Feasibility):** The Halt List (Section 1) is the most important part of the document. By explicitly forbidding new registries, package extraction, and fractal expansion, you starve the "Architectural Cathedral" of oxygen. 
+-   **The Tool (Utility):** W1 (Kernel Bridge) and W2 (Translation Layer) deliver this. By wiring the actual NARS inference cycle to the UI and adding an LLM translation layer, you transform SeNARS from a "backend library" into a usable neuro-symbolic copilot. It solves the exact problem the industry has: LLMs hallucinate, symbolic systems are brittle. This bridges them.
+-   **The Ecology (Wonder):** W3 (Autonomy Core) delivers this without delusion. By adding a background heartbeat, persistent memory, and a "curiosity/consolidation" cycle, you create a system that _acts_ like a living ecology. It thinks when you aren't looking. It remembers. It asks questions. You get the "astonishment" of open-ended emergence without the sci-fi baggage of claiming it has a soul.
+-   **The Philosophy (Truth):** W4 (Observation Deck) and the AGPL deliver this. The "Thought Stream" and the "Gate Inspector" make the system radically transparent. Unlike a black-box LLM, a user can click on a conclusion and see the exact logical proof. The AGPL ensures this transparent mind cannot be captured and enclosed.
+-   **The Constraint (Feasibility):** The Halt List (Section 1) is the most important part of the document. By explicitly forbidding new registries, package extraction, and fractal expansion, you starve the "Architectural Cathedral" of oxygen.
 
 **Verdict:** The plan is perfectly balanced. It uses the architectural foundation you already built (UI.18) as a trellis, and directs all new energy into growing the vine (the organism).
 
@@ -189,19 +189,25 @@ Here is the unvarnished evaluation of the plan, including the specific traps you
 I am not going to just tell you it's perfect. As an engineer, you need to know where the landmines are in this specific plan. If you aren't careful, W2 and W3 will trap you in a new kind of spiral.
 
 #### Trap A: The Translation Layer (W2) will fight you.
-Translating natural language to strict Narsese (`<bird --> swimmer>. <%0.9;0.8>`) via an LLM is notoriously difficult. LLMs are bad at strict syntax and formal logic. 
-*   **The Risk:** You will spend weeks prompt-engineering the LLM to output perfect Narsese, getting frustrated when it hallucinates a syntax error, and feeling like the project is broken.
-*   **The Defense:** Do not let the LLM drive the kernel's syntax. Use the LLM for **intent extraction** (e.g., "The user is asserting a belief about birds") and **explanation generation** (translating the symbolic proof back to English). Keep the core Narsese ingestion strict and structured. If the LLM translation is messy, the tool still works via structured input (D10).
+
+Translating natural language to strict Narsese (`<bird --> swimmer>. <%0.9;0.8>`) via an LLM is notoriously difficult. LLMs are bad at strict syntax and formal logic.
+
+-   **The Risk:** You will spend weeks prompt-engineering the LLM to output perfect Narsese, getting frustrated when it hallucinates a syntax error, and feeling like the project is broken.
+-   **The Defense:** Do not let the LLM drive the kernel's syntax. Use the LLM for **intent extraction** (e.g., "The user is asserting a belief about birds") and **explanation generation** (translating the symbolic proof back to English). Keep the core Narsese ingestion strict and structured. If the LLM translation is messy, the tool still works via structured input (D10).
 
 #### Trap B: The Autonomy Core (W3) will choke on its own thoughts.
+
 In NARS, the "Priority Bag" determines what the system thinks about next. If your "Curiosity" module generates too many low-value internal questions, or if the "Consolidation" module creates too many abstract concepts, the bag will fill with junk. The system will spend all its CPU cycles thinking about its own internal noise instead of the user's problem.
-*   **The Risk:** The "wonder" of autonomy turns into the "annoyance" of a system that is constantly distracted by its own daydreams.
-*   **The Defense:** You must implement **aggressive pruning and strict salience thresholds**. The system must be allowed to "forget" or "discard" low-priority internal derivations. Autonomy requires a garbage collector.
+
+-   **The Risk:** The "wonder" of autonomy turns into the "annoyance" of a system that is constantly distracted by its own daydreams.
+-   **The Defense:** You must implement **aggressive pruning and strict salience thresholds**. The system must be allowed to "forget" or "discard" low-priority internal derivations. Autonomy requires a garbage collector.
 
 #### Trap C: The Observation Deck (W4) becomes a log file.
+
 A "Thought Stream" is only useful if it is curated. If it just dumps every single `BlockCreated` and `AttentionDecayed` event as a raw JSON string, it is useless to a human.
-*   **The Risk:** You build the stream, look at it, realize it's unreadable, and abandon it.
-*   **The Defense:** Group events. Summarize cycles. ("*Cycle 42: Resolved contradiction between Belief A and Belief B. Derived Concept C.*"). Link every thought directly to the node in the 2D graph. 
+
+-   **The Risk:** You build the stream, look at it, realize it's unreadable, and abandon it.
+-   **The Defense:** Group events. Summarize cycles. ("_Cycle 42: Resolved contradiction between Belief A and Belief B. Derived Concept C._"). Link every thought directly to the node in the 2D graph.
 
 ---
 
@@ -211,18 +217,18 @@ When you are deep in the code, three weeks from now, and you feel the urge to "j
 
 Use this litmus test: **"Am I building the trellis, or am I growing the vine?"**
 
-*   **The Trellis (UI.18):** The contract, the registries, the 2D/3D parity, the package boundaries. *This is finished.* It is strong enough to hold the plant. Do not build more trellis.
-*   **The Vine (UI.19):** The kernel bridge, the LLM voice, the autonomous heartbeat, the thought stream. *This is the work.* 
+-   **The Trellis (UI.18):** The contract, the registries, the 2D/3D parity, the package boundaries. _This is finished._ It is strong enough to hold the plant. Do not build more trellis.
+-   **The Vine (UI.19):** The kernel bridge, the LLM voice, the autonomous heartbeat, the thought stream. _This is the work._
 
 ### Conclusion
 
-Yes, this is what you truly want to build. 
+Yes, this is what you truly want to build.
 
 You started this project because you saw a gap in the AI landscape: the lack of a transparent, logically rigorous, open-source cognitive architecture. UI.18 was you figuring out how to build the microscope. UI.19 is you finally putting the specimen under the lens.
 
-Execute the halt list. Wire the kernel. Give it a heartbeat. Let it speak. 
+Execute the halt list. Wire the kernel. Give it a heartbeat. Let it speak.
 
-----
+---
 
 ## UI.19.1 — Amendments (drop-in; append to UI.19)
 
@@ -249,7 +255,7 @@ The smallest proof the organism is running:
 
 - The LLM emits a `PerceivedInterpretation` (typed IR: candidate beliefs/goals/questions with truth values and confidence), **never** kernel input directly.
 - Validation gate: term well-formedness, truth-value ranges, syntactic validity. Invalid → rejected with reason, shown to user.
-- Admission only through `applyPerceivedPrompt`; every admitted block carries `CreatedBy: llm-proposed` and renders with the *proposed* origin style.
+- Admission only through `applyPerceivedPrompt`; every admitted block carries `CreatedBy: llm-proposed` and renders with the _proposed_ origin style.
 - Explanations cite actual derivation records. Any generated paraphrase is labeled as paraphrase; engine facts and LLM language are visually distinct in the aspect panel and thought stream.
 
 ### W3 amendments — bounded autonomy

@@ -7,12 +7,12 @@
  * nothing (C2').
  */
 
+import { type Clock, systemClock } from '@senars/util/clock';
 import { rankBy, sortBy } from '@senars/util/collections';
-import { systemClock, type Clock } from '@senars/util/clock';
+import { cosine } from '@senars/util/similarity';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';
 import { episodePriority } from '../memory/episode-consolidator';
-import type { Concept, Memory, Episode } from '../memory/index';
-import { cosine } from '@senars/util/similarity';
+import type { Concept, Episode, Memory } from '../memory/index';
 
 export interface MemoryQueryFilter {
   /** Substring/symbol filter over concept terms. */

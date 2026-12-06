@@ -4,14 +4,21 @@
  * Extracted from startPlayground in senars-commands.ts
  */
 
-import { getProfileRegistry, getGenomeRegistry, profileHelpSection } from '../../lib/cli-utils';
-import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
-import { readAppEnvConfig } from '../../lib/env-config';
-import { maybeStartWebUI } from '../../lib/entrypoint-base';
-import { runEntrypoint } from '../../lib/fatal-error';
-import { runCLI, standardSections, type CommonFlags, type HelpSection } from '../../lib/cli-utils';
 import { createLogger } from '@senars/util/logger';
 import type { CommandModule } from '../../lib/cli';
+import {
+  type CommonFlags,
+  getGenomeRegistry,
+  getProfileRegistry,
+  type HelpSection,
+  profileHelpSection,
+  runCLI,
+  standardSections,
+} from '../../lib/cli-utils';
+import { maybeStartWebUI } from '../../lib/entrypoint-base';
+import { readAppEnvConfig } from '../../lib/env-config';
+import { runEntrypoint } from '../../lib/fatal-error';
+import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'demo:playground' });
 
@@ -23,7 +30,10 @@ const profiles = [
 ];
 
 export const sections: HelpSection[] = [
-  standardSections.usage('senars demo playground', 'Start interactive playground REPL with tutorials'),
+  standardSections.usage(
+    'senars demo playground',
+    'Start interactive playground REPL with tutorials'
+  ),
   profileHelpSection(profiles),
   {
     title: 'Options',

@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { CanvasComponent, canvasSpec, canvasPropsSchema } from './canvas.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { CanvasComponent, canvasPropsSchema, canvasSpec } from './canvas.js';
 
 describe('canvas component', () => {
   describe('schemas', () => {

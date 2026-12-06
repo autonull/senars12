@@ -1,4 +1,10 @@
 import {
+  AmbiguitySchema,
+  detectAmbiguityFlags,
+  TaskBatchSchema,
+  toFormalizationBatch,
+} from '@senars/nl';
+import {
   AMBIGUITY_SEVERITIES,
   AMBIGUITY_SEVERITY,
   AMBIGUITY_TYPES,
@@ -6,8 +12,6 @@ import {
   AmbiguityReportSchema,
   ambiguitySeverityOf,
 } from '@senars/schemas';
-import { AmbiguitySchema, TaskBatchSchema } from '@senars/nl';
-import { detectAmbiguityFlags, toFormalizationBatch } from '@senars/nl';
 import { describe, expect, it } from 'vitest';
 
 /**

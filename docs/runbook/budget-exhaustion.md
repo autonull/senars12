@@ -10,7 +10,7 @@
   `Duration budget exceeded` results (`nar/src/tools/manager.ts:202,230`).
 - LM calls fail fast with `LMUnavailableError` and message
   `Spend cap reached for provider '...': $X >= LM_MAX_SPEND_USD=$Y` — this is a
-  *budget* error raised via spend tracking (`nar/src/lm/service/spend.ts:31,53`),
+  _budget_ error raised via spend tracking (`nar/src/lm/service/spend.ts:31,53`),
   not a transport outage.
 - Metrics: `lm_spend_cost_milli` / `lm_spend_tokens` climbing toward cap;
   focus step durations collapsing (`focus-scheduler.ts:83` —

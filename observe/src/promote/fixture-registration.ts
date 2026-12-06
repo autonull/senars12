@@ -5,7 +5,10 @@ import { getLogger } from '../logger.js';
 const logger = getLogger('FixtureRegistration');
 const REGRESSION_FIXTURE_KIND = 'regression-fixture' as const;
 
-export async function registerRegressionFixture(profileName: string, fixtureManifest: any): Promise<void> {
+export async function registerRegressionFixture(
+  profileName: string,
+  fixtureManifest: any
+): Promise<void> {
   const artifact = {
     artifactId: `regression-fixture-${profileName}`,
     kind: REGRESSION_FIXTURE_KIND,

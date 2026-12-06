@@ -42,7 +42,7 @@ what is
 envisioned [[3](https://arxiv.org/html/2310.18318), [7](https://www.linkedin.com/pulse/opencog-hyperon-scalable-distributed-neural-symbolic-agi-aaron-lax-ssose)].
 
 | Feature                         | Description                                                                                                 | Source(s)                                                                                                                                                                                        |
-|---------------------------------|-------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Project Name**                | OpenCog MeTTa / Hyperon                                                                                     | User Request                                                                                                                                                                                     |
 | **Organization**                | `trueagi-io`                                                                                                | User Request                                                                                                                                                                                     |
 | **Strategic Goal**              | Development of Artificial General Intelligence (AGI) with human-like intelligence.                          | [[6](https://ieeexplore.ieee.org/iel8/6287639/10820123/11096544.pdf)]                                                                                                                            |
@@ -113,7 +113,7 @@ specifics of how these advanced features will be implemented are not detailed in
 in the project's conceptual framework highlights the ambitious scope of the Hyperon runtime engine.
 
 | Functionality Area         | Implemented Capability                                                            | Planned / Considered Capability                                                                                                                                                         |
-|:---------------------------|:----------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| :------------------------- | :-------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Program Execution**      | Parses and interprets MeTTa programs, managing basic execution context and state. | Supports long-running, persistent processes for "self-evolving agents." [[1](https://arxiv.org/html/2508.19005v5)]                                                                      |
 | **Control Flow**           | Executes sequential statements and basic logical constructs.                      | Supports autonomous task scheduling and goal-directed execution. [[1](https://arxiv.org/html/2508.19005v5)]                                                                             |
 | **Scalability**            | Likely operates as a single-process, single-machine model.                        | Designed for "scalable and distributed" execution across multiple nodes. [[7](https://www.linkedin.com/pulse/opencog-hyperon-scalable-distributed-neural-symbolic-agi-aaron-lax-ssose)] |
@@ -252,7 +252,7 @@ reasoning. While the specifics of these advanced matchers are speculative, their
 progression for a system aiming to achieve robust, real-world intelligence.
 
 | Feature                  | Implemented Functionality                                                    | Planned / Considered Functionality                                      |
-|--------------------------|------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| ------------------------ | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | **Core Algorithm**       | Backtracking search for unifying patterns against the atomspace.             | Efficiency optimizations like indexing, caching, and heuristics.        |
 | **Matching Logic**       | Binary matching (match/no-match) based on structural and type compatibility. | Probabilistic/fuzzy matching with confidence scores.                    |
 | **Performance**          | Basic performance suitable for small-scale examples and testing.             | High-performance, scalable matching for large, dynamic knowledge bases. |
@@ -320,7 +320,7 @@ The evolution of this component will be critical in determining whether the syst
 successfully transforms into a capable, embodied agent.
 
 | Interface Aspect            | Implemented Functionality                                                                         | Planned / Considered Functionality                                                          |
-|-----------------------------|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------|
+| --------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | **External Code Wrapping**  | Ability to create "grounded atoms" that wrap functions in Rust, C++, and Python.                  | Support for additional programming languages (e.g., Java, Go).                              |
 | **Data Marshaling**         | Mechanisms to convert data between MeTTa's internal types and the types of the external language. | Standardized, optimized data conversion protocols.                                          |
 | **Standard Libraries**      | Custom interfaces must be developed on a per-project basis.                                       | A standard library of reusable interfaces for common tasks (database access, web services). |

@@ -16,7 +16,11 @@ export interface TourStep {
 
 export interface TourAssertion {
   id: string;
-  check: (page: import('playwright-core').Page, consoleErrors: string[], jsErrors: string[]) => Promise<boolean>;
+  check: (
+    page: import('playwright-core').Page,
+    consoleErrors: string[],
+    jsErrors: string[]
+  ) => Promise<boolean>;
   severity: 'error' | 'warning';
   description: string;
 }

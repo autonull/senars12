@@ -1,4 +1,5 @@
 import { boundedFetch } from '@senars/util/async';
+import { SenarsError } from '../../errors/senars-error';
 import { endpointPath } from '../providers/probe';
 import type {
   BackendId,
@@ -11,8 +12,6 @@ import type {
   ManifoldHealth,
   ReasoningBudget,
 } from './types';
-import { SenarsError } from '../../errors/senars-error';
-
 
 export interface RemoteManifoldOptions {
   backendId: BackendId;
@@ -63,7 +62,8 @@ export function createRemoteManifold({
     _budget: ReasoningBudget
   ): Promise<JudgmentProposition[]> => {
     const embedding = embeddingCache.read(sharedContext);
-    if (!embedding) throw new SenarsError(`Embedding not found for pointer ${sharedContext}`, 'VALIDATION_ERROR');
+    if (!embedding)
+      throw new SenarsError(`Embedding not found for pointer ${sharedContext}`, 'VALIDATION_ERROR');
 
     try {
       const res = await boundedFetch(
@@ -98,7 +98,11 @@ export function createRemoteManifold({
       // One batched remote pass; `k` judges the endpoint's internal fan-out.
       const proposition = (await judgeBatch(sharedContext, [query], budget))[0];
       void k;
-      if (!proposition) throw new SenarsError(`${errorLabel} returned no proposition for consensus`, 'OPERATION_ERROR');
+      if (!proposition)
+        throw new SenarsError(
+          `${errorLabel} returned no proposition for consensus`,
+          'OPERATION_ERROR'
+        );
       return { proposition, agreement: 1, independent: false };
     },
     health: () => ({ ...health }),

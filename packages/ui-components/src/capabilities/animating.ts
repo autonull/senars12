@@ -31,10 +31,29 @@ export interface StaggerConfig {
 }
 
 export interface AnimatingApi {
-  readonly animate: (element: HTMLElement, keyframes: Keyframe[], options?: KeyframeAnimationOptions) => Animation;
-  readonly transition: (element: HTMLElement, property: string, from: string, to: string, options?: TransitionOptions) => Animation;
-  readonly stagger: (elements: HTMLElement[], keyframes: Keyframe[], options?: StaggerOptions) => Animation[];
-  readonly spring: (element: HTMLElement, property: string, to: number, config?: SpringConfig) => Animation;
+  readonly animate: (
+    element: HTMLElement,
+    keyframes: Keyframe[],
+    options?: KeyframeAnimationOptions
+  ) => Animation;
+  readonly transition: (
+    element: HTMLElement,
+    property: string,
+    from: string,
+    to: string,
+    options?: TransitionOptions
+  ) => Animation;
+  readonly stagger: (
+    elements: HTMLElement[],
+    keyframes: Keyframe[],
+    options?: StaggerOptions
+  ) => Animation[];
+  readonly spring: (
+    element: HTMLElement,
+    property: string,
+    to: number,
+    config?: SpringConfig
+  ) => Animation;
   readonly reducedMotion: Signal<boolean>;
 }
 
@@ -54,28 +73,48 @@ export const AnimatingCapability = createCapability<AnimatingConfig, AnimatingAp
   name: 'animating',
   version: '1.0.0',
   configSchema: z.object({
-    spring: z.object({
-      stiffness: z.number().default(300),
-      damping: z.number().default(30),
-      mass: z.number().default(1),
-      velocity: z.number().default(0),
-    }).default({ stiffness: 300, damping: 30, mass: 1, velocity: 0 }),
-    keyframe: z.object({
-      duration: z.number().default(200),
-      easing: z.string().default('ease'),
-      iterations: z.union([z.number(), z.literal('infinite')]).default(1),
-      direction: z.enum(['normal', 'reverse', 'alternate', 'alternate-reverse']).default('normal'),
-      fill: z.enum(['none', 'forwards', 'backwards', 'both', 'auto']).default('forwards'),
-    }).default({ duration: 200, easing: 'ease', iterations: 1, direction: 'normal', fill: 'forwards' }),
-    stagger: z.object({
-      delay: z.number().default(50),
-      maxDelay: z.number().default(500),
-    }).default({ delay: 50, maxDelay: 500 }),
+    spring: z
+      .object({
+        stiffness: z.number().default(300),
+        damping: z.number().default(30),
+        mass: z.number().default(1),
+        velocity: z.number().default(0),
+      })
+      .default({ stiffness: 300, damping: 30, mass: 1, velocity: 0 }),
+    keyframe: z
+      .object({
+        duration: z.number().default(200),
+        easing: z.string().default('ease'),
+        iterations: z.union([z.number(), z.literal('infinite')]).default(1),
+        direction: z
+          .enum(['normal', 'reverse', 'alternate', 'alternate-reverse'])
+          .default('normal'),
+        fill: z.enum(['none', 'forwards', 'backwards', 'both', 'auto']).default('forwards'),
+      })
+      .default({
+        duration: 200,
+        easing: 'ease',
+        iterations: 1,
+        direction: 'normal',
+        fill: 'forwards',
+      }),
+    stagger: z
+      .object({
+        delay: z.number().default(50),
+        maxDelay: z.number().default(500),
+      })
+      .default({ delay: 50, maxDelay: 500 }),
     reducedMotion: z.boolean().default(false),
   }),
   defaultConfig: {
     spring: { stiffness: 300, damping: 30, mass: 1, velocity: 0 },
-    keyframe: { duration: 200, easing: 'ease', iterations: 1, direction: 'normal', fill: 'forwards' },
+    keyframe: {
+      duration: 200,
+      easing: 'ease',
+      iterations: 1,
+      direction: 'normal',
+      fill: 'forwards',
+    },
     stagger: { delay: 50, maxDelay: 500 },
     reducedMotion: false,
   },
@@ -84,10 +123,14 @@ export const AnimatingCapability = createCapability<AnimatingConfig, AnimatingAp
     const reducedMotionSignal = createSignal(config.reducedMotion);
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     reducedMotionSignal.value = mediaQuery.matches;
-    const handleChange = (e: MediaQueryListEvent) => reducedMotionSignal.value = e.matches;
+    const handleChange = (e: MediaQueryListEvent) => (reducedMotionSignal.value = e.matches);
     mediaQuery.addEventListener('change', handleChange);
 
-    const createAnimation = (element: HTMLElement, keyframes: Keyframe[], options: KeyframeAnimationOptions = {}) => {
+    const createAnimation = (
+      element: HTMLElement,
+      keyframes: Keyframe[],
+      options: KeyframeAnimationOptions = {}
+    ) => {
       if (reducedMotionSignal.value) {
         const anim = element.animate(keyframes, { ...options, duration: 0 });
         return anim;
@@ -99,8 +142,17 @@ export const AnimatingCapability = createCapability<AnimatingConfig, AnimatingAp
       animate: (element: HTMLElement, keyframes: Keyframe[], options?: KeyframeAnimationOptions) =>
         createAnimation(element, keyframes, { ...config.keyframe, ...options }),
 
-      transition: (element: HTMLElement, property: string, from: string, to: string, options?: TransitionOptions) =>
-        createAnimation(element, [{ [property]: from }, { [property]: to }], { ...config.keyframe, ...options }),
+      transition: (
+        element: HTMLElement,
+        property: string,
+        from: string,
+        to: string,
+        options?: TransitionOptions
+      ) =>
+        createAnimation(element, [{ [property]: from }, { [property]: to }], {
+          ...config.keyframe,
+          ...options,
+        }),
 
       stagger: (elements: HTMLElement[], keyframes: Keyframe[], options?: StaggerOptions) => {
         const { delay = config.stagger.delay, maxDelay = config.stagger.maxDelay } = options ?? {};
@@ -127,7 +179,13 @@ export const AnimatingCapability = createCapability<AnimatingConfig, AnimatingAp
 export function createAnimatingConfig(overrides: Partial<AnimatingConfig> = {}): AnimatingConfig {
   return {
     spring: { stiffness: 300, damping: 30, mass: 1, velocity: 0 },
-    keyframe: { duration: 200, easing: 'ease', iterations: 1, direction: 'normal', fill: 'forwards' },
+    keyframe: {
+      duration: 200,
+      easing: 'ease',
+      iterations: 1,
+      direction: 'normal',
+      fill: 'forwards',
+    },
     stagger: { delay: 50, maxDelay: 500 },
     reducedMotion: false,
     ...overrides,
@@ -138,7 +196,15 @@ export const presetAnimations = {
   press: { scale: [1, 0.95, 1] },
   loading: { opacity: [1, 0.5, 1] },
   pulse: { transform: ['scale(1)', 'scale(1.05)', 'scale(1)'] },
-  shake: { transform: ['translateX(0)', 'translateX(-4px)', 'translateX(4px)', 'translateX(-4px)', 'translateX(0)'] },
+  shake: {
+    transform: [
+      'translateX(0)',
+      'translateX(-4px)',
+      'translateX(4px)',
+      'translateX(-4px)',
+      'translateX(0)',
+    ],
+  },
   fadeIn: { opacity: [0, 1] },
   fadeOut: { opacity: [1, 0] },
   slideUp: { transform: ['translateY(10px)', 'translateY(0)'], opacity: [0, 1] },

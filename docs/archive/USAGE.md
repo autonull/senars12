@@ -8,7 +8,7 @@ to the deterministic path.
 
 ## CLI
 
-One-shot — positional Narsese, punctuation *is* the task type (`.` belief, `!`
+One-shot — positional Narsese, punctuation _is_ the task type (`.` belief, `!`
 goal, `?` question), and one argument may hold several sentences:
 
 ```sh
@@ -44,14 +44,14 @@ pnpm mcp
 
 Resources report real state on a seeded agent:
 
-| URI | Contents |
-|---|---|
-| `nar://state` | beliefs/goals/questions/attention/drives **+ the persisted boundary** |
-| `nar://beliefs`, `nar://concepts`, `nar://attention` | live memory |
-| `nar://episodes` | recent episodic entries |
-| `sessions://list` | live sessions |
-| `self-reasoning://quality` | `getSelfAnalyzer().assessQuality()` |
-| `nar://memory-status`, `nar://benchmarks`, `nar://lm-status`, `rlfp://state` | subsystem state |
+| URI                                                                          | Contents                                                              |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `nar://state`                                                                | beliefs/goals/questions/attention/drives **+ the persisted boundary** |
+| `nar://beliefs`, `nar://concepts`, `nar://attention`                         | live memory                                                           |
+| `nar://episodes`                                                             | recent episodic entries                                               |
+| `sessions://list`                                                            | live sessions                                                         |
+| `self-reasoning://quality`                                                   | `getSelfAnalyzer().assessQuality()`                                   |
+| `nar://memory-status`, `nar://benchmarks`, `nar://lm-status`, `rlfp://state` | subsystem state                                                       |
 
 ## HTTP
 

@@ -5,7 +5,7 @@
  * Legacy packages: @senars/core, @senars/util
  * The surface and CLI must not depend on the internal package structure.
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { globSync } from 'glob';
 import { importEdges } from './lib/codegen/imports.ts';
@@ -35,16 +35,16 @@ for (const targetDir of TARGET_DIRS) {
     for (const edge of importEdges(source)) {
       const legacyPkg = legacySpecifier(edge.specifier);
       if (legacyPkg) {
-        violations.push(
-          `  ${relPath}:${lineAt(source, edge.offset)} — imports '${legacyPkg}'`
-        );
+        violations.push(`  ${relPath}:${lineAt(source, edge.offset)} — imports '${legacyPkg}'`);
       }
     }
   }
 }
 
 if (violations.length > 0) {
-  console.error('surface-no-legacy FAILED — legacy imports in surface/ or bin/:\n' + violations.join('\n'));
+  console.error(
+    'surface-no-legacy FAILED — legacy imports in surface/ or bin/:\n' + violations.join('\n')
+  );
   process.exit(1);
 }
 

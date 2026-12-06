@@ -1,8 +1,8 @@
-import { SeededRNG, sequentialIdSource, stableStringify } from '@senars/utils';
-import { describe, expect, it } from 'vitest';
 import type { NARConfig } from '@senars/agent';
 import { NAR } from '@senars/agent';
 import { NarEventBus } from '@senars/nar';
+import { SeededRNG, sequentialIdSource, stableStringify } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 import { e2eNARConfig } from '../e2e/fixtures';
 
 /**
@@ -157,9 +157,7 @@ describe('CORE.19 M0 — kernel heartbeat proof', () => {
     expect(normalize(second.events)).toBe(normalize(first.events));
 
     const fires = (nar: NAR): string =>
-      stableStringify(
-        nar.getRuleFires().map(({ timestamp: _ts, ...rest }) => rest)
-      );
+      stableStringify(nar.getRuleFires().map(({ timestamp: _ts, ...rest }) => rest));
     expect(fires(second.nar)).toBe(fires(first.nar));
 
     await first.nar.stop();

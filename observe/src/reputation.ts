@@ -12,7 +12,12 @@ export interface SourceReputationEntry {
   timestamp: number;
   claim: string;
   verified: boolean;
-  verificationMethod: 'cross-check' | 'consensus' | 'ground-truth' | 'self-consistency' | 'meta-game';
+  verificationMethod:
+    | 'cross-check'
+    | 'consensus'
+    | 'ground-truth'
+    | 'self-consistency'
+    | 'meta-game';
   confidence: number;
   weight: number;
 }
@@ -95,7 +100,9 @@ export async function recordSourceClaim(
   if (verified) reputation.verifiedClaims++;
   else reputation.failedClaims++;
 
-  reputation.averageConfidence = (reputation.averageConfidence * (reputation.totalClaims - 1) + confidence) / reputation.totalClaims;
+  reputation.averageConfidence =
+    (reputation.averageConfidence * (reputation.totalClaims - 1) + confidence) /
+    reputation.totalClaims;
   reputation.trustScore = computeTrustScore(reputation);
   reputation.reliabilityTier = computeReliabilityTier(reputation.trustScore);
   reputation.lastUpdated = Date.now();
@@ -137,7 +144,9 @@ export async function getTrustWeight(sourceId: string): Promise<number> {
   return reputation?.trustScore ?? 0.5;
 }
 
-export async function getReliabilityTier(sourceId: string): Promise<SourceReputation['reliabilityTier']> {
+export async function getReliabilityTier(
+  sourceId: string
+): Promise<SourceReputation['reliabilityTier']> {
   const reputation = await getSourceReputation(sourceId);
   return reputation?.reliabilityTier ?? 'medium';
 }
@@ -173,7 +182,10 @@ export class SelfMetaGame {
     distrust: { trust: -2, verify: 1, distrust: 0 },
   };
 
-  async playRound(sourceId: string, actualOutcome: 'trustworthy' | 'untrustworthy'): Promise<MetaGameResult> {
+  async playRound(
+    sourceId: string,
+    actualOutcome: 'trustworthy' | 'untrustworthy'
+  ): Promise<MetaGameResult> {
     this.#rounds++;
     const reputation = await getSourceReputation(sourceId);
     const trustScore = reputation?.trustScore ?? 0.5;
@@ -196,9 +208,23 @@ export class SelfMetaGame {
     };
 
     if (payoff > 0) {
-      await recordSourceClaim(sourceId, 'self-repair', `meta-game round ${this.#rounds}`, true, 'meta-game', 0.8);
+      await recordSourceClaim(
+        sourceId,
+        'self-repair',
+        `meta-game round ${this.#rounds}`,
+        true,
+        'meta-game',
+        0.8
+      );
     } else {
-      await recordSourceClaim(sourceId, 'self-repair', `meta-game round ${this.#rounds}`, false, 'meta-game', 0.3);
+      await recordSourceClaim(
+        sourceId,
+        'self-repair',
+        `meta-game round ${this.#rounds}`,
+        false,
+        'meta-game',
+        0.3
+      );
     }
 
     return result;

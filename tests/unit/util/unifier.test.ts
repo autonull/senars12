@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
 import {
   type EqualityDialect,
   structuralEqual,
   Unifier,
   type UnifierDialect,
 } from '@senars/util/utils/unify';
+import { describe, expect, it } from 'vitest';
 
 type T = { v?: string; tag: string; kids: T[] };
 

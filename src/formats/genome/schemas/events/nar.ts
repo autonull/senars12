@@ -182,7 +182,9 @@ export function generateNarEventSchemas(): string[] {
   lines.push("  type: z.literal('bootstrap'),");
   lines.push('  payload: z.object({');
   lines.push('    beliefs: z.array(z.string()).optional(),');
-  lines.push('    atoms: z.array(z.object({ atom: z.string(), space: z.string().optional() })).optional(),');
+  lines.push(
+    '    atoms: z.array(z.object({ atom: z.string(), space: z.string().optional() })).optional(),'
+  );
   lines.push('    skills: z.array(z.object({ name: z.string(), code: z.string() })).optional(),');
   lines.push('    restored: z.object({');
   lines.push('      cycleCount: z.number(),');
@@ -240,13 +242,17 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const LmCallEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('lm.call'),");
-  lines.push('  payload: z.object({ modelId: z.string(), inputTokens: z.number(), outputTokens: z.number(), duration: z.number() }),');
+  lines.push(
+    '  payload: z.object({ modelId: z.string(), inputTokens: z.number(), outputTokens: z.number(), duration: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
   lines.push('export const LmErrorEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('lm.error'),");
-  lines.push('  payload: z.object({ modelId: z.string(), error: z.string(), duration: z.number() }),');
+  lines.push(
+    '  payload: z.object({ modelId: z.string(), error: z.string(), duration: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -258,13 +264,17 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const NlAnalyzedEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('nl.analyzed'),");
-  lines.push('  payload: z.object({ text: z.string(), intent: z.string(), entities: z.array(z.string()) }),');
+  lines.push(
+    '  payload: z.object({ text: z.string(), intent: z.string(), entities: z.array(z.string()) }),'
+  );
   lines.push('});');
   lines.push('');
 
   lines.push('export const NlTranslationEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('nl.translation'),");
-  lines.push('  payload: z.object({ source: z.string(), target: z.string(), confidence: z.number() }),');
+  lines.push(
+    '  payload: z.object({ source: z.string(), target: z.string(), confidence: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -288,7 +298,9 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const FeedbackCorrectionEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('feedback.correction'),");
-  lines.push('  payload: z.object({ original: z.string(), corrected: z.string(), source: z.string() }),');
+  lines.push(
+    '  payload: z.object({ original: z.string(), corrected: z.string(), source: z.string() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -300,7 +312,9 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const TurnEndEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('turn.end'),");
-  lines.push('  payload: z.object({ turnId: z.string(), output: z.string(), durationMs: z.number() }),');
+  lines.push(
+    '  payload: z.object({ turnId: z.string(), output: z.string(), durationMs: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -318,7 +332,9 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const StageEndEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('stage.end'),");
-  lines.push('  payload: z.object({ stage: z.string(), turnId: z.string(), durationMs: z.number() }),');
+  lines.push(
+    '  payload: z.object({ stage: z.string(), turnId: z.string(), durationMs: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -348,7 +364,9 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const ReasoningEndEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('reasoning.end'),");
-  lines.push('  payload: z.object({ query: z.string(), result: z.string(), durationMs: z.number() }),');
+  lines.push(
+    '  payload: z.object({ query: z.string(), result: z.string(), durationMs: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 
@@ -366,7 +384,9 @@ export function generateNarEventSchemas(): string[] {
 
   lines.push('export const LmEndEventSchema = NarBase.extend({');
   lines.push("  type: z.literal('lm.end'),");
-  lines.push('  payload: z.object({ modelId: z.string(), response: z.string(), durationMs: z.number() }),');
+  lines.push(
+    '  payload: z.object({ modelId: z.string(), response: z.string(), durationMs: z.number() }),'
+  );
   lines.push('});');
   lines.push('');
 

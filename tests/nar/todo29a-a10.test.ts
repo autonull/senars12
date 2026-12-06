@@ -1,27 +1,26 @@
-import { describe, expect, it } from 'vitest';
-
 import type { CognitiveEvent, RuleDeclaration, RuleTable } from '@senars/agent';
 import {
   BUILTIN_RULE_ARTIFACT_VERSION,
+  LMProposalProducer,
   PROPOSAL_SCHEMA_VERSION,
   RULE_TABLE_SCHEMA_VERSION,
   type RuleProposal,
+  StreamReasoner,
 } from '@senars/agent';
 import { createGateRegistry } from '@senars/kernel';
-import { LMProposalProducer } from '@senars/agent';
 import {
   BUILTIN_DECLARATIONS,
   diffArtifacts,
   loadBuiltinTable,
   NALRules,
   RULE_BODIES,
+  type RuleIndex,
   RuleTableError,
   RuleTableStore,
   tableArtifact,
 } from '@senars/rules';
-import { RuleIndex } from '@senars/rules';
-import { StreamReasoner } from '@senars/agent';
 import { TermBuilder, Truth } from '@senars/terms';
+import { describe, expect, it } from 'vitest';
 
 const DECLARATION: RuleDeclaration = {
   ruleId: 'test:learned',

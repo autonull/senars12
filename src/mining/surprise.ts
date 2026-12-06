@@ -4,11 +4,11 @@
  * Surprise events trigger curriculum updates and repertoire changes.
  */
 
-import type { Term } from '../kernel/terms';
-import type { TruthValue } from '../kernel/truth';
+import { clamp01 } from '@senars/util/numeric';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import { clamp01 } from '@senars/util/numeric';
+import type { Term } from '../kernel/terms';
+import type { TruthValue } from '../kernel/truth';
 
 /** Surprise type. */
 export const SURPRISE_TYPES = [
@@ -111,8 +111,8 @@ export class SurpriseDetector {
     const termKey = JSON.stringify(term);
 
     // Get or create expectation
-    let expected = this.tracker.expectations.get(termKey);
-    let confidence = this.tracker.confidence.get(termKey) ?? 0;
+    const expected = this.tracker.expectations.get(termKey);
+    const confidence = this.tracker.confidence.get(termKey) ?? 0;
 
     if (expected) {
       // Check prediction error
@@ -121,55 +121,55 @@ export class SurpriseDetector {
       const maxError = Math.max(freqError, confError);
 
       if (maxError > this.config.predictionErrorThreshold) {
-        surprises.push(this.createSurprise(
-          'prediction_error',
-          term,
-          expected,
-          truth,
-          maxError,
-          source,
-          context
-        ));
+        surprises.push(
+          this.createSurprise('prediction_error', term, expected, truth, maxError, source, context)
+        );
       }
 
       // Check contradiction (opposite frequency)
       if (Math.abs(expected.f - (1 - truth.f)) < this.config.contradictionThreshold) {
-        surprises.push(this.createSurprise(
-          'contradiction',
-          term,
-          expected,
-          truth,
-          this.config.contradictionThreshold,
-          source,
-          context
-        ));
+        surprises.push(
+          this.createSurprise(
+            'contradiction',
+            term,
+            expected,
+            truth,
+            this.config.contradictionThreshold,
+            source,
+            context
+          )
+        );
       }
 
       // Check expectation violation
       const violation = this.computeExpectationViolation(expected, truth);
       if (violation > this.config.expectationViolationThreshold) {
-        surprises.push(this.createSurprise(
-          'expectation_violation',
-          term,
-          expected,
-          truth,
-          violation,
-          source,
-          context
-        ));
+        surprises.push(
+          this.createSurprise(
+            'expectation_violation',
+            term,
+            expected,
+            truth,
+            violation,
+            source,
+            context
+          )
+        );
       }
     } else {
       // Novel term - check novelty
       if (this.isNovel(termKey)) {
-        surprises.push(this.createSurprise(
-          'novelty',
-          term,
-          { f: 0, c: 0 },
-          truth,
-          this.config.noveltyThreshold,
-          source,
-          context
-        ));
+        surprises.push(
+          this.createSurprise(
+            'novelty',
+            term,
+            { f: 0, c: 0 },
+            truth,
+            this.config.noveltyThreshold,
+            source,
+            context
+          )
+        );
       }
     }
 
@@ -252,8 +252,8 @@ export class SurpriseDetector {
   private computeConfidence(history: TruthValue[]): number {
     if (history.length < 2) return 0.5;
 
-    const freqVariance = this.variance(history.map(h => h.f));
-    const confVariance = this.variance(history.map(h => h.c));
+    const freqVariance = this.variance(history.map((h) => h.f));
+    const confVariance = this.variance(history.map((h) => h.c));
     const avgVariance = (freqVariance + confVariance) / 2;
 
     // Lower variance = higher confidence
@@ -274,7 +274,10 @@ export class SurpriseDetector {
     }
 
     const recent = history.slice(-this.config.patternBreakWindow);
-    const older = history.slice(-this.config.patternBreakWindow * 2, -this.config.patternBreakWindow);
+    const older = history.slice(
+      -this.config.patternBreakWindow * 2,
+      -this.config.patternBreakWindow
+    );
 
     if (older.length === 0) return null;
 
@@ -327,6 +330,10 @@ export class SurpriseDetector {
 }
 
 /** Create a surprise detector. */
-export function createSurpriseDetector(config?: SurpriseConfig, clock?: Clock, rng?: RNG): SurpriseDetector {
+export function createSurpriseDetector(
+  config?: SurpriseConfig,
+  clock?: Clock,
+  rng?: RNG
+): SurpriseDetector {
   return new SurpriseDetector(config, clock, rng);
 }

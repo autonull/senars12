@@ -6,12 +6,12 @@
  * a claim a store that read `Date.now()` could not honour and no test could
  * pin. These assert the claim holds.
  */
+
+import { ConceptGraph } from '@senars/memory/ConceptGraph';
+import { Layer } from '@senars/memory/links/Layer';
+import { Concept, Stamp, TermBuilder, Truth } from '@senars/nar';
 import { fixedClock } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
-
-import { Layer } from '@senars/memory/links/Layer';
-import { ConceptGraph } from '@senars/memory/ConceptGraph';
-import { Concept, Stamp, TermBuilder, Truth } from '@senars/nar';
 
 const AT = 1_700_000_000_000;
 
@@ -37,9 +37,7 @@ describe('memory clock seam', () => {
 
   it('ranks graph activations by the injected clock', () => {
     const graph = new ConceptGraph({ clock: fixedClock(AT) });
-    graph.activate(
-      TermBuilder.inheritance(TermBuilder.atom('cat'), TermBuilder.atom('animal'))!
-    );
+    graph.activate(TermBuilder.inheritance(TermBuilder.atom('cat'), TermBuilder.atom('animal'))!);
     const [, subject] = graph.serialize().nodes.children[0] ?? [];
     const [, predicate] = subject?.children[0] ?? [];
     expect(predicate?.lastActivated).toBe(AT);

@@ -1,10 +1,5 @@
+import { Counter, collectDefaultMetrics, Gauge, Registry } from '@prometheus-io/client';
 import { CIRCUIT_STATES, type CircuitState } from '@senars/types/llm';
-import {
-  collectDefaultMetrics,
-  Counter,
-  Gauge,
-  Registry,
-} from '@prometheus-io/client';
 
 // Create a registry for our metrics
 export const prometheusRegistry = new Registry();

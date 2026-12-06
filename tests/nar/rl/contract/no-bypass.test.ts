@@ -1,7 +1,6 @@
-import { beforeEach, describe, expect, test } from 'vitest';
 import {
-  createTaskWeight,
   createTask,
+  createTaskWeight,
   DEFAULT_CONFIG,
   NAR,
   TermBuilder,
@@ -9,6 +8,7 @@ import {
   termParser,
 } from '@senars/nar';
 import { operationNameOf } from '@senars/terms/index';
+import { beforeEach, describe, expect, test } from 'vitest';
 
 describe('No-Bypass Contract', () => {
   let nar: NAR;

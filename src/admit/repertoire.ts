@@ -5,23 +5,15 @@
  * Every admit/demote/retire is an event; rollback is one event.
  */
 
+import { SenarsError } from '../errors/senars-error';
+import type { Clock, TimestampMs } from '../kernel/env';
+import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
-import { SenarsError } from '../errors/senars-error';
-
 
 /** Artifact kinds. */
-export const ARTIFACT_KINDS = [
-  'belief',
-  'skill',
-  'faculty',
-  'rule',
-  'plan',
-  'concept',
-] as const;
+export const ARTIFACT_KINDS = ['belief', 'skill', 'faculty', 'rule', 'plan', 'concept'] as const;
 
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 
@@ -442,14 +434,18 @@ export class Repertoire {
   getByKind(kind: ArtifactKind): Artifact[] {
     const ids = this.byKind.get(kind);
     if (!ids) return [];
-    return Array.from(ids).map(id => this.artifacts.get(id)!).filter(Boolean);
+    return Array.from(ids)
+      .map((id) => this.artifacts.get(id)!)
+      .filter(Boolean);
   }
 
   /** Get artifacts by status. */
   getByStatus(status: ArtifactStatus): Artifact[] {
     const ids = this.byStatus.get(status);
     if (!ids) return [];
-    return Array.from(ids).map(id => this.artifacts.get(id)!).filter(Boolean);
+    return Array.from(ids)
+      .map((id) => this.artifacts.get(id)!)
+      .filter(Boolean);
   }
 
   /** Get all artifacts. */
@@ -460,7 +456,7 @@ export class Repertoire {
   /** Get admission events. */
   getEvents(artifactId?: string): AdmissionEvent[] {
     if (artifactId) {
-      return this.events.filter(e => e.artifactId === artifactId);
+      return this.events.filter((e) => e.artifactId === artifactId);
     }
     return [...this.events];
   }
@@ -491,13 +487,19 @@ export class Repertoire {
 
       // Demote if success rate too low
       if (artifact.metrics.successRate < this.config.demoteThreshold) {
-        this.demote(artifact.id, `Success rate ${artifact.metrics.successRate} below threshold ${this.config.demoteThreshold}`);
+        this.demote(
+          artifact.id,
+          `Success rate ${artifact.metrics.successRate} below threshold ${this.config.demoteThreshold}`
+        );
         demoted.push(artifact.id);
       }
 
       // Retire if usage too low
       if (artifact.metrics.usageCount < this.config.retireThreshold) {
-        this.retire(artifact.id, `Usage count ${artifact.metrics.usageCount} below threshold ${this.config.retireThreshold}`);
+        this.retire(
+          artifact.id,
+          `Usage count ${artifact.metrics.usageCount} below threshold ${this.config.retireThreshold}`
+        );
         retired.push(artifact.id);
       }
     }

@@ -5,24 +5,27 @@
  * A new `fetch`/client import outside src/oracles fails the `one-oracle` gate.
  */
 
-import type { UUID, TimestampMs } from '../generated/schemas';
+import { createHash } from 'crypto';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import { SenarsError } from '../errors/senars-error';
+import type { TimestampMs, UUID } from '../generated/schemas';
 import type { Term } from '../kernel/terms';
 import type { Task } from '../kernel/types';
-import { FunctionRegistry } from '../util/registry';
-import { createLMGenerateTextOracle, createLMGenerateObjectOracle, createLMStreamOracle } from './lm';
-import { createNLToFormalOracle, createFormalToNlOracle } from './formalization';
-import { createEmbeddingGenerateOracle, createEmbeddingRerankOracle } from './embedding';
 import { MockEmbeddingGenerator } from '../memory/embedding';
-import { OraclePinStore } from './pins';
-import { createHash } from 'crypto';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { createZ3WasmOracle } from './engines/z3-wasm';
+import { FunctionRegistry } from '../util/registry';
+import { createEmbeddingGenerateOracle, createEmbeddingRerankOracle } from './embedding';
 import { createClingoWasmOracle } from './engines/clingo-wasm';
+import { createMettaOracle } from './engines/metta';
 import { createMiniSatWasmOracle } from './engines/minisat-wasm';
 import { createTauPrologOracle } from './engines/tau-prolog';
-import { createMettaOracle } from './engines/metta';
-import { SenarsError } from '../errors/senars-error';
-
+import { createZ3WasmOracle } from './engines/z3-wasm';
+import { createFormalToNlOracle, createNLToFormalOracle } from './formalization';
+import {
+  createLMGenerateObjectOracle,
+  createLMGenerateTextOracle,
+  createLMStreamOracle,
+} from './lm';
+import type { OraclePinStore } from './pins';
 
 /** Oracle operation categories. */
 export const ORACLE_OPERATIONS = [
@@ -180,7 +183,9 @@ export interface OracleStats {
 }
 
 /** Base oracle implementation with common functionality. */
-export abstract class BaseOracle<TInput extends OracleInput, TOutput> implements Oracle<TInput, TOutput> {
+export abstract class BaseOracle<TInput extends OracleInput, TOutput>
+  implements Oracle<TInput, TOutput>
+{
   public readonly operation: OracleOperation;
   public readonly provider: string;
   public readonly version?: string;
@@ -249,7 +254,7 @@ export abstract class BaseOracle<TInput extends OracleInput, TOutput> implements
 
     const callId = this.ids.uuid();
     const startTs = this.clock.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
     let value: TOutput;
 
@@ -326,7 +331,10 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
   private readonly ids: { uuid(): UUID };
 
   constructor(options: { clock?: { now(): TimestampMs }; ids?: { uuid(): UUID } } = {}) {
-    super((oracle) => oracle.operation, { unique: true, duplicateError: (op) => `Oracle for ${op} already registered` });
+    super((oracle) => oracle.operation, {
+      unique: true,
+      duplicateError: (op) => `Oracle for ${op} already registered`,
+    });
     this.clock = options.clock ?? { now: () => Date.now() as TimestampMs };
     this.ids = options.ids ?? { uuid: () => crypto.randomUUID() as UUID };
   }
@@ -343,7 +351,10 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
       throw new SenarsError(`No oracle registered for ${operation}`, 'OPERATION_ERROR');
     }
 
-    const queryDigest = createHash('sha256').update(JSON.stringify(input.args)).digest('hex').substring(0, 32);
+    const queryDigest = createHash('sha256')
+      .update(JSON.stringify(input.args))
+      .digest('hex')
+      .substring(0, 32);
     const pinKey: PinKey = {
       operation,
       queryDigest,
@@ -370,7 +381,7 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
       }
     }
 
-    const result = await oracle.call(input, budgetSlice) as OracleOutput<TOutput>;
+    const result = (await oracle.call(input, budgetSlice)) as OracleOutput<TOutput>;
 
     if (pinning && this.pinStore && !result.meta.pinned) {
       await this.pinStore.pin(pinKey, result.value);
@@ -432,13 +443,20 @@ export function deserializePinKey(serialized: string): PinKey {
 }
 
 /** Create an isolated oracle registry. */
-export function createOracleRegistry(options?: ConstructorParameters<typeof OracleRegistry>[0]): OracleRegistry {
+export function createOracleRegistry(
+  options?: ConstructorParameters<typeof OracleRegistry>[0]
+): OracleRegistry {
   return new OracleRegistry(options);
 }
 
 /** Create a fully configured oracle registry with standard oracles. */
 export function createStandardOracleRegistry(
-  lmService?: { hasModel(): boolean; getModel(task: string): unknown; provider?: string; model?: string } | null,
+  lmService?: {
+    hasModel(): boolean;
+    getModel(task: string): unknown;
+    provider?: string;
+    model?: string;
+  } | null,
   pinStore?: OraclePinStore
 ): OracleRegistry {
   const registry = new OracleRegistry();
@@ -504,7 +522,13 @@ export async function createEngineOracleRegistry(
   options: EngineRegistryOptions = {}
 ): Promise<OracleRegistry> {
   const registry = new OracleRegistry();
-  const { pinStore, budgetSlice, budgetResource, includeNative = false, nativePaths = {} } = options;
+  const {
+    pinStore,
+    budgetSlice,
+    budgetResource,
+    includeNative = false,
+    nativePaths = {},
+  } = options;
 
   // Register WASM engines (default, portable)
   const z3Wasm = createZ3WasmOracle({ budgetSlice, budgetResource });

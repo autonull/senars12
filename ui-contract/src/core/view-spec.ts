@@ -6,22 +6,22 @@
  * chart/table/list renderers with one declared contract (Phase 4).
  */
 
-import { defineCatalog, type Catalog } from '../framework/catalog.js';
+import { type Catalog, defineCatalog } from '../framework/catalog.js';
 import {
-  registerShape,
+  CORE_SHAPES,
   getShape,
   getShapes,
   hasShape,
-  shapeIds,
-  resetShapes,
-  CORE_SHAPES,
-  registerCoreShapes,
-  type ShapeSpec,
   type RegisteredShape,
+  registerCoreShapes,
+  registerShape,
+  resetShapes,
+  type ShapeSpec,
+  shapeFidelityRange,
+  shapeIds,
   shapesForBudget,
   shapesForInteraction,
   shapeTag,
-  shapeFidelityRange,
 } from './shape-registry.js';
 
 /** The shapes one dataset can be rendered as (§3.3). Open registry — core shapes are registered by default. */
@@ -45,22 +45,89 @@ export interface ViewAdapterFacets {
 
 /** Catalog of view adapter entries — one per shape. */
 export type ViewAdapterCatalog = Catalog<{
-  readonly graph: { readonly label: 'Graph'; readonly tag: 'graph-viewport'; readonly budgets: readonly ['full', 'embedded']; readonly interactions: readonly ['select', 'multi-select', 'zoom', 'link', 'highlight', 'filter'] };
-  readonly series: { readonly label: 'Series'; readonly tag: 's-series'; readonly budgets: readonly ['full']; readonly interactions: readonly ['select', 'highlight'] };
-  readonly table: { readonly label: 'Table'; readonly tag: 's-table'; readonly budgets: readonly ['full']; readonly interactions: readonly ['select', 'multi-select', 'filter', 'highlight'] };
-  readonly tree: { readonly label: 'Tree'; readonly tag: 's-tree'; readonly budgets: readonly ['full', 'embedded']; readonly interactions: readonly ['select', 'link'] };
-  readonly text: { readonly label: 'Text'; readonly tag: 's-text'; readonly budgets: readonly ['full', 'embedded']; readonly interactions: readonly ['select', 'filter'] };
-  readonly code: { readonly label: 'Code'; readonly tag: 's-code'; readonly budgets: readonly ['full', 'embedded']; readonly interactions: readonly ['select'] };
-  readonly diff: { readonly label: 'Diff'; readonly tag: 's-diff'; readonly budgets: readonly ['full', 'embedded']; readonly interactions: readonly ['select'] };
+  readonly graph: {
+    readonly label: 'Graph';
+    readonly tag: 'graph-viewport';
+    readonly budgets: readonly ['full', 'embedded'];
+    readonly interactions: readonly [
+      'select',
+      'multi-select',
+      'zoom',
+      'link',
+      'highlight',
+      'filter',
+    ];
+  };
+  readonly series: {
+    readonly label: 'Series';
+    readonly tag: 's-series';
+    readonly budgets: readonly ['full'];
+    readonly interactions: readonly ['select', 'highlight'];
+  };
+  readonly table: {
+    readonly label: 'Table';
+    readonly tag: 's-table';
+    readonly budgets: readonly ['full'];
+    readonly interactions: readonly ['select', 'multi-select', 'filter', 'highlight'];
+  };
+  readonly tree: {
+    readonly label: 'Tree';
+    readonly tag: 's-tree';
+    readonly budgets: readonly ['full', 'embedded'];
+    readonly interactions: readonly ['select', 'link'];
+  };
+  readonly text: {
+    readonly label: 'Text';
+    readonly tag: 's-text';
+    readonly budgets: readonly ['full', 'embedded'];
+    readonly interactions: readonly ['select', 'filter'];
+  };
+  readonly code: {
+    readonly label: 'Code';
+    readonly tag: 's-code';
+    readonly budgets: readonly ['full', 'embedded'];
+    readonly interactions: readonly ['select'];
+  };
+  readonly diff: {
+    readonly label: 'Diff';
+    readonly tag: 's-diff';
+    readonly budgets: readonly ['full', 'embedded'];
+    readonly interactions: readonly ['select'];
+  };
 }>;
 
 /** The compiled view adapter catalog — generated from the definition above. */
 export const viewAdapterCatalog: ViewAdapterCatalog = defineCatalog({
-  graph: { label: 'Graph', tag: 'graph-viewport', budgets: ['full', 'embedded'], interactions: ['select', 'multi-select', 'zoom', 'link', 'highlight', 'filter'] },
-  series: { label: 'Series', tag: 's-series', budgets: ['full'], interactions: ['select', 'highlight'] },
-  table: { label: 'Table', tag: 's-table', budgets: ['full'], interactions: ['select', 'multi-select', 'filter', 'highlight'] },
-  tree: { label: 'Tree', tag: 's-tree', budgets: ['full', 'embedded'], interactions: ['select', 'link'] },
-  text: { label: 'Text', tag: 's-text', budgets: ['full', 'embedded'], interactions: ['select', 'filter'] },
+  graph: {
+    label: 'Graph',
+    tag: 'graph-viewport',
+    budgets: ['full', 'embedded'],
+    interactions: ['select', 'multi-select', 'zoom', 'link', 'highlight', 'filter'],
+  },
+  series: {
+    label: 'Series',
+    tag: 's-series',
+    budgets: ['full'],
+    interactions: ['select', 'highlight'],
+  },
+  table: {
+    label: 'Table',
+    tag: 's-table',
+    budgets: ['full'],
+    interactions: ['select', 'multi-select', 'filter', 'highlight'],
+  },
+  tree: {
+    label: 'Tree',
+    tag: 's-tree',
+    budgets: ['full', 'embedded'],
+    interactions: ['select', 'link'],
+  },
+  text: {
+    label: 'Text',
+    tag: 's-text',
+    budgets: ['full', 'embedded'],
+    interactions: ['select', 'filter'],
+  },
   code: { label: 'Code', tag: 's-code', budgets: ['full', 'embedded'], interactions: ['select'] },
   diff: { label: 'Diff', tag: 's-diff', budgets: ['full', 'embedded'], interactions: ['select'] },
 } as const);
@@ -74,7 +141,14 @@ export const DISCLOSURES = ['summary', 'card', 'detail', 'raw'] as const;
 export type Disclosure = (typeof DISCLOSURES)[number];
 
 /** An affordance a shape offers; adapters advertise these so the chrome offers only what exists. */
-export const INTERACTIONS = ['select', 'multi-select', 'filter', 'zoom', 'link', 'highlight'] as const;
+export const INTERACTIONS = [
+  'select',
+  'multi-select',
+  'filter',
+  'zoom',
+  'link',
+  'highlight',
+] as const;
 export type Interaction = (typeof INTERACTIONS)[number];
 
 /** A readable dataset — an atom or any `{ get, subscribe? }` source. */
@@ -200,18 +274,18 @@ registerCoreShapes();
 
 // Re-export shape registry functions
 export {
-  registerShape,
+  CORE_SHAPES,
   getShape,
   getShapes,
   hasShape,
-  shapeIds,
-  resetShapes,
-  CORE_SHAPES,
-  registerCoreShapes,
-  type ShapeSpec,
   type RegisteredShape,
+  registerCoreShapes,
+  registerShape,
+  resetShapes,
+  type ShapeSpec,
+  shapeFidelityRange,
+  shapeIds,
   shapesForBudget,
   shapesForInteraction,
   shapeTag,
-  shapeFidelityRange,
 };

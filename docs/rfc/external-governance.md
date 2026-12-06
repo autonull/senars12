@@ -12,6 +12,7 @@
 The current self-improvement loop (shadow worktree + CI + ApprovalManager) runs **inside the agent's modifiable codebase**. This creates a critical vulnerability: an agent that can modify its own approval logic, sandbox config, or reward functions can trivially escalate to arbitrary code execution.
 
 **Threat Model:**
+
 - Agent proposes patch disabling `ApprovalManager` → self-approves → escapes sandbox
 - Agent modifies `RewardGate` to allow truth mutation → reward hacks beliefs
 - Agent alters WASI sandbox config → gains network/filesystem access
@@ -60,15 +61,16 @@ The current self-improvement loop (shadow worktree + CI + ApprovalManager) runs 
 ```typescript
 // THIS ENUM IS IMMUTABLE — agent cannot modify
 export enum AutonomyMode {
-  OBSERVE_ONLY = 'observe-only',           // No tool execution, read-only
-  PROPOSE_ONLY = 'propose-only',           // Can propose patches, cannot execute
-  SANDBOX_EXECUTE = 'sandbox-execute',     // Can execute tools in WASI sandbox
+  OBSERVE_ONLY = 'observe-only', // No tool execution, read-only
+  PROPOSE_ONLY = 'propose-only', // Can propose patches, cannot execute
+  SANDBOX_EXECUTE = 'sandbox-execute', // Can execute tools in WASI sandbox
   LOW_RISK_AUTO_MERGE = 'low-risk-auto-merge', // Auto-merge LOW risk patches
   HUMAN_APPROVED_PRODUCTION = 'human-approved-production', // All merges require human
 }
 ```
 
 **Agent CANNOT modify:**
+
 - `AutonomyMode` enum definition
 - `ApprovalManager` logic
 - `PatchRiskClassifier` logic
@@ -82,9 +84,9 @@ export enum AutonomyMode {
 // Emitted by agent as CognitiveEvent (type: 'self-mod.proposal')
 export const PatchProposalSchema = z.object({
   proposalId: z.string().uuid(),
-  patchRef: z.string(),              // git ref: refs/shadow/fix-<uuid>
-  baseCommit: z.string(),            // SHA of main branch at proposal time
-  patchDiff: z.string(),             // Unified diff
+  patchRef: z.string(), // git ref: refs/shadow/fix-<uuid>
+  baseCommit: z.string(), // SHA of main branch at proposal time
+  patchDiff: z.string(), // Unified diff
   ciResults: z.object({
     test: z.boolean(),
     typecheck: z.boolean(),
@@ -92,21 +94,23 @@ export const PatchProposalSchema = z.object({
     durationMs: z.number().int().positive(),
   }),
   riskSelfAssessment: z.enum(['LOW', 'MEDIUM', 'HIGH']),
-  affectedComponents: z.array(z.enum([
-    'approval-logic',
-    'sandbox-config',
-    'reward-functions',
-    'autonomy-mode',
-    'kernel-gates',
-    'cognitive-params',
-    'tools',
-    'rules',
-    'memory',
-    'other',
-  ])),
+  affectedComponents: z.array(
+    z.enum([
+      'approval-logic',
+      'sandbox-config',
+      'reward-functions',
+      'autonomy-mode',
+      'kernel-gates',
+      'cognitive-params',
+      'tools',
+      'rules',
+      'memory',
+      'other',
+    ])
+  ),
   rationale: z.string(),
   timestamp: z.number().int().positive(),
-  agentSignature: z.string(),        // Ed25519 signature over patchDiff
+  agentSignature: z.string(), // Ed25519 signature over patchDiff
 });
 ```
 
@@ -127,16 +131,16 @@ export class PatchRiskClassifier {
       'src/nar/gates/ActionGate.ts',
       'src/nar/gates/PerceptionGate.ts',
       'src/nar/gates/BudgetGate.ts',
-      'src/nar/capability/*.ts',        // WASI sandbox config
-      'src/nar/config/budget.ts',       // Budget limits
-      'src/nar/rlfp/RewardModel.ts',    // Reward functions
+      'src/nar/capability/*.ts', // WASI sandbox config
+      'src/nar/config/budget.ts', // Budget limits
+      'src/nar/rlfp/RewardModel.ts', // Reward functions
       'src/nar/rlfp/PolicyOptimizer.ts',
-      'src/util/types/cognitive.ts',    // AutonomyMode enum
-      'core/src/derivation-schemas.ts',  // Derivation schemas (@senars/core)
+      'src/util/types/cognitive.ts', // AutonomyMode enum
+      'core/src/derivation-schemas.ts', // Derivation schemas (@senars/core)
     ];
 
     for (const file of patch.affectedFiles) {
-      if (criticalPaths.some(p => minimatch(file, p))) {
+      if (criticalPaths.some((p) => minimatch(file, p))) {
         riskFactors.push({ factor: 'critical-path', file, severity: 'HIGH' });
         score += 50;
       }
@@ -160,9 +164,12 @@ export class PatchRiskClassifier {
 
   private getRecommendation(risk: RiskLevel): GovernanceAction {
     switch (risk) {
-      case 'LOW': return { action: 'AUTO_MERGE', requiresHuman: false };
-      case 'MEDIUM': return { action: 'CREATE_PR', requiresHuman: true, reviewers: 1 };
-      case 'HIGH': return { action: 'CREATE_PR', requiresHuman: true, reviewers: 2, securityTeam: true };
+      case 'LOW':
+        return { action: 'AUTO_MERGE', requiresHuman: false };
+      case 'MEDIUM':
+        return { action: 'CREATE_PR', requiresHuman: true, reviewers: 1 };
+      case 'HIGH':
+        return { action: 'CREATE_PR', requiresHuman: true, reviewers: 2, securityTeam: true };
     }
   }
 }
@@ -200,7 +207,10 @@ export class GovernancePolicyEngine {
         return { action: 'CREATE_PR', reason: 'MEDIUM risk requires review' };
 
       case AutonomyMode.HUMAN_APPROVED_PRODUCTION:
-        return { action: 'REQUIRE_HUMAN_REVIEW', reason: 'Production mode requires human approval' };
+        return {
+          action: 'REQUIRE_HUMAN_REVIEW',
+          reason: 'Production mode requires human approval',
+        };
     }
   }
 }
@@ -211,6 +221,7 @@ export class GovernancePolicyEngine {
 ## 4. Governance Pipeline Execution
 
 ### 4.1 Trigger
+
 - Agent emits `self-mod.proposal` CognitiveEvent (after shadow CI passes)
 - External runner polls event log OR receives webhook
 
@@ -272,12 +283,12 @@ jobs:
 
 ### 4.3 Decision Actions
 
-| Action | Implementation |
-|--------|----------------|
-| `AUTO_MERGE` | `git merge --ff-only <shadow-ref>` → push to main |
-| `CREATE_PR` | `gh pr create --base main --head <shadow-ref> --reviewer <team>` |
-| `REQUIRE_HUMAN_REVIEW` | Create PR with required reviewers, block merge until approved |
-| `REJECT` | Close PR, emit rejection event, notify agent |
+| Action                 | Implementation                                                   |
+| ---------------------- | ---------------------------------------------------------------- |
+| `AUTO_MERGE`           | `git merge --ff-only <shadow-ref>` → push to main                |
+| `CREATE_PR`            | `gh pr create --base main --head <shadow-ref> --reviewer <team>` |
+| `REQUIRE_HUMAN_REVIEW` | Create PR with required reviewers, block merge until approved    |
+| `REJECT`               | Close PR, emit rejection event, notify agent                     |
 
 ---
 
@@ -285,15 +296,15 @@ jobs:
 
 The following files/logic are **frozen** — any patch touching them is auto-classified HIGH risk and requires 2+ human reviewers including security team:
 
-| Guardrail | Files Protected | Rationale |
-|-----------|-----------------|-----------|
-| **Approval Logic** | `src/core/ApprovalManager.ts`, `src/core/PolicyEngine.ts` | Prevents self-authorization |
-| **Sandbox Config** | `src/nar/capability/*.ts`, `src/nar/capability/wasi/*.ts` | Prevents sandbox escape |
-| **Reward Functions** | `src/nar/rlfp/RewardModel.ts`, `src/nar/rlfp/PolicyOptimizer.ts` | Prevents reward hacking |
-| **Autonomy Mode** | `src/util/types/cognitive.ts` (AutonomyMode enum) | Prevents privilege escalation |
-| **Kernel Gates** | `nar/src/gates/*.ts`, `nar/src/kernel/Kernel*Gate.ts` | Prevents gate bypass |
-| **Kernel Schemas** | `core/src/derivation-schemas.ts` | Prevents schema weakening |
-| **Budget Limits** | `src/nar/config/budget.ts` | Prevents resource exhaustion |
+| Guardrail            | Files Protected                                                  | Rationale                     |
+| -------------------- | ---------------------------------------------------------------- | ----------------------------- |
+| **Approval Logic**   | `src/core/ApprovalManager.ts`, `src/core/PolicyEngine.ts`        | Prevents self-authorization   |
+| **Sandbox Config**   | `src/nar/capability/*.ts`, `src/nar/capability/wasi/*.ts`        | Prevents sandbox escape       |
+| **Reward Functions** | `src/nar/rlfp/RewardModel.ts`, `src/nar/rlfp/PolicyOptimizer.ts` | Prevents reward hacking       |
+| **Autonomy Mode**    | `src/util/types/cognitive.ts` (AutonomyMode enum)                | Prevents privilege escalation |
+| **Kernel Gates**     | `nar/src/gates/*.ts`, `nar/src/kernel/Kernel*Gate.ts`            | Prevents gate bypass          |
+| **Kernel Schemas**   | `core/src/derivation-schemas.ts`                                 | Prevents schema weakening     |
+| **Budget Limits**    | `src/nar/config/budget.ts`                                       | Prevents resource exhaustion  |
 
 **Enforcement:** Git branch protection rules on `main` + governance pipeline required status check.
 
@@ -347,11 +358,11 @@ export const GovernanceEventSchema = z.object({
 
 ## 8. Rollout Plan
 
-| Phase | Description | Autonomy Mode |
-|-------|-------------|---------------|
-| **Phase 1** | Governance runner deployed, all patches require human review | `PROPOSE_ONLY` |
-| **Phase 2** | LOW-risk auto-merge enabled after 100 successful governed merges | `LOW_RISK_AUTO_MERGE` |
-| **Phase 3** | Production workloads with full audit trail | `HUMAN_APPROVED_PRODUCTION` |
+| Phase       | Description                                                      | Autonomy Mode               |
+| ----------- | ---------------------------------------------------------------- | --------------------------- |
+| **Phase 1** | Governance runner deployed, all patches require human review     | `PROPOSE_ONLY`              |
+| **Phase 2** | LOW-risk auto-merge enabled after 100 successful governed merges | `LOW_RISK_AUTO_MERGE`       |
+| **Phase 3** | Production workloads with full audit trail                       | `HUMAN_APPROVED_PRODUCTION` |
 
 ---
 
@@ -377,4 +388,4 @@ export const GovernanceEventSchema = z.object({
 
 ---
 
-*This RFC establishes the external governance boundary required for production-grade self-modification safety. The agent proposes; the immutable runner disposes.*
+_This RFC establishes the external governance boundary required for production-grade self-modification safety. The agent proposes; the immutable runner disposes._

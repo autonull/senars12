@@ -26,15 +26,14 @@
  * observes nothing produces a table of confident zeroes (§4 rows 7 and 9).
  */
 
-import { raceDeadline } from '@senars/util/async';
-import { createGateRegistry } from '@senars/kernel';
-import { KernelPerceptionGate } from '@senars/kernel';
+import { createGateRegistry, KernelPerceptionGate } from '@senars/kernel';
 import { PROVIDER_SEAMS } from '@senars/lm';
 import { LMRule } from '@senars/lm/rule/LMRule.js';
 import { StreamReasoner } from '@senars/stream';
 import { TermBuilder, type Truth } from '@senars/terms';
-import { checkSeams, type SeamProbe } from './lib/protocol/provider-dependency.ts';
+import { raceDeadline } from '@senars/util/async';
 import { report } from './lib/core/verdicts.js';
+import { checkSeams, type SeamProbe } from './lib/protocol/provider-dependency.ts';
 
 /** A promise that never settles. The absence of a timeout is the thing under test. */
 const NEVER = <T>(): Promise<T> => new Promise<T>(() => {});

@@ -29,30 +29,56 @@ immediate utility and infinite potential.
 
 ```typescript
 const seed: Note = {
-  id: "root",
+  id: 'root',
   content: {
-    type: "system",
-    desc: "Netention v5: Self-evolving knowledge fabric",
+    type: 'system',
+    desc: 'Netention v5: Self-evolving knowledge fabric',
     config: { maxMemory: 50, tickRate: 10, tokenBudget: 5000, defaultPriority: 50 },
-    metamodel: { note: { id: "string", content: "any", graph: "array" }, rules: ["spawn", "prune", "sync"] },
-    prompts: { plan: "Plan: {desc}", gen: "Generate: {prompt}", eval: "Eval: {expr}" }
+    metamodel: {
+      note: { id: 'string', content: 'any', graph: 'array' },
+      rules: ['spawn', 'prune', 'sync'],
+    },
+    prompts: { plan: 'Plan: {desc}', gen: 'Generate: {prompt}', eval: 'Eval: {expr}' },
   },
   graph: [],
-  state: { status: "running", priority: 100, entropy: 0 },
+  state: { status: 'running', priority: 100, entropy: 0 },
   memory: [],
   tools: {},
   context: [],
   ts: new Date().toISOString(),
   resources: { tokens: 5000, cycles: 10000 },
   logic: {
-    type: "chain",
+    type: 'chain',
     steps: [
-      { tool: "spawn", input: { content: { type: "tool", name: "spawn", desc: "Create Note", execute: "db.put" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "code_gen", desc: "Generate JS", execute: "langChain.llm" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "reflect", desc: "Self-analyze", execute: "langChain.reflect" } } },
-      { tool: "spawn", input: { content: { type: "task", desc: "Bootstrap UI", priority: 80 } } }
-    ]
-  }
+      {
+        tool: 'spawn',
+        input: { content: { type: 'tool', name: 'spawn', desc: 'Create Note', execute: 'db.put' } },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'code_gen',
+            desc: 'Generate JS',
+            execute: 'langChain.llm',
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'reflect',
+            desc: 'Self-analyze',
+            execute: 'langChain.reflect',
+          },
+        },
+      },
+      { tool: 'spawn', input: { content: { type: 'task', desc: 'Bootstrap UI', priority: 80 } } },
+    ],
+  },
 };
 ```
 
@@ -60,16 +86,16 @@ const seed: Note = {
 
 ```typescript
 type Note = {
-  id: string;           // UUIDv7
-  content: any;         // JSON: {type: string, desc: string, ...}
-  graph: {target: string, rel: string}[]; // Edges: "depends", "embeds", "tools"
-  state: {status: string, priority: number, entropy: number};
-  memory: string[];     // Memory Note IDs
+  id: string; // UUIDv7
+  content: any; // JSON: {type: string, desc: string, ...}
+  graph: { target: string; rel: string }[]; // Edges: "depends", "embeds", "tools"
+  state: { status: string; priority: number; entropy: number };
+  memory: string[]; // Memory Note IDs
   tools: Record<string, string>; // Tool name -> Note ID
-  context: string[];    // Parent Note IDs
-  ts: string;           // ISO timestamp
-  resources: {tokens: number, cycles: number};
-  logic: any;           // LangChain Runnable spec (JSON)
+  context: string[]; // Parent Note IDs
+  ts: string; // ISO timestamp
+  resources: { tokens: number; cycles: number };
+  logic: any; // LangChain Runnable spec (JSON)
 };
 ```
 
@@ -78,7 +104,7 @@ type Note = {
 ## **Dependencies**
 
 | Dependency       | Role                    | Why Minimal              |
-|------------------|-------------------------|--------------------------|
+| ---------------- | ----------------------- | ------------------------ |
 | **Deno**         | Sandboxed runtime       | Secure, no npm overhead  |
 | **LangChain.js** | AI execution engine     | Replaces custom logic    |
 | **IPFS**         | Distributed persistence | Simple, scalable storage |
@@ -89,20 +115,20 @@ type Note = {
 
 ```typescript
 // Netention.ts
-import { watch } from "chokidar";
-import { readFile, writeFile, mkdir } from "fs/promises";
-import { join } from "path";
-import pLimit from "p-limit";
-import { Runnable } from "langChain.js/runnables";
+import { watch } from 'chokidar';
+import { readFile, writeFile, mkdir } from 'fs/promises';
+import { join } from 'path';
+import pLimit from 'p-limit';
+import { Runnable } from 'langChain.js/runnables';
 
-const DIR = Deno.env.get("NETENTION_DIR") || "./netention";
+const DIR = Deno.env.get('NETENTION_DIR') || './netention';
 const limit = pLimit(10);
-const cache: Map<string, {path: string, mtime: number}> = new Map();
+const cache: Map<string, { path: string; mtime: number }> = new Map();
 
 async function loadNote(id: string): Promise<Note> {
   const meta = cache.get(id);
   if (!meta) throw new Error(`Note ${id} not found`);
-  const data = JSON.parse(await readFile(meta.path, "utf-8"));
+  const data = JSON.parse(await readFile(meta.path, 'utf-8'));
   return data;
 }
 
@@ -115,10 +141,10 @@ async function saveNote(note: Note): Promise<void> {
 
 async function runNote(id: string) {
   const note = await loadNote(id);
-  if (note.state.status !== "running") return;
+  if (note.state.status !== 'running') return;
   const runnable = await Runnable.fromJSON(note.logic);
   const result = await runnable.invoke({ note });
-  note.state.status = result.status || "done";
+  note.state.status = result.status || 'done';
   note.content = { ...note.content, ...result.content };
   if (result.memory) note.memory.push(await saveMemory(note.id, result.memory));
   await saveNote(note);
@@ -126,25 +152,33 @@ async function runNote(id: string) {
 
 async function saveMemory(parentId: string, entry: any): Promise<string> {
   const id = `${parentId}-${Date.now()}`;
-  const memory = { id, content: entry, state: { status: "done", priority: 0 }, memory: [], tools: {}, context: [parentId], ts: new Date().toISOString() };
+  const memory = {
+    id,
+    content: entry,
+    state: { status: 'done', priority: 0 },
+    memory: [],
+    tools: {},
+    context: [parentId],
+    ts: new Date().toISOString(),
+  };
   await saveNote(memory);
   return id;
 }
 
 async function handleFile(path: string, event: string) {
-  const id = path.split("/").pop()?.replace(".json", "");
+  const id = path.split('/').pop()?.replace('.json', '');
   if (!id) return;
   const mtime = (await Deno.stat(path)).mtime?.getTime() || 0;
-  if (event === "change" && cache.get(id)?.mtime === mtime) return;
+  if (event === 'change' && cache.get(id)?.mtime === mtime) return;
   cache.set(id, { path, mtime });
-  if (event !== "unlink") limit(() => runNote(id));
+  if (event !== 'unlink') limit(() => runNote(id));
   else cache.delete(id);
 }
 
 async function main() {
   await saveNote(seed);
   const watcher = watch(DIR, { ignoreInitial: false });
-  watcher.on("all", handleFile);
+  watcher.on('all', handleFile);
 }
 
 main();
@@ -157,7 +191,7 @@ main();
 ## **Tools (Spawned from Seed)**
 
 | Tool       | Description         | Utility                 | Combos With         |
-|------------|---------------------|-------------------------|---------------------|
+| ---------- | ------------------- | ----------------------- | ------------------- |
 | `spawn`    | Creates new Notes   | Recursive growth        | All tools           |
 | `code_gen` | Generates code      | System extension        | `spawn`, `reflect`  |
 | `reflect`  | Self-analyzes Notes | Optimization, debugging | `code_gen`, `spawn` |
@@ -192,7 +226,7 @@ This seed distills Netention v5 into its purest form—a single, self-bootstrapp
 all behavior, Deno for security, and a filesystem (IPFS-ready) for persistence, achieving maximum utility with minimal
 complexity.
 
-----
+---
 
 ```
 Design a console UI for controlling, interacting with, and visualizing the system's activity.  
@@ -580,38 +614,134 @@ terse, using pseudocode and tables for clarity.
 
 ```typescript
 const seed: Note = {
-  id: "root",
+  id: 'root',
   content: {
-    type: "system",
-    desc: "Netention v5: Self-evolving knowledge fabric",
+    type: 'system',
+    desc: 'Netention v5: Self-evolving knowledge fabric',
     config: { maxMemory: 50, tickRate: 10, tokenBudget: 5000, defaultPriority: 50 },
-    metamodel: { note: { id: "string", content: "any", graph: "array" }, rules: ["spawn", "prune", "sync"] },
-    prompts: { plan: "Plan: {desc}", gen: "Generate: {prompt}", eval: "Eval: {expr}" }
+    metamodel: {
+      note: { id: 'string', content: 'any', graph: 'array' },
+      rules: ['spawn', 'prune', 'sync'],
+    },
+    prompts: { plan: 'Plan: {desc}', gen: 'Generate: {prompt}', eval: 'Eval: {expr}' },
   },
   graph: [],
-  state: { status: "running", priority: 100, entropy: 0 },
+  state: { status: 'running', priority: 100, entropy: 0 },
   memory: [],
   tools: {},
   context: [],
   ts: new Date().toISOString(),
   resources: { tokens: 5000, cycles: 10000 },
   logic: {
-    type: "chain",
+    type: 'chain',
     steps: [
-      { tool: "spawn", input: { content: { type: "tool", name: "spawn", desc: "Create Note", execute: "db.put" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "code_gen", desc: "Generate JS", execute: "langChain.llm" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "reflect", desc: "Self-analyze", execute: "langChain.reflect" } } },
+      {
+        tool: 'spawn',
+        input: { content: { type: 'tool', name: 'spawn', desc: 'Create Note', execute: 'db.put' } },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'code_gen',
+            desc: 'Generate JS',
+            execute: 'langChain.llm',
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'reflect',
+            desc: 'Self-analyze',
+            execute: 'langChain.reflect',
+          },
+        },
+      },
       // UI Tools
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_render", desc: "Render console UI", execute: "uiRender" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_input", desc: "Handle user input", execute: "uiInput" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_control", desc: "Control execution", execute: "uiControl" } } },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'ui_render',
+            desc: 'Render console UI',
+            execute: 'uiRender',
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'ui_input',
+            desc: 'Handle user input',
+            execute: 'uiInput',
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'ui_control',
+            desc: 'Control execution',
+            execute: 'uiControl',
+          },
+        },
+      },
       // UI Notes
-      { tool: "spawn", input: { content: { type: "UI", desc: "Activity Tree", id: "ui-tree", logic: { type: "chain", steps: [{ tool: "ui_render", input: { target: "tree" } }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", desc: "Log Display", id: "ui-log", logic: { type: "chain", steps: [{ tool: "ui_render", input: { target: "log" } }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", desc: "Input Prompt", id: "ui-prompt", logic: { type: "chain", steps: [{ tool: "ui_input" }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", desc: "Execution Status", id: "ui-status", logic: { type: "chain", steps: [{ tool: "ui_control" }] } } } }
-    ]
-  }
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            desc: 'Activity Tree',
+            id: 'ui-tree',
+            logic: { type: 'chain', steps: [{ tool: 'ui_render', input: { target: 'tree' } }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            desc: 'Log Display',
+            id: 'ui-log',
+            logic: { type: 'chain', steps: [{ tool: 'ui_render', input: { target: 'log' } }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            desc: 'Input Prompt',
+            id: 'ui-prompt',
+            logic: { type: 'chain', steps: [{ tool: 'ui_input' }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            desc: 'Execution Status',
+            id: 'ui-status',
+            logic: { type: 'chain', steps: [{ tool: 'ui_control' }] },
+          },
+        },
+      },
+    ],
+  },
 };
 ```
 
@@ -620,7 +750,7 @@ const seed: Note = {
 ## **UI Notes**
 
 | Note ID     | Type | Description      | Logic (Runnable)                                   | Graph Relations       |
-|-------------|------|------------------|----------------------------------------------------|-----------------------|
+| ----------- | ---- | ---------------- | -------------------------------------------------- | --------------------- |
 | `ui-tree`   | UI   | Activity Tree    | `{ tool: "ui_render", input: { target: "tree" } }` | `embeds` subgoals     |
 | `ui-log`    | UI   | Scrolling Log    | `{ tool: "ui_render", input: { target: "log" } }`  | `embeds` memory notes |
 | `ui-prompt` | UI   | Input Prompt     | `{ tool: "ui_input" }`                             | None                  |
@@ -637,6 +767,7 @@ const seed: Note = {
 
 - **Purpose**: Renders tree or log to console.
 - **Impl**:
+
   ```typescript
   async uiRender(args: { target: "tree" | "log", note: Note }): Promise<void> {
     const { green, red, yellow, blue, bold } = await import("https://deno.land/std/fmt/colors.ts");
@@ -665,6 +796,7 @@ const seed: Note = {
 
 - **Purpose**: Handles user input, spawns Notes or toggles control.
 - **Impl**:
+
   ```typescript
   async uiInput(args: { note: Note }): Promise<void> {
     const stdin = Deno.stdin;
@@ -686,6 +818,7 @@ const seed: Note = {
 
 - **Purpose**: Toggles execution state, updates status display.
 - **Impl**:
+
   ```typescript
   async uiControl(args: { command?: string, note: Note }): Promise<void> {
     const statusNote = await loadNote("ui-status");
@@ -708,20 +841,20 @@ const seed: Note = {
 
 ```typescript
 // Netention.ts
-import { watch } from "chokidar";
-import { readFile, writeFile, mkdir } from "fs/promises";
-import { join } from "path";
-import pLimit from "p-limit";
-import { Runnable } from "langChain.js/runnables";
+import { watch } from 'chokidar';
+import { readFile, writeFile, mkdir } from 'fs/promises';
+import { join } from 'path';
+import pLimit from 'p-limit';
+import { Runnable } from 'langChain.js/runnables';
 
-const DIR = Deno.env.get("NETENTION_DIR") || "./netention";
+const DIR = Deno.env.get('NETENTION_DIR') || './netention';
 const limit = pLimit(10);
-const cache: Map<string, {path: string, mtime: number}> = new Map();
+const cache: Map<string, { path: string; mtime: number }> = new Map();
 
 async function loadNote(id: string): Promise<Note> {
   const meta = cache.get(id);
   if (!meta) throw new Error(`Note ${id} not found`);
-  return JSON.parse(await readFile(meta.path, "utf-8"));
+  return JSON.parse(await readFile(meta.path, 'utf-8'));
 }
 
 async function saveNote(note: Note): Promise<void> {
@@ -733,11 +866,11 @@ async function saveNote(note: Note): Promise<void> {
 
 async function runNote(id: string) {
   const note = await loadNote(id);
-  const statusNote = await loadNote("ui-status");
-  if (statusNote.content.paused || note.state.status !== "running") return;
+  const statusNote = await loadNote('ui-status');
+  if (statusNote.content.paused || note.state.status !== 'running') return;
   const runnable = await Runnable.fromJSON(note.logic || {});
   const result = await runnable.invoke({ note });
-  note.state.status = result.status || "done";
+  note.state.status = result.status || 'done';
   note.content = { ...note.content, ...result.content };
   if (result.memory) note.memory.push(await saveMemory(note.id, result.memory));
   await saveNote(note);
@@ -745,25 +878,34 @@ async function runNote(id: string) {
 
 async function saveMemory(parentId: string, entry: string): Promise<string> {
   const id = `${parentId}-${Date.now()}`;
-  const memory = { id, content: entry, state: { status: "done", priority: 0 }, graph: [], memory: [], tools: {}, context: [parentId], ts: new Date().toISOString() };
+  const memory = {
+    id,
+    content: entry,
+    state: { status: 'done', priority: 0 },
+    graph: [],
+    memory: [],
+    tools: {},
+    context: [parentId],
+    ts: new Date().toISOString(),
+  };
   await saveNote(memory);
   return id;
 }
 
 async function handleFile(event: string, path: string) {
-  const id = path.split("/").pop()?.replace(".json", "");
+  const id = path.split('/').pop()?.replace('.json', '');
   if (!id) return;
   const mtime = (await Deno.stat(path)).mtime?.getTime() || 0;
-  if (event === "change" && cache.get(id)?.mtime === mtime) return;
+  if (event === 'change' && cache.get(id)?.mtime === mtime) return;
   cache.set(id, { path, mtime });
-  if (event !== "unlink") limit(() => runNote(id));
+  if (event !== 'unlink') limit(() => runNote(id));
   else cache.delete(id);
 }
 
 async function main() {
   await saveNote(seed);
   const watcher = watch(DIR, { ignoreInitial: false });
-  watcher.on("all", handleFile);
+  watcher.on('all', handleFile);
 }
 
 main();
@@ -776,9 +918,9 @@ main();
 1. **Seed Boot**: Spawns UI Tools (`ui_render`, `ui_input`, `ui_control`) and UI Notes (`ui-tree`, `ui-log`,
    `ui-prompt`, `ui-status`).
 2. **UI Notes Run**:
-    - `ui-tree` and `ui-log` periodically call `ui_render` to display activity and logs.
-    - `ui-prompt` runs `ui_input` for user commands.
-    - `ui-status` manages pause/resume via `ui_control`.
+   - `ui-tree` and `ui-log` periodically call `ui_render` to display activity and logs.
+   - `ui-prompt` runs `ui_input` for user commands.
+   - `ui-status` manages pause/resume via `ui_control`.
 3. **System Sync**: File events trigger `runNote`, respecting `ui-status` pause state.
 
 ---
@@ -841,44 +983,135 @@ recursive ethos while delivering an impressive, interactive console experience.
 ```typescript
 // Seed.ts
 export const seed: Note = {
-  id: "root",
+  id: 'root',
   content: {
-    type: "system",
-    desc: "Netention v5: Self-evolving knowledge fabric",
+    type: 'system',
+    desc: 'Netention v5: Self-evolving knowledge fabric',
     config: { maxMemory: 50, tickRate: 10, tokenBudget: 5000, defaultPriority: 50 },
-    metamodel: { note: { id: "string", content: "any", graph: "array" }, rules: ["spawn", "prune"] },
-    prompts: { plan: "Plan: {desc}", gen: "Generate: {prompt}", eval: "Eval: {expr}" }
+    metamodel: {
+      note: { id: 'string', content: 'any', graph: 'array' },
+      rules: ['spawn', 'prune'],
+    },
+    prompts: { plan: 'Plan: {desc}', gen: 'Generate: {prompt}', eval: 'Eval: {expr}' },
   },
   graph: [],
-  state: { status: "running", priority: 100, entropy: 0 },
+  state: { status: 'running', priority: 100, entropy: 0 },
   memory: [],
   tools: {},
   context: [],
   ts: new Date().toISOString(),
   resources: { tokens: 5000, cycles: 10000 },
   logic: {
-    type: "chain",
+    type: 'chain',
     steps: [
-      { tool: "spawn", input: { content: { type: "tool", name: "spawn", desc: "Create Note", execute: "db.put" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "code_gen", desc: "Generate JS", execute: "langChain.llm" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "reflect", desc: "Self-analyze", execute: "langChain.reflect" } } },
+      {
+        tool: 'spawn',
+        input: { content: { type: 'tool', name: 'spawn', desc: 'Create Note', execute: 'db.put' } },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'code_gen',
+            desc: 'Generate JS',
+            execute: 'langChain.llm',
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'reflect',
+            desc: 'Self-analyze',
+            execute: 'langChain.reflect',
+          },
+        },
+      },
       // UI Tools
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_render", desc: "Render UI", execute: "uiRender" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_input", desc: "Handle input", execute: "uiInput" } } },
-      { tool: "spawn", input: { content: { type: "tool", name: "ui_control", desc: "Control execution", execute: "uiControl" } } },
+      {
+        tool: 'spawn',
+        input: {
+          content: { type: 'tool', name: 'ui_render', desc: 'Render UI', execute: 'uiRender' },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: { type: 'tool', name: 'ui_input', desc: 'Handle input', execute: 'uiInput' },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'tool',
+            name: 'ui_control',
+            desc: 'Control execution',
+            execute: 'uiControl',
+          },
+        },
+      },
       // UI Notes
-      { tool: "spawn", input: { content: { type: "UI", id: "ui-tree", desc: "Activity Tree", state: { status: "running", priority: 80 }, logic: { type: "chain", steps: [{ tool: "ui_render", input: { target: "tree" } }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", id: "ui-log", desc: "Log Display", state: { status: "running", priority: 70 }, logic: { type: "chain", steps: [{ tool: "ui_render", input: { target: "log" } }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", id: "ui-prompt", desc: "Input Prompt", state: { status: "running", priority: 60 }, logic: { type: "chain", steps: [{ tool: "ui_input" }] } } } },
-      { tool: "spawn", input: { content: { type: "UI", id: "ui-status", desc: "Execution Status", content: { paused: false }, state: { status: "running", priority: 90 }, logic: { type: "chain", steps: [{ tool: "ui_control" }] } } } }
-    ]
-  }
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            id: 'ui-tree',
+            desc: 'Activity Tree',
+            state: { status: 'running', priority: 80 },
+            logic: { type: 'chain', steps: [{ tool: 'ui_render', input: { target: 'tree' } }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            id: 'ui-log',
+            desc: 'Log Display',
+            state: { status: 'running', priority: 70 },
+            logic: { type: 'chain', steps: [{ tool: 'ui_render', input: { target: 'log' } }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            id: 'ui-prompt',
+            desc: 'Input Prompt',
+            state: { status: 'running', priority: 60 },
+            logic: { type: 'chain', steps: [{ tool: 'ui_input' }] },
+          },
+        },
+      },
+      {
+        tool: 'spawn',
+        input: {
+          content: {
+            type: 'UI',
+            id: 'ui-status',
+            desc: 'Execution Status',
+            content: { paused: false },
+            state: { status: 'running', priority: 90 },
+            logic: { type: 'chain', steps: [{ tool: 'ui_control' }] },
+          },
+        },
+      },
+    ],
+  },
 };
 
 export type Note = {
   id: string;
   content: any;
-  graph: { target: string, rel: string }[];
+  graph: { target: string; rel: string }[];
   state: { status: string; priority: number; entropy: number };
   memory: string[];
   tools: Record<string, string>;
@@ -895,34 +1128,34 @@ export type Note = {
 
 ```typescript
 // Netention.ts
-import { watch } from "https://deno.land/x/chokidar/mod.ts";
-import { readFile, writeFile, mkdir, stat } from "https://deno.land/std@0.224.0/fs/promises.ts";
-import { join } from "https://deno.land/std@0.224.0/path/mod.ts";
-import pLimit from "https://deno.land/x/p_limit/mod.ts";
-import { seed, Note } from "./Seed.ts";
-import { green, red, yellow, blue, bold } from "https://deno.land/std@0.224.0/fmt/colors.ts";
+import { watch } from 'https://deno.land/x/chokidar/mod.ts';
+import { readFile, writeFile, mkdir, stat } from 'https://deno.land/std@0.224.0/fs/promises.ts';
+import { join } from 'https://deno.land/std@0.224.0/path/mod.ts';
+import pLimit from 'https://deno.land/x/p_limit/mod.ts';
+import { seed, Note } from './Seed.ts';
+import { green, red, yellow, blue, bold } from 'https://deno.land/std@0.224.0/fmt/colors.ts';
 
 // Stubbed LangChain imports (replace with actual LangChain.js when available in Deno)
 const Runnable = {
   fromJSON: async (logic: any) => ({
     invoke: async (input: { note: Note }) => {
       const note = input.note;
-      if (note.content.execute === "db.put") {
+      if (note.content.execute === 'db.put') {
         await saveNote(note.content); // Simplified spawn execution
-        return { status: "done", content: note.content };
-      } else if (note.content.execute === "uiRender") {
+        return { status: 'done', content: note.content };
+      } else if (note.content.execute === 'uiRender') {
         return await uiRender(note.content);
-      } else if (note.content.execute === "uiInput") {
+      } else if (note.content.execute === 'uiInput') {
         return await uiInput(note);
-      } else if (note.content.execute === "uiControl") {
+      } else if (note.content.execute === 'uiControl') {
         return await uiControl(note.content);
       }
-      return { status: "done", content: note.content }; // Default stub
-    }
-  })
+      return { status: 'done', content: note.content }; // Default stub
+    },
+  }),
 };
 
-const DIR = Deno.env.get("NETENTION_DIR") || "./netention";
+const DIR = Deno.env.get('NETENTION_DIR') || './netention';
 const limit = pLimit(10);
 const cache: Map<string, { path: string; mtime: number }> = new Map();
 
@@ -930,7 +1163,7 @@ const cache: Map<string, { path: string; mtime: number }> = new Map();
 async function loadNote(id: string): Promise<Note> {
   const meta = cache.get(id);
   if (!meta) throw new Error(`Note ${id} not found`);
-  return JSON.parse(await readFile(meta.path, "utf-8"));
+  return JSON.parse(await readFile(meta.path, 'utf-8'));
 }
 
 async function saveNote(note: Note): Promise<void> {
@@ -942,11 +1175,11 @@ async function saveNote(note: Note): Promise<void> {
 
 async function runNote(id: string) {
   const note = await loadNote(id);
-  const statusNote = await loadNote("ui-status");
-  if (statusNote.content.paused || note.state.status !== "running") return;
+  const statusNote = await loadNote('ui-status');
+  if (statusNote.content.paused || note.state.status !== 'running') return;
   const runnable = await Runnable.fromJSON(note.logic || {});
   const result = await runnable.invoke({ note });
-  note.state.status = result.status || "done";
+  note.state.status = result.status || 'done';
   note.content = { ...note.content, ...result.content };
   if (result.memory) note.memory.push(await saveMemory(note.id, result.memory));
   await saveNote(note);
@@ -954,74 +1187,126 @@ async function runNote(id: string) {
 
 async function saveMemory(parentId: string, entry: string): Promise<string> {
   const id = `${parentId}-${Date.now()}`;
-  const memory = { id, content: entry, state: { status: "done", priority: 0 }, graph: [], memory: [], tools: {}, context: [parentId], ts: new Date().toISOString(), resources: { tokens: 0, cycles: 0 }, logic: {} };
+  const memory = {
+    id,
+    content: entry,
+    state: { status: 'done', priority: 0 },
+    graph: [],
+    memory: [],
+    tools: {},
+    context: [parentId],
+    ts: new Date().toISOString(),
+    resources: { tokens: 0, cycles: 0 },
+    logic: {},
+  };
   await saveNote(memory);
   return id;
 }
 
 // --- UI Tools ---
-async function uiRender(args: { target: "tree" | "log"; desc: string }): Promise<any> {
-  if (args.target === "tree") {
-    const notes = (await Promise.all([...cache.keys()].map(id => loadNote(id))))
-      .filter(n => n.state.status === "running" || n.state.status === "pending")
+async function uiRender(args: { target: 'tree' | 'log'; desc: string }): Promise<any> {
+  if (args.target === 'tree') {
+    const notes = (await Promise.all([...cache.keys()].map((id) => loadNote(id))))
+      .filter((n) => n.state.status === 'running' || n.state.status === 'pending')
       .sort((a, b) => b.state.priority - a.state.priority);
-    let output = "";
+    let output = '';
     for (const n of notes) {
-      const status = n.state.status === "running" ? green("●") : yellow("○");
-      output += `${status} ${n.id} (${n.content.desc || "Untitled"}) [${n.state.priority}]\n`;
-      const subgoals = n.graph.filter(g => g.rel === "embeds").map(g => cache.get(g.target)?.path).filter(Boolean);
+      const status = n.state.status === 'running' ? green('●') : yellow('○');
+      output += `${status} ${n.id} (${n.content.desc || 'Untitled'}) [${n.state.priority}]\n`;
+      const subgoals = n.graph
+        .filter((g) => g.rel === 'embeds')
+        .map((g) => cache.get(g.target)?.path)
+        .filter(Boolean);
       if (subgoals.length) {
-        const subs = await Promise.all(subgoals.map(p => loadNote(p.split("/").pop()!.replace(".json", ""))));
-        output += subs.map(s => `  ├─ ${s.state.status === "running" ? green("●") : yellow("○")} ${s.id} [${s.state.priority}]`).join("\n") + "\n";
+        const subs = await Promise.all(
+          subgoals.map((p) => loadNote(p.split('/').pop()!.replace('.json', '')))
+        );
+        output +=
+          subs
+            .map(
+              (s) =>
+                `  ├─ ${s.state.status === 'running' ? green('●') : yellow('○')} ${s.id} [${s.state.priority}]`
+            )
+            .join('\n') + '\n';
       }
     }
-    Deno.stdout.writeSync(new TextEncoder().encode(`${blue("Active Notes:\n")}${output}\n`));
-  } else if (args.target === "log") {
-    const root = await loadNote("root");
-    const logNotes = (await Promise.all(root.memory.map(id => loadNote(id)))).slice(-20);
-    const logOutput = logNotes.map(n => n.content.includes("Error") ? `${red("🔴")} ${n.content}` : `${green("🟢")} ${n.content}`).join("\n");
-    Deno.stdout.writeSync(new TextEncoder().encode(`${blue("Log:\n")}${logOutput}\n`));
+    Deno.stdout.writeSync(new TextEncoder().encode(`${blue('Active Notes:\n')}${output}\n`));
+  } else if (args.target === 'log') {
+    const root = await loadNote('root');
+    const logNotes = (await Promise.all(root.memory.map((id) => loadNote(id)))).slice(-20);
+    const logOutput = logNotes
+      .map((n) =>
+        n.content.includes('Error') ? `${red('🔴')} ${n.content}` : `${green('🟢')} ${n.content}`
+      )
+      .join('\n');
+    Deno.stdout.writeSync(new TextEncoder().encode(`${blue('Log:\n')}${logOutput}\n`));
   }
-  return { status: "running", memory: `${args.desc} rendered` };
+  return { status: 'running', memory: `${args.desc} rendered` };
 }
 
 async function uiInput(note: Note): Promise<any> {
-  Deno.stdout.writeSync(new TextEncoder().encode("> "));
+  Deno.stdout.writeSync(new TextEncoder().encode('> '));
   Deno.stdin.setRawMode(true);
-  Deno.stdin.on("data", async (data) => {
+  Deno.stdin.on('data', async (data) => {
     const input = data.toString().trim();
-    if (input === "pause" || input === "resume") {
-      const task = { id: `control-${Date.now()}`, content: { type: "task", desc: input, logic: { type: "chain", steps: [{ tool: "ui_control", input: { command: input } }] } }, state: { status: "running", priority: 90 }, graph: [], memory: [], tools: {}, context: ["ui-prompt"], ts: new Date().toISOString(), resources: { tokens: 100, cycles: 100 }, logic: {} };
+    if (input === 'pause' || input === 'resume') {
+      const task = {
+        id: `control-${Date.now()}`,
+        content: {
+          type: 'task',
+          desc: input,
+          logic: { type: 'chain', steps: [{ tool: 'ui_control', input: { command: input } }] },
+        },
+        state: { status: 'running', priority: 90 },
+        graph: [],
+        memory: [],
+        tools: {},
+        context: ['ui-prompt'],
+        ts: new Date().toISOString(),
+        resources: { tokens: 100, cycles: 100 },
+        logic: {},
+      };
       await saveNote(task);
-    } else if (input.startsWith("spawn")) {
+    } else if (input.startsWith('spawn')) {
       const [_, type, desc] = input.match(/spawn\s+(\w+)\s+"([^"]+)"/) || [];
       if (type && desc) {
-        const newNote = { id: `${type}-${Date.now()}`, content: { type, desc }, state: { status: "pending", priority: 50 }, graph: [], memory: [], tools: {}, context: ["root"], ts: new Date().toISOString(), resources: { tokens: 100, cycles: 100 }, logic: {} };
+        const newNote = {
+          id: `${type}-${Date.now()}`,
+          content: { type, desc },
+          state: { status: 'pending', priority: 50 },
+          graph: [],
+          memory: [],
+          tools: {},
+          context: ['root'],
+          ts: new Date().toISOString(),
+          resources: { tokens: 100, cycles: 100 },
+          logic: {},
+        };
         await saveNote(newNote);
       }
     }
   });
-  return { status: "running" };
+  return { status: 'running' };
 }
 
 async function uiControl(args: { command?: string; desc: string }): Promise<any> {
-  const statusNote = await loadNote("ui-status");
-  if (args.command === "pause") statusNote.content.paused = true;
-  else if (args.command === "resume") statusNote.content.paused = false;
-  const status = statusNote.content.paused ? yellow("PAUSED") : green("RUNNING");
-  Deno.stdout.writeSync(new TextEncoder().encode(`${bold("Netention v5")} - ${status}\n`));
+  const statusNote = await loadNote('ui-status');
+  if (args.command === 'pause') statusNote.content.paused = true;
+  else if (args.command === 'resume') statusNote.content.paused = false;
+  const status = statusNote.content.paused ? yellow('PAUSED') : green('RUNNING');
+  Deno.stdout.writeSync(new TextEncoder().encode(`${bold('Netention v5')} - ${status}\n`));
   await saveNote(statusNote);
-  return { status: "running", memory: `${args.desc}: ${args.command || "Updated"}` };
+  return { status: 'running', memory: `${args.desc}: ${args.command || 'Updated'}` };
 }
 
 // --- Event Handling ---
 async function handleFile(event: string, path: string) {
-  const id = path.split("/").pop()?.replace(".json", "");
+  const id = path.split('/').pop()?.replace('.json', '');
   if (!id) return;
   const mtime = (await stat(path)).mtime?.getTime() || 0;
-  if (event === "change" && cache.get(id)?.mtime === mtime) return;
+  if (event === 'change' && cache.get(id)?.mtime === mtime) return;
   cache.set(id, { path, mtime });
-  if (event !== "unlink") limit(() => runNote(id));
+  if (event !== 'unlink') limit(() => runNote(id));
   else cache.delete(id);
 }
 
@@ -1029,7 +1314,7 @@ async function handleFile(event: string, path: string) {
 async function main() {
   await saveNote(seed);
   const watcher = watch(DIR, { ignoreInitial: false });
-  watcher.on("all", handleFile);
+  watcher.on('all', handleFile);
 }
 
 main();
@@ -1042,9 +1327,9 @@ main();
 1. **Seed Boot**: Saves `root`, spawns core Tools (`spawn`, `code_gen`, `reflect`) and UI Tools/Notes (`ui_render`,
    `ui-tree`, etc.).
 2. **UI Emergence**:
-    - `ui-tree` and `ui-log` run `ui_render` to display activity and logs.
-    - `ui-prompt` runs `ui_input` for commands.
-    - `ui-status` runs `ui_control` for pause/resume.
+   - `ui-tree` and `ui-log` run `ui_render` to display activity and logs.
+   - `ui-prompt` runs `ui_input` for commands.
+   - `ui-status` runs `ui_control` for pause/resume.
 3. **System Loop**: File events trigger `runNote`, respecting `ui-status.paused`.
 
 ---

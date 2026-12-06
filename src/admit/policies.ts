@@ -5,18 +5,13 @@
  * A/B trial and auto-rollback are implemented here.
  */
 
-import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
-import type { GateResult } from './lifecycle';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { GateResult } from './lifecycle';
+import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 
 /** Policy scope. */
-export const POLICY_SCOPES = [
-  'admission',
-  'promotion',
-  'operation',
-  'retirement',
-] as const;
+export const POLICY_SCOPES = ['admission', 'promotion', 'operation', 'retirement'] as const;
 
 export type PolicyScope = (typeof POLICY_SCOPES)[number];
 
@@ -37,7 +32,17 @@ export interface FacultyPolicy {
   /** Policy ID. */
   id: string;
   /** Faculty kind. */
-  kind: 'inference' | 'abduction' | 'induction' | 'analogy' | 'revision' | 'planning' | 'evaluation' | 'communication' | 'governance' | 'grounding';
+  kind:
+    | 'inference'
+    | 'abduction'
+    | 'induction'
+    | 'analogy'
+    | 'revision'
+    | 'planning'
+    | 'evaluation'
+    | 'communication'
+    | 'governance'
+    | 'grounding';
   /** Scope. */
   scope: PolicyScope;
   /** Action on violation. */
@@ -228,17 +233,23 @@ export class AdmissionPolicyEngine {
   }
 
   /** Type guard for FacultyPolicy. */
-  private isFacultyPolicy(policy: FacultyPolicy | ProfilePolicy | OraclePolicy): policy is FacultyPolicy {
+  private isFacultyPolicy(
+    policy: FacultyPolicy | ProfilePolicy | OraclePolicy
+  ): policy is FacultyPolicy {
     return 'kind' in policy && 'abTrial' in policy;
   }
 
   /** Type guard for ProfilePolicy. */
-  private isProfilePolicy(policy: FacultyPolicy | ProfilePolicy | OraclePolicy): policy is ProfilePolicy {
+  private isProfilePolicy(
+    policy: FacultyPolicy | ProfilePolicy | OraclePolicy
+  ): policy is ProfilePolicy {
     return 'profile' in policy;
   }
 
   /** Type guard for OraclePolicy. */
-  private isOraclePolicy(policy: FacultyPolicy | ProfilePolicy | OraclePolicy): policy is OraclePolicy {
+  private isOraclePolicy(
+    policy: FacultyPolicy | ProfilePolicy | OraclePolicy
+  ): policy is OraclePolicy {
     return 'oracleId' in policy;
   }
 
@@ -312,10 +323,12 @@ export class AdmissionPolicyEngine {
 
       // Replace repertoire queries
       expr = expr.replace(/\brepertoire\.count\(['"]([^'"]+)['"]\)\b/g, (_, kind) => {
-        return String(context.repertoire.filter(a => a.kind === kind).length);
+        return String(context.repertoire.filter((a) => a.kind === kind).length);
       });
       expr = expr.replace(/\brepertoire\.admitted\.count\(['"]([^'"]+)['"]\)\b/g, (_, kind) => {
-        return String(context.repertoire.filter(a => a.kind === kind && a.status === 'admitted').length);
+        return String(
+          context.repertoire.filter((a) => a.kind === kind && a.status === 'admitted').length
+        );
       });
 
       return new Function('return ' + expr)() as boolean;
@@ -391,7 +404,8 @@ export class AdmissionPolicyEngine {
     // Check if trial should conclude
     const minSamples = trialConfig.minSamples;
     const controlAvg = trial.controlSamples > 0 ? trial.controlMetricSum / trial.controlSamples : 0;
-    const treatmentAvg = trial.treatmentSamples > 0 ? trial.treatmentMetricSum / trial.treatmentSamples : 0;
+    const treatmentAvg =
+      trial.treatmentSamples > 0 ? trial.treatmentMetricSum / trial.treatmentSamples : 0;
 
     let winner: 'control' | 'treatment' | 'inconclusive' = 'inconclusive';
     let shouldConclude = false;
@@ -445,7 +459,11 @@ export class AdmissionPolicyEngine {
     try {
       const triggerMatches = this.evaluateCondition(config.trigger, artifact, context);
       if (triggerMatches) {
-        return { rolledBack: true, depth: config.maxDepth, reason: `Auto-rollback triggered: ${config.trigger}` };
+        return {
+          rolledBack: true,
+          depth: config.maxDepth,
+          reason: `Auto-rollback triggered: ${config.trigger}`,
+        };
       }
     } catch {
       // Ignore evaluation errors

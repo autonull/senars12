@@ -494,7 +494,7 @@
 
 - `finiteOr` — {@link toFiniteNumber} with the fallback applied, for call sites that must yield a number.
 
-- `flooredRatio` — `num / max(floor, den)` — the ratio whose denominator is a *population*, not a
+- `flooredRatio` — `num / max(floor, den)` — the ratio whose denominator is a _population_, not a
 
 - `forget` — `value · rate` — the amount one forgetting step removes. The deduction
 
@@ -514,7 +514,7 @@
 
 - `perSecond` — `count` per second over `elapsedMs` — the one rate a benchmark reports.
 
-- `renormalize` — Rescale each item *in place of its mass* so the masses sum to 1, keeping the
+- `renormalize` — Rescale each item _in place of its mass_ so the masses sum to 1, keeping the
 
 - `retain` — `value · (1 − rate)` — what survives one forgetting step. The retention
 
@@ -562,7 +562,7 @@
 
 - `choice` — Random element; throws on empty input.
 
-- `createLCG` — Numerical-Recipes LCG — a second algorithm, not a second PRNG *policy*. It is
+- `createLCG` — Numerical-Recipes LCG — a second algorithm, not a second PRNG _policy_. It is
 
 - `fillSeededUnitRange` — Fill `out` with `[-1, 1)` draws from `seededStream` — the deterministic
 
@@ -662,7 +662,7 @@
 
 - `splitWords` — Case-preserving word tokens. The one split: an empty or whitespace-only string
 
-- `TERM_SEPARATORS` — The separators between the words of a *term* rather than of prose. Three
+- `TERM_SEPARATORS` — The separators between the words of a _term_ rather than of prose. Three
 
 - `tokenizeWords` — Lowercased word-token set — the tokenizer behind every text-similarity path.
 
@@ -1032,7 +1032,7 @@
 
 - `CreateLedgerOptions` — Factory options for `createLedger`: {@link LedgerConfig} without the two fields
 
-- `LedgerInput` — A ledger entry as a producer supplies it, typed by the schema's *input* side.
+- `LedgerInput` — A ledger entry as a producer supplies it, typed by the schema's _input_ side.
 
 - `DEFAULT_MIRROR_SIZE` — The mirror's default ceiling — a window of history, not a second source of truth.
 

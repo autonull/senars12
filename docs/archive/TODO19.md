@@ -1,9 +1,9 @@
 # TODO19.md — One Seam Deep: NARBuilder, the Cognitive Component Library & ReasoningGame
 
 **Version:** 1.0 (2026-09-21) · executes TODO18.md §1.5/§1 (proposal) · lineage: TODO17b.md (complete) · TODO17.md (System One arcade)
-**Philosophy:** *One seam — `Game` — was the insight. This plan builds the machinery that makes every other construct cheap: agents assembled declaratively, cognition decomposed into shared sensors/actions/rewards, reasoning playable, and the learning loops closed. Every redundancy below is unified or collapsed through abstraction and adapters — nothing is built twice.*
+**Philosophy:** _One seam — `Game` — was the insight. This plan builds the machinery that makes every other construct cheap: agents assembled declaratively, cognition decomposed into shared sensors/actions/rewards, reasoning playable, and the learning loops closed. Every redundancy below is unified or collapsed through abstraction and adapters — nothing is built twice._
 
-**Core Principle:** *One assembly path, one parameter table, one component library; presets are data, builders are code, and every claim has a bench.*
+**Core Principle:** _One assembly path, one parameter table, one component library; presets are data, builders are code, and every claim has a bench._
 
 ---
 
@@ -12,7 +12,7 @@
 ### Phase 0 — NARBuilder & the Assembly Kernel (foundational; everything composes through it)
 
 - **F1. `NARBuilder`** — the single Factory/Builder for constructing NARs. Fluent steps (`withLM`, `withSystemOne({tier, heads})`, `withCapabilities`, `withGates`, `withParameters`, `withPersistence`), each validating + recording what it assembled; `build(): WiredNAR` exposes `describe()` (the dependency graph). Honest defaults: a step not called ⇒ subsystem **absent**, never stubbed; `build()` throws typed `BuilderError` on inconsistent specs (tier-2 cortex without LM). Port `createAgent`'s inline wiring into builder steps; entry points (`bot-ai`, `mcp-server`, `repl`, `arcade`, `multi-agent-runner`) shrink to load-spec → build → transport. | anchor `nar/src/agent/index.ts:125-260`, entry points in `src/bin/*`
-- **F2. Per-instance gate registry** — `createGateRegistry()` replaces the process-global singleton; builder-injected. Retires the D0 reset-helper as a *design*; enables two domain agents in one process with isolated autonomy modes/allowlists/veto state. | anchor `nar/src/kernel/index.ts`
+- **F2. Per-instance gate registry** — `createGateRegistry()` replaces the process-global singleton; builder-injected. Retires the D0 reset-helper as a _design_; enables two domain agents in one process with isolated autonomy modes/allowlists/veto state. | anchor `nar/src/kernel/index.ts`
 - **F3. `NARProfile` presets** — named spec data (`conversation`, `tool-use`, `research`, `device`, `arcade`) the builder consumes. The `device` profile asserts tier-0 truly skips LM imports at runtime. Profiles are data; nothing is hardcoded twice.
 - **F4. Unified `CapabilitySurface`** — collapse the ad-hoc toggles (`enableSelf`, `lmRules.enabled`, `systemOne.enabled`, `cognitive`, `manifold.provider`, `schemaInduction`) into `{ enabled, tier, params }` declarations; uniform validation; disabled-path-byte-identical generalized as a rule every capability states. | anchors `src/config/schema.ts`, `nar/src/focus/GameFocus.ts` options
 - **F5. Unified `ParameterTable` with ownership** — every parameter is `{ scope: 'system' | 'game:<id>', min, max, owner }`; config seeds it, SelfMetaGame/MetaGame actuate through it. **Collapses the three parallel tables**: SelfMetaGame's knob switch-case (`applyKnob`), `CognitiveParameters`, and the zod schema become one table + adapters. MetaGame per-game specialization (TODO18 §1e) gets its substrate for free; game-local tables are scopes of the same abstraction. | anchors `nar/src/game/SelfMetaGame.ts:137-187`, `nar/src/config/cognitive-parameters.ts`, `src/config/schema.ts`
@@ -51,7 +51,7 @@
 - **L1. Veto-aware demotion (V2)** — lands as the `ReflexAdapter.vetoAware` wrapper (F6): actions with `LearningEvent.overriddenBy` set are demoted in proposal ordering. Falsification: veto rate per episode drops while return does not.
 - **L2. MC-return labels (V3)** — implemented as a **`LabelSource`**, not a train.ts special case: an `McReturnLabelSource` adapter folds discounted returns into `JudgmentDataset` (dedup: reuses the existing label-sources pipeline). Falsification: Brier/ECE improves on short-episode games at equal episode counts.
 - **L3. Cross-game value head (V4)** — shared `reflex_value` trained across all registry games (+ `game` feature). If it loses to per-game heads on held-out seeds, record why and keep per-game heads honestly. Bench: shared ≥ per-game.
-- **L4. `SchemaStore` — persistent schema induction (unifies N2 + G1)** — one sidecar store of promoted schemas per (scope, id); arcade episodes *and* the conversational agent read/write it through the same API (the substrate-wide "agent learns its own domain rules" story lands as the same abstraction). Falsification: second run starts with the first run's schema count and improves return; rps agent exploits the rotation once schemas persist.
+- **L4. `SchemaStore` — persistent schema induction (unifies N2 + G1)** — one sidecar store of promoted schemas per (scope, id); arcade episodes _and_ the conversational agent read/write it through the same API (the substrate-wide "agent learns its own domain rules" story lands as the same abstraction). Falsification: second run starts with the first run's schema count and improves return; rps agent exploits the rotation once schemas persist.
 
 ### Phase D — Reachable high-value polish
 
@@ -67,38 +67,38 @@
 
 ## 2. Falsification Benches (41–46)
 
-| # | Bench | File | Obligation |
-|---|-------|------|------------|
-| 41 | **Assembly Integrity** | `tests/nar/todo19-builder.test.ts` | Builder graph accurate; `BuilderError` on inconsistent specs; absent-step ⇒ absent subsystem; profiles resolve; entry points build via NARBuilder (grep-guard on hand-wiring). |
-| 42 | **Gate Isolation** | `tests/nar/todo19-gates.test.ts` | Two agents/registries in one process: autonomy/allowlist/veto changes in A don't affect B; reset helper retained only for suites that share. |
-| 43 | **Component Contracts** | `tests/nar/todo19-components.test.ts` | Sensor purity + fail-closed; action gating + tier filtering + scope enforcement; reward firewall classification; ParameterTable adoption (SelfMetaGame switch deleted); sensor parity. |
-| 44 | **ReasoningGame Falsification** | `tests/nar/todo19-reasoning.test.ts` | R4 items 1–7, including the NAL transplant and meta-rule persistence via SchemaStore. |
-| 45 | **Learning Closure** | `tests/nar/todo19-learning.test.ts` | Veto demotion (L1); MC-return label source (L2); shared-vs-per-game head bake-off (L3); persistent schema improvement (L4). |
-| 46 | **Domain Deployment** | `tests/nar/todo19-profiles.test.ts` | `device` profile skips LM import at runtime; two-domain one-process smoke; profile-driven arcade arm; ParameterTable/config roundtrip. |
+| #   | Bench                           | File                                  | Obligation                                                                                                                                                                             |
+| --- | ------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 41  | **Assembly Integrity**          | `tests/nar/todo19-builder.test.ts`    | Builder graph accurate; `BuilderError` on inconsistent specs; absent-step ⇒ absent subsystem; profiles resolve; entry points build via NARBuilder (grep-guard on hand-wiring).         |
+| 42  | **Gate Isolation**              | `tests/nar/todo19-gates.test.ts`      | Two agents/registries in one process: autonomy/allowlist/veto changes in A don't affect B; reset helper retained only for suites that share.                                           |
+| 43  | **Component Contracts**         | `tests/nar/todo19-components.test.ts` | Sensor purity + fail-closed; action gating + tier filtering + scope enforcement; reward firewall classification; ParameterTable adoption (SelfMetaGame switch deleted); sensor parity. |
+| 44  | **ReasoningGame Falsification** | `tests/nar/todo19-reasoning.test.ts`  | R4 items 1–7, including the NAL transplant and meta-rule persistence via SchemaStore.                                                                                                  |
+| 45  | **Learning Closure**            | `tests/nar/todo19-learning.test.ts`   | Veto demotion (L1); MC-return label source (L2); shared-vs-per-game head bake-off (L3); persistent schema improvement (L4).                                                            |
+| 46  | **Domain Deployment**           | `tests/nar/todo19-profiles.test.ts`   | `device` profile skips LM import at runtime; two-domain one-process smoke; profile-driven arcade arm; ParameterTable/config roundtrip.                                                 |
 
 ---
 
 ## 3. Decision Points
 
-| # | Question | Default proposal |
-|---|----------|------------------|
-| DQ1 | Profile preset set for Phase 0 | `conversation`, `arcade`, `device` first; `tool-use`/`research` with Phase B |
-| DQ2 | `ReflexAdapter` API — wrapper chain vs interface extension | Wrapper chain (composition over inheritance; reflexes untouched) |
-| DQ3 | MC-return discount default | γ=0.95, per-game override via spec params |
-| DQ4 | ReasoningGame eval suites | Reuse existing eval fixtures; new suites only where a domain lacks one |
-| DQ5 | `ParameterTable` home | `@senars/nar/config` (imported by kernel/game/self layers); zod schema seeds it via adapter |
+| #   | Question                                                   | Default proposal                                                                            |
+| --- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| DQ1 | Profile preset set for Phase 0                             | `conversation`, `arcade`, `device` first; `tool-use`/`research` with Phase B                |
+| DQ2 | `ReflexAdapter` API — wrapper chain vs interface extension | Wrapper chain (composition over inheritance; reflexes untouched)                            |
+| DQ3 | MC-return discount default                                 | γ=0.95, per-game override via spec params                                                   |
+| DQ4 | ReasoningGame eval suites                                  | Reuse existing eval fixtures; new suites only where a domain lacks one                      |
+| DQ5 | `ParameterTable` home                                      | `@senars/nar/config` (imported by kernel/game/self layers); zod schema seeds it via adapter |
 
 ---
 
 ## 4. Rollback
 
-| Phase | Trigger | Action |
-|-------|---------|--------|
-| 0 | A builder regression | Items are local; entry points can re-pin to the old assembly path per call site (kept as a deprecated shim until Phase A acceptance) |
-| A | Component contract red | Registries are additive; games keep direct assembly until each spec migrates |
-| B | ReasoningGame arm < scheduler | Domain specs are data — narrow the spec (fewer ops/sensors) before touching code |
-| C | Head bake-off red | Per-game heads remain the default; shared head is opt-in |
-| D | Polish misbehaves | Each item independent; P7 gated behind the `device` profile flag |
+| Phase | Trigger                       | Action                                                                                                                               |
+| ----- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | A builder regression          | Items are local; entry points can re-pin to the old assembly path per call site (kept as a deprecated shim until Phase A acceptance) |
+| A     | Component contract red        | Registries are additive; games keep direct assembly until each spec migrates                                                         |
+| B     | ReasoningGame arm < scheduler | Domain specs are data — narrow the spec (fewer ops/sensors) before touching code                                                     |
+| C     | Head bake-off red             | Per-game heads remain the default; shared head is opt-in                                                                             |
+| D     | Polish misbehaves             | Each item independent; P7 gated behind the `device` profile flag                                                                     |
 
 ---
 
@@ -135,11 +135,11 @@
   - ~~**P3**~~ → already landed in `cascade-reflex.ts` + `scripts/arcade.ts` (session 3 audit).
   - ~~**P7**~~ → **landed** (session 3, below).
   - ~~**SeNARSFactory deletion**~~ → **landed** (session 4, below): call sites migrated, class deleted,
-  kernel-construction helpers retained as plain functions for tests/benches.
+    kernel-construction helpers retained as plain functions for tests/benches.
 - **Progress (fifth session, 2026-09-22): bin-lifecycle lane resolved — reasoning on real llama.cpp.**
   - The e2e "deadlock" was a chain of five defects, each masking the next; all landed:
     1. **Stale config routing** — `senars.config.json` `routing.candidates` (cloud/builtin rungs)
-       overrode the provider chain, so `structured` LM rules routed to *builtin transformers*
+       overrode the provider chain, so `structured` LM rules routed to _builtin transformers_
        (minutes-long cold loads, the `Napi::Error` teardown core dump). The stale `candidates`
        block is deleted; `getModelChain` now short-circuits `mock` to the mock chain so a test
        posture can never be defeated by config data.
@@ -148,16 +148,16 @@
        loads in llamacpp/mock postures (it crashed vitest workers and doubled cold starts).
     3. **Honest-defaults for synthesis (F5)** — an 'off' cortex is absent:
        `SystemOneDispatcher.synthesize` yields nothing for the placeholder stub. Previously the
-       stub's `candidate_1..3` were manifold-ranked and *committed into memory as beliefs*
+       stub's `candidate_1..3` were manifold-ranked and _committed into memory as beliefs_
        (`+ candidate_3.` responses). Bench-5 stub semantics preserved via
        `new StubCortex('stub', false)` (explicit opt-in); disabled-dispatcher fallback keeps
        the Bench-13 contract.
     4. **Embedded llama serialization** — one llama context backs 4 task-model instances;
        concurrent `promptWithMeta` calls (structured + fast simultaneously) raced the native
-       runtime → intermittent SIGSEGV 139 (children *and* vitest workers). Calls now serialize
+       runtime → intermittent SIGSEGV 139 (children _and_ vitest workers). Calls now serialize
        through a single module-global chain (`embedded-llamacpp.ts`).
     5. **`LM_LLAMACPP_FLASH_ATTN` parse bug** — `['1','true'].includes(env ?? '')` is
-       false-when-unset and `?? true` never fell through: FA was *always off*, forcing the
+       false-when-unset and `?? true` never fell through: FA was _always off_, forcing the
        llama.cpp KV-cache padding path on hybrid-attention models. Now explicit env → file → true.
   - **`mergeParameters` deep-copy bug (F5 follow-up)** — nested `inference.ranking` and
     `lm.ruleCategories` were shared by reference with `DEFAULT_COGNITIVE_PARAMETERS`; knob
@@ -180,7 +180,7 @@
     `getLlama({gpu:'auto'})` resolves to **vulkan** (explicit `gpu:'cuda'` also loads; RTX 3080).
     GPU offload is real, not a fallback.
   - **Corrected finding (session 7):** the first probe (`getLlama({gpu:'auto'}).gpu === false`,
-    "no CUDA backend") was an *artifact of probing via `node --input-type=module -e`* — the
+    "no CUDA backend") was an _artifact of probing via `node --input-type=module -e`_ — the
     fork-based binding self-test fails in eval context and silently degrades to `gpu:false`.
     Run from a real file, both the CUDA and Vulkan prebuilt addons load and pass the test.
     Lesson: probe native-runtime capabilities from files, not `-e` evals.
@@ -215,7 +215,7 @@
     (gameFeatureDim 0) arms, scores both on identical per-game holdouts, and adopts the shared head
     only if it does not lose on any domain (`verdict: 'shared' | 'per-game'`). Bench 45's
     data-policy placeholder replaced with three real tests: transfer regime (scarce per-game data ⇒
-    shared viable), honest-loss regime (game×state *interaction* — the additive game block cannot
+    shared viable), honest-loss regime (game×state _interaction_ — the additive game block cannot
     represent it ⇒ per-game kept), and input validation. Naming: `SharedHeadBakeOff{Options,Result}`
     — `BakeOffResult` was already taken by distill's head-promotion bake-off.
   - **P7 landed** as `NARBuilder.withDeviceHead({ wasmPath, modelDigest, dimension })` +
@@ -237,7 +237,7 @@
     `Game`; the ReasoningGame assertion needed a cast).
 - **Gotchas (session 3):** don't name new exports `BakeOffResult`/`BakeOffOptions` in
   `system-one/` — distill.ts already owns them; biome rejects assignment-in-expression (write LCGs
-  as statements); `wasi-head-bundle.js` imports failed as a *static* vitest import from a test that
+  as statements); `wasi-head-bundle.js` imports failed as a _static_ vitest import from a test that
   also imports `train.js` (circular resolution) — the dynamic `await import(...)` pattern used by
   `todo16c-train.test.ts` is the reliable one.
 - **Progress (fourth session, 2026-09-21): SeNARSFactory + factory module retired.**
@@ -252,14 +252,14 @@
   - All ~20 test files, 4 scripts, and `examples/systemone-ingress.ts` migrated; the only remaining
     `SeNARSFactory` mention in code is the grep-guard assertion in `todo19-builder.test.ts:90`.
     Full `pnpm test:unit` green (208 files, 1772 tests).
-  - Design note: bare-`NAR` construction for tests/benches is intentionally *not* routed through
+  - Design note: bare-`NAR` construction for tests/benches is intentionally _not_ routed through
     `NARBuilder` — the builder's `build()` also assembles the Agent transport, which benches and kernel
-    unit tests neither need nor want. "One assembly path" applies to *agent* assembly; kernel
+    unit tests neither need nor want. "One assembly path" applies to _agent_ assembly; kernel
     construction is a one-line `new NAR(config)` and lives as plain preset functions, not a class.
 - **Gotchas discovered:**
   - Narsese terms reject hyphens — rule atoms must use underscores (`nal_ab`, not `nal-ab`).
   - `Bag.ts` task sampling uses unseeded `Math.random`; with `isolate: false` the module-load order
-    perturbs RNG streams — any bench relying on veto *timing* must pin a deterministic LCG
+    perturbs RNG streams — any bench relying on veto _timing_ must pin a deterministic LCG
     (see `todo17b-nal-arm.test.ts` `pinDeterministicRNG`).
   - Load-sensitive suites (`todo16-slo`, `rl/parity-*`, `budgetgate-verification`, `todo17b-failclosed`)
     flake under full-suite load; they now live on the `test:load-sensitive` lane (P6).
@@ -285,7 +285,7 @@ One seam: reasoning IS a game — and the tournament table knows it.
 
 ## 7. Build Order & Leverage Notes
 
-**Foundational-first:** Phase 0 is the unlock — NARBuilder + per-instance gates make agents cheap to instantiate and safe to compose; F5/F6 are the abstractions that *prevent* the redundancy the later phases would otherwise create (a second parameter table, a second reflex wrapper). Phase A is the vocabulary; Phase B is the payoff; Phase C closes the loops Phase B opens (and lands as adapters/label-sources — no special cases); Phase D is within reach and sharpens the tools.
+**Foundational-first:** Phase 0 is the unlock — NARBuilder + per-instance gates make agents cheap to instantiate and safe to compose; F5/F6 are the abstractions that _prevent_ the redundancy the later phases would otherwise create (a second parameter table, a second reflex wrapper). Phase A is the vocabulary; Phase B is the payoff; Phase C closes the loops Phase B opens (and lands as adapters/label-sources — no special cases); Phase D is within reach and sharpens the tools.
 
 **Highest-leverage single items:** F2 (gate isolation — unblocks everything multi-domain), R1+R2 (the premise made real), L4 (SchemaStore — the smallest item with the largest story: the agent that keeps its lessons).
 
@@ -303,7 +303,7 @@ One seam: reasoning IS a game — and the tournament table knows it.
   Caveat: `getLlama` probe results from `node -e` eval contexts are unreliable (binding
   self-test fork fails ⇒ silent `gpu:false`) — probe from real files.
 
-- **GPU/TS training backends (considered 2026-09-21).** PyTorch-like options for the in-house trainer (`nar/src/lm/system-one/train.ts`): **TensorFlow.js** (`tfjs-node-gpu` CUDA binding; WebGPU backend for browser/device contexts) is the only mature TS-native *training* framework; **ONNX Runtime** is inference-first (training requires Python-exported models — doesn't help author loops in TS); raw **WebGPU compute shaders** are a zero-dependency middle path (hand-written matmul/SGD kernel, fits the WASI/device story, P7). Burn/Candle/MLX rejected (not TS). Current heads are linear/logistic over a frozen backbone — GPU is pure overhead at this scale. Only earn it if Phase C bake-offs demand MLP reward models or sequence-level value heads. If adopted: parameterize `train.ts` behind a `HeadTrainerBackend` interface (`in-house-sgd` default, optional tfjs backend), falsified by identical weights digests on small problems + wall-clock parity at current scale. Deliberately *not* a plan item: the backend abstraction is a second trainer if we never need it.
+- **GPU/TS training backends (considered 2026-09-21).** PyTorch-like options for the in-house trainer (`nar/src/lm/system-one/train.ts`): **TensorFlow.js** (`tfjs-node-gpu` CUDA binding; WebGPU backend for browser/device contexts) is the only mature TS-native _training_ framework; **ONNX Runtime** is inference-first (training requires Python-exported models — doesn't help author loops in TS); raw **WebGPU compute shaders** are a zero-dependency middle path (hand-written matmul/SGD kernel, fits the WASI/device story, P7). Burn/Candle/MLX rejected (not TS). Current heads are linear/logistic over a frozen backbone — GPU is pure overhead at this scale. Only earn it if Phase C bake-offs demand MLP reward models or sequence-level value heads. If adopted: parameterize `train.ts` behind a `HeadTrainerBackend` interface (`in-house-sgd` default, optional tfjs backend), falsified by identical weights digests on small problems + wall-clock parity at current scale. Deliberately _not_ a plan item: the backend abstraction is a second trainer if we never need it.
 - **transformers.js toolChoice limitation — RESOLVED (2026-09-21).** `localModel` (`nar/src/lm/providers.ts`)
   now wraps the transformersJS model in a `wrapLanguageModel` middleware that strips `toolChoice`
   (the AI SDK resolves an absent choice to `{type:'auto'}`, tripping the provider's unsupported-setting
@@ -325,4 +325,4 @@ One seam: reasoning IS a game — and the tournament table knows it.
   and the reasoning path itself is verified end-to-end (`+ (cat --> mammal).` from a believe →
   derive → echo cycle through the System One translation rule).
 
-*Proposal rationale lives in TODO18.md (§1 component library, §1.5 NARBuilder); this file is the executable plan.*
+_Proposal rationale lives in TODO18.md (§1 component library, §1.5 NARBuilder); this file is the executable plan._

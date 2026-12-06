@@ -19,8 +19,8 @@
  */
 
 import { createNAR } from '@senars/nar';
-import { byRelevance, relevanceScore, RELEVANCE_CONTAINMENT } from '@senars/query';
-import { termParser, Truth, type Term } from '@senars/terms';
+import { byRelevance, RELEVANCE_CONTAINMENT, relevanceScore } from '@senars/query';
+import { type Term, Truth, termParser } from '@senars/terms';
 import { report } from './lib/core/verdicts.ts';
 
 const FOCUS = '(kitty-->mortal)';

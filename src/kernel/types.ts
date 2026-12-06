@@ -1,8 +1,8 @@
 /**
  * Kernel Types — shared type definitions and utilities.
- * 
+ *
  * Compatibility layer for generated schemas:
- * - Generated schemas use `frequency`/`confidence` 
+ * - Generated schemas use `frequency`/`confidence`
  * - Internal code uses `f`/`c` for brevity
  * This module provides both interfaces.
  */

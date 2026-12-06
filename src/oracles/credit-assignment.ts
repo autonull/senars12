@@ -4,16 +4,24 @@
  */
 
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import { mcReturns, recordMcReturnLabels, type McReturnInput } from '../lm/system-one/mc-return';
-import { ManifoldRLAgent, type ManifoldRLAgentOptions, type ManifoldRLDecision } from '../lm/system-one/manifold-rl-agent';
-import type { JudgmentDataset } from '../lm/system-one/distill';
-import type { EmbeddingCache, EmbeddingPointer, JudgmentManifold, ReasoningBudget } from '../lm/system-one/types';
-import type { Game, GameOutcome } from '../game/Game';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-
+import type { Game, GameOutcome } from '../game/Game';
+import type { JudgmentDataset } from '../lm/system-one/distill';
+import {
+  ManifoldRLAgent,
+  type ManifoldRLAgentOptions,
+  type ManifoldRLDecision,
+} from '../lm/system-one/manifold-rl-agent';
+import { type McReturnInput, mcReturns, recordMcReturnLabels } from '../lm/system-one/mc-return';
+import type {
+  EmbeddingCache,
+  EmbeddingPointer,
+  JudgmentManifold,
+  ReasoningBudget,
+} from '../lm/system-one/types';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for computing MC returns. */
 export interface CreditAssignmentMcReturnInput extends OracleInput {
@@ -47,7 +55,12 @@ export interface CreditAssignmentRunEpisodeInput extends OracleInput {
 
 /** Credit Assignment Oracle configuration. */
 export interface CreditAssignmentOracleConfig extends OracleConfig {
-  operation: 'creditAssignment.mcReturn' | 'creditAssignment.recordMcReturn' | 'creditAssignment.decide' | 'creditAssignment.step' | 'creditAssignment.runEpisode';
+  operation:
+    | 'creditAssignment.mcReturn'
+    | 'creditAssignment.recordMcReturn'
+    | 'creditAssignment.decide'
+    | 'creditAssignment.step'
+    | 'creditAssignment.runEpisode';
   cache: EmbeddingCache;
   manifold: JudgmentManifold;
   budget: ReasoningBudget;
@@ -56,10 +69,28 @@ export interface CreditAssignmentOracleConfig extends OracleConfig {
 }
 
 /** Credit Assignment Oracle implementation. */
-export class CreditAssignmentOracle implements Oracle<
-  CreditAssignmentMcReturnInput | CreditAssignmentRecordMcReturnInput | CreditAssignmentDecideInput | CreditAssignmentStepInput | CreditAssignmentRunEpisodeInput,
-  number[] | number[] | { action: unknown; values: Map<string, number>; feasible: Map<string, boolean>; risks: Map<string, number>; pointer: EmbeddingPointer; stateId: string } | ManifoldRLDecision | number
-> {
+export class CreditAssignmentOracle
+  implements
+    Oracle<
+      | CreditAssignmentMcReturnInput
+      | CreditAssignmentRecordMcReturnInput
+      | CreditAssignmentDecideInput
+      | CreditAssignmentStepInput
+      | CreditAssignmentRunEpisodeInput,
+      | number[]
+      | number[]
+      | {
+          action: unknown;
+          values: Map<string, number>;
+          feasible: Map<string, boolean>;
+          risks: Map<string, number>;
+          pointer: EmbeddingPointer;
+          stateId: string;
+        }
+      | ManifoldRLDecision
+      | number
+    >
+{
   public readonly operation: CreditAssignmentOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -96,7 +127,10 @@ export class CreditAssignmentOracle implements Oracle<
     this.dataset = config.dataset;
     this.agentOptions = config.agentOptions;
 
-    if (config.operation !== 'creditAssignment.mcReturn' && config.operation !== 'creditAssignment.recordMcReturn') {
+    if (
+      config.operation !== 'creditAssignment.mcReturn' &&
+      config.operation !== 'creditAssignment.recordMcReturn'
+    ) {
       this.agent = new ManifoldRLAgent({
         cache: this.cache,
         manifold: this.manifold,
@@ -116,9 +150,29 @@ export class CreditAssignmentOracle implements Oracle<
   }
 
   async call(
-    input: CreditAssignmentMcReturnInput | CreditAssignmentRecordMcReturnInput | CreditAssignmentDecideInput | CreditAssignmentStepInput | CreditAssignmentRunEpisodeInput,
+    input:
+      | CreditAssignmentMcReturnInput
+      | CreditAssignmentRecordMcReturnInput
+      | CreditAssignmentDecideInput
+      | CreditAssignmentStepInput
+      | CreditAssignmentRunEpisodeInput,
     budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<number[] | number[] | { action: unknown; values: Map<string, number>; feasible: Map<string, boolean>; risks: Map<string, number>; pointer: EmbeddingPointer; stateId: string } | ManifoldRLDecision | number>> {
+  ): Promise<
+    OracleOutput<
+      | number[]
+      | number[]
+      | {
+          action: unknown;
+          values: Map<string, number>;
+          feasible: Map<string, boolean>;
+          risks: Map<string, number>;
+          pointer: EmbeddingPointer;
+          stateId: string;
+        }
+      | ManifoldRLDecision
+      | number
+    >
+  > {
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
       const { consume } = await import('../budget/budget');
@@ -131,28 +185,61 @@ export class CreditAssignmentOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
-    let value: number[] | number[] | { action: unknown; values: Map<string, number>; feasible: Map<string, boolean>; risks: Map<string, number>; pointer: EmbeddingPointer; stateId: string } | ManifoldRLDecision | number;
+    let value:
+      | number[]
+      | number[]
+      | {
+          action: unknown;
+          values: Map<string, number>;
+          feasible: Map<string, boolean>;
+          risks: Map<string, number>;
+          pointer: EmbeddingPointer;
+          stateId: string;
+        }
+      | ManifoldRLDecision
+      | number;
 
     this.stats.totalCalls++;
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -161,7 +248,14 @@ export class CreditAssignmentOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -174,13 +268,39 @@ export class CreditAssignmentOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
   private async execute(
-    input: CreditAssignmentMcReturnInput | CreditAssignmentRecordMcReturnInput | CreditAssignmentDecideInput | CreditAssignmentStepInput | CreditAssignmentRunEpisodeInput
-  ): Promise<number[] | number[] | { action: unknown; values: Map<string, number>; feasible: Map<string, boolean>; risks: Map<string, number>; pointer: EmbeddingPointer; stateId: string } | ManifoldRLDecision | number> {
+    input:
+      | CreditAssignmentMcReturnInput
+      | CreditAssignmentRecordMcReturnInput
+      | CreditAssignmentDecideInput
+      | CreditAssignmentStepInput
+      | CreditAssignmentRunEpisodeInput
+  ): Promise<
+    | number[]
+    | number[]
+    | {
+        action: unknown;
+        values: Map<string, number>;
+        feasible: Map<string, boolean>;
+        risks: Map<string, number>;
+        pointer: EmbeddingPointer;
+        stateId: string;
+      }
+    | ManifoldRLDecision
+    | number
+  > {
     switch (this.operation) {
       case 'creditAssignment.mcReturn': {
         const args = input.args as [string, readonly { action: string; reward: number }[], number?];
@@ -191,7 +311,8 @@ export class CreditAssignmentOracle implements Oracle<
       case 'creditAssignment.recordMcReturn': {
         const args = input.args as [McReturnInput];
         const [mcInput] = args;
-        if (!this.dataset) throw new SenarsError('Dataset not configured for recording', 'CONFIGURATION_ERROR');
+        if (!this.dataset)
+          throw new SenarsError('Dataset not configured for recording', 'CONFIGURATION_ERROR');
         return recordMcReturnLabels(this.dataset, mcInput);
       }
 
@@ -200,7 +321,10 @@ export class CreditAssignmentOracle implements Oracle<
         if (!this.agent) throw new SenarsError('RL agent not initialized', 'OPERATION_ERROR');
         // We can't directly call decide with a serialized game state
         // This would need a game registry or factory
-        throw new SenarsError('Decide requires live Game instance - use step or runEpisode instead', 'VALIDATION_ERROR');
+        throw new SenarsError(
+          'Decide requires live Game instance - use step or runEpisode instead',
+          'VALIDATION_ERROR'
+        );
       }
 
       case 'creditAssignment.step': {
@@ -217,12 +341,15 @@ export class CreditAssignmentOracle implements Oracle<
       }
 
       default:
-        throw new SenarsError(`Unknown credit assignment operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown credit assignment operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 
@@ -255,7 +382,9 @@ export function createCreditAssignmentRecordOracle(
   manifold: JudgmentManifold,
   budget: ReasoningBudget,
   dataset: JudgmentDataset,
-  config: Partial<Omit<CreditAssignmentOracleConfig, 'operation' | 'cache' | 'manifold' | 'budget' | 'dataset'>> = {}
+  config: Partial<
+    Omit<CreditAssignmentOracleConfig, 'operation' | 'cache' | 'manifold' | 'budget' | 'dataset'>
+  > = {}
 ): CreditAssignmentOracle {
   return new CreditAssignmentOracle({
     operation: 'creditAssignment.recordMcReturn',
@@ -275,7 +404,12 @@ export function createCreditAssignmentAgentOracle(
   budget: ReasoningBudget,
   dataset: JudgmentDataset | undefined,
   agentOptions: Partial<ManifoldRLAgentOptions> = {},
-  config: Partial<Omit<CreditAssignmentOracleConfig, 'operation' | 'cache' | 'manifold' | 'budget' | 'dataset' | 'agentOptions'>> = {}
+  config: Partial<
+    Omit<
+      CreditAssignmentOracleConfig,
+      'operation' | 'cache' | 'manifold' | 'budget' | 'dataset' | 'agentOptions'
+    >
+  > = {}
 ): CreditAssignmentOracle {
   return new CreditAssignmentOracle({
     operation: 'creditAssignment.step', // Default to step, but agent handles all
@@ -305,7 +439,13 @@ export function registerCreditAssignmentOracles(
 
   // Note: agent operations need live Game instances, so we register a combined oracle
   // that can handle decide/step/runEpisode when a game is provided
-  const agentOracle = createCreditAssignmentAgentOracle(cache, manifold, budget, dataset, agentOptions);
+  const agentOracle = createCreditAssignmentAgentOracle(
+    cache,
+    manifold,
+    budget,
+    dataset,
+    agentOptions
+  );
   oracles.push(agentOracle);
 
   if (pinStore) {

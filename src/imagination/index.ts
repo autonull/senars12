@@ -1,7 +1,6 @@
 export { CognitiveTreadmill, createTreadmill } from './impls/CognitiveTreadmill';
-export { HiddenModelOracle, createOracleFromScenario } from './impls/HiddenModelOracle';
+export { createOracleFromScenario, HiddenModelOracle } from './impls/HiddenModelOracle';
 export {
-  ScenarioGenerator,
   createContradictionStormScenario,
   createDriftScenario,
   createInductionScenario,
@@ -9,6 +8,7 @@ export {
   createTransitiveScenario,
   generateMultipleScenarios,
   generateScenario,
+  ScenarioGenerator,
 } from './impls/ScenarioGenerator';
 export type {
   ArchitectureGap,

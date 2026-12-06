@@ -18,7 +18,9 @@ test('explore app loads under the shell with graph controls @app @explore', asyn
   await expect(page.locator('app-chrome .status')).toContainText('connected');
 
   // Graph controls are contextual: present because the surface renders a graph.
-  await expect(page.locator('composer-controls select[aria-label="Lens"]')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('composer-controls select[aria-label="Lens"]')).toBeVisible({
+    timeout: 10000,
+  });
   await expect(page.locator('composer-controls select[aria-label="Layer"]')).toBeVisible();
   await expect(page.locator('composer-controls select[aria-label="Mode"]')).toBeVisible();
 });

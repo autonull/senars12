@@ -6,8 +6,8 @@ import {
   providerUsable,
 } from '../../src/client/core/lm-provider';
 import { switchLmProvider } from '../../src/client/core/lm-transport';
-import { applyServerMessage } from '../../src/client/core/store-bindings';
 import { $webllmAvailable } from '../../src/client/core/store';
+import { applyServerMessage } from '../../src/client/core/store-bindings';
 
 const CATALOG = [
   { id: 'mock', kind: 'engine' },

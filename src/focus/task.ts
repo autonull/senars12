@@ -9,10 +9,10 @@
  * and all three projections so the vocabulary has a single home.
  */
 
-import type { TaskBagKind } from '@senars/schemas';
-import { clamp01 } from '@senars/util/numeric';
-import { systemClock, type Clock } from '@senars/util/clock';
 import type { BagItem } from '@senars/bag';
+import type { TaskBagKind } from '@senars/schemas';
+import { type Clock, systemClock } from '@senars/util/clock';
+import { clamp01 } from '@senars/util/numeric';
 import type { GameOutcome, Perception } from '../game/Game';
 import { type ActionProposal, expectedValue } from '../reflex/Reflex';
 import type { Term } from '../terms';

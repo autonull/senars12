@@ -84,7 +84,8 @@ const GROUP_INTRO: Record<string, string> = {
   States: 'The shell under loading, disconnection and error.',
   Responsive: 'The graph at narrow and medium widths.',
   Lab: 'Named compositions of the same surfaces the ask shell uses — chat, graph, notebook, console, goals and explorer, arranged by intent. The composer bar re-composes them live.',
-  Studio: 'The parametric app: the same compositions, addressed by preset, including a cell that is itself a composition.',
+  Studio:
+    'The parametric app: the same compositions, addressed by preset, including a cell that is itself a composition.',
   Apps: 'Each surface taken on its own, as a standalone page with its own URL.',
 };
 

@@ -2,30 +2,30 @@
  * `senars doctor report` — Generate comprehensive diagnostic report.
  */
 
+import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm';
+import { jsonMode, parseFlags } from '@senars/util/cli';
+import { errMsg } from '@senars/util/error';
+import { formatBytes } from '@senars/util/format';
+import { createLogger } from '@senars/util/logger';
+import { loadConfig } from '../../../config/index';
+import { runHealthChecks } from '../../../health/index';
+import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
-import type { CommandModule } from '../../lib/cli';
-import { resolveLMSettings, resolveLMConfig, cloudApiKey } from '@senars/lm';
-import { loadConfig } from '../../../config/index';
-import { createLogger } from '@senars/util/logger';
-import { parseFlags, jsonMode } from '@senars/util/cli';
-import { formatBytes } from '@senars/util/format';
-import { errMsg } from '@senars/util/error';
 import {
   createDiagnosticNAR,
-  loadDiagnosticConfig,
-  readPersistedState,
-  probeOllama,
-  probeEmbedded,
-  getCredentials,
-  getRoutingMatrix,
-  getRoutingInfo,
   getCircuitBreakers,
+  getCredentials,
+  getRoutingInfo,
   getRoutingLogStatus,
-  runDerivationBenchmarks,
+  getRoutingMatrix,
+  loadDiagnosticConfig,
+  probeEmbedded,
   probeLMProvider,
+  probeOllama,
+  readPersistedState,
+  runDerivationBenchmarks,
 } from '../../lib/diagnostics';
-import { runHealthChecks } from '../../../health/index';
 
 const logger = createLogger({ scope: 'doctor:report' });
 
@@ -87,7 +87,13 @@ interface ReportOutput {
     log: { enabled: boolean; bufferSize: number; logPath: string };
   };
   deepHealth?: { ready: boolean; checks: Record<string, { ok: boolean; detail: string }> };
-  benchmarks?: Array<{ conclusion: string; rule: string; calls: number; cpuMs: number; durationMs: number }>;
+  benchmarks?: Array<{
+    conclusion: string;
+    rule: string;
+    calls: number;
+    cpuMs: number;
+    durationMs: number;
+  }>;
   nar?: { concepts: number; gates: number; systemOneEnabled: boolean };
 }
 
@@ -114,7 +120,11 @@ export async function main(flags: CommonFlags): Promise<void> {
       model: settings.model ?? 'default',
       available: settings.provider !== 'mock',
       cloudCredentials: Boolean(cloudApiKey()),
-      settings: { provider: settings.provider, model: settings.model, ollamaHost: settings.ollamaHost },
+      settings: {
+        provider: settings.provider,
+        model: settings.model,
+        ollamaHost: settings.ollamaHost,
+      },
       resolvedConfig: { provider: lmConfig.provider, chains: {} },
     },
     config: { valid: false },
@@ -185,7 +195,8 @@ export async function main(flags: CommonFlags): Promise<void> {
       output.nar = {
         concepts: nar.concepts.size,
         gates: Object.keys(nar.gates).length,
-        systemOneEnabled: (nar as unknown as { systemOne?: { enabled?: boolean } }).systemOne?.enabled ?? false,
+        systemOneEnabled:
+          (nar as unknown as { systemOne?: { enabled?: boolean } }).systemOne?.enabled ?? false,
       };
     } finally {
       await dispose();
@@ -277,7 +288,9 @@ function formatReport(r: ReportOutput): string {
     if (!r.benchmarks.length) lines.push('  (no rule fires produced by the benchmark workload)');
     else
       for (const b of r.benchmarks)
-        lines.push(`  ${b.rule.padEnd(20)} ${b.conclusion}  calls=${b.calls} cpuMs=${b.cpuMs.toFixed(2)} durationMs=${b.durationMs.toFixed(2)}`);
+        lines.push(
+          `  ${b.rule.padEnd(20)} ${b.conclusion}  calls=${b.calls} cpuMs=${b.cpuMs.toFixed(2)} durationMs=${b.durationMs.toFixed(2)}`
+        );
   }
 
   if (r.nar) {

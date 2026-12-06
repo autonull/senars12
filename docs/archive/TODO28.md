@@ -28,7 +28,7 @@ Three of the four items were cheap. Two were not what they looked like:
 - **§8.9 was not a benchmark wearing a unit test's clothes — one of its two `Level 2` cases had
   no timeout at all**, and sat on vitest's 15 s global default while taking ~19 s. It failed in
   isolation, on this machine, which is why the plan had recorded it as load-dependent. Its
-  sibling *did* declare `{ timeout: 30000 }`, and that declaration was honoured — which is why
+  sibling _did_ declare `{ timeout: 30000 }`, and that declaration was honoured — which is why
   the file read as one flaky file rather than one marginal test and one missing option.
 - **§8.7 was a decision, and the answer was that the ratchet had never ratcheted.**
   `productionLOC` sat 2 415 lines above its measurement and `depsGateRawChains` sat 252 chains
@@ -43,17 +43,17 @@ Three of the four items were cheap. Two were not what they looked like:
 
 TODO27 was a behavioural line of work — one resolution path, then one primitive per concept.
 This is a **structural** one. Nothing here changes what the system does; three items change what
-it can *accidentally* do — §1.1, a layering inversion that no gate can currently see; §4.3, a
+it can _accidentally_ do — §1.1, a layering inversion that no gate can currently see; §4.3, a
 metric that reports a property it does not measure; and, from the third pass, §8.1, the
 direction gate that could not see the inversion it was written to catch.
 
-| # | Item | Kind |
-|---|------|------|
-| 1 | The `kernel` package exists and should not | **defect** — **landed** |
-| 2 | Nine directories mix a contract with its implementations | **manual** — yours, in an IDE · **landed** |
-| 3 | The leftovers TODO27 recorded | carry-over, re-verified |
-| 4 | What we can get for free while reorganizing | opportunistic — **landed** |
-| 5 | Deliberately not doing | — |
+| #   | Item                                                     | Kind                                       |
+| --- | -------------------------------------------------------- | ------------------------------------------ |
+| 1   | The `kernel` package exists and should not               | **defect** — **landed**                    |
+| 2   | Nine directories mix a contract with its implementations | **manual** — yours, in an IDE · **landed** |
+| 3   | The leftovers TODO27 recorded                            | carry-over, re-verified                    |
+| 4   | What we can get for free while reorganizing              | opportunistic — **landed**                 |
+| 5   | Deliberately not doing                                   | —                                          |
 
 **§1, §3 and §4 are agent work**: a package that should not exist, a list, and small gate fixes.
 **§2 is not** — it is a bulk file move across nine directories, and it is written here as a shape
@@ -66,7 +66,7 @@ order for the manual moves, not a schedule.
 > **§2 is done, and it was done as an agent anyway.** The rule was written first (§2.4) and
 > that is what made the moves mechanical — the whole structural pass was eight commits, one
 > directory group each, with a gate run per group. The warning above about a 200-file
-> unreviewable diff was right about the *first* directory and wrong about the other eight:
+> unreviewable diff was right about the _first_ directory and wrong about the other eight:
 > once `AGENTS.md` said what the target shape was, each move was `git mv` plus a
 > relative-path rewrite, and `tsc` said whether it was right. §6 records which directories
 > had a real decision in them. The lesson is the one §2.4 already carried — the rule is the
@@ -93,8 +93,12 @@ nothing else. Five of its six imports of `@senars/nar` are `import type`, but
 `kernel/src/budget.ts:7` is a **value** import:
 
 ```ts
-import { emitBudgetSliceCreated, emitBudgetSliceConsumed,
-         emitBudgetSliceExhausted, emitBudgetSliceMerged } from '@senars/nar/tick';
+import {
+  emitBudgetSliceCreated,
+  emitBudgetSliceConsumed,
+  emitBudgetSliceExhausted,
+  emitBudgetSliceMerged,
+} from '@senars/nar/tick';
 ```
 
 which reaches `nar/src/otel/index.ts:206`. It resolves today only through the root
@@ -135,7 +139,7 @@ the API doc is generated from the exports map, so this is a `docs:api` change to
 **Scale, and who does it.** Five files move and ~52 import sites repoint. That is a
 find-and-replace in an IDE, not a scripted refactor — the concept is one change and the diff is
 mechanical, so it is a reasonable agent task in a single pass. It is worth contrasting with
-§2, where the *concept* needs deciding first and the diff is large enough that a human has to
+§2, where the _concept_ needs deciding first and the diff is large enough that a human has to
 review it move by move.
 
 ### 1.2 Versions are not a constraint on this work — **landed**
@@ -174,17 +178,17 @@ rather than marked. `AdaptiveStrategy` and `SwitchingStrategy` are already gone 
 **Verified.** The pattern is a `types.ts` (or a small `X.ts` of interfaces) with N sibling
 implementation files:
 
-| Directory | API file | Impls | LOC |
-|---|---|---|---|
-| `nar/src/game` | `Game.ts` (33) | 14 | 2 678 |
-| `nar/src/terms` | `types.ts` | 18 | — |
-| `nar/src/tools` | `types.ts` | 11 | — |
-| `nar/src/rules` | `types.ts` | 11 | — |
-| `nar/src/cognitive` | `types.ts` | 8 | — |
-| `nar/src/rl` | `types.ts` | 5 | — |
-| `nar/src/dialogue` | `types.ts` | 4 | — |
-| `nar/src/drives` | `types.ts` | 3 | — |
-| `nar/src/imagination` | `types.ts` | 3 | — |
+| Directory             | API file       | Impls | LOC   |
+| --------------------- | -------------- | ----- | ----- |
+| `nar/src/game`        | `Game.ts` (33) | 14    | 2 678 |
+| `nar/src/terms`       | `types.ts`     | 18    | —     |
+| `nar/src/tools`       | `types.ts`     | 11    | —     |
+| `nar/src/rules`       | `types.ts`     | 11    | —     |
+| `nar/src/cognitive`   | `types.ts`     | 8     | —     |
+| `nar/src/rl`          | `types.ts`     | 5     | —     |
+| `nar/src/dialogue`    | `types.ts`     | 4     | —     |
+| `nar/src/drives`      | `types.ts`     | 3     | —     |
+| `nar/src/imagination` | `types.ts`     | 3     | —     |
 
 `nar/src/game` is the clearest instance and the one to start with: the entire `Game` /
 `GameOutcome` / `Perception` / `MetaGame` / `SelfMetaGame` contract is 33 lines, and it sits
@@ -193,8 +197,8 @@ beside fourteen concrete games plus `registry.ts`, `rewards.ts`, `sensors.ts`, `
 
 Note that some directories already do it the other way — `nar/src/strategies/` has
 `premise/`, `sampling/`, `derivation/`, `attention/`, `lm-graph/`, `lm-selectors/`
-subdirectories and a single `types.ts` at the top. The convention is *already visible in the
-tree*; it is just not the rule.
+subdirectories and a single `types.ts` at the top. The convention is _already visible in the
+tree_; it is just not the rule.
 
 **Proposed shape**, matching what `strategies/` already does — shown so the target is
 unambiguous, not as a work order:
@@ -222,7 +226,7 @@ uniform. `terms` last — 18 files and the deepest import fan-in in the package.
 
 **One wrinkle worth deciding deliberately:** `ReasoningGame` is the bench workhorse — 232 lines,
 exported, and the target of the NAL/derivation/ReasoningGame measurement TODO27 §20.2 calls the
-real gate on the reasoner. It is *not* an arcade game in the sense `SnakeGame` is. It may belong
+real gate on the reasoner. It is _not_ an arcade game in the sense `SnakeGame` is. It may belong
 in `reason/` or stay in `game/impls/` with a note. The contract is the same either way, so this
 is a placement question, not a design one. **Still open** — it stayed in `game/impls/`, and
 nothing about the move made the decision easier, which is itself the answer to whether it was
@@ -236,7 +240,7 @@ The package is dissolved, which leaves `nar/src/kernel/` unambiguous.
 
 `nar/src/reflex/metta-proposer.ts` (87 lines) exports `agreeByExactAlgebra`, a shared vote
 helper. `nar/src/meta/metta-proposer.ts` (279 lines) is the `ProofMettaProposer` class. Different
-things, identical name, and `game/index.ts` carries a comment about a *different* rename
+things, identical name, and `game/index.ts` carries a comment about a _different_ rename
 ("from former cognition/") that shows the tree has been reshuffled by hand before.
 
 Rename the reflex one to what it is — `algebra-vote.ts` or similar — or fold it into the
@@ -246,8 +250,8 @@ proposer's own module if it has no second consumer beyond `meta/metta-proposer.t
 ### 2.4 The file-naming convention is unwritten — **landed, and it made §2.1 mechanical**
 
 **Verified: 373 kebab/lower-camel files against 81 PascalCase**, with no rule distinguishing
-them. The de facto convention appears to be *implementation classes are PascalCase, everything
-else is kebab-case* — `TetrisGame.ts` and `BanditReflex.ts` next to `weighted-quorum.ts` and
+them. The de facto convention appears to be _implementation classes are PascalCase, everything
+else is kebab-case_ — `TetrisGame.ts` and `BanditReflex.ts` next to `weighted-quorum.ts` and
 `metta-proposer.ts` — but it is inference, not policy, and `Game2048.ts` sits awkwardly under
 either reading.
 
@@ -257,7 +261,7 @@ and because the other eight items are unmechanical without it. Add to `AGENTS.md
 - A class whose exported name is a type — `Game`, `BanditReflex`, `TetrisGame` — is
   `PascalCase.ts`.
 - Everything else is `kebab-case.ts`: helpers, registries, schemas, configs, barrels.
-- A file exporting one class *and* its config type keeps the class's name
+- A file exporting one class _and_ its config type keeps the class's name
   (`TetrisGame.ts` exports `TetrisGameConfig`).
 - No file name is an initialism run together (`LMRule.ts` is the exception and is deliberate —
   the domain says LM, not Lm).
@@ -268,7 +272,7 @@ existing tree was deliberate.
 ### 2.5 Four single-file directories that are only barrels — **landed**
 
 `nar/src/logger/index.ts` is two lines re-exporting `@senars/util` and `@senars/core/logger` —
-a *third* path to the logger, added by the most recent commit. `nar/src/schemas/index.ts` is one
+a _third_ path to the logger, added by the most recent commit. `nar/src/schemas/index.ts` is one
 line (`export * from '../nl/schemas.js'`). `nar/src/otel/` and `nar/src/telemetry/` are real
 modules with a barrel-shaped directory.
 
@@ -290,12 +294,12 @@ TODO27 recorded its remaining work in seven sections that each said "still open 
 worthless as a work queue — **four of its eleven items had already landed** and were carried as
 open for several phases each:
 
-| Item | Recorded open in | Actually |
-|---|---|---|
-| Bench 109, the North Star import-graph test | §15.6, §16.5, §18.4, §22.7 | landed — `tests/nar/todo27-north-star.test.ts` |
-| `replay.ts` builds a `Memory` with no attention model | §14.6 → §18.4 | landed — `replay.ts:119-128` resolves via `resolveSlot` |
-| The LRU has no metric | §13.7, §14.6, §18.4 | landed — `senars_strategy_memo_size` gauge, TODO27 §21.2 |
-| The N1/N2 adapters take an optional catalog | §13.7 | no `catalog` parameter remains |
+| Item                                                  | Recorded open in           | Actually                                                 |
+| ----------------------------------------------------- | -------------------------- | -------------------------------------------------------- |
+| Bench 109, the North Star import-graph test           | §15.6, §16.5, §18.4, §22.7 | landed — `tests/nar/todo27-north-star.test.ts`           |
+| `replay.ts` builds a `Memory` with no attention model | §14.6 → §18.4              | landed — `replay.ts:119-128` resolves via `resolveSlot`  |
+| The LRU has no metric                                 | §13.7, §14.6, §18.4        | landed — `senars_strategy_memo_size` gauge, TODO27 §21.2 |
+| The N1/N2 adapters take an optional catalog           | §13.7                      | no `catalog` parameter remains                           |
 
 So the lesson is recorded here and the closed items are dropped rather than kept as
 strikethrough: a follow-up list accumulates its own closures, and a plan that inherits it
@@ -311,7 +315,7 @@ violate the North Star, but the catalogue is not yet the single declaration of e
 **Landed.** `lm-graph` is a catalogue registration now (`stateful()` in
 `strategies/registration.ts`), and `registerRuleGraph` is deleted. The bypass was worse than
 described: the North Star bench matched `new *Strategy(`, and a built-in registered by a
-*factory function* was invisible to it. The bench now derives the banned names from
+_factory function_ was invisible to it. The bench now derives the banned names from
 `export class` under `strategies/`. §6 has the full account.
 
 ### 3.2 The seeded run is still not a hermetic one
@@ -397,21 +401,21 @@ These are not separate projects. They are the things that become cheap, or newly
 
 §1.1 dissolves the package but leaves `verify-derivation.ts`'s truth table transcribed and
 **already drifted** from the engine's. The point of an independent verifier is that it catches
-engine drift, so a drift it has *already* accumulated is the specific failure it exists to
+engine drift, so a drift it has _already_ accumulated is the specific failure it exists to
 prevent.
 
 The fix is not to import the engine's table — that is what the file's header correctly refuses.
 It is a test that pins the two tables' divergences as a declared list: the saturated-branch
 `MAX_CONFIDENCE` cap, and `div` versus `safeDiv`. When the engine's arithmetic changes
 intentionally, the test says which entries are now wrong. While both are stable, it says
-nothing has drifted *further*.
+nothing has drifted _further_.
 
 This turns TODO27's "the drift is recorded, not fixed" into something that stays true.
 
 ### 4.2 `deps:gate` cannot see direction — or `kernel` at all — **landed**
 
 `deps:gate` counts circular chains and compares a number (`BASELINE = 25`,
-`scripts/deps-gate.ts`). It has no notion of *direction*, which is one reason §1.1's inversion is
+`scripts/deps-gate.ts`). It has no notion of _direction_, which is one reason §1.1's inversion is
 invisible to it.
 
 The larger gap: `DPDM_TARGETS` (`scripts/lib/dpdm.ts:8`) is
@@ -440,7 +444,7 @@ reads like a repository-wide invariant. It is not. `countUnboundedAccumulators`
 (`scripts/complexity-budget.ts:123`) walks a **literal array of two paths** —
 `nar/src/kernel/source-reputation.ts` and `nar/src/rl/q-belief-store.ts` — and for each asserts
 the file's text contains `LruCache` and matches `/LruCache\(\{[^}]*maxSize/`. A file that fails
-either test increments the count; a file that *does not exist* also increments it.
+either test increments the count; a file that _does not exist_ also increments it.
 
 So the metric is a string check on two files, it cannot see a new unbounded accumulator
 anywhere else, and it is a `mustRemainZero` gate that is green for a reason unrelated to the
@@ -487,7 +491,7 @@ several phases touched. It is the cheapest missing CI gate in the repository.
 
 > **The docs-drift check was in that list the whole time, and red for the whole time.** The
 > third pass found six stale files — the second pass moved files across nine directories and
-> never regenerated. It is the one gate in this plan that was *running* and *failing* rather
+> never regenerated. It is the one gate in this plan that was _running_ and _failing_ rather
 > than missing, which is a different and worse failure mode than §4.5 describes: nobody
 > notices a build that has been broken since the previous commit. Regenerated; see §6.
 
@@ -496,7 +500,7 @@ several phases touched. It is the cheapest missing CI gate in the repository.
 two that did not: `typecheck:bin` and `complexity:budget`. The second is the sharper one —
 §6 of this document has claimed `complexity:budget` was a verified green gate since the first
 pass, and CI had never run it. §4.5 asked for gates to be added to `ci.yml`; the answer
-turned out to include *verifying* the ones already claimed there.
+turned out to include _verifying_ the ones already claimed there.
 
 ### 4.6 Two flaky tests, verified pre-existing — **landed, and a third joined them**
 
@@ -521,10 +525,10 @@ zero failures under full-suite load.
 - **The parameter ledger, the drive system, or the strategy algebra.** Not structural concerns.
 - **Reclaiming production LOC as a goal.** `complexity:budget` holds it as a
   `mustDecreaseOrJustify` ratchet and that is the right shape for it. The finds in TODO27 came
-  from chasing a duplicated *concept*; a few of them were bugs, and a LOC target would not have
+  from chasing a duplicated _concept_; a few of them were bugs, and a LOC target would not have
   found any of them.
 - **Renaming anything for tidiness alone.** Every rename in §2.3–§2.5 is one that removes a
-  genuine ambiguity. The 27 duplicate basenames are worth a look *only* where two of them
+  genuine ambiguity. The 27 duplicate basenames are worth a look _only_ where two of them
   collide meaningfully, as `similarity.ts` does.
 - **The `verify-derivation` truth table itself.** §4.1 pins the drift. Rewriting the table is
   the thing the file's header argues against, and closing it properly means two hand-checked
@@ -549,24 +553,24 @@ Every gate green, run by `pnpm gates`: `typecheck`, `typecheck:bin`, `lint`, `de
 
 ### Fifth pass
 
-| Commit | § | Item |
-|---|---|---|
+| Commit     | §   | Item                                                                                                                  |
+| ---------- | --- | --------------------------------------------------------------------------------------------------------------------- |
 | `1c2e0a41` | 7.3 | The id seam in `util`, `NARConfig.ids`, and `test:hermetic` — ambient entropy throws for the duration of a seeded run |
 
 ### Fourth pass
 
-| Commit | § | Item |
-|---|---|---|
+| Commit     | §         | Item                                                                                                                   |
+| ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `b69dd06d` | 8.8, 8.10 | Six `utils/` shims deleted and 89 files repointed; `pnpm gates` added, and it found two gates `ci.yml` was not running |
-| `43e46818` | 8.9 | One `Level 2` case in the bandit parity test had no timeout at all and sat on the 15 s default; both now declare 90 s |
-| `36311c0b` | 8.7 | The `productionLOC` and `depsGateRawChains` baselines were slack ceilings; both now sit at their measurements |
+| `43e46818` | 8.9       | One `Level 2` case in the bandit parity test had no timeout at all and sat on the 15 s default; both now declare 90 s  |
+| `36311c0b` | 8.7       | The `productionLOC` and `depsGateRawChains` baselines were slack ceilings; both now sit at their measurements          |
 
 ### §8.10: the list that checks the checklist
 
 The interesting failure is not the two gates `ci.yml` was missing. It is that
 `complexity:budget` was on that list — §6 of this document has named it as a verified green
 gate since the first pass — while `ci.yml` had never run it. Three passes of "every gate
-green" meant every gate green *on the machine where they were run*, and the one place that
+green" meant every gate green _on the machine where they were run_, and the one place that
 distinguishes is the one place two of them were absent.
 
 That is the same shape as §4.5 (gates that do not exist) and §4.5's opposite (a gate that
@@ -577,11 +581,11 @@ the same failure with better tooling.
 
 ### Third pass
 
-| Commit | § | Item |
-|---|---|---|
-| `64663578` | 8.1 | `MettaPort` in `core`, `createMettaPort` in `metta`, injected through `nar` — and `deps:direction` rewritten to see dynamic imports, undeclared manifests and self-references |
-| `0fc814c4` | 8.2, 8.6 | `exports:barrels`: no `export *`, no unreachable module. Seven barrels made explicit, one dead shim deleted |
-| see below | 4.5 | `docs:api` / `docs:architecture` regenerated — the drift gate had been red since the second pass |
+| Commit     | §        | Item                                                                                                                                                                          |
+| ---------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `64663578` | 8.1      | `MettaPort` in `core`, `createMettaPort` in `metta`, injected through `nar` — and `deps:direction` rewritten to see dynamic imports, undeclared manifests and self-references |
+| `0fc814c4` | 8.2, 8.6 | `exports:barrels`: no `export *`, no unreachable module. Seven barrels made explicit, one dead shim deleted                                                                   |
+| see below  | 4.5      | `docs:api` / `docs:architecture` regenerated — the drift gate had been red since the second pass                                                                              |
 
 ### §8.1: the gate that could not see the inversion it was written for
 
@@ -604,7 +608,7 @@ was finally able to look properly:
 
 The gate now reads specifiers from a **masking pass**, not a regex: comments and template
 literals are blanked, quoted strings are kept. `nar`'s own `test-gen.ts` and
-`scaffold-capability.ts` emit `from '@senars/nar/tools/schemas'` as *generated text* — three
+`scaffold-capability.ts` emit `from '@senars/nar/tools/schemas'` as _generated text_ — three
 files' worth of false positives a naive scan would produce, and a gate that cries wolf is a
 gate people route around. The two rules that do not need a parser:
 
@@ -613,7 +617,7 @@ gate people route around. The two rules that do not need a parser:
 
 There is no type-only exemption any more. The first version excluded `import type` on the
 grounds that it is erased at compile time; that is true and it is the wrong question here,
-because a package naming a package above it is the layering claim being *made*. Nothing in
+because a package naming a package above it is the layering claim being _made_. Nothing in
 the tree needed the exemption, so it went.
 
 `tests/nar/todo28-layering.test.ts` falsifies the scanner against the shapes that break it —
@@ -623,7 +627,7 @@ and the two generator files in the repository that emit import text as data.
 ### §4.5: the gate that was running and failing, rather than missing
 
 Worth setting beside §4.5's own finding, because they are opposite failures. §4.5 is about
-gates that *do not exist* in `ci.yml` — cheap to add, and nobody can trip them. The
+gates that _do not exist_ in `ci.yml` — cheap to add, and nobody can trip them. The
 docs-drift gate was in `ci.yml`, running on every push, and had been failing since the
 second pass regenerated nothing after moving files across nine directories.
 
@@ -639,7 +643,7 @@ gates is a list in a script rather than a set of habits.
 
 ### §8.2/§8.6: the barrels, and how the conversion was verified
 
-Expanding `export *` into named re-exports is mechanical and *silently destructive* if the
+Expanding `export *` into named re-exports is mechanical and _silently destructive_ if the
 name list is wrong, so the list did not come from a regex over the source. It came from the
 compiler: `tsc --declaration --emitDeclarationOnly` over the seven barrels, then each
 module's resolved `.d.ts` parsed for its export list, with `export *` inside a `.d.ts`
@@ -662,16 +666,16 @@ package to live in.
 
 ### Second pass
 
-| Commit | § | Item |
-|---|---|---|
-| `b4efe019` | 2.1 | `drives`, `imagination`, `dialogue`, `rl` — contract at the top, implementations under `impls/` |
+| Commit     | §   | Item                                                                                               |
+| ---------- | --- | -------------------------------------------------------------------------------------------------- |
+| `b4efe019` | 2.1 | `drives`, `imagination`, `dialogue`, `rl` — contract at the top, implementations under `impls/`    |
 | `c75684bd` | 2.1 | `tools`, `rules`, `cognitive` — the same, and the three contract/impl splits the plan warned about |
-| `3e17bbf5` | 2.1 | `terms` — 17 modules under `impls/`, the deepest fan-in in the package, done last as planned |
-| `e3364586` | 7.8 | The three flaky files join `test:load-sensitive`; the unit tier is now green under full load |
-| `eb2426c3` | 8.1 | `core` no longer imports `nar` or `io`. `ALLOWED_UPWARD` is down to one entry |
-| `de3bb5d3` | 7.2 | `lm-graph` is a catalogue registration, not a controller side effect |
-| `a3e87e03` | 7.4 | `senars replay --cognitive-params <path>` |
-| `f9869081` | 4.4 | System One construction given its own seam |
+| `3e17bbf5` | 2.1 | `terms` — 17 modules under `impls/`, the deepest fan-in in the package, done last as planned       |
+| `e3364586` | 7.8 | The three flaky files join `test:load-sensitive`; the unit tier is now green under full load       |
+| `eb2426c3` | 8.1 | `core` no longer imports `nar` or `io`. `ALLOWED_UPWARD` is down to one entry                      |
+| `de3bb5d3` | 7.2 | `lm-graph` is a catalogue registration, not a controller side effect                               |
+| `a3e87e03` | 7.4 | `senars replay --cognitive-params <path>`                                                          |
+| `f9869081` | 4.4 | System One construction given its own seam                                                         |
 
 ### §2.1: `types.ts` was not the contract in four of the nine
 
@@ -688,7 +692,7 @@ The plan's warning was right and understated. Per directory:
 - `rl` — `types.ts` is **6 lines** and holds one interface. The implementations are the
   other eleven files, including a whole `adapters/` subdirectory that was already
   implementations. Now `types.ts` at the top, `impls/` below.
-- `tools` — `types.ts` the contract, and `tool-registry.ts` was a *second* barrel over
+- `tools` — `types.ts` the contract, and `tool-registry.ts` was a _second_ barrel over
   four impls. It moved under `impls/` with them, so `index.ts` is the only barrel.
 - `rules` — the one that needed real work. `types.ts` held the contract **and**
   `RuleRegistry`, `RuleIndex`, `createRulePattern` and two statistics interfaces. Split:
@@ -703,14 +707,14 @@ The plan's warning was right and understated. Per directory:
   and became `impls/Truth.ts` and `impls/Stamp.ts`.
 
 `nar/src/terms/` and `nar/src/rules/nal|extended/` keep their existing subdirectory shape —
-`extended` and `nal` are rule *families*, which is what `strategies/` already does.
+`extended` and `nal` are rule _families_, which is what `strategies/` already does.
 
 ### §7.1's fan-in is shallower than the plan estimated
 
 The plan warned that `terms` has "the deepest import fan-in in the package" and should go
 last. It did, and it was mechanical, because the barrel is the only path most of the tree
 uses. Twenty-seven deep import sites existed, all of them type-only or test-local. The
-larger edit was the *export map*: `@senars/nar/terms/truth.js` was a declared subpath
+larger edit was the _export map_: `@senars/nar/terms/truth.js` was a declared subpath
 consumer, and `./cognitive/corrections` was a second one pointing into a directory that
 had just moved.
 
@@ -718,7 +722,7 @@ had just moved.
 
 `registerRuleGraph(registry)` was in `RuleGraph.ts` and called from
 `CognitiveController`. The North Star bench's regex was `new \w*(?:Strategy|Composite\w*)\(`,
-which matches *construction* — so a built-in registered by a factory function was invisible
+which matches _construction_ — so a built-in registered by a factory function was invisible
 to it, and the plan's framing ("the controller registers it rather than the catalogue")
 understated the shape.
 
@@ -822,13 +826,13 @@ All nine directories. See §6.
 
 `NARConfig.rng` fixed the draws and `makeId` (`crypto.randomUUID`) stamped unpredictable ids
 onto them, so a "seeded" run recorded its trace under names nobody could reproduce. Those are
-one defect, not two: reproducibility is a property of the *trace*, and the trace was full of
+one defect, not two: reproducibility is a property of the _trace_, and the trace was full of
 UUIDs.
 
 **Landed, and the finding was that the plan had been about the assertion.** The plan proposed
 threading a `RandomSource` into "every bag and sampler" — which is a parameter on a dozen
 constructors, and which fixes the half that was already half-fixed. The unseamed half was the
-*ids*, and no amount of `rng` threading touches them.
+_ids_, and no amount of `rng` threading touches them.
 
 So the seam is where the ids actually are: `util/src/utils/id.ts` gained `installIdSource` /
 `sequentialIdSource`, `makeId` reads the installed source, and `NARConfig.ids` installs it for
@@ -859,8 +863,8 @@ guess:
   `1.0` and the guard was `if (this.config.samplingRate && Math.random() > …)`, so the default
   path sampled unconditionally to decide not to sample. Now `samplingRate < 1 &&`.
 - **`nar/src/bag/Bag.ts` minted its own id from `Math.random`** — deliberately, with a comment
-  explaining that bag identity must not shift the seeded *sample* stream. The reasoning was
-  right and the conclusion wrong: it needed the *id* seam, not the ambient source.
+  explaining that bag identity must not shift the seeded _sample_ stream. The reasoning was
+  right and the conclusion wrong: it needed the _id_ seam, not the ambient source.
 - **`sequentialIdSource` emitting `evt-1`** was rejected by `CognitiveEventSchema`.
 
 A second case compares the raw event trace between two runs rather than the state hash: the
@@ -868,7 +872,7 @@ existing determinism gate's hash is computed from term/priority/truth and is **b
 construction**, which is why a UUID-stamped trace passed it for as long as it did.
 
 Async interleaving is untouched and is the one half of §3.2 this does not claim. The property
-now gated is: *given the same seed and the same ids, two runs produce the same trace* — which
+now gated is: _given the same seed and the same ids, two runs produce the same trace_ — which
 is what reproducibility means for a single-threaded step.
 
 ### 7.4 §3.4 the cognitive-parameter loader — done
@@ -921,7 +925,7 @@ landed in the third pass; §8.7, §8.8, §8.9 and §8.10 in the fourth; §6 has 
 ### 8.1 `nar → metta` is the last upward edge, and it is the one the plan never found — **landed**
 
 `ALLOWED_UPWARD` now holds a single entry: `nar/agent/index.ts` constructs `MettaEngine`
-directly. It was found by the *gate*, not by reading the manifests — which is the argument
+directly. It was found by the _gate_, not by reading the manifests — which is the argument
 the first pass made for having one, now with one fewer entry and a correspondingly smaller
 case to make.
 
@@ -956,7 +960,7 @@ See §6 for the gate rewrite that keeps it fixed.
 
 ### 8.2 Two barrels per directory, in three of the nine — **landed**
 
-`tools/` had `index.ts` *and* `tool-registry.ts`, the second re-exporting four of the
+`tools/` had `index.ts` _and_ `tool-registry.ts`, the second re-exporting four of the
 first's sources. `game/` had `index.ts` re-exporting 14 impls and 9 support modules through
 `export *`, so the barrel was a second unversioned index of the directory. `rl/` and
 `imagination/` still `export *` from every module including the subdirectory barrels.
@@ -979,7 +983,7 @@ what the stars exported (§6). The check found one dead file on its first run:
 The rebuilt bench reads `export class` declarations under `nar/src/strategies/`. A built-in
 that is a factory function returning a closure — `createStrategy`, which the catalogue
 itself uses — is still invisible, and `registerRuleGraph` was exactly that shape. Deriving
-from the *registration* rather than the class would be stronger: the catalogue is the
+from the _registration_ rather than the class would be stronger: the catalogue is the
 declaration of every built-in, so the set of built-in names is
 `DEFAULT_REGISTRATIONS` plus whatever the factory returns, and the latter needs a type.
 
@@ -993,7 +997,7 @@ first version had.
 pass (`nar/src/rl/q-belief-store.ts` → `nar/src/rl/impls/QBeliefStore.ts`). A missing file
 counts as unbounded, so a move that misses the ledger turns the gate red — which is the
 right failure direction, and it did fire once, immediately, during `b4efe019`. Worth
-keeping. Worth also noting that the *file* is the fragile part, not the rule: a site
+keeping. Worth also noting that the _file_ is the fragile part, not the rule: a site
 identified by a symbol would survive the next §2.1.
 
 ### 8.5 `deps:direction` reports a count, and the count went 3 → 1
@@ -1028,8 +1032,8 @@ to. The rule that survives is reachability rather than publicity, and it has no 
 > is invisible.
 
 A private module is not a false positive — its directory's siblings import it, which is the
-third clause. What the check asks is whether a file is *reachable*, which is measurable,
-rather than *public*, which the barrel already declares.
+third clause. What the check asks is whether a file is _reachable_, which is measurable,
+rather than _public_, which the barrel already declares.
 
 ### 8.7 `productionLOC` is a `mustDecreaseOrJustify` ratchet over 73 705 lines — **landed**
 
@@ -1055,7 +1059,7 @@ not a better target, it is making the existing one honest:
   `exportSubpaths` 94). A ceiling that is never lowered is not a ratchet, it is a number
   that was correct once.
 - The rule is `mustNotIncrease`, because that is what `current <= baseline` does. The
-  *obligation* to move the baseline down is a commit-time one the code cannot enforce, so
+  _obligation_ to move the baseline down is a commit-time one the code cannot enforce, so
   the failure message says so rather than the rule name implying it.
 - The gate's own header now says this, because a reader of `complexity-budget.json` has no
   way to know the numbers were slack.
@@ -1069,11 +1073,11 @@ dropped it by ~2 400 lines without anyone being asked to.
 ### 8.8 Three pass-through shims in `nar/src/utils/` — the same shape as the file §8.6 deleted
 
 `collections.ts`, `helpers.ts` and `throttle.ts` each exist only to re-export
-`@senars/util`, and `utils/index.ts` re-exports all three. That is the *identical* shape to
+`@senars/util`, and `utils/index.ts` re-exports all three. That is the _identical_ shape to
 `memory/episodic.ts` — a second barrel, and a directory whose surface is two paths to one
 module. §2.5 recorded the same finding for the logger (`@senars/util`, `@senars/core/logger`
 and `@senars/nar/logger`) and did not act on it; `exports:barrels` does not catch this case
-either, because a shim *is* imported by its directory's siblings, so it passes the
+either, because a shim _is_ imported by its directory's siblings, so it passes the
 reachability clause.
 
 The fix is the same as the logger's: delete the shims, repoint the ~19 importing files at
@@ -1099,7 +1103,7 @@ which is the thing the shim was hiding.
 **The gate still cannot see this, and that is the standing lesson.** `exports:barrels`
 passes the shim because the third reachability clause covers it, and the shape is legal
 TypeScript — a module whose body is a re-export is reachable by definition when its siblings
-import it. What makes it wrong is not unreachability but *redundancy*: two paths to one
+import it. What makes it wrong is not unreachability but _redundancy_: two paths to one
 module, and one of them is not the declaration. Deleting them was a human judgement over
 five files, and no rule derived from `exports:barrels` would have found them.
 
@@ -1123,7 +1127,7 @@ fixing it perturbs what the test spends its time measuring.
 **Landed, and the diagnosis was a misreading of vitest's signature — corrected here because
 the wrong version is more interesting-sounding and would mislead the next reader.** The plan
 read the 30 s timeout as a benchmark that outgrew its budget. The first fix claimed the
-`{ timeout: 30000 }` was in vitest's *second* argument, where the signature wants
+`{ timeout: 30000 }` was in vitest's _second_ argument, where the signature wants
 `(name, fn, timeout)`, and was therefore "silently ignored". **That is wrong.** vitest
 overloads the second position for exactly this:
 
@@ -1138,7 +1142,7 @@ Verified against `vitest@5.0.0`'s own `.d.ts`, and confirmed empirically: a prob
 16 s body and `{ timeout: 30_000 }` in second position passes. The original `{ timeout: 30000 }`
 was honoured, and 30 s is genuinely not enough for a test that runs 4 500 episodes.
 
-**So the real defect was the one §8.9 half-saw and the plan did not name**: the *other*
+**So the real defect was the one §8.9 half-saw and the plan did not name**: the _other_
 `Level 2` case, at line 96, had **no timeout at all** and sits on vitest's 15 s default while
 taking ~19 s. That is the test that failed, in isolation, on this machine — and it is why the
 failure looked like flakiness rather than a missing declaration. Both cases now pass `90_000`
@@ -1151,7 +1155,7 @@ load-dependent by construction — it passes alone and crosses 30 s under the ti
 which is exactly the "passes in isolation" pattern the plan recorded and could not explain.
 The reason it was unexplainable is that the other test in the file was failing for a wholly
 different reason, on the same machine, at the same time. Two failures in one file read as one
-flaky file. Before blaming a timeout for being too tight, check whether the *neighbouring*
+flaky file. Before blaming a timeout for being too tight, check whether the _neighbouring_
 test has a timeout at all.
 
 The `armOf` change is unaffected by any of this and stands on its own.
@@ -1178,7 +1182,7 @@ shape, each from a way the obvious version fails:
   is how a gate gets skipped by a workflow edited without reading the list.
 - **It found two gates that `ci.yml` was not running.** `typecheck:bin` and
   `complexity:budget` were both absent — and §6 had been listing `complexity:budget` as a
-  verified green gate for three passes. It was green *locally*, and CI had never run it. A
+  verified green gate for three passes. It was green _locally_, and CI had never run it. A
   gate nobody can trip is not a gate, which is §4.5's finding, and it was true of a gate this
   plan itself had claimed was covered.
 - **`docs:drift` is now a `pnpm` script rather than an inline shell block.** The drift gate was
@@ -1235,15 +1239,15 @@ constructs a `NAR`) with no timeout declared at either level.
 
 The architecture generator emitted `stream --> utils`, `tools_impls --> utils` and five
 other edges that §8.8 deleted, and `git diff --exit-code` caught them only because the
-drift gate ran. The `.mmd` files are hand-readable and *correct the moment they are
-generated* — but nothing makes them part of the import graph's contract, so a reader
+drift gate ran. The `.mmd` files are hand-readable and _correct the moment they are
+generated_ — but nothing makes them part of the import graph's contract, so a reader
 trusting the committed diagram over the tree gets a picture of a repository that no longer
 exists.
 
 Two things would make it trustworthy rather than merely current. The first is that
 `nar-modules.mmd` now shows `terms_impls --> utils` — the one real edge left, a genuine
 dependency on `jaccard`, and the one that stopped being a shim. Worth noting that this is
-the *only* thing §8.8 left behind, and it is a real one: `nar/src/utils/similarity.ts` is a
+the _only_ thing §8.8 left behind, and it is a real one: `nar/src/utils/similarity.ts` is a
 nar implementation, not a pass-through, so it stays. The second is that a diagram which
 cannot be regenerated and diffed is documentation, and this one can, so it should be read
 as generated output rather than maintained source.
@@ -1255,7 +1259,7 @@ those are the configurations the scenarios declare. It therefore does **not** co
 manifold, the episode consolidator, the governance pipeline, `QBeliefStore`'s tie-break or any
 reflex path — each is constructed only when its feature flag is on.
 
-That is the honest boundary of the claim, and it is a *test-coverage* boundary rather than a
+That is the honest boundary of the claim, and it is a _test-coverage_ boundary rather than a
 design one: every one of those components now takes `rng` from config, so what is missing is a
 scenario that switches them on, not a seam. Worth knowing when the next ambient-entropy
 failure appears in one of them — the test did not miss it because it is blind, but because
@@ -1274,7 +1278,7 @@ tested in the direction that matters.
 
 `nar/src/utils/` is now `circuit-breaker.ts`, `random.ts`, `result.ts` and `similarity.ts`,
 with no `index.ts` — the first directory in `nar/src` with no barrel, and
-`exports:barrels` is green on it. That is worth recording as a *precedent* rather than an
+`exports:barrels` is green on it. That is worth recording as a _precedent_ rather than an
 anomaly: the barrel gate's reachability clause treats a missing barrel as "nothing to
 check", which is right for four modules imported by relative path and wrong for a directory
 whose surface is meant to be public. If a fifth module lands and someone wants to publish

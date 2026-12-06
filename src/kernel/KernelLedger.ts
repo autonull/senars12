@@ -8,11 +8,12 @@
  *
  * LogStore-backed ledgers are used for unified persistence.
  */
+
+import { createLogStoreDerivationLedger } from '@senars/log/DerivationLedger';
+import { createLogStoreGateEventLedger } from '@senars/log/GateEventLedger';
+import type { LogStore } from '@senars/log/store';
 import type { DerivationRecorder } from '../rules/impls/recorder';
 import type { GateRegistry } from './GateRegistry';
-import type { LogStore } from '@senars/log/store';
-import { createLogStoreGateEventLedger } from '@senars/log/GateEventLedger';
-import { createLogStoreDerivationLedger } from '@senars/log/DerivationLedger';
 
 export interface KernelLedgerOptions {
   /** LogStore for unified persistence (replaces file-based ledgers). */
@@ -27,11 +28,7 @@ export class KernelLedger {
   readonly derivations: DerivationLedgerLike;
   readonly #logStore: LogStore;
 
-  constructor(
-    _basePath: string,
-    recorder: DerivationRecorder,
-    options: KernelLedgerOptions
-  ) {
+  constructor(_basePath: string, recorder: DerivationRecorder, options: KernelLedgerOptions) {
     this.#logStore = options.logStore;
 
     // Use LogStore-backed ledgers (unified persistence)

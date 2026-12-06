@@ -1,10 +1,13 @@
 import { forget } from '@senars/util/numeric';
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
-import type { AttentionContext, AttentionModel } from '../types';
 import { ConfigurableStrategy } from '../base';
+import type { AttentionContext, AttentionModel } from '../types';
 
-export class SimpleAttention extends ConfigurableStrategy<{ boost: number }> implements AttentionModel {
+export class SimpleAttention
+  extends ConfigurableStrategy<{ boost: number }>
+  implements AttentionModel
+{
   constructor(
     boost = 0.3,
     name = 'simple',

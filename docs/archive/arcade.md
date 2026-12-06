@@ -21,15 +21,15 @@ silently substituted.
 
 ## Arms
 
-| arm | subsystem | availability |
-|---|---|---|
-| `heuristic` | per-game baselines (flood-fill snake, lines+holes tetris, corner-greedy 2048, minimax ttt) | always |
-| `random` | seeded random policy (the control the community taught us to never demo without) | always |
-| `qlearning` | tabular Q-learning over state keys (`scripts/lib/rl-arms.ts`), ε-greedy act, softmax-over-Q predicted | always |
-| `policygradient` | REINFORCE with running-mean baseline over state keys, softmax-sampled act, π(a\|s) predicted | always |
-| `manifold` | local Judgment Manifold heads via `ManifoldReflex`; tetris uses `PlacementCascadeReflex` (two-stage placement fan-out: one coarse batch over all placements, fine `reflex_value` on top-K) | always (deterministic heads) |
-| `lm` | `LMReflex` — GBNF-constrained LM proposals judged by the manifold | `LM_LLAMACPP_MODEL` set |
-| `replica` | `createOpenSystemOneManifold` — community `{state, questions}` wire | `OPEN_REPLICA_ENDPOINT` set |
+| arm              | subsystem                                                                                                                                                                                  | availability                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------- |
+| `heuristic`      | per-game baselines (flood-fill snake, lines+holes tetris, corner-greedy 2048, minimax ttt)                                                                                                 | always                       |
+| `random`         | seeded random policy (the control the community taught us to never demo without)                                                                                                           | always                       |
+| `qlearning`      | tabular Q-learning over state keys (`scripts/lib/rl-arms.ts`), ε-greedy act, softmax-over-Q predicted                                                                                      | always                       |
+| `policygradient` | REINFORCE with running-mean baseline over state keys, softmax-sampled act, π(a\|s) predicted                                                                                               | always                       |
+| `manifold`       | local Judgment Manifold heads via `ManifoldReflex`; tetris uses `PlacementCascadeReflex` (two-stage placement fan-out: one coarse batch over all placements, fine `reflex_value` on top-K) | always (deterministic heads) |
+| `lm`             | `LMReflex` — GBNF-constrained LM proposals judged by the manifold                                                                                                                          | `LM_LLAMACPP_MODEL` set      |
+| `replica`        | `createOpenSystemOneManifold` — community `{state, questions}` wire                                                                                                                        | `OPEN_REPLICA_ENDPOINT` set  |
 
 ## Harness
 
@@ -44,14 +44,14 @@ real signal, not vibes.
 
 ## Parity table (Bench 35, §0.4 targets)
 
-| claim | target | reference |
-|---|---|---|
-| calibration | held-out ECE ≤ 0.07 (stretch ≤ 0.03) | kev / minojev |
-| latency | local manifold decision P50 ≤ 15 ms | von |
-| performance | every arm ≥ random on every game | PlayJev |
-| structure | exactly one batched judgment call per decision | one-prefill parity |
+| claim       | target                                         | reference          |
+| ----------- | ---------------------------------------------- | ------------------ |
+| calibration | held-out ECE ≤ 0.07 (stretch ≤ 0.03)           | kev / minojev      |
+| latency     | local manifold decision P50 ≤ 15 ms            | von                |
+| performance | every arm ≥ random on every game               | PlayJev            |
+| structure   | exactly one batched judgment call per decision | one-prefill parity |
 
-Parity is asserted on *our* harness over *our* seeds; published numbers are
+Parity is asserted on _our_ harness over _our_ seeds; published numbers are
 thresholds only (apples-to-oranges caveat lives in the report).
 
 ## Handover (E2)

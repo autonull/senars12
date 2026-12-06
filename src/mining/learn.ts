@@ -5,13 +5,13 @@
  */
 
 import type { Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
-import type { MinedSchema, SchemaExample } from './schemas';
-import type { SurpriseEvent } from './surprise';
+import type { Clock, RNG, TimestampMs } from '../kernel/env';
+import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { MinedSchema, SchemaExample } from './schemas';
+import type { SurpriseEvent } from './surprise';
 
 /** Learning event. */
 export interface LearningEvent {
@@ -97,7 +97,7 @@ export class Learner {
     const event: LearningEvent = {
       id: `learn-${now}-${this.rng.next().toString(36).slice(2, 8)}`,
       source: 'schema',
-      sourceId: schemas.map(s => s.id).join(','),
+      sourceId: schemas.map((s) => s.id).join(','),
       artifactsCreated,
       artifactsModified,
       timestamp: now,
@@ -117,7 +117,10 @@ export class Learner {
       if (artifactsCreated.length >= this.config.maxArtifactsPerCycle) break;
 
       // Convert high-magnitude surprises to curriculum items
-      if (this.config.surprisesToCurriculum && surprise.magnitude >= this.config.surpriseCurriculumThreshold) {
+      if (
+        this.config.surprisesToCurriculum &&
+        surprise.magnitude >= this.config.surpriseCurriculumThreshold
+      ) {
         // In a full implementation, this would create curriculum items
         // For now, create a belief artifact representing the surprise
         const artifact = this.surpriseToArtifact(surprise);
@@ -139,7 +142,7 @@ export class Learner {
     const event: LearningEvent = {
       id: `learn-${now}-${this.rng.next().toString(36).slice(2, 8)}`,
       source: 'surprise',
-      sourceId: surprises.map(s => s.id).join(','),
+      sourceId: surprises.map((s) => s.id).join(','),
       artifactsCreated,
       artifactsModified,
       timestamp: now,
@@ -236,7 +239,7 @@ export class Learner {
 
   /** Get events by source. */
   getEventsBySource(source: LearningEvent['source']): LearningEvent[] {
-    return this.events.filter(e => e.source === source);
+    return this.events.filter((e) => e.source === source);
   }
 }
 
@@ -254,9 +257,15 @@ export interface ArtifactFactory {
 
 /** Create artifact factory. */
 export function createArtifactFactory(clock?: Clock, rng?: RNG): ArtifactFactory {
-  let counter = 0;
+  const counter = 0;
   const clk = clock ?? { now: () => Date.now() as TimestampMs };
-  const rand = rng ?? { next: () => Math.random(), nextInt: (max: number) => Math.floor(Math.random() * max), nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)), setSeed: () => {}, getSeed: () => 0 };
+  const rand = rng ?? {
+    next: () => Math.random(),
+    nextInt: (max: number) => Math.floor(Math.random() * max),
+    nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+    setSeed: () => {},
+    getSeed: () => 0,
+  };
 
   return {
     create(params) {
@@ -286,6 +295,11 @@ export function createArtifactFactory(clock?: Clock, rng?: RNG): ArtifactFactory
 }
 
 /** Create a learner. */
-export function createLearner(config?: LearningConfig, factory?: ArtifactFactory, clock?: Clock, rng?: RNG): Learner {
+export function createLearner(
+  config?: LearningConfig,
+  factory?: ArtifactFactory,
+  clock?: Clock,
+  rng?: RNG
+): Learner {
   return new Learner(config, factory, clock, rng);
 }

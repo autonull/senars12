@@ -4,22 +4,23 @@
  * spot checks — the corpus is derived from `OPERATORS` and from Narsese text, so
  * adding a kind or a reducer without a case here is a failure rather than a gap.
  */
-import fc from 'fast-check';
+
 import {
   canonicalTask,
   canonicalTerm,
   fromNarsese,
-  TERM_REDUCERS,
   TASK_REDUCERS,
+  TERM_REDUCERS,
   TermBuilder,
+  Truth,
   termKey,
   termsEqual,
   toNarsese,
 } from '@senars/terms';
 import { OPERATORS } from '@senars/terms/operators';
-import { createTask } from '@senars/types';
-import { Truth } from '@senars/terms';
 import type { Term } from '@senars/terms/types';
+import { createTask } from '@senars/types';
+import fc from 'fast-check';
 
 const a = TermBuilder.atom('a');
 const b = TermBuilder.atom('b');

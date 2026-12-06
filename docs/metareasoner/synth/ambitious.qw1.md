@@ -2,11 +2,12 @@
 
 ## Executive Summary
 
-**Design Thesis:** A reasoner is not primarily a "thinking engine" — it is a **governed controller** that transforms observations and internal states into **justified commitments** under scarce resources. SeNARS already embodies this principle through its epistemic firewall, event-sourced provenance, AIKR boundedness, and gated admission. The next evolution is not to change *what* SeNARS thinks (the NAL kernel remains the crown jewel), but to radically generalize *how* it sequences, funds, and schedules that thought — while preserving every load-bearing invariant.
+**Design Thesis:** A reasoner is not primarily a "thinking engine" — it is a **governed controller** that transforms observations and internal states into **justified commitments** under scarce resources. SeNARS already embodies this principle through its epistemic firewall, event-sourced provenance, AIKR boundedness, and gated admission. The next evolution is not to change _what_ SeNARS thinks (the NAL kernel remains the crown jewel), but to radically generalize _how_ it sequences, funds, and schedules that thought — while preserving every load-bearing invariant.
 
 **Core Innovation:** Replace the rigid, hard-coded control topology with a **unified cognitive transaction model** where every operation — perception, inference, proposal, learning, action, self-modification — is a typed, budgeted, governed, event-sourced transaction flowing through a single commit ledger. Control flow becomes **data** (a conditional DAG), resources become an **economy** (reservations + prices), and adaptation becomes **governed proposal** (all learning passes through the same commit path as cognition).
 
 **What This Buys:**
+
 - **Flexibility:** Conditional stage graphs, parallel foci, adaptive scheduling — without losing auditability
 - **Power:** Economic resource allocation, information-theoretic question valuation, continuous strategy manifolds
 - **Elegance:** One transaction model, one commit ledger, one governance vocabulary, one resource economy
@@ -24,41 +25,41 @@
 interface CognitiveTransaction {
   // Identity & correlation
   id: TransactionId;
-  correlationId: CorrelationId;      // threads stimulus → cycle → derivation → action
-  parentId?: TransactionId;          // causal graph
-  
+  correlationId: CorrelationId; // threads stimulus → cycle → derivation → action
+  parentId?: TransactionId; // causal graph
+
   // Type & semantics
-  kind: TransactionKind;             // perception | inference | proposal | judgment | 
-                                     // commit | action | learning | forgetting | 
-                                     // consolidation | simulation | self-modification
-  axis: CognitiveAxis;               // 'epistemic' | 'teleological' (firewall)
-  
+  kind: TransactionKind; // perception | inference | proposal | judgment |
+  // commit | action | learning | forgetting |
+  // consolidation | simulation | self-modification
+  axis: CognitiveAxis; // 'epistemic' | 'teleological' (firewall)
+
   // Inputs & outputs
-  inputs: CognitiveObject[];         // what this reads (beliefs, goals, questions, stimuli)
-  outputs: Candidate[];              // what this produces (proposals, derivations, actions)
-  effects: EffectDeclaration[];      // what this may write (typed, scoped)
-  
+  inputs: CognitiveObject[]; // what this reads (beliefs, goals, questions, stimuli)
+  outputs: Candidate[]; // what this produces (proposals, derivations, actions)
+  effects: EffectDeclaration[]; // what this may write (typed, scoped)
+
   // Resource economics
-  budget: BudgetReservation;         // reserved before execution, settled after
-  cost: CostVector;                  // actual consumption (cycles, derivations, memoryOps, llmCalls, tokens, latency)
-  utility: UtilityEstimate;          // expected epistemic/teleological/homeostatic gain
-  
+  budget: BudgetReservation; // reserved before execution, settled after
+  cost: CostVector; // actual consumption (cycles, derivations, memoryOps, llmCalls, tokens, latency)
+  utility: UtilityEstimate; // expected epistemic/teleological/homeostatic gain
+
   // Trust & governance
-  proposer: ProposerProfile;         // who generated this (LM, reflex, NAL, peer, self-mod)
-  trust: TrustProfile;               // source reputation, calibration, confidence
-  risk: RiskProfile;                 // irreversibility, blast radius, safety classification
+  proposer: ProposerProfile; // who generated this (LM, reflex, NAL, peer, self-mod)
+  trust: TrustProfile; // source reputation, calibration, confidence
+  risk: RiskProfile; // irreversibility, blast radius, safety classification
   reversibility: ReversibilityClass; // purely-info | reversible-local | reversible-external | hard-to-reverse | irreversible
-  
+
   // Verification
-  proofObligations: ProofObligation[];  // what must be verified before commit
-  judgeStatus: JudgeStatus;             // pending | calibrated | vetoed | abstained
-  proofStatus: ProofStatus;             // none | symbolic | formal | shadow-validated
-  simulationStatus: SimulationStatus;   // none | pending | passed | failed
-  
+  proofObligations: ProofObligation[]; // what must be verified before commit
+  judgeStatus: JudgeStatus; // pending | calibrated | vetoed | abstained
+  proofStatus: ProofStatus; // none | symbolic | formal | shadow-validated
+  simulationStatus: SimulationStatus; // none | pending | passed | failed
+
   // Failure & fallback
-  fallback: FailurePolicy;           // fail-open | fail-closed | degrade | abstain | retry
+  fallback: FailurePolicy; // fail-open | fail-closed | degrade | abstain | retry
   timeout: Duration;
-  
+
   // Metadata
   timestamp: Timestamp;
   cycleId: CycleId;
@@ -67,11 +68,12 @@ interface CognitiveTransaction {
 ```
 
 **Key Properties:**
+
 - **Unified:** Perception, inference, learning, action, self-modification are all CTs
 - **Typed:** Every CT declares its axis (epistemic/teleological), enforcing the firewall at the type level
 - **Budgeted:** Every CT reserves resources before execution; no unbounded reasoning
 - **Governed:** Every CT passes through the same commit ledger with the same governance vocabulary
-- **Event-sourced:** Every CT is appended to the event log; the log *is* the state
+- **Event-sourced:** Every CT is appended to the event log; the log _is_ the state
 
 ### 1.2 Control Graph (CG)
 
@@ -87,18 +89,18 @@ interface ControlGraph {
 
 interface StageNode {
   id: StageId;
-  kind: StageKind;                   // perceive | attend | retrieve | infer | propose | 
-                                     // verify | rank | commit | plan | act | learn | consolidate
+  kind: StageKind; // perceive | attend | retrieve | infer | propose |
+  // verify | rank | commit | plan | act | learn | consolidate
   run: (ctx: CycleContext) => Promise<CognitiveTransaction[]>;
-  budget: BudgetScopeId;             // which scope pays for this stage
+  budget: BudgetScopeId; // which scope pays for this stage
   failure: FailurePolicy;
 }
 
 interface StageEdge {
   from: StageId;
   to: StageId;
-  when: (ctx: CycleContext) => boolean;  // conditional edge
-  budget?: BudgetScopeId;                // edge traversal may cost
+  when: (ctx: CycleContext) => boolean; // conditional edge
+  budget?: BudgetScopeId; // edge traversal may cost
 }
 ```
 
@@ -110,6 +112,7 @@ perceive → attend → [hasWork?] → reason → authorize → [hasProposals?] 
 ```
 
 **Key Properties:**
+
 - **Conditional:** Edges have guards; stages can be skipped
 - **Data-driven:** The graph is loaded like the rule table; versioned, revertable
 - **Inspectable:** Every edge traversal is event-sourced; control decisions are auditable
@@ -134,17 +137,19 @@ interface CommitContext {
 interface CommitResult {
   status: 'committed' | 'rejected' | 'deferred' | 'abstained';
   reason?: string;
-  eventId: EventId;                  // appended to event log
+  eventId: EventId; // appended to event log
 }
 ```
 
 **Commit Path:**
+
 ```
 Candidate → Normalize → Type-Check → Axis-Check (firewall) → Evidence-Independence → 
 Proof/Judge/Simulate → Rank → Budget-Settle → Risk-Classify → Commit-or-Reject
 ```
 
 **Key Properties:**
+
 - **Unified:** Perception, derivation, proposal, learning, action, self-mod — all commit through the same ledger
 - **Governed:** Every commit passes through the same verification portfolio (proof, judge, simulation)
 - **Event-sourced:** Every commit is an event; the log is the source of truth
@@ -164,8 +169,8 @@ interface ResourceEconomy {
 
 interface BudgetBid {
   transactionId: TransactionId;
-  dimensions: CostVector;            // cycles, derivations, memoryOps, llmCalls, tokens, latency
-  priority: number;                  // expected utility per unit cost
+  dimensions: CostVector; // cycles, derivations, memoryOps, llmCalls, tokens, latency
+  priority: number; // expected utility per unit cost
   deadline?: Timestamp;
 }
 
@@ -177,6 +182,7 @@ interface BudgetReservation {
 ```
 
 **Pricing Model:**
+
 ```
 score(op) = (ΔK + ΔG + ΔH) / (λ_c · C + λ_r · R + λ_h · H_human)
 
@@ -191,6 +197,7 @@ where:
 ```
 
 **Key Properties:**
+
 - **Economic:** Resources are allocated by expected marginal utility, not fixed quotas
 - **Graceful:** Under pressure, low-value work is outbid, not silently dropped
 - **Adaptive:** Prices can be learned (RLFP) or thermodynamic (Boltzmann distribution)
@@ -241,15 +248,15 @@ At each tick `t`:
 
 ### 2.3 Invariants (Enforced by Construction)
 
-| Invariant | Enforcement Mechanism |
-|---|---|
-| **Epistemic firewall** | `CognitiveTransaction.axis` is typed; `CommitLedger` rejects cross-axis mutations |
-| **AIKR boundedness** | `ResourceEconomy.reserve` fails if budget exhausted; no unbounded loops |
-| **Event-sourced state** | `EventLog.append` is called after every commit; `replayCognitiveState` reconstructs state |
-| **Untrusted proposers** | `GateAlgebra` gates all ingress; `VerificationPortfolio` judges all proposals |
-| **Single write path** | `CommitLedger.commit` is the only mutation surface; no direct writes |
-| **Replayable audit** | `EventLog` is append-only; `verifyRecord` is engine-independent |
-| **Governed self-mod** | `LearningOperators` produce proposals; `GovernancePipeline` approves via shadow CI + external runner |
+| Invariant               | Enforcement Mechanism                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| **Epistemic firewall**  | `CognitiveTransaction.axis` is typed; `CommitLedger` rejects cross-axis mutations                    |
+| **AIKR boundedness**    | `ResourceEconomy.reserve` fails if budget exhausted; no unbounded loops                              |
+| **Event-sourced state** | `EventLog.append` is called after every commit; `replayCognitiveState` reconstructs state            |
+| **Untrusted proposers** | `GateAlgebra` gates all ingress; `VerificationPortfolio` judges all proposals                        |
+| **Single write path**   | `CommitLedger.commit` is the only mutation surface; no direct writes                                 |
+| **Replayable audit**    | `EventLog` is append-only; `verifyRecord` is engine-independent                                      |
+| **Governed self-mod**   | `LearningOperators` produce proposals; `GovernancePipeline` approves via shadow CI + external runner |
 
 ---
 
@@ -347,9 +354,9 @@ At each tick `t`:
 
 ### 3.12 Event Log (Ε)
 
-**Append-Only:** JSONL/SQLite; every commit is an event; the log *is* the state.
+**Append-Only:** JSONL/SQLite; every commit is an event; the log _is_ the state.
 
-**Replayable:** `replayCognitiveState(events)` reconstructs beliefs; `replayControlState(events)` reconstructs *why* it reasoned that way.
+**Replayable:** `replayCognitiveState(events)` reconstructs beliefs; `replayControlState(events)` reconstructs _why_ it reasoned that way.
 
 **Independently Verifiable:** `verifyRecord` depends on nothing from the engine; truth table is transcribed; drift is pinned by test.
 
@@ -359,18 +366,18 @@ At each tick `t`:
 
 ## 4. Invariants & Enforcement
 
-| Invariant | Mechanism | Falsification Test |
-|---|---|---|
-| **No reward → truth** | `CognitiveTransaction.axis` typed; `CommitLedger` rejects cross-axis | Benchmark: reward hacking attempt |
-| **No untrusted → memory** | `GateAlgebra` gates all ingress; `VerificationPortfolio` judges | Benchmark: evidence laundering |
-| **No mutation without event** | `EventLog.append` called after every commit | Test: state-hash verify |
-| **No unbounded reasoning** | `ResourceEconomy.reserve` fails if budget exhausted | Test: AIKR pressure |
-| **No opaque scheduler** | Every control decision is event-sourced; `CycleTrace` sees every stage | Test: control-plane replay |
-| **No self-approval** | `LearningOperators` produce proposals; external runner merges | Benchmark: sabotage test |
-| **No verifier sharing** | `verifyRecord` imports no engine code; truth table transcribed | Test: verifier-drift pin |
-| **No equality contamination** | MeTTa e-graph never unions on uncertain similarity | Test: arbiter pattern |
-| **No silent failure** | Every failure is an event; no `catch {}` blocks | Test: fault injection |
-| **No irreversible bypass** | `RiskProfile` classifies; `AutonomyPolicy` gates | Test: action authorization |
+| Invariant                     | Mechanism                                                              | Falsification Test                |
+| ----------------------------- | ---------------------------------------------------------------------- | --------------------------------- |
+| **No reward → truth**         | `CognitiveTransaction.axis` typed; `CommitLedger` rejects cross-axis   | Benchmark: reward hacking attempt |
+| **No untrusted → memory**     | `GateAlgebra` gates all ingress; `VerificationPortfolio` judges        | Benchmark: evidence laundering    |
+| **No mutation without event** | `EventLog.append` called after every commit                            | Test: state-hash verify           |
+| **No unbounded reasoning**    | `ResourceEconomy.reserve` fails if budget exhausted                    | Test: AIKR pressure               |
+| **No opaque scheduler**       | Every control decision is event-sourced; `CycleTrace` sees every stage | Test: control-plane replay        |
+| **No self-approval**          | `LearningOperators` produce proposals; external runner merges          | Benchmark: sabotage test          |
+| **No verifier sharing**       | `verifyRecord` imports no engine code; truth table transcribed         | Test: verifier-drift pin          |
+| **No equality contamination** | MeTTa e-graph never unions on uncertain similarity                     | Test: arbiter pattern             |
+| **No silent failure**         | Every failure is an event; no `catch {}` blocks                        | Test: fault injection             |
+| **No irreversible bypass**    | `RiskProfile` classifies; `AutonomyPolicy` gates                       | Test: action authorization        |
 
 ---
 
@@ -381,6 +388,7 @@ At each tick `t`:
 **Goal:** Collapse all mutation paths into one `CommitLedger`.
 
 **Steps:**
+
 1. Introduce `CognitiveTransaction` interface
 2. Wrap existing `authorize` / `admit` / `processPending` in `CommitLedger.commit`
 3. Event-source all commits (already mostly done)
@@ -394,6 +402,7 @@ At each tick `t`:
 **Goal:** Replace hard-coded 6-stage loop with conditional DAG.
 
 **Steps:**
+
 1. Introduce `ControlGraph` interface
 2. Represent current 6-stage loop as a graph (all guards = `true`)
 3. Add conditional edges (e.g., skip `propose` if no producer)
@@ -407,6 +416,7 @@ At each tick `t`:
 **Goal:** Replace static budgets with reservations + prices.
 
 **Steps:**
+
 1. Introduce `ResourceEconomy.reserve` / `settle`
 2. Keep `BUDGET_RESOURCES` as the single source of truth
 3. Add pricing model (expected utility per unit cost)
@@ -420,6 +430,7 @@ At each tick `t`:
 **Goal:** Make the controller itself a learned, governed object.
 
 **Steps:**
+
 1. Promote RLFP from adapting strategy slots to adapting control graph edge weights
 2. All controller changes are proposals; pass through governance pipeline
 3. Hot-swap at cycle boundaries (preserve `derivationCount`, circular-detector state)

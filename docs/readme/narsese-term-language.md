@@ -10,9 +10,9 @@ const cat = atom('cat');
 const animal = atom('animal');
 
 // Compound terms
-const inheritance = TermBuilder.inheritance(cat, animal);  // (cat --> animal)
-const implication = TermBuilder.implication(cat, animal);  // (cat ==> animal)
-const conjunction = TermBuilder.conjunction(cat, animal);  // (cat & animal)
+const inheritance = TermBuilder.inheritance(cat, animal); // (cat --> animal)
+const implication = TermBuilder.implication(cat, animal); // (cat ==> animal)
+const conjunction = TermBuilder.conjunction(cat, animal); // (cat & animal)
 
 // Parse from string
 const parsed = termParser.parse('(cat --> animal)');
@@ -36,18 +36,18 @@ in a list plus a case in the gate — see the terms canonicalization spec (§5.1
 <details>
 <summary><b>Term Types Supported</b></summary>
 
-| Kind | Syntax | Description |
-|------|--------|-------------|
-| Atomic | `cat` | Basic concept |
-| Variable | `?x`, `?y` | Unification variables |
-| Inheritance | `(A --> B)` | Subclass/superclass |
-| Similarity | `(A <-> B)` | Symmetric similarity |
-| Implication | `(A ==> B)` | Conditional implication |
-| Equivalence | `(A <=> B)` | Bidirectional equivalence |
-| Conjunction | `(A & B & C)` | Logical AND |
-| Disjunction | `(A \| B \| C)` | Logical OR |
-| Negation | `(- A)` | Logical NOT |
-| Sequence | `(A * B * C)` | Temporal sequence |
-| Parallel | `(A \| B \| C)` | Parallel execution |
+| Kind        | Syntax          | Description               |
+| ----------- | --------------- | ------------------------- |
+| Atomic      | `cat`           | Basic concept             |
+| Variable    | `?x`, `?y`      | Unification variables     |
+| Inheritance | `(A --> B)`     | Subclass/superclass       |
+| Similarity  | `(A <-> B)`     | Symmetric similarity      |
+| Implication | `(A ==> B)`     | Conditional implication   |
+| Equivalence | `(A <=> B)`     | Bidirectional equivalence |
+| Conjunction | `(A & B & C)`   | Logical AND               |
+| Disjunction | `(A \| B \| C)` | Logical OR                |
+| Negation    | `(- A)`         | Logical NOT               |
+| Sequence    | `(A * B * C)`   | Temporal sequence         |
+| Parallel    | `(A \| B \| C)` | Parallel execution        |
 
 </details>

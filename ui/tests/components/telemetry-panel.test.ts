@@ -1,9 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '../../src/client/components/views/index';
 import '../../src/client/components/telemetry-panel';
+import type { TelemetryPanel } from '../../src/client/components/telemetry-panel';
 import { $telemetry } from '../../src/client/core/store';
 import type { ViewHost } from '../../src/client/core/view-host';
-import type { TelemetryPanel } from '../../src/client/components/telemetry-panel';
 
 const sample = {
   reasoning_hz: [1, 2, 3],
@@ -29,7 +29,9 @@ describe('telemetry panel', () => {
     await view?.updateComplete;
     expect(view).toBeTruthy();
     expect(view?.shadowRoot?.querySelector('s-series')).toBeTruthy();
-    const legend = view?.shadowRoot?.querySelector('s-series')?.shadowRoot?.querySelectorAll('.legend li');
+    const legend = view?.shadowRoot
+      ?.querySelector('s-series')
+      ?.shadowRoot?.querySelectorAll('.legend li');
     expect(legend?.length).toBe(3);
   });
 

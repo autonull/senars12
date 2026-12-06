@@ -2,10 +2,10 @@
  * Codec registry for managing multiple codec backends.
  */
 
-import type { Codec } from './Codec';
 import { createCborCodec } from './CborCodec';
-import { createMsgpackCodec } from './MsgpackCodec';
+import type { Codec } from './Codec';
 import { createJsonCodec } from './Codec';
+import { createMsgpackCodec } from './MsgpackCodec';
 
 export type CodecFormat = 'json' | 'cbor' | 'msgpack';
 
@@ -67,21 +67,34 @@ export function setDefaultCodecRegistry(registry: CodecRegistry): void {
 /**
  * Encode a value using the specified format.
  */
-export function encode<T>(value: T, format: CodecFormat = 'json', registry: CodecRegistry = getDefaultCodecRegistry()): Uint8Array {
+export function encode<T>(
+  value: T,
+  format: CodecFormat = 'json',
+  registry: CodecRegistry = getDefaultCodecRegistry()
+): Uint8Array {
   return registry.getCodec<T>(format).serialize(value);
 }
 
 /**
  * Decode bytes using the specified format.
  */
-export function decode<T>(bytes: Uint8Array, format: CodecFormat = 'json', registry: CodecRegistry = getDefaultCodecRegistry()): T {
+export function decode<T>(
+  bytes: Uint8Array,
+  format: CodecFormat = 'json',
+  registry: CodecRegistry = getDefaultCodecRegistry()
+): T {
   return registry.getCodec<T>(format).deserialize(bytes);
 }
 
 /**
  * Transcode from one format to another.
  */
-export function transcode<T>(value: T, fromFormat: CodecFormat, toFormat: CodecFormat, registry: CodecRegistry = getDefaultCodecRegistry()): Uint8Array {
+export function transcode<T>(
+  value: T,
+  fromFormat: CodecFormat,
+  toFormat: CodecFormat,
+  registry: CodecRegistry = getDefaultCodecRegistry()
+): Uint8Array {
   const fromCodec = registry.getCodec<T>(fromFormat);
   const toCodec = registry.getCodec<T>(toFormat);
   const bytes = fromCodec.serialize(value);

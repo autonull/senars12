@@ -2,12 +2,12 @@ import { Client } from '@modelcontextprotocol/sdk/client/index';
 import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp';
-import { createLogger } from '@senars/util/logger';
-import { errMsg } from '@senars/util/error';
 import { withDefaults } from '@senars/config';
+import { errMsg } from '@senars/util/error';
+import { createLogger } from '@senars/util/logger';
+import { SenarsError } from '../../errors/senars-error';
 import type { ConnectionConfig, ConnectionDeps } from '../types';
 import { BaseConnection } from './base';
-import { SenarsError } from '../../errors/senars-error';
 
 export interface MCPToolResult {
   content: Array<{ type: string; text: string }>;
@@ -53,15 +53,27 @@ export class MCPConnection extends BaseConnection {
 
       if (this.transport === 'stdio') {
         const { command, args = [] } = this.options;
-        if (!command) throw new SenarsError('MCP stdio transport requires command in config', 'CONFIGURATION_ERROR');
+        if (!command)
+          throw new SenarsError(
+            'MCP stdio transport requires command in config',
+            'CONFIGURATION_ERROR'
+          );
         await this.client.connect(new StdioClientTransport({ command, args }));
       } else if (this.transport === 'in-memory') {
         const { inMemoryPair: pair } = this.options;
-        if (!pair) throw new SenarsError('MCP in-memory transport requires inMemoryPair in config', 'CONFIGURATION_ERROR');
+        if (!pair)
+          throw new SenarsError(
+            'MCP in-memory transport requires inMemoryPair in config',
+            'CONFIGURATION_ERROR'
+          );
         await this.client.connect(pair[0] as never);
       } else {
         const { url } = this.options;
-        if (!url) throw new SenarsError('MCP sse/http transport requires url in config', 'CONFIGURATION_ERROR');
+        if (!url)
+          throw new SenarsError(
+            'MCP sse/http transport requires url in config',
+            'CONFIGURATION_ERROR'
+          );
         await this.client.connect(
           this.transport === 'http'
             ? new StreamableHTTPClientTransport(new URL(url))

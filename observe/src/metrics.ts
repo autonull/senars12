@@ -82,21 +82,32 @@ prometheusRegistry.registerMetric(observeEventCount);
 /**
  * Record a verdict outcome
  */
-export function recordVerdict(program: string, verdict: 'pass' | 'warn' | 'fail' | 'uncertain'): void {
+export function recordVerdict(
+  program: string,
+  verdict: 'pass' | 'warn' | 'fail' | 'uncertain'
+): void {
   observeVerdictsTotal.inc({ program, verdict });
 }
 
 /**
  * Record a finding
  */
-export function recordFinding(program: string, kind: string, severity: 'info' | 'warn' | 'fail' | 'uncertain'): void {
+export function recordFinding(
+  program: string,
+  kind: string,
+  severity: 'info' | 'warn' | 'fail' | 'uncertain'
+): void {
   observeFindingsTotal.inc({ program, kind, severity });
 }
 
 /**
  * Record run duration
  */
-export function recordRunDuration(program: string, lane: 'hermetic' | 'live', durationMs: number): void {
+export function recordRunDuration(
+  program: string,
+  lane: 'hermetic' | 'live',
+  durationMs: number
+): void {
   observeRunDurationMs.observe({ program, lane }, durationMs);
 }
 
@@ -110,14 +121,22 @@ export function recordCheckDuration(program: string, checkKind: string, duration
 /**
  * Record repair task
  */
-export function recordRepair(program: string, riskTier: 'low' | 'medium' | 'high', status: 'pending' | 'running' | 'validated' | 'promoted' | 'rejected'): void {
+export function recordRepair(
+  program: string,
+  riskTier: 'low' | 'medium' | 'high',
+  status: 'pending' | 'running' | 'validated' | 'promoted' | 'rejected'
+): void {
   observeRepairsTotal.inc({ program, risk_tier: riskTier, status });
 }
 
 /**
  * Record repair duration
  */
-export function recordRepairDuration(program: string, riskTier: 'low' | 'medium' | 'high', durationMs: number): void {
+export function recordRepairDuration(
+  program: string,
+  riskTier: 'low' | 'medium' | 'high',
+  durationMs: number
+): void {
   observeRepairDurationMs.observe({ program, risk_tier: riskTier }, durationMs);
 }
 

@@ -1,16 +1,16 @@
-import { describe, expect, it } from 'vitest';
-import { KernelActionGate } from '@senars/kernel/KernelActionGate';
-import { pushCapped } from '@senars/utils';
-import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
 import { MetacognitiveMonitor } from '@senars/cognitive/impls/MetacognitiveMonitor';
 import { ProposalRouter } from '@senars/governance/pipeline';
+import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
+import { KernelActionGate } from '@senars/kernel/KernelActionGate';
+import { ResponseCache } from '@senars/lm/service/cache';
+import { Memory } from '@senars/memory/memory';
+import { EGraph } from '@senars/metta/engine/egraph';
 import {
   InMemorySessionManager,
   SessionStore,
 } from '@senars/util/memory/in-memory-session-manager';
-import { EGraph } from '@senars/metta/engine/egraph';
-import { Memory } from '@senars/memory/memory';
-import { ResponseCache } from '@senars/lm/service/cache';
+import { pushCapped } from '@senars/utils';
+import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 38 — Bounded Runtime (TODO17b Phase B)

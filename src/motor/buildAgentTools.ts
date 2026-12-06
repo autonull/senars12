@@ -1,5 +1,5 @@
-import { objectSpec } from '@senars/types/tools';
 import { toolAttempt, toolError, toolOk } from '@senars/types/engine';
+import { objectSpec } from '@senars/types/tools';
 import type { AgentToolDeps } from '../memory/types';
 import type { ToolRegistry, ToolSpec } from './ToolRegistry';
 

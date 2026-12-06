@@ -5,9 +5,9 @@
 **Supersedes:** both for execution purposes.
 
 **Philosophy:** The architecture exists. Every subsystem has a green gate. What does not exist is
-*verified composition*. This plan replaces "fix the parts" with "connect the parts and prove they
+_verified composition_. This plan replaces "fix the parts" with "connect the parts and prove they
 work together" — and **v1.1's review found most of the connections already built**: the work is
-mostly *tests over existing machinery*, not new plumbing.
+mostly _tests over existing machinery_, not new plumbing.
 
 > ### For a fresh session, in this order
 >
@@ -25,17 +25,17 @@ mostly *tests over existing machinery*, not new plumbing.
 
 ## Milestones
 
-| # | milestone | one-line test | status |
-|---|-----------|---------------|--------|
-| **M1** | **End-to-end pipeline** | NL → PerceptionGate → NAL → QueryAPI → NL, LM-optional, in-budget | ✅ done — tests/nar/e2e/07-full-pipeline.test.ts |
-| **M2** | **Egress judging** | System One judges NAL conclusions before admission (opt-in) | ✅ done — tests/nar/e2e/14-egress-invariant.test.ts |
-| **M3** | **MeTTa verified** | `metta` tool executes a MeTTa program via ActionGate | ✅ done — tests/nar/e2e/08-metta-tool.test.ts |
-| **M4** | **Crash/recovery** | Kill/restart NAR, event-log-replay state = snapshot state | ✅ done — tests/nar/e2e/09-restart-equivalence.test.ts |
-| **M5** | **Reward→policy learning** | Reward changes a real policy observable, never Truth | ✅ done — tests/nar/e2e/11-reward-policy.test.ts |
-| **M6** | **Multi-agent delegation** | Live WS round-trip: Agent A delegates to Agent B | ✅ done — tests/nar/e2e/13-delegation.test.ts |
-| **M7** | **Config + docs** | Preset-based hello world, 30 min | ✅ done — presets exist, examples/hello-world.ts runs |
-| **M8** | **Derivation explainability** | `ask()` carries a recorder-verified derivation trace | ✅ done — tests/nar/e2e/10-derivation-explainability.test.ts |
-| **M9** | **Derivation quality** | Zero contradictory/redundant terms in beliefs | ✅ done — tests/nar/e2e/12-derivation-quality.test.ts passes |
+| #      | milestone                     | one-line test                                                     | status                                                       |
+| ------ | ----------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| **M1** | **End-to-end pipeline**       | NL → PerceptionGate → NAL → QueryAPI → NL, LM-optional, in-budget | ✅ done — tests/nar/e2e/07-full-pipeline.test.ts             |
+| **M2** | **Egress judging**            | System One judges NAL conclusions before admission (opt-in)       | ✅ done — tests/nar/e2e/14-egress-invariant.test.ts          |
+| **M3** | **MeTTa verified**            | `metta` tool executes a MeTTa program via ActionGate              | ✅ done — tests/nar/e2e/08-metta-tool.test.ts                |
+| **M4** | **Crash/recovery**            | Kill/restart NAR, event-log-replay state = snapshot state         | ✅ done — tests/nar/e2e/09-restart-equivalence.test.ts       |
+| **M5** | **Reward→policy learning**    | Reward changes a real policy observable, never Truth              | ✅ done — tests/nar/e2e/11-reward-policy.test.ts             |
+| **M6** | **Multi-agent delegation**    | Live WS round-trip: Agent A delegates to Agent B                  | ✅ done — tests/nar/e2e/13-delegation.test.ts                |
+| **M7** | **Config + docs**             | Preset-based hello world, 30 min                                  | ✅ done — presets exist, examples/hello-world.ts runs        |
+| **M8** | **Derivation explainability** | `ask()` carries a recorder-verified derivation trace              | ✅ done — tests/nar/e2e/10-derivation-explainability.test.ts |
+| **M9** | **Derivation quality**        | Zero contradictory/redundant terms in beliefs                     | ✅ done — tests/nar/e2e/12-derivation-quality.test.ts passes |
 
 ---
 
@@ -62,7 +62,7 @@ describeReasoning('Full pipeline — NL in, grounded answer out', [
   {
     name: 'LM formalizes missing premise → NAL derives answer (LM on)',
     // Question requires "water is wet" — NOT in seed KB
-    premises: [],  // empty KB
+    premises: [], // empty KB
     cycles: 5,
     // With LM: PerceptionGate admits LM-formalized (water --> wet) via admitFormalization
     // NAL then uses it as premise; trace shows lm-narsese-translation → revision/deduction
@@ -82,9 +82,7 @@ describeReasoning('Full pipeline — NL in, grounded answer out', [
     // Heads: ambiguity → high, task_type → question, source_quality → LLM_PRIOR
     // Without heads: admitted as belief (wrong)
     // With heads: ambiguity head abstains → clarification Question injected + curiosity drive
-    expect: [
-      { kind: 'question-injected', term: '(bank --> ?ambiguity)?' },
-    ],
+    expect: [{ kind: 'question-injected', term: '(bank --> ?ambiguity)?' }],
     config: { lmProvider: 'llamacpp-embedded', systemOne: { enabled: true } },
     // Trace must show: manifold judged, ambiguity head abstained, clarification injected
     traceMustContain: ['ambiguity', 'abstained', 'clarification'],
@@ -95,9 +93,9 @@ describeReasoning('Full pipeline — NL in, grounded answer out', [
 **Four assertions beyond today's e2e (each is a gap named by review, not new architecture):**
 
 1. **LM-optional** — Variant A must pass with **no LM credentials** (`LM_PROVIDER=none`, System One off). The epistemic firewall's public promise is "every cognitive function has a symbolic path; none depends on LM availability" (`README`, §Neuro-Symbolic) — it is asserted nowhere at pipeline level.
-2. **LM fills KB gaps** — Variant B passes *only* with `llamacpp-embedded` on. Same question fails in Variant A. The derivation trace (`M8`) shows the LM's fingerprints: `lm-narsese-translation` → `admitFormalization` (source `LLM_PRIOR`, ceiling 0.5) → NAL revision/deduction. No comparison run needed — the trace *is* the proof.
+2. **LM fills KB gaps** — Variant B passes _only_ with `llamacpp-embedded` on. Same question fails in Variant A. The derivation trace (`M8`) shows the LM's fingerprints: `lm-narsese-translation` → `admitFormalization` (source `LLM_PRIOR`, ceiling 0.5) → NAL revision/deduction. No comparison run needed — the trace _is_ the proof.
 3. **System One heads adjudicate** — Variant C proves the 19-head manifold does useful work: `ambiguity` head detects ambiguity → abstains → `PerceptionGate` injects a clarification Question + curiosity drive instead of admitting a malformed belief. With heads disabled, the same input is admitted as a belief. The trace shows the head's decision changing the pipeline outcome.
-4. **Budget-in-bounds** — after each run, `ControlBudgets` spend summary must show every scope within its declared limit. §5.8's matrix *predicts* the shape; nothing *asserts* it. Cheap: one read of the spend summary.
+4. **Budget-in-bounds** — after each run, `ControlBudgets` spend summary must show every scope within its declared limit. §5.8's matrix _predicts_ the shape; nothing _asserts_ it. Cheap: one read of the spend summary.
 5. **Tool leg** — one `nar.tools.execute('explain', { term })` call inside the same run, asserting the tool sees the derived belief. ActionGate → tool → observation loop has no pipeline-level test.
 
 **Depends on:** §4.3 T-J (J must admit for System One ingress) — M1 Variant B/C run with System One **on** only after §4.3 is decided. Variant A runs with System One **off** (the byte-identical path TODO29.a guaranteed) and is the default CI gate.
@@ -108,7 +106,7 @@ describeReasoning('Full pipeline — NL in, grounded answer out', [
 
 ## M2: Egress Judging — **done**, opt-in, gate-invariant
 
-System One judges *ingress* (raw NL); NAL conclusions were admitted by `rankDerivations`' symbolic
+System One judges _ingress_ (raw NL); NAL conclusions were admitted by `rankDerivations`' symbolic
 score alone. TODO30 §7's invariant — "optimization may never change **what counts as** committed
 state" — makes this a **decision**, and the decision was: behind a config flag
 (`systemOne.egressJudging`, default **false**), or not at all.
@@ -117,14 +115,14 @@ state" — makes this a **decision**, and the decision was: behind a config flag
 
 ### Three properties, and each is load-bearing
 
-- **It only ever *removes*.** The candidates are the ones `rankDerivations` is about to select, so
+- **It only ever _removes_.** The candidates are the ones `rankDerivations` is about to select, so
   a veto can shrink the committed set and never widen it. §7's invariant holds **by construction
-  rather than by review**. It runs *before* ranking, so a vetoed candidate never consumes an
+  rather than by review**. It runs _before_ ranking, so a vetoed candidate never consumes an
   admission slot it would not have taken anyway.
 - **It is not a second admission path.** Survivors go through `admit()` — the same gate, the same
   event, the same committed transition. There is no other route into memory.
 - **Absence means no veto, and is recorded** — deliberately the **opposite** of ingress, which
-  fails *closed*. The baselines differ, and that is the whole reason: ingress would otherwise let
+  fails _closed_. The baselines differ, and that is the whole reason: ingress would otherwise let
   an injection through unjudged, whereas here the symbolic ranking **has already run**, so a dead
   judge costs the extra safety net and nothing else. Failing closed would halt cognition on a
   provider fault, which is the one thing a bounded runtime may not do. A fault, an abstention and
@@ -140,12 +138,12 @@ is the argument for reading:
    epistemic firewall rather than enforce it** — the plan's own central claim, violated by its own
    suggestion. The head is **`conflict`** (`nar/src/lm/system-one/head-specs.ts:155`): epistemic,
    `evaluate`, levels `support → strong-conflict`, and the one head that asks the right question of
-   a *conclusion*. The `zod` schema pins the literal, so the wrong axis is unrepresentable.
+   a _conclusion_. The `zod` schema pins the literal, so the wrong axis is unrepresentable.
 2. **`manifold.judgeBatch` does not take `{ space, candidates }`.** It takes an `EmbeddingPointer`
-   and a list of queries — it judges *embeddings*, not NAL terms. So an `evaluate` query had **no
+   and a list of queries — it judges _embeddings_, not NAL terms. So an `evaluate` query had **no
    way to name what it judged**, and the sketch's N candidate judgments would have been N identical
    judgments of the ambient context. `EvaluateQuery` gained a `target` field, mirroring the one
-   `ClassifyQuery` already had. This is the change that makes the feature *mean* anything.
+   `ClassifyQuery` already had. This is the change that makes the feature _mean_ anything.
 3. **The plan put the veto on `KernelPerceptionGate`.** Putting it there would have been exactly
    the second admission path §7.6 forbids. It lives in `nar-execution.ts` beside the existing
    `rankForAdmission` — the same stage, the same gate, the same declared budget scope — because
@@ -177,7 +175,7 @@ systemOne: {
 
 `maxCandidates` is bounded on purpose: an `evaluate` head judges one embedding, so an unbounded
 sweep would make cognition's cost track `ranking.maxAdmissions` instead of the configuration that
-declared it. The gate asserts the bound (`≤ cycles × maxCandidates`) *and* that the judge was
+declared it. The gate asserts the bound (`≤ cycles × maxCandidates`) _and_ that the judge was
 consulted at all — otherwise the bound is satisfied by a veto that never runs, which is the vacuous
 way to pass it.
 
@@ -217,11 +215,13 @@ built and the composition root exists:
 - `src/bin/lib/metta.ts` — the composition root's memoized port (`createMettaPort()`)
 - MeTTa itself has its own test suite (`metta/tests/` — egraph, interpreter, parser, reduce, JIT)
 
-**What is missing is one test that the *NAR-side* leg works end to end:**
+**What is missing is one test that the _NAR-side_ leg works end to end:**
 
 ```typescript
 // tests/nar/e2e/08-metta-tool.test.ts
-const nar = await createAgent({ /* metta wired */ });
+const nar = await createAgent({
+  /* metta wired */
+});
 const result = await nar.tools.execute('metta', { program: '(add (succ 0) (succ 0))' });
 expect(result).toContain('(succ (succ 0))');
 ```
@@ -236,7 +236,7 @@ hour. If it does not, the gap is in `ToolManager` routing — a one-line fix, no
 ## M4: Crash/Recovery — **machinery exists, proof does not**
 
 **Review correction: the v1.0 premise ("neither is tested") was half wrong.** The persistence layer
-is built and *unit*-tested (`StateCodec` versioning, `rehydrateTask`, `NAR_STATE_VERSION`,
+is built and _unit_-tested (`StateCodec` versioning, `rehydrateTask`, `NAR_STATE_VERSION`,
 `gate-log-persistence`, `todo16-dataset-persistence`). What has never been asserted is
 **restart equivalence**: that a second NAR, pointed at the same `statePath`, reconstructs the same
 committed state.
@@ -247,20 +247,21 @@ const nar1 = createNAR({ persistState: true, statePath: tmp });
 await nar1.start();
 await nar1.believe('(cat --> animal). %1.0;0.9%');
 await nar1.run(5);
-const state1 = committedStateKey(nar1);          // termKeys of beliefs/goals/questions
+const state1 = committedStateKey(nar1); // termKeys of beliefs/goals/questions
 await nar1.dispose();
 
 const nar2 = createNAR({ persistState: true, statePath: tmp });
-await nar2.start();                              // loads snapshot, replays event log
+await nar2.start(); // loads snapshot, replays event log
 const state2 = committedStateKey(nar2);
 
-expect(state2).toEqual(state1);                  // identical committed state
+expect(state2).toEqual(state1); // identical committed state
 ```
 
 **`committedStateKey` is termKey sets, not `toString()`** — §0.4's trap #1 applies to the test too.
 
 **Two things this will stress, which is why it is first:**
-- **O8/retention** — a restart with a store *at* `maxConcepts` exercises the eviction path and the
+
+- **O8/retention** — a restart with a store _at_ `maxConcepts` exercises the eviction path and the
   archive, both of which are serialization-adjacent and untested together.
 - **§5.9/maxTasks** — same argument at task pressure.
 
@@ -272,14 +273,14 @@ expect(state2).toEqual(state1);                  // identical committed state
 
 ## M5: Reward→Policy Learning — **done**
 
-**Review correction: `getActionStats` does not exist, and asserting belief *equality* is the wrong
-invariant.** The epistemic firewall blocks reward→Truth *writes*; belief *revision* from evidence is
+**Review correction: `getActionStats` does not exist, and asserting belief _equality_ is the wrong
+invariant.** The epistemic firewall blocks reward→Truth _writes_; belief _revision_ from evidence is
 legal and expected. The real invariants are:
 
 1. a reward signal changes a **policy observable** (`RLFPLearner.currentParams`, or the reflex
    selection a `ManifoldRLAgent` would make);
 2. Truth values of pre-existing beliefs are **not written by the reward path** (assert the exact
-   f/c of a pinned belief is unchanged *by the reward*, not unchanged period).
+   f/c of a pinned belief is unchanged _by the reward_, not unchanged period).
 
 ```typescript
 // tests/nar/e2e/11-reward-policy.test.ts
@@ -289,7 +290,7 @@ await nar.reward(-0.5, 'negative-outcome');
 await nar.run(20);
 const afterStats = learner.policyOptimizerPublic.getStrategyStats('user_feedback');
 const afterPriority = afterStats!.priority ?? 1.0;
-expect(afterPriority).not.toBe(beforePriority);                  // policy moved
+expect(afterPriority).not.toBe(beforePriority); // policy moved
 expect(pinnedBelief.truth).toEqual(originalTruth); // firewall held on that belief
 ```
 
@@ -306,6 +307,7 @@ the protocol's failure paths. What no test covers is the **live loop**: a real W
 agents, a real delegation, a real `PEER_AGENT`-sourced admission.
 
 **Implemented:**
+
 - Added `transport.ws` config to `CreateAgentConfig` for WebSocket server/client mode
 - Implemented `agent.delegate()` method for sending delegation requests over WebSocket
 - Server-side agent handles `cognitive-delegation` messages via `handleDelegationMessage`
@@ -315,7 +317,9 @@ agents, a real delegation, a real `PEER_AGENT`-sourced admission.
 ```typescript
 // tests/nar/e2e/13-delegation.test.ts
 const agentB = await createAgent({ transport: { ws: { port: 8766 } } });
-const agentA = await createAgent({ /* no transport config */ });
+const agentA = await createAgent({
+  /* no transport config */
+});
 await agentB.start();
 await agentB.believe('(Paris --> capitalOfFrance).');
 
@@ -330,7 +334,7 @@ expect(result.truth).toBeDefined();
 expect(result.confidence).toBeLessThanOrEqual(0.5);
 ```
 
-The `PEER_AGENT` ceiling assertion proves the *epistemic* contract of cooperation (peers are untrusted proposers), not just the plumbing.
+The `PEER_AGENT` ceiling assertion proves the _epistemic_ contract of cooperation (peers are untrusted proposers), not just the plumbing.
 
 **Gate:** covered by `e2e:pipeline`.
 
@@ -339,10 +343,11 @@ The `PEER_AGENT` ceiling assertion proves the *epistemic* contract of cooperatio
 ## M7: Config + Docs — **a preset, not a second config system**
 
 **Review correction: do not build `senars.config.ts` as a new layer.** `nar-presets.ts` already ships
-typed presets, and §0.8.2's standing rule applies with full force: *a second config system is a
-second source of truth about what the canonical configuration is.*
+typed presets, and §0.8.2's standing rule applies with full force: _a second config system is a
+second source of truth about what the canonical configuration is._
 
 **Deliverables:**
+
 - **`docs/getting-started.md`** — 30-minute hello world: `pnpm install` → copy a preset from
   `nar-presets.ts` into a 10-line script → `nar.question(...)` → answer. **The example script is
   committed under `examples/` and runs in the e2e job**, so the docs cannot rot.
@@ -368,7 +373,7 @@ interface Answer {
   answer: Term | undefined;
   confidence: number;
   evidence: Task[];
-  derivation?: VerifiedDerivation;   // recorder output for this answer, verifyRecord-clean
+  derivation?: VerifiedDerivation; // recorder output for this answer, verifyRecord-clean
 }
 ```
 
@@ -401,31 +406,34 @@ M2  (egress judging — opt-in flag, existing heads only)  ── LAST: new arch
 
 ## Subsumed Items (from TODO30/TODO31)
 
-| item | subsumed by | note |
-|------|-------------|------|
-| §4.3 T-J | M1 (variant run) | only when `systemOne.enabled: true`; M1's default runs with it off |
-| O5 (Q3 rerun) | — | thesis coverage, not integration; after M1–M4 |
-| O6 (distill) | — | arcade demo, not core; after M1 |
-| O8 (retention) | M4 | restart-at-capacity stresses the eviction/archive path |
-| §5.9 (maxTasks) | M4 | same argument at task pressure |
-| O3 (growth limit) | M1 | M1 asserts the pipeline answer survives with the gate on |
+| item              | subsumed by      | note                                                               |
+| ----------------- | ---------------- | ------------------------------------------------------------------ |
+| §4.3 T-J          | M1 (variant run) | only when `systemOne.enabled: true`; M1's default runs with it off |
+| O5 (Q3 rerun)     | —                | thesis coverage, not integration; after M1–M4                      |
+| O6 (distill)      | —                | arcade demo, not core; after M1                                    |
+| O8 (retention)    | M4               | restart-at-capacity stresses the eviction/archive path             |
+| §5.9 (maxTasks)   | M4               | same argument at task pressure                                     |
+| O3 (growth limit) | M1               | M1 asserts the pipeline answer survives with the gate on           |
 
 ---
 
 ## M9: Derivation Quality — Eliminate Nonsensical/Redundant Results
 
 **Observed from hello-world run:** The NAL inference produces terms like:
+
 - `(bird & --robin) --> animal` f=0.75 — conjunction with negation of subtype
 - `(animal & --robin) --> bird` f=0.76 — conjunction with negation of subtype
 - `(robin & --animal) --> bird` f=0.69 — conjunction with negation of supertype
 - Many `(A & (A & B))` and `((A & B) & /B)` nested redundant forms
 
 **Root cause candidates:**
+
 1. **Term reducers not firing** — `TERM_REDUCERS` in `nar/src/terms/reduce.ts` should canonicalize at **Term construction time**: `(A & --A)` → contradiction, `(A & (A & B))` → `(A & B)`, `(A & /A)` → contradiction. Reduction is the normalization gate; if a term reaches the bag unreduced, the reducer registry is incomplete or the gate is bypassed.
 2. **Stamp non-overlap not enforced** — the Stamp mechanism (`nar/src/terms/impls/Stamp.ts`) is the primary guard against circular derivations. A derivation whose conclusion shares evidence lineage with a premise must be rejected at admission (`Stamp.checkOverlap` / `evidenceLineage` intersection). If loopy results appear, the Stamp check is either missing from the admission path or the `independence` flag is not being set/checked.
 3. **Rule dispatch too permissive** — rules fire on premise pairs that should be filtered by the reducer gate before they reach the rule table.
 
 **Progress (v1.1):**
+
 - ✅ Created `tests/nar/e2e/12-derivation-quality.test.ts` with hello-world scenario + unit tests
 - ✅ Added `conjunctionContradiction` reducer (`a & --a = FALSE`)
 - ✅ Added `disjunctionTautology` reducer (`a | --a = TRUE`)
@@ -435,6 +443,7 @@ M2  (egress judging — opt-in flag, existing heads only)  ── LAST: new arch
 - ✅ Test passes: zero contradictory conjunctions, zero redundant nestings, zero self-negating conjunctions, zero complex redundant forms
 
 **Deliverable:** A test `tests/nar/e2e/12-derivation-quality.test.ts` that:
+
 - Runs the hello-world scenario (robin→bird, bird→animal, tweety→robin)
 - Asserts zero contradictory conjunctions `(X & --X)` in beliefs (reduction gate)
 - Asserts zero redundant nestings `(A & (A & B))` or `(A & /A)` (normalization at construction)
@@ -442,6 +451,7 @@ M2  (egress judging — opt-in flag, existing heads only)  ── LAST: new arch
 - Asserts all derived terms pass `terms:canonical` gate (`pnpm terms:canonical`)
 
 **Fix targets (in order):**
+
 1. `nar/src/terms/reduce.ts` — ensure `TERM_REDUCERS` reaches fixed point for conjunction/disjunction/negation (add missing reducers, verify `pnpm terms:canonical` passes) ✅
 2. `nar/src/terms/impls/Stamp.ts` — verify `checkOverlap` is called on every admission path; `independence` flag propagated from premises
 3. `nar/src/rules/ranking.ts` / admission — filter premise pairs whose stamps overlap before rule application
@@ -455,6 +465,7 @@ M2  (egress judging — opt-in flag, existing heads only)  ── LAST: new arch
 ## Progress Summary (2026-10-02)
 
 **All TODO32 integration milestones M1, M3–M9 are complete.** Their e2e tests pass:
+
 - M1: `tests/nar/e2e/07-full-pipeline.test.ts` ✅
 - M3: `tests/nar/e2e/08-metta-tool.test.ts` ✅
 - M4: `tests/nar/e2e/09-restart-equivalence.test.ts` ✅
@@ -466,7 +477,7 @@ M2  (egress judging — opt-in flag, existing heads only)  ── LAST: new arch
 
 **M2 (Egress judging) landed this session** — opt-in, bounded, gate-invariant, gated by
 `egress:invariant`. All nine milestones are now complete and gated. The one thing M2 does
-*not* do is run in a default deployment: no production code binds a `DecisionPort`, so see
+_not_ do is run in a default deployment: no production code binds a `DecisionPort`, so see
 §M2 **Still open**.
 
 ### Gate wiring (this session) — the milestones were proven but ungated
@@ -475,13 +486,13 @@ Every milestone above had a passing e2e file and **no gate**. A test nobody runs
 way through is a comment (`scripts/lib/gates.ts`'s own premise), so the five gates this
 plan names now exist:
 
-| gate | milestone | what it runs |
-|------|-----------|--------------|
-| `e2e:pipeline` | M1 · M3 · M6 · M7 | `07`, `08`, `13` + `examples/hello-world.ts` |
-| `persistence:replay` | M4 | `09-restart-equivalence.test.ts` |
-| `derivation:verifiable` | M8 | `10-derivation-explainability.test.ts` |
-| `reward:policy-only` | M5 | `11-reward-policy.test.ts` |
-| `derivation:clean` | M9 | `12-derivation-quality.test.ts` |
+| gate                    | milestone         | what it runs                                 |
+| ----------------------- | ----------------- | -------------------------------------------- |
+| `e2e:pipeline`          | M1 · M3 · M6 · M7 | `07`, `08`, `13` + `examples/hello-world.ts` |
+| `persistence:replay`    | M4                | `09-restart-equivalence.test.ts`             |
+| `derivation:verifiable` | M8                | `10-derivation-explainability.test.ts`       |
+| `reward:policy-only`    | M5                | `11-reward-policy.test.ts`                   |
+| `derivation:clean`      | M9                | `12-derivation-quality.test.ts`              |
 
 - **`scripts/e2e-gates.ts`** holds the gate→files table once. Per-gate `vitest run <paths>`
   in the manifest would spell every filename a second time, in `scripts/lib/gates.ts`;
@@ -496,6 +507,7 @@ plan names now exist:
 **All five gates verified green.** `pnpm lint` and `pnpm typecheck` clean.
 
 **TypeScript errors fixed in this session:**
+
 - `nar/src/rules/impls/builders.ts`: Added missing `RuleInput` import
 - `tests/nar/e2e/11-reward-policy.test.ts`: Fixed `maxTasksPerConcept` → `maxTasks`, fixed `nar.ask()` return type usage
 - `tests/nar/e2e/12-derivation-quality.test.ts`: Fixed `Term | undefined` type narrowing
@@ -506,7 +518,7 @@ plan names now exist:
 ### Pre-existing test failures — all six now resolved
 
 Every failure this plan inherited is fixed. Two of the fixes are worth reading before
-anyone re-derives them, because both were a *passing test standing on a disabled system*.
+anyone re-derives them, because both were a _passing test standing on a disabled system_.
 
 **1. The rule table was being faked (51 vs 55) — highest value of the six.**
 
@@ -514,7 +526,7 @@ The shipped table and the README's published matrix both say **55** declarations
 pass had **commented out 4 temporal rules** (`sequenceIntroduction`, `parallelIntroduction`,
 `predictiveImplication`, `temporalDeduction`) and given two of them
 `pattern: ['*', '*']` — precisely the wildcard bucket `pnpm dispatch:no-wildcard`
-exists to forbid — *in order to make the M9 derivation-quality test pass*.
+exists to forbid — _in order to make the M9 derivation-quality test pass_.
 
 Restoring all four with their correct exact kind-pairs (the cells the README already
 documents: `inheritance:inheritance` ×2, `sequence:inheritance`, `predictive:sequence`)
@@ -536,17 +548,17 @@ real NAR episodes** to assert `avgReward >= 0` and `results.size === 3`. Measure
 committed seed:
 
 | sensor confidence | curiosity stimulations | mean return |
-|---|---|---|
-| 0.2 | 1 | 3.75 |
-| 0.6 | 1 | 4.00 |
-| 0.9 | 3 | 3.50 |
+| ----------------- | ---------------------- | ----------- |
+| 0.2               | 1                      | 3.75        |
+| 0.6               | 1                      | 4.00        |
+| 0.9               | 3                      | 3.50        |
 
-Curiosity stimulation **rises with *higher*** confidence and return is **non-monotonic**
+Curiosity stimulation **rises with _higher_** confidence and return is **non-monotonic**
 in it. The claim in the test's name is not merely unasserted — it is false. The test now
 names the smoke it actually is, asserts the real invariants (finite, non-negative,
 non-empty at every level), and runs half the episodes. No threshold was invented to make
 the original name true. Its sibling assertion was softened the same way, and says why:
-exploration is not shown to *track* confidence downward, so the test holds only that a
+exploration is not shown to _track_ confidence downward, so the test holds only that a
 noisy sensor provokes curiosity at all.
 
 **3–6. The mechanical four.**
@@ -577,7 +589,7 @@ noisy sensor provokes curiosity at all.
 this session introduced: `facade/optional-subsystems.ts` typed its parameter as `NAR`,
 which closes a cycle back to `nar.ts`. `deps:gate` did **not** catch it — that gate runs
 dpdm with `--transform`, which erases type-only edges — but the complexity ledger counts
-*all* edges, so it went 23 → 24 circular chains. Fixed by typing the parameter as
+_all_ edges, so it went 23 → 24 circular chains. Fixed by typing the parameter as
 `NARConfig` (from `facade/config.ts`), which is what it always should have been.
 
 > **Worth remembering:** the two gates disagree by design. `deps:gate` measures the real
@@ -601,7 +613,7 @@ next intentional change rather than permanently red.
    `docs/e2e-pipeline.md` now exists and records this.
 2. **A gate that fails because code was commented out should fail as such.** The temporal
    rules were disabled inside a comment, so `dispatch:no-wildcard` saw nothing. A check
-   that the shipped declaration count matches the matrix *at runtime* — rather than a
+   that the shipped declaration count matches the matrix _at runtime_ — rather than a
    test that pins it — would have caught it the moment it was written rather than a
    session later.
 3. **Cost-assertion smells.** `stress-boundary` burned 144 NAR episodes on two trivial
@@ -610,7 +622,7 @@ next intentional change rather than permanently red.
    because the failure mode is a test that can only fail for environmental reasons.
 4. **`productionLOC` baseline moves with the work** (72 624 → 73 078). M9's canonicalization
    cost ~370 lines and M2's egress judging ~85. Armed at each measurement, so the ratchet
-   catches *unintentional* growth; if either feature's size is ever revisited, this ledger
+   catches _unintentional_ growth; if either feature's size is ever revisited, this ledger
    entry is the receipt.
 
 ## Invariant Checklist
@@ -645,6 +657,7 @@ next intentional change rather than permanently red.
 ## Exit Criteria
 
 **The system is "working and usable" when:**
+
 1. ✅ **M4 passes** — the system survives process death losslessly
 2. ✅ **M1 passes** — a user asks a natural-language question with no LM configured and gets a
    grounded, in-budget answer
@@ -653,23 +666,23 @@ next intentional change rather than permanently red.
 5. ✅ **M9 passes** — derivation quality test passes, no contradictory/redundant terms in beliefs
 6. ✅ **M6 passes** — live multi-agent delegation works over WebSocket with PEER_AGENT quality
 
-M2, M3, M5 are *capability depth* — valuable, sequenced after the exit criteria, and each lands
+M2, M3, M5 are _capability depth_ — valuable, sequenced after the exit criteria, and each lands
 with the gate discipline (in `gates.ts` + `ci.yml`, same commit, flippable) the whole programme runs
 on.
 
 **All nine milestones are complete and each is gated.** Six gates, in `scripts/e2e-gates.ts`
 (one table), `scripts/lib/gates.ts` and `.github/workflows/ci.yml`:
 
-| gate | milestones |
-|------|-----------|
-| `egress:invariant` | M2 |
-| `e2e:pipeline` | M1 · M3 · M6 · M7 |
-| `persistence:replay` | M4 |
-| `derivation:verifiable` | M8 |
-| `reward:policy-only` | M5 |
-| `derivation:clean` | M9 |
+| gate                    | milestones        |
+| ----------------------- | ----------------- |
+| `egress:invariant`      | M2                |
+| `e2e:pipeline`          | M1 · M3 · M6 · M7 |
+| `persistence:replay`    | M4                |
+| `derivation:verifiable` | M8                |
+| `reward:policy-only`    | M5                |
+| `derivation:clean`      | M9                |
 
-**What is *not* done is narrower than what is:** M1 Variants B and C have never executed (§M1,
+**What is _not_ done is narrower than what is:** M1 Variants B and C have never executed (§M1,
 `skipIf` on `LM_PROVIDER=llamacpp-embedded`), and M2's veto has no production port bound (§M2,
 **Still open**). Both are the same shape of gap — machinery proven against a test double, with no
 production wiring behind it yet.

@@ -1,15 +1,15 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
+import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { InternationalizingCapability } from '../capabilities/internationalizing.js';
-import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { RenderingCapability } from '../core/renderer.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { RenderingCapability } from '../core/renderer.js';
+import { html, nothing } from '../core/types.js';
 
 const dataPointSchema = z.object({
   label: z.string(),
@@ -21,7 +21,15 @@ const dataPointSchema = z.object({
 export const chartPropsSchema = z.object({
   type: z.enum(['bar', 'line', 'area', 'pie', 'donut', 'scatter']).default('bar'),
   data: z.array(dataPointSchema).default([]),
-  series: z.array(z.object({ name: z.string(), data: z.array(z.number()).default([]), color: z.string().optional() })).default([]),
+  series: z
+    .array(
+      z.object({
+        name: z.string(),
+        data: z.array(z.number()).default([]),
+        color: z.string().optional(),
+      })
+    )
+    .default([]),
   xAxisLabel: z.string().optional(),
   yAxisLabel: z.string().optional(),
   showLegend: z.boolean().default(true),
@@ -51,11 +59,21 @@ export const chartSpec = defineSpec({
   events: chartEventsSchema,
   derived: {
     isEmpty: (props: any) => !Array.isArray(props.data) || props.data.length === 0,
-    maxValue: (props: any) => Array.isArray(props.data) ? props.data.reduce((max: number, p: any) => Math.max(max, Number(p.value) || 0), 0) : 0,
-    minValue: (props: any) => Array.isArray(props.data) && props.data.length > 0 ? props.data.reduce((min: number, p: any) => Math.min(min, Number(p.value) || 0), Infinity) : 0,
-    labels: (props: any) => Array.isArray(props.data) ? props.data.map((p: any) => p.label) : [],
-    values: (props: any) => Array.isArray(props.data) ? props.data.map((p: any) => Number(p.value) || 0) : [],
-    total: (props: any) => Array.isArray(props.data) ? props.data.reduce((sum: number, p: any) => sum + (Number(p.value) || 0), 0) : 0,
+    maxValue: (props: any) =>
+      Array.isArray(props.data)
+        ? props.data.reduce((max: number, p: any) => Math.max(max, Number(p.value) || 0), 0)
+        : 0,
+    minValue: (props: any) =>
+      Array.isArray(props.data) && props.data.length > 0
+        ? props.data.reduce((min: number, p: any) => Math.min(min, Number(p.value) || 0), Infinity)
+        : 0,
+    labels: (props: any) => (Array.isArray(props.data) ? props.data.map((p: any) => p.label) : []),
+    values: (props: any) =>
+      Array.isArray(props.data) ? props.data.map((p: any) => Number(p.value) || 0) : [],
+    total: (props: any) =>
+      Array.isArray(props.data)
+        ? props.data.reduce((sum: number, p: any) => sum + (Number(p.value) || 0), 0)
+        : 0,
   },
 });
 
@@ -105,7 +123,12 @@ export const ChartComponent = composeComponent({
     related: ['micro-chart', 'sparkline', 'graph', 'table'],
     complexity: 'complex',
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'large' },
-    accessibility: { roles: ['img', 'figure'], ariaAttributes: ['label', 'describedby'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['img', 'figure'],
+      ariaAttributes: ['label', 'describedby'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const chartProps = props as ChartProps;
@@ -141,11 +164,13 @@ export const ChartComponent = composeComponent({
     const renderLine = () => {
       if (values.length === 0) return nothing;
       const stepX = 100 / Math.max(1, values.length - 1 || 1);
-      const points = values.map((value, index) => {
-        const x = index * stepX;
-        const y = 100 - ((value - min) / range) * 100;
-        return `${x},${y}`;
-      }).join(' ');
+      const points = values
+        .map((value, index) => {
+          const x = index * stepX;
+          const y = 100 - ((value - min) / range) * 100;
+          return `${x},${y}`;
+        })
+        .join(' ');
       return html`<polyline class=${theme.classes({ variant: 'chart-line' })} points=${points} fill="none" />`;
     };
 
@@ -169,9 +194,10 @@ export const ChartComponent = composeComponent({
         const y3 = cy + inner * Math.sin(endAngle);
         const x4 = cx + inner * Math.cos(startAngle);
         const y4 = cy + inner * Math.sin(startAngle);
-        const path = inner > 0
-          ? `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${inner} ${inner} 0 ${largeArc} 0 ${x4} ${y4} Z`
-          : `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
+        const path =
+          inner > 0
+            ? `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} L ${x3} ${y3} A ${inner} ${inner} 0 ${largeArc} 0 ${x4} ${y4} Z`
+            : `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 1 ${x2} ${y2} Z`;
         return html`
           <path
             class=${theme.classes({ variant: 'chart-slice', point: chartProps.data[index]?.color })}
@@ -196,16 +222,22 @@ export const ChartComponent = composeComponent({
         role="figure"
         aria-label=${chartProps.ariaLabel ?? t('chart.label', { type: chartProps.type })}
       >
-        ${chartProps.showLegend ? html`
+        ${
+          chartProps.showLegend
+            ? html`
           <figcaption class=${theme.classes({ variant: 'chart-legend' })}>
-            ${chartProps.data.map((point, index) => html`
+            ${chartProps.data.map(
+              (point, index) => html`
               <span class=${theme.classes({ variant: 'chart-legend-item', point: point.color })}>
                 <span class=${theme.classes({ variant: 'chart-swatch' })} aria-hidden="true"></span>
                 ${point.label}
               </span>
-            `)}
+            `
+            )}
           </figcaption>
-        ` : nothing}
+        `
+            : nothing
+        }
         <svg
           class=${theme.classes({ variant: 'chart-canvas' })}
           viewBox="0 0 100 100"

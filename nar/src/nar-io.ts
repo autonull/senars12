@@ -1,21 +1,14 @@
 import { promises as fs } from 'node:fs';
-import type {
-  SourceQuality,
-  StimulusSource,
-  TaskAdmittedEvent,
-} from '@senars/schemas';
-import type { RewardGateOutput } from '@senars/schemas/gate-io';
-import { clamp, clampSigned } from '@senars/util/numeric';
-import { makeId } from '@senars/util/id';
-import { writeJsonFile } from '@senars/util/fs';
-import type { EventBus } from '@senars/events';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
-import type { NARConfig } from './config';
+import { SenarsError } from '@senars/errors';
+import type { EventBus } from '@senars/events';
 import type { GateRegistry, IPerceptionGate, IRewardGate } from '@senars/kernel';
 import { ExternalRewardGate } from '@senars/kernel/KernelRewardGate';
 import { seedTruth } from '@senars/lm/system-one/seed';
 import type { Memory } from '@senars/memory';
 import type { RLFPLearner } from '@senars/rlfp';
+import type { SourceQuality, StimulusSource, TaskAdmittedEvent } from '@senars/schemas';
+import type { RewardGateOutput } from '@senars/schemas/gate-io';
 import type { TaskManager } from '@senars/task';
 import type { Term } from '@senars/terms';
 import {
@@ -28,7 +21,10 @@ import {
 import type { Truth as TruthType } from '@senars/terms/impls/Truth';
 import type { TaskType } from '@senars/types';
 import { createTaskWeight } from '@senars/types';
-import { SenarsError } from '@senars/errors';
+import { writeJsonFile } from '@senars/util/fs';
+import { makeId } from '@senars/util/id';
+import { clamp, clampSigned } from '@senars/util/numeric';
+import type { NARConfig } from './config';
 
 /** The admitted task the gate hands back — what every caller stores. */
 type TaskAdmittedPayload = TaskAdmittedEvent['payload'];

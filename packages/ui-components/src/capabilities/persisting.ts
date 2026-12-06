@@ -66,9 +66,15 @@ export const PersistingCapability = createCapability<PersistingConfig, Persistin
       redo: () => {
         if (currentIndex < history.length - 1) currentIndex++;
       },
-      get canUndo() { return currentIndex > 0; },
-      get canRedo() { return currentIndex < history.length - 1; },
-      get history() { return history; },
+      get canUndo() {
+        return currentIndex > 0;
+      },
+      get canRedo() {
+        return currentIndex < history.length - 1;
+      },
+      get history() {
+        return history;
+      },
     };
   },
   dependencies: [],

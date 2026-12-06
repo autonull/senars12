@@ -78,14 +78,22 @@ export class ProvenanceTracker {
     // Calculate depths
     this.calculateDepths(nodes, artifactId);
 
-    const roots = Array.from(nodes.values()).filter(n => n.parents.length === 0).map(n => n.id);
-    const leaves = Array.from(nodes.values()).filter(n => n.children.length === 0).map(n => n.id);
+    const roots = Array.from(nodes.values())
+      .filter((n) => n.parents.length === 0)
+      .map((n) => n.id);
+    const leaves = Array.from(nodes.values())
+      .filter((n) => n.children.length === 0)
+      .map((n) => n.id);
 
     return { nodes, roots, leaves };
   }
 
   /** Collect ancestors recursively. */
-  private collectAncestors(id: string, visited: Set<string>, nodes: Map<string, ProvenanceNode>): void {
+  private collectAncestors(
+    id: string,
+    visited: Set<string>,
+    nodes: Map<string, ProvenanceNode>
+  ): void {
     if (visited.has(id)) return;
     visited.add(id);
 
@@ -100,7 +108,11 @@ export class ProvenanceTracker {
   }
 
   /** Collect descendants recursively. */
-  private collectDescendants(id: string, visited: Set<string>, nodes: Map<string, ProvenanceNode>): void {
+  private collectDescendants(
+    id: string,
+    visited: Set<string>,
+    nodes: Map<string, ProvenanceNode>
+  ): void {
     if (visited.has(id)) return;
     visited.add(id);
 
@@ -141,8 +153,12 @@ export class ProvenanceTracker {
   /** Get full graph. */
   getFullGraph(): ProvenanceGraph {
     const nodes = new Map(this.graph.nodes);
-    const roots = Array.from(nodes.values()).filter(n => n.parents.length === 0).map(n => n.id);
-    const leaves = Array.from(nodes.values()).filter(n => n.children.length === 0).map(n => n.id);
+    const roots = Array.from(nodes.values())
+      .filter((n) => n.parents.length === 0)
+      .map((n) => n.id);
+    const leaves = Array.from(nodes.values())
+      .filter((n) => n.children.length === 0)
+      .map((n) => n.id);
     return { nodes, roots, leaves };
   }
 

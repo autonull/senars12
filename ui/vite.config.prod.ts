@@ -1,6 +1,6 @@
+import { visualizer } from 'rollup-plugin-visualizer';
 import { mergeConfig } from 'vite';
 import baseConfig from './vite.config';
-import { visualizer } from 'rollup-plugin-visualizer';
 
 export default mergeConfig(baseConfig, {
   mode: 'production',
@@ -15,7 +15,14 @@ export default mergeConfig(baseConfig, {
         entryFileNames: 'assets/js/[name]-[hash].js',
         assetFileNames: 'assets/[ext]/[name]-[hash].[ext]',
       },
-      plugins: [visualizer({ filename: 'bundle-report.html', open: false, gzipSize: true, brotliSize: true })],
+      plugins: [
+        visualizer({
+          filename: 'bundle-report.html',
+          open: false,
+          gzipSize: true,
+          brotliSize: true,
+        }),
+      ],
     },
   },
 });

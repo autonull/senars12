@@ -3,19 +3,35 @@
  * calibration, bake-off, governed promotion) through the oracle seam.
  */
 
+import type { SelfImprovementProposal } from '@senars/schemas';
 import { createHash } from 'crypto';
-import type { Oracle, OracleInput, OracleOutput, OracleConfig } from './oracle';
-import type { BudgetSlice, BudgetResource } from '../budget/budget';
-import { OraclePinStore } from './pins';
-import type { JudgmentDataset, DistillationLabel } from '../lm/system-one/distill';
-import type { HeadCandidateSpec, BakeOffCase, BakeOffResult, SabotageVerdict } from '../lm/system-one/distill';
+import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import { SenarsError } from '../errors/senars-error';
 import type { IsotonicCalibrator } from '../lm/system-one/calibration';
 import type { CalibrationLock } from '../lm/system-one/calibration-fit';
-import { fitCalibrationLock, readCalibrationLockOrNull, applyCalibrationLock, assertLockMatches, CALIBRATION_LOCK_PATH } from '../lm/system-one/calibration-fit';
-import { runBakeOff, validateHeadCandidate, buildHeadSwapProposal, buildSabotageFlag } from '../lm/system-one/distill';
-import type { SelfImprovementProposal } from '@senars/schemas';
-import { SenarsError } from '../errors/senars-error';
-
+import {
+  applyCalibrationLock,
+  assertLockMatches,
+  CALIBRATION_LOCK_PATH,
+  fitCalibrationLock,
+  readCalibrationLockOrNull,
+} from '../lm/system-one/calibration-fit';
+import type {
+  BakeOffCase,
+  BakeOffResult,
+  DistillationLabel,
+  HeadCandidateSpec,
+  JudgmentDataset,
+  SabotageVerdict,
+} from '../lm/system-one/distill';
+import {
+  buildHeadSwapProposal,
+  buildSabotageFlag,
+  runBakeOff,
+  validateHeadCandidate,
+} from '../lm/system-one/distill';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OraclePinStore } from './pins';
 
 /** Input for recording distillation labels. */
 export interface DistillationRecordInput extends OracleInput {
@@ -26,24 +42,31 @@ export interface DistillationRecordInput extends OracleInput {
 /** Input for fitting calibration. */
 export interface DistillationFitInput extends OracleInput {
   operation: 'distillation.fitCalibration';
-  args: [options?: {
-    headIds?: readonly string[];
-    holdoutFraction?: number;
-    seed?: number;
-    calibrationVersion?: string;
-    minRows?: number;
-  }];
+  args: [
+    options?: {
+      headIds?: readonly string[];
+      holdoutFraction?: number;
+      seed?: number;
+      calibrationVersion?: string;
+      minRows?: number;
+    },
+  ];
 }
 
 /** Input for running bake-off. */
 export interface DistillationBakeOffInput extends OracleInput {
   operation: 'distillation.bakeOff';
-  args: [incumbent: HeadCandidateSpec | undefined, candidate: HeadCandidateSpec, cases: readonly BakeOffCase[], options?: {
-    parityTolerance?: number;
-    eceBound?: number;
-    acceptImprovements?: boolean;
-    frozen?: { cases: readonly BakeOffCase[]; tolerance?: number };
-  }];
+  args: [
+    incumbent: HeadCandidateSpec | undefined,
+    candidate: HeadCandidateSpec,
+    cases: readonly BakeOffCase[],
+    options?: {
+      parityTolerance?: number;
+      eceBound?: number;
+      acceptImprovements?: boolean;
+      frozen?: { cases: readonly BakeOffCase[]; tolerance?: number };
+    },
+  ];
 }
 
 /** Input for validating head candidate. */
@@ -66,16 +89,35 @@ export interface DistillationApplyLockInput extends OracleInput {
 
 /** Distillation Oracle configuration. */
 export interface DistillationOracleConfig extends OracleConfig {
-  operation: 'distillation.record' | 'distillation.fitCalibration' | 'distillation.bakeOff' | 'distillation.validateHead' | 'distillation.loadLock' | 'distillation.applyLock';
+  operation:
+    | 'distillation.record'
+    | 'distillation.fitCalibration'
+    | 'distillation.bakeOff'
+    | 'distillation.validateHead'
+    | 'distillation.loadLock'
+    | 'distillation.applyLock';
   dataset: JudgmentDataset;
   calibrators?: Map<string, IsotonicCalibrator>;
 }
 
 /** Distillation Oracle implementation. */
-export class DistillationOracle implements Oracle<
-  DistillationRecordInput | DistillationFitInput | DistillationBakeOffInput | DistillationValidateInput | DistillationLoadLockInput | DistillationApplyLockInput,
-  void | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean } | BakeOffResult | SabotageVerdict | CalibrationLock | null
-> {
+export class DistillationOracle
+  implements
+    Oracle<
+      | DistillationRecordInput
+      | DistillationFitInput
+      | DistillationBakeOffInput
+      | DistillationValidateInput
+      | DistillationLoadLockInput
+      | DistillationApplyLockInput,
+      | void
+      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
+      | BakeOffResult
+      | SabotageVerdict
+      | CalibrationLock
+      | null
+    >
+{
   public readonly operation: DistillationOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -114,9 +156,24 @@ export class DistillationOracle implements Oracle<
   }
 
   async call(
-    input: DistillationRecordInput | DistillationFitInput | DistillationBakeOffInput | DistillationValidateInput | DistillationLoadLockInput | DistillationApplyLockInput,
+    input:
+      | DistillationRecordInput
+      | DistillationFitInput
+      | DistillationBakeOffInput
+      | DistillationValidateInput
+      | DistillationLoadLockInput
+      | DistillationApplyLockInput,
     budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<void | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean } | BakeOffResult | SabotageVerdict | CalibrationLock | null>> {
+  ): Promise<
+    OracleOutput<
+      | void
+      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
+      | BakeOffResult
+      | SabotageVerdict
+      | CalibrationLock
+      | null
+    >
+  > {
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
       const { consume } = await import('../budget/budget');
@@ -129,28 +186,55 @@ export class DistillationOracle implements Oracle<
         const error = `Budget exhausted for ${this.budgetResource}`;
         return {
           value: null as any,
-          meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: false, error },
+          meta: {
+            callId,
+            ts: startTs,
+            durationMs: 0,
+            provider: this.provider,
+            version: this.version,
+            pinned: false,
+            error,
+          },
         };
       }
     }
 
     const callId = crypto.randomUUID();
     const startTs = Date.now();
-    let pinned = false;
+    const pinned = false;
     let error: string | undefined;
-    let value: void | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean } | BakeOffResult | SabotageVerdict | CalibrationLock | null;
+    let value:
+      | void
+      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
+      | BakeOffResult
+      | SabotageVerdict
+      | CalibrationLock
+      | null;
 
     this.stats.totalCalls++;
 
     try {
       if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(this.operation, input.args, this.provider, this.version, input.context);
+        const pinnedValue = await this.pinStore.getPin(
+          this.operation,
+          input.args,
+          this.provider,
+          this.version,
+          input.context
+        );
         if (pinnedValue !== null) {
           this.stats.pinnedCalls++;
           this.stats.successfulCalls++;
           return {
             value: pinnedValue as any,
-            meta: { callId, ts: startTs, durationMs: 0, provider: this.provider, version: this.version, pinned: true },
+            meta: {
+              callId,
+              ts: startTs,
+              durationMs: 0,
+              provider: this.provider,
+              version: this.version,
+              pinned: true,
+            },
           };
         }
       }
@@ -159,7 +243,14 @@ export class DistillationOracle implements Oracle<
       this.stats.successfulCalls++;
 
       if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(this.operation, this.hashInput(input.args), this.provider, this.version, input.context, value);
+        await this.pinStore.pin(
+          this.operation,
+          this.hashInput(input.args),
+          this.provider,
+          this.version,
+          input.context,
+          value
+        );
       }
     } catch (e) {
       this.stats.failedCalls++;
@@ -172,13 +263,34 @@ export class DistillationOracle implements Oracle<
 
     return {
       value,
-      meta: { callId, ts: startTs, durationMs: Date.now() - startTs, provider: this.provider, version: this.version, pinned, error },
+      meta: {
+        callId,
+        ts: startTs,
+        durationMs: Date.now() - startTs,
+        provider: this.provider,
+        version: this.version,
+        pinned,
+        error,
+      },
     };
   }
 
   private async execute(
-    input: DistillationRecordInput | DistillationFitInput | DistillationBakeOffInput | DistillationValidateInput | DistillationLoadLockInput | DistillationApplyLockInput
-  ): Promise<void | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean } | BakeOffResult | SabotageVerdict | CalibrationLock | null> {
+    input:
+      | DistillationRecordInput
+      | DistillationFitInput
+      | DistillationBakeOffInput
+      | DistillationValidateInput
+      | DistillationLoadLockInput
+      | DistillationApplyLockInput
+  ): Promise<
+    | void
+    | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
+    | BakeOffResult
+    | SabotageVerdict
+    | CalibrationLock
+    | null
+  > {
     // Type-safe argument extraction using the operation as discriminant
     switch (this.operation) {
       case 'distillation.record': {
@@ -191,9 +303,14 @@ export class DistillationOracle implements Oracle<
       case 'distillation.fitCalibration': {
         const args = input.args as [DistillationFitInput['args'][0]?];
         const [options] = args;
-        if (!this.calibrators) throw new SenarsError('Calibrators not configured', 'CONFIGURATION_ERROR', { operation: 'distillation.fitCalibration' });
+        if (!this.calibrators)
+          throw new SenarsError('Calibrators not configured', 'CONFIGURATION_ERROR', {
+            operation: 'distillation.fitCalibration',
+          });
         // Cast options to FitCalibrationOptions with proper types
-        const fitOptions = options as import('../lm/system-one/calibration-fit').FitCalibrationOptions | undefined;
+        const fitOptions = options as
+          | import('../lm/system-one/calibration-fit').FitCalibrationOptions
+          | undefined;
         const result = fitCalibrationLock(this.dataset, fitOptions);
         // Apply the fitted lock to our calibrators
         applyCalibrationLock(this.calibrators, result.lock);
@@ -201,9 +318,22 @@ export class DistillationOracle implements Oracle<
       }
 
       case 'distillation.bakeOff': {
-        const args = input.args as [HeadCandidateSpec | undefined, HeadCandidateSpec, readonly BakeOffCase[], DistillationBakeOffInput['args'][3]?];
+        const args = input.args as [
+          HeadCandidateSpec | undefined,
+          HeadCandidateSpec,
+          readonly BakeOffCase[],
+          DistillationBakeOffInput['args'][3]?,
+        ];
         const [incumbent, candidate, cases, options] = args;
-        return runBakeOff(incumbent, candidate, cases, options?.parityTolerance, options?.eceBound, options?.acceptImprovements, options?.frozen);
+        return runBakeOff(
+          incumbent,
+          candidate,
+          cases,
+          options?.parityTolerance,
+          options?.eceBound,
+          options?.acceptImprovements,
+          options?.frozen
+        );
       }
 
       case 'distillation.validateHead': {
@@ -225,18 +355,24 @@ export class DistillationOracle implements Oracle<
       case 'distillation.applyLock': {
         const args = input.args as [CalibrationLock];
         const [lock] = args;
-        if (!this.calibrators) throw new SenarsError('Calibrators not configured', 'CONFIGURATION_ERROR', { operation: 'distillation.applyLock' });
+        if (!this.calibrators)
+          throw new SenarsError('Calibrators not configured', 'CONFIGURATION_ERROR', {
+            operation: 'distillation.applyLock',
+          });
         applyCalibrationLock(this.calibrators, lock);
         return lock;
       }
 
       default:
-        throw new SenarsError(`Unknown distillation operation: ${(input as any).operation}`, 'VALIDATION_ERROR');
+        throw new SenarsError(
+          `Unknown distillation operation: ${(input as any).operation}`,
+          'VALIDATION_ERROR'
+        );
     }
   }
 
   private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => typeof v === 'bigint' ? v.toString() : v);
+    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
     return createHash('sha256').update(json).digest('hex').substring(0, 32);
   }
 

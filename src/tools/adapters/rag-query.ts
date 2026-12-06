@@ -1,12 +1,12 @@
-import { errMsg } from '@senars/util/error';
-import { selectTopN } from '@senars/util/collections';
 import { intBetween } from '@senars/config';
+import { selectTopN } from '@senars/util/collections';
+import { errMsg } from '@senars/util/error';
 import { tool } from 'ai';
 import { z } from 'zod';
+import { resolveEmbeddingGenerator } from '../../lm/embedding-runtime';
 import type { EpisodicMemory } from '../../memory/EpisodicMemory';
 import type { EmbeddingGenerator } from '../../memory/embedding';
 import { cosineSimilarity } from '../../memory/embedding';
-import { resolveEmbeddingGenerator } from '../../lm/embedding-runtime';
 
 // --- rag_query ---
 

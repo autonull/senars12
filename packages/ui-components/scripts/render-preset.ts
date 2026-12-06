@@ -1,7 +1,7 @@
 import { PresetRenderer } from '../src/core/preset.js';
 import { agentDashboardPreset } from '../src/presets/agent-dashboard.js';
-import { humanEditorPreset } from '../src/presets/human-editor.js';
 import { auditViewerPreset } from '../src/presets/audit-viewer.js';
+import { humanEditorPreset } from '../src/presets/human-editor.js';
 import { trainingMonitorPreset } from '../src/presets/training-monitor.js';
 
 const presets = {

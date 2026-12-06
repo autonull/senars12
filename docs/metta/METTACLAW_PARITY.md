@@ -18,7 +18,7 @@ designed so that **symbolic reasoning drives, LLM fills gaps** — not the rever
 ## 0. MeTTaClaw Defects — Summary & Transcendence
 
 | #   | Defect                                       | Severity                  | SeNARS Status                                  | Action                                 |
-|-----|----------------------------------------------|---------------------------|------------------------------------------------|----------------------------------------|
+| --- | -------------------------------------------- | ------------------------- | ---------------------------------------------- | -------------------------------------- |
 | D1  | Unbounded recursive loop (stack overflow)    | **Critical**              | Transcended (JS while-true)                    | ✅ Done                                |
 | D2  | Hardcoded LLM provider logic                 | **High**                  | Transcended (ModelRouter)                      | ✅ Done                                |
 | D3  | Fragile parenthesis balancing (Python hack)  | **High**                  | Transcended (state-machine parser)             | ✅ Done                                |
@@ -122,6 +122,7 @@ powerful pattern completer, not the decision-maker.
 - Parenthesis balancing: proper state-machine parser (already implemented, verify correctness)
 - Error feedback loop: when parse fails, inject format reminder into next cycle's FEEDBACK slot
 - ContextBuilder adds explicit output format instruction when `sExprSkillDispatch` is active:
+
   ```
   OUTPUT FORMAT: Respond with up to 3 skill calls as S-expressions.
   Example: (respond "The answer is 4.") (think "User asked about math")
@@ -189,25 +190,25 @@ powerful pattern completer, not the decision-maker.
 **Enhancement:** The symbolic core decides WHEN and HOW to use the LLM:
 
 1. **LLM Invocation Decision** (NARS-derived):
-    - Does the query match known beliefs with high confidence? → Answer directly from NARS
-    - Is creative generation needed? → Invoke LLM
-    - Is factual recall needed? → Query SemanticMemory first
-    - Is reasoning needed? → Run NARS inference
+   - Does the query match known beliefs with high confidence? → Answer directly from NARS
+   - Is creative generation needed? → Invoke LLM
+   - Is factual recall needed? → Query SemanticMemory first
+   - Is reasoning needed? → Run NARS inference
 
 2. **LLM Output Validation** (MeTTa-gated):
-    - LLM produces S-expressions → parse and type-check against skill signatures
-    - Invalid output → reject, feed error back, retry
-    - Valid output → execute through skill dispatcher with safety checks
+   - LLM produces S-expressions → parse and type-check against skill signatures
+   - Invalid output → reject, feed error back, retry
+   - Valid output → execute through skill dispatcher with safety checks
 
 3. **LLM Knowledge Integration** (NARS revision):
-    - Facts from LLM responses become NARS beliefs with lower initial confidence
-    - Contradictions with existing beliefs trigger revision
-    - Repeated LLM claims increase confidence through revision
+   - Facts from LLM responses become NARS beliefs with lower initial confidence
+   - Contradictions with existing beliefs trigger revision
+   - Repeated LLM claims increase confidence through revision
 
 4. **LLM Prompt Construction** (symbolically assembled):
-    - Context built from NARS beliefs (filtered by relevance), not flat history
-    - Skills exposed as MeTTa declarations, not free-form text
-    - Output format enforced by MeTTa grammar, not prompt engineering alone
+   - Context built from NARS beliefs (filtered by relevance), not flat history
+   - Skills exposed as MeTTa declarations, not free-form text
+   - Output format enforced by MeTTa grammar, not prompt engineering alone
 
 #### 2.4 MeTTa-Native Loop Execution
 
@@ -307,7 +308,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 
 ```jsonc
 {
-  "profile": "parity",              // minimal | parity | evolved | full
+  "profile": "parity", // minimal | parity | evolved | full
   "bot": {
     "nick": "SeNARchy",
     "personality": "helpful, curious, and concise",
@@ -352,7 +353,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 ## 5. Priority Order
 
 | Priority | Phase | Task                       | Effort | Impact |
-|----------|-------|----------------------------|--------|--------|
+| -------- | ----- | -------------------------- | ------ | ------ |
 | P0       | 1.2   | S-expr command enforcement | Low    | High   |
 | P0       | 1.3   | NAL rules integration      | Medium | High   |
 | P1       | 1.4   | Flexible memory atoms      | Medium | Medium |
@@ -370,7 +371,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 ### Defect Transcendence: 29/33 VERIFIED (all fixable defects), 0 PARTIAL, 0 NOT VERIFIED
 
 | #   | Defect                              | Status      | Evidence                                                      |
-|-----|-------------------------------------|-------------|---------------------------------------------------------------|
+| --- | ----------------------------------- | ----------- | ------------------------------------------------------------- |
 | D1  | Unbounded recursive loop            | ✅ VERIFIED | `MeTTaLoopBuilder.js:152` — `while (this.#running)`           |
 | D2  | Hardcoded LLM provider              | ✅ VERIFIED | `LLMInvoker.js` + `ModelRouter`                               |
 | D3  | Fragile parenthesis balancing       | ✅ VERIFIED | `SkillDispatcher._balanceParens()` state machine              |
@@ -395,7 +396,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 | D22 | Hardcoded API key                   | ✅ VERIFIED | Config-driven                                                 |
 | D23 | No error handling on LLM response   | ✅ VERIFIED | `LLMInvoker.invoke()` try/catch                               |
 | D24 | NAL no conflict resolution          | ✅ VERIFIED | `conflictMap` + `Truth.expectation()` for conflict resolution |
-| D25 | `\|-` deduplication naive           | ✅ VERIFIED | `seen` Set deduplicates by `type                              |term` key |
+| D25 | `\|-` deduplication naive           | ✅ VERIFIED | `seen` Set deduplicates by `type                              | term` key |
 | D26 | Duplicate import                    | ✅ N/A      | ESM imports                                                   |
 | D27 | Missing `./src/context` import      | ✅ VERIFIED | `ContextBuilder.js`                                           |
 | D28 | External git deps unpinned          | ✅ N/A      | pnpm workspaces                                               |
@@ -408,7 +409,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 ### Phase 1 Items
 
 | Item                           | Status      | Notes                                                                                                  |
-|--------------------------------|-------------|--------------------------------------------------------------------------------------------------------|
+| ------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------ |
 | 1.1 Unified Entry Point        | ✅ COMPLETE | `run.js`, `bot.config.example.json`, `package.json` scripts, smoke tests                               |
 | 1.2 S-Expr Command Enforcement | ✅ COMPLETE | `maxSkillsPerCycle`, state-machine `_balanceParens`, error feedback with format reminder               |
 | 1.3 NAL Rules Integration      | ✅ COMPLETE | `NarsOps.js` with `\|-`, `nar-beliefs`, `nar-add`, `nar-truth` grounded ops                            |
@@ -417,7 +418,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 ### Symbolic Core Items
 
 | Item                        | Status      | Notes                                                  |
-|-----------------------------|-------------|--------------------------------------------------------|
+| --------------------------- | ----------- | ------------------------------------------------------ |
 | LLMInvoker (single source)  | ✅ COMPLETE | One instance, shared between MeTTaOpRegistrar and loop |
 | NarsOps (NAL grounded ops)  | ✅ COMPLETE | Direct `Term` import, no prototype hack                |
 | MeTTaLoopBuilder lifecycle  | ✅ COMPLETE | `pause/resume/stop/on` with 9 event types              |
@@ -428,7 +429,7 @@ gaps. **Rule:** The symbolic core can operate without the LLM; the LLM cannot op
 ### Regressions Fixed
 
 | Regression                                      | Fix                                                                              |
-|-------------------------------------------------|----------------------------------------------------------------------------------|
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | NarsOps used prototype hack for Term            | Direct `import { Term } from '@senars/metta/kernel/Term.js'`                     |
 | MeTTaLoopBuilder created 2 LLMInvoker instances | Single instance created in `build()`, passed to `#buildLoop()`                   |
 | Error feedback lacked format reminder           | Parse errors now inject S-expr format reminder into FEEDBACK slot                |

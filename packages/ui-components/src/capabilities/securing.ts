@@ -16,9 +16,9 @@ interface TrustedTypePolicy {
   createScriptURL: (input: string) => TrustedScriptURL;
 }
 
-interface TrustedHTML { }
-interface TrustedScript { }
-interface TrustedScriptURL { }
+type TrustedHTML = {};
+type TrustedScript = {};
+type TrustedScriptURL = {};
 
 export interface SecuringApi {
   readonly sanitize: (html: string) => string;
@@ -42,7 +42,10 @@ export const SecuringCapability = createCapability<SecuringConfig, SecuringApi>(
     sanitize: (html: string) => html,
     trustedTypes: (policyName: string) => null,
     nonce: () => Math.random().toString(36).substring(2),
-    csp: (directives) => Object.entries(directives).map(([k, v]) => `${k} ${v.join(' ')}`).join('; '),
+    csp: (directives) =>
+      Object.entries(directives)
+        .map(([k, v]) => `${k} ${v.join(' ')}`)
+        .join('; '),
   }),
   dependencies: [],
 });

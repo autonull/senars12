@@ -4,12 +4,12 @@
 
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { Task, TaskType, TimestampMs } from '../kernel/types';
-import type { Truth } from '../kernel/truth';
-import type { SelectionResult } from './select';
-import type { ActionResult } from './act';
 import type { JudgmentResult } from '../faculties/judgment/cascade';
 import type { Clock, IDGenerator } from '../kernel/env';
+import type { Truth } from '../kernel/truth';
+import type { Task, TaskType, TimestampMs } from '../kernel/types';
+import type { ActionResult } from './act';
+import type { SelectionResult } from './select';
 
 /** Record types. */
 export const RECORD_TYPES = [
@@ -204,12 +204,17 @@ export class LoopRecordStore {
   private async loadIndex(): Promise<void> {
     try {
       const files = await fs.readdir(this.config.dir);
-      const recordFiles = files.filter(f => f.startsWith('records-') && f.endsWith('.jsonl')).sort();
+      const recordFiles = files
+        .filter((f) => f.startsWith('records-') && f.endsWith('.jsonl'))
+        .sort();
 
       for (const file of recordFiles) {
         const path = join(this.config.dir, file);
         const content = await fs.readFile(path, 'utf-8');
-        const lines = content.trim().split('\n').filter(l => l);
+        const lines = content
+          .trim()
+          .split('\n')
+          .filter((l) => l);
 
         let offset = 0;
         for (const line of lines) {
@@ -400,8 +405,15 @@ export class LoopRecorder {
     options: { clock?: Clock; ids?: IDGenerator } = {}
   ) {
     this.store = store;
-    this.clock = options.clock ?? { now: () => Date.now() as TimestampMs, setTime: () => {}, advance: () => {} };
-    this.ids = options.ids ?? { uuid: () => crypto.randomUUID(), short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
+    this.clock = options.clock ?? {
+      now: () => Date.now() as TimestampMs,
+      setTime: () => {},
+      advance: () => {},
+    };
+    this.ids = options.ids ?? {
+      uuid: () => crypto.randomUUID(),
+      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    };
     this.correlationId = correlationId ?? this.ids.uuid();
   }
 
@@ -544,4 +556,3 @@ export function createLoopRecorder(
   const recordStore = store ?? createLoopRecordStore();
   return new LoopRecorder(recordStore, correlationId, options);
 }
-

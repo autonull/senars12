@@ -10,12 +10,12 @@ This document outlines a **90-day strategic sprint** to transform SeNARS from a 
 into a platform that delivers immediate, undeniable value to three key audiences:
 
 | Audience        | Primary Value Proposition                 | Success Metric                      |
-|-----------------|-------------------------------------------|-------------------------------------|
+| --------------- | ----------------------------------------- | ----------------------------------- |
 | **Developers**  | "Grounded LLM" — eliminate hallucinations | 30-second time-to-first-inference   |
 | **Researchers** | Publish-ready neuro-symbolic experiments  | First external paper using SeNARS   |
 | **Enterprises** | Auditable, explainable AI decisions       | Production pilot at 1+ organization |
 
-**The Big Bet**: We will win by making SeNARS *trivially easy to try* and *impossible to forget*.
+**The Big Bet**: We will win by making SeNARS _trivially easy to try_ and _impossible to forget_.
 
 ---
 
@@ -24,7 +24,7 @@ into a platform that delivers immediate, undeniable value to three key audiences
 ### Core Strengths (The Foundation)
 
 | Asset                   | Status                   | Strategic Value                          |
-|-------------------------|--------------------------|------------------------------------------|
+| ----------------------- | ------------------------ | ---------------------------------------- |
 | **NAL Engine**          | ✅ Mature                | Consistent, uncertainty-aware reasoning  |
 | **Tensor Logic**        | ✅ 910 lines, 690+ tests | Differentiable symbolic AI (rare!)       |
 | **LM Integration**      | ✅ Multi-provider        | Hybrid reasoning without lock-in         |
@@ -37,7 +37,7 @@ into a platform that delivers immediate, undeniable value to three key audiences
 ### Critical Gaps (Must Close)
 
 | Gap                         | Impact                     | Urgency     |
-|-----------------------------|----------------------------|-------------|
+| --------------------------- | -------------------------- | ----------- |
 | **No browser playground**   | Can't try before install   | 🔴 Critical |
 | **No single-command start** | Friction kills adoption    | 🔴 Critical |
 | **No "killer demo"**        | Value unclear to outsiders | 🔴 Critical |
@@ -51,18 +51,19 @@ into a platform that delivers immediate, undeniable value to three key audiences
 
 ### Pillar 1: Universal Access
 
-*"30 Seconds to First Inference"*
+_"30 Seconds to First Inference"_
 
 **Vision**: Anyone can use SeNARS in their browser right now, without installing anything.
 
 **Actions**:
 
 1. **Live Playground** (Week 1-2)
-    - Deploy interactive demo at `play.senars.dev` (or GitHub Pages)
-    - Embed in README.md with "Try It Now" button
-    - Pre-loaded with syllogism example: input → derive → explain
+   - Deploy interactive demo at `play.senars.dev` (or GitHub Pages)
+   - Embed in README.md with "Try It Now" button
+   - Pre-loaded with syllogism example: input → derive → explain
 
 2. **npx Distribution** (Week 2-3)
+
    ```bash
    npx senars                     # Start REPL
    npx senars run example.nars    # Run script
@@ -70,13 +71,14 @@ into a platform that delivers immediate, undeniable value to three key audiences
    ```
 
 3. **Docker One-Liner** (Week 3)
+
    ```bash
    docker run -it senars/reasoner
    ```
 
 4. **Zero-Config Defaults**
-    - Default configuration that "just works" for 80% of use cases
-    - All complexity is opt-in, never required
+   - Default configuration that "just works" for 80% of use cases
+   - All complexity is opt-in, never required
 
 **Success Criteria**:
 
@@ -88,7 +90,7 @@ into a platform that delivers immediate, undeniable value to three key audiences
 
 ### Pillar 2: High-Impact Demonstrations
 
-*"Show, Don't Tell"*
+_"Show, Don't Tell"_
 
 **Vision**: Each demo proves a specific advantage of SeNARS over pure LLMs or pure logic systems.
 
@@ -123,11 +125,11 @@ Trace:   gasoline --> liquid --> [LLM heuristic] --> good_for_fire
 
 ```javascript
 // Day 1
-agent.learn("(user_preference --> dark_mode).");
-agent.learn("(user_job --> software_engineer).");
+agent.learn('(user_preference --> dark_mode).');
+agent.learn('(user_job --> software_engineer).');
 
 // Day 30 (after 1000s of interactions)
-agent.query("(user_preference --> ?what)?");
+agent.query('(user_preference --> ?what)?');
 // Returns: dark_mode (with evidence trace to Day 1)
 
 // LLM equivalent: "I don't have access to previous conversations"
@@ -142,7 +144,7 @@ agent.query("(user_preference --> ?what)?");
 **Story**: Medical/legal scenario where every decision needs an audit trail.
 
 ```javascript
-const diagnosis = await brain.ask("(patient_X --> treatment)?");
+const diagnosis = await brain.ask('(patient_X --> treatment)?');
 
 console.log(diagnosis.trace);
 // [
@@ -188,9 +190,9 @@ console.log(diagnosis.trace);
 ```javascript
 // Training data: examples of "bird implies flies"
 const examples = [
-  { input: "(robin --> bird)", output: "(robin --> flies)" },
-  { input: "(sparrow --> bird)", output: "(sparrow --> flies)" },
-  { input: "(penguin --> bird)", output: "(penguin --> ?)" }  // Does it fly?
+  { input: '(robin --> bird)', output: '(robin --> flies)' },
+  { input: '(sparrow --> bird)', output: '(sparrow --> flies)' },
+  { input: '(penguin --> bird)', output: '(penguin --> ?)' }, // Does it fly?
 ];
 
 // Train a differentiable rule
@@ -208,7 +210,7 @@ await model.fit(examples);
 **Demo Execution Plan**:
 
 | Week | Deliverable                                       |
-|------|---------------------------------------------------|
+| ---- | ------------------------------------------------- |
 | 1-2  | Implement Demo 1 (Contradiction Detector) with UI |
 | 3-4  | Implement Demo 2 (Long-Term Memory)               |
 | 5-6  | Implement Demo 3 (Explainable Diagnosis)          |
@@ -218,13 +220,14 @@ await model.fit(examples);
 
 ### Pillar 3: Research Infrastructure
 
-*"Publish with SeNARS"*
+_"Publish with SeNARS"_
 
 **Vision**: Make SeNARS the default choice for neuro-symbolic research.
 
 **Actions**:
 
 1. **SeNARS-Bench** (Benchmark Suite)
+
    ```bash
    npm run benchmark:consistency    # LLM grounding test
    npm run benchmark:memory         # Knowledge retention test
@@ -234,11 +237,12 @@ await model.fit(examples);
    ```
 
    Each benchmark outputs:
-    - Reproducible metrics (mean, std, confidence intervals)
-    - Comparison baselines (pure LLM, pure NAL)
-    - Export format for LaTeX tables
+   - Reproducible metrics (mean, std, confidence intervals)
+   - Comparison baselines (pure LLM, pure NAL)
+   - Export format for LaTeX tables
 
 2. **Experiment Infrastructure**
+
    ```javascript
    // Ablation study helper
    const configs = ablation({
@@ -246,7 +250,7 @@ await model.fit(examples);
      rlfp: [true, false],
      strategy: ['Bag', 'Prolog', 'GoalDriven']
    });
-   
+
    const results = await runExperiment({
      configs,
      task: 'syllogism-battery',
@@ -256,6 +260,7 @@ await model.fit(examples);
    ```
 
 3. **Trace Export for Papers**
+
    ```javascript
    const trace = derivation.exportForPaper({
      format: 'latex',      // or 'mermaid', 'graphviz', 'json'
@@ -265,14 +270,14 @@ await model.fit(examples);
    ```
 
 4. **Pre-Registered Experiments**
-    - Create `experiments/` directory with fully specified protocols
-    - Include expected timelines and resource requirements
-    - Map to publication venues (IJCAI, NeurIPS, ACL)
+   - Create `experiments/` directory with fully specified protocols
+   - Include expected timelines and resource requirements
+   - Map to publication venues (IJCAI, NeurIPS, ACL)
 
 **Target Publications**:
 
 | Venue   | Deadline | SeNARS Topic                          |
-|---------|----------|---------------------------------------|
+| ------- | -------- | ------------------------------------- |
 | IJCAI   | Jan      | Resource-bounded reasoning under AIKR |
 | NeurIPS | May      | Tensor Logic hybrid architectures     |
 | ACL     | Jan      | LLM grounding and consistency         |
@@ -282,7 +287,7 @@ await model.fit(examples);
 
 ### Pillar 4: AI-Native Distribution
 
-*"SeNARS as a Tool for AI"*
+_"SeNARS as a Tool for AI"_
 
 **Vision**: Make SeNARS callable by AI assistants and embeddable in agentic workflows.
 
@@ -302,24 +307,26 @@ await model.fit(examples);
    ```
 
 2. **LangChain/LlamaIndex Integration**
+
    ```python
    from senars import SeNARSTool
-   
+
    tools = [SeNARSTool(
        endpoint="http://localhost:8888",
        name="logical_reasoner",
        description="Persistent, consistent reasoning with proof traces"
    )]
-   
+
    agent = ReActAgent(tools=tools, llm=llm)
    ```
 
 3. **Edge Deployment**
-    - ServiceWorker-compatible bundle for browser reasoning
-    - Cloudflare Workers / Vercel Edge Functions support
-    - `< 500KB` core bundle target
+   - ServiceWorker-compatible bundle for browser reasoning
+   - Cloudflare Workers / Vercel Edge Functions support
+   - `< 500KB` core bundle target
 
 4. **Embeddable Widget**
+
    ```html
    <!-- Drop-in reasoning widget -->
    <script src="https://unpkg.com/senars/widget.js"></script>
@@ -331,13 +338,14 @@ await model.fit(examples);
 
 ### Pillar 5: Ecosystem Development
 
-*"Fork It, Grow It"*
+_"Fork It, Grow It"_
 
 **Vision**: Create the conditions for a self-sustaining community.
 
 **Actions**:
 
 1. **Knowledge Packs** (Shareable Ontologies)
+
    ```yaml
    # packs/common-sense-physics.sbook
    name: Common Sense Physics
@@ -349,11 +357,12 @@ await model.fit(examples);
    ```
 
    Registry with community contributions:
-    - `senars install @community/medical-basics`
-    - `senars install @community/legal-reasoning`
-    - `senars install @community/programming-concepts`
+   - `senars install @community/medical-basics`
+   - `senars install @community/legal-reasoning`
+   - `senars install @community/programming-concepts`
 
 2. **Plugin Architecture**
+
    ```javascript
    // Custom rule plugin
    export default {
@@ -368,27 +377,28 @@ await model.fit(examples);
    ```
 
 3. **Python Bridge** (Critical for ML Community)
+
    ```python
    import senars
-   
+
    brain = senars.NAR()
    brain.input("(bird --> animal).")
    brain.input("(robin --> bird).")
-   
+
    result = brain.query("(robin --> ?what)?")
    # Returns: [{"term": "(robin --> animal)", "truth": {"f": 0.81, "c": 0.73}}]
    ```
 
 4. **GitHub Template Repository**
-    - `senars-template`: Starter for new SeNARS-based projects
-    - Pre-configured with tests, CI/CD, documentation structure
-    - Examples for common use cases
+   - `senars-template`: Starter for new SeNARS-based projects
+   - Pre-configured with tests, CI/CD, documentation structure
+   - Examples for common use cases
 
 5. **Community Infrastructure**
-    - GitHub Discussions for Q&A
-    - `CONTRIBUTING.md` with clear guidance
-    - "Good First Issue" label for newcomers
-    - Monthly community calls (optional, low-effort)
+   - GitHub Discussions for Q&A
+   - `CONTRIBUTING.md` with clear guidance
+   - "Good First Issue" label for newcomers
+   - Monthly community calls (optional, low-effort)
 
 ---
 
@@ -396,10 +406,10 @@ await model.fit(examples);
 
 ### Phase 1: Access (Days 1-30)
 
-*"Make it trivially easy to try"*
+_"Make it trivially easy to try"_
 
 | Week | Deliverable                        | Owner  |
-|------|------------------------------------|--------|
+| ---- | ---------------------------------- | ------ |
 | 1    | npx global package working         | Core   |
 | 2    | Browser playground deployed        | UI     |
 | 3    | Docker image published             | DevOps |
@@ -411,10 +421,10 @@ await model.fit(examples);
 
 ### Phase 2: Value (Days 31-60)
 
-*"Prove it's worth their time"*
+_"Prove it's worth their time"_
 
 | Week | Deliverable                         | Owner       |
-|------|-------------------------------------|-------------|
+| ---- | ----------------------------------- | ----------- |
 | 5    | Demo 2 (Long-Term Memory) live      | Demo        |
 | 6    | Demo 3 (Explainable Diagnosis) live | Demo        |
 | 7    | SeNARS-Bench v1.0 published         | Research    |
@@ -426,10 +436,10 @@ await model.fit(examples);
 
 ### Phase 3: Ecosystem (Days 61-90)
 
-*"Let others build on it"*
+_"Let others build on it"_
 
 | Week | Deliverable                     | Owner       |
-|------|---------------------------------|-------------|
+| ---- | ------------------------------- | ----------- |
 | 9    | Plugin architecture finalized   | Core        |
 | 10   | 3 Knowledge Packs released      | Community   |
 | 11   | Python bridge beta              | Integration |
@@ -444,7 +454,7 @@ await model.fit(examples);
 ### Adoption Metrics
 
 | Metric                     | 30-Day Target | 90-Day Target |
-|----------------------------|---------------|---------------|
+| -------------------------- | ------------- | ------------- |
 | GitHub stars               | +200          | +500          |
 | npm weekly downloads       | +100          | +500          |
 | Playground sessions        | +1,000        | +5,000        |
@@ -453,7 +463,7 @@ await model.fit(examples);
 ### Technical Metrics
 
 | Metric                  | Current | Target                                     |
-|-------------------------|---------|--------------------------------------------|
+| ----------------------- | ------- | ------------------------------------------ |
 | Time to first inference | ~5 min  | <30 sec                                    |
 | Core bundle size        | ?       | <500KB                                     |
 | Benchmark coverage      | 0       | 5 benchmarks                               |
@@ -462,7 +472,7 @@ await model.fit(examples);
 ### Research Metrics
 
 | Metric                | 90-Day Target              |
-|-----------------------|----------------------------|
+| --------------------- | -------------------------- |
 | Papers using SeNARS   | 1 submitted                |
 | Benchmark citations   | 2 repos using SeNARS-Bench |
 | Academic partnerships | 1 course using SeNARS      |
@@ -472,7 +482,7 @@ await model.fit(examples);
 ## Risk Assessment
 
 | Risk                       | Likelihood | Impact | Mitigation                                |
-|----------------------------|------------|--------|-------------------------------------------|
+| -------------------------- | ---------- | ------ | ----------------------------------------- |
 | Browser bundle too large   | Medium     | High   | Tree-shaking, lazy loading, optional LM   |
 | Python bridge too slow     | Medium     | Medium | Child process + JSON, not native binding  |
 | Demos don't impress        | Low        | High   | User test with 5 developers before launch |
@@ -486,7 +496,7 @@ await model.fit(examples);
 ### Development Time (90 Days)
 
 | Effort Area         | Estimated Hours |
-|---------------------|-----------------|
+| ------------------- | --------------- |
 | Browser playground  | 40h             |
 | npx distribution    | 20h             |
 | 5 demos             | 80h             |
@@ -536,7 +546,7 @@ await model.fit(examples);
 
 ---
 
-> **The Prize**: In 90 days, a developer should be able to say: *"I tried SeNARS in my browser in 30 seconds, understood
-its value in 5 minutes, and integrated it into my project in an afternoon."*
+> **The Prize**: In 90 days, a developer should be able to say: _"I tried SeNARS in my browser in 30 seconds, understood
+its value in 5 minutes, and integrated it into my project in an afternoon."_
 
 > **Think Big. Think Cleverly. Be Realistic. Ship.**

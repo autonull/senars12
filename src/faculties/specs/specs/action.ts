@@ -85,7 +85,13 @@ export const proposeActionSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('propose.action', { actions: [] }, 0.15, 'Action proposal fallback', 0.15),
+  fallback: createFallback(
+    'propose.action',
+    { actions: [] },
+    0.15,
+    'Action proposal fallback',
+    0.15
+  ),
   enabled: true,
   priority: 0.85,
   budgetCost: 0.1,
@@ -175,7 +181,13 @@ export const simulateScenarioSpec: FacultySpec = {
     },
   },
   oracleOperation: 'lm.generateObject',
-  fallback: createFallback('simulate.scenario', { scenarios: [] }, 0.05, 'Simulation fallback', 0.05),
+  fallback: createFallback(
+    'simulate.scenario',
+    { scenarios: [] },
+    0.05,
+    'Simulation fallback',
+    0.05
+  ),
   enabled: true,
   priority: 0.5,
   budgetCost: 0.5,

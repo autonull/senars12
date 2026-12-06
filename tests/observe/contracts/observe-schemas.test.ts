@@ -1,23 +1,29 @@
-import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
 import {
-  FindingSchema,
-  FindingKindSchema,
-  FindingSeveritySchema,
-  VerdictSchema,
-  VerdictOverallSchema,
-  CheckResultSchema,
   CheckKindSchema,
-  PatchProposalSchema,
-  RepairTaskSchema,
-  ManifestSchema,
-  MarkSchema,
+  CheckResultSchema,
+  createCheckId,
+  createFindingSignature,
+  FindingKindSchema,
+  FindingSchema,
+  FindingSeveritySchema,
   FrameHashSchema,
   generateId,
-  createFindingSignature,
-  createCheckId,
+  ManifestSchema,
+  MarkSchema,
+  PatchProposalSchema,
+  RepairTaskSchema,
+  VerdictOverallSchema,
+  VerdictSchema,
 } from '../../../observe/src/schema.js';
-import { testSchemaContract, testRoundTripContract, testProperty, testSchemaRejection, runContractSuite } from '../contracts/harness.js';
+import {
+  runContractSuite,
+  testProperty,
+  testRoundTripContract,
+  testSchemaContract,
+  testSchemaRejection,
+} from '../contracts/harness.js';
 
 // ============================================================================
 // ARBITRARIES FOR OBSERVE SCHEMAS
@@ -188,7 +194,10 @@ const manifestArb = fc.record({
     }),
     { maxLength: 50 }
   ),
-  artifactHashes: fc.dictionary(fc.string({ maxLength: 100 }), fc.string({ minLength: 64, maxLength: 64 })),
+  artifactHashes: fc.dictionary(
+    fc.string({ maxLength: 100 }),
+    fc.string({ minLength: 64, maxLength: 64 })
+  ),
   eventDigest: fc.string({ minLength: 64, maxLength: 64 }),
   fromSeq: fc.nat(1_000_000),
   toSeq: fc.nat(1_000_000),
@@ -338,9 +347,11 @@ describe('Observe Schema Properties (PBT)', () => {
   });
 
   it('createFindingSignature produces consistent format', () => {
-    const safeStringArb = fc.string({ minLength: 1, maxLength: 50 }).filter((s) => !s.includes(':'));
+    const safeStringArb = fc
+      .string({ minLength: 1, maxLength: 50 })
+      .filter((s) => !s.includes(':'));
     const safeOptionalStringArb = fc.oneof(fc.constant(undefined), safeStringArb);
-    
+
     const result = testProperty(
       fc.record({
         kind: findingKindArb,
@@ -380,13 +391,13 @@ describe('Observe Schema Properties (PBT)', () => {
     const result = testProperty(
       findingSeverityArb,
       (severity) => {
-        const finding = { 
-          id: 'test', 
-          signature: 'test:test', 
-          kind: 'wrong-output', 
-          severity, 
-          claim: 'test', 
-          evidence: [] 
+        const finding = {
+          id: 'test',
+          signature: 'test:test',
+          kind: 'wrong-output',
+          severity,
+          claim: 'test',
+          evidence: [],
         };
         return FindingSchema.safeParse(finding).success;
       },
@@ -412,14 +423,22 @@ describe('Observe Schema Properties (PBT)', () => {
           }
           return f;
         });
-        
-        const verdict = { runId: 'test', programId: 'test', overall, perception: 'text' as const, findings: consistentFindings };
+
+        const verdict = {
+          runId: 'test',
+          programId: 'test',
+          overall,
+          perception: 'text' as const,
+          findings: consistentFindings,
+        };
         const parsed = VerdictSchema.safeParse(verdict);
         if (!parsed.success) return false;
-        
+
         // Property: if overall is 'pass', no findings should be 'fail' or 'warn'
         if (overall === 'pass') {
-          const hasFailOrWarn = consistentFindings.some((f) => f.severity === 'fail' || f.severity === 'warn');
+          const hasFailOrWarn = consistentFindings.some(
+            (f) => f.severity === 'fail' || f.severity === 'warn'
+          );
           if (hasFailOrWarn) return false;
         }
         return true;
@@ -447,7 +466,7 @@ describe('Observe Schema Properties (PBT)', () => {
         const findingSigs = new Set(task.findings.map((f) => f.signature));
         const checkIds = new Set(task.checks.filter((c) => !c.passed).map((c) => c.checkId));
         const allSigs = new Set([...findingSigs, ...checkIds]);
-        
+
         for (const sig of task.acceptance.resolve) {
           if (!allSigs.has(sig)) return false;
         }

@@ -4,10 +4,19 @@
  * Generates and verifies proof certificates that can be independently checked.
  */
 
-import { Term, VariableTerm, TermOp, termInterner } from '../../kernel/terms/intern';
-import { Formula, Atom, ProofCertificate, ProofStep, Clause, Literal, Model, isAtom } from './ast';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
+import { type Term, TermOp, termInterner, type VariableTerm } from '../../kernel/terms/intern';
+import {
+  type Atom,
+  type Clause,
+  type Formula,
+  isAtom,
+  Literal,
+  type Model,
+  type ProofCertificate,
+  type ProofStep,
+} from './ast';
 
 /** Certificate format version. */
 export const CERTIFICATE_VERSION = '1.0';
@@ -24,7 +33,12 @@ export class CertificateGenerator {
   }
 
   /** Add a proof step. */
-  addStep(rule: string, premises: readonly Formula[], conclusion: Formula, justification?: string): void {
+  addStep(
+    rule: string,
+    premises: readonly Formula[],
+    conclusion: Formula,
+    justification?: string
+  ): void {
     this.steps.push({ rule, premises, conclusion, justification });
   }
 
@@ -47,22 +61,26 @@ export class CertificateGenerator {
   /** Generate certificate from SLD derivation. */
   static fromSLDDerivation(
     theorem: Formula,
-    steps: readonly { goal: readonly Atom[]; clause: Clause; mgu: { substitution: Map<VariableTerm, Term>; isIdentity: boolean }; newGoal: readonly Atom[] }[],
+    steps: readonly {
+      goal: readonly Atom[];
+      clause: Clause;
+      mgu: { substitution: Map<VariableTerm, Term>; isIdentity: boolean };
+      newGoal: readonly Atom[];
+    }[],
     engine = 'SLD'
   ): ProofCertificate {
     const generator = new CertificateGenerator(theorem, engine);
 
     for (const step of steps) {
-      const premises = step.goal.map(g => g as unknown as Formula);
-      const conclusion = step.newGoal.length > 0
-        ? step.newGoal[0] as unknown as Formula
-        : theorem;
+      const premises = step.goal.map((g) => g as unknown as Formula);
+      const conclusion =
+        step.newGoal.length > 0 ? (step.newGoal[0] as unknown as Formula) : theorem;
 
       generator.addStep(
         'SLD_Resolution',
         premises,
         conclusion,
-        `Clause: ${step.clause.literals.map(l => `${l.sign ? '' : '~'}${l.atom.predicate}`).join(' | ')}`
+        `Clause: ${step.clause.literals.map((l) => `${l.sign ? '' : '~'}${l.atom.predicate}`).join(' | ')}`
       );
     }
 
@@ -97,7 +115,7 @@ export class CertificateGenerator {
         'Clause',
         [],
         { predicate: `C${i}`, args: [], negated: false },
-        clause.literals.map(l => `${l.sign ? '' : '~'}${l.atom.predicate}`).join(' | ')
+        clause.literals.map((l) => `${l.sign ? '' : '~'}${l.atom.predicate}`).join(' | ')
       );
     }
 
@@ -191,11 +209,13 @@ export class CertificateVerifier {
 
   private formulaToString(formula: Formula): string {
     if (isAtom(formula)) {
-      return `${formula.negated ? '~' : ''}${formula.predicate}(${formula.args.map(a => {
-        if (a.op === 'var') return a.name;
-        if (a.op === 'const') return a.value;
-        return a.op;
-      }).join(', ')})`;
+      return `${formula.negated ? '~' : ''}${formula.predicate}(${formula.args
+        .map((a) => {
+          if (a.op === 'var') return a.name;
+          if (a.op === 'const') return a.value;
+          return a.op;
+        })
+        .join(', ')})`;
     }
     return 'ComplexFormula';
   }
@@ -203,15 +223,19 @@ export class CertificateVerifier {
 
 /** Serialize certificate to JSON. */
 export function serializeCertificate(certificate: ProofCertificate): string {
-  return JSON.stringify(certificate, (key, value) => {
-    if (value instanceof Map) {
-      return Object.fromEntries(value);
-    }
-    if (value instanceof Set) {
-      return Array.from(value);
-    }
-    return value;
-  }, 2);
+  return JSON.stringify(
+    certificate,
+    (key, value) => {
+      if (value instanceof Map) {
+        return Object.fromEntries(value);
+      }
+      if (value instanceof Set) {
+        return Array.from(value);
+      }
+      return value;
+    },
+    2
+  );
 }
 
 /** Deserialize certificate from JSON. */
@@ -220,7 +244,11 @@ export function deserializeCertificate(json: string): ProofCertificate {
 }
 
 /** Verify certificate from JSON string. */
-export function verifyCertificate(json: string): { valid: boolean; errors: string[]; metadata?: ReturnType<CertificateVerifier['getMetadata']> } {
+export function verifyCertificate(json: string): {
+  valid: boolean;
+  errors: string[];
+  metadata?: ReturnType<CertificateVerifier['getMetadata']>;
+} {
   try {
     const certificate = deserializeCertificate(json);
     const verifier = new CertificateVerifier(certificate);

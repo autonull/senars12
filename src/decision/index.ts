@@ -7,6 +7,7 @@
  * typed in the committed vocabulary rather than a paraphrase of it.
  */
 
+export { SYNTHESIS_AXIS } from '../ports/decision';
 export {
   ADMISSION_ORDER_CALL_SITE,
   DECISION_AXES,
@@ -21,14 +22,6 @@ export {
   isProvisionalStamp,
   type ProvisionalStamp,
 } from './provisional-stamp';
-export {
-  asRubricId,
-  COGNITIVE_AXES,
-  cognitiveAxisSchema,
-  RUBRIC_IDS,
-  rubricIdSchema,
-} from './types';
-export { SYNTHESIS_AXIS } from '../ports/decision';
 export type {
   BackendId,
   Calibration,
@@ -62,4 +55,12 @@ export type {
   SynthesisProposition,
   SynthesisQuery,
 } from './types';
-export { createSystemOneBudget, SYSTEM_ONE_BUDGET_DEFAULTS } from './types';
+export {
+  asRubricId,
+  COGNITIVE_AXES,
+  cognitiveAxisSchema,
+  createSystemOneBudget,
+  RUBRIC_IDS,
+  rubricIdSchema,
+  SYSTEM_ONE_BUDGET_DEFAULTS,
+} from './types';

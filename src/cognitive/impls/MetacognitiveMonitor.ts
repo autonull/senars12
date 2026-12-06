@@ -4,10 +4,10 @@
  * Migrated from: nar/src/self/MetacognitiveMonitor.ts
  */
 
-import { DisposalRegistry } from '@senars/util/disposal';
-import { mean, perSecond, softFalloff, stdDev } from '@senars/util/numeric';
 import { periodic } from '@senars/util/async';
 import { pushCapped, takeLast } from '@senars/util/collections';
+import { DisposalRegistry } from '@senars/util/disposal';
+import { mean, perSecond, softFalloff, stdDev } from '@senars/util/numeric';
 import type { SelfHost } from '../../self/host';
 import type { ReasoningStep } from '../types';
 

@@ -1,12 +1,12 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import type { NAR } from '@senars/nar';
-import { createTestNAR } from '@senars/nar';
 import { createAgent } from '@senars/agent/index';
 import { createMockLMService } from '@senars/lm';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import type { NAR } from '@senars/nar';
+import { createTestNAR } from '@senars/nar';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const scriptedLM = createMockLMService({
   available: true,

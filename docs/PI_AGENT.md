@@ -35,7 +35,7 @@ pnpm pi --provider ollama --model mistral:7b "prompt"
 ## In Pi Session
 
 | Command                                       | Description           |
-|-----------------------------------------------|-----------------------|
+| --------------------------------------------- | --------------------- |
 | `/mcp`                                        | Interactive MCP panel |
 | `/mcp tools`                                  | List all SeNARS tools |
 | `/mcp reconnect`                              | Reconnect MCP servers |

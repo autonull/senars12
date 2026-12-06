@@ -1,8 +1,8 @@
+import { SenarsError } from '../errors/senars-error';
 import type { Task } from '../types/task';
-import { canonicalTerm } from './reduce';
 import { getArgs } from './impls/accessors';
 import { Truth } from './impls/Truth';
-import { SenarsError } from '../errors/senars-error';
+import { canonicalTerm } from './reduce';
 
 /**
  * One rewrite over a *claim* rather than a formula (TODO29.a §5.12), with the

@@ -9,14 +9,18 @@
  */
 
 import { finiteOr } from '@senars/util/numeric';
-import { deserializeStamp, type SerializedStamp, type Stamp, serializeStamp } from '../terms/impls/Stamp';
-import { Stamp as StampFactory } from '../terms/impls/Stamp';
-import { Truth } from '../terms/impls/Truth';
 import { TASK_PUNCTUATION, taskTypeForPunctuation } from '../schemas/task';
-import { termParser } from '../terms/index';
 import type { Term } from '../terms';
+import {
+  deserializeStamp,
+  type SerializedStamp,
+  type Stamp,
+  Stamp as StampFactory,
+  serializeStamp,
+} from '../terms/impls/Stamp';
+import { Truth } from '../terms/impls/Truth';
+import { termParser } from '../terms/index';
 import type { TaskOverrides } from '../types/core';
-import type { TermTruth } from '../types/truth';
 import {
   createTask,
   createTaskWeight,
@@ -25,6 +29,7 @@ import {
   type TaskType,
 } from '../types/index';
 import type { Timestamp } from '../types/primitives';
+import type { TermTruth } from '../types/truth';
 
 /**
  * The punctuation table lives with the grammar that reads it

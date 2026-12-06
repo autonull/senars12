@@ -6,7 +6,9 @@ export function generateKernelSchemas(): string[] {
   const lines: string[] = [];
   lines.push('// --- Core kernel types (Term, Stamp, BudgetScopeId) ---');
   lines.push('export const TermOpSchema = z.enum([');
-  lines.push("  'var', 'const', '-->', '<->', '==>', '<=>', '&', '|', '~', '*', '@', '#', '|>', '||', ';', '|~', '.', '?', '!'");
+  lines.push(
+    "  'var', 'const', '-->', '<->', '==>', '<=>', '&', '|', '~', '*', '@', '#', '|>', '||', ';', '|~', '.', '?', '!'"
+  );
   lines.push(']);');
   lines.push('export type TermOp = z.infer<typeof TermOpSchema>;');
   lines.push('');
@@ -30,7 +32,7 @@ export function generateKernelSchemas(): string[] {
   lines.push('export type ConstantTerm = z.infer<typeof ConstantTermSchema>;');
   lines.push('');
 
-  lines.push('export const CompoundTermOpSchema = TermOpSchema.exclude([\'var\', \'const\']);');
+  lines.push("export const CompoundTermOpSchema = TermOpSchema.exclude(['var', 'const']);");
   lines.push('export type CompoundTermOp = z.infer<typeof CompoundTermOpSchema>;');
   lines.push('');
 
@@ -44,7 +46,7 @@ export function generateKernelSchemas(): string[] {
   lines.push('export type CompoundTerm = z.infer<typeof CompoundTermSchema>;');
   lines.push('');
 
-  lines.push('export const TermSchema: z.ZodTypeAny = z.discriminatedUnion(\'op\', [');
+  lines.push("export const TermSchema: z.ZodTypeAny = z.discriminatedUnion('op', [");
   lines.push('  VariableTermSchema,');
   lines.push('  ConstantTermSchema,');
   lines.push('  CompoundTermSchema,');

@@ -1,18 +1,20 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { ThemingCapability } from '../capabilities/theming.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
 import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const chipPropsSchema = z.object({
   variant: z.enum(['default', 'outline', 'filled', 'ghost']).default('default'),
   size: z.enum(['xs', 'sm', 'md', 'lg']).default('md'),
-  color: z.enum(['primary', 'secondary', 'success', 'warning', 'destructive', 'neutral']).default('primary'),
+  color: z
+    .enum(['primary', 'secondary', 'success', 'warning', 'destructive', 'neutral'])
+    .default('primary'),
   disabled: z.boolean().default(false),
   dismissible: z.boolean().default(false),
   selectable: z.boolean().default(false),
@@ -101,13 +103,20 @@ export const ChipComponent = composeComponent({
     related: ['tag', 'badge', 'filter', 'action'],
     complexity: 'simple',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['button', 'option'], ariaAttributes: ['pressed', 'selected', 'label', 'disabled'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['button', 'option'],
+      ariaAttributes: ['pressed', 'selected', 'label', 'disabled'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const chipProps = props as ChipProps;
     const chipState = state as ChipState;
     return html`
-    ${chipProps.dismissible ? html`
+    ${
+      chipProps.dismissible
+        ? html`
       <button
         class=${theme.classes({
           variant: 'chip',
@@ -122,7 +131,9 @@ export const ChipComponent = composeComponent({
         ?disabled=${chipProps.disabled}
         aria-pressed=${chipProps.ariaPressed ?? chipProps.selected}
         aria-label=${chipProps.ariaLabel ?? (chipProps.dismissible ? t('chip.dismiss') : '')}
-        @click=${(e: MouseEvent) => { if (!chipProps.disabled) emit('dismiss'); }}
+        @click=${(e: MouseEvent) => {
+          if (!chipProps.disabled) emit('dismiss');
+        }}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
@@ -137,7 +148,8 @@ export const ChipComponent = composeComponent({
         ${chipProps.count !== undefined && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${chipProps.count}</span>` : nothing}
         ${chipProps.dismissible ? html`<sg-glyph name="x" class=${theme.classes({ variant: 'chip-dismiss' })} aria-hidden="true"></sg-glyph>` : nothing}
       </button>
-    ` : html`
+    `
+        : html`
       <span
         class=${theme.classes({
           variant: 'chip',
@@ -153,12 +165,21 @@ export const ChipComponent = composeComponent({
         tabindex=${chipProps.selectable && !chipProps.disabled ? 0 : -1}
         aria-pressed=${chipProps.selectable ? (chipProps.ariaPressed ?? chipProps.selected) : undefined}
         aria-label=${chipProps.ariaLabel ?? ''}
-        @click=${(e: MouseEvent) => { if (!chipProps.disabled && chipProps.selectable) emit('select', !chipProps.selected); else if (!chipProps.disabled) emit('click', e); }}
+        @click=${(e: MouseEvent) => {
+          if (!chipProps.disabled && chipProps.selectable) emit('select', !chipProps.selected);
+          else if (!chipProps.disabled) emit('click', e);
+        }}
         @focus=${() => emit('focus', true)}
         @blur=${() => emit('focus', false)}
         @mouseenter=${() => emit('hover', true)}
         @mouseleave=${() => emit('hover', false)}
-        @keydown=${(e: KeyboardEvent) => { if (chipProps.selectable && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); emit('select', !chipProps.selected); } emit('keyDown', e); }}
+        @keydown=${(e: KeyboardEvent) => {
+          if (chipProps.selectable && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            emit('select', !chipProps.selected);
+          }
+          emit('keyDown', e);
+        }}
       >
         ${chipProps.avatar ? html`<img src=${chipProps.avatar} alt="" class=${theme.classes({ variant: 'chip-avatar' })} />` : nothing}
         ${chipProps.icon && chipProps.iconPosition === 'start' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
@@ -166,7 +187,8 @@ export const ChipComponent = composeComponent({
         ${chipProps.icon && chipProps.iconPosition === 'end' ? html`<sg-glyph name=${chipProps.icon} class=${theme.classes({ variant: 'chip-icon' })} aria-hidden="true"></sg-glyph>` : nothing}
         ${chipProps.count !== undefined && chipProps.count > 0 ? html`<span class=${theme.classes({ variant: 'chip-count' })}>${chipProps.count}</span>` : nothing}
       </span>
-    `}
+    `
+    }
   `;
   },
 });

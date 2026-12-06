@@ -5,10 +5,10 @@
 export function generateRuleSchemas(): string[] {
   const lines: string[] = [];
   lines.push('// --- Rule table ---');
-  lines.push('export const RuleProvenanceSchema = z.discriminatedUnion(\'kind\', [');
+  lines.push("export const RuleProvenanceSchema = z.discriminatedUnion('kind', [");
   lines.push("  z.object({ kind: z.literal('builtin') }),");
   lines.push('  z.object({');
-  lines.push('    kind: z.literal(\'proposal\'),');
+  lines.push("    kind: z.literal('proposal'),");
   lines.push('    proposalId: nonEmpty(),');
   lines.push('    producer: nonEmpty().optional(),');
   lines.push('  }),');
@@ -21,8 +21,8 @@ export function generateRuleSchemas(): string[] {
   lines.push('  ruleId: nonEmpty(),');
   lines.push('  description: z.string(),');
   lines.push('  ...RulePatternSchema.shape,');
-  lines.push("  truthFn: nonEmpty(),");
-  lines.push("  body: nonEmpty(),");
+  lines.push('  truthFn: nonEmpty(),');
+  lines.push('  body: nonEmpty(),');
   lines.push('  priority: z.number(),');
   lines.push('  taskType: z.enum(TASK_TYPES).optional(),');
   lines.push('});');
@@ -59,7 +59,9 @@ export function generateRuleSchemas(): string[] {
   lines.push('}');
   lines.push('');
 
-  lines.push("export const RULE_TABLE_REJECTIONS = ['schema-version', 'artifact-version', 'duplicate-rule-id', 'unresolved-body', 'empty-id'] as const;");
+  lines.push(
+    "export const RULE_TABLE_REJECTIONS = ['schema-version', 'artifact-version', 'duplicate-rule-id', 'unresolved-body', 'empty-id'] as const;"
+  );
   lines.push('export type RuleTableRejection = (typeof RULE_TABLE_REJECTIONS)[number];');
   lines.push('');
 

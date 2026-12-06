@@ -10,9 +10,9 @@
  * - Inference rules as data (formula-ASTs)
  */
 
-import { Term } from '../kernel/terms/intern';
-import { TruthValue } from '../kernel/types';
-import { Stamp } from '../kernel/stamp';
+import type { Stamp } from '../kernel/stamp';
+import type { Term } from '../kernel/terms/intern';
+import type { TruthValue } from '../kernel/types';
 import { FunctionRegistry } from '../util/registry';
 
 /** Inference rule as a formula-AST (data, not code). */

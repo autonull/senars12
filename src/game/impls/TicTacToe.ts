@@ -1,6 +1,6 @@
+import { SeededRNG } from '@senars/util/random';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';
-import { SeededRNG } from '@senars/util/random';
 
 export type Player = 'X' | 'O';
 export type CellValue = Player | '.';

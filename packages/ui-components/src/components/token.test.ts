@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { TokenComponent, tokenSpec, tokenPropsSchema, tokenStateSchema } from './token.js';
+import { describe, expect, it } from 'vitest';
 import { ComponentRegistry } from '../core/registry.js';
+import { TokenComponent, tokenPropsSchema, tokenSpec, tokenStateSchema } from './token.js';
 
 describe('token component', () => {
   describe('schemas', () => {
@@ -38,7 +38,9 @@ describe('token component', () => {
 
   describe('spec', () => {
     it('derives the CSS variable name', () => {
-      expect(tokenSpec.derived.cssName({ prefix: '--sg', name: 'color-primary' })).toBe('--sg-color-primary');
+      expect(tokenSpec.derived.cssName({ prefix: '--sg', name: 'color-primary' })).toBe(
+        '--sg-color-primary'
+      );
       expect(tokenSpec.derived.cssName({ prefix: '--', name: 'space-4' })).toBe('--space-4');
     });
 

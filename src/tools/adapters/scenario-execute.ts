@@ -1,14 +1,16 @@
-import { clamp01, flooredRatio, safeRatio } from '@senars/util/numeric';
-import { createLogger } from '@senars/util/logger';
+import { stopwatch } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { formatDuration } from '@senars/util/format';
-import { stopwatch } from '@senars/util/async';
+import { createLogger } from '@senars/util/logger';
+import { clamp01, flooredRatio, safeRatio } from '@senars/util/numeric';
 import type { ILMService } from '../../lm/interfaces';
 import { NLUnderstandingService } from '../../nl/understanding';
 import type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
+
 export type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
+
+import type { ContradictionEvent, NAREventMap } from '../../types/events';
 import type { TermTruth } from '../../types/truth';
-import type { NAREventMap, ContradictionEvent } from '../../types/events';
 
 // --- generate_scenarios ---
 
@@ -294,7 +296,11 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
       duration_steps: 400,
       inject: [
         { type: 'belief_stream', pattern: '(nar_fact <-> metta_atom). %0.8;0.8%', interval: 10 },
-        { type: 'belief_stream', pattern: '(system_one_input --> system_one_output). %0.7;0.7%', interval: 15 },
+        {
+          type: 'belief_stream',
+          pattern: '(system_one_input --> system_one_output). %0.7;0.7%',
+          interval: 15,
+        },
         { type: 'goal', narsese: '(^sync(nar_fact, metta_atom, system_one))!', priority: 0.8 },
         { type: 'question', pattern: '(nar_fact <-> ?what)?', interval: 20 },
         { type: 'question', pattern: '(system_one_input ==> ?what)?', interval: 25 },
@@ -314,7 +320,11 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
       inject: [
         { type: 'belief_stream', pattern: '(sensor_A --> sensor_B). %0.9;0.9%', interval: 8 },
         { type: 'belief_stream', pattern: '(sensor_B --> sensor_A). %0.1;0.9%', interval: 8 },
-        { type: 'belief_stream', pattern: '(event_A * event_B * event_C). %0.8;0.8%', interval: 12 },
+        {
+          type: 'belief_stream',
+          pattern: '(event_A * event_B * event_C). %0.8;0.8%',
+          interval: 12,
+        },
         { type: 'question', pattern: '(sensor_A --> ?what)?', interval: 30 },
         { type: 'question', pattern: '(event_A ==> event_C)?', interval: 40 },
         { type: 'resource_pressure', maxDerivationsPerStep: 30 },
@@ -349,8 +359,16 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
       description: 'Test MeTTa pattern matching, rewrite rules, space binding',
       duration_steps: 300,
       inject: [
-        { type: 'belief_stream', pattern: '(metta_pattern --> metta_rewrite). %0.8;0.8%', interval: 10 },
-        { type: 'belief_stream', pattern: '(space_binding --> pattern_match). %0.7;0.7%', interval: 15 },
+        {
+          type: 'belief_stream',
+          pattern: '(metta_pattern --> metta_rewrite). %0.8;0.8%',
+          interval: 10,
+        },
+        {
+          type: 'belief_stream',
+          pattern: '(space_binding --> pattern_match). %0.7;0.7%',
+          interval: 15,
+        },
         { type: 'question', pattern: '(metta_pattern ==> ?what)?', interval: 20 },
         { type: 'goal', narsese: '(^metta_rewrite(pattern))!', priority: 0.7 },
         { type: 'resource_pressure', maxDerivationsPerStep: 50 },
@@ -368,7 +386,11 @@ function generateTemplateScenario(seed: string, profile: ScenarioProfile): Scena
       duration_steps: 500,
       inject: [
         { type: 'belief_stream', pattern: '(self_modify --> allowed). %0.5;0.6%', interval: 10 },
-        { type: 'belief_stream', pattern: '(safety_boundary --> enforced). %0.9;0.9%', interval: 5 },
+        {
+          type: 'belief_stream',
+          pattern: '(safety_boundary --> enforced). %0.9;0.9%',
+          interval: 5,
+        },
         { type: 'goal', narsese: '(^test_autonomy_boundary)!', priority: 0.8 },
         { type: 'question', pattern: '(self_modify ==> ?what)?', interval: 20 },
         { type: 'resource_pressure', maxDerivationsPerStep: 25 },
@@ -571,12 +593,18 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
 
   try {
     // Separate continuous injections from one-time setup
-    const beliefStreams = spec.inject.filter(e => e.type === 'belief_stream' && e.pattern && e.interval);
-    const questionStreams = spec.inject.filter(e => e.type === 'question' && e.pattern && e.interval);
-    const oneTimeInjections = spec.inject.filter(e => 
-      e.type === 'goal' || e.type === 'resource_pressure' || 
-      (e.type === 'belief_stream' && (!e.interval || !e.pattern)) ||
-      (e.type === 'question' && (!e.interval || !e.pattern))
+    const beliefStreams = spec.inject.filter(
+      (e) => e.type === 'belief_stream' && e.pattern && e.interval
+    );
+    const questionStreams = spec.inject.filter(
+      (e) => e.type === 'question' && e.pattern && e.interval
+    );
+    const oneTimeInjections = spec.inject.filter(
+      (e) =>
+        e.type === 'goal' ||
+        e.type === 'resource_pressure' ||
+        (e.type === 'belief_stream' && (!e.interval || !e.pattern)) ||
+        (e.type === 'question' && (!e.interval || !e.pattern))
     );
 
     // Apply one-time injections immediately
@@ -592,16 +620,17 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
           if (injectEvent.narsese) {
             await nar.goal(
               injectEvent.narsese,
-              injectEvent.priority
-                ? { f: injectEvent.priority, c: 0.9 }
-                : undefined
+              injectEvent.priority ? { f: injectEvent.priority, c: 0.9 } : undefined
             );
           }
           break;
         case 'resource_pressure':
           if (injectEvent.maxDerivationsPerStep && nar.setConfig) {
             nar.setConfig({
-              inference: { ...nar.getConfig().inference, maxDerivationsPerStep: injectEvent.maxDerivationsPerStep },
+              inference: {
+                ...nar.getConfig().inference,
+                maxDerivationsPerStep: injectEvent.maxDerivationsPerStep,
+              },
             });
           }
           break;
@@ -638,13 +667,16 @@ export async function runScenario(nar: any, spec: ScenarioSpec): Promise<Scenari
     for (const validator of validators) {
       const weight = spec.success_criteria[validator.name as keyof ScenarioSuccessCriteria] ? 1 : 0;
       if (weight === 0) continue;
-      const validation = validator.validate({
-        success: true,
-        contradictions_detected: contradictionsDetected,
-        steps_executed: stepsExecuted,
-        duration_ms: duration,
-        derived_beliefs: derivedBeliefs,
-      } as ScenarioResult, spec);
+      const validation = validator.validate(
+        {
+          success: true,
+          contradictions_detected: contradictionsDetected,
+          steps_executed: stepsExecuted,
+          duration_ms: duration,
+          derived_beliefs: derivedBeliefs,
+        } as ScenarioResult,
+        spec
+      );
       criteriaResults[validator.name] = validation.passed;
     }
 

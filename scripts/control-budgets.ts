@@ -19,21 +19,16 @@
 
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
-
+import { BUDGET_SCOPE_IDS, BUDGET_SCOPES, scopeTerminationReason } from '@senars/kernel';
 import { BUDGET_OPERATIONS } from '@senars/schemas/gate-io';
-import {
-  BUDGET_SCOPE_IDS,
-  BUDGET_SCOPES,
-  scopeTerminationReason,
-} from '@senars/kernel';
 import {
   type BudgetSpend,
   type BudgetSubject,
   budgetViolations,
   spentScopeIds,
 } from './lib/analysis/control-budgets.ts';
-import { ROOT } from './lib/core/root.ts';
 import { productionSources } from './lib/codegen/source-scan.ts';
+import { ROOT } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';
 
 /** The production trees a declared bound's spend may live in. */

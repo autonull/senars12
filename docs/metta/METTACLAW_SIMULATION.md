@@ -81,7 +81,7 @@ CYCLE 4 — User: "What did I ask you to remember?"
 ### SeNARS Verification
 
 | Behavior            | MeTTaClaw                                           | SeNARS                                                                          | Status                                            |
-|---------------------|-----------------------------------------------------|---------------------------------------------------------------------------------|---------------------------------------------------|
+| ------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------- |
 | B1: Budget reset    | `change-state! &loops (maxLoops)`                   | `MeTTaLoopBuilder.js:157` — `budget.current = this.#budget`                     | ✅ Parity                                         |
 | B2: History         | File append, `last_chars` truncation                | `MeTTaOpRegistrar.js:146-153` — in-memory `historyBuffer` with budget           | ✅ Beyond (no race conditions)                    |
 | B3: Last results    | `last_chars (get-state &lastresults) (maxFeedback)` | `MeTTaOpRegistrar.js:76` — `JSON.stringify(lastresults).slice(0, maxFb)`        | ✅ Parity                                         |
@@ -145,7 +145,7 @@ CYCLE 4 — LLM sees error feedback
 ### SeNARS Verification
 
 | Behavior                | MeTTaClaw                              | SeNARS                                                                                 | Status                                             |
-|-------------------------|----------------------------------------|----------------------------------------------------------------------------------------|----------------------------------------------------|
+| ----------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | B7: Error detection     | `first_char` check for "("             | `SkillDispatcher.parseResponse()` — proper MeTTa Parser with error messages            | ✅ Beyond (structured errors, not just first char) |
 | B8: Error feedback      | `lastresults` in context               | `MeTTaOpRegistrar.js:104-106` — `ERROR: ${JSON.stringify(loopState.error)}` in context | ✅ Parity                                          |
 | B9: LLM self-correction | Implicit via context                   | Same mechanism — error in context, LLM adapts                                          | ✅ Parity                                          |
@@ -180,7 +180,7 @@ CYCLE 1 — User: "Search for NARS, save the results to nars.txt, and remember t
 ### SeNARS Verification
 
 | Behavior                    | MeTTaClaw                                      | SeNARS                                                                        | Status                                    |
-|-----------------------------|------------------------------------------------|-------------------------------------------------------------------------------|-------------------------------------------|
+| --------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------- | ----------------------------------------- |
 | B12: Multi-command          | `superpose` iterates, `eval` each              | `SkillDispatcher.execute()` — `Promise.all` parallel, or sequential via hooks | ✅ Beyond (parallel + isolated + audited) |
 | B13: Results for next cycle | `change-state! &lastresults`                   | `loopState.lastresults = results` → `LAST_RESULTS` in context                 | ✅ Parity                                 |
 | B14: Full trace             | `addToHistory` with response + sexpr + results | `append-history` + `emit-cycle-audit` + `AuditSpace` events                   | ✅ Beyond (multiple persistence layers)   |
@@ -227,7 +227,7 @@ CYCLE N+50 — loops = 0
 ### SeNARS Verification
 
 | Behavior                              | MeTTaClaw                                       | SeNARS                                                                                                | Status                                                                           |
-|---------------------------------------|-------------------------------------------------|-------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| ------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | B15: Autonomous idle behavior         | LLM generates thoughts/queries                  | `autonomousLoop` capability — loop continues without messages; `goalPursuit` for self-generated tasks | ✅ Beyond (goal-directed, not just LLM freewheeling)                             |
 | B16: Budget decay                     | `change-state! &loops (- (get-state &loops) 1)` | `MeTTaLoopBuilder.js:159` — `budget.current--`                                                        | ✅ Parity                                                                        |
 | B17: Halting on budget exhaustion     | loops <= 0, no new messages                     | `MeTTaLoopBuilder.js:146-148` — `break` if `!autonomousLoop`                                          | ✅ Parity                                                                        |
@@ -264,8 +264,8 @@ CYCLE 1 — User: "Sam is Garfield's friend. Garfield is an animal. What can you
 ### SeNARS Verification
 
 | Behavior                    | MeTTaClaw                        | SeNARS                                                    | Status                                                             |
-|-----------------------------|----------------------------------|-----------------------------------------------------------|--------------------------------------------------------------------|
-| B20: NAL via metta skill    | `(metta (                        | - ...))`                                                  | `metta` skill exists; `                                            |-` as grounded op needed | ⚠️ Partial: `metta` skill exists, `|-` grounded op not yet registered |
+| --------------------------- | -------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------ |
+| B20: NAL via metta skill    | `(metta (                        | - ...))`                                                  | `metta` skill exists; `                                            | -` as grounded op needed                                                    | ⚠️ Partial: `metta` skill exists, ` | -` grounded op not yet registered |
 | B21: Multiple NAL rules     | `superpose` fires all matching ` | -nal` rules                                               | NARS engine handles inference with stamp-based derivation tracking | ✅ Beyond (NARS prevents circular reasoning, manages truth values properly) |
 | B22: NAL results in history | Appended to history file         | `AuditSpace` events + `historyBuffer` + NARS belief store | ✅ Beyond (structured, queryable, persistent)                      |
 | B23: LLM interprets NAL     | LLM sees raw NAL output          | ContextBuilder includes BELIEFS slot with NARS beliefs    | ✅ Beyond (filtered by relevance, not raw dump)                    |
@@ -277,13 +277,17 @@ integration.
 
 ```javascript
 // In MeTTaOpRegistrar.registerBasicOps() or new registerNALOps():
-g.register('|-', async (premises) => {
+g.register(
+  '|-',
+  async (premises) => {
     const nars = this.agent.nar;
     if (!nars) return this.Term.grounded('(error :no-nars-engine)');
     const parsed = parseNarsesePremises(premises);
     const results = nars.infer(parsed);
-    return this.Term.grounded(results.map(r => r.toString()).join('\n'));
-}, {async: true});
+    return this.Term.grounded(results.map((r) => r.toString()).join('\n'));
+  },
+  { async: true }
+);
 ```
 
 **Verdict:** SeNARS supports B21-B23 better than MeTTaClaw, but B20 requires the `|-` grounded op to be wired up.
@@ -323,7 +327,7 @@ CYCLE 2 — User: "What's fib of 10?"
 ### SeNARS Verification
 
 | Behavior                        | MeTTaClaw         | SeNARS                                                                               | Status    |
-|---------------------------------|-------------------|--------------------------------------------------------------------------------------|-----------|
+| ------------------------------- | ----------------- | ------------------------------------------------------------------------------------ | --------- |
 | B24: Runtime skill registration | ❌ Not supported  | `SkillDispatcher.register()` exists; `add-skill` skill declared in `skills.metta:41` | ✅ Beyond |
 | B25: New skills in context      | ❌ Not applicable | `getActiveSkillDefs()` reads from `_skillDecls` Map, includes dynamically registered | ✅ Beyond |
 | B26: Capability gating          | ❌ Not applicable | `selfModifyingSkills` capability flag in `capabilities.js:13`                        | ✅ Beyond |
@@ -364,7 +368,7 @@ Next cycle: virtual ping
 ### SeNARS Verification
 
 | Behavior                     | MeTTaClaw                          | SeNARS                                                                  | Status    |
-|------------------------------|------------------------------------|-------------------------------------------------------------------------|-----------|
+| ---------------------------- | ---------------------------------- | ----------------------------------------------------------------------- | --------- |
 | B27: Multi-channel reception | ❌ Single channel only             | `EmbodimentBus` — registers multiple embodiments, queues all messages   | ✅ Beyond |
 | B28: Per-channel routing     | ❌ Single `send` to active channel | `send-to` skill with `multiEmbodiment` capability                       | ✅ Beyond |
 | B29: Salience ordering       | ❌ FIFO only                       | `EmbodimentBus` — `_useSalienceOrdering` flag, highest-salience dequeue | ✅ Beyond |
@@ -410,7 +414,7 @@ CYCLE 13 — Override expires
 ### SeNARS Verification
 
 | Behavior                     | MeTTaClaw            | SeNARS                                                   | Status    |
-|------------------------------|----------------------|----------------------------------------------------------|-----------|
+| ---------------------------- | -------------------- | -------------------------------------------------------- | --------- |
 | B30: Runtime model switching | ❌ Hardcoded at init | `set-model` skill + `modelOverride` in loopState         | ✅ Beyond |
 | B31: Temporary override      | ❌ Not supported     | `modelOverrideCycles` — auto-expires                     | ✅ Beyond |
 | B32: Auto-routing            | ❌ Binary if/else    | `ModelRouter` with epsilon-greedy, per-task-type scoring | ✅ Beyond |
@@ -463,7 +467,7 @@ Message received: "Hey SeNARchy, what do you think about the new MeTTa update?"
 ### SeNARS Verification
 
 | Behavior                     | MeTTaClaw | SeNARS                                                         | Status    |
-|------------------------------|-----------|----------------------------------------------------------------|-----------|
+| ---------------------------- | --------- | -------------------------------------------------------------- | --------- |
 | B33: Salience scoring        | ❌ None   | `AttentionMechanism` — configurable threshold, decay, boosting | ✅ Beyond |
 | B34: WM overlap boosting     | ❌ None   | `AttentionMechanism` — working memory overlap score            | ✅ Beyond |
 | B35: Goal-relevant reasoning | ❌ None   | `MeTTaReasoner._matchGoals()` — topic/user/intent scoring      | ✅ Beyond |
@@ -508,7 +512,7 @@ CYCLE 200 — Memory consolidation runs
 ### SeNARS Verification
 
 | Behavior                  | MeTTaClaw | SeNARS                                                                | Status     |
-|---------------------------|-----------|-----------------------------------------------------------------------|------------|
+| ------------------------- | --------- | --------------------------------------------------------------------- | ---------- |
 | B37: Failure analysis     | ❌ None   | `HarnessOptimizer` — analyzes audit trail for patterns                | ✅ Beyond  |
 | B38: Self-configuration   | ❌ None   | `harnessOptimization` capability — proposes and tests config changes  | ✅ Beyond  |
 | B39: Memory consolidation | ❌ None   | `memoryConsolidation` capability — merge duplicates, prune low-access | ✅ Beyond  |
@@ -521,7 +525,7 @@ CYCLE 200 — Memory consolidation runs
 ## Comprehensive Behavior Summary
 
 | #   | Behavior                     | MeTTaClaw        | SeNARS                      | Gap                                                                     |
-|-----|------------------------------|------------------|-----------------------------|-------------------------------------------------------------------------|
+| --- | ---------------------------- | ---------------- | --------------------------- | ----------------------------------------------------------------------- |
 | B1  | Budget reset on new messages | ✅               | ✅                          | —                                                                       |
 | B2  | History accumulation         | ✅ (file)        | ✅ (in-memory + NARS)       | SeNARS better                                                           |
 | B3  | Last results feedback        | ✅               | ✅                          | —                                                                       |

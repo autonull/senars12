@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import type { Capability } from '../core/capability.js';
 import { createCapability } from '../core/capability.js';
-import { createPropsSchema, createStateSchema, createEventsSchema, type Spec } from '../core/schema.js';
+import {
+  createEventsSchema,
+  createPropsSchema,
+  createStateSchema,
+  type Spec,
+} from '../core/schema.js';
 
 export interface SchemaConfig {
   readonly props: z.ZodSchema;
@@ -11,9 +16,15 @@ export interface SchemaConfig {
 }
 
 export interface SchemaApi {
-  readonly validate: <T>(schema: z.ZodSchema<T>, data: unknown) => { success: boolean; data?: T; errors?: z.ZodError };
+  readonly validate: <T>(
+    schema: z.ZodSchema<T>,
+    data: unknown
+  ) => { success: boolean; data?: T; errors?: z.ZodError };
   readonly parse: <T>(schema: z.ZodSchema<T>, data: unknown) => T;
-  readonly safeParse: <T>(schema: z.ZodSchema<T>, data: unknown) => { success: boolean; data?: T; errors?: z.ZodError };
+  readonly safeParse: <T>(
+    schema: z.ZodSchema<T>,
+    data: unknown
+  ) => { success: boolean; data?: T; errors?: z.ZodError };
   readonly createSpec: (config: SchemaConfig) => Spec;
 }
 

@@ -1,10 +1,9 @@
-import { describe, expect, it } from 'vitest';
-
 import {
   DEFAULT_COGNITIVE_PARAMETERS,
   PARAMETER_SPACE,
   readCognitiveParams,
 } from '@senars/config/cognitive-parameters';
+import { describe, expect, it } from 'vitest';
 
 describe('readCognitiveParams — a run’s parameters outlive the process', () => {
   it('reads the tuner’s envelope, which is what `pnpm tune` writes', () => {

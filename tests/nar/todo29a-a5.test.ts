@@ -1,4 +1,5 @@
 import { createGateRegistry } from '@senars/kernel/GateRegistry';
+
 /**
  * A5's boundary (TODO29.a §5.5) — every case failing first, per §10.1.
  *
@@ -18,14 +19,13 @@ import { createGateRegistry } from '@senars/kernel/GateRegistry';
  *     a real violation.
  */
 
-import { describe, expect, it } from 'vitest';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
-
 import { AssociativeRegistry } from '@senars/memory/associative';
 import type { ConceptGraph } from '@senars/memory/ConceptGraph';
 import { Concept, type ConceptTaskType } from '@senars/memory/concept';
 import { Focus } from '@senars/memory/focus';
 import { LinkManager } from '@senars/memory/links/index';
+import { Memory } from '@senars/memory/memory';
 import type {
   BeliefTable,
   ConceptReader,
@@ -39,16 +39,16 @@ import type {
   SymbolIndex,
   TaskAdmission,
 } from '@senars/memory/ports/index';
-import { Memory } from '@senars/memory/memory';
 import type { MemoryView } from '@senars/memory/view';
 import { InferenceController } from '@senars/reason/inference-controller';
 import { RuleProcessor } from '@senars/rules/impls/processor';
 import { NullAttentionModel } from '@senars/strategies/attention/NullAttentionModel';
 import { TaskManager } from '@senars/task/manager';
-import { Stamp, Truth, type Term } from '@senars/terms';
+import { Stamp, type Term, Truth } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
 import type { Budget, Task } from '@senars/types';
-import { createTaskWeight, createTask } from '@senars/types';
+import { createTask, createTaskWeight } from '@senars/types';
+import { describe, expect, it } from 'vitest';
 
 import { isCyclePath, resolveInNar } from '../../scripts/lib/codegen/layer-boundary.js';
 import { ROOT } from '../../scripts/lib/core/root.js';
@@ -309,8 +309,6 @@ describe('A5 — memory is a set of ports', () => {
     expect(isCyclePath(cyclePath)).toBe(true);
     expect(resolveInNar(cyclePath, '../memory/view')).toBe(`${ROOT}/src/memory/view`);
     // The ports resolve where the gate expects them to.
-    expect(resolveInNar(cyclePath, '../memory/ports/index')).toBe(
-      `${ROOT}/src/memory/ports/index`
-    );
+    expect(resolveInNar(cyclePath, '../memory/ports/index')).toBe(`${ROOT}/src/memory/ports/index`);
   });
 });

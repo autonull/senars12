@@ -1,11 +1,11 @@
-import type { Game, GameOutcome, Perception } from '../Game';
-import { GameBase, type GameConfig } from '../GameBase';
 import { SeededRNG } from '@senars/util/random';
 import type { CapabilityTier } from '../../agent/profiles';
-import type { CognitionAction, Reward, Sensor } from '../types';
-import { composeReward, DEFAULT_REWARDS } from '../rewards';
 import { DEFAULT_ACTIONS } from '../actions';
+import type { Game, GameOutcome, Perception } from '../Game';
+import { GameBase, type GameConfig } from '../GameBase';
+import { composeReward, DEFAULT_REWARDS } from '../rewards';
 import { DEFAULT_SENSORS } from '../sensors';
+import type { CognitionAction, Reward, Sensor } from '../types';
 
 /**
  * Placement: this is the bench workhorse for reasoning quality, not an arcade

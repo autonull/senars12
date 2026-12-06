@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { writeFileSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { boundedDeadline, TimeoutError, withDeadline } from '@senars/utils';
 import { describe, expect, it } from 'vitest';
 

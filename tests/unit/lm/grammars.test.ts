@@ -1,6 +1,5 @@
+import { createLlamaCppFetch, loadGrammar, runWithGrammar } from '@senars/lm';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadGrammar } from '@senars/lm';
-import { createLlamaCppFetch, runWithGrammar } from '@senars/lm';
 
 const withCapturingFetch = async (
   body: unknown,

@@ -64,7 +64,7 @@ const a = b.ask('(whiskers --> ?x)?');
 Create `docs/vs-llm.md`:
 
 | Scenario                         | LLM                | SeNARS      |
-|----------------------------------|--------------------|-------------|
+| -------------------------------- | ------------------ | ----------- |
 | Same question, different context | Contradicts itself | Consistent  |
 | 10 sessions later                | Forgot everything  | Remembers   |
 | "Why did you conclude X?"        | Guesses            | Shows proof |
@@ -83,7 +83,7 @@ Include reproducible scripts that generate these results.
 If the three wins land well, add these:
 
 | Accelerator           | Effort  | Impact               |
-|-----------------------|---------|----------------------|
+| --------------------- | ------- | -------------------- |
 | `npx senars` binary   | 2 hours | Instant access       |
 | Knowledge Book format | 3 days  | Shareable knowledge  |
 | React hook            | 2 days  | Web developer reach  |

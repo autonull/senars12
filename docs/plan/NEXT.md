@@ -70,11 +70,11 @@ const answer = await brain.ask('(whiskers --> ?what)?');
 ### 2.2 — Framework Adapters
 
 | Framework           | Pattern            | Use Case                 |
-|---------------------|--------------------|--------------------------|
+| ------------------- | ------------------ | ------------------------ |
 | **Express/Fastify** | Middleware         | API with reasoning       |
 | **React**           | Hook (`useSeNARS`) | Interactive reasoning UI |
 | **LangChain**       | Tool wrapper       | LLM + reasoning hybrid   |
-| **MCP**             | Already exists ✓  | AI assistant integration |
+| **MCP**             | Already exists ✓   | AI assistant integration |
 
 **Files to Create**:
 
@@ -147,11 +147,9 @@ Exportable to:
 ### 4.2 — Strategy A/B Testing
 
 ```javascript
-const results = await brain.compareStrategies(
-  ['BagStrategy', 'PrologStrategy'],
-  testQuestions,
-  { metrics: ['accuracy', 'speed', 'derivationDepth'] }
-);
+const results = await brain.compareStrategies(['BagStrategy', 'PrologStrategy'], testQuestions, {
+  metrics: ['accuracy', 'speed', 'derivationDepth'],
+});
 ```
 
 ### 4.3 — RLFP Annotation Interface
@@ -194,13 +192,13 @@ await brain.loadBook('medical-basics');
 
 ### 5.2 — Import/Export Ecosystem
 
-| Format                      | Import      | Export | Use Case                 |
-|-----------------------------|-------------|--------|--------------------------|
-| **Narsese (.nal)**          | ✓          | ✓     | Native format            |
-| **Knowledge Book (.sbook)** | ✓          | ✓     | Shareable packages       |
-| **RDF/OWL**                 | ✓          | ✓     | Semantic web integration |
-| **JSON-LD**                 | ✓          | ✓     | Web APIs                 |
-| **Natural Language**        | ✓ (via LM) | ✓     | Human-readable           |
+| Format                      | Import     | Export | Use Case                 |
+| --------------------------- | ---------- | ------ | ------------------------ |
+| **Narsese (.nal)**          | ✓          | ✓      | Native format            |
+| **Knowledge Book (.sbook)** | ✓          | ✓      | Shareable packages       |
+| **RDF/OWL**                 | ✓          | ✓      | Semantic web integration |
+| **JSON-LD**                 | ✓          | ✓      | Web APIs                 |
+| **Natural Language**        | ✓ (via LM) | ✓      | Human-readable           |
 
 **Files to Create**:
 
@@ -261,7 +259,7 @@ A local-first personal knowledge base that:
 ### 7.3 — Content Strategy
 
 | Content              | Frequency | Platform           |
-|----------------------|-----------|--------------------|
+| -------------------- | --------- | ------------------ |
 | Technical blog posts | Monthly   | Dev.to, Medium     |
 | Video tutorials      | Bi-weekly | YouTube            |
 | Research notes       | Quarterly | arXiv, blog        |
@@ -274,7 +272,7 @@ A local-first personal knowledge base that:
 ### Success Metrics
 
 | Metric                          | Current | Target (6mo) | Target (12mo) |
-|---------------------------------|---------|--------------|---------------|
+| ------------------------------- | ------- | ------------ | ------------- |
 | npm weekly downloads            | ?       | 500          | 5,000         |
 | GitHub stars                    | ?       | 500          | 2,000         |
 | Active contributors             | ?       | 5            | 20            |

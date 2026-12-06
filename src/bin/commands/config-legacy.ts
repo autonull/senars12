@@ -1,9 +1,9 @@
 /** Application config read/write commands (`.config-*`). Mutates `rt.appConfig` in place. */
 
-import { envStrOr } from '@senars/config';
-import { thaw } from '@senars/util/object';
-import { writeJsonFile } from '@senars/util/fs';
 import { cmd } from '@senars/cli';
+import { envStrOr } from '@senars/config';
+import { writeJsonFile } from '@senars/util/fs';
+import { thaw } from '@senars/util/object';
 import { coerce, flagsOf, setPath, tokenize } from './args';
 import type { BotRuntime } from './context';
 

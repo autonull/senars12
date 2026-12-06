@@ -8,9 +8,9 @@ export async function createGifFromFrames(bundleDir: string, outputPath: string)
   logger.info('Creating GIF from frames', { bundleDir, outputPath });
 
   try {
-    // @ts-ignore - optional dependency
+    // @ts-expect-error - optional dependency
     const { createGIF } = await import('gif-encoder-2');
-    // @ts-ignore - optional dependency
+    // @ts-expect-error - optional dependency
     const { createCanvas, loadImage } = await import('canvas');
     const framesDir = join(bundleDir, 'frames');
     const frameFiles = (await fs.readdir(framesDir))

@@ -5,13 +5,26 @@
  * not casts. They preserve truth structure and carry certificates.
  */
 
-import { Term, VariableTerm, TermOp, termInterner } from '../kernel/terms/intern';
-import { Truth, type TruthValue } from '../kernel/truth';
-import { Formula, Atom, Connective, isAtom, isCompound, implies, iff, and } from './axiomatic/ast';
 import { SenarsError } from '../errors/senars-error';
+import { type Term, TermOp, termInterner, type VariableTerm } from '../kernel/terms/intern';
+import { Truth, type TruthValue } from '../kernel/truth';
+import {
+  type Atom,
+  and,
+  Connective,
+  type Formula,
+  iff,
+  implies,
+  isAtom,
+  isCompound,
+} from './axiomatic/ast';
 
 /** Projection direction. */
-export type ProjectionDirection = 'NAL_TO_AXIOMATIC' | 'AXIOMATIC_TO_NAL' | 'NAL_TO_FUZZY' | 'FUZZY_TO_NAL';
+export type ProjectionDirection =
+  | 'NAL_TO_AXIOMATIC'
+  | 'AXIOMATIC_TO_NAL'
+  | 'NAL_TO_FUZZY'
+  | 'FUZZY_TO_NAL';
 
 /** Projection rule. */
 export interface ProjectionRule {
@@ -56,7 +69,7 @@ export class ProjectionEngine {
 
   /** Get applicable rules for a direction. */
   getRules(direction: ProjectionDirection): ProjectionRule[] {
-    return this.rules.filter(r => r.direction === direction);
+    return this.rules.filter((r) => r.direction === direction);
   }
 
   /** Apply projection. */
@@ -130,7 +143,7 @@ export class ProjectionEngine {
       condition: (source) => source.term.op === TermOp.CONJUNCTION,
       project: (source) => {
         const term = source.term as import('../kernel/terms/intern').CompoundTerm;
-        const formulas = term.args.map(arg => this.termToAtom(arg));
+        const formulas = term.args.map((arg) => this.termToAtom(arg));
 
         let formula: Formula = formulas[0]!;
         for (let i = 1; i < formulas.length; i++) {
@@ -155,11 +168,20 @@ export class ProjectionEngine {
       condition: (source) => {
         const formula = source.context?.formula as Formula | undefined;
         if (!formula || !isCompound(formula)) return false;
-        return formula.connective === Connective.IMPLIES && formula.left !== undefined && formula.right !== undefined && isAtom(formula.left) && isAtom(formula.right);
+        return (
+          formula.connective === Connective.IMPLIES &&
+          formula.left !== undefined &&
+          formula.right !== undefined &&
+          isAtom(formula.left) &&
+          isAtom(formula.right)
+        );
       },
       project: (source) => {
         const formula = source.context?.formula as Formula;
-        if (!isCompound(formula)) throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', { formula: formula?.toString?.() ?? 'unknown' });
+        if (!isCompound(formula))
+          throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', {
+            formula: formula?.toString?.() ?? 'unknown',
+          });
         const left = formula.left as Atom;
         const right = formula.right as Atom;
 
@@ -184,11 +206,20 @@ export class ProjectionEngine {
       condition: (source) => {
         const formula = source.context?.formula as Formula | undefined;
         if (!formula || !isCompound(formula)) return false;
-        return formula.connective === Connective.IFF && formula.left !== undefined && formula.right !== undefined && isAtom(formula.left) && isAtom(formula.right);
+        return (
+          formula.connective === Connective.IFF &&
+          formula.left !== undefined &&
+          formula.right !== undefined &&
+          isAtom(formula.left) &&
+          isAtom(formula.right)
+        );
       },
       project: (source) => {
         const formula = source.context?.formula as Formula;
-        if (!isCompound(formula)) throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', { formula: formula?.toString?.() ?? 'unknown' });
+        if (!isCompound(formula))
+          throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', {
+            formula: formula?.toString?.() ?? 'unknown',
+          });
         const left = formula.left as Atom;
         const right = formula.right as Atom;
 
@@ -217,10 +248,14 @@ export class ProjectionEngine {
         const uncertainty = 1 - source.truth.c;
 
         return {
-          formula: { predicate: 'fuzzy_membership', args: [
-            termInterner.constant(membership.toFixed(3)),
-            termInterner.constant(uncertainty.toFixed(3)),
-          ], negated: false },
+          formula: {
+            predicate: 'fuzzy_membership',
+            args: [
+              termInterner.constant(membership.toFixed(3)),
+              termInterner.constant(uncertainty.toFixed(3)),
+            ],
+            negated: false,
+          },
           truth: source.truth,
           certificate: `proj_nal_fuzzy_truth(${source.stamp.id})`,
           metadata: { membership, uncertainty, projection: 'truth_to_fuzzy' },
@@ -233,7 +268,11 @@ export class ProjectionEngine {
   /** Convert NAL term to axiomatic atom. */
   private termToAtom(term: Term): Atom {
     if (term.op === TermOp.CONSTANT) {
-      return { predicate: (term as import('../kernel/terms/intern').ConstantTerm).value, args: [], negated: false };
+      return {
+        predicate: (term as import('../kernel/terms/intern').ConstantTerm).value,
+        args: [],
+        negated: false,
+      };
     }
     if (term.op === TermOp.VARIABLE) {
       return { predicate: (term as VariableTerm).name, args: [], negated: false };
@@ -277,7 +316,7 @@ export function projectBatch(
   direction: ProjectionDirection
 ): (ProjectionTarget | null)[] {
   const engine = createProjectionEngine();
-  return sources.map(s => engine.project(s, direction));
+  return sources.map((s) => engine.project(s, direction));
 }
 
 /** Check if projection is lossless (confidence = 1). */

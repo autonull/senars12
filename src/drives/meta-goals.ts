@@ -13,7 +13,7 @@
  */
 
 import { indexBy } from '@senars/util/collections';
-import { type Term } from '../terms';
+import type { Term } from '../terms';
 import { termParser } from '../terms/impls/parser-peggy';
 import type { DriveState } from './types';
 
@@ -39,13 +39,13 @@ export interface DriveMetaGoal {
  * identical from the outside, and dropping a malformed literal silently is how
  * this path went inert unnoticed in the first place.
  */
-export const DRIVE_META_GOAL_TABLE: readonly DriveMetaGoal[] = Object.entries(
-  DRIVE_META_GOALS
-).map(([driveId, goal]) => ({
-  driveId,
-  threshold: goal.threshold,
-  term: termParser.parse(goal.narsese),
-}));
+export const DRIVE_META_GOAL_TABLE: readonly DriveMetaGoal[] = Object.entries(DRIVE_META_GOALS).map(
+  ([driveId, goal]) => ({
+    driveId,
+    threshold: goal.threshold,
+    term: termParser.parse(goal.narsese),
+  })
+);
 
 /** Everything a policy needs to decide: the drives' state and a structural membership test. */
 export interface MetaGoalContext {

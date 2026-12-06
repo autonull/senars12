@@ -1,7 +1,7 @@
-import { describe, it, expect } from 'vitest';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { JudgmentQuery, ReasoningBudget } from '@senars/lm/system-one/types';
+import { describe, expect, it } from 'vitest';
 
 const budget: ReasoningBudget = {
   maxCycles: 100,

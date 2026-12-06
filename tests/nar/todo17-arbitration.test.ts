@@ -1,7 +1,6 @@
-import { createGateRegistry } from '@senars/kernel';
-import { GameFocus } from '@senars/focus';
 import type { Game } from '@senars/focus';
-import { createGridWorldGame } from '@senars/focus';
+import { createGridWorldGame, GameFocus } from '@senars/focus';
+import { createGateRegistry } from '@senars/kernel';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
 

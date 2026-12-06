@@ -1,16 +1,32 @@
-import { appendTextDelta } from '@senars/util/text';
-import { createLogger } from '@senars/util/logger';
+import type { EventUnsubscribe } from '@senars/events';
+import { Signal } from '@senars/events/signal';
+import type { TraceGrader } from '@senars/types/cognitive';
+import type { EpisodicMemory } from '@senars/types/episodic-memory';
+import type { LMTask } from '@senars/types/llm';
+import { incrementCount, mapToRecord } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { generateId, makeId } from '@senars/util/id';
-import { incrementCount, mapToRecord } from '@senars/util/collections';
-import { Signal } from '@senars/events/signal';
-import type { EventUnsubscribe } from '@senars/events';
-import type { EpisodicMemory } from '@senars/types/episodic-memory';
-import type { TraceGrader } from '@senars/types/cognitive';
-import type { LMTask } from '@senars/types/llm';
+import { createLogger } from '@senars/util/logger';
+import { appendTextDelta } from '@senars/util/text';
+import type { LLMCortex } from '../cortex/LLMCortex';
+import type { CognitiveStimulus, Derivation, Engine } from '../engine/Engine';
+import { invokeEngineHook, sweepEngines } from '../engine/sweep';
+import { SenarsError } from '../errors/senars-error';
+import type { EventLog } from '../log/index';
+import { LogStoreEventLog } from '../log/index';
+import { MemoryService } from '../memory/index';
+import { type PersistableSessionManager, RECALL_WINDOW } from '../memory/types';
+import { registerBuiltinTools } from '../motor/builtin-tools';
+import { ToolRegistry } from '../motor/ToolRegistry';
+import type { AgentCapabilities } from '../protocol/index';
+import { NAR_ORIGIN } from '../schemas/event-base';
+import { type CognitiveEvent, isDurableEvent, mintCognitiveEvent } from '../schemas/index';
 import { ApprovalService } from './ApprovalService';
+import type { ChatOptions, ChatStreamEvent } from './chat';
+import { PolicyEngine } from './PolicyEngine';
 import { type CycleHost, runCycle, runCycleStream } from './phases';
 import type { MacroPhase } from './pipeline';
+import type { Connection } from './Transport';
 import type {
   AgentOptions,
   CorrelationScopeStore,
@@ -18,24 +34,6 @@ import type {
   ParsedCommand,
   SkillDefinition,
 } from './types';
-import type { ChatOptions, ChatStreamEvent } from './chat';
-import type { LLMCortex } from '../cortex/LLMCortex';
-import type { CognitiveStimulus, Derivation, Engine } from '../engine/Engine';
-import { invokeEngineHook, sweepEngines } from '../engine/sweep';
-import type { EventLog } from '../log/index';
-import { isDurableEvent } from '../schemas/index';
-import { LogStoreEventLog } from '../log/index';
-import { MemoryService } from '../memory/index';
-import { type PersistableSessionManager, RECALL_WINDOW } from '../memory/types';
-import { registerBuiltinTools } from '../motor/builtin-tools';
-import { ToolRegistry } from '../motor/ToolRegistry';
-import { PolicyEngine } from './PolicyEngine';
-import type { AgentCapabilities } from '../protocol/index';
-import { NAR_ORIGIN } from '../schemas/event-base';
-import { type CognitiveEvent, mintCognitiveEvent } from '../schemas/index';
-import type { Connection } from './Transport';
-import { SenarsError } from '../errors/senars-error';
-
 
 export type {
   AgentOptions,
@@ -91,7 +89,10 @@ export class Agent {
     } else if (opts.logStore) {
       this.log = new LogStoreEventLog(opts.logStore);
     } else {
-      throw new SenarsError('Either log or logStore must be provided in AgentOptions', 'VALIDATION_ERROR');
+      throw new SenarsError(
+        'Either log or logStore must be provided in AgentOptions',
+        'VALIDATION_ERROR'
+      );
     }
     this.memory = new MemoryService();
     this.policy = new PolicyEngine();

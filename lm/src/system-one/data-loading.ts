@@ -6,7 +6,7 @@
 import { promises as fs } from 'node:fs';
 import { accumulate, getOrInsert } from '@senars/util/collections';
 import { decodeVector } from './distill';
-import type { TrainingRow, LoadTrainingDataOptions } from './types';
+import type { LoadTrainingDataOptions, TrainingRow } from './types';
 
 interface RawLabel {
   evidenceId: string;
@@ -20,9 +20,7 @@ interface RawLabel {
 /**
  * Load training rows from a JSONL dataset, joining with embedded vectors.
  */
-export async function loadTrainingData(
-  options: LoadTrainingDataOptions
-): Promise<TrainingRow[]> {
+export async function loadTrainingData(options: LoadTrainingDataOptions): Promise<TrainingRow[]> {
   const { rows: rawRows } = await readJsonlAsync<RawLabel>(
     options.datasetPath,
     (value) => value as RawLabel

@@ -259,8 +259,12 @@ export const NAL_LAWS: readonly (BinaryLawCase | UnaryLawCase)[] = [
     name: 'confidence_bounds',
     arity: 2,
     fn: (t1: TruthValue, t2: TruthValue) => Truth.revision(t1, t2),
-    gen: () => [{ f: 0.9, c: 0.99 }, { f: 0.8, c: 0.99 }],
-    check: (r1: TruthValue | null, r2: TruthValue | null) => (r1?.c ?? 0) <= Truth.MAX_CONFIDENCE + 1e-9,
+    gen: () => [
+      { f: 0.9, c: 0.99 },
+      { f: 0.8, c: 0.99 },
+    ],
+    check: (r1: TruthValue | null, r2: TruthValue | null) =>
+      (r1?.c ?? 0) <= Truth.MAX_CONFIDENCE + 1e-9,
   },
 
   // Frequency bounds: all operations produce f in [0, 1]
@@ -328,7 +332,7 @@ export function verifyLaws(engine: typeof Truth): LawResult[] {
 
   for (const law of NAL_LAWS) {
     let holds = true;
-    let counterexample: unknown = undefined;
+    let counterexample: unknown;
 
     // Run multiple iterations for property-based testing
     for (let i = 0; i < 100; i++) {
@@ -411,7 +415,8 @@ export function verifyReferenceVectors(engine: typeof Truth): LawResult[] {
       }
 
       if (actual) {
-        holds = Math.abs(actual.f - expected[0]!) < 0.01 && Math.abs(actual.c - expected[1]!) < 0.01;
+        holds =
+          Math.abs(actual.f - expected[0]!) < 0.01 && Math.abs(actual.c - expected[1]!) < 0.01;
       } else {
         holds = false;
       }
@@ -440,8 +445,8 @@ export function runVerification(engine: typeof Truth = Truth): {
   const vectors = verifyReferenceVectors(engine);
 
   const all = [...laws, ...vectors];
-  const passed = all.filter(r => r.holds).length;
-  const failed = all.filter(r => !r.holds).length;
+  const passed = all.filter((r) => r.holds).length;
+  const failed = all.filter((r) => !r.holds).length;
 
   return { laws, vectors, summary: { passed, failed, total: all.length } };
 }

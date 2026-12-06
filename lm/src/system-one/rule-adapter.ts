@@ -1,10 +1,10 @@
-import { clamp, clamp01 } from '@senars/util/numeric';
-import { minBy, selectTopN } from '@senars/util/collections';
+import { systemOneTaskWeight } from '@senars/lm/task-weights';
 import type { Term } from '@senars/terms';
 import { Truth, termParser } from '@senars/terms';
 import type { Budget, Task, TruthType } from '@senars/types';
 import { createTask } from '@senars/types/core';
-import { systemOneTaskWeight } from '@senars/lm/task-weights';
+import { minBy, selectTopN } from '@senars/util/collections';
+import { clamp, clamp01 } from '@senars/util/numeric';
 import type { CognitiveDispatcher, EvaluateQuery, JudgmentProposition } from './types';
 import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from './types';
 

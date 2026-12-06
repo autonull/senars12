@@ -1,7 +1,7 @@
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import { resolveAliases } from './vite.aliases';
-import { resolve, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const coreSrc = resolve(__dirname, '../core/src');
@@ -14,20 +14,20 @@ const coreSubpathMap: Record<string, string> = {
   'schemas/gate-io': 'schemas/gate-io.ts',
   'schemas/reasoning-budget': 'schemas/reasoning-budget.ts',
   'schemas/derivation-records': 'schemas/derivation-records.ts',
-  'schemas': 'schemas/index.ts',
+  schemas: 'schemas/index.ts',
   'event-sink': 'event-sink.ts',
-  'budget': 'budget.ts',
+  budget: 'budget.ts',
   'verify-derivation': 'verification/verify-derivation.ts',
   'metta-port': 'metta-port.ts',
-  'memory': 'memory/index.ts',
-  'cortex': 'cortex/index.ts',
-  'motor': 'motor/index.ts',
-  'engine': 'engine/index.ts',
+  memory: 'memory/index.ts',
+  cortex: 'cortex/index.ts',
+  motor: 'motor/index.ts',
+  engine: 'engine/index.ts',
   'engine/base': 'engine/BaseEngine.ts',
   'bridge/chat-stream-handler': 'bridge/ChatStreamHandler.ts',
-  'agent': 'agent/index.ts',
+  agent: 'agent/index.ts',
   'lens-schema': 'lens-schema.ts',
-  'protocol': 'protocol/index.ts',
+  protocol: 'protocol/index.ts',
 };
 
 export default defineConfig({
@@ -51,11 +51,23 @@ export default defineConfig({
             transformed = transformed.replaceAll(`'${importPath}'`, `'${resolvedPath}'`);
           }
           // Handle bare @senars/core
-          transformed = transformed.replaceAll('"@senars/core"', `"${resolve(coreSrc, 'index.ts')}"`);
-          transformed = transformed.replaceAll("'@senars/core'", `'${resolve(coreSrc, 'index.ts')}'`);
+          transformed = transformed.replaceAll(
+            '"@senars/core"',
+            `"${resolve(coreSrc, 'index.ts')}"`
+          );
+          transformed = transformed.replaceAll(
+            "'@senars/core'",
+            `'${resolve(coreSrc, 'index.ts')}'`
+          );
           // Handle @senars/util
-          transformed = transformed.replaceAll('"@senars/util"', `"${resolve(__dirname, '../util/src/index.ts')}"`);
-          transformed = transformed.replaceAll("'@senars/util'", `'${resolve(__dirname, '../util/src/index.ts')}'`);
+          transformed = transformed.replaceAll(
+            '"@senars/util"',
+            `"${resolve(__dirname, '../util/src/index.ts')}"`
+          );
+          transformed = transformed.replaceAll(
+            "'@senars/util'",
+            `'${resolve(__dirname, '../util/src/index.ts')}'`
+          );
           return transformed;
         }
         return null;

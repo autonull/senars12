@@ -2,14 +2,9 @@
  * QueryAPI and ReasoningTrace Tests
  */
 
-import { beforeEach, describe, expect, it } from 'vitest';
 import { Truth, termParser } from '@senars/nar';
-import {
-  createQueryAPI,
-  createReasoningTrace,
-  QueryAPI,
-  ReasoningTrace,
-} from '@senars/query';
+import { createQueryAPI, createReasoningTrace, QueryAPI, ReasoningTrace } from '@senars/query';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { NAR } from '../../../src';
 
 describe('QueryAPI', () => {

@@ -31,13 +31,14 @@ user’s digital environment holistically.
 
 - **Role Extension**: Manages screenshot capture scheduling and vision model access.
 - **New Features**:
-    - **Screenshot Scheduler**: Triggers periodic or event-based screenshot captures.
-    - **Vision Model Integration**: Provides a shared vision-enabled LLM (e.g., GPT-4V) via `getVisionLLM()`.
+  - **Screenshot Scheduler**: Triggers periodic or event-based screenshot captures.
+  - **Vision Model Integration**: Provides a shared vision-enabled LLM (e.g., GPT-4V) via `getVisionLLM()`.
 - **Unification**: Centralizes screenshot management while delegating analysis to Notes.
 
 ### 2. Notes
 
 - **Structure Extension**:
+
   ```typescript
   {
     id: string;
@@ -57,8 +58,8 @@ user’s digital environment holistically.
 
 - **Role Extension**: Reasons about visual data and historical context.
 - **New Capabilities**:
-    - Analyzes screenshots using the vision model (e.g., "Describe this screenshot").
-    - Infers goals from screenshot history (e.g., "User repeatedly views AI articles" → "Research AI").
+  - Analyzes screenshots using the vision model (e.g., "Describe this screenshot").
+  - Infers goals from screenshot history (e.g., "User repeatedly views AI articles" → "Research AI").
 - **Unification**: Enhances Note intelligence with visual reasoning, maintaining the agent-per-Note model.
 
 ### 4. Plans
@@ -71,14 +72,14 @@ user’s digital environment holistically.
 - **New Tools**:
   | Tool Name | Description | Input Schema | Output Schema | Implementation
   Details | |--------------------|--------------------------------------------------|----------------------------------------|----------------------------------------|-----------------------------------------| |
-  `captureScreenshot`| Captures the current screen | `{ outputPath: string }`              |
-  `{ imagePath: string }`                | Uses `screenshot-desktop` or OS APIs | | `analyzeScreenshot`| Analyzes
-  screenshot with vision model | `{ imagePath: string }`               |
-  `{ description: string, elements: any }` | Calls GPT-4V or CLIP API | | `inferGoals`       | Infers user goals from
-  screenshot history | `{ screenshotIds: string[] }`         |
-  `{ goals: string[] }`                  | LLM reasoning over descriptions | | `storeScreenshot`  | Stores screenshot
+  `captureScreenshot`| Captures the current screen | `{ outputPath: string }` |
+  `{ imagePath: string }` | Uses `screenshot-desktop` or OS APIs | | `analyzeScreenshot`| Analyzes
+  screenshot with vision model | `{ imagePath: string }` |
+  `{ description: string, elements: any }` | Calls GPT-4V or CLIP API | | `inferGoals` | Infers user goals from
+  screenshot history | `{ screenshotIds: string[] }` |
+  `{ goals: string[] }` | LLM reasoning over descriptions | | `storeScreenshot` | Stores screenshot
   and metadata as a Note | `{ imagePath: string, timestamp: string }` |
-  `{ noteId: string }`             | Creates Screenshot Note |
+  `{ noteId: string }` | Creates Screenshot Note |
 
 - **Unification**: These tools are Notes (`type: "Tool"`) with `logic`, callable by Agents to process visual data.
 
@@ -91,9 +92,9 @@ user’s digital environment holistically.
 
 - **Role Extension**: Displays screenshot analysis and inferred goals.
 - **New Commands**:
-    - `capture screenshot`: Triggers `captureScreenshot`.
-    - `analyze screenshot <id>`: Runs `analyzeScreenshot` on a stored screenshot.
-    - `show goals`: Displays inferred long-term goals.
+  - `capture screenshot`: Triggers `captureScreenshot`.
+  - `analyze screenshot <id>`: Runs `analyzeScreenshot` on a stored screenshot.
+  - `show goals`: Displays inferred long-term goals.
 - **Unification**: Integrates visual insights into the user experience.
 
 ### 8. Database
@@ -108,70 +109,74 @@ user’s digital environment holistically.
 Here’s how Netention processes screenshots and infers goals:
 
 1. **Screenshot Capture**:
-    - **Trigger**: User command (`capture screenshot`) or periodic schedule (e.g., every 5 minutes via System Note).
-    - **Action**: `captureScreenshot` tool saves an image (e.g., `screenshot-123.png`).
-    - **Result**: A new Screenshot Note is created via `storeScreenshot`:
-      ```json
-      {
-        "id": "screenshot-123",
-        "type": "Screenshot",
-        "title": "Screenshot at 2025-03-17T10:00:00Z",
-        "content": { "imagePath": "screenshot-123.png", "timestamp": "2025-03-17T10:00:00Z" },
-        "status": "pending",
-        "priority": 50,
-        "references": ["screenshot-122"] // Previous screenshot
-      }
-      ```
+   - **Trigger**: User command (`capture screenshot`) or periodic schedule (e.g., every 5 minutes via System Note).
+   - **Action**: `captureScreenshot` tool saves an image (e.g., `screenshot-123.png`).
+   - **Result**: A new Screenshot Note is created via `storeScreenshot`:
+
+     ```json
+     {
+       "id": "screenshot-123",
+       "type": "Screenshot",
+       "title": "Screenshot at 2025-03-17T10:00:00Z",
+       "content": { "imagePath": "screenshot-123.png", "timestamp": "2025-03-17T10:00:00Z" },
+       "status": "pending",
+       "priority": 50,
+       "references": ["screenshot-122"] // Previous screenshot
+     }
+     ```
 
 2. **Screenshot Analysis**:
-    - **Trigger**: Screenshot Note’s Agent activates.
-    - **Action**: Agent generates a Plan:
-      ```json
-      {
-        "steps": [
-          { "tool": "analyzeScreenshot", "args": { "imagePath": "screenshot-123.png" }, "id": "step1" }
-        ]
-      }
-      ```
-    - **Execution**: `analyzeScreenshot` calls the vision model (e.g., GPT-4V):
-        - Input: Image file.
-        - Output: `{ description: "User is browsing an AI article", elements: { text: "AI Trends", images: 2 } }`.
-    - **Result**: Stored in the Screenshot Note’s Memory.
+   - **Trigger**: Screenshot Note’s Agent activates.
+   - **Action**: Agent generates a Plan:
+
+     ```json
+     {
+       "steps": [
+         { "tool": "analyzeScreenshot", "args": { "imagePath": "screenshot-123.png" }, "id": "step1" }
+       ]
+     }
+     ```
+   - **Execution**: `analyzeScreenshot` calls the vision model (e.g., GPT-4V):
+     - Input: Image file.
+     - Output: `{ description: "User is browsing an AI article", elements: { text: "AI Trends", images: 2 } }`.
+   - **Result**: Stored in the Screenshot Note’s Memory.
 
 3. **Goal Inference**:
-    - **Trigger**: Periodic task or user command (`show goals`).
-    - **Action**: A Goal Inference Note (`type: "Task"`) is created:
-      ```json
-      {
-        "id": "goal-inference-456",
-        "type": "Task",
-        "title": "Infer User Goals",
-        "content": { "screenshotIds": ["screenshot-121", "screenshot-122", "screenshot-123"] },
-        "status": "pending",
-        "priority": 75
-      }
-      ```
-    - **Plan**:
-      ```json
-      {
-        "steps": [
-          { "tool": "inferGoals", "args": { "screenshotIds": ["screenshot-121", "screenshot-122", "screenshot-123"] }, "id": "step1" }
-        ]
-      }
-      ```
-    - **Execution**: `inferGoals` tool uses LLM to analyze screenshot descriptions:
-        - Input: Array of screenshot Memory entries.
-        - Output: `{ goals: ["Research AI technologies", "Prepare presentation"] }`.
-    - **Result**: Stored in the Goal Inference Note and reflected in the UI.
+   - **Trigger**: Periodic task or user command (`show goals`).
+   - **Action**: A Goal Inference Note (`type: "Task"`) is created:
+
+     ```json
+     {
+       "id": "goal-inference-456",
+       "type": "Task",
+       "title": "Infer User Goals",
+       "content": { "screenshotIds": ["screenshot-121", "screenshot-122", "screenshot-123"] },
+       "status": "pending",
+       "priority": 75
+     }
+     ```
+   - **Plan**:
+
+     ```json
+     {
+       "steps": [
+         { "tool": "inferGoals", "args": { "screenshotIds": ["screenshot-121", "screenshot-122", "screenshot-123"] }, "id": "step1" }
+       ]
+     }
+     ```
+   - **Execution**: `inferGoals` tool uses LLM to analyze screenshot descriptions:
+     - Input: Array of screenshot Memory entries.
+     - Output: `{ goals: ["Research AI technologies", "Prepare presentation"] }`.
+   - **Result**: Stored in the Goal Inference Note and reflected in the UI.
 
 4. **Autonomous Action**:
-    - **Trigger**: Inferred goals drive new tasks.
-    - **Action**: Agent creates sub-Notes (e.g., "Search for AI papers" → uses `webBrowse`).
-    - **Result**: System proactively assists (e.g., fetches resources, notifies user).
+   - **Trigger**: Inferred goals drive new tasks.
+   - **Action**: Agent creates sub-Notes (e.g., "Search for AI papers" → uses `webBrowse`).
+   - **Result**: System proactively assists (e.g., fetches resources, notifies user).
 
 5. **UI Feedback**:
-    - **Display**: "Inferred Goal: Research AI technologies. Actions: Fetching articles..."
-    - **Interaction**: User can refine goals or trigger new captures.
+   - **Display**: "Inferred Goal: Research AI technologies. Actions: Fetching articles..."
+   - **Interaction**: User can refine goals or trigger new captures.
 
 ---
 
@@ -181,23 +186,29 @@ Here’s how Netention processes screenshots and infers goals:
 
 ```typescript
 const MetaNote: Note = {
-  id: "system",
-  type: "System",
-  title: "Netention System",
+  id: 'system',
+  type: 'System',
+  title: 'Netention System',
   content: {
     notes: new Map<string, Note>(),
     activeQueue: [],
     runningCount: 0,
     concurrencyLimit: 5,
-    llm: new ChatOpenAI({ modelName: "gpt-4", apiKey: Deno.env.get("OPENAI_API_KEY") }),
-    visionLLM: new ChatOpenAI({ modelName: "gpt-4-vision-preview", apiKey: Deno.env.get("OPENAI_API_KEY") }),
-    permissions: { "filesystem": "rw", "network": "rw", "processes": "rwx", "screenshot": "rw" },
-    eventSubscriptions: [{ eventType: "fileChange", path: "./" }, { eventType: "screenshot", interval: 300000 }] // 5 min
+    llm: new ChatOpenAI({ modelName: 'gpt-4', apiKey: Deno.env.get('OPENAI_API_KEY') }),
+    visionLLM: new ChatOpenAI({
+      modelName: 'gpt-4-vision-preview',
+      apiKey: Deno.env.get('OPENAI_API_KEY'),
+    }),
+    permissions: { filesystem: 'rw', network: 'rw', processes: 'rwx', screenshot: 'rw' },
+    eventSubscriptions: [
+      { eventType: 'fileChange', path: './' },
+      { eventType: 'screenshot', interval: 300000 },
+    ], // 5 min
   },
-  status: "active",
+  status: 'active',
   priority: 100,
-  permissions: ["system:full"],
-  references: []
+  permissions: ['system:full'],
+  references: [],
 };
 ```
 
@@ -210,24 +221,31 @@ class SystemNote {
     this.scheduleScreenshots();
   }
 
-  async start() { /* unchanged */ }
+  async start() {
+    /* unchanged */
+  }
 
-  setupEventListeners() { /* unchanged */ }
+  setupEventListeners() {
+    /* unchanged */
+  }
 
   scheduleScreenshots() {
-    setInterval(async () => {
-      const note = new NoteImpl({
-        id: crypto.randomUUID(),
-        type: "Task",
-        title: "Capture Screenshot",
-        content: { outputPath: `screenshot-${Date.now()}.png` },
-        status: "pending",
-        priority: 40,
-        permissions: ["screenshot:write"]
-      });
-      this.addNote(note);
-      this.enqueueNote(note.id);
-    }, this.data.content.eventSubscriptions.find(s => s.eventType === "screenshot").interval);
+    setInterval(
+      async () => {
+        const note = new NoteImpl({
+          id: crypto.randomUUID(),
+          type: 'Task',
+          title: 'Capture Screenshot',
+          content: { outputPath: `screenshot-${Date.now()}.png` },
+          status: 'pending',
+          priority: 40,
+          permissions: ['screenshot:write'],
+        });
+        this.addNote(note);
+        this.enqueueNote(note.id);
+      },
+      this.data.content.eventSubscriptions.find((s) => s.eventType === 'screenshot').interval
+    );
   }
 
   getVisionLLM() {
@@ -239,7 +257,7 @@ class NoteImpl {
   constructor(public data: Note) {}
 
   async run() {
-    this.data.status = "running";
+    this.data.status = 'running';
     const plan = await this.generatePlan();
     for (const step of plan.steps) {
       const tool = tools[step.tool];
@@ -249,76 +267,74 @@ class NoteImpl {
         this.data.content.memory.push({ step, result });
       }
     }
-    this.data.status = "completed";
+    this.data.status = 'completed';
     this.update();
   }
 
   async generatePlan() {
     const llm = getSystemNote().getLLM();
     const visionLLM = getSystemNote().getVisionLLM();
-    if (this.data.type === "Screenshot") {
+    if (this.data.type === 'Screenshot') {
       return {
-        steps: [
-          { tool: "analyzeScreenshot", args: { imagePath: this.data.content.imagePath } }
-        ]
+        steps: [{ tool: 'analyzeScreenshot', args: { imagePath: this.data.content.imagePath } }],
       };
-    } else if (this.data.title.includes("Infer User Goals")) {
+    } else if (this.data.title.includes('Infer User Goals')) {
       return {
-        steps: [
-          { tool: "inferGoals", args: { screenshotIds: this.data.content.screenshotIds } }
-        ]
+        steps: [{ tool: 'inferGoals', args: { screenshotIds: this.data.content.screenshotIds } }],
       };
     }
-    return { steps: [{ tool: "callLLM", args: { prompt: this.data.content } }] };
+    return { steps: [{ tool: 'callLLM', args: { prompt: this.data.content } }] };
   }
 }
 
 const tools = {
   captureScreenshot: {
-    requiredPermission: "screenshot:write",
+    requiredPermission: 'screenshot:write',
     execute: async ({ outputPath }) => {
-      const screenshot = require("screenshot-desktop");
+      const screenshot = require('screenshot-desktop');
       await screenshot({ filename: outputPath });
       return { imagePath: outputPath };
-    }
+    },
   },
   analyzeScreenshot: {
-    requiredPermission: "screenshot:read",
+    requiredPermission: 'screenshot:read',
     execute: async ({ imagePath }) => {
       const visionLLM = getSystemNote().getVisionLLM();
       const imageData = await Deno.readFile(imagePath);
       const response = await visionLLM.invoke({
-        input: "Describe this screenshot",
-        image: imageData // Base64 or file upload depending on API
+        input: 'Describe this screenshot',
+        image: imageData, // Base64 or file upload depending on API
       });
       return { description: response.text, elements: response.elements || {} };
-    }
+    },
   },
   inferGoals: {
-    requiredPermission: "screenshot:read",
+    requiredPermission: 'screenshot:read',
     execute: async ({ screenshotIds }) => {
       const llm = getSystemNote().getLLM();
-      const screenshots = screenshotIds.map(id => getSystemNote().data.content.notes.get(id).content.memory[0].result);
+      const screenshots = screenshotIds.map(
+        (id) => getSystemNote().data.content.notes.get(id).content.memory[0].result
+      );
       const prompt = `Infer long-term user goals from these screenshot descriptions: ${JSON.stringify(screenshots)}`;
       const response = await llm.invoke(prompt);
       return { goals: JSON.parse(response) };
-    }
+    },
   },
   storeScreenshot: {
-    requiredPermission: "screenshot:write",
+    requiredPermission: 'screenshot:write',
     execute: async ({ imagePath, timestamp }) => {
       const note = new NoteImpl({
         id: crypto.randomUUID(),
-        type: "Screenshot",
+        type: 'Screenshot',
         title: `Screenshot at ${timestamp}`,
         content: { imagePath, timestamp },
-        status: "pending",
-        priority: 50
+        status: 'pending',
+        priority: 50,
       });
       getSystemNote().addNote(note);
       return { noteId: note.data.id };
-    }
-  }
+    },
+  },
 };
 
 // Start the system
@@ -333,21 +349,21 @@ system.start();
 ### Key Features
 
 1. **Screenshot Capture**:
-    - Periodic captures (e.g., every 5 minutes) provide a visual timeline of user activity.
-    - Event-driven captures (e.g., app launch) enhance responsiveness.
+   - Periodic captures (e.g., every 5 minutes) provide a visual timeline of user activity.
+   - Event-driven captures (e.g., app launch) enhance responsiveness.
 
 2. **Vision Analysis**:
-    - `analyzeScreenshot` interprets UI elements, text, and images (e.g., "User is editing a document titled 'AI
-      Research'").
-    - Enables context-aware reasoning beyond text input.
+   - `analyzeScreenshot` interprets UI elements, text, and images (e.g., "User is editing a document titled 'AI
+     Research'").
+   - Enables context-aware reasoning beyond text input.
 
 3. **Historical Reasoning**:
-    - `inferGoals` analyzes screenshot sequences (e.g., "Three screenshots of AI articles" → "Goal: Learn about AI").
-    - Stores inferences as Memory, driving long-term planning.
+   - `inferGoals` analyzes screenshot sequences (e.g., "Three screenshots of AI articles" → "Goal: Learn about AI").
+   - Stores inferences as Memory, driving long-term planning.
 
 4. **Proactive Assistance**:
-    - Inferred goals trigger tasks (e.g., "Fetch AI papers" → `webBrowse`).
-    - Notifies user of progress or suggestions (e.g., "Found 5 articles on AI").
+   - Inferred goals trigger tasks (e.g., "Fetch AI papers" → `webBrowse`).
+   - Notifies user of progress or suggestions (e.g., "Found 5 articles on AI").
 
 ### Recursive Integration
 

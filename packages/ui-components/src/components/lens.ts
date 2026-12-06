@@ -1,16 +1,16 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
-import { RenderingCapability } from '../core/renderer.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
-import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { RenderingCapability } from '../core/renderer.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const lensPropsSchema = z.object({
   data: z.unknown().default([]),
@@ -23,7 +23,13 @@ export const lensPropsSchema = z.object({
   selectable: z.boolean().default(false),
   multiSelect: z.boolean().default(false),
   groupBy: z.string().optional(),
-  layout: z.object({ columns: z.number().int().positive().default(4), gap: z.string().default('md'), responsive: z.boolean().default(true) }).optional(),
+  layout: z
+    .object({
+      columns: z.number().int().positive().default(4),
+      gap: z.string().default('md'),
+      responsive: z.boolean().default(true),
+    })
+    .optional(),
   ariaLabel: z.string().optional(),
   ariaDescribedBy: z.string().optional(),
 });
@@ -58,11 +64,14 @@ export const lensSpec = defineSpec({
   state: lensStateSchema,
   events: lensEventsSchema,
   derived: {
-    totalPages: (state: any, props: any) => Math.ceil((state.filteredData as unknown[]).length / props.pageSize),
-    hasNextPage: (state: any, props: any) => state.currentPage < Math.ceil((state.filteredData as unknown[]).length / props.pageSize),
+    totalPages: (state: any, props: any) =>
+      Math.ceil((state.filteredData as unknown[]).length / props.pageSize),
+    hasNextPage: (state: any, props: any) =>
+      state.currentPage < Math.ceil((state.filteredData as unknown[]).length / props.pageSize),
     hasPrevPage: (state: any) => state.currentPage > 1,
     isEmpty: (state: any) => (state.filteredData as unknown[]).length === 0,
-    showPagination: (state: any, props: any) => props.paginated && Math.ceil((state.filteredData as unknown[]).length / props.pageSize) > 1,
+    showPagination: (state: any, props: any) =>
+      props.paginated && Math.ceil((state.filteredData as unknown[]).length / props.pageSize) > 1,
   },
 });
 
@@ -111,14 +120,19 @@ export const LensComponent = composeComponent({
     related: ['table', 'grid', 'list', 'tree', 'chart'],
     complexity: 'complex',
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'large' },
-    accessibility: { roles: ['grid', 'listbox', 'table'], ariaAttributes: ['label', 'describedby', 'selected', 'multiselectable', 'sort', 'busy'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['grid', 'listbox', 'table'],
+      ariaAttributes: ['label', 'describedby', 'selected', 'multiselectable', 'sort', 'busy'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const lensProps = props as LensProps;
-    const lensState = state as LensState & { 
-      showPagination: boolean; 
-      isEmpty: boolean; 
-      hasNextPage: boolean; 
+    const lensState = state as LensState & {
+      showPagination: boolean;
+      isEmpty: boolean;
+      hasNextPage: boolean;
       hasPrevPage: boolean;
       totalPages: number;
       currentPage: number;
@@ -136,7 +150,9 @@ export const LensComponent = composeComponent({
       @blur=${() => emit('focus', false)}
       @keydown=${(e: KeyboardEvent) => emit('keyDown', e)}
     >
-      ${lensProps.filterable ? html`
+      ${
+        lensProps.filterable
+          ? html`
         <div class=${theme.classes({ variant: 'lens-toolbar' })}>
           <slot name="filters"></slot>
           <sg-field
@@ -145,17 +161,24 @@ export const LensComponent = composeComponent({
             @input=${(e: Event) => emit('filterChange', { search: (e.target as HTMLInputElement).value })}
           ></sg-field>
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
 
       <div class=${theme.classes({ variant: 'lens-content', view: lensProps.view })}>
-        ${lensState.isEmpty ? html`
+        ${
+          lensState.isEmpty
+            ? html`
           <sg-placeholder
             variant=${lensProps.view === 'table' ? 'table' : lensProps.view === 'grid' ? 'cards' : 'list'}
             title=${t('lens.noDataTitle')}
             description=${t('lens.noDataDescription')}
           ></sg-placeholder>
-        ` : html`
-          ${lensProps.view === 'table' ? html`
+        `
+            : html`
+          ${
+            lensProps.view === 'table'
+              ? html`
             <table class=${theme.classes({ variant: 'lens-table' })} role="grid">
               <thead>
                 <tr>
@@ -163,32 +186,41 @@ export const LensComponent = composeComponent({
                 </tr>
               </thead>
               <tbody>
-                ${(lensState.paginatedData as unknown[]).map((item, index) => html`
+                ${(lensState.paginatedData as unknown[]).map(
+                  (item, index) => html`
                   <tr
                     class=${theme.classes({ variant: 'lens-row', selected: (lensState.selectedItems as unknown[]).includes(item) })}
                     @click=${() => emit('itemClick', item)}
                   >
                     <slot name="row" data=${JSON.stringify(item)}></slot>
                   </tr>
-                `)}
+                `
+                )}
               </tbody>
             </table>
-          ` : html`
+          `
+              : html`
             <div class=${theme.classes({ variant: 'lens-grid', columns: lensProps.layout?.columns ?? 4 })}>
-              ${(lensState.paginatedData as unknown[]).map((item) => html`
+              ${(lensState.paginatedData as unknown[]).map(
+                (item) => html`
                 <div
                   class=${theme.classes({ variant: 'lens-card', selected: (lensState.selectedItems as unknown[]).includes(item) })}
                   @click=${() => emit('itemClick', item)}
                 >
                   <slot name="card" data=${JSON.stringify(item)}></slot>
                 </div>
-              `)}
+              `
+              )}
             </div>
-          `}
-        `}
+          `
+          }
+        `
+        }
       </div>
 
-      ${lensState.showPagination ? html`
+      ${
+        lensState.showPagination
+          ? html`
         <div class=${theme.classes({ variant: 'lens-pagination' })}>
           <sg-action
             variant="ghost"
@@ -208,7 +240,9 @@ export const LensComponent = composeComponent({
             @click=${() => emit('pageChange', lensState.currentPage + 1)}
           ></sg-action>
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
     </div>
   `;
   },
