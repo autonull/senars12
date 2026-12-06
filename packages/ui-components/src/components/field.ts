@@ -6,6 +6,7 @@ import { InteractiveCapability } from '../capabilities/interactive.js';
 import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const fieldPropsSchema = z.object({
@@ -53,7 +54,9 @@ export const fieldEventsSchema = z.object({
   focus: z.boolean(),
   blur: z.boolean(),
   hover: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
   invalid: z.string(),
 });
 
@@ -86,6 +89,7 @@ export const FieldComponent = composeComponent({
     'data-driven': DataDrivenCapability,
     theming: ThemingCapability,
     accessibilizing: AccessibilizingCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

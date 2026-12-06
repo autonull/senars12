@@ -32,7 +32,9 @@ export const tokenEventsSchema = z.object({
   copy: z.string(),
   focus: z.boolean(),
   hover: z.boolean(),
-  click: z.instanceof(MouseEvent),
+  click: z.custom<MouseEvent>(
+    (value) => typeof MouseEvent !== 'undefined' && value instanceof MouseEvent
+  ),
 });
 
 export const tokenSpec = defineSpec({

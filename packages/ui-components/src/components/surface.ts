@@ -6,6 +6,8 @@ import { LayoutingCapability } from '../capabilities/layouting.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { PersistingCapability } from '../capabilities/persisting.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const surfacePropsSchema = z.object({
@@ -34,7 +36,9 @@ export const surfaceEventsSchema = z.object({
   resize: z.number(),
   focus: z.boolean(),
   hover: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const surfaceSpec = defineSpec({
@@ -63,6 +67,8 @@ export const SurfaceComponent = composeComponent({
     theming: ThemingCapability,
     persisting: PersistingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

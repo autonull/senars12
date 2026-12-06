@@ -5,6 +5,8 @@ import { composeComponent, defineSpec } from '../core/component.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { LayoutingCapability } from '../capabilities/layouting.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const separatorPropsSchema = z.object({
@@ -23,7 +25,9 @@ export const separatorStateSchema = z.object({
 
 export const separatorEventsSchema = z.object({
   focus: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const separatorSpec = defineSpec({
@@ -48,6 +52,8 @@ export const SeparatorComponent = composeComponent({
     theming: ThemingCapability,
     layouting: LayoutingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

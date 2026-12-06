@@ -32,7 +32,9 @@ export const textStateSchema = z.object({
 export const textEventsSchema = z.object({
   focus: z.boolean(),
   hover: z.boolean(),
-  click: z.instanceof(MouseEvent),
+  click: z.custom<MouseEvent>(
+    (value) => typeof MouseEvent !== 'undefined' && value instanceof MouseEvent
+  ),
 });
 
 export const textSpec = defineSpec({

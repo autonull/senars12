@@ -50,7 +50,8 @@
     "preset:render": "tsx scripts/render-preset.ts",
     "ai:generate": "tsx schematics/generate.ts",
     "ai:explain": "tsx scripts/explain-component.ts",
-    "bundle:analyze": "tsx scripts/bundle-analyze.ts"
+    "bundle:analyze": "tsx scripts/bundle-analyze.ts",
+    "validate": "pnpm test:contract && pnpm test && pnpm build"
   },
   "dependencies": {
     "@lit/context": "catalog:",

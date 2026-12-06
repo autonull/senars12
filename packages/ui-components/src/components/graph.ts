@@ -1,38 +1,50 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import type { Component, Spec } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { RenderingCapability } from '../core/renderer.js';
-import { InteractiveCapability } from '../capabilities/interactive.js';
-import { AnimatingCapability } from '../capabilities/animating.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { InteractiveCapability } from '../capabilities/interactive.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
+import { SchemaCapability } from '../capabilities/schema.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { RenderingCapability } from '../core/renderer.js';
+import type { Component, Spec } from '../core/types.js';
+import { html, nothing } from '../core/types.js';
 
 export const graphPropsSchema = z.object({
-  nodes: z.array(z.object({
-    id: z.string(),
-    label: z.string().optional(),
-    x: z.number().optional(),
-    y: z.number().optional(),
-    z: z.number().optional(),
-    size: z.number().positive().optional(),
-    color: z.string().optional(),
-    shape: z.enum(['circle', 'rect', 'ellipse', 'diamond', 'triangle']).optional(),
-    data: z.record(z.unknown()).optional(),
-  })).default([]),
-  edges: z.array(z.object({
-    source: z.string(),
-    target: z.string(),
-    label: z.string().optional(),
-    weight: z.number().optional(),
-    directed: z.boolean().default(false),
-    color: z.string().optional(),
-    style: z.enum(['solid', 'dashed', 'dotted']).default('solid'),
-    data: z.record(z.unknown()).optional(),
-  })).default([]),
-  backend: z.enum(['cytoscape', 'spacegraphjs', 'three', 'canvas', 'webgl']).default('spacegraphjs'),
+  nodes: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string().optional(),
+        x: z.number().optional(),
+        y: z.number().optional(),
+        z: z.number().optional(),
+        size: z.number().positive().optional(),
+        color: z.string().optional(),
+        shape: z.enum(['circle', 'rect', 'ellipse', 'diamond', 'triangle']).optional(),
+        data: z.record(z.unknown()).optional(),
+      })
+    )
+    .default([]),
+  edges: z
+    .array(
+      z.object({
+        source: z.string(),
+        target: z.string(),
+        label: z.string().optional(),
+        weight: z.number().optional(),
+        directed: z.boolean().default(false),
+        color: z.string().optional(),
+        style: z.enum(['solid', 'dashed', 'dotted']).default('solid'),
+        data: z.record(z.unknown()).optional(),
+      })
+    )
+    .default([]),
+  backend: z
+    .enum(['cytoscape', 'spacegraphjs', 'three', 'canvas', 'webgl'])
+    .default('spacegraphjs'),
   projection: z.enum(['2d', '3d', 'fractal']).default('2d'),
   layout: z.enum(['force', 'hierarchical', 'circular', 'grid', 'preset']).default('force'),
   physics: z.boolean().default(false),
@@ -46,7 +58,11 @@ export const graphPropsSchema = z.object({
 });
 
 export const graphStateSchema = z.object({
-  viewport: z.object({ x: z.number().default(0), y: z.number().default(0), scale: z.number().positive().default(1) }),
+  viewport: z.object({
+    x: z.number().default(0),
+    y: z.number().default(0),
+    scale: z.number().positive().default(1),
+  }),
   selectedNodes: z.array(z.string()).default([]),
   selectedEdges: z.array(z.string()).default([]),
   hoveredNode: z.string().optional(),
@@ -63,7 +79,9 @@ export const graphEventsSchema = z.object({
   viewportChange: z.object({ x: z.number(), y: z.number(), scale: z.number() }),
   layoutComplete: z.void(),
   focus: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const graphSpec = defineSpec({
@@ -93,6 +111,8 @@ export const GraphComponent = composeComponent({
     theming: ThemingCapability,
     layouting: LayoutingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {
@@ -104,7 +124,8 @@ export const GraphComponent = composeComponent({
     'ai-enabling': { copilot: false, hints: true, explain: true },
   },
   ai: {
-    purpose: 'Interactive graph visualization with multiple layout algorithms and rendering backends',
+    purpose:
+      'Interactive graph visualization with multiple layout algorithms and rendering backends',
     variants: ['2d', '3d', 'fractal'],
     patterns: [
       'Use force layout for organic networks',
@@ -120,7 +141,12 @@ export const GraphComponent = composeComponent({
     related: ['chart', 'tree', 'canvas', 'canvas3d'],
     complexity: 'complex',
     performance: { memoize: true, virtualize: true, lazyLoad: true, bundleSize: 'large' },
-    accessibility: { roles: ['graphics-document', 'graphics-symbol'], ariaAttributes: ['label', 'describedby', 'roledescription', 'busy'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['graphics-document', 'graphics-symbol'],
+      ariaAttributes: ['label', 'describedby', 'roledescription', 'busy'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const graphProps = props as z.infer<typeof graphPropsSchema>;
@@ -167,20 +193,30 @@ export const GraphComponent = composeComponent({
       </div>
       <div
         class=${theme.classes({ variant: 'graph-canvas' })}
-        ref=${(el: HTMLElement) => { if (el) emit('canvasReady', el); }}
+        ref=${(el: HTMLElement) => {
+          if (el) emit('canvasReady', el);
+        }}
       ></div>
-      ${graphState.hoveredNode ? html`
+      ${
+        graphState.hoveredNode
+          ? html`
         <div class=${theme.classes({ variant: 'graph-tooltip', target: 'node' })}>
           <sg-glyph name="circle" size="sm"></sg-glyph>
           <span>${graphState.hoveredNode}</span>
         </div>
-      ` : nothing}
-      ${graphState.hoveredEdge ? html`
+      `
+          : nothing
+      }
+      ${
+        graphState.hoveredEdge
+          ? html`
         <div class=${theme.classes({ variant: 'graph-tooltip', target: 'edge' })}>
           <sg-glyph name="arrow-right" size="sm"></sg-glyph>
           <span>${graphState.hoveredEdge}</span>
         </div>
-      ` : nothing}
+      `
+          : nothing
+      }
     </div>
   `;
   },

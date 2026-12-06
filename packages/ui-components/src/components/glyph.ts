@@ -5,6 +5,8 @@ import { composeComponent, defineSpec } from '../core/component.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const glyphPropsSchema = z.object({
@@ -27,7 +29,9 @@ export const glyphStateSchema = z.object({
 
 export const glyphEventsSchema = z.object({
   animationEnd: z.string(),
-  click: z.instanceof(MouseEvent),
+  click: z.custom<MouseEvent>(
+    (value) => typeof MouseEvent !== 'undefined' && value instanceof MouseEvent
+  ),
   focus: z.boolean(),
   hover: z.boolean(),
 });
@@ -106,6 +110,8 @@ export const GlyphComponent = composeComponent({
     theming: ThemingCapability,
     animating: AnimatingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

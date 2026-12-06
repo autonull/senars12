@@ -5,6 +5,8 @@ import { composeComponent, defineSpec } from '../core/component.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const chipPropsSchema = z.object({
@@ -31,12 +33,16 @@ export const chipStateSchema = z.object({
 });
 
 export const chipEventsSchema = z.object({
-  click: z.instanceof(MouseEvent),
+  click: z.custom<MouseEvent>(
+    (value) => typeof MouseEvent !== 'undefined' && value instanceof MouseEvent
+  ),
   dismiss: z.void(),
   select: z.boolean(),
   focus: z.boolean(),
   hover: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const chipSpec = defineSpec({
@@ -67,6 +73,8 @@ export const ChipComponent = composeComponent({
     interactive: InteractiveCapability,
     theming: ThemingCapability,
     animating: AnimatingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

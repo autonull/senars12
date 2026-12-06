@@ -28,7 +28,9 @@ export const microChartStateSchema = z.object({
 
 export const microChartEventsSchema = z.object({
   pointHover: z.number().int().nullable(),
-  click: z.instanceof(MouseEvent),
+  click: z.custom<MouseEvent>(
+    (value) => typeof MouseEvent !== 'undefined' && value instanceof MouseEvent
+  ),
 });
 
 export const microChartSpec = defineSpec({

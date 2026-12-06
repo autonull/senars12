@@ -6,6 +6,8 @@ import { InteractiveCapability } from '../capabilities/interactive.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const popoverPropsSchema = z.object({
@@ -36,7 +38,9 @@ export const popoverEventsSchema = z.object({
   close: z.void(),
   focus: z.boolean(),
   hover: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const popoverSpec = defineSpec({
@@ -64,6 +68,8 @@ export const PopoverComponent = composeComponent({
     theming: ThemingCapability,
     animating: AnimatingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

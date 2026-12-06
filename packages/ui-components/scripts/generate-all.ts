@@ -1,6 +1,9 @@
 import { registry } from '../src/core/registry.js';
+import { registerBuiltins } from '../src/register.js';
+
+registerBuiltins();
 import { writeFileSync, mkdirSync } from 'fs';
-import { join } from 'path';
+import { dirname, join } from 'path';
 
 console.log('Generating all contract artifacts...\n');
 
@@ -24,7 +27,7 @@ console.log('✓ Generated barrel files');
 const docs = registry.generateDocs();
 for (const [name, content] of Object.entries(docs)) {
   const docPath = join(outputDir, 'docs', `${name}.md`);
-  mkdirSync(join(outputDir, 'docs'), { recursive: true });
+  mkdirSync(dirname(docPath), { recursive: true });
   writeFileSync(docPath, content);
 }
 console.log('✓ Generated docs');
@@ -32,7 +35,7 @@ console.log('✓ Generated docs');
 const codemods = registry.generateCodemods();
 for (const [name, content] of Object.entries(codemods)) {
   const codemodPath = join(outputDir, 'codemods', `${name}.ts`);
-  mkdirSync(join(outputDir, 'codemods'), { recursive: true });
+  mkdirSync(dirname(codemodPath), { recursive: true });
   writeFileSync(codemodPath, content);
 }
 console.log('✓ Generated codemods');
@@ -40,7 +43,7 @@ console.log('✓ Generated codemods');
 const schematics = registry.generateSchematics();
 for (const [name, content] of Object.entries(schematics)) {
   const schematicPath = join(outputDir, 'schematics', `${name}.ts`);
-  mkdirSync(join(outputDir, 'schematics'), { recursive: true });
+  mkdirSync(dirname(schematicPath), { recursive: true });
   writeFileSync(schematicPath, content);
 }
 console.log('✓ Generated schematics');

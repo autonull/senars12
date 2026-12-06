@@ -1,4 +1,7 @@
 import { registry } from '../src/core/registry.js';
+import { registerBuiltins } from '../src/register.js';
+
+registerBuiltins();
 
 console.log('Validating component registry...\n');
 

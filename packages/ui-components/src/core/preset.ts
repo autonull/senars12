@@ -1,8 +1,8 @@
-import { z } from 'zod';
 import type { ZodSchema } from 'zod';
-import type { CapabilitySet, Component, AIHints, ContextMap } from './types.js';
+import { z } from 'zod';
 import type { Capability } from './capability.js';
 import type { Plugin } from './plugin.js';
+import type { AIHints, CapabilitySet, Component, ContextMap } from './types.js';
 
 export interface PresetConfig {
   readonly name: string;
@@ -68,7 +68,9 @@ export function validatePreset(preset: PresetConfig, registry: PresetRegistry): 
 
   for (const [compName, compConfig] of Object.entries(preset.components)) {
     if (!registry.getComponent(compConfig.component)) {
-      errors.push(`Component '${compConfig.component}' referenced in '${compName}' not found in registry`);
+      errors.push(
+        `Component '${compConfig.component}' referenced in '${compName}' not found in registry`
+      );
     }
   }
 
@@ -205,12 +207,20 @@ export function createPresetSchema(): ZodSchema<PresetConfig> {
     description: z.string(),
     version: z.string(),
     capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
-    components: z.record(z.string(), z.object({
-      component: z.string(),
-      capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
-      props: z.record(z.string(), z.unknown()).optional(),
-      children: z.record(z.string(), z.lazy(() => createPresetComponentSchema())).optional(),
-    })) as ZodSchema<Record<string, PresetComponentConfig>>,
+    components: z.record(
+      z.string(),
+      z.object({
+        component: z.string(),
+        capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+        props: z.record(z.string(), z.unknown()).optional(),
+        children: z
+          .record(
+            z.string(),
+            z.lazy(() => createPresetComponentSchema())
+          )
+          .optional(),
+      })
+    ) as ZodSchema<Record<string, PresetComponentConfig>>,
     plugins: z.array(z.string()).default([]),
   });
 }
@@ -220,6 +230,159 @@ function createPresetComponentSchema(): ZodSchema<PresetComponentConfig> {
     component: z.string(),
     capabilities: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
     props: z.record(z.string(), z.unknown()).optional(),
-    children: z.record(z.string(), z.lazy(() => createPresetComponentSchema())).optional(),
+    children: z
+      .record(
+        z.string(),
+        z.lazy(() => createPresetComponentSchema())
+      )
+      .optional(),
   }) as ZodSchema<PresetComponentConfig>;
+}
+export interface PresetGalleryQuery {
+  readonly text?: string;
+  readonly capability?: string;
+  readonly component?: string;
+}
+
+export interface PresetSummary {
+  readonly name: string;
+  readonly description: string;
+  readonly version: string;
+  readonly components: number;
+  readonly capabilities: string[];
+}
+
+const clonePreset = (preset: PresetConfig): PresetConfig => structuredClone(preset);
+
+export class PresetGallery {
+  private readonly presets = new Map<string, PresetConfig>();
+
+  constructor(presets: PresetConfig[] = []) {
+    for (const preset of presets) this.add(preset);
+  }
+
+  add(preset: PresetConfig): void {
+    this.presets.set(preset.name, preset);
+  }
+
+  remove(name: string): boolean {
+    return this.presets.delete(name);
+  }
+
+  get(name: string): PresetConfig | undefined {
+    return this.presets.get(name);
+  }
+
+  list(query: PresetGalleryQuery = {}): PresetSummary[] {
+    const text = query.text?.toLowerCase();
+    return [...this.presets.values()]
+      .filter((preset) => {
+        if (text && !`${preset.name} ${preset.description}`.toLowerCase().includes(text))
+          return false;
+        if (query.capability && !Object.hasOwn(preset.capabilities ?? {}, query.capability))
+          return false;
+        if (
+          query.component &&
+          !Object.values(preset.components).some((config) => config.component === query.component)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .map((preset) => ({
+        name: preset.name,
+        description: preset.description,
+        version: preset.version,
+        components: Object.keys(preset.components).length,
+        capabilities: Object.keys(preset.capabilities ?? {}),
+      }));
+  }
+
+  preview(name: string, renderer: PresetRenderer): HydratedComponent[] | undefined {
+    const preset = this.presets.get(name);
+    return preset ? renderer.hydrate(preset) : undefined;
+  }
+
+  render(name: string, renderer: PresetRenderer, root: HTMLElement): boolean {
+    const preset = this.presets.get(name);
+    if (!preset) return false;
+    renderer.render(root, preset);
+    return true;
+  }
+}
+
+export class LivePresetEditor {
+  private history: PresetConfig[];
+  private index = 0;
+  private readonly listeners = new Set<(preset: PresetConfig) => void>();
+
+  constructor(preset: PresetConfig) {
+    this.history = [clonePreset(preset)];
+  }
+
+  get current(): PresetConfig {
+    return this.history[this.index] as PresetConfig;
+  }
+
+  get canUndo(): boolean {
+    return this.index > 0;
+  }
+
+  get canRedo(): boolean {
+    return this.index < this.history.length - 1;
+  }
+
+  subscribe(listener: (preset: PresetConfig) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  update(partial: Partial<PresetConfig>): void {
+    this.commit(mergePresets(this.current, partial));
+  }
+
+  updateComponent(name: string, config: PresetComponentConfig): void {
+    this.commit({
+      ...this.current,
+      components: { ...this.current.components, [name]: config },
+    });
+  }
+
+  setCapability(name: string, config: CapabilityConfig): void {
+    this.commit({
+      ...this.current,
+      capabilities: { ...this.current.capabilities, [name]: config },
+    });
+  }
+
+  undo(): void {
+    if (!this.canUndo) return;
+    this.index -= 1;
+    this.emit();
+  }
+
+  redo(): void {
+    if (!this.canRedo) return;
+    this.index += 1;
+    this.emit();
+  }
+
+  toJSON(): string {
+    return JSON.stringify(this.current, null, 2);
+  }
+
+  static fromJSON(json: string): LivePresetEditor {
+    return new LivePresetEditor(JSON.parse(json) as PresetConfig);
+  }
+
+  private commit(next: PresetConfig): void {
+    this.history = this.history.slice(0, this.index + 1);
+    this.history.push(clonePreset(next));
+    this.index = this.history.length - 1;
+    this.emit();
+  }
+
+  private emit(): void {
+    for (const listener of this.listeners) listener(this.current);
+  }
 }

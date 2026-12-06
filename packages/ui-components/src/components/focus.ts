@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { html, nothing } from '../core/types.js';
-import { composeComponent, defineSpec } from '../core/component.js';
-import { ThemingCapability } from '../capabilities/theming.js';
-import { LayoutingCapability } from '../capabilities/layouting.js';
+import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
 import { InteractiveCapability } from '../capabilities/interactive.js';
 import { InternationalizingCapability } from '../capabilities/internationalizing.js';
-import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
-import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { LayoutingCapability } from '../capabilities/layouting.js';
 import { SchemaCapability } from '../capabilities/schema.js';
-import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
+import { ThemingCapability } from '../capabilities/theming.js';
+import { composeComponent, defineSpec } from '../core/component.js';
+import { html, nothing } from '../core/types.js';
 
 export const focusPropsSchema = z.object({
   scope: z.enum(['self', 'workspace', 'global', 'custom']).default('self'),
@@ -32,7 +32,9 @@ export const focusEventsSchema = z.object({
   focusEnter: z.object({ scope: z.string() }),
   focusExit: z.object({ scope: z.string() }),
   trap: z.boolean(),
-  invalidTab: z.instanceof(KeyboardEvent),
+  invalidTab: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const focusSpec = defineSpec({
@@ -44,9 +46,13 @@ export const focusSpec = defineSpec({
     isScoped: (props: any) => props.scope !== 'global',
     shouldRestore: (props: any) => !!props.restore,
     isCustom: (props: any) => props.scope === 'custom',
-    selector: (props: any) => props.initialSelector ?? '[autofocus], button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+    selector: (props: any) =>
+      props.initialSelector ??
+      '[autofocus], button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     getFocusableSelectors: (props: any) => {
-      const base = props.initialSelector ?? 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+      const base =
+        props.initialSelector ??
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
       return base;
     },
   },
@@ -93,7 +99,12 @@ export const FocusComponent = composeComponent({
     related: ['action', 'field', 'popover', 'surface'],
     complexity: 'medium',
     performance: { memoize: true, virtualize: false, lazyLoad: false, bundleSize: 'small' },
-    accessibility: { roles: ['group'], ariaAttributes: ['label', 'describedby'], keyboardSupport: true, screenReaderSupport: true },
+    accessibility: {
+      roles: ['group'],
+      ariaAttributes: ['label', 'describedby'],
+      keyboardSupport: true,
+      screenReaderSupport: true,
+    },
   },
   render: ({ props, state, emit, theme, t, ai }) => {
     const focusProps = props as FocusProps;
@@ -112,20 +123,25 @@ export const FocusComponent = composeComponent({
           if (!focusState.active) emit('focusEnter', { scope: focusProps.scope });
         }}
         @focusout=${(e: FocusEvent) => {
-          if (focusProps.restore && !e.relatedTarget) emit('focusExit', { scope: focusProps.scope });
+          if (focusProps.restore && !e.relatedTarget)
+            emit('focusExit', { scope: focusProps.scope });
         }}
         @keydown=${(e: KeyboardEvent) => {
           if (e.key !== 'Tab') return;
           const trap = focusProps.trap || focusState.trapped;
           if (!trap) return;
           const focusables = (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>(
-            focusProps.initialSelector ?? 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            focusProps.initialSelector ??
+              'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
           );
           if (focusables.length === 0) return;
           const first = focusables[0];
           const last = focusables[focusables.length - 1];
           if (!first || !last) return;
-          if (e.shiftKey && (document.activeElement === first || document.activeElement === e.currentTarget)) {
+          if (
+            e.shiftKey &&
+            (document.activeElement === first || document.activeElement === e.currentTarget)
+          ) {
             e.preventDefault();
             last.focus();
             emit('invalidTab', e);

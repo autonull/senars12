@@ -9,6 +9,7 @@ import { InteractiveCapability } from '../capabilities/interactive.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const lensPropsSchema = z.object({
@@ -47,7 +48,9 @@ export const lensEventsSchema = z.object({
   selectionChange: z.array(z.unknown()),
   itemClick: z.unknown(),
   focus: z.boolean(),
-  keyDown: z.instanceof(KeyboardEvent),
+  keyDown: z.custom<KeyboardEvent>(
+    (value) => typeof KeyboardEvent !== 'undefined' && value instanceof KeyboardEvent
+  ),
 });
 
 export const lensSpec = defineSpec({
@@ -79,6 +82,7 @@ export const LensComponent = composeComponent({
     theming: ThemingCapability,
     accessibilizing: AccessibilizingCapability,
     animating: AnimatingCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

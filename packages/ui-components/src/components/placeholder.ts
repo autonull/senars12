@@ -7,6 +7,8 @@ import { LayoutingCapability } from '../capabilities/layouting.js';
 import { InternationalizingCapability } from '../capabilities/internationalizing.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const placeholderPropsSchema = z.object({
@@ -58,6 +60,8 @@ export const PlaceholderComponent = composeComponent({
     internationalizing: InternationalizingCapability,
     animating: AnimatingCapability,
     accessibilizing: AccessibilizingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

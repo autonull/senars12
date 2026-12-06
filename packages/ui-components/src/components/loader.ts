@@ -5,6 +5,8 @@ import { composeComponent, defineSpec } from '../core/component.js';
 import { ThemingCapability } from '../capabilities/theming.js';
 import { AccessibilizingCapability } from '../capabilities/accessibilizing.js';
 import { AnimatingCapability } from '../capabilities/animating.js';
+import { DataDrivenCapability } from '../capabilities/data-driven.js';
+import { SchemaCapability } from '../capabilities/schema.js';
 import { AIEnablingCapability } from '../capabilities/ai-enabling.js';
 
 export const loaderPropsSchema = z.object({
@@ -133,6 +135,8 @@ export const LoaderComponent = composeComponent({
     theming: ThemingCapability,
     accessibilizing: AccessibilizingCapability,
     animating: AnimatingCapability,
+    'data-driven': DataDrivenCapability,
+    schema: SchemaCapability,
     'ai-enabling': AIEnablingCapability,
   },
   defaults: {

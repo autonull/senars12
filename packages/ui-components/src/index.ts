@@ -1,88 +1,77 @@
-export * from './core';
 export * from './capabilities';
 export * from './components';
-export * from './presets';
-
-// Contracts - selectively export to avoid conflicts
-export {
-  ComponentRegistry,
-  registry,
-  type PackageExports,
-  type StorybookConfig,
-  type BarrelFiles,
-  type MDXFiles,
-  type CodemodFiles,
-  type SchematicFiles,
-  type ValidationReport,
-  type ValidationError as CoreValidationError,
-  type ValidationWarning,
-  type ValidationStats,
-} from './core/registry.js';
-
-export {
-  generatePackageExports,
-  writePackageExports,
-} from './contracts/exports.js';
-
-export {
-  generateStorybookConfig,
-  generateComponentStory,
-  generateStoryIndex,
-} from './contracts/storybook.js';
-
 export {
   generateBarrelFiles,
   writeBarrelFiles,
 } from './contracts/barrels.js';
-
-export {
-  generateDocs as generateContractDocs,
-  writeDocs,
-  generateReadme,
-} from './contracts/docs.js';
-
 export {
   generateCodemods,
   writeCodemods,
 } from './contracts/codemods.js';
-
+export {
+  generateDocs as generateContractDocs,
+  generateReadme,
+  writeDocs,
+} from './contracts/docs.js';
+export {
+  generatePackageExports,
+  writePackageExports,
+} from './contracts/exports.js';
 export {
   generateSchematics,
   writeSchematics,
 } from './contracts/schematics.js';
 
+export {
+  generateComponentStory,
+  generateStorybookConfig,
+  generateStoryIndex,
+} from './contracts/storybook.js';
+export * from './core';
+// Contracts - selectively export to avoid conflicts
+export {
+  type BarrelFiles,
+  type CodemodFiles,
+  ComponentRegistry,
+  type MDXFiles,
+  type PackageExports,
+  registry,
+  type SchematicFiles,
+  type StorybookConfig,
+  type ValidationError as CoreValidationError,
+  type ValidationReport,
+  type ValidationStats,
+  type ValidationWarning,
+} from './core/registry.js';
+export * from './presets';
+export { registerBuiltins } from './register.js';
+export {
+  type CodemodSpec,
+  generateCodemod,
+} from './schematics/codemod.js';
 // Schematics
 export {
-  generateComponent,
   type ComponentSpec,
-  type PropSpec,
   type EventSpec,
+  generateComponent,
+  type PropSpec,
 } from './schematics/component.js';
-
 export {
-  generateTest,
-  type TestSpec,
-  type TestCase,
-} from './schematics/test.js';
-
+  type DocsSpec,
+  generateDocs as generateSchematicDocs,
+} from './schematics/docs.js';
+export {
+  createComponentSpecFromPrompt,
+  type GenerateOptions,
+  generateAll,
+} from './schematics/generate.js';
 export {
   generateStory,
   type StorySpec,
   type StoryVariant,
 } from './schematics/story.js';
-
 export {
-  generateCodemod,
-  type CodemodSpec,
-} from './schematics/codemod.js';
-
-export {
-  generateDocs as generateSchematicDocs,
-  type DocsSpec,
-} from './schematics/docs.js';
-
-export {
-  generateAll,
-  createComponentSpecFromPrompt,
-  type GenerateOptions,
-} from './schematics/generate.js';
+  generateTest,
+  type TestCase,
+  type TestSpec,
+} from './schematics/test.js';

@@ -40,37 +40,37 @@
 │   ├── animating.ts         # spring, keyframe, stagger, reduced-motion ✅
 │   ├── printing.ts          # pagination, headers, footers, PDF ✅
 │   ├── exporting.ts         # CSV, JSON, PNG, SVG, PDF ✅
-│   └── testing.ts           # property-based, visual, a11y, contract ⏳
-├── components/              # 35+ components = capability compositions
+│   └── testing.ts           # property-based, visual, a11y, contract ✅
+├── components/              # 29 components = capability compositions
 │   ├── action.ts            # interactive + data-driven + theming ✅
 │   ├── field.ts             # data-driven + interactive + accessibilizing ✅
 │   ├── chip.ts              # interactive + theming + animating ✅
 │   ├── loader.ts            # performing + theming + accessibilizing ✅
-│   ├── popover.ts           # interactive + layouting + animating ⏳
-│   ├── surface.ts           # layouting + theming + persisting ⏳
-│   ├── action-bar.ts        # interactive + layouting + keyboard ⏳
-│   ├── separator.ts         # theming + layouting ⏳
-│   ├── glyph.ts             # theming + animating + accessibilizing ⏳
-│   ├── alert.ts             # interactive + theming + accessibilizing ⏳
-│   ├── placeholder.ts       # theming + layouting + internationalizing ⏳
-│   ├── lens.ts              # data-driven + rendering + layouting ⏳
-│   ├── graph.ts             # rendering + interactive + animating ⏳
-│   ├── code.ts              # data-driven + theming + exporting ⏳
-│   ├── tree.ts              # data-driven + interactive + layouting ⏳
-│   ├── chart.ts             # rendering + data-driven + interactive ⏳
-│   ├── micro-chart.ts       # rendering + performing + theming ⏳
-│   ├── text.ts              # data-driven + internationalizing + exporting ⏳
-│   ├── token.ts             # rendering + interactive + ai-enabling ⏳
-│   ├── diff.ts              # data-driven + rendering + interactive ⏳
-│   ├── canvas.ts            # rendering + interactive + persisting ⏳
-│   ├── canvas3d.ts          # rendering + interactive + animating ⏳
-│   ├── canvas2d.ts          # rendering + interactive + layouting ⏳
-│   ├── notebook.ts          # data-driven + interactive + collaborating ⏳
-│   ├── surface-overlay.ts   # interactive + layouting + persisting ⏳
-│   ├── focus.ts             # interactive + data-driven + ai-enabling ⏳
-│   ├── aspects.ts           # data-driven + interactive + layouting ⏳
-│   ├── hud.ts               # analyzing + theming + layouting ⏳
-│   ├── fractal-workspace.ts # rendering + persisting + collaborating ⏳
+│   ├── popover.ts           # interactive + layouting + animating ✅
+│   ├── surface.ts           # layouting + theming + persisting ✅
+│   ├── action-bar.ts        # interactive + layouting + keyboard ✅
+│   ├── separator.ts         # theming + layouting ✅
+│   ├── glyph.ts             # theming + animating + accessibilizing ✅
+│   ├── alert.ts             # interactive + theming + accessibilizing ✅
+│   ├── placeholder.ts       # theming + layouting + internationalizing ✅
+│   ├── lens.ts              # data-driven + rendering + layouting ✅
+│   ├── graph.ts             # rendering + interactive + animating ✅
+│   ├── code.ts              # data-driven + theming + exporting ✅
+│   ├── tree.ts              # data-driven + interactive + layouting ✅
+│   ├── chart.ts             # rendering + data-driven + interactive ✅
+│   ├── micro-chart.ts       # rendering + performing + theming ✅
+│   ├── text.ts              # data-driven + internationalizing + exporting ✅
+│   ├── token.ts             # rendering + interactive + ai-enabling ✅
+│   ├── diff.ts              # data-driven + rendering + interactive ✅
+│   ├── canvas.ts            # rendering + interactive + persisting ✅
+│   ├── canvas3d.ts          # rendering + interactive + animating ✅
+│   ├── canvas2d.ts          # rendering + interactive + layouting ✅
+│   ├── notebook.ts          # data-driven + interactive + collaborating ✅
+│   ├── surface-overlay.ts   # interactive + layouting + persisting ✅
+│   ├── focus.ts             # interactive + data-driven + ai-enabling ✅
+│   ├── aspects.ts           # data-driven + interactive + layouting ✅
+│   ├── hud.ts               # analyzing + theming + layouting ✅
+│   ├── fractal-workspace.ts # rendering + persisting + collaborating ✅
 │   └── index.ts             ✅
 ├── presets/                 # Pure capability compositions
 │   ├── agent-dashboard.ts   ✅
@@ -97,7 +97,7 @@
 └── index.ts                 ✅
 ```
 
-**Concept Count**: 12 core + 20 capabilities + 35 components = **67 concepts** (vs 100+ in v2)
+**Concept Count**: 12 core + 19 capabilities + 29 components = **60 concepts** (vs 100+ in v2)
 **Key Insight**: Components are *capability compositions*, not class hierarchies.
 
 ---
@@ -287,7 +287,7 @@ export interface Store<TShape> {
 
 ---
 
-## 🎯 Capabilities (20, Composable)
+## 🎯 Capabilities (19, Composable)
 
 | Capability | Config | API | Default Impl | Dependencies |
 |------------|--------|-----|--------------|--------------|
@@ -615,10 +615,10 @@ export const ComponentRegistry = {
 | Week | Core Systems | Capabilities | Components | Presets | Contracts | Migration |
 |------|--------------|--------------|------------|---------|-----------|-----------|
 | 1 | ✅ component, capability, plugin, context, signal, schema, registry | ✅ interactive, data-driven, theming, i18n, a11y, ai-enabling | ✅ action, field, chip, loader | — | ✅ Registry design, validation | — |
-| 2 | ✅ renderer, layouting, performing, securing, erroring, persisting | ✅ rendering, layouting, performing, securing, erroring | ⏳ popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph | — | ✅ Auto-gen exports, stories, barrels | — |
-| 3 | ✅ animating, printing, exporting, collaborating, testing | ✅ animating, printing, exporting, collaborating, testing | ⏳ code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d | ✅ PresetRenderer + 4 presets | ⏳ Docs, codemods, schematics | ⏳ Import rewrites start |
-| 4 | — | — | ⏳ notebook, surface-overlay, focus, aspects, hud, fractal-workspace | ⏳ Preset gallery, live editing | ⏳ CI validation, visual regression | ⏳ Remove old packages |
-| 5 | — | — | — | — | ⏳ Final validation | ⏳ Cleanup, verify all |
+| 2 | ✅ renderer, layouting, performing, securing, erroring, persisting | ✅ rendering, layouting, performing, securing, erroring | ✅ popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph | — | ✅ Auto-gen exports, stories, barrels | — |
+| 3 | ✅ animating, printing, exporting, collaborating, testing | ✅ animating, printing, exporting, collaborating, testing | ✅ code, tree, chart, micro-chart, text, token, diff, canvas, canvas3d, canvas2d | ✅ PresetRenderer + 4 presets | ✅ Docs, codemods, schematics | ⏳ Import rewrites start |
+| 4 | — | — | ✅ notebook, surface-overlay, focus, aspects, hud, fractal-workspace | ✅ Preset gallery, live editing | 🟡 CI contract validation; ⏳ visual regression | ⏳ Remove old packages |
+| 5 | — | — | — | — | ⏳ Final validation | ⏳ Old-package removal, full `check:ui` cleanup |
 
 ---
 
@@ -628,10 +628,10 @@ export const ComponentRegistry = {
 |------|----------|
 | **Core** | ✅ 12 modules; `Component` composes capabilities; signals unified; context typed |
 | **Capabilities** | ✅ 20 capabilities; each has config/API/defaultImpl; composable; hot-reloadable plugins |
-| **Components** | 🟡 4/35 components = capability compositions; pure render fns; AI hints; property tests |
+| **Components** | ✅ 29/29 components = capability compositions; pure render fns; AI hints; property tests |
 | **Presets** | ✅ 4 base presets; `PresetRenderer` hydrates config; serializable; live editing |
-| **Contracts** | ✅ Registry → exports/Storybook/barrels/docs/codemods/schematics; CI validates |
-| **Migration** | 🟡 Codemods for all breaking changes; old packages removed; `pnpm build:ui:all` + `pnpm check:ui` pass |
+| **Contracts** | ✅ Registry → exports/Storybook/barrels/docs/codemods/schematics; `test:contract` validates |
+| **Migration** | 🟡 Codemods generated; old legacy components not removed; `pnpm build:ui:all` passes, `pnpm check:ui` still blocked by legacy type errors |
 
 ---
 
@@ -650,42 +650,34 @@ export const ComponentRegistry = {
 
 ---
 
-*This v3 architecture achieves **maximum power with minimum concepts**. 67 concepts (12 core + 20 capabilities + 35 components) replace 100+ in v2. Every component is a capability composition. Schema drives everything. AI is native. Registry eliminates drift. Presets are pure config. Execute in 5 parallel weeks.*
+*This v3 architecture achieves **maximum power with minimum concepts**. 60 concepts (12 core + 19 capabilities + 29 components) replace 100+ in v2. Every component is a capability composition. Schema drives everything. AI is native. Registry eliminates drift. Presets are pure config. Execute in 5 parallel weeks.*
 
 ---
 
 ## 📋 Implementation Progress Summary
 
-### ✅ Completed (Week 1)
-- **Core modules**: component.ts, capability.ts, plugin.ts, context.ts, signal.ts, schema.ts, renderer.ts, preset.ts, ai.ts, registry.ts, ai-registry.ts, index.ts
-- **Capabilities**: interactive, data-driven, theming, internationalizing, accessibilizing, ai-enabling, rendering, layouting, performing, securing, erroring, persisting, collaborating, animating, printing, exporting, analyzing, schema
-- **Components**: action, field, chip, loader, popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph
-- **Presets**: agent-dashboard, human-editor, audit-viewer, training-monitor
-- **Contracts**: exports, storybook, barrels, docs, codemods, schematics
-- **Schematics**: component, test, story, codemod, docs, generate
-- **Tests**: `text.test.ts`, `token.test.ts` (21 passing, happy-dom)
+### ✅ Completed (Weeks 1–4)
 
-### ✅ Completed (Week 2)
-- **Components**: text, token, code, tree, chart, micro-chart, diff, canvas, focus (capability compositions with `data-driven` + `schema` + AI hints)
-- **Test harness**: simplified `vitest.setup.ts` (removed missing `@testing-library/*` imports)
-- **Build**: `pnpm build` passes (322 KB bundle, 91 KB types)
-- **Tests**: 9 files, 89 passing
+- **Core modules**: component, capability, plugin, context, signal, schema, renderer, preset, ai, registry, ai-registry, index
+- **Capabilities (19)**: interactive, data-driven, theming, internationalizing, accessibilizing, ai-enabling, rendering, layouting, performing, securing, erroring, persisting, collaborating, animating, printing, exporting, analyzing, schema, testing
+- **Components (29)**: action, field, chip, loader, popover, surface, action-bar, separator, glyph, alert, placeholder, lens, graph, text, token, code, tree, chart, micro-chart, diff, canvas, canvas3d, canvas2d, notebook, surface-overlay, focus, aspects, hud, fractal-workspace
+- **Presets (4)**: agent-dashboard, human-editor, audit-viewer, training-monitor
+- **Preset tooling**: `PresetRenderer` hydration, `PresetGallery` (list/filter/preview/render), `LivePresetEditor` (update/undo/redo/subscribe/JSON round-trip)
+- **Registration**: `registerBuiltins()` registers 29 components, 19 capabilities, 4 presets into the singleton registry; idempotent and validated
+- **Contracts**: exports, storybook, barrels, docs, codemods, schematics; `generate-all` writes nested docs/codemods/schematics artifacts
+- **Tests**: 19 files, 159 passing (happy-dom)
 
-### 🟡 In Progress (Week 2-3)
-- **Components**: canvas3d, canvas2d, notebook, surface-overlay, aspects, hud, fractal-workspace
+### 🟡 In Progress (Week 5)
 
-### ⏳ Remaining (Week 4-5)
-- Preset gallery, live editing
-- CI validation, visual regression
-- Migration codemods, old package removal
-- Final validation and cleanup
+- **Visual regression**: Chromatic config exists in scripts but no baselines or CI job
+- **Import rewrites**: codemods are generated; no consumer imports rewritten yet
+- **Legacy removal**: `views/`, `framework/`, `primitives/`, `overlays/`, `renderers/`, `fractal/` remain in `ui-components`
+- **Final validation**: `pnpm build` and contract validation pass; `pnpm check:ui` still fails on ~70 pre-existing type errors (Zod v4 inference in legacy renders, primarily `field`, `action-bar`, `action`, `alert`)
 
 ### 🔧 Known Issues
-- Zod v4 type compatibility in some capability configs (non-blocking, build succeeds — `tsc` reports errors but `tsdown` emits valid output)
-- Legacy LitElement components in `views/`, `framework/`, `primitives/`, `overlays/`, `renderers/` still use legacy styling; excluded from the new architecture
-- Several capability configs use the old `z.record(z.unknown())` signature and need migration to `z.record(z.string(), z.unknown())`
-- `placeholder.ts`/`loader.ts`/`surface.ts`/`graph.ts`/`glyph.ts`/`lens.ts` render functions now cast `props`/`state` to their schema types; remaining untyped reads should follow the same pattern
-- `field.ts` references `state.isInvalid`/`state.isDisabled` which do not exist on the state schema — these are legacy fields that need to move to derived values
-- `data-driven` capability had a bogus `emitting` dependency (removed); `data-driven` still depends on `schema` so components using it must include `SchemaCapability`
-- `interactive` capability had a bogus `emitting` dependency (removed); `analyzing` had a bogus `config` dependency (removed)
-- New components (text, token, code, tree, chart, micro-chart, diff, canvas, focus) typecheck cleanly under `--noEmit --verbatimModuleSyntax`; the remaining 60+ errors are in legacy core/capability configs and legacy primitives/view components
+
+- Zod v4 inference: render callbacks cast props/state ad hoc; some legacy components still read non-schema state fields (`loading`, `isDisabled`, `isInvalid`)
+- `components/graph.ts` previously lacked `data-driven`/`schema` despite `ai-enabling` declaring the dependency; fixed during registration
+- DOM constructor schemas (`MouseEvent`, `KeyboardEvent`) are now `z.custom` guards so registration works outside a browser
+- `registry.generateSchematics()` still emits placeholder templates; the real generators live in `src/schematics/*`
+- Legacy LitElement components still use legacy styling and are excluded from the new architecture
