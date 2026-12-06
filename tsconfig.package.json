@@ -7,9 +7,8 @@
     "declarationMap": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "skipLibCheck": true
+    "tsBuildInfoFile": "./dist/tsconfig.package.tsbuildinfo"
   },
-  "exclude": ["node_modules", "dist"]
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts", "**/*.stories.ts", "*.config.ts"]
 }
