@@ -2,7 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { diffRuns } from '../diff.js';
 import { fail } from './helpers.js';
 
-export async function cmdDiff(flags: Flags): Promise<number> {
+async function cmdDiff(flags: Flags): Promise<number> {
   const runA = flags.positional.shift();
   const runB = flags.positional.shift();
   if (!runA || !runB) return fail('Error: runA and runB required');

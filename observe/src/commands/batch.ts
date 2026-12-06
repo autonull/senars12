@@ -3,7 +3,7 @@ import { getObserveProgram, type ScenarioProfile } from '../programs.js';
 import { observeRunBatch, renderBatchSummaryReport, type ObserveRunResult } from '../run/index.js';
 import { fail, applySurfaceOptions } from './helpers.js';
 
-export async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> {
+async function cmdBatch(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programsStr = flags.str('--programs', '') || flags.str('-p', '');
   if (!programsStr) return fail('Error: --programs required (comma-separated)');
 

@@ -7,7 +7,7 @@ import { getLogger } from '../logger.js';
 
 const logger = getLogger('ObservePromote');
 
-export async function cmdPromote(flags: Flags): Promise<number> {
+async function cmdPromote(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   const taskPath = flags.str('--task', '');
   const force = flags.bool('--force');

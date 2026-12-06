@@ -2,7 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { verifyTask } from '../verify.js';
 import { fail } from './helpers.js';
 
-export async function cmdVerify(flags: Flags): Promise<number> {
+async function cmdVerify(flags: Flags): Promise<number> {
   const taskPath = flags.str('--task', '');
   const worktreePath = flags.str('--worktree', '');
   if (!taskPath || !worktreePath) return fail('Error: --task and --worktree required');

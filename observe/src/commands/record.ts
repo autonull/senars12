@@ -2,7 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { observeRecord } from '../run/index.js';
 import { fail } from './helpers.js';
 
-export async function cmdRecord(flags: Flags): Promise<number> {
+async function cmdRecord(flags: Flags): Promise<number> {
   const command = flags.str('--command', '') || flags.str('-c', '');
   const name = flags.str('--name', '') || flags.str('-n', '');
   if (!command || !name) return fail('Error: --command and --name required');

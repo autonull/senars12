@@ -3,7 +3,7 @@ import { bisect, bisectByRepairTask, replayRepairTask } from '../bisect.js';
 import type { ScenarioProfile } from '../programs.js';
 import { fail } from './helpers.js';
 
-export async function cmdBisect(flags: Flags): Promise<number> {
+async function cmdBisect(flags: Flags): Promise<number> {
   const programId = flags.str('--program', '');
   const goodSha = flags.str('--good', '');
   const badSha = flags.str('--bad', '');
@@ -33,7 +33,7 @@ export async function cmdBisect(flags: Flags): Promise<number> {
   }
 }
 
-export async function cmdReplayTask(flags: Flags): Promise<number> {
+async function cmdReplayTask(flags: Flags): Promise<number> {
   const taskId = flags.str('--task', '') || flags.positional[0];
   const targetSha = flags.str('--commit', '') || flags.str('--sha', '');
   if (!taskId || !targetSha) return fail('Error: --task <id> --commit <sha> required');

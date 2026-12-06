@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { loadLedger } from '../parameter-ledger.js';
 import { governanceArtifactRegistry } from '@senars/governance/artifacts';
 
-export async function cmdView(flags: Flags): Promise<number> {
+async function cmdView(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   const port = flags.num('--port', 0);
   const openBrowser = flags.bool('--open');

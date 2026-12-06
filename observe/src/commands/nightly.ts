@@ -69,7 +69,7 @@ async function loadReport(path: string): Promise<NightlyReport | null> {
   }
 }
 
-export async function cmdNightly(flags: Flags, { deps }: { deps: any }): Promise<number> {
+async function cmdNightly(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const programIds = (flags.str('--programs', '') || '')
     .split(',')
     .map((id) => id.trim())

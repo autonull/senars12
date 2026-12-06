@@ -6,7 +6,7 @@ import '@senars/observe/metrics';
 
 let isRunning = false;
 
-export async function cmdMetrics(flags: Flags): Promise<number> {
+async function cmdMetrics(flags: Flags): Promise<number> {
   const subcommand = flags.positional[0] || 'start';
   
   switch (subcommand) {

@@ -8,7 +8,7 @@ import { fail } from './helpers.js';
 
 const logger = getLogger('ObserveDoctor');
 
-export async function cmdDoctor(flags: Flags, { deps }: { deps: any }): Promise<number> {
+async function cmdDoctor(flags: Flags, { deps }: { deps: any }): Promise<number> {
   const checkMode = flags.str('--check', '');
   const verbose = flags.bool('--verbose');
 

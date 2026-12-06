@@ -5,7 +5,7 @@ import { runChecks } from '../checks.js';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail, requireBundle } from './helpers.js';
 
-export async function cmdReview(flags: Flags): Promise<number> {
+async function cmdReview(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   if (!runId) return fail('Error: runId required');
 

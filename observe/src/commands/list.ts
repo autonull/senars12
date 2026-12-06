@@ -4,7 +4,7 @@ import { getLogger } from '../logger.js';
 
 const logger = getLogger('CmdList');
 
-export async function cmdList(_flags: Flags): Promise<number> {
+async function cmdList(_flags: Flags): Promise<number> {
   const programs = await listObservePrograms();
   console.log('\nAvailable observe programs:');
   for (const program of programs) {

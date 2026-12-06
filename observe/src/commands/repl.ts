@@ -4,7 +4,7 @@ import { fail, requireBundle } from './helpers.js';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
-export async function cmdRepl(flags: Flags): Promise<number> {
+async function cmdRepl(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
 
   if (!runId) return fail('Error: runId required');

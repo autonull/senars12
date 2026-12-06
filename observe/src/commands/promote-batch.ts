@@ -2,7 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { promoteRunBatch } from '../promote/index.js';
 import { fail } from './helpers.js';
 
-export async function cmdPromoteBatch(flags: Flags): Promise<number> {
+async function cmdPromoteBatch(flags: Flags): Promise<number> {
   const runsStr = flags.str('--runs', '') || flags.str('-r', '');
   if (!runsStr) return fail('Error: --runs required (comma-separated)');
 

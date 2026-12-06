@@ -2,7 +2,7 @@ import type { Flags } from '@senars/util/cli';
 import { runDriftGate } from '../drift.js';
 import { fail } from './helpers.js';
 
-export async function cmdDrift(flags: Flags): Promise<number> {
+async function cmdDrift(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   if (!runId) return fail('Error: runId required');
 

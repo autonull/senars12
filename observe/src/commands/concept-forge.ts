@@ -4,7 +4,7 @@ import { fail } from './helpers.js';
 import { createInterface } from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
 
-export async function cmdConceptForge(flags: Flags): Promise<number> {
+async function cmdConceptForge(flags: Flags): Promise<number> {
   const text = flags.positional.join(' ') || flags.str('--text', '');
   const interactive = flags.bool('--interactive') || flags.bool('-i');
 

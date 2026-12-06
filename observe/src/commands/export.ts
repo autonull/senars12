@@ -6,7 +6,7 @@ import { promises as fs } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { execa } from 'execa';
 
-export async function cmdExport(flags: Flags): Promise<number> {
+async function cmdExport(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   const format = flags.str('--format', '') || flags.str('-f', '');
   const output = flags.str('--output', '') || flags.str('-o', '');

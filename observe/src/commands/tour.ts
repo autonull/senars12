@@ -4,7 +4,7 @@ import { Paths } from '../bundle.js';
 import { fail } from './helpers.js';
 import { join } from 'node:path';
 
-export async function cmdTour(flags: Flags): Promise<number> {
+async function cmdTour(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   const format = flags.str('--format', '') || flags.str('-f', '') || 'markdown';
   const output = flags.str('--output', '') || flags.str('-o', '');

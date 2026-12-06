@@ -8,7 +8,7 @@ import { getLogger } from '../logger.js';
 
 const logger = getLogger('ObserveRepair');
 
-export async function cmdRepair(flags: Flags): Promise<number> {
+async function cmdRepair(flags: Flags): Promise<number> {
   const taskPath = flags.str('--task', '');
   const worktreeId = flags.str('--worktree-id', `repair-${Date.now()}`);
   const autoPromote = flags.bool('--auto-promote');

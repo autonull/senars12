@@ -4,7 +4,7 @@ import { replayCast } from '../replay.js';
 import { fail, requireBundle, serveBundle } from './helpers.js';
 import { join } from 'node:path';
 
-export async function cmdReplay(flags: Flags): Promise<number> {
+async function cmdReplay(flags: Flags): Promise<number> {
   const runId = flags.positional.shift();
   const speed = flags.str('--speed', '') || '1x';
   const serve = flags.has('--serve');
