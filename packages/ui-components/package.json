@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "src"],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -105,5 +108,6 @@
   },
   "peerDependencies": {
     "lit": "^3.3.3"
-  }
+  },
+  "prepublishOnly": "pnpm build && pnpm test"
 }

@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "src"],
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -75,6 +78,11 @@
     "@senars/ui-contract": "workspace:*",
     "@senars/ui-server": "workspace:*"
   },
+  "peerDependencies": {
+    "@senars/core": "workspace:*",
+    "@senars/nar": "workspace:*",
+    "@senars/agent": "workspace:*"
+  },
   "devDependencies": {
     "typescript": "catalog:",
     "vite": "catalog:",
@@ -98,5 +106,6 @@
     "@storybook/web-components": "^8.4.0",
     "@storybook/test": "^8.4.0",
     "rollup-plugin-visualizer": "^5.14.0"
-  }
+  },
+  "prepublishOnly": "pnpm build && pnpm test:unit"
 }

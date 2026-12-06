@@ -1662,7 +1662,8 @@
     "storybook:ui": "pnpm --filter ui-components storybook",
     "update:catalog": "pnpm up -Lri --workspace --catalog",
     "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh",
-    "pretest": "pnpm exports:audit"
+    "pretest": "pnpm exports:audit",
+    "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
