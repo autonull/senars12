@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       baseline:
-        description: 'Baseline name to compare against'
+        description: "Baseline name to compare against"
         required: true
-        default: 'main'
+        default: "main"
       record_new:
-        description: 'Record new current run'
+        description: "Record new current run"
         required: false
-        default: 'true'
+        default: "true"
         type: boolean
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Needed for git sha
+          fetch-depth: 0 # Needed for git sha
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -38,8 +38,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -103,11 +103,11 @@ jobs:
           script: |
             const fs = require('fs');
             const glob = require('glob');
-            
+
             // Find diff reports
             const reports = glob.sync('/tmp/diff-*.json');
             let comment = '## 🎬 Demo Regression Results\n\n';
-            
+
             if (reports.length === 0) {
               comment += 'No diff reports generated.';
             } else {
@@ -126,15 +126,15 @@ jobs:
                 comment += '\n';
               }
             }
-            
+
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
               repo: context.repo.repo,
               issue_number: context.issue.number,
             });
-            
+
             const botComment = comments.find(c => c.user.type === 'Bot' && c.body.includes('Demo Regression Results'));
-            
+
             if (botComment) {
               await github.rest.issues.updateComment({
                 owner: context.repo.owner,
@@ -168,8 +168,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -194,8 +194,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'pnpm'
+          node-version: "20"
+          cache: "pnpm"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
