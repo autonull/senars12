@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
-import { readExports, entryTargets } from './lib/codegen/pkg.ts';
+import { entryTargets, readExports } from './lib/codegen/pkg.ts';
 import { ROOT } from './lib/core/root.ts';
 
 /** Directories scanned for consumers (relative to repo root). */
@@ -66,15 +66,7 @@ const PUBLIC_API: Record<string, string[]> = {
   ],
   io: ['.'],
   metta: ['.'],
-  ui: [
-    '.',
-    './client/*',
-    './framework',
-    './server',
-    './server/*',
-    './scenarios',
-    './webllm',
-  ],
+  ui: ['.', './client/*', './framework', './server', './server/*', './scenarios', './webllm'],
   'ui-components': [
     '.',
     './core',
@@ -192,13 +184,7 @@ interface Options {
 const parseArgs = (): Options => {
   const { has, list } = parseFlags();
   return {
-    packages: list('--packages', [
-      'ui',
-      'ui-components',
-      'observe',
-      'nar',
-      'lm',
-    ]),
+    packages: list('--packages', ['ui', 'ui-components', 'observe', 'nar', 'lm']),
     verbose: has('--verbose'),
     checkImports: !has('--no-imports'),
     strict: has('--strict'),
@@ -213,7 +199,10 @@ const loadConsumerSources = (root: string, dirs: string[]): string[] => {
     maxBuffer: 64 * 1024 * 1024,
     encoding: 'utf-8',
   });
-  return out.split('\n').filter(Boolean).filter(f => !f.endsWith('.too_slow'));
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .filter((f) => !f.endsWith('.too_slow'));
 };
 
 /** Find all files that import a given package subpath. */
@@ -247,8 +236,8 @@ const extractImports = (file: string): string[] => {
   const text = readFileSync(file, 'utf-8');
   const imports: string[] = [];
   const re = /from\s+['"]@senars\/([^'"]+)['"]/g;
-  let m;
-  while ((m = re.exec(text)) !== null) {
+  const matches = text.matchAll(re);
+  for (const m of matches) {
     imports.push(`@senars/${m[1]}`);
   }
   return imports;
@@ -258,17 +247,13 @@ const extractImports = (file: string): string[] => {
 const parseImport = (imp: string): { pkg: string; sub: string } | null => {
   const m = imp.match(/^@senars\/([^/]+)\/?(.*)$/);
   if (!m) return null;
-  const pkg = m[1];
+  const pkg = m[1]!;
   const sub = m[2] ? `./${m[2]}` : '.';
   return { pkg, sub };
 };
 
 /** Audit that every import has a corresponding export. */
-const auditImports = (
-  root: string,
-  packages: string[],
-  consumerDirs: string[]
-): string[] => {
+const auditImports = (root: string, packages: string[], consumerDirs: string[]): string[] => {
   const sources = loadConsumerSources(root, consumerDirs);
   const violations: string[] = [];
 
@@ -293,7 +278,9 @@ const auditImports = (
         continue;
       }
       if (!isSubpathExported(exports, sub)) {
-        violations.push(`${file}: imports "${imp}" but "${pkg}" package.json exports does not declare "${sub}"`);
+        violations.push(
+          `${file}: imports "${imp}" but "${pkg}" package.json exports does not declare "${sub}"`
+        );
       }
     }
   }
@@ -326,11 +313,7 @@ export const auditPackages = (
 };
 
 /** Audit that every export has a consumer (strict mode) - new internal function. */
-const auditExports = (
-  root: string,
-  packages: string[],
-  consumerDirs: string[]
-): string[] => {
+const auditExports = (root: string, packages: string[], consumerDirs: string[]): string[] => {
   const sources = loadConsumerSources(root, consumerDirs);
   const violations: string[] = [];
 

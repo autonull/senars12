@@ -4,125 +4,318 @@ export type {
   ComponentContext,
   ComponentState,
 } from '@senars/types/lifecycle';
-
-// Capability
-/** WASI sandbox, path containment, and timeout utilities. @public */
-export * from './capability/index';
-
-// Game
-/** Cognitive games and arcade harness. @public */
-export * from './game/index';
-
-// Resources
-/** Resource contracts for bounded containers. @public */
-export * from './resources/index';
-
-// Cognitive Parameters
-/** Cognitive architecture parameters, validation, and defaults. @public */
-export * from './config/cognitive-parameters';
-
-// Strategies
-/** Pluggable cognitive strategies (attention, derivation, sampling, premise, LM rule). @public */
-export * from './strategies/index';
-
-// Eval
-/** Arcade session state, Brier scoring, and harness utilities. @public */
-export * from './eval/index';
-
+// Utility re-exports
+export { isNarsese } from '@senars/util/text';
+export { Agent } from './agent/index';
+/** The one component lifecycle state machine (`NAR` extends it). @public */
+export { BaseComponent } from './agent/Lifecycle';
+/** The kernel-owned autonomy loop (CORE.19 C5). @public */
+export {
+  AUTONOMY_POLICIES,
+  type AutonomyConfig,
+  type AutonomyConfigInput,
+  AutonomyHeartbeat,
+  type AutonomyPolicyId,
+  AutonomyPolicyOptimizer,
+  type AutonomyPolicyOptimizerOptions,
+  type AutonomyPorts,
+  type AutonomyProvenance,
+  type AutonomyTickOutcome,
+  type AutonomyTickReport,
+  type ConceptObservation,
+  createAutonomyHeartbeat,
+  DEFAULT_AUTONOMY_CONFIG,
+  resolveAutonomyConfig,
+} from './autonomy/index';
 // Bag (AIKR substrate)
 /** Unified AIKR priority bag substrate. @public */
 export * from './bag/index';
-
-// State persistence
-/** The persisted consistency boundary, readable without starting a NAR. @public */
-export { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from './state/persisted';
-// Rewind checkpoints
-/** Rewind checkpoints and the partial-restore report (CORE.19 C2.3). @public */
-export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from './state/checkpoint';
-
+// Capability
+/** WASI sandbox, path containment, and timeout utilities. @public */
+export type {
+  AstDiff,
+  CapabilityApproval,
+  CapabilityDef,
+  CapabilityOntologyEntry,
+  CapabilityPolicy,
+  CapabilityRecord,
+  CapabilityResult,
+  CapabilitySchema,
+  CapabilitySpaceOptions,
+  CapabilityType,
+  WasiSandboxOptions,
+  WasmModuleOptions,
+} from './capability/index';
+export {
+  assertWasmPathContained,
+  CapabilityOntology,
+  CapabilitySpace,
+  containsPath,
+  createCapabilityOntology,
+  createNodeVMSandbox,
+  createWasiSandbox,
+  createWasmModuleSandbox,
+  DEFAULT_SANDBOX_TIMEOUT_MS,
+  SandboxTimeoutError,
+  sanitizePreopens,
+  withSandboxTimeout,
+} from './capability/index';
 // Cognitive
 /** Counterfactual simulator. @public */
 export { runCounterfactual } from './cognitive/index';
-
+// Cognitive Parameters
+/** Cognitive architecture parameters, validation, and defaults. @public */
+export * from './config/cognitive-parameters';
+/** The drive→meta-goal injection policy — extracted, pure, and off by default (CORE.19 C5.6). @public */
+export * from './drives/index';
 // Errors
 /** E1 error taxonomy — nar/public error surface. @public */
 export * from './errors/index';
-
+// Eval
+/** Arcade session state, Brier scoring, and harness utilities. @public */
+export * from './eval/index';
+// Game
+/** Cognitive games and arcade harness. @public */
+export * from './game/index';
 // Imagination Engine (Cognitive Treadmill)
 /** Scenario generation, hidden-model oracle, cognitive treadmill. @public */
 export * from './imagination/index';
-
-/** The one component lifecycle state machine (`NAR` extends it). @public */
-export { BaseComponent } from './agent/Lifecycle';
-
-// Log
-/** Event log adapter over LogStore. @public */
-export * from './log/index';
-
 // LLM Service
 /** LLM service + factory/mock. @public */
 export { createLMService, createMockLMService, LMService } from './lm/lm-service';
 /** Bounded hard-negative mining bag (AIKR bag pattern; consumer: NAR). @public */
 export { MiningBag } from './lm/system-one/hard-negatives';
-
+// Log
+/** Event log adapter over LogStore. @public */
+export * from './log/index';
+// Phase B (REFACTOR.todo2): episodic memory consolidation as an AIKR process
+// Memory (core)
+export type {
+  ConceptTaskType,
+  ConsolidationResult,
+  Episode,
+  EpisodeConsolidatorOptions,
+  EpisodeType,
+  EpisodicMemoryConfig,
+  MemoryConfig,
+} from './memory/index';
 // Episodic Memory
 /** Episodic memory store. @public */
-export { EpisodicMemory } from './memory/index';
-export type { Episode, EpisodeType, EpisodicMemoryConfig } from './memory/index';
-
-// Phase B (REFACTOR.todo2): episodic memory consolidation as an AIKR process
-export type {
-  ConsolidationResult,
-  EpisodeConsolidatorOptions,
-} from './memory/index';
 /** Episodic memory consolidation process (AIKR bag pattern; consumer: NAR + integrators). @public */
-export { EpisodeConsolidator, symbolicSummary } from './memory/index';
-
-// Memory (core)
-export type { ConceptTaskType, MemoryConfig } from './memory/index';
-export { Concept, Memory } from './memory/index';
-
+export {
+  Concept,
+  EpisodeConsolidator,
+  EpisodicMemory,
+  Memory,
+  symbolicSummary,
+} from './memory/index';
 // Phase D (REFACTOR.todo2): bounded AIKR bags for proposals + hard-negative mining
 export type { ProposalBagOptions, ProposalCandidate } from './meta/proposal-bag';
 /** Bounded self-improvement proposal bag (AIKR bag pattern; consumer: SelfMetaGame). @public */
 export { ProposalBag } from './meta/proposal-bag';
-
 // Main NAR class
 export type { NARConfig, RLFPConfig, SystemOneConfig } from './nar/config';
 /** The NAR reasoning engine. @public */
 export { NAR } from './nar/core';
-export { NarEventBus } from './types';
-
 // NAR-LM integration
 /** NAR with LM capabilities. @public */
 export { NARLM } from './nar-lm';
-
 // Factory for creating NAR instances
 /** Kernel construction presets (tests/benches). @public */
 export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from './nar-presets';
+/** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
+export * from './nl/index';
+// Protocol types (for UI compatibility with @senars/core)
+export * from './protocol/index';
+// Protocol
+/** Lens schema for UI rendering. @public */
+export * from './protocol/lens-schema';
+// Resources
+/** Resource contracts for bounded containers. @public */
+export * from './resources/index';
 
 // Rules
 /** Rule registry + indexing. @public */
 /** Synchronous rule processor. @public */
 /** Standard NAL rule set. @public */
 /** Extended NAL rule set. @public */
-export * from './rules/index';
-
+export {
+  BINARY_TRUTH,
+  BUILTIN_DECLARATIONS,
+  buildMetaRules,
+  builtinEntries,
+  createRulePattern,
+  DerivationRecorder,
+  DISABLED_RULES,
+  diffArtifacts,
+  getMetaBudgetStatus,
+  type InferenceTable,
+  inferRuleCategory,
+  initializeMetaReasoning,
+  loadBuiltinTable,
+  META_AIKR_BOUNDS,
+  META_REASONING_BELIEFS,
+  META_RULES_NARSESE,
+  NAL_EXTENDED_RULES,
+  NALExtendedRules,
+  NALRules,
+  ProofStreamRing,
+  type RecorderOptions,
+  type RegisteredRule,
+  RULE_BODIES,
+  type RuleBodies,
+  type RuleDef,
+  type RuleEngine,
+  type RuleFn,
+  RuleIndex,
+  type RuleInput,
+  type RuleLoadFault,
+  RuleProcessor,
+  type RuleResult,
+  RuleTableError,
+  RuleTableStore,
+  rankDerivations,
+  registerMetaRules,
+  resolveTable,
+  resolveTruthFn,
+  shouldActivateMetaReasoning,
+  type TruthFn,
+  tableArtifact,
+  UNARY_TRUTH,
+  VERIFIER_TRUTH_TABLE,
+} from './rules/index';
+// Verification
+/** Derivation verification rules. @public */
+export * from './rules/verifier-truth-table';
+// Schemas (generated from genome)
+/** Kernel contracts: truth, budgets, events, governance, etc. @public */
+export * from './schemas';
+export type { CognitiveEvent } from './schemas/cognitive-events';
 // Self-Reasoning (Metacognition)
 /** Reasoning about reasoning, architecture driver. @public */
 export * from './self/index';
-
+// Rewind checkpoints
+/** Rewind checkpoints and the partial-restore report (CORE.19 C2.3). @public */
+export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from './state/checkpoint';
+// State persistence
+/** The persisted consistency boundary, readable without starting a NAR. @public */
+export { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from './state/persisted';
+// Strategies
+/** Pluggable cognitive strategies (attention, derivation, sampling, premise, LM rule). @public */
+export * from './strategies/index';
 // Task
 /** Task scheduling/queuing. @public */
 export { TaskManager } from './task/index';
-
 // Terms
 /** Term construction + (de)serialization helpers. @public */
 /** Narsese parser. @public */
 /** Term predicate/accessor utilities. @public */
 /** Term-to-graph-edge extraction. @public */
-export * from './terms/index';
-
+export {
+  applySubstitution,
+  atom,
+  atomicSymbols,
+  atomicTerms,
+  atomKey,
+  type BareInheritance,
+  type BinaryKind,
+  bareInheritancePair,
+  binaryOf,
+  COPULA_SYMBOLS,
+  calculateSimilarity,
+  canonicalTask,
+  canonicalTerm,
+  containsSubterm,
+  deserializeStamp,
+  deserializeTerm,
+  foldTerm,
+  fromNarsese,
+  getAntecedent,
+  getArgs,
+  getConsequent,
+  getPredicate,
+  getSubject,
+  getTermComplexity,
+  hasCopula,
+  hasNegatedPair,
+  hasRepeatedArgs,
+  hasVariable,
+  INVALID_ATOM_CHARS_REGEX,
+  isAtomic,
+  isCompound,
+  isConjunction,
+  isDisjunction,
+  isEquivalence,
+  isImplication,
+  isInheritance,
+  isInvalidTaskTerm,
+  isNegation,
+  isOperation,
+  isPredictive,
+  isSequence,
+  isSetExt,
+  isSetInt,
+  isSimilarity,
+  isTautology,
+  isTruthEqual,
+  isValidAtomSymbol,
+  isVariableSymbol,
+  mentionsSymbol,
+  OPERATORS,
+  type OperationCall,
+  type OperatorKey,
+  type OperatorSymbol,
+  observeStampId,
+  operationNameOf,
+  operationTerm,
+  ParseError,
+  type ParserResult,
+  type ParseTaskResult,
+  PUNCTUATION_BY_TASK_TYPE,
+  parseTaskTolerant,
+  parseTermToEdges,
+  readOperationTerm,
+  rolePair,
+  type SerializedStamp,
+  type StampType,
+  type Substitution,
+  sameKind,
+  serializeStamp,
+  serializeTerm,
+  sharesInheritanceEnd,
+  sharesSymbol,
+  TASK_REDUCERS,
+  type TaskReducer,
+  type TaskTypeName,
+  TERM_REDUCERS,
+  TermBuilder,
+  TermCollection,
+  type TermEdge,
+  TermFactory,
+  TermMap,
+  type TermMapEntry,
+  type TermPair,
+  TermParser,
+  type TermReducer,
+  TermSet,
+  Truth,
+  taskTypeForPunctuation,
+  termDepth,
+  termKey,
+  termParser,
+  termSize,
+  termsEqual,
+  toAtomSymbol,
+  toNarsese,
+  type UnaryKind,
+  unaryOf,
+  unify,
+  VALID_ATOM_CHARS,
+  validateTaskTerm,
+  visitTerms,
+  walkTerms,
+} from './terms/index';
+export { NarEventBus } from './types';
 // Core types
 export type {
   AtomicTerm,
@@ -137,29 +330,12 @@ export type {
   TermSymbol,
   TruthType,
 } from './types/core';
-export type {
-  NAREventMap,
-  EventMap,
-  EventReceiver,
-  EventUnsubscribe,
-} from './types/events';
-export type {
-  ConnectionConfig,
-  Connection,
-  ConnectionDeps,
-  ConnectionFactory,
-  ConnectionState,
-  IOMessage,
-  MessageClassification,
-  TransportDeps,
-} from './types/transport';
-
 /** Core builders, task factories, and NAR error hierarchy. @public */
 export {
   ConfigurationError,
-  createTaskWeight,
   createSecondaryTask,
   createTask,
+  createTaskWeight,
   DEFAULT_CONFIG,
   err,
   flatMap,
@@ -173,20 +349,19 @@ export {
   unwrapOrThrow,
   ValidationError,
 } from './types/core';
-
-/** The kernel-owned autonomy loop (CORE.19 C5). @public */
-export * from './autonomy/index';
-
-/** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
-export * from './nl/index';
-
-/** The drive→meta-goal injection policy — extracted, pure, and off by default (CORE.19 C5.6). @public */
-export * from './drives/index';
-
-// Protocol types (for UI compatibility with @senars/core)
-export * from './protocol/index';
-export { Agent } from './agent/index';
-export type { CognitiveEvent } from './schemas/cognitive-events';
-
-// Utility re-exports
-export { isNarsese } from '@senars/util/text';
+export type {
+  EventMap,
+  EventReceiver,
+  EventUnsubscribe,
+  NAREventMap,
+} from './types/events';
+export type {
+  Connection,
+  ConnectionConfig,
+  ConnectionDeps,
+  ConnectionFactory,
+  ConnectionState,
+  IOMessage,
+  MessageClassification,
+  TransportDeps,
+} from './types/transport';

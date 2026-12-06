@@ -45,7 +45,7 @@
       "!**/.turbo",
       "!**/.cache",
       "!**/*.log",
-      "!coverage",
+      "!**/coverage",
       "!docs/presentations",
       "!docs/archive/ui-dead-artifacts",
       "!**/pnpm-lock.yaml",

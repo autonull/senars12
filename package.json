@@ -1502,12 +1502,12 @@
     "test": "pnpm test:unit",
     "test:all": "vitest run",
     "test:load-sensitive": "VITEST_PARITY=1 vitest run --exclude 'tests/e2e/**' -t '@load-sensitive' tests/nar/todo16-slo.test.ts tests/nar/rl/parity-restoration.test.ts tests/nar/rl/parity/bandit-epsilon-greedy.test.ts tests/nar/rl/budgetgate-verification.test.ts tests/nar/todo17b-failclosed.test.ts tests/nar/todo26-cognitive-agent.test.ts tests/nar/rl/parity/stress-boundary.test.ts tests/nar/bag-fidelity.test.ts",
-    "test:unit": "vitest run --exclude 'tests/e2e/**' --exclude 'tests/nar/e2e/**' --exclude 'tests/benchmark/**' --exclude 'tests/demo/integration/**' --exclude 'tests/nar/todo16-slo.test.ts' --exclude 'tests/nar/rl/parity-restoration.test.ts' --exclude 'tests/nar/rl/parity/bandit-epsilon-greedy.test.ts' --exclude 'tests/nar/todo17b-failclosed.test.ts' --exclude 'tests/nar/rl/budgetgate-verification.test.ts' --exclude 'tests/nar/todo26-cognitive-agent.test.ts' --exclude 'tests/nar/rl/parity/stress-boundary.test.ts' --exclude 'tests/nar/bag-fidelity.test.ts' --exclude 'tests/nar/todo16-groundedness-gate.test.ts' --exclude 'tests/nar/todo22-clm-wiring.test.ts' --exclude 'tests/nar/todo16c-rl-distill.test.ts' --exclude 'tests/nar/refactor4-budget.test.ts' --exclude 'tests/nar/refactor3-hygiene.test.ts' --exclude 'tests/nar/todo20-monoliths.test.ts' --exclude 'tests/demos/D1.test.ts' --exclude 'tests/kernel/terms.test.ts' --exclude 'tests/obligations/05-derivation-replay.test.ts' --exclude 'tests/logics/nal/truth.test.ts' --exclude 'tests/observe/contracts/observe-schemas.test.ts' --exclude 'tests/nar/rl/parity/cognitive-advantage.test.ts' --exclude 'tests/nar/core19-embedding.test.ts' --exclude 'tests/nar/todo16-security.test.ts' --exclude 'tests/nar/todo16c-train.test.ts' --exclude 'tests/nar/c3-hotpath-perf.test.ts' --exclude 'tests/nar/benchmark-infra.test.ts' --exclude 'tests/nar/todo17-parity.test.ts'",
-    "test:contracts": "vitest run --config vitest.contracts.config.ts --dir .",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:contracts": "vitest run --config vitest.contracts.config.ts",
     "test:rl-parity": "vitest run tests/nar/rl/parity/cognitive-advantage.test.ts",
     "test:embedding": "vitest run tests/nar/core19-embedding.test.ts",
     "test:watch": "vitest",
-    "test:integration": "vitest run --dir tests/integration",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e:smoke": "VITEST_E2E=1 vitest run tests/e2e/agent-smoke.test.ts tests/e2e/metta-smoke.test.ts",
     "test:e2e:bin": "LM_PROVIDER=llamacpp-embedded LM_LLAMACPP_MODEL=.models/Qwen3.5-0.8B-Q4_0.gguf LM_LLAMACPP_GPU=false VITEST_E2E=1 vitest run --pool=forks tests/e2e/bin-lifecycle.test.ts",
     "test:determinism": "VITEST_E2E=1 vitest run tests/e2e/determinism-gate.test.ts",
@@ -1663,7 +1663,9 @@
     "update:catalog": "pnpm up -Lri --workspace --catalog",
     "update:spacegraphjs": "bash scripts/update-spacegraphjs.sh",
     "pretest": "pnpm exports:audit",
-    "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit"
+    "pack:nars": "pnpm --filter @senars/ui pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-components pack --pack-destination ./dist/pack && pnpm --filter @senars/observe pack --pack-destination ./dist/pack",
+    "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit",
+    "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

@@ -13,9 +13,14 @@
  */
 
 import { strict as assert } from 'node:assert';
+import { KernelPerceptionGate } from '@senars/kernel';
+import { attemptLMCorrection, createSeNARSRegistry } from '@senars/lm';
+import { traceAbstractor } from '@senars/lm/context/trace-abstractor';
+import { createLMService, createMockLMService } from '@senars/lm/lm-service';
+import { createRule } from '@senars/lm/rule-builders';
+import { getRuleDef, ruleDefs } from '@senars/lm/rule-templates';
 import {
   createNAR,
-  Stamp,
   type Task,
   type TaskType,
   type Term,
@@ -23,12 +28,7 @@ import {
   type TruthType,
   termParser,
 } from '@senars/nar';
-import { KernelPerceptionGate } from '@senars/kernel';
-import { attemptLMCorrection, createSeNARSRegistry } from '@senars/lm';
-import { traceAbstractor } from '@senars/lm/context/trace-abstractor';
-import { createLMService, createMockLMService } from '@senars/lm/lm-service';
-import { createRule } from '@senars/lm/rule-builders';
-import { getRuleDef, ruleDefs } from '@senars/lm/rule-templates';
+import { Stamp } from '@senars/terms';
 
 /**
  * A rule's symbolic fallback, by rule id.
@@ -42,10 +42,11 @@ const fallbackOf = (id: string) => {
   if (!fallback) throw new Error(`Rule ${id} declares no symbolic fallback`);
   return fallback;
 };
+
 import { ShadowValidator } from '@senars/lm/shadow-validation';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
-import { createLogger } from '@senars/util/logger';
 import { errMsg } from '@senars/util';
+import { createLogger } from '@senars/util/logger';
 
 const logger = createLogger({ scope: 'fundamentals-bench' });
 
@@ -579,8 +580,8 @@ async function runScenario7(): Promise<boolean> {
 // ── Main ─────────────────────────────────────────────────────
 
 import { enableRoutingTelemetry, getRoutingLogStatus, resetCircuitBreakers } from '@senars/nar/lm';
-import { pct } from '@senars/util/format';
 import { serializeTruth } from '@senars/types/truth';
+import { pct } from '@senars/util/format';
 
 async function main() {
   const config = loadConfig();

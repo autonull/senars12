@@ -5,12 +5,25 @@
  * deck-specific views for the 17 registered surfaces.
  */
 
-import type { SurfaceDescriptor, Placement } from '@senars/ui-shell/framework';
+/** Where the surface mounts in the app shell. */
+export type Placement = 'viewport' | 'panel' | 'overlay' | 'inline';
+
+/** The unified surface descriptor (subset used by deck). */
+export interface SurfaceDescriptor {
+  readonly id: string;
+  readonly label?: string;
+  readonly icon?: string;
+  readonly title: string;
+  readonly tag?: string;
+  readonly group?: string;
+  readonly capability?: string;
+  readonly placement?: Placement;
+}
 
 /**
  * Surface placement categories for deck views.
  */
-export type DeckPlacement = 'viewport' | 'panel' | 'overlay' | 'inline';
+export type DeckPlacement = Placement;
 
 /**
  * Surface group for deck organization.
@@ -39,12 +52,14 @@ export interface DeckSurfaceRegistry {
  * Create a deck surface registry from the unified surface registry.
  * This consolidates the 17 UI surfaces into deck views.
  */
-export function createDeckSurfaceRegistry(surfaces: readonly SurfaceDescriptor[]): DeckSurfaceRegistry {
+export function createDeckSurfaceRegistry(
+  surfaces: readonly SurfaceDescriptor[]
+): DeckSurfaceRegistry {
   const byPlacement = {
-    viewport: surfaces.filter(s => s.placement === 'viewport'),
-    panel: surfaces.filter(s => s.placement === 'panel'),
-    overlay: surfaces.filter(s => s.placement === 'overlay'),
-    inline: surfaces.filter(s => s.placement === 'inline'),
+    viewport: surfaces.filter((s) => s.placement === 'viewport'),
+    panel: surfaces.filter((s) => s.placement === 'panel'),
+    overlay: surfaces.filter((s) => s.placement === 'overlay'),
+    inline: surfaces.filter((s) => s.placement === 'inline'),
   } as Record<DeckPlacement, readonly SurfaceDescriptor[]>;
 
   const counts = {
@@ -88,11 +103,27 @@ export function renderSurfaceGroup(group: SurfaceGroup): string {
  */
 export function renderDeckSurfaces(registry: DeckSurfaceRegistry): string {
   const groups: SurfaceGroup[] = [
-    { placement: 'viewport' as DeckPlacement, surfaces: registry.byPlacement.viewport, count: registry.counts.viewport },
-    { placement: 'panel' as DeckPlacement, surfaces: registry.byPlacement.panel, count: registry.counts.panel },
-    { placement: 'overlay' as DeckPlacement, surfaces: registry.byPlacement.overlay, count: registry.counts.overlay },
-    { placement: 'inline' as DeckPlacement, surfaces: registry.byPlacement.inline, count: registry.counts.inline },
-  ].filter(g => g.count > 0);
+    {
+      placement: 'viewport' as DeckPlacement,
+      surfaces: registry.byPlacement.viewport,
+      count: registry.counts.viewport,
+    },
+    {
+      placement: 'panel' as DeckPlacement,
+      surfaces: registry.byPlacement.panel,
+      count: registry.counts.panel,
+    },
+    {
+      placement: 'overlay' as DeckPlacement,
+      surfaces: registry.byPlacement.overlay,
+      count: registry.counts.overlay,
+    },
+    {
+      placement: 'inline' as DeckPlacement,
+      surfaces: registry.byPlacement.inline,
+      count: registry.counts.inline,
+    },
+  ].filter((g) => g.count > 0);
 
   const lines = [
     `╔══════════════════════════════════════════════════════════════╗`,
@@ -115,7 +146,7 @@ export function surfacesByCapability(
   surfaces: readonly SurfaceDescriptor[],
   capability: string
 ): readonly SurfaceDescriptor[] {
-  return surfaces.filter(s => s.capability === capability);
+  return surfaces.filter((s) => s.capability === capability);
 }
 
 /**
@@ -125,5 +156,5 @@ export function surfacesByGroup(
   surfaces: readonly SurfaceDescriptor[],
   group: string
 ): readonly SurfaceDescriptor[] {
-  return surfaces.filter(s => s.group === group);
+  return surfaces.filter((s) => s.group === group);
 }

@@ -5,131 +5,70 @@ export type {
   ComponentContext,
   ComponentState,
 } from '@senars/types/lifecycle';
-
+export { isNarsese } from '@senars/util/text';
+export type { Agent } from './agent/Agent';
+// Base Component
+export { BaseComponent } from './agent/Lifecycle';
+// Autonomy
+export {
+  AUTONOMY_MODES,
+  AUTONOMY_POLICIES,
+  type AutonomyConfig,
+  type AutonomyConfigInput,
+  AutonomyHeartbeat,
+  type AutonomyMode,
+  type AutonomyPolicyId,
+  type AutonomyPorts,
+  type AutonomyProvenance,
+  type AutonomyTickReport,
+  type ConceptObservation,
+  createAutonomyHeartbeat,
+  DEFAULT_AUTONOMY_CONFIG,
+  resolveAutonomyConfig,
+} from './autonomy/index';
 // Bag (AIKR substrate)
 export {
-  PriorityBag,
-  createBag,
   type Bag,
   type BagItem,
   type BagOptions,
-} from './bag/index';
-export {
-  resolveBagSlot,
-  bagSlotErrors,
   type BagSlotParams,
+  bagSlotErrors,
+  createBag,
+  PriorityBag,
   type ResolvedBagSlot,
+  resolveBagSlot,
 } from './bag/index';
-
-// Resources
-export {
-  RESOURCE_CONTRACTS,
-  RESOURCE_IDS,
-  type CapacitySource,
-  type ResourceContract,
-  type Retention,
-} from './resources/index';
-
-// Cognitive Parameters
-export {
-  DEFAULT_COGNITIVE_PARAMETERS,
-  FAST_COGNITIVE_CONFIG,
-  PARAMETER_SPACE,
-  STRATEGY_SLOTS,
-  STRATEGY_SLOTS_BY_KEY,
-  buildDefaults,
-  mergeParameters,
-  readCognitiveParams,
-  sameStrategies,
-  validateParameters,
-  type CognitiveParameters,
-  type PriorityConfig,
-  type LMConfig,
-  type AttentionConfig,
-  type InferenceConfig,
-  type ModelRunnerConfig,
-  type MemoryParams,
-  type StrategySlotParams,
-} from './config/cognitive-parameters';
-
-// Strategies
-export {
-  AllSelector,
-  AnytimeDerivation,
-  CompositeAttention,
-  CompositeLMRuleSelector,
-  CompositeStrategy,
-  configDigest,
-  configurable,
-  configSchema,
-  DefaultDerivation,
-  DiverseSampling,
-  DiverseSelector,
-  FocusedDerivation,
-  GoalBiasedSampling,
-  GoalRelevanceAttention,
-  NoveltySampling,
-  PrioritySampling,
-  PrioritySelector,
-  RotationSelector,
-  SampledDerivation,
-  SimpleAttention,
-  SpreadingActivation,
-  TermLinkStrategy,
-  WindowedRouletteStrategy,
-  createWindowedRouletteStrategy,
-  canonicalJson,
-  describeSpec,
-  fixed,
-  isStrategyExpression,
-  singleton,
-  strategySpecErrors,
-  type AttentionContext,
-  type AttentionModel,
-  type ComponentMetadata,
-  type DerivationContext,
-  type DerivationStrategy,
-  type ModelRuleSelectionContext,
-  type ModelRuleSelector,
-  type MetricsSummary,
-  type SamplingStrategy,
-  type SearchSpace,
-  type SearchSpaceParam,
-  type Strategy,
-  type StrategyType,
-  type CompositeSpec,
-  type ConfigSchema,
-  type ResolutionTier,
-  type StrategyCatalog,
-  type StrategyConfig,
-  type StrategyRegistration,
-  type StrategyRegistry,
-  type StrategySpec,
-} from './strategies/index';
-
-// Eval
-export {
-  BrierHarness,
-  isResumable,
-  loadSession,
-  saveSession,
-  sessionKey,
-  startArcadeTickSpan,
-  type ArcadeSession,
-  type ArmAggregate,
-  type ArmSummary,
-  type ArcadeTickRecord,
-  type ArcadeTickSpan,
-} from './eval/index';
-
-// Memory
-export type { ConceptTaskType, MemoryConfig } from './memory/index';
-export { EpisodicMemory } from './memory/EpisodicMemory';
-export type { Episode, EpisodeType, EpisodicMemoryConfig } from './memory/EpisodicMemory';
-
 // Cognitive
 export { runCounterfactual } from './cognitive/index';
-
+// Cognitive Parameters
+export {
+  type AttentionConfig,
+  buildDefaults,
+  type CognitiveParameters,
+  DEFAULT_COGNITIVE_PARAMETERS,
+  FAST_COGNITIVE_CONFIG,
+  type InferenceConfig,
+  type LMConfig,
+  type MemoryParams,
+  type ModelRunnerConfig,
+  mergeParameters,
+  PARAMETER_SPACE,
+  type PriorityConfig,
+  readCognitiveParams,
+  STRATEGY_SLOTS,
+  STRATEGY_SLOTS_BY_KEY,
+  type StrategySlotParams,
+  sameStrategies,
+  validateParameters,
+} from './config/cognitive-parameters';
+// Drives
+export {
+  createDriveMetaGoalPolicy,
+  DRIVE_META_GOAL_TABLE,
+  type DriveMetaGoal,
+  type MetaGoalContext,
+  type MetaGoalPolicy,
+} from './drives/index';
 // Errors
 export {
   ActionGateError,
@@ -140,7 +79,37 @@ export {
   RewardGateError,
   SenarsError,
 } from './errors/index';
-
+// Eval
+export {
+  type ArcadeSession,
+  type ArcadeTickRecord,
+  type ArcadeTickSpan,
+  type ArmAggregate,
+  type ArmSummary,
+  BrierHarness,
+  isResumable,
+  loadSession,
+  saveSession,
+  sessionKey,
+  startArcadeTickSpan,
+} from './eval/index';
+// Game (types only, no LM dependencies)
+export type {
+  CognitionAction,
+  CognitionContext,
+  Game,
+  GameOutcome,
+  GameSpec,
+  MetaGame,
+  NARState,
+  Perception,
+  Reward,
+  RewardClassification,
+  SelfMetaGame,
+  Sensor,
+  SensorReading,
+} from './game/index';
+export type { ConsumedBudget, TruthValue } from './generated';
 // Imagination Engine
 export {
   CognitiveTreadmill,
@@ -156,14 +125,214 @@ export {
   type StressMetrics,
   type TreadmillConfig,
 } from './imagination/index';
-
-// Base Component
-export { BaseComponent } from './agent/Lifecycle';
-
 // Log
-export { LogStoreEventLog, InMemoryEventLog, createLogStoreEventLog, createLogStoreEventLogFromStore } from './log/index';
-export { createLogStore, createInMemoryLogStore, type LogStore, InMemoryLogStore } from './log/store';
+export {
+  createLogStoreEventLog,
+  createLogStoreEventLogFromStore,
+  InMemoryEventLog,
+  LogStoreEventLog,
+} from './log/index';
+export {
+  createInMemoryLogStore,
+  createLogStore,
+  InMemoryLogStore,
+  type LogStore,
+} from './log/store';
+export type { Episode, EpisodeType, EpisodicMemoryConfig } from './memory/EpisodicMemory';
+export { EpisodicMemory } from './memory/EpisodicMemory';
+// Memory
+export type { ConceptTaskType, MemoryConfig } from './memory/index';
 
+// NL
+export {
+  type ConflictExplanation,
+  createFormalizer,
+  type Explanation,
+  ExplanationGenerator,
+  type ExplanationGeneratorOptions,
+  type ExplanationSource,
+  type Formalizer,
+  type InterpretationValidation,
+  LmFormalizer,
+  PERCEIVED_ORIGINS,
+  type PerceivedAdmission,
+  type PerceivedInterpretation,
+  type PerceivedOrigin,
+  StructuredFormalizer,
+  validateInterpretation,
+} from './nl/index';
+// Protocol types
+export {
+  AgentCapabilities,
+  ChatAgentComplete,
+  ChatAgentStream,
+  ChatMessage,
+  ChatUserMsg,
+  CONNECTION_COLORS,
+  CognitiveDelta,
+  CognitiveEventsMsg,
+  CognitiveMetrics,
+  type CognitiveMetricsData,
+  type ConfigFieldType,
+  CyclePauseMsg,
+  CycleResumeMsg,
+  CycleRewindMsg,
+  CycleStateMsg,
+  CycleStepMsg,
+  EDGE_LABELS,
+  EDGE_TYPES,
+  edgeTypeLabel,
+  FocusSet,
+  GraphNodeData,
+  GraphNodeDataStrict,
+  GraphNodeDataView,
+  GraphOp,
+  type GraphOpType,
+  IncomingFromClient,
+  IncomingFromServer,
+  LENS_COLORS_HEX,
+  LENS_DESCRIPTIONS,
+  LENS_FIELDS,
+  LENS_LABELS,
+  Lens,
+  LensDefinedMsg,
+  LensDefineMsg,
+  type LensFieldDescriptor,
+  LensFieldsMsg,
+  LensListMsg,
+  LensSet,
+  LMStatusMsg,
+  LMStatusRequest,
+  LMSwitchMsg,
+  MettaAtomNode,
+  MettaSkillNode,
+  NarConceptNode,
+  NodeHistoryMsg,
+  NodeHistoryRequestMsg,
+  ObjectSetMsg,
+  objectSpec,
+  type ReasoningAbort,
+  ReasoningAbortMsg,
+  type ReasoningAddGoal,
+  ReasoningAddGoalMsg,
+  type ReasoningAdjustBudget,
+  ReasoningAdjustBudgetMsg,
+  type ReasoningAdjustProvider,
+  ReasoningAdjustProviderMsg,
+  type ReasoningAsk,
+  ReasoningAskMsg,
+  ReasoningControlResponse,
+  type ReasoningRetract,
+  ReasoningRetractMsg,
+  type ReasoningRevise,
+  ReasoningReviseMsg,
+  type ReasoningRun,
+  ReasoningRunMsg,
+  type ReasoningStep,
+  ReasoningStepMsg,
+  type ReasoningSubmit,
+  ReasoningSubmitMsg,
+  ServerError,
+  type ServerErrorCode,
+  StateSnapshot,
+  SyncRequest,
+  type TelemetryMetrics,
+  TelemetryMsg,
+  type ToolResult,
+  type ToolSchema,
+  type ToolSchemaProperty,
+  type ToolSpec,
+  UiCommandMsg,
+} from './protocol/index';
+export type { BuiltinLens, LensSpec, ModulationSpec } from './protocol/lens-schema';
+export { builtinLensSpecs } from './protocol/lens-schema';
+// Query
+export type { Answer, QueryAPI, ReasoningTrace } from './query/index';
+// Resources
+export {
+  type CapacitySource,
+  RESOURCE_CONTRACTS,
+  RESOURCE_IDS,
+  type ResourceContract,
+  type Retention,
+} from './resources/index';
+export type { RegisteredRule, RuleFn, RulePattern, RuleResult } from './rules/index';
+export {
+  createRulePattern,
+  loadBuiltinTable,
+  NALExtendedRules,
+  NALRules,
+  RuleIndex,
+  RuleProcessor,
+  RuleTableStore,
+} from './rules/index';
+// Rules (verifier truth table for UI vocabulary)
+export {
+  BINARY_TRUTH,
+  resolveTruthFn,
+  UNARY_TRUTH,
+  VERIFIER_TRUTH_TABLE,
+} from './rules/verifier-truth-table';
+export type { CognitiveEvent } from './schemas/cognitive-events';
+// Strategies
+export {
+  AllSelector,
+  AnytimeDerivation,
+  type AttentionContext,
+  type AttentionModel,
+  type ComponentMetadata,
+  CompositeAttention,
+  CompositeLMRuleSelector,
+  type CompositeSpec,
+  CompositeStrategy,
+  type ConfigSchema,
+  canonicalJson,
+  configDigest,
+  configSchema,
+  configurable,
+  createWindowedRouletteStrategy,
+  DefaultDerivation,
+  type DerivationContext,
+  type DerivationStrategy,
+  DiverseSampling,
+  DiverseSelector,
+  describeSpec,
+  FocusedDerivation,
+  fixed,
+  GoalBiasedSampling,
+  GoalRelevanceAttention,
+  isStrategyExpression,
+  type MetricsSummary,
+  type ModelRuleSelectionContext,
+  type ModelRuleSelector,
+  NoveltySampling,
+  PrioritySampling,
+  PrioritySelector,
+  type ResolutionTier,
+  RotationSelector,
+  SampledDerivation,
+  type SamplingStrategy,
+  type SearchSpace,
+  type SearchSpaceParam,
+  SimpleAttention,
+  SpreadingActivation,
+  type Strategy,
+  type StrategyCatalog,
+  type StrategyConfig,
+  type StrategyRegistration,
+  type StrategyRegistry,
+  type StrategySpec,
+  type StrategyType,
+  singleton,
+  strategySpecErrors,
+  TermLinkStrategy,
+  WindowedRouletteStrategy,
+} from './strategies/index';
+// Task
+export { TaskManager } from './task/index';
+export type { SerializedStamp } from './terms/impls/Stamp';
+export { deserializeStamp, observeStampId, Stamp, serializeStamp } from './terms/impls/Stamp';
+export { isTruthEqual, Truth } from './terms/impls/Truth';
 // Terms
 export {
   atom,
@@ -227,9 +396,9 @@ export type {
 } from './types/core';
 export {
   ConfigurationError,
-  createTaskWeight,
   createSecondaryTask,
   createTask,
+  createTaskWeight,
   DEFAULT_CONFIG,
   err,
   flatMap,
@@ -243,185 +412,3 @@ export {
   unwrapOrThrow,
   ValidationError,
 } from './types/core';
-
-// Autonomy
-export {
-  AUTONOMY_MODES,
-  AUTONOMY_POLICIES,
-  AutonomyHeartbeat,
-  type AutonomyConfig,
-  type AutonomyConfigInput,
-  type AutonomyMode,
-  type AutonomyPolicyId,
-  type AutonomyPorts,
-  type AutonomyProvenance,
-  type AutonomyTickReport,
-  type ConceptObservation,
-  createAutonomyHeartbeat,
-  DEFAULT_AUTONOMY_CONFIG,
-  resolveAutonomyConfig,
-} from './autonomy/index';
-
-// NL
-export {
-  createFormalizer,
-  type ConflictExplanation,
-  ExplanationGenerator,
-  type Explanation,
-  type ExplanationGeneratorOptions,
-  type ExplanationSource,
-  type Formalizer,
-  type InterpretationValidation,
-  LmFormalizer,
-  PERCEIVED_ORIGINS,
-  type PerceivedAdmission,
-  type PerceivedInterpretation,
-  type PerceivedOrigin,
-  StructuredFormalizer,
-  validateInterpretation,
-} from './nl/index';
-
-// Drives
-export {
-  createDriveMetaGoalPolicy,
-  type DriveMetaGoal,
-  DRIVE_META_GOAL_TABLE,
-  type MetaGoalContext,
-  type MetaGoalPolicy,
-} from './drives/index';
-
-// Protocol types
-export {
-  GraphNodeData,
-  GraphNodeDataView,
-  Lens,
-  GraphOp,
-  CognitiveDelta,
-  type GraphOpType,
-  CognitiveEventsMsg,
-  CognitiveMetrics,
-  FocusSet,
-  LensSet,
-  StateSnapshot,
-  SyncRequest,
-  TelemetryMsg,
-  CycleStateMsg,
-  CycleStepMsg,
-  CyclePauseMsg,
-  CycleResumeMsg,
-  CycleRewindMsg,
-  type CognitiveMetricsData,
-  type TelemetryMetrics,
-  type TruthValue,
-  type ConsumedBudget,
-  NodeHistoryMsg,
-  NodeHistoryRequestMsg,
-  LensDefinedMsg,
-  LensDefineMsg,
-  LensFieldsMsg,
-  LensListMsg,
-  ObjectSetMsg,
-  IncomingFromClient,
-  IncomingFromServer,
-  ReasoningSubmitMsg,
-  ReasoningAskMsg,
-  ReasoningStepMsg,
-  ReasoningRunMsg,
-  ReasoningAbortMsg,
-  ReasoningRetractMsg,
-  ReasoningReviseMsg,
-  ReasoningAddGoalMsg,
-  ReasoningAdjustBudgetMsg,
-  ReasoningAdjustProviderMsg,
-  ReasoningControlResponse,
-  type ReasoningSubmit,
-  type ReasoningAsk,
-  type ReasoningStep,
-  type ReasoningRun,
-  type ReasoningAbort,
-  type ReasoningRetract,
-  type ReasoningRevise,
-  type ReasoningAddGoal,
-  type ReasoningAdjustBudget,
-  type ReasoningAdjustProvider,
-  ServerError,
-  type ServerErrorCode,
-  type ToolSpec,
-  type ToolSchema,
-  type ToolSchemaProperty,
-  type ToolResult,
-  objectSpec,
-  type ConfigFieldType,
-  ChatMessage,
-  ChatAgentComplete,
-  ChatAgentStream,
-  ChatUserMsg,
-  LMStatusRequest,
-  LMStatusMsg,
-  LMSwitchMsg,
-  UiCommandMsg,
-  AgentCapabilities,
-  CONNECTION_COLORS,
-  EDGE_LABELS,
-  EDGE_TYPES,
-  edgeTypeLabel,
-  LENS_COLORS_HEX,
-  LENS_DESCRIPTIONS,
-  LENS_FIELDS,
-  LENS_LABELS,
-  type LensFieldDescriptor,
-  GraphNodeDataStrict,
-  MettaAtomNode,
-  MettaSkillNode,
-  NarConceptNode,
-} from './protocol/index';
-export { isNarsese } from '@senars/util/text';
-export { builtinLensSpecs } from './protocol/lens-schema';
-export type { LensSpec, ModulationSpec, BuiltinLens } from './protocol/lens-schema';
-export type { Agent } from './agent/Agent';
-export type { CognitiveEvent } from './schemas/cognitive-events';
-export type { TruthValue, ConsumedBudget } from './generated';
-
-// Rules (verifier truth table for UI vocabulary)
-export {
-  BINARY_TRUTH,
-  UNARY_TRUTH,
-  VERIFIER_TRUTH_TABLE,
-  resolveTruthFn,
-} from './rules/verifier-truth-table';
-export type { RegisteredRule, RuleFn, RulePattern, RuleResult } from './rules/index';
-export {
-  createRulePattern,
-  loadBuiltinTable,
-  NALExtendedRules,
-  NALRules,
-  RuleIndex,
-  RuleProcessor,
-  RuleTableStore,
-} from './rules/index';
-
-// Query
-export type { Answer, QueryAPI, ReasoningTrace } from './query/index';
-
-// Task
-export { TaskManager } from './task/index';
-export type { SerializedStamp } from './terms/impls/Stamp';
-export { deserializeStamp, observeStampId, Stamp, serializeStamp } from './terms/impls/Stamp';
-export { isTruthEqual, Truth } from './terms/impls/Truth';
-
-// Game (types only, no LM dependencies)
-export type {
-  Game,
-  GameOutcome,
-  MetaGame,
-  Perception,
-  SelfMetaGame,
-  GameSpec,
-  CognitionAction,
-  CognitionContext,
-  NARState,
-  Reward,
-  RewardClassification,
-  Sensor,
-  SensorReading,
-} from './game/index';
