@@ -10,8 +10,8 @@ export async function createVerdict(
   runId: string,
   runReview: boolean
 ): Promise<Verdict> {
-  const verdict = runReview
-    ? reviewBundle(bundleDir, program, checks)
+  const verdict: Verdict = runReview
+    ? await reviewBundle(bundleDir, program, checks)
     : {
         runId,
         programId: program.name,

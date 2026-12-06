@@ -1,4 +1,5 @@
 import { generateId } from '@senars/util/id';
+import { tool, type ToolSet } from 'ai';
 import { applyFixTool } from './self/apply-fix';
 import type { SelfToolsContext, SelfToolsDeps } from './self/context';
 import { registerRuleTool } from './self/register-rule';
@@ -12,7 +13,7 @@ import { ShadowWorktreeManager } from './shadow-worktree';
 export type { SelfToolsDeps } from './self/context';
 
 /** Create self-improvement tools with shadow execution safety */
-export function createSelfTools(deps: SelfToolsDeps = {}) {
+export function createSelfTools(deps: SelfToolsDeps): ToolSet {
   const ctx: SelfToolsContext = {
     deps,
     shadowManager: new ShadowWorktreeManager(deps.workspaceRoot || process.cwd()),

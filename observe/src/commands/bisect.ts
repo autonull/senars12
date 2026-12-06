@@ -1,4 +1,4 @@
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { bisect, bisectByRepairTask, replayRepairTask } from '../bisect.js';
 import type { ScenarioProfile } from '../programs.js';
 import { fail } from './helpers.js';

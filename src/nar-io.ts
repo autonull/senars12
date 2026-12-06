@@ -29,7 +29,7 @@ import { createTaskWeight } from './types';
 /** The admitted task the gate hands back — what every caller stores. */
 type TaskAdmittedPayload = TaskAdmittedEvent['payload'];
 
-interface SerializedNARState {
+export interface SerializedNARState {
   concepts: Array<{ term: string; priority: number; sourceQuality?: SourceQuality }>;
   config: NARConfig;
   timestamp: string;

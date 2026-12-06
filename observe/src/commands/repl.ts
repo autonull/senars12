@@ -1,6 +1,6 @@
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
 import { fail, requireBundle } from './helpers.js';
 
@@ -134,7 +134,7 @@ Commands:
         console.log('Usage: .filter <type> <field> <value>');
         break;
       }
-      filterEvents(bundle.events, args[0], args[1], args.slice(2).join(' '));
+      filterEvents(bundle.events, args[0]!, args[1]!, args.slice(2).join(' '));
       break;
 
     default:
@@ -146,9 +146,11 @@ async function handleQuery(query: string, bundle: any, rl: any): Promise<void> {
   // Simple query language: type:field=value
   if (query.includes(':')) {
     const [type, rest] = query.split(':');
-    const [field, value] = rest.split('=');
-    filterEvents(bundle.events, type, field, value);
-    return;
+    const [field, value] = (rest ?? '').split('=');
+    if (type && field && value) {
+      filterEvents(bundle.events, type, field, value);
+      return;
+    }
   }
 
   // Full-text search

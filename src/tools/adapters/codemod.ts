@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path';
 import { unique } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { runProcess } from './proc';
 
@@ -109,7 +109,7 @@ export async function runCodemod(
   }
 }
 
-export function createCodemodTools(deps: CodemodDeps = {}) {
+export function createCodemodTools(deps: CodemodDeps = {}): ToolSet {
   const workspaceRoot = deps.workspaceRoot || process.cwd();
 
   return {

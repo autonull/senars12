@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { normalize, resolve } from 'node:path';
 import { errMsg } from '@senars/util/error';
 import { containsPath, ensureParentDir } from '@senars/util/fs';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { SenarsError } from '../../errors/senars-error';
 
@@ -24,7 +24,7 @@ function enforceWorkspaceScope(requestedPath: string, workspaceRoot: string): st
   return resolved;
 }
 
-export function createFileSystemTools(deps: FileSystemDeps) {
+export function createFileSystemTools(deps: FileSystemDeps): ToolSet {
   const maxReadSize = deps.maxReadSize ?? 1_048_576; // 1MB default
 
   return {

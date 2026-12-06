@@ -38,7 +38,7 @@ import { buildResult, deriveStamp, NEUTRAL_FN, validateRuleOutput } from './rule
 /** Rules whose performance is tallied — a bounded series, not an open-ended map. */
 const MAX_TRACKED_RULES = 512;
 
-interface ModelRuleExecutionEntry {
+export interface ModelRuleExecutionEntry {
   ruleId: string;
   ruleName: string;
   status: 'fired' | 'skipped' | 'timeout' | 'aborted';

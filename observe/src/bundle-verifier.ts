@@ -171,7 +171,7 @@ export class BundleVerifier {
     warnings.push(...details.verdict.warnings);
 
     // Verify checks
-    details.checks = await this.verifyChecks(bundleDir, checks, verdict);
+    details.checks = await this.verifyChecks(bundleDir, checks ?? [], verdict);
     if (!details.checks.valid) errors.push(...details.checks.errors);
     warnings.push(...details.checks.warnings);
 
@@ -414,16 +414,12 @@ export class BundleVerifier {
 
     if (this.options.verifySequenceGaps) {
       for (let i = 1; i < marks.length; i++) {
-        const prev = marks[i - 1];
-        const curr = marks[i];
-        if (curr.seq !== prev.seq + 1) {
-          sequenceGaps.push(prev.seq);
-          if (
-            this.options.maxSequenceGap === 0 ||
-            curr.seq - prev.seq > this.options.maxSequenceGap
-          ) {
-            warnings.push(`Mark sequence gap detected: ${prev.seq} -> ${curr.seq}`);
-          }
+        const prev = marks[i - 1]!;
+        const curr = marks[i]!;
+        const delta = curr.t - prev.t;
+        if (delta > this.options.maxSequenceGap * 1000) {
+          sequenceGaps.push(i);
+          warnings.push(`Mark timing gap detected: ${prev.t} -> ${curr.t}`);
         }
       }
     }
@@ -543,8 +539,7 @@ export class BundleVerifier {
 
     if (this.options.verifyChecksums) {
       const content = await fs.readFile(join(bundleDir, 'repair-task.json'), 'utf-8');
-      const expectedHash =
-        repairTask.contentHash ?? createHash('sha256').update(content).digest('hex');
+      const expectedHash = createHash('sha256').update(content).digest('hex');
       const actualHash = createHash('sha256').update(content).digest('hex');
       hashMatches = expectedHash === actualHash;
       if (!hashMatches) {

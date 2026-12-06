@@ -1,8 +1,8 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { replay } from '@senars/log/replay';
-import { LogStore } from '@senars/log/store';
-import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import { replay } from 'senars/log/replay';
+import { LogStore } from 'senars/log/store';
+import type { CognitiveEvent } from 'senars/schemas/cognitive-events';
 import {
   findBundle,
   findFirstDivergentMark,

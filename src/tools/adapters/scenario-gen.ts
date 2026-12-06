@@ -1,6 +1,6 @@
 import { errMsg } from '@senars/util/error';
 import { safeRatio, sumBy } from '@senars/util/numeric';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 
 // --- generate_scenarios ---
@@ -27,7 +27,7 @@ export type {
 
 import { intBetween } from '@senars/config';
 
-export function createScenarioGenTools(deps: ScenarioGenDeps = {}) {
+export function createScenarioGenTools(deps: ScenarioGenDeps = {}): ToolSet {
   const _workspaceRoot = deps.workspaceRoot || process.cwd();
 
   return {

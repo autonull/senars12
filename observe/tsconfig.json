@@ -4,21 +4,806 @@
     "outDir": "./dist",
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
     "noEmit": true,
-    "verbatimModuleSyntax": true,
+    "verbatimModuleSyntax": false,
     "isolatedModules": true,
+    "moduleResolution": "bundler",
     "paths": {
-      "@senars/decision/*": ["../src/decision/*"],
-      "@senars/events/*": ["../src/events/*"],
-      "@senars/kernel/*": ["../src/kernel/*"],
-      "@senars/lm/*": ["../src/lm/*"],
-      "@senars/log/*": ["../src/log/*"],
-      "@senars/schemas/*": ["../src/schemas/*"],
-      "@senars/agent": ["../src/agent/index.ts"],
-      "@senars/config": ["../src/config/index.ts"],
-      "@senars/util/*": ["../src/util/*"],
-      "@senars/otel": ["../src/otel/index.ts"]
-    }
+      "@senars/nar": [
+        "../src/index.ts"
+      ],
+      "@senars/nar/*": [
+        "../src/*"
+      ],
+      "@senars/core": [
+        "../src/index.ts"
+      ],
+      "@senars/core/*": [
+        "../src/*"
+      ],
+      "@senars/util": [
+        "../src/util/index.ts"
+      ],
+      "@senars/util/index": [
+        "../src/util/index.ts"
+      ],
+      "@senars/util/collections": [
+        "../src/util/collections/index.ts"
+      ],
+      "@senars/util/collections/*": [
+        "../src/util/collections/*"
+      ],
+      "@senars/util/*": [
+        "../src/util/*"
+      ],
+      "@senars/utils": [
+        "../src/util/index.ts"
+      ],
+      "@senars/utils/*": [
+        "../src/util/*"
+      ],
+      "@senars/io": [
+        "../src/io/index.ts"
+      ],
+      "@senars/io/*": [
+        "../src/io/*"
+      ],
+      "@senars/metta": [
+        "../src/metta/index.ts"
+      ],
+      "@senars/metta/*": [
+        "../src/metta/*"
+      ],
+      "@senars/metta-runtime": [
+        "../src/metta/index.ts"
+      ],
+      "@senars/metta-runtime/*": [
+        "../src/metta/*"
+      ],
+      "@senars/lm": [
+        "../src/lm/index.ts"
+      ],
+      "@senars/lm/index": [
+        "../src/lm/index.ts"
+      ],
+      "@senars/lm/system-one/index": [
+        "../src/lm/system-one/index.ts"
+      ],
+      "@senars/lm/system-one/heads/index": [
+        "../src/lm/system-one/heads/index.ts"
+      ],
+      "@senars/lm/*": [
+        "../src/lm/*"
+      ],
+      "@senars/transport": [
+        "../src/io/index.ts"
+      ],
+      "@senars/transport/*": [
+        "../src/io/*"
+      ],
+      "@senars/kernel": [
+        "../src/kernel/index.ts"
+      ],
+      "@senars/kernel/index": [
+        "../src/kernel/index.ts"
+      ],
+      "@senars/kernel/*": [
+        "../src/kernel/*"
+      ],
+      "@senars/log": [
+        "../src/log/index.ts"
+      ],
+      "@senars/log/*": [
+        "../src/log/*"
+      ],
+      "@senars/formats": [
+        "../src/formats/index.ts"
+      ],
+      "@senars/formats/*": [
+        "../src/formats/*"
+      ],
+      "@senars/admit": [
+        "../src/admit/index.ts"
+      ],
+      "@senars/admit/*": [
+        "../src/admit/*"
+      ],
+      "@senars/worlds": [
+        "../src/worlds/index.ts"
+      ],
+      "@senars/worlds/*": [
+        "../src/worlds/*"
+      ],
+      "@senars/mining": [
+        "../src/mining/index.ts"
+      ],
+      "@senars/mining/*": [
+        "../src/mining/*"
+      ],
+      "@senars/surface": [
+        "../src/surface/index.ts"
+      ],
+      "@senars/surface/*": [
+        "../src/surface/*"
+      ],
+      "@senars/cli": [
+        "../src/cli/index.ts"
+      ],
+      "@senars/cli/*": [
+        "../src/cli/*"
+      ],
+      "@senars/deck": [
+        "../src/deck/index.ts"
+      ],
+      "@senars/deck/*": [
+        "../src/deck/*"
+      ],
+      "@senars/ui": [
+        "../ui/src/index.ts"
+      ],
+      "@senars/ui/*": [
+        "../ui/src/*"
+      ],
+      "@senars/ui-contract": [
+        "../ui-contract/src/index.ts"
+      ],
+      "@senars/ui-contract/*": [
+        "../ui-contract/src/*"
+      ],
+      "@senars/ui-shell": [
+        "../ui-shell/src/index.ts"
+      ],
+      "@senars/ui-shell/*": [
+        "../ui-shell/src/*"
+      ],
+      "@senars/economy": [
+        "../src/economy/index.ts"
+      ],
+      "@senars/economy/*": [
+        "../src/economy/*"
+      ],
+      "@senars/generated": [
+        "../src/generated/index.ts"
+      ],
+      "@senars/generated/*": [
+        "../src/generated/*"
+      ],
+      "@senars/events": [
+        "../src/events/index.ts"
+      ],
+      "@senars/events/*": [
+        "../src/events/*"
+      ],
+      "@senars/errors": [
+        "../src/errors/index.ts"
+      ],
+      "@senars/errors/index": [
+        "../src/errors/index.ts"
+      ],
+      "@senars/errors/*": [
+        "../src/errors/*"
+      ],
+      "@senars/commands": [
+        "../src/commands/index.ts"
+      ],
+      "@senars/commands/*": [
+        "../src/commands/*"
+      ],
+      "@senars/feedback": [
+        "../src/feedback/index.ts"
+      ],
+      "@senars/feedback/*": [
+        "../src/feedback/*"
+      ],
+      "@senars/bag": [
+        "../src/bag/index.ts"
+      ],
+      "@senars/bag/*": [
+        "../src/bag/*"
+      ],
+      "@senars/config": [
+        "../src/config/index.ts"
+      ],
+      "@senars/config/*": [
+        "../src/config/*"
+      ],
+      "@senars/types": [
+        "../src/types/index.ts"
+      ],
+      "@senars/types/index": [
+        "../src/types/index.ts"
+      ],
+      "@senars/types/*": [
+        "../src/types/*"
+      ],
+      "@senars/types/llm": [
+        "../src/types/llm.ts"
+      ],
+      "@senars/memory": [
+        "../src/memory/index.ts"
+      ],
+      "@senars/memory/index": [
+        "../src/memory/index.ts"
+      ],
+      "@senars/memory/links/index": [
+        "../src/memory/links/index.ts"
+      ],
+      "@senars/memory/ports/index": [
+        "../src/memory/ports/index.ts"
+      ],
+      "@senars/memory/*": [
+        "../src/memory/*"
+      ],
+      "@senars/engine": [
+        "../src/engine/index.ts"
+      ],
+      "@senars/engine/*": [
+        "../src/engine/*"
+      ],
+      "@senars/cortex": [
+        "../src/cortex/index.ts"
+      ],
+      "@senars/cortex/*": [
+        "../src/cortex/*"
+      ],
+      "@senars/motor": [
+        "../src/motor/index.ts"
+      ],
+      "@senars/motor/*": [
+        "../src/motor/*"
+      ],
+      "@senars/protocol": [
+        "../src/protocol/index.ts"
+      ],
+      "@senars/protocol/*": [
+        "../src/protocol/*"
+      ],
+      "@senars/verification": [
+        "../src/verification/index.ts"
+      ],
+      "@senars/verification/*": [
+        "../src/verification/*"
+      ],
+      "@senars/bridge": [
+        "../src/bridge/index.ts"
+      ],
+      "@senars/bridge/*": [
+        "../src/bridge/*"
+      ],
+      "@senars/schemas": [
+        "../src/schemas/index.ts"
+      ],
+      "@senars/schemas/*": [
+        "../src/schemas/*"
+      ],
+      "@senars/agent": [
+        "../src/agent/index.ts"
+      ],
+      "@senars/agent/index": [
+        "../src/agent/index.ts"
+      ],
+      "@senars/agent/*": [
+        "../src/agent/*"
+      ],
+      "@senars/rl": [
+        "../src/rl/index.ts"
+      ],
+      "@senars/rl/index": [
+        "../src/rl/index.ts"
+      ],
+      "@senars/rl/*": [
+        "../src/rl/*"
+      ],
+      "@senars/strategies": [
+        "../src/strategies/index.ts"
+      ],
+      "@senars/strategies/index": [
+        "../src/strategies/index.ts"
+      ],
+      "@senars/strategies/*": [
+        "../src/strategies/*"
+      ],
+      "@senars/task": [
+        "../src/task/index.ts"
+      ],
+      "@senars/task/*": [
+        "../src/task/*"
+      ],
+      "@senars/state": [
+        "../src/state/index.ts"
+      ],
+      "@senars/state/*": [
+        "../src/state/*"
+      ],
+      "@senars/terms": [
+        "../src/terms/index.ts"
+      ],
+      "@senars/terms/index": [
+        "../src/terms/index.ts"
+      ],
+      "@senars/terms/*": [
+        "../src/terms/*"
+      ],
+      "@senars/rules": [
+        "../src/rules/index.ts"
+      ],
+      "@senars/rules/*": [
+        "../src/rules/*"
+      ],
+      "@senars/learning": [
+        "../src/learning/index.ts"
+      ],
+      "@senars/learning/*": [
+        "../src/learning/*"
+      ],
+      "@senars/focus": [
+        "../src/focus/index.ts"
+      ],
+      "@senars/focus/*": [
+        "../src/focus/*"
+      ],
+      "@senars/cognitive": [
+        "../src/cognitive/index.ts"
+      ],
+      "@senars/cognitive/*": [
+        "../src/cognitive/*"
+      ],
+      "@senars/autonomy": [
+        "../src/autonomy/index.ts"
+      ],
+      "@senars/autonomy/*": [
+        "../src/autonomy/*"
+      ],
+      "@senars/drives": [
+        "../src/drives/index.ts"
+      ],
+      "@senars/drives/*": [
+        "../src/drives/*"
+      ],
+      "@senars/nl": [
+        "../src/nl/index.ts"
+      ],
+      "@senars/nl/*": [
+        "../src/nl/*"
+      ],
+      "@senars/nar-presets": [
+        "../src/nar-presets.ts"
+      ],
+      "@senars/self": [
+        "../src/self/index.ts"
+      ],
+      "@senars/self/*": [
+        "../src/self/*"
+      ],
+      "@senars/imagination": [
+        "../src/imagination/index.ts"
+      ],
+      "@senars/imagination/*": [
+        "../src/imagination/*"
+      ],
+      "@senars/governance": [
+        "../src/governance/index.ts"
+      ],
+      "@senars/governance/*": [
+        "../src/governance/*"
+      ],
+      "@senars/ports": [
+        "../src/ports/index.ts"
+      ],
+      "@senars/ports/*": [
+        "../src/ports/*"
+      ],
+      "@senars/resources": [
+        "../src/resources/index.ts"
+      ],
+      "@senars/resources/*": [
+        "../src/resources/*"
+      ],
+      "@senars/cooperation": [
+        "../src/cooperation/index.ts"
+      ],
+      "@senars/cooperation/*": [
+        "../src/cooperation/*"
+      ],
+      "@senars/reason": [
+        "../src/reason/index.ts"
+      ],
+      "@senars/reason/*": [
+        "../src/reason/*"
+      ],
+      "@senars/decision": [
+        "../src/decision/index.ts"
+      ],
+      "@senars/decision/index": [
+        "../src/decision/index.ts"
+      ],
+      "@senars/decision/*": [
+        "../src/decision/*"
+      ],
+      "@senars/loop": [
+        "../src/loop/index.ts"
+      ],
+      "@senars/loop/*": [
+        "../src/loop/*"
+      ],
+      "@senars/tools": [
+        "../src/tools/index.ts"
+      ],
+      "@senars/tools/*": [
+        "../src/tools/*"
+      ],
+      "@senars/faculties": [
+        "../src/faculties/index.ts"
+      ],
+      "@senars/faculties/*": [
+        "../src/faculties/*"
+      ],
+      "@senars/facade": [
+        "../src/facade/index.ts"
+      ],
+      "@senars/facade/*": [
+        "../src/facade/*"
+      ],
+      "@senars/stream": [
+        "../src/stream/index.ts"
+      ],
+      "@senars/stream/*": [
+        "../src/stream/*"
+      ],
+      "@senars/reflex": [
+        "../src/reflex/index.ts"
+      ],
+      "@senars/reflex/*": [
+        "../src/reflex/*"
+      ],
+      "@senars/health": [
+        "../src/health/index.ts"
+      ],
+      "@senars/health/*": [
+        "../src/health/*"
+      ],
+      "@senars/otel": [
+        "../src/otel/index.ts"
+      ],
+      "@senars/otel/*": [
+        "../src/otel/*"
+      ],
+      "@senars/query": [
+        "../src/query/index.ts"
+      ],
+      "@senars/query/index": [
+        "../src/query/index.ts"
+      ],
+      "@senars/query/*": [
+        "../src/query/*"
+      ],
+      "@senars/proposal": [
+        "../src/proposal/index.ts"
+      ],
+      "@senars/proposal/*": [
+        "../src/proposal/*"
+      ],
+      "@senars/rlfp": [
+        "../src/rlfp/index.ts"
+      ],
+      "@senars/rlfp/*": [
+        "../src/rlfp/*"
+      ],
+      "@senars/eval": [
+        "../src/eval/index.ts"
+      ],
+      "@senars/eval/*": [
+        "../src/eval/*"
+      ],
+      "@senars/plugins": [
+        "../src/plugins/index.ts"
+      ],
+      "@senars/plugins/*": [
+        "../src/plugins/*"
+      ],
+      "@senars/game": [
+        "../src/game/index.ts"
+      ],
+      "@senars/game/index": [
+        "../src/game/index.ts"
+      ],
+      "@senars/game/*": [
+        "../src/game/*"
+      ],
+      "@senars/metrics": [
+        "../src/metrics/index.ts"
+      ],
+      "@senars/metrics/*": [
+        "../src/metrics/*"
+      ],
+      "@senars/budget": [
+        "../src/budget/index.ts"
+      ],
+      "@senars/budget/*": [
+        "../src/budget/*"
+      ],
+      "@senars/trace": [
+        "../src/trace/index.ts"
+      ],
+      "@senars/trace/*": [
+        "../src/trace/*"
+      ],
+      "@senars/telemetry": [
+        "../src/telemetry/index.ts"
+      ],
+      "@senars/telemetry/*": [
+        "../src/telemetry/*"
+      ],
+      "@senars/capability": [
+        "../src/capability/index.ts"
+      ],
+      "@senars/capability/*": [
+        "../src/capability/*"
+      ],
+      "@senars/dialogue": [
+        "../src/dialogue/index.ts"
+      ],
+      "@senars/dialogue/*": [
+        "../src/dialogue/*"
+      ],
+      "@senars/util/assert": [
+        "../src/util/assert.ts"
+      ],
+      "@senars/util/async": [
+        "../src/util/async.ts"
+      ],
+      "@senars/util/bag": [
+        "../src/bag/index.ts"
+      ],
+      "@senars/util/bandit": [
+        "../src/util/bandit.ts"
+      ],
+      "@senars/util/bounded-map": [
+        "../src/util/bounded-map.ts"
+      ],
+      "@senars/util/clock": [
+        "../src/util/clock.ts"
+      ],
+      "@senars/util/config": [
+        "../src/config/index.ts"
+      ],
+      "@senars/util/config-migrate": [
+        "../src/util/config-migrate.ts"
+      ],
+      "@senars/util/circuit-breaker": [
+        "../src/util/circuit-breaker.ts"
+      ],
+      "@senars/util/cli": [
+        "../src/util/cli.ts"
+      ],
+      "@senars/util/cognitive-schemas": [
+        "../src/util/cognitive-schemas.ts"
+      ],
+      "@senars/util/diagnostics": [
+        "../src/util/diagnostics.ts"
+      ],
+      "@senars/util/disposal": [
+        "../src/util/disposal.ts"
+      ],
+      "@senars/util/divergence": [
+        "../src/util/divergence.ts"
+      ],
+      "@senars/util/error": [
+        "../src/util/error.ts"
+      ],
+      "@senars/util/errors": [
+        "../src/util/error.ts"
+      ],
+      "@senars/util/eval": [
+        "../src/util/eval.ts"
+      ],
+      "@senars/util/events": [
+        "../src/events/index.ts"
+      ],
+      "@senars/util/event-bus": [
+        "../src/events/event-bus.ts"
+      ],
+      "@senars/util/fs": [
+        "../src/util/fs.ts"
+      ],
+      "@senars/util/format": [
+        "../src/util/format.ts"
+      ],
+      "@senars/util/guards": [
+        "../src/util/guards.ts"
+      ],
+      "@senars/util/hash": [
+        "../src/util/hash.ts"
+      ],
+      "@senars/util/health-status": [
+        "../src/util/health-status.ts"
+      ],
+      "@senars/util/id": [
+        "../src/util/id.ts"
+      ],
+      "@senars/util/keyed-collection": [
+        "../src/util/keyed-collection.ts"
+      ],
+      "@senars/util/ledger": [
+        "../src/util/ledger.ts"
+      ],
+      "@senars/util/logger": [
+        "../src/util/logger.ts"
+      ],
+      "@senars/util/lru-cache": [
+        "../src/util/lru-cache.ts"
+      ],
+      "@senars/util/middleware": [
+        "../src/util/middleware.ts"
+      ],
+      "@senars/util/numeric": [
+        "../src/util/numeric.ts"
+      ],
+      "@senars/util/object": [
+        "../src/util/object.ts"
+      ],
+      "@senars/util/origins": [
+        "../src/util/origins.ts"
+      ],
+      "@senars/util/prompt": [
+        "../src/util/prompt.ts"
+      ],
+      "@senars/util/rate-limit": [
+        "../src/util/rate-limit.ts"
+      ],
+      "@senars/util/random": [
+        "../src/util/random.ts"
+      ],
+      "@senars/util/result": [
+        "../src/util/result.ts"
+      ],
+      "@senars/util/retry": [
+        "../src/util/retry.ts"
+      ],
+      "@senars/util/shutdown": [
+        "../src/util/shutdown.ts"
+      ],
+      "@senars/util/similarity": [
+        "../src/util/similarity.ts"
+      ],
+      "@senars/util/stats": [
+        "../src/util/stats.ts"
+      ],
+      "@senars/util/tally": [
+        "../src/util/tally.ts"
+      ],
+      "@senars/util/text": [
+        "../src/util/text.ts"
+      ],
+      "@senars/util/truth-algebra": [
+        "../src/util/truth-algebra.ts"
+      ],
+      "@senars/util/truth-schema": [
+        "../src/util/truth-schema.ts"
+      ],
+      "@senars/util/unify": [
+        "../src/util/unify.ts"
+      ],
+      "@senars/util/witness": [
+        "../src/util/witness.ts"
+      ],
+      "@senars/util/capability-risk": [
+        "../src/util/capability-risk.ts"
+      ],
+      "@senars/util/alphabet": [
+        "../src/util/alphabet.ts"
+      ],
+      "@senars/util/feedback": [
+        "../src/util/feedback.ts"
+      ],
+      "@senars/util/types/cognitive": [
+        "../src/types/cognitive.ts"
+      ],
+      "@senars/util/types/memory": [
+        "../src/types/memory.ts"
+      ],
+      "@senars/util/types/transport": [
+        "../src/types/transport.ts"
+      ],
+      "@senars/util/memory": [
+        "../src/memory/in-memory-session-manager.ts"
+      ],
+      "@senars/schemas/cognitive-events": [
+        "../src/schemas/cognitive-events.ts"
+      ],
+      "@senars/schemas/common": [
+        "../src/schemas/common.ts"
+      ],
+      "@senars/schemas/derivation-records": [
+        "../src/schemas/derivation-records.ts"
+      ],
+      "@senars/schemas/event-base": [
+        "../src/schemas/event-base.ts"
+      ],
+      "@senars/schemas/formalization": [
+        "../src/schemas/formalization.ts"
+      ],
+      "@senars/schemas/gate-io": [
+        "../src/schemas/gate-io.ts"
+      ],
+      "@senars/schemas/governance": [
+        "../src/schemas/governance.ts"
+      ],
+      "@senars/schemas/lens-schema": [
+        "../src/protocol/lens-schema.ts"
+      ],
+      "@senars/schemas/nar-events": [
+        "../src/schemas/nar-events.ts"
+      ],
+      "@senars/schemas/proposal": [
+        "../src/schemas/proposal.ts"
+      ],
+      "@senars/schemas/reasoning-budget": [
+        "../src/schemas/reasoning-budget.ts"
+      ],
+      "@senars/schemas/recalled-events": [
+        "../src/schemas/recalled-events.ts"
+      ],
+      "@senars/schemas/rule-table": [
+        "../src/schemas/rule-table.ts"
+      ],
+      "@senars/schemas/truth": [
+        "../src/schemas/truth.ts"
+      ],
+      "@senars/core/lens-schema": [
+        "../src/protocol/lens-schema.ts"
+      ],
+      "@senars/core/verify-derivation": [
+        "../src/rules/verifier-truth-table.ts"
+      ],
+      "@senars/core/protocol": [
+        "../src/protocol/index.ts"
+      ],
+      "@senars/core/schemas": [
+        "../src/schemas/index.ts"
+      ],
+      "@senars/core/schemas/governance": [
+        "../src/schemas/governance.ts"
+      ],
+      "@senars/core/schemas/formalization": [
+        "../src/schemas/formalization.ts"
+      ],
+      "@senars/core/schemas/truth": [
+        "../src/schemas/truth.ts"
+      ],
+      "@senars/core/schemas/cognitive-events": [
+        "../src/schemas/cognitive-events.ts"
+      ],
+      "@senars/core/schemas/gate-io": [
+        "../src/schemas/gate-io.ts"
+      ],
+      "@senars/core/schemas/reasoning-budget": [
+        "../src/schemas/reasoning-budget.ts"
+      ],
+      "@senars/core/schemas/derivation-records": [
+        "../src/schemas/derivation-records.ts"
+      ],
+      "@senars/bin": [
+        "../src/bin/lib"
+      ],
+      "@senars/bin/*": [
+        "../src/bin/lib/*"
+      ],
+      "@senars/bin/lib": [
+        "../src/bin/lib"
+      ],
+      "@senars/bin/lib/*": [
+        "../src/bin/lib/*"
+      ]
+    },
+    "rootDir": ".."
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "**/*.test.ts",
+    "**/*.spec.ts"
+  ]
 }

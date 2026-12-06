@@ -1,4 +1,4 @@
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
 import { runChecks } from '../checks.js';
 import { getObserveProgram } from '../programs.js';

@@ -1,5 +1,6 @@
-import type { ParsedNarsese, Term } from '@senars/kernel/terms/codec/narsese';
-import { parseNarseseComplete } from '@senars/kernel/terms/codec/narsese';
+import { parseNarseseComplete, type ParsedNarsese } from 'senars/kernel/terms/codec/narsese';
+
+type Term = ParsedNarsese['term'];
 
 /**
  * Concept Forging - Ambiguity Resolution for NARS
@@ -52,8 +53,8 @@ function generateInterpretations(
 
   function parseTerm(narsese: string): ParsedNarsese {
     const result = parseNarseseComplete(narsese);
-    if (result.kind === 'error') {
-      throw new Error(result.message);
+    if (!result.term) {
+      throw new Error(`Failed to parse Narsese: ${narsese}`);
     }
     return result;
   }
@@ -104,8 +105,8 @@ function generateInterpretations(
   if (lower.includes(' is ') || lower.includes(' means ')) {
     const parts = lower.split(lower.includes(' is ') ? ' is ' : ' means ');
     if (parts.length === 2) {
-      const subj = toNarseseId(parts[0].trim());
-      const pred = toNarseseId(parts[1].replace(/\?$/, '').trim());
+      const subj = toNarseseId(parts[0]!.trim());
+      const pred = toNarseseId(parts[1]!.replace(/\?$/, '').trim());
 
       interpretations.push({
         id: 'inheritance',
@@ -138,8 +139,8 @@ function generateInterpretations(
           : ' implies '
     );
     if (parts.length === 2) {
-      const antecedent = toNarseseId(parts[0].trim());
-      const consequent = toNarseseId(parts[1].replace(/\?$/, '').trim());
+      const antecedent = toNarseseId(parts[0]!.trim());
+      const consequent = toNarseseId(parts[1]!.replace(/\?$/, '').trim());
 
       const implicationNarsese = `(${antecedent} ==> ${consequent}).`;
 
@@ -169,8 +170,8 @@ function generateInterpretations(
   if (lower.includes(' has ') || lower.includes(' contains ')) {
     const parts = lower.split(lower.includes(' has ') ? ' has ' : ' contains ');
     if (parts.length === 2) {
-      const whole = toNarseseId(parts[0].trim());
-      const part = toNarseseId(parts[1].replace(/\?$/, '').trim());
+      const whole = toNarseseId(parts[0]!.trim());
+      const part = toNarseseId(parts[1]!.replace(/\?$/, '').trim());
 
       interpretations.push({
         id: 'property',
@@ -237,7 +238,9 @@ export async function recordSelection(
     const rejected = result.interpretations.filter((_, i) => i !== selectedIndex);
 
     // Reward for correct selection
-    rlfpLearner.reward(selected.confidence, `concept-forge:${selected.id}:accept`);
+    if (selected) {
+      rlfpLearner.reward(selected.confidence, `concept-forge:${selected.id}:accept`);
+    }
 
     // Negative reward for rejected interpretations
     for (const r of rejected) {
@@ -256,5 +259,5 @@ export function updateTruthConfidence(
   if (result.selectedIndex === undefined) return;
 
   const selected = result.interpretations[result.selectedIndex];
-  truthUpdate(selected.term, 1.0, selected.confidence);
+  if (selected) truthUpdate(selected.term, 1.0, selected.confidence);
 }

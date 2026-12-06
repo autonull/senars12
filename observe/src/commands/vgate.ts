@@ -2,7 +2,7 @@ import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, promises as fs, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { type Manifest, Paths, readBundle } from '../bundle.js';
 import { runDriftGate } from '../drift.js';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';
@@ -29,15 +29,15 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
 
   const bundles: ObserveRunResult[] = [];
   let firstVerdict: any = null;
-  let firstFindings: any[] = null;
-  let firstChecks: any[] = null;
+  let firstFindings: any[] = [];
+  let firstChecks: any[] = [];
   let allMatch = true;
 
   // Convert seed string to number for SeededRNG
   const seedNum = parseInt(seedsToUse[0]?.replace('replay-seed-', '') || Date.now().toString(), 10);
 
   for (let i = 0; i < seedsToUse.length; i++) {
-    const seed = seedsToUse[i];
+    const seed = seedsToUse[i]!;
     out.write(`  [${i + 1}/${seedsToUse.length}] Seed: ${seed}\n`);
     const program = await getObserveProgram(programId as ScenarioProfile, seed);
     applySurfaceOptions(program, flags);
@@ -106,8 +106,8 @@ async function cmdVgateReplay(flags: Flags, { deps }: { deps: any }): Promise<nu
           match = false;
         } else {
           for (let j = 0; j < currentChecks.length; j++) {
-            const c1 = currentChecks[j];
-            const c2 = firstChecks[j];
+            const c1 = currentChecks[j]!;
+            const c2 = firstChecks[j]!;
             if (
               c1.checkId !== c2.checkId ||
               c1.kind !== c2.kind ||
@@ -159,8 +159,7 @@ async function cmdVgatePromote(flags: Flags, { deps }: { deps: any }): Promise<n
 
   // Load the repair task
   const { readRepairTask } = await import('../task.js');
-  const { RepairTask } = await import('../schema.js');
-  let repairTask: RepairTask;
+  let repairTask: import('../schema.js').RepairTask;
   try {
     repairTask = await readRepairTask(runId);
   } catch (error) {
@@ -351,7 +350,7 @@ async function verifyAuditTrail(): Promise<{
   let tasksChecked = 0;
 
   try {
-    const entries = await fs.readdir(Paths.tasks);
+    const entries = await fs.readdir(Paths.repairTasks);
     for (const entry of entries) {
       if (!entry.endsWith('.json')) continue;
 
@@ -363,8 +362,8 @@ async function verifyAuditTrail(): Promise<{
         if (!task.taskId) issues.push(`${entry}: missing taskId`);
         if (!task.baselineRunId) issues.push(`${entry}: missing baselineRunId`);
         if (!task.baselineGitSha) issues.push(`${entry}: missing baselineGitSha`);
-        if (!task.signature) issues.push(`${entry}: missing signature`);
-        if (!task.hypothesis) issues.push(`${entry}: missing hypothesis`);
+        if (!task.findings || task.findings.length === 0) issues.push(`${entry}: no findings`);
+        if (!task.hint?.hypothesis) issues.push(`${entry}: missing hypothesis`);
         if (!task.suggestedPatches && task.status === 'promoted') {
           issues.push(`${entry}: promoted but no suggestedPatches`);
         }
@@ -440,7 +439,7 @@ async function computeBundleHash(bundleDir: string): Promise<string> {
 
   const hash = createHash('sha256');
   for (const file of files) {
-    const content = readFileSync(join(bundleDir, file));
+    const content = readFileSync(join(bundleDir, file as string));
     hash.update(content);
   }
   return hash.digest('hex');

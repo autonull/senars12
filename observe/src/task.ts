@@ -57,6 +57,7 @@ export async function emitTask(
     },
     doNotEdit,
     riskTier,
+    status: 'open',
   };
 
   // Generate repair patches immediately

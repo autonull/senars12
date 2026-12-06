@@ -11,6 +11,8 @@ import {
 import type { ObserveProgram } from './programs.js';
 import type { CheckResult, Finding, Manifest, Mark, Verdict } from './schema.js';
 
+export type { CheckResult, Finding, Manifest, Mark, Verdict };
+
 /** Create SHA-256 hash of content. */
 export function hashContent(content: string | Buffer): string {
   return createHash('sha256').update(content).digest('hex');
@@ -23,10 +25,12 @@ export function hashShort(content: Buffer): string {
 
 /** Base paths for observe data. */
 export const Paths = {
+  root: join(process.cwd(), 'generated'),
   cacheObservations: join(process.cwd(), '.cache', 'observations'),
   generatedObservations: join(process.cwd(), 'generated', 'observations'),
   fixturesObserve: join(process.cwd(), 'fixtures', 'observe'),
   generatedTours: join(process.cwd(), 'generated', 'tours'),
+  repairTasks: join(process.cwd(), 'generated', 'repair-tasks'),
   scenarioProfiles: join(process.cwd(), 'src', 'tools', 'adapters', 'scenario-profiles.ts'),
 } as const;
 

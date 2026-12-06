@@ -1,7 +1,7 @@
 import { intBetween } from '@senars/config';
 import { selectTopN } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { resolveEmbeddingGenerator } from '../../lm/embedding-runtime';
 import type { EpisodicMemory } from '../../memory/EpisodicMemory';
@@ -16,7 +16,7 @@ export interface RagQueryDeps {
   topK?: number;
 }
 
-export function createRagQueryTools(deps: RagQueryDeps) {
+export function createRagQueryTools(deps: RagQueryDeps = {}): ToolSet {
   const embedder = deps.embeddingGenerator ?? resolveEmbeddingGenerator();
   const topK = deps.topK ?? 5;
 

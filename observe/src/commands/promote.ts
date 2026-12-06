@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle, readBundle } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { promoteRun } from '../promote/index.js';

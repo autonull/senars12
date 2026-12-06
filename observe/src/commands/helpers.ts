@@ -1,7 +1,7 @@
 import { createReadStream, promises as fs, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle, Paths } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { type ObserveRunResult, observeRun } from '../run/index.js';

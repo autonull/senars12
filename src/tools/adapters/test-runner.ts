@@ -1,5 +1,5 @@
 import { mean, safeRatio } from '@senars/util/numeric';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { parseVitestResult, type VitestResult } from './vitest-json';
 import { runVitestJson } from './vitest-run';
@@ -12,7 +12,7 @@ export interface TestRunnerDeps {
   rlfpLearner?: any;
 }
 
-export function createTestRunnerTools(deps: TestRunnerDeps = {}) {
+export function createTestRunnerTools(deps: TestRunnerDeps = {}): ToolSet {
   const workspaceRoot = deps.workspaceRoot || process.cwd();
 
   return {

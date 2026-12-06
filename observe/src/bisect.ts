@@ -160,7 +160,7 @@ async function checkRepairTaskInCommit(sha: string, taskSignature: string): Prom
       if (entry.endsWith('.json')) {
         const content = await fs.readFile(join(tasksDir, entry), 'utf-8');
         const task = JSON.parse(content) as RepairTask;
-        if (task.signature === taskSignature) {
+        if (task.findings.some((finding) => finding.signature === taskSignature)) {
           return true;
         }
       }

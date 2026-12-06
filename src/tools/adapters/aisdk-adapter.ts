@@ -1,7 +1,7 @@
 import { intBetween, unitInterval } from '@senars/config';
 import { takeFirst, takeLast } from '@senars/util/collections';
 import { evaluateExpression } from '@senars/util/eval';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import type { Term } from '../../terms';
 import { mentionsSymbol } from '../../terms';
@@ -49,7 +49,7 @@ export interface NARSToolsOptions {
   constitutionEnforcement?: boolean;
 }
 
-export function createNARSTools(nar: NARSToolDeps, options: NARSToolsOptions = {}) {
+export function createNARSTools(nar: NARSToolDeps, options: NARSToolsOptions = {}): ToolSet {
   const { constitutionEnforcement = true } = options;
 
   const checkConstitution = async (statement: string, type: string) => {
@@ -255,7 +255,7 @@ export function createNARSTools(nar: NARSToolDeps, options: NARSToolsOptions = {
 export function createGeneralTools(deps: {
   nar?: { queryTerm(term: unknown, filter?: unknown): { beliefs: unknown[] } };
   episodicMemory?: { getEpisodes(options: { limit: number; type?: string }): Promise<unknown[]> };
-}) {
+}): ToolSet {
   return {
     calculate: tool({
       description: 'Perform mathematical calculation',

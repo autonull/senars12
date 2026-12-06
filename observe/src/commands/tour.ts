@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { Paths } from '../bundle.js';
 import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '../tour.js';
 import { fail } from './helpers.js';

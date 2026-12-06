@@ -4,12 +4,12 @@ import type { CheckResult, Finding, Manifest, Verdict } from './schema.js';
 
 export type { Verdict } from './schema.js';
 
-import type { RubricId } from '@senars/decision/types';
+import type { RubricId } from 'senars/decision/types';
 import type {
   EmbeddingPointer,
   JudgmentManifold,
   JudgmentQuery,
-} from '@senars/lm/system-one/manifold';
+} from 'senars/lm/system-one/manifold';
 import { readBundle, readBundleVerified } from './bundle.js';
 import { findingFromCheckFailure } from './checks.js';
 import type { CheckContext } from './schema.js';

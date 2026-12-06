@@ -1,7 +1,7 @@
 import { execSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import {
   compareNightly,
   type NightlyReport,

@@ -1,5 +1,5 @@
 import { intBetween } from '@senars/config';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { parseCoverageFiles } from './vitest-json';
 import { runVitestJson } from './vitest-run';
@@ -12,7 +12,7 @@ export interface CoverageConceptDeps {
   threshold?: number; // Coverage threshold (default 80%)
 }
 
-export function createCoverageConceptTools(deps: CoverageConceptDeps = {}) {
+export function createCoverageConceptTools(deps: CoverageConceptDeps = {}): ToolSet {
   const workspaceRoot = deps.workspaceRoot || process.cwd();
   const threshold = deps.threshold ?? 80;
 

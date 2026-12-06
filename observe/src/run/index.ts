@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { EventBus } from '@senars/events/event-bus';
+import { EventBus } from 'senars/events/event-bus';
 import { updateCognitiveStateMetrics } from 'senars';
-import { createNAR } from '@senars/nar';
-import { getTracer, initOtel, shutdownOtel, tracingEnabled, withSpan } from '@senars/otel';
-import { SeededRNG } from '@senars/util/random';
+import { createNAR } from 'senars/nar';
+import { getTracer, initOtel, shutdownOtel, tracingEnabled, withSpan } from 'senars/otel';
+import { SeededRNG } from 'senars/util/random';
 import { Paths, writeAdHocManifest, writeBundle, writeBundleFiles } from '../bundle.js';
 import { type CheckResult, runChecks } from '../checks.js';
 import { createFailureBundle, hasActionableFindings, runFailureHooks } from '../hooks.js';

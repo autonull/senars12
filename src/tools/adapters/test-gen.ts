@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { intBetween } from '@senars/config';
 import { errMsg } from '@senars/util/error';
 import { ensureDir } from '@senars/util/fs';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import * as fc from 'fast-check';
 import { z } from 'zod';
 
@@ -110,7 +110,7 @@ function generateTestContent(schemaName: string, samples: unknown[]): string {
   return lines.join('\n');
 }
 
-export function createTestGenTools(deps: TestGenDeps = {}) {
+export function createTestGenTools(deps: TestGenDeps = {}): ToolSet {
   const workspaceRoot = deps.workspaceRoot || process.cwd();
   const generatedDir = resolve(workspaceRoot, 'tests/generated');
 

@@ -1,4 +1,4 @@
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { diffRuns } from '../diff.js';
 import { fail } from './helpers.js';
 

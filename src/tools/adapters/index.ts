@@ -1,5 +1,6 @@
 export type { NARSToolDeps, NARSToolsOptions } from './aisdk-adapter';
 export { createGeneralTools, createNARSTools } from './aisdk-adapter';
+export type { ToolSet } from 'ai';
 export type { CodeExecDeps } from './code-exec';
 export { createCodeExecTools } from './code-exec';
 export type { CodemodDeps, CodemodOptions, CodemodResult } from './codemod';

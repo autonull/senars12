@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { Paths } from '../bundle.js';
 import { getLogger } from '../logger.js';
 import { listObservePrograms, SCENARIO_PROFILES } from '../programs.js';

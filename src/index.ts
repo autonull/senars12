@@ -166,6 +166,35 @@ export {
 /** Governance artifacts, risk-verdict gates, and policy engine. @public */
 export * from './governance/index';
 
+// Decision
+/** Decision layer vocabulary and call sites. @public */
+export * from './decision/index';
+
+// Events
+/** Unified event taxonomy, emission, and legacy EventBus. @public */
+export * from './events/index';
+
+// Kernel Terms Codec
+/** Narsese parsing and formatting. @public */
+export * from './kernel/terms/codec/narsese';
+
+// LM System One
+/** System One manifold and heads. @public */
+export { SystemOneManifold, createManifold, type ManifoldConfig } from './lm/system-one/manifold';
+
+// Log
+/** Event log replay and store. @public */
+export { replay, type ReplayOptions, type ReplayResult } from './log/replay';
+export { LogStore, type LogStoreConfig, createLogStore } from './log/store';
+
+// OTEL
+/** OpenTelemetry tracing setup. @public */
+export * from './otel/index';
+
+// Schemas
+/** Cognitive event schemas. @public */
+export * from './schemas/cognitive-events';
+
 // Tools
 /** AI SDK tool adapters for NAR operations. @public */
 export {

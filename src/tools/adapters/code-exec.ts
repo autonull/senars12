@@ -2,7 +2,7 @@ import { basename, resolve } from 'node:path';
 import { envStr } from '@senars/config';
 import { stopwatch } from '@senars/util/async';
 import { truncateBytes } from '@senars/util/text';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { containsPath } from '../../capability/wasi-sandbox';
 import { runProcess } from './proc';
@@ -130,7 +130,7 @@ function createWasiTool(
   });
 }
 
-export function createCodeExecTools(deps: CodeExecDeps = {}) {
+export function createCodeExecTools(deps: CodeExecDeps = {}): ToolSet {
   if (!deps.enabled) return {};
   const allowlist = deps.allowlist ?? shellAllowlistFromEnv(envStr('SHELL_ALLOWLIST'));
   const shellDeps = {

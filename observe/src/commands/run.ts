@@ -1,4 +1,4 @@
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { getObserveProgram, listObservePrograms, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRun } from '../run/index.js';
 import { runLiveWithTour } from '../tour-controller.js';
@@ -28,7 +28,7 @@ async function runAllPrograms(flags: Flags, deps: any): Promise<number> {
   return exitCode;
 }
 
-async function runWithWatch(programId: string, flags: Flags, deps: any): Promise<never> {
+async function runWithWatch(programId: string, flags: Flags, deps: any): Promise<number> {
   const { watch } = await import('node:fs');
   const { resolve } = await import('node:path');
 
@@ -80,7 +80,7 @@ async function runWithWatch(programId: string, flags: Flags, deps: any): Promise
   }
 
   // Keep process alive
-  await new Promise(() => {});
+  return new Promise<number>(() => {});
 }
 
 async function runLiveWithTourCommand(flags: Flags, deps: any): Promise<number> {

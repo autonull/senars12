@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { ShadowWorktreeManager } from 'senars';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { getLogger } from '../logger.js';
 import { applyPatchesToTask, generateRepairPatches } from '../repair-gen.js';
 import { verifyTask } from '../verify.js';

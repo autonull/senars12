@@ -120,8 +120,8 @@ export async function computeParameterGradients(
   let validSamples = 0;
 
   for (let i = 1; i < history.length; i++) {
-    const prev = history[i - 1];
-    const curr = history[i];
+    const prev = history[i - 1]!;
+    const curr = history[i]!;
     if (
       typeof prev.newValue === 'number' &&
       typeof curr.newValue === 'number' &&

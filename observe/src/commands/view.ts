@@ -1,7 +1,7 @@
-import { promises as fs } from 'node:fs';
+import { promises as fs, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { governanceArtifactRegistry } from 'senars';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle, Paths, readBundle } from '../bundle.js';
 import { loadLedger } from '../parameter-ledger.js';
 import { fail, requireBundle } from './helpers.js';
@@ -343,7 +343,7 @@ function groupEventsByType(
 function loadLedgerSync(): { entries: any[]; version: number } {
   try {
     const LEDGER_PATH = join(process.cwd(), '.cache', 'observe', 'parameter-ledger.json');
-    const content = fs.readFileSync(LEDGER_PATH, 'utf-8');
+    const content = readFileSync(LEDGER_PATH, 'utf-8');
     return JSON.parse(content);
   } catch {
     return { entries: [], version: 1 };

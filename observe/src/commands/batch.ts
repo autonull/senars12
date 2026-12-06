@@ -1,4 +1,4 @@
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { getObserveProgram, type ScenarioProfile } from '../programs.js';
 import { type ObserveRunResult, observeRunBatch, renderBatchSummaryReport } from '../run/index.js';
 import { applySurfaceOptions, fail } from './helpers.js';

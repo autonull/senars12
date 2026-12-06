@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Flags } from '@senars/util/cli';
+import type { Flags } from 'senars/util/cli';
 import { findBundle } from '../bundle.js';
 import { replayCast } from '../replay.js';
 import { fail, requireBundle, serveBundle } from './helpers.js';

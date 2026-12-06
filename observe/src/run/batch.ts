@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { withSpan } from '@senars/otel';
+import { withSpan } from 'senars/otel';
 import type { ScenarioRunnerDeps } from 'senars';
 import type { ObserveProgram } from '../programs.js';
 import { type ObserveRunResult, observeRun } from './index.js';
@@ -67,7 +67,9 @@ export async function observeRunBatch(options: BatchRunOptions): Promise<BatchRu
 
         for (let i = 0; i < programs.length; i++) {
           const program = programs[i]!;
-          const promise = runProgram(program, i).then(() => running.delete(promise));
+          const promise: Promise<void> = runProgram(program, i).then(() => {
+            running.delete(promise);
+          });
           running.add(promise);
 
           if (running.size >= parallel) {

@@ -14,6 +14,7 @@ import {
   type ScenarioResult,
   type ScenarioSpec,
 } from '../tools/adapters/scenario-gen';
+import type { ToolSet } from '../tools/adapters/index';
 import { createLogger } from '../util/logger';
 import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
 import type { OraclePinStore } from './pins';
@@ -75,7 +76,7 @@ export class ImaginationOracle
   private episodicMemory?: EpisodicMemory;
   private lmService?: ILMService;
   private rlfpLearner?: ImaginationOracleConfig['rlfpLearner'];
-  private scenarioTools: ReturnType<typeof createScenarioGenTools> | null = null;
+  private scenarioTools: ToolSet | null = null;
 
   private pinStore: OraclePinStore | null = null;
   private isReplay = false;
@@ -269,14 +270,16 @@ export class ImaginationOracle
             'Scenario tools not initialized (missing dependencies)',
             'VALIDATION_ERROR'
           );
-        // The tool's execute method returns a Promise
-        const result = await (this.scenarioTools.generate_scenarios.execute as any)({
-          seed,
-          profile,
-          count,
-          injectEpisodes: true,
-        });
-        return result as any;
+        const generate_scenarios = this.scenarioTools.generate_scenarios!;
+        const execute = generate_scenarios.execute as unknown as (
+          args: { seed: string; profile: string; count: number; injectEpisodes: boolean },
+          options?: Record<string, unknown>
+        ) => Promise<any>;
+        const result = await execute(
+          { seed, profile, count, injectEpisodes: true },
+          {}
+        );
+        return result;
       }
 
       case 'imagination.run': {

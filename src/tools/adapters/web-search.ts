@@ -1,6 +1,6 @@
 import { intBetween } from '@senars/config';
 import { type SearchProvider, searchWeb, type WebSearchOutcome } from '@senars/motor';
-import { tool } from 'ai';
+import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 
 // --- web_search ---
@@ -17,7 +17,7 @@ export interface WebSearchDeps {
  * response-size cap all come from the registry, so a tool added here cannot
  * drift from the motor's `search` tool on any of them.
  */
-export function createWebSearchTools(deps: WebSearchDeps = {}) {
+export function createWebSearchTools(deps: WebSearchDeps = {}): ToolSet {
   const maxResults = deps.maxResults ?? 5;
   return {
     web_search: tool({

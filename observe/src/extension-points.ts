@@ -2,15 +2,23 @@ import type { Page } from 'playwright-core';
 import type { ExtensionRegistry } from './extension-registry.js';
 import type { ObserveProgram, ScenarioProfile } from './programs.js';
 import type {
-  Artifacts,
   CheckContext,
   CheckKind,
   CheckResult,
   Manifest,
   PatchProposal,
-  RepairContext,
   RepairTask,
 } from './schema.js';
+
+/** Artifact name → content hash mapping produced by a recorder. */
+export type Artifacts = Record<string, string>;
+
+/** Context passed to repair generators. */
+export interface RepairContext {
+  readonly manifest: Manifest;
+  readonly bundleDir: string;
+  readonly findings: readonly { id: string; signature: string; kind: string }[];
+}
 
 /**
  * Extension Points for the Observe System
