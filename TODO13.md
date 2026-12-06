@@ -312,3 +312,79 @@ tests/unit/server/unified-graph-projection.test.ts ✅
 ```
 
 All 15 now pass. They imported from the packages listed in the Root-Cause table; the resolution failure at `resolveId` is fixed.
+
+---
+
+## ⏳ Remaining Work (TODO14 scope)
+
+The following items are **not** part of TODO13's original scope (test resolution + packaging integrity) but are required to complete the acceptance criteria and enable CI/publishing.
+
+### 1. Typecheck Fixes (blocks `pnpm check`)
+
+| File | Error | Fix |
+|------|-------|-----|
+| `scripts/exports-audit.ts:263` | `string \| undefined` not assignable to `string` | Add null check or fallback |
+| `scripts/fundamentals-bench.ts` (4 locations) | `'Stamp' only refers to a type, but is being used as a value` | Import `Stamp` as value, not type-only |
+| `src/client-safe.ts` | Duplicate `TruthValue`, `ConsumedBudget` identifiers | Remove duplicate exports from `src/protocol/index.ts` |
+| `src/client-safe.ts` | Module `"./protocol/index"` has no exported member `TruthValue`/`ConsumedBudget` | Export from `src/schemas` instead |
+| `src/deck/surfaces.ts` | Cannot find module `'@senars/ui-shell/framework'` | Fix path or remove dependency |
+| `src/index.ts` (5 locations) | Ambiguous re-exports (`CapabilityRisk`, `RulePattern`, `Stamp`, `AUTONOMY_MODES`, `AutonomyMode`) | Use explicit re-exports with `export { X } from` |
+
+### 2. Lint Fixes (blocks `pnpm check`)
+
+- **2210 errors** across 3805 files — run `pnpm lint:fix` and address remaining.
+- Likely mostly unused imports, implicit `any`, missing type annotations.
+
+### 3. CI Pipeline (`.github/workflows/ci.yml`)
+
+- Add `pnpm check` step that runs `typecheck` + `lint` + `exports:audit` + `test:unit`.
+- Remove old long `--exclude` list; rely on exports-audit gate.
+- Cache `pnpm` store and `dist/` for incremental builds.
+
+### 4. Package Publishing
+
+| Task | Status |
+|------|--------|
+| `pnpm pack:nars` script | ❌ Not implemented — creates tarballs for `ui`, `ui-components`, `observe` |
+| `@senars/observe` build via `tsdown` | ⚠️ Currently "skipped (run via tsx)" |
+| `pnpm-workspace.yaml` `onlyBuiltDependencies` | ❌ Missing — add native packages to prevent rebuilds |
+| `tsconfig.bin.json` consolidation | ⚠️ Still exists; unify with root |
+
+### 5. Optional: `@senars/ui-webllm` Split
+
+- Consider extracting `ui/src/webllm.ts` → own package `@senars/ui-webllm`.
+- Reduces `@senars/ui` surface (currently 3 engines: `webllm`, `server/*`, `client/*`).
+
+---
+
+## 📋 Acceptance Criteria Status
+
+```bash
+# 1. Local — ✅ DONE
+pnpm test        # → 90 passed (unit), 2 contracts, 10 integration
+
+# 2. Packaged — ❌ NOT DONE
+pnpm pack:nars   # produces `@senars/ui`, `@senars/ui-components`, `@senars/observe` tarballs
+for pkg in ui ui-components observe; do
+  node -e "import('${tarball}')" &&
+  echo "${pkg}: OK" || echo "${pkg}: MISSING"
+done
+
+# 3. CI — ❌ NOT DONE (typecheck/lint fail)
+pnpm check       # → red (typecheck + lint errors)
+```
+
+---
+
+## 🎯 Suggested TODO14 Plan
+
+| Phase | Description | Est. Effort |
+|-------|-------------|-------------|
+| 1 | Fix typecheck errors (15+ files) | Low |
+| 2 | Fix lint errors (`pnpm lint:fix` + manual) | Medium |
+| 3 | Implement `pack:nars` script + `tsdown` for observe | Low |
+| 4 | Wire `.github/workflows/ci.yml` with `pnpm check` | Low |
+| 5 | Add `onlyBuiltDependencies` to `pnpm-workspace.yaml` | Low |
+| 6 | Optional: `@senars/ui-webllm` package split | Medium |
+
+**Total**: ~6 focused commits, each reversible. No test logic changes.
