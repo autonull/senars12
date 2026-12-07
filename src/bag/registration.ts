@@ -1,9 +1,10 @@
 import { unitInterval } from '@senars/config/boundary';
 import { ConfigurationError } from '@senars/errors';
-import type { RandomSource } from '@senars/types/primitives';
-import type { Clock } from '@senars/util/clock';
+import type { RandomSource } from '../util/random';
+import type { Clock } from '../util/clock';
 import { formatIssues } from '@senars/util/diagnostics';
 import { z } from 'zod';
+import type { BagSlotParams, ResolvedBagSlot } from './types';
 
 /**
  * The `strategies.bag` slot's contract (TODO27 §11.4 — the last slot without one).
@@ -23,27 +24,7 @@ const bagConfig = z
   })
   .strict();
 
-export interface BagSlotParams {
-  config?: Record<string, unknown>;
-}
-
-export interface ResolvedBagSlot {
-  decayRate?: number;
-  forgetRate?: number;
-  /**
-   * The memory's randomness. One stream for every bag it builds and for the link
-   * layer's random-forget policy, so seeding a NAR seeds the memory path
-   * (TODO27 §16) — a slot is the only thing a memory is configured by.
-   */
-  rng?: RandomSource;
-  /**
-   * The memory's clock. `Bag` already took one for `createdAt`/`lastAccessedAt`;
-   * a concept stamps its own the same way and reads it through this slot, so one
-   * injected clock pins every retention fact the store holds rather than the
-   * three the bags happened to own.
-   */
-  clock?: Clock;
-}
+export type { BagSlotParams, ResolvedBagSlot } from './types';
 
 /** Every error a `strategies.bag` slot can carry, phrased for `validateParameters`. */
 export const bagSlotErrors = (slot: Partial<BagSlotParams> | undefined): string[] => {

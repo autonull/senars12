@@ -45,7 +45,7 @@ export class FenwickTree<T extends InternalEntry<BagItem>> {
   rebuild(store: T[]): void {
     const n = store.length;
     this.tree.fill(0);
-    for (let i = 0; i < n; i++) this.tree[i + 1] = store[i]!.item.priority;
+    for (let i = 0; i < n; i++) this.tree[i + 1] = store[i]!._item.priority;
     for (let i = 1; i <= n; i++) {
       const parent = i + (i & -i);
       if (parent <= n) this.tree[parent]! += this.tree[i]!;

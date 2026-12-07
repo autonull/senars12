@@ -7,15 +7,13 @@
  * deterministic under an injected RandomSource.
  */
 
-import type { Bag, BagItem, BagOptions } from '@senars/bag';
-import { createBag } from '@senars/bag';
+import type { Bag, BagItem, BagOptions, AikrBagOptions, BagSamplingStrategy, AIKRProcessorOptions, ProcessOptions, AikrShellOptions, RandomSource } from '@senars/bag';
+import { createBag, createAikrBag } from '@senars/bag';
 import { incrementCount, selectTopN } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
-import { invTemperature, softmax, softmaxWeights } from '@senars/util/numeric';
+import { invTemperature, softmaxWeights } from '@senars/util/numeric';
 import {
   ambientRng,
-  type RandomSource,
-  type Weighted,
   weightedSample,
   weightedSampleBy,
 } from '@senars/util/random';
@@ -28,49 +26,38 @@ export const DEFAULT_PRESSURE_THRESHOLD = 0.7;
 /** Items examined per pass when a caller names no budget. */
 export const DEFAULT_AIKR_BUDGET = 4;
 
-export interface BagSamplingStrategy<T extends BagItem> {
-  readonly name: string;
-  readonly description: string;
-  /** Select up to `budget` items; never mutates the source array. */
-  select(items: T[], budget: number, rng: RandomSource): T[];
+/** Truncate to the top-k priorities, then softmax within the truncated set. */
+class TopKSampling<T extends BagItem> implements BagSamplingStrategy<T> {
+  readonly name = 'top-k';
+  readonly description = 'Top-k truncation with softmax';
+  constructor(
+    private readonly temperature = 1.0,
+    private readonly k?: number
+  ) {}
+  select(items: T[], budget: number, rng: RandomSource): T[] {
+    const k = Math.max(this.k ?? budget, budget);
+    const top = selectTopN(items, k, (item) => item.priority);
+    const t = invTemperature(this.temperature);
+    return weightedSampleBy(
+      softmaxWeights(top, (item) => item.priority * t),
+      budget,
+      rng
+    );
+  }
 }
 
-/** Shared options for AIKR-bounded bags (capacity, pressure, decay, budget). */
-export interface AikrBagOptions {
-  /** Bag capacity (AIKR bound). */
-  capacity?: number;
-  /**
-   * Pressure threshold below which processing is inert
-   * (default {@link DEFAULT_PRESSURE_THRESHOLD}).
-   */
-  pressureThreshold?: number;
-  /** Priority floor below which decayed items are forgotten (bag forgetRate). */
-  forgetRate?: number;
-  /** Default items examined per pass (default {@link DEFAULT_AIKR_BUDGET}). */
-  budget?: number;
-  /** Injected randomness for sampling (default `ambientRng`). */
-  rng?: RandomSource;
+/** Legacy raw proportional sampling — exact `PriorityBag.sample()` parity. */
+class PriorityProportional<T extends BagItem> implements BagSamplingStrategy<T> {
+  readonly name = 'priority-proportional';
+  readonly description = 'Raw priority-proportional sampling';
+  select(items: T[], budget: number, rng: RandomSource): T[] {
+    return weightedSample(items, budget, (item) => item.priority, rng);
+  }
 }
 
-/** One construction path for every AIKR-bounded bag — capacity is the caller's bound, the rest threads through. */
-export const createAikrBag = <T extends BagItem>(
-  options: AikrBagOptions & Pick<BagOptions, 'clock' | 'id'> & { capacity: number }
-): Bag<T> =>
-  createBag<T>({
-    capacity: options.capacity,
-    forgetRate: options.forgetRate,
-    rng: options.rng,
-    ...(options.clock ? { clock: options.clock } : {}),
-    ...(options.id ? { id: options.id } : {}),
-  });
-
-export const FAIRNESS_TRACKED_CAPACITY = 1024;
-
-/**
- * Softmax over priority with temperature (default T=1.0). Controllable
- * exploration/exploitation: T→∞ uniform, T→0 greedy.
- */
-export class BagPrioritySampling<T extends BagItem> implements BagSamplingStrategy<T> {
+/** Softmax over priority with temperature (default T=1.0). Controllable
+ * exploration/exploitation: T→∞ uniform, T→0 greedy. */
+class BagPrioritySampling<T extends BagItem> implements BagSamplingStrategy<T> {
   readonly name = 'priority-softmax';
   readonly description = 'Softmax over priority with temperature';
   constructor(private readonly temperature = 1.0) {}
@@ -85,7 +72,7 @@ export class BagPrioritySampling<T extends BagItem> implements BagSamplingStrate
 }
 
 /** Power-law weights `priority^α` — α>1 exploits the tail, α<1 explores. */
-export class PowerLawSampling<T extends BagItem> implements BagSamplingStrategy<T> {
+class PowerLawSampling<T extends BagItem> implements BagSamplingStrategy<T> {
   readonly name = 'power-law';
   readonly description = 'Power-law weights over priority';
   constructor(private readonly alpha = 1.5) {}
@@ -98,17 +85,15 @@ export class PowerLawSampling<T extends BagItem> implements BagSamplingStrategy<
   }
 }
 
-/**
- * Aging boost: `effectivePriority = priority × (1 + ageFactor ×
+/** Aging boost: `effectivePriority = priority × (1 + ageFactor ×
  * cyclesSinceLastSample)`. Guarantees stale items eventually reappear
- * (Proof Obligation #6, scheduler fairness).
- */
-export class FairnessSampling<T extends BagItem> implements BagSamplingStrategy<T> {
+ * (Proof Obligation #6, scheduler fairness). */
+class FairnessSampling<T extends BagItem> implements BagSamplingStrategy<T> {
   readonly name = 'fairness';
   readonly description = 'Aging boost for stale item fairness';
   /** Aging counters, bounded by recency: unbounded, this grew with every id the bag ever admitted. */
   readonly #sinceSampled: LruCache<string, number> = new LruCache({
-    maxSize: FAIRNESS_TRACKED_CAPACITY,
+    maxSize: 1024,
   });
   constructor(
     private readonly ageFactor = 0.5,
@@ -139,56 +124,23 @@ export class FairnessSampling<T extends BagItem> implements BagSamplingStrategy<
   }
 }
 
-/** Truncate to the top-k priorities, then softmax within the truncated set. */
-export class TopKSampling<T extends BagItem> implements BagSamplingStrategy<T> {
-  readonly name = 'top-k';
-  readonly description = 'Top-k truncation with softmax';
-  constructor(
-    private readonly temperature = 1.0,
-    private readonly k?: number
-  ) {}
-  select(items: T[], budget: number, rng: RandomSource): T[] {
-    const k = Math.max(this.k ?? budget, budget);
-    const top = selectTopN(items, k, (item) => item.priority);
-    const t = invTemperature(this.temperature);
-    return weightedSampleBy(
-      softmaxWeights(top, (item) => item.priority * t),
-      budget,
-      rng
-    );
-  }
-}
+export { AIKRProcessorOptions, ProcessOptions, AikrShellOptions, AikrBagOptions, BagSamplingStrategy };
 
-/** Legacy raw proportional sampling — exact `PriorityBag.sample()` parity. */
-export class PriorityProportional<T extends BagItem> implements BagSamplingStrategy<T> {
-  readonly name = 'priority-proportional';
-  readonly description = 'Raw priority-proportional sampling';
-  select(items: T[], budget: number, rng: RandomSource): T[] {
-    return weightedSample(items, budget, (item) => item.priority, rng);
-  }
-}
-
-export interface AIKRProcessorOptions<TIn extends BagItem, TOut = unknown> {
-  /** The bounded, decaying accumulation bag. */
-  bag: Bag<TIn>;
-  /** Sampling strategy for the process stage (default softmax T=1.0). */
-  samplingStrategy?: BagSamplingStrategy<TIn>;
-  /**
-   * Pressure threshold below which `processIfPressured` is inert
-   * (default {@link DEFAULT_PRESSURE_THRESHOLD}).
-   */
-  pressureThreshold?: number;
-  rng?: RandomSource;
-  /** The actual work over sampled items; may be async and abortable. */
-  process: (items: TIn[], signal?: AbortSignal) => Promise<TOut[]> | TOut[];
-}
-
-export interface ProcessOptions {
-  budget?: number;
-  signal?: AbortSignal;
-}
-
-export class AIKRProcessor<TIn extends BagItem, TOut> {
+/** The six delegating stages every self-maintaining cognitive process exposes
+ * over an {@link AIKRProcessor} — admit, drain, drain-if-pressured, decay,
+ * pressure, size, peek. Each process owns different *names* for these
+ * (`drain`/`consolidate`/`induceNow`), so the shared body lives here and the
+ * process keeps only its public spelling.
+ *
+ * The constructor is the one construction path for a bounded cognitive process:
+ * bag, processor and shell are wired from a single spec, so no site re-derives
+ * the wiring or restates the AIKR defaults.
+ *
+ * `TAdmit` is the type callers hand to {@link AikrShell.admit}, which is
+ * usually a domain value (`Episode`, `MinedNegative`) the process wraps into a
+ * scored candidate, and the bag item only when it does not.
+ */
+class AIKRProcessor<TIn extends BagItem, TOut> {
   readonly #bag: Bag<TIn>;
   readonly #strategy: BagSamplingStrategy<TIn>;
   readonly #threshold: number;
@@ -250,39 +202,6 @@ export class AIKRProcessor<TIn extends BagItem, TOut> {
   }
 }
 
-/** Everything a self-maintaining cognitive process contributes to its AIKR shell. */
-export interface AikrShellOptions<TIn extends BagItem, TOut, TView, TAdmit = TIn>
-  extends AikrBagOptions,
-    Pick<BagOptions, 'clock' | 'id'> {
-  /** Bag capacity (AIKR bound) — the one bound a process must choose for itself. */
-  capacity: number;
-  /** Project a bagged candidate onto the domain value `peek` reports. */
-  view: (item: TIn) => TView;
-  /** Public admit input → bagged candidate; defaults to the identity. */
-  admit?: (value: TAdmit) => TIn;
-  /** Name the sampling strategy reports under. */
-  samplingStrategy: string;
-  /** Select up to `budget` accumulated candidates; never mutates the source array. */
-  select: (items: TIn[], budget: number, rng: RandomSource) => TIn[];
-  /** The actual work over sampled items; may be async and abortable. */
-  process: (items: TIn[], signal?: AbortSignal) => Promise<TOut[]> | TOut[];
-}
-
-/**
- * The six delegating stages every self-maintaining cognitive process exposes
- * over an {@link AIKRProcessor} — admit, drain, drain-if-pressured, decay,
- * pressure, size, peek. Each process owns different *names* for these
- * (`drain`/`consolidate`/`induceNow`), so the shared body lives here and the
- * process keeps only its public spelling.
- *
- * The constructor is the one construction path for a bounded cognitive process:
- * bag, processor and shell are wired from a single spec, so no site re-derives
- * the wiring or restates the AIKR defaults.
- *
- * `TAdmit` is the type callers hand to {@link AikrShell.admit}, which is
- * usually a domain value (`Episode`, `MinedNegative`) the process wraps into a
- * scored candidate, and the bag item only when it does not.
- */
 export class AikrShell<TIn extends BagItem, TOut, TView = TOut, TAdmit = TIn> {
   readonly bag: Bag<TIn>;
   readonly processor: AIKRProcessor<TIn, TOut>;
@@ -345,3 +264,5 @@ export class AikrShell<TIn extends BagItem, TOut, TView = TOut, TAdmit = TIn> {
     return [...this.bag.all()].map(this.#view);
   }
 }
+
+export { createAikrBag, AIKRProcessor, BagPrioritySampling, FairnessSampling, TopKSampling, PowerLawSampling, PriorityProportional };

@@ -8,7 +8,7 @@
  * - LM proposes, NARS validates, both adopt
  */
 
-import type { BagItem } from '@senars/bag';
+import type { BagItem, AikrBagOptions, ProcessOptions, RandomSource } from '@senars/bag';
 import { minBy, sortBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { generateId } from '@senars/util/id';
@@ -22,7 +22,12 @@ import type { TextGenerator } from '../ports';
 import type { Term } from '../terms';
 import { containsSubterm, getSubject, Truth, termKey } from '../terms';
 import { createTask, createTaskWeight, type Task } from '../types';
-import type { RandomSource } from '../types/primitives';
+import {
+  AIKRProcessor,
+  BagPrioritySampling,
+  createAikrBag,
+  DEFAULT_AIKR_BUDGET,
+} from './aikr-processor';
 
 /** Serialized chain terms — the single rendering behind signatures, templates, and instances. */
 const chainTerms = (chain: readonly Task[]): string[] => chain.map((t) => t.term.toString());
@@ -34,14 +39,6 @@ const chainTerms = (chain: readonly Task[]): string[] => chain.map((t) => t.term
  */
 const chainIdentity = (chain: readonly Task[]): string =>
   chain.map((t) => termKey(t.term)).join('→');
-
-import {
-  AIKRProcessor,
-  type AikrBagOptions,
-  BagPrioritySampling,
-  createAikrBag,
-  type ProcessOptions,
-} from './aikr-processor';
 
 export interface SchemaPattern {
   id: string;
@@ -92,7 +89,7 @@ export class SchemaInductor {
   private lastInductionTime = 0;
   private readonly rng: RandomSource;
   /** Phase C (REFACTOR.todo1): AIKR-bounded chain accumulation + processing. */
-  readonly #chainBag = createAikrBag<DerivationChainItem>({ capacity: 256 });
+  readonly #chainBag: ReturnType<typeof createAikrBag<DerivationChainItem>>;
   readonly #processor: AIKRProcessor<DerivationChainItem, InductionResult>;
   static readonly #SEEN_SIGNATURE_CAP = 4096;
   readonly #seenSignatures = new LruCache<string, true>(SchemaInductor.#SEEN_SIGNATURE_CAP);

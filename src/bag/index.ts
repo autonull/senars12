@@ -1,19 +1,10 @@
 import { emitDomainEvent } from '../agent/event-sink';
 import { DOMAIN_EVENTS } from '../events';
-import {
-  type Bag,
-  type BagItem,
-  type BagOptions,
-  type CyclesBudget,
-  type EvictStrategy,
-  type Histogram,
-  type PressureLevel,
-  type PressureListener,
-  type PressureTransition,
-  PriorityBag,
-  type RandomSource,
-} from '../util/bag';
+import type { Bag, BagItem, BagOptions, PressureTransition, AikrBagOptions } from './types';
+import { PriorityBag } from '../util/bag';
+import { bagSlotErrors, resolveBagSlot } from './registration';
 
+export type { BagSlotParams, ResolvedBagSlot } from './registration';
 export type {
   Bag,
   BagItem,
@@ -25,11 +16,16 @@ export type {
   PressureListener,
   PressureTransition,
   RandomSource,
-} from '../util/bag';
-export type { BagSlotParams, ResolvedBagSlot } from './registration';
+  InternalEntry,
+  StoredEntry,
+  AikrBagOptions,
+  BagSamplingStrategy,
+  AIKRProcessorOptions,
+  ProcessOptions,
+  AikrShellOptions,
+} from './types';
 export { bagSlotErrors, resolveBagSlot } from './registration';
-export type { InternalEntry } from './types';
-export { PriorityBag };
+export { PriorityBag } from '../util/bag';
 
 /** Announce pressure transitions as domain events. */
 const announcePressure = ({
@@ -50,3 +46,15 @@ const announcePressure = ({
 /** The one construction path for an AIKR bag: capacity is the caller's bound, the rest is knobs. */
 export const createBag = <T extends BagItem>(options: BagOptions): Bag<T> =>
   new PriorityBag<T>({ onPressure: announcePressure, ...options });
+
+/** Create an AIKR-bounded bag with shared defaults. */
+export const createAikrBag = <T extends BagItem>(
+  options: AikrBagOptions & Pick<BagOptions, 'clock' | 'id'> & { capacity: number }
+): Bag<T> =>
+  createBag<T>({
+    capacity: options.capacity,
+    forgetRate: options.forgetRate,
+    rng: options.rng,
+    ...(options.clock ? { clock: options.clock } : {}),
+    ...(options.id ? { id: options.id } : {}),
+  });
