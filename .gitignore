@@ -14,6 +14,8 @@ lerna-debug.log*
 # Build artifacts
 /dist
 /build
+**/dist/
+**/build/
 /coverage.vscode
 core/dist/
 .vscode/
