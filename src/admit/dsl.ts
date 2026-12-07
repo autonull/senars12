@@ -46,6 +46,43 @@ export interface DSLProgram {
   metadata: Record<string, unknown>;
 }
 
+const variable = (name: string): SandboxAST => ({ type: 'variable', name });
+const call = (fn: string, args: SandboxAST[]): SandboxAST => ({
+  type: 'call',
+  function: fn,
+  args,
+});
+const literal = (value: unknown): SandboxAST => ({ type: 'literal', value });
+
+/** A public function that forwards every parameter to `target`. */
+const forward = (
+  name: string,
+  params: string[],
+  fuelCost: number,
+  target = `internal_${name}`
+): SandboxFunction => ({ name, params, body: call(target, params.map(variable)), fuelCost });
+
+/** A host-callable builtin that ignores its params and calls `internal_<name>`. */
+const hostCall = (name: string, params: string[], fuelCost: number): SandboxFunction => ({
+  name,
+  params,
+  body: call(`internal_${name}`, []),
+  fuelCost,
+});
+
+/** An internal placeholder that returns `fallback` until the host implements it. */
+const placeholder = (
+  name: string,
+  params: string[],
+  fallback: unknown,
+  fuelCost: number
+): SandboxFunction => ({
+  name: `internal_${name}`,
+  params,
+  body: literal(fallback),
+  fuelCost,
+});
+
 /** DSL compiler. */
 export class DSLCompiler {
   private sandbox: Sandbox;
@@ -59,180 +96,27 @@ export class DSLCompiler {
   /** Register built-in functions. */
   private registerBuiltins(): void {
     const builtins: SandboxFunction[] = [
-      {
-        name: 'admit',
-        params: ['kind', 'term', 'truth', 'tags'],
-        body: { type: 'call', function: 'internal_admit', args: [] },
-        fuelCost: 10,
-      },
-      {
-        name: 'demote',
-        params: ['id', 'reason'],
-        body: { type: 'call', function: 'internal_demote', args: [] },
-        fuelCost: 5,
-      },
-      {
-        name: 'promote',
-        params: ['id', 'reason'],
-        body: { type: 'call', function: 'internal_promote', args: [] },
-        fuelCost: 5,
-      },
-      {
-        name: 'query',
-        params: ['pattern', 'filter'],
-        body: { type: 'call', function: 'internal_query', args: [] },
-        fuelCost: 20,
-      },
-      {
-        name: 'compose',
-        params: ['items'],
-        body: { type: 'call', function: 'internal_compose', args: [] },
-        fuelCost: 15,
-      },
-      {
-        name: 'range',
-        params: ['n'],
-        body: { type: 'call', function: 'internal_range', args: [{ type: 'variable', name: 'n' }] },
-        fuelCost: 5,
-      },
-      {
-        name: 'internal_range',
-        params: ['n'],
-        body: { type: 'literal', value: [] },
-        fuelCost: 5,
-      },
-      {
-        name: 'internal_for',
-        params: ['var', 'range', 'body', 'maxIterations'],
-        body: {
-          type: 'call',
-          function: 'internal_for_impl',
-          args: [
-            { type: 'variable', name: 'var' },
-            { type: 'variable', name: 'range' },
-            { type: 'variable', name: 'body' },
-            { type: 'variable', name: 'maxIterations' },
-          ],
-        },
-        fuelCost: 50,
-      },
-      {
-        name: 'internal_for_impl',
-        params: ['var', 'range', 'body', 'maxIterations'],
-        body: { type: 'literal', value: undefined },
-        fuelCost: 50,
-      },
-      {
-        name: 'internal_while',
-        params: ['cond', 'body', 'maxIterations'],
-        body: {
-          type: 'call',
-          function: 'internal_while_impl',
-          args: [
-            { type: 'variable', name: 'cond' },
-            { type: 'variable', name: 'body' },
-            { type: 'variable', name: 'maxIterations' },
-          ],
-        },
-        fuelCost: 50,
-      },
-      {
-        name: 'internal_while_impl',
-        params: ['cond', 'body', 'maxIterations'],
-        body: { type: 'literal', value: undefined },
-        fuelCost: 50,
-      },
-      // List functions
-      {
-        name: 'map',
-        params: ['list', 'fn'],
-        body: {
-          type: 'call',
-          function: 'internal_map',
-          args: [
-            { type: 'variable', name: 'list' },
-            { type: 'variable', name: 'fn' },
-          ],
-        },
-        fuelCost: 20,
-      },
-      {
-        name: 'internal_map',
-        params: ['list', 'fn'],
-        body: { type: 'literal', value: [] },
-        fuelCost: 20,
-      },
-      {
-        name: 'filter',
-        params: ['list', 'fn'],
-        body: {
-          type: 'call',
-          function: 'internal_filter',
-          args: [
-            { type: 'variable', name: 'list' },
-            { type: 'variable', name: 'fn' },
-          ],
-        },
-        fuelCost: 20,
-      },
-      {
-        name: 'internal_filter',
-        params: ['list', 'fn'],
-        body: { type: 'literal', value: [] },
-        fuelCost: 20,
-      },
-      {
-        name: 'reduce',
-        params: ['list', 'fn', 'init'],
-        body: {
-          type: 'call',
-          function: 'internal_reduce',
-          args: [
-            { type: 'variable', name: 'list' },
-            { type: 'variable', name: 'fn' },
-            { type: 'variable', name: 'init' },
-          ],
-        },
-        fuelCost: 20,
-      },
-      {
-        name: 'internal_reduce',
-        params: ['list', 'fn', 'init'],
-        body: { type: 'literal', value: [] },
-        fuelCost: 20,
-      },
-      {
-        name: 'head',
-        params: ['list'],
-        body: {
-          type: 'call',
-          function: 'internal_head',
-          args: [{ type: 'variable', name: 'list' }],
-        },
-        fuelCost: 5,
-      },
-      {
-        name: 'internal_head',
-        params: ['list'],
-        body: { type: 'literal', value: undefined },
-        fuelCost: 5,
-      },
-      {
-        name: 'tail',
-        params: ['list'],
-        body: {
-          type: 'call',
-          function: 'internal_tail',
-          args: [{ type: 'variable', name: 'list' }],
-        },
-        fuelCost: 5,
-      },
-      {
-        name: 'internal_tail',
-        params: ['list'],
-        body: { type: 'literal', value: [] },
-        fuelCost: 5,
-      },
+      hostCall('admit', ['kind', 'term', 'truth', 'tags'], 10),
+      hostCall('demote', ['id', 'reason'], 5),
+      hostCall('promote', ['id', 'reason'], 5),
+      hostCall('query', ['pattern', 'filter'], 20),
+      hostCall('compose', ['items'], 15),
+      forward('range', ['n'], 5),
+      placeholder('range', ['n'], [], 5),
+      forward('internal_for', ['var', 'range', 'body', 'maxIterations'], 50, 'internal_for_impl'),
+      placeholder('for_impl', ['var', 'range', 'body', 'maxIterations'], undefined, 50),
+      forward('internal_while', ['cond', 'body', 'maxIterations'], 50, 'internal_while_impl'),
+      placeholder('while_impl', ['cond', 'body', 'maxIterations'], undefined, 50),
+      forward('map', ['list', 'fn'], 20),
+      placeholder('map', ['list', 'fn'], [], 20),
+      forward('filter', ['list', 'fn'], 20),
+      placeholder('filter', ['list', 'fn'], [], 20),
+      forward('reduce', ['list', 'fn', 'init'], 20),
+      placeholder('reduce', ['list', 'fn', 'init'], [], 20),
+      forward('head', ['list'], 5),
+      placeholder('head', ['list'], undefined, 5),
+      forward('tail', ['list'], 5),
+      placeholder('tail', ['list'], [], 5),
     ];
 
     for (const fn of builtins) {
