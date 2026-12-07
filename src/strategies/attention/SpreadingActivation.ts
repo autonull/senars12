@@ -27,3 +27,5 @@ export class SpreadingActivation extends SimpleAttention {
     return boost;
   }
 }
+
+export const spreadingActivation = (boost = 0.3) => new SpreadingActivation(boost);

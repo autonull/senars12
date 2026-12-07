@@ -12,3 +12,5 @@ export class PrioritySelector extends Strategy implements ModelRuleSelector {
     return selectTopN(rules, ctx.maxRules, (rule) => rule.priority);
   }
 }
+
+export const prioritySelector = () => new PrioritySelector();

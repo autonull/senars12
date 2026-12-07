@@ -109,6 +109,8 @@ export class DecompositionStrategy extends BaseStrategy implements Strategy {
   }
 }
 
+export const decomposition = () => new DecompositionStrategy();
+
 /**
  * How several premise strategies combine into one premise set.
  * - `concatenate`: every strategy's premises, in order
@@ -157,4 +159,4 @@ export class CompositeStrategy extends BaseStrategy implements Strategy {
   }
 }
 
-export { createPrologResolutionStrategy, PrologResolutionStrategy } from './prolog-resolution';
+export { prologResolution, PrologResolutionStrategy } from './prolog-resolution';

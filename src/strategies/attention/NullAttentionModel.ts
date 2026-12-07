@@ -35,3 +35,5 @@ export class NullAttentionModel extends Strategy implements AttentionModel {
 
   tick(_memory: MemoryView, _cycleCount: number): void {}
 }
+
+export const nullAttentionModel = () => new NullAttentionModel();

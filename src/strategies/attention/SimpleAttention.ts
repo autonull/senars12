@@ -26,3 +26,5 @@ export class SimpleAttention
 
   tick(_memory: MemoryView, _cycleCount: number): void {}
 }
+
+export const simpleAttention = (boost = 0.3) => new SimpleAttention(boost);

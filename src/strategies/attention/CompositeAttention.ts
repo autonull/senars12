@@ -87,3 +87,5 @@ export class CompositeAttention
     for (const model of this.members) model.tick(memory, cycleCount);
   }
 }
+
+export const compositeAttention = (models: WeightedAttention[]) => new CompositeAttention(models);

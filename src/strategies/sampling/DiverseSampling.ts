@@ -13,3 +13,5 @@ export class DiverseSampling extends Strategy implements SamplingStrategy {
     return stratifiedSample(memory.conceptValues(), count, (c) => c.priority);
   }
 }
+
+export const diverseSampling = () => new DiverseSampling();

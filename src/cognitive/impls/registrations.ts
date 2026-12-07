@@ -10,11 +10,11 @@
 import { z } from 'zod';
 import { createStrategy } from '../../reason/strategies/base';
 import {
-  GoalRelevanceAttention,
-  SimpleAttention,
-  SpreadingActivation,
+  goalRelevanceAttention,
+  simpleAttention,
+  spreadingActivation,
 } from '../../strategies/attention';
-import { CompositeAttention } from '../../strategies/attention/CompositeAttention';
+import { compositeAttention } from '../../strategies/attention/CompositeAttention';
 import type { AttentionModel } from '../../strategies/types';
 
 /**
@@ -22,39 +22,39 @@ import type { AttentionModel } from '../../strategies/types';
  * `SimpleAttention` contributes — so one registration shape covers them.
  */
 const ATTENTION_MODELS = {
-  simple: (boost: number) => new SimpleAttention(boost),
-  spreading: (boost: number) => new SpreadingActivation(boost),
-  'goal-relevance': (boost: number) => new GoalRelevanceAttention(boost),
+  simple: (boost: number) => simpleAttention(boost),
+  spreading: (boost: number) => spreadingActivation(boost),
+  'goal-relevance': (boost: number) => goalRelevanceAttention(boost),
 } as const satisfies Record<string, (boost: number) => AttentionModel>;
 
 import { rngFrom } from '@senars/util/random';
 import { nonNegativeInt, positiveInt, unitInterval } from '../../config';
 import {
-  AllSelector,
-  AnytimeDerivation,
-  DefaultDerivation,
-  DiverseSampling,
-  DiverseSelector,
-  FocusedDerivation,
-  GoalBiasedSampling,
-  NoveltySampling,
-  PrioritySampling,
-  PrioritySelector,
-  RotationSelector,
-  SampledDerivation,
-  WindowedRouletteStrategy,
+  allSelector,
+  anytimeDerivation,
+  defaultDerivation,
+  diverseSampling,
+  diverseSelector,
+  focusedDerivation,
+  goalBiasedSampling,
+  noveltySampling,
+  prioritySampling,
+  prioritySelector,
+  rotationSelector,
+  sampledDerivation,
+  windowedRoulette,
 } from '../../strategies';
 import { RuleGraph } from '../../strategies/lm-graph/RuleGraph';
-import { CompositeLMRuleSelector } from '../../strategies/lm-selectors/CompositeLMRuleSelector';
+import { compositeLMRuleSelector } from '../../strategies/lm-selectors/CompositeLMRuleSelector';
 import { type PremiseOverrides, premiseSampleShape } from '../../strategies/premise/config';
-import { PrologResolutionStrategy } from '../../strategies/premise/prolog-resolution';
+import { prologResolution } from '../../strategies/premise/prolog-resolution';
 import {
   CompositeStrategy,
   createPremiseStrategy,
-  DecompositionStrategy,
+  decomposition,
   PREMISE_PRIMITIVES,
 } from '../../strategies/premise/selection-strategies';
-import { EmbeddingLinkStrategy, TermLinkStrategy } from '../../strategies/premise/term-link';
+import { embeddingLink, termLink } from '../../strategies/premise/term-link';
 import {
   configSchema,
   configurable,
@@ -62,7 +62,7 @@ import {
   type StrategyRegistration,
   stateful,
 } from '../../strategies/registration';
-import { CompositeSampling } from '../../strategies/sampling/CompositeSampling';
+import { compositeSampling } from '../../strategies/sampling/CompositeSampling';
 import { defineScoredSampling } from '../../strategies/sampling/scored';
 import type { Strategy, StrategyType } from '../../strategies/types';
 
@@ -86,14 +86,13 @@ const premise = (registration: StrategyRegistration): StrategySlotEntry => [
   registration,
 ];
 
-const linkRegistration = (name: string, description: string, Ctor: LinkCtor) =>
+const linkRegistration = (name: string, description: string, factory: (config?: any) => Strategy) =>
   premise(
     configurable({
       name,
       description,
       schema: LINK_CONFIG,
-      factory: (config) =>
-        new Ctor({ minStrength: config.minStrength as number, limit: config.limit as number }),
+      factory: (config) => factory({ minStrength: config.minStrength as number, limit: config.limit as number }),
     })
   );
 
@@ -163,7 +162,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'priority',
       description: 'Priority-weighted sample',
-      factory: () => new PrioritySampling(),
+      factory: () => prioritySampling(),
     }),
   ],
   [
@@ -188,7 +187,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'novelty',
       description: 'Prefer least-recently-touched concepts',
-      factory: () => new NoveltySampling(),
+      factory: () => noveltySampling(),
     }),
   ],
   [
@@ -196,7 +195,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'goal-biased',
       description: 'Bias the sample toward active goals',
-      factory: () => new GoalBiasedSampling(),
+      factory: () => goalBiasedSampling(),
     }),
   ],
   [
@@ -204,7 +203,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'diverse',
       description: 'Spread the sample across concept families',
-      factory: () => new DiverseSampling(),
+      factory: () => diverseSampling(),
     }),
   ],
   [
@@ -217,7 +216,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
         seed: z.number().optional(),
       }),
       factory: (config, { rng }) =>
-        new WindowedRouletteStrategy({
+        windowedRoulette({
           windowSize: config.windowSize as number,
           rng: strategyRng(config.seed as number | undefined, rng),
         }),
@@ -227,13 +226,13 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
   // ── premise ─────────────────────────────────────────────────────────────
   linkRegistration(
     'term-link',
-    'Term-link premises plus the subject and predicate link neighbourhoods',
-    TermLinkStrategy
+    "Term-link premises plus the subject and predicate link neighbourhoods",
+    termLink
   ),
   linkRegistration(
     'embedding-link',
     "Semantic premises from the embedding layer's similarity links",
-    EmbeddingLinkStrategy
+    embeddingLink
   ),
   premisePrimitive('default-formation'),
   premisePrimitive('bag'),
@@ -247,7 +246,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'decomposition',
       description: 'Decompose conjunctions into component beliefs',
-      factory: () => new DecompositionStrategy(),
+      factory: () => decomposition(),
     })
   ),
   premise(
@@ -260,7 +259,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
         occursCheck: z.boolean().default(true),
       }),
       factory: (config) =>
-        new PrologResolutionStrategy({
+        prologResolution({
           maxDepth: config.maxDepth as number,
           maxResults: config.maxResults as number,
           occursCheck: config.occursCheck as boolean,
@@ -274,7 +273,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'default',
       description: 'Iterate all secondaries, fire sync+LM per pair',
-      factory: () => new DefaultDerivation(),
+      factory: () => defaultDerivation(),
     }),
   ],
   [
@@ -282,7 +281,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'anytime',
       description: 'Yield as results become available, stop early if signal aborted',
-      factory: () => new AnytimeDerivation(),
+      factory: () => anytimeDerivation(),
     }),
   ],
   [
@@ -290,7 +289,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'focused',
       description: 'Prioritize high-relevance secondaries',
-      factory: () => new FocusedDerivation(),
+      factory: () => focusedDerivation(),
     }),
   ],
   [
@@ -300,10 +299,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
       description: 'Random subset of secondaries',
       schema: SAMPLED_CONFIG,
       factory: (config, { rng }) =>
-        new SampledDerivation(
-          strategyRng(config.seed as number | undefined, rng),
-          config.fraction as number
-        ),
+        sampledDerivation(config.fraction as number, strategyRng(config.seed as number | undefined, rng)),
     }),
   ],
 
@@ -313,7 +309,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'all',
       description: 'Fire all eligible LM rules',
-      factory: () => new AllSelector(),
+      factory: () => allSelector(),
     }),
   ],
   [
@@ -321,7 +317,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'priority',
       description: 'Top-N by rule priority',
-      factory: () => new PrioritySelector(),
+      factory: () => prioritySelector(),
     }),
   ],
   [
@@ -330,7 +326,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
       name: 'rotation',
       description: 'Round-robin across cycles from a fixed offset',
       schema: ROTATION_CONFIG,
-      factory: (config) => new RotationSelector(config.offset as number),
+      factory: (config) => rotationSelector(config.offset as number),
     }),
   ],
   [
@@ -338,7 +334,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
     fixed({
       name: 'diverse',
       description: 'One per category, then round-robin',
-      factory: () => new DiverseSelector(),
+      factory: () => diverseSelector(),
     }),
   ],
 
@@ -392,7 +388,7 @@ export const DEFAULT_REGISTRATIONS: StrategySlot = [
         ];
       },
       factory: (config, { resolve }) =>
-        new CompositeAttention(
+        compositeAttention(
           (config.models as Array<{ name: string; weight: number }>).map(({ name, weight }) => ({
             model: resolve<AttentionModel>('attention', name),
             weight,

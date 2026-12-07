@@ -105,7 +105,8 @@ export class EmbeddingLinkStrategy extends LinkLayerStrategy {
   }
 }
 
-export const createLinkLayerStrategy = (
-  layer: string,
-  config?: LinkLayerStrategyConfig
-): Strategy => new LinkLayerStrategy(layer, undefined, config);
+export const termLink = (config?: LinkLayerStrategyConfig) => new TermLinkStrategy(config);
+export const embeddingLink = (config?: LinkLayerStrategyConfig) => new EmbeddingLinkStrategy(config);
+export const linkLayerStrategy = (layer: string, config?: LinkLayerStrategyConfig) =>
+  new LinkLayerStrategy(layer, undefined, config);
+export const createLinkLayerStrategy = linkLayerStrategy;

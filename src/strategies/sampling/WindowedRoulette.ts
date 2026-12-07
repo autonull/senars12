@@ -49,5 +49,4 @@ export class WindowedRouletteStrategy
   }
 }
 
-export const createWindowedRouletteStrategy = (config?: WindowedRouletteConfig): SamplingStrategy =>
-  new WindowedRouletteStrategy(config);
+export const windowedRoulette = (config?: WindowedRouletteConfig) => new WindowedRouletteStrategy(config);

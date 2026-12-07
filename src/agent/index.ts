@@ -192,7 +192,6 @@ export {
   CompositeStrategy,
   canonicalJson,
   configDigest,
-  TermLinkStrategy,
 } from '../strategies/index';
 export { CompositeSampling } from '../strategies/sampling/CompositeSampling';
 export { StreamReasoner } from '../stream/index';

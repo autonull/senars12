@@ -1,8 +1,8 @@
-export { CompositeSampling } from './CompositeSampling';
-export { DiverseSampling } from './DiverseSampling';
-export { GoalBiasedSampling } from './GoalBiasedSampling';
-export { NoveltySampling } from './NoveltySampling';
-export { PrioritySampling } from './PrioritySampling';
+export { CompositeSampling, compositeSampling } from './CompositeSampling';
+export { DiverseSampling, diverseSampling } from './DiverseSampling';
+export { GoalBiasedSampling, goalBiasedSampling } from './GoalBiasedSampling';
+export { NoveltySampling, noveltySampling } from './NoveltySampling';
+export { PrioritySampling, prioritySampling } from './PrioritySampling';
 export {
   type ConceptScore,
   type ConceptSource,
@@ -11,7 +11,4 @@ export {
   type ScoredSamplingOptions,
   stratifiedSample,
 } from './scored';
-export {
-  createWindowedRouletteStrategy,
-  WindowedRouletteStrategy,
-} from './WindowedRoulette';
+export { WindowedRouletteStrategy, windowedRoulette } from './WindowedRoulette';

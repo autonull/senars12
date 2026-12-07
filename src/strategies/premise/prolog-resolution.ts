@@ -9,7 +9,7 @@ import type { Term } from '../../terms';
 import { applySubstitution, getArgs, type Substitution, unify } from '../../terms';
 import type { Task, TaskType } from '../../types';
 import { createSecondaryTask } from '../../types';
-import { Strategy as BaseStrategy } from '../base';
+import { ConfigurableStrategy } from '../base';
 import type { ComponentMetadata, Strategy } from '../types';
 
 interface PrologConfig {
@@ -108,14 +108,12 @@ function sldResolve(
   }
 }
 
-export class PrologResolutionStrategy extends BaseStrategy implements Strategy {
-  readonly sampleSize = 20;
-  readonly limit = 5;
-
-  constructor(private readonly config: PrologConfig = {}) {
+export class PrologResolutionStrategy extends ConfigurableStrategy<PrologConfig> implements Strategy {
+  constructor(config: PrologConfig = {}) {
     super(
       'prolog-resolution',
-      'SLD resolution with unification, Horn clause backward chaining, occurs-check, depth-bounded search'
+      'SLD resolution with unification, Horn clause backward chaining, occurs-check, depth-bounded search',
+      config
     );
   }
 
@@ -131,10 +129,8 @@ export class PrologResolutionStrategy extends BaseStrategy implements Strategy {
     };
 
     sldResolve(task.term, clauses, this.config, initialState, results, memory);
-    return results.slice(0, this.config.maxResults ?? this.limit);
+    return results.slice(0, this.config.maxResults ?? 5);
   }
 }
 
-export const createPrologResolutionStrategy = (config?: PrologConfig): Strategy => {
-  return new PrologResolutionStrategy(config);
-};
+export const prologResolution = (config?: PrologConfig) => new PrologResolutionStrategy(config);

@@ -39,3 +39,5 @@ export class CompositeSampling
     return composite.execute([memory, count]);
   }
 }
+
+export const compositeSampling = (samplers: SamplingStrategy[]) => new CompositeSampling(samplers);

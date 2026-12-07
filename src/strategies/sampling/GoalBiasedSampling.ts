@@ -22,3 +22,5 @@ export class GoalBiasedSampling extends Strategy implements SamplingStrategy {
         : 1.0);
   }
 }
+
+export const goalBiasedSampling = () => new GoalBiasedSampling();

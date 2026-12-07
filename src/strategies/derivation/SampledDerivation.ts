@@ -27,3 +27,5 @@ export class SampledDerivation extends DefaultDerivation {
     yield* super.derive(primary, shareOf(pool, this.fraction, 1), processor, ctx);
   }
 }
+
+export const sampledDerivation = (fraction = 0.3, rng = ambientRng) => new SampledDerivation(rng, fraction);

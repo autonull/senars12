@@ -1,9 +1,14 @@
 export {
   CompositeAttention,
+  compositeAttention,
   GoalRelevanceAttention,
+  goalRelevanceAttention,
   NullAttentionModel,
+  nullAttentionModel,
   SimpleAttention,
+  simpleAttention,
   SpreadingActivation,
+  spreadingActivation,
 } from './attention/index';
 export {
   type Composable,
@@ -17,23 +22,30 @@ export {
 } from './composite';
 export {
   AnytimeDerivation,
+  anytimeDerivation,
   DefaultDerivation,
+  defaultDerivation,
   FocusedDerivation,
+  focusedDerivation,
   SampledDerivation,
+  sampledDerivation,
 } from './derivation/index';
 export type { RuleGraphOptions } from './lm-graph/RuleGraph';
 export { RuleGraph } from './lm-graph/RuleGraph';
-export { CompositeLMRuleSelector } from './lm-selectors/CompositeLMRuleSelector';
+export { CompositeLMRuleSelector, compositeLMRuleSelector } from './lm-selectors/CompositeLMRuleSelector';
 export {
   AllSelector,
+  allSelector,
   DiverseSelector,
+  diverseSelector,
   PrioritySelector,
+  prioritySelector,
   RotationSelector,
+  rotationSelector,
 } from './lm-selectors/index';
 export {
   CompositeStrategy,
   PREMISE_PRIMITIVES,
-  TermLinkStrategy,
 } from './premise/index';
 export type {
   CompositeSpec,
@@ -54,15 +66,22 @@ export {
   fixed,
   isStrategyExpression,
   singleton,
+  stateful,
   strategySpecErrors,
 } from './registration';
 export {
-  createWindowedRouletteStrategy,
+  CompositeSampling,
+  compositeSampling,
   DiverseSampling,
+  diverseSampling,
   GoalBiasedSampling,
+  goalBiasedSampling,
   NoveltySampling,
+  noveltySampling,
   PrioritySampling,
+  prioritySampling,
   WindowedRouletteStrategy,
+  windowedRoulette,
 } from './sampling/index';
 export type {
   AttentionContext,

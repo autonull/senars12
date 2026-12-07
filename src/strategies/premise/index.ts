@@ -29,7 +29,8 @@ export type { PremisePrimitiveSpec } from './selection-strategies';
 export {
   CompositeStrategy,
   DecompositionStrategy,
+  decomposition,
   PREMISE_PRIMITIVES,
   PrologResolutionStrategy,
 } from './selection-strategies';
-export { createLinkLayerStrategy, LinkLayerStrategy, TermLinkStrategy } from './term-link';
+export { createLinkLayerStrategy, embeddingLink, LinkLayerStrategy, termLink } from './term-link';

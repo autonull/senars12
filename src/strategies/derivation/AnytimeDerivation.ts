@@ -19,3 +19,5 @@ export class AnytimeDerivation extends DefaultDerivation {
     yield* super.derive(primary, secondaries, processor, ctx);
   }
 }
+
+export const anytimeDerivation = () => new AnytimeDerivation();

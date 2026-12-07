@@ -28,3 +28,5 @@ export class GoalRelevanceAttention extends SimpleAttention {
     return maxScore(goals, (goal) => wordOverlap(termStr, goal, TERM_SEPARATORS));
   }
 }
+
+export const goalRelevanceAttention = (boost = 0.3) => new GoalRelevanceAttention(boost);

@@ -18,3 +18,5 @@ export class DiverseSelector extends Strategy implements ModelRuleSelector {
     );
   }
 }
+
+export const diverseSelector = () => new DiverseSelector();

@@ -13,3 +13,5 @@ export class NoveltySampling extends Strategy implements SamplingStrategy {
     return rankedSample(memory.conceptValues(), count, (c) => -(c.lastAccessedAt ?? 0));
   }
 }
+
+export const noveltySampling = () => new NoveltySampling();

@@ -1,5 +1,5 @@
-export { CompositeAttention } from './CompositeAttention';
-export { GoalRelevanceAttention } from './GoalRelevanceAttention';
-export { NullAttentionModel } from './NullAttentionModel';
-export { SimpleAttention } from './SimpleAttention';
-export { SpreadingActivation } from './SpreadingActivation';
+export { CompositeAttention, compositeAttention } from './CompositeAttention';
+export { GoalRelevanceAttention, goalRelevanceAttention } from './GoalRelevanceAttention';
+export { NullAttentionModel, nullAttentionModel } from './NullAttentionModel';
+export { SimpleAttention, simpleAttention } from './SimpleAttention';
+export { SpreadingActivation, spreadingActivation } from './SpreadingActivation';

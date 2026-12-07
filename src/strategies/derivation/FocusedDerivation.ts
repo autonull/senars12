@@ -29,3 +29,5 @@ export class FocusedDerivation extends DefaultDerivation {
     return sharesSymbol(a.term, b.term) ? 1 : 0;
   }
 }
+
+export const focusedDerivation = () => new FocusedDerivation();

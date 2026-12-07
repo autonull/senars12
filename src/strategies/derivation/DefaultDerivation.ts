@@ -33,3 +33,5 @@ export class DefaultDerivation extends Strategy implements DerivationStrategy {
     }
   }
 }
+
+export const defaultDerivation = () => new DefaultDerivation();

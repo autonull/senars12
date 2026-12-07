@@ -12,3 +12,5 @@ export class PrioritySampling extends Strategy implements SamplingStrategy {
     return memory.topConcepts(count);
   }
 }
+
+export const prioritySampling = () => new PrioritySampling();

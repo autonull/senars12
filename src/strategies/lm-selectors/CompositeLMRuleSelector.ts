@@ -40,3 +40,5 @@ export class CompositeLMRuleSelector
     return composite.execute([rules, ctx]);
   }
 }
+
+export const compositeLMRuleSelector = (selectors: ModelRuleSelector[]) => new CompositeLMRuleSelector(selectors);

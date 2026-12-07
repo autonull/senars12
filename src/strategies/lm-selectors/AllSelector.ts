@@ -11,3 +11,5 @@ export class AllSelector extends Strategy implements ModelRuleSelector {
     return rules;
   }
 }
+
+export const allSelector = () => new AllSelector();

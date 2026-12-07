@@ -28,3 +28,5 @@ export class RotationSelector
     return result;
   }
 }
+
+export const rotationSelector = (offset = 0) => new RotationSelector(offset);

@@ -1,9 +1,8 @@
 /**
  * Unified Strategy Base
  *
- * All strategy implementations now share a common base with metadata and
- * a single abstract execute method. Concrete strategies implement the
- * execute method for their specific interface.
+ * All strategy implementations share a common base with metadata.
+ * Configurable strategies accept a config object at construction.
  */
 
 import type { ComponentMetadata, WithMetadata } from './types';
@@ -16,7 +15,6 @@ export abstract class Strategy implements WithMetadata {
     this.metadata = { name, description, version };
   }
 
-  /** Override in subclasses to provide the strategy's name. */
   get name(): string {
     return this.metadata.name;
   }
@@ -24,7 +22,7 @@ export abstract class Strategy implements WithMetadata {
 
 /**
  * A strategy that can be configured at construction time.
- * Use this for strategies that accept configuration options.
+ * Use for strategies that accept configuration options.
  */
 export abstract class ConfigurableStrategy<Config> extends Strategy {
   readonly config: Readonly<Config>;
@@ -36,13 +34,13 @@ export abstract class ConfigurableStrategy<Config> extends Strategy {
 }
 
 /**
- * Marker interface for stateless strategies (no config, no instance state).
- * These can be safely singletoned.
+ * Creates a stateless strategy instance (no config, no instance state).
+ * These are safe to singleton — same instance returned on every resolution.
  */
-export interface StatelessStrategy extends Strategy {}
+export const fixed = <T extends Strategy>(factory: () => T): (() => T) => factory;
 
 /**
- * Marker interface for stateful strategies (hold state across calls).
- * These should NOT be singletoned — each resolution gets a fresh instance.
+ * Creates a stateful strategy factory (holds state across calls).
+ * Returns a new instance on each call — NOT singletoned.
  */
-export interface StatefulStrategy extends Strategy {}
+export const stateful = <T extends Strategy>(factory: () => T): (() => T) => factory;
