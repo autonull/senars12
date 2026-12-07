@@ -14,7 +14,6 @@
 import { cpus } from 'node:os';
 import { cloudApiKey, resolveLMConfig, resolveLMSettings, setRouting } from '@senars/lm';
 import type { HealthReport } from '@senars/types/health';
-import { LM_TASKS } from '@senars/types/llm';
 import { jsonMode, parseFlags } from '@senars/util/cli';
 import { keyedBy, mapValues } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
@@ -31,7 +30,6 @@ import {
   probeLMProvider,
   probeOllama,
   readPersistedState,
-  runDeepHealthChecks,
   runDerivationBenchmarks,
 } from './diagnostics';
 

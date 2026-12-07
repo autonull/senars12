@@ -6,7 +6,7 @@
  */
 
 import { createHash } from 'crypto';
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs } from '../generated/schemas';
 import { createLogEntry, hashEntry, type LogEntry } from '../log/events';
 import { createLogStore, type LogStore, type LogStoreConfig } from '../log/store';
 import type { OracleOperation, PinKey, PinStore } from './oracle';

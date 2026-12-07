@@ -4,7 +4,7 @@
 
 import type { CommandModule } from '../../lib/cli';
 import { registerCommand } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
 import { createStubModule } from '../../lib/command-base';
 
 // Register dev subcommands as stubs for now
@@ -69,7 +69,4 @@ export const devModule: CommandModule = {
 };
 
 // Allow direct execution for testing
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(devModule.main, { sections: devModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, devModule);

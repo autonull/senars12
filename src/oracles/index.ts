@@ -16,5 +16,6 @@ export * from './lm';
 export * from './log-pins';
 export * from './memo';
 export * from './oracle';
+export * from './pinned';
 export * from './pins';
 export * from './retrieval';

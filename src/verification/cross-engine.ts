@@ -32,108 +32,52 @@ export interface VerificationEngine {
   supportsRule(ruleId: string): boolean;
 }
 
-/** Engine adapter for NAL engine. */
-export function createNALAdapter(engine: {
-  name: string;
-  version: string;
-  derive: (goal: Term, goalTruth: TruthValue, seed: number) => Promise<DerivationRecord>;
-  step: (
-    ruleId: string,
-    premises: Array<{ term: Term; truth: TruthValue }>
-  ) => Promise<{ conclusion: Term; truth: TruthValue } | null>;
-}): VerificationEngine {
-  return {
-    name: engine.name,
-    version: engine.version,
-    derive: engine.derive,
-    step: engine.step,
-    supportsRule: (ruleId) => {
-      // NAL supports all core rules
-      const nalRules = [
-        'deduction',
-        'induction',
-        'abduction',
-        'revision',
-        'comparison',
-        'analogy',
-        'resemblance',
-        'negation',
-        'conversion_inheritance',
-        'conversion_similarity',
-        'structural_deduction',
-        'prediction',
-        'postdiction',
-      ];
-      return nalRules.includes(ruleId);
-    },
-  };
-}
+/** The engine hooks every adapter forwards. */
+type EngineHooks = Pick<VerificationEngine, 'name' | 'version' | 'derive' | 'step'>;
 
-/** Engine adapter for SLD resolution. */
-export function createSLDAdapter(engine: {
-  name: string;
-  version: string;
-  derive: (goal: Term, goalTruth: TruthValue, seed: number) => Promise<DerivationRecord>;
-  step: (
-    ruleId: string,
-    premises: Array<{ term: Term; truth: TruthValue }>
-  ) => Promise<{ conclusion: Term; truth: TruthValue } | null>;
-}): VerificationEngine {
-  return {
-    name: engine.name,
-    version: engine.version,
-    derive: engine.derive,
-    step: engine.step,
-    supportsRule: (ruleId) => {
-      // SLD supports deduction-like rules
-      return ['deduction', 'revision'].includes(ruleId);
-    },
-  };
-}
+/** Wrap engine hooks with the rules the engine supports. */
+const withSupportedRules =
+  (supported: readonly string[]) =>
+  (engine: EngineHooks): VerificationEngine => ({
+    ...engine,
+    supportsRule: (ruleId) => supported.includes(ruleId),
+  });
 
-/** Engine adapter for SMT solver. */
-export function createSMTAdapter(engine: {
-  name: string;
-  version: string;
-  derive: (goal: Term, goalTruth: TruthValue, seed: number) => Promise<DerivationRecord>;
-  step: (
-    ruleId: string,
-    premises: Array<{ term: Term; truth: TruthValue }>
-  ) => Promise<{ conclusion: Term; truth: TruthValue } | null>;
-}): VerificationEngine {
-  return {
-    name: engine.name,
-    version: engine.version,
-    derive: engine.derive,
-    step: engine.step,
-    supportsRule: (ruleId) => {
-      // SMT supports logical rules
-      return ['deduction', 'revision', 'negation', 'comparison'].includes(ruleId);
-    },
-  };
-}
+/** NAL supports every core rule. */
+export const createNALAdapter = withSupportedRules([
+  'deduction',
+  'induction',
+  'abduction',
+  'revision',
+  'comparison',
+  'analogy',
+  'resemblance',
+  'negation',
+  'conversion_inheritance',
+  'conversion_similarity',
+  'structural_deduction',
+  'prediction',
+  'postdiction',
+]);
 
-/** Engine adapter for ASP (Answer Set Programming). */
-export function createASPAdapter(engine: {
-  name: string;
-  version: string;
-  derive: (goal: Term, goalTruth: TruthValue, seed: number) => Promise<DerivationRecord>;
-  step: (
-    ruleId: string,
-    premises: Array<{ term: Term; truth: TruthValue }>
-  ) => Promise<{ conclusion: Term; truth: TruthValue } | null>;
-}): VerificationEngine {
-  return {
-    name: engine.name,
-    version: engine.version,
-    derive: engine.derive,
-    step: engine.step,
-    supportsRule: (ruleId) => {
-      // ASP supports rules with negation as failure
-      return ['deduction', 'revision', 'negation', 'induction'].includes(ruleId);
-    },
-  };
-}
+/** SLD resolution is deduction with revision. */
+export const createSLDAdapter = withSupportedRules(['deduction', 'revision']);
+
+/** SMT solving covers the propositional core. */
+export const createSMTAdapter = withSupportedRules([
+  'deduction',
+  'revision',
+  'negation',
+  'comparison',
+]);
+
+/** ASP adds induction to negation-as-failure. */
+export const createASPAdapter = withSupportedRules([
+  'deduction',
+  'revision',
+  'negation',
+  'induction',
+]);
 
 /** Cross-engine verification orchestrator. */
 export class CrossEngineVerifier {

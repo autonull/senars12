@@ -6,15 +6,66 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseFlags } from '@senars/util/cli';
 import { hashFile, loadManifest } from '../../src/bin/commands/demo/lib/manifest';
-import { getDemoBaselinesDir, getDemoRunsDir } from '../../src/bin/commands/demo/lib/paths';
 import type { Manifest } from '../../src/bin/commands/demo/lib/types';
 import { getAllTourIds } from '../../src/bin/commands/demo/tours';
-import { type RunCommandResult, runCommand } from './scripts';
+import { spawn } from 'node:child_process';
 
-// Re-export runCommand for consumers
-export { runCommand };
+/** Result of a spawned command. */
+export interface RunCommandResult {
+  stdout: string;
+  stderr: string;
+  code: number;
+  error?: string;
+}
+
+/** Run a command in `cwd`, capturing output; resolves on close, error, or timeout. */
+export function runCommand(
+  cmd: string,
+  args: string[],
+  options: { cwd?: string; env?: Record<string, string>; timeout?: number } = {}
+): Promise<RunCommandResult> {
+  const root = options.cwd ?? process.cwd();
+
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, {
+      cwd: root,
+      env: { ...process.env, ...options.env, NODE_NO_WARNINGS: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+
+    let stdout = '';
+    let stderr = '';
+
+    child.stdout?.on('data', (data) => {
+      stdout += data.toString();
+    });
+    child.stderr?.on('data', (data) => {
+      stderr += data.toString();
+    });
+
+    const timeout = options.timeout ?? 300000;
+    const timer = setTimeout(() => {
+      child.kill('SIGKILL');
+      resolve({
+        stdout,
+        stderr: `${stderr}\nTimeout after ${timeout}ms`,
+        code: 124,
+        error: 'Timeout',
+      });
+    }, timeout);
+
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, code: code ?? 0 });
+    });
+
+    child.on('error', (err) => {
+      clearTimeout(timer);
+      resolve({ stdout, stderr, code: 1, error: err.message });
+    });
+  });
+}
 
 export function getScriptRoot(importMetaUrl: string): string {
   const __filename = fileURLToPath(importMetaUrl);

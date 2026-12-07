@@ -10,19 +10,18 @@
  * lives in `src/bin/commands/*`; non-interactive runners in `src/bin/lib/*`.
  */
 
-import { AuthManager, CLIConnection, type Connection, ConnectionManager } from '@senars/io';
+import { AuthManager, ConnectionManager } from '@senars/io';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { ensureDir } from '@senars/util/fs';
-import { createLogger, envBool, setupGracefulShutdown } from '@senars/util/logger';
+import { createLogger } from '@senars/util/logger';
 import { runDoctor } from '../lib/doctor-report';
-import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
+import { readAuthConfig } from '../lib/env-config';
 import { runEntrypoint } from '../lib/fatal-error';
-import { createAgentFromEnv, runAgent } from '../lib/lifecycle';
+import { createAgentFromEnv } from '../lib/lifecycle';
 import { isOneShot, readOneShot, runOneShot } from '../lib/oneshot';
 import { runStatus } from '../lib/status-report';
 import { runTune } from '../lib/tune-runner';
 import {
-  autoConnect,
   createBindTo,
   createConnectionFactories,
   registerConnectionFactories,
@@ -34,7 +33,6 @@ import {
   createBotRuntime,
   createRemoteRegistry,
   printBanner,
-  serveHttpRoutes,
   setupCLIConnection,
   setupShutdown,
   startAgentAndUI,

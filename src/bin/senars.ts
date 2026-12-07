@@ -11,13 +11,12 @@
  */
 
 import { commandManifest } from './commands/manifest';
-import { dispatch, getCommand, listCommands, registerCommand } from './lib/cli';
+import { dispatch, getCommand, registerCommand } from './lib/cli';
 import {
   getProfileRegistry,
   type HelpSection,
   parseCommonFlags,
   profileHelpSection,
-  runCLI,
   standardSections,
 } from './lib/cli-utils';
 import { runEntrypoint } from './lib/fatal-error';

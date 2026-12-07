@@ -9,7 +9,6 @@ import {
   CLIConnection,
   type Connection,
   type ConnectionManager,
-  createConnectionConfigsFromEnv,
   HTTPConnection,
   IRCConnection,
   MCPConnection,
@@ -20,7 +19,7 @@ import {
   handleMetricsRequest,
   type ReasoningHttpEngine,
 } from '@senars/metrics';
-import { createLogger, type Logger } from '@senars/util/logger';
+import type { Logger } from '@senars/util/logger';
 
 /** HTTP routes served ahead of auth. */
 let httpKernel: ReasoningHttpEngine | undefined;

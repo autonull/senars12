@@ -10,8 +10,6 @@
  *   --budget Show the root budget slice (AIKR observability)
  */
 
-import { existsSync, statSync } from 'node:fs';
-import { NARBuilder } from '@senars/agent';
 import {
   ALL_RESOURCES,
   BUDGET_RESOURCES,
@@ -20,8 +18,6 @@ import {
   pressure,
   remainingAll,
 } from '@senars/budget';
-import { loadConfig } from '@senars/config';
-import { createLMService } from '@senars/lm';
 import { CALIBRATION_LOCK_PATH, HEAD_SPECS, type SystemOneManifold } from '@senars/lm/system-one';
 import { parseFlags } from '@senars/util/cli';
 import { errMsg } from '@senars/util/error';
@@ -34,7 +30,6 @@ import {
   loadDiagnosticConfig,
   readPersistedState,
 } from './diagnostics';
-import { mettaPort } from './metta';
 
 const logger = createLogger({ scope: 'status' });
 

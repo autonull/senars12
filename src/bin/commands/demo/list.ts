@@ -2,15 +2,13 @@
  * `senars demo list` — List available tours and recorded runs.
  */
 
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
 import { loadManifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
-import type { Manifest } from './lib/types';
 import { getAllTourIds, TOUR_REGISTRY } from './tours';
 
 const ROOT = getDemoRoot(import.meta.url);
@@ -123,7 +121,4 @@ export const demoListModule: CommandModule = {
   subcommands: new Map(),
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(demoListModule.main, { sections: demoListModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, demoListModule);

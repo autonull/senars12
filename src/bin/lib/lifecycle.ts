@@ -7,7 +7,7 @@ import { EpisodicMemory } from '@senars/nar/memory/episodic';
 import { consolidateEpisodes, type PromotionResult } from '@senars/nar/memory/retrieval-verified';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import type { Agent as CoreAgent, ExtendedAgent, NARConfig } from '../../agent/index';
+import type { ExtendedAgent, NARConfig } from '../../agent/index';
 import { NARBuilder } from '../../agent/index';
 import { type AppConfig, loadConfig } from '../../config/index';
 import { threadScope } from '../../kernel/index';

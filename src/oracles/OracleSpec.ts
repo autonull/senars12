@@ -7,7 +7,6 @@
 
 import { z } from 'zod';
 import {
-  intBetween,
   nonEmpty,
   nonNegativeInt,
   positiveInt,

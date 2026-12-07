@@ -15,10 +15,7 @@ import {
   runCLI,
   standardSections,
 } from '../../lib/cli-utils';
-import { maybeStartWebUI } from '../../lib/entrypoint-base';
-import { readAppEnvConfig } from '../../lib/env-config';
 import { runEntrypoint } from '../../lib/fatal-error';
-import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'demo:playground' });
 

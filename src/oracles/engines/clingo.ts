@@ -3,10 +3,10 @@
  */
 
 import { spawn } from 'child_process';
-import { createHash } from 'crypto';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for Clingo ASP solving. */
 export interface ClingoInput extends OracleInput {
@@ -70,27 +70,19 @@ export interface ClingoOracleConfig extends OracleConfig {
 }
 
 /** Clingo Oracle implementation. */
-export class ClingoOracle implements Oracle<ClingoInput, ClingoResult> {
+export class ClingoOracle extends PinnedOracle<ClingoInput, ClingoResult> {
   public readonly operation: 'engine.clingo' = 'engine.clingo';
   public readonly provider: string = 'clingo';
   public readonly version?: string;
+  public readonly budgetResource?: BudgetResource;
 
   private clingoPath: string;
   private defaultTimeoutMs: number;
   private defaultModels: number;
   private defaultFormat: 'json' | 'text';
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: ClingoOracleConfig) {
+    super();
     this.version = config.version;
     this.clingoPath = config.clingoPath ?? 'clingo';
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
@@ -98,86 +90,7 @@ export class ClingoOracle implements Oracle<ClingoInput, ClingoResult> {
     this.defaultFormat = config.defaultFormat ?? 'json';
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(input: ClingoInput): Promise<OracleOutput<ClingoResult>> {
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: ClingoResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as ClingoResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: ClingoInput): Promise<ClingoResult> {
+  protected async execute(input: ClingoInput): Promise<ClingoResult> {
     const [program, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const models = options?.models ?? this.defaultModels;
@@ -316,12 +229,7 @@ export class ClingoOracle implements Oracle<ClingoInput, ClingoResult> {
     return result;
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
-  }
-
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       const child = spawn(this.clingoPath, ['--version'], { timeout: 5000 });
       return new Promise((resolve) => {
@@ -331,10 +239,6 @@ export class ClingoOracle implements Oracle<ClingoInput, ClingoResult> {
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

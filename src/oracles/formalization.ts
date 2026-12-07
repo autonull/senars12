@@ -8,7 +8,7 @@ import type { ILMService } from '../lm/interfaces';
 import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '../nl/formalizer';
 import type { GenerationInput, GenerationOutput } from '../nl/generation';
 import type { NLContext } from '../nl/understanding';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
 import { oracleRegistry } from './oracle';
 
 /** Input for nlToFormal oracle call. */

@@ -2,14 +2,12 @@
  * `senars demo record` — Record video tours for demos, regression detection, and self-improvement.
  */
 
-import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
-import { type CliRecordOptions, type CliRecordResult, recordCli } from './cli-record';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
+import { type CliRecordResult, recordCli } from './cli-record';
 import {
   collectArtifactHashes,
   convertToMp4,
@@ -17,7 +15,6 @@ import {
   hashFile,
   type Manifest,
   normalizeVideoName,
-  writeManifest,
 } from './lib/manifest';
 import {
   getBaselineIndexPath,
@@ -34,7 +31,6 @@ import {
 import type { TourControllerOptions as TourControllerOptionsType } from './tour-controller';
 import {
   runTour,
-  type TourControllerOptions,
   type TourExecutionResult,
   type VideoMode,
   type VideoOnFailure,
@@ -521,7 +517,4 @@ export const demoRecordModule: CommandModule = {
   subcommands: new Map(),
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(demoRecordModule.main, { sections: demoRecordModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, demoRecordModule);

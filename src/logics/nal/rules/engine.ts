@@ -1,5 +1,5 @@
 import type { Stamp } from '../../../kernel/stamp';
-import type { Premise, RuleCategory, RuleId, StepExecutor, StepResult } from '../../../kernel/step';
+import type { Premise, RuleCategory, StepExecutor, StepResult } from '../../../kernel/step';
 import type { Term } from '../../../kernel/terms/intern';
 import { NAL_RULES } from './table';
 

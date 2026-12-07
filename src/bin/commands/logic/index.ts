@@ -22,7 +22,6 @@ import {
 } from '../../../logic/commands';
 import type { CommandResult } from '../../../logic/verdict';
 import type { Formula } from '../../../logics/axiomatic/ast';
-import { parseFlags } from '../../../util/cli';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { type HelpSection, runCLI, standardSections } from '../../lib/cli-utils';

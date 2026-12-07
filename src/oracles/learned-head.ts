@@ -3,21 +3,12 @@
  * evaluation through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-import {
-  type HeadBundleArtifacts,
-  type LoadedHeadBundle,
-  loadHeadBundle,
-} from '../lm/system-one/wasi-head-bundle';
-import {
-  composeModelDigest,
-  encoderDigest,
-  type HeadRuntimeConfig,
-  verifyModelDigest,
-} from '../lm/system-one/wasi-runtime';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import { type LoadedHeadBundle, loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
+import { type HeadRuntimeConfig } from '../lm/system-one/wasi-runtime';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for loading a head bundle. */
@@ -50,14 +41,20 @@ export interface LearnedHeadOracleConfig extends OracleConfig {
   defaultConfig?: HeadRuntimeConfig;
 }
 
+/** Call input for the LearnedHead oracle. */
+export type LearnedHeadInput =
+  | LearnedHeadLoadInput
+  | LearnedHeadEvaluateInput
+  | LearnedHeadHealthInput;
+
+/** Call output from the LearnedHead oracle. */
+export type LearnedHeadOutput =
+  | LoadedHeadBundle
+  | number
+  | { status: string; modelDigest: string; dimension: number };
+
 /** Learned Head Oracle implementation. */
-export class LearnedHeadOracle
-  implements
-    Oracle<
-      LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput,
-      LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
-    >
-{
+export class LearnedHeadOracle extends PinnedOracle<LearnedHeadInput, LearnedHeadOutput> {
   public readonly operation: LearnedHeadOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -65,19 +62,9 @@ export class LearnedHeadOracle
 
   private loadedHead: LoadedHeadBundle | null = null;
   private currentConfig: HeadRuntimeConfig | null = null;
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: LearnedHeadOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -86,125 +73,7 @@ export class LearnedHeadOracle
     this.currentConfig = config.defaultConfig ?? null;
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<
-    OracleOutput<
-      LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
-    >
-  > {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value:
-      | LoadedHeadBundle
-      | number
-      | { status: string; modelDigest: string; dimension: number };
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input: LearnedHeadLoadInput | LearnedHeadEvaluateInput | LearnedHeadHealthInput
-  ): Promise<
-    LoadedHeadBundle | number | { status: string; modelDigest: string; dimension: number }
-  > {
+  protected async execute(input: LearnedHeadInput): Promise<LearnedHeadOutput> {
     switch (this.operation) {
       case 'learnedHead.load': {
         const args = input.args as [string, string, number, string[]?, number?];
@@ -255,17 +124,12 @@ export class LearnedHeadOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): LearnedHeadOutput {
+    return null as unknown as LearnedHeadOutput;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return this.loadedHead !== null;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

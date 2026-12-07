@@ -6,7 +6,6 @@ import {
   formatLMConfig,
   isGpuBackend,
   LM_PROVIDER_NAMES,
-  LMTask,
   resolveLMConfig,
   resolveLMSettings,
 } from '@senars/lm';

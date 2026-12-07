@@ -3,9 +3,7 @@
  * calibration, bake-off, governed promotion) through the oracle seam.
  */
 
-import type { SelfImprovementProposal } from '@senars/schemas';
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import type { IsotonicCalibrator } from '../lm/system-one/calibration';
 import type { CalibrationLock } from '../lm/system-one/calibration-fit';
@@ -24,13 +22,9 @@ import type {
   JudgmentDataset,
   SabotageVerdict,
 } from '../lm/system-one/distill';
-import {
-  buildHeadSwapProposal,
-  buildSabotageFlag,
-  runBakeOff,
-  validateHeadCandidate,
-} from '../lm/system-one/distill';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import { runBakeOff, validateHeadCandidate } from '../lm/system-one/distill';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for recording distillation labels. */
@@ -100,24 +94,26 @@ export interface DistillationOracleConfig extends OracleConfig {
   calibrators?: Map<string, IsotonicCalibrator>;
 }
 
+/** Call input for the Distillation oracle. */
+export type DistillationInput =
+  | DistillationRecordInput
+  | DistillationFitInput
+  | DistillationBakeOffInput
+  | DistillationValidateInput
+  | DistillationLoadLockInput
+  | DistillationApplyLockInput;
+
+/** Call output from the Distillation oracle. */
+export type DistillationOutput =
+  | void
+  | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
+  | BakeOffResult
+  | SabotageVerdict
+  | CalibrationLock
+  | null;
+
 /** Distillation Oracle implementation. */
-export class DistillationOracle
-  implements
-    Oracle<
-      | DistillationRecordInput
-      | DistillationFitInput
-      | DistillationBakeOffInput
-      | DistillationValidateInput
-      | DistillationLoadLockInput
-      | DistillationApplyLockInput,
-      | void
-      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
-      | BakeOffResult
-      | SabotageVerdict
-      | CalibrationLock
-      | null
-    >
-{
+export class DistillationOracle extends PinnedOracle<DistillationInput, DistillationOutput> {
   public readonly operation: DistillationOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -125,19 +121,9 @@ export class DistillationOracle
 
   private dataset: JudgmentDataset;
   private calibrators?: Map<string, IsotonicCalibrator>;
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: DistillationOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -147,150 +133,7 @@ export class DistillationOracle
     this.calibrators = config.calibrators;
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input:
-      | DistillationRecordInput
-      | DistillationFitInput
-      | DistillationBakeOffInput
-      | DistillationValidateInput
-      | DistillationLoadLockInput
-      | DistillationApplyLockInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<
-    OracleOutput<
-      | void
-      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
-      | BakeOffResult
-      | SabotageVerdict
-      | CalibrationLock
-      | null
-    >
-  > {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value:
-      | void
-      | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
-      | BakeOffResult
-      | SabotageVerdict
-      | CalibrationLock
-      | null;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input:
-      | DistillationRecordInput
-      | DistillationFitInput
-      | DistillationBakeOffInput
-      | DistillationValidateInput
-      | DistillationLoadLockInput
-      | DistillationApplyLockInput
-  ): Promise<
-    | void
-    | { lock: CalibrationLock; perHead: Map<string, IsotonicCalibrator>; improved: boolean }
-    | BakeOffResult
-    | SabotageVerdict
-    | CalibrationLock
-    | null
-  > {
+  protected async execute(input: DistillationInput): Promise<DistillationOutput> {
     // Type-safe argument extraction using the operation as discriminant
     switch (this.operation) {
       case 'distillation.record': {
@@ -371,17 +214,12 @@ export class DistillationOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): DistillationOutput {
+    return null;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return true;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

@@ -1,75 +1,6 @@
-import { SenarsError } from '../../../errors/senars-error';
-import type { Premise } from '../../../kernel/step';
-import { type Term, TermOp, termInterner } from '../../../kernel/terms/intern';
-import { getArgs } from '../../../kernel/terms/term-internal/compound';
-import { Truth, type TruthOp, type TruthValue } from '../../../kernel/truth';
+import { termInterner } from '../../../kernel/terms/intern';
+import { isInheritance, termArg, withArity } from './helpers';
 import type { NALRule } from './types';
-
-/** Wrap a function to check premises length matches arity. */
-function withArity<const N extends 1 | 2, R>(
-  arity: N,
-  fn: (premises: N extends 1 ? [Premise] : [Premise, Premise]) => R
-): (premises: Premise[]) => R {
-  return (premises: Premise[]) => {
-    if (premises.length < arity) {
-      throw new SenarsError(
-        `Expected at least ${arity} premises, got ${premises.length}`,
-        'VALIDATION_ERROR',
-        { expected: arity, got: premises.length }
-      );
-    }
-    return fn(premises as N extends 1 ? [Premise] : [Premise, Premise]);
-  };
-}
-
-/** Term helpers. */
-function isInheritance(term: Term): boolean {
-  return term.op === TermOp.INHERITANCE;
-}
-
-function isSimilarity(term: Term): boolean {
-  return term.op === TermOp.SIMILARITY;
-}
-
-function getSubject(term: Term): Term {
-  const args = getArgs(term);
-  if (!args || args.length < 1)
-    throw new SenarsError('Expected compound term with at least 1 arg', 'VALIDATION_ERROR', {
-      term: term.toString(),
-      argCount: args?.length ?? 0,
-    });
-  return args[0]!;
-}
-
-function getPredicate(term: Term): Term {
-  const args = getArgs(term);
-  if (!args || args.length < 2)
-    throw new SenarsError('Expected compound term with at least 2 args', 'VALIDATION_ERROR', {
-      term: term.toString(),
-      argCount: args?.length ?? 0,
-    });
-  return args[1]!;
-}
-
-function termsEqual(a: Term, b: Term): boolean {
-  return a === b;
-}
-
-function createInheritance(subject: Term, predicate: Term): Term {
-  return termInterner.inheritance(subject, predicate);
-}
-
-function createSimilarity(subject: Term, predicate: Term): Term {
-  return termInterner.similarity(subject, predicate);
-}
-
-function createProduct(...terms: Term[]): Term {
-  return termInterner.product(...terms);
-}
-
-function createNegation(term: Term): Term {
-  return termInterner.negation(term);
-}
 
 /** Core syllogistic rules (NAL-1 to NAL-4). */
 export const CORE_RULES: NALRule[] = [
@@ -85,12 +16,10 @@ export const CORE_RULES: NALRule[] = [
     condition: withArity(
       2,
       ([m, n]) =>
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getSubject(n.term))
+        isInheritance(m.term) && isInheritance(n.term) && termArg(m.term, 1) === termArg(n.term, 0)
     ),
     buildConclusion: withArity(2, ([m, n]) =>
-      createInheritance(getSubject(m.term), getPredicate(n.term))
+      termInterner.inheritance(termArg(m.term, 0), termArg(n.term, 1))
     ),
   },
 
@@ -106,12 +35,10 @@ export const CORE_RULES: NALRule[] = [
     condition: withArity(
       2,
       ([m, n]) =>
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getPredicate(m.term), getPredicate(n.term))
+        isInheritance(m.term) && isInheritance(n.term) && termArg(m.term, 1) === termArg(n.term, 1)
     ),
     buildConclusion: withArity(2, ([m, n]) =>
-      createInheritance(getSubject(m.term), getSubject(n.term))
+      termInterner.inheritance(termArg(m.term, 0), termArg(n.term, 0))
     ),
   },
 
@@ -127,12 +54,10 @@ export const CORE_RULES: NALRule[] = [
     condition: withArity(
       2,
       ([m, n]) =>
-        isInheritance(m.term) &&
-        isInheritance(n.term) &&
-        termsEqual(getSubject(m.term), getSubject(n.term))
+        isInheritance(m.term) && isInheritance(n.term) && termArg(m.term, 0) === termArg(n.term, 0)
     ),
     buildConclusion: withArity(2, ([m, n]) =>
-      createInheritance(getPredicate(m.term), getPredicate(n.term))
+      termInterner.inheritance(termArg(m.term, 1), termArg(n.term, 1))
     ),
   },
 

@@ -2,11 +2,10 @@
  * Tau Prolog Oracle — Prolog reasoning through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../../budget/budget';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for Tau Prolog query. */
 export interface TauPrologInput extends OracleInput {
@@ -56,7 +55,7 @@ export interface TauPrologOracleConfig extends OracleConfig {
 }
 
 /** Tau Prolog Oracle implementation. */
-export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> {
+export class TauPrologOracle extends PinnedOracle<TauPrologInput, TauPrologResult> {
   public readonly operation: 'engine.tau-prolog' = 'engine.tau-prolog';
   public readonly provider: string = 'tau-prolog';
   public readonly version?: string;
@@ -64,19 +63,9 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
 
   private defaultTimeoutMs: number;
   private defaultMaxSolutions: number;
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: TauPrologOracleConfig) {
+    super();
     this.version = config.version;
     this.budgetResource = config.budgetResource;
     this.defaultBudgetSlice = config.budgetSlice;
@@ -84,115 +73,7 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
     this.defaultMaxSolutions = config.defaultMaxSolutions ?? 100;
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: TauPrologInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<TauPrologResult>> {
-    // Charge budget if configured
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: { success: false, solutions: [], error, durationMs: 0 },
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: TauPrologResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as TauPrologResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: TauPrologInput): Promise<TauPrologResult> {
+  protected async execute(input: TauPrologInput): Promise<TauPrologResult> {
     const [program, query, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const maxSolutions = options?.maxSolutions ?? this.defaultMaxSolutions;
@@ -345,22 +226,17 @@ export class TauPrologOracle implements Oracle<TauPrologInput, TauPrologResult> 
     return term;
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): TauPrologResult {
+    return { success: false, solutions: [], error, durationMs: 0 };
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       await import('tau-prolog');
       return true;
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

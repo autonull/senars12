@@ -2,7 +2,6 @@
  * Bot wiring — extracts the monolithic setup from bot/index.ts into focused, testable pieces.
  */
 
-import { createBudget, createCapturePhase, DEFAULT_MACRO_PIPELINE } from '@senars/budget';
 import type { ChatTier } from '@senars/cli';
 import { buildCommands } from '@senars/cli';
 import type { AttachedGame } from '@senars/cli/conversation-game';
@@ -10,15 +9,9 @@ import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
 import { DEFAULT_LEDGER_PATH } from '@senars/config/parameter-ledger';
 import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
 import type { AuthManager, CommandRegistry, Connection, ConnectionManager } from '@senars/io';
-import {
-  AuthManager as AuthManagerImpl,
-  bindAgentToConnection,
-  CLIConnection,
-  ConnectionManager as ConnectionManagerImpl,
-  createConnectionConfigsFromEnv,
-} from '@senars/io';
+import { bindAgentToConnection, CLIConnection } from '@senars/io';
 import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
-import { providerKey, type resolveLMSettings } from '@senars/lm';
+import type { resolveLMSettings } from '@senars/lm';
 import {
   createReasoningRoute,
   handleMetricsRequest,
@@ -33,28 +26,21 @@ import type {
   GroundednessState,
   ProvisionalState,
   RoutingState,
-  SystemOneBag,
   TraceState,
 } from '../commands/context';
 import { runSessionRetrospective } from '../commands/dialogue/retrospective';
 import { buildBotCommands } from '../commands/index';
 import { gpuSummary } from '../commands/lm';
-import { readAppEnvConfig, readAuthConfig } from '../lib/env-config';
+import { readAppEnvConfig } from '../lib/env-config';
 import type { AgentFromEnvResult } from '../lib/lifecycle';
 import { collectChat } from './chat';
-import {
-  autoConnect,
-  createBindTo,
-  createConnectionFactories,
-  registerConnectionFactories,
-} from './connections';
+import { autoConnect } from './connections';
 import {
   attachConversationGame,
   buildDialogueCapture,
   buildEnrich,
   buildGroundednessState,
   buildTraceState,
-  systemOneOf,
 } from './runtime';
 
 /** HTTP routes served ahead of auth. */

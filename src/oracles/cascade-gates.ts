@@ -4,28 +4,21 @@
  */
 
 import type { AgentTrace, EgressVerdict } from '@senars/types/cognitive';
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import type { KernelBudgetGate } from '../kernel/KernelBudgetGate';
 import type { ContrastiveMemory } from '../lm/system-one/contrastive';
-import {
-  createGroundednessGate,
-  type GroundednessGateOptions,
-} from '../lm/system-one/groundedness-gate';
+import { createGroundednessGate } from '../lm/system-one/groundedness-gate';
 import {
   chargeJudgment,
   type JudgmentBudgetVerdict,
   type ResourceCost,
 } from '../lm/system-one/resource-gate';
-import {
-  createTraceGrader,
-  type TraceGradeResult,
-  type TraceGraderOptions,
-} from '../lm/system-one/trace-grader';
+import { createTraceGrader, type TraceGradeResult } from '../lm/system-one/trace-grader';
 import type { EmbeddingCache, JudgmentManifold, ReasoningBudget } from '../lm/system-one/types';
-import { createWakeGate, type WakeGateOptions, type WakeVerdict } from '../lm/system-one/wake-gate';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import { createWakeGate, type WakeVerdict } from '../lm/system-one/wake-gate';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for groundedness check. */
@@ -76,14 +69,15 @@ export type CascadeGatesResult =
   | WakeVerdict
   | JudgmentBudgetVerdict;
 
+/** Call input for the CascadeGates oracle. */
+export type CascadeGatesInput =
+  | GroundednessCheckInput
+  | TraceGradeInput
+  | WakeGateInput
+  | ResourceChargeInput;
+
 /** Cascade Gates Oracle implementation. */
-export class CascadeGatesOracle
-  implements
-    Oracle<
-      GroundednessCheckInput | TraceGradeInput | WakeGateInput | ResourceChargeInput,
-      CascadeGatesResult
-    >
-{
+export class CascadeGatesOracle extends PinnedOracle<CascadeGatesInput, CascadeGatesResult> {
   public readonly operation: CascadeGatesOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -102,19 +96,8 @@ export class CascadeGatesOracle
   private traceGrader: ReturnType<typeof createTraceGrader> | null = null;
   private wakeGate: ReturnType<typeof createWakeGate> | null = null;
 
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
-
   constructor(config: CascadeGatesOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -156,116 +139,7 @@ export class CascadeGatesOracle
     });
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: GroundednessCheckInput | TraceGradeInput | WakeGateInput | ResourceChargeInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<CascadeGatesResult>> {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: CascadeGatesResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input: GroundednessCheckInput | TraceGradeInput | WakeGateInput | ResourceChargeInput
-  ): Promise<CascadeGatesResult> {
+  protected async execute(input: CascadeGatesInput): Promise<CascadeGatesResult> {
     switch (this.operation) {
       case 'cascade.groundedness': {
         const args = input.args as [string, string];
@@ -319,17 +193,12 @@ export class CascadeGatesOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): CascadeGatesResult {
+    return null as unknown as CascadeGatesResult;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return true;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

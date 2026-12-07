@@ -4,7 +4,6 @@
 
 import type { WiredNAR } from '@senars/agent';
 import { NARBuilder } from '@senars/agent';
-import type { Connection } from '@senars/io';
 import { CLIConnection, WSConnection } from '@senars/io';
 import { parseFlags } from '@senars/util/cli';
 import { createLogger } from '@senars/util/logger';

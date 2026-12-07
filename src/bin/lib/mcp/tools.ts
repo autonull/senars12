@@ -19,7 +19,6 @@ import { retrospect, selectProbes } from '../../../dialogue/index';
 import { SenarsError } from '../../../errors/senars-error';
 import { Truth } from '../../../kernel/truth';
 import { resetDemotions } from '../../../lm/index';
-import { withinWorkspace } from '../../../motor/index';
 import {
   ANNOTATIONS,
   createMCPResponse,

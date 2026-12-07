@@ -1,10 +1,14 @@
-import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { findBundle, Paths, readBundle } from './bundle.js';
 import { getLogger } from './logger.js';
 import type { ObserveProgram } from './programs.js';
-import { type GeneratedTour, generateTour, saveTourMarkdown } from './tour.js';
-import { UIRecorder, type UIRecorderOptions, type UIRecorderState } from './ui-recorder.js';
+import {
+  buildTourSummary,
+  type GeneratedTour,
+  renderTourMarkdown,
+  saveTourMarkdown,
+} from './tour.js';
+import { UIRecorder, type UIRecorderState } from './ui-recorder.js';
 
 const logger = getLogger('TourController');
 
@@ -193,56 +197,6 @@ function buildNarrative(
   if (findings.length === 0 && checks.every((c) => c.passed)) {
     const criterion = program.success_criteria?.[mark.id as keyof typeof program.success_criteria];
     lines.push(criterion ? `  ✅ Success criterion met: ${mark.id}` : `  ✅ No issues detected`);
-  }
-
-  return lines.join('\n');
-}
-
-function buildTourSummary(verdict: any, checks: any[], stepCount: number): string {
-  const passedChecks = checks.filter((c) => c.passed).length;
-  const findingsBySeverity = verdict.findings.reduce((acc: Record<string, number>, f: any) => {
-    acc[f.severity] = (acc[f.severity] ?? 0) + 1;
-    return acc;
-  }, {});
-
-  return `Tour for ${verdict.runId} (${verdict.overall}):
-- ${stepCount} marks captured
-- ${passedChecks}/${checks.length} checks passed
-- Findings: ${
-    Object.entries(findingsBySeverity)
-      .map(([k, v]) => `${k}: ${v}`)
-      .join(', ') || 'none'
-  }
-- Overall: ${verdict.overall.toUpperCase()}`;
-}
-
-function renderTourMarkdown(tour: GeneratedTour): string {
-  const lines: string[] = [
-    `# Tour: ${tour.programName} (${tour.runId})`,
-    `*Generated: ${tour.generatedAt}*`,
-    '',
-    tour.summary,
-    '',
-    '---',
-    '',
-  ];
-
-  for (const step of tour.steps) {
-    lines.push(
-      `## ${step.label} (\`${step.markId}\`)`,
-      `*Timestamp: ${step.timestamp}*`,
-      '',
-      step.narrative,
-      ''
-    );
-
-    if (step.evidence.length > 0) {
-      lines.push('**Evidence:**', ...step.evidence.map((ev) => `- ${ev}`), '');
-    }
-
-    if (step.frameHash) lines.push(`*Frame: \`${step.frameHash}\`*`, '');
-
-    lines.push('---', '');
   }
 
   return lines.join('\n');

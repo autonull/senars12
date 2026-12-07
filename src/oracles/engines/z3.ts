@@ -3,10 +3,10 @@
  */
 
 import { spawn } from 'child_process';
-import { createHash } from 'crypto';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for Z3 SMT solving. */
 export interface Z3Input extends OracleInput {
@@ -56,112 +56,25 @@ export interface Z3OracleConfig extends OracleConfig {
 }
 
 /** Z3 Oracle implementation. */
-export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
+export class Z3Oracle extends PinnedOracle<Z3Input, Z3Result> {
   public readonly operation: 'engine.z3' = 'engine.z3';
   public readonly provider: string = 'z3';
   public readonly version?: string;
+  public readonly budgetResource?: BudgetResource;
 
   private z3Path: string;
   private defaultTimeoutMs: number;
   private defaultFormat: 'smtlib2' | 'smtlib1';
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: Z3OracleConfig) {
+    super();
     this.version = config.version;
     this.z3Path = config.z3Path ?? 'z3';
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.defaultFormat = config.defaultFormat ?? 'smtlib2';
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(input: Z3Input): Promise<OracleOutput<Z3Result>> {
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: Z3Result;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as Z3Result,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: Z3Input): Promise<Z3Result> {
+  protected async execute(input: Z3Input): Promise<Z3Result> {
     const [script, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const format = options?.format ?? this.defaultFormat;
@@ -242,12 +155,7 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
     return result;
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
-  }
-
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       const child = spawn(this.z3Path, ['-version'], { timeout: 5000 });
       return new Promise((resolve) => {
@@ -257,10 +165,6 @@ export class Z3Oracle implements Oracle<Z3Input, Z3Result> {
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

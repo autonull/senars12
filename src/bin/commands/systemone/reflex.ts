@@ -1,7 +1,7 @@
 /** Reflex control: .reflex list|manifold on|off|lm on|off|budget <cycles>|arms <n> */
 
 import { cmdFactory } from '@senars/cli';
-import { type ReflexView, reflexesOf } from '@senars/cli/conversation-game';
+import { reflexesOf } from '@senars/cli/conversation-game';
 import { dispatchSub, positiveArg } from '../args';
 import type { BotRuntime } from '../context';
 import { makeToggleReflex, type ToggleReflexSpec } from './types';

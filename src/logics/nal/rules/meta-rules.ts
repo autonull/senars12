@@ -1,18 +1,6 @@
-import type { Premise } from '../../../kernel/step';
-import { Term, termInterner } from '../../../kernel/terms/intern';
+import { termInterner } from '../../../kernel/terms/intern';
+import { withArity } from './helpers';
 import type { NALRule } from './types';
-
-function withArity<const N extends 1 | 2, R>(
-  arity: N,
-  fn: (premises: N extends 1 ? [Premise] : [Premise, Premise]) => R
-): (premises: Premise[]) => R {
-  return (premises: Premise[]) => {
-    if (premises.length < arity) {
-      throw new Error(`Expected at least ${arity} premises, got ${premises.length}`);
-    }
-    return fn(premises as N extends 1 ? [Premise] : [Premise, Premise]);
-  };
-}
 
 /** Meta-cognitive rules. */
 export const META_RULES: NALRule[] = [

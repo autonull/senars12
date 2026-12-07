@@ -2,11 +2,11 @@
  * `senars config set` — Set configuration value.
  */
 
-import { errMsg } from '@senars/util/error';
 import { writeJsonFile } from '@senars/util/fs';
 import { getNested } from '@senars/util/object';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
+import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { coerce } from '../args';
 
@@ -87,7 +87,4 @@ export const sections = createCommandModule(
 
 export const configSetModule: CommandModule = { main: sections.main, sections: sections.sections };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(sections.main, { sections: sections.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, sections);

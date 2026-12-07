@@ -6,8 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
 import { findManifest, loadManifest, type Manifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import { getAllTourIds } from './tours';
@@ -144,7 +143,4 @@ export const demoReplayModule: CommandModule = {
   subcommands: new Map(),
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(demoReplayModule.main, { sections: demoReplayModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, demoReplayModule);

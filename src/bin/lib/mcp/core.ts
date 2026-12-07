@@ -4,7 +4,6 @@
  */
 
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { type ZodTypeAny, z } from 'zod';
 import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '../../../agent/index';

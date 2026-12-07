@@ -2,9 +2,9 @@
  * Retrieval Oracle — vector search and document retrieval through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
-import type { OraclePinStore } from './pins';
+import type { BudgetResource } from '../budget/budget';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 
 /** Input for retrieval query. */
 export interface RetrievalInput extends OracleInput {
@@ -74,27 +74,19 @@ export interface RetrievalBackend {
 }
 
 /** Retrieval Oracle implementation. */
-export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> {
+export class RetrievalOracle extends PinnedOracle<RetrievalInput, RetrievalResult> {
   public readonly operation: 'retrieval.query' = 'retrieval.query';
   public readonly provider: string;
   public readonly version?: string;
+  public readonly budgetResource?: BudgetResource;
 
   private backend: RetrievalBackend;
   private defaultTopK: number;
   private defaultThreshold: number;
   private defaultMode: 'vector' | 'keyword' | 'hybrid';
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: RetrievalOracleConfig, backend: RetrievalBackend) {
+    super();
     this.provider = config.provider;
     this.version = config.version;
     this.backend = backend;
@@ -103,86 +95,7 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
     this.defaultMode = config.defaultMode ?? 'vector';
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(input: RetrievalInput): Promise<OracleOutput<RetrievalResult>> {
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: RetrievalResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as RetrievalResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: RetrievalInput): Promise<RetrievalResult> {
+  protected async execute(input: RetrievalInput): Promise<RetrievalResult> {
     const [query, options] = input.args;
 
     const searchOptions: RetrievalOptions = {
@@ -196,17 +109,8 @@ export class RetrievalOracle implements Oracle<RetrievalInput, RetrievalResult> 
     return this.backend.search(query, searchOptions);
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
-  }
-
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return this.backend.isAvailable();
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

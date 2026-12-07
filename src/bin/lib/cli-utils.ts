@@ -2,8 +2,11 @@
  * Shared CLI utilities for entry points — argument parsing, help display, common patterns.
  */
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { errMsg } from '@senars/util/error';
+import type { CommandModule } from './cli';
 
 /** Format an error for CLI output. */
 export function formatError(err: unknown, json: boolean, context?: string): string {
@@ -59,9 +62,9 @@ export function showHelpAndExit(sections: HelpSection[], code = 0): never {
 /** Get package version from package.json. */
 export function getVersion(): string {
   try {
-    const { readFileSync } = require('node:fs');
-    const { join } = require('node:path');
-    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8'));
+    const pkg = JSON.parse(readFileSync(join(process.cwd(), 'package.json'), 'utf-8')) as {
+      version?: string;
+    };
     return pkg.version ?? '0.0.0';
   } catch {
     return '0.0.0';
@@ -105,6 +108,12 @@ export async function runCLI<T>(
     }
     process.exit(1);
   }
+}
+
+/** Run a command module when its file is the process entry point. */
+export function runCommandModule(moduleUrl: string, command: CommandModule): void {
+  if (moduleUrl !== `file://${process.argv[1]}`) return;
+  void runCLI(command.main, { sections: command.sections, version: '0.0.0' });
 }
 
 /** Start Web UI if enabled (shared across entry points). */

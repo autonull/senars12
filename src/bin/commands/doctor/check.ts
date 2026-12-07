@@ -5,13 +5,10 @@
 
 import { cpus } from 'node:os';
 import { cloudApiKey, resolveLMConfig, resolveLMSettings } from '@senars/lm';
-import type { HealthReport } from '@senars/types/health';
 import { jsonMode, parseFlags } from '@senars/util/cli';
 import { keyedBy, mapValues } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import { formatBytes } from '@senars/util/format';
 import { createLogger } from '@senars/util/logger';
-import { loadConfig, systemOneDefaults, systemOneSchema } from '../../../config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';
@@ -26,7 +23,6 @@ import {
   probeEmbedded,
   probeOllama,
   readPersistedState,
-  runDeepHealthChecks,
   runDerivationBenchmarks,
 } from '../../lib/diagnostics';
 

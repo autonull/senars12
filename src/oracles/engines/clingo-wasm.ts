@@ -2,11 +2,10 @@
  * Clingo WASM Oracle — ASP solving through the oracle seam using clingo-wasm.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../../budget/budget';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for Clingo ASP solving. */
 export interface ClingoWasmInput extends OracleInput {
@@ -68,7 +67,7 @@ export interface ClingoWasmOracleConfig extends OracleConfig {
 }
 
 /** Clingo WASM Oracle implementation. */
-export class ClingoWasmOracle implements Oracle<ClingoWasmInput, ClingoWasmResult> {
+export class ClingoWasmOracle extends PinnedOracle<ClingoWasmInput, ClingoWasmResult> {
   public readonly operation: 'engine.clingo' = 'engine.clingo';
   public readonly provider: string = 'clingo-wasm';
   public readonly version?: string;
@@ -77,19 +76,9 @@ export class ClingoWasmOracle implements Oracle<ClingoWasmInput, ClingoWasmResul
   private defaultTimeoutMs: number;
   private defaultModels: number;
   private defaultFormat: 'json' | 'text';
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: ClingoWasmOracleConfig) {
+    super();
     this.version = config.version;
     this.budgetResource = config.budgetResource;
     this.defaultBudgetSlice = config.budgetSlice;
@@ -98,122 +87,7 @@ export class ClingoWasmOracle implements Oracle<ClingoWasmInput, ClingoWasmResul
     this.defaultFormat = config.defaultFormat ?? 'json';
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: ClingoWasmInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<ClingoWasmResult>> {
-    // Charge budget if configured
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: {
-            result: 'UNKNOWN',
-            models: [],
-            stdout: '',
-            stderr: '',
-            exitCode: -1,
-            durationMs: 0,
-          },
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: ClingoWasmResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as ClingoWasmResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: ClingoWasmInput): Promise<ClingoWasmResult> {
+  protected async execute(input: ClingoWasmInput): Promise<ClingoWasmResult> {
     const [program, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const models = options?.models ?? this.defaultModels;
@@ -275,12 +149,18 @@ export class ClingoWasmOracle implements Oracle<ClingoWasmInput, ClingoWasmResul
     });
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): ClingoWasmResult {
+    return {
+      result: 'UNKNOWN',
+      models: [],
+      stdout: '',
+      stderr: '',
+      exitCode: -1,
+      durationMs: 0,
+    };
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       const clingo = await import('clingo-wasm');
       await clingo.init();
@@ -288,10 +168,6 @@ export class ClingoWasmOracle implements Oracle<ClingoWasmInput, ClingoWasmResul
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

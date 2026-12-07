@@ -2,16 +2,13 @@
  * `senars demo create` — Interactive tour creation wizard.
  */
 
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
-import { fileURLToPath } from 'node:url';
 import { parseFlags } from '@senars/util/cli';
 import { clamp } from '@senars/util/numeric';
 import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
 import { getDemoRoot } from './lib/paths';
 import {
   ASSERTION_TEMPLATES,
@@ -19,7 +16,6 @@ import {
   getAllTourTemplateIds,
   getAssertionTemplate,
   getTourTemplate,
-  TOUR_TEMPLATES,
   type TourAssertion,
   type TourConfig,
   type TourStep,
@@ -283,7 +279,4 @@ export const demoCreateModule: CommandModule = {
   subcommands: new Map(),
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(demoCreateModule.main, { sections: demoCreateModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, demoCreateModule);

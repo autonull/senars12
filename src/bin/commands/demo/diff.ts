@@ -6,8 +6,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from '../../lib/cli';
-import { type HelpSection, standardSections } from '../../lib/cli-utils';
-import { runEntrypoint } from '../../lib/fatal-error';
+import { type HelpSection, runCommandModule, standardSections } from '../../lib/cli-utils';
 import { loadManifest, type Manifest } from './lib/manifest';
 import { getDemoBaselinesDir, getDemoRoot, getDemoRunsDir } from './lib/paths';
 import type { DiffReport } from './lib/types';
@@ -261,7 +260,4 @@ function printSummary(reports: DiffReport[]): void {
   console.log(`Metrics: ${changedMetrics}/${totalMetrics} changed`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(demoDiffModule.main, { sections: demoDiffModule.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, demoDiffModule);

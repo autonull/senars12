@@ -3,10 +3,8 @@
  * agent through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-import type { Game, GameOutcome } from '../game/Game';
 import type { JudgmentDataset } from '../lm/system-one/distill';
 import {
   ManifoldRLAgent,
@@ -20,7 +18,8 @@ import type {
   JudgmentManifold,
   ReasoningBudget,
 } from '../lm/system-one/types';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for computing MC returns. */
@@ -68,29 +67,34 @@ export interface CreditAssignmentOracleConfig extends OracleConfig {
   agentOptions?: Partial<ManifoldRLAgentOptions>;
 }
 
+/** Call input for the CreditAssignment oracle. */
+export type CreditAssignmentInput =
+  | CreditAssignmentMcReturnInput
+  | CreditAssignmentRecordMcReturnInput
+  | CreditAssignmentDecideInput
+  | CreditAssignmentStepInput
+  | CreditAssignmentRunEpisodeInput;
+
+/** Call output from the CreditAssignment oracle. */
+export type CreditAssignmentOutput =
+  | number[]
+  | number[]
+  | {
+      action: unknown;
+      values: Map<string, number>;
+      feasible: Map<string, boolean>;
+      risks: Map<string, number>;
+      pointer: EmbeddingPointer;
+      stateId: string;
+    }
+  | ManifoldRLDecision
+  | number;
+
 /** Credit Assignment Oracle implementation. */
-export class CreditAssignmentOracle
-  implements
-    Oracle<
-      | CreditAssignmentMcReturnInput
-      | CreditAssignmentRecordMcReturnInput
-      | CreditAssignmentDecideInput
-      | CreditAssignmentStepInput
-      | CreditAssignmentRunEpisodeInput,
-      | number[]
-      | number[]
-      | {
-          action: unknown;
-          values: Map<string, number>;
-          feasible: Map<string, boolean>;
-          risks: Map<string, number>;
-          pointer: EmbeddingPointer;
-          stateId: string;
-        }
-      | ManifoldRLDecision
-      | number
-    >
-{
+export class CreditAssignmentOracle extends PinnedOracle<
+  CreditAssignmentInput,
+  CreditAssignmentOutput
+> {
   public readonly operation: CreditAssignmentOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -103,19 +107,8 @@ export class CreditAssignmentOracle
   private agent: ManifoldRLAgent | null = null;
   private agentOptions?: Partial<ManifoldRLAgentOptions>;
 
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
-
   constructor(config: CreditAssignmentOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -141,166 +134,7 @@ export class CreditAssignmentOracle
     }
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input:
-      | CreditAssignmentMcReturnInput
-      | CreditAssignmentRecordMcReturnInput
-      | CreditAssignmentDecideInput
-      | CreditAssignmentStepInput
-      | CreditAssignmentRunEpisodeInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<
-    OracleOutput<
-      | number[]
-      | number[]
-      | {
-          action: unknown;
-          values: Map<string, number>;
-          feasible: Map<string, boolean>;
-          risks: Map<string, number>;
-          pointer: EmbeddingPointer;
-          stateId: string;
-        }
-      | ManifoldRLDecision
-      | number
-    >
-  > {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value:
-      | number[]
-      | number[]
-      | {
-          action: unknown;
-          values: Map<string, number>;
-          feasible: Map<string, boolean>;
-          risks: Map<string, number>;
-          pointer: EmbeddingPointer;
-          stateId: string;
-        }
-      | ManifoldRLDecision
-      | number;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input:
-      | CreditAssignmentMcReturnInput
-      | CreditAssignmentRecordMcReturnInput
-      | CreditAssignmentDecideInput
-      | CreditAssignmentStepInput
-      | CreditAssignmentRunEpisodeInput
-  ): Promise<
-    | number[]
-    | number[]
-    | {
-        action: unknown;
-        values: Map<string, number>;
-        feasible: Map<string, boolean>;
-        risks: Map<string, number>;
-        pointer: EmbeddingPointer;
-        stateId: string;
-      }
-    | ManifoldRLDecision
-    | number
-  > {
+  protected async execute(input: CreditAssignmentInput): Promise<CreditAssignmentOutput> {
     switch (this.operation) {
       case 'creditAssignment.mcReturn': {
         const args = input.args as [string, readonly { action: string; reward: number }[], number?];
@@ -348,17 +182,12 @@ export class CreditAssignmentOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): CreditAssignmentOutput {
+    return null as unknown as CreditAssignmentOutput;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return true;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

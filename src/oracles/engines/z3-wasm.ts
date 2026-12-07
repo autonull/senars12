@@ -2,11 +2,10 @@
  * Z3 WASM Oracle — SMT solving through the oracle seam using z3-solver (WASM).
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../../budget/budget';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for Z3 SMT solving. */
 export interface Z3WasmInput extends OracleInput {
@@ -54,7 +53,7 @@ export interface Z3WasmOracleConfig extends OracleConfig {
 }
 
 /** Z3 WASM Oracle implementation. */
-export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
+export class Z3WasmOracle extends PinnedOracle<Z3WasmInput, Z3WasmResult> {
   public readonly operation: 'engine.z3' = 'engine.z3';
   public readonly provider: string = 'z3-wasm';
   public readonly version?: string;
@@ -62,19 +61,9 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
 
   private defaultTimeoutMs: number;
   private defaultFormat: 'smtlib2' | 'smtlib1';
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: Z3WasmOracleConfig) {
+    super();
     this.version = config.version;
     this.budgetResource = config.budgetResource;
     this.defaultBudgetSlice = config.budgetSlice;
@@ -82,118 +71,7 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
     this.defaultFormat = config.defaultFormat ?? 'smtlib2';
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(input: Z3WasmInput, budgetSlice?: BudgetSlice): Promise<OracleOutput<Z3WasmResult>> {
-    // Charge budget if configured
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: {
-            result: 'unknown' as const,
-            stdout: '',
-            stderr: '',
-            exitCode: -1,
-            durationMs: 0,
-          },
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: Z3WasmResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as Z3WasmResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(input: Z3WasmInput): Promise<Z3WasmResult> {
+  protected async execute(input: Z3WasmInput): Promise<Z3WasmResult> {
     const [script, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
     const format = options?.format ?? this.defaultFormat;
@@ -255,12 +133,17 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
     });
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): Z3WasmResult {
+    return {
+      result: 'unknown' as const,
+      stdout: '',
+      stderr: '',
+      exitCode: -1,
+      durationMs: 0,
+    };
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       const { init } = await import('z3-solver');
       await init();
@@ -268,10 +151,6 @@ export class Z3WasmOracle implements Oracle<Z3WasmInput, Z3WasmResult> {
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

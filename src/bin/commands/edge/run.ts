@@ -10,14 +10,11 @@ import { createLogger } from '@senars/util/logger';
 import {
   type CommonFlags,
   getProfileRegistry,
-  type HelpSection,
   profileHelpSection,
-  standardSections,
+  runCommandModule,
 } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { maybeStartWebUI } from '../../lib/entrypoint-base';
-import { readAppEnvConfig } from '../../lib/env-config';
-import { runEntrypoint } from '../../lib/fatal-error';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
 
 const logger = createLogger({ scope: 'edge:run' });
@@ -128,7 +125,4 @@ export const sections = createCommandModule(
 export const edgeRunModule: CommandModule = { main: sections.main, sections: sections.sections };
 
 // Allow direct execution for testing
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(sections.main, { sections: sections.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, sections);

@@ -265,8 +265,15 @@ export function applyProfile(config: UiConfig, profile: ConfigProfile): UiConfig
   return UiConfigSchema.parse(merged);
 }
 
+/** Read a nested value by dot-notation path. */
+export function getNestedValue(obj: UiConfig, path: string): unknown {
+  return path
+    .split('.')
+    .reduce((acc: unknown, key) => (acc as Record<string, unknown>)?.[key], obj);
+}
+
 /** Set nested value by dot-notation path. */
-function setNestedValue(obj: Record<string, unknown>, path: string, value: unknown): void {
+export function setNestedValue(obj: Record<string, unknown>, path: string, value: unknown): void {
   const keys = path.split('.');
   let current: Record<string, unknown> = obj;
   for (let i = 0; i < keys.length - 1; i++) {

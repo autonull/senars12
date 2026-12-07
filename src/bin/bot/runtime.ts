@@ -2,102 +2,42 @@
  * BotRuntime construction — assembles the shared state for `.command` surface.
  */
 
-import { createBudget, createCapturePhase, DEFAULT_MACRO_PIPELINE } from '@senars/budget';
-import type { ChatTier } from '@senars/cli';
+import { createBudget } from '@senars/budget';
 import type { AttachedGame } from '@senars/cli/conversation-game';
 import { reflexesOf } from '@senars/cli/conversation-game';
-import type { AppConfig, BotProfile, ParameterLedger } from '@senars/config';
-import { DialogueCapture, type RetrospectiveAdapter } from '@senars/dialogue';
-import type { AuthManager, CommandRegistry, ConnectionManager } from '@senars/io';
+import { DialogueCapture } from '@senars/dialogue';
 import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
-import type {
-  EmbeddingCache,
-  JudgmentDataset,
-  TraceGradeInput,
-  TraceGradeResult,
-} from '@senars/lm/system-one';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
 import { createMeTTa, parseMeTTa } from '@senars/metta';
 import { NLUnderstandingService, TranslationCache } from '@senars/nl';
-import type { MemoryQuery } from '@senars/query';
 import { MettaProposer } from '@senars/reflex';
-import type { ReadOnlyLookup } from '@senars/util/collections';
 import { unique } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { createLogger, type Logger } from '@senars/util/logger';
+import { createLogger } from '@senars/util/logger';
+import type {
+  GroundednessState,
+  SystemOneBag,
+  SystemOneHolder,
+  TraceState,
+} from '../commands/context';
 import type { AgentFromEnvResult } from '../lib/lifecycle';
+
+export type {
+  BotRuntime,
+  ConnectSpec,
+  GroundednessState,
+  ProvisionalState,
+  RoutingState,
+  SystemOneBag,
+  SystemOneHolder,
+  TraceState,
+} from '../commands/context';
 
 const logger = createLogger({ scope: 'bot-runtime' });
 
 /** Min grade score for a conversation to be auto-captured into the distillation dataset. */
 const DISTILL_CAPTURE_THRESHOLD = 0.7;
-
-export interface GroundednessState {
-  enabled: boolean;
-  threshold: number;
-  gate:
-    | ((
-        text: string,
-        reputationKeys: readonly string[]
-      ) => Promise<boolean | { grounded: boolean; score?: number }>)
-    | undefined;
-}
-
-export interface TraceState {
-  enabled: boolean;
-  sampleRate: number;
-  grader: ((trace: TraceGradeInput) => Promise<TraceGradeResult>) | undefined;
-  dataset?: JudgmentDataset;
-  embeddingCache?: EmbeddingCache;
-}
-
-export interface SystemOneBag {
-  readonly dataset?: JudgmentDataset;
-  readonly traceGradeHistory?: ReadOnlyLookup<string, number>;
-}
-
-export type SystemOneHolder = { readonly systemOne?: SystemOneBag };
-
-export const systemOneOf = (rt: { wired: { nar: unknown } }): SystemOneBag | undefined =>
-  (rt.wired.nar as unknown as SystemOneHolder).systemOne;
-
-export interface RoutingState {
-  auto: boolean;
-  policy: 'conservative' | 'balanced' | 'aggressive';
-}
-
-export interface ProvisionalState {
-  enabled: boolean;
-}
-
-export interface ConnectSpec {
-  readonly id: string;
-  readonly type: string;
-  readonly config: Record<string, unknown>;
-}
-
-export interface BotRuntime {
-  readonly wired: AgentFromEnvResult;
-  readonly cm: ConnectionManager;
-  readonly auth: AuthManager;
-  readonly registry: CommandRegistry;
-  readonly dialogue: DialogueCapture;
-  readonly memoryQuery: MemoryQuery;
-  readonly strategyAdapter?: RetrospectiveAdapter;
-  readonly parameterLedger?: ParameterLedger;
-  readonly conversationGame: AttachedGame | null;
-  readonly ground: GroundednessState;
-  readonly trace: TraceState;
-  readonly routing: RoutingState;
-  readonly provisional: ProvisionalState;
-  readonly profile: BotProfile;
-  readonly tier: ChatTier;
-  readonly secretIds: Set<string>;
-  appConfig: AppConfig;
-  webuiHandle: { close?: () => Promise<void> } | null;
-  readonly attach: (spec: ConnectSpec) => Promise<string>;
-}
 
 /** Phase E: egress-gate verdicts are verification signals for the narration channel. */
 export function narrationKeys(): string[] {
@@ -299,7 +239,7 @@ export function buildDialogueCapture(
 
   return new DialogueCapture({
     episodic: wired.episodicMemory,
-    dataset: systemOneOf({ wired }).dataset,
+    dataset: (wired.nar as unknown as SystemOneHolder).systemOne?.dataset,
     embeddingCache: nar.getSystemOneEmbeddingCache?.(),
     contrastive: nar.getSystemOneContrastive?.(),
     sourceKey: () => {

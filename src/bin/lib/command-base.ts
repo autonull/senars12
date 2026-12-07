@@ -9,7 +9,7 @@ import { parseFlags } from '@senars/util/cli';
 import type { CommandModule } from './cli';
 import { createStubCommand } from './cli';
 import type { CommonFlags, HelpSection } from './cli-utils';
-import { formatError, parseCommonFlags, runCLI, standardSections } from './cli-utils';
+import { formatError, standardSections } from './cli-utils';
 
 /** Options for creating a command module. */
 export interface CommandOptions {

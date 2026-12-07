@@ -3,8 +3,7 @@
  * and embedding cache through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import type { ContrastiveMemory } from '../lm/system-one/contrastive';
 import {
@@ -13,8 +12,9 @@ import {
   mineHardNegatives,
 } from '../lm/system-one/hard-negatives';
 import type { EmbeddingCache } from '../lm/system-one/types';
-import type { EmbeddingGenerator, EmbeddingRuntimeSource } from '../memory/embedding';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { EmbeddingGenerator } from '../memory/embedding';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for embedding generation. */
@@ -61,17 +61,22 @@ export interface EmbeddingOracleConfig extends OracleConfig {
   };
 }
 
+/** Call input for the Embedding oracle. */
+export type EmbeddingInput =
+  | EmbeddingGenerateInput
+  | EmbeddingRerankInput
+  | ContrastiveScoreInput
+  | HardNegativeMineInput;
+
+/** Call output from the Embedding oracle. */
+export type EmbeddingOutput =
+  | Float32Array
+  | { reranked: Array<{ candidate: string; score: number; reason: string }> }
+  | number
+  | MinedNegative[];
+
 /** Embedding Oracle implementation. */
-export class EmbeddingOracle
-  implements
-    Oracle<
-      EmbeddingGenerateInput | EmbeddingRerankInput | ContrastiveScoreInput | HardNegativeMineInput,
-      | Float32Array
-      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
-      | number
-      | MinedNegative[]
-    >
-{
+export class EmbeddingOracle extends PinnedOracle<EmbeddingInput, EmbeddingOutput> {
   public readonly operation: EmbeddingOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -82,19 +87,9 @@ export class EmbeddingOracle
   private contrastiveMemory?: ContrastiveMemory;
   private beliefSource?: EmbeddingOracleConfig['beliefSource'];
   private episodicMemory?: EmbeddingOracleConfig['episodicMemory'];
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: EmbeddingOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -107,140 +102,7 @@ export class EmbeddingOracle
     this.episodicMemory = config.episodicMemory;
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input:
-      | EmbeddingGenerateInput
-      | EmbeddingRerankInput
-      | ContrastiveScoreInput
-      | HardNegativeMineInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<
-    OracleOutput<
-      | Float32Array
-      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
-      | number
-      | MinedNegative[]
-    >
-  > {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value:
-      | Float32Array
-      | { reranked: Array<{ candidate: string; score: number; reason: string }> }
-      | number
-      | MinedNegative[];
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input:
-      | EmbeddingGenerateInput
-      | EmbeddingRerankInput
-      | ContrastiveScoreInput
-      | HardNegativeMineInput
-  ): Promise<
-    | Float32Array
-    | { reranked: Array<{ candidate: string; score: number; reason: string }> }
-    | number
-    | MinedNegative[]
-  > {
+  protected async execute(input: EmbeddingInput): Promise<EmbeddingOutput> {
     switch (this.operation) {
       case 'embedding.generate': {
         const args = input.args as [string];
@@ -346,17 +208,12 @@ export class EmbeddingOracle
     return dot / (Math.sqrt(na) * Math.sqrt(nb));
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): EmbeddingOutput {
+    return null as unknown as EmbeddingOutput;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return true;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

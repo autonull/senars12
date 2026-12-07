@@ -3,12 +3,12 @@
  * generation through the oracle seam.
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import { actionGrammar } from '../lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
+import type { OracleConfig, OracleInput } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for generating GBNF grammar. */
@@ -40,14 +40,17 @@ export interface GbnfOracleConfig extends OracleConfig {
   actionProvider?: (state: unknown) => readonly string[];
 }
 
+/** Call input for the Gbnf oracle. */
+export type GbnfInput =
+  | GbnfGenerateGrammarInput
+  | GbnfConstrainedGenerateInput
+  | GbnfGetActionsInput;
+
+/** Call output from the Gbnf oracle. */
+export type GbnfOutput = string | { text: string; grammar: string } | readonly string[];
+
 /** GBNF Oracle implementation. */
-export class GbnfOracle
-  implements
-    Oracle<
-      GbnfGenerateGrammarInput | GbnfConstrainedGenerateInput | GbnfGetActionsInput,
-      string | { text: string; grammar: string } | readonly string[]
-    >
-{
+export class GbnfOracle extends PinnedOracle<GbnfInput, GbnfOutput> {
   public readonly operation: GbnfOracleConfig['operation'];
   public readonly provider: string;
   public readonly version?: string;
@@ -55,19 +58,9 @@ export class GbnfOracle
 
   private lmService?: LMOracleService;
   private actionProvider?: GbnfOracleConfig['actionProvider'];
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: GbnfOracleConfig) {
+    super();
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -77,116 +70,7 @@ export class GbnfOracle
     this.actionProvider = config.actionProvider;
   }
 
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: GbnfGenerateGrammarInput | GbnfConstrainedGenerateInput | GbnfGetActionsInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<string | { text: string; grammar: string } | readonly string[]>> {
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: null as any,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: string | { text: string; grammar: string } | readonly string[];
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as any,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
-  }
-
-  private async execute(
-    input: GbnfGenerateGrammarInput | GbnfConstrainedGenerateInput | GbnfGetActionsInput
-  ): Promise<string | { text: string; grammar: string } | readonly string[]> {
+  protected async execute(input: GbnfInput): Promise<GbnfOutput> {
     switch (this.operation) {
       case 'gbnf.generateGrammar': {
         const args = input.args as [readonly string[]];
@@ -257,17 +141,12 @@ export class GbnfOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): GbnfOutput {
+    return null as unknown as GbnfOutput;
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     return true;
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 

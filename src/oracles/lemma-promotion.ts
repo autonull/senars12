@@ -6,17 +6,14 @@
  * rejecting poisoned imports.
  */
 
-import type { Book, BookEntry, BookMetadata } from '../admit/book';
+import type { Book } from '../admit/book';
 import { createBookBuilder, createBookLibrary } from '../admit/book';
-import type { AdmissionEvent, Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
+import type { Artifact } from '../admit/repertoire';
+import type { Clock, RNG } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { ConstantTerm, Term } from '../kernel/terms';
 import { termFactory } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
-import type { Stamp } from '../kernel/types';
-import type { LogStore } from '../log/store';
-import { createLogStore } from '../log/store';
 import { createLogger } from '../util/logger';
 import type { OraclePin, OraclePinStore } from './pins';
 import { createOraclePinStore } from './pins';

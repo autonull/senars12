@@ -9,27 +9,10 @@ import { SenarsError } from '../../errors/senars-error';
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
 import { Stamp } from '../../kernel/stamp';
-import type { Premise } from '../../kernel/step';
 import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
 import { getArgs } from '../../kernel/terms/term-internal/compound';
 import { Truth, type TruthValue } from '../../kernel/truth';
-
-/** Wrap a function to check premises length matches arity. */
-function withArity<const N extends 1 | 2, R>(
-  arity: N,
-  fn: (premises: N extends 1 ? [Premise] : [Premise, Premise]) => R
-): (premises: Premise[]) => R {
-  return (premises: Premise[]) => {
-    if (premises.length < arity) {
-      throw new SenarsError(
-        `Expected at least ${arity} premises, got ${premises.length}`,
-        'VALIDATION_ERROR',
-        { expected: arity, got: premises.length }
-      );
-    }
-    return fn(premises as N extends 1 ? [Premise] : [Premise, Premise]);
-  };
-}
+import { isOp, isPrediction, isSequential, withArity } from './rules/helpers';
 
 /** Temporal operators. */
 export enum TemporalOp {
@@ -75,25 +58,11 @@ export const TemporalTruth = {
   }),
 } as const;
 
-/** Check if term is a sequential compound. */
-function isSequential(term: Term): boolean {
-  return term.op === TermOp.SEQUENTIAL;
-}
-
-/** Check if term is a prediction compound. */
-function isPrediction(term: Term): boolean {
-  return term.op === TermOp.PREDICTION;
-}
-
 /** Check if term is a concurrent compound. */
-function isConcurrent(term: Term): boolean {
-  return term.op === TermOp.CONCURRENT;
-}
+const isConcurrent = isOp(TermOp.CONCURRENT);
 
 /** Check if term is a parallel compound. */
-function isParallel(term: Term): boolean {
-  return term.op === TermOp.PARALLEL;
-}
+const isParallel = isOp(TermOp.PARALLEL);
 
 /** Get args of a compound term safely. */
 function getCompoundArgs(term: Term): [Term, ...Term[]] {

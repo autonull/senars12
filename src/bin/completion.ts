@@ -4,7 +4,7 @@
 
 import { getCommand, listCommands } from './lib/cli';
 import type { CommonFlags, HelpSection } from './lib/cli-utils';
-import { runCLI, standardSections } from './lib/cli-utils';
+import { standardSections } from './lib/cli-utils';
 
 export const sections: HelpSection[] = [
   standardSections.usage('senars completion', 'Generate shell completions'),

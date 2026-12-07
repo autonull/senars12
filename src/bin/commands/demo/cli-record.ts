@@ -4,9 +4,8 @@
  * Zero dependencies, captures stdin/stdout/stderr with timing.
  */
 
-import { type ChildProcess, spawn } from 'node:child_process';
-import { createWriteStream, type WriteStream, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawn } from 'node:child_process';
+import { createWriteStream, type WriteStream } from 'node:fs';
 
 export interface AsciicastHeader {
   version: 2;

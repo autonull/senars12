@@ -9,6 +9,7 @@ import { customElement, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import type { z } from 'zod';
 import { configFieldFor, getConfigFields } from '../core/config-catalog';
+import { getNestedValue, setNestedValue } from '../core/config-schema';
 import {
   $config,
   BaseComponent,
@@ -90,27 +91,6 @@ export const fieldsForSection = (section: ConfigSection): string[] =>
   getConfigFields()
     .filter((field) => sectionOf(field.category) === section)
     .map((field) => field.id);
-
-function getNestedValue(obj: UiConfig, path: string): unknown {
-  return path.split('.').reduce((acc: unknown, key) => (acc as Record<string, unknown>)[key], obj);
-}
-
-function setNestedValue(obj: UiConfig, path: string, value: unknown): void {
-  const keys = path.split('.');
-  let current: Record<string, unknown> = obj;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const key = keys[i];
-    if (key === undefined) continue;
-    if (!(key in current) || typeof current[key] !== 'object' || current[key] === null) {
-      current[key] = {};
-    }
-    current = current[key] as Record<string, unknown>;
-  }
-  const lastKey = keys[keys.length - 1];
-  if (lastKey !== undefined) {
-    current[lastKey] = value;
-  }
-}
 
 function updateConfig(path: string, value: unknown) {
   const cfg = $config.get();

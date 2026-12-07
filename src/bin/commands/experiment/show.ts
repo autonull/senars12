@@ -4,6 +4,7 @@
 
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
+import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 
 export const sections = createCommandModule(
@@ -73,7 +74,4 @@ export const experimentShowModule: CommandModule = {
   sections: sections.sections,
 };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(sections.main, { sections: sections.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, sections);

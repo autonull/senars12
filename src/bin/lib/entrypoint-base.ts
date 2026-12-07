@@ -6,10 +6,8 @@
 
 import type { ExtendedAgent, NAR } from '@senars/agent';
 import { createLogger } from '@senars/util/logger';
-import { setupGracefulShutdown } from '@senars/util/shutdown';
 import { maybeStartWebUI } from './cli-utils';
-import { readAppEnvConfig } from './env-config';
-import { type AgentFromEnvResult, createAgentFromEnv, runAgent } from './lifecycle';
+import { createAgentFromEnv } from './lifecycle';
 
 const logger = createLogger({ scope: 'entrypoint-base' });
 

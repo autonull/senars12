@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { findManifest, getManifestPath } from './paths';
+import { findManifest } from './paths';
 import type { Manifest } from './types';
 
 export function hashFile(filePath: string): string {

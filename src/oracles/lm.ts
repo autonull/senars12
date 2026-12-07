@@ -7,11 +7,11 @@
 
 import type { LMGenerateOptions, LMTask } from '@senars/utils';
 import { generateObject, generateText, type LanguageModel, streamText, zodSchema } from 'ai';
-import { createHash } from 'crypto';
 import type { ZodSchema } from 'zod';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from './oracle';
+import type { OracleConfig, OracleInput, OracleMeta } from './oracle';
+import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
 /** Input for LM generateText. */
@@ -59,14 +59,14 @@ export interface LMOracleService {
   getStats(): { totalTokens: number };
 }
 
+/** Call input for the LM oracle. */
+export type LMInput = LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput;
+
+/** Call output from the LM oracle. */
+export type LMOutput = string | object | AsyncIterable<string>;
+
 /** LM Oracle implementation. */
-export class LMOracle
-  implements
-    Oracle<
-      LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput,
-      string | object | AsyncIterable<string>
-    >
-{
+export class LMOracle extends PinnedOracle<LMInput, LMOutput> {
   public readonly operation: 'lm.generateText' | 'lm.generateObject' | 'lm.stream';
   public readonly provider: string;
   public readonly version?: string;
@@ -76,20 +76,10 @@ export class LMOracle
   private defaultTask: LMTask;
   private maxOutputTokens?: number;
   private temperature?: number;
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-    totalTokens: 0,
-  };
 
   constructor(config: LMOracleConfig) {
+    super();
+    this.stats.totalTokens = 0;
     this.operation = config.operation;
     this.provider = config.provider;
     this.version = config.version;
@@ -101,122 +91,7 @@ export class LMOracle
     this.temperature = config.temperature;
   }
 
-  /** Set the pin store for deterministic replay. */
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  /** Enable/disable replay mode. */
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<string | object | AsyncIterable<string>>> {
-    // Charge budget if configured
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: '' as string | object | AsyncIterable<string>,
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: string | object | AsyncIterable<string>;
-
-    this.stats.totalCalls++;
-
-    try {
-      // Check pin store first if in replay mode
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as string | object | AsyncIterable<string>,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      // Pin the result if not in replay mode
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-        tokens: this.extractTokens(value),
-      },
-    };
-  }
-
-  private async execute(
-    input: LMGenerateTextInput | LMGenerateObjectInput | LMStreamInput
-  ): Promise<string | object | AsyncIterable<string>> {
+  protected async execute(input: LMInput): Promise<LMOutput> {
     const [prompt, options] = input.args;
 
     switch (this.operation) {
@@ -237,7 +112,8 @@ export class LMOracle
         });
 
         if (usage && typeof (usage as { totalTokens?: number }).totalTokens === 'number') {
-          this.stats.totalTokens += (usage as { totalTokens: number }).totalTokens;
+          this.stats.totalTokens =
+            (this.stats.totalTokens ?? 0) + (usage as { totalTokens: number }).totalTokens;
         }
 
         return text;
@@ -264,7 +140,8 @@ export class LMOracle
         });
 
         if (usage && typeof (usage as { totalTokens?: number }).totalTokens === 'number') {
-          this.stats.totalTokens += (usage as { totalTokens: number }).totalTokens;
+          this.stats.totalTokens =
+            (this.stats.totalTokens ?? 0) + (usage as { totalTokens: number }).totalTokens;
         }
 
         return object as object;
@@ -290,11 +167,6 @@ export class LMOracle
     }
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
-  }
-
   private extractTokens(
     value: string | object | AsyncIterable<string>
   ): { prompt: number; completion: number; total: number } | undefined {
@@ -303,12 +175,16 @@ export class LMOracle
     return undefined;
   }
 
-  async isAvailable(): Promise<boolean> {
-    return this.lmService.hasModel();
+  protected override budgetFallback(error: string): LMOutput {
+    return '' as LMOutput;
   }
 
-  getStats() {
-    return { ...this.stats };
+  protected override metaExtras(value: LMOutput): Partial<OracleMeta> {
+    return { tokens: this.extractTokens(value) };
+  }
+
+  override async isAvailable(): Promise<boolean> {
+    return this.lmService.hasModel();
   }
 }
 

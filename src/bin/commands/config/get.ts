@@ -2,11 +2,11 @@
  * `senars config get` — Get configuration value.
  */
 
-import { errMsg } from '@senars/util/error';
 import { getNested } from '@senars/util/object';
 import { loadConfig } from '../../../config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
+import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 
 export const sections = createCommandModule(
@@ -65,7 +65,4 @@ export const sections = createCommandModule(
 
 export const configGetModule: CommandModule = { main: sections.main, sections: sections.sections };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const { runCLI } = await import('../../lib/cli-utils');
-  runCLI(sections.main, { sections: sections.sections, version: '0.0.0' });
-}
+runCommandModule(import.meta.url, sections);

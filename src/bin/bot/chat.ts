@@ -4,8 +4,7 @@
 
 import type { LMTask } from '@senars/types/llm';
 import { makeId } from '@senars/util/id';
-import { createLogger, type Logger } from '@senars/util/logger';
-import { setupGracefulShutdown } from '@senars/util/shutdown';
+import { createLogger } from '@senars/util/logger';
 import type { BotRuntime } from './runtime';
 import { captureDistillation, narrationKeys } from './runtime';
 

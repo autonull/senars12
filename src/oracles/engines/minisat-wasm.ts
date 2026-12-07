@@ -2,11 +2,10 @@
  * MiniSat WASM Oracle — SAT solving through the oracle seam using logic-solver-plus (MiniSat WASM).
  */
 
-import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../../budget/budget';
+import type { BudgetResource } from '../../budget/budget';
 import { SenarsError } from '../../errors/senars-error';
-import type { Oracle, OracleConfig, OracleInput, OracleOperation, OracleOutput } from '../oracle';
-import type { OraclePinStore } from '../pins';
+import type { OracleConfig, OracleInput } from '../oracle';
+import { PinnedOracle } from '../pinned';
 
 /** Input for MiniSat SAT solving. */
 export interface MiniSatWasmInput extends OracleInput {
@@ -48,138 +47,20 @@ export interface MiniSatWasmOracleConfig extends OracleConfig {
 }
 
 /** MiniSat WASM Oracle implementation. */
-export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmResult> {
+export class MiniSatWasmOracle extends PinnedOracle<MiniSatWasmInput, MiniSatWasmResult> {
   public readonly operation: 'engine.minisat' = 'engine.minisat';
   public readonly provider: string = 'minisat-wasm';
   public readonly version?: string;
   public readonly budgetResource?: BudgetResource;
 
   private defaultTimeoutMs: number;
-  private pinStore: OraclePinStore | null = null;
-  private isReplay = false;
-  private defaultBudgetSlice?: BudgetSlice;
-
-  private stats = {
-    totalCalls: 0,
-    successfulCalls: 0,
-    failedCalls: 0,
-    pinnedCalls: 0,
-    totalDurationMs: 0,
-  };
 
   constructor(config: MiniSatWasmOracleConfig) {
+    super();
     this.version = config.version;
     this.budgetResource = config.budgetResource;
     this.defaultBudgetSlice = config.budgetSlice;
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
-  }
-
-  setPinStore(store: OraclePinStore): void {
-    this.pinStore = store;
-  }
-
-  setReplayMode(replay: boolean): void {
-    this.isReplay = replay;
-  }
-
-  async call(
-    input: MiniSatWasmInput,
-    budgetSlice?: BudgetSlice
-  ): Promise<OracleOutput<MiniSatWasmResult>> {
-    // Charge budget if configured
-    const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
-    if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../../budget/budget');
-      const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
-      if (!charged) {
-        const callId = crypto.randomUUID();
-        const startTs = Date.now();
-        this.stats.totalCalls++;
-        this.stats.failedCalls++;
-        const error = `Budget exhausted for ${this.budgetResource}`;
-        return {
-          value: { result: 'UNKNOWN', stdout: '', stderr: '', exitCode: -1, durationMs: 0 },
-          meta: {
-            callId,
-            ts: startTs,
-            durationMs: 0,
-            provider: this.provider,
-            version: this.version,
-            pinned: false,
-            error,
-          },
-        };
-      }
-    }
-
-    const callId = crypto.randomUUID();
-    const startTs = Date.now();
-    const pinned = false;
-    let error: string | undefined;
-    let value: MiniSatWasmResult;
-
-    this.stats.totalCalls++;
-
-    try {
-      if (this.isReplay && this.pinStore) {
-        const pinnedValue = await this.pinStore.getPin(
-          this.operation,
-          input.args,
-          this.provider,
-          this.version,
-          input.context
-        );
-        if (pinnedValue !== null) {
-          this.stats.pinnedCalls++;
-          this.stats.successfulCalls++;
-          return {
-            value: pinnedValue as MiniSatWasmResult,
-            meta: {
-              callId,
-              ts: startTs,
-              durationMs: 0,
-              provider: this.provider,
-              version: this.version,
-              pinned: true,
-            },
-          };
-        }
-      }
-
-      value = await this.execute(input);
-      this.stats.successfulCalls++;
-
-      if (!this.isReplay && this.pinStore) {
-        await this.pinStore.pin(
-          this.operation,
-          this.hashInput(input.args),
-          this.provider,
-          this.version,
-          input.context,
-          value
-        );
-      }
-    } catch (e) {
-      this.stats.failedCalls++;
-      error = e instanceof Error ? e.message : String(e);
-      throw e;
-    } finally {
-      const durationMs = Date.now() - startTs;
-      this.stats.totalDurationMs += durationMs;
-    }
-
-    return {
-      value,
-      meta: {
-        callId,
-        ts: startTs,
-        durationMs: Date.now() - startTs,
-        provider: this.provider,
-        version: this.version,
-        pinned,
-        error,
-      },
-    };
   }
 
   private parseCNF(cnf: string): { clauses: number[][]; maxVar: number } {
@@ -206,7 +87,7 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
     return { clauses, maxVar };
   }
 
-  private async execute(input: MiniSatWasmInput): Promise<MiniSatWasmResult> {
+  protected async execute(input: MiniSatWasmInput): Promise<MiniSatWasmResult> {
     const [cnf, options] = input.args;
     const timeoutMs = options?.timeoutMs ?? this.defaultTimeoutMs;
 
@@ -286,12 +167,11 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
     });
   }
 
-  private hashInput(args: unknown[]): string {
-    const json = JSON.stringify(args, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
-    return createHash('sha256').update(json).digest('hex').substring(0, 32);
+  protected override budgetFallback(error: string): MiniSatWasmResult {
+    return { result: 'UNKNOWN', stdout: '', stderr: '', exitCode: -1, durationMs: 0 };
   }
 
-  async isAvailable(): Promise<boolean> {
+  override async isAvailable(): Promise<boolean> {
     try {
       const { Solver } = await import('logic-solver-plus');
       const solver = new Solver();
@@ -300,10 +180,6 @@ export class MiniSatWasmOracle implements Oracle<MiniSatWasmInput, MiniSatWasmRe
     } catch {
       return false;
     }
-  }
-
-  getStats() {
-    return { ...this.stats };
   }
 }
 
