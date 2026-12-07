@@ -12,6 +12,7 @@ import type { TruthValue } from '../kernel/truth';
 import type { PreferenceData } from '../rlfp/PreferenceCollector';
 import type { TrajectoryStep } from '../rlfp/ReasoningTrajectoryLogger';
 import { generateId } from '../util/id';
+import { clamp01 } from '../util/numeric';
 import type { EvaluationCertificate } from '../worlds/scorecard';
 import type { Artifact, ArtifactKind } from './repertoire';
 
@@ -241,7 +242,7 @@ export class CurriculumGenerator {
     cert: EvaluationCertificate,
     threshold: { metric: string; actual: number }
   ): CurriculumItem {
-    const difficulty = Math.min(1, Math.max(0, 1 - threshold.actual));
+    const difficulty = clamp01(1 - threshold.actual);
     return {
       id: `cur-${cert.id}-${threshold.metric}`,
       kind: 'belief',
@@ -262,8 +263,8 @@ export class CurriculumGenerator {
   ): CurriculumItem {
     const difficulty =
       source === 'proof'
-        ? Math.min(1, Math.max(0, 1 - artifact.metrics.successRate))
-        : Math.min(1, Math.max(0, artifact.metrics.successRate));
+        ? clamp01(1 - artifact.metrics.successRate)
+        : clamp01(artifact.metrics.successRate);
 
     return {
       id: `cur-${artifact.id}`,

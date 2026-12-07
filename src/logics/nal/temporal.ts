@@ -12,6 +12,7 @@ import { Stamp } from '../../kernel/stamp';
 import { type Term, TermOp, termInterner } from '../../kernel/terms/intern';
 import { getArgs } from '../../kernel/terms/term-internal/compound';
 import { Truth, type TruthValue } from '../../kernel/truth';
+import { decayCurve } from '../../util/numeric';
 import { isOp, isPrediction, isSequential, withArity } from './rules/helpers';
 
 /** Temporal operators. */
@@ -477,7 +478,7 @@ export function reviseTemporalBeliefs(
   return beliefs
     .map((belief) => {
       const age = now - belief.timestamp;
-      const decay = Math.exp(-decayRate * age);
+      const decay = decayCurve(1, decayRate, age);
       return {
         ...belief,
         truth: Truth.damp(belief.truth, decay),

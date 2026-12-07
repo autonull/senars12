@@ -14,7 +14,7 @@
 
 import { mapToRecord } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import { flooredRatio, sigmoid } from '@senars/util/numeric';
+import { clamp01, flooredRatio, sigmoid } from '@senars/util/numeric';
 import { z } from 'zod';
 import { unitInterval } from '../../config/boundary';
 import { SenarsError } from '../../errors/senars-error';
@@ -653,7 +653,7 @@ export class JudgmentCascade {
         flooredRatio(1, candidate.evidence.length);
       support = (support + existingStrength) / 2;
 
-      candidate.evidenceSupport = Math.min(1, Math.max(0, support));
+      candidate.evidenceSupport = clamp01(support);
       candidate.confidence = (candidate.confidence + candidate.evidenceSupport) / 2;
     }
 

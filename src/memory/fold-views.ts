@@ -11,6 +11,7 @@ import type { Term } from '../terms/index';
 import { atom, fromNarsese, getArgs, termKey } from '../terms/index';
 import { generateId } from '../util/id';
 import { cosineNormalized, normalize } from '../util/similarity';
+import { softFalloff } from '../util/numeric';
 import type { RecallHit } from './associative';
 import type { CoActivationEdge } from './ConceptGraph';
 import type { ConsolidationResult, EpisodeCandidate } from './episode-consolidator';
@@ -657,7 +658,7 @@ function calculateEpisodePriority(episode: Episode): number {
   const intrinsic = salience * (1 + causal);
 
   const ageHours = (Date.now() - episode.timestamp) / 3_600_000;
-  const recency = 1 / (1 + ageHours / 168); // softFalloff approximation
+  const recency = softFalloff(ageHours / 168);
 
   return intrinsic * recency;
 }

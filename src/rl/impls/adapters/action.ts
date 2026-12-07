@@ -1,13 +1,6 @@
 import { BoundedRing, maxBy } from '@senars/util/collections';
 import { ambientRng, nextInt, type RandomSource, rngFrom } from '@senars/util/random';
-
-/** Compute arithmetic mean. */
-function mean(values: readonly number[]): number {
-  if (values.length === 0) return 0;
-  let sum = 0;
-  for (const v of values) sum += v;
-  return sum / values.length;
-}
+import { mean } from '@senars/util/numeric';
 
 /** Simulated annealing schedule. */
 function anneal(temp: number, iter: number, coolingRate = 0.995): number {

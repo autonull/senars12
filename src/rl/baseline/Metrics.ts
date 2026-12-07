@@ -5,7 +5,8 @@
  * standard RL evaluation metrics.
  */
 
-import { clamp01 } from '@senars/util/numeric';
+import { clamp01, mean } from '@senars/util/numeric';
+import { studentTCdf } from './math';
 import type { BaselineArmConfig } from '../baselines';
 
 /** Configuration for metric computation. */
@@ -70,12 +71,6 @@ export interface ArmComparison {
   effectSize: number;
   /** Which arm is better (if significant). */
   betterArm: 'A' | 'B' | 'tie';
-}
-
-/** Compute mean of an array. */
-function mean(values: number[]): number {
-  if (values.length === 0) return 0;
-  return values.reduce((a, b) => a + b, 0) / values.length;
 }
 
 /** Compute standard deviation of an array. */
@@ -259,32 +254,4 @@ export function compareArms(
   };
 }
 
-/** Student's t-distribution CDF approximation. */
-function studentTCdf(t: number, df: number): number {
-  if (df <= 0) return 0;
-  // Approximation using the regularized incomplete beta function
-  // For large df, t-distribution approaches normal
-  if (df > 100) {
-    // Math.erf polyfill for older targets
-    const erf = (x: number) => {
-      const sign = x < 0 ? -1 : 1;
-      x = Math.abs(x);
-      const a1 = 0.254829592;
-      const a2 = -0.284496736;
-      const a3 = 1.421413741;
-      const a4 = -1.453152027;
-      const a5 = 1.061405429;
-      const p = 0.3275911;
-      const t = 1 / (1 + p * x);
-      const y = 1 - ((((a5 * t + a4) * t + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-      return sign * y;
-    };
-    return 0.5 * (1 + erf(t / Math.sqrt(2)));
-  }
-  // Simple approximation for smaller df
-  const x = df / (t * t + df);
-  const a = df / 2;
-  const b = 0.5;
-  // Use symmetry and incomplete beta approximation
-  return 1 - 0.5 * x ** a * (1 + (a * (1 - x)) / (b + 1));
-}
+export { studentTCdf } from './math';

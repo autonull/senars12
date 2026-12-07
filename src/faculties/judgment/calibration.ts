@@ -6,7 +6,7 @@
  */
 
 import { createWallClock, type Clock } from '../../kernel/env';
-import { clamp } from '../../util/numeric';
+import { clamp, sigmoid } from '../../util/numeric';
 import type { JudgmentCalibration } from './cascade';
 import { IsotonicCalibrator } from './judge';
 import type { TelemetryCollector } from './telemetry';
@@ -201,7 +201,7 @@ export class TemperatureScaler {
     const p = clamp(confidence, eps, 1 - eps);
     const logit = Math.log(p / (1 - p));
     const scaledLogit = logit / t;
-    return 1 / (1 + Math.exp(-scaledLogit));
+    return sigmoid(scaledLogit);
   }
 
   /** Calibrate a confidence value. */
