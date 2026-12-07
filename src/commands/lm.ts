@@ -1,5 +1,5 @@
 import type { CommandDefinition } from './types';
-import { narOf, requiring } from './utils';
+import { lmClientOf, requiring } from './utils';
 
 export const lmCommands: CommandDefinition[] = [
   {
@@ -7,11 +7,9 @@ export const lmCommands: CommandDefinition[] = [
     aliases: ['.lm-status'],
     description: 'Show language model status',
     usage: '/lm-status',
-    execute: requiring('NAR', narOf, async (nar) => {
-      const lm = nar.getLMClient();
-      if (!lm) return 'LM client not configured';
-      return `LM Status:\nProvider: ${lm.provider ?? 'unknown'}\nModel: ${lm.model ?? 'unknown'}\nAvailable: ${lm.available ? 'Yes' : 'No'}`;
-    }),
+    execute: requiring('LM client', lmClientOf, async (lm) =>
+      `LM Status:\nProvider: ${lm.provider ?? 'unknown'}\nModel: ${lm.model ?? 'unknown'}\nAvailable: ${lm.available ? 'Yes' : 'No'}`
+    ),
   },
   {
     name: '/lm-switch',

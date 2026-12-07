@@ -8,6 +8,15 @@ export interface NarCommandContext extends CommandContext {
 /** Typed view of the NAR handle carried on the command context. */
 export const narOf = (ctx: CommandContext): NAR | undefined => (ctx as NarCommandContext).nar;
 
+/** Extract LM client from NAR. */
+export const lmClientOf = (ctx: CommandContext) => narOf(ctx)?.getLMClient();
+
+/** Extract RLFP from NAR. */
+export const rlfpOf = (ctx: CommandContext) => narOf(ctx)?.getRLFP();
+
+/** Extract DriveManager from NAR. */
+export const driveManagerOf = (ctx: CommandContext) => narOf(ctx)?.getDriveManager?.();
+
 /**
  * A command that cannot run without a subsystem, bound to its absence.
  *

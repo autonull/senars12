@@ -1,5 +1,5 @@
 import type { CommandDefinition } from './types';
-import { narOf, requiring } from './utils';
+import { driveManagerOf, requiring, rlfpOf } from './utils';
 
 export const rlfpCommands: CommandDefinition[] = [
   {
@@ -7,8 +7,8 @@ export const rlfpCommands: CommandDefinition[] = [
     aliases: ['.drives'],
     description: 'Show drive states',
     usage: '/drives',
-    execute: requiring('NAR', narOf, async (nar) => {
-      const drives = nar.getDriveManager?.()?.getAllStates?.() ?? [];
+    execute: requiring('DriveManager', driveManagerOf, async (dm) => {
+      const drives = dm?.getAllStates?.() ?? [];
       if (drives.length === 0) return 'No drives configured';
       return drives
         .map(
@@ -23,10 +23,10 @@ export const rlfpCommands: CommandDefinition[] = [
     aliases: ['.drive'],
     description: 'Show drive details',
     usage: '/drive <name>',
-    execute: requiring('NAR', narOf, async (nar, args) => {
+    execute: requiring('DriveManager', driveManagerOf, async (dm, args) => {
       const name = args[0];
       if (!name) return 'Usage: /drive <name>';
-      const state = nar.getDriveManager?.()?.getState?.(name);
+      const state = dm?.getState?.(name);
       if (!state) return `Drive not found: ${name}`;
       return JSON.stringify(state, null, 2);
     }),
@@ -36,10 +36,8 @@ export const rlfpCommands: CommandDefinition[] = [
     aliases: ['.rl-status'],
     description: 'Show RLFP status',
     usage: '/rl-status',
-    execute: requiring('NAR', narOf, async (nar) => {
-      const rlfp = nar.getRLFP();
-      if (!rlfp) return 'RLFP not configured';
-      return `RLFP State:\nTrajectories: ${rlfp.trajectoryCount}\nPreferences: ${rlfp.preferences.length}`;
-    }),
+    execute: requiring('RLFP', rlfpOf, async (rlfp) =>
+      `RLFP State:\nTrajectories: ${rlfp.trajectoryCount}\nPreferences: ${rlfp.preferences.length}`
+    ),
   },
 ];
