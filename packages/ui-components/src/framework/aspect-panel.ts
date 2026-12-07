@@ -12,7 +12,7 @@ interface Aspect {
 
 @customElement('sg-aspect-panel')
 export class AspectPanel extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -54,7 +54,7 @@ export class AspectPanel extends LitElement {
 
   @property({ type: Array }) aspects: Aspect[] = [];
   @property({ type: String }) activeId = '';
-  @property({ type: String }) title = 'Aspects';
+  @property({ type: String }) override title = 'Aspects';
   @property({ type: String }) orientation: 'vertical' | 'horizontal' = 'vertical';
 
   private handleClick(aspect: Aspect) {
@@ -62,7 +62,7 @@ export class AspectPanel extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-change', { detail: aspect, composed: true }));
   }
 
-  render() {
+  override render() {
     return html`
       <div class="aspect-panel">
         <div class="header">

@@ -98,6 +98,10 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     file: 'ui/src/client/core/config-schema.ts',
     reason: 'UI config schemas',
   },
+  {
+    file: 'src/lm/schemas/repair-judge.ts',
+    reason: 'confidence is a float probability 0..1, not an integer bound',
+  },
 ];
 
 const declared = new Set(DECLARED.map((site) => site.file));

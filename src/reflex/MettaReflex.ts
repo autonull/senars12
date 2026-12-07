@@ -2,6 +2,7 @@ import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
 import type { MettaInput, MettaOptions, MettaOracle, MettaResult } from '../oracles/engines/metta';
 import type { ActionProposal, LearningEvent, Reflex } from './Reflex';
+import { getOrInsert } from '../util/collections';
 
 export interface MettaReflexOptions {
   mettaOracle: MettaOracle;
@@ -35,16 +36,16 @@ export class MettaReflex implements Reflex<string, string> {
     const cacheKey = this.getCacheKey(state, legalActions);
 
     // Return cached proposals if available
-    const cached = this.cachedProposals.get(cacheKey);
-    if (cached) return cached;
+    const cached = getOrInsert(this.cachedProposals, cacheKey, () => {
+      // Trigger async update if not already pending
+      if (!this.pendingQueries.has(cacheKey)) {
+        this.pendingQueries.set(cacheKey, this.refreshProposals(state, legalActions, cacheKey));
+      }
 
-    // Trigger async update if not already pending
-    if (!this.pendingQueries.has(cacheKey)) {
-      this.pendingQueries.set(cacheKey, this.refreshProposals(state, legalActions, cacheKey));
-    }
-
-    // Return empty array on first call (will be populated on next tick)
-    return [];
+      // Return empty array on first call (will be populated on next tick)
+      return [];
+    });
+    return cached;
   }
 
   private async refreshProposals(

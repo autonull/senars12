@@ -24,7 +24,7 @@ export class CognitiveMonitor extends LitElement {
   @state() private eventsByType: Record<string, number> = {};
   private unsubscribe?: () => void;
 
-  connectedCallback(): void {
+  override connectedCallback(): void {
     super.connectedCallback();
     this.unsubscribe = subscribeCognitiveStream((state) => {
       this.status = state.status;
@@ -44,7 +44,7 @@ export class CognitiveMonitor extends LitElement {
     }
   }
 
-  disconnectedCallback(): void {
+  override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.unsubscribe?.();
   }
@@ -72,7 +72,7 @@ export class CognitiveMonitor extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     const eventTypes = Object.entries(this.eventsByType)
       .sort(([, a], [, b]) => b - a)
       .slice(0, 10);
@@ -150,7 +150,7 @@ export class CognitiveMonitor extends LitElement {
     `;
   }
 
-  static styles = `
+  static override styles = `
     :host {
       display: block;
       font-family: var(--font-mono, monospace);

@@ -64,6 +64,14 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'policy coefficients, not rates',
   },
   {
+    file: 'src/rl/baseline/Metrics.ts',
+    reason: 'error function approximation for statistical tests (Abramowitz & Stegun 7.1.26)',
+  },
+  {
+    file: 'src/rl/baseline/Tracker.ts',
+    reason: 'error function approximation for statistical tests (Abramowitz & Stegun 7.1.26)',
+  },
+  {
     file: 'src/economy/successor.ts',
     reason: 'flooredRatio for successor feature computation',
   },

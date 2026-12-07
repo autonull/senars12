@@ -51,6 +51,22 @@ const RAW_ENV_SITES: readonly { readonly file: string; readonly reason: string }
     file: 'ui/src/server/index.ts',
     reason: 'UI server reads NODE_ENV for production checks and test endpoints flag',
   },
+  {
+    file: 'src/bin/commands/model/pull.ts',
+    reason: 'CLI command reads OLLAMA_HOST for Ollama API endpoint',
+  },
+  {
+    file: 'src/bin/commands/model/remove.ts',
+    reason: 'CLI command reads OLLAMA_HOST for Ollama API endpoint',
+  },
+  {
+    file: 'src/bin/completion.ts',
+    reason: 'shell completion reads SHELL to detect user shell',
+  },
+  {
+    file: 'src/bin/commands/model/list.ts',
+    reason: 'CLI command reads API key from env for provider authentication',
+  },
 ];
 
 /** A raw read that is neither a declaration nor a comment/prose mention. */

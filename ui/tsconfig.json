@@ -1,7 +1,6 @@
 {
-  "extends": "../tsconfig.base.json",
+  "extends": "./tsconfig.paths.json",
   "compilerOptions": {
-    "rootDir": "./src",
     "outDir": "./dist",
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
     "lib": ["ESNext", "esnext.temporal", "DOM", "DOM.Iterable"],

@@ -21,7 +21,7 @@ interface HUDAction {
 
 @customElement('sg-workspace-hud')
 export class WorkspaceHUD extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -90,7 +90,7 @@ export class WorkspaceHUD extends LitElement {
     this.dispatchEvent(new CustomEvent('sg-action', { detail: action, composed: true }));
   }
 
-  render() {
+  override render() {
     return html`
       <div class="hud">
         <div class="metrics">

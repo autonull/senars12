@@ -3,6 +3,7 @@
  * 3D proof DAG the viewport renders. Kept free of SpaceGraph so the layout,
  * ids and labels are testable without WebGL.
  */
+import { getOrInsert } from '@senars/util/collections';
 export interface TraceStep {
   ruleId: string;
   premises: readonly string[];
@@ -78,20 +79,19 @@ export function buildTraceGraph(payload: TracePayload, generation = 0): TraceGra
     term: string,
     position: [number, number, number],
     data: Record<string, unknown>
-  ): TraceNodeSpec => {
-    const existing = terms.get(term);
-    if (existing) return existing;
-    const node: TraceNodeSpec = {
-      id: traceNodeId.term(generation, term),
-      type: 'ShapeNode',
-      label: term,
-      position,
-      data: { term, ...data },
-    };
-    terms.set(term, node);
-    nodes.push(node);
-    return node;
-  };
+  ): TraceNodeSpec =>
+    getOrInsert(terms, term, () => {
+      const node: TraceNodeSpec = {
+        id: traceNodeId.term(generation, term),
+        type: 'ShapeNode',
+        label: term,
+        position,
+        data: { term, ...data },
+      };
+      terms.set(term, node);
+      nodes.push(node);
+      return node;
+    });
 
   const goalId = traceNodeId.goal(generation);
   nodes.push({

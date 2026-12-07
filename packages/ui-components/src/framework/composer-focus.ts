@@ -12,7 +12,7 @@ interface ComposerFocusItem {
 
 @customElement('sg-composer-focus')
 export class ComposerFocus extends LitElement {
-  static styles = css`
+  static override styles = css`
     :host {
       display: block;
     }
@@ -74,7 +74,7 @@ export class ComposerFocus extends LitElement {
 
   @property({ type: Array }) items: ComposerFocusItem[] = [];
   @property({ type: String }) selectedId = '';
-  @property({ type: String }) title = 'Focus';
+  @property({ type: String }) override title = 'Focus';
   @state() private _filter = '';
 
   private handleSelect(item: ComposerFocusItem) {
@@ -106,7 +106,7 @@ export class ComposerFocus extends LitElement {
     }
   }
 
-  render() {
+  override render() {
     const typeClasses = {
       'type-task': 'type-task',
       'type-file': 'type-file',
