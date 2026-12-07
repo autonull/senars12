@@ -5,9 +5,9 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import type { Clock } from '../kernel/env';
+import { createWallClock, type Clock } from '../kernel/env';
 import type { Truth } from '../kernel/truth';
-import type { Task, TaskType, TimestampMs } from '../kernel/types';
+import type { Task, TaskType } from '../kernel/types';
 import type { LoopAppraisal } from './appraise';
 
 /** Self-model aspects. */
@@ -215,11 +215,7 @@ export class SelfModelManager {
 
   constructor(config: Partial<SelfModelConfig> = {}, options: { clock?: Clock } = {}) {
     this.config = { ...defaultSelfModelConfig, ...config };
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
+    this.clock = options.clock ?? createWallClock();
     this.model = this.createInitialModel();
   }
 

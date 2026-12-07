@@ -3,6 +3,7 @@
  */
 
 import { sleep } from '@senars/util/async';
+import { generateId } from '@senars/util/id';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
@@ -54,7 +55,7 @@ export const sections = createCommandModule(
         const outputDir = flagHelpers.str(rawFlags, '--output', '.cache/experiments');
         const resume = flagHelpers.str(rawFlags, '--resume', '') || undefined;
 
-        const runId = resume ?? `${name}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        const runId = resume ?? generateId(name);
 
         const result: ExperimentResult = {
           runId,

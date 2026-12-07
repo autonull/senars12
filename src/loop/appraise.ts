@@ -4,8 +4,8 @@
  * Provides continuous assessment of loop quality, efficiency, and alignment.
  */
 
-import type { Clock } from '../kernel/env';
-import type { Task, TimestampMs } from '../kernel/types';
+import { createWallClock, type Clock } from '../kernel/env';
+import type { Task } from '../kernel/types';
 import type { ContractCheckResult } from './contract';
 
 /** Appraisal dimensions. */
@@ -125,11 +125,7 @@ export class LoopAppraiser {
 
   constructor(config: Partial<AppraisalConfig> = {}, options: { clock?: Clock } = {}) {
     this.config = { ...defaultAppraisalConfig, ...config };
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
+    this.clock = options.clock ?? createWallClock();
   }
 
   /** Record metrics for an iteration. */

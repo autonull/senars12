@@ -1,5 +1,6 @@
 import { Counter, collectDefaultMetrics, Gauge, Registry } from '@prometheus-io/client';
 import { CIRCUIT_STATES, type CircuitState } from '@senars/types/llm';
+import { clamp01 } from '@senars/util/numeric';
 
 // Create a registry for our metrics
 export const prometheusRegistry = new Registry();
@@ -235,10 +236,10 @@ export function updateCognitiveStateMetrics(state: {
   beliefCount.set({} as any, state.beliefCount);
   goalCount.set({} as any, state.goalCount);
   for (const [drive, level] of Object.entries(state.drives)) {
-    driveLevel.set({ drive }, Math.max(0, Math.min(1, level)));
+    driveLevel.set({ drive }, clamp01(level));
   }
   for (const [focusId, weight] of Object.entries(state.focusWeights)) {
-    focusWeight.set({ focus_id: focusId }, Math.max(0, Math.min(1, weight)));
+    focusWeight.set({ focus_id: focusId }, clamp01(weight));
   }
   activeCycles.set({} as any, state.activeCycles);
   for (const [focusId, count] of Object.entries(state.activeTasks)) {

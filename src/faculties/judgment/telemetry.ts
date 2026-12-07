@@ -4,7 +4,7 @@
 
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
+import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator, type TimestampMs } from '../../kernel/env';
 import type { CalibrationResult } from './calibration';
 import type { JudgmentCandidate, JudgmentContext, JudgmentResult, JudgmentStage } from './cascade';
 
@@ -343,15 +343,8 @@ export class TelemetryCollector {
   private readonly ids: IDGenerator;
 
   constructor(correlationId?: string, options: { clock?: Clock; ids?: IDGenerator } = {}) {
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
-    this.ids = options.ids ?? {
-      uuid: () => crypto.randomUUID(),
-      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    };
+    this.clock = options.clock ?? createWallClock();
+    this.ids = options.ids ?? createDefaultIDGenerator();
     this.correlationId = correlationId ?? this.ids.uuid();
   }
 

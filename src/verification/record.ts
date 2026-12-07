@@ -12,6 +12,7 @@ import type { Stamp } from '../kernel/stamp';
 import type { RuleCategory, RuleId } from '../kernel/step';
 import type { Term } from '../kernel/terms/intern';
 import type { TruthValue } from '../kernel/truth';
+import { generateId } from '../util/id';
 
 /** A single derivation step record. */
 export interface DerivationStepRecord {
@@ -133,7 +134,7 @@ export function recordStep(
   seq: number
 ): DerivationStepRecord {
   return {
-    id: `step-${seq}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `${generateId('step')}-${seq}`,
     seq,
     ts: Date.now(),
     ruleId: step.ruleId,
@@ -169,7 +170,7 @@ export function createDerivationRecord(
   const success = conclusions.some((c) => c.truth.f >= goalTruth.f && c.truth.c >= goalTruth.c);
 
   return {
-    id: `derivation-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    id: generateId('derivation'),
     goal,
     goalTruth,
     steps,

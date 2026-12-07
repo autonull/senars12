@@ -8,6 +8,7 @@ import { stdin, stdout } from 'node:process';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from '@senars/util/cli';
+import { clamp } from '@senars/util/numeric';
 import type { CommandModule } from '../../lib/cli';
 import { type HelpSection, standardSections } from '../../lib/cli-utils';
 import { runEntrypoint } from '../../lib/fatal-error';
@@ -48,7 +49,7 @@ async function promptSelect(
   });
   const answer = await rl.question('Select: ');
   const idx = answer ? parseInt(answer, 10) - 1 : defaultIndex;
-  return options[Math.max(0, Math.min(idx, options.length - 1))];
+  return options[clamp(idx, 0, options.length - 1)];
 }
 
 async function promptConfirm(

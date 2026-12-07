@@ -5,10 +5,10 @@
  */
 
 import type { FacultyOutput } from '../faculties/specs';
-import type { Clock, RNG } from '../kernel/env';
+import { createDefaultClock, createWallRNG, type Clock, type RNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { Truth } from '../kernel/truth';
-import type { Task, TimestampMs } from '../kernel/types';
+import type { Task } from '../kernel/types';
 
 /** Selection strategies. */
 export const SELECTION_STRATEGIES = [
@@ -183,18 +183,8 @@ export class ActionSelector {
     this.config = { ...defaultSelectorConfig, ...config };
     this.currentEpsilon = config.epsilon ?? 0.1;
     this.currentTemperature = config.temperature ?? 1.0;
-    this.rng = options.rng ?? {
-      next: () => Math.random(),
-      nextInt: (max: number) => Math.floor(Math.random() * max),
-      nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
-      setSeed: () => {},
-      getSeed: () => 0,
-    };
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
+    this.rng = options.rng ?? createWallRNG();
+    this.clock = options.clock ?? createDefaultClock();
   }
 
   /** Select an action. */

@@ -223,3 +223,32 @@ export function createDefaultClock(): Clock {
 export function createDefaultRNG(): RNG {
   return new DeterministicRNG();
 }
+
+/** Create a default non-deterministic ID generator for contexts without an env. */
+export function createDefaultIDGenerator(): IDGenerator {
+  let counter = 0;
+  return {
+    uuid: () => crypto.randomUUID() as UUID,
+    short: () => `${Date.now()}-${(counter++).toString(16)}-${Math.random().toString(36).slice(2, 8)}`,
+  };
+}
+
+/** Clock that reads wall-clock time; use only where there is no env to inject. */
+export function createWallClock(): Clock {
+  return {
+    now: () => Date.now() as TimestampMs,
+    setTime: () => {},
+    advance: () => {},
+  };
+}
+
+/** RNG backed by `Math.random`; use only where there is no env to inject. */
+export function createWallRNG(): RNG {
+  return {
+    next: () => Math.random(),
+    nextInt: (max: number) => Math.floor(Math.random() * max),
+    nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
+    setSeed: () => {},
+    getSeed: () => 0,
+  };
+}

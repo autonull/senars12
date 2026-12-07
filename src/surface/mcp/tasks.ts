@@ -4,7 +4,29 @@
  * No sessions; handles are log references. TTL/cacheScope lists; deterministic order.
  */
 
+import { generateId } from '../../util/id';
 import type { MCPServer, MCPTask } from './types';
+
+/** Create a pending task handle and register it on `server`. Shared by every MCP surface. */
+export function createTaskHandle(
+  server: MCPServer,
+  tool: string,
+  arguments_: Record<string, unknown>,
+  ttlMs = 300000
+): MCPTask {
+  const now = Date.now();
+  const task: MCPTask = {
+    id: generateId('task'),
+    tool,
+    arguments: arguments_,
+    status: 'pending',
+    createdAt: now,
+    updatedAt: now,
+    ttlMs,
+  };
+  server.tasks.set(task.id, task);
+  return task;
+}
 
 /** Task manager for MCP server. */
 export class MCPTaskManager {
@@ -32,18 +54,7 @@ export class MCPTaskManager {
 
   /** Create a new task. */
   createTask(tool: string, arguments_: Record<string, unknown>, ttlMs = 300000): MCPTask {
-    const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const task: MCPTask = {
-      id,
-      tool,
-      arguments: arguments_,
-      status: 'pending',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      ttlMs,
-    };
-    this.server.tasks.set(id, task);
-    return task;
+    return createTaskHandle(this.server, tool, arguments_, ttlMs);
   }
 
   /** Get task by ID. */

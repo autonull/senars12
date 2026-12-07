@@ -32,6 +32,7 @@ import type {
   ReadResourceParams,
   ReadResourceResult,
 } from './types';
+import { createTaskHandle } from './tasks';
 
 /** Generated MCP server config. */
 export interface GeneratedMCPServerConfig extends MCPServerConfig {
@@ -625,18 +626,7 @@ export class GeneratedMCPServer {
 
   /** Create task handle. */
   createTask(tool: string, arguments_: Record<string, unknown>, ttlMs = 300000): MCPTask {
-    const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-    const task: MCPTask = {
-      id,
-      tool,
-      arguments: arguments_,
-      status: 'pending',
-      createdAt: Date.now(),
-      updatedAt: Date.now(),
-      ttlMs,
-    };
-    this.server.tasks.set(id, task);
-    return task;
+    return createTaskHandle(this.server, tool, arguments_, ttlMs);
   }
 
   /** Get task. */

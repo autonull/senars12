@@ -9,6 +9,7 @@
  */
 
 import { flooredRatio, sigmoid } from '@senars/util/numeric';
+import { jaccard } from '@senars/util/similarity';
 import type { Clock } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
 import type { Truth } from '../kernel/truth';
@@ -206,12 +207,8 @@ function computeTaskAlignment(a: EconomyTask, b: EconomyTask): number {
   if (aStr === bStr) return 1.0;
   if (aStr.includes(bStr) || bStr.includes(aStr)) return 0.8;
 
-  // Jaccard similarity on tokens
-  const aTokens = new Set(aStr.split(/[\s()[\],]+/));
-  const bTokens = new Set(bStr.split(/[\s()[\],]+/));
-  const intersection = new Set([...aTokens].filter((x) => bTokens.has(x)));
-  const union = new Set([...aTokens, ...bTokens]);
-  return intersection.size / union.size;
+  const tokenize = (s: string) => new Set(s.split(/[\s()[\],]+/));
+  return jaccard(tokenize(aStr), tokenize(bStr));
 }
 
 /** Compute relevance of task to belief. */

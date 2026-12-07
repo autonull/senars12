@@ -9,6 +9,7 @@
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Term } from '../terms/index';
 import { atom, fromNarsese, getArgs, termKey } from '../terms/index';
+import { generateId } from '../util/id';
 import { cosineNormalized, normalize } from '../util/similarity';
 import type { RecallHit } from './associative';
 import type { CoActivationEdge } from './ConceptGraph';
@@ -563,7 +564,7 @@ export function createEpisodeConsolidatorView(getLog: () => Episode[]): EpisodeC
     data.candidates = log
       .filter((e) => !data.emittedSummaries.some((s) => s.id === e.id)) // Skip already consolidated
       .map((e) => ({
-        id: e.id ?? `ep-${e.timestamp}-${Math.random().toString(36).slice(2)}`,
+        id: e.id ?? generateId('ep'),
         priority: calculateEpisodePriority(e),
         episode: e,
       }))

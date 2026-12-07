@@ -174,24 +174,9 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
   private history: ContractCheckResult[] = [];
   private violationCounts = new Map<string, number>();
 
-  /** Register a contract. */
-  override register(contract: LoopContract): void {
-    super.register(contract);
-  }
-
   /** Unregister a contract. */
   unregister(id: string): boolean {
     return this.delete(id);
-  }
-
-  /** Get a contract. */
-  override get(id: string): LoopContract | undefined {
-    return super.get(id);
-  }
-
-  /** Get all contracts. */
-  override getAll(): LoopContract[] {
-    return super.getAll();
   }
 
   /** Get contracts by type. */
@@ -204,51 +189,50 @@ export class ContractRegistry extends IdRegistry<LoopContract> {
     return this.getAll().filter((c) => c.enabled);
   }
 
-  /** Check all enabled contracts. */
-  async checkAll(context: ContractContext): Promise<ContractCheckResult[]> {
-    const results: ContractCheckResult[] = [];
-
-    for (const contract of this.getEnabled()) {
-      try {
-        const result = await contract.check(context);
-        results.push(result);
-        this.recordResult(result);
-      } catch (error) {
-        const errorResult: ContractCheckResult = {
-          contractId: contract.id,
-          type: contract.type,
-          passed: false,
-          severity: 'critical',
-          message: `Contract check threw: ${error instanceof Error ? error.message : String(error)}`,
-          timestamp: context.clock.now(),
-        };
-        results.push(errorResult);
-        this.recordResult(errorResult);
-      }
+  /** Run one contract and convert a thrown check into a critical failure result. */
+  private async runContract(
+    contract: LoopContract,
+    context: ContractContext
+  ): Promise<ContractCheckResult> {
+    try {
+      const result = await contract.check(context);
+      this.recordResult(result);
+      return result;
+    } catch (error) {
+      const result: ContractCheckResult = {
+        contractId: contract.id,
+        type: contract.type,
+        passed: false,
+        severity: 'critical',
+        message: `Contract check threw: ${error instanceof Error ? error.message : String(error)}`,
+        timestamp: context.clock.now(),
+      };
+      this.recordResult(result);
+      return result;
     }
-
-    return results;
   }
 
-  /** Check contracts by type. */
+  /** Check all enabled contracts. */
+  async checkAll(context: ContractContext): Promise<ContractCheckResult[]> {
+    return this.checkInOrder(this.getEnabled(), context);
+  }
+
+  /** Check enabled contracts by type. */
   async checkByType(type: ContractType, context: ContractContext): Promise<ContractCheckResult[]> {
+    return this.checkInOrder(
+      this.getByType(type).filter((contract) => contract.enabled),
+      context
+    );
+  }
+
+  /** Run contracts one at a time — a check may read shared state, so keep the order. */
+  private async checkInOrder(
+    contracts: readonly LoopContract[],
+    context: ContractContext
+  ): Promise<ContractCheckResult[]> {
     const results: ContractCheckResult[] = [];
-    for (const contract of this.getByType(type)) {
-      if (!contract.enabled) continue;
-      try {
-        const result = await contract.check(context);
-        results.push(result);
-        this.recordResult(result);
-      } catch (error) {
-        results.push({
-          contractId: contract.id,
-          type: contract.type,
-          passed: false,
-          severity: 'critical',
-          message: `Contract check threw: ${error instanceof Error ? error.message : String(error)}`,
-          timestamp: context.clock.now(),
-        });
-      }
+    for (const contract of contracts) {
+      results.push(await this.runContract(contract, context));
     }
     return results;
   }

@@ -5,7 +5,7 @@
  * for poorly calibrated judges.
  */
 
-import type { Clock, TimestampMs } from '../../kernel/env';
+import { createWallClock, type Clock } from '../../kernel/env';
 import { clamp } from '../../util/numeric';
 import type { JudgmentCalibration } from './cascade';
 import { IsotonicCalibrator } from './judge';
@@ -198,7 +198,7 @@ export class TemperatureScaler {
     // Temperature scaling: softmax(logits / T) -> for binary, sigmoid(logit / T)
     // logit = log(p / (1-p))
     const eps = 1e-7;
-    const p = Math.max(eps, Math.min(1 - eps, confidence));
+    const p = clamp(confidence, eps, 1 - eps);
     const logit = Math.log(p / (1 - p));
     const scaledLogit = logit / t;
     return 1 / (1 + Math.exp(-scaledLogit));
@@ -284,7 +284,7 @@ export class BetaCalibrator {
   applyBeta(confidence: number): number {
     // Beta calibration: map p to Beta CDF
     // Simplified: use regularized incomplete beta function approximation
-    const p = Math.max(1e-7, Math.min(1 - 1e-7, confidence));
+    const p = clamp(confidence, 1e-7, 1 - 1e-7);
     // This is a simplified version - full implementation would use special functions
     return p ** this.a / (p ** this.a + (1 - p) ** this.b);
   }
@@ -335,11 +335,7 @@ export class CalibrationManager {
     options: { clock?: Clock; telemetry?: TelemetryCollector } = {}
   ) {
     this.config = { ...defaultCalibrationConfig, ...config };
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
+    this.clock = options.clock ?? createWallClock();
     this.telemetry = options.telemetry;
   }
 

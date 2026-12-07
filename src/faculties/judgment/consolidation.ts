@@ -7,7 +7,7 @@
  */
 
 import { SenarsError } from '../../errors/senars-error';
-import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
+import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator, type TimestampMs } from '../../kernel/env';
 import type { CalibrationManager } from './calibration';
 import { createCalibrationManager } from './calibration';
 import type { JudgmentCandidate, JudgmentContext, JudgmentResult } from './cascade';
@@ -84,15 +84,8 @@ export class JudgmentConsolidation {
     } = {}
   ) {
     this.config = config;
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
-    this.ids = options.ids ?? {
-      uuid: () => crypto.randomUUID(),
-      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    };
+    this.clock = options.clock ?? createWallClock();
+    this.ids = options.ids ?? createDefaultIDGenerator();
     this.calibrationManager =
       options.calibrationManager ?? createCalibrationManager({ method: 'isotonic' });
     this.telemetry = options.telemetry ?? createTelemetryCollector();

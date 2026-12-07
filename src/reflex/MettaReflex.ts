@@ -3,6 +3,7 @@ import type { Perception } from '../game/Game';
 import type { MettaInput, MettaOptions, MettaOracle, MettaResult } from '../oracles/engines/metta';
 import type { ActionProposal, LearningEvent, Reflex } from './Reflex';
 import { getOrInsert } from '../util/collections';
+import { clamp01 } from '../util/numeric';
 
 export interface MettaReflexOptions {
   mettaOracle: MettaOracle;
@@ -140,7 +141,7 @@ export class MettaReflex implements Reflex<string, string> {
         proposals.push({
           action,
           value: confidence,
-          confidence: Math.max(0, Math.min(1, confidence)),
+          confidence: clamp01(confidence),
           source: this.id,
         });
       }

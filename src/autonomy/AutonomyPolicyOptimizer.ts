@@ -1,4 +1,5 @@
 import { createLogger } from '@senars/util/logger';
+import { clamp01 } from '@senars/util/numeric';
 import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '../rlfp/RLFPLearner';
 import type { AutonomyConfigInput } from './config';
 import type { AutonomyNAR } from './ports';
@@ -143,7 +144,7 @@ export class AutonomyPolicyOptimizer {
         narConfig.autonomy.maxWallClockMsPerWindow = Math.max(1000, roundedValue);
         break;
       case 'autonomy.backpressureThreshold':
-        narConfig.autonomy.backpressureThreshold = Math.max(0, Math.min(1, value));
+        narConfig.autonomy.backpressureThreshold = clamp01(value);
         break;
       case 'autonomy.curiosity.maxQuestionsPerWindow':
         if (!narConfig.autonomy.curiosity) narConfig.autonomy.curiosity = {};
@@ -151,7 +152,7 @@ export class AutonomyPolicyOptimizer {
         break;
       case 'autonomy.curiosity.maxConfidence':
         if (!narConfig.autonomy.curiosity) narConfig.autonomy.curiosity = {};
-        narConfig.autonomy.curiosity.maxConfidence = Math.max(0.1, Math.min(1, value));
+        narConfig.autonomy.curiosity.maxConfidence = clamp01(value);
         break;
       case 'autonomy.consolidation.intervalCycles':
         if (!narConfig.autonomy.consolidation) narConfig.autonomy.consolidation = {};

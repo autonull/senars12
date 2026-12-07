@@ -6,6 +6,7 @@
  */
 
 import type { HabitatConfig, HabitatPack } from '../../worlds/index';
+import { createTaskHandle } from './tasks';
 import type { MCPPrompt, MCPResource, MCPServer, MCPServerConfig, MCPTask, MCPTool } from './types';
 
 /** Create MCP server. */
@@ -41,18 +42,7 @@ export function createTask(
   arguments_: Record<string, unknown>,
   ttlMs = 300000
 ): MCPTask {
-  const id = `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const task: MCPTask = {
-    id,
-    tool,
-    arguments: arguments_,
-    status: 'pending',
-    createdAt: Date.now(),
-    updatedAt: Date.now(),
-    ttlMs,
-  };
-  server.tasks.set(id, task);
-  return task;
+  return createTaskHandle(server, tool, arguments_, ttlMs);
 }
 
 /** Get task. */

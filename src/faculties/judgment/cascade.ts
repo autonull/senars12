@@ -18,7 +18,7 @@ import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import { z } from 'zod';
 import { unitInterval } from '../../config/boundary';
 import { SenarsError } from '../../errors/senars-error';
-import type { Clock, IDGenerator, TimestampMs } from '../../kernel/env';
+import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator, type TimestampMs } from '../../kernel/env';
 import type { Term } from '../../kernel/terms';
 import { Truth, Truth as TruthOps } from '../../kernel/truth';
 import type { Task } from '../../kernel/types';
@@ -196,6 +196,51 @@ export const defaultJudgmentCascadeConfig: JudgmentCascadeConfig = {
   ],
 };
 
+/**
+ * One faculty-output shape the cascade knows how to turn into candidates. The
+ * first spec whose `key` is present on the output wins; the order matches the
+ * old `if/else if` chain.
+ */
+interface FacultyResultSpec {
+  key: string;
+  describe: string;
+  proposalOf: (item: Record<string, any>) => Term | Task | string;
+  confidenceOf: (item: Record<string, any>) => number;
+}
+
+const FACULTY_RESULT_SPECS: readonly FacultyResultSpec[] = [
+  {
+    key: 'hypotheses',
+    describe: 'hypothesis',
+    proposalOf: (h) => h.term,
+    confidenceOf: (h) => (h.truth ? Truth.expectation(h.truth) : 0.3),
+  },
+  {
+    key: 'conclusions',
+    describe: 'conclusion',
+    proposalOf: (c) => c.term,
+    confidenceOf: (c) => (c.truth ? Truth.expectation(c.truth) : 0.3),
+  },
+  {
+    key: 'mappings',
+    describe: 'mapping',
+    proposalOf: (m) => m.target,
+    confidenceOf: (m) => m.confidence,
+  },
+  {
+    key: 'plan',
+    describe: 'plan step',
+    proposalOf: (s) => s.step,
+    confidenceOf: () => 0.5,
+  },
+  {
+    key: 'proposals',
+    describe: 'proposal',
+    proposalOf: (p) => p.action ?? p.term ?? p,
+    confidenceOf: (p) => p.confidence ?? 0.5,
+  },
+];
+
 /** Judgment cascade with hard floor. */
 export class JudgmentCascade {
   private config: JudgmentCascadeConfig;
@@ -238,15 +283,8 @@ export class JudgmentCascade {
     } = {}
   ) {
     this.config = { ...defaultJudgmentCascadeConfig, ...config };
-    this.clock = options.clock ?? {
-      now: () => Date.now() as TimestampMs,
-      setTime: () => {},
-      advance: () => {},
-    };
-    this.ids = options.ids ?? {
-      uuid: () => crypto.randomUUID(),
-      short: () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    };
+    this.clock = options.clock ?? createWallClock();
+    this.ids = options.ids ?? createDefaultIDGenerator();
     this.calibrationManager =
       options.calibrationManager ??
       createCalibrationManager({ method: this.config.calibrationMethod });
@@ -506,102 +544,36 @@ export class JudgmentCascade {
 
   /** Extract candidates from faculty output. */
   private extractCandidates(output: FacultyOutput, faculty: string): JudgmentCandidate[] {
-    const candidates: JudgmentCandidate[] = [];
-    const result = output.result as any;
+    const result = output.result as Record<string, unknown>;
+    const spec = FACULTY_RESULT_SPECS.find((s) => Boolean(result[s.key]));
+    if (!spec) return [];
 
-    if (result.hypotheses) {
-      for (const h of result.hypotheses) {
-        candidates.push({
-          id: this.ids.uuid(),
-          proposal: h.term,
-          sourceFaculty: faculty,
-          confidence: h.truth ? Truth.expectation(h.truth) : 0.3,
-          evidence: [
-            {
-              source: 'faculty',
-              description: `${faculty} hypothesis`,
-              strength: output.confidence,
-              producer: faculty,
-            },
-          ],
-          stageReached: 'candidates',
-        });
-      }
-    } else if (result.conclusions) {
-      for (const c of result.conclusions) {
-        candidates.push({
-          id: this.ids.uuid(),
-          proposal: c.term,
-          sourceFaculty: faculty,
-          confidence: c.truth ? Truth.expectation(c.truth) : 0.3,
-          evidence: [
-            {
-              source: 'faculty',
-              description: `${faculty} conclusion`,
-              strength: output.confidence,
-              producer: faculty,
-            },
-          ],
-          stageReached: 'candidates',
-        });
-      }
-    } else if (result.mappings) {
-      for (const m of result.mappings) {
-        candidates.push({
-          id: this.ids.uuid(),
-          proposal: m.target,
-          sourceFaculty: faculty,
-          confidence: m.confidence,
-          evidence: [
-            {
-              source: 'faculty',
-              description: `${faculty} mapping`,
-              strength: output.confidence,
-              producer: faculty,
-            },
-          ],
-          stageReached: 'candidates',
-        });
-      }
-    } else if (result.plan) {
-      for (const step of result.plan) {
-        candidates.push({
-          id: this.ids.uuid(),
-          proposal: step.step,
-          sourceFaculty: faculty,
-          confidence: 0.5,
-          evidence: [
-            {
-              source: 'faculty',
-              description: `${faculty} plan step`,
-              strength: output.confidence,
-              producer: faculty,
-            },
-          ],
-          stageReached: 'candidates',
-        });
-      }
-    } else if (result.proposals) {
-      for (const p of result.proposals) {
-        candidates.push({
-          id: this.ids.uuid(),
-          proposal: p.action ?? p.term ?? p,
-          sourceFaculty: faculty,
-          confidence: p.confidence ?? 0.5,
-          evidence: [
-            {
-              source: 'faculty',
-              description: `${faculty} proposal`,
-              strength: output.confidence,
-              producer: faculty,
-            },
-          ],
-          stageReached: 'candidates',
-        });
-      }
-    }
+    return (result[spec.key] as Array<Record<string, any>>).map((item) =>
+      this.toCandidate(item, spec, faculty, output.confidence)
+    );
+  }
 
-    return candidates;
+  private toCandidate(
+    item: Record<string, any>,
+    spec: FacultyResultSpec,
+    faculty: string,
+    strength: number
+  ): JudgmentCandidate {
+    return {
+      id: this.ids.uuid(),
+      proposal: spec.proposalOf(item),
+      sourceFaculty: faculty,
+      confidence: spec.confidenceOf(item),
+      evidence: [
+        {
+          source: 'faculty',
+          description: `${faculty} ${spec.describe}`,
+          strength,
+          producer: faculty,
+        },
+      ],
+      stageReached: 'candidates',
+    };
   }
 
   /** Stage 2: Symbolic veto (never learned) — hard rules that cannot be overridden. */

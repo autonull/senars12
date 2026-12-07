@@ -5,8 +5,8 @@
  */
 
 import type { Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG } from '../kernel/env';
+import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '../kernel/env';
 import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
@@ -258,14 +258,8 @@ export interface ArtifactFactory {
 /** Create artifact factory. */
 export function createArtifactFactory(clock?: Clock, rng?: RNG): ArtifactFactory {
   const counter = 0;
-  const clk = clock ?? { now: () => Date.now() as TimestampMs };
-  const rand = rng ?? {
-    next: () => Math.random(),
-    nextInt: (max: number) => Math.floor(Math.random() * max),
-    nextBytes: (length: number) => crypto.getRandomValues(new Uint8Array(length)),
-    setSeed: () => {},
-    getSeed: () => 0,
-  };
+  const clk = clock ?? createWallClock();
+  const rand = rng ?? createWallRNG();
 
   return {
     create(params) {

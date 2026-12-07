@@ -11,6 +11,7 @@ import type { Term } from '../kernel/terms';
 import type { TruthValue } from '../kernel/truth';
 import type { PreferenceData } from '../rlfp/PreferenceCollector';
 import type { TrajectoryStep } from '../rlfp/ReasoningTrajectoryLogger';
+import { generateId } from '../util/id';
 import type { EvaluationCertificate } from '../worlds/scorecard';
 import type { Artifact, ArtifactKind } from './repertoire';
 
@@ -134,7 +135,7 @@ export class CurriculumGenerator {
   addRlfpPreference(preference: PreferenceData): void {
     const label = this.deriveLabelFromPreference(preference);
     this.rlfpPreferences.push({
-      id: `pref-${preference.timestamp}-${Math.random().toString(36).slice(2, 8)}`,
+      id: generateId('pref'),
       trajectoryA: preference.trajectoryA,
       trajectoryB: preference.trajectoryB,
       preference: preference.preference,
