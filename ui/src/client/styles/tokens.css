@@ -68,7 +68,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1;
+  --colors-confidence-opacity-max: 1.0;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;
@@ -102,8 +102,7 @@
   --spacing-component-toolbar-padding: 8px;
   --spacing-component-tooltip-gap: 4px;
   --spacing-component-badge-gap: 2px;
-  --typography-fontFamilies-ui:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --typography-fontFamilies-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --typography-fontFamilies-data: "IBM Plex Mono", "SF Mono", "Fira Code", monospace;
   --typography-fontFamilies-mono: "IBM Plex Mono", monospace;
   --typography-scale-xs: 0.625rem;
@@ -235,7 +234,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1;
+  --colors-confidence-opacity-max: 1.0;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;
@@ -269,8 +268,7 @@
   --spacing-component-toolbar-padding: 8px;
   --spacing-component-tooltip-gap: 4px;
   --spacing-component-badge-gap: 2px;
-  --typography-fontFamilies-ui:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --typography-fontFamilies-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --typography-fontFamilies-data: "IBM Plex Mono", "SF Mono", "Fira Code", monospace;
   --typography-fontFamilies-mono: "IBM Plex Mono", monospace;
   --typography-scale-xs: 0.625rem;
@@ -402,7 +400,7 @@
   --colors-truth-saturation: 70%;
   --colors-truth-lightness: 50%;
   --colors-confidence-opacity-min: 0.3;
-  --colors-confidence-opacity-max: 1;
+  --colors-confidence-opacity-max: 1.0;
   --colors-priority-size-min: 10;
   --colors-priority-size-max: 60;
   --colors-legibility-node-px: 12;
@@ -436,8 +434,7 @@
   --spacing-component-toolbar-padding: 8px;
   --spacing-component-tooltip-gap: 4px;
   --spacing-component-badge-gap: 2px;
-  --typography-fontFamilies-ui:
-    "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --typography-fontFamilies-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --typography-fontFamilies-data: "IBM Plex Mono", "SF Mono", "Fira Code", monospace;
   --typography-fontFamilies-mono: "IBM Plex Mono", monospace;
   --typography-scale-xs: 0.625rem;

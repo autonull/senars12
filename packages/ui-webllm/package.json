@@ -3,6 +3,12 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "src"
+  ],
   "exports": {
     "./webllm": {
       "types": "./src/webllm.ts",
@@ -10,6 +16,8 @@
     }
   },
   "scripts": {
+    "build": "tsdown",
+    "build:watch": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "lint": "biome check --write src",
     "format": "biome format --write src",
@@ -22,6 +30,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "catalog:",
+    "tsdown": "catalog:",
     "typescript": "catalog:"
   }
 }

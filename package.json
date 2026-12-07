@@ -1600,7 +1600,6 @@
     "ui:gallery": "pnpm --dir ui ui:gallery",
     "ui:golden": "pnpm --dir ui test:e2e:golden",
     "ui:verify": "pnpm --dir ui verify",
-    "build": "turbo run build",
     "bench:system-one": "tsx --tsconfig tsconfig.root.json scripts/system-one-bench.ts",
     "bench:cycle": "tsx --tsconfig tsconfig.root.json scripts/cycle-bench.ts",
     "bench:manifold": "tsx --tsconfig tsconfig.root.json scripts/manifold-bench.ts",
@@ -1646,7 +1645,7 @@
     "gate:capability-preservation": "vitest run tests/gates/capability-preservation.test.ts",
     "generated:artifacts": "tsx --tsconfig tsconfig.root.json scripts/generated-artifacts.ts",
     "terms:peg:generate": "bash scripts/regenerate-peggy.sh",
-    "dev:ui": "pnpm --filter ui dev",
+    "dev:ui": "pnpm --filter @senars/ui dev",
     "dev:ui:host": "pnpm --filter ui dev:host",
     "dev:ui-server": "pnpm --filter ui-server dev",
     "build:ui": "pnpm --filter ui build",
@@ -1665,7 +1664,9 @@
     "pretest": "pnpm exports:audit",
     "pack:nars": "pnpm --filter @senars/ui pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-webllm pack --pack-destination ./dist/pack && pnpm --filter @senars/ui-components pack --pack-destination ./dist/pack && pnpm --filter @senars/observe pack --pack-destination ./dist/pack",
     "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit",
-    "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts",
+    "grammar:all": "pnpm primitives:grammar && pnpm env:grammar && pnpm schema:grammar",
+    "typecheck:all": "pnpm typecheck && pnpm --filter @senars/ui-webllm typecheck && pnpm --filter @senars/observe typecheck"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",
