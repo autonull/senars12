@@ -10,16 +10,16 @@ catalogs:
       specifier: ^4.0.40
       version: 4.0.40
     '@axe-core/playwright':
-      specifier: ^4.10.0
+      specifier: ^4.10.1
       version: 4.14.1
     '@biomejs/biome':
       specifier: ^2.2.0
       version: 2.6.10
     '@hono/zod-validator':
-      specifier: ^0.5.0
-      version: 0.5.0
+      specifier: ^0.9.1
+      version: 0.9.1
     '@lit/context':
-      specifier: ^1.1.0
+      specifier: ^1.1.1
       version: 1.1.6
     '@mlc-ai/web-llm':
       specifier: ^0.2.89
@@ -28,19 +28,19 @@ catalogs:
       specifier: ^1.65.2
       version: 1.65.2
     '@preact/signals':
-      specifier: ^2.0.0
+      specifier: ^2.0.1
       version: 2.11.4
     '@tailwindcss/forms':
-      specifier: ^0.5.10
+      specifier: ^0.5.11
       version: 0.5.11
     '@tailwindcss/typography':
-      specifier: ^0.5.16
+      specifier: ^0.5.17
       version: 0.5.20
     '@tailwindcss/vite':
-      specifier: ^4.1.0
+      specifier: ^4.1.1
       version: 4.3.5
     '@tanstack/store':
-      specifier: ^0.7.0
+      specifier: ^0.7.1
       version: 0.7.7
     '@vitest/browser':
       specifier: ^5.1.2
@@ -49,8 +49,8 @@ catalogs:
       specifier: ^5.1.2
       version: 5.1.2
     chart.js:
-      specifier: ^4.6.2
-      version: 4.6.2
+      specifier: ^4.6.3
+      version: 4.6.3
     chartjs-adapter-date-fns:
       specifier: ^3.0.0
       version: 3.0.0
@@ -70,16 +70,16 @@ catalogs:
       specifier: ^3.15.1
       version: 3.15.1
     hono:
-      specifier: ^4.12.0
+      specifier: ^4.13.0
       version: 4.13.23
     isomorphic-dompurify:
-      specifier: ^2.0.0
+      specifier: ^2.0.1
       version: 2.36.0
     katex:
       specifier: ^0.19.1
       version: 0.19.1
     lightningcss:
-      specifier: ^1.29.0
+      specifier: ^1.30.0
       version: 1.33.0
     lit:
       specifier: ^3.3.3
@@ -109,7 +109,7 @@ catalogs:
       specifier: 7.0.2
       version: 7.0.2
     typescript-eslint:
-      specifier: ^8.69.0
+      specifier: ^8.70.0
       version: 8.74.0
     vite:
       specifier: ^8.4.1
@@ -142,7 +142,7 @@ importers:
         version: 2.1.11(hono@4.13.23)
       '@hono/zod-validator':
         specifier: 'catalog:'
-        version: 0.5.0(hono@4.13.23)(zod@4.6.7)
+        version: 0.9.1(hono@4.13.23)(zod@4.6.7)
       '@modelcontextprotocol/sdk':
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
@@ -373,10 +373,10 @@ importers:
         version: 0.7.7
       chart.js:
         specifier: 'catalog:'
-        version: 4.6.2
+        version: 4.6.3
       chartjs-adapter-date-fns:
         specifier: 'catalog:'
-        version: 3.0.0(chart.js@4.6.2)(date-fns@4.4.0)
+        version: 3.0.0(chart.js@4.6.3)(date-fns@4.4.0)
       cytoscape:
         specifier: 'catalog:'
         version: 3.35.0
@@ -596,10 +596,10 @@ importers:
         version: 0.7.7
       chart.js:
         specifier: 'catalog:'
-        version: 4.6.2
+        version: 4.6.3
       chartjs-adapter-date-fns:
         specifier: 'catalog:'
-        version: 3.0.0(chart.js@4.6.2)(date-fns@4.4.0)
+        version: 3.0.0(chart.js@4.6.3)(date-fns@4.4.0)
       cytoscape:
         specifier: 'catalog:'
         version: 3.35.0
@@ -1334,11 +1334,11 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
-  '@hono/zod-validator@0.5.0':
-    resolution: {integrity: sha512-ds5bW6DCgAnNHP33E3ieSbaZFd5dkV52ZjyaXtGoR06APFrCtzAsKZxTHwOrJNBdXsi0e5wNwo5L4nVEVnJUdg==}
+  '@hono/zod-validator@0.9.1':
+    resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
     peerDependencies:
-      hono: '>=3.9.0'
-      zod: ^3.19.1
+      hono: '>=4.11.2'
+      zod: ^3.25.0 || ^4.0.0
 
   '@huggingface/jinja@0.5.13':
     resolution: {integrity: sha512-jM17MqFily1iyT/1LD3r5w8/CZiyapVB0+7vOw48PfVtzyKsXStmHE4jVTyDAD05Tqv3un1xrS9ILUU1ugQAYQ==}
@@ -3080,8 +3080,8 @@ packages:
     resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  chart.js@4.6.2:
-    resolution: {integrity: sha512-xachB+pPHjp0syJi7llUBA1w3kMYl6NF3o7eVrvjnWCT+IB2zMaF2pX5UYDiwbbfsioFEIRnAjreNOMsGj5TIA==}
+  chart.js@4.6.3:
+    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
     engines: {pnpm: '>=12'}
 
   chartjs-adapter-date-fns@3.0.0:
@@ -5676,7 +5676,7 @@ snapshots:
     dependencies:
       hono: 4.13.23
 
-  '@hono/zod-validator@0.5.0(hono@4.13.23)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@4.13.23)(zod@4.6.7)':
     dependencies:
       hono: 4.13.23
       zod: 4.6.7
@@ -7174,13 +7174,13 @@ snapshots:
 
   chalk@5.6.2: {}
 
-  chart.js@4.6.2:
+  chart.js@4.6.3:
     dependencies:
       '@kurkle/color': 0.6.6
 
-  chartjs-adapter-date-fns@3.0.0(chart.js@4.6.2)(date-fns@4.4.0):
+  chartjs-adapter-date-fns@3.0.0(chart.js@4.6.3)(date-fns@4.4.0):
     dependencies:
-      chart.js: 4.6.2
+      chart.js: 4.6.3
       date-fns: 4.4.0
 
   check-error@2.1.3: {}
