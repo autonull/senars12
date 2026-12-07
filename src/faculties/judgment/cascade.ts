@@ -18,7 +18,7 @@ import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import { z } from 'zod';
 import { unitInterval } from '../../config/boundary';
 import { SenarsError } from '../../errors/senars-error';
-import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator, type TimestampMs } from '../../kernel/env';
+import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '../../kernel/env';
 import type { Term } from '../../kernel/terms';
 import { Truth, Truth as TruthOps } from '../../kernel/truth';
 import type { Task } from '../../kernel/types';
