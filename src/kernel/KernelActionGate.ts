@@ -26,23 +26,7 @@ const LEGAL_TRANSITIONS: Record<AutonomyMode, AutonomyMode[]> = {
   'human-approved-production': ['low-risk-auto-merge'],
 };
 
-/**
- * Typed NAL-veto error for callers that convert a gate veto result
- * (`authorized: false` + `vetoReason`) into an exception. The gate itself
- * reports vetoes via its typed result and a `policy.violation` event, never
- * by throwing.
- */
-export class NALVetoError extends SenarsError {
-  public readonly vetoReason: string;
-  public readonly correlationId: string;
 
-  constructor(vetoReason: string, correlationId: string) {
-    super(`NAL veto: ${vetoReason}`, 'GATE_DENIED', { gate: 'action', vetoReason, correlationId });
-    this.name = 'NALVetoError';
-    this.vetoReason = vetoReason;
-    this.correlationId = correlationId;
-  }
-}
 
 export interface KernelActionGateConfig {
   autonomyMode: AutonomyMode;

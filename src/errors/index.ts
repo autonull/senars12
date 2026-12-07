@@ -54,30 +54,12 @@ export class GateError extends SenarsError {
   }
 }
 
-export class PerceptionGateError extends GateError {
-  constructor(reason: string, operation: string, context?: Record<string, unknown>) {
-    super(`Perception gate denied: ${reason}`, 'perception', reason, operation, context);
-    this.name = 'PerceptionGateError';
-  }
-}
-
-export class ActionGateError extends GateError {
-  constructor(reason: string, operation: string, context?: Record<string, unknown>) {
-    super(`Action gate denied: ${reason}`, 'action', reason, operation, context);
-    this.name = 'ActionGateError';
-  }
-}
-
-export class BudgetGateError extends GateError {
-  constructor(reason: string, operation: string, context?: Record<string, unknown>) {
-    super(`Budget gate denied: ${reason}`, 'budget', reason, operation, context);
-    this.name = 'BudgetGateError';
-  }
-}
-
-export class RewardGateError extends GateError {
-  constructor(reason: string, operation: string, context?: Record<string, unknown>) {
-    super(`Reward gate denied: ${reason}`, 'reward', reason, operation, context);
-    this.name = 'RewardGateError';
-  }
+/** Factory for gate-specific errors — avoids four near-identical subclasses. */
+export function createGateError(
+  gate: GateName,
+  reason: string,
+  operation: string,
+  context?: Record<string, unknown>
+): GateError {
+  return new GateError(`${gate} gate denied: ${reason}`, gate, reason, operation, context);
 }

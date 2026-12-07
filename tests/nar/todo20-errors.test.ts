@@ -1,12 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  ActionGateError,
-  BudgetGateError,
   BuilderError,
   GateError,
-  PerceptionGateError,
-  RewardGateError,
+  createGateError,
   SenarsError,
 } from '@senars/errors/index';
 import { LogStoreStatePersister } from '@senars/log/StatePersister';
@@ -38,16 +35,14 @@ describe('Bench 64 — Error Taxonomy (E1)', () => {
     }
   });
 
-  it('per-gate subclasses are typed by gate', () => {
-    for (const [e, gate] of [
-      [new PerceptionGateError('r', 'op'), 'perception'],
-      [new ActionGateError('r', 'op'), 'action'],
-      [new BudgetGateError('r', 'op'), 'budget'],
-      [new RewardGateError('r', 'op'), 'reward'],
-    ] as [GateError, string][]) {
+  it('createGateError factory produces typed gate errors', () => {
+    for (const gate of ['perception', 'action', 'budget', 'reward'] as const) {
+      const e = createGateError(gate, 'r', 'op');
       expect(e.gate).toBe(gate);
       expect(e.operation).toBe('op');
+      expect(e.reason).toBe('r');
       expect(e).toBeInstanceOf(GateError);
+      expect(e.message).toBe(`${gate} gate denied: r`);
     }
   });
 

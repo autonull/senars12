@@ -41,7 +41,7 @@ export type {
   IPerceptionGate,
   IRewardGate,
 } from './interfaces';
-export { KernelActionGate, NALVetoError } from './KernelActionGate';
+export { KernelActionGate } from './KernelActionGate';
 export { createDefaultReasoningBudget, KernelBudgetGate } from './KernelBudgetGate';
 export { KernelLedger } from './KernelLedger';
 export { KernelPerceptionGate } from './KernelPerceptionGate';
