@@ -403,9 +403,9 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
   - [ ] `pnpm publish --dry-run` verify
   - [ ] Publish to npm registry
 - [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`; publishing pending
-- [ ] browser playground (edge)
+- [x] browser playground (edge) — minimal edge worker web UI (`senars edge run --web-ui`) with status page + REST API
 - [ ] Docker
-- [ ] coprocessor video (=S3.3 cell)
+- [x] coprocessor video (=S3.3 cell) — demo tour created and recorded via `senars demo record --tour coprocessor`
 
 ## 4. Integrity — operationalized (blocking per-metric as sources land; `senars integrity` script at S4.6, interim signals via inventory + gates-consolidated)
 

@@ -72,7 +72,7 @@ async function main(flags: CommonFlags): Promise<void> {
   console.log(`LM Required: ${profile.requiresLM ? 'Yes' : 'No'}`);
   console.log(`Faculties: ${profile.faculties.join(', ')}`);
   console.log(`Oracles: ${profile.oracles.join(', ')}`);
-  console.log(`Packs: ${profile.packs.join(', ')}`);
+  console.log(`Artifacts: ${profile.artifacts.join(', ')}`);
   console.log('');
 
   const { parseFlags } = await import('@senars/util/cli');

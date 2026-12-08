@@ -14,8 +14,8 @@ import {
 } from '../../lib/cli-utils';
 import { getProfile } from '@senars/profiles/index';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
-import { maybeStartWebUI } from '../../lib/entrypoint-base';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
+import { startEdgeWebUI } from '../../lib/edge-web-ui';
 
 const logger = createLogger({ scope: 'edge:run' });
 
@@ -62,11 +62,25 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
 
   await runAgent(agent);
 
+  let shutdownWebUI: (() => Promise<void>) | null = null;
   if (config.enableWebUI) {
-    await maybeStartWebUI(agent, true, config.webUIPort ?? 8765, logger);
+    shutdownWebUI = await startEdgeWebUI({
+      port: config.webUIPort ?? 8765,
+      agent,
+    });
   } else {
     console.log('SeNARS Edge Worker running (no UI).');
   }
+
+  // Keep process alive
+  await new Promise<void>((resolve) => {
+    const shutdown = async () => {
+      if (shutdownWebUI) await shutdownWebUI();
+      resolve();
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
+  });
 }
 
 export const sections = createCommandModule(

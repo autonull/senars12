@@ -93,6 +93,26 @@ const COMMON_CONFIG = {
 };
 
 export const TOUR_REGISTRY: Record<string, TourDefinition> = {
+  coprocessor: {
+    id: 'coprocessor',
+    name: 'Coprocessor Profile',
+    description: 'Logic engine with embedding oracle for semantic search demo',
+    cliCommand: 'pnpm senars demo playground --profile coprocessor --no-ai',
+    uiUrl: '/apps/studio/?preset=chat-graph&mode=3d',
+    defaultDurationSec: 60,
+    resolution: COMMON_CONFIG.resolution,
+    fps: COMMON_CONFIG.fps,
+    steps: [
+      { id: 'start', label: 'Start coprocessor demo', durationSec: 3, action: 'mark' },
+      { id: 'profile', label: 'Show coprocessor profile', durationSec: 5, action: 'evaluate', expression: "console.log('Coprocessor: Logic + Embeddings')" },
+      { id: 'embedding', label: 'Demonstrate embedding search', durationSec: 15, action: 'wait' },
+      { id: 'retrieval', label: 'Show retrieval results', durationSec: 10, action: 'wait' },
+      { id: 'reasoning', label: 'Run logical reasoning with embeddings', durationSec: 15, action: 'wait' },
+      { id: 'complete', label: 'Coprocessor demo complete', durationSec: 3, action: 'mark' },
+    ],
+    assertions: createAssertions('noJsErrors', 'cliCompletes', 'noConsoleErrors'),
+  },
+
   imagine: {
     id: 'imagine',
     name: 'Cognitive Treadmill',
