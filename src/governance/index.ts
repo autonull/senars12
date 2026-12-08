@@ -40,12 +40,3 @@ export {
   riskClassOf,
 } from './risk-verdict';
 
-// W3: Governance Spine — unified autonomy/governance/decision/capability
-export {
-  createOverlayThroughSpine,
-  evaluateThroughSpine,
-  GovernanceSpine,
-  getCurrentAutonomyMode,
-  getOverlayDeltaThroughSpine,
-  governanceSpine,
-} from './spine';

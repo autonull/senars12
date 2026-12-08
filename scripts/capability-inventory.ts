@@ -46,7 +46,7 @@ const zeroReference = srcFiles
 
 const singletons = srcFiles.flatMap((f) =>
   texts.get(f)!.split('\n').flatMap((line, i) =>
-    /^export const \w+ = new \w+(Registry|Scope|Store|Engine|Bus)/.test(line.trim())
+    /^export const \w+ = new \w+/.test(line.trim())
       ? [`${f}:${i + 1} ${line.trim()}`]
       : []
   )
