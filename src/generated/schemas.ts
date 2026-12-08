@@ -1531,6 +1531,51 @@ export const MUTATION_CLASSES = {
     "queuePolicy": "refuse-newest",
     "maxEffectAttempts": 1,
     "pendingTtlMs": 604800000
+  },
+  "kernel": {
+    "allowedPorts": [
+      "kernel-table"
+    ],
+    "barredFrom": [
+      "belief",
+      "goal",
+      "attention",
+      "reward",
+      "knob",
+      "head",
+      "rule",
+      "projection",
+      "patch",
+      "profile",
+      "faculty",
+      "policy"
+    ],
+    "protected": true,
+    "reversible": true,
+    "clock": "weeks",
+    "tierBySource": {
+      "faculty": "REJECT",
+      "human": "CREATE_PR",
+      "peer": "REJECT",
+      "self-tool": "REJECT"
+    },
+    "minTrust": 0.5,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [
+      "external-runner",
+      "law-battery",
+      "replay-equivalence"
+    ],
+    "evidenceKinds": [
+      "external-runner"
+    ],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 1,
+    "pendingTtlMs": 604800000,
+    "standingPolicy": "outcome-evidence-v1"
   }
 } as const;
 

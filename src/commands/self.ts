@@ -1,4 +1,6 @@
 import type { NAR } from '../nar/core';
+import { ProposalLifecycle } from '../proposal/lifecycle';
+import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '../schemas/proposal';
 import type { ReasoningAboutReasoning } from '../self/ReasoningAboutReasoning';
 import type { CommandDefinition } from './types';
 import { requiring } from './utils';
@@ -42,6 +44,40 @@ export const selfCommands: CommandDefinition[] = [
       const analysis = await rar.getSystemAnalysis();
       return `Metrics: ${JSON.stringify(analysis, null, 2)}`;
     }),
+  },
+  {
+    name: '/self-propose-plan',
+    aliases: ['.self-propose-plan'],
+    description: 'Propose a successor plan through the policy judge (dogfood, S5.4)',
+    usage: '/self-propose-plan <plan title>',
+    execute: async (args) => {
+      const title = args.join(' ').trim();
+      if (!title) return 'Usage: /self-propose-plan <plan title>';
+      const proposalId = `successor-plan:${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+      const proposal: ContentProposal = {
+        proposalId,
+        schemaVersion: PROPOSAL_SCHEMA_VERSION,
+        baseRevision: 0,
+        cyclesPerProposal: 1,
+        issuedAtCycle: 0,
+        kind: 'content',
+        references: [],
+        source: 'self-tool:successor',
+        mutationClass: 'policy',
+        effects: { writes: ['policy-table'], egress: [] },
+        payload: { taskType: 'belief', term: title },
+      };
+      const lifecycle = new ProposalLifecycle();
+      lifecycle.submit(proposal);
+      const [verdict] = lifecycle.admit({ resolves: () => true });
+      if (!verdict) return `Proposal ${proposalId}: no verdict`;
+      if (!verdict.admitted) return `Proposal ${proposalId}: refused (${verdict.reason}: ${verdict.detail})`;
+      if ('pendingCosign' in verdict) {
+        return `Proposal ${proposalId}: pending cosign from ${verdict.pendingCosign.requestedFrom} until ${new Date(verdict.pendingCosign.expiresAt).toISOString()} (in-system successor plan, awaiting human)`;
+      }
+      const revision = lifecycle.commit(verdict);
+      return `Proposal ${proposalId}: admitted at revision ${revision}`;
+    },
   },
   {
     name: '/self-history',

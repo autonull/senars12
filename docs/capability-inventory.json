@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1266,
-  "exportedSymbols": 6309,
+  "sourceFiles": 1267,
+  "exportedSymbols": 6312,
   "faculties": [
     "grounding",
     "inference",
@@ -108,6 +108,7 @@
     "/self",
     "/self-history",
     "/self-metrics",
+    "/self-propose-plan",
     "/self-reflect",
     "/stats",
     "/truth"
@@ -192,6 +193,7 @@
   "zeroReferenceModules": [
     "src/admit/sbook.ts",
     "src/bag/fenwick.ts",
+    "src/governance/kernel-runner.ts",
     "src/lm/system-one/fit-j.ts",
     "src/log/mine.ts",
     "src/log/replay-compat.ts",
@@ -208,8 +210,8 @@
   ],
   "singletonExports": [
     "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
-    "src/generated/schemas.ts:3151 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
-    "src/generated/schemas.ts:3159 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
+    "src/generated/schemas.ts:3196 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
+    "src/generated/schemas.ts:3204 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
     "src/lm/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
     "src/lm/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
     "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",

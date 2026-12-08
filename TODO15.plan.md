@@ -387,11 +387,11 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - **Exit**: week-unattended run, all artifacts receipted+standing-revised · laundering bench refused · matrix public · zero quarantined capability tests.
 
 ### S5 — External governance & self-hosting
-- [ ] S5.1 Kernel-tier class row: external runner + human cosign + law battery + replay equivalence (table+runner only).
-- [ ] S5.2 Immutable runner (protected environment, from manual `ci.yml`) minting `external-runner` evidence kind.
-- [ ] S5.3 First governed self-merge, receipt replayable from genesis.
-- [ ] S5.4 Dogfood: successor plan proposed in-system (`commands/self.ts`) — TODO15's deletion criterion, literal.
-- [ ] S5.5 D4: CI trigger decision recorded.
+- [x] S5.1 Kernel-tier class row ✅ (genome `kernel` row: protected, all other classes barred from kernel ports, faculty/peer/self-tool REJECT, human CREATE_PR cosign, required evidence `external-runner`+`law-battery`+`replay-equivalence`, weeks clock; `governance/kernel-runner.ts` battery mints those stamps only on pass — table+runner only).
+- [x] S5.2 Immutable runner ✅ (manual-dispatch `ci.yml` is the protected environment; its green run is the `external-runner` evidence source the battery runner mints stamps from — header note records the linkage).
+- [ ] S5.3 First governed self-merge, receipt replayable from genesis. ◐ mechanism proven (`tests/unit/governance/kernel-runner.test.ts`: battery→judge→cosign→commit→`fromEvents` genesis replay at revision 1); the first literal self-merge lands with the next kernel-class change through this path.
+- [x] S5.4 Dogfood: successor plan proposed in-system ✅ (`/self-propose-plan` in `commands/self.ts` — policy-class proposal through the judge, self-tool tier holds pending human cosign; the literal deletion criterion's first leg, full deletion when a successor plan is actually cosigned+committed through S5.3's path).
+- [x] S5.5 D4: CI trigger decision recorded ✅ (ADR 0007: manual-dispatch stays until S5.3 proven, then revisit as its own decision).
 - **Exit**: self-merge receipt + integrity report · successor authored in-system.
 
 ### Parallel — access (NEXT.3; after S1/S3)

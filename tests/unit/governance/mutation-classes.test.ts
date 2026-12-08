@@ -16,6 +16,7 @@ describe('MUTATION_CLASS_TABLE', () => {
       'faculty',
       'goal',
       'head',
+      'kernel',
       'knob',
       'patch',
       'policy',
