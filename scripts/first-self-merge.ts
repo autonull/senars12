@@ -16,12 +16,21 @@ import { StampStore } from '@senars/kernel/stamp';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { ContentProposal } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
+import { createLogStore, LogStoreEventLog } from '@senars/log';
+import { ROOT } from './lib/core/root.ts';
+import { join } from 'node:path';
 
 async function main(): Promise<void> {
   console.log('╔══════════════════════════════════════════════════════════════╗');
   console.log('║  S5.3 First Governed Self-Merge (literal demo)               ║');
   console.log('╚══════════════════════════════════════════════════════════════╝');
   console.log('');
+
+  // Initialize log store for persistent receipt
+  const logDir = join(ROOT, 'data', 'log', 'self-merge');
+  const logStore = createLogStore({ dir: logDir });
+  await logStore.open();
+  const eventLog = new LogStoreEventLog(logStore);
 
   // Step 1: Run the kernel battery (law battery + replay equivalence)
   console.log('→ Step 1: Running kernel battery (law battery + replay equivalence)...');
@@ -75,7 +84,11 @@ async function main(): Promise<void> {
   // Step 4: Submit and admit through the lifecycle
   console.log('→ Step 4: Submitting proposal through lifecycle...');
   const events: CognitiveEvent[] = [];
-  const lifecycle = new ProposalLifecycle(undefined, (e) => events.push(e));
+  const lifecycle = new ProposalLifecycle(undefined, (e) => {
+    events.push(e);
+    // Persist to log store
+    eventLog.append(e).catch(err => console.error('Failed to persist event:', err));
+  });
 
   lifecycle.submit(proposal);
 
@@ -134,8 +147,17 @@ async function main(): Promise<void> {
   console.log(`  ✓ Events in log: ${events.length}`);
   console.log('');
 
-  // Print the receipt
+  // Step 8: Persist the admitted event to log store (ensures durability)
+  console.log('→ Step 8: Persisting admitted event to log store...');
   const admittedEvent = events.find(e => e.type === 'proposal.admitted');
+  if (admittedEvent) {
+    await eventLog.append(admittedEvent);
+    console.log(`  ✓ Admitted event persisted to ${logDir}`);
+  }
+  await logStore.close();
+  console.log('');
+
+  // Print the receipt
   console.log('══════════════════════════════════════════════════════════════');
   console.log('SELF-MERGE RECEIPT');
   console.log('══════════════════════════════════════════════════════════════');
