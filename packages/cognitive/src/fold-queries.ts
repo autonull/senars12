@@ -10,7 +10,7 @@ import { flooredRatio } from '@senars/util/numeric';
 import type { Term } from '@senars/terms/kernel-terms';
 import { fromNarsese } from '@senars/terms/kernel-terms';
 import type { Truth } from '@senars/kernel/truth';
-import type { ModelRuleStats } from '@senars/lm';
+import type { ModelRuleStats } from '@senars/types/llm';
 import type { Concept } from '@senars/memory/concept';
 
 // ============================================================================

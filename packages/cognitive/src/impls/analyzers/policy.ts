@@ -1,6 +1,6 @@
 import { incrementCount, pushCapped } from '@senars/util/collections';
 import { flooredRatio } from '@senars/util/numeric';
-import type { ModelRuleStats } from '@senars/lm';
+import type { ModelRuleStats } from '@senars/types/llm';
 /**
  * Policy management - extracted from SelfAnalyzerService
  */

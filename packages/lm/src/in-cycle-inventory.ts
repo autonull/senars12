@@ -125,16 +125,16 @@ export const IN_CYCLE_INVENTORY: readonly InCycleBehaviour[] = [
  * and is A2's subject rather than this inventory's.
  */
 export const CYCLE_PATH_PREFIXES: readonly string[] = [
-  'src/cognitive/',
-  'src/kernel/',
-  'src/learning/',
-  'src/memory/',
-  'src/reason/',
-  'src/rules/',
-  'src/stream/',
-  'src/strategies/',
+  'packages/cognitive/src/',
+  'packages/kernel/src/',
+  'packages/learning/src/',
+  'packages/memory/src/',
+  'packages/reason/src/',
+  'packages/rules/src/',
+  'packages/stream/src/',
+  'packages/strategies/src/',
   'packages/terms/',
-  'src/nar-execution.ts',
+  'packages/nar/src/nar-execution.ts',
 ];
 
 /**

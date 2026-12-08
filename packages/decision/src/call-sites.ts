@@ -89,7 +89,7 @@ export type DecisionCallSite = JudgmentCallSite | SynthesisCallSite;
 export const DECISION_CALL_SITES: readonly DecisionCallSite[] = [
   {
     id: 'authorize.admission-order',
-    file: 'nar/src/nar-execution.ts',
+    file: 'packages/nar/src/nar-execution.ts',
     contains: 'await askSafely(this.decision,',
     query: 'classify',
     axis: 'epistemic',
@@ -101,7 +101,7 @@ export const DECISION_CALL_SITES: readonly DecisionCallSite[] = [
   },
   {
     id: 'authorize.egress-veto',
-    file: 'nar/src/nar-execution.ts',
+    file: 'packages/nar/src/nar-execution.ts',
     contains: 'await askSafely(this.decision,',
     query: 'evaluate',
     axis: 'epistemic',

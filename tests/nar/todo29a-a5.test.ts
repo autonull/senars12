@@ -305,10 +305,10 @@ describe('A5 — memory is a set of ports', () => {
 
   it('no cycle-path module names the facade, except declared composition sites', () => {
     // The rule the gate applies, on a file that is not one.
-    const cyclePath = `${ROOT}/src/reason/inference-controller.ts`;
+    const cyclePath = `${ROOT}/packages/reason/src/inference-controller.ts`;
     expect(isCyclePath(cyclePath)).toBe(true);
-    expect(resolveInNar(cyclePath, '../memory/view')).toBe(`${ROOT}/src/memory/view`);
+    expect(resolveInNar(cyclePath, '@senars/memory/view')).toBe(`${ROOT}/packages/memory/src/view`);
     // The ports resolve where the gate expects them to.
-    expect(resolveInNar(cyclePath, '../memory/ports/index')).toBe(`${ROOT}/src/memory/ports/index`);
+    expect(resolveInNar(cyclePath, '@senars/memory/ports/index')).toBe(`${ROOT}/packages/memory/src/ports/index`);
   });
 });

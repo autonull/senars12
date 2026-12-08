@@ -25,8 +25,8 @@ import { ROOT } from '../core/root.ts';
 import { importEdges } from './imports.ts';
 import { lineAt, sourceFiles } from './source-scan.ts';
 
-const NAR_SRC = join(ROOT, 'src');
-const LAYER_PREFIX = `${NAR_SRC}/lm/`;
+const NAR_SRC = join(ROOT, 'packages/nar/src');
+const LAYER_PREFIX = join(ROOT, 'packages/lm/src');
 
 /** Whether `absolutePath` is *inside* the layer — which is exempt, being not a consumer of itself. */
 export const isLayerInternal = (absolutePath: string): boolean =>
@@ -37,7 +37,7 @@ export const isCyclePath = (absolutePath: string): boolean =>
   CYCLE_PATH_PREFIXES.some((prefix) => absolutePath.startsWith(join(ROOT, prefix)));
 
 /**
- * Where a specifier lands inside `nar/src`, or `null` when it is neither a
+ * Where a specifier lands inside the nar package, or `null` when it is neither a
  * relative path nor a workspace subpath — a bare package specifier is somebody
  * else's boundary, and `@senars/util` is not the layer.
  */
@@ -49,6 +49,9 @@ export const resolveInNar = (from: string, specifier: string): string | null => 
     target = join(LAYER_PREFIX, specifier.slice('@senars/lm/'.length));
   } else if (specifier === '@senars/lm') {
     target = LAYER_PREFIX;
+  } else if (specifier.startsWith('@senars/')) {
+    const [head, ...rest] = specifier.slice('@senars/'.length).split('/');
+    target = join(ROOT, 'packages', head!, 'src', ...rest);
   } else if (specifier.startsWith('.')) {
     target = resolve(dirname(from), specifier);
   }
@@ -77,10 +80,12 @@ export const coreLayerViolations = (from: string, source: string): CoreLayerViol
   });
 
 /** Every cycle-path source file, so a rule over them is written once. */
-export const scanCoreLayerSourceFiles = (): string[] => {
-  if (!existsSync(NAR_SRC)) return [];
-  return sourceFiles(NAR_SRC).filter(isCyclePath);
-};
+export const scanCoreLayerSourceFiles = (): string[] =>
+  CYCLE_PATH_PREFIXES.flatMap((prefix) => {
+    const target = join(ROOT, prefix);
+    if (prefix.endsWith('.ts')) return existsSync(target) ? [target] : [];
+    return existsSync(target) ? sourceFiles(target).filter(isCyclePath) : [];
+  });
 
 /** Every violation on the tree, cycle path only. */
 export const scanCoreLayer = (): CoreLayerViolation[] =>
@@ -96,8 +101,8 @@ export const coreLayerRemedy = (violations: readonly CoreLayerViolation[]): stri
       (v) => `  ${v.at} — ${v.dynamic ? `import('${v.specifier}')` : `imports '${v.specifier}'`}`
     ),
     '',
-    '  The core declares what it needs: a `ModelRule` (nar/src/rules/types.ts), a',
-    '  `TextGenerator` (nar/src/ports), an `EmbeddingRuntime` source',
-    '  (nar/src/memory/embedding.ts). Take the dependency through one of those, or',
+    '  The core declares what it needs: a `ModelRule` (packages/rules/src/types.ts), a',
+    '  `TextGenerator` (packages/ports/src), an `EmbeddingRuntime` source',
+    '  (packages/memory/src/embedding.ts). Take the dependency through one of those, or',
     '  move the call out of the cycle path.',
   ].join('\n');

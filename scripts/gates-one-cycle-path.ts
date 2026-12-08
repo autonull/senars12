@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 
 import { productionSources } from './lib/codegen/source-scan.ts';
 
-const ROOTS = ['nar/src', 'src', 'core/src'] as const;
+const ROOTS = ['packages/nar/src', 'packages/cognitive/src', 'src', 'core/src'] as const;
 const CONSTRUCT = /new InferenceController\(/g;
 const STEP_CALL = /getInferenceController\(\)\s*\.\s*step\(/g;
 

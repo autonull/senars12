@@ -195,7 +195,13 @@ const parseArgs = (): Options => {
 const consumerDirs = CONSUMER_DIRS.filter((d) => existsSync(join(ROOT, d)));
 /** Workspace directory for an audited package name. */
 const packageDir = (pkg: string): string =>
-  pkg === 'ui' ? 'ui' : pkg.startsWith('ui-') ? `packages/${pkg}` : pkg;
+  pkg === 'ui'
+    ? 'ui'
+    : existsSync(join(ROOT, 'packages', pkg, 'package.json'))
+      ? `packages/${pkg}`
+      : pkg.startsWith('ui-')
+        ? `packages/${pkg}`
+        : pkg;
 
 const loadConsumerSources = (root: string, dirs: string[]): string[] => {
   const out = execFileSync('grep', ['-rl', 'from', ...dirs], {

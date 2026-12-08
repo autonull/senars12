@@ -1,6 +1,6 @@
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
-import type { ModelRuleStats } from '@senars/lm';
+import type { ModelRuleStats } from '@senars/types/llm';
 import type { SelfHost } from '@senars/self/host';
 import { SelfOptimizer } from '@senars/self/SelfOptimizer';
 import type {

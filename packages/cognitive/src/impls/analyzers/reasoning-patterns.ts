@@ -2,7 +2,7 @@
  * Reasoning pattern analysis - extracted from SelfAnalyzerService
  */
 import { takeLast } from '@senars/util/collections';
-import type { ModelRuleStats } from '@senars/lm';
+import type { ModelRuleStats } from '@senars/types/llm';
 import type { SelfHost } from '@senars/self/host';
 import type { InferenceChain, PatternAnalysis, ReasoningStep } from '../../types';
 import type { MetacognitiveMonitor } from '../MetacognitiveMonitor';

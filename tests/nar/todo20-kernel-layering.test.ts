@@ -4,20 +4,20 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Bench 61b — Kernel Layering (TODO20 X2)
- * Obligation: the epistemic firewall is structural — `nar/src/kernel/` never
+ * Obligation: the epistemic firewall is structural — `packages/kernel/src/` never
  * imports `lm/system-one` (proposer internals); ingress flows through the
  * injected `IngressJudge` boundary (`kernel/ingress.ts`).
  */
 
-const KERNEL_DIR = join(import.meta.dirname, '..', '..', 'src', 'kernel');
-const GATES_DIR = join(import.meta.dirname, '..', '..', 'src', 'governance', 'gates');
+const KERNEL_DIR = join(import.meta.dirname, '..', '..', 'packages', 'kernel', 'src');
+const GATES_DIR = join(import.meta.dirname, '..', '..', 'packages', 'governance', 'src', 'gates');
 
 const kernelSources = readdirSync(KERNEL_DIR)
   .filter((f) => f.endsWith('.ts'))
   .map((f) => ({ file: f, src: readFileSync(join(KERNEL_DIR, f), 'utf8') }));
 
 describe('Bench 61b — Kernel Layering (X2)', () => {
-  it('nar/src/kernel/ contains no lm/system-one imports', () => {
+  it('packages/kernel/src/ contains no lm/system-one imports', () => {
     const violations = kernelSources.filter((s) => s.src.includes('lm/system-one'));
     expect(violations.map((s) => s.file)).toEqual([]);
   });
