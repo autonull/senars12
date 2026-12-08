@@ -3,11 +3,11 @@
  */
 
 import { flooredRatio } from '@senars/util/numeric';
-import type { Clock } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import { TermOp } from '@senars/terms/kernel-terms';
-import type { Truth } from '../../kernel/truth';
+import type { Truth } from '@senars/kernel/truth';
 import type { EconomyTask } from '../types';
 
 /** Feature names used in TD learning. */

@@ -13,10 +13,10 @@ import {
   judgmentCascade,
 } from '../../faculties/judgment/cascade';
 import type { FacultyContext, FacultyInput, FacultyOutput } from '../../faculties/specs';
-import type { Clock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../../kernel/truth';
-import type { Task, TimestampMs } from '../../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task, TimestampMs } from '@senars/kernel/types';
 import { createLogger } from '@senars/util/logger';
 import {
   divergenceRepairPolicy,

@@ -12,7 +12,7 @@ import { SenarsError } from '@senars/errors';
 import { joinKey, splitKey } from '@senars/util/collections';
 import { clamp } from '@senars/util/numeric';
 
-import { RevisionHistory } from '../kernel/revision-history';
+import { RevisionHistory } from '@senars/kernel/revision-history';
 import type { ParameterLedger, ParameterRecord } from './parameter-ledger';
 
 export type ParameterScope = 'system' | `game:${string}`;

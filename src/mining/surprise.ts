@@ -5,10 +5,10 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 
 /** Surprise type. */
 export const SURPRISE_TYPES = [

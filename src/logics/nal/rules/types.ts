@@ -1,4 +1,4 @@
-import type { Premise, RuleCategory, RuleId } from '../../../kernel/step';
+import type { Premise, RuleCategory, RuleId } from '@senars/kernel/step';
 
 /** NAL rule definition. */
 export interface NALRule {
@@ -17,7 +17,7 @@ export interface NALRule {
 
 /** Term type for rule definitions. */
 import type { Term } from '@senars/terms/kernel-terms/intern';
-import type { TruthValue } from '../../../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 
 /** Truth operation type. */
 export type TruthOp =

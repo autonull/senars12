@@ -8,8 +8,8 @@ import {
   type StandingOutcome,
 } from '../../../src/admit/standing';
 import { createRepertoire } from '../../../src/admit/repertoire';
-import { Truth } from '../../../src/kernel/truth';
-import { createRootStamp } from '../../../src/kernel/stamp';
+import { Truth } from '@senars/kernel/truth';
+import { createRootStamp } from '@senars/kernel/stamp';
 import { mintCognitiveEvent } from '../../../src/schemas/cognitive-events';
 import { termParser } from '@senars/terms';
 

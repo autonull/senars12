@@ -17,7 +17,7 @@ import {
   type EconomyTask,
 } from '../../src/economy/index';
 import { createFacultyRegistry } from '../../src/faculties/specs';
-import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
+import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { createLogStore } from '../../src/log/store';
 import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';

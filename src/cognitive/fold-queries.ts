@@ -9,7 +9,7 @@ import type { Episode } from '@senars/types/episodic-memory';
 import { flooredRatio } from '@senars/util/numeric';
 import type { Term } from '@senars/terms/kernel-terms';
 import { fromNarsese } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
+import type { Truth } from '@senars/kernel/truth';
 import type { ModelRuleStats } from '../lm';
 import type { Concept } from '../memory/concept';
 

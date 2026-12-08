@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   compositeMeasurement,
   InMemoryMeasurement,
-} from '../../../src/kernel/measurement';
+} from '@senars/kernel/measurement';
 import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
 

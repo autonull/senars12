@@ -5,10 +5,10 @@
  * It is fuel-metered and has no dangerous words.
  */
 
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import type { Sandbox, SandboxAST, SandboxFunction, SandboxLimits } from './sandbox';
 import { createSandbox } from './sandbox';
 

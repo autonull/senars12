@@ -13,7 +13,7 @@ import {
   parseDSL,
 } from '../../src/admit/dsl';
 import { createSandbox, type SandboxLimits } from '../../src/admit/sandbox';
-import { createDefaultClock } from '../../src/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 
 describe('W7 — Skill DSL', () => {
   let clock: ReturnType<typeof createDefaultClock>;

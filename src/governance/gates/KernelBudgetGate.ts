@@ -28,7 +28,7 @@ import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '../../schem
 import type { ReasoningBudget, TerminationReason } from '../../schemas/reasoning-budget';
 import { validateReasoningBudget } from '../../schemas/reasoning-budget';
 import { keyedBy, mapValues } from '@senars/util/collections';
-import { BUDGET_SCOPES, withBudgetId } from '../../kernel/budget-scopes';
+import { BUDGET_SCOPES, withBudgetId } from '@senars/kernel/budget-scopes';
 import { KernelGate, projectOutcome } from './gate-base';
 
 export interface KernelBudgetGateConfig {
@@ -36,7 +36,7 @@ export interface KernelBudgetGateConfig {
   costTable: Record<string, number>;
   eventBus?: BudgetEventBus;
   /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
-  measurement?: import('../../kernel/measurement').MeasurementPort;
+  measurement?: import('@senars/kernel/measurement').MeasurementPort;
 }
 
 /** What an operation spends: which budget dimension, and its default cost. The dimension,

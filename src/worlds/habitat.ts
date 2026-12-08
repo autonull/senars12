@@ -7,8 +7,8 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Task, TaskType } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
+import type { Task, TaskType } from '@senars/kernel/types';
 
 /** Habitat identifier. */
 export type HabitatId = string & { readonly __brand: unique symbol };

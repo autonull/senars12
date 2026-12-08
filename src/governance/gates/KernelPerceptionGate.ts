@@ -25,11 +25,11 @@ import { recordGateDecision } from '../../telemetry/index';
 import type { TaskTypeName, Term } from '@senars/terms';
 import { parseTaskTolerant, termParser } from '@senars/terms';
 import { KernelGate, projectOutcome } from './gate-base';
-import type { IngressJudge, IngressVerdict } from '../../kernel/ingress';
-import { createRootStamp } from '../../kernel/stamp';
-import { computeTrustProfile } from '../../kernel/trust';
-import { domainKey } from '../../kernel/reputation-keys';
-import type { SourceReputation } from '../../kernel/source-reputation';
+import type { IngressJudge, IngressVerdict } from '@senars/kernel/ingress';
+import { createRootStamp } from '@senars/kernel/stamp';
+import { computeTrustProfile } from '@senars/kernel/trust';
+import { domainKey } from '@senars/kernel/reputation-keys';
+import type { SourceReputation } from '@senars/kernel/source-reputation';
 
 export interface KernelPerceptionGateConfig {
   defaultBudget: Budget;
@@ -48,7 +48,7 @@ export interface KernelPerceptionGateConfig {
   /** Phase E (REFACTOR.todo1): optional source-reputation ceiling (trust-not-truth). */
   reputation?: SourceReputation;
   /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
-  measurement?: import('../../kernel/measurement').MeasurementPort;
+  measurement?: import('@senars/kernel/measurement').MeasurementPort;
 }
 
 /** The bound on the ingress judgment when config declares none. */

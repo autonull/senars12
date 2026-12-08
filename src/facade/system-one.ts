@@ -5,7 +5,7 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { createLogger } from '@senars/util/logger';
 import { randomSourceOf } from '@senars/util/random';
 import type { ReflexBindable } from '../focus/GameFocus';
-import { ThreadScope } from '../kernel/thread-scope';
+import { ThreadScope } from '@senars/kernel/thread-scope';
 import type { LMService } from '../lm';
 import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
 import { ContrastiveMemory } from '../lm/system-one/contrastive';

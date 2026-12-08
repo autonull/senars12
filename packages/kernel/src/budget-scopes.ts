@@ -28,9 +28,9 @@ import {
   type BudgetLimits,
   type BudgetResource,
   freshBudget,
-} from '../budget/budget-resources';
-import type { BudgetScopeId, ReasoningBudget } from '../schemas/reasoning-budget';
-import { BUDGET_SCOPE_IDS } from '../schemas/reasoning-budget';
+} from '@senars/budget/budget-resources';
+import type { BudgetScopeId, ReasoningBudget } from '@senars/schemas/reasoning-budget';
+import { BUDGET_SCOPE_IDS } from '@senars/schemas/reasoning-budget';
 
 /** The operation a budget scope performs — one of the declared scope keys. */
 export type BudgetOperation =
@@ -47,7 +47,7 @@ export type BudgetDimension = BudgetResource;
 export type BudgetLimitKey = keyof BudgetLimits;
 
 /** The five bounds §5.7 names. The order is the plan's. */
-export { BUDGET_SCOPE_IDS, type BudgetScopeId } from '../schemas/reasoning-budget';
+export { BUDGET_SCOPE_IDS, type BudgetScopeId } from '@senars/schemas/reasoning-budget';
 
 export interface BudgetScopeSpec {
   readonly operation: BudgetOperation;

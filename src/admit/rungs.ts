@@ -9,8 +9,8 @@
  * Rung 5: Demoted/Retired
  */
 
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { GateResult } from './lifecycle';
 import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 

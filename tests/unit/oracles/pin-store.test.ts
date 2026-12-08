@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createOraclePinStore, type OraclePinStore } from '../../../src/oracles/pins';
-import { serializePinKey, deserializePinKey, type PinKey } from '../../../src/kernel/pin-store';
+import { serializePinKey, deserializePinKey, type PinKey } from '@senars/kernel/pin-store';
 
 /**
  * Unified PinStore (TODO15 §1.5/S3.2, C44): one file-backed store behind the

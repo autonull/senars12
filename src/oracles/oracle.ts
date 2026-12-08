@@ -26,7 +26,7 @@ import {
   createLMStreamOracle,
 } from './lm';
 import type { OraclePinStore } from './pins';
-import type { PinKey, PinStorePort } from '../kernel/pin-store';
+import type { PinKey, PinStorePort } from '@senars/kernel/pin-store';
 
 /** Oracle operation categories. */
 export const ORACLE_OPERATIONS = [
@@ -407,8 +407,8 @@ export class OracleRegistry extends FunctionRegistry<OracleOperation, Oracle> {
 }
 
 /** Pin vocabulary lives in the kernel port (§1.1); re-exported for existing importers. */
-export type { PinKey, PinStorePort as PinStore } from '../kernel/pin-store';
-export { deserializePinKey, serializePinKey } from '../kernel/pin-store';
+export type { PinKey, PinStorePort as PinStore } from '@senars/kernel/pin-store';
+export { deserializePinKey, serializePinKey } from '@senars/kernel/pin-store';
 
 /** Create an isolated oracle registry. */
 export function createOracleRegistry(

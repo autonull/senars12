@@ -2,7 +2,7 @@
  * Loop Events — event emission and subscription for the cognitive loop.
  */
 
-import type { Clock } from '../kernel/env';
+import type { Clock } from '@senars/kernel/env';
 import type { LoopEvent, LoopEventType } from './types';
 import { LOOP_EVENTS } from './types';
 

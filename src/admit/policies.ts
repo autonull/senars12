@@ -5,8 +5,8 @@
  * A/B trial and auto-rollback are implemented here.
  */
 
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { GateResult } from './lifecycle';
 import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 

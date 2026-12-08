@@ -286,8 +286,8 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
   },
   // Kernel index
-  { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
-  { find: '@senars/kernel/env', replacement: path.resolve(__dirname, './src/kernel/env.ts') },
+  { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
+  { find: '@senars/kernel/env', replacement: path.resolve(__dirname, './packages/kernel/src/env.ts') },
   {
     find: '@senars/kernel/terms/codec/narsese',
     replacement: path.resolve(__dirname, './packages/terms/src/kernel-terms/codec/narsese.ts'),
@@ -296,7 +296,7 @@ const aliases = [
     find: '@senars/kernel/terms/intern',
     replacement: path.resolve(__dirname, './packages/terms/src/kernel-terms/intern.ts'),
   },
-  { find: '@senars/kernel/truth', replacement: path.resolve(__dirname, './src/kernel/truth.ts') },
+  { find: '@senars/kernel/truth', replacement: path.resolve(__dirname, './packages/kernel/src/truth.ts') },
   // Game index
   { find: '@senars/game/index', replacement: path.resolve(__dirname, './src/game/index.ts') },
   {
@@ -781,12 +781,12 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/nl/understanding.ts'),
   },
   // Kernel
-  { find: '@senars/kernel/stamp', replacement: path.resolve(__dirname, './src/kernel/stamp.ts') },
-  { find: '@senars/kernel/types', replacement: path.resolve(__dirname, './src/kernel/types.ts') },
-  { find: '@senars/kernel/step', replacement: path.resolve(__dirname, './src/kernel/step.ts') },
+  { find: '@senars/kernel/stamp', replacement: path.resolve(__dirname, './packages/kernel/src/stamp.ts') },
+  { find: '@senars/kernel/types', replacement: path.resolve(__dirname, './packages/kernel/src/types.ts') },
+  { find: '@senars/kernel/step', replacement: path.resolve(__dirname, './packages/kernel/src/step.ts') },
   {
     find: '@senars/kernel/event-ring',
-    replacement: path.resolve(__dirname, './src/kernel/event-ring.ts'),
+    replacement: path.resolve(__dirname, './packages/kernel/src/event-ring.ts'),
   },
   {
     find: '@senars/kernel/gate-base',
@@ -1259,7 +1259,21 @@ const aliases = [
   { find: '@senars/capability', replacement: path.resolve(__dirname, './src/capability/index.ts') },
   { find: '@senars/metta', replacement: path.resolve(__dirname, './src/metta/index.ts') },
   { find: '@senars/lm', replacement: path.resolve(__dirname, './src/lm/index.ts') },
-  { find: '@senars/kernel', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
+  { find: '@senars/kernel/admission', replacement: path.resolve(__dirname, './packages/kernel/src/admission.ts') },
+  { find: '@senars/kernel/budget-scopes', replacement: path.resolve(__dirname, './packages/kernel/src/budget-scopes.ts') },
+  { find: '@senars/kernel/canonical-json', replacement: path.resolve(__dirname, './packages/kernel/src/canonical-json.ts') },
+  { find: '@senars/kernel/control-budgets', replacement: path.resolve(__dirname, './packages/kernel/src/control-budgets.ts') },
+  { find: '@senars/kernel/cycle-driver', replacement: path.resolve(__dirname, './packages/kernel/src/cycle-driver.ts') },
+  { find: '@senars/kernel/ingress', replacement: path.resolve(__dirname, './packages/kernel/src/ingress.ts') },
+  { find: '@senars/kernel/measurement', replacement: path.resolve(__dirname, './packages/kernel/src/measurement.ts') },
+  { find: '@senars/kernel/pin-store', replacement: path.resolve(__dirname, './packages/kernel/src/pin-store.ts') },
+  { find: '@senars/kernel/reputation-keys', replacement: path.resolve(__dirname, './packages/kernel/src/reputation-keys.ts') },
+  { find: '@senars/kernel/revision-history', replacement: path.resolve(__dirname, './packages/kernel/src/revision-history.ts') },
+  { find: '@senars/kernel/source-reputation', replacement: path.resolve(__dirname, './packages/kernel/src/source-reputation.ts') },
+  { find: '@senars/kernel/thread-scope', replacement: path.resolve(__dirname, './packages/kernel/src/thread-scope.ts') },
+  { find: '@senars/kernel/trust', replacement: path.resolve(__dirname, './packages/kernel/src/trust.ts') },
+  { find: '@senars/kernel/truth-constants', replacement: path.resolve(__dirname, './packages/kernel/src/truth-constants.ts') },
+  { find: '@senars/kernel', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
   { find: '@senars/logics', replacement: path.resolve(__dirname, './src/logics/index.ts') },
   { find: '@senars/log', replacement: path.resolve(__dirname, './src/log/index.ts') },
   {
@@ -1329,6 +1343,7 @@ const aliases = [
     find: '@senars/bin/lib/diagnostics',
     replacement: path.resolve(__dirname, './src/bin/lib/diagnostics.ts'),
   },
+  { find: '@senars/budget/budget-resources', replacement: path.resolve(__dirname, './src/budget/budget-resources.ts') },
   { find: '@senars/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
   { find: '@senars/trace', replacement: path.resolve(__dirname, './src/trace/index.ts') },
   { find: '@senars/telemetry', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
@@ -1410,7 +1425,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts'),
   },
   { find: '@senars/lm/index', replacement: path.resolve(__dirname, './src/lm/index.ts') },
-  { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './src/kernel/index.ts') },
+  { find: '@senars/kernel/index', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
   { find: '@senars/logics/index', replacement: path.resolve(__dirname, './src/logics/index.ts') },
   {
     find: '@senars/logic/commands',

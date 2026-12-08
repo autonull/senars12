@@ -4,11 +4,11 @@
  * Extracts structural patterns from execution logs for learning.
  */
 
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Stamp } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
+import type { Stamp } from '@senars/kernel/types';
 
 /** Convert term to string key. */
 function termToKey(term: Term): string {

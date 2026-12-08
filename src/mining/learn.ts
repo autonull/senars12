@@ -5,11 +5,11 @@
  */
 
 import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from '../admit/repertoire';
-import type { Clock, RNG } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '../kernel/env';
+import type { Clock, RNG } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Stamp } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
+import type { Stamp } from '@senars/kernel/types';
 import type { MinedSchema, SchemaExample } from './schemas';
 import type { SurpriseEvent } from './surprise';
 

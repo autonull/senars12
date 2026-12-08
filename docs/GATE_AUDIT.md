@@ -6,8 +6,8 @@
 ## Executive summary
 
 - **4 gate implementations** in `src/governance/gates/` (L2 registrations behind kernel stage ports).
-- **2 kernel ports** declared in `src/kernel/`.
-- **73 log-writer files** (162 mint/emit/record call sites) — the event surface the audit enumerates below.
+- **5 kernel ports** declared in `packages/kernel/src/`.
+- **71 log-writer files** (161 mint/emit/record call sites) — the event surface the audit enumerates below.
 - Admission is fail-closed at the proposal judge (§1.2 stages 0–7); gates record decisions, the log is the audit truth.
 
 ## 1. Gate implementations
@@ -23,7 +23,10 @@
 
 | File | Ports |
 | --- | --- |
-| `src/kernel/control-budgets.ts` | `BudgetGatePort`, `ControlBudgetPort` |
+| `packages/kernel/src/admission.ts` | `EffectExecutorPort` |
+| `packages/kernel/src/control-budgets.ts` | `BudgetGatePort`, `ControlBudgetPort` |
+| `packages/kernel/src/measurement.ts` | `MeasurementPort` |
+| `packages/kernel/src/pin-store.ts` | `PinStorePort` |
 
 ## 3. Log writers (mint / emit / record call sites, descending)
 
@@ -42,6 +45,7 @@
 | `src/formats/genome/schemas/events/nar.ts` | 4 | .record( 4 |
 | `src/governance/gates/gate-base.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 2; recordGateDecision( 1 |
 | `src/governance/gates/KernelPerceptionGate.ts` | 4 | mintCognitiveEvent( 1; emitEvent( 3 |
+| `src/log/topics.ts` | 3 | .append( 3 |
 | `src/proposal/lifecycle.ts` | 3 | .record( 3 |
 | `src/protocol/sync.ts` | 3 | .record( 3 |
 | `src/rules/impls/processor.ts` | 3 | .record( 3 |
@@ -56,11 +60,11 @@
 | `src/lm/provider-runtime.ts` | 2 | .record( 1; .append( 1 |
 | `src/lm/system-one/distill.ts` | 2 | .record( 1; .append( 1 |
 | `src/lm/system-one/telemetry.ts` | 2 | mintCognitiveEvent( 1; emitEvent( 1 |
-| `src/log/DerivationLedger.ts` | 2 | .append( 2 |
 | `src/memory/EpisodicMemory.ts` | 2 | .record( 1; .append( 1 |
 | `src/memory/SessionManager.ts` | 2 | .record( 1; .append( 1 |
 | `src/rlfp/RLFPLearner.ts` | 2 | .record( 1; .append( 1 |
-| `src/util/circuit-breaker.ts` | 2 | .record( 2 |
+| `src/telemetry/index.ts` | 2 | recordGateDecision( 2 |
+| `src/admit/credit-pipeline.ts` | 1 | .record( 1 |
 | `src/bin/commands/dialogue/react.ts` | 1 | .record( 1 |
 | `src/config/lm-schema.ts` | 1 | .record( 1 |
 | `src/config/parameter-ledger.ts` | 1 | .append( 1 |
@@ -76,7 +80,6 @@
 | `src/formats/genome/schemas/governance.ts` | 1 | .record( 1 |
 | `src/governance/gates/KernelActionGate.ts` | 1 | mintCognitiveEvent( 1 |
 | `src/health/index.ts` | 1 | .append( 1 |
-| `src/kernel/source-reputation.ts` | 1 | .append( 1 |
 | `src/lm/admit.ts` | 1 | mintCognitiveEvent( 1 |
 | `src/lm/rule-templates/schemas.ts` | 1 | .record( 1 |
 | `src/lm/service/accounting.ts` | 1 | .record( 1 |
@@ -88,7 +91,6 @@
 | `src/lm/system-one/trace-grader.ts` | 1 | .record( 1 |
 | `src/lm/system-one/wake-gate.ts` | 1 | .record( 1 |
 | `src/log/EventLogAdapter.ts` | 1 | .append( 1 |
-| `src/log/GateEventLedger.ts` | 1 | .append( 1 |
 | `src/loop/log-adapter.ts` | 1 | .append( 1 |
 | `src/nl/understanding.ts` | 1 | .record( 1 |
 | `src/oracles/distillation.ts` | 1 | .record( 1 |
@@ -98,7 +100,6 @@
 | `src/protocol/config.ts` | 1 | .record( 1 |
 | `src/protocol/error.ts` | 1 | .record( 1 |
 | `src/protocol/ui-command.ts` | 1 | .record( 1 |
-| `src/telemetry/index.ts` | 1 | recordGateDecision( 1 |
 | `src/tools/adapters/self/register-tool.ts` | 1 | .record( 1 |
 | `src/tools/adapters/self/scaffold-capability.ts` | 1 | .record( 1 |
 | `src/tools/schemas.ts` | 1 | .record( 1 |

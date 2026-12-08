@@ -3,10 +3,10 @@
  */
 
 import type { FacultyInput, FacultyOutput } from '../../faculties/specs';
-import type { Clock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../../kernel/truth';
-import type { Task, TimestampMs } from '../../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task, TimestampMs } from '@senars/kernel/types';
 
 /** Anomaly types. */
 export const ANOMALY_TYPES = [

@@ -5,7 +5,7 @@ import {
 } from '../../../src/economy/learning/successor-proposals';
 import type { GeneratedSuccessor } from '../../../src/economy/learning/successor-generation';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
-import { Truth } from '../../../src/kernel/truth';
+import { Truth } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
 import type { EconomyTask } from '../../../src/economy/types';
 

@@ -11,8 +11,8 @@ import {
   MemoryTelemetrySink,
 } from '../../src/faculties/judgment/telemetry';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
-import { Truth } from '../../src/kernel/truth';
-import { createTask } from '../../src/kernel/types';
+import { Truth } from '@senars/kernel/truth';
+import { createTask } from '@senars/kernel/types';
 
 describe('W5 — judgment telemetry', () => {
   let sink: MemoryTelemetrySink;

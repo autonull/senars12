@@ -6,7 +6,7 @@
  */
 
 import type { CognitiveEvent } from '../generated/schemas';
-import type { Env } from '../kernel/env';
+import type { Env } from '@senars/kernel/env';
 import type { LogEntry } from '../log/events';
 import type { LogStore } from '../log/store';
 import { createLogger } from '@senars/util/logger';

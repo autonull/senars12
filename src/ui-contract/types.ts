@@ -6,8 +6,8 @@
 
 import type { CompoundTerm, Term } from '@senars/terms/kernel-terms';
 import { TermOp } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Stamp } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
+import type { Stamp } from '@senars/kernel/types';
 
 /** UI contract version. */
 export const UI_CONTRACT_VERSION = '1.0.0';

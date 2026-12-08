@@ -9,11 +9,11 @@
 import type { Book } from '../admit/book';
 import { createBookBuilder, createBookLibrary } from '../admit/book';
 import type { Artifact } from '../admit/repertoire';
-import type { Clock, RNG } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { ConstantTerm, Term } from '@senars/terms/kernel-terms';
 import { termFactory } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import { createLogger } from '@senars/util/logger';
 import type { OraclePin, OraclePinStore } from './pins';
 import { createOraclePinStore } from './pins';

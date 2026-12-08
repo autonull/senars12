@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Repertoire, standingModeOf } from '../../../src/admit/repertoire';
-import { createRootStamp } from '../../../src/kernel/stamp';
+import { createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
 
 /**

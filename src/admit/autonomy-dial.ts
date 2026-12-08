@@ -7,8 +7,8 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import { createLogger } from '@senars/util/logger';
 import {
   createGovernanceEngine,

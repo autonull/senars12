@@ -13,7 +13,7 @@
  *    derived from the claim itself cannot support the projection (the
  *    memoized stamp-DAG walk that computes descendants is S2b bench-bounded).
  */
-import type { TruthValue } from '../../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import type { LawResult } from './types';
 
 /** One recorded projection application, as the engine emits it for audit. */

@@ -5,7 +5,7 @@
  * with SLD resolution, model checking, and MUS extraction.
  */
 
-import { Stamp } from '../../kernel/stamp';
+import { Stamp } from '@senars/kernel/stamp';
 import type { Term as AxiomaticTerm } from '@senars/terms/kernel-terms/intern';
 import {
   type CompoundTerm,
@@ -15,7 +15,7 @@ import {
   termInterner,
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
-import { Truth, type TruthValue } from '../../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import type {
   ConclusionAST,
   ConditionAST,

@@ -3,7 +3,7 @@ import { createRepertoire } from '../../../src/admit/repertoire';
 import { BookBuilder, createBookLibrary } from '../../../src/admit/book';
 import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
-import { createDerivedStamp, createRootStamp } from '../../../src/kernel/stamp';
+import { createDerivedStamp, createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
 
 /**

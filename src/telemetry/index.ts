@@ -1,5 +1,5 @@
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
-import type { MeasurementPort } from '../kernel/measurement';
+import type { MeasurementPort } from '@senars/kernel/measurement';
 import {
   bagPressure,
   gateDecisionsTotal,

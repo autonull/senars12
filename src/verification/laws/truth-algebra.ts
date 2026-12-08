@@ -1,4 +1,4 @@
-import { Truth, type TruthValue } from '../../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import type { LawResult } from './types';
 
 /** Law 1: Truth Algebra Laws */

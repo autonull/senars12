@@ -5,8 +5,8 @@
  * reasoning and sharing. They re-fold through the lifecycle gates.
  */
 
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import {
   type AdmissionMachinery,
   type AdmissionProposal,

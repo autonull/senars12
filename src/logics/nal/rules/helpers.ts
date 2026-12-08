@@ -3,7 +3,7 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Premise } from '../../../kernel/step';
+import type { Premise } from '@senars/kernel/step';
 import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
 import { getArgs } from '@senars/terms/kernel-terms/term-internal/compound';
 

@@ -8,7 +8,7 @@
 
 import type { Truth } from '@senars/terms';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Task } from '../kernel/types';
+import type { Task } from '@senars/kernel/types';
 import type { OracleOperation } from '../oracles/oracle';
 import { NameRegistry } from '@senars/util/registry';
 import { CORE_FACULTIES } from './specs/data';

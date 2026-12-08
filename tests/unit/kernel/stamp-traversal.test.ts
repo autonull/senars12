@@ -5,8 +5,8 @@ import {
   getAncestors,
   isAncestor,
   type Stamp,
-} from '../../../src/kernel/stamp';
-import type { UUID } from '../../../src/kernel/types';
+} from '@senars/kernel/stamp';
+import type { UUID } from '@senars/kernel/types';
 
 /**
  * Stamp-DAG traversal bench (TODO15 §1.4/S2b): the K9 independence walk must

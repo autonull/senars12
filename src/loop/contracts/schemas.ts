@@ -7,7 +7,7 @@
 import { nonEmpty, nonNegativeInt, unitInterval, uuid } from '@senars/config';
 import { z } from 'zod';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../../kernel/truth';
+import type { Truth } from '@senars/kernel/truth';
 
 // ============================================================================
 // Base schemas

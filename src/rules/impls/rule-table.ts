@@ -55,7 +55,7 @@ import {
 } from '@senars/schemas/rule-table';
 import { indexBy, maxScore } from '@senars/util/collections';
 
-import { RevisionHistory } from '../../kernel/revision-history';
+import { RevisionHistory } from '@senars/kernel/revision-history';
 import { type Term, Truth } from '@senars/terms';
 import type { InferenceTable, RegisteredRule, RuleFn, TruthFn } from '../types';
 import { createRulePattern } from '../types';

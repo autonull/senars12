@@ -4,8 +4,8 @@
  * Generates and verifies proof certificates that can be independently checked.
  */
 
-import type { Clock } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import { type Term, TermOp, termInterner, type VariableTerm } from '@senars/terms/kernel-terms/intern';
 import {
   type Atom,

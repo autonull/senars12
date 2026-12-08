@@ -5,10 +5,10 @@
  * with one task economy and one loop.
  */
 
-import type { Clock, RNG } from '../kernel/env';
+import type { Clock, RNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
-import type { Task, TaskType } from '../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task, TaskType } from '@senars/kernel/types';
 
 /** Economy task bag kinds — extends NAR task vocabulary with economy-specific kinds. */
 export const ECONOMY_TASK_BAG_KINDS = [

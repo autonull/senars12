@@ -14,9 +14,9 @@
 import { createHash } from 'crypto';
 import { PROJECTION_SPECS, ProjectionSpecSchema, type ProjectionSpec } from '@senars/generated';
 import { SenarsError } from '@senars/errors/senars-error';
-import { canonicalJson } from '../kernel/canonical-json';
-import { createDerivedStamp, type Stamp } from '../kernel/stamp';
-import { Truth, type TruthValue } from '../kernel/truth';
+import { canonicalJson } from '@senars/kernel/canonical-json';
+import { createDerivedStamp, type Stamp } from '@senars/kernel/stamp';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import { termFactory } from '@senars/terms/kernel-terms';
 import {
   termInterner,

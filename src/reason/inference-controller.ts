@@ -4,7 +4,7 @@
 
 import { sleep } from '@senars/util/async';
 import type { InferenceConfig as CognitiveInferenceConfig } from '../config/cognitive-parameters';
-import { type ControlBudgetPort, UNBUDGETED } from '../kernel/control-budgets';
+import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import type { MemoryView } from '../memory/view';
 import type { RuleProcessor } from '../rules';
 import type {

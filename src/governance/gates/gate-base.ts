@@ -2,9 +2,9 @@ import type { CognitiveEvent, PolicyViolationEvent } from '@senars/schemas/cogni
 import { mintCognitiveEvent, validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
 import { makeId } from '@senars/util/id';
-import type { MeasurementPort } from '../../kernel/measurement';
+import type { MeasurementPort } from '@senars/kernel/measurement';
 import { createTelemetryMeasurement } from '../../telemetry/index';
-import { gateLog, type PolicyViolationInput } from '../../kernel/event-ring';
+import { gateLog, type PolicyViolationInput } from '@senars/kernel/event-ring';
 
 /**
  * Read one gate's own output as the single outcome vocabulary. Each gate names

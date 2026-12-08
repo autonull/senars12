@@ -11,7 +11,7 @@ import {
 import { BuilderError } from '@senars/errors/index';
 import type { GateRegistry, GateRegistryInit } from '../governance/gates/GateRegistry';
 import { createGateRegistry } from '../governance/gates/GateRegistry';
-import type { ThreadScope } from '../kernel/thread-scope';
+import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { LMService } from '../lm';
 import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { loadHeadBundle } from '../lm/system-one/wasi-head-bundle';

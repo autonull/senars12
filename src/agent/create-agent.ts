@@ -29,7 +29,7 @@ import type {
 import { createDelegation, handleDelegationMessage } from '../cooperation/delegation';
 import { NAREngine } from '../engine/NAREngine';
 import type { EpisodicMemory, LMService, NAR } from '../index';
-import type { ThreadScope } from '../kernel/thread-scope';
+import type { ThreadScope } from '@senars/kernel/thread-scope';
 import { evaluateQuery } from '../lm/system-one/head-ontology';
 import { createSystemOneBudget } from '../lm/system-one/types';
 import { dispatchNarseseIntent, type NarseseIntent } from '../nl/narsese-intent';

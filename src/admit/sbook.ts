@@ -14,9 +14,9 @@
  */
 import { createHash } from 'crypto';
 import { SenarsError } from '@senars/errors/senars-error';
-import { canonicalJson } from '../kernel/canonical-json';
-import type { Stamp } from '../kernel/types';
-import type { TruthValue } from '../kernel/truth';
+import { canonicalJson } from '@senars/kernel/canonical-json';
+import type { Stamp } from '@senars/kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
 import { PROPOSAL_SCHEMA_VERSION, type Proposal } from '../schemas/proposal';
 import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '../proposal/lifecycle';

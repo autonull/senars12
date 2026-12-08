@@ -8,10 +8,10 @@
  * - Golden replay validation
  */
 
-import type { Stamp } from '../kernel/stamp';
-import type { Premise, RuleCategory, RuleId, StepResult } from '../kernel/step';
+import type { Stamp } from '@senars/kernel/stamp';
+import type { Premise, RuleCategory, RuleId, StepResult } from '@senars/kernel/step';
 import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
-import { Truth, type TruthValue } from '../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import { type DerivationRecord, DerivationStepRecord } from './record';
 
 /** A reference vector: input -> expected output. */

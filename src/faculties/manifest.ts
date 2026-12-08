@@ -11,7 +11,7 @@
  * case of the same fold. Unbound capability ⇒ typed refusal — silence is a bug.
  */
 import { SenarsError } from '@senars/errors/senars-error';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import type { FacultyName, FacultySpec } from './specs';
 
 /** An admitted provider binding for one capability. */

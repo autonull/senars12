@@ -5,11 +5,11 @@
  * widen their own admission boundary.
  */
 
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
-import type { Stamp } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/truth';
+import type { Stamp } from '@senars/kernel/types';
 import type {
   AdmissionEvent,
   AdmissionEventType,

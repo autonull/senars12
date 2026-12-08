@@ -11,7 +11,7 @@
  * own lineage (self-evidence contributes exactly 0). Decay is query-time
  * only (half-life per policy): the fold itself is pure and replayable.
  */
-import { Truth, type TruthValue } from '../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import type { CognitiveEvent } from '../schemas/cognitive-events';
 import { STANDING_POLICIES } from '@senars/generated';
 

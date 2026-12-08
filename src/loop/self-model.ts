@@ -5,9 +5,9 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import { createWallClock, type Clock } from '../kernel/env';
-import type { Truth } from '../kernel/truth';
-import type { Task, TaskType } from '../kernel/types';
+import { createWallClock, type Clock } from '@senars/kernel/env';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task, TaskType } from '@senars/kernel/types';
 import type { LoopAppraisal } from './appraise';
 
 /** Self-model aspects. */

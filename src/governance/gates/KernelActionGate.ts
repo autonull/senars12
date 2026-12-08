@@ -13,7 +13,7 @@ import { AutonomyModeSchema, permitsExecution } from '@senars/schemas/governance
 import { BoundedMap } from '@senars/util/bounded-map';
 import { addToSet, pushCapped } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { GATE_LOG_CAPACITY } from '../../kernel/event-ring';
+import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
 import { KernelGate, projectOutcome } from './gate-base';
 
 const MODE_ORDER = AutonomyModeSchema.options;
@@ -32,7 +32,7 @@ export interface KernelActionGateConfig {
   autonomyMode: AutonomyMode;
   allowedOperations: ReadonlySet<string>;
   /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
-  measurement?: import('../../kernel/measurement').MeasurementPort;
+  measurement?: import('@senars/kernel/measurement').MeasurementPort;
 }
 
 const DEFAULT_AUTONOMY_MODE: AutonomyMode = 'observe-only';

@@ -1,4 +1,4 @@
-import type { RuleCategory, RuleId } from '../../../kernel/step';
+import type { RuleCategory, RuleId } from '@senars/kernel/step';
 import { COMPARISON_RULES } from './comparison-rules';
 import { CORE_RULES } from './core-rules';
 import { HIGHER_ORDER_RULES } from './higher-order-rules';

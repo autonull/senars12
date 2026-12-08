@@ -3,7 +3,7 @@ import type { PersistableSessionManager } from '@senars/memory';
 import type { LMTask } from '@senars/types/llm';
 import type { ConnectionConfig } from '@senars/types/transport';
 import type { EpisodicMemory, LMService, NAR } from '../index';
-import type { ThreadScope } from '../kernel/thread-scope';
+import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { MettaPort } from './metta-port';
 
 export interface CreateAgentConfig {

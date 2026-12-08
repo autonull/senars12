@@ -4,8 +4,8 @@
  * Provides continuous assessment of loop quality, efficiency, and alignment.
  */
 
-import { createWallClock, type Clock } from '../kernel/env';
-import type { Task } from '../kernel/types';
+import { createWallClock, type Clock } from '@senars/kernel/env';
+import type { Task } from '@senars/kernel/types';
 import type { ContractCheckResult } from './contract';
 
 /** Appraisal dimensions. */

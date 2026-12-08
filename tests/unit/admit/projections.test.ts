@@ -8,7 +8,7 @@ import {
 import { Connective, isCompound } from '../../../src/logics/axiomatic/ast';
 import { termFactory } from '@senars/terms/kernel-terms';
 import { termInterner, TermOp, type Term } from '@senars/terms/kernel-terms/intern';
-import { createRootStamp } from '../../../src/kernel/stamp';
+import { createRootStamp } from '@senars/kernel/stamp';
 import { verifyProjectionNoLaundering } from '../../../src/verification/laws/projection-no-laundering';
 import { VERIFIER_TRUTH_TABLE } from '../../../src/rules/verifier-truth-table';
 

@@ -6,7 +6,7 @@
  */
 
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth, TruthValue } from '../kernel/truth';
+import type { Truth, TruthValue } from '@senars/kernel/truth';
 import type { CognitiveEvent } from '../schemas/cognitive-events';
 
 /** Event channel prefixes. */

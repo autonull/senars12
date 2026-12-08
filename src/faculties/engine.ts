@@ -5,8 +5,8 @@
 import { createHash } from 'crypto';
 import { ORACLE_OP_TABLE } from '@senars/generated';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock, IDGenerator } from '../kernel/env';
-import { DeterministicClock, DeterministicIDGenerator, DeterministicRNG } from '../kernel/env';
+import type { Clock, IDGenerator } from '@senars/kernel/env';
+import { DeterministicClock, DeterministicIDGenerator, DeterministicRNG } from '@senars/kernel/env';
 import type { ILMService } from '../lm/interfaces';
 import type { Oracle, OracleInput, OracleOutput, OracleRegistry } from '../oracles/oracle';
 import { createOracleRegistry, createStandardOracleRegistry } from '../oracles/oracle';

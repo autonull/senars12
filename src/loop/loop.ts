@@ -6,7 +6,7 @@
  */
 
 import type { FacultyRegistry } from '../faculties/specs';
-import type { Env } from '../kernel/env';
+import type { Env } from '@senars/kernel/env';
 import type { OracleRegistry } from '../oracles/oracle';
 import { createLoopContext, initializeFacultyInvokers } from './context';
 import type { ContractRegistry } from './contract';

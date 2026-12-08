@@ -6,7 +6,7 @@
  * engine and the protected-status guarantee — this table is the content.
  */
 import { MUTATION_CLASSES } from '@senars/generated';
-import type { MutationClassDescriptor } from '../kernel/admission';
+import type { MutationClassDescriptor } from '@senars/kernel/admission';
 
 /** All mutation-class rows, keyed rows flattened with their ids. */
 export const MUTATION_CLASS_TABLE: readonly MutationClassDescriptor[] = Object.entries(

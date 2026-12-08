@@ -18,7 +18,7 @@
 
 import { COGNITIVE_AXES, JUDGMENT_SHAPES } from '@senars/util/cognitive-schemas';
 import type { Witness } from '@senars/util/witness';
-import type { BudgetScopeId } from '../kernel/budget-scopes';
+import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 import {
   DECISION_ASK_TIMEOUT_MS,
   DECISION_POSITIONS,

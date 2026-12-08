@@ -1,6 +1,6 @@
 import type { CeilingReputation, SourceQuality } from '@senars/schemas';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
-import { computeTrustProfile } from '../../kernel/trust';
+import { computeTrustProfile } from '@senars/kernel/trust';
 import { Truth } from '@senars/terms/impls/Truth';
 import type { Desire } from './desire';
 import type { JudgmentProposition } from './types';

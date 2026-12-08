@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeTrustProfile, reviseEvidenceVector } from '../../../src/kernel/trust';
+import { computeTrustProfile, reviseEvidenceVector } from '@senars/kernel/trust';
 
 /**
  * Kernel trust composition (TODO15 §1.4/S2b): ceilings come from the table,

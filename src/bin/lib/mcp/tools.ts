@@ -17,7 +17,7 @@ import type { ExtendedAgent as Agent, ChatStreamEvent } from '../../../agent/ind
 import type { DialogueCapture as DialogueCaptureType } from '../../../dialogue/index';
 import { retrospect, selectProbes } from '../../../dialogue/index';
 import { SenarsError } from '@senars/errors/senars-error';
-import { Truth } from '../../../kernel/truth';
+import { Truth } from '@senars/kernel/truth';
 import { resetDemotions } from '../../../lm/index';
 import {
   ANNOTATIONS,

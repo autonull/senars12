@@ -5,7 +5,7 @@ import {
   findClass,
   isBarred,
   type MutationClassDescriptor,
-} from '../../../src/kernel/admission';
+} from '@senars/kernel/admission';
 
 /**
  * Mutation-class engine (TODO15 §1.2/1.3 S2c): the firewall is one table

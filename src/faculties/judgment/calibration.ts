@@ -5,7 +5,7 @@
  * for poorly calibrated judges.
  */
 
-import { createWallClock, type Clock } from '../../kernel/env';
+import { createWallClock, type Clock } from '@senars/kernel/env';
 import { clamp, sigmoid } from '@senars/util/numeric';
 import type { JudgmentCalibration } from './cascade';
 import { IsotonicCalibrator } from './judge';

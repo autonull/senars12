@@ -5,8 +5,8 @@
 
 import type { Repertoire } from '../admit/repertoire';
 import { createRepertoire } from '../admit/repertoire';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import { sleep } from '@senars/util/async';
 import { createLogger } from '@senars/util/logger';

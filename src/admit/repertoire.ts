@@ -16,11 +16,11 @@ import {
 } from '@senars/generated';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import { Truth, type TruthValue } from '../kernel/truth';
-import { computeTrustProfile } from '../kernel/trust';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
+import { computeTrustProfile } from '@senars/kernel/trust';
 import {
   decayStanding,
   foldStanding,
@@ -29,7 +29,7 @@ import {
   type StandingOutcome,
   type StandingPolicyName,
 } from './standing';
-import type { Stamp } from '../kernel/types';
+import type { Stamp } from '@senars/kernel/types';
 
 export { ARTIFACT_KINDS, ARTIFACT_STATUSES };
 

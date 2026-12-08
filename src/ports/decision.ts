@@ -36,7 +36,7 @@ import type {
   SynthesisProposition,
   SynthesisQuery,
 } from '../decision/types';
-import type { BudgetScopeId } from '../kernel/budget-scopes';
+import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 
 /** Either profile of the one model-reasoning capability. `J` and `P`, not two capabilities. */
 export type DecisionRequest = JudgmentQuery | SynthesisQuery;

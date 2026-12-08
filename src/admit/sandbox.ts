@@ -7,10 +7,10 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { evaluateGate, RISK_CLASSES, type RiskClass } from '../governance/risk-verdict';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 
 /** Sandbox fuel. */
 export interface Fuel {

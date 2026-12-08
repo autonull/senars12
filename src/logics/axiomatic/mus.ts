@@ -5,8 +5,8 @@
  * and explanation of inconsistencies.
  */
 
-import type { Clock } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import { TermOp } from '@senars/terms/kernel-terms/intern';
 import type { Clause, CNFFormula, Literal, MUS } from './ast';
 

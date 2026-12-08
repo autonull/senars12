@@ -6,10 +6,10 @@
  * independent of the original engine.
  */
 
-import { Stamp } from '../kernel/stamp';
-import type { Premise, RuleCategory, RuleId, StepResult } from '../kernel/step';
+import { Stamp } from '@senars/kernel/stamp';
+import type { Premise, RuleCategory, RuleId, StepResult } from '@senars/kernel/step';
 import type { Term } from '@senars/terms/kernel-terms/intern';
-import { Truth, type TruthValue } from '../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import {
   type DerivationRecord,
   type DerivationStepRecord,

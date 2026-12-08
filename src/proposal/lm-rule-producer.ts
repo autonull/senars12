@@ -35,7 +35,7 @@ import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { SerialQueue } from '@senars/util/async';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { BudgetGatePort } from '../kernel/control-budgets';
+import type { BudgetGatePort } from '@senars/kernel/control-budgets';
 import { createDerivedTask } from '../reason/inference-utils';
 import type {
   ModelRuleWork,

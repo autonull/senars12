@@ -10,9 +10,9 @@
 
 import { flooredRatio, sigmoid } from '@senars/util/numeric';
 import { jaccard } from '@senars/util/similarity';
-import type { Clock } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
-import type { Truth } from '../kernel/truth';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
+import type { Truth } from '@senars/kernel/truth';
 import type {
   EconomyTask,
   EconomyTaskBagKind,

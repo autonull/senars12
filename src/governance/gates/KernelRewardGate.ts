@@ -4,7 +4,7 @@ import type { GateOutcome, RewardGateInput, RewardGateOutput } from '@senars/sch
 import type { RewardDomain, SelfImprovementProposal } from '@senars/schemas/governance';
 import { proposalRisk, SelfImprovementProposalSchema } from '@senars/schemas/governance';
 import { makeId } from '@senars/util/id';
-import { checkEffects, findClass } from '../../kernel/admission';
+import { checkEffects, findClass } from '@senars/kernel/admission';
 import { MUTATION_CLASS_TABLE } from '../mutation-classes';
 import { KernelGate, projectOutcome } from './gate-base';
 
@@ -36,7 +36,7 @@ export class EpistemicFirewallViolation extends SenarsError {
 export interface KernelRewardGateConfig {
   allowedTargets: ReadonlySet<string>;
   /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
-  measurement?: import('../../kernel/measurement').MeasurementPort;
+  measurement?: import('@senars/kernel/measurement').MeasurementPort;
 }
 
 export class KernelRewardGate extends KernelGate<PolicyViolationEvent> {

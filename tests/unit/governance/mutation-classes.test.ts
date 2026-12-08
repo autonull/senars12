@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MUTATION_CLASS_TABLE } from '../../../src/governance/mutation-classes';
-import { findClass, isBarred } from '../../../src/kernel/admission';
+import { findClass, isBarred } from '@senars/kernel/admission';
 
 /**
  * Loaded mutation-class table (TODO15 §1.3): the firewall rows, protected

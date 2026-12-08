@@ -13,10 +13,10 @@ import {
   isInheritance,
   visitTerms,
 } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
-import { createTruth, Truth as TruthOps } from '../kernel/truth';
-import type { Task } from '../kernel/types';
-import { createTask, type TaskType } from '../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import { createTruth, Truth as TruthOps } from '@senars/kernel/truth';
+import type { Task } from '@senars/kernel/types';
+import { createTask, type TaskType } from '@senars/kernel/types';
 import type { FacultyFallback, FacultyInput, FacultyOutput, FacultyRegistry } from './specs';
 
 /** Extract Term from Term | Task. */

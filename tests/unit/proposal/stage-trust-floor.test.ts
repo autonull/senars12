@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
-import { createRootStamp, StampStore } from '../../../src/kernel/stamp';
+import { createRootStamp, StampStore } from '@senars/kernel/stamp';
 import type { ContentProposal } from '../../../src/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
 

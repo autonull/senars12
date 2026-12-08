@@ -17,8 +17,8 @@ import {
   uuid,
 } from '../../config/boundary';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth, TruthValue } from '../../kernel/truth';
-import type { Task, TimestampMs } from '../../kernel/types';
+import type { Truth, TruthValue } from '@senars/kernel/truth';
+import type { Task, TimestampMs } from '@senars/kernel/types';
 
 // ============================================================================
 // Base schemas

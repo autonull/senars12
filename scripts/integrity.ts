@@ -52,6 +52,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   util: 'packages/util/src',
   errors: 'packages/errors/src',
   terms: 'packages/terms/src',
+  kernel: 'packages/kernel/src',
   'metta-runtime': 'src/metta',
 };
 
@@ -238,7 +239,7 @@ export async function runIntegrity(): Promise<IntegrityReport> {
   });
 
   // Simplicity: kernel LOC vs S0 audit budget.
-  const kernelLoc = countLoc(join(ROOT, 'src', 'kernel'));
+  const kernelLoc = countLoc(join(ROOT, 'packages', 'kernel', 'src'));
   push({
     metric: 'simplicity/kernel-loc',
     value: `${kernelLoc}`,
@@ -265,8 +266,8 @@ export async function runIntegrity(): Promise<IntegrityReport> {
   // Flexibility + auditability (in-process): profile cells boot; fold replay digest stable.
   const { listProfiles, instantiateProfile } = await import('../src/profiles/index.ts');
   const { createRepertoire } = await import('../src/admit/repertoire.ts');
-  const { canonicalJson } = await import('../src/kernel/canonical-json.ts');
-  const { DeterministicClock } = await import('../src/kernel/env.ts');
+  const { canonicalJson } = await import('@senars/kernel/canonical-json');
+  const { DeterministicClock } = await import('@senars/kernel/env');
   const { termFactory } = await import('@senars/terms/kernel-terms');
 
   const profiles = listProfiles();

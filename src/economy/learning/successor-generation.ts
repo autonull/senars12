@@ -3,12 +3,12 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock, TimestampMs } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import { TermOp, termFactory } from '@senars/terms/kernel-terms';
-import type { Truth } from '../../kernel/truth';
-import type { TaskType } from '../../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { TaskType } from '@senars/kernel/types';
 import type { EconomyTask, Overlay, SchedulerConfig, Successor } from '../types';
 import { calculateTaskUtility } from '../utility-voi';
 

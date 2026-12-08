@@ -10,9 +10,9 @@
  * - Inference rules as data (formula-ASTs)
  */
 
-import type { Stamp } from '../kernel/stamp';
+import type { Stamp } from '@senars/kernel/stamp';
 import type { Term } from '@senars/terms/kernel-terms/intern';
-import type { TruthValue } from '../kernel/types';
+import type { TruthValue } from '@senars/kernel/types';
 import { FunctionRegistry } from '@senars/util/registry';
 
 /** Inference rule as a formula-AST (data, not code). */

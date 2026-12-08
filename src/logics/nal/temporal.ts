@@ -6,12 +6,12 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
-import { Stamp } from '../../kernel/stamp';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
+import { Stamp } from '@senars/kernel/stamp';
 import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import { getArgs } from '@senars/terms/kernel-terms/term-internal/compound';
-import { Truth, type TruthValue } from '../../kernel/truth';
+import { Truth, type TruthValue } from '@senars/kernel/truth';
 import { decayCurve } from '@senars/util/numeric';
 import { isOp, isPrediction, isSequential, withArity } from './rules/helpers';
 

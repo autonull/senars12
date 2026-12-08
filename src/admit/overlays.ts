@@ -7,7 +7,7 @@
  * mutation, and the delta queries are pure reads over the fold. There is no
  * overlay registry singleton — the repertoire instance is the registry.
  */
-import { Truth } from '../kernel/truth';
+import { Truth } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
 import type { Artifact, Repertoire } from './repertoire';
 

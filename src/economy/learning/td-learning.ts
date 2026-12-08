@@ -2,8 +2,8 @@
  * TD Learning — online temporal difference learning for value estimation.
  */
 
-import type { Clock } from '../../kernel/env';
-import { createDefaultClock } from '../../kernel/env';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { EconomyTask } from '../types';
 import type { SuccessorFeatures, TDLearningConfig, ValueWeights } from './features';
 import { defaultTDConfig, extractFeatures, predictValueFromSF } from './features';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { runKernelBattery } from '../../../src/governance/kernel-runner';
 import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
-import { StampStore } from '../../../src/kernel/stamp';
+import { StampStore } from '@senars/kernel/stamp';
 import type { CognitiveEvent } from '../../../src/schemas/cognitive-events';
 import type { ContentProposal } from '../../../src/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';

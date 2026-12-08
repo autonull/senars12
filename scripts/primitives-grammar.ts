@@ -84,11 +84,11 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'softFalloff for judge calibration curves',
   },
   {
-    file: 'src/kernel/stamp.ts',
+    file: 'packages/kernel/src/stamp.ts',
     reason: 'unique for stamp deduplication',
   },
   {
-    file: 'src/kernel/step.ts',
+    file: 'packages/kernel/src/step.ts',
     reason: 'unique for step deduplication',
   },
   {
@@ -112,11 +112,11 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'getOrInsert for term interning',
   },
   {
-    file: 'src/kernel/terms/term-internal/atomic.ts',
+    file: 'packages/terms/src/kernel-terms/term-internal/atomic.ts',
     reason: 'simple substitution lookup — not a get-or-insert',
   },
   {
-    file: 'src/util/collections/set-map.ts',
+    file: 'packages/util/src/collections/set-map.ts',
     reason: 'the primitives themselves — getOrInsert and unique are defined here',
   },
   {

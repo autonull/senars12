@@ -25,7 +25,7 @@ import {
   WEAKENING_FACTOR,
   weakenSquash,
   weightToConfidence,
-} from '../kernel/truth-constants';
+} from '@senars/kernel/truth-constants';
 import type { Truth } from '@senars/terms';
 import { Truth as EngineTruth } from '@senars/terms';
 

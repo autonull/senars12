@@ -10,9 +10,9 @@
  */
 
 import { clamp01 } from '@senars/util/numeric';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
-import type { Truth } from '../kernel/truth';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
+import type { Truth } from '@senars/kernel/truth';
 import type {
   EconomyTask,
   EconomyTaskBagKind,

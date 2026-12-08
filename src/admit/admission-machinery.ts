@@ -6,8 +6,8 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import { type CodemodResult, runCodemod } from '../tools/adapters/codemod';
 import { runProcess } from '../tools/adapters/proc';
 import { ShadowWorktreeManager, type TestRunResult } from '../tools/adapters/shadow-worktree';

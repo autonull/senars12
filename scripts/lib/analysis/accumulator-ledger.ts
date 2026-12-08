@@ -31,7 +31,7 @@ export interface AccumulatorSite {
 
 export const ACCUMULATOR_LEDGER: readonly AccumulatorSite[] = [
   {
-    file: 'src/kernel/source-reputation.ts',
+    file: 'packages/kernel/src/source-reputation.ts',
     holds: 'per-source reputation, keyed by a source id that arrives on the wire',
   },
   {

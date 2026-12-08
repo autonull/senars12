@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runCreditPipeline, type CreditBundle } from '../../../src/admit/credit-pipeline';
 import { createRepertoire } from '../../../src/admit/repertoire';
-import { SourceReputation } from '../../../src/kernel/source-reputation';
-import { createRootStamp } from '../../../src/kernel/stamp';
+import { SourceReputation } from '@senars/kernel/source-reputation';
+import { createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
 import type { TraceGradeResult } from '../../../src/lm/system-one/trace-grader';
 

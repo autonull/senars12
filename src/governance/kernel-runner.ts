@@ -9,8 +9,8 @@
  * is testable without a CI round-trip.
  */
 import { createHash } from 'node:crypto';
-import { createRootStamp, type Stamp } from '../kernel/stamp';
-import { canonicalJson } from '../kernel/canonical-json';
+import { createRootStamp, type Stamp } from '@senars/kernel/stamp';
+import { canonicalJson } from '@senars/kernel/canonical-json';
 import { criticalLawsPass, verifyAllLaws } from '../verification/laws/entry';
 import type { DerivationRecord } from '../verification/record';
 

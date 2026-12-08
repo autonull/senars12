@@ -5,10 +5,10 @@
  */
 
 import type { FacultyOutput } from '../faculties/specs';
-import { createDefaultClock, createWallRNG, type Clock, type RNG } from '../kernel/env';
+import { createDefaultClock, createWallRNG, type Clock, type RNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
-import type { Task } from '../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task } from '@senars/kernel/types';
 
 /** Selection strategies. */
 export const SELECTION_STRATEGIES = [

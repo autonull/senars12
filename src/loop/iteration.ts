@@ -131,7 +131,7 @@ function buildSelectionContext(
 
   const candidates: SelectionCandidate[] = scheduleResult.candidates.map((c) => ({
     id: c.task.id,
-    action: c.task as unknown as import('../kernel/types').Task,
+    action: c.task as unknown as import('@senars/kernel/types').Task,
     utility: c.utility,
     voi: 0,
     confidence: c.task.truth.c,
@@ -144,8 +144,8 @@ function buildSelectionContext(
 
   return {
     candidates,
-    beliefs: beliefs as unknown as import('../kernel/types').Task[],
-    goals: goals as unknown as import('../kernel/types').Task[],
+    beliefs: beliefs as unknown as import('@senars/kernel/types').Task[],
+    goals: goals as unknown as import('@senars/kernel/types').Task[],
     budget: scheduleResult.metadata.budgetRemaining,
     urgency: 0.5,
     riskTolerance: 0.5,
@@ -306,19 +306,19 @@ async function checkContracts(
 
   const contractContext: ContractContext = {
     iteration: context.iteration,
-    currentTask: task as unknown as import('../kernel/types').Task,
+    currentTask: task as unknown as import('@senars/kernel/types').Task,
     focusBag: context.economy.getAllTasks(
       context.economyState
-    ) as unknown as import('../kernel/types').Task[],
+    ) as unknown as import('@senars/kernel/types').Task[],
     beliefs: context.economy.getTasksByKind(
       context.economyState,
       'belief'
-    ) as unknown as import('../kernel/types').Task[],
+    ) as unknown as import('@senars/kernel/types').Task[],
     goals: context.economy.getTasksByKind(
       context.economyState,
       'goal'
-    ) as unknown as import('../kernel/types').Task[],
-    selectedAction: task as unknown as import('../kernel/types').Task,
+    ) as unknown as import('@senars/kernel/types').Task[],
+    selectedAction: task as unknown as import('@senars/kernel/types').Task,
     oracleCalls: [],
     resources: { tokensUsed: 0, tokensRemaining: 1000, wallTimeMs: 0, cpuTimeMs: 0 },
     clock: context.env.clock,
@@ -345,11 +345,11 @@ async function runRepairs(
     beliefs: context.economy.getTasksByKind(
       context.economyState,
       'belief'
-    ) as unknown as import('../kernel/types').Task[],
+    ) as unknown as import('@senars/kernel/types').Task[],
     goals: context.economy.getTasksByKind(
       context.economyState,
       'goal'
-    ) as unknown as import('../kernel/types').Task[],
+    ) as unknown as import('@senars/kernel/types').Task[],
     resources: { cpu: 0, memory: 0, tokensUsed: 0, tokensRemaining: 1000, wallTimeMs: 0 },
     oracleHealth: [],
     gateStates: [],
@@ -444,8 +444,8 @@ async function recordIteration(
       : 'failure';
 
   const payload = {
-    task: task as unknown as import('../kernel/types').Task,
-    action: task as unknown as import('../kernel/types').Task,
+    task: task as unknown as import('@senars/kernel/types').Task,
+    action: task as unknown as import('@senars/kernel/types').Task,
     outcome,
     durationMs: actions.reduce((sum, a) => sum + a.durationMs, 0),
     resources: {

@@ -5,7 +5,7 @@
  * All codecs implement encode/decode with round-trip property tests.
  */
 
-import type { Stamp } from '../../kernel/stamp';
+import type { Stamp } from '@senars/kernel/stamp';
 import {
   type CompoundTerm,
   type ConstantTerm,
@@ -14,7 +14,7 @@ import {
   termInterner,
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
-import type { TruthValue } from '../../kernel/types';
+import type { TruthValue } from '@senars/kernel/types';
 
 /** Belief with truth and stamp. */
 export interface Belief {

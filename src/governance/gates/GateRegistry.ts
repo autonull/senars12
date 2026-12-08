@@ -6,13 +6,13 @@ import type {
   PolicyViolationEvent,
   ReasoningBudget,
 } from '@senars/schemas';
-import type { GateLogKey } from '../../kernel/event-ring';
+import type { GateLogKey } from '@senars/kernel/event-ring';
 import type { IActionGate, IBudgetGate, IPerceptionGate, IRewardGate } from './interfaces';
 import { KernelActionGate, type KernelActionGateConfig } from './KernelActionGate';
 import { KernelBudgetGate, type KernelBudgetGateConfig } from './KernelBudgetGate';
 import { KernelPerceptionGate, type KernelPerceptionGateConfig } from './KernelPerceptionGate';
 import { KernelRewardGate, type KernelRewardGateConfig } from './KernelRewardGate';
-import type { SourceReputation } from '../../kernel/source-reputation';
+import type { SourceReputation } from '@senars/kernel/source-reputation';
 
 /** One persisted gate event and the ring it came from — the C4.3 replay input. */
 export interface GateLogEntry {
@@ -66,7 +66,7 @@ export class GateRegistry implements IGateRegistry {
   private gates: GateSet;
   private initialized = false;
 
-  constructor(private readonly measurement?: import('../../kernel/measurement').MeasurementPort) {
+  constructor(private readonly measurement?: import('@senars/kernel/measurement').MeasurementPort) {
     this.gates = this.construct();
   }
 
@@ -184,5 +184,5 @@ export class GateRegistry implements IGateRegistry {
 
 /** The only way to obtain gates (TODO19 F2, TODO33 §5.P2.7). There is no process-global registry: a singleton with a `reset()` that existed solely for test isolation let a NAR with an isolated registry share the global's budget and autonomy mode with any separately-built `Focus`. Every consumer is handed one. */
 export const createGateRegistry = (
-  measurement?: import('../../kernel/measurement').MeasurementPort
+  measurement?: import('@senars/kernel/measurement').MeasurementPort
 ): GateRegistry => new GateRegistry(measurement);

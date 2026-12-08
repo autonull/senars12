@@ -7,12 +7,12 @@
 
 import { createHash } from 'crypto';
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
-import { canonicalJson } from '../kernel/canonical-json';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import type { Stamp } from '../kernel/types';
+import { canonicalJson } from '@senars/kernel/canonical-json';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
+import type { Stamp } from '@senars/kernel/types';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 
 /** Book entry. */

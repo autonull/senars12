@@ -1,5 +1,5 @@
-import type { Stamp } from '../../../kernel/stamp';
-import type { Premise, RuleCategory, StepExecutor, StepResult } from '../../../kernel/step';
+import type { Stamp } from '@senars/kernel/stamp';
+import type { Premise, RuleCategory, StepExecutor, StepResult } from '@senars/kernel/step';
 import type { Term } from '@senars/terms/kernel-terms/intern';
 import { NAL_RULES } from './table';
 
@@ -42,7 +42,7 @@ export class NALRuleEngine {
   generateSteps(
     bagEntries: Array<{
       term: Term;
-      truth: import('../../../kernel/truth').TruthValue;
+      truth: import('@senars/kernel/truth').TruthValue;
       stamp: Stamp;
     }>,
     options?: { maxPairs?: number; categories?: RuleCategory[] }

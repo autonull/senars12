@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createRepertoire, type Repertoire } from '../../../src/admit/repertoire';
 import { BookBuilder } from '../../../src/admit/book';
 import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
-import { canonicalJson } from '../../../src/kernel/canonical-json';
-import { DeterministicClock } from '../../../src/kernel/env';
+import { canonicalJson } from '@senars/kernel/canonical-json';
+import { DeterministicClock } from '@senars/kernel/env';
 import { verifyAllLaws, criticalLawsPass } from '../../../src/verification/laws/entry';
 import {
   PROFILE_KINDS,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RevisionHistory } from '../../../src/kernel/revision-history';
+import { RevisionHistory } from '@senars/kernel/revision-history';
 
 /**
  * Generic revert contract (TODO15 §1.6/S2d step 4): retention is newest-first

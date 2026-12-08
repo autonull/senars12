@@ -1,4 +1,4 @@
-import { Truth } from '../../kernel/truth';
+import { Truth } from '@senars/kernel/truth';
 import { replayDerivation } from '../interpreter';
 import type { DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';

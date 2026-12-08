@@ -7,7 +7,7 @@
 
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
+import type { Truth } from '@senars/kernel/truth';
 import {
   AIKRProcessor,
   type AikrBagOptions,

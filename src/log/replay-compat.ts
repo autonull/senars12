@@ -43,8 +43,8 @@ import { Stamp, Truth, termParser, termsEqual } from '@senars/terms/index';
 import type { Budget, Timestamp } from '../types/index';
 import { NEUTRAL_BUDGET } from '../types/index';
 import { createLogger } from '@senars/util/logger';
-import type { Clock } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 
 const logger = createLogger({ scope: 'kernel:replay-compat' });
 

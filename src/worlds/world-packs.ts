@@ -8,7 +8,7 @@
  */
 
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import { createGameHabitatRegistry, enhanceHabitatConfig } from './game-transitions';
 import type { HabitatConfig, HabitatId, HabitatKind, HabitatPack } from './habitat';
 import { createHabitatPack } from './habitat';

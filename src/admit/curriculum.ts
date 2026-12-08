@@ -5,10 +5,10 @@
  * no human annotation required. RLFP preferences provide a second label source.
  */
 
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import type { PreferenceData } from '../rlfp/PreferenceCollector';
 import type { TrajectoryStep } from '../rlfp/ReasoningTrajectoryLogger';
 import { generateId } from '@senars/util/id';

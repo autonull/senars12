@@ -53,7 +53,7 @@ function gateRows(): GateRow[] {
 
 // --- 2. Kernel stage ports ---------------------------------------------------
 function kernelPorts(): { file: string; ports: string[] }[] {
-  const kernelDir = join(SRC, 'kernel');
+  const kernelDir = join(ROOT, 'packages', 'kernel', 'src');
   const rows: { file: string; ports: string[] }[] = [];
   for (const file of tsFiles(kernelDir)) {
     const ports = [
@@ -111,7 +111,7 @@ function main(): void {
     `- **${gates.length} gate implementations** in \`src/governance/gates/\` (L2 registrations behind kernel stage ports).`
   );
   lines.push(
-    `- **${ports.reduce((n, r) => n + r.ports.length, 0)} kernel ports** declared in \`src/kernel/\`.`
+    `- **${ports.reduce((n, r) => n + r.ports.length, 0)} kernel ports** declared in \`packages/kernel/src/\`.`
   );
   lines.push(
     `- **${writers.length} log-writer files** (${writerTotal} mint/emit/record call sites) — the event surface the audit enumerates below.`

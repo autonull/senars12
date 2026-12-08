@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFacultyRegistry, FacultyEngine } from '../../src/faculties/index';
 import { createJudge } from '../../src/faculties/judgment/judge';
-import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
+import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { createCognitiveLoop } from '../../src/loop/index';
 import {

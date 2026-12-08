@@ -1,4 +1,4 @@
-import type { RuleId } from '../../../kernel/step';
+import type { RuleId } from '@senars/kernel/step';
 import { NAL_RULES, RULE_TABLE } from './table';
 
 /** Verify rule table completeness. */

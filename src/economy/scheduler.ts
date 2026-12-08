@@ -7,9 +7,9 @@
 
 import type { RandomSource } from '@senars/util/random';
 import { weightedPick } from '@senars/util/random';
-import type { Clock, RNG, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
-import type { Truth } from '../kernel/truth';
+import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
+import type { Truth } from '@senars/kernel/truth';
 import {
   type AgingPolicy,
   defaultSchedulerConfig,

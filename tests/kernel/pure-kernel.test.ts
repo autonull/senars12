@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle } from '../../src/proposal/lifecycle';
-import type { BudgetGatePort } from '../../src/kernel/control-budgets';
+import type { BudgetGatePort } from '@senars/kernel/control-budgets';
 import type { CognitiveEvent } from '../../src/schemas/cognitive-events';
 import type { BudgetGateInput, BudgetGateOutput } from '../../src/schemas/gate-io';
 import type { ReasoningBudget } from '../../src/schemas/index';

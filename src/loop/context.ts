@@ -21,7 +21,7 @@ import {
   updateTask,
 } from '../economy/index';
 import type { FacultyRegistry } from '../faculties/specs';
-import type { Clock, Env, RNG } from '../kernel/env';
+import type { Clock, Env, RNG } from '@senars/kernel/env';
 import type { OracleRegistry } from '../oracles/oracle';
 import { type ContractRegistry, createContractRegistry } from './contract';
 import { createLoopRecorder, type LoopRecorder } from './record';

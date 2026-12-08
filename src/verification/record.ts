@@ -8,10 +8,10 @@
  * - Proof certificates
  */
 
-import type { Stamp } from '../kernel/stamp';
-import type { RuleCategory, RuleId } from '../kernel/step';
+import type { Stamp } from '@senars/kernel/stamp';
+import type { RuleCategory, RuleId } from '@senars/kernel/step';
 import type { Term } from '@senars/terms/kernel-terms/intern';
-import type { TruthValue } from '../kernel/truth';
+import type { TruthValue } from '@senars/kernel/truth';
 import { generateId } from '@senars/util/id';
 
 /** A single derivation step record. */

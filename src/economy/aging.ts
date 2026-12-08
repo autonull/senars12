@@ -5,8 +5,8 @@
  */
 
 import type { Histogram } from '@senars/util/bag';
-import type { Clock, TimestampMs } from '../kernel/env';
-import { createDefaultClock } from '../kernel/env';
+import type { Clock, TimestampMs } from '@senars/kernel/env';
+import { createDefaultClock } from '@senars/kernel/env';
 import type { AgingPolicy, EconomyTask, EconomyTaskBagKind } from './types';
 
 const nowOf = (clock?: Clock): TimestampMs => (clock ?? createDefaultClock()).now();

@@ -12,10 +12,10 @@
  * cannot drift into two budgets — §7 invariant 12.
  */
 
-import { ALL_RESOURCES, budgetLimit, type BudgetResource } from '../budget/budget-resources';
-import { BUDGET_TYPES, BUDGET_TYPES_MAP } from '../schemas/reasoning-budget';
-import type { BudgetGateInput, BudgetGateOutput } from '../schemas/gate-io';
-import type { ConsumedBudget, ReasoningBudget } from '../schemas/index';
+import { ALL_RESOURCES, budgetLimit, type BudgetResource } from '@senars/budget/budget-resources';
+import { BUDGET_TYPES, BUDGET_TYPES_MAP } from '@senars/schemas/reasoning-budget';
+import type { BudgetGateInput, BudgetGateOutput } from '@senars/schemas/gate-io';
+import type { ConsumedBudget, ReasoningBudget } from '@senars/schemas/index';
 import { BUDGET_SCOPE_IDS, type BudgetScopeId, scopeBudget, scopeSpec } from './budget-scopes';
 
 /**

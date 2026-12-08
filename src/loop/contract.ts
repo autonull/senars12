@@ -4,10 +4,10 @@
  * Provides design-by-contract verification for loop iterations.
  */
 
-import type { Clock } from '../kernel/env';
+import type { Clock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
-import type { Truth } from '../kernel/truth';
-import type { Task } from '../kernel/types';
+import type { Truth } from '@senars/kernel/truth';
+import type { Task } from '@senars/kernel/types';
 import { createLogger } from '@senars/util/logger';
 import { IdRegistry } from '@senars/util/registry';
 import type { RepairLoopConfig } from './repair';
