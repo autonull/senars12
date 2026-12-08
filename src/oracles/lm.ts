@@ -10,7 +10,7 @@ import { generateObject, generateText, type LanguageModel, streamText, zodSchema
 import type { ZodSchema } from 'zod';
 import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
-import type { OracleConfig, OracleInput, OracleMeta } from './oracle';
+import type {OracleConfig, OracleInput, OracleMeta, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -231,7 +231,7 @@ export function createLMStreamOracle(
 }
 
 /** Register all LM oracles with the registry. */
-export function registerLMOracles(
+export function registerLMOracles(registry: OracleRegistry, 
   lmService: LMOracleService,
   pinStore?: OraclePinStore
 ): LMOracle[] {
@@ -248,9 +248,8 @@ export function registerLMOracles(
   }
 
   // Register with global registry
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

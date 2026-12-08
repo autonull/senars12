@@ -17,7 +17,7 @@ import {
 import { createTraceGrader, type TraceGradeResult } from '../lm/system-one/trace-grader';
 import type { EmbeddingCache, JudgmentManifold, ReasoningBudget } from '../lm/system-one/types';
 import { createWakeGate, type WakeVerdict } from '../lm/system-one/wake-gate';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -267,7 +267,7 @@ export function createResourceChargeOracle(
 }
 
 /** Register all cascade gates oracles with the registry. */
-export function registerCascadeGatesOracles(
+export function registerCascadeGatesOracles(registry: OracleRegistry, 
   manifold: JudgmentManifold,
   embeddingCache: EmbeddingCache,
   budgetGate: KernelBudgetGate | undefined,
@@ -289,10 +289,8 @@ export function registerCascadeGatesOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

@@ -11,7 +11,9 @@ import { SenarsError } from '../errors/senars-error';
 import type { TimestampMs, UUID } from '../generated/schemas';
 import { MockEmbeddingGenerator } from '../memory/embedding';
 import { FunctionRegistry } from '../util/registry';
-import { createEmbeddingGenerateOracle } from './embedding';
+import { registerEmbeddingOracles } from './embedding';
+import { registerGbnfOracles } from './gbnf';
+import { registerLearnedHeadOracles } from './learned-head';
 import { createClingoWasmOracle } from './engines/clingo-wasm';
 import { createMettaOracle } from './engines/metta';
 import { createMiniSatWasmOracle } from './engines/minisat-wasm';
@@ -487,15 +489,13 @@ export function createStandardOracleRegistry(
   registry.register(nlToFormalOracle);
   registry.register(formalToNlOracle);
 
-  // Always register embedding oracles (they work with or without LM)
+  // Always register embedding/gbnf/learned-head oracles (they work with or without LM);
+  // dep-gated groups (distillation/cascade/credit/imagination) register via their
+  // register*Oracles functions from composition roots that hold the deps.
   const mockEmbedder = new MockEmbeddingGenerator();
-  const embeddingGenerateOracle = createEmbeddingGenerateOracle(mockEmbedder, undefined);
-
-  if (pinStore) {
-    embeddingGenerateOracle.setPinStore(pinStore);
-  }
-
-  registry.register(embeddingGenerateOracle);
+  registerEmbeddingOracles(registry, mockEmbedder, undefined, undefined, undefined, undefined, pinStore);
+  registerGbnfOracles(registry, lmService?.hasModel() ? (lmService as any) : undefined, undefined, pinStore);
+  registerLearnedHeadOracles(registry, pinStore);
 
   return registry;
 }
@@ -586,19 +586,6 @@ export async function createEngineOracleRegistry(
   return registry;
 }
 
-/** Global oracle registry instance (convenience; prefer {@link createOracleRegistry}). */
-export const oracleRegistry = new OracleRegistry();
 
-/** Convenience function to call an oracle. */
-export async function callOracle<TInput extends OracleInput, TOutput>(
-  operation: OracleOperation,
-  input: TInput,
-  pinning = false
-): Promise<OracleOutput<TOutput>> {
-  return oracleRegistry.call(operation, input, pinning);
-}
 
-/** Register an oracle globally. */
-export function registerOracle(oracle: Oracle): void {
-  oracleRegistry.register(oracle);
-}
+

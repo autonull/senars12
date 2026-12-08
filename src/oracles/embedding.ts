@@ -13,7 +13,7 @@ import {
 } from '../lm/system-one/hard-negatives';
 import type { EmbeddingCache } from '../lm/system-one/types';
 import type { EmbeddingGenerator } from '../memory/embedding';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -286,7 +286,7 @@ export function createHardNegativeMineOracle(
 }
 
 /** Register all embedding oracles with the registry. */
-export function registerEmbeddingOracles(
+export function registerEmbeddingOracles(registry: OracleRegistry, 
   embeddingGenerator: EmbeddingGenerator,
   embeddingCache: EmbeddingCache | undefined,
   contrastiveMemory: ContrastiveMemory | undefined,
@@ -317,10 +317,8 @@ export function registerEmbeddingOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

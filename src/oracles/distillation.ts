@@ -23,7 +23,7 @@ import type {
   SabotageVerdict,
 } from '../lm/system-one/distill';
 import { runBakeOff, validateHeadCandidate } from '../lm/system-one/distill';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -306,7 +306,7 @@ export function createDistillationApplyLockOracle(
 }
 
 /** Register all distillation oracles with the registry. */
-export function registerDistillationOracles(
+export function registerDistillationOracles(registry: OracleRegistry, 
   dataset: JudgmentDataset,
   calibrators: Map<string, IsotonicCalibrator> | undefined,
   pinStore?: OraclePinStore
@@ -328,10 +328,8 @@ export function registerDistillationOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

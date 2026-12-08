@@ -7,7 +7,7 @@ import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import { type LoadedHeadBundle, loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { type HeadRuntimeConfig } from '../lm/system-one/wasi-runtime';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -167,7 +167,7 @@ export function createLearnedHeadHealthOracle(
 }
 
 /** Register all learned-head oracles with the registry. */
-export function registerLearnedHeadOracles(pinStore?: OraclePinStore): LearnedHeadOracle[] {
+export function registerLearnedHeadOracles(registry: OracleRegistry, pinStore?: OraclePinStore): LearnedHeadOracle[] {
   const oracles: LearnedHeadOracle[] = [
     createLearnedHeadLoadOracle(),
     createLearnedHeadEvaluateOracle(),
@@ -179,10 +179,8 @@ export function registerLearnedHeadOracles(pinStore?: OraclePinStore): LearnedHe
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

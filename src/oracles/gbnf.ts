@@ -7,7 +7,7 @@ import type { BudgetResource } from '../budget/budget';
 import { SenarsError } from '../errors/senars-error';
 import { actionGrammar } from '../lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -189,7 +189,7 @@ export function createGbnfActionsOracle(
 }
 
 /** Register all GBNF oracles with the registry. */
-export function registerGbnfOracles(
+export function registerGbnfOracles(registry: OracleRegistry, 
   lmService: LMOracleService | undefined,
   actionProvider: ((state: unknown) => readonly string[]) | undefined,
   pinStore?: OraclePinStore
@@ -209,10 +209,8 @@ export function registerGbnfOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

@@ -14,7 +14,7 @@ import {
   type ScenarioSpec,
 } from '../tools/adapters/scenario-gen';
 import { createLogger } from '../util/logger';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -254,7 +254,7 @@ export function createImaginationProfilesOracle(
 }
 
 /** Register all imagination oracles with the registry. */
-export function registerImaginationOracles(
+export function registerImaginationOracles(registry: OracleRegistry, 
   nar: any | undefined,
   episodicMemory: EpisodicMemory | undefined,
   lmService: ILMService | undefined,
@@ -272,10 +272,8 @@ export function registerImaginationOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

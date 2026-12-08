@@ -8,8 +8,7 @@ import type { ILMService } from '../lm/interfaces';
 import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '../nl/formalizer';
 import type { GenerationInput, GenerationOutput } from '../nl/generation';
 import type { NLContext } from '../nl/understanding';
-import type { Oracle, OracleConfig, OracleInput, OracleOutput } from './oracle';
-import { oracleRegistry } from './oracle';
+import type { Oracle, OracleConfig, OracleInput, OracleOutput, OracleRegistry } from './oracle';
 
 /** Input for nlToFormal oracle call. */
 export interface NLToFormalInput extends OracleInput {
@@ -128,13 +127,13 @@ export function createFormalToNlOracle(
 }
 
 /** Register both formalization oracles with the registry. */
-export function registerFormalizationOracles(
+export function registerFormalizationOracles(registry: OracleRegistry, 
   lmService: ILMService | null | undefined
 ): FormalizationOracle[] {
   const oracles = [createNLToFormalOracle(lmService), createFormalToNlOracle(lmService)];
 
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;

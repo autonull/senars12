@@ -18,7 +18,7 @@ import type {
   JudgmentManifold,
   ReasoningBudget,
 } from '../lm/system-one/types';
-import type { OracleConfig, OracleInput } from './oracle';
+import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';
 
@@ -253,7 +253,7 @@ export function createCreditAssignmentAgentOracle(
 }
 
 /** Register all credit assignment oracles with the registry. */
-export function registerCreditAssignmentOracles(
+export function registerCreditAssignmentOracles(registry: OracleRegistry, 
   cache: EmbeddingCache,
   manifold: JudgmentManifold,
   budget: ReasoningBudget,
@@ -282,10 +282,8 @@ export function registerCreditAssignmentOracles(
       oracle.setPinStore(pinStore);
     }
   }
-
-  const { oracleRegistry } = require('./oracle');
   for (const oracle of oracles) {
-    oracleRegistry.register(oracle);
+    registry.register(oracle);
   }
 
   return oracles;
