@@ -125,7 +125,13 @@ export class LMProposalProducer implements ModelRuleWorkSink {
    * is full *refuses loudly* rather than dropping the learned capability (§5.3).
    */
   submitRule(proposal: RuleProposal): boolean {
-    return this.lifecycle.submit(proposal);
+    // Producer-side declaration (TODO15 S2c): rule proposals write the rule
+    // table unless the caller declared a different class/effects explicitly.
+    return this.lifecycle.submit({
+      ...proposal,
+      mutationClass: proposal.mutationClass ?? 'rule',
+      effects: proposal.effects ?? { writes: ['rule-table'], egress: [] },
+    });
   }
 
   /** Called from the cycle. Bounded, synchronous, and cheap: a queue push. */
