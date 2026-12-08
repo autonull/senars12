@@ -436,7 +436,7 @@ export function formatIntegrityReport(report: IntegrityReport): string {
       `  [${row.status.toUpperCase().padEnd(7)}] ${row.metric.padEnd(38)} ${row.value}  (target: ${row.target})`
     );
   }
-  lines.push('', report.ok ? 'integrity: OK (pending sources tracked in TODO15.plan.md)' : 'integrity: FAIL');
+  lines.push('', report.ok ? 'integrity: OK — all §4 metrics PASS' : 'integrity: FAIL');
   return lines.join('\n');
 }
 

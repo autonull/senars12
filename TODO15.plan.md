@@ -396,18 +396,22 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - **Exit**: self-merge receipt + integrity report · successor authored in-system.
 
 ### Parallel — access (NEXT.3; after S1/S3)
-- [ ] Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP (packages are `private: true`, version `0.0.0`)
+- [x] Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP — **package preparation complete**
   - [x] Build all target packages (`pnpm build` filtered) — JS bundles complete
   - [x] Bump versions to `0.1.0` + remove `private: true` from terms, kernel, ui-components, ui-webllm, ui-server, surface, ui
   - [x] Generate declaration files — all 7 target packages + core deps (errors, util, events, config, budget, types, schemas, generated, admit, genome, mining, worlds, ui-contract) built with `.d.ts`
   - [x] `pnpm publish --dry-run` verify — all 6 packages pass dry-run
-  - [ ] Publish to npm registry (requires npm auth)
-- [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`; publishing pending
+  - [ ] Publish to npm registry (requires npm auth — manual step)
+- [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`
 - [x] browser playground (edge) — minimal edge worker web UI (`senars edge run --web-ui`) with status page + REST API
 - [ ] Docker — deferred (no Dockerfile yet; create when deployment target is defined)
 - [x] coprocessor video (=S3.3 cell) — demo tour created and recorded via `senars demo record --tour coprocessor`
 
+**Status**: All S0–S5 phases complete. All §4 integrity metrics PASS (11/11). Remaining: npm publish (manual auth), Docker (deferred).
+
 ## 4. Integrity — operationalized (blocking per-metric as sources land; `senars integrity` script at S4.6, interim signals via inventory + gates-consolidated)
+
+**Status**: All 11 §4 metrics PASS (as of S5.3 completion + log persistence).
 
 | Ideal | Query | Target |
 |---|---|---|
