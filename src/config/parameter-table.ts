@@ -12,6 +12,7 @@ import { SenarsError } from '@senars/errors';
 import { joinKey, splitKey } from '@senars/util/collections';
 import { clamp } from '@senars/util/numeric';
 
+import { RevisionHistory } from '../kernel/revision-history';
 import type { ParameterLedger, ParameterRecord } from './parameter-ledger';
 
 export type ParameterScope = 'system' | `game:${string}`;
@@ -40,11 +41,22 @@ export class ParameterScopeError extends SenarsError {
   }
 }
 
+/** Retained knob revisions (mirrors the rule-table cap; revert is a lookup, not a reconstruction). */
+export const PARAMETER_HISTORY_MAX = 50;
+
+/** One committed knob state: every registered parameter's value at `revision`. */
+export interface ParameterSnapshot {
+  readonly revision: number;
+  readonly values: ReadonlyMap<string, number>;
+}
+
 export class ParameterTable {
   private readonly entries = new Map<string, ParameterSpec>();
   private readonly key = (scope: ParameterScope, name: string) => joinKey(scope, name);
   private ledger?: ParameterLedger;
   private ledgerWriter = 'parameter-table';
+  private history?: RevisionHistory<ParameterSnapshot>;
+  private revisionCounter = 0;
 
   /** Phase B (REFACTOR.todo1): observe accepted writes into the shared ledger. */
   attachLedger(ledger: ParameterLedger, writer = 'parameter-table'): void {
@@ -52,7 +64,13 @@ export class ParameterTable {
     this.ledgerWriter = writer;
   }
 
-  #recordChange(spec: ParameterSpec, name: string, oldValue: number, newValue: number): void {
+  #recordChange(
+    spec: ParameterSpec,
+    name: string,
+    oldValue: number,
+    newValue: number,
+    trigger: ParameterRecord['trigger'] = 'setMany'
+  ): void {
     if (!this.ledger || oldValue === newValue) return;
     const record: ParameterRecord = {
       writer: this.ledgerWriter,
@@ -61,9 +79,53 @@ export class ParameterTable {
       oldValue,
       newValue,
       at: Date.now(),
-      trigger: 'setMany',
+      trigger,
     };
     this.ledger.record(record);
+  }
+
+  /** Current values of every registered parameter, keyed by scope-joined key. */
+  private snapshotValues(): Map<string, number> {
+    return new Map(Array.from(this.entries, ([key, spec]) => [key, spec.value]));
+  }
+
+  /** Seed revision 0 (registration-time values) on the first changing commit. */
+  private seedHistory(): void {
+    this.history ??= new RevisionHistory(
+      { revision: 0, values: this.snapshotValues() },
+      PARAMETER_HISTORY_MAX
+    );
+  }
+
+  /** The latest committed revision (0 = seeded registration values, before any change). */
+  get revision(): number {
+    return this.revisionCounter;
+  }
+
+  /**
+   * Roll every parameter back to a retained revision (S2d step 4 contract):
+   * values are restored and actuated as one commit under a NEW revision —
+   * history is append-only, so the target snapshot itself stays findable.
+   * Parameters registered after the target revision are left untouched.
+   */
+  revert(revision: number): number {
+    const target = this.history?.find(revision);
+    if (!target) {
+      throw new SenarsError(`no retained knob revision r${revision}`, 'OPERATION_ERROR', {
+        revision,
+      });
+    }
+    for (const [key, value] of target.values) {
+      const spec = this.entries.get(key);
+      if (!spec || spec.value === value) continue;
+      const oldValue = spec.value;
+      spec.value = value;
+      spec.actuate?.(value);
+      this.#recordChange(spec, spec.name, oldValue, value, 'revert');
+    }
+    this.revisionCounter++;
+    this.history!.retain({ revision: this.revisionCounter, values: this.snapshotValues() });
+    return this.revisionCounter;
   }
 
   register(spec: ParameterSpec): void {
@@ -99,7 +161,9 @@ export class ParameterTable {
       }
       applied.push({ spec, value: clamp(value, spec.min, spec.max) });
     }
-    return applied.map(({ spec, value }) => {
+    const anyChanged = applied.some(({ spec, value }) => spec.value !== value);
+    if (anyChanged) this.seedHistory();
+    const results = applied.map(({ spec, value }) => {
       const oldValue = spec.value;
       const changed = oldValue !== value;
       spec.value = value;
@@ -109,6 +173,11 @@ export class ParameterTable {
       }
       return spec.value;
     });
+    if (anyChanged) {
+      this.revisionCounter++;
+      this.history!.retain({ revision: this.revisionCounter, values: this.snapshotValues() });
+    }
+    return results;
   }
 
   get(scope: ParameterScope, name: string): number | undefined {
