@@ -7,6 +7,10 @@ import { verifyGateFailClosed } from './gate-fail-closed';
 import { verifyInductionAbductionBounds } from './induction-abduction-bounds';
 import { verifyNegationInvolution } from './negation-laws';
 import { verifyProjectionNoLaundering, type ProjectionRecord } from './projection-no-laundering';
+import {
+  verifyProjectionInverseRoundTrip,
+  type InverseRoundTripRecord,
+} from './projection-inverse-roundtrip';
 import { verifyRevisionAssociativity, verifyRevisionCommutativity } from './revision-laws';
 import { verifyStampCausality } from './stamp-causality';
 import { criticalLawsPass, summarizeLawResults } from './summary';
@@ -18,7 +22,11 @@ import type { LawResult } from './types';
 /** Verify all laws against a set of derivations. */
 export function verifyAllLaws(
   records: DerivationRecord[],
-  options: { sampleSize?: number; projectionRecords?: readonly ProjectionRecord[] } = {}
+  options: {
+    sampleSize?: number;
+    projectionRecords?: readonly ProjectionRecord[];
+    inverseRoundTripRecords?: readonly InverseRoundTripRecord[];
+  } = {}
 ): LawResult[] {
   const results: LawResult[] = [];
   const sample = records.slice(0, options.sampleSize ?? 1000);
@@ -65,6 +73,11 @@ export function verifyAllLaws(
   // K9: Projection No-Laundering (only over recorded projection applications)
   if (options.projectionRecords) {
     results.push(verifyProjectionNoLaundering(options.projectionRecords));
+  }
+
+  // K10: Projection Inverse Round-Trip (only over recorded round trips)
+  if (options.inverseRoundTripRecords) {
+    results.push(verifyProjectionInverseRoundTrip(options.inverseRoundTripRecords));
   }
 
   return results;

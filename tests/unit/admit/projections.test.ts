@@ -103,10 +103,10 @@ describe('cross-logic specs', () => {
 });
 
 describe('spec integrity', () => {
-  it('all 22 genome specs verify; digests are stable and pin mismatches', () => {
+  it('all 23 genome specs verify; digests are stable and pin mismatches', () => {
     const engine = createProjectionEngine();
     expect(engine.verifySpecs()).toEqual({ verified: expect.arrayContaining(['proj-deduction']), failed: [] });
-    expect(engine.verifySpecs().verified).toHaveLength(22);
+    expect(engine.verifySpecs().verified).toHaveLength(23);
     const digest = engine.digestOf('proj-deduction');
     expect(digest).toMatch(/^[0-9a-f]{64}$/);
 

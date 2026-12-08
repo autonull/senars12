@@ -11,7 +11,7 @@ import { Defs } from './defs';
 const PROJECTION_SPECS = Defs.constants.PROJECTION_SPECS;
 
 interface TransformDescriptor {
-  readonly kind: 'binary-term' | 'binary-formula' | 'conjunction-fold' | 'truth-to-fuzzy';
+  readonly kind: 'binary-term' | 'binary-formula' | 'conjunction-fold' | 'truth-to-fuzzy' | 'and-to-conjunction';
   readonly predicate?: string;
   readonly certificate: string;
 }
@@ -79,6 +79,22 @@ function handlerSource(descriptor: TransformDescriptor): string[] {
       ];
     case 'binary-formula':
       return [`    return axBinary(input, '${descriptor.predicate}');`];
+    case 'and-to-conjunction': {
+      const flatten = [
+        "    const collect = (f: Formula): Term[] =>",
+        "      isCompound(f) && 'connective' in f && f.connective === Connective.AND",
+        "        ? [...collect(f.left), ...collect(f.right)]",
+        "        : [atomToTerm(f as Atom)];",
+        "    if (!input.formula) throw new SenarsError('Expected AND formula', 'VALIDATION_ERROR', {});",
+        "    const args = collect(input.formula);",
+        "    return {",
+        "      formula: { predicate: 'conjunction', args, negated: false } as Formula,",
+        "      truth: input.truth,",
+        `      certificate: ${cert},`,
+        "    };",
+      ];
+      return flatten;
+    }
     case 'truth-to-fuzzy':
       return [
         "    return {",
@@ -113,7 +129,7 @@ export function generateProjectionHandlersFile(): string {
     "  type Term,",
     "  type VariableTerm,",
     "} from '@senars/terms/kernel-terms/intern';",
-    "import { and, iff, implies, isCompound, type Atom, type Formula } from '@senars/logics/axiomatic/ast';",
+    "import { and, Connective, iff, implies, isCompound, type Atom, type Formula } from '@senars/logics/axiomatic/ast';",
     "import type { ProjectionHandler, ProjectionHandlerInput, ProjectionHandlerOutput } from './projections';",
     '',
     ...HELPERS,

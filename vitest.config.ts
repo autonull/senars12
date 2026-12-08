@@ -1305,6 +1305,7 @@ const aliases = [
   { find: '@senars/verification/interpreter', replacement: path.resolve(__dirname, './packages/verification/src/interpreter.ts') },
   { find: '@senars/verification/laws/entry', replacement: path.resolve(__dirname, './packages/verification/src/laws/entry.ts') },
   { find: '@senars/verification/laws/projection-no-laundering', replacement: path.resolve(__dirname, './packages/verification/src/laws/projection-no-laundering.ts') },
+  { find: '@senars/verification/laws/projection-inverse-roundtrip', replacement: path.resolve(__dirname, './packages/verification/src/laws/projection-inverse-roundtrip.ts') },
   {
     find: '@senars/verification',
     replacement: path.resolve(__dirname, './packages/verification/src/index.ts'),

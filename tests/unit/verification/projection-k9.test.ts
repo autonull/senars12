@@ -54,9 +54,9 @@ describe('K9 projection-no-laundering', () => {
 });
 
 describe('genome projection spec census', () => {
-  it('declares 22 specs (6 cross-logic + 16 term), all schema-valid', () => {
+  it('declares 23 specs (7 cross-logic + 16 term), all schema-valid', () => {
     const ids = Object.keys(PROJECTION_SPECS);
-    expect(ids).toHaveLength(22);
+    expect(ids).toHaveLength(23);
     for (const [id, spec] of Object.entries(PROJECTION_SPECS)) {
       const parsed = ProjectionSpecSchema.parse(spec);
       expect(parsed.version).toBe(1);

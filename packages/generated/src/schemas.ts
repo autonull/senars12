@@ -839,7 +839,8 @@ export const PROJECTION_SPECS = {
       "kind": "binary-term",
       "predicate": "implies",
       "certificate": "proj_nal_ax_inh_imp"
-    }
+    },
+    "inverseOf": "ax_implication_to_inheritance"
   },
   "nal_similarity_to_equivalence": {
     "from": "nal",
@@ -859,7 +860,8 @@ export const PROJECTION_SPECS = {
       "kind": "binary-term",
       "predicate": "iff",
       "certificate": "proj_nal_ax_sim_iff"
-    }
+    },
+    "inverseOf": "ax_equivalence_to_similarity"
   },
   "nal_conjunction_to_and": {
     "from": "nal",
@@ -878,7 +880,8 @@ export const PROJECTION_SPECS = {
     "transform": {
       "kind": "conjunction-fold",
       "certificate": "proj_nal_ax_conj_and"
-    }
+    },
+    "inverseOf": "ax_and_to_conjunction"
   },
   "ax_implication_to_inheritance": {
     "from": "axiomatic",
@@ -898,7 +901,8 @@ export const PROJECTION_SPECS = {
       "kind": "binary-formula",
       "predicate": "inheritance",
       "certificate": "proj_ax_nal"
-    }
+    },
+    "inverseOf": "nal_inheritance_to_implication"
   },
   "ax_equivalence_to_similarity": {
     "from": "axiomatic",
@@ -918,7 +922,8 @@ export const PROJECTION_SPECS = {
       "kind": "binary-formula",
       "predicate": "similarity",
       "certificate": "proj_ax_nal"
-    }
+    },
+    "inverseOf": "nal_similarity_to_equivalence"
   },
   "nal_truth_to_fuzzy": {
     "from": "nal",
@@ -940,6 +945,26 @@ export const PROJECTION_SPECS = {
       "kind": "truth-to-fuzzy",
       "certificate": "proj_nal_fuzzy_truth"
     }
+  },
+  "ax_and_to_conjunction": {
+    "from": "axiomatic",
+    "to": "nal",
+    "conditionAST": {
+      "kind": "formula",
+      "connective": "AND",
+      "atoms": false
+    },
+    "truthParams": {
+      "ceiling": 0.85
+    },
+    "fragment": "nal",
+    "version": 1,
+    "handler": "ax_and_to_conjunction",
+    "transform": {
+      "kind": "and-to-conjunction",
+      "certificate": "proj_ax_nal"
+    },
+    "inverseOf": "nal_conjunction_to_and"
   },
   "proj-deduction": {
     "from": "nal",
@@ -3069,8 +3094,9 @@ export const ProjectionSpecSchema = z.object({
   version: positiveInt(),
   digest: z.string().optional(),
   handler: nonEmpty().optional(),
+  inverseOf: nonEmpty().optional(),
   transform: z.object({
-    kind: z.enum(['binary-term', 'binary-formula', 'conjunction-fold', 'truth-to-fuzzy']),
+    kind: z.enum(['binary-term', 'binary-formula', 'conjunction-fold', 'truth-to-fuzzy', 'and-to-conjunction']),
     predicate: z.string().optional(),
     certificate: z.string(),
   }).optional(),

@@ -11,7 +11,7 @@ import {
   type Term,
   type VariableTerm,
 } from '@senars/terms/kernel-terms/intern';
-import { and, iff, implies, isCompound, type Atom, type Formula } from '@senars/logics/axiomatic/ast';
+import { and, Connective, iff, implies, isCompound, type Atom, type Formula } from '@senars/logics/axiomatic/ast';
 import type { ProjectionHandler, ProjectionHandlerInput, ProjectionHandlerOutput } from './projections';
 
 const termToAtom = (term: Term): Atom => {
@@ -96,6 +96,19 @@ export const GENERATED_PROJECTION_HANDLERS: Readonly<Record<string, ProjectionHa
       } as Formula,
       truth: input.truth,
       certificate: `proj_nal_fuzzy_truth(${stampLabel(input.stamp)})`,
+    };
+  },
+  ax_and_to_conjunction: (input) => {
+    const collect = (f: Formula): Term[] =>
+      isCompound(f) && 'connective' in f && f.connective === Connective.AND
+        ? [...collect(f.left), ...collect(f.right)]
+        : [atomToTerm(f as Atom)];
+    if (!input.formula) throw new SenarsError('Expected AND formula', 'VALIDATION_ERROR', {});
+    const args = collect(input.formula);
+    return {
+      formula: { predicate: 'conjunction', args, negated: false } as Formula,
+      truth: input.truth,
+      certificate: `proj_ax_nal(${stampLabel(input.stamp)})`,
     };
   },
 };

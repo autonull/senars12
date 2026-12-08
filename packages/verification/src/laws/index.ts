@@ -16,6 +16,10 @@ export { verifyInductionAbductionBounds } from './induction-abduction-bounds';
 export { verifyNegationInvolution } from './negation-laws';
 export { verifyRevisionAssociativity, verifyRevisionCommutativity } from './revision-laws';
 export { verifyProjectionNoLaundering, type ProjectionRecord } from './projection-no-laundering';
+export {
+  verifyProjectionInverseRoundTrip,
+  type InverseRoundTripRecord,
+} from './projection-inverse-roundtrip';
 export { verifyStampCausality } from './stamp-causality';
 export { verifyTemporalConsistency } from './temporal-consistency';
 export { verifyTermIdentity } from './term-identity';
