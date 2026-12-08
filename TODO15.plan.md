@@ -348,7 +348,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ### S0 — Inventory & baseline (deletion list is the deliverable)
 - [x] S0.1 `scripts/capability-inventory.ts` **landed** (`pnpm capability:inventory`) — census in §0 snapshot; persisted artifact `docs/capability-inventory.json`.
 - [x] S0.2 `core:no-faculty` gate **landed hard-fail** (architecture group + CI); `env.ts` registries inverted to kernel-owned structural ports.
-- [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`) incl. checker-manifest audit design. **Disposition: DEFERRED — trigger S2e exit** (K9 law lands there; map written once from final law/gate state, not interim).
+- [x] S0.3 K1–K9 map ✅ (`docs/kernel-invariants.md`: each invariant → enforcement law/gate/test + checker manifest; manifests are genome `CHECKER_MANIFESTS` data and the integrity trust row now audits import disjointness live — 4 manifests disjoint at landing).
 - [x] S0.4 Regenerate `GATE_AUDIT.md` from code; enumerate log writers. ✅ **landed at S2 exit** — `scripts/gate-audit.ts` (`pnpm gate:audit`) generates the audit from code: 4 kernel gates + recorded names, kernel ports, 73 log-writer files enumerated; stale nar/src-era audit replaced.
 - [x] S0.5 `scripts/integrity.ts` + `senars integrity` ✅ **landed at S4.6** (see §3/S4.6; interim signals ran via capability-inventory + gates-consolidated groups until then).
 - [x] S0.6 **Buried audit complete** in §0.2 (B1–B10 dispositions). Execution tracked at S3 (legacy-package salvage, orphan wiring), S4.7 (unquarantine), S0.3/S0.4 triggers above.

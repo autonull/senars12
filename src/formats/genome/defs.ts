@@ -244,6 +244,43 @@ export const Defs = {
       'risk-thresholds': 'separate',
       'mission-overlay': 'separate',
     } as const,
+    // Checker manifests (TODO15 §1.9/S0.3): graded surface → independent
+    // checker. Disjointness is audited by `senars integrity` (trust row):
+    // checker imports must stay within allowedImports and outside gradedPaths.
+    CHECKER_MANIFESTS: [
+      {
+        surface: 'kernel',
+        checkerId: 'external-runner',
+        checkerPaths: ['.github/workflows/ci.yml'],
+        allowedImports: [],
+        gradedPaths: ['src/kernel/'],
+        vectorSetDigest: '',
+      },
+      {
+        surface: 'logic-verifier',
+        checkerId: 'verifier-truth-table',
+        checkerPaths: ['src/rules/verifier-truth-table.ts'],
+        allowedImports: ['src/util/', 'src/kernel/truth-constants', 'src/terms'],
+        gradedPaths: ['src/logics/'],
+        vectorSetDigest: '',
+      },
+      {
+        surface: 'heads',
+        checkerId: 'fit-j',
+        checkerPaths: ['docs/fit-j/eval-set.jsonl'],
+        allowedImports: [],
+        gradedPaths: ['src/lm/system-one/head-training.ts', 'src/lm/system-one/train.ts'],
+        vectorSetDigest: '94445617cdfa3f45b97d03ca85c5077b071f9b372a2b9cc24c7475fa77596a6b',
+      },
+      {
+        surface: 'standing',
+        checkerId: 'standing-law-tests',
+        checkerPaths: ['tests/unit/admit/standing.test.ts'],
+        allowedImports: ['src/admit/standing', 'src/kernel/', 'src/admit/repertoire', 'src/schemas/', 'src/terms/'],
+        gradedPaths: [],
+        vectorSetDigest: '',
+      },
+    ],
     // Standing policies (TODO15 §1.7/S4.1): half-life decay + demote/revert
     // thresholds with hysteresis (first values at first outcome evidence, Q5).
     STANDING_POLICIES: {

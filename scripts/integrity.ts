@@ -14,9 +14,10 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { CHECKER_MANIFESTS } from '../src/generated/schemas.ts';
 import { ROOT } from './lib/core/root.ts';
 
 export interface IntegrityRow {
@@ -33,6 +34,92 @@ export interface IntegrityReport {
 
 /** Kernel LOC budget from the S0 audit (G1: src/kernel ~7,926 LOC at audit). */
 export const KERNEL_LOC_BUDGET = 7926;
+
+export interface CheckerManifest {
+  readonly surface: string;
+  readonly checkerId: string;
+  readonly checkerPaths: readonly string[];
+  readonly allowedImports: readonly string[];
+  readonly gradedPaths: readonly string[];
+  readonly vectorSetDigest: string;
+}
+
+const ALIAS_ROOTS: Readonly<Record<string, string>> = {
+  nar: 'src',
+  core: 'src',
+  transport: 'src/io',
+  utils: 'src/util',
+  'metta-runtime': 'src/metta',
+};
+
+/** Resolve an import specifier to a repo-relative path, or null when external. */
+export function resolveImport(spec: string, fromFile: string): string | null {
+  if (spec.startsWith('.')) {
+    const joined = join(dirname(fromFile), spec).split('\\').join('/');
+    return joined.replace(/\.(ts|js|mts|mjs)$/, '');
+  }
+  if (spec.startsWith('@senars/')) {
+    const rest = spec.slice('@senars/'.length);
+    const head = rest.split('/')[0]!;
+    const root = ALIAS_ROOTS[head] ?? `src/${head}`;
+    const tail = rest.slice(head.length);
+    return `${root}${tail}`.replace(/\.(ts|js)$/, '');
+  }
+  return null;
+}
+
+/** Pure disjointness check over resolved imports (testable without the tree). */
+export function findManifestViolations(
+  manifests: readonly CheckerManifest[],
+  importsByFile: ReadonlyMap<string, readonly string[]>
+): string[] {
+  const violations: string[] = [];
+  for (const manifest of manifests) {
+    for (const checkerFile of manifest.checkerPaths) {
+      const imports = importsByFile.get(checkerFile);
+      if (!imports) {
+        violations.push(`${manifest.checkerId}: checker file missing: ${checkerFile}`);
+        continue;
+      }
+      for (const resolved of imports) {
+        if (manifest.gradedPaths.some((g) => resolved.startsWith(g))) {
+          violations.push(`${manifest.checkerId}: ${checkerFile} imports graded path ${resolved}`);
+        } else if (
+          manifest.allowedImports.length > 0 &&
+          resolved.startsWith('src/') &&
+          !manifest.allowedImports.some(
+            (allow) => resolved.startsWith(allow) || resolved === allow.replace(/\/$/, '')
+          )
+        ) {
+          violations.push(`${manifest.checkerId}: ${checkerFile} imports outside allowed surface: ${resolved}`);
+        }
+      }
+    }
+  }
+  return violations;
+}
+
+/** Scan the real tree: checker manifests vs resolved import graph. */
+export function scanCheckerManifests(root: string): string[] {
+  const importsByFile = new Map<string, readonly string[]>();
+  for (const manifest of CHECKER_MANIFESTS as readonly CheckerManifest[]) {
+    for (const checkerFile of manifest.checkerPaths) {
+      const abs = join(root, checkerFile);
+      if (!existsSync(abs)) {
+        importsByFile.set(checkerFile, []);
+        continue;
+      }
+      const text = readFileSync(abs, 'utf8');
+      const resolved: string[] = [];
+      for (const match of text.matchAll(/(?:from\s+|import\s*\(?|require\()\s*['"]([^'"]+)['"]/g)) {
+        const target = resolveImport(match[1]!, checkerFile);
+        if (target) resolved.push(target);
+      }
+      importsByFile.set(checkerFile, resolved);
+    }
+  }
+  return findManifestViolations(CHECKER_MANIFESTS as readonly CheckerManifest[], importsByFile);
+}
 
 /** Deleted G11 globals that must never reappear as module-scope singletons. */
 const FORBIDDEN_SINGLETONS = [
@@ -227,11 +314,15 @@ export async function runIntegrity(): Promise<IntegrityReport> {
     target: '≥1 (S5.3)',
     status: 'pending',
   });
+  const checkerViolations = scanCheckerManifests(ROOT);
   push({
     metric: 'trust/checker-overlap',
-    value: 'checker manifests not yet landed (S0.3 K-map)',
+    value:
+      checkerViolations.length === 0
+        ? `${CHECKER_MANIFESTS.length} manifests disjoint`
+        : checkerViolations.join('; '),
     target: 'disjoint',
-    status: 'pending',
+    status: checkerViolations.length === 0 ? 'pass' : 'fail',
   });
 
   return { rows, ok: rows.every((r) => r.status !== 'fail') };

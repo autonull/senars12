@@ -4,7 +4,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   countLoc,
+  findManifestViolations,
   formatIntegrityReport,
+  scanCheckerManifests,
   scanSingletons,
   type IntegrityReport,
 } from '../../../scripts/integrity';
@@ -32,6 +34,30 @@ describe('integrity helpers', () => {
     expect(scan.forbidden).toHaveLength(1);
     expect(scan.forbidden[0]).toContain('governanceArtifactRegistry');
     expect(scan.instances.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('checker manifests are disjoint on the real tree', () => {
+    expect(scanCheckerManifests(process.cwd())).toEqual([]);
+  });
+
+  it('findManifestViolations flags graded imports and missing checkers', () => {
+    const manifests = [
+      {
+        surface: 'demo',
+        checkerId: 'demo-checker',
+        checkerPaths: ['check.ts'],
+        allowedImports: ['src/util/'],
+        gradedPaths: ['src/logics/'],
+        vectorSetDigest: '',
+      },
+    ];
+    expect(
+      findManifestViolations(manifests, new Map([['check.ts', ['src/util/x', 'src/logics/nal']]]))
+    ).toHaveLength(1);
+    expect(findManifestViolations(manifests, new Map())).toHaveLength(1);
+    expect(
+      findManifestViolations(manifests, new Map([['check.ts', ['src/util/x']]]))
+    ).toEqual([]);
   });
 
   it('formats pass/fail/pending rows with an overall verdict', () => {
