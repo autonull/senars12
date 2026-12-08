@@ -24,6 +24,7 @@ export function generateUnionSchemas(): string[] {
   lines.push('  ProposalSubmittedEventSchema,');
   lines.push('  ProposalAdmittedEventSchema,');
   lines.push('  ProposalRejectedEventSchema,');
+  lines.push('  ProposalCosignRequestedEventSchema,');
   lines.push('  SnapshotCreatedEventSchema,');
   lines.push('  SnapshotRestoredEventSchema,');
   lines.push('  ...NarEventSchemas,');
@@ -56,6 +57,9 @@ export function generateUnionSchemas(): string[] {
   lines.push('export type ProposalSubmittedEvent = z.infer<typeof ProposalSubmittedEventSchema>;');
   lines.push('export type ProposalAdmittedEvent = z.infer<typeof ProposalAdmittedEventSchema>;');
   lines.push('export type ProposalRejectedEvent = z.infer<typeof ProposalRejectedEventSchema>;');
+  lines.push(
+    'export type ProposalCosignRequestedEvent = z.infer<typeof ProposalCosignRequestedEventSchema>;'
+  );
   lines.push('export type SnapshotCreatedEvent = z.infer<typeof SnapshotCreatedEventSchema>;');
   lines.push('export type SnapshotRestoredEvent = z.infer<typeof SnapshotRestoredEventSchema>;');
   lines.push('');
@@ -116,7 +120,7 @@ export function generateUnionSchemas(): string[] {
     '  "conflict:detected","budget.exhausted","policy.violation","autonomy.mode.changed",'
   );
   lines.push('  "egress.gate.rejected","shadow.validation.dropped","proposal.admitted",');
-  lines.push('  "proposal.rejected","self-mod.proposal","bootstrap"');
+  lines.push('  "proposal.rejected","proposal.cosign-requested","self-mod.proposal","bootstrap"');
   lines.push('] as const;');
   lines.push('export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);');
   lines.push('');

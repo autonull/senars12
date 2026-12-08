@@ -186,6 +186,19 @@ const reducers = {
     });
   },
 
+  'proposal.cosign-requested': (event, { projection }) => {
+    const { proposalId, requestedFrom } = event.payload;
+    projection.applyDelta({
+      nodes: [
+        makeNode(`proposal:${proposalId}`, undefined, undefined, {
+          type: 'proposal',
+          result: `cosign-requested:${requestedFrom}`,
+        }),
+      ],
+      edges: [],
+    });
+  },
+
   'proposal.rejected': (event, { projection }) => {
     const { proposalId, reason } = event.payload;
     projection.applyDelta({

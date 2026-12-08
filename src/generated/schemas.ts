@@ -160,7 +160,10 @@ export const PROPOSAL_REJECTIONS = [
   "failed-schema",
   "effect-barred",
   "unknown-mutation-class",
-  "trust-floor"
+  "trust-floor",
+  "budget",
+  "policy",
+  "cosign-expired"
 ] as const;
 export type PROPOSAL_REJECTION = (typeof PROPOSAL_REJECTIONS)[number];
 
@@ -2095,6 +2098,7 @@ const EnvelopeSchema = z.object({
   mutationClass: z.string().optional(),
   effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),
   stampRefs: z.array(z.string()).optional(),
+  source: z.string().optional(),
 });
 
 export const ContentProposalSchema = EnvelopeSchema.extend({
@@ -2132,6 +2136,18 @@ export const ProposalRejectedEventSchema = CognitiveEventBaseSchema.extend({
     kind: z.enum(PROPOSAL_KINDS),
     reason: z.enum(PROPOSAL_REJECTIONS),
     detail: z.string(),
+    observedRevision: nonNegativeInt(),
+  }),
+});
+
+export const ProposalCosignRequestedEventSchema = CognitiveEventBaseSchema.extend({
+  type: z.literal('proposal.cosign-requested'),
+  engine: z.literal(PROPOSER_ORIGIN),
+  payload: z.object({
+    proposalId: z.string(),
+    kind: z.enum(PROPOSAL_KINDS),
+    requestedFrom: z.string(),
+    expiresAt: nonNegativeInt(),
     observedRevision: nonNegativeInt(),
   }),
 });
@@ -2230,6 +2246,7 @@ export const CognitiveEventSchema = z.discriminatedUnion('type', [
   ProposalSubmittedEventSchema,
   ProposalAdmittedEventSchema,
   ProposalRejectedEventSchema,
+  ProposalCosignRequestedEventSchema,
   SnapshotCreatedEventSchema,
   SnapshotRestoredEventSchema,
   ...NarEventSchemas,
@@ -2253,6 +2270,7 @@ export type ShadowValidationDropEvent = z.infer<typeof ShadowValidationDropEvent
 export type ProposalSubmittedEvent = z.infer<typeof ProposalSubmittedEventSchema>;
 export type ProposalAdmittedEvent = z.infer<typeof ProposalAdmittedEventSchema>;
 export type ProposalRejectedEvent = z.infer<typeof ProposalRejectedEventSchema>;
+export type ProposalCosignRequestedEvent = z.infer<typeof ProposalCosignRequestedEventSchema>;
 export type SnapshotCreatedEvent = z.infer<typeof SnapshotCreatedEventSchema>;
 export type SnapshotRestoredEvent = z.infer<typeof SnapshotRestoredEventSchema>;
 
@@ -2293,7 +2311,7 @@ const durableEventTypes = [
   "goal.achieved","goal.failed","skill.executed","tool.response",
   "conflict:detected","budget.exhausted","policy.violation","autonomy.mode.changed",
   "egress.gate.rejected","shadow.validation.dropped","proposal.admitted",
-  "proposal.rejected","self-mod.proposal","bootstrap"
+  "proposal.rejected","proposal.cosign-requested","self-mod.proposal","bootstrap"
 ] as const;
 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);
 

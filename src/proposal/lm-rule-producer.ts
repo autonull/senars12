@@ -35,6 +35,7 @@ import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { SerialQueue } from '@senars/util/async';
 import { SenarsError } from '../errors/senars-error';
+import type { BudgetGatePort } from '../kernel/control-budgets';
 import { createDerivedTask } from '../reason/inference-utils';
 import type {
   ModelRuleWork,
@@ -79,6 +80,8 @@ export interface LMProposalProducerOptions {
   cyclesPerProposal?: number;
   /** Absent ⇒ a rule proposal is admitted to the lifecycle and goes nowhere else. */
   admitRule?: RuleAdmission;
+  /** Budget gate port for the stage-2 quote / commit reserve (absent ⇒ unbudgeted path). */
+  budgetPort?: BudgetGatePort;
 }
 
 /** A batch backend that answers nothing — every production request carries a `derive`. */
@@ -116,7 +119,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     this.resolves = options.resolves ?? (() => true);
     this.cyclesPerProposal = options.cyclesPerProposal ?? 1;
     this.admitRule = options.admitRule;
-    this.lifecycle = new ProposalLifecycle(undefined, options.record);
+    this.lifecycle = new ProposalLifecycle(undefined, options.record, { budget: options.budgetPort });
   }
 
   /**
@@ -183,7 +186,9 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     const verdicts = this.lifecycle.admit({ resolves: this.resolves });
     const tasks: Task[] = [];
     for (const verdict of verdicts) {
-      if (!verdict.admitted) continue;
+      // A pending-cosign verdict is held, not applied: nothing reaches state
+      // until cosignature (S2c stage 6) — applying it here would bypass review.
+      if (!verdict.admitted || 'pendingCosign' in verdict) continue;
       const { proposal } = verdict;
       if (proposal.kind === 'rule') {
         const revision = this.lifecycle.commit(verdict);

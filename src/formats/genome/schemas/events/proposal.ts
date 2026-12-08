@@ -17,6 +17,7 @@ export function generateProposalEventSchemas(): string[] {
     '  effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),'
   );
   lines.push("  stampRefs: z.array(z.string()).optional(),");
+  lines.push("  source: z.string().optional(),");
   lines.push('});');
   lines.push('');
 
@@ -60,6 +61,19 @@ export function generateProposalEventSchemas(): string[] {
   lines.push('    kind: z.enum(PROPOSAL_KINDS),');
   lines.push('    reason: z.enum(PROPOSAL_REJECTIONS),');
   lines.push('    detail: z.string(),');
+  lines.push('    observedRevision: nonNegativeInt(),');
+  lines.push('  }),');
+  lines.push('});');
+  lines.push('');
+
+  lines.push('export const ProposalCosignRequestedEventSchema = CognitiveEventBaseSchema.extend({');
+  lines.push("  type: z.literal('proposal.cosign-requested'),");
+  lines.push('  engine: z.literal(PROPOSER_ORIGIN),');
+  lines.push('  payload: z.object({');
+  lines.push('    proposalId: z.string(),');
+  lines.push('    kind: z.enum(PROPOSAL_KINDS),');
+  lines.push('    requestedFrom: z.string(),');
+  lines.push('    expiresAt: nonNegativeInt(),');
   lines.push('    observedRevision: nonNegativeInt(),');
   lines.push('  }),');
   lines.push('});');

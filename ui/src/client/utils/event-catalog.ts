@@ -322,6 +322,13 @@ export const EVENT_CATALOG = defineCatalog({
     provenanceRole: 'verdict',
     shapes: ['graph', 'table', 'tree'],
   },
+  'proposal.cosign-requested': {
+    label: 'Proposal cosign requested',
+    category: 'proposal',
+    severity: 'notice',
+    provenanceRole: 'verdict',
+    shapes: ['graph', 'table', 'tree'],
+  },
   'proposal.submitted': {
     label: 'Proposal submitted',
     category: 'proposal',

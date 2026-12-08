@@ -82,6 +82,9 @@ export const Defs = {
       'effect-barred',
       'unknown-mutation-class',
       'trust-floor',
+      'budget',
+      'policy',
+      'cosign-expired',
     ] as const,
     BUDGET_SCOPE_IDS: [
       'derivations',
@@ -442,6 +445,7 @@ export const Defs = {
       'shadow.validation.dropped',
       'proposal.admitted',
       'proposal.rejected',
+      'proposal.cosign-requested',
       'self-mod.proposal',
       'bootstrap',
     ] as const,

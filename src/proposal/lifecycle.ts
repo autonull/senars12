@@ -26,12 +26,15 @@
  */
 
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { BudgetOperation } from '@senars/schemas/gate-io';
 import type { Proposal, ProposalRejectedEvent, ProposalRejection } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION, validateProposal } from '@senars/schemas/proposal';
 import { BoundedRing, incrementCount, pushCapped, removeBy } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
+import { BUDGET_RESOURCES, type BudgetResource } from '../budget/budget-resources';
 import { MUTATION_CLASS_TABLE } from '../governance/mutation-classes';
 import { checkEffects, findClass } from '../kernel/admission';
+import type { BudgetGatePort } from '../kernel/control-budgets';
 import type { Stamp } from '../kernel/stamp';
 import { computeTrustProfile } from '../kernel/trust';
 
@@ -63,13 +66,44 @@ export interface ProposalBoundary {
   resolveStamp?(stampId: string): Stamp | undefined;
   /** Evidence-kind trust table for the floor (unknown kinds ceiling at 0). */
   trustTable?: Readonly<Record<string, number>>;
+  /** Instance clock for the cosign TTL (default `Date.now`); injected by tests/boundaries. */
+  now?: () => number;
 }
+
+/**
+ * Instance infrastructure ports (TODO15 §1.2/S2c): the budget gate the
+ * lifecycle quotes against at judge time (stage 2, advisory) and reserves
+ * through at commit. Unbound = pre-S2c path; bound = fail-closed.
+ */
+export interface ProposalPorts {
+  budget?: BudgetGatePort;
+}
+
+/** Mutation-row budget dimension → the budget resource it spends (loaded vocab → leaf table). */
+const DIM_RESOURCE: Readonly<Record<string, BudgetResource>> = {
+  cycles: 'cycles',
+  derivation: 'cycles',
+  llmCalls: 'llmCalls',
+};
+
+/** Mutation-row budget dimension → the gate operation that reserves it. */
+const DIM_OPERATION: Readonly<Record<string, BudgetOperation>> = {
+  cycles: 'derivation',
+  derivation: 'derivation',
+  llmCalls: 'lm-call',
+};
 
 /** Where committed events go. The event log is the source of truth for the revision. */
 export type ProposalEventSink = (event: CognitiveEvent) => void;
 
 export type AdmissionVerdict =
   | { readonly admitted: true; readonly proposal: Proposal }
+  | {
+      /** Stage 6 (§1.2): held for cosignature — not refused, not committed. */
+      readonly admitted: true;
+      readonly pendingCosign: { readonly requestedFrom: string; readonly expiresAt: number };
+      readonly proposal: Proposal;
+    }
   | {
       readonly admitted: false;
       readonly proposal: Proposal;
@@ -90,6 +124,8 @@ export interface ProposalLifecycleStats {
   rejected: number;
   /** Admissions committed. Equal to the `proposal.admitted` events in the log. */
   admitted: number;
+  /** Proposals held awaiting cosignature (live only; expiry is lazy at `admit`). */
+  cosignPending: number;
 }
 
 export class ProposalLifecycle {
@@ -101,10 +137,13 @@ export class ProposalLifecycle {
   private rejected = 0;
   private admitted = 0;
   private readonly rejections = new Map<ProposalRejection, number>();
+  private readonly cosignHolds = new Map<string, { proposal: Proposal; expiresAt: number }>();
+  private nowFn: () => number = Date.now;
 
   constructor(
     private readonly limits: ProposalQueueLimits = DEFAULT_QUEUE_LIMITS,
-    private readonly record: ProposalEventSink = () => {}
+    private readonly record: ProposalEventSink = () => {},
+    private readonly ports: ProposalPorts = {}
   ) {}
 
   /**
@@ -189,6 +228,7 @@ export class ProposalLifecycle {
         `schema v${proposal.schemaVersion} against a core at v${PROPOSAL_SCHEMA_VERSION}`
       );
     }
+    let cosignHeld: { requestedFrom: string; expiresAt: number } | undefined;
     if (proposal.mutationClass !== undefined) {
       const row = findClass(MUTATION_CLASS_TABLE, proposal.mutationClass);
       if (!row) {
@@ -200,6 +240,26 @@ export class ProposalLifecycle {
       const effectCheck = checkEffects(row, proposal.effects ?? { writes: [], egress: [] });
       if (!effectCheck.ok) {
         return refused('effect-barred', effectCheck.detail);
+      }
+      // Stage 2 (§1.2): budget quote — advisory arithmetic on the gate's
+      // remaining budget (no charge; the reserve is at commit). Price is the
+      // proposal's declared cycle budget against every dimension the row
+      // declares; an unpriceable dimension refuses fail-closed.
+      if (this.ports.budget) {
+        const budget = this.ports.budget.getBudget();
+        for (const dim of row.budgetDims) {
+          const resource = DIM_RESOURCE[dim];
+          if (!resource) {
+            return refused('budget', `unpriceable budget dimension '${dim}' for class '${row.id}'`);
+          }
+          const remaining = budget[BUDGET_RESOURCES[resource].total] - budget.consumed[resource];
+          if (proposal.cyclesPerProposal > remaining) {
+            return refused(
+              'budget',
+              `quote ${proposal.cyclesPerProposal} exceeds remaining ${remaining} on '${dim}'`
+            );
+          }
+        }
       }
       // Stage 3 (§1.2): the computed trust profile of the proposal's evidence
       // stamps must clear the class row's floor and carry every required kind.
@@ -229,6 +289,23 @@ export class ProposalLifecycle {
           );
         }
       }
+      // Stages 5–6 (§1.2): source-tier policy. REJECT refuses outright; the
+      // review tiers hold the proposal pending cosignature (returned below,
+      // after the lifecycle's own stale/reference checks clears it).
+      const sourceTier = proposal.source?.split(':')[0];
+      const tier = sourceTier ? row.tierBySource[sourceTier] : undefined;
+      if (tier === 'REJECT') {
+        return refused(
+          'policy',
+          `source tier '${sourceTier}' is barred from class '${row.id}' by table row`
+        );
+      }
+      if (tier === 'CREATE_PR' || tier === 'REQUIRE_HUMAN_REVIEW') {
+        cosignHeld = {
+          requestedFrom: 'human',
+          expiresAt: (boundary.now?.() ?? Date.now()) + row.pendingTtlMs,
+        };
+      }
     }
     if (proposal.baseRevision !== this.revision) {
       return refused(
@@ -243,6 +320,7 @@ export class ProposalLifecycle {
     if (proposal.kind === 'rule' && !proposal.payload.body) {
       return refused('failed-schema', 'a rule proposal requires a body');
     }
+    if (cosignHeld) return { admitted: true, pendingCosign: cosignHeld, proposal };
     return { admitted: true, proposal };
   }
 
@@ -256,15 +334,68 @@ export class ProposalLifecycle {
    * the gates, and only {@link commit} advances the revision.
    */
   admit(boundary: ProposalBoundary = { resolves: () => true }): AdmissionVerdict[] {
+    this.nowFn = boundary.now ?? Date.now;
+    this.sweepCosignExpires();
     const batch = [
       ...this.content.splice(0, this.content.length),
       ...this.rules.splice(0, this.rules.length),
     ];
     return batch.map((proposal) => {
       const verdict = this.judge(proposal, boundary);
-      if (!verdict.admitted) this.refuse(proposal, verdict.reason, verdict.detail);
+      if (verdict.admitted && 'pendingCosign' in verdict) this.holdCosign(verdict);
+      else if (!verdict.admitted) this.refuse(proposal, verdict.reason, verdict.detail);
       return verdict;
     });
+  }
+
+  /**
+   * Record a cosignature on a held proposal (stage 6 → 7): the held verdict
+   * was judged admissible when held, so approval returns it for `commit`
+   * without re-judging. An expired hold takes the refusal path, never a salvage.
+   */
+  cosign(proposalId: string): AdmissionVerdict | undefined {
+    const held = this.cosignHolds.get(proposalId);
+    if (!held) return undefined;
+    this.cosignHolds.delete(proposalId);
+    if (this.nowFn() >= held.expiresAt) {
+      this.refuse(held.proposal, 'cosign-expired', `cosign window expired at ${held.expiresAt}`);
+      return undefined;
+    }
+    return { admitted: true, proposal: held.proposal };
+  }
+
+  /** Hold a pending-cosign proposal and record the request (§1.2 stage 6). Reserves nothing. */
+  private holdCosign(
+    verdict: Extract<AdmissionVerdict, { pendingCosign: { requestedFrom: string; expiresAt: number } }>
+  ): void {
+    this.cosignHolds.set(verdict.proposal.proposalId, {
+      proposal: verdict.proposal,
+      expiresAt: verdict.pendingCosign.expiresAt,
+    });
+    this.record({
+      type: 'proposal.cosign-requested',
+      engine: 'proposer',
+      timestamp: Date.now(),
+      correlationId: makeId(),
+      payload: {
+        proposalId: verdict.proposal.proposalId,
+        kind: verdict.proposal.kind,
+        requestedFrom: verdict.pendingCosign.requestedFrom,
+        expiresAt: verdict.pendingCosign.expiresAt,
+        observedRevision: this.revision,
+      },
+    });
+  }
+
+  /** Lazy TTL expiry (§1.8): folds never read a clock, so holds expire only when touched at a boundary. */
+  private sweepCosignExpires(): void {
+    const now = this.nowFn();
+    for (const [proposalId, held] of this.cosignHolds) {
+      if (now >= held.expiresAt) {
+        this.cosignHolds.delete(proposalId);
+        this.refuse(held.proposal, 'cosign-expired', `cosign window expired at ${held.expiresAt}`);
+      }
+    }
   }
 
   /**
@@ -278,7 +409,38 @@ export class ProposalLifecycle {
    * cannot disagree about what happened.
    */
   commit(verdict: AdmissionVerdict, correlationId: string = makeId()): number {
-    if (!verdict.admitted) return -1;
+    if (!verdict.admitted || 'pendingCosign' in verdict) return -1;
+    // Reserve (§1.2 stage 7): charge each quoted dimension through the gate
+    // before the transition is counted — a refusal is recorded, never silent.
+    // (Rows today declare a single dimension; a multi-dimension refusal after
+    // an earlier charge stands as a committed partial charge, per §1.10.)
+    if (this.ports.budget && verdict.proposal.mutationClass !== undefined) {
+      const row = findClass(MUTATION_CLASS_TABLE, verdict.proposal.mutationClass);
+      if (!row) {
+        this.refuse(
+          verdict.proposal,
+          'unknown-mutation-class',
+          `unknown mutation class '${verdict.proposal.mutationClass}'`
+        );
+        return -1;
+      }
+      for (const dim of row.budgetDims) {
+        const operation = DIM_OPERATION[dim];
+        if (!operation) {
+          this.refuse(verdict.proposal, 'budget', `unpriceable budget dimension '${dim}'`);
+          return -1;
+        }
+        const out = this.ports.budget.check({
+          operation,
+          estimatedCost: verdict.proposal.cyclesPerProposal,
+          correlationId,
+        });
+        if (!out.granted) {
+          this.refuse(verdict.proposal, 'budget', `reserve refused on '${dim}'`);
+          return -1;
+        }
+      }
+    }
     this.admitted++;
     this.revision++;
     this.record({
@@ -319,6 +481,7 @@ export class ProposalLifecycle {
       rulesRefused: this.rulesRefused,
       rejected: this.rejected,
       admitted: this.admitted,
+      cosignPending: this.cosignHolds.size,
     };
   }
 
