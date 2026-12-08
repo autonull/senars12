@@ -6,10 +6,10 @@
  * substituting deterministic implementations.
  */
 
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs, UUID } from './types';
 
-/** Re-export TimestampMs for consumers. */
-export type { TimestampMs } from '../generated/schemas';
+/** Re-export TimestampMs for consumers. Kernel-owned primitive (TODO15 §1.1 D12). */
+export type { TimestampMs } from './types';
 
 /** Random number generator interface. */
 export interface RNG {

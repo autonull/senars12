@@ -1,7 +1,10 @@
 /**
  * Kernel Types — shared type definitions and utilities.
  *
- * Compatibility layer for generated schemas:
+ * Kernel-owned primitives and truth representations (TODO15 §1.1 D12):
+ * `UUID`/`TimestampMs` are defined here (structurally identical to the
+ * generated-schema aliases, so assignability is preserved in both
+ * directions) — kernel code never imports generated schemas for them.
  * - Generated schemas use `frequency`/`confidence`
  * - Internal code uses `f`/`c` for brevity
  * This module provides both interfaces.

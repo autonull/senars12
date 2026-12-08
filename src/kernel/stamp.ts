@@ -13,10 +13,9 @@ import { randomUUID } from 'crypto';
 import { SenarsError } from '../errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
-import type { UUID } from './types';
+import type { TimestampMs, UUID } from './types';
 
-/** Timestamp in milliseconds since epoch. */
-export type TimestampMs = number;
+export type { TimestampMs } from './types';
 
 /** Get current timestamp from clock or default. */
 export const nowOf = (clock?: Clock): TimestampMs => (clock ?? createDefaultClock()).now();
