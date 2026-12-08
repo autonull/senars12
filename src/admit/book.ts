@@ -5,9 +5,12 @@
  * reproducible reasoning and sharing.
  */
 
+import { createHash } from 'crypto';
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
+import { canonicalJson } from '../kernel/canonical-json';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
+import type { Stamp } from '../kernel/types';
 import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
@@ -22,6 +25,10 @@ export interface BookEntry {
   term: Term;
   /** Truth. */
   truth: TruthValue;
+  /** Standing at inclusion (carried since .sbook v1; absent on legacy entries). */
+  standing?: TruthValue;
+  /** Provenance stamps at inclusion (carried since .sbook v1). */
+  stamps?: readonly Stamp[];
   /** Status at time of inclusion. */
   status: ArtifactStatus;
   /** Inclusion timestamp. */
@@ -65,14 +72,26 @@ export interface Book {
 /** Book builder step record. */
 export interface BookBuilderStep extends BuilderStepRecord {}
 
-/** Compute simple hash for book integrity. */
-function computeHash(content: string): string {
-  let hash = 0;
-  for (let i = 0; i < content.length; i++) {
-    hash = (hash << 5) - hash + content.charCodeAt(i);
-    hash = hash & hash;
-  }
-  return Math.abs(hash).toString(16);
+/** Wire projection of an entry: term as its canonical string form, stamps as data. */
+export function wireBookEntry(entry: BookEntry): Record<string, unknown> {
+  return {
+    artifactId: entry.artifactId,
+    kind: entry.kind,
+    term: entry.term.toString(),
+    truth: entry.truth,
+    standing: entry.standing,
+    stamps: entry.stamps,
+    status: entry.status,
+    includedAt: entry.includedAt,
+    tags: entry.tags,
+  };
+}
+
+/** Book integrity digest: sha256 over the canonical wire form (metadata hash blanked). */
+export function bookDigest(metadata: BookMetadata, entries: readonly BookEntry[]): string {
+  return createHash('sha256')
+    .update(canonicalJson({ metadata: { ...metadata, hash: '' }, entries: entries.map(wireBookEntry) }))
+    .digest('hex');
 }
 
 /** Book builder for constructing books. */
@@ -114,6 +133,8 @@ export class BookBuilder extends BaseBuilder<Book, BookBuilderStep> {
       kind: artifact.kind,
       term: artifact.term,
       truth: artifact.payloadTruth,
+      standing: artifact.standing,
+      stamps: artifact.stamp ? [artifact.stamp] : undefined,
       status: artifact.status,
       includedAt: this.clock.now(),
       tags: artifact.tags,
@@ -148,12 +169,7 @@ export class BookBuilder extends BaseBuilder<Book, BookBuilderStep> {
       hash: '',
     };
 
-    // Compute hash
-    const content = JSON.stringify({
-      metadata: { ...fullMetadata, hash: '' },
-      entries: this.entries,
-    });
-    fullMetadata.hash = computeHash(content);
+    fullMetadata.hash = bookDigest(fullMetadata, this.entries);
 
     return {
       metadata: fullMetadata,
@@ -249,8 +265,7 @@ export class BookLibrary {
         kind: entry.kind,
         term: entry.term,
         payloadTruth: entry.truth,
-        // Book entries carry no standing yet — .sbook v1 (S2d step 6) will.
-        standing: entry.truth,
+        standing: entry.standing ?? entry.truth,
         status: entry.status,
         createdAt: entry.includedAt,
         modifiedAt: entry.includedAt,
@@ -278,11 +293,7 @@ export class BookLibrary {
     }
 
     const errors: string[] = [];
-    const content = JSON.stringify({
-      metadata: { ...book.metadata, hash: '' },
-      entries: book.entries,
-    });
-    const computedHash = computeHash(content);
+    const computedHash = bookDigest(book.metadata, book.entries);
 
     if (computedHash !== book.metadata.hash) {
       errors.push('Hash mismatch: book may have been modified');
