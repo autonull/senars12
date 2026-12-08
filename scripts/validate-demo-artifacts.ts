@@ -6,7 +6,7 @@
 
 import { join } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
-import { getDemoBaselinesDir, getDemoRunsDir } from '../src/bin/commands/demo/lib/paths';
+import { getDemoBaselinesDir, getDemoRunsDir } from '@senars/bin/commands/demo/lib/paths';
 import { findManifests, getScriptRoot, validateManifestFile } from './lib/demo-utils';
 
 const ROOT = getScriptRoot(import.meta.url);
@@ -93,6 +93,6 @@ async function main(): Promise<void> {
 
 // Import at bottom to avoid circular dependency
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import type { Manifest } from '../src/bin/commands/demo/lib/types';
+import type { Manifest } from '@senars/bin/commands/demo/lib/types';
 
 main().catch(console.error);

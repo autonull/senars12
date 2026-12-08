@@ -33,7 +33,7 @@ const crashLog = (msg: string): void => {
   } catch {}
 };
 
-const { createAgentFromEnv } = await import('../../../src/bin/lib/lifecycle');
+const { createAgentFromEnv } = await import('@senars/bin/lib/lifecycle');
 const ctx = await createAgentFromEnv(optionsByBin[bin] as never);
 
 process.on('uncaughtException', (e) => {

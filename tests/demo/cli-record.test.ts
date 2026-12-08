@@ -10,7 +10,7 @@ import {
   getAsciicastDuration,
   parseAsciicast,
   recordCli,
-} from '../../src/bin/commands/demo/cli-record';
+} from '@senars/bin/commands/demo/cli-record';
 
 const TEST_OUTPUT_DIR = join(tmpdir(), 'senars-demo-test');
 

@@ -6,9 +6,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hashFile, loadManifest } from '../../src/bin/commands/demo/lib/manifest';
-import type { Manifest } from '../../src/bin/commands/demo/lib/types';
-import { getAllTourIds } from '../../src/bin/commands/demo/tours';
+import { hashFile, loadManifest } from '@senars/bin/commands/demo/lib/manifest';
+import type { Manifest } from '@senars/bin/commands/demo/lib/types';
+import { getAllTourIds } from '@senars/bin/commands/demo/tours';
 import { spawn } from 'node:child_process';
 
 /** Result of a spawned command. */

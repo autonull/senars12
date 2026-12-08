@@ -5,12 +5,12 @@
  * The algorithm lives in src/bin/lib/tune-runner.ts; this only pins the demo size.
  */
 
-import { runEntrypoint } from '../src/bin/lib/fatal-error.js';
+import { runEntrypoint } from '@senars/bin/lib/fatal-error';
 
 const argv = process.argv.slice(2);
 if (!argv.some((token) => token === '--iterations' || token === '-i')) {
   process.argv = [...process.argv.slice(0, 2), '--iterations', '5', ...argv];
 }
 
-const { runTune } = await import('../src/bin/lib/tune-runner.js');
+const { runTune } = await import('@senars/bin/lib/tune-runner');
 runEntrypoint(runTune);

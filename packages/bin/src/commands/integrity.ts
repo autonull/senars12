@@ -4,7 +4,7 @@
  * reported, blocking metrics fail the command.
  */
 
-import { formatIntegrityReport, runIntegrity } from '../../../scripts/integrity';
+import { formatIntegrityReport, runIntegrity } from '../../../../scripts/integrity';
 import type { CommandModule } from '../lib/cli';
 import { runCLI, standardSections, type HelpSection } from '../lib/cli-utils';
 import { runEntrypoint } from '../lib/fatal-error';

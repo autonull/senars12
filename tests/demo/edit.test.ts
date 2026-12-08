@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildTrimArgs, computeTrimBounds } from '../../src/bin/commands/demo/edit';
-import type { Manifest } from '../../src/bin/commands/demo/lib/types';
+import { buildTrimArgs, computeTrimBounds } from '@senars/bin/commands/demo/edit';
+import type { Manifest } from '@senars/bin/commands/demo/lib/types';
 
 const manifest = (videoMarks: Array<number | undefined>): Manifest => ({
   tourId: 'observe',

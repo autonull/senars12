@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { validateEnv } from '@senars/util/env-validate';
 import { afterEach, describe, expect, it } from 'vitest';
-import { readAppEnvConfig } from '../../src/bin/lib/env-config';
+import { readAppEnvConfig } from '@senars/bin/lib/env-config';
 import { loadConfig } from '@senars/config/loader';
 
 const MAPPED = [

@@ -179,6 +179,9 @@ importers:
       '@senars/bag':
         specifier: workspace:*
         version: link:packages/bag
+      '@senars/bin':
+        specifier: workspace:*
+        version: link:packages/bin
       '@senars/bridge':
         specifier: workspace:*
         version: link:packages/bridge
@@ -788,6 +791,150 @@ importers:
       '@senars/events':
         specifier: workspace:*
         version: link:../events
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/bin:
+    dependencies:
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@senars/autonomy':
+        specifier: workspace:*
+        version: link:../autonomy
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/capability':
+        specifier: workspace:*
+        version: link:../capability
+      '@senars/cli':
+        specifier: workspace:*
+        version: link:../cli
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/decision':
+        specifier: workspace:*
+        version: link:../decision
+      '@senars/dialogue':
+        specifier: workspace:*
+        version: link:../dialogue
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:../drives
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/eval':
+        specifier: workspace:*
+        version: link:../eval
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/facade':
+        specifier: workspace:*
+        version: link:../facade
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
+      '@senars/genome':
+        specifier: workspace:*
+        version: link:../genome
+      '@senars/health':
+        specifier: workspace:*
+        version: link:../health
+      '@senars/imagination':
+        specifier: workspace:*
+        version: link:../imagination
+      '@senars/io':
+        specifier: workspace:*
+        version: link:../io
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/lm':
+        specifier: workspace:*
+        version: link:../lm
+      '@senars/logic':
+        specifier: workspace:*
+        version: link:../logic
+      '@senars/logics':
+        specifier: workspace:*
+        version: link:../logics
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/metrics':
+        specifier: workspace:*
+        version: link:../metrics
+      '@senars/metta':
+        specifier: workspace:*
+        version: link:../metta
+      '@senars/nar':
+        specifier: workspace:*
+        version: link:../nar
+      '@senars/nl':
+        specifier: workspace:*
+        version: link:../nl
+      '@senars/observe':
+        specifier: workspace:*
+        version: link:../../observe
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:../otel
+      '@senars/profiles':
+        specifier: workspace:*
+        version: link:../profiles
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:../proposal
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@senars/query':
+        specifier: workspace:*
+        version: link:../query
+      '@senars/reflex':
+        specifier: workspace:*
+        version: link:../reflex
+      '@senars/rlfp':
+        specifier: workspace:*
+        version: link:../rlfp
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/self':
+        specifier: workspace:*
+        version: link:../self
+      '@senars/state':
+        specifier: workspace:*
+        version: link:../state
+      '@senars/surface':
+        specifier: workspace:*
+        version: link:../surface
+      '@senars/task':
+        specifier: workspace:*
+        version: link:../task
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/tools':
+        specifier: workspace:*
+        version: link:../tools
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
       '@senars/util':
         specifier: workspace:*
         version: link:../util

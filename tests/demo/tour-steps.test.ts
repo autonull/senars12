@@ -9,7 +9,7 @@ import {
   TOUR_REGISTRY,
   type TourDefinition,
   validateTour,
-} from '../../src/bin/commands/demo/tours';
+} from '@senars/bin/commands/demo/tours';
 
 describe('Tour Registry', () => {
   it('should have all five tours defined', () => {

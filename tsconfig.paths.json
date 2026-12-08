@@ -286,10 +286,10 @@
       "@senars/core/schemas/gate-io": ["./packages/schemas/src/gate-io.ts"],
       "@senars/core/schemas/reasoning-budget": ["./packages/schemas/src/reasoning-budget.ts"],
       "@senars/core/schemas/derivation-records": ["./packages/schemas/src/derivation-records.ts"],
-      "@senars/bin": ["./src/bin/lib"],
-      "@senars/bin/*": ["./src/bin/lib/*"],
-      "@senars/bin/lib": ["./src/bin/lib"],
-      "@senars/bin/lib/*": ["./src/bin/lib/*"]
+      "@senars/bin": ["./packages/bin/src/lib"],
+      "@senars/bin/*": ["./packages/bin/src/lib/*"],
+      "@senars/bin/lib": ["./packages/bin/src/lib"],
+      "@senars/bin/lib/*": ["./packages/bin/src/lib/*"]
     }
   }
 }

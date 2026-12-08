@@ -40,7 +40,7 @@ import {
 } from './wiring';
 
 // runArcade is dynamically imported to avoid circular dependencies
-const runArcade = () => import('../../../scripts/arcade');
+const runArcade = () => import('../../../../scripts/arcade');
 
 const logger = createLogger({ scope: 'bot' });
 

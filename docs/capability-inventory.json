@@ -205,6 +205,7 @@
     "packages/schemas/src/proposal-events.ts"
   ],
   "singletonExports": [
+    "packages/bin/src/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3206 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
     "packages/lm/src/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
@@ -220,8 +221,7 @@
     "packages/terms/src/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
     "packages/terms/src/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
     "packages/terms/src/operators.ts:57 export const COMMUTATIVE_OPS = new Set<OperatorKey>();",
-    "packages/terms/src/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();",
-    "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();"
+    "packages/terms/src/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();"
   ],
   "kernelOutwardImports": [
     "packages/kernel/src/budget-scopes.ts -> @senars/budget/budget-resources",

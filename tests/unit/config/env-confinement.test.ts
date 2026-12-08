@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 const ALLOWED: ReadonlySet<string> = new Set([
   'packages/config/src/env.ts',
   'packages/util/src/env-validate.ts',
-  'src/bin/commands/demo/cli-record.ts',
+  'packages/bin/src/commands/demo/cli-record.ts',
 ]);
 
 function tsFiles(dir: string): string[] {

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Manifest } from '../../src/bin/commands/demo/lib/types';
+import type { Manifest } from '@senars/bin/commands/demo/lib/types';
 
 const TEST_OUTPUT_DIR = join(tmpdir(), 'senars-manifest-test');
 

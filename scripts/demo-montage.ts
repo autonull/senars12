@@ -39,7 +39,7 @@ import {
 } from '@senars/observe/run';
 import { generateTour, renderTourMarkdown, saveTour, saveTourMarkdown } from '@senars/observe/tour';
 import { parseFlags } from '@senars/util/cli';
-import { createAgentFromEnv } from '../src/bin/lib/lifecycle';
+import { createAgentFromEnv } from '@senars/bin/lib/lifecycle';
 
 interface DemoOptions {
   program: string;

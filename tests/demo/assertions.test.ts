@@ -3,7 +3,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import { TOUR_REGISTRY, type TourAssertion } from '../../src/bin/commands/demo/tours';
+import { TOUR_REGISTRY, type TourAssertion } from '@senars/bin/commands/demo/tours';
 
 // Mock Playwright Page
 const createMockPage = (

@@ -11,7 +11,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import type { ExtendedAgent } from '@senars/agent';
 import { createLogStore, createNAR } from '@senars/agent';
 import { afterEach, describe, expect, it } from 'vitest';
-import { registerMCPResources } from '../../../src/bin/lib/mcp';
+import { registerMCPResources } from '@senars/bin/lib/mcp';
 
 const connect = async (server: McpServer): Promise<Client> => {
   const client = new Client({ name: 'test-client', version: '0.0.1' });

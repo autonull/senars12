@@ -11,13 +11,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { type CliRecordResult, recordCli } from '../../../src/bin/commands/demo/cli-record';
+import { type CliRecordResult, recordCli } from '@senars/bin/commands/demo/cli-record';
 import {
   runTour,
   type TourControllerOptions,
   type TourExecutionResult,
-} from '../../../src/bin/commands/demo/tour-controller';
-import { getTour, type TourId } from '../../../src/bin/commands/demo/tours';
+} from '@senars/bin/commands/demo/tour-controller';
+import { getTour, type TourId } from '@senars/bin/commands/demo/tours';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

@@ -11,7 +11,7 @@ import {
   registerNARTools,
   toolAnnotations,
   zodFromSchema,
-} from '../../../src/bin/lib/mcp';
+} from '@senars/bin/lib/mcp';
 
 const makeTool = (overrides: Partial<Tool> = {}): Tool =>
   ({

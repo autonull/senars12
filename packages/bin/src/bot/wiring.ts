@@ -281,7 +281,7 @@ export async function startAgentAndUI(
   await agent.start();
   const appEnvConfig = readAppEnvConfig();
   if (appEnvConfig.enableWebUI) {
-    const { startAgentUI } = await import('../../ui/src/server/index');
+    const { startAgentUI } = await import('../../../../ui/src/server/index');
     startAgentUI(agent as never).catch((err: unknown) =>
       logger.error('Web UI failed to start', err as Error)
     );

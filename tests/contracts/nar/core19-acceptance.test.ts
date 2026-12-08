@@ -23,8 +23,8 @@ import { SeededRNG } from '@senars/util/random';
 import { sequentialIdSource } from '@senars/util/id';
 import { stableStringify } from '@senars/util/json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { registerMCPResources } from '../../../src/bin/lib/mcp';
-import { runOneShot } from '../../../src/bin/lib/oneshot';
+import { registerMCPResources } from '@senars/bin/lib/mcp';
+import { runOneShot } from '@senars/bin/lib/oneshot';
 import { e2eNARConfig } from '../../e2e/fixtures';
 
 interface Captured {
