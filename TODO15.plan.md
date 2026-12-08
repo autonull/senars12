@@ -329,7 +329,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 | `log/pins.ts` **or** `oracles/pins` (one of the two) | Unified PinStore port (C44) |
 | Old snapshot reader/version | Regenerated snapshots, same hashing capability (C9) |
 
-**Resolved v2.7**: Q3 protection signing root = genome-defs rows + ADR at S1, mechanized by the S5 external runner (no new signing infrastructure — R3). **Open (◆ blocks phase)**: Q1 ◆ exact `packages/kernel` file set (S0 ADR — now includes terms split decision). Q4 human cosign surface: CLI prompt vs PR (S5; pipeline §1.2 already supports either). Q5 standing/clock/collapse initial values (S4, policy data).
+**Resolved v2.7**: Q3 protection signing root = genome-defs rows + ADR at S1, mechanized by the S5 external runner (no new signing infrastructure — R3). **Open (◆ blocks phase)**: Q1 ◆ exact `packages/kernel` file set (de facto set landed via S1 slices — gates/log/terms extracted, primitives owned; ADR doc still owed under S0.3, packaging extraction deferred per S1.1 note). Q4 human cosign surface: CLI prompt vs PR (S5; pipeline §1.2 already supports either). Q5 standing/clock/collapse initial values (S4, policy data).
 
 ## 3. Phases (exit gate green before next; full test output, no `tail`)
 
