@@ -373,6 +373,10 @@ export class NAR extends BaseComponent {
       {
         resolves: (narsese) => this.resolves(narsese),
         record: (event) => this.recordProposal(event),
+        // S2c production binding: stage-2 budget quote/reserve through the
+        // NAR's budget gate. Stage-3 stamp binding stays opt-in: task stamps
+        // are the public-Term twin (no evidenceRefs) until stamp worlds unify.
+        budgetPort: this.budgetGate,
         // A10: a rule proposal that clears the lifecycle becomes a table entry at
         // the revision the committing event stated. The table rebuilds the
         // processor's index, so dispatch and the artifact cannot disagree.

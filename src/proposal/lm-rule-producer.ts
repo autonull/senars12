@@ -82,6 +82,15 @@ export interface LMProposalProducerOptions {
   admitRule?: RuleAdmission;
   /** Budget gate port for the stage-2 quote / commit reserve (absent ⇒ unbudgeted path). */
   budgetPort?: BudgetGatePort;
+  /**
+   * Evidence-kind trust table binding the stage-3 trust floor at the taken
+   * boundary (S2c production binding). Blocked on stamp-world unification:
+   * task stamps are the public-Term twin (no evidenceRefs), so binding this
+   * today would refuse every content proposal as unresolvable. Kept opt-in
+   * for boundaries that mint kernel stamps; composition roots must not pass
+   * it until run through proposed stamps carry kernel lineage.
+   */
+  trustTable?: Readonly<Record<string, number>>;
 }
 
 /** A batch backend that answers nothing — every production request carries a `derive`. */
