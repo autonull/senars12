@@ -10,7 +10,7 @@ import { termFactory } from '@senars/terms/kernel-terms';
 import { termInterner, TermOp, type Term } from '@senars/terms/kernel-terms/intern';
 import { createRootStamp } from '@senars/kernel/stamp';
 import { verifyProjectionNoLaundering } from '../../../src/verification/laws/projection-no-laundering';
-import { VERIFIER_TRUTH_TABLE } from '../../../src/rules/verifier-truth-table';
+import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
 
 /**
  * Unified projection engine (TODO15 §1.4/S2e slice B): one engine over genome

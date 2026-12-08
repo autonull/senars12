@@ -85,8 +85,8 @@ import { LMProposalProducer } from '../proposal/lm-rule-producer';
 import { type Answer, QueryAPI, ReasoningTrace } from '../query';
 import type { Reflex } from '../reflex/Reflex';
 import type { RLFPLearner } from '../rlfp';
-import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '../rules';
-import { ProofStreamRing } from '../rules/impls/recorder';
+import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '@senars/rules';
+import { ProofStreamRing } from '@senars/rules/impls/recorder';
 import type {
   CognitiveEvent,
   DerivationRecord,

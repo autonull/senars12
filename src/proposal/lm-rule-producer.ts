@@ -42,7 +42,7 @@ import type {
   ModelRuleWorkSink,
   RulePromptContext,
   RuleResult,
-} from '../rules/types';
+} from '@senars/rules/types';
 import type { LMBackend, StreamReasoner, StreamReasonerStats } from '../stream/reasoner';
 import type { Task } from '@senars/types';
 import { ProposalLifecycle } from './lifecycle';

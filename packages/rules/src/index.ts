@@ -12,7 +12,7 @@ export {
   registerMetaRules,
   shouldActivateMetaReasoning,
 } from './impls/meta-rules';
-export { NALRuleEngine, createNALRuleEngine } from '../logics/nal/rules/engine';
+export { NALRuleEngine, createNALRuleEngine } from '@senars/logics/nal/rules/engine';
 export { RuleProcessor } from './impls/processor';
 export { RuleIndex } from './impls/RuleIndex';
 export { rankDerivations } from './impls/ranking';

@@ -7,7 +7,7 @@ import type { Result } from '@senars/util/result';
 import type { ApprovalService } from '../../../agent/ApprovalService';
 import type { CognitiveController } from '../../../cognitive/impls/CognitiveController';
 import type { RLFPLearner } from '../../../rlfp/RLFPLearner';
-import type { RuleProcessor } from '../../../rules/impls/processor';
+import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { ToolManager } from '../../impls/tool-registry';
 import type { ShadowWorktreeManager, TestRunResult } from '../shadow-worktree';
 import type { SelfToolsDeps, SelfToolsNAR } from './context-port';

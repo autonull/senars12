@@ -354,6 +354,7 @@ const aliases = [
     find: '@senars/logics/nal/rules-ast',
     replacement: path.resolve(__dirname, './src/logics/nal/rules-ast.ts'),
   },
+  { find: '@senars/logics/nal/rules/engine', replacement: path.resolve(__dirname, './src/logics/nal/rules/engine.ts') },
   {
     find: '@senars/logics/nal/rules',
     replacement: path.resolve(__dirname, './src/logics/nal/rules.ts'),
@@ -529,15 +530,15 @@ const aliases = [
   },
   {
     find: '@senars/nar/rules/extended/comparison-ext',
-    replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/extended/comparison-ext.ts'),
   },
   {
     find: '@senars/nar/rules/impls/registration',
-    replacement: path.resolve(__dirname, './src/rules/impls/registration.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/registration.ts'),
   },
   {
     find: '@senars/nar/rules/impls/rule-builder',
-    replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/rule-builder.ts'),
   },
   { find: '@senars/nar/task/input', replacement: path.resolve(__dirname, './src/task/input.ts') },
   { find: '@senars/nar/terms/index', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
@@ -667,43 +668,43 @@ const aliases = [
   // Rules/impls
   {
     find: '@senars/rules/impls/rule-builder',
-    replacement: path.resolve(__dirname, './src/rules/impls/rule-builder.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/rule-builder.ts'),
   },
   {
     find: '@senars/rules/impls/registration',
-    replacement: path.resolve(__dirname, './src/rules/impls/registration.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/registration.ts'),
   },
   {
     find: '@senars/rules/impls/processor',
-    replacement: path.resolve(__dirname, './src/rules/impls/processor.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/processor.ts'),
   },
   {
     find: '@senars/rules/impls/meta-rules',
-    replacement: path.resolve(__dirname, './src/rules/impls/meta-rules.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/meta-rules.ts'),
   },
   {
     find: '@senars/rules/impls/hydration',
-    replacement: path.resolve(__dirname, './src/rules/impls/hydration.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/hydration.ts'),
   },
   {
     find: '@senars/rules/impls/builtin-table',
-    replacement: path.resolve(__dirname, './src/rules/impls/builtin-table.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/builtin-table.ts'),
   },
   {
     find: '@senars/rules/impls/ranking',
-    replacement: path.resolve(__dirname, './src/rules/impls/ranking.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/ranking.ts'),
   },
   {
     find: '@senars/rules/impls/rule-table',
-    replacement: path.resolve(__dirname, './src/rules/impls/rule-table.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/impls/rule-table.ts'),
   },
   {
     find: '@senars/rules/extended/comparison-ext',
-    replacement: path.resolve(__dirname, './src/rules/extended/comparison-ext.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/extended/comparison-ext.ts'),
   },
   {
     find: '@senars/rules/verifier-truth-table',
-    replacement: path.resolve(__dirname, './src/rules/verifier-truth-table.ts'),
+    replacement: path.resolve(__dirname, './packages/rules/src/verifier-truth-table.ts'),
   },
   // RL/impls
   {
@@ -1174,7 +1175,7 @@ const aliases = [
   },
   // @senars/nar/* package roots mapping to different packages
   { find: '@senars/nar/terms', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
-  { find: '@senars/nar/rules', replacement: path.resolve(__dirname, './src/rules/index.ts') },
+  { find: '@senars/nar/rules', replacement: path.resolve(__dirname, './packages/rules/src/index.ts') },
   {
     find: '@senars/nar/cognitive',
     replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
@@ -1312,11 +1313,15 @@ const aliases = [
   { find: '@senars/terms/truth.js', replacement: path.resolve(__dirname, './packages/terms/src/truth.ts') },
   { find: '@senars/terms/types', replacement: path.resolve(__dirname, './packages/terms/src/types.ts') },
   { find: '@senars/terms', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
-  { find: '@senars/rules/types', replacement: path.resolve(__dirname, './src/rules/types.ts') },
-  { find: '@senars/rules', replacement: path.resolve(__dirname, './src/rules/index.ts') },
+  { find: '@senars/rules/types', replacement: path.resolve(__dirname, './packages/rules/src/types.ts') },
+  { find: '@senars/logics/nal/rules/engine', replacement: path.resolve(__dirname, './src/logics/nal/rules/engine.ts') },
+  { find: '@senars/rules/impls/recorder', replacement: path.resolve(__dirname, './packages/rules/src/impls/recorder.ts') },
+  { find: '@senars/rules/index', replacement: path.resolve(__dirname, './packages/rules/src/index.ts') },
+  { find: '@senars/rules', replacement: path.resolve(__dirname, './packages/rules/src/index.ts') },
   { find: '@senars/learning/aikr-processor', replacement: path.resolve(__dirname, './src/learning/aikr-processor.ts') },
   { find: '@senars/learning', replacement: path.resolve(__dirname, './src/learning/index.ts') },
   { find: '@senars/focus', replacement: path.resolve(__dirname, './src/focus/index.ts') },
+  { find: '@senars/cognitive/impls/conflict-utils', replacement: path.resolve(__dirname, './src/cognitive/impls/conflict-utils.ts') },
   { find: '@senars/cognitive', replacement: path.resolve(__dirname, './src/cognitive/index.ts') },
   { find: '@senars/autonomy', replacement: path.resolve(__dirname, './src/autonomy/index.ts') },
   { find: '@senars/drives', replacement: path.resolve(__dirname, './src/drives/index.ts') },
@@ -1529,7 +1534,7 @@ const aliases = [
   { find: '@senars/task/index', replacement: path.resolve(__dirname, './src/task/index.ts') },
   { find: '@senars/state/index', replacement: path.resolve(__dirname, './src/state/index.ts') },
   { find: '@senars/terms/index', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
-  { find: '@senars/rules/index', replacement: path.resolve(__dirname, './src/rules/index.ts') },
+  { find: '@senars/rules/index', replacement: path.resolve(__dirname, './packages/rules/src/index.ts') },
   {
     find: '@senars/learning/index',
     replacement: path.resolve(__dirname, './src/learning/index.ts'),

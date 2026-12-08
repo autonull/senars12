@@ -293,10 +293,10 @@ export {
   tableArtifact,
   UNARY_TRUTH,
   VERIFIER_TRUTH_TABLE,
-} from './rules/index';
+} from '@senars/rules/index';
 // Verification
 /** Derivation verification rules. @public */
-export * from './rules/verifier-truth-table';
+export * from '@senars/rules/verifier-truth-table';
 // Schemas (generated from genome)
 /** Kernel contracts: truth, budgets, events, governance, etc. @public */
 export * from '@senars/schemas';

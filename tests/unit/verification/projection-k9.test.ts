@@ -4,7 +4,7 @@ import {
   type ProjectionRecord,
 } from '../../../src/verification/laws/projection-no-laundering';
 import { PROJECTION_SPECS, ProjectionSpecSchema } from '@senars/generated/schemas';
-import { VERIFIER_TRUTH_TABLE } from '../../../src/rules/verifier-truth-table';
+import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
 
 /**
  * K9 projection-no-laundering law (TODO15 §1.4/S2e): confidence ceiling, kind

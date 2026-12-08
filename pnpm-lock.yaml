@@ -194,6 +194,9 @@ importers:
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:packages/rules
       '@senars/schemas':
         specifier: workspace:*
         version: link:packages/schemas
@@ -527,6 +530,36 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/rules:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:../strategies
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/schemas:
     dependencies:
       '@senars/generated':
@@ -547,6 +580,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms

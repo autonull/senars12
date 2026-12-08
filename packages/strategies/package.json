@@ -16,6 +16,7 @@
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/memory": "workspace:*",
+    "@senars/rules": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*",

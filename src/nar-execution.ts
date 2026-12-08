@@ -23,7 +23,7 @@ import {
   type RankableDerivation,
   type RankingOptions,
   rankDerivations,
-} from './rules/impls/ranking';
+} from '@senars/rules/impls/ranking';
 import type { ReasoningAboutReasoning } from './self';
 import type { TaskManager } from './task';
 import { classifyTask, type TaskSignal } from './task';

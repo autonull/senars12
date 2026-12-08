@@ -155,7 +155,7 @@ export {
   rankDerivations,
   resolveTruthFn,
   VERIFIER_TRUTH_TABLE,
-} from '../rules/index';
+} from '@senars/rules/index';
 export { isEventType, validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 export { validateDerivationRecord } from '@senars/schemas/derivation-records';
 export type {

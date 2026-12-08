@@ -192,6 +192,7 @@
   ],
   "zeroReferenceModules": [
     "packages/bag/src/fenwick.ts",
+    "packages/rules/src/impls/hydration.ts",
     "packages/schemas/src/budget-types.ts",
     "packages/schemas/src/nar-events.ts",
     "packages/schemas/src/proposal-events.ts",
@@ -202,7 +203,6 @@
     "src/logics/fuzzy.ts",
     "src/logics/nal/codecs.ts",
     "src/oracles/OracleSpec.ts",
-    "src/rules/impls/hydration.ts",
     "src/ui-contract/registry/ChannelRegistry.ts",
     "src/ui-contract/registry/ShapeRegistry.ts",
     "src/ui-contract/registry/ViewSpecRegistry.ts"

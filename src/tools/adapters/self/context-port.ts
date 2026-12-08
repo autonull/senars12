@@ -7,7 +7,7 @@ import type { ApprovalService } from '../../../agent/ApprovalService';
 import type { CognitiveController } from '../../../cognitive/impls/CognitiveController';
 import type { NARExecution } from '../../../nar-execution';
 import type { RLFPLearner } from '../../../rlfp/RLFPLearner';
-import type { RuleProcessor } from '../../../rules/impls/processor';
+import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { ToolManager } from '../../impls/tool-registry';
 
 export interface SelfToolsNAR {

@@ -11,7 +11,7 @@ import type { MemoryPorts } from '@senars/memory/ports';
 import type { Strategy } from '../../reason';
 import { InferenceController } from '../../reason/inference-controller';
 import type { RLFPLearner } from '../../rlfp';
-import type { RuleProcessor } from '../../rules';
+import type { RuleProcessor } from '@senars/rules';
 import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '@senars/strategies';
 import type { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';
 import type { StrategySpec, StrategyType } from '@senars/strategies/registration';

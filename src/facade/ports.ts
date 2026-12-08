@@ -24,7 +24,7 @@ import type { NARExecution } from '../nar-execution';
 import type { NARIO } from '../nar-io';
 import type { QueryAPI } from '../query/api';
 import type { RLFPLearner } from '../rlfp';
-import type { RuleProcessor } from '../rules/impls/processor';
+import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { Term } from '@senars/terms';
 import type { Tool } from '../tools';
 import type { ToolManager } from '../tools/impls/ToolManager';
@@ -67,7 +67,7 @@ export interface NARFacadePort {
   getControlState(): import('@senars/schemas').KernelControlState;
   getAutonomyConfig(): import('../autonomy').AutonomyConfig;
   getEventBus(): NarEventBus;
-  getRuleTable(): import('../rules/impls/rule-table').RuleTableStore;
+  getRuleTable(): import('@senars/rules/impls/rule-table').RuleTableStore;
   getProposalLog(): readonly import('@senars/schemas').CognitiveEvent[];
   getFocusBag(): import('../focus/FocusBag').FocusBag;
   getAttachedGames(): string[];

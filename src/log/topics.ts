@@ -10,7 +10,7 @@
  *   causationId gate prefix written at flush time
  */
 import { createLogger } from '@senars/util/logger';
-import type { DerivationRecorder } from '../rules/impls/recorder';
+import type { DerivationRecorder } from '@senars/rules/impls/recorder';
 import type { DerivationRecord, DerivationStep } from '@senars/schemas/index';
 import type { CognitiveEvent } from './events';
 import { isDerivationAcceptedEvent, isDerivationRecordEvent } from './events';

@@ -1705,6 +1705,7 @@
     "@senars/kernel": "workspace:*",
     "@senars/memory": "workspace:*",
     "@senars/observe": "workspace:*",
+    "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/strategies": "workspace:*",
     "@senars/terms": "workspace:*",

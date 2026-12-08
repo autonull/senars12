@@ -1,6 +1,6 @@
 import { BoundedMap } from '@senars/util/bounded-map';
 
-import type { RuleInput, RuleResult } from '../rules';
+import type { RuleInput, RuleResult } from '@senars/rules';
 import { termKey } from '@senars/terms';
 import type { Task } from '@senars/types';
 import { createTask, createTaskWeight } from '@senars/types';
