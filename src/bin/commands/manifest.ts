@@ -94,6 +94,7 @@ export const commandManifest: CommandManifestEntry[] = [
     modulePath: './commands/diagnostics/index',
     description: 'Diagnostics commands',
   },
+  { name: 'integrity', modulePath: './commands/integrity', description: '§4 integrity metrics report' },
   {
     name: 'observe',
     modulePath: './commands/observe',

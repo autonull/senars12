@@ -1,0 +1,259 @@
+#!/usr/bin/env tsx
+/**
+ * Integrity report (TODO15 §0.5/S4.6) — the §4 metrics as one blocking gate.
+ *
+ * Composes existing scans (capability preservation, core:no-faculty,
+ * attention write-surface, schema drift, degradation bench) with live
+ * in-process metrics (profile cells boot, replay-fold digest determinism,
+ * kernel LOC vs the S0 audit budget, singleton scan). Metrics whose source
+ * has not landed report PENDING (non-blocking until their phase lands, per
+ * the per-metric blocking rule): evolvability (S5 self-merge receipts),
+ * checker-manifest overlap (S0.3 K-map), live MCP federation sync (S5.1).
+ *
+ * Run: pnpm integrity | senars integrity
+ */
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT } from './lib/core/root.ts';
+
+export interface IntegrityRow {
+  readonly metric: string;
+  readonly value: string;
+  readonly target: string;
+  readonly status: 'pass' | 'fail' | 'pending';
+}
+
+export interface IntegrityReport {
+  readonly rows: IntegrityRow[];
+  readonly ok: boolean;
+}
+
+/** Kernel LOC budget from the S0 audit (G1: src/kernel ~7,926 LOC at audit). */
+export const KERNEL_LOC_BUDGET = 7926;
+
+/** Deleted G11 globals that must never reappear as module-scope singletons. */
+const FORBIDDEN_SINGLETONS = [
+  'governanceArtifactRegistry',
+  'missionOverlayRegistry',
+  'facultyRegistry',
+  'oracleRegistry',
+  'codecRegistry',
+  'portalRegistry',
+  'commandRegistry',
+] as const;
+
+function tsFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...tsFiles(path));
+    else if (entry.name.endsWith('.ts')) out.push(path);
+  }
+  return out.sort();
+}
+
+const rel = (path: string): string => relative(ROOT, path).split('\\').join('/');
+const read = (path: string): string => readFileSync(path, 'utf8');
+
+function runPnpm(args: readonly string[]): { code: number; output: string } {
+  const result = spawnSync('pnpm', [...args], { cwd: ROOT, encoding: 'utf8', timeout: 180_000 });
+  return { code: result.status ?? 1, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+/** Lines of TypeScript under a directory (excluding generated maps). */
+export function countLoc(dir: string): number {
+  let total = 0;
+  for (const file of tsFiles(dir)) {
+    if (file.includes('/generated/')) continue;
+    const text = read(file);
+    total += text === '' ? 0 : text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
+  }
+  return total;
+}
+
+/** Scan for reappearing deleted singletons + exported registry instances. */
+export function scanSingletons(files: readonly string[]): { forbidden: string[]; instances: string[] } {
+  const forbidden: string[] = [];
+  const instances: string[] = [];
+  for (const file of files) {
+    const text = read(file);
+    for (const name of FORBIDDEN_SINGLETONS) {
+      if (new RegExp(`export const ${name}\\b`).test(text)) forbidden.push(`${name} (${rel(file)})`);
+    }
+    for (const match of text.matchAll(/export const (\w+) = new (\w*(?:Registry|Store|Manager))\b/g)) {
+      instances.push(`${match[1]} (${rel(file)})`);
+    }
+  }
+  return { forbidden, instances };
+}
+
+export async function runIntegrity(): Promise<IntegrityReport> {
+  const rows: IntegrityRow[] = [];
+  const push = (row: IntegrityRow): void => {
+    rows.push(row);
+  };
+
+  // Preservation: capability gate (missing capabilities must be 0).
+  const preservation = runPnpm(['capability:gate']);
+  const missing = /Missing: (\d+)/.exec(preservation.output)?.[1] ?? '?';
+  push({
+    metric: 'preservation/coverage',
+    value: preservation.code === 0 ? `missing=${missing}` : preservation.output.slice(-200),
+    target: 'missing=0',
+    status: preservation.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Portability: kernel names no cognitive concepts (core:no-faculty gate).
+  const noFaculty = runPnpm(['core:no-faculty']);
+  push({
+    metric: 'portability/kernel-cognitive-imports',
+    value: noFaculty.code === 0 ? '0' : 'gate failed',
+    target: '0',
+    status: noFaculty.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Integrity of writes: attention write-surface scan stays clean.
+  const writeSurface = runPnpm(['attention:write-surface']);
+  push({
+    metric: 'integrity/ungated-writes',
+    value: writeSurface.code === 0 ? '0 violations' : 'violations reported',
+    target: '0',
+    status: writeSurface.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Consistency: generated schemas fresh vs genome declarations.
+  const drift = runPnpm(['schema:drift']);
+  push({
+    metric: 'consistency/genome-declarations',
+    value: drift.code === 0 ? 'generated == declared' : 'drift detected',
+    target: 'generated == declared',
+    status: drift.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Boundedness: degradation bench green (recorded hops only).
+  const degrade = runPnpm([
+    'exec',
+    'vitest',
+    'run',
+    'tests/unit/faculties/degradation-bench.test.ts',
+  ]);
+  push({
+    metric: 'boundedness/degrade-bench',
+    value: degrade.code === 0 ? 'green' : 'failing',
+    target: 'green',
+    status: degrade.code === 0 ? 'pass' : 'fail',
+  });
+
+  // Simplicity: kernel LOC vs S0 audit budget.
+  const kernelLoc = countLoc(join(ROOT, 'src', 'kernel'));
+  push({
+    metric: 'simplicity/kernel-loc',
+    value: `${kernelLoc}`,
+    target: `≤ ${KERNEL_LOC_BUDGET}`,
+    status: kernelLoc <= KERNEL_LOC_BUDGET ? 'pass' : 'fail',
+  });
+
+  // Singletons: forbidden globals absent below the composition root
+  // (src/bin is L3: its process-wide CLI registry is the root's own instance).
+  const allSrc = tsFiles(join(ROOT, 'src')).filter(
+    (f) => !f.includes('/generated/') && !rel(f).startsWith('src/bin/')
+  );
+  const singletons = scanSingletons(allSrc);
+  push({
+    metric: 'portability/singletons',
+    value:
+      singletons.forbidden.length === 0
+        ? `0 forbidden (${singletons.instances.length} exported instances)`
+        : singletons.forbidden.join(', '),
+    target: '0 forbidden',
+    status: singletons.forbidden.length === 0 ? 'pass' : 'fail',
+  });
+
+  // Flexibility + auditability (in-process): profile cells boot; fold replay digest stable.
+  const { listProfiles, instantiateProfile } = await import('../src/profiles/index.ts');
+  const { createRepertoire } = await import('../src/admit/repertoire.ts');
+  const { canonicalJson } = await import('../src/kernel/canonical-json.ts');
+  const { DeterministicClock } = await import('../src/kernel/env.ts');
+  const { termFactory } = await import('../src/terms/kernel-terms/index.ts');
+
+  const profiles = listProfiles();
+  let booted = 0;
+  for (const profile of profiles) {
+    try {
+      instantiateProfile(profile);
+      booted++;
+    } catch {
+      // counted by the shortfall below
+    }
+  }
+  push({
+    metric: 'flexibility/profile-cells',
+    value: `${booted}/${profiles.length + 1}`, // + pure-kernel bench cell (S1.4)
+    target: '6/6',
+    status: booted + 1 === profiles.length + 1 ? 'pass' : 'fail',
+  });
+
+  const clock = new DeterministicClock();
+  const config = {
+    maxPerKind: {},
+    demoteThreshold: 0.3,
+    retireThreshold: 100,
+    quarantineOnContradiction: true,
+    rollbackEnabled: true,
+    clock,
+  };
+  const live = createRepertoire(config);
+  const digestOf = (events: readonly { type: string; artifactId: string }[]): string =>
+    createHash('sha256').update(canonicalJson(events)).digest('hex');
+  live.admit('integrity-probe', 'belief', termFactory.variable('a') as never, { f: 0.8, c: 0.5 }, undefined);
+  live.demote('integrity-probe', 'integrity probe');
+  const replayed = createRepertoire(config, live.getEvents());
+  const digestLive = digestOf(live.getEvents().map((e) => ({ type: e.type, artifactId: e.artifactId })));
+  const digestReplay = digestOf(replayed.getEvents().map((e) => ({ type: e.type, artifactId: e.artifactId })));
+  push({
+    metric: 'auditability/replay-digest',
+    value: digestLive === digestReplay ? 'identical' : 'DIVERGED',
+    target: 'identical',
+    status: digestLive === digestReplay ? 'pass' : 'fail',
+  });
+
+  // Pending sources (non-blocking until their phases land).
+  push({
+    metric: 'evolvability/self-merge-receipts',
+    value: '0',
+    target: '≥1 (S5.3)',
+    status: 'pending',
+  });
+  push({
+    metric: 'trust/checker-overlap',
+    value: 'checker manifests not yet landed (S0.3 K-map)',
+    target: 'disjoint',
+    status: 'pending',
+  });
+
+  return { rows, ok: rows.every((r) => r.status !== 'fail') };
+}
+
+export function formatIntegrityReport(report: IntegrityReport): string {
+  const lines = ['SeNARS integrity — §4 metrics', ''];
+  for (const row of report.rows) {
+    lines.push(
+      `  [${row.status.toUpperCase().padEnd(7)}] ${row.metric.padEnd(38)} ${row.value}  (target: ${row.target})`
+    );
+  }
+  lines.push('', report.ok ? 'integrity: OK (pending sources tracked in TODO15.plan.md)' : 'integrity: FAIL');
+  return lines.join('\n');
+}
+
+async function main(): Promise<void> {
+  const report = await runIntegrity();
+  console.log(formatIntegrityReport(report));
+  if (!report.ok) process.exit(1);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

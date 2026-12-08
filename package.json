@@ -1640,6 +1640,7 @@
     "complexity:budget": "echo 'disabled' && exit 0",
     "e2e:pipeline": "tsx --tsconfig tsconfig.root.json scripts/e2e-gates.ts e2e:pipeline",
     "cells:gate": "tsx --tsconfig tsconfig.root.json scripts/e2e-gates.ts profile:cells",
+    "integrity": "tsx --tsconfig tsconfig.root.json scripts/integrity.ts",
     "persistence:replay": "tsx --tsconfig tsconfig.root.json scripts/e2e-gates.ts persistence:replay",
     "derivation:verifiable": "tsx --tsconfig tsconfig.root.json scripts/e2e-gates.ts derivation:verifiable",
     "reward:policy-only": "tsx --tsconfig tsconfig.root.json scripts/e2e-gates.ts reward:policy-only",

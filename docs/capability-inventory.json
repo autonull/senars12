@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1264,
-  "exportedSymbols": 6299,
+  "sourceFiles": 1265,
+  "exportedSymbols": 6301,
   "faculties": [
     "grounding",
     "inference",
@@ -158,6 +158,7 @@
     "generated-artifacts.ts",
     "import-boundary.ts",
     "induction-inventory.ts",
+    "integrity.ts",
     "manifold-bench.ts",
     "memory-ports.ts",
     "narsese-literals.ts",
