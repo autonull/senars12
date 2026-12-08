@@ -21,8 +21,8 @@ import {
   sequentialIdSource,
 } from '@senars/utils';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createLogStoreDerivationLedger } from '../../src/log/DerivationLedger';
-import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
+import { createDerivationTopicState, readDerivationFires, readDerivationRecords } from '../../src/log/topics';
+import { createGateTopicState, flushGateEvents, readGateEvents } from '../../src/log/topics';
 import type { LogStore } from '../../src/log/store';
 import { createLogStore } from '../../src/log/store';
 import { e2eNARConfig } from '../e2e/fixtures';
@@ -180,8 +180,8 @@ describe('CORE.19 C4.3 — restore replays the persisted gate log', () => {
 
     // Adopted: a flush re-appends nothing that was replayed.
     await nar2.flushLogs();
-    const gateLedger = createLogStoreGateEventLedger(logStore2);
-    const entries = await gateLedger.read();
+    const gateState = createGateTopicState();
+    const entries = await readGateEvents(logStore2);
     expect(entries.filter((e) => e.correlationId === 'corr-c4-3')).toHaveLength(1);
 
     await nar2.stop();
@@ -220,8 +220,8 @@ describe('CORE.19 C4.3 — restore replays the persisted derivation fire log', (
     await logStore2.open();
 
     // The ledger holds exactly the fires the run produced, in their durable form.
-    const derivationLedger = createLogStoreDerivationLedger(logStore2);
-    const persisted = (await derivationLedger.readAllFires()).map((f) => f.payload.derivationId);
+    const derivationState = createDerivationTopicState(); void derivationState;
+    const persisted = (await readDerivationFires(logStore2)).map((f) => f.payload.derivationId);
     expect(persisted.sort()).toEqual([...stepIds].sort());
 
     const nar2 = createNAR({ ...narOptions(logStore2), statePath });
@@ -234,9 +234,9 @@ describe('CORE.19 C4.3 — restore replays the persisted derivation fire log', (
     expect(nar2.getRuleFiresByConclusion(fires[0]!.conclusion).length).toBeGreaterThan(0);
 
     // Adopted: a restart flush re-appends nothing that was replayed.
-    const before = (await derivationLedger.readAllFires()).length;
+    const before = (await readDerivationFires(logStore2)).length;
     await nar2.flushLogs();
-    expect((await derivationLedger.readAllFires()).length).toBe(before);
+    expect((await readDerivationFires(logStore2)).length).toBe(before);
 
     await nar2.stop();
     await logStore2.close();
@@ -294,8 +294,8 @@ describe('CORE.19 C3.4 — the kernel emits derivation.record, the ledger keeps 
     await logStore2.open();
 
     // The ledger holds the chains the run closed, in their durable form.
-    const derivationLedger = createLogStoreDerivationLedger(logStore2);
-    const persisted = (await derivationLedger.readRecords()).map((r) => r.payload.derivationId);
+    const derivationState = createDerivationTopicState(); void derivationState;
+    const persisted = (await readDerivationRecords(logStore2)).map((r) => r.payload.derivationId);
     for (const id of ids) expect(persisted).toContain(id);
 
     const nar2 = new NAR(e2eNARConfig({ persistState: true, statePath, logStore: logStore2 }));
@@ -345,7 +345,7 @@ describe('CORE.19 C4.4 — replay entropy is injectable', () => {
     const dir = mkdtempSync(join(tmpdir(), 'core19-c4-4-'));
     const logStore = createLogStore({ dir: join(dir, 'log') });
     await logStore.open();
-    const gateLedger = createLogStoreGateEventLedger(logStore);
+    const gateState = createGateTopicState();
     const registry = new GateRegistry();
     registry.getPerceptionGate().admit({
       sourceId: 's',
@@ -353,23 +353,23 @@ describe('CORE.19 C4.4 — replay entropy is injectable', () => {
       sensorConfidence: 1,
       sourceQuality: 'PRIMARY',
     });
-    await gateLedger.flush(registry);
+    await flushGateEvents(logStore, registry, gateState);
     return logStore;
   };
 
   it('mints task ids from the injected source, deterministically', async () => {
     const logStore1 = await gateLog();
-    const gateLedger1 = createLogStoreGateEventLedger(logStore1);
+    const gateState1 = createGateTopicState(); void gateState1;
     const withIds = (ids: () => string) => {
       // We need to replay using the LogStore directly
       // For now, just verify the gate log was written
-      return gateLedger1.read();
+      return readGateEvents(logStore1);
     };
 
     const first = await withIds(sequentialIdSource());
     const logStore2 = await gateLog();
-    const gateLedger2 = createLogStoreGateEventLedger(logStore2);
-    const second = await gateLedger2.read();
+    const gateState2 = createGateTopicState(); void gateState2;
+    const second = await readGateEvents(logStore2);
 
     // Both should have the same task.admitted event
     expect(first.find((e) => e.type === 'task.admitted')).toBeTruthy();

@@ -43,7 +43,19 @@ import { ControlBudgets } from '../kernel/control-budgets';
 import { driveCycles } from '../kernel/cycle-driver';
 import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
 import { createDefaultReasoningBudget, type KernelBudgetGate } from '../governance/gates/KernelBudgetGate';
-import { KernelLedger } from '../log/KernelLedger';
+import {
+  createDerivationTopicState,
+  createGateTopicState,
+  flushDerivationFires,
+  flushDerivationRecords,
+  flushGateEvents,
+  replayDerivationFires,
+  replayDerivationRecords,
+  replayGateEvents,
+  readGateEvents,
+  type DerivationTopicState,
+  type GateTopicState,
+} from '../log/topics';
 import { SchemaInductor } from '../learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
 import { LMRules } from '../lm';
@@ -189,8 +201,10 @@ export class NAR extends BaseComponent {
   private readonly systemOne: SystemOneRuntime;
   private readonly games: GameManager;
   private readonly persister: LogStoreStatePersister | undefined;
-  /** Runtime durability for the gate rings and the fire ring (CORE.19 C3.3/C4.3); present only when persisting. */
-  #ledgers: KernelLedger | null = null;
+  /** Runtime durability topics over the unified log (CORE.19 C3.3/C4.3, S1.2); present only when persisting. */
+  #gateTopicState: GateTopicState | null = null;
+  #derivationTopicState: DerivationTopicState | null = null;
+  #topicLogStore: LogStore | null = null;
   /** Cycles since the last gate-log flush — the interval half of C3.3. */
   #cyclesSinceGateFlush = 0;
   /** The kernel-owned autonomy loop (CORE.19 C5); present once started. */
@@ -460,7 +474,7 @@ export class NAR extends BaseComponent {
     }
     await super.start();
     this.processor.getRecorder().setClock(() => this.config.clock?.() ?? Date.now());
-    if (this.config.persistState && !this.#ledgers) {
+    if (this.config.persistState && !this.#topicLogStore) {
       if (!this.config.logStore) {
         throw new SenarsError(
           'persistState requires logStore to be configured',
@@ -469,16 +483,20 @@ export class NAR extends BaseComponent {
       }
       // Open the logStore before using it
       await this.config.logStore.open();
-      this.#ledgers = new KernelLedger(
-        this.config.statePath ?? cachePath('nar-state'),
-        this.processor.getRecorder(),
-        { logStore: this.config.logStore }
-      );
+      this.#topicLogStore = this.config.logStore;
+      this.#gateTopicState = createGateTopicState();
+      this.#derivationTopicState = createDerivationTopicState();
     }
     if (this.persister) {
       const restored = await this.persister.load();
-      if (restored) {
-        await this.#ledgers?.replay(this.gates, this.processor.getRecorder());
+      if (restored && this.#topicLogStore && this.#gateTopicState && this.#derivationTopicState) {
+        await replayGateEvents(this.#topicLogStore, this.gates, this.#gateTopicState);
+        await replayDerivationFires(
+          this.#topicLogStore,
+          this.processor.getRecorder(),
+          this.#derivationTopicState
+        );
+        await replayDerivationRecords(this.#topicLogStore, this.processor.getRecorder());
         this.systemEventBus.emit('restore:state', {
           cycleCount: restored.cycleCount,
           concepts: restored.conceptsRestored,
@@ -511,8 +529,9 @@ export class NAR extends BaseComponent {
     this.stopLM();
     this.#autonomy?.stop();
     this.#autonomy = null;
-    this.#ledgers?.close();
-    this.#ledgers = null;
+    this.#gateTopicState = null;
+    this.#derivationTopicState = null;
+    this.#topicLogStore = null;
     this.#restoreIdSource?.();
     this.#restoreIdSource = undefined;
     // Flush any pending batched events (OPT1)
@@ -528,12 +547,18 @@ export class NAR extends BaseComponent {
    * entries were newly persisted, so a caller can assert it.
    */
   async flushLogs(): Promise<number> {
-    return this.#ledgers?.flush(this.gates, this.processor.getRecorder()) ?? 0;
+    if (!this.#topicLogStore || !this.#gateTopicState || !this.#derivationTopicState) return 0;
+    const recorder = this.processor.getRecorder();
+    return (
+      (await flushGateEvents(this.#topicLogStore, this.gates, this.#gateTopicState)) +
+      (await flushDerivationFires(this.#topicLogStore, recorder, this.#derivationTopicState)) +
+      (await flushDerivationRecords(this.#topicLogStore, recorder, this.#derivationTopicState))
+    );
   }
 
-  /** The runtime gate-event ledger, when persisting — for a reader (C4's replay input). */
-  getGateEventLedger(): KernelLedger['gates'] | null {
-    return this.#ledgers?.gates ?? null;
+  /** Persisted gate events from the unified log, when persisting — for a reader (C4's replay input). */
+  async readGateEvents(limit?: number) {
+    return this.#topicLogStore ? readGateEvents(this.#topicLogStore, limit) : [];
   }
 
   /** Get current lifecycle state */

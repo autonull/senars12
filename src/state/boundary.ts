@@ -17,17 +17,17 @@ import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from './codec';
  *    position word is round-tripped, so a resumed run continues the exact draw
  *    sequence. A caller-injected bare `RandomSource` has no position to save and
  *    the field is simply absent — declared, never a lied-about restore
- *  - the bounded gate-event ring: written through `GateEventLedger` (CORE.19
+ *  - the bounded gate-event ring: written through the gate topic (CORE.19
  *    C3.3) and, on `start()`, replayed into the in-memory rings (CORE.19 C4.3).
  *    The one piece of gate state the log implies — the action gate's autonomy
  *    mode, from the last replayed mode change — is restored with it, so the log
  *    and the gate cannot disagree after a restart
- *  - the derivation fire ring: written through `DerivationLedger` in its
+ *  - the derivation fire ring: written through the derivation topic in its
  *    `derivation.accepted` form (no wall-clock, D13) and, on `start()`, replayed
  *    into `DerivationRecorder`'s ring (CORE.19 C4.3), so a restart resumes the
  *    fire records `getRuleFiresByConclusion` and `explainDerivation` read
  *  - the completed derivation chains (CORE.19 C3.4): each chain is written
- *    through `DerivationLedger` the moment it closes (push, not a drain the
+ *    through the derivation topic the moment it closes (push, not a drain the
  *    consumer could beat), and, on `start()`, replayed into the completed ring
  *
  * Deliberately omitted, never implied:

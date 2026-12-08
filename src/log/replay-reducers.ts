@@ -17,14 +17,16 @@ export function replayTaskAdmissions(
 }
 
 /**
- * The snapshot's shape version. **v2 (A9)** added `proposals`, so a v1 snapshot
- * read by this build is missing a field the replay contract now guarantees. The
- * number is the shape's own, not the proposal schema's: an incompatible
- * *proposal* version fails inside `replayProposalStream` with a
- * `ProposalReplayError`, which is a louder and more specific failure than a
- * snapshot field quietly reading `undefined`.
+ * The snapshot's shape version. **v2 (A9)** added `proposals`; **v3 (S1.2)**
+ * lands with the one-EventLog unification — snapshots are recomputed from
+ * the log on every read (no persisted reader exists), so the bump is safe
+ * by construction: no v2 shape is ever read back. The number is the shape's
+ * own, not the proposal schema's: an incompatible *proposal* version fails
+ * inside `replayProposalStream` with a `ProposalReplayError`, which is a
+ * louder and more specific failure than a snapshot field quietly reading
+ * `undefined`.
  */
-export const SNAPSHOT_VERSION = 2;
+export const SNAPSHOT_VERSION = 3;
 
 export interface CognitiveStateSnapshot {
   version: number;

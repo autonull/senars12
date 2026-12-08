@@ -6,9 +6,12 @@ import { validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import { v4 as uuidv4 } from 'uuid';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  createLogStoreGateEventLedger,
-  type LogStoreGateEventLedger,
-} from '../../src/log/GateEventLedger';
+  createGateTopicState,
+  flushGateEvents,
+  readGateEventsWithGate,
+  replayGateEvents,
+  type GateTopicState,
+} from '../../src/log/topics';
 import { createLogStore } from '../../src/log/store';
 
 const driveAllGates = (): GateRegistry => {
@@ -43,13 +46,13 @@ const driveAllGates = (): GateRegistry => {
 describe('todo7: cognitive state replay (LogStore)', () => {
   let logDir: string;
   let store: Awaited<ReturnType<typeof createLogStore>>;
-  let ledger: LogStoreGateEventLedger;
+  let ledger: GateTopicState;
 
   beforeEach(async () => {
     logDir = mkdtempSync(join(tmpdir(), 'gate-replay-'));
     store = createLogStore({ dir: logDir });
     await store.open();
-    ledger = createLogStoreGateEventLedger(store);
+    ledger = createGateTopicState();
   });
 
   afterEach(async () => {
@@ -59,14 +62,14 @@ describe('todo7: cognitive state replay (LogStore)', () => {
 
   it('pause → serialize → reload → same snapshot, deterministic', async () => {
     const registry = driveAllGates();
-    await ledger.flush(registry);
+    await flushGateEvents(store, registry, ledger);
 
-    const events = await ledger.readWithGate();
+    const events = await readGateEventsWithGate(store);
     expect(events.length).toBeGreaterThan(0);
 
     // Replay into a new registry
     const newRegistry = new GateRegistry();
-    const restored = await ledger.replayInto(newRegistry);
+    const restored = await replayGateEvents(store, newRegistry, ledger);
     expect(restored).toBeGreaterThan(0);
 
     // Verify the restored state - check perception gate events
@@ -85,7 +88,7 @@ describe('todo7: cognitive state replay (LogStore)', () => {
     expect(budgetLogs.length).toBeGreaterThan(0);
 
     // Second replay should not duplicate
-    const restored2 = await ledger.replayInto(newRegistry);
+    const restored2 = await replayGateEvents(store, newRegistry, ledger);
     expect(restored2).toBe(0);
   });
 

@@ -14,8 +14,8 @@ import { Memory } from '@senars/memory';
 import { termParser } from '@senars/terms';
 import { v4 as uuidv4 } from 'uuid';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createLogStoreDerivationLedger } from '../../src/log/DerivationLedger';
-import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
+import { createDerivationTopicState, flushDerivationFires, flushDerivationRecords, readDerivationRecords, type DerivationTopicState } from '../../src/log/topics';
+import { createGateTopicState, flushGateEvents, readGateEvents, type GateTopicState } from '../../src/log/topics';
 import type { LogStore } from '../../src/log/store';
 import { createLogStore } from '../../src/log/store';
 
@@ -95,16 +95,16 @@ const mkDerivationRecord = (conclusions: string[]): ReturnType<typeof validateDe
 
 describe('todo7: full-state memory replay (LogStore)', () => {
   let logStore: LogStore;
-  let gateLedger: ReturnType<typeof createLogStoreGateEventLedger>;
-  let derivLedger: ReturnType<typeof createLogStoreDerivationLedger>;
+  let gateLedger: GateTopicState;
+  let derivLedger: DerivationTopicState;
   let stateDir: string;
 
   beforeEach(async () => {
     stateDir = mkdtempSync(join(tmpdir(), 'full-replay-'));
     logStore = createLogStore({ dir: join(stateDir, 'log') });
     await logStore.open();
-    gateLedger = createLogStoreGateEventLedger(logStore);
-    derivLedger = createLogStoreDerivationLedger(logStore);
+    gateLedger = createGateTopicState();
+    derivLedger = createDerivationTopicState();
   });
 
   afterEach(async () => {
@@ -112,11 +112,11 @@ describe('todo7: full-state memory replay (LogStore)', () => {
   });
 
   async function flushGates(registry: GateRegistry): Promise<number> {
-    return gateLedger.flush(registry);
+    return flushGateEvents(logStore, registry, gateLedger);
   }
 
   async function readGates(): Promise<CognitiveEvent[]> {
-    return gateLedger.read();
+    return readGateEvents(logStore);
   }
 
   async function flushDerivations(records: DerivationRecord[]): Promise<number> {
@@ -137,7 +137,7 @@ describe('todo7: full-state memory replay (LogStore)', () => {
   }
 
   async function readDerivations(): Promise<DerivationRecord[]> {
-    const events = await derivLedger.readRecords();
+    const events = await readDerivationRecords(logStore);
     return events.map((e) => e.payload as DerivationRecord);
   }
 
@@ -324,7 +324,7 @@ describe('todo7: full-state memory replay (LogStore)', () => {
       const dir = mkdtempSync(join(tmpdir(), 'replay-attention-'));
       const logStore = createLogStore({ dir: join(dir, 'log') });
       await logStore.open();
-      const gateLedger = createLogStoreGateEventLedger(logStore);
+      const gateLedger = createGateTopicState();
 
       const registry = new GateRegistry();
       await registry.getPerceptionGate().admit({
@@ -333,9 +333,9 @@ describe('todo7: full-state memory replay (LogStore)', () => {
         sensorConfidence: 1,
         sourceQuality: 'PRIMARY',
       });
-      await gateLedger.flush(registry);
+      await flushGateEvents(logStore, registry, gateLedger);
 
-      const gateEvents = await gateLedger.read();
+      const gateEvents = await readGateEvents(logStore);
       await logStore.close();
 
       const result = await replayFromLogStore(gateEvents, [], { cognitiveParams });

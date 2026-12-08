@@ -4,20 +4,20 @@ import { join } from 'node:path';
 import { GateRegistry } from '../../src/governance/gates/GateRegistry';
 import { replayTaskAdmissions } from '@senars/log';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createLogStoreGateEventLedger } from '../../src/log/GateEventLedger';
+import { createGateTopicState, flushGateEvents, readGateEvents, readGateEventsWithGate, replayGateEvents, type GateTopicState } from '../../src/log/topics';
 import type { LogStore } from '../../src/log/store';
 import { createLogStore } from '../../src/log/store';
 
 describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
   let logStore: LogStore;
-  let ledger: ReturnType<typeof createLogStoreGateEventLedger>;
+  let ledger: GateTopicState;
   let stateDir: string;
 
   beforeEach(async () => {
     stateDir = mkdtempSync(join(tmpdir(), 'gate-log-'));
     logStore = createLogStore({ dir: join(stateDir, 'log') });
     await logStore.open();
-    ledger = createLogStoreGateEventLedger(logStore);
+    ledger = createGateTopicState();
   });
 
   afterEach(async () => {
@@ -40,10 +40,10 @@ describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
     });
     await registry.getActionGate().requestModeChange('propose-only', 'system');
 
-    const appended = await ledger.flush(registry);
+    const appended = await flushGateEvents(logStore, registry, ledger);
     expect(appended).toBe(3);
 
-    const events = await ledger.read();
+    const events = await readGateEvents(logStore);
     expect(events).toHaveLength(3);
     const admissions = replayTaskAdmissions(events);
     expect(admissions.map((a) => a.term)).toEqual(['(a-->b)', '(c-->d)']);
@@ -51,16 +51,16 @@ describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
   });
 
   it('empty log returns empty events', async () => {
-    const events = await ledger.read();
+    const events = await readGateEvents(logStore);
     expect(events).toEqual([]);
   });
 
   it('empty registry appends nothing', async () => {
     const fresh = new GateRegistry();
-    const appended = await ledger.flush(fresh);
+    const appended = await flushGateEvents(logStore, fresh, ledger);
     expect(appended).toBe(0);
 
-    const events = await ledger.read();
+    const events = await readGateEvents(logStore);
     expect(events).toEqual([]);
   });
 
@@ -72,11 +72,11 @@ describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
       sensorConfidence: 1,
       sourceQuality: 'PRIMARY',
     });
-    await ledger.flush(registry);
+    await flushGateEvents(logStore, registry, ledger);
 
     // Create new registry and replay
     const registry2 = new GateRegistry();
-    const restored = await ledger.replayInto(registry2);
+    const restored = await replayGateEvents(logStore, registry2, ledger);
     expect(restored).toBe(1);
 
     const perceptionLog = registry2.getPerceptionGate().getEventLog();
@@ -93,13 +93,13 @@ describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
       sourceQuality: 'PRIMARY',
     });
 
-    const firstFlush = await ledger.flush(registry);
+    const firstFlush = await flushGateEvents(logStore, registry, ledger);
     expect(firstFlush).toBe(1);
 
-    const secondFlush = await ledger.flush(registry);
+    const secondFlush = await flushGateEvents(logStore, registry, ledger);
     expect(secondFlush).toBe(0);
 
-    const events = await ledger.read();
+    const events = await readGateEvents(logStore);
     expect(events).toHaveLength(1);
   });
 
@@ -113,9 +113,9 @@ describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
     });
     await registry.getActionGate().requestModeChange('propose-only', 'system');
 
-    await ledger.flush(registry);
+    await flushGateEvents(logStore, registry, ledger);
 
-    const results = await ledger.readWithGate();
+    const results = await readGateEventsWithGate(logStore);
     expect(results).toHaveLength(2);
 
     const perceptionEvents = results.filter((r) => r.gate === 'perception');
