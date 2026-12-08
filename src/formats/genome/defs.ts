@@ -79,6 +79,8 @@ export const Defs = {
       'queue-overflow',
       'cancelled',
       'failed-schema',
+      'effect-barred',
+      'unknown-mutation-class',
     ] as const,
     BUDGET_SCOPE_IDS: [
       'derivations',

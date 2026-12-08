@@ -30,6 +30,8 @@ import type { Proposal, ProposalRejectedEvent, ProposalRejection } from '@senars
 import { PROPOSAL_SCHEMA_VERSION, validateProposal } from '@senars/schemas/proposal';
 import { BoundedRing, incrementCount, pushCapped, removeBy } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
+import { MUTATION_CLASS_TABLE } from '../governance/mutation-classes';
+import { checkEffects, findClass } from '../kernel/admission';
 
 /** Bounded depth of a seam's own log, matching the kernel gates' rings. */
 export const PROPOSAL_LOG_CAPACITY = 1000;
@@ -176,6 +178,19 @@ export class ProposalLifecycle {
         'schema-version',
         `schema v${proposal.schemaVersion} against a core at v${PROPOSAL_SCHEMA_VERSION}`
       );
+    }
+    if (proposal.mutationClass !== undefined) {
+      const row = findClass(MUTATION_CLASS_TABLE, proposal.mutationClass);
+      if (!row) {
+        return refused(
+          'unknown-mutation-class',
+          `unknown mutation class '${proposal.mutationClass}'`
+        );
+      }
+      const effectCheck = checkEffects(row, proposal.effects ?? { writes: [], egress: [] });
+      if (!effectCheck.ok) {
+        return refused('effect-barred', effectCheck.detail);
+      }
     }
     if (proposal.baseRevision !== this.revision) {
       return refused(

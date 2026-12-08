@@ -217,6 +217,8 @@ export class LMProposalProducer implements ModelRuleWorkSink {
       baseRevision: this.lifecycle.stats().revision,
       cyclesPerProposal: this.cyclesPerProposal,
       issuedAtCycle: 0,
+      mutationClass: 'belief',
+      effects: { writes: ['truth-frequency', 'truth-confidence'], egress: [] },
       kind: 'content',
       payload: {
         taskType: task.type,

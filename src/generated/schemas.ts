@@ -157,7 +157,9 @@ export const PROPOSAL_REJECTIONS = [
   "evicted-reference",
   "queue-overflow",
   "cancelled",
-  "failed-schema"
+  "failed-schema",
+  "effect-barred",
+  "unknown-mutation-class"
 ] as const;
 export type PROPOSAL_REJECTION = (typeof PROPOSAL_REJECTIONS)[number];
 
@@ -2102,6 +2104,8 @@ const EnvelopeSchema = z.object({
   cyclesPerProposal: positiveInt(),
   issuedAtCycle: nonNegativeInt(),
   references: z.array(z.string()),
+  mutationClass: z.string().optional(),
+  effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),
 });
 
 export const ContentProposalSchema = EnvelopeSchema.extend({

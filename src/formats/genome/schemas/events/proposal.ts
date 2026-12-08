@@ -12,6 +12,10 @@ export function generateProposalEventSchemas(): string[] {
   lines.push('  cyclesPerProposal: positiveInt(),');
   lines.push('  issuedAtCycle: nonNegativeInt(),');
   lines.push('  references: z.array(z.string()),');
+  lines.push('  mutationClass: z.string().optional(),');
+  lines.push(
+    '  effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),'
+  );
   lines.push('});');
   lines.push('');
 
