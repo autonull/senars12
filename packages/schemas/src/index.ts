@@ -3,7 +3,7 @@
  *
  * This is the single public surface for all kernel contracts. The actual
  * definitions live in the genome (`src/formats/genome.ts`) and are emitted to
- * `src/generated/schemas.ts`.
+ * `packages/generated/src/schemas.ts`.
  */
 
 // Re-export everything from generated schemas (single source of truth)

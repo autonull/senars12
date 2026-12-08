@@ -8,7 +8,7 @@
 import { createHash } from 'crypto';
 import type { BudgetResource, BudgetSlice } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs, UUID } from '@senars/generated/schemas';
 import { MockEmbeddingGenerator } from '../memory/embedding';
 import { FunctionRegistry } from '@senars/util/registry';
 import { registerEmbeddingOracles } from './embedding';

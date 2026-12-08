@@ -26,7 +26,7 @@ import { generateRuleSchemas } from './schemas/rules';
 import { generateUnionSchemas } from './schemas/unions';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const OUT_DIR = join(__dirname, '..', '..', 'generated');
+const OUT_DIR = join(__dirname, '..', '..', '..', 'packages', 'generated', 'src');
 
 mkdirSync(OUT_DIR, { recursive: true });
 

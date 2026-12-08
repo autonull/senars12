@@ -3,7 +3,7 @@ import {
   verifyProjectionNoLaundering,
   type ProjectionRecord,
 } from '../../../src/verification/laws/projection-no-laundering';
-import { PROJECTION_SPECS, ProjectionSpecSchema } from '../../../src/generated/schemas';
+import { PROJECTION_SPECS, ProjectionSpecSchema } from '@senars/generated/schemas';
 import { VERIFIER_TRUTH_TABLE } from '../../../src/rules/verifier-truth-table';
 
 /**

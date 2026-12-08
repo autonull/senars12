@@ -7,7 +7,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const JSON_SCHEMA_DIR = join(__dirname, '..', '..', 'generated', 'json-schema');
+const JSON_SCHEMA_DIR = join(__dirname, '..', '..', '..', 'packages', 'generated', 'src', 'json-schema');
 
 mkdirSync(JSON_SCHEMA_DIR, { recursive: true });
 

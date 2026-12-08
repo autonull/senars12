@@ -8,7 +8,7 @@
 
 import { nonEmpty, nonNegativeInt, timestamp, uuid } from '@senars/config';
 import { z } from 'zod';
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs, UUID } from '@senars/generated/schemas';
 import {
   type BudgetScopeId,
   BudgetScopeIdSchema,
@@ -26,7 +26,7 @@ import {
   TermSchema,
   type TruthValue,
   TruthValueSchema,
-} from '../generated/schemas';
+} from '@senars/generated/schemas';
 import {
   type TaskBagKind,
   TaskBagKindSchema,

@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
 const GENOME_SCRIPT = join(ROOT, 'src/formats/genome/index.ts');
-const GEN_DIR = join(ROOT, 'src/generated');
+const GEN_DIR = join(ROOT, 'packages/generated/src');
 
 function dirname(path: string): string {
   return path.substring(0, path.lastIndexOf('/'));

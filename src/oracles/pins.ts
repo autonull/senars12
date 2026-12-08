@@ -10,7 +10,7 @@
 import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs, UUID } from '@senars/generated/schemas';
 import { createLogger } from '@senars/util/logger';
 import type { PinKey, PinStorePort } from '@senars/kernel/pin-store';
 import type { OracleOperation } from './oracle';

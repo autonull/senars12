@@ -7,7 +7,7 @@
 import { createHash } from 'crypto';
 import { promises as fs } from 'fs';
 import { join } from 'path';
-import type { TimestampMs, UUID } from '../generated/schemas';
+import type { TimestampMs, UUID } from '@senars/generated/schemas';
 import type { OracleInput, OracleOperation, OracleOutput } from './oracle';
 
 /** Memo entry. */

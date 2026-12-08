@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ORACLE_OP_TABLE, STANDARD_PORTAL_LOGICS, STANDARD_PORTAL_ORACLES } from '../../../src/generated/schemas';
+import { ORACLE_OP_TABLE, STANDARD_PORTAL_LOGICS, STANDARD_PORTAL_ORACLES } from '@senars/generated/schemas';
 
 /**
  * Portal definitions as genome tables (TODO15 §1.6/C46): the deleted

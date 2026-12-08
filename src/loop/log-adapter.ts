@@ -5,7 +5,7 @@
  * to the log store for deterministic replay and auditability.
  */
 
-import type { CognitiveEvent } from '../generated/schemas';
+import type { CognitiveEvent } from '@senars/generated/schemas';
 import type { Env } from '@senars/kernel/env';
 import type { LogEntry } from '../log/events';
 import type { LogStore } from '../log/store';

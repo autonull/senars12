@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { CHECKER_MANIFESTS } from '../src/generated/schemas.ts';
+import { CHECKER_MANIFESTS } from '@senars/generated/schemas';
 import { ROOT } from './lib/core/root.ts';
 
 export interface IntegrityRow {
@@ -58,6 +58,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   budget: 'packages/budget/src',
   events: 'packages/events/src',
   config: 'packages/config/src',
+  generated: 'packages/generated/src',
   'metta-runtime': 'src/metta',
 };
 

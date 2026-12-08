@@ -238,7 +238,7 @@ export const resolveAliases = [
   { find: '@senars/memory/types', replacement: resolve(memorySrc, 'types.ts') },
   { find: '@senars/memory', replacement: resolve(memorySrc, 'index.ts') },
   { find: '@senars/protocol', replacement: resolve(protocolSrc, 'index.ts') },
-  { find: '@senars/generated', replacement: resolve(consolidatedSrc, 'generated/index.ts') },
+  { find: '@senars/generated', replacement: resolve(root, '../packages/generated/src/index.ts') },
   { find: '@senars/autonomy', replacement: resolve(consolidatedSrc, 'autonomy/index.ts') },
   { find: '@senars/reflex', replacement: resolve(consolidatedSrc, 'reflex/index.ts') },
   { find: '@senars/schemas/task', replacement: resolve(schemasSrc, 'task.ts') },

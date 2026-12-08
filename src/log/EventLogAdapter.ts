@@ -9,7 +9,7 @@
 import { PushQueue } from '@senars/events';
 import { z } from 'zod';
 import { SenarsError } from '@senars/errors/senars-error';
-import { CognitiveEventSchema } from '../generated/schemas';
+import { CognitiveEventSchema } from '@senars/generated/schemas';
 import type {
   CognitiveEvent,
   EventLog,
