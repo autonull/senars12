@@ -1,6 +1,7 @@
 import type { CeilingReputation, ReasoningBudget, SourceQuality } from '@senars/schemas';
-import { confidenceCeiling } from '@senars/schemas/truth';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import type { IngressJudge, IngressJudgmentRequest, IngressVerdict } from '../../kernel/ingress';
+import { computeTrustProfile } from '../../kernel/trust';
 import { providerKey } from '../../kernel/reputation-keys';
 import type { TaskTypeName } from '../../terms';
 import { ingressQueries } from './head-specs';
@@ -140,7 +141,11 @@ export class SystemOneIngressJudge implements IngressJudge {
       const mapped = mapSourceQuality(sourceQualityResult.top.option);
       if (mapped) admissionSourceQuality = mapped;
     }
-    const admissionConfidence = confidenceCeiling(admissionSourceQuality);
+    const admissionOrigin = providerKey(this.provider?.()) ?? this.sourceKey ?? 'system-one';
+    const admissionConfidence = computeTrustProfile(
+      [{ kind: admissionSourceQuality, originId: admissionOrigin }],
+      SOURCE_QUALITY_CONFIDENCE
+    ).ceiling;
 
     // Admission truth computed via seedTruth using the task_type proposition (as the primary epistemic judgment)
     const seedProposition =
@@ -158,7 +163,7 @@ export class SystemOneIngressJudge implements IngressJudge {
       seedProposition,
       admissionSourceQuality,
       this.reputation?.(),
-      providerKey(this.provider?.()) ?? this.sourceKey ?? 'system-one'
+      admissionOrigin
     );
 
     return {

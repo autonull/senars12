@@ -3,9 +3,7 @@
  * Re-exported from generated genome for backward compatibility.
  */
 export {
-  type CeilingLimits,
   type CeilingReputation,
-  confidenceCeiling,
   SOURCE_QUALITY,
   SOURCE_QUALITY_CONFIDENCE,
   type SourceQuality,

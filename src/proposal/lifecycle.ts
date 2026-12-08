@@ -32,6 +32,8 @@ import { BoundedRing, incrementCount, pushCapped, removeBy } from '@senars/util/
 import { makeId } from '@senars/util/id';
 import { MUTATION_CLASS_TABLE } from '../governance/mutation-classes';
 import { checkEffects, findClass } from '../kernel/admission';
+import type { Stamp } from '../kernel/stamp';
+import { computeTrustProfile } from '../kernel/trust';
 
 /** Bounded depth of a seam's own log, matching the kernel gates' rings. */
 export const PROPOSAL_LOG_CAPACITY = 1000;
@@ -53,6 +55,14 @@ export const DEFAULT_QUEUE_LIMITS: ProposalQueueLimits = {
 export interface ProposalBoundary {
   /** Whether a referenced term still resolves. A reference that does not is a rejection, not a salvage. */
   resolves(reference: string): boolean;
+  /**
+   * StampStore port for the stage-3 trust floor (TODO15 §1.2/S2c): resolves a
+   * proposal's `stampRefs` to stamps. Boundaries that supply no resolver keep
+   * the pre-S2c path (stage 1 only); a bound resolver is fail-closed.
+   */
+  resolveStamp?(stampId: string): Stamp | undefined;
+  /** Evidence-kind trust table for the floor (unknown kinds ceiling at 0). */
+  trustTable?: Readonly<Record<string, number>>;
 }
 
 /** Where committed events go. The event log is the source of truth for the revision. */
@@ -190,6 +200,34 @@ export class ProposalLifecycle {
       const effectCheck = checkEffects(row, proposal.effects ?? { writes: [], egress: [] });
       if (!effectCheck.ok) {
         return refused('effect-barred', effectCheck.detail);
+      }
+      // Stage 3 (§1.2): the computed trust profile of the proposal's evidence
+      // stamps must clear the class row's floor and carry every required kind.
+      // Active only at boundaries that bind the StampStore port — unbound
+      // boundaries are the pre-S2c path, a bound resolver never salvages.
+      if (boundary.resolveStamp) {
+        const refs: Stamp['evidenceRefs'][number][] = [];
+        for (const stampId of proposal.stampRefs ?? []) {
+          const stamp = boundary.resolveStamp(stampId);
+          if (!stamp) return refused('trust-floor', `unresolvable stamp '${stampId}'`);
+          refs.push(...stamp.evidenceRefs);
+        }
+        const profile = computeTrustProfile(refs, boundary.trustTable ?? {}, {
+          collapse: row.collapseRule,
+        });
+        const missingKinds = row.requiredEvidenceKinds.filter((kind) => !(kind in profile.perKind));
+        if (missingKinds.length > 0) {
+          return refused(
+            'trust-floor',
+            `missing required evidence kinds: ${missingKinds.join(', ')}`
+          );
+        }
+        if (profile.ceiling < row.minTrust) {
+          return refused(
+            'trust-floor',
+            `trust ceiling ${profile.ceiling} below class floor ${row.minTrust}`
+          );
+        }
       }
     }
     if (proposal.baseRevision !== this.revision) {

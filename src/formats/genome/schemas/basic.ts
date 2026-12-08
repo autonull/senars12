@@ -33,28 +33,6 @@ export function generateBasicSchemas(): string[] {
   lines.push('}');
   lines.push('');
 
-  lines.push('export interface CeilingLimits {');
-  lines.push('  reputation?: CeilingReputation;');
-  lines.push('  sourceKey?: string;');
-  lines.push('  atMost?: number;');
-  lines.push('  scaledBy?: number;');
-  lines.push('}');
-  lines.push('');
-
-  lines.push(
-    'export const confidenceCeiling = (quality: SourceQuality, limits: CeilingLimits = {}): number => {'
-  );
-  lines.push('  const base = SOURCE_QUALITY_CONFIDENCE[quality];');
-  lines.push(
-    '  const rated = limits.reputation && limits.sourceKey ? limits.reputation.effectiveCeiling(base, limits.sourceKey) : base;'
-  );
-  lines.push(
-    '  const bounded = limits.atMost === undefined ? rated : Math.min(limits.atMost, rated);'
-  );
-  lines.push(
-    '  return Math.min(1, Math.max(0, limits.scaledBy === undefined ? bounded : bounded * limits.scaledBy));'
-  );
-  lines.push('};');
   lines.push('');
 
   // --- Common ---

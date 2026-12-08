@@ -16,6 +16,7 @@ export function generateProposalEventSchemas(): string[] {
   lines.push(
     '  effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),'
   );
+  lines.push("  stampRefs: z.array(z.string()).optional(),");
   lines.push('});');
   lines.push('');
 

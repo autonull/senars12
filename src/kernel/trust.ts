@@ -27,7 +27,25 @@ export interface TrustOptions {
   /** Collapse mode (default `min` — the conservative reading). */
   collapse?: TrustCollapse;
   /** Per-kind truth values for `revision` collapse. */
-  values?: Readonly<Record<string, TruthValue>>;
+  values?: EvidenceVector;
+}
+
+/**
+ * EvidenceVector (TODO15 §1.4/S2b): per-claim truth, partitioned by evidence
+ * kind. Revision happens *within* a kind only — evidence of one kind never
+ * moves another kind's value; kinds combine only at a declared collapse
+ * point (`computeTrustProfile`, per the class row's `collapseRule`).
+ */
+export type EvidenceVector = Readonly<Partial<Record<string, TruthValue>>>;
+
+/** Fold one observation into its own kind's slot; every other kind is untouched. */
+export function reviseEvidenceVector(
+  vector: EvidenceVector,
+  kind: string,
+  value: TruthValue
+): EvidenceVector {
+  const existing = vector[kind];
+  return { ...vector, [kind]: existing ? Truth.revision(existing, value) : value };
 }
 
 /**

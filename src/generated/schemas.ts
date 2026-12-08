@@ -159,7 +159,8 @@ export const PROPOSAL_REJECTIONS = [
   "cancelled",
   "failed-schema",
   "effect-barred",
-  "unknown-mutation-class"
+  "unknown-mutation-class",
+  "trust-floor"
 ] as const;
 export type PROPOSAL_REJECTION = (typeof PROPOSAL_REJECTIONS)[number];
 
@@ -752,19 +753,6 @@ export interface CeilingReputation {
   effectiveCeiling(base: number, key: string): number;
 }
 
-export interface CeilingLimits {
-  reputation?: CeilingReputation;
-  sourceKey?: string;
-  atMost?: number;
-  scaledBy?: number;
-}
-
-export const confidenceCeiling = (quality: SourceQuality, limits: CeilingLimits = {}): number => {
-  const base = SOURCE_QUALITY_CONFIDENCE[quality];
-  const rated = limits.reputation && limits.sourceKey ? limits.reputation.effectiveCeiling(base, limits.sourceKey) : base;
-  const bounded = limits.atMost === undefined ? rated : Math.min(limits.atMost, rated);
-  return Math.min(1, Math.max(0, limits.scaledBy === undefined ? bounded : bounded * limits.scaledBy));
-};
 
 export const RulePatternSideSchema = z.object({ op: nonEmpty() });
 export type RulePatternSide = z.infer<typeof RulePatternSideSchema>;
@@ -2106,6 +2094,7 @@ const EnvelopeSchema = z.object({
   references: z.array(z.string()),
   mutationClass: z.string().optional(),
   effects: z.object({ writes: z.array(z.string()), egress: z.array(z.string()), reads: z.array(z.string()).optional() }).optional(),
+  stampRefs: z.array(z.string()).optional(),
 });
 
 export const ContentProposalSchema = EnvelopeSchema.extend({

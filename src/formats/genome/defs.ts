@@ -81,6 +81,7 @@ export const Defs = {
       'failed-schema',
       'effect-barred',
       'unknown-mutation-class',
+      'trust-floor',
     ] as const,
     BUDGET_SCOPE_IDS: [
       'derivations',

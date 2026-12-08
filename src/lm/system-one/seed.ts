@@ -1,5 +1,6 @@
 import type { CeilingReputation, SourceQuality } from '@senars/schemas';
-import { confidenceCeiling } from '@senars/schemas/truth';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
+import { computeTrustProfile } from '../../kernel/trust';
 import { Truth } from '../../terms/impls/Truth';
 import type { Desire } from './desire';
 import type { JudgmentProposition } from './types';
@@ -19,11 +20,12 @@ export function seedTruth(
   reputation?: CeilingReputation,
   sourceKey?: string
 ): Truth {
-  const ceiling = confidenceCeiling(sourceQuality, {
-    reputation,
-    sourceKey,
-    atMost: calibrateAuthority(p.calibration.ece),
-  });
+  const base = computeTrustProfile(
+    [{ kind: sourceQuality, originId: sourceKey ?? sourceQuality }],
+    SOURCE_QUALITY_CONFIDENCE
+  ).ceiling;
+  const rated = reputation && sourceKey ? reputation.effectiveCeiling(base, sourceKey) : base;
+  const ceiling = Math.min(1, Math.max(0, Math.min(calibrateAuthority(p.calibration.ece), rated)));
   const f = p.kind === 'evaluate' ? p.score : p.top.p;
   return Truth.normalize(f, ceiling);
 }
