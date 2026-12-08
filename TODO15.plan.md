@@ -1,4 +1,4 @@
-# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.4: No Legacy, Every Capability Survives or Grows, Federated Instances)
+# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.5: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
 
 **Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.2), not started
 **Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
@@ -84,9 +84,37 @@
 
 **Repurpose pattern:** when a component is deleted as a *system*, its *mechanism* becomes a tier/port/faculty in the new architecture (spine→stage library, ledgers→topics, dial→dynamic tier, mining→outcome miner, aging→half-life, shadow-run→shadow tier, curriculum→producer, cycle-trace→telemetry). S0 inventory rows must name the repurposed home, not just "deleted".
 
+### 0.2 Buried/hidden functionality — resurrect or amplify (audited v2.5)
+
+Things the mainline refactor would otherwise silently lose or leave dead. Each gets an explicit resurrect/amplify-or-delete decision in S0; none stays buried.
+
+| # | Buried item (verified) | Resurrect/amplify as |
+|---|---|---|
+| B1 | **Legacy top-level packages** `autonomy/ reflex/ lm/ nar/` (`@senars/{autonomy,reflex,lm,nar}`) — excluded from `pnpm-workspace.yaml`, fenced by `no-new-legacy`/`surface-no-legacy` gates, yet holding unique code: autonomy heartbeat+wiring, reflex bandits/**Negotiator/weighted-quorum**/MettaReflex, lm shadow-validation/rule-templates/selectors/builders, nar kernel subdir | S0 capability-diff vs `src/` equivalents; unique capabilities salvaged (quorum→peer standing consensus input, negotiator→multi-faculty arbitration proposal, heartbeat→clock driver impl), duplicates dropped, **legacy packages then deleted whole** (git history is the archive) |
+| B2 | Zero-reference modules: `log/mine.ts`, `bag/fenwick.ts` (Fenwick tree), `rules/impls/hydration.ts`, `oracles/OracleSpec.ts`, `logics/nal/codecs.ts`, `schemas/{budget-types,nar-events,proposal-events}.ts`, `ui-contract/registry/{Channel,Shape,ViewSpec}Registry.ts` | Resurrect with a caller or delete via inventory: mine→C8 miner (already planned, now *wired*), fenwick→bag attention sampling impl, hydration→rule-table loading path (S2e), OracleSpec→op-table types (C26), codecs→codec-fidelity impls (C30), schema fragments→genome tables, UI registries→**lens registry** (§1.8 lenses gain a home) |
+| B3 | **M0-quarantined tests** (`test.skip`): groundedness gate ×3, CLM wiring ×5 (contrastive fallback, trace grader, dispatcher routing, reflexes), RL distill bench 21 (`tests/nar/todo16*`, `todo22*`) | S4 decision per file: repair to green as exit benches (groundedness becomes perception-stage evidence check, C29-adjacent) or delete test+impl together with capability mapped. Zero `M0 quarantine` skips remain at S4 exit |
+| B4 | Skipped tests: system event-bus emission (`05-events-errors`), **WebSocket delegation A→B** (`13-delegation`) | Event-bus capability survives as log topics (C10); delegation **amplified** into federation peer routing (§1.11, C23) — unskip against bundle exchange, not raw websockets |
+| B5 | Orphan scripts (in neither `package.json` nor CI): `scripts/arcade.ts`, `scripts/verify-derivation.ts` | Wire: arcade→living-arcade profile cell (C41), verify-derivation→integrity/replay verification group |
+| B6 | Disabled `complexity:budget` gate (`echo disabled`, `SUSPENDED_GATES` in CI, LOC ratchet suspended) | **Re-enter** as the S0 kernel+terms LOC budget (§4 Simplicity) — the CI comment already prescribes the re-entry procedure |
+| B7 | `capability-manifest.json` (per-capability behavior/tests/sources/hash/`active`) — parallel to planned inventory script | **Merge**: S0 inventory *extends* the manifest (add disposition+phase fields) instead of creating a parallel system; manifest hash drift = integrity signal (C40 grows) |
+| B8 | `examples/` (custom-head, external-env, hello-world, rl-gridworld, systemone-ingress), `benchmarks/rule-dispatch.ts`, `types/{glob,tau-prolog}` | Examples→profile-cell fixtures (C41); rule-dispatch bench→S2e exit bench; type packages scoped to terms/kernel builds |
+| B9 | Archive-only wisdom: TODO17b fail-closed facets (corrupt-load **quarantine-not-overwrite**, dispose-flush, peer-crash typed replies), REFACTOR determinism/quarantine protocol, Byzantine-swarm quorum idea (TODO18) | Corrupt persistence→§1.10 row (vault/log load fail-loud + quarantine file); determinism protocol→S3.3 double-run cells; quorum→C35 reputation input only (no consensus daemon — restraint §0.3 R4) |
+| B10 | Deprecated-alias surface in config (`src/config/schema.ts` `@deprecated`, `bin/senars.ts` legacy flags, `config-legacy` commands, `EventLogAdapter`/`StatePersister` compat classes) | Delete outright under D6 (aliases, legacy flags, adapter classes); the *capabilities* (config validation, log persistence) survive in schema/instance form (C36/C43) |
+
+### 0.3 Refactor restraint — how far is too far (binding guardrails)
+
+The no-legacy policy licenses speed, not churn. These rules bound every phase; violating one is a phase-exit failure:
+
+- **R1 Capability-first stop rule**: a phase may not delete/merge anything whose inventory row (§0.1/B-items) lacks a named surviving home. Unmapped ⇒ stop and map, never proceed-and-hope.
+- **R2 Working-engine freeze**: NAL engine semantics, Axiomatic solvers, VOI scheduler math, `Truth.revision` math, proposal-lifecycle judge/commit logic — interface ports and moves only; semantic changes require a law-test change in the same commit, reviewed as spec changes.
+- **R3 Two-touch maximum**: any component gets at most one restructure (move/merge) and one repurposing. No recursive abstraction: no new plugin framework, no generic workflow engine, no event-sourcing framework beyond the existing log.
+- **R4 Federation cap**: bundle exchange only (§1.11). No live sync daemon, gossip, or CRDT runtime — merge law applies at import time, full stop.
+- **R5 Churn budget**: each phase lists its touched subsystems in advance (the checklists below); touching a non-listed subsystem requires amending this plan first. Non-target subsystems (§0.1) get import codemods only — zero behavior edits.
+- **R6 Git is the archive**: deletions are safe because history preserves them; the inventory records the deleting commit per row so any resurrection is one `git show` away. "Might be needed later" is never a reason to keep dead code — it is a reason to write the inventory row.
+
 ---
 
-## 1. Perfected architecture (v2.4 spec — federated instances)
+## 1. Perfected architecture (v2.5 spec — federated instances, resurrect the buried, restrained refactor)
 
 ### 1.1 Dependency DAG
 
@@ -238,6 +266,7 @@ Outcome = `{artifactId, episodeId, 'success'|'failure'|'neutral', weight, stampR
 | Stamp cycle attempt | refused at mint (parents must pre-exist; content hash) |
 | Replay/vault mismatch | halt admissions until operator diagnose event |
 | Peer book import | sandboxed; shadow-run before activation |
+| Corrupt log/vault load (B9) | quarantine file+manifest, fail loud, never overwrite-with-empty; guarded saves with failure counter, flush on dispose |
 
 ### 1.11 Federation & instance exchange (v2.4)
 
@@ -279,10 +308,11 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`) incl. checker-manifest audit design.
 - [ ] S0.4 Regenerate `GATE_AUDIT.md` from code; enumerate log writers.
 - [ ] S0.5 `scripts/integrity.ts` + `senars integrity` over existing scans (ungated writes, claims/testless, self-grading). Blocking from S2 onward.
-- **Exit**: `pnpm check` green · integrity baseline + capability coverage printed (100% mapped) · deletion inventory committed.
+- [ ] S0.6 **Buried audit** (§0.2): capability-diff of legacy top-level packages vs `src/` (salvage list B1), zero-reference module decisions (B2), quarantined/skipped test decisions (B3/B4 — repair targets named, S4 owns repair), orphan-script wiring (B5), `complexity:budget` re-entry design (B6), capability-manifest extension merged into inventory (B7). Per R5, this phase's touched-subsystem list is frozen here.
+- **Exit**: `pnpm check` green · integrity baseline + capability coverage printed (100% mapped, incl. B-items) · deletion inventory + touched-subsystem list committed.
 
 ### S1 — `@senars/terms` + `@senars/kernel` (direct moves, no façade)
-- [ ] S1.1 `packages/terms/`: merge `src/terms` + `src/kernel/terms`, delete both, codemod all imports. `packages/kernel/`: move kernel files (minus terms/replay-compat), delete `index.ts` bag/log/memory re-exports, seam cuts (env port, log port).
+- [ ] S1.1 `packages/terms/`: merge `src/terms` + `src/kernel/terms`, delete both, codemod all imports. `packages/kernel/`: move kernel files (minus terms/replay-compat), delete `index.ts` bag/log/memory re-exports, seam cuts (env port, log port). **Non-target subsystems: import codemods only (R5) — zero behavior edits.**
 - [ ] S1.2 One EventLog impl; delete three ledger stores; callers codemodded.
 - [ ] S1.3 RuntimeInstance skeleton (incl. `instanceId`); kernel-path singletons deleted; **gate implementations relocated to L2** behind kernel stage ports; kernel-owned primitive types (UUID/branded) replace generated-schema imports in kernel files.
 - [ ] S1.4 Zero-cognitive-dep scan = 0; K8 pure-kernel bench (`tests/kernel/pure-kernel.test.ts`); ADR process.
@@ -310,7 +340,8 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - [ ] S4.4 VOI clocks (§1.3 table drives); drives default-on; budgets enforced at quote stage.
 - [ ] S4.5 Fit J: frozen eval set, pre-registered matrix incl. negatives, baselines gate-free.
 - [ ] S4.6 Integrity complete (§4 metrics live, blocking in CI group).
-- **Exit**: week-unattended run, all artifacts receipted+standing-revised · laundering bench refused · matrix public.
+- [ ] S4.7 **Unquarantine** (B3): groundedness-gate + CLM-wiring + RL-distill test files repaired to green (groundedness = perception-stage evidence gate) or deleted with impl+capability mapped; event-bus/delegation skips (B4) replaced by log-topic/federation tests. Zero `M0 quarantine`/`test.skip` capability tests remain.
+- **Exit**: week-unattended run, all artifacts receipted+standing-revised · laundering bench refused · matrix public · zero quarantined capability tests.
 
 ### S5 — External governance & self-hosting
 - [ ] S5.1 Kernel-tier class row: external runner + human cosign + law battery + replay equivalence (table+runner only).
@@ -339,12 +370,12 @@ Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP · `npx senars` (kerne
 | Portability | kernel cognitive imports; singletons in runtime path | 0; 0 |
 | Privacy | raw-text in log (boundary hash scan); egress violations | 0 |
 | Simplicity | kernel+terms LOC vs S0 budget | ≤ budget |
-| Preservation | capability-inventory coverage (§0.1): mapped+verified capabilities / inventoried | 100% |
+| Preservation | capability-inventory coverage (§0.1): mapped+verified / inventoried; unexplained orphan modules/scripts (§0.2 B2/B5) | 100%; 0 |
 
 ## 5. Risks & non-goals
 
 Risks: within-phase big-bang breakage (mitigated by phase exit gates, not by compat shims) · codemod churn (exports-audit + typecheck per phase) · stamp-walk cost (memoize, S2b bench) · capability loss during deletion phases (mitigated by §0.1 coverage gate — unmapped capability blocks exit) · federation divergence/conflicts (causal merge + convergence bench, S3.3) · admission overhead (inside control-budget scopes, S3.4) · solo load (LOC tripwire).
-Non-goals: no new cognitive logic; no UI redesign beyond TODO11/12; no distributed kernel/Python bridge; no benchmark gaming.
+Non-goals: no new cognitive logic; no UI redesign beyond TODO11/12; no distributed kernel/Python bridge; no benchmark gaming; **no live federation sync/gossip, no plugin framework, no redesign of frozen working engines (§0.3 R2–R4)** — restraint is a deliverable, not a lack of ambition.
 Honest limit: governance/auditability/continuity/cost — not raw capability vs frontier LLMs. Fit J (S4.5) separate and required.
 
 ## 6. Definition of done — executable demo
