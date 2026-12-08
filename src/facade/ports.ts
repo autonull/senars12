@@ -65,7 +65,7 @@ export interface NARFacadePort {
   pause(): void;
   resume(): void;
   getControlState(): import('@senars/schemas').KernelControlState;
-  getAutonomyConfig(): import('../autonomy').AutonomyConfig;
+  getAutonomyConfig(): import('@senars/autonomy').AutonomyConfig;
   getEventBus(): NarEventBus;
   getRuleTable(): import('@senars/rules/impls/rule-table').RuleTableStore;
   getProposalLog(): readonly import('@senars/schemas').CognitiveEvent[];

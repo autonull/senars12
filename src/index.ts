@@ -26,7 +26,7 @@ export {
   createAutonomyHeartbeat,
   DEFAULT_AUTONOMY_CONFIG,
   resolveAutonomyConfig,
-} from './autonomy/index';
+} from '@senars/autonomy/index';
 // Bag (AIKR substrate)
 /** Unified AIKR priority bag substrate. @public */
 export * from '@senars/bag/index';

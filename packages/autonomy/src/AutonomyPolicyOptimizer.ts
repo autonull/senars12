@@ -1,6 +1,6 @@
 import { createLogger } from '@senars/util/logger';
 import { clamp01 } from '@senars/util/numeric';
-import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '../rlfp/RLFPLearner';
+import type { RLFPLearner, TaskOutcome, TaskRewardMetrics } from '@senars/rlfp/RLFPLearner';
 import type { AutonomyConfigInput } from './config';
 import type { AutonomyNAR } from './ports';
 

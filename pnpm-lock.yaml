@@ -167,6 +167,9 @@ importers:
       '@prometheus-io/client':
         specifier: ^0.16.1
         version: 0.16.1
+      '@senars/autonomy':
+        specifier: workspace:*
+        version: link:packages/autonomy
       '@senars/bag':
         specifier: workspace:*
         version: link:packages/bag
@@ -402,6 +405,21 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  packages/autonomy:
+    dependencies:
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/bag:
     dependencies:
       '@senars/config':
@@ -434,6 +452,9 @@ importers:
 
   packages/config:
     dependencies:
+      '@senars/autonomy':
+        specifier: workspace:*
+        version: link:../autonomy
       '@senars/bag':
         specifier: workspace:*
         version: link:../bag

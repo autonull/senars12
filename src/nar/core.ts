@@ -6,7 +6,7 @@ import {
   type AutonomyTickReport,
   createAutonomyHeartbeat,
   resolveAutonomyConfig,
-} from '../autonomy/index';
+} from '@senars/autonomy/index';
 import { resolveBagSlot } from '@senars/bag/registration';
 import { CognitiveController, createDefaultRegistry } from '../cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
