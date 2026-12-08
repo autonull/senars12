@@ -1,4 +1,4 @@
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
+import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
 import type { EvaluateProposition, ReasoningBudget } from '@senars/lm/system-one/types';
 import { describe, expect, it } from 'vitest';

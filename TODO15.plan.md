@@ -341,7 +341,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ### S1 — `@senars/terms` + `@senars/kernel` (direct moves, no façade)
 - [ ] S1.1 `packages/terms/`: merge `src/terms` + `src/kernel/terms`, delete both, codemod all imports. `packages/kernel/`: move kernel files (minus terms/replay-compat), delete `index.ts` bag/log/memory re-exports, seam cuts (env port, log port). **Non-target subsystems: import codemods only (R5) — zero behavior edits.**
 - [ ] S1.2 One EventLog impl; delete three ledger stores; callers codemodded. Progress: `KernelLedger`+`replay-compat` relocated `src/kernel/`→`src/log/` with importers codemodded (kernel outward edges 140→106; remaining kernel→log edge = snapshot type re-export in `index.ts`); ledger stores themselves deleted at EventLog unification.
-- [ ] S1.3 RuntimeInstance skeleton (incl. `instanceId`); kernel-path singletons deleted; **gate implementations relocated to L2** behind kernel stage ports; kernel-owned primitive types (UUID/branded) replace generated-schema imports in kernel files.
+- [ ] S1.3 RuntimeInstance skeleton (incl. `instanceId`); kernel-path singletons deleted; **gate implementations relocated to L2** ✅ (`Kernel*Gate`+`gate-base`+`interfaces`+`GateRegistry` → `src/governance/gates/`; `control-budgets` spends through kernel-owned `BudgetGatePort`; kernel outward edges 140→52, kernel→L2 = 0); kernel-owned primitive types (UUID/branded) replace generated-schema imports in kernel files (remaining S1.3 scope).
 - [ ] S1.4 Zero-cognitive-dep scan = 0; K8 pure-kernel bench (`tests/kernel/pure-kernel.test.ts`); ADR process.
 - **Exit**: standalone builds · scans green · K8 bench green · no `@senars/kernel/*` relative imports into `src/kernel` remain (deleted dir).
 

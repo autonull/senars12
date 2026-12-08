@@ -1,4 +1,4 @@
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { createTask, createTaskWeight, Memory, TaskManager, TermBuilder, Truth } from '@senars/nar';
 
 describe('TaskManager', () => {

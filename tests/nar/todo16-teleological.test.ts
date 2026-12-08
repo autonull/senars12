@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { PriorityBag } from '@senars/bag';
-import { KernelRewardGate } from '@senars/kernel/KernelRewardGate';
+import { KernelRewardGate } from '../../src/governance/gates/KernelRewardGate';
 import { ActionGateTransducer } from '@senars/lm/system-one/action-transducer';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';

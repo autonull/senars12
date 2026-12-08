@@ -19,9 +19,23 @@ import {
   type BudgetResource,
   budgetLimit,
 } from '../budget/index';
+import type { BudgetGateInput, BudgetGateOutput } from '../schemas/gate-io';
 import type { ConsumedBudget, ReasoningBudget } from '../schemas/index';
 import { BUDGET_SCOPE_IDS, type BudgetScopeId, scopeBudget, scopeSpec } from './budget-scopes';
-import type { KernelBudgetGate } from './KernelBudgetGate';
+
+/**
+ * The budget-gate surface control budgets actually spend through — a
+ * kernel-owned structural port (TODO15 §1.1 D12). The gate implementation
+ * lives at L2 (`src/governance/gates/KernelBudgetGate`) and satisfies this
+ * structurally; the kernel never imports it.
+ */
+export interface BudgetGatePort {
+  check(input: BudgetGateInput): BudgetGateOutput;
+  getBudget(): Readonly<ReasoningBudget>;
+  createScope(scopeId: string, budget?: ReasoningBudget): void;
+  resetConsumption(scopeId: string): void;
+  getScopeBudget(scopeId: string): ReasoningBudget | undefined;
+}
 
 export interface ControlBudgetPort {
   /**
@@ -64,7 +78,7 @@ export class ControlBudgets implements ControlBudgetPort {
   readonly budgeted = true;
 
   constructor(
-    private readonly gate: KernelBudgetGate,
+    private readonly gate: BudgetGatePort,
     private readonly overrides: ControlBudgetOverrides = {}
   ) {}
 

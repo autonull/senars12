@@ -21,14 +21,14 @@ import {
   sliceMergedPayload,
   snapshotBudget,
   zeroConsumed,
-} from '../budget/index';
-import type { BudgetExhaustedEvent, CognitiveEvent } from '../schemas/cognitive-events';
-import { mintCognitiveEvent } from '../schemas/cognitive-events';
-import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '../schemas/gate-io';
-import type { ReasoningBudget, TerminationReason } from '../schemas/reasoning-budget';
-import { validateReasoningBudget } from '../schemas/reasoning-budget';
-import { keyedBy, mapValues } from '../util/collections';
-import { BUDGET_SCOPES, withBudgetId } from './budget-scopes';
+} from '../../budget/index';
+import type { BudgetExhaustedEvent, CognitiveEvent } from '../../schemas/cognitive-events';
+import { mintCognitiveEvent } from '../../schemas/cognitive-events';
+import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '../../schemas/gate-io';
+import type { ReasoningBudget, TerminationReason } from '../../schemas/reasoning-budget';
+import { validateReasoningBudget } from '../../schemas/reasoning-budget';
+import { keyedBy, mapValues } from '../../util/collections';
+import { BUDGET_SCOPES, withBudgetId } from '../../kernel/budget-scopes';
 import { KernelGate, projectOutcome } from './gate-base';
 
 export interface KernelBudgetGateConfig {

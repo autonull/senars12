@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GateRegistry } from '@senars/kernel';
+import { GateRegistry } from '../../src/governance/gates/GateRegistry';
 import { validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import { v4 as uuidv4 } from 'uuid';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

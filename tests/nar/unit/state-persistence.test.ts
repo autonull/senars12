@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { CognitiveController } from '@senars/cognitive';
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
 import {

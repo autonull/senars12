@@ -313,23 +313,23 @@ const aliases = [
   // Kernel gate classes (tsconfig wildcard resolves to .ts but files are at root)
   {
     find: '@senars/kernel/KernelActionGate',
-    replacement: path.resolve(__dirname, './src/kernel/KernelActionGate.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/KernelActionGate.ts'),
   },
   {
     find: '@senars/kernel/KernelBudgetGate',
-    replacement: path.resolve(__dirname, './src/kernel/KernelBudgetGate.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/KernelBudgetGate.ts'),
   },
   {
     find: '@senars/kernel/KernelPerceptionGate',
-    replacement: path.resolve(__dirname, './src/kernel/KernelPerceptionGate.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/KernelPerceptionGate.ts'),
   },
   {
     find: '@senars/kernel/KernelRewardGate',
-    replacement: path.resolve(__dirname, './src/kernel/KernelRewardGate.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/KernelRewardGate.ts'),
   },
   {
     find: '@senars/kernel/GateRegistry',
-    replacement: path.resolve(__dirname, './src/kernel/GateRegistry.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/GateRegistry.ts'),
   },
   // Focus classes
   { find: '@senars/focus/Focus', replacement: path.resolve(__dirname, './src/focus/Focus.ts') },
@@ -786,7 +786,7 @@ const aliases = [
   },
   {
     find: '@senars/kernel/gate-base',
-    replacement: path.resolve(__dirname, './src/kernel/gate-base.ts'),
+    replacement: path.resolve(__dirname, './src/governance/gates/gate-base.ts'),
   },
   // Log
   {

@@ -6,7 +6,7 @@ import { createLogger } from '@senars/util/logger';
 import { clamp01 } from '@senars/util/numeric';
 import { TermTruthSchema } from '@senars/util/truth-schema';
 import { type ZodSchema, z } from 'zod';
-import type { GateRegistry } from '../kernel/index';
+import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { Memory } from '../memory';
 import type { Term } from '../terms';
 import { TermMap, Truth } from '../terms';

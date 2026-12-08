@@ -5,7 +5,7 @@ import type { CognitiveTaskResult } from '@senars/cooperation/delegation';
 import { createDelegation, handleDelegationMessage } from '@senars/cooperation/delegation';
 import { BaseConnection } from '@senars/io/connections/base';
 import type { ConnectionConfig, ConnectionDeps, IOMessage } from '@senars/io/types';
-import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
+import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
 import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import { PersistentSpace } from '@senars/metta/extensions/persistent-space';

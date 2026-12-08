@@ -1,7 +1,7 @@
 import { Focus } from '@senars/focus/Focus';
 import { FocusBag } from '@senars/focus/FocusBag';
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
-import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { SelfRewardGate } from '../../src/governance/gates/KernelRewardGate';
 import {
   ConfigOptimizer,
   CrossDomainError,

@@ -1,6 +1,6 @@
 import { createFocus, createGameFocus, Focus, FocusBag, GameFocus } from '@senars/focus';
 import { createGridWorldGame, GridWorldGame } from '@senars/game';
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { Negotiator, TabularQReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
 

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ReasoningBudget } from '@senars/agent';
 import type { Perception } from '@senars/focus';
-import { KernelBudgetGate } from '@senars/kernel';
+import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
 import type { CognitiveDispatcher, PEAResult } from '@senars/lm';
 import { actionGrammar, JudgmentDataset, LMReflex } from '@senars/lm';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';

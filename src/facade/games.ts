@@ -7,7 +7,7 @@ import {
   type ConversationState,
 } from '../game/impls/ConversationGame';
 import { createSelfMetaGame, type SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
-import { createGateRegistry, type GateRegistry } from '../kernel/index';
+import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
 import type { ProofMettaProposer } from '../meta/index';
 import { ProposalBag } from '../meta/proposal-bag';
 import type { NARConfig } from '../nar/config';

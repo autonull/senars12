@@ -1,6 +1,6 @@
 import { validateCognitiveEvent } from '@senars/agent';
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
-import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
+import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
 import type { CognitiveContext, ReasoningBudget } from '@senars/lm/system-one/types';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -167,7 +167,7 @@ describe('System One — Thermodynamic Fallback (Bench 13)', () => {
 
   it('Safety gates remain intact during fallback', async () => {
     // Verify that KernelActionGate still enforces autonomy mode
-    const { KernelActionGate } = await import('@senars/kernel/KernelActionGate');
+    const { KernelActionGate } = await import('../../src/governance/gates/KernelActionGate');
     const actionGate = new KernelActionGate({ autonomyMode: 'observe-only' });
     const input = {
       proposalId: 'test-prop-1',

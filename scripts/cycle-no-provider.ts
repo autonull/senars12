@@ -26,7 +26,8 @@
  * observes nothing produces a table of confident zeroes (§4 rows 7 and 9).
  */
 
-import { createGateRegistry, KernelPerceptionGate } from '@senars/kernel';
+import { createGateRegistry } from '../src/governance/gates/GateRegistry';
+import { KernelPerceptionGate } from '../src/governance/gates/KernelPerceptionGate';
 import { PROVIDER_SEAMS } from '@senars/lm';
 import { LMRule } from '@senars/lm/rule/LMRule.js';
 import { StreamReasoner } from '@senars/stream';

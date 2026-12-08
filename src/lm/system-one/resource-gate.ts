@@ -1,6 +1,6 @@
 import type { Verdict } from '@senars/schemas/gate-io';
 import { SenarsError } from '../../errors/senars-error';
-import type { KernelBudgetGate } from '../../kernel/KernelBudgetGate';
+import type { KernelBudgetGate } from '../../governance/gates/KernelBudgetGate';
 import type { JudgmentProposition, ResourceCost } from './types';
 
 export type { ResourceCost };

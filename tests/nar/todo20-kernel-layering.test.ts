@@ -10,6 +10,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const KERNEL_DIR = join(import.meta.dirname, '..', '..', 'src', 'kernel');
+const GATES_DIR = join(import.meta.dirname, '..', '..', 'src', 'governance', 'gates');
 
 const kernelSources = readdirSync(KERNEL_DIR)
   .filter((f) => f.endsWith('.ts'))
@@ -22,7 +23,7 @@ describe('Bench 61b — Kernel Layering (X2)', () => {
   });
 
   it('the perception gate consumes the IngressJudge boundary, not the manifold', () => {
-    const gate = kernelSources.find((s) => s.file === 'KernelPerceptionGate.ts');
+    const gate = { file: 'KernelPerceptionGate.ts', src: readFileSync(join(GATES_DIR, 'KernelPerceptionGate.ts'), 'utf8') };
     expect(gate).toBeDefined();
     expect(gate!.src).toContain('IngressJudge');
     expect(gate!.src).not.toMatch(/\bjudgeBatch\b/);
@@ -30,7 +31,7 @@ describe('Bench 61b — Kernel Layering (X2)', () => {
   });
 
   it('ingress still fails closed on judge faults (D1 preserved)', async () => {
-    const { KernelPerceptionGate } = await import('@senars/kernel/KernelPerceptionGate');
+    const { KernelPerceptionGate } = await import('../../src/governance/gates/KernelPerceptionGate');
     const { SystemOneIngressJudge } = await import('@senars/lm/system-one/ingress-judge');
     const gate = new KernelPerceptionGate({
       systemOne: {

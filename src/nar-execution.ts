@@ -10,8 +10,8 @@ import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from './decision/cal
 import type { DriveManager } from './drives';
 import { DECISION_DERIVATIONS_SCOPE } from './kernel/budget-scopes';
 import { ControlBudgets } from './kernel/control-budgets';
-import type { GateRegistry } from './kernel/GateRegistry';
-import type { KernelBudgetGate } from './kernel/KernelBudgetGate';
+import type { GateRegistry } from './governance/gates/GateRegistry';
+import type { KernelBudgetGate } from './governance/gates/KernelBudgetGate';
 import type { MemoryPorts } from './memory/ports/index';
 import type { NARConfig } from './nar/config';
 import { askSafely, type DecisionPort } from './ports/index';

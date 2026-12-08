@@ -3,8 +3,8 @@ import { Focus } from '@senars/focus/Focus';
 import { FocusBag } from '@senars/focus/FocusBag';
 import { schedulerReward } from '@senars/focus/scheduler-reward';
 import { createSelfMetaGame, SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
-import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { SelfRewardGate } from '../../src/governance/gates/KernelRewardGate';
 import { LearnerRegistry, SchedulerAdapter } from '@senars/learning/domain-learners';
 import { describe, expect, it } from 'vitest';
 

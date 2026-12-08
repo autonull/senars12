@@ -1,5 +1,5 @@
 import { ProposalRouter, SandboxValidator } from '@senars/governance/pipeline';
-import { SelfRewardGate } from '@senars/kernel/KernelRewardGate';
+import { SelfRewardGate } from '../../src/governance/gates/KernelRewardGate';
 import { describe, expect, it } from 'vitest';
 
 describe('todo7: sandbox validation', () => {

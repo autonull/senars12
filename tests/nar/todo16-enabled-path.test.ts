@@ -1,4 +1,4 @@
-import { KernelPerceptionGate } from '@senars/kernel/KernelPerceptionGate';
+import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
 import { createMockLMService } from '@senars/lm/lm-service';
 import { createSeNARSRegistry } from '@senars/lm/providers';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';

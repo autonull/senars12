@@ -6,8 +6,8 @@
 import type { LanguageModel } from 'ai';
 import type { CognitiveController } from '../cognitive';
 import type { GovernanceResolver } from '../governance/pipeline';
-import type { GateRegistry } from '../kernel/GateRegistry';
-import type { KernelPerceptionGate } from '../kernel/KernelPerceptionGate';
+import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { KernelPerceptionGate } from '../governance/gates/KernelPerceptionGate';
 import type { SchemaInductor } from '../learning/schema-induction';
 import type { SeNARSRegistry } from '../lm';
 import type { LMService } from '../lm/lm-service';

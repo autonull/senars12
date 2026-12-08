@@ -905,24 +905,24 @@
       "import": "./src/kernel/truth.ts"
     },
     "./kernel/KernelActionGate": {
-      "types": "./src/kernel/KernelActionGate.ts",
-      "import": "./src/kernel/KernelActionGate.ts"
+      "types": "./src/governance/gates/KernelActionGate.ts",
+      "import": "./src/governance/gates/KernelActionGate.ts"
     },
     "./kernel/KernelBudgetGate": {
-      "types": "./src/kernel/KernelBudgetGate.ts",
-      "import": "./src/kernel/KernelBudgetGate.ts"
+      "types": "./src/governance/gates/KernelBudgetGate.ts",
+      "import": "./src/governance/gates/KernelBudgetGate.ts"
     },
     "./kernel/KernelPerceptionGate": {
-      "types": "./src/kernel/KernelPerceptionGate.ts",
-      "import": "./src/kernel/KernelPerceptionGate.ts"
+      "types": "./src/governance/gates/KernelPerceptionGate.ts",
+      "import": "./src/governance/gates/KernelPerceptionGate.ts"
     },
     "./kernel/KernelRewardGate": {
-      "types": "./src/kernel/KernelRewardGate.ts",
-      "import": "./src/kernel/KernelRewardGate.ts"
+      "types": "./src/governance/gates/KernelRewardGate.ts",
+      "import": "./src/governance/gates/KernelRewardGate.ts"
     },
     "./kernel/GateRegistry": {
-      "types": "./src/kernel/GateRegistry.ts",
-      "import": "./src/kernel/GateRegistry.ts"
+      "types": "./src/governance/gates/GateRegistry.ts",
+      "import": "./src/governance/gates/GateRegistry.ts"
     },
     "./learning": {
       "types": "./src/learning/index.ts",

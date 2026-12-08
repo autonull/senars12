@@ -7,7 +7,7 @@ import {
   type RuleProposal,
   StreamReasoner,
 } from '@senars/agent';
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
 import {
   BUILTIN_DECLARATIONS,
   diffArtifacts,

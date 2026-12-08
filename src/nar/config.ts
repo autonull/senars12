@@ -9,7 +9,7 @@ import type { CognitiveParameters } from '../config/cognitive-parameters';
 import type { SystemOneConfig as SystemOneConfigSchema } from '../config/index';
 import type { MetaGoalPolicy } from '../drives/meta-goals';
 import type { BudgetScopeId } from '../kernel/budget-scopes';
-import type { GateRegistry } from '../kernel/GateRegistry';
+import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { LMService, SeNARSRegistry } from '../lm';
 import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '../lm/system-one/types';

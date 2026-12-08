@@ -1,5 +1,5 @@
 import { isEventType, type TaskAdmittedEvent } from '@senars/agent';
-import { createGateRegistry } from '@senars/kernel/GateRegistry';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
 import { Memory } from '@senars/memory/memory';
 import { TaskManager } from '@senars/task/manager';
 import { Truth, termParser } from '@senars/terms/index';

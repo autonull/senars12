@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GateRegistry } from '@senars/kernel/GateRegistry';
+import { GateRegistry } from '../../src/governance/gates/GateRegistry';
 import { createSeNARSRegistry } from '@senars/lm';
 import { createLMService } from '@senars/lm/lm-service';
 import { createNAR, NAR } from '@senars/nar';

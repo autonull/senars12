@@ -20,7 +20,8 @@ import {
 } from '@senars/agent';
 import { CognitiveRegistry } from '@senars/cognitive';
 import { selectProbes } from '@senars/dialogue';
-import { domainKey, KernelPerceptionGate, providerKey, SourceReputation } from '@senars/kernel';
+import { domainKey, providerKey, SourceReputation } from '@senars/kernel';
+import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
 import type { JudgmentManifold, JudgmentProposition } from '@senars/lm';
 import { EmbeddingCache, SystemOneIngressJudge } from '@senars/lm';
 import { MetricsCollector } from '@senars/metrics';

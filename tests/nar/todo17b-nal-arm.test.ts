@@ -12,7 +12,7 @@ import {
   GameFocus,
   induceEpisodeSchemas,
 } from '@senars/focus';
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { Negotiator } from '@senars/reflex';
 import { clamp01 } from '@senars/utils';

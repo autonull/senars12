@@ -21,8 +21,8 @@ import type {
 import type { AutonomyAuthority, AutonomyMode } from '@senars/schemas/governance';
 import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import type { SourceQuality } from '@senars/schemas/truth';
-import type { TaskTypeName, Term } from '../terms';
-import type { TruthLike } from '../types/truth';
+import type { TaskTypeName, Term } from '../../terms';
+import type { TruthLike } from '../../types/truth';
 
 export interface IPerceptionGate extends GateEventLog<CognitiveEvent> {
   admit(input: PerceptionGateInput): Promise<PerceptionGateOutput>;
@@ -69,6 +69,16 @@ export interface IRewardGate extends GateEventLog<PolicyViolationEvent> {
   process(input: RewardGateInput): RewardGateOutput;
 }
 
+export interface IDriveManager {
+  updateCycle(): void;
+  stimulate(driveId: string, amount: number): void;
+  getState(driveId: string): import('../../drives/types').DriveState | undefined;
+  getAllStates(): import('../../drives/types').DriveState[];
+  getMaxIntensity(): number;
+  getUrgency(): number;
+  setSystemEventBus(bus: import('@senars/util/event-bus').EventBus): void;
+}
+
 export interface IBudgetGate extends GateEventLog<BudgetExhaustedEvent> {
   check(input: BudgetGateInput): BudgetGateOutput;
   getBudget(): Readonly<ReasoningBudget>;
@@ -87,12 +97,4 @@ export interface GateEventLog<TEvent> {
   clearEventLog(): void;
 }
 
-export interface IDriveManager {
-  updateCycle(): void;
-  stimulate(driveId: string, amount: number): void;
-  getState(driveId: string): import('../drives/types').DriveState | undefined;
-  getAllStates(): import('../drives/types').DriveState[];
-  getMaxIntensity(): number;
-  getUrgency(): number;
-  setSystemEventBus(bus: import('@senars/util/event-bus').EventBus): void;
-}
+

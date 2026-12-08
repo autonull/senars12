@@ -8,7 +8,7 @@ import {
   verifyRecord,
 } from '@senars/agent';
 import { createGridWorldGame, type Game, GameFocus, SeededRNG } from '@senars/focus';
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
 import { ConfidenceRouter } from '@senars/lm';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';

@@ -8,7 +8,7 @@
  * could ever reach.)
  */
 
-import { createGateRegistry } from '@senars/kernel';
+import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { TaskManager, TermBuilder, Truth } from '@senars/nar';
 import { NARIO } from '@senars/nar-io';
 import { NARLM } from '@senars/nar-lm';

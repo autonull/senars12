@@ -20,14 +20,14 @@ import { TimeoutError, withDeadline } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
 import { clamp01 } from '@senars/util/numeric';
-import { normalizeNarsese } from '../nl/normalize';
-import { recordGateDecision } from '../telemetry/index';
-import type { TaskTypeName, Term } from '../terms';
-import { parseTaskTolerant, termParser } from '../terms';
+import { normalizeNarsese } from '../../nl/normalize';
+import { recordGateDecision } from '../../telemetry/index';
+import type { TaskTypeName, Term } from '../../terms';
+import { parseTaskTolerant, termParser } from '../../terms';
 import { KernelGate, projectOutcome } from './gate-base';
-import type { IngressJudge, IngressVerdict } from './ingress';
-import { domainKey } from './reputation-keys';
-import type { SourceReputation } from './source-reputation';
+import type { IngressJudge, IngressVerdict } from '../../kernel/ingress';
+import { domainKey } from '../../kernel/reputation-keys';
+import type { SourceReputation } from '../../kernel/source-reputation';
 
 export interface KernelPerceptionGateConfig {
   defaultBudget: Budget;

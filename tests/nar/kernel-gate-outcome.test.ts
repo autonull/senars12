@@ -1,7 +1,7 @@
-import { projectOutcome } from '@senars/kernel/gate-base';
-import { KernelActionGate } from '@senars/kernel/KernelActionGate';
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
-import { KernelRewardGate } from '@senars/kernel/KernelRewardGate';
+import { projectOutcome } from '../../src/governance/gates/gate-base';
+import { KernelActionGate } from '../../src/governance/gates/KernelActionGate';
+import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelRewardGate } from '../../src/governance/gates/KernelRewardGate';
 import { prometheusRegistry } from '@senars/metrics/prometheus';
 import { v4 as uuidv4 } from 'uuid';
 import { describe, expect, it } from 'vitest';

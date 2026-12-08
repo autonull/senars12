@@ -14,7 +14,7 @@
 
 import { systemOneDefaults } from '@senars/config';
 import { SystemOneRuntime } from './facade/system-one';
-import type { KernelBudgetGate } from './kernel/KernelBudgetGate';
+import type { KernelBudgetGate } from './governance/gates/KernelBudgetGate';
 import type { SourceReputation } from './kernel/source-reputation';
 import type { LMService } from './lm/lm-service';
 import { SystemOneIngressJudge } from './lm/system-one/ingress-judge';

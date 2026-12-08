@@ -5,15 +5,8 @@ import {
   budgetLimit,
   budgetRemaining,
 } from '@senars/budget';
-import {
-  BUDGET_SCOPE_IDS,
-  BUDGET_SCOPES,
-  ControlBudgets,
-  createDefaultReasoningBudget,
-  KernelBudgetGate,
-  scopeLimitKey,
-  scopeTerminationReason,
-} from '@senars/kernel';
+import { BUDGET_SCOPE_IDS, BUDGET_SCOPES, ControlBudgets, scopeLimitKey, scopeTerminationReason } from '@senars/kernel';
+import { createDefaultReasoningBudget, KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
 import { describe, expect, it } from 'vitest';
 
 describe('the gate spends the budget core accounts', () => {

@@ -4,7 +4,7 @@ import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { accumulate } from '@senars/util/collections';
 import { clamp, clamp01, clampSigned } from '@senars/util/numeric';
 import type { FocusBag } from '../focus/FocusBag';
-import type { SelfRewardGate } from '../kernel/KernelRewardGate';
+import type { SelfRewardGate } from '../governance/gates/KernelRewardGate';
 import type { LearningEvent, Reflex } from '../reflex/Reflex';
 
 export type LearnerDomain = RewardDomain | 'external-reflex';

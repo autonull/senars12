@@ -1,4 +1,4 @@
-import { KernelBudgetGate } from '@senars/kernel/KernelBudgetGate';
+import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
 import {
   DeterministicManifold,
   StubCortex,

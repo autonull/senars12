@@ -41,8 +41,8 @@ import type { SelfMetaGameEvidence } from '../governance/pipeline';
 import { GovernanceResolver } from '../governance/pipeline';
 import { ControlBudgets } from '../kernel/control-budgets';
 import { driveCycles } from '../kernel/cycle-driver';
-import { createGateRegistry, type GateRegistry } from '../kernel/GateRegistry';
-import { createDefaultReasoningBudget, type KernelBudgetGate } from '../kernel/KernelBudgetGate';
+import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
+import { createDefaultReasoningBudget, type KernelBudgetGate } from '../governance/gates/KernelBudgetGate';
 import { KernelLedger } from '../log/KernelLedger';
 import { SchemaInductor } from '../learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
@@ -738,8 +738,8 @@ export class NAR extends BaseComponent {
     return this.processor;
   }
 
-  getPerceptionGate(): import('../kernel/KernelPerceptionGate').KernelPerceptionGate {
-    return this.gates.getPerceptionGate() as import('../kernel/KernelPerceptionGate').KernelPerceptionGate;
+  getPerceptionGate(): import('../governance/gates/KernelPerceptionGate').KernelPerceptionGate {
+    return this.gates.getPerceptionGate() as import('../governance/gates/KernelPerceptionGate').KernelPerceptionGate;
   }
 
   getExecution(): NARExecution {

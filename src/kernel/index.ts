@@ -31,25 +31,6 @@ export {
 } from './control-budgets';
 export type { AutonomyClock } from './cycle-driver';
 export { driveCycles } from './cycle-driver';
-export type { GateRegistryInit, IGateRegistry } from './GateRegistry';
-export { createGateRegistry, GateRegistry } from './GateRegistry';
-export { KernelGate } from './gate-base';
-export type {
-  IActionGate,
-  IBudgetGate,
-  IDriveManager,
-  IPerceptionGate,
-  IRewardGate,
-} from './interfaces';
-export { KernelActionGate } from './KernelActionGate';
-export { createDefaultReasoningBudget, KernelBudgetGate } from './KernelBudgetGate';
-export { KernelPerceptionGate } from './KernelPerceptionGate';
-export {
-  EpistemicFirewallViolation,
-  ExternalRewardGate,
-  KernelRewardGate,
-  SelfRewardGate,
-} from './KernelRewardGate';
 export { domainKey, providerKey } from './reputation-keys';
 export {
   DEFAULT_REPUTATION_CAPACITY,

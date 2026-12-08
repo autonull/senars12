@@ -13,7 +13,7 @@ import { AutonomyModeSchema, permitsExecution } from '@senars/schemas/governance
 import { BoundedMap } from '@senars/util/bounded-map';
 import { addToSet, pushCapped } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
-import { GATE_LOG_CAPACITY } from './event-ring';
+import { GATE_LOG_CAPACITY } from '../../kernel/event-ring';
 import { KernelGate, projectOutcome } from './gate-base';
 
 const MODE_ORDER = AutonomyModeSchema.options;

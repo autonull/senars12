@@ -9,8 +9,8 @@ import {
   DEFAULT_COGNITIVE_PARAMETERS,
 } from '../config/cognitive-parameters';
 import { BuilderError } from '../errors/index';
-import type { GateRegistry, GateRegistryInit } from '../kernel/GateRegistry';
-import { createGateRegistry } from '../kernel/GateRegistry';
+import type { GateRegistry, GateRegistryInit } from '../governance/gates/GateRegistry';
+import { createGateRegistry } from '../governance/gates/GateRegistry';
 import type { ThreadScope } from '../kernel/thread-scope';
 import type { LMService } from '../lm';
 import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
