@@ -120,8 +120,14 @@ export function statusToRung(status: ArtifactStatus): Rung {
   switch (status) {
     case 'candidate':
       return 'candidate';
+    case 'validated':
+      return 'validated';
     case 'admitted':
       return 'admitted';
+    case 'active':
+      return 'active';
+    case 'review':
+      return 'review';
     case 'demoted':
       return 'demoted';
     case 'retired':
@@ -168,11 +174,11 @@ export function meetsRungRequirements(
   const now = (clock ?? createDefaultClock()).now();
 
   // Truth checks
-  if (artifact.truth.c < req.minConfidence) {
-    failures.push(`Confidence ${artifact.truth.c} < ${req.minConfidence}`);
+  if (artifact.payloadTruth.c < req.minConfidence) {
+    failures.push(`Confidence ${artifact.payloadTruth.c} < ${req.minConfidence}`);
   }
-  if (artifact.truth.f < req.minFrequency) {
-    failures.push(`Frequency ${artifact.truth.f} < ${req.minFrequency}`);
+  if (artifact.payloadTruth.f < req.minFrequency) {
+    failures.push(`Frequency ${artifact.payloadTruth.f} < ${req.minFrequency}`);
   }
 
   // Gate checks

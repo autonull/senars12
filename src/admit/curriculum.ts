@@ -272,8 +272,8 @@ export class CurriculumGenerator {
       term: artifact.term,
       expectedTruth:
         source === 'proof'
-          ? { f: artifact.truth.f, c: Math.min(1, artifact.truth.c + 0.1) }
-          : { f: 1 - artifact.truth.f, c: artifact.truth.c },
+          ? { f: artifact.payloadTruth.f, c: Math.min(1, artifact.payloadTruth.c + 0.1) }
+          : { f: 1 - artifact.payloadTruth.f, c: artifact.payloadTruth.c },
       source,
       difficulty,
       prerequisites: [],

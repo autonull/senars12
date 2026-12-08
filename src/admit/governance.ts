@@ -229,8 +229,8 @@ export class GovernanceEngine {
     try {
       // Replace artifact properties in condition
       const expr = condition
-        .replace(/\btruth\.c\b/g, artifact.truth.c.toString())
-        .replace(/\btruth\.f\b/g, artifact.truth.f.toString())
+        .replace(/\btruth\.c\b/g, artifact.payloadTruth.c.toString())
+        .replace(/\btruth\.f\b/g, artifact.payloadTruth.f.toString())
         .replace(/\bmetrics\.usageCount\b/g, artifact.metrics.usageCount.toString())
         .replace(/\bmetrics\.successRate\b/g, artifact.metrics.successRate.toString())
         .replace(/\bmetrics\.avgUtility\b/g, artifact.metrics.avgUtility.toString());

@@ -220,12 +220,12 @@ export function createLifecycleManager(clock?: Clock): LifecycleManager {
     verifier: async (artifact) => {
       const minConfidence = 0.5;
       const minFrequency = 0.1;
-      if (artifact.truth.c < minConfidence || artifact.truth.f < minFrequency) {
+      if (artifact.payloadTruth.c < minConfidence || artifact.payloadTruth.f < minFrequency) {
         return {
           verdict: 'fail',
           gate: 'truthThreshold',
-          reason: `Truth below threshold: f=${artifact.truth.f}, c=${artifact.truth.c}`,
-          evidence: { truth: artifact.truth, minConfidence, minFrequency },
+          reason: `Truth below threshold: f=${artifact.payloadTruth.f}, c=${artifact.payloadTruth.c}`,
+          evidence: { truth: artifact.payloadTruth, minConfidence, minFrequency },
           timestamp: getTime(),
         };
       }
@@ -233,7 +233,7 @@ export function createLifecycleManager(clock?: Clock): LifecycleManager {
         verdict: 'pass',
         gate: 'truthThreshold',
         reason: 'Truth threshold met',
-        evidence: { truth: artifact.truth },
+        evidence: { truth: artifact.payloadTruth },
         timestamp: getTime(),
       };
     },
@@ -251,7 +251,7 @@ export function createLifecycleManager(clock?: Clock): LifecycleManager {
         if (existing.status !== 'admitted') continue;
         // Simplified contradiction check: same term, opposite truth
         if (existing.term === artifact.term) {
-          const freqDiff = Math.abs(existing.truth.f - artifact.truth.f);
+          const freqDiff = Math.abs(existing.payloadTruth.f - artifact.payloadTruth.f);
           if (freqDiff > 0.8) {
             return {
               verdict: 'quarantine',

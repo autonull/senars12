@@ -1,32 +1,35 @@
 /**
  * Repertoire — artifact lifecycle for beliefs, skills, faculties, and rules.
  *
- * The repertoire is the single source of truth for all admitted artifacts.
- * Every admit/demote/retire is an event; rollback is one event.
+ * The repertoire is a fold over its admission events (TODO15 §1.6/S2d): the
+ * event stream is the truth, the in-memory indexes are a cache rebuilt by
+ * replaying the events through the same `applyEvent` the live operations use.
+ * Kinds, statuses, and standing modes are genome vocabulary (single
+ * declaration), not local lists.
  */
 
+import { ARTIFACT_KINDS, ARTIFACT_STATUSES, ARTIFACT_STANDING_MODES } from '@senars/generated';
+import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import { SenarsError } from '../errors/senars-error';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
-import type { TruthValue } from '../kernel/truth';
+import { Truth, type TruthValue } from '../kernel/truth';
+import { computeTrustProfile } from '../kernel/trust';
 import type { Stamp } from '../kernel/types';
 
-/** Artifact kinds. */
-export const ARTIFACT_KINDS = ['belief', 'skill', 'faculty', 'rule', 'plan', 'concept'] as const;
+export { ARTIFACT_KINDS, ARTIFACT_STATUSES };
 
 export type ArtifactKind = (typeof ARTIFACT_KINDS)[number];
 
-/** Artifact status. */
-export const ARTIFACT_STATUS = [
-  'candidate',
-  'admitted',
-  'demoted',
-  'retired',
-  'quarantined',
-] as const;
+export type ArtifactStatus = (typeof ARTIFACT_STATUSES)[number];
 
-export type ArtifactStatus = (typeof ARTIFACT_STATUS)[number];
+/** Standing mode of a kind: identity reuses payload truth; separate tracks apart (§1.3). */
+export type StandingMode = (typeof ARTIFACT_STANDING_MODES)[ArtifactKind];
+
+/** The standing mode declared for a kind in the genome table. */
+export const standingModeOf = (kind: ArtifactKind): StandingMode =>
+  ARTIFACT_STANDING_MODES[kind];
 
 /** Admission event. */
 export const ADMISSION_EVENTS = [
@@ -70,8 +73,14 @@ export interface Artifact {
   status: ArtifactStatus;
   /** Term representation. */
   term: Term;
-  /** Truth value. */
-  truth: TruthValue;
+  /** Payload truth — what the artifact asserts (S2d split: never conflated with standing). */
+  payloadTruth: TruthValue;
+  /**
+   * Standing — outcome-tracked belief in the artifact (§1.7). Identity-mode
+   * kinds alias `payloadTruth` (one field); separate kinds start from the
+   * justification ceiling (see `initialStanding`) and are revised by outcomes.
+   */
+  standing: TruthValue;
   /** Stamp for provenance. */
   stamp?: Stamp;
   /** Creation timestamp. */
@@ -143,15 +152,84 @@ export class Repertoire {
   private config: RepertoireConfig;
   private clock: Clock;
 
-  constructor(config: RepertoireConfig = defaultRepertoireConfig) {
+  constructor(
+    config: RepertoireConfig = defaultRepertoireConfig,
+    replayEvents: readonly AdmissionEvent[] = []
+  ) {
     this.config = config;
     this.clock = config.clock ?? createDefaultClock();
     for (const kind of ARTIFACT_KINDS) {
       this.byKind.set(kind, new Set());
     }
-    for (const status of ARTIFACT_STATUS) {
+    for (const status of ARTIFACT_STATUSES) {
       this.byStatus.set(status, new Set());
     }
+    // The fold: replay builds the same indexes the live operations maintain.
+    // Usage metrics are volatile counters, not fold state — they restart at zero.
+    for (const event of replayEvents) this.applyEvent(event);
+  }
+
+  /**
+   * Initial standing for a newly admitted artifact. Identity kinds alias the
+   * payload truth (one field, §1.3); separate kinds discount payload
+   * confidence by the computed trust ceiling of the justification stamp's
+   * evidence kinds (unknown kinds ceiling at 0 — unprovenanced ⇒ no standing).
+   */
+  private initialStanding(kind: ArtifactKind, payloadTruth: TruthValue, stamp?: Stamp): TruthValue {
+    if (standingModeOf(kind) === 'identity') return payloadTruth;
+    const refs = stamp?.evidenceRefs ?? [];
+    const ceiling = refs.length
+      ? computeTrustProfile(refs, SOURCE_QUALITY_CONFIDENCE).ceiling
+      : 0;
+    return Truth.create(payloadTruth.f, payloadTruth.c * ceiling);
+  }
+
+  /** Fold one admission event into the indexes. The single mutation path — live ops and replay share it. */
+  private applyEvent(event: AdmissionEvent): void {
+    this.events.push(event);
+    if (event.type === 'admit') {
+      const kind = event.metadata.kind as ArtifactKind;
+      const payloadTruth = event.metadata.payloadTruth as TruthValue;
+      const stamp = event.metadata.stamp as Stamp | undefined;
+      const artifact: Artifact = {
+        id: event.artifactId,
+        kind,
+        status: 'admitted',
+        term: event.metadata.term as Term,
+        payloadTruth,
+        standing: this.initialStanding(kind, payloadTruth, stamp),
+        stamp,
+        createdAt: event.timestamp,
+        modifiedAt: event.timestamp,
+        events: [event],
+        dependencies: (event.metadata.dependencies as string[] | undefined) ?? [],
+        tags: (event.metadata.tags as string[] | undefined) ?? [],
+        metrics: {
+          usageCount: 0,
+          successRate: 1.0,
+          avgUtility: 0,
+          lastUsed: event.timestamp,
+          confidenceTrend: 0,
+        },
+      };
+      this.artifacts.set(artifact.id, artifact);
+      this.byKind.get(kind)?.add(artifact.id);
+      this.byStatus.get('admitted')?.add(artifact.id);
+      return;
+    }
+    const artifact = this.artifacts.get(event.artifactId);
+    if (!artifact) return;
+    if (event.type === 'retire' && event.metadata.removed === true) {
+      this.artifacts.delete(artifact.id);
+      this.byKind.get(artifact.kind)?.delete(artifact.id);
+      this.byStatus.get(event.previousStatus)?.delete(artifact.id);
+      return;
+    }
+    artifact.status = event.newStatus;
+    artifact.modifiedAt = event.timestamp;
+    artifact.events.push(event);
+    this.byStatus.get(event.previousStatus)?.delete(artifact.id);
+    this.byStatus.get(event.newStatus)?.add(artifact.id);
   }
 
   /** Get the clock. */
@@ -188,28 +266,8 @@ export class Repertoire {
     }
 
     const now = this.clock.now();
-    const artifact: Artifact = {
-      id,
-      kind,
-      status: 'admitted',
-      term,
-      truth,
-      stamp,
-      createdAt: now,
-      modifiedAt: now,
-      events: [],
-      dependencies,
-      tags,
-      metrics: {
-        usageCount: 0,
-        successRate: 1.0,
-        avgUtility: 0,
-        lastUsed: now,
-        confidenceTrend: 0,
-      },
-    };
-
-    // Record admission event
+    // The admit event carries the full payload — it is the fold's input, so
+    // replay reconstructs the artifact from events alone.
     const event: AdmissionEvent = {
       type: 'admit',
       artifactId: id,
@@ -218,18 +276,10 @@ export class Repertoire {
       actor,
       previousStatus: 'candidate',
       newStatus: 'admitted',
-      metadata: { kind, tags },
+      metadata: { kind, tags, term, payloadTruth: truth, stamp, dependencies },
     };
-
-    artifact.events.push(event);
-    this.events.push(event);
-
-    // Index
-    this.artifacts.set(id, artifact);
-    kindSet.add(id);
-    this.byStatus.get('admitted')!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id)!;
   }
 
   /** Demote an artifact. */
@@ -251,15 +301,8 @@ export class Repertoire {
       metadata: {},
     };
 
-    artifact.status = 'demoted';
-    artifact.modifiedAt = now;
-    artifact.events.push(event);
-    this.events.push(event);
-
-    this.byStatus.get('admitted')!.delete(id);
-    this.byStatus.get('demoted')!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id) ?? null;
   }
 
   /** Retire an artifact. */
@@ -281,15 +324,8 @@ export class Repertoire {
       metadata: {},
     };
 
-    artifact.status = 'retired';
-    artifact.modifiedAt = now;
-    artifact.events.push(event);
-    this.events.push(event);
-
-    this.byStatus.get(artifact.status)!.delete(id);
-    this.byStatus.get('retired')!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id) ?? null;
   }
 
   /** Rollback last admission event. */
@@ -322,15 +358,8 @@ export class Repertoire {
       metadata: { rolledBackEvent: lastEvent.type },
     };
 
-    artifact.status = lastEvent.previousStatus;
-    artifact.modifiedAt = now;
-    artifact.events.push(event);
-    this.events.push(event);
-
-    this.byStatus.get(lastEvent.newStatus)!.delete(id);
-    this.byStatus.get(lastEvent.previousStatus)!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id) ?? null;
   }
 
   /** Remove artifact completely. */
@@ -352,11 +381,7 @@ export class Repertoire {
       metadata: { removed: true },
     };
 
-    this.events.push(event);
-    this.artifacts.delete(id);
-    this.byKind.get(artifact.kind)!.delete(id);
-    this.byStatus.get(artifact.status)!.delete(id);
-
+    this.applyEvent(event);
     return artifact;
   }
 
@@ -379,15 +404,8 @@ export class Repertoire {
       metadata: {},
     };
 
-    artifact.status = 'quarantined';
-    artifact.modifiedAt = now;
-    artifact.events.push(event);
-    this.events.push(event);
-
-    this.byStatus.get(artifact.status)!.delete(id);
-    this.byStatus.get('quarantined')!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id) ?? null;
   }
 
   /** Promote from demoted/quarantined to admitted. */
@@ -409,15 +427,8 @@ export class Repertoire {
       metadata: {},
     };
 
-    artifact.status = 'admitted';
-    artifact.modifiedAt = now;
-    artifact.events.push(event);
-    this.events.push(event);
-
-    this.byStatus.get(artifact.status)!.delete(id);
-    this.byStatus.get('admitted')!.add(id);
-
-    return artifact;
+    this.applyEvent(event);
+    return this.artifacts.get(id) ?? null;
   }
 
   /** Get artifact by ID. */
@@ -474,7 +485,7 @@ export class Repertoire {
     artifact.metrics.successRate =
       (artifact.metrics.successRate * (artifact.metrics.usageCount - 1) + (success ? 1 : 0)) /
       artifact.metrics.usageCount;
-    artifact.metrics.confidenceTrend = artifact.truth.c - artifact.metrics.successRate;
+    artifact.metrics.confidenceTrend = artifact.payloadTruth.c - artifact.metrics.successRate;
   }
 
   /** Auto-maintenance: demote/retire based on thresholds. */
@@ -519,7 +530,7 @@ export class Repertoire {
     for (const kind of ARTIFACT_KINDS) {
       stats.byKind[kind] = this.byKind.get(kind)?.size ?? 0;
     }
-    for (const status of ARTIFACT_STATUS) {
+    for (const status of ARTIFACT_STATUSES) {
       stats.byStatus[status] = this.byStatus.get(status)?.size ?? 0;
     }
 

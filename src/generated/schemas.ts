@@ -151,6 +151,28 @@ export const PROPOSAL_KINDS = [
 ] as const;
 export type PROPOSAL_KIND = (typeof PROPOSAL_KINDS)[number];
 
+export const ARTIFACT_KINDS = [
+  "belief",
+  "skill",
+  "faculty",
+  "rule",
+  "plan",
+  "concept"
+] as const;
+export type ARTIFACT_KIND = (typeof ARTIFACT_KINDS)[number];
+
+export const ARTIFACT_STATUSES = [
+  "candidate",
+  "validated",
+  "admitted",
+  "active",
+  "review",
+  "demoted",
+  "retired",
+  "quarantined"
+] as const;
+export type ARTIFACT_STATUSE = (typeof ARTIFACT_STATUSES)[number];
+
 export const PROPOSAL_REJECTIONS = [
   "schema-version",
   "stale-revision",
@@ -367,6 +389,15 @@ export const SOURCE_QUALITY_CONFIDENCE = {
   "LLM_PRIOR": 0.5,
   "PEER_AGENT": 0.6,
   "SELF_METTA": 0.7
+} as const;
+
+export const ARTIFACT_STANDING_MODES = {
+  "belief": "identity",
+  "skill": "separate",
+  "faculty": "separate",
+  "rule": "separate",
+  "plan": "separate",
+  "concept": "separate"
 } as const;
 
 export const AMBIGUITY_SEVERITY = {

@@ -44,7 +44,7 @@ export class ProvenanceTracker {
     const node: ProvenanceNode = {
       id: artifact.id,
       kind: artifact.kind,
-      truth: artifact.truth,
+      truth: artifact.payloadTruth,
       status: artifact.status,
       stamp: artifact.stamp,
       parents: [...artifact.dependencies],

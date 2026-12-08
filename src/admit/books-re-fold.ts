@@ -121,13 +121,13 @@ export class BookLifecycleManager {
       const admittedArtifacts = artifacts.filter((a) => a.status === 'admitted');
       for (const artifact of admittedArtifacts) {
         const applicableRules = this.config.projectionEngine.findApplicableRules([
-          { term: artifact.term, truth: artifact.truth },
+          { term: artifact.term, truth: artifact.payloadTruth },
         ]);
 
         for (const rule of applicableRules.slice(0, 3)) {
           // Limit projections
           const result = this.config.projectionEngine.applyRule(rule.id, [
-            { term: artifact.term, truth: artifact.truth },
+            { term: artifact.term, truth: artifact.payloadTruth },
           ]);
           if (result) {
             projections.push({ ruleId: rule.id, result });
@@ -235,7 +235,8 @@ export class BookLifecycleManager {
           kind: e.kind,
           status: e.status as ArtifactStatus,
           term: e.term,
-          truth: e.truth,
+          payloadTruth: e.truth,
+          standing: e.truth,
           createdAt: e.includedAt,
           modifiedAt: e.includedAt,
           events: [],
@@ -283,7 +284,8 @@ export class BookLifecycleManager {
         kind: entry.kind,
         status: entry.status,
         term: entry.term,
-        truth: entry.truth,
+        payloadTruth: entry.truth,
+        standing: entry.truth,
         createdAt: entry.includedAt,
         modifiedAt: entry.includedAt,
         events: [],
@@ -304,7 +306,8 @@ export class BookLifecycleManager {
           kind: e.kind,
           status: e.status as ArtifactStatus,
           term: e.term,
-          truth: e.truth,
+          payloadTruth: e.truth,
+          standing: e.truth,
           createdAt: e.includedAt,
           modifiedAt: e.includedAt,
           events: [],

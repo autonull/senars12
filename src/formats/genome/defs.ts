@@ -72,6 +72,17 @@ export const Defs = {
     RULE_PROVENANCE_KINDS: ['builtin', 'proposal', 'import'] as const,
     ENGINE_ORIGINS,
     PROPOSAL_KINDS: ['content', 'rule'] as const,
+    ARTIFACT_KINDS: ['belief', 'skill', 'faculty', 'rule', 'plan', 'concept'] as const,
+    ARTIFACT_STATUSES: [
+      'candidate',
+      'validated',
+      'admitted',
+      'active',
+      'review',
+      'demoted',
+      'retired',
+      'quarantined',
+    ] as const,
     PROPOSAL_REJECTIONS: [
       'schema-version',
       'stale-revision',
@@ -184,6 +195,16 @@ export const Defs = {
       LLM_PRIOR: 0.5,
       PEER_AGENT: 0.6,
       SELF_METTA: 0.7,
+    } as const,
+    // Standing mode per artifact kind (TODO15 §1.3/§1.6): identity kinds reuse
+    // payload truth as standing (one field); separate kinds track standing apart.
+    ARTIFACT_STANDING_MODES: {
+      belief: 'identity',
+      skill: 'separate',
+      faculty: 'separate',
+      rule: 'separate',
+      plan: 'separate',
+      concept: 'separate',
     } as const,
     AMBIGUITY_SEVERITY: {
       parse: 'high',
