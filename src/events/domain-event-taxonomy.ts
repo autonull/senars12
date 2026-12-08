@@ -8,7 +8,7 @@
  * Scope identifies the subsystem for routing/filtering.
  */
 
-import type { DomainEventPayload } from '../agent/event-sink';
+import type { DomainEventPayload } from '@senars/util/event-sink';
 
 /** Event emitted when a thread hits backpressure. */
 export interface ThreadBackpressurePayload extends DomainEventPayload {

@@ -2,7 +2,7 @@
  * Retrieval Oracle — vector search and document retrieval through the oracle seam.
  */
 
-import type { BudgetResource } from '../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import type { OracleConfig, OracleInput } from './oracle';
 import { PinnedOracle } from './pinned';
 

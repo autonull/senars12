@@ -305,7 +305,7 @@ export {
   emitDomainEvent,
   hasDomainEventSink,
   setDomainEventSink,
-} from './event-sink';
+} from '@senars/util/event-sink';
 export { BaseComponent } from './Lifecycle';
 export { ModelRunner, type ModelRunnerDeps } from './ModelRunner';
 export type { MettaPort } from './metta-port';

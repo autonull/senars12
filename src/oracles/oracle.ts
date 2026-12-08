@@ -6,7 +6,7 @@
  */
 
 import { createHash } from 'crypto';
-import type { BudgetResource, BudgetSlice } from '../budget/budget';
+import type { BudgetResource, BudgetSlice } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { TimestampMs, UUID } from '../generated/schemas';
 import { MockEmbeddingGenerator } from '../memory/embedding';
@@ -220,7 +220,7 @@ export abstract class BaseOracle<TInput extends OracleInput, TOutput>
     // Charge budget if configured
     const effectiveBudgetSlice = budgetSlice ?? this.defaultBudgetSlice;
     if (effectiveBudgetSlice && this.budgetResource) {
-      const { consume } = await import('../budget/budget');
+      const { consume } = await import('@senars/budget/budget');
       const charged = consume(effectiveBudgetSlice, this.budgetResource, 1);
       if (!charged) {
         // Budget exhausted - fail closed

@@ -13,6 +13,7 @@
     "check": "tsc --noEmit"
   },
   "dependencies": {
+    "@senars/budget": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/util": "workspace:*",

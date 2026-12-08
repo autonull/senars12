@@ -21,7 +21,7 @@ import {
   sliceMergedPayload,
   snapshotBudget,
   zeroConsumed,
-} from '../../budget/index';
+} from '@senars/budget/index';
 import type { BudgetExhaustedEvent, CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '@senars/schemas/gate-io';

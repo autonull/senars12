@@ -9,7 +9,7 @@
  */
 
 import { keyedBy } from '@senars/util/collections';
-import { type DomainEventPayload, emitDomainEvent, hasDomainEventSink } from '../agent/event-sink';
+import { type DomainEventPayload, emitDomainEvent, hasDomainEventSink } from '@senars/util/event-sink';
 import type { BudgetEventMap } from './budget-events';
 import {
   ALL_RESOURCES,

@@ -14,7 +14,7 @@ import { getOrInsert, keyedBy } from '@senars/util/collections';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
 import { LruCache } from '@senars/util/lru-cache';
 import { ambientRng } from '@senars/util/random';
-import { emitDomainEvent } from '../../agent/event-sink';
+import { emitDomainEvent } from '@senars/util/event-sink';
 import type { CognitiveParameters, StrategySlotParams } from '../../config/cognitive-parameters';
 import { STRATEGY_SLOTS } from '../../config/cognitive-parameters';
 import { DOMAIN_EVENTS } from '../../events';

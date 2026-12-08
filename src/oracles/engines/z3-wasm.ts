@@ -2,7 +2,7 @@
  * Z3 WASM Oracle — SMT solving through the oracle seam using z3-solver (WASM).
  */
 
-import type { BudgetResource } from '../../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { OracleConfig, OracleInput } from '../oracle';
 import { PinnedOracle } from '../pinned';

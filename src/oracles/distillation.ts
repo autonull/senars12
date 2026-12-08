@@ -3,7 +3,7 @@
  * calibration, bake-off, governed promotion) through the oracle seam.
  */
 
-import type { BudgetResource } from '../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { IsotonicCalibrator } from '../lm/system-one/calibration';
 import type { CalibrationLock } from '../lm/system-one/calibration-fit';

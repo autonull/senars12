@@ -3,7 +3,7 @@
  * generation through the oracle seam.
  */
 
-import type { BudgetResource } from '../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import { actionGrammar } from '../lm/system-one/action-grammar';
 import type { LMOracleService } from './lm';

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { CognitiveEvent } from '@senars/agent';
 import { AIKRProcessor, EpisodicMemory } from '@senars/agent';
 import type { CycleHost } from '@senars/budget';
-import { runCycle } from '@senars/budget';
+import { runCycle } from '@senars/agent/phases';
 import { retrospect } from '@senars/dialogue';
 import { type BagItem, PriorityBag } from '../../src/bag/index';
 import { afterAll, describe, expect, it } from 'vitest';

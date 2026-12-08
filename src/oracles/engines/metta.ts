@@ -2,7 +2,7 @@
  * MeTTa Oracle — MeTTa evaluation/rewriting through the oracle seam.
  */
 
-import type { BudgetResource } from '../../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { parseMeTTa } from '../../metta/parser/runtime';
 import { createMeTTa, type MeTTaRuntime } from '../../metta/runtime/builder';
 import type { MeTTaAtom } from '../../metta/types/ast';

@@ -3,7 +3,7 @@
  * and embedding cache through the oracle seam.
  */
 
-import type { BudgetResource } from '../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { ContrastiveMemory } from '../lm/system-one/contrastive';
 import {

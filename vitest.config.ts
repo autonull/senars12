@@ -1032,7 +1032,7 @@ const aliases = [
     find: '@senars/core/protocol',
     replacement: path.resolve(__dirname, './src/protocol/index.ts'),
   },
-  { find: '@senars/core/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
+  { find: '@senars/core/budget', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
   // Capability
   {
     find: '@senars/capability/ontology',
@@ -1245,7 +1245,7 @@ const aliases = [
     find: '@senars/schemas/cognitive-events/validateCognitiveEvent',
     replacement: path.resolve(__dirname, './packages/schemas/src/cognitive-events.ts'),
   },
-  { find: '@senars/core/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
+  { find: '@senars/core/budget', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
   {
     find: '@senars/memory/links',
     replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
@@ -1344,8 +1344,12 @@ const aliases = [
     find: '@senars/bin/lib/diagnostics',
     replacement: path.resolve(__dirname, './src/bin/lib/diagnostics.ts'),
   },
-  { find: '@senars/budget/budget-resources', replacement: path.resolve(__dirname, './src/budget/budget-resources.ts') },
-  { find: '@senars/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
+  { find: '@senars/budget/budget-resources', replacement: path.resolve(__dirname, './packages/budget/src/budget-resources.ts') },
+  { find: '@senars/budget/budget', replacement: path.resolve(__dirname, './packages/budget/src/budget.ts') },
+  { find: '@senars/budget/budget-events', replacement: path.resolve(__dirname, './packages/budget/src/budget-events.ts') },
+  { find: '@senars/budget/budget-otel', replacement: path.resolve(__dirname, './packages/budget/src/budget-otel.ts') },
+  { find: '@senars/budget/index', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
+  { find: '@senars/budget', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
   { find: '@senars/trace', replacement: path.resolve(__dirname, './src/trace/index.ts') },
   { find: '@senars/telemetry', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
   { find: '@senars/dialogue', replacement: path.resolve(__dirname, './src/dialogue/index.ts') },
@@ -1545,7 +1549,7 @@ const aliases = [
   { find: '@senars/plugins/index', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
   { find: '@senars/game/index', replacement: path.resolve(__dirname, './src/game/index.ts') },
   { find: '@senars/metrics/index', replacement: path.resolve(__dirname, './src/metrics/index.ts') },
-  { find: '@senars/budget/index', replacement: path.resolve(__dirname, './src/budget/index.ts') },
+  { find: '@senars/budget/index', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
   { find: '@senars/trace/index', replacement: path.resolve(__dirname, './src/trace/index.ts') },
   {
     find: '@senars/telemetry/index',

@@ -3,7 +3,7 @@
  * HiddenModelOracle, and CognitiveTreadmill through the oracle seam.
  */
 
-import type { BudgetResource } from '../budget/budget';
+import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { ILMService } from '../lm/interfaces';
 import type { EpisodicMemory } from '../memory/EpisodicMemory';

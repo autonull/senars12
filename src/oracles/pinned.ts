@@ -5,7 +5,7 @@
  * `budgetFallback`. `call` lives here once instead of in every oracle.
  */
 
-import { type BudgetResource, type BudgetSlice, consume } from '../budget/budget';
+import { type BudgetResource, type BudgetSlice, consume } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type {
   Oracle,

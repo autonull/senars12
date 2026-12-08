@@ -1,4 +1,4 @@
-import { emitDomainEvent } from '../agent/event-sink';
+import { emitDomainEvent } from '@senars/util/event-sink';
 import { DOMAIN_EVENTS } from '../events';
 import type { Bag, BagItem, BagOptions, PressureTransition, AikrBagOptions } from '@senars/util/bag-types';
 import { PriorityBag } from '@senars/util/bag';

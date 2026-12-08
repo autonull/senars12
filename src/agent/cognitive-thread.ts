@@ -19,10 +19,10 @@ import {
   resolveAllocation,
   sliceBudget,
   snapshotBudget,
-} from '../budget/budget';
+} from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import { DOMAIN_EVENTS } from '../events';
-import { emitDomainEvent } from './event-sink';
+import { emitDomainEvent } from '@senars/util/event-sink';
 
 /** Why a send was admitted or refused — and the pairing is exact: `allowed ⇔ reason !== refusal`. */
 export type BackpressureReason = 'budget-exhausted' | 'mailbox-full' | 'ok';
