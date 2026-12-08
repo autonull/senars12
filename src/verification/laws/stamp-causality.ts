@@ -8,11 +8,11 @@ export function verifyStampCausality(records: DerivationRecord[]): LawResult {
 
   for (const record of records) {
     for (const step of record.steps) {
-      // Stamp evidence should be >= max premise evidence + 1
-      const maxPremiseEvidence = Math.max(...step.premises.map((p) => p.stamp.evidence), 0);
-      if (step.stamp.evidence < maxPremiseEvidence + 1) {
+      // Stamp height should be >= max premise height + 1
+      const maxPremiseHeight = Math.max(...step.premises.map((p) => p.stamp.height), 0);
+      if (step.stamp.height < maxPremiseHeight + 1) {
         holds = false;
-        counterexample = { step: step.id, maxPremiseEvidence, stepEvidence: step.stamp.evidence };
+        counterexample = { step: step.id, maxPremiseHeight, stepHeight: step.stamp.height };
         break;
       }
       // Stamp timestamp should be >= max premise timestamp

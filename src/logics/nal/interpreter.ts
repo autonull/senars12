@@ -7,7 +7,7 @@
  */
 
 import { SenarsError } from '../../errors/senars-error';
-import type { Stamp } from '../../kernel/stamp';
+import { unionEvidenceRefs, type Stamp } from '../../kernel/stamp';
 import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../../kernel/truth';
 import type {
@@ -182,17 +182,18 @@ function computeTruth(truthFn: string, premises: readonly NALPremise[]): TruthVa
 /** Derive stamp from parent stamps. */
 function deriveStamp(parents: readonly Stamp[], ruleId: string): Stamp {
   if (parents.length === 0) {
-    return { id: '', ts: Date.now(), parents: [], derivation: [ruleId], evidence: 0 };
+    return { id: '', ts: Date.now(), parents: [], derivation: [ruleId], height: 0, evidenceRefs: [] };
   }
   const parentIds = parents.map((p) => p.id);
-  const maxEvidence = Math.max(...parents.map((p) => p.evidence));
+  const maxHeight = Math.max(...parents.map((p) => p.height));
   const allDerivations = [...new Set([...parents.flatMap((p) => p.derivation), ruleId])];
   return {
     id: '',
     ts: Date.now(),
     parents: parentIds,
     derivation: allDerivations,
-    evidence: maxEvidence + 1,
+    height: maxHeight + 1,
+      evidenceRefs: unionEvidenceRefs(parents.map((p) => p.evidenceRefs)),
   };
 }
 

@@ -11,9 +11,8 @@ import { type Stamp, Truth } from '@senars/kernel';
 import { createStepExecutor, type StepExecutor } from '@senars/kernel/step';
 import { TermFactory, termInterner } from '../../src/terms/kernel-terms';
 import { NALRuleEngine } from '@senars/rules';
-import type { ReferenceInterpreter } from '@senars/verification/interpreter';
+import { createReferenceInterpreter, type ReferenceInterpreter } from '../../src/verification/interpreter';
 import {
-  createReferenceInterpreter,
   type DerivationRecord,
   DerivationRecorder,
   DerivationStepRecord,
@@ -384,12 +383,13 @@ describe('Obligation 5: Derivation Replay', () => {
   });
 });
 
-function createStamp(evidence: number, derivation: string[] = []): Stamp {
+function createStamp(height: number, derivation: string[] = []): Stamp {
   return {
-    id: `stamp-${evidence}-${derivation.join('-')}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `stamp-${height}-${derivation.join('-')}-${Math.random().toString(36).slice(2, 8)}`,
     ts: Date.now(),
     parents: [],
     derivation,
-    evidence,
+    height,
+    evidenceRefs: [],
   };
 }

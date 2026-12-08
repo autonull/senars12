@@ -67,13 +67,14 @@ interface InferenceProblem {
   fuzzyExpectedResult?: FuzzyTruth;
 }
 
-function createStamp(evidence: number, derivation: string[] = []): Stamp {
+function createStamp(height: number, derivation: string[] = []): Stamp {
   return {
-    id: `stamp-${evidence}-${derivation.join('-')}`,
+    id: `stamp-${height}-${derivation.join('-')}`,
     ts: Date.now(),
     parents: [],
     derivation,
-    evidence,
+    height,
+    evidenceRefs: [],
   };
 }
 

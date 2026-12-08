@@ -52,13 +52,22 @@ export function fromSchemaTruth(t: TruthValueSchema): TruthValue {
 /** UUID type (matches generated schema uuid() output). */
 export type UUID = string;
 
-/** Stamp for temporal/causal tracking. */
+/** A typed evidence lineage reference carried by stamps (TODO15 §1.4).
+ *  `kind` is loaded vocabulary (kernel treats it as opaque data). */
+export interface EvidenceRef {
+  readonly kind: string;
+  readonly originId: UUID;
+  readonly via?: string;
+}
+
+/** Stamp for temporal/causal tracking (structural twin of `kernel/stamp.ts`). */
 export interface Stamp {
   readonly id: UUID;
   readonly ts: TimestampMs;
   readonly parents: readonly UUID[];
   readonly derivation: readonly string[];
-  readonly evidence: number;
+  readonly height: number;
+  readonly evidenceRefs: readonly EvidenceRef[];
 }
 
 /** Task type enumeration. */

@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 
 /** Create test beliefs using the current interner state. */
 function createTestBeliefs(): Belief[] {
-  const stamp: Stamp = { id: 'test', ts: Date.now(), parents: [], derivation: [], evidence: 0 };
+  const stamp: Stamp = { id: 'test', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] };
 
   return [
     // Simple inheritance
@@ -120,7 +120,7 @@ describe('Codec Round-Trip Tests', () => {
         expect(decoded!.term).toBe(belief.term);
         expect(decoded!.truth).toEqual(belief.truth);
         expect(decoded!.stamp.id).toBe(belief.stamp.id);
-        expect(decoded!.stamp.evidence).toBe(belief.stamp.evidence);
+        expect(decoded!.stamp.height).toBe(belief.stamp.height);
       }
     });
 
@@ -208,7 +208,7 @@ describe('Codec Round-Trip Tests', () => {
 
   describe('Edge Cases', () => {
     it('handles extreme truth values', () => {
-      const stamp: Stamp = { id: 'edge', ts: Date.now(), parents: [], derivation: [], evidence: 0 };
+      const stamp: Stamp = { id: 'edge', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] };
       const edgeBeliefs: Belief[] = [
         { term: termInterner.constant('true'), truth: { f: 1.0, c: 0.999 }, stamp },
         { term: termInterner.constant('false'), truth: { f: 0.0, c: 0.999 }, stamp },
@@ -227,7 +227,7 @@ describe('Codec Round-Trip Tests', () => {
     });
 
     it('handles variable terms', () => {
-      const stamp: Stamp = { id: 'var', ts: Date.now(), parents: [], derivation: [], evidence: 0 };
+      const stamp: Stamp = { id: 'var', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] };
       const varBelief: Belief = {
         term: termInterner.variable('X'),
         truth: { f: 0.5, c: 0.9 },

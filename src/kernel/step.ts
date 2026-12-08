@@ -7,7 +7,7 @@
 
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
-import type { Stamp } from './stamp';
+import { unionEvidenceRefs, type Stamp } from './stamp';
 import type { CompoundTerm, Term } from '../terms/kernel-terms/intern';
 import type { TruthOp } from './truth';
 import { Truth } from './truth';
@@ -227,7 +227,7 @@ export class StepExecutor {
       meta: {
         seq: this.seq,
         ts: this.clock.now(),
-        depth: Math.max(...premises.map((p) => p.stamp.evidence)) + 1,
+        depth: Math.max(...premises.map((p) => p.stamp.height)) + 1,
         selected: false,
         priority: options.priority ?? rule.priority,
         custom: options.customMeta,
@@ -238,11 +238,11 @@ export class StepExecutor {
   /** Derive stamp from parent stamps. */
   private deriveStamp(parents: Stamp[], ruleId: string): Stamp {
     if (parents.length === 0) {
-      return { id: '', ts: this.clock.now(), parents: [], derivation: [ruleId], evidence: 0 };
+      return { id: '', ts: this.clock.now(), parents: [], derivation: [ruleId], height: 0, evidenceRefs: [] };
     }
 
     const parentIds = parents.map((p) => p.id);
-    const maxEvidence = Math.max(...parents.map((p) => p.evidence));
+    const maxHeight = Math.max(...parents.map((p) => p.height));
     const allDerivations = [...new Set([...parents.flatMap((p) => p.derivation), ruleId])];
 
     return {
@@ -250,7 +250,8 @@ export class StepExecutor {
       ts: this.clock.now(),
       parents: parentIds,
       derivation: allDerivations,
-      evidence: maxEvidence + 1,
+      height: maxHeight + 1,
+      evidenceRefs: unionEvidenceRefs(parents.map((p) => p.evidenceRefs)),
     };
   }
 

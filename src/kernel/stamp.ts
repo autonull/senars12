@@ -1,82 +1,113 @@
 /**
- * Kernel Stamp — temporal and causal identity for terms.
+ * Kernel Stamp — temporal and causal identity for terms (TODO15 §1.4).
  *
  * Stamps provide:
- * - Unique identity (UUID)
- * - Temporal ordering (timestamp)
- * - Causal lineage (parent stamps)
- * - Derivation tracking (rule IDs)
- * - Evidential depth
+ * - Content-addressed identity: id = hash(parents ‖ derivation ‖ evidenceRefs ‖ height),
+ *   recomputable by any verifier from the stamp's own fields
+ * - Temporal ordering (timestamp, informational — excluded from the hash)
+ * - Causal lineage (parent stamps) and Lamport height (evidential depth)
+ * - Typed evidence lineage (`evidenceRefs`): kinds are loaded vocabulary,
+ *   the kernel only carries the refs
  */
 
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import { SenarsError } from '../errors/senars-error';
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
-import type { TimestampMs, UUID } from './types';
+import type { EvidenceRef, TimestampMs, UUID } from './types';
 
-export type { TimestampMs } from './types';
+export type { EvidenceRef, TimestampMs } from './types';
 
 /** Get current timestamp from clock or default. */
 export const nowOf = (clock?: Clock): TimestampMs => (clock ?? createDefaultClock()).now();
 
 /** Stamp for a term/belief. */
 export interface Stamp {
-  /** Globally unique identifier. */
+  /** Content-addressed identifier (hash of parents/derivation/evidenceRefs/height). */
   readonly id: UUID;
-  /** Creation timestamp (milliseconds since epoch). */
+  /** Creation timestamp (milliseconds since epoch; informational, not hashed). */
   readonly ts: TimestampMs;
   /** Parent stamp IDs (causal parents). */
   readonly parents: readonly UUID[];
   /** Rule IDs used in derivation. */
   readonly derivation: readonly string[];
-  /** Derivation depth (evidential distance from observations). */
-  readonly evidence: number;
+  /** Lamport height: 0 for roots, else 1 + max(parent heights). */
+  readonly height: number;
+  /** Typed evidence lineage inherited from ancestors (deduplicated). */
+  readonly evidenceRefs: readonly EvidenceRef[];
 }
 
-/** Stamp creation options. */
-export interface StampOptions {
-  /** Parent stamps. */
-  parents?: readonly Stamp[];
-  /** Parent stamp IDs (alternative to parents). */
-  parentIds?: readonly UUID[];
-  /** Rule ID that produced this stamp. */
-  ruleId?: string;
-  /** Rule IDs (alternative to ruleId). */
-  ruleIds?: readonly string[];
-  /** Base evidence depth. */
-  baseEvidence?: number;
-}
+const refKey = (r: EvidenceRef): string => `${r.kind}|${r.originId}|${r.via ?? ''}`;
 
-/** Create a new root stamp (observation/axiom). */
+/** Deduplicated union of evidence refs, canonically sorted (hash-stable). */
+export const unionEvidenceRefs = (lists: readonly (readonly EvidenceRef[])[]): EvidenceRef[] => {
+  const byKey = new Map<string, EvidenceRef>();
+  for (const list of lists) for (const ref of list) byKey.set(refKey(ref), ref);
+  return [...byKey.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([, r]) => r);
+};
+
+/** The content hash that identifies a stamp (recomputable by verifiers). */
+export const stampHash = (
+  parents: readonly UUID[],
+  derivation: readonly string[],
+  evidenceRefs: readonly EvidenceRef[],
+  height: number
+): UUID =>
+  createHash('sha256')
+    .update(JSON.stringify({ parents, derivation, evidenceRefs, height }))
+    .digest('hex') as UUID;
+
+/** Create a new root stamp (observation/axiom). Roots carry their evidence refs;
+ *  when none are supplied a fresh `root` origin is synthesized so distinct
+ *  observations never collide under the content hash. */
 export function createRootStamp(
-  options: { ts?: TimestampMs; ruleId?: string; clock?: Clock } = {}
+  options: {
+    ts?: TimestampMs;
+    ruleId?: string;
+    clock?: Clock;
+    evidenceRefs?: readonly EvidenceRef[];
+  } = {}
 ): Stamp {
+  const evidenceRefs = unionEvidenceRefs([
+    options.evidenceRefs?.length ? options.evidenceRefs : [{ kind: 'root', originId: randomUUID() }],
+  ]);
+  const derivation = options.ruleId ? [options.ruleId] : [];
   return {
-    id: randomUUID(),
+    id: stampHash([], derivation, evidenceRefs, 0),
     ts: options.ts ?? nowOf(options.clock),
     parents: [],
-    derivation: options.ruleId ? [options.ruleId] : [],
-    evidence: 0,
+    derivation,
+    height: 0,
+    evidenceRefs,
   };
 }
 
-/** Create a derived stamp from parent stamps. */
+/** Create a derived stamp from parent stamps (height + evidence lineage compose). */
 export function createDerivedStamp(
   parents: readonly Stamp[],
   ruleId: string,
-  options: { ts?: TimestampMs; additionalRules?: readonly string[]; clock?: Clock } = {}
+  options: {
+    ts?: TimestampMs;
+    additionalRules?: readonly string[];
+    clock?: Clock;
+    evidenceRefs?: readonly EvidenceRef[];
+  } = {}
 ): Stamp {
   const parentIds = parents.map((p) => p.id);
-  const maxEvidence = parents.reduce((max, p) => Math.max(max, p.evidence), 0);
-  const allRules = [ruleId, ...(options.additionalRules ?? [])];
+  const height = parents.length === 0 ? 0 : Math.max(...parents.map((p) => p.height)) + 1;
+  const derivation = [ruleId, ...(options.additionalRules ?? [])];
+  const evidenceRefs = unionEvidenceRefs([
+    ...parents.map((p) => p.evidenceRefs),
+    options.evidenceRefs ?? [],
+  ]);
 
   return {
-    id: randomUUID(),
+    id: stampHash(parentIds, derivation, evidenceRefs, height),
     ts: options.ts ?? nowOf(options.clock),
     parents: parentIds,
-    derivation: allRules,
-    evidence: maxEvidence + 1,
+    derivation,
+    height,
+    evidenceRefs,
   };
 }
 
@@ -84,17 +115,24 @@ export function createDerivedStamp(
 export function createStampFromIds(
   parentIds: readonly UUID[],
   ruleId: string,
-  evidence: number,
-  options: { ts?: TimestampMs; additionalRules?: readonly string[]; clock?: Clock } = {}
+  height: number,
+  options: {
+    ts?: TimestampMs;
+    additionalRules?: readonly string[];
+    clock?: Clock;
+    evidenceRefs?: readonly EvidenceRef[];
+  } = {}
 ): Stamp {
-  const allRules = [ruleId, ...(options.additionalRules ?? [])];
+  const derivation = [ruleId, ...(options.additionalRules ?? [])];
+  const evidenceRefs = unionEvidenceRefs([options.evidenceRefs ?? []]);
 
   return {
-    id: randomUUID(),
+    id: stampHash(parentIds, derivation, evidenceRefs, height),
     ts: options.ts ?? nowOf(options.clock),
     parents: parentIds,
-    derivation: allRules,
-    evidence,
+    derivation,
+    height,
+    evidenceRefs,
   };
 }
 
@@ -106,16 +144,18 @@ export function mergeStamps(stamps: readonly Stamp[], ruleId: string, clock?: Cl
 
   const allParents = stamps.flatMap((s) => s.parents);
   const uniqueParents = [...new Set(allParents)];
-  const maxEvidence = Math.max(...stamps.map((s) => s.evidence));
+  const height = Math.max(...stamps.map((s) => s.height)) + 1;
   const allDerivations = stamps.flatMap((s) => s.derivation);
   const uniqueDerivations = [...new Set([...allDerivations, ruleId])];
+  const evidenceRefs = unionEvidenceRefs(stamps.map((s) => s.evidenceRefs));
 
   return {
-    id: randomUUID(),
+    id: stampHash(uniqueParents, uniqueDerivations, evidenceRefs, height),
     ts: nowOf(clock),
     parents: uniqueParents,
     derivation: uniqueDerivations,
-    evidence: maxEvidence + 1,
+    height,
+    evidenceRefs,
   };
 }
 
@@ -209,7 +249,7 @@ export function stampCompare(a: Stamp, b: Stamp): number {
 export function formatStamp(stamp: Stamp): string {
   const parents = stamp.parents.length > 0 ? ` parents=[${stamp.parents.join(', ')}]` : '';
   const deriv = stamp.derivation.length > 0 ? ` rules=[${stamp.derivation.join(', ')}]` : '';
-  return `Stamp(${stamp.id.slice(0, 8)} ts=${stamp.ts} ev=${stamp.evidence}${parents}${deriv})`;
+  return `Stamp(${stamp.id.slice(0, 8)} ts=${stamp.ts} h=${stamp.height}${parents}${deriv})`;
 }
 
 /** Stamp store for managing stamp collections. */
@@ -246,9 +286,9 @@ export class StampStore {
     return Array.from(this.stamps.values()).filter((s) => s.parents.length === 0);
   }
 
-  /** Get stamps by evidence depth. */
-  getByEvidence(evidence: number): Stamp[] {
-    return Array.from(this.stamps.values()).filter((s) => s.evidence === evidence);
+  /** Get stamps by Lamport height. */
+  getByHeight(height: number): Stamp[] {
+    return Array.from(this.stamps.values()).filter((s) => s.height === height);
   }
 
   /** Get causal cone (stamp + all descendants). */

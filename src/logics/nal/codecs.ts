@@ -67,7 +67,7 @@ export const NARSESE_CODEC: NalCodec = {
     return {
       term,
       truth,
-      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], evidence: 0 },
+      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] },
     };
   },
 
@@ -97,7 +97,8 @@ export const JSON_CODEC: NalCodec = {
         ts: belief.stamp.ts,
         parents: belief.stamp.parents,
         derivation: belief.stamp.derivation,
-        evidence: belief.stamp.evidence,
+        height: belief.stamp.height,
+        evidenceRefs: belief.stamp.evidenceRefs,
       },
     });
   },
@@ -111,7 +112,7 @@ export const JSON_CODEC: NalCodec = {
       return {
         term,
         truth: data.truth,
-        stamp: data.stamp ?? { id: '', ts: Date.now(), parents: [], derivation: [], evidence: 0 },
+        stamp: data.stamp ?? { id: '', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] },
       };
     } catch {
       return null;
@@ -169,7 +170,7 @@ export const TPTP_CODEC: NalCodec = {
     return {
       term,
       truth,
-      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], evidence: 0 },
+      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] },
     };
   },
 
@@ -217,7 +218,7 @@ export const SMTLIB_CODEC: NalCodec = {
     return {
       term,
       truth,
-      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], evidence: 0 },
+      stamp: { id: '', ts: Date.now(), parents: [], derivation: [], height: 0, evidenceRefs: [] },
     };
   },
 

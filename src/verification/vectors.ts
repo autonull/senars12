@@ -34,7 +34,7 @@ export interface ReferenceVector {
   expectedTruth: TruthValue;
   /** Expected stamp properties. */
   expectedStamp: {
-    evidence: number;
+    height: number;
     derivation: string[];
   };
   /** Tolerance for truth comparison. */
@@ -74,7 +74,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'structural',
     expectedConclusion: createTerm('FALSE'),
     expectedTruth: Truth.FALSE,
-    expectedStamp: { evidence: 1, derivation: ['negation'] },
+    expectedStamp: { height: 1, derivation: ['negation'] },
   },
   {
     id: 'truth_negation_2',
@@ -85,7 +85,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'structural',
     expectedConclusion: createTerm('TRUE'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { evidence: 1, derivation: ['negation'] },
+    expectedStamp: { height: 1, derivation: ['negation'] },
   },
   {
     id: 'truth_negation_3',
@@ -96,7 +96,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'structural',
     expectedConclusion: createTerm('NEUTRAL'),
     expectedTruth: Truth.NEUTRAL,
-    expectedStamp: { evidence: 1, derivation: ['negation'] },
+    expectedStamp: { height: 1, derivation: ['negation'] },
   },
 
   // Conversion
@@ -109,7 +109,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'structural',
     expectedConclusion: createInheritance('B', 'A'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { evidence: 1, derivation: ['conversion_inheritance'] },
+    expectedStamp: { height: 1, derivation: ['conversion_inheritance'] },
   },
 
   // Deduction
@@ -125,7 +125,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'deduction',
     expectedConclusion: createInheritance('A', 'C'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { evidence: 1, derivation: ['deduction'] },
+    expectedStamp: { height: 1, derivation: ['deduction'] },
   },
   {
     id: 'truth_deduction_2',
@@ -139,7 +139,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'deduction',
     expectedConclusion: createInheritance('A', 'C'),
     expectedTruth: Truth.FALSE,
-    expectedStamp: { evidence: 1, derivation: ['deduction'] },
+    expectedStamp: { height: 1, derivation: ['deduction'] },
   },
   {
     id: 'truth_deduction_3',
@@ -153,7 +153,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'deduction',
     expectedConclusion: createInheritance('A', 'C'),
     expectedTruth: { f: 0.25, c: 0.81 },
-    expectedStamp: { evidence: 1, derivation: ['deduction'] },
+    expectedStamp: { height: 1, derivation: ['deduction'] },
     tolerance: 0.01,
   },
 
@@ -170,7 +170,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'induction',
     expectedConclusion: createInheritance('A', 'C'),
     expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { evidence: 1, derivation: ['induction'] },
+    expectedStamp: { height: 1, derivation: ['induction'] },
     tolerance: 0.01,
   },
 
@@ -187,7 +187,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'abduction',
     expectedConclusion: createInheritance('B', 'C'),
     expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { evidence: 1, derivation: ['abduction'] },
+    expectedStamp: { height: 1, derivation: ['abduction'] },
     tolerance: 0.01,
   },
 
@@ -212,7 +212,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'revision',
     expectedConclusion: createInheritance('A', 'B'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { evidence: 1, derivation: ['deduction', 'induction', 'revision'] },
+    expectedStamp: { height: 1, derivation: ['deduction', 'induction', 'revision'] },
   },
   {
     id: 'truth_revision_2',
@@ -226,7 +226,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'revision',
     expectedConclusion: createInheritance('A', 'B'),
     expectedTruth: { f: 0.5, c: 0.99 },
-    expectedStamp: { evidence: 1, derivation: ['revision'] },
+    expectedStamp: { height: 1, derivation: ['revision'] },
     tolerance: 0.01,
   },
 
@@ -243,7 +243,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'comparison',
     expectedConclusion: createInheritance('(A * C)', '(B * D)'),
     expectedTruth: Truth.TRUE,
-    expectedStamp: { evidence: 1, derivation: ['comparison'] },
+    expectedStamp: { height: 1, derivation: ['comparison'] },
   },
 
   // ========================================================================
@@ -271,7 +271,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'deduction',
     expectedConclusion: createInheritance('Socrates', 'Mortal'),
     expectedTruth: { f: 1.0, c: 0.81 },
-    expectedStamp: { evidence: 1, derivation: ['deduction'] },
+    expectedStamp: { height: 1, derivation: ['deduction'] },
     tolerance: 0.01,
   },
 
@@ -292,7 +292,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'deduction',
     expectedConclusion: createInheritance('Tweety', 'Fly'),
     expectedTruth: { f: 0.8, c: 0.64 },
-    expectedStamp: { evidence: 1, derivation: ['deduction'] },
+    expectedStamp: { height: 1, derivation: ['deduction'] },
     tolerance: 0.01,
   },
 
@@ -317,7 +317,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'induction',
     expectedConclusion: createInheritance('Swan1', 'Swan2'),
     expectedTruth: { f: 1.0, c: 0.9 },
-    expectedStamp: { evidence: 1, derivation: ['induction'] },
+    expectedStamp: { height: 1, derivation: ['induction'] },
     tolerance: 0.01,
   },
 
@@ -342,7 +342,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'abduction',
     expectedConclusion: createInheritance('Rain', 'Sprinkler'),
     expectedTruth: { f: 0.7, c: 0.39 },
-    expectedStamp: { evidence: 1, derivation: ['abduction'] },
+    expectedStamp: { height: 1, derivation: ['abduction'] },
     tolerance: 0.02,
   },
 
@@ -367,7 +367,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'revision',
     expectedConclusion: createInheritance('A', 'B'),
     expectedTruth: { f: 0.75, c: 0.96 },
-    expectedStamp: { evidence: 1, derivation: ['obs1', 'obs2', 'revision'] },
+    expectedStamp: { height: 1, derivation: ['obs1', 'obs2', 'revision'] },
     tolerance: 0.02,
   },
 
@@ -392,7 +392,7 @@ export const REFERENCE_VECTORS: ReferenceVector[] = [
     ruleCategory: 'temporal',
     expectedConclusion: createInheritance('Now', 'Rain'),
     expectedTruth: { f: 0.8, c: 0.5 },
-    expectedStamp: { evidence: 1, derivation: ['temporal_deduction'] },
+    expectedStamp: { height: 1, derivation: ['temporal_deduction'] },
     tolerance: 0.02,
   },
 ];
@@ -422,13 +422,14 @@ function createProduct(...terms: string[]): Term {
   } as any;
 }
 
-function createStamp(evidence: number, derivation: string[] = []): Stamp {
+function createStamp(height: number, derivation: string[] = []): Stamp {
   return {
-    id: `stamp-${evidence}-${derivation.join('-')}`,
+    id: `stamp-${height}-${derivation.join('-')}`,
     ts: Date.now(),
     parents: [],
     derivation,
-    evidence,
+    height,
+    evidenceRefs: [],
   };
 }
 
@@ -580,7 +581,7 @@ export function generateVectorsFromCorpus(
         expectedConclusion: step.conclusion,
         expectedTruth: step.truth,
         expectedStamp: {
-          evidence: step.stamp.evidence,
+          height: step.stamp.height,
           derivation: [...step.stamp.derivation],
         },
       });

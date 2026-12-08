@@ -255,12 +255,13 @@ describe('Demo D1: Basic NAL Reasoning', () => {
   });
 });
 
-function createStamp(evidence: number, derivation: string[] = []): Stamp {
+function createStamp(height: number, derivation: string[] = []): Stamp {
   return {
-    id: `stamp-${evidence}-${derivation.join('-')}-${Math.random().toString(36).slice(2, 8)}`,
+    id: `stamp-${height}-${derivation.join('-')}-${Math.random().toString(36).slice(2, 8)}`,
     ts: Date.now(),
     parents: [],
     derivation,
-    evidence,
+    height,
+    evidenceRefs: [],
   };
 }
