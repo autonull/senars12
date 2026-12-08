@@ -5,8 +5,8 @@ import type {
   DerivationStep,
   KernelControlState,
 } from '../schemas/index';
-import type { Term, Truth } from '../terms';
-import type { TermTruth } from '../types/truth';
+import type { Term, Truth } from '@senars/terms';
+import type { TermTruth } from '@senars/terms/truth';
 
 /**
  * Event channel taxonomy (B5).

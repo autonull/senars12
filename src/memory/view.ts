@@ -13,9 +13,9 @@
  * the attention owner.
  */
 
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import type { Task } from '../types/index';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { AssociativeRegistry } from './associative';
 import type { Concept } from './concept';
 import type { Focus } from './focus';

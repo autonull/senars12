@@ -12,5 +12,5 @@ if ! command -v npx &> /dev/null; then
 fi
 
 echo "Regenerating Narsese parser with Peggy..."
-$PEGGY_CMD -o src/terms/peggy-generated.cjs src/terms/narsese.peggy
-echo "Done. Generated src/terms/peggy-generated.cjs"
+$PEGGY_CMD -o packages/terms/src/peggy-generated.cjs packages/terms/src/narsese.peggy
+echo "Done. Generated packages/terms/src/peggy-generated.cjs"

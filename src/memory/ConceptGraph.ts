@@ -7,8 +7,8 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { type Clock, systemClock } from '@senars/util/clock';
 import { collectUpTo, selectTopN } from '@senars/util/collections';
 import { retain } from '@senars/util/numeric';
-import type { Term } from '../terms/index';
-import { atom, getArgs, termKey } from '../terms/index';
+import type { Term } from '@senars/terms/index';
+import { atom, getArgs, termKey } from '@senars/terms/index';
 
 interface ConceptNode {
   term: Term;

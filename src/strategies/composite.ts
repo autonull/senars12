@@ -6,7 +6,7 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import { selectTopN } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
 

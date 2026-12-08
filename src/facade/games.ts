@@ -13,7 +13,7 @@ import { ProposalBag } from '../meta/proposal-bag';
 import type { NARConfig } from '../nar/config';
 import type { Reflex } from '../reflex/Reflex';
 import type { ContradictionEvent, NAREventMap, NarEventBus } from '../types/events';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { SystemOneRuntime } from './system-one';
 
 /**

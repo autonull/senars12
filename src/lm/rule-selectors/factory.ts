@@ -10,7 +10,7 @@
  * every template.
  */
 
-import { hasVariable } from '../../terms';
+import { hasVariable } from '@senars/terms';
 import type { LMRule } from '../LMRule';
 import type { LMRuleConfig, LMService } from '../lm-service';
 import { createRule } from '../rule-builders';

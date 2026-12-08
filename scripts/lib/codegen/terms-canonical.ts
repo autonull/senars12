@@ -49,7 +49,7 @@ import { ROOT } from '../core/root.js';
  * assertions nobody can reach from a test.
  */
 export const canonicalFormFailures = (): string[] => {
-  const GRAMMAR = readFileSync(join(ROOT, 'src/terms/narsese.peggy'), 'utf8');
+  const GRAMMAR = readFileSync(join(ROOT, 'packages/terms/src/narsese.peggy'), 'utf8');
   const WRAPPER_SYMBOLS = new Set(['{', '[', '--']);
 
   const failures: string[] = [];

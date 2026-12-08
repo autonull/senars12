@@ -1,5 +1,5 @@
 import { rankBy } from '@senars/util/collections';
-import type { TermTruth } from '../../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 
 export interface RankableDerivation {
   term: { toString(): string };

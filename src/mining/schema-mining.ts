@@ -6,7 +6,7 @@
  */
 
 import type { Episode } from '@senars/types/episodic-memory';
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import {
   AIKRProcessor,
@@ -29,7 +29,7 @@ import {
   type SchemaPattern,
 } from '../learning/schema-induction';
 import type { TextGenerator } from '../ports';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { Task } from '../types/task';
 
 // ============================================================================

@@ -17,7 +17,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import { canonicalJson } from '../kernel/canonical-json';
 import { createDerivedStamp, type Stamp } from '../kernel/stamp';
 import { Truth, type TruthValue } from '../kernel/truth';
-import { termFactory } from '../terms/kernel-terms';
+import { termFactory } from '@senars/terms/kernel-terms';
 import {
   termInterner,
   TermOp,
@@ -25,7 +25,7 @@ import {
   type ConstantTerm,
   type Term,
   type VariableTerm,
-} from '../terms/kernel-terms/intern';
+} from '@senars/terms/kernel-terms/intern';
 import {
   and,
   Connective,

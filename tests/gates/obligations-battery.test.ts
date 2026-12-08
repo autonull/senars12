@@ -17,7 +17,7 @@ import type { Premise, RuleId, Term, TruthValue } from '@senars/kernel';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { Stamp } from '@senars/kernel/stamp';
 import { createStepExecutor } from '@senars/kernel/step';
-import { termInterner } from '../../src/terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { Truth as KernelTruth } from '@senars/kernel/truth';
 import { createLogStore } from '@senars/log/store';
 import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '@senars/loop';

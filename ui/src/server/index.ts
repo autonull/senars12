@@ -16,7 +16,7 @@ import { LM_PROVIDER_NAMES } from '@senars/lm';
 import { handleMetricsRequest } from '@senars/metrics';
 import { termParser } from '@senars/terms';
 import { DEFAULT_CONFIG } from '@senars/types';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { envBool, envPositive } from '@senars/config/env';
 import { makeId } from '@senars/util/id';
 import { splitLines } from '@senars/util/text';

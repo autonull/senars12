@@ -1,6 +1,6 @@
 import { selectTopN } from '@senars/util/collections';
 
-import { calculateSimilarity, type Term } from '../terms';
+import { calculateSimilarity, type Term } from '@senars/terms';
 import type { Concept } from './concept';
 
 /**

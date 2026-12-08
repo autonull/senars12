@@ -1,8 +1,8 @@
 /**
  * Propositional NAL rules: conjunction, disjunction, implication, equivalence, negation.
  */
-import type { Term } from '../../terms';
-import { binaryOf, TermBuilder, termsEqual, unaryOf } from '../../terms';
+import type { Term } from '@senars/terms';
+import { binaryOf, TermBuilder, termsEqual, unaryOf } from '@senars/terms';
 import { buildPairRule } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

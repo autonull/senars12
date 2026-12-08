@@ -9,8 +9,8 @@ import {
   isInheritance,
   isSimilarity,
   termsEqual,
-} from '../../terms/impls/accessors';
-import type { Term } from '../../terms/types';
+} from './accessors';
+import type { Term } from '../types';
 
 export interface TermEdge {
   source: string;

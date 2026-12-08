@@ -5,7 +5,7 @@ import {
   parseTruthLiteral,
   serializeTruth,
   stripTruthSuffix,
-} from '../../../src/types/truth';
+} from '@senars/terms/truth';
 import { BeliefTruthSchema, TermTruthSchema } from '@senars/util/truth-schema';
 import { describe, expect, it } from 'vitest';
 

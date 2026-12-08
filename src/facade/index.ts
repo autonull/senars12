@@ -31,7 +31,7 @@ import {
   Truth,
   termParser,
   termsEqual,
-} from '../terms';
+} from '@senars/terms';
 import type { Tool } from '../tools';
 import { createSelfTools } from '../tools/adapters/self-tools';
 import { discoverTools } from '../tools/impls/decorator';

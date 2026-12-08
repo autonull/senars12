@@ -9,7 +9,7 @@
 
 import { Truth } from '@senars/kernel';
 import type { Stamp } from '@senars/kernel/stamp';
-import { TermOp, termInterner } from '../../../src/terms/kernel-terms/intern';
+import { TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
 import {
   createNALInterpreter,

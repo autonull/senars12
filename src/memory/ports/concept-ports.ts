@@ -6,7 +6,7 @@
  * that writes (TODO29.a §1.1's "one owner", narrowed to the task).
  */
 
-import type { Term } from '../../terms/index';
+import type { Term } from '@senars/terms/index';
 import type { Concept } from '../concept';
 
 export interface ConceptReader {

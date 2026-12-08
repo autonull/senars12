@@ -3,7 +3,7 @@ import { ExplanationGenerator } from '../nl/explanation';
 import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
 import { createFormalizer, validateInterpretation } from '../nl/formalizer';
 import type { NLContext } from '../nl/understanding';
-import { getArgs, type Term, termsEqual } from '../terms';
+import { getArgs, type Term, termsEqual } from '@senars/terms';
 import type { NARFacadePort } from './ports';
 
 const formalizerCache = new WeakMap<NARFacadePort, Formalizer>();

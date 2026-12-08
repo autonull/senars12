@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1195,
-  "exportedSymbols": 5899,
+  "sourceFiles": 1266,
+  "exportedSymbols": 6316,
   "faculties": [
     "grounding",
     "inference",
@@ -208,6 +208,11 @@
     "src/ui-contract/registry/ViewSpecRegistry.ts"
   ],
   "singletonExports": [
+    "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
+    "packages/terms/src/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
+    "packages/terms/src/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
+    "packages/terms/src/operators.ts:57 export const COMMUTATIVE_OPS = new Set<OperatorKey>();",
+    "packages/terms/src/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();",
     "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
     "src/generated/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "src/generated/schemas.ts:3206 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
@@ -219,12 +224,7 @@
     "src/metrics/prometheus.ts:6 export const prometheusRegistry = new Registry();",
     "src/metta/performance/jit.ts:88 export const globalJIT = new JITCompiler();",
     "src/nl/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();",
-    "src/task/input.ts:79 export const inputProcessor = new InputProcessor();",
-    "src/terms/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
-    "src/terms/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
-    "src/terms/kernel-terms/term-internal/variable.ts:46 export const variableGenerator = new VariableGenerator();",
-    "src/terms/operators.ts:57 export const COMMUTATIVE_OPS = new Set<OperatorKey>();",
-    "src/terms/operators.ts:58 export const NARY_OPS = new Set<OperatorKey>();"
+    "src/task/input.ts:79 export const inputProcessor = new InputProcessor();"
   ],
   "kernelOutwardImports": [
     "src/kernel/budget-scopes.ts -> ../budget/budget-resources",
@@ -238,12 +238,12 @@
     "src/kernel/cycle-driver.ts -> @senars/errors/senars-error",
     "src/kernel/event-ring.ts -> @senars/schemas",
     "src/kernel/event-ring.ts -> @senars/util/collections",
-    "src/kernel/ingress.ts -> ../terms",
-    "src/kernel/ingress.ts -> ../types/truth",
     "src/kernel/ingress.ts -> @senars/schemas",
+    "src/kernel/ingress.ts -> @senars/terms",
+    "src/kernel/ingress.ts -> @senars/terms/truth",
     "src/kernel/pin-store.ts -> @senars/errors/senars-error",
-    "src/kernel/reduce.ts -> ../terms/kernel-terms/intern",
     "src/kernel/reduce.ts -> @senars/errors/senars-error",
+    "src/kernel/reduce.ts -> @senars/terms/kernel-terms/intern",
     "src/kernel/revision-history.ts -> @senars/util/collections",
     "src/kernel/source-reputation.ts -> @senars/util/collections",
     "src/kernel/source-reputation.ts -> @senars/util/ledger",
@@ -252,7 +252,7 @@
     "src/kernel/source-reputation.ts -> zod",
     "src/kernel/stamp.ts -> @senars/errors/senars-error",
     "src/kernel/stamp.ts -> crypto",
-    "src/kernel/step.ts -> ../terms/kernel-terms/intern",
+    "src/kernel/step.ts -> @senars/terms/kernel-terms/intern",
     "src/kernel/thread-scope.ts -> @senars/util/collections",
     "src/kernel/thread-scope.ts -> @senars/util/lru-cache",
     "src/kernel/truth-constants.ts -> @senars/util/numeric",
@@ -260,6 +260,6 @@
     "src/kernel/truth.ts -> @senars/errors/senars-error",
     "src/kernel/truth.ts -> @senars/util/numeric",
     "src/kernel/truth.ts -> @senars/util/truth-algebra",
-    "src/kernel/types.ts -> ../terms/kernel-terms"
+    "src/kernel/types.ts -> @senars/terms/kernel-terms"
   ]
 }

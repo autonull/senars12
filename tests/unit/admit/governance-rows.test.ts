@@ -6,7 +6,7 @@ import {
   pruneExpiredOverlays,
   totalOverlayDelta,
 } from '../../../src/admit/overlays';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 
 /**
  * Governance absorption (TODO15 §1.6/S2d step 5, C24): governance kinds are

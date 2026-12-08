@@ -1,6 +1,6 @@
 import type { Stamp } from '../../../kernel/stamp';
 import type { Premise, RuleCategory, StepExecutor, StepResult } from '../../../kernel/step';
-import type { Term } from '../../../terms/kernel-terms/intern';
+import type { Term } from '@senars/terms/kernel-terms/intern';
 import { NAL_RULES } from './table';
 
 /** Rule application engine. */

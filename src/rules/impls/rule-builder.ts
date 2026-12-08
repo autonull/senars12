@@ -8,7 +8,7 @@
  * under the other name.
  */
 import { uniqueBy } from '@senars/util/collections';
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import {
   type BinaryKind,
   binaryOf,
@@ -22,7 +22,7 @@ import {
   termsEqual,
   unaryOf,
   walkTerms,
-} from '../../terms';
+} from '@senars/terms';
 import type { RuleFn, RuleInput } from '../types';
 
 /** What a two-premise body concludes from: each premise's roles, then the inputs. */
@@ -197,7 +197,7 @@ export {
   isSetExt as setExt,
   isSetInt as setInt,
   isSimilarity as sim,
-} from '../../terms';
+} from '@senars/terms';
 
 export const builders = {
   unary:

@@ -33,8 +33,8 @@ export type RulePerformance = { get(ruleId: string): CallTally | undefined };
 import { ConceptGraph } from '../../memory/ConceptGraph';
 
 import type { ModelRule } from '../../rules/types';
-import { termKey } from '../../terms';
-import type { Term } from '../../terms/index';
+import { termKey } from '@senars/terms';
+import type { Term } from '@senars/terms/index';
 import { Strategy as BaseStrategy } from '../base';
 import type { ComponentMetadata, ModelRuleSelectionContext, ModelRuleSelector } from '../types';
 

@@ -13,7 +13,7 @@ import type { CognitiveEventOf } from '@senars/core/schemas';
 import { TASK_PUNCTUATION } from '@senars/core/schemas';
 import type { TermEdge } from '@senars/terms';
 import { parseTermToEdges, termParser } from '@senars/terms';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import type { GraphEdge, UnifiedGraphProjection } from './UnifiedGraphProjection';
 
 type Truth = { frequency: number; confidence: number };

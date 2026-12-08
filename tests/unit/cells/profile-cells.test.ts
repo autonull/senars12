@@ -13,7 +13,7 @@ import {
   listProfiles,
 } from '../../../src/profiles/index';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 
 /**
  * Profile CI cells (TODO15 §1.3/S3.3): every builtin profile boots into an

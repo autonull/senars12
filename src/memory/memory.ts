@@ -1,4 +1,4 @@
-import type { BeliefTruth } from '@senars/types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 import {
   BoundedRing,
   getOrInsert,
@@ -21,8 +21,8 @@ import {
   TermSet,
   type Truth,
   termKey,
-} from '../terms';
-import { atom } from '../terms/impls/factory';
+} from '@senars/terms';
+import { atom } from '@senars/terms/impls/factory';
 import type { Budget, Task } from '../types';
 import { NEUTRAL_BUDGET } from '../types';
 import { AssociativeRegistry, GraphMemory } from './associative';

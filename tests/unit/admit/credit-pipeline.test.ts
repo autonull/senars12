@@ -6,7 +6,7 @@ import { runCreditPipeline, type CreditBundle } from '../../../src/admit/credit-
 import { createRepertoire } from '../../../src/admit/repertoire';
 import { SourceReputation } from '../../../src/kernel/source-reputation';
 import { createRootStamp } from '../../../src/kernel/stamp';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 import type { TraceGradeResult } from '../../../src/lm/system-one/trace-grader';
 
 /**

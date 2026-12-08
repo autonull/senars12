@@ -4,11 +4,11 @@ import { takeFirst } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
 import { verifyRecord } from '@senars/verification';
 import { type Concept, taskFromBagItem } from '../memory';
-import type { Term } from '../terms';
-import { hasCopula, hasVariable, Stamp, Truth, termKey, termParser, unify } from '../terms';
+import type { Term } from '@senars/terms';
+import { hasCopula, hasVariable, Stamp, Truth, termKey, termParser, unify } from '@senars/terms';
 import type { Task, TaskType, TermFilter } from '../types';
 import { createTask, createTaskWeight, createTimestamp } from '../types';
-import type { TermTruth } from '../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 import { byRelevance, type RelevanceOptions } from './relevance';
 
 const logger = createLogger({ scope: 'QueryAPI' });

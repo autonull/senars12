@@ -35,7 +35,7 @@ import {
 } from '@senars/reflex/adapters.js';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex.js';
 import type { ActionProposal, Reflex } from '@senars/reflex/Reflex.js';
-import type { TermTruth } from '@senars/types/truth.js';
+import type { TermTruth } from '@senars/terms/truth.js';
 import { parseFlags } from '@senars/util/cli';
 import { pct } from '@senars/util/format';
 import { clamp01, mean, stdDev } from '@senars/util/numeric';

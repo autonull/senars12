@@ -1,4 +1,4 @@
-import { Truth, type Truth as TruthType } from '../../terms/impls/Truth';
+import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
 
 export type Desire = TruthType;
 

@@ -4,7 +4,7 @@ import { BookBuilder, createBookLibrary } from '../../../src/admit/book';
 import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
 import { createDerivedStamp, createRootStamp } from '../../../src/kernel/stamp';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 
 /**
  * .sbook v1 (TODO15 §1.6/§1.11, S2d step 6): canonical-JSON serialization with

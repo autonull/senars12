@@ -2,7 +2,7 @@
  * Comparison/extended NAL rules: shared comparison rules plus contraposition and
  * implication deduction (distinct from their NAL core counterparts).
  */
-import { binaryOf, TermBuilder, termsEqual } from '../../terms';
+import { binaryOf, TermBuilder, termsEqual } from '@senars/terms';
 import { buildBinaryInhRule, buildImplicationPairRule } from '../impls/rule-builder';
 import { analogy, exemplification } from '../nal/comparison';
 import type { RuleFn } from '../types';

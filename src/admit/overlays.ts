@@ -8,7 +8,7 @@
  * overlay registry singleton — the repertoire instance is the registry.
  */
 import { Truth } from '../kernel/truth';
-import { termParser } from '../terms';
+import { termParser } from '@senars/terms';
 import type { Artifact, Repertoire } from './repertoire';
 
 /** Where an overlay came from (the absorbed governance provenance vocab). */

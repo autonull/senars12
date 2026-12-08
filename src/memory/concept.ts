@@ -1,5 +1,5 @@
-import type { BeliefTruth } from '@senars/types/truth';
-import { asBeliefTruth } from '@senars/types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { type Clock, systemClock } from '@senars/util/clock';
 import { maxScore } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
@@ -7,9 +7,9 @@ import { clamp01 } from '@senars/util/numeric';
 import { jaccard } from '@senars/util/similarity';
 import { type Bag, type BagOptions, createBag } from '../bag/index';
 import type { ResolvedBagSlot } from '../bag/registration';
-import type { Term, Truth } from '../terms';
-import { calculateSimilarity, Stamp, TermMap, TermSet, Truth as TruthOps, termKey } from '../terms';
-import type { IndependenceStatus } from '../terms/impls/Truth';
+import type { Term, Truth } from '@senars/terms';
+import { calculateSimilarity, Stamp, TermMap, TermSet, Truth as TruthOps, termKey } from '@senars/terms';
+import type { IndependenceStatus } from '@senars/terms/impls/Truth';
 import {
   type Budget,
   createBeliefTask,

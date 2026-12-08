@@ -245,7 +245,7 @@ export {
   termsEqual,
   visitTerms,
   walkTerms,
-} from '../terms/index';
+} from '@senars/terms/index';
 export { AgentOptionsSchema, ConnectionConfigSchema } from '../tools/index';
 export type { AgentOptions } from '../types/agent';
 export {
@@ -255,7 +255,7 @@ export {
   DEFAULT_CONFIG,
   NEUTRAL_BUDGET,
 } from '../types/core';
-export { createTimestamp, type Timestamp } from '../types/primitives';
+export { createTimestamp, type Timestamp } from '@senars/util/primitives';
 export { SeededRNG } from '@senars/util/random';
 export {
   attempt,

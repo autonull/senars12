@@ -87,7 +87,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'governance artifact schemas',
   },
   {
-    file: 'src/util/truth-schema.ts',
+    file: 'packages/util/src/truth-schema.ts',
     reason: 'truth schema definitions',
   },
   {

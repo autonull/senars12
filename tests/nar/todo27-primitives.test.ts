@@ -5,7 +5,7 @@ import { SingleFlight } from '@senars/nl/singleflight';
 import { atom, TermBuilder, Truth } from '@senars/terms';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { formatIssues } from '@senars/util/diagnostics';
-import { formatNarseseTruth, parseNarseseTruth, parseTruthLiteral, serializeTruth } from '../../src/types/truth';
+import { formatNarseseTruth, parseNarseseTruth, parseTruthLiteral, serializeTruth } from '@senars/terms/truth';
 import { mulberry32, weightedPick, weightedSampleBy } from '@senars/util/random';
 import { occupancy } from '@senars/util/numeric';
 import { ZodValidationError } from '../../src/config/validation';

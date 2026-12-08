@@ -21,8 +21,8 @@ import type {
 import type { AutonomyAuthority, AutonomyMode } from '@senars/schemas/governance';
 import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import type { SourceQuality } from '@senars/schemas/truth';
-import type { TaskTypeName, Term } from '../../terms';
-import type { TruthLike } from '../../types/truth';
+import type { TaskTypeName, Term } from '@senars/terms';
+import type { TruthLike } from '@senars/terms/truth';
 
 export interface IPerceptionGate extends GateEventLog<CognitiveEvent> {
   admit(input: PerceptionGateInput): Promise<PerceptionGateOutput>;

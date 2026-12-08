@@ -55,7 +55,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'the memo write is guarded by a layer probe; inserting first would memoize a miss',
   },
   {
-    file: 'src/terms/impls/reduce.ts',
+    file: 'packages/terms/src/impls/reduce.ts',
     reason:
       'a memo probe, not a lazy creation — the canonical form is computed, then memoized under two keys; getOrInsert would store the unreduced term first',
   },
@@ -108,7 +108,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'getOrInsert for resource registry',
   },
   {
-    file: 'src/terms/impls/intern.ts',
+    file: 'packages/terms/src/impls/intern.ts',
     reason: 'getOrInsert for term interning',
   },
   {

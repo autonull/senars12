@@ -1,4 +1,4 @@
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 
 /** Common rule patterns to avoid repetition in declarations. */
 export const RulePatterns = {

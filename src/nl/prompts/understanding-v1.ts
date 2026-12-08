@@ -1,5 +1,5 @@
-import type { TermTruth } from '@senars/types/truth';
-import { serializeTruth } from '@senars/types/truth';
+import type { TermTruth } from '@senars/terms/truth';
+import { serializeTruth } from '@senars/terms/truth';
 import { takeFirst } from '@senars/util/collections';
 import type { TranslationCacheEntry } from '../cache';
 

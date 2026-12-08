@@ -1,4 +1,4 @@
-import type { Truth } from '../terms';
+import type { Truth } from '@senars/terms';
 
 export interface DriveSpec {
   id: string;

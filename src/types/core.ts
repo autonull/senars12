@@ -4,23 +4,23 @@
  */
 
 import { narCoreDefaults } from '../config/bound-table';
-import type { Term } from '../terms';
-import { Stamp, Truth } from '../terms';
-import type { Truth as TruthType } from '../terms/impls/Truth';
-import { canonicalTask } from '../terms/reduce-task';
-import { createTimestamp, DEPTH_MAX, type Timestamp } from './primitives';
+import type { Term } from '@senars/terms';
+import { Stamp, Truth } from '@senars/terms';
+import type { Truth as TruthType } from '@senars/terms/impls/Truth';
+import { canonicalTask } from '@senars/terms/reduce-task';
+import { createTimestamp, DEPTH_MAX, type Timestamp } from '@senars/util/primitives';
 import type { Task } from './task';
 
-export type { Source, Stamp } from '../terms/impls/Stamp';
-export type { Truth as TruthType } from '../terms/impls/Truth';
+export type { Source, Stamp } from '@senars/terms/impls/Stamp';
+export type { Truth as TruthType } from '@senars/terms/impls/Truth';
 // Re-export domain types
-export type { AtomicTerm, CompoundTerm, Term } from '../terms/types';
+export type { AtomicTerm, CompoundTerm, Term } from '@senars/terms/types';
 
 // Core identity and hashing
 
 // Branded types for temporal and probabilistic reasoning safety
-export type { Duration, Timestamp } from './primitives';
-export { createDuration, createTimestamp, DEPTH_MAX } from './primitives';
+export type { Duration, Timestamp } from '@senars/util/primitives';
+export { createDuration, createTimestamp, DEPTH_MAX } from '@senars/util/primitives';
 
 export type Hash = number;
 export type TermSymbol = string;

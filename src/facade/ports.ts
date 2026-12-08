@@ -25,7 +25,7 @@ import type { NARIO } from '../nar-io';
 import type { QueryAPI } from '../query/api';
 import type { RLFPLearner } from '../rlfp';
 import type { RuleProcessor } from '../rules/impls/processor';
-import type { Term } from '../terms';
+import type { Term } from '@senars/terms';
 import type { Tool } from '../tools';
 import type { ToolManager } from '../tools/impls/ToolManager';
 import type { Task, TaskType, TruthType } from '../types';

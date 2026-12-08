@@ -1,6 +1,6 @@
 import { getOrInsert } from '@senars/util/collections';
 
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import type { InferenceTable, RegisteredRule } from '../types';
 
 const bucketKey = (left: Term['kind'], right: Term['kind']): string => `${left}:${right}`;

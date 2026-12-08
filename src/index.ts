@@ -176,7 +176,7 @@ export * from './events/index';
 
 // Kernel Terms Codec
 /** Narsese parsing and formatting. @public */
-export * from './terms/kernel-terms/codec/narsese';
+export * from '@senars/terms/kernel-terms/codec/narsese';
 
 // LM System One
 /** System One manifold and heads. @public */
@@ -424,7 +424,7 @@ export {
   validateTaskTerm,
   visitTerms,
   walkTerms,
-} from './terms/index';
+} from '@senars/terms/index';
 export { NarEventBus } from './types';
 // Core types
 export type {

@@ -3,10 +3,10 @@ import { takeFirst, takeLast } from '@senars/util/collections';
 import { evaluateExpression } from '@senars/util/eval';
 import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
-import type { Term } from '../../terms';
-import { mentionsSymbol } from '../../terms';
-import type { TruthLike } from '../../types/truth';
-import { asBeliefTruth } from '../../types/truth';
+import type { Term } from '@senars/terms';
+import { mentionsSymbol } from '@senars/terms';
+import type { TruthLike } from '@senars/terms/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 
 /** Format error message. */
 function errMsg(error: unknown): string {
@@ -56,7 +56,7 @@ export function createNARSTools(nar: NARSToolDeps, options: NARSToolsOptions = {
     if (!constitutionEnforcement) return { violation: false };
     try {
       // Parse the statement to create a task for checking
-      const { termParser, Truth } = await import('../../terms/index');
+      const { termParser, Truth } = await import('@senars/terms/index');
       const { createTask, NEUTRAL_BUDGET } = await import('../../types');
       const parsed = termParser.parseTask(statement);
       if (parsed?.term) {

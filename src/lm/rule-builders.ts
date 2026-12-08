@@ -6,8 +6,8 @@
  * search (`rule-templates/index.ts`), and a builder that imported it to search
  * its own definitions is what made every template import this module.
  */
-import type { Term } from '../terms';
-import { Truth } from '../terms';
+import type { Term } from '@senars/terms';
+import { Truth } from '@senars/terms';
 import type { Task, TaskType } from '../types';
 import { createTask, createTaskWeight } from '../types';
 import { LMResponseParser, LMRule } from './LMRule';

@@ -9,7 +9,7 @@
  */
 
 import type { DerivationStep, TruthValue } from '@senars/schemas';
-import { formatTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { unique } from '@senars/util/collections';
 import type { BeliefInfo, ConflictInfo, GenerationInput, GenerationOutput } from './generation';
 

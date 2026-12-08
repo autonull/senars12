@@ -101,8 +101,8 @@ import { StreamReasoner } from '../stream/reasoner';
 import { wireSystemOne } from '../system-one-wiring';
 import { TaskManager } from '../task';
 import { rehydrateTask } from '../task/record';
-import type { Term } from '../terms';
-import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '../terms';
+import type { Term } from '@senars/terms';
+import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '@senars/terms';
 import type { Tool, ToolResult } from '../tools';
 import { discoverTools, ToolManager } from '../tools';
 import {
@@ -112,11 +112,11 @@ import {
   type Task,
   type TaskType,
 } from '../types';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import { BoundedRing } from '@senars/util/collections';
 import { errMsg } from '@senars/errors/error';
 import { cachePath } from '@senars/config/paths';
-import type { BeliefTruth } from '../types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { Episode } from '../types/episodic-memory';
 import { ambientRng } from '@senars/util/random';
 import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';

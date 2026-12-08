@@ -48,7 +48,10 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   nar: 'src',
   core: 'src',
   transport: 'src/io',
-  utils: 'src/util',
+  utils: 'packages/util/src',
+  util: 'packages/util/src',
+  errors: 'packages/errors/src',
+  terms: 'packages/terms/src',
   'metta-runtime': 'src/metta',
 };
 
@@ -86,7 +89,7 @@ export function findManifestViolations(
           violations.push(`${manifest.checkerId}: ${checkerFile} imports graded path ${resolved}`);
         } else if (
           manifest.allowedImports.length > 0 &&
-          resolved.startsWith('src/') &&
+          (resolved.startsWith('src/') || resolved.startsWith('packages/')) &&
           !manifest.allowedImports.some(
             (allow) => resolved.startsWith(allow) || resolved === allow.replace(/\/$/, '')
           )
@@ -264,7 +267,7 @@ export async function runIntegrity(): Promise<IntegrityReport> {
   const { createRepertoire } = await import('../src/admit/repertoire.ts');
   const { canonicalJson } = await import('../src/kernel/canonical-json.ts');
   const { DeterministicClock } = await import('../src/kernel/env.ts');
-  const { termFactory } = await import('../src/terms/kernel-terms/index.ts');
+  const { termFactory } = await import('@senars/terms/kernel-terms');
 
   const profiles = listProfiles();
   let booted = 0;

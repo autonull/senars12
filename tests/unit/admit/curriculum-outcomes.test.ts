@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createCurriculumGenerator, type Curriculum, type CurriculumItem } from '../../../src/admit/curriculum';
-import { termFactory } from '../../../src/terms/kernel-terms';
+import { termFactory } from '@senars/terms/kernel-terms';
 
 /**
  * Curriculum as label producer (TODO15 §1.7/S4.2, C20): generator items map

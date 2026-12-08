@@ -3,7 +3,7 @@
  */
 
 import type { AttentionModel } from '../../strategies/types';
-import { type Term, termKey } from '../../terms';
+import { type Term, termKey } from '@senars/terms';
 import { Concept } from '../concept';
 import type { ResolvedMemoryConfig } from '../config';
 import type { EmbeddingGenerator } from '../embedding';

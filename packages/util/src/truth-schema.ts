@@ -1,6 +1,6 @@
 import { z } from 'zod';
 /** The `0..1` fragment every truth pair admits (cf. the boundary vocabulary in `src/config/boundary`). */
-const unitInterval = z.number().min(0).max(1);
+export const unitInterval = z.number().min(0).max(1);
 
 /** The `0..1` truth pair every event payload, derivation record, and formalization candidate carries. */
 export const BeliefTruthSchema = z.object({

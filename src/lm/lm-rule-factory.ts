@@ -4,7 +4,7 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Term } from '../terms';
+import type { Term } from '@senars/terms';
 import type { Task } from '../types';
 import type { LMRule } from './LMRule';
 import type { LMService } from './lm-service';

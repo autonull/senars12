@@ -1,4 +1,4 @@
-import type { StampType, Term } from '../../terms';
+import type { StampType, Term } from '@senars/terms';
 import {
   getArgs,
   getPredicate,
@@ -6,8 +6,8 @@ import {
   isOperation,
   isTautology,
   Stamp as StampFactory,
-} from '../../terms';
-import { Truth, type Truth as TruthType } from '../../terms/impls/Truth';
+} from '@senars/terms';
+import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
 import type { RuleInput, RuleResult, TruthFn } from '../types';
 
 export const deriveStamp = (p1: RuleInput, p2: RuleInput): StampType => {

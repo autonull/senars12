@@ -1,7 +1,7 @@
 /**
  * Logic NAL rules: contrapositive, intersection, union, decomposition.
  */
-import { binaryOf, TermBuilder, termsEqual } from '../../terms';
+import { binaryOf, TermBuilder, termsEqual } from '@senars/terms';
 import { foldNary } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

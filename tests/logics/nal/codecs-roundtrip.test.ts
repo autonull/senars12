@@ -3,7 +3,7 @@
  */
 
 import type { Stamp } from '@senars/kernel/stamp';
-import { termInterner } from '../../../src/terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '@senars/kernel/types';
 import { type Belief, CODECS, testAllCodecs } from '@senars/logics/nal/codecs';
 import { beforeEach, describe, expect, it } from 'vitest';

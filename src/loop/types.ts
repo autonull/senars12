@@ -11,7 +11,7 @@ import type {
 } from '../economy/index';
 import type { FacultyInput, FacultyOutput, FacultyRegistry, FacultySpec } from '../faculties/specs';
 import type { Clock, Env, RNG } from '../kernel/env';
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import type { Task } from '../kernel/types';
 import type { Oracle, OracleInput, OracleOutput, OracleRegistry } from '../oracles/oracle';

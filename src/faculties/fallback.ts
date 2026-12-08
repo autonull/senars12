@@ -4,7 +4,7 @@
  * These provide deterministic, LM-free alternatives when oracle calls fail.
  */
 
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import {
   fromNarsese,
   getArgs,
@@ -12,7 +12,7 @@ import {
   isDisjunction,
   isInheritance,
   visitTerms,
-} from '../terms/kernel-terms';
+} from '@senars/terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import { createTruth, Truth as TruthOps } from '../kernel/truth';
 import type { Task } from '../kernel/types';

@@ -5,7 +5,7 @@ import {
   parseTruthLiteral,
   serializeTruth,
   type TruthLike,
-} from '@senars/types/truth';
+} from '../truth';
 import { clamp, clamp01, nearlyEqual, safeDiv, softSquash } from '@senars/util/numeric';
 import {
   confidenceToWeight,

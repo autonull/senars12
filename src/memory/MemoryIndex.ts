@@ -5,7 +5,7 @@
  * SQLite, VectorDB backends (follow-up).
  */
 
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import type { AssociativeRegistry, RecallHit, RecallOptions } from './associative';
 import type { Concept } from './concept';
 

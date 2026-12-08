@@ -1,7 +1,7 @@
 /**
  * Structural extended NAL rules: structural inheritance, structural reduction.
  */
-import { binaryOf, TermBuilder, termsEqual } from '../../terms';
+import { binaryOf, TermBuilder, termsEqual } from '@senars/terms';
 import type { RuleFn } from '../types';
 
 export const structuralInheritance: RuleFn = ([compound, component]) =>

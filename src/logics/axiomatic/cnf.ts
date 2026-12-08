@@ -12,7 +12,7 @@ import {
   TermOp,
   termInterner,
   type VariableTerm,
-} from '../../terms/kernel-terms/intern';
+} from '@senars/terms/kernel-terms/intern';
 import {
   Atom,
   and,
@@ -371,7 +371,7 @@ function substituteTerm(term: Term, variable: VariableTerm, replacement: Term): 
   if (term === variable) return replacement;
   if (term.op === TermOp.VARIABLE || term.op === TermOp.CONSTANT) return term;
 
-  const ct = term as import('../../terms/kernel-terms/intern').CompoundTerm;
+  const ct = term as import('@senars/terms/kernel-terms/intern').CompoundTerm;
   const newArgs = ct.args.map((arg) => substituteTerm(arg, variable, replacement));
   if (newArgs.every((arg, i) => arg === ct.args[i])) return term;
   return termInterner.compound(ct.op, ...newArgs);

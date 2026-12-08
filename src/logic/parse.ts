@@ -8,7 +8,7 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import { termInterner } from '../terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import type { Atom, Clause, Literal } from '../logics/axiomatic/ast';
 import { clause, literal } from '../logics/axiomatic/ast';
 

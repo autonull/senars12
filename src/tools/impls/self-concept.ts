@@ -6,7 +6,7 @@
  * The NAR reasons about `fix_pattern:null_check`; the tool layer maps to actual codemod strings.
  */
 
-import { Truth, type TruthType } from '../../terms';
+import { Truth, type TruthType } from '@senars/terms';
 import type { SelfConceptNAR } from './self-concept-port';
 
 /** Semantic truth values for self-beliefs (high confidence, moderate frequency) */

@@ -3,10 +3,10 @@
  */
 
 import type { Budget, TaskType } from '@senars/schemas';
-import type { Stamp } from '../terms/impls/Stamp';
-import type { Truth } from '../terms/impls/Truth';
-import type { Term } from '../terms/types';
-import type { Timestamp } from './primitives';
+import type { Stamp } from '@senars/terms/impls/Stamp';
+import type { Truth } from '@senars/terms/impls/Truth';
+import type { Term } from '@senars/terms/types';
+import type { Timestamp } from '@senars/util/primitives';
 
 // Core Task interface
 export interface Task {

@@ -10,7 +10,7 @@ import type { Stamp } from '../kernel/stamp';
 import type { Truth } from '../kernel/truth';
 import type { Concept } from '../memory/concept';
 import type { Belief } from '../memory/view';
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import type { Task } from '../types/index';
 
 /** Codec interface for any type T. */

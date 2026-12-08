@@ -10,7 +10,7 @@
  * This module provides both interfaces.
  */
 
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 
 /** Timestamp in milliseconds since epoch. */
 export type TimestampMs = number;

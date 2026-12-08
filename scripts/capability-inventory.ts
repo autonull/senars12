@@ -34,7 +34,7 @@ const quotedList = (source: string, anchor: string): string[] => {
   return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
 };
 
-const srcFiles = tsFiles('src');
+const srcFiles = ['src', 'packages/errors/src', 'packages/util/src', 'packages/terms/src'].flatMap(tsFiles);
 const texts = new Map(srcFiles.map((f) => [f, readFileSync(f, 'utf8')]));
 const allText = [...texts.values()].join('\n');
 

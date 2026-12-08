@@ -1,5 +1,5 @@
 import type { ZodSchema } from 'zod';
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import type { TaskType } from '../../types';
 import type { LMRuleConfig } from '../lm-service';
 import type { LMContext, ValidationResult } from './types';

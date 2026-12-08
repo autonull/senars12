@@ -1,4 +1,4 @@
-import { type Term, TermOp } from '../../terms/kernel-terms/intern';
+import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
 import { Truth } from '../../kernel/truth';
 import { type DerivationRecord, DerivationStepRecord } from '../record';
 import type { LawResult } from './types';

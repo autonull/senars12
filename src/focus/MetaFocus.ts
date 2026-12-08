@@ -3,7 +3,7 @@ import { META_FOCUS_DEFAULTS } from '../constants';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { SafeSelfAction } from '../game/Game';
 import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
-import { atom } from '../terms';
+import { atom } from '@senars/terms';
 import { Focus, type FocusOptions, type FocusStepReport } from './Focus';
 import { focusTask } from './task';
 

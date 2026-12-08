@@ -6,7 +6,7 @@
  */
 
 import { Stamp } from '../../kernel/stamp';
-import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
+import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '../../kernel/types';
 import type { ConclusionAST, ConditionAST, Premise, RuleAST, StepResult, TermRef } from '../port';
 

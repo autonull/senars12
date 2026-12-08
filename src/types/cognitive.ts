@@ -13,7 +13,7 @@ import {
   JudgmentShapeSchema,
 } from '@senars/util/cognitive-schemas';
 import { ENGINE_ORIGINS, type EngineOrigin, NAR_ORIGIN, PROPOSER_ORIGIN } from '@senars/util/origins';
-import type { BeliefTruth } from './truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 
 export {
   BANDS,

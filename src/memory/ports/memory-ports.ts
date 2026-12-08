@@ -7,8 +7,8 @@
  */
 
 import type { ContainerStats } from '@senars/util/collections';
-import type { Term } from '../../terms/index';
-import type { RandomSource } from '../../types/primitives';
+import type { Term } from '@senars/terms/index';
+import type { RandomSource } from '@senars/util/primitives';
 import type { AssociativeRegistry } from '../associative';
 import type { Concept } from '../concept';
 import type { Focus } from '../focus';

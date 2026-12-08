@@ -2,7 +2,7 @@ import { shareOf } from '@senars/util/collections';
 import { ambientRng, shuffleInPlace } from '@senars/util/random';
 import type { RuleEngine } from '../../rules/types';
 import type { Task } from '../../types';
-import type { RandomSource } from '../../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { DerivationContext } from '../types';
 import { DefaultDerivation } from './DefaultDerivation';
 

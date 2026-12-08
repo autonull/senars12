@@ -1,9 +1,9 @@
 import { getOrInsert } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { escapeRegExp, splitWords } from '@senars/util/text';
-import type { Term } from '../terms';
-import { isValidAtomSymbol, termParser, toAtomSymbol } from '../terms';
-import { COPULA_SYMBOLS } from '../terms/operators';
+import type { Term } from '@senars/terms';
+import { isValidAtomSymbol, termParser, toAtomSymbol } from '@senars/terms';
+import { COPULA_SYMBOLS } from '@senars/terms/operators';
 
 /** Built once from the operator table; every symbol here is regex-significant. */
 const escaped = COPULA_SYMBOLS.map(escapeRegExp);

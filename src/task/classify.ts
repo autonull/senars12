@@ -1,4 +1,4 @@
-import type { Term } from '../terms';
+import type { Term } from '@senars/terms';
 import {
   getArgs,
   getConsequent,
@@ -7,7 +7,7 @@ import {
   isAtomic,
   isCompound,
   operationNameOf,
-} from '../terms';
+} from '@senars/terms';
 import type { Task } from '../types';
 
 /** Typed semantic signals emitted by task classification. */

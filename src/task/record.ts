@@ -10,16 +10,16 @@
 
 import { finiteOr } from '@senars/util/numeric';
 import { TASK_PUNCTUATION, taskTypeForPunctuation } from '../schemas/task';
-import type { Term } from '../terms';
+import type { Term } from '@senars/terms';
 import {
   deserializeStamp,
   type SerializedStamp,
   type Stamp,
   Stamp as StampFactory,
   serializeStamp,
-} from '../terms/impls/Stamp';
-import { Truth } from '../terms/impls/Truth';
-import { termParser } from '../terms/index';
+} from '@senars/terms/impls/Stamp';
+import { Truth } from '@senars/terms/impls/Truth';
+import { termParser } from '@senars/terms/index';
 import type { TaskOverrides } from '../types/core';
 import {
   createTask,
@@ -28,8 +28,8 @@ import {
   type Task,
   type TaskType,
 } from '../types/index';
-import type { Timestamp } from '../types/primitives';
-import type { TermTruth } from '../types/truth';
+import type { Timestamp } from '@senars/util/primitives';
+import type { TermTruth } from '@senars/terms/truth';
 
 /**
  * The punctuation table lives with the grammar that reads it

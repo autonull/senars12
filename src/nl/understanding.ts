@@ -5,8 +5,8 @@ import type {
   FormalizationCandidate,
 } from '@senars/schemas/formalization';
 import { ambiguitySeverityOf, validateFormalizationBatch } from '@senars/schemas/formalization';
-import type { TermTruth } from '@senars/types/truth';
-import { asBeliefTruth } from '@senars/types/truth';
+import type { TermTruth } from '@senars/terms/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { withDeadline } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { pct } from '@senars/util/format';

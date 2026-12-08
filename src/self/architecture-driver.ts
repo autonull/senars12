@@ -187,7 +187,7 @@ export class ArchitectureDriver {
   private async injectSelfBeliefs(gap: ArchitectureGap): Promise<void> {
     try {
       await this.nar.believe(gap.narseseBelief);
-      const { Truth } = await import('../terms/impls/Truth');
+      const { Truth } = await import('@senars/terms/impls/Truth');
       await this.nar.goal(gap.narseseGoal, Truth.create(0.8, 0.9));
     } catch (error) {
       logger.warn('Failed to inject self-beliefs:', { error: errMsg(error) });
@@ -255,6 +255,6 @@ export function createArchitectureDriver(nar: SelfHost, proposalsDir?: string): 
   return new ArchitectureDriver(nar, proposalsDir);
 }
 
-import { serializeTruth } from '@senars/types/truth';
+import { serializeTruth } from '@senars/terms/truth';
 import { formatDuration, pct } from '@senars/util/format';
 import { ensureParentDir } from '@senars/util/fs';

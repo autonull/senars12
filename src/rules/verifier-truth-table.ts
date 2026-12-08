@@ -26,8 +26,8 @@ import {
   weakenSquash,
   weightToConfidence,
 } from '../kernel/truth-constants';
-import type { Truth } from '../terms';
-import { Truth as EngineTruth } from '../terms';
+import type { Truth } from '@senars/terms';
+import { Truth as EngineTruth } from '@senars/terms';
 
 type TruthFn = (t1: Truth, t2?: Truth, ...args: unknown[]) => Truth | null | number;
 

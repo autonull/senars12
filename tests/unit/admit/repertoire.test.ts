@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Repertoire, standingModeOf } from '../../../src/admit/repertoire';
 import { createRootStamp } from '../../../src/kernel/stamp';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 
 /**
  * Repertoire-as-fold + payload/standing split (TODO15 §1.6/S2d steps 1–3):

@@ -1,4 +1,4 @@
-import { termInterner } from '../../../terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { isVariable, withArity } from './helpers';
 import type { NALRule } from './types';
 

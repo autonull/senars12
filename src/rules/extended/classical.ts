@@ -1,8 +1,8 @@
 /**
  * Classical extended NAL rules: modus ponens, modus tollens, disjunctive syllogism, conversion.
  */
-import type { Term } from '../../terms';
-import { binaryOf, isDisjunction, isNegation, TermBuilder, termsEqual } from '../../terms';
+import type { Term } from '@senars/terms';
+import { binaryOf, isDisjunction, isNegation, TermBuilder, termsEqual } from '@senars/terms';
 import { buildInhRule } from '../impls/rule-builder';
 import { implicationElim } from '../nal/propositional';
 import type { RuleFn } from '../types';

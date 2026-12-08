@@ -14,7 +14,7 @@ import {
 } from '@senars/util/ledger';
 import { z } from 'zod';
 
-import { Truth, type Truth as TruthType } from '../../terms/impls/Truth';
+import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
 import { frozenRegression, meanBrierOf } from './metrics';
 import { seedTruth } from './seed';
 import type { JudgmentProposition } from './types';

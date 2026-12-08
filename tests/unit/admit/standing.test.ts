@@ -11,7 +11,7 @@ import { createRepertoire } from '../../../src/admit/repertoire';
 import { Truth } from '../../../src/kernel/truth';
 import { createRootStamp } from '../../../src/kernel/stamp';
 import { mintCognitiveEvent } from '../../../src/schemas/cognitive-events';
-import { termParser } from '../../../src/terms';
+import { termParser } from '@senars/terms';
 
 /**
  * Standing fold (TODO15 §1.7/S4.1): outcome evidence revises standing via

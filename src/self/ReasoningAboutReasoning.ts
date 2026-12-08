@@ -10,7 +10,7 @@ import {
 } from '../cognitive/impls/SelfAnalyzerService';
 import type { QualityAssessment } from '../cognitive/types';
 import type { SelfHost } from '../self/host';
-import type { TermTruth } from '../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 
 export interface GapReport {
   missingRules: string[];

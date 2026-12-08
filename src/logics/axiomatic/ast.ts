@@ -11,7 +11,7 @@ import {
   type Term,
   TermOp,
   type VariableTerm,
-} from '../../terms/kernel-terms/intern';
+} from '@senars/terms/kernel-terms/intern';
 
 /** Logical connectives. */
 export enum Connective {

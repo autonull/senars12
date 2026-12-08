@@ -364,11 +364,11 @@ export interface CognitiveDispatcher {
 export interface PEAResult {
   candidates: readonly string[];
   judgments: readonly JudgmentProposition[];
-  ranked: readonly { candidate: string; truth: import('../terms/impls/Truth').Truth }[];
+  ranked: readonly { candidate: string; truth: import('@senars/terms/impls/Truth').Truth }[];
   admitted: readonly {
     candidate: string;
-    truth: import('../terms/impls/Truth').Truth;
-    stamp: import('../terms/impls/Stamp').Stamp;
+    truth: import('@senars/terms/impls/Truth').Truth;
+    stamp: import('@senars/terms/impls/Stamp').Stamp;
   }[];
   provisional: readonly { candidate: string; provisional: ProvisionalStamp }[];
 }

@@ -1,6 +1,6 @@
 import { type ContainerStats, containerStats } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import type { Concept } from '../concept';
 
 export interface ArchiveConfig {

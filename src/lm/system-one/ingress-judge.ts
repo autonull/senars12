@@ -3,7 +3,7 @@ import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import type { IngressJudge, IngressJudgmentRequest, IngressVerdict } from '../../kernel/ingress';
 import { computeTrustProfile } from '../../kernel/trust';
 import { providerKey } from '../../kernel/reputation-keys';
-import type { TaskTypeName } from '../../terms';
+import type { TaskTypeName } from '@senars/terms';
 import { ingressQueries } from './head-specs';
 import { type ConfidenceBands, ConfidenceRouter } from './policy';
 import { seedTruth } from './seed';

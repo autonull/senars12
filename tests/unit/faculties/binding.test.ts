@@ -6,7 +6,7 @@ import {
   type FacultyManifest,
 } from '../../../src/faculties/manifest';
 import { FacultyRegistry, type FacultySpec } from '../../../src/faculties/specs';
-import { termFactory } from '../../../src/terms/kernel-terms';
+import { termFactory } from '@senars/terms/kernel-terms';
 import { OracleRegistry, type Oracle } from '../../../src/oracles/oracle';
 
 /**

@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { PriorityBag } from '@senars/bag';
 import { envBool } from '@senars/config';
 import type { DerivationRecord, ReasoningBudget } from '@senars/schemas';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { type Clock, systemClock } from '@senars/util/clock';
 import { BoundedRing, maxBy } from '@senars/util/collections';
 import { ensureDirSync } from '@senars/util/fs';
@@ -24,7 +24,7 @@ import {
 import { type ActionProposal, LearningEvent, type Reflex } from '../reflex/Reflex';
 import { pressureToNumber, recordBagPressure, recordHandover } from '../telemetry/index';
 import type { NarEventBus } from '../types/events';
-import type { TermTruth } from '../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 import { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';
 import { induceEpisodeSchemas, type PromotedSchema } from './episode-schemas';
 import { Focus, type FocusOptions } from './Focus';

@@ -3,8 +3,8 @@ import { maxScore, takeFirst, unique } from '@senars/util/collections';
 import { pct } from '@senars/util/format';
 import { type Concept, taskFromBagItem } from '../memory';
 import type { MemoryReader } from '../memory/ports/index';
-import type { Term } from '../terms';
-import { Stamp, Truth } from '../terms';
+import type { Term } from '@senars/terms';
+import { Stamp, Truth } from '@senars/terms';
 import type { Task } from '../types';
 
 export interface DerivationNode {

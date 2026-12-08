@@ -133,7 +133,7 @@ export const CYCLE_PATH_PREFIXES: readonly string[] = [
   'src/rules/',
   'src/stream/',
   'src/strategies/',
-  'src/terms/',
+  'packages/terms/',
   'src/nar-execution.ts',
 ];
 

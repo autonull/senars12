@@ -3,7 +3,7 @@
  */
 
 import type { DerivationRecord, DerivationStep } from '@senars/schemas';
-import { formatNarseseTruth } from '@senars/types/truth';
+import { formatNarseseTruth } from '@senars/terms/truth';
 import { stopwatch } from '@senars/util/async';
 import { keyedBy, pushCapped, takeFirst } from '@senars/util/collections';
 import { toError } from '@senars/util/error';
@@ -15,8 +15,8 @@ import { GATE_LOG_CAPACITY } from '../../kernel/event-ring';
 import type { MemoryReader } from '../../memory/ports/index';
 import type { RulePerformance } from '../../strategies/lm-graph/RuleGraph';
 import type { ModelRuleSelector } from '../../strategies/types';
-import type { StampType, Term } from '../../terms';
-import { TermMap, Truth, type Truth as TruthType, termDepth, termKey } from '../../terms';
+import type { StampType, Term } from '@senars/terms';
+import { TermMap, Truth, type Truth as TruthType, termDepth, termKey } from '@senars/terms';
 import type { NarEventBus, Task } from '../../types';
 import type {
   InferenceTable,

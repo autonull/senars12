@@ -17,7 +17,7 @@ import { SenarsError } from '@senars/errors/senars-error';
 import { canonicalJson } from '../kernel/canonical-json';
 import type { Stamp } from '../kernel/types';
 import type { TruthValue } from '../kernel/truth';
-import { termParser } from '../terms';
+import { termParser } from '@senars/terms';
 import { PROPOSAL_SCHEMA_VERSION, type Proposal } from '../schemas/proposal';
 import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '../proposal/lifecycle';
 import { wireBookEntry, type Book, type BookEntry, type BookMetadata } from './book';

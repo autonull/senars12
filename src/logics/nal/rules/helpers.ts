@@ -4,8 +4,8 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Premise } from '../../../kernel/step';
-import { type Term, TermOp } from '../../../terms/kernel-terms/intern';
-import { getArgs } from '../../../terms/kernel-terms/term-internal/compound';
+import { type Term, TermOp } from '@senars/terms/kernel-terms/intern';
+import { getArgs } from '@senars/terms/kernel-terms/term-internal/compound';
 
 /** Wrap a rule body to enforce premise arity. */
 export function withArity<const N extends 1 | 2, R>(

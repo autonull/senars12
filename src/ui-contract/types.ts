@@ -4,8 +4,8 @@
  * Verified by schema:drift gate; UI packages typecheck against this.
  */
 
-import type { CompoundTerm, Term } from '../terms/kernel-terms';
-import { TermOp } from '../terms/kernel-terms';
+import type { CompoundTerm, Term } from '@senars/terms/kernel-terms';
+import { TermOp } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
 

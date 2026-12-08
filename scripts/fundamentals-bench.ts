@@ -580,7 +580,7 @@ async function runScenario7(): Promise<boolean> {
 // ── Main ─────────────────────────────────────────────────────
 
 import { enableRoutingTelemetry, getRoutingLogStatus, resetCircuitBreakers } from '@senars/nar/lm';
-import { serializeTruth } from '@senars/types/truth';
+import { serializeTruth } from '@senars/terms/truth';
 import { pct } from '@senars/util/format';
 
 async function main() {

@@ -6,7 +6,7 @@
 
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
-import { type Term, TermOp, termInterner, type VariableTerm } from '../../terms/kernel-terms/intern';
+import { type Term, TermOp, termInterner, type VariableTerm } from '@senars/terms/kernel-terms/intern';
 import {
   type Atom,
   type Clause,

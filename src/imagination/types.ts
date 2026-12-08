@@ -1,5 +1,5 @@
-import type { TermTruth } from '@senars/types/truth';
-import type { Truth } from '../terms/impls/Truth';
+import type { TermTruth } from '@senars/terms/truth';
+import type { Truth } from '@senars/terms/impls/Truth';
 import type { Task } from '../types/core';
 
 export interface HiddenRule {

@@ -15,7 +15,7 @@
  */
 
 import { isNarsese } from '@senars/util/text';
-import { parseTaskTolerant } from '../terms';
+import { parseTaskTolerant } from '@senars/terms';
 
 export type NarseseIntent =
   | { readonly kind: 'question'; readonly text: string }

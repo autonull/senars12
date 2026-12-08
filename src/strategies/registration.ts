@@ -18,7 +18,7 @@ import { ensureArray } from '@senars/util/guards';
 import { stableStringify } from '@senars/util/json';
 import { type ZodError, z } from 'zod';
 import { describeStrategyExpression, type StrategyExpression } from '../reason/strategy-algebra';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { StrategyImpl, StrategyType } from './types';
 
 export type { StrategyType };

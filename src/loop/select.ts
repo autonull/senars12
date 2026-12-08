@@ -6,7 +6,7 @@
 
 import type { FacultyOutput } from '../faculties/specs';
 import { createDefaultClock, createWallRNG, type Clock, type RNG } from '../kernel/env';
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import type { Task } from '../kernel/types';
 

@@ -13,7 +13,7 @@ import {
   TermOp,
   termInterner,
   type VariableTerm,
-} from '../../terms/kernel-terms/intern';
+} from '@senars/terms/kernel-terms/intern';
 import {
   type Atom,
   type Clause,

@@ -1,6 +1,6 @@
 import { getOrInsert } from '@senars/util/collections';
 import { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
-import { TermMap } from '../../terms';
+import { TermMap } from '@senars/terms';
 import type { Task } from '../../types';
 
 export { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';

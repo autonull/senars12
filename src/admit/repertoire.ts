@@ -18,7 +18,7 @@ import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas/truth';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import { Truth, type TruthValue } from '../kernel/truth';
 import { computeTrustProfile } from '../kernel/trust';
 import {

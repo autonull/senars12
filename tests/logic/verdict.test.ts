@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { termInterner } from '../../src/terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { check, convert, counterexample, model, prove } from '../../src/logic/commands';
 import { parseAtom, parseClause, parseProgram } from '../../src/logic/parse';
 import { atom } from '../../src/logics/axiomatic/ast';

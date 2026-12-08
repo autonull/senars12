@@ -106,10 +106,10 @@ import {
   type Task,
   type TaskType,
 } from '@senars/types';
-import type { RandomSource } from '@senars/types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import { cachePath } from '@senars/config/paths';
 import { errMsg } from '@senars/errors/error';
-import type { BeliefTruth } from '@senars/types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { Episode } from '@senars/types/episodic-memory';
 import { ambientRng } from '@senars/util/random';
 import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';

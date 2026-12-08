@@ -3,7 +3,7 @@
  * nar-internal imports) so arbitration strategies, proposers, and the Negotiator
  * can interoperate without joining the Focus/Game import cycle.
  */
-import type { TermTruth } from '@senars/types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 
 export interface NALDerivation {
   action: string;

@@ -30,6 +30,9 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'nar/src',
   'metta/src',
   'src',
+  'packages/errors/src',
+  'packages/util/src',
+  'packages/terms/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

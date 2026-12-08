@@ -1,8 +1,8 @@
 /**
  * Variable extended NAL rules: variable dependency.
  */
-import type { Term } from '../../terms';
-import { TermBuilder, termsEqual } from '../../terms';
+import type { Term } from '@senars/terms';
+import { TermBuilder, termsEqual } from '@senars/terms';
 import { getVars } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

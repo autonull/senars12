@@ -9,8 +9,8 @@
  * carrying the edge for a bench script alone.
  */
 
-import type { Term } from '../terms/index';
-import { fromNarsese } from '../terms/index';
+import type { Term } from '@senars/terms/index';
+import { fromNarsese } from '@senars/terms/index';
 import { loadGrammar } from './grammars/index';
 
 /** The narrowest seam: a call that may return nothing. */

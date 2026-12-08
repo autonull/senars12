@@ -1,4 +1,4 @@
-import { formatTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { estimateTokens } from '@senars/util/numeric';
 import { appendTextDelta, collectText } from '@senars/util/text';
 import type { ChatStreamEvent } from '../agent/chat';

@@ -1,5 +1,5 @@
-import type { Term, Truth as TruthType } from '../terms';
-import { containsSubterm, getSubject, TermSet, Truth, termsEqual } from '../terms';
+import type { Term, Truth as TruthType } from '@senars/terms';
+import { containsSubterm, getSubject, TermSet, Truth, termsEqual } from '@senars/terms';
 import type { Task } from '../types';
 
 /**

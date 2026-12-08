@@ -5,7 +5,7 @@
 import { clamp01 } from '@senars/util/numeric';
 import { v4 as uuidv4 } from 'uuid';
 import type { z } from 'zod';
-import type { Term } from '../../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 import {
   type Candidate,

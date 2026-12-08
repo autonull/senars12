@@ -4,14 +4,14 @@
 
 import type { Episode, EpisodeType } from '@senars/types/episodic-memory';
 import { EPISODE_TYPES } from '@senars/types/episodic-memory';
-import type { BeliefTruth } from '@senars/types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 import { BoundedRing, getOrInsert, selectTopN, sortBy } from '@senars/util/collections';
 import { nextInt, type RandomSource } from '@senars/util/random';
 import { LINK, PRESSURE } from '../../constants';
 import { NullAttentionModel } from '../../strategies/attention/NullAttentionModel';
 import type { AttentionModel } from '../../strategies/types';
-import { Stamp, type Term, TermMap, type TermMapEntry, TermSet, Truth, termKey } from '../../terms';
-import { atom } from '../../terms/impls/factory';
+import { Stamp, type Term, TermMap, type TermMapEntry, TermSet, Truth, termKey } from '@senars/terms';
+import { atom } from '@senars/terms/impls/factory';
 import type { Budget, Task } from '../../types';
 import { NEUTRAL_BUDGET } from '../../types';
 import { AssociativeRegistry, GraphMemory } from '../associative';

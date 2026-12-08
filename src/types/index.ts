@@ -5,9 +5,9 @@ export {
   ToolError,
   ValidationError,
 } from '@senars/errors';
-export type { Source, Stamp } from '../terms/impls/Stamp';
-export type { Truth as TruthType } from '../terms/impls/Truth';
-export type { AtomicTerm, CompoundTerm, Term } from '../terms/types';
+export type { Source, Stamp } from '@senars/terms/impls/Stamp';
+export type { Truth as TruthType } from '@senars/terms/impls/Truth';
+export type { AtomicTerm, CompoundTerm, Term } from '@senars/terms/types';
 export type { CognitiveStimulus, Context, Derivation } from './cognitive';
 export type {
   BaseStats,

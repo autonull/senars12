@@ -4,7 +4,7 @@
 
 import type { FacultyInput, FacultyOutput } from '../../faculties/specs';
 import type { Clock } from '../../kernel/env';
-import type { Term } from '../../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 import type { Task, TimestampMs } from '../../kernel/types';
 

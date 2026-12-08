@@ -8,7 +8,7 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { unionEvidenceRefs, type Stamp } from '../../kernel/stamp';
-import { type Term, TermOp, termInterner } from '../../terms/kernel-terms/intern';
+import { type Term, TermOp, termInterner } from '@senars/terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../../kernel/truth';
 import type {
   ConclusionAST,

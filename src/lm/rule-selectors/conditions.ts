@@ -2,8 +2,8 @@
  * Activation predicates over terms, in a leaf module so the rule templates and
  * the rule factory can both reach them without an import cycle.
  */
-import type { Term } from '../../terms';
-import { isConjunction, isDisjunction, isInheritance, visitTerms } from '../../terms';
+import type { Term } from '@senars/terms';
+import { isConjunction, isDisjunction, isInheritance, visitTerms } from '@senars/terms';
 
 /**
  * A number out of a rule's activation context, by dotted `path`.

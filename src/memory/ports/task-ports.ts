@@ -6,7 +6,7 @@
  * and reading the goal list is not (TODO29.a §4 row 5).
  */
 
-import type { Stamp, Term, Truth } from '../../terms/index';
+import type { Stamp, Term, Truth } from '@senars/terms/index';
 import type { Budget, Task } from '../../types/index';
 import type { Concept, ConceptTaskType, TaskData } from '../concept';
 

@@ -17,7 +17,7 @@ if (typeof globalThis.localStorage === 'undefined') {
   } as Storage;
 }
 
-import { termInterner } from '../../src/terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 // Register tsconfig paths for runtime resolution (dynamic imports, etc.)
 import 'tsconfig-paths/register';
 

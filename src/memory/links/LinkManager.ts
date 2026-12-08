@@ -1,7 +1,7 @@
 import { getOrInsert } from '@senars/util/collections';
 import { LINK } from '../../constants';
-import type { Term } from '../../terms';
-import type { RandomSource } from '../../types/primitives';
+import type { Term } from '@senars/terms';
+import type { RandomSource } from '@senars/util/primitives';
 import { EmbeddingLayer } from './EmbeddingLayer';
 import { Layer } from './Layer';
 import { LINK_LAYER, type LinkEntry, type LinkManagerConfig, type LinkType } from './types';

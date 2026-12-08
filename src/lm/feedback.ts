@@ -1,5 +1,5 @@
-import type { TermTruth } from '@senars/types/truth';
-import { formatTruth } from '@senars/types/truth';
+import type { TermTruth } from '@senars/terms/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { BoundedRing } from '@senars/util/collections';
 import { degrade } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
@@ -8,8 +8,8 @@ import { TermTruthSchema } from '@senars/util/truth-schema';
 import { type ZodSchema, z } from 'zod';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { Memory } from '../memory';
-import type { Term } from '../terms';
-import { TermMap, Truth } from '../terms';
+import type { Term } from '@senars/terms';
+import { TermMap, Truth } from '@senars/terms';
 import { createTask, type Task } from '../types';
 import { admitTasks } from './admit';
 import { topBeliefTasks } from './context';

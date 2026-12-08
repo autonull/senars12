@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { buildDefaults, type CognitiveParameters } from '../config/cognitive-parameters';
 import type { ParameterLedger } from '../config/parameter-ledger';
 import { OperationError } from '../types';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import { createKnobSet, type TunableKnob } from './knobs';
 import { PolicyOptimizer } from './PolicyOptimizer';
 import { PreferenceCollector, type PreferenceData } from './PreferenceCollector';

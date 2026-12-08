@@ -1,7 +1,7 @@
 /**
  * Belief-oriented LM rule definitions.
  */
-import { hasVariable } from '../../terms';
+import { hasVariable } from '@senars/terms';
 import { hasConflictingBeliefs, hasLowConfidence } from '../rule-selectors/confidence';
 import { hasStructuralSimilarityNoOverlap, isUnderconnected } from '../rule-selectors/connectivity';
 import type { LMRuleDefinition } from './definition';

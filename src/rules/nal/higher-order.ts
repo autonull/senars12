@@ -1,4 +1,4 @@
-import { TermBuilder, termsEqual } from '../../terms';
+import { TermBuilder, termsEqual } from '@senars/terms';
 import { buildImplicationPairRule } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

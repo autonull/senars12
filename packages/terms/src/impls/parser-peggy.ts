@@ -10,7 +10,7 @@ import {
   TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
 } from '@senars/schemas/task';
-import { type BeliefTruth, stripTruthSuffix } from '@senars/types/truth';
+import { type BeliefTruth, stripTruthSuffix } from '../truth';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
 import type { Term } from '../types';

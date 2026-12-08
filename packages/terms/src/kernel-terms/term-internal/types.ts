@@ -2,7 +2,7 @@
  * Kernel Term Types — core term type definitions.
  */
 
-import type { Stamp, TimestampMs, TruthValue, UUID } from '../../../kernel/types';
+import type { Stamp, TimestampMs, TruthValue, UUID } from '@senars/kernel/types';
 import type { TermOp } from '../term-ops';
 
 export { TermOp } from '../term-ops';

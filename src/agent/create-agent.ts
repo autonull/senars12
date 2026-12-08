@@ -13,7 +13,7 @@ import { registerAgentTools } from '@senars/motor';
 import { SOURCE_QUALITY_CONFIDENCE } from '@senars/schemas';
 import type { Derivation } from '@senars/types';
 import type { ConnectionConfig } from '@senars/types/transport';
-import { serializeTruth } from '@senars/types/truth';
+import { serializeTruth } from '@senars/terms/truth';
 import { deadline } from '@senars/util/async';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
@@ -34,7 +34,7 @@ import { evaluateQuery } from '../lm/system-one/head-ontology';
 import { createSystemOneBudget } from '../lm/system-one/types';
 import { dispatchNarseseIntent, type NarseseIntent } from '../nl/narsese-intent';
 import { TrajectoryStore } from '../rlfp/trajectory-store';
-import { Truth } from '../terms';
+import { Truth } from '@senars/terms';
 import { CoreToolRegistryAdapter } from '../tools';
 import { Agent } from './Agent';
 import type { ChatOptions, ChatStreamEvent } from './chat';
@@ -73,7 +73,7 @@ class NARDelegationPeer implements DelegationPeer {
         }
       }
 
-      const { termParser } = await import('../terms');
+      const { termParser } = await import('@senars/terms');
       const goalTerm = termParser.parse(narseseContext);
 
       const tasks = await rule.apply(goalTerm);

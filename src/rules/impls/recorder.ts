@@ -1,7 +1,7 @@
 import { PushQueue } from '@senars/events/push-queue';
 import { Signal } from '@senars/events/signal';
 import type { DerivationRecord, DerivationStep, TruthValue } from '@senars/schemas';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { BoundedRing } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';

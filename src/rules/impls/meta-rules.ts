@@ -23,8 +23,8 @@ import {
   TermBuilder,
   Truth,
   type TruthType,
-} from '../../terms';
-import { operationTerm } from '../../terms/impls/operation-term';
+} from '@senars/terms';
+import { operationTerm } from '@senars/terms/impls/operation-term';
 import { createLogger } from '@senars/util/logger';
 import type { InferenceTable, RegisteredRule } from '../types';
 

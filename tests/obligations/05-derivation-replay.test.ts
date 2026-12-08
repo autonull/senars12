@@ -9,7 +9,7 @@
 import type { Premise, RuleId, Term, TruthValue } from '@senars/kernel';
 import { type Stamp, Truth } from '@senars/kernel';
 import { createStepExecutor, type StepExecutor } from '@senars/kernel/step';
-import { TermFactory, termInterner } from '../../src/terms/kernel-terms';
+import { TermFactory, termInterner } from '@senars/terms/kernel-terms';
 import { NALRuleEngine } from '@senars/rules';
 import { createReferenceInterpreter, type ReferenceInterpreter } from '../../src/verification/interpreter';
 import {

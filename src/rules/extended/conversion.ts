@@ -1,4 +1,4 @@
-import { TermBuilder } from '../../terms';
+import { TermBuilder } from '@senars/terms';
 import { conversionRule } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

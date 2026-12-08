@@ -10,7 +10,7 @@
 
 import type { Stamp } from '../kernel/stamp';
 import type { RuleCategory, RuleId } from '../kernel/step';
-import type { Term } from '../terms/kernel-terms/intern';
+import type { Term } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '../kernel/truth';
 import { generateId } from '@senars/util/id';
 

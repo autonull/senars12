@@ -1,9 +1,9 @@
 import type { TaskType } from '@senars/schemas';
 import type { ModelRuleStats } from '@senars/types/llm';
-import type { StampType, Term, Truth } from '../terms';
+import type { StampType, Term, Truth } from '@senars/terms';
 import type { NarEventBus, Task } from '../types';
 
-import type { Timestamp } from '../types/primitives';
+import type { Timestamp } from '@senars/util/primitives';
 
 export type { ModelRuleStats };
 

@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { cachePath } from '@senars/config';
 import type { Episode } from '@senars/types/episodic-memory';
-import type { BeliefTruth } from '@senars/types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 import type { ReadOnlyLookup } from '@senars/util/collections';
 import { sortBy, takeFirst } from '@senars/util/collections';
 import { parseJsonOr } from '@senars/util/fs';

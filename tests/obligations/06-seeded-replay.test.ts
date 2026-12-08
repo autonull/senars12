@@ -18,7 +18,7 @@ import {
 } from '../../src/economy/index';
 import { createFacultyRegistry } from '../../src/faculties/specs';
 import { createEnv, createEnvCore, type Env } from '../../src/kernel/env';
-import { termInterner } from '../../src/terms/kernel-terms/intern';
+import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { createLogStore } from '../../src/log/store';
 import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';
 import { createOracleRegistry } from '../../src/oracles/oracle';

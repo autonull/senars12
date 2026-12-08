@@ -1,6 +1,6 @@
 import { mulberry32 } from '@senars/util/random';
-import { isTruthEqual, Truth } from '../../terms/impls/Truth';
-import type { TermTruth } from '../../types/truth';
+import { isTruthEqual, Truth } from '@senars/terms/impls/Truth';
+import type { TermTruth } from '@senars/terms/truth';
 import type { HiddenRule, OracleExpectation, ScenarioProfile } from '../types';
 
 export class HiddenModelOracle {

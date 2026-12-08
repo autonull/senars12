@@ -8,7 +8,7 @@ import type { Game } from '../game/Game';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { NALDerivation } from '../reflex/negotiation-types';
 import type { LearningEvent, Reflex } from '../reflex/Reflex';
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import {
   getAntecedent,
   getSubject,
@@ -17,9 +17,9 @@ import {
   isInheritance,
   isOperation,
   operationNameOf,
-} from '../terms/index';
-import type { RandomSource } from '../types/primitives';
-import type { TermTruth } from '../types/truth';
+} from '@senars/terms/index';
+import type { RandomSource } from '@senars/util/primitives';
+import type { TermTruth } from '@senars/terms/truth';
 import { type FocusConcept, type FocusTask, perceptionTasks } from './task';
 
 export type { FocusConcept, FocusTask } from './task';

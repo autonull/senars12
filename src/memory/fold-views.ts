@@ -7,8 +7,8 @@
  */
 
 import type { Episode } from '@senars/types/episodic-memory';
-import type { Term } from '../terms/index';
-import { atom, fromNarsese, getArgs, termKey } from '../terms/index';
+import type { Term } from '@senars/terms/index';
+import { atom, fromNarsese, getArgs, termKey } from '@senars/terms/index';
 import { generateId } from '@senars/util/id';
 import { cosineNormalized, normalize } from '@senars/util/similarity';
 import { softFalloff } from '@senars/util/numeric';

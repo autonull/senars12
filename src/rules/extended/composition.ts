@@ -1,4 +1,4 @@
-import { TermBuilder, termsEqual } from '../../terms';
+import { TermBuilder, termsEqual } from '@senars/terms';
 import { buildBinaryInhRule } from '../impls/rule-builder';
 import { conjunctionIntro } from '../nal/propositional';
 import type { RuleFn } from '../types';

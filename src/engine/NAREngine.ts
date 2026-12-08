@@ -1,6 +1,6 @@
 import type { CognitiveEvent } from '@senars/schemas';
 import type { CognitiveStimulus, Context, Derivation, EngineId, ToolResult } from '@senars/types';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { takeLast } from '@senars/util/collections';
 import { DisposalRegistry } from '@senars/util/disposal';
 import { errMsg } from '@senars/util/error';

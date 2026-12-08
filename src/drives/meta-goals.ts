@@ -13,8 +13,8 @@
  */
 
 import { indexBy } from '@senars/util/collections';
-import type { Term } from '../terms';
-import { termParser } from '../terms/impls/parser-peggy';
+import type { Term } from '@senars/terms';
+import { termParser } from '@senars/terms/impls/parser-peggy';
 import type { DriveState } from './types';
 
 /** Drive → self-operation goal for homeostatic injection. */

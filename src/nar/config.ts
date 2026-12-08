@@ -18,7 +18,7 @@ import type { DecisionPort } from '../ports/decision';
 import type { ReasoningBudget } from '../schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '../types';
 import type { NarEventBus } from '../types/events';
-import type { RandomSource } from '../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { ToolFeedbackObserver } from '../feedback/ToolFeedbackObserver';
 
 export interface RLFPConfig {

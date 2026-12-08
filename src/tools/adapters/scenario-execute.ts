@@ -11,7 +11,7 @@ import { getProfileDefinition } from './scenario-profiles-data';
 export type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
 
 import type { ContradictionEvent, NAREventMap } from '../../types/events';
-import type { TermTruth } from '../../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 
 // --- generate_scenarios ---
 

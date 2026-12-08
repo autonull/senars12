@@ -5,8 +5,8 @@ import type { ContainerStats } from '@senars/util/collections';
 import { addToSet, collectUpTo, containerStats, removeFromSet } from '@senars/util/collections';
 import { occupancy, retain } from '@senars/util/numeric';
 import { LINK } from '../../constants';
-import { type Term, termKey } from '../../terms';
-import type { RandomSource } from '../../types/primitives';
+import { type Term, termKey } from '@senars/terms';
+import type { RandomSource } from '@senars/util/primitives';
 import type { LinkEntry, LinkForgetPolicy, LinkInput, LinkQuery, LinkType } from './types';
 
 const DEFAULT_TYPE: LinkType = 'term-link';

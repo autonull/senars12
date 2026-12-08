@@ -1,8 +1,8 @@
 import type { TaskBagKind } from '@senars/schemas';
 import type { Verdict } from '@senars/schemas/gate-io';
-import { formatTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { clamp } from '@senars/util/numeric';
-import { atomicSymbols, operationNameOf, type Term, termDepth, visitTerms } from '../terms/index';
+import { atomicSymbols, operationNameOf, type Term, termDepth, visitTerms } from '@senars/terms/index';
 import { normalizeNarsese, parseNarseseLenient } from './normalize';
 
 /** The one `Verdict`, in the firewall's vocabulary. */

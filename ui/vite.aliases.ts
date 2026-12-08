@@ -13,11 +13,12 @@ const consolidatedSrc = resolve(root, '../src');
  * Matches tsconfig.json paths for @senars/util/* subpaths.
  * IMPORTANT: More specific aliases MUST come before general ones.
  */
-const utilSrc = resolve(consolidatedSrc, 'util');
+const utilSrc = resolve(root, '../packages/util/src');
 const configSrc = resolve(consolidatedSrc, 'config');
 const bagSrc = resolve(consolidatedSrc, 'bag');
 const eventsSrc = resolve(consolidatedSrc, 'events');
-const errorsSrc = resolve(consolidatedSrc, 'errors');
+const errorsSrc = resolve(root, '../packages/errors/src');
+const termsSrc = resolve(root, '../packages/terms/src');
 const memorySrc = resolve(consolidatedSrc, 'memory');
 const typesSrc = resolve(consolidatedSrc, 'types');
 const schemasSrc = resolve(consolidatedSrc, 'schemas');
@@ -27,7 +28,7 @@ const protocolSrc = resolve(consolidatedSrc, 'protocol');
 const utilSubpaths = [
   // Explicit mappings from tsconfig
   { alias: '@senars/util/assert', path: 'assert.ts' },
-  { alias: '@senars/util/bag', path: '../bag/index.ts' },
+  { alias: '@senars/util/bag', path: 'bag.ts' },
   { alias: '@senars/util/collections', path: 'collections/index.ts' },
   { alias: '@senars/util/config', path: '../config/index.ts' },
   { alias: '@senars/util/diagnostics', path: 'diagnostics.ts' },
@@ -214,7 +215,7 @@ export const resolveAliases = [
     replacement: resolve(configSrc, 'parameter-ledger.ts'),
   },
   { find: '@senars/config', replacement: resolve(configSrc, 'index.ts') },
-  { find: '@senars/types/truth', replacement: resolve(typesSrc, 'truth.ts') },
+  { find: '@senars/terms/truth', replacement: resolve(termsSrc, 'truth.ts') },
   { find: '@senars/types/llm', replacement: resolve(typesSrc, 'llm.ts') },
   { find: '@senars/types/episodic-memory', replacement: resolve(typesSrc, 'episodic-memory.ts') },
   { find: '@senars/types/engine', replacement: resolve(typesSrc, 'engine.ts') },
@@ -224,9 +225,10 @@ export const resolveAliases = [
   { find: '@senars/types/health', replacement: resolve(typesSrc, 'health.ts') },
   { find: '@senars/types/lifecycle', replacement: resolve(typesSrc, 'lifecycle.ts') },
   { find: '@senars/types/memory', replacement: resolve(typesSrc, 'memory.ts') },
-  { find: '@senars/types/primitives', replacement: resolve(typesSrc, 'primitives.ts') },
+  { find: '@senars/types/primitives', replacement: resolve(utilSrc, 'primitives.ts') },
   { find: '@senars/types/tools', replacement: resolve(typesSrc, 'tools.ts') },
   { find: '@senars/types/transport', replacement: resolve(typesSrc, 'transport.ts') },
+  { find: '@senars/terms', replacement: resolve(termsSrc, 'index.ts') },
   { find: '@senars/types', replacement: resolve(typesSrc, 'index.ts') },
   { find: '@senars/errors/index', replacement: resolve(errorsSrc, 'index.ts') },
   { find: '@senars/errors', replacement: resolve(errorsSrc, 'index.ts') },

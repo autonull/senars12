@@ -22,10 +22,10 @@ import type {
   FormalizationCandidate,
   TaskAdmittedEvent,
 } from '@senars/schemas';
-import { asBeliefTruth } from '@senars/types/truth';
+import { asBeliefTruth } from '@senars/terms/truth';
 import { makeId } from '@senars/util/id';
 import type { ILMService } from '../lm/interfaces';
-import { parseTaskTolerant } from '../terms';
+import { parseTaskTolerant } from '@senars/terms';
 import { defaultFirewall, type SymbolicFirewall } from './firewall';
 import { type GenerationInput, type GenerationOutput, NLGenerationService } from './generation';
 import { normalizeNarsese } from './normalize';

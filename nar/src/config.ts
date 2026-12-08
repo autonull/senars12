@@ -15,7 +15,7 @@ import type { AutonomyMode } from '@senars/schemas/governance';
 import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
-import type { RandomSource } from '@senars/types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type { Clock } from '@senars/util/clock';
 import type { ToolFeedbackObserver } from '@senars/feedback/ToolFeedbackObserver';
 import type { IdSource } from '@senars/util/id';

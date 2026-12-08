@@ -1,11 +1,11 @@
-import { formatNarseseTruth } from '@senars/types/truth';
+import { formatNarseseTruth } from '@senars/terms/truth';
 import { selectTopN, shareCount, takeFirst, takeLast, uniqueBy } from '@senars/util/collections';
 import { flooredRatio, safeRatio } from '@senars/util/numeric';
 import { overlapCount, tokenizeWords } from '@senars/util/text';
 
 import { estimateTokens } from '../lm/context/context-budget';
 import type { NAR } from '../nar/core';
-import { termKey } from '../terms';
+import { termKey } from '@senars/terms';
 import type { TranslationCache, TranslationCacheEntry } from './cache';
 import type { NLContext } from './understanding';
 

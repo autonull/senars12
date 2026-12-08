@@ -1,14 +1,14 @@
 import { SenarsError } from '@senars/errors';
 import { createLMStats, type LMExecutionStats, recordLMCall } from '@senars/types/llm';
-import type { TermTruth } from '@senars/types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 import { stopwatch, withTimeout } from '@senars/util/async';
 import { CircuitBreaker } from '@senars/util/circuit-breaker';
 import { errMsg } from '@senars/util/error';
 import { parseJsonOr } from '@senars/util/fs';
 import type { ZodSchema } from 'zod';
-import type { Term } from '../../terms';
-import { Truth } from '../../terms';
-import type { Truth as TruthType } from '../../terms/impls/Truth';
+import type { Term } from '@senars/terms';
+import { Truth } from '@senars/terms';
+import type { Truth as TruthType } from '@senars/terms/impls/Truth';
 import type { Budget, Task, TaskType } from '../../types';
 import { createTask, type NAREventMap, type NarEventBus } from '../../types';
 import { parseJsonObject } from '../json';

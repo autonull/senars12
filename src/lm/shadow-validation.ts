@@ -8,7 +8,7 @@
 import type { JudgmentDataset } from '../lm/system-one/distill';
 import { recordShadowVerdictLabel } from '../lm/system-one/label-sources';
 import type { SystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
-import { type Term, type Truth, termsEqual } from '../terms';
+import { type Term, type Truth, termsEqual } from '@senars/terms';
 
 export interface BeliefLike {
   term: Term;

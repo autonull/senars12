@@ -11,7 +11,7 @@ import { canonicalJson } from '../kernel/canonical-json';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import type { Stamp } from '../kernel/types';
-import type { Term } from '../terms/kernel-terms';
+import type { Term } from '@senars/terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 

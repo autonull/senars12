@@ -9,7 +9,7 @@
  * rather than a similarity — a guard that named one kind would silently stop
  * firing in one of the two cells.
  */
-import { TermBuilder, termsEqual } from '../../terms';
+import { TermBuilder, termsEqual } from '@senars/terms';
 import { buildRolePairRule } from '../impls/rule-builder';
 import type { RuleFn } from '../types';
 

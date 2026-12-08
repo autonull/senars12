@@ -15,11 +15,11 @@ import { type Clock, systemClock } from '@senars/util/clock';
 import { clamp01 } from '@senars/util/numeric';
 import type { GameOutcome, Perception } from '../game/Game';
 import { type ActionProposal, expectedValue } from '../reflex/Reflex';
-import type { Term } from '../terms';
-import { operationTerm, TermBuilder, toAtomSymbol } from '../terms';
+import type { Term } from '@senars/terms';
+import { operationTerm, TermBuilder, toAtomSymbol } from '@senars/terms';
 import { createTaskWeight } from '../types/core';
 import type { Budget } from '../types/index';
-import type { TermTruth } from '../types/truth';
+import type { TermTruth } from '@senars/terms/truth';
 
 export interface FocusTask extends BagItem {
   term: Term;

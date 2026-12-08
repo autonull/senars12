@@ -18,7 +18,7 @@ import {
 } from '../state/boundary';
 import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '../state/codec';
 import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '../task/record';
-import { termParser } from '../terms';
+import { termParser } from '@senars/terms';
 import type { TaskType } from '../types';
 import { createSnapshotManager, type SnapshotConfig, type SnapshotManager } from './snapshot';
 import type { LogStore } from './store';

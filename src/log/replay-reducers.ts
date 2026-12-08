@@ -6,7 +6,7 @@
  */
 
 import type { AutonomyMode, CognitiveEvent, TaskAdmittedEvent } from '@senars/schemas';
-import type { BeliefTruth } from '../types/truth';
+import type { BeliefTruth } from '@senars/terms/truth';
 
 export function replayTaskAdmissions(
   events: CognitiveEvent[]

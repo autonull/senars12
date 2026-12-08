@@ -9,7 +9,7 @@
 
 import type { DerivationRecord } from '@senars/schemas';
 import { verifyRecord } from '@senars/verification';
-import { termKey, termParser } from '../terms';
+import { termKey, termParser } from '@senars/terms';
 import type { VerifiedDerivation } from './api';
 
 /**

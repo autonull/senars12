@@ -20,7 +20,7 @@ import { mean } from '@senars/util/numeric';
 import { agreeByExactAlgebra } from '../reflex/algebra-vote';
 import type { IProposer, NegotiationInput, ProposerContribution } from '../reflex/Negotiator';
 import type { ActionProposal, LearningEvent } from '../reflex/Reflex';
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import {
   applySubstitution,
   serializeTerm,
@@ -28,7 +28,7 @@ import {
   termKey,
   termParser,
   walkTerms,
-} from '../terms/index';
+} from '@senars/terms/index';
 
 /** Every atomic symbol in a term, counted — the canonical walk, not a second one. */
 const collectAtoms = (term: Term, counts: Map<string, number>): void => {

@@ -1,4 +1,4 @@
-import { type Term, TermMap } from '../terms';
+import { type Term, TermMap } from '@senars/terms';
 import type { Task } from '../types';
 import type { Concept } from './concept';
 

@@ -32,7 +32,7 @@ import {
   termToJSON,
   type VariableTerm,
   visitTerm,
-} from '../../src/terms/kernel-terms';
+} from '@senars/terms/kernel-terms';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 describe('TermFactory', () => {

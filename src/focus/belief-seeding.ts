@@ -1,6 +1,6 @@
 import { makeId } from '@senars/util/id';
-import { termParser } from '../terms/index';
-import type { TermTruth } from '../types/truth';
+import { termParser } from '@senars/terms/index';
+import type { TermTruth } from '@senars/terms/truth';
 import type { Focus, FocusTask } from './Focus';
 import { focusTask } from './task';
 

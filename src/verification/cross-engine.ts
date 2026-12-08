@@ -6,7 +6,7 @@
  * results for consistency.
  */
 
-import type { Term } from '../terms/kernel-terms/intern';
+import type { Term } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '../kernel/truth';
 import {
   type CrossEngineVerification,

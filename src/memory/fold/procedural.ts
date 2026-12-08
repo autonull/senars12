@@ -2,8 +2,8 @@
  * Procedural Fold — task bags and procedural memory operations.
  */
 
-import { Stamp, type Term, Truth, termKey } from '../../terms';
-import { atom } from '../../terms/impls/factory';
+import { Stamp, type Term, Truth, termKey } from '@senars/terms';
+import { atom } from '@senars/terms/impls/factory';
 import type { Budget, Task, TaskType } from '../../types';
 import { NEUTRAL_BUDGET } from '../../types';
 import type { TaskData } from '../concept';

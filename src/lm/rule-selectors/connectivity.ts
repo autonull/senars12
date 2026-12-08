@@ -1,8 +1,8 @@
 /**
  * Connectivity/structural activation conditions for LM rules.
  */
-import type { Term } from '../../terms';
-import { calculateSimilarity, sharesSymbol } from '../../terms';
+import type { Term } from '@senars/terms';
+import { calculateSimilarity, sharesSymbol } from '@senars/terms';
 import { ctxNumber } from './conditions';
 
 export const isUnderconnected = (

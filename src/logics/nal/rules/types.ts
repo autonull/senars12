@@ -16,7 +16,7 @@ export interface NALRule {
 }
 
 /** Term type for rule definitions. */
-import type { Term } from '../../../terms/kernel-terms/intern';
+import type { Term } from '@senars/terms/kernel-terms/intern';
 import type { TruthValue } from '../../../kernel/truth';
 
 /** Truth operation type. */

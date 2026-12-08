@@ -1,4 +1,4 @@
-import { formatTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { takeFirst, unique } from '@senars/util/collections';
 import { stableKeyOf } from '@senars/util/json';
 import { ambientRng } from '@senars/util/random';

@@ -12,7 +12,7 @@
  */
 
 import { getOrInsert } from '@senars/util/collections';
-import type { Term } from '../terms/index';
+import type { Term } from '@senars/terms/index';
 import type { ConceptGraph } from './ConceptGraph';
 import type { Layer } from './links/Layer';
 import type { LinkType } from './links/types';

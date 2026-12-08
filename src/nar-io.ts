@@ -15,15 +15,15 @@ import type { Memory } from './memory';
 import type { NARConfig } from './nar/config';
 import type { RLFPLearner } from './rlfp';
 import type { TaskManager } from './task';
-import type { Term } from './terms';
+import type { Term } from '@senars/terms';
 import {
   bareInheritancePair,
   sharesInheritanceEnd,
   Truth,
   termParser,
   validateTaskTerm,
-} from './terms';
-import type { Truth as TruthType } from './terms/impls/Truth';
+} from '@senars/terms';
+import type { Truth as TruthType } from '@senars/terms/impls/Truth';
 import type { TaskType } from './types';
 import { createTaskWeight } from './types';
 

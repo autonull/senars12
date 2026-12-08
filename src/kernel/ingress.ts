@@ -1,6 +1,6 @@
 import type { SourceQuality } from '@senars/schemas';
-import type { TaskTypeName } from '../terms';
-import type { TermTruth } from '../types/truth';
+import type { TaskTypeName } from '@senars/terms';
+import type { TermTruth } from '@senars/terms/truth';
 
 /**
  * X2 (TODO20): the kernel's ingress boundary. `KernelPerceptionGate` consumes this

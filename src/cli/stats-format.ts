@@ -4,7 +4,7 @@
  */
 
 import type { LMExecutionStats } from '@senars/types/llm';
-import { formatTruth } from '@senars/types/truth';
+import { formatTruth } from '@senars/terms/truth';
 import { formatDuration } from '@senars/util/format';
 import { limitList } from '@senars/util/text';
 import type { ExtendedAgent, NAR } from '../agent/index';

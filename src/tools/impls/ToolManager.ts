@@ -8,9 +8,9 @@ import { BoundedRing, maxBy } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
 import { ambientRng, nextInt } from '@senars/util/random';
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import type { NAREventMap } from '../../types';
-import type { RandomSource } from '../../types/primitives';
+import type { RandomSource } from '@senars/util/primitives';
 import type {
   Tool,
   ToolChainResult,

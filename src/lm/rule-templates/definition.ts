@@ -8,7 +8,7 @@
  * interface. The declaration vocabulary is data about a rule, so it belongs with
  * the templates, and the builder reaches down to it.
  */
-import type { Term } from '../../terms';
+import type { Term } from '@senars/terms';
 import type { Task, TaskType } from '../../types';
 
 /** Activation predicate over the two premise terms and their context. */
