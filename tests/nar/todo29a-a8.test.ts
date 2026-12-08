@@ -17,7 +17,7 @@ import {
   RESOURCE_CONTRACTS,
   RESOURCE_IDS,
 } from '@senars/agent';
-import { conceptValue, evictionOrder, evictUnderPressure } from '@senars/kernel';
+import { conceptValue, evictionOrder, evictUnderPressure } from '../../src/memory/pressure/index';
 import { atom, Truth, termParser } from '@senars/terms';
 import { describe, expect, it } from 'vitest';
 

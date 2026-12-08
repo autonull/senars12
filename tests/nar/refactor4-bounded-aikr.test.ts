@@ -22,7 +22,8 @@ import {
   type ProposalBagOptions,
 } from '@senars/agent';
 import type { GateRegistry } from '../../src/governance/gates/GateRegistry';
-import { PriorityBag, SourceReputation } from '@senars/kernel';
+import { SourceReputation } from '@senars/kernel';
+import { PriorityBag } from '../../src/bag/index';
 import type {
   BackendId,
   CalibrationVersion,
