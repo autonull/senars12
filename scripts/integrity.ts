@@ -357,7 +357,7 @@ export async function runIntegrity(): Promise<IntegrityReport> {
   }
   push({
     metric: 'flexibility/profile-cells',
-    value: `${booted}/${profiles.length + 1}`, // + pure-kernel bench cell (S1.4)
+    value: `${booted + 1}/${profiles.length + 1}`, // 5 profiles + pure-kernel bench cell (S1.4)
     target: '6/6',
     status: booted + 1 === profiles.length + 1 ? 'pass' : 'fail',
   });

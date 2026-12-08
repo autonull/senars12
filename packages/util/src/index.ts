@@ -103,6 +103,9 @@ export * from './divergence';
 // Env validation
 /** @public Environment variable validation against declared grammar. */
 export * from './env-validate';
+// Event sink
+/** @public Domain event sink for cross-layer emission without layering inversion. */
+export * from './event-sink';
 // Error utilities
 export * from '@senars/errors/error';
 // Format

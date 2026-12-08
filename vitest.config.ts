@@ -91,6 +91,16 @@ const aliases = [
     find: '@senars/ui-contract/modulation',
     replacement: path.resolve(__dirname, './ui-contract/src/modulation/index.ts'),
   },
+  // UI package
+  { find: /^@senars\/ui\/server\/UnifiedGraphProjection$/, replacement: path.resolve(__dirname, './ui/src/server/UnifiedGraphProjection.ts') },
+  { find: /^@senars\/ui\/server\/(.*)$/, replacement: path.resolve(__dirname, './ui/src/server/$1') },
+  { find: /^@senars\/ui\/client\/(.*)$/, replacement: path.resolve(__dirname, './ui/src/client/$1') },
+  { find: '@senars/ui/server', replacement: path.resolve(__dirname, './ui/src/server/index.ts') },
+  { find: '@senars/ui/scenarios', replacement: path.resolve(__dirname, './ui/src/server/scenarios.ts') },
+  { find: '@senars/ui/framework', replacement: path.resolve(__dirname, './ui/src/client/framework/index.ts') },
+  // UI components
+  { find: '@senars/ui-components/framework', replacement: path.resolve(__dirname, './packages/ui-components/src/framework/index.ts') },
+  { find: '@senars/ui-components/*', replacement: path.resolve(__dirname, './packages/ui-components/src/*') },
   // Nar sub-paths that map to different packages
   { find: '@senars/nar/metrics', replacement: path.resolve(__dirname, './packages/metrics/src/index.ts') },
   {
@@ -154,6 +164,7 @@ const aliases = [
     find: '@senars/util/env-validate',
     replacement: path.resolve(__dirname, './packages/util/src/env-validate.ts'),
   },
+  { find: '@senars/util/event-sink', replacement: path.resolve(__dirname, './packages/util/src/event-sink.ts') },
   { find: '@senars/util/eval', replacement: path.resolve(__dirname, './packages/util/src/eval.ts') },
   { find: '@senars/util/format', replacement: path.resolve(__dirname, './packages/util/src/format.ts') },
   { find: '@senars/util/fs', replacement: path.resolve(__dirname, './packages/util/src/fs.ts') },
@@ -205,6 +216,13 @@ const aliases = [
   { find: '@senars/util/witness', replacement: path.resolve(__dirname, './packages/util/src/witness.ts') },
   { find: '@senars/util/origins', replacement: path.resolve(__dirname, './packages/util/src/origins.ts') },
   { find: '@senars/util/alphabet', replacement: path.resolve(__dirname, './packages/util/src/alphabet.ts') },
+  { find: '@senars/util/primitives', replacement: path.resolve(__dirname, './packages/util/src/primitives.ts') },
+  { find: '@senars/util/bag-types', replacement: path.resolve(__dirname, './packages/util/src/bag-types.ts') },
+  { find: '@senars/util/rate-limit', replacement: path.resolve(__dirname, './packages/util/src/rate-limit.ts') },
+  { find: '@senars/util/registry', replacement: path.resolve(__dirname, './packages/util/src/registry.ts') },
+  { find: '@senars/util/result', replacement: path.resolve(__dirname, './packages/util/src/result.ts') },
+  { find: '@senars/util/retry', replacement: path.resolve(__dirname, './packages/util/src/retry.ts') },
+  { find: '@senars/util/shutdown', replacement: path.resolve(__dirname, './packages/util/src/shutdown.ts') },
   {
     find: '@senars/util/health-status',
     replacement: path.resolve(__dirname, './packages/util/src/health-status.ts'),
