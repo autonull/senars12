@@ -15,6 +15,7 @@ import { generateId } from '../util/id';
 import { clamp01 } from '../util/numeric';
 import type { EvaluationCertificate } from '../worlds/scorecard';
 import type { Artifact, ArtifactKind } from './repertoire';
+import type { StandingOutcome } from './standing';
 
 /** RLFP preference label. */
 export interface RlfpPreferenceLabel {
@@ -308,6 +309,44 @@ export class CurriculumGenerator {
       const sameKind = items.filter((_, j) => j < i && items[j]!.kind === item.kind).slice(-3); // Up to 3 prerequisites
       item.prerequisites = sameKind.map((s) => s.id);
     }
+  }
+
+  /**
+   * Curriculum items as standing labels (C20 label producer): proofs and
+   * certificates are success evidence, countermodels failure, exploration
+   * neutral, RLFP preferences carry their derived label + confidence.
+   */
+  outcomesFor(curriculum: Curriculum): StandingOutcome[] {
+    return curriculum.items.map((item): StandingOutcome => {
+      const base = {
+        artifactId: item.id,
+        episodeId: `${curriculum.id}:${item.id}`,
+        evidenceKind: 'curriculum',
+        stampIds: [],
+      };
+      switch (item.source) {
+        case 'countermodel':
+          return { ...base, outcome: 'failure', weight: 1 };
+        case 'proof':
+        case 'certificate':
+          return { ...base, outcome: 'success', weight: this.config.certificateWeight };
+        case 'rlfp-preference': {
+          const preference = this.rlfpPreferences.find((p) => p.id === item.preferenceId);
+          return {
+            ...base,
+            outcome:
+              preference?.label === 'preferred'
+                ? 'success'
+                : preference?.label === 'rejected'
+                  ? 'failure'
+                  : 'neutral',
+            weight: preference?.confidence ?? 0,
+          };
+        }
+        default:
+          return { ...base, outcome: 'neutral', weight: 0 };
+      }
+    });
   }
 
   /** Export curriculum as JSON. */

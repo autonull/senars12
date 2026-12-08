@@ -78,7 +78,29 @@ export interface ProposalBoundary {
   resolvePolicy?(ref: string): DSLProgram | undefined;
   /** Source-faculty standing for the stage-5 context (absent ⇒ unset variable). */
   standingOf?(source: string): number | undefined;
+  /**
+   * Instance AutonomyMode ceiling tier (C18): effective tier is the minimum
+   * (most restrictive) of the row tier and this ceiling.
+   */
+  autonomyCeiling?: string;
+  /**
+   * Autonomy-dial adjustment (C18): may move the effective tier, but the
+   * judge clamps it to never exceed the descriptor row's tier.
+   */
+  adjustTier?(info: {
+    readonly tier: string;
+    readonly sourceTier?: string;
+    readonly standing?: number;
+  }): string | undefined;
 }
+
+/** Tier restrictiveness ranks: REJECT < review < PR < auto-merge. */
+const TIER_RANK: Readonly<Record<string, number>> = {
+  REJECT: 0,
+  REQUIRE_HUMAN_REVIEW: 1,
+  CREATE_PR: 2,
+  AUTO_MERGE: 3,
+};
 
 /**
  * Instance infrastructure ports (TODO15 §1.2/S2c): the budget gate the
@@ -322,10 +344,37 @@ export class ProposalLifecycle {
         });
         if (!outcome.ok) return refused('policy', outcome.detail);
       }
-      // Stages 5–6 (§1.2): source-tier policy. REJECT refuses outright; the
-      // review tiers hold the proposal pending cosignature (returned below,
-      // after the lifecycle's own stale/reference checks clears it).
-      const tier = sourceTier ? row.tierBySource[sourceTier] : undefined;
+      // Stages 5–6 (§1.2): source-tier policy. Effective tier = min(row tier,
+      // instance ceiling), then dial adjustment clamped to the row bound.
+      // REJECT refuses outright; review tiers hold pending cosignature.
+      let tier = sourceTier ? row.tierBySource[sourceTier] : undefined;
+      if (tier !== undefined && sourceTier !== undefined) {
+        const rowTier = tier;
+        const rowRank = TIER_RANK[rowTier];
+        const ceiling = boundary.autonomyCeiling;
+        const ceilingRank = ceiling !== undefined ? TIER_RANK[ceiling] : undefined;
+        if (
+          ceiling !== undefined &&
+          ceilingRank !== undefined &&
+          rowRank !== undefined &&
+          ceilingRank < rowRank
+        ) {
+          tier = ceiling;
+        }
+        const adjusted = boundary.adjustTier?.({
+          tier,
+          sourceTier,
+          standing: proposal.source ? boundary.standingOf?.(proposal.source) : undefined,
+        });
+        if (
+          adjusted !== undefined &&
+          TIER_RANK[adjusted] !== undefined &&
+          rowRank !== undefined &&
+          TIER_RANK[adjusted] <= rowRank
+        ) {
+          tier = adjusted;
+        }
+      }
       if (tier === 'REJECT') {
         return refused(
           'policy',

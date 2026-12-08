@@ -10,12 +10,13 @@ import { SenarsError } from '../errors/senars-error';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
 import { createLogger } from '../util/logger';
-import type {
-  GovernanceDecision,
-  GovernanceEngine,
-  GovernancePolicy,
-  GovernanceRule,
-  GovernanceRunner,
+import {
+  createGovernanceEngine,
+  type GovernanceDecision,
+  type GovernanceEngine,
+  type GovernancePolicy,
+  type GovernanceRule,
+  type GovernanceRunner,
 } from './governance';
 import type { Artifact, ArtifactKind, ArtifactStatus, Repertoire } from './repertoire';
 
@@ -460,12 +461,6 @@ export class AutonomyDial {
   }
 }
 
-/** Create a governance engine for autonomy dial. */
-function createGovernanceEngine(clock?: Clock, rng?: RNG): any {
-  const { createGovernanceEngine } = require('./governance');
-  return createGovernanceEngine(clock, rng);
-}
-
 /** Create an autonomy dial. */
 export function createAutonomyDial(
   config?: Partial<AutonomyDialConfig>,
@@ -473,4 +468,30 @@ export function createAutonomyDial(
   rng?: RNG
 ): AutonomyDial {
   return new AutonomyDial(config, clock, rng);
+}
+
+/** Autonomy level → mutation-class tier ceiling (C18 dynamic tiering). */
+export function autonomyTierCeiling(level: AutonomyLevel): string {
+  switch (level) {
+    case 'minimal':
+    case 'supervised':
+      return 'CREATE_PR';
+    default:
+      return 'AUTO_MERGE';
+  }
+}
+
+/**
+ * Dial-driven tier adjustment for the proposal judge (C18): at
+ * semi-autonomous and above, review-tier proposals may auto-merge — the
+ * judge still clamps the result to the descriptor row's bound.
+ */
+export function dialTierAdjustment(
+  dial: AutonomyDial
+): (info: { tier: string; sourceTier?: string; standing?: number }) => string | undefined {
+  return (info) => {
+    if (autonomyTierCeiling(dial.getCurrentLevel()) !== 'AUTO_MERGE') return undefined;
+    if (info.tier === 'CREATE_PR' || info.tier === 'REQUIRE_HUMAN_REVIEW') return 'AUTO_MERGE';
+    return undefined;
+  };
 }
