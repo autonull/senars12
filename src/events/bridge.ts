@@ -1,5 +1,5 @@
 import { type CognitiveEvent, mintCognitiveEvent as mint } from '@senars/schemas/cognitive-events';
-import type { NAREventMap } from '../types/events';
+import type { NAREventMap } from '@senars/types/events';
 import { events } from './emitter';
 
 /**

@@ -3,7 +3,7 @@ import type { Concept } from '../../memory/concept';
 import type { FilterSpec, SampleConfig } from '../../strategies/premise/primitives';
 import { samplePremisesFromConfig } from '../../strategies/premise/primitives';
 import type { Strategy } from '../../strategies/types';
-import type { Task } from '../../types';
+import type { Task } from '@senars/types';
 
 type StrategyConfig = Pick<
   SampleConfig,

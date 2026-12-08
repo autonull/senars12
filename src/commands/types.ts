@@ -1,4 +1,4 @@
-import type { Connection } from '../types/transport';
+import type { Connection } from '@senars/types/transport';
 
 export interface CommandContext {
   readonly connection: Connection;

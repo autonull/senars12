@@ -15,9 +15,9 @@ import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '../lm/system-one/types';
 import type { EmbeddingGenerator } from '../memory/embedding';
 import type { DecisionPort } from '../ports/decision';
-import type { ReasoningBudget } from '../schemas/reasoning-budget';
-import { ConfigurationError, type CoreConfig } from '../types';
-import type { NarEventBus } from '../types/events';
+import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
+import { ConfigurationError, type CoreConfig } from '@senars/types';
+import type { NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';
 import type { ToolFeedbackObserver } from '../feedback/ToolFeedbackObserver';
 

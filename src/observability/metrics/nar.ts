@@ -4,7 +4,7 @@
 
 import type { KernelGate } from '../../governance/gates/gate-base';
 import { withSpan } from '../../otel';
-import type { CognitiveEvent } from '../../schemas/cognitive-events';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import {
   recordCodecOperation,
   recordEvent,

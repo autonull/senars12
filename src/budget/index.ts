@@ -8,7 +8,7 @@ export {
   DEFAULT_MACRO_PIPELINE,
   runCycle,
 } from '../agent/phases';
-export { BUDGET_TYPES, BUDGET_TYPES_MAP, BudgetTypeSchema } from '../schemas/reasoning-budget';
+export { BUDGET_TYPES, BUDGET_TYPES_MAP, BudgetTypeSchema } from '@senars/schemas/reasoning-budget';
 export {
   type AIKRBudget,
   type BudgetAllocation,

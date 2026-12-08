@@ -7,7 +7,7 @@ import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { Memory } from '../memory';
 import type { Term } from '@senars/terms';
 import { Truth } from '@senars/terms';
-import { createTask, type Task } from '../types';
+import { createTask, type Task } from '@senars/types';
 import { admitTasks } from './admit';
 import { topBeliefTasks } from './context';
 import { LMResponseParser } from './LMRule';

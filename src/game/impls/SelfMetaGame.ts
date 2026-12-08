@@ -21,7 +21,7 @@ import type { GateRegistry } from '../../governance/gates/GateRegistry';
 import type { SelfRewardGate } from '../../governance/gates/KernelRewardGate';
 import type { LearnerRegistry } from '../../learning/domain-learners';
 import type { ProposalBag } from '../../meta/proposal-bag';
-import type { ContradictionEvent } from '../../types/events';
+import type { ContradictionEvent } from '@senars/types/events';
 import type { SafeSelfAction, SelfMetaGame } from '../Game';
 import { MetaGame, type MetaGameConfig } from './MetaGame';
 

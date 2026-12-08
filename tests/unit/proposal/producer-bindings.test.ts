@@ -3,8 +3,8 @@ import { LMProposalProducer } from '../../../src/proposal/lm-rule-producer';
 import { StreamReasoner } from '../../../src/stream/reasoner';
 import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
-import type { CognitiveEvent } from '../../../src/schemas/cognitive-events';
-import { PROPOSAL_SCHEMA_VERSION, type RuleProposal } from '../../../src/schemas/proposal';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import { PROPOSAL_SCHEMA_VERSION, type RuleProposal } from '@senars/schemas/proposal';
 
 /**
  * S2c production bindings: the NAR composition root binds its budget gate

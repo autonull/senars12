@@ -4,7 +4,7 @@ import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { Verdict } from '../schemas/gate-io';
+import type { Verdict } from '@senars/schemas/gate-io';
 import { APPROVAL_TIMEOUT_MS } from './constants';
 
 /** A question put to whoever holds the gate, and the one way it is answered.

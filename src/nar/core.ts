@@ -94,7 +94,7 @@ import type {
   KernelControlState,
   ReasoningBudget,
   TaskAdmittedEvent,
-} from '../schemas/index';
+} from '@senars/schemas/index';
 import { ReasoningAboutReasoning } from '../self';
 import { createKernelRewind, type KernelRewind, type RewindReport } from '../state/checkpoint';
 import { StreamReasoner } from '../stream/reasoner';
@@ -111,13 +111,13 @@ import {
   NarEventBus,
   type Task,
   type TaskType,
-} from '../types';
+} from '@senars/types';
 import type { RandomSource } from '@senars/util/primitives';
 import { BoundedRing } from '@senars/util/collections';
 import { errMsg } from '@senars/errors/error';
 import { cachePath } from '@senars/config/paths';
 import type { BeliefTruth } from '@senars/terms/truth';
-import type { Episode } from '../types/episodic-memory';
+import type { Episode } from '@senars/types/episodic-memory';
 import { ambientRng } from '@senars/util/random';
 import { currentIdCount, installIdSource, primeIdCount } from '@senars/util/id';
 import { selectTopN } from '@senars/util/collections';
@@ -130,7 +130,7 @@ const DERIVATION_RING_CAP = 256;
 /** Cycles between runtime gate-log flushes (CORE.19 C3.3) — the interval half. */
 const GATE_LOG_FLUSH_CYCLES = 50;
 
-export { NarEventBus } from '../types/events';
+export { NarEventBus } from '@senars/types/events';
 export type {
   NARConfig,
   RLFPConfig,

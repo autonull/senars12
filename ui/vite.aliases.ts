@@ -20,8 +20,8 @@ const eventsSrc = resolve(consolidatedSrc, 'events');
 const errorsSrc = resolve(root, '../packages/errors/src');
 const termsSrc = resolve(root, '../packages/terms/src');
 const memorySrc = resolve(consolidatedSrc, 'memory');
-const typesSrc = resolve(consolidatedSrc, 'types');
-const schemasSrc = resolve(consolidatedSrc, 'schemas');
+const typesSrc = resolve(root, '../packages/types/src');
+const schemasSrc = resolve(root, '../packages/schemas/src');
 const protocolSrc = resolve(consolidatedSrc, 'protocol');
 
 // All @senars/util/* subpaths from tsconfig.json + catch-all

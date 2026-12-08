@@ -16,7 +16,7 @@ import type { EventLog } from '../log/index';
 import type { MemoryService } from '../memory/MemoryService';
 import type { ToolRegistry } from '../motor/ToolRegistry';
 import { motorToToolSet } from '../motor/toToolSet';
-import type { CognitiveEvent } from '../schemas/index';
+import type { CognitiveEvent } from '@senars/schemas/index';
 import type { ChatOptions, ChatStreamEvent } from './chat';
 import type { CorrelationScopeStore } from './correlation-scope';
 import type { PolicyEngine } from './PolicyEngine';

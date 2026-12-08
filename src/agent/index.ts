@@ -156,14 +156,14 @@ export {
   resolveTruthFn,
   VERIFIER_TRUTH_TABLE,
 } from '../rules/index';
-export { isEventType, validateCognitiveEvent } from '../schemas/cognitive-events';
-export { validateDerivationRecord } from '../schemas/derivation-records';
+export { isEventType, validateCognitiveEvent } from '@senars/schemas/cognitive-events';
+export { validateDerivationRecord } from '@senars/schemas/derivation-records';
 export type {
   TaskBagKind,
   TaskPunctuation,
   TaskType,
   TolerantPunctuation,
-} from '../schemas/index';
+} from '@senars/schemas/index';
 export {
   BUILTIN_RULE_ARTIFACT_VERSION,
   DETECTED_INTENTS,
@@ -185,7 +185,7 @@ export {
   TaskTypeSchema,
   TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
-} from '../schemas/index';
+} from '@senars/schemas/index';
 export {
   CompositeAttention,
   CompositeLMRuleSelector,
@@ -247,14 +247,14 @@ export {
   walkTerms,
 } from '@senars/terms/index';
 export { AgentOptionsSchema, ConnectionConfigSchema } from '../tools/index';
-export type { AgentOptions } from '../types/agent';
+export type { AgentOptions } from '@senars/types/agent';
 export {
   createSecondaryTask,
   createTask,
   createTaskWeight,
   DEFAULT_CONFIG,
   NEUTRAL_BUDGET,
-} from '../types/core';
+} from '@senars/types/core';
 export { createTimestamp, type Timestamp } from '@senars/util/primitives';
 export { SeededRNG } from '@senars/util/random';
 export {

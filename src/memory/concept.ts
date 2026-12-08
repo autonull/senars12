@@ -18,7 +18,7 @@ import {
   type Task,
   type TaskType,
   type Timestamp,
-} from '../types';
+} from '@senars/types';
 
 export type { IndependenceStatus };
 

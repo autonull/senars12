@@ -1,7 +1,7 @@
 import { createLogger } from '@senars/util/logger';
 import type { MemoryView } from '../../memory/view';
 import { createStrategy } from '../../reason/strategies/base';
-import type { Task } from '../../types';
+import type { Task } from '@senars/types';
 import { Strategy as BaseStrategy } from '../base';
 import { type Composable, createConcatenationComposite, createDedupeByTerm } from '../composite';
 import type { ComponentMetadata, Strategy } from '../types';

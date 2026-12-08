@@ -176,9 +176,15 @@ importers:
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:packages/schemas
       '@senars/terms':
         specifier: workspace:*
         version: link:packages/terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:packages/types
       '@senars/ui':
         specifier: workspace:*
         version: link:ui
@@ -386,11 +392,35 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/schemas:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/terms:
     dependencies:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/types:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
       '@senars/util':
         specifier: workspace:*
         version: link:../util

@@ -14,8 +14,8 @@
  * copy is how a gate ends up charging `cycles` where the engine charges
  * `llmCalls`.
  */
-import type { ReasoningBudget, TerminationReason } from '../schemas/index';
-import { zeroConsumed } from '../schemas/reasoning-budget';
+import type { ReasoningBudget, TerminationReason } from '@senars/schemas/index';
+import { zeroConsumed } from '@senars/schemas/reasoning-budget';
 
 export type { TerminationReason };
 

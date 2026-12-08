@@ -1,5 +1,5 @@
 import { parseNarseseTruth, type TermTruth } from '@senars/terms/truth';
-import type { TaskType } from '../../types';
+import type { TaskType } from '@senars/types';
 
 export interface BootstrapGoal {
   narsese: string;

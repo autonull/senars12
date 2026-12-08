@@ -32,7 +32,7 @@ import {
   strategySpecErrors,
 } from '../../strategies/registration';
 import type { StrategyImpl, StrategyType } from '../../strategies/types';
-import { ConfigurationError } from '../../types';
+import { ConfigurationError } from '@senars/types';
 import type { RandomSource } from '@senars/util/primitives';
 import { composedName, composeSpec } from './composition';
 import { DEFAULT_REGISTRATIONS } from './registrations';

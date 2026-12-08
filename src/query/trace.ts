@@ -5,7 +5,7 @@ import { type Concept, taskFromBagItem } from '../memory';
 import type { MemoryReader } from '../memory/ports/index';
 import type { Term } from '@senars/terms';
 import { Stamp, Truth } from '@senars/terms';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 
 export interface DerivationNode {
   task: Task;

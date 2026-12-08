@@ -1,7 +1,7 @@
 import { rankBy } from '@senars/util/collections';
 import type { RuleEngine } from '../../rules/types';
 import { sharesSymbol } from '@senars/terms';
-import type { Task } from '../../types';
+import type { Task } from '@senars/types';
 import type { DerivationContext } from '../types';
 import { DefaultDerivation } from './DefaultDerivation';
 

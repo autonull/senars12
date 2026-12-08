@@ -53,6 +53,8 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   errors: 'packages/errors/src',
   terms: 'packages/terms/src',
   kernel: 'packages/kernel/src',
+  types: 'packages/types/src',
+  schemas: 'packages/schemas/src',
   'metta-runtime': 'src/metta',
 };
 

@@ -1,7 +1,7 @@
 import { safeRatio, sumBy } from '@senars/util/numeric';
 import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
-import { ConfigurationError } from '../../types';
+import { ConfigurationError } from '@senars/types';
 import { ConfigurableStrategy } from '../base';
 import { type Composable, createWeightedMeanComposite } from '../composite';
 import type { AttentionContext, AttentionModel } from '../types';

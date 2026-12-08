@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
 import { LensRegistry } from '../../../src/facade/lens-registry';
 import { getProfile, instantiateProfile } from '../../../src/profiles/index';
-import { mintCognitiveEvent, type CognitiveEvent } from '../../../src/schemas/cognitive-events';
+import { mintCognitiveEvent, type CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /**
  * Lens registry + auditor profile (TODO15 §1.5/S3.2, C48): per-instance named

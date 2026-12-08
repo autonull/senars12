@@ -13,7 +13,7 @@ import type {
   SchemaMiningConfig,
 } from '../mining/schema-mining';
 import { createSchemaMiner } from '../mining/schema-mining';
-import type { Task } from '../types/task';
+import type { Task } from '@senars/types/task';
 
 export {
   createSchemaInductor,

@@ -1,4 +1,4 @@
-import { type Budget, createTaskWeight } from '../types/core';
+import { type Budget, createTaskWeight } from '@senars/types/core';
 
 export type LMWeightKind = 'enrichment' | 'context' | 'revision' | 'fallback';
 

@@ -4,7 +4,7 @@ import { trimCapped } from '@senars/util/collections';
 import { occupancy } from '@senars/util/numeric';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import { type IndependenceStatus, Truth } from '@senars/terms/impls/Truth';
-import type { Task, TruthType } from '../types/core';
+import type { Task, TruthType } from '@senars/types/core';
 
 export type { IndependenceStatus };
 

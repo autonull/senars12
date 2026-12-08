@@ -17,8 +17,8 @@ import type { GameOutcome, Perception } from '../game/Game';
 import { type ActionProposal, expectedValue } from '../reflex/Reflex';
 import type { Term } from '@senars/terms';
 import { operationTerm, TermBuilder, toAtomSymbol } from '@senars/terms';
-import { createTaskWeight } from '../types/core';
-import type { Budget } from '../types/index';
+import { createTaskWeight } from '@senars/types/core';
+import type { Budget } from '@senars/types/index';
 import type { TermTruth } from '@senars/terms/truth';
 
 export interface FocusTask extends BagItem {

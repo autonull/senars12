@@ -22,11 +22,11 @@ import {
   snapshotBudget,
   zeroConsumed,
 } from '../../budget/index';
-import type { BudgetExhaustedEvent, CognitiveEvent } from '../../schemas/cognitive-events';
-import { mintCognitiveEvent } from '../../schemas/cognitive-events';
-import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '../../schemas/gate-io';
-import type { ReasoningBudget, TerminationReason } from '../../schemas/reasoning-budget';
-import { validateReasoningBudget } from '../../schemas/reasoning-budget';
+import type { BudgetExhaustedEvent, CognitiveEvent } from '@senars/schemas/cognitive-events';
+import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { BudgetGateInput, BudgetGateOutput, GateOutcome } from '@senars/schemas/gate-io';
+import type { ReasoningBudget, TerminationReason } from '@senars/schemas/reasoning-budget';
+import { validateReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { keyedBy, mapValues } from '@senars/util/collections';
 import { BUDGET_SCOPES, withBudgetId } from '@senars/kernel/budget-scopes';
 import { KernelGate, projectOutcome } from './gate-base';

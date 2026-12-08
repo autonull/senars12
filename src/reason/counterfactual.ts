@@ -1,6 +1,6 @@
 import type { Term, Truth as TruthType } from '@senars/terms';
 import { containsSubterm, getSubject, TermSet, Truth, termsEqual } from '@senars/terms';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 
 /**
  * Minimal engine surface a counterfactual probe needs. Declared structurally so

@@ -4,8 +4,8 @@
 
 import { Stamp, type Term, Truth, termKey } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
-import type { Budget, Task, TaskType } from '../../types';
-import { NEUTRAL_BUDGET } from '../../types';
+import type { Budget, Task, TaskType } from '@senars/types';
+import { NEUTRAL_BUDGET } from '@senars/types';
 import type { TaskData } from '../concept';
 import { type Concept, taskFromBagItem } from '../concept';
 import type { Belief, MemoryStats, Question } from '../view';

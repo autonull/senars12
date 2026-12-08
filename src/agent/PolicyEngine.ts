@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { containsPath } from '@senars/util/fs';
-import type { Verdict } from '../schemas/gate-io';
+import type { Verdict } from '@senars/schemas/gate-io';
 
 export interface PolicyRule {
   readonly allowCommands?: readonly string[];

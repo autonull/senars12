@@ -6,8 +6,8 @@
 import type { Clock } from '@senars/util/clock';
 import type { Concept } from '../memory/concept';
 import type { Term } from '@senars/terms';
-import type { TaskType, TruthType } from '../types';
-import type { NarEventBus } from '../types/events';
+import type { TaskType, TruthType } from '@senars/types';
+import type { NarEventBus } from '@senars/types/events';
 import type { AutonomyConfigInput } from './config';
 
 export interface AutonomyNAR {

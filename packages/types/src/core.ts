@@ -3,7 +3,7 @@
  * Single source of truth for foundational types
  */
 
-import { narCoreDefaults } from '../config/bound-table';
+import { narCoreDefaults } from '@senars/config/bound-table';
 import type { Term } from '@senars/terms';
 import { Stamp, Truth } from '@senars/terms';
 import type { Truth as TruthType } from '@senars/terms/impls/Truth';

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Agent } from '@senars/agent';
 import { createLogStoreEventLog } from '@senars/log';
-import type { Engine } from '../../../src/types/engine';
+import type { Engine } from '@senars/types/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 function mockEngine(id: string): Engine {

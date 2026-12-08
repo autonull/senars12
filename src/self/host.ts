@@ -12,7 +12,7 @@ import type { LMService } from '../lm/service/LMService';
 import type { Concept } from '../memory/concept';
 import type { MetricsSummary } from '../metrics/index';
 import type { Term, Truth } from '@senars/terms/index';
-import type { CoreConfig, Task } from '../types/index';
+import type { CoreConfig, Task } from '@senars/types/index';
 
 export interface SelfHostEventBus {
   on(event: string, handler: (...args: unknown[]) => void): void;

@@ -28,8 +28,8 @@ import type { RuleProcessor } from '../rules/impls/processor';
 import type { Term } from '@senars/terms';
 import type { Tool } from '../tools';
 import type { ToolManager } from '../tools/impls/ToolManager';
-import type { Task, TaskType, TruthType } from '../types';
-import type { NarEventBus } from '../types/events';
+import type { Task, TaskType, TruthType } from '@senars/types';
+import type { NarEventBus } from '@senars/types/events';
 
 export interface NARFacadePort {
   getProviderRegistry(): SeNARSRegistry | undefined;

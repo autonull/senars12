@@ -21,7 +21,7 @@ import type { MemoryReader } from '../memory/ports/index';
 import type { TextGenerator } from '../ports';
 import type { Term } from '@senars/terms';
 import { containsSubterm, getSubject, Truth, termKey } from '@senars/terms';
-import { createTask, createTaskWeight, type Task } from '../types';
+import { createTask, createTaskWeight, type Task } from '@senars/types';
 import {
   AIKRProcessor,
   BagPrioritySampling,

@@ -7,7 +7,7 @@ import {
   PluginLoader,
   type TransportRegistry,
 } from '@senars/plugins';
-import type { Connection, ConnectionConfig, ConnectionDeps } from '../../../src/types/transport';
+import type { Connection, ConnectionConfig, ConnectionDeps } from '@senars/types/transport';
 import { describe, expect, it, vi } from 'vitest';
 
 function createMockEventLog(): EventLog {

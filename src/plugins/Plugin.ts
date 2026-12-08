@@ -3,7 +3,7 @@ import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Tran
 import type { Engine, EngineId } from '../engine/Engine';
 import type { ToolSpec } from '../motor/ToolRegistry';
 import type { LensSpec } from '../protocol/lens-schema';
-import type { CognitiveEvent } from '../schemas/index';
+import type { CognitiveEvent } from '@senars/schemas/index';
 
 /** A plugin-provided transport: a named factory that builds a connection. */
 export interface TransportFactory {

@@ -1,7 +1,7 @@
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
 import type { ConversationSession, SessionManager } from '@senars/util/types/memory';
 import { z } from 'zod';
-import { HistoryEntrySchema } from '../schemas/common';
+import { HistoryEntrySchema } from '@senars/schemas/common';
 import {
   abortSession,
   createSession,

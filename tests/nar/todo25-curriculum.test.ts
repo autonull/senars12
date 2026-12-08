@@ -1,6 +1,6 @@
 import type { CurriculumSource } from '@senars/dialogue';
 import { selectProbes } from '@senars/dialogue';
-import type { Episode } from '../../src/types/episodic-memory';
+import type { Episode } from '@senars/types/episodic-memory';
 import { describe, expect, it } from 'vitest';
 
 /**

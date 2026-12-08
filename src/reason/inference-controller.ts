@@ -14,7 +14,7 @@ import type {
   SamplingStrategy,
 } from '../strategies';
 import type { Strategy } from '../strategies/types';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 import { createCircularDetector, exceedsDepthLimit } from './inference-utils';
 
 /**

@@ -67,7 +67,7 @@ export const budgetViolations = (subject: BudgetSubject): BudgetViolation[] => {
       .filter((scopeId) => !operations.has(BUDGET_SCOPES[scopeId].operation))
       .map((scopeId) => ({
         rule: 'unknown-operation',
-        at: 'core/src/schemas/gate-io.ts',
+        at: 'packages/schemas/src/gate-io.ts',
         detail: `scope '${scopeId}' declares operation '${BUDGET_SCOPES[scopeId].operation}', which the budget schema does not have`,
       })),
     ...sharedOperations(BUDGET_SCOPES, subject.scopeIds).map((operation) => ({

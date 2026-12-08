@@ -1,5 +1,5 @@
 import type { ChatMessage } from '../protocol/index';
-import type { CognitiveEvent } from '../schemas/index';
+import type { CognitiveEvent } from '@senars/schemas/index';
 
 /** Structural event source satisfied by Agent (bridge must not import the agent it bridges). */
 export interface AgentEventSource {

@@ -2,7 +2,7 @@ import { mintCognitiveEvent, type ShadowValidationDropEvent } from '@senars/sche
 import { makeId } from '@senars/util/id';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { Memory } from '../memory';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 import { type ShadowValidationResult, shadowValidator } from './shadow-validation';
 
 export async function admitTasks(

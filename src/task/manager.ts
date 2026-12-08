@@ -4,7 +4,7 @@ import { maxBy, rankBy } from '@senars/util/collections';
 
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { TaskAdmission } from '../memory/ports/index';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 
 export type TaskLifecycle = 'pending' | 'running' | 'completed' | 'failed' | 'expired';
 

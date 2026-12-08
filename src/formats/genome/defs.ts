@@ -10,7 +10,7 @@ import {
   TASK_TYPES,
   TOLERANT_PUNCTUATIONS,
   taskTypeForPunctuation,
-} from '../../schemas/task';
+} from '@senars/schemas/task';
 import { ENGINE_ORIGINS } from '@senars/util/origins';
 
 export const Defs = {
@@ -276,7 +276,7 @@ export const Defs = {
         surface: 'standing',
         checkerId: 'standing-law-tests',
         checkerPaths: ['tests/unit/admit/standing.test.ts'],
-        allowedImports: ['src/admit/standing', 'packages/kernel/', 'src/admit/repertoire', 'src/schemas/', 'packages/terms/'],
+        allowedImports: ['src/admit/standing', 'packages/kernel/', 'src/admit/repertoire', 'packages/schemas/', 'packages/terms/'],
         gradedPaths: [],
         vectorSetDigest: '',
       },

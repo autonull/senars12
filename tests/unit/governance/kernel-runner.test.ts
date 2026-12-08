@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { runKernelBattery } from '../../../src/governance/kernel-runner';
 import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
 import { StampStore } from '@senars/kernel/stamp';
-import type { CognitiveEvent } from '../../../src/schemas/cognitive-events';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * Kernel-tier governance (TODO15 §1.3/S5.1–S5.3): only human-tier proposals

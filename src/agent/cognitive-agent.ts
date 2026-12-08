@@ -12,8 +12,8 @@ import { SenarsError } from '@senars/errors/senars-error';
 import type { NAR as NARType } from '../index';
 import { NAR } from '../nar/core';
 import { Truth, termParser } from '@senars/terms/index';
-import type { Task } from '../types/index';
-import { DEFAULT_CONFIG } from '../types/index';
+import type { Task } from '@senars/types/index';
+import { DEFAULT_CONFIG } from '@senars/types/index';
 import type { TermTruth } from '@senars/terms/truth';
 import { type CreateAgentConfig, createAgent } from './create-agent';
 

@@ -12,7 +12,7 @@
  */
 import type { SourceReputation } from '@senars/kernel/source-reputation';
 import type { TraceGradeResult } from '../lm/system-one/trace-grader';
-import type { AgentTrace } from '../types/cognitive';
+import type { AgentTrace } from '@senars/types/cognitive';
 import type { Repertoire } from './repertoire';
 import type { StandingDeps, StandingOutcome } from './standing';
 

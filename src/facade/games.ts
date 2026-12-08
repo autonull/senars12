@@ -12,7 +12,7 @@ import type { ProofMettaProposer } from '../meta/index';
 import { ProposalBag } from '../meta/proposal-bag';
 import type { NARConfig } from '../nar/config';
 import type { Reflex } from '../reflex/Reflex';
-import type { ContradictionEvent, NAREventMap, NarEventBus } from '../types/events';
+import type { ContradictionEvent, NAREventMap, NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';
 import type { SystemOneRuntime } from './system-one';
 

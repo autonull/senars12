@@ -8,7 +8,7 @@ import { clamp, clampSigned, flooredRatio, roundTo } from '@senars/util/numeric'
 import { z } from 'zod';
 import { buildDefaults, type CognitiveParameters } from '../config/cognitive-parameters';
 import type { ParameterLedger } from '../config/parameter-ledger';
-import { OperationError } from '../types';
+import { OperationError } from '@senars/types';
 import type { RandomSource } from '@senars/util/primitives';
 import { createKnobSet, type TunableKnob } from './knobs';
 import { PolicyOptimizer } from './PolicyOptimizer';

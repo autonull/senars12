@@ -1,5 +1,5 @@
 import { isPlainObject } from '@senars/util/guards';
-import { ToolError } from '../../types';
+import { ToolError } from '@senars/types';
 import type { ToolSchema, ToolSchemaProperty } from '../types';
 
 const checkers: Record<string, (value: unknown) => boolean> = {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Agent } from '../../../src/agent/Agent';
 import { LogStoreEventLog } from '../../../src/log/EventLogAdapter';
 import { InMemoryLogStore } from '../../../src/log/store';
-import { mintCognitiveEvent, type CognitiveEvent } from '../../../src/schemas/cognitive-events';
+import { mintCognitiveEvent, type CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /**
  * Log live-tail subscriptions (TODO15 §1.5/S3.2, C55): durable cognitive

@@ -47,7 +47,7 @@ export interface BridgeAuthHandler {
 
 export interface BridgeOptions {
   auth?: BridgeAuthHandler;
-  commandRegistry?: import('../commands/registry').CommandRegistry;
+  commandRegistry?: import('@senars/commands/registry').CommandRegistry;
   sessionManager?: import('./memory').SessionManager;
   episodicMemory?: unknown;
   generationService?: unknown;

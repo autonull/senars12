@@ -2,7 +2,7 @@ import { unique } from '@senars/util/collections';
 import { escapeRegExp } from '@senars/util/text';
 import type { Term } from '@senars/terms';
 import { Truth, termParser } from '@senars/terms';
-import { createTask, createTaskWeight, type Task, type TaskType } from '../types';
+import { createTask, createTaskWeight, type Task, type TaskType } from '@senars/types';
 import { taskTypeFromPunctuation } from './record';
 
 const PUNCTUATION_BY_TASK_TYPE = {

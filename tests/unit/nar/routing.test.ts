@@ -11,7 +11,7 @@ import {
   resolveOfflineModel,
   setRouting,
 } from '@senars/lm';
-import { LM_TASKS } from '../../../src/types/llm';
+import { LM_TASKS } from '@senars/types/llm';
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 afterEach(() => {

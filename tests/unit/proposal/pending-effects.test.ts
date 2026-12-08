@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
-import type { CognitiveEvent } from '../../../src/schemas/cognitive-events';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * PendingEffects at commit (TODO15 §1.2/S3.2, C53): declared egress ports

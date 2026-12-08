@@ -18,7 +18,7 @@ import {
 } from '@senars/util/ledger';
 import { containsFolded, foldNeedle } from '@senars/util/text';
 import { z } from 'zod';
-import { EPISODE_TYPES } from '../types/episodic-memory';
+import { EPISODE_TYPES } from '@senars/types/episodic-memory';
 import { CausalIndex } from './CausalIndex';
 
 export type { EpisodicMemoryConfig } from '@senars/types/episodic-memory';

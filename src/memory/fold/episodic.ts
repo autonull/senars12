@@ -12,8 +12,8 @@ import { NullAttentionModel } from '../../strategies/attention/NullAttentionMode
 import type { AttentionModel } from '../../strategies/types';
 import { Stamp, type Term, TermMap, type TermMapEntry, TermSet, Truth, termKey } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
-import type { Budget, Task } from '../../types';
-import { NEUTRAL_BUDGET } from '../../types';
+import type { Budget, Task } from '@senars/types';
+import { NEUTRAL_BUDGET } from '@senars/types';
 import { AssociativeRegistry, GraphMemory } from '../associative';
 import type { ConceptGraph } from '../ConceptGraph';
 import {

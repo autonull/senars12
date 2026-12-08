@@ -1,6 +1,6 @@
 import { createDerivedTask, toRuleInput } from '../../reason/inference-utils';
 import type { RuleEngine } from '../../rules/types';
-import type { Task } from '../../types';
+import type { Task } from '@senars/types';
 import { Strategy } from '../base';
 import type { DerivationContext, DerivationStrategy } from '../types';
 

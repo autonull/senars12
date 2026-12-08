@@ -10,7 +10,7 @@
 
 import { raceDeadline } from '@senars/util/async';
 import { clamp } from '@senars/util/numeric';
-import type { Task } from '../types/core';
+import type { Task } from '@senars/types/core';
 
 /**
  * Structural derivation surfaces (leaf-typed, import-cycle hygiene): the

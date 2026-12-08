@@ -18,9 +18,9 @@
 import type { EventBus } from '@senars/events';
 import { maxScore } from '@senars/util/collections';
 import { clamp, occupancy } from '@senars/util/numeric';
-import type { BudgetExhaustedEvent } from '../schemas/cognitive-events';
-import type { ReasoningBudget, TerminationReason } from '../schemas/reasoning-budget';
-import { zeroConsumed } from '../schemas/reasoning-budget';
+import type { BudgetExhaustedEvent } from '@senars/schemas/cognitive-events';
+import type { ReasoningBudget, TerminationReason } from '@senars/schemas/reasoning-budget';
+import { zeroConsumed } from '@senars/schemas/reasoning-budget';
 import type { BudgetEventMap } from './budget-events';
 import { announceBudgetTrace } from './budget-otel';
 import {
@@ -158,7 +158,7 @@ function announce<K extends keyof BudgetEventMap>(
  * zod enum now sit in `schemas/reasoning-budget`, where the consumed keys they
  * name are declared.
  */
-export { BUDGET_TYPES, BudgetTypeSchema } from '../schemas/index';
+export { BUDGET_TYPES, BudgetTypeSchema } from '@senars/schemas/index';
 export * from './budget-resources';
 
 /**

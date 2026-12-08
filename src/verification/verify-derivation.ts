@@ -20,9 +20,9 @@ import { confidenceToWeight, weightToConfidence } from '@senars/util/truth-algeb
 const c2w = confidenceToWeight;
 const w2c = weightToConfidence;
 
-import type { DerivationRecord, DerivationStep } from '../schemas/derivation-records';
-import { DerivationRecordSchema } from '../schemas/derivation-records';
-import type { TruthValue } from '../schemas/truth';
+import type { DerivationRecord, DerivationStep } from '@senars/schemas/derivation-records';
+import { DerivationRecordSchema } from '@senars/schemas/derivation-records';
+import type { TruthValue } from '@senars/schemas/truth';
 
 const div = safeRatio;
 

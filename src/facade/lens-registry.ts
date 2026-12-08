@@ -9,7 +9,7 @@
  * named by profile artifacts (`lenses[]`).
  */
 import { SenarsError } from '@senars/errors/senars-error';
-import type { CognitiveEvent } from '../schemas/cognitive-events';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /** A named log filter. */
 export interface Lens {

@@ -7,8 +7,8 @@ import { ambientRng, nextInt } from '@senars/util/random';
 import type { NAR } from '../../nar/core';
 import { termParser } from '@senars/terms';
 import { Truth } from '@senars/terms/impls/Truth';
-import type { Task } from '../../types/core';
-import { createTask, NEUTRAL_BUDGET } from '../../types/core';
+import type { Task } from '@senars/types/core';
+import { createTask, NEUTRAL_BUDGET } from '@senars/types/core';
 import type {
   DegradationCurve,
   DegradationPoint,

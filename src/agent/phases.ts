@@ -17,8 +17,8 @@ import { dispatch } from '@senars/util/middleware';
 import { collectText } from '@senars/util/text';
 import { sweepEngines } from '../engine/sweep';
 import { RECALL_WINDOW } from '../memory/types';
-import { mintCognitiveEvent } from '../schemas/cognitive-events';
-import { NAR_ORIGIN } from '../schemas/event-base';
+import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';
+import { NAR_ORIGIN } from '@senars/schemas/event-base';
 import type { ChatStreamEvent } from './chat';
 import { SHELL_TIMEOUT_MS } from './constants';
 import {

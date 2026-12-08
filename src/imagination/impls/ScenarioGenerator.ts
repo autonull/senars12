@@ -1,8 +1,8 @@
 import { mulberry32, nextInt } from '@senars/util/random';
 import { type Term, termParser } from '@senars/terms';
 import { Truth } from '@senars/terms/impls/Truth';
-import type { Task } from '../../types/core';
-import { createTask, createTaskWeight, NEUTRAL_BUDGET } from '../../types/core';
+import type { Task } from '@senars/types/core';
+import { createTask, createTaskWeight, NEUTRAL_BUDGET } from '@senars/types/core';
 import type { GeneratorConfig, HiddenRule, Scenario, ScenarioProfile } from '../types';
 import { createOracleFromScenario, HiddenModelOracle } from './HiddenModelOracle';
 

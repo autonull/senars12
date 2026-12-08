@@ -9,7 +9,7 @@
  * Binding the function in the definition makes that unrepresentable.
  */
 import { fromNarsese, getArgs, hasVariable, type Term, Truth } from '@senars/terms';
-import { createTask, type Task, type TaskType } from '../../types';
+import { createTask, type Task, type TaskType } from '@senars/types';
 import { lmTaskWeight } from '../task-weights';
 import type { RuleFallback } from './definition';
 

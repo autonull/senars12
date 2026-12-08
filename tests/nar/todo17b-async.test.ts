@@ -5,7 +5,7 @@ import { createAgent } from '@senars/agent/index';
 import { LMService, LMUnavailableError } from '@senars/lm/lm-service';
 import type { ConsolidatorDeps } from '@senars/memory/retrieval-verified';
 import { consolidateEpisodes } from '@senars/memory/retrieval-verified';
-import type { Episode } from '../../src/types/episodic-memory';
+import type { Episode } from '@senars/types/episodic-memory';
 import { afterEach, describe, expect, it } from 'vitest';
 
 /**

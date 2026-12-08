@@ -6,8 +6,8 @@ import { LINK_LAYER } from '../../memory/links/types';
 import type { MemoryView } from '../../memory/view';
 import type { Term } from '@senars/terms';
 import { getArgs, Stamp, sharesSymbol, TermMap, termsEqual } from '@senars/terms';
-import type { Task } from '../../types';
-import { ConfigurationError, createSecondaryTask } from '../../types';
+import type { Task } from '@senars/types';
+import { ConfigurationError, createSecondaryTask } from '@senars/types';
 import type { TermTruth } from '@senars/terms/truth';
 
 export type PremiseSource = (task: Task, memory: MemoryView, n?: number) => Concept[];

@@ -25,10 +25,10 @@ import { SingleFlight } from './singleflight';
 const LM_FALLBACK_TIMEOUT_MS = 30_000;
 
 /** Canonical definitions live in types/events (EventMap depends on them); re-exported here for the nl surface. */
-export type { Ambiguity, Coreference, TaskBatch } from '../types/events';
+export type { Ambiguity, Coreference, TaskBatch } from '@senars/types/events';
 
 import { parseJsonWith } from '../lm/json';
-import type { TaskBatch } from '../types/events';
+import type { TaskBatch } from '@senars/types/events';
 
 export interface NLContext {
   beliefs?: string[];

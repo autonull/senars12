@@ -8,7 +8,7 @@
  * `boundary.voiOf` can re-order at drain time (S4.4).
  */
 import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '../../proposal/lifecycle';
-import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '../../schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '@senars/schemas/proposal';
 import type { GeneratedSuccessor } from './successor-generation';
 import type { EconomyTaskBagKind } from '../types';
 

@@ -17,7 +17,7 @@ import type { RulePerformance } from '../../strategies/lm-graph/RuleGraph';
 import type { ModelRuleSelector } from '../../strategies/types';
 import type { StampType, Term } from '@senars/terms';
 import { TermMap, Truth, type Truth as TruthType, termDepth, termKey } from '@senars/terms';
-import type { NarEventBus, Task } from '../../types';
+import type { NarEventBus, Task } from '@senars/types';
 import type {
   InferenceTable,
   ModelRule,

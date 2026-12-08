@@ -1,6 +1,6 @@
 // Task types and creators
-export type { Budget, Task, TaskType } from '../types/core';
-export { createTask, createTaskWeight } from '../types/core';
+export type { Budget, Task, TaskType } from '@senars/types/core';
+export { createTask, createTaskWeight } from '@senars/types/core';
 // Task classification
 export { classifyTask, classifyTaskSignals, type TaskSignal } from './classify';
 export type { InputProcessorConfig } from './input';

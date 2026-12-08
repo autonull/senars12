@@ -3,8 +3,8 @@ import type { AssociativeRegistry, RecallHit } from '../../memory/associative';
 import { LINK_LAYER } from '../../memory/links/types';
 import type { MemoryView } from '../../memory/view';
 import { getPredicate, getSubject, type Term, termKey } from '@senars/terms';
-import type { Task } from '../../types';
-import { createSecondaryTask } from '../../types';
+import type { Task } from '@senars/types';
+import { createSecondaryTask } from '@senars/types';
 import { Strategy as BaseStrategy } from '../base';
 import type { ComponentMetadata, Strategy } from '../types';
 

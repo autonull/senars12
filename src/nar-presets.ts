@@ -15,8 +15,8 @@ import { createLogStore } from './log/store';
 import type { NARConfig, SystemOneConfig } from './nar/config';
 import { NAR } from './nar/core';
 import type { DecisionPort } from './ports/decision';
-import type { CoreConfig } from './types';
-import { DEFAULT_CONFIG, NarEventBus } from './types';
+import type { CoreConfig } from '@senars/types';
+import { DEFAULT_CONFIG, NarEventBus } from '@senars/types';
 
 export interface SeNARSOptions {
   core?: Partial<CoreConfig>;

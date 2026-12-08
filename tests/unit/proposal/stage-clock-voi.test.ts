@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
 import { createRootStamp, StampStore } from '@senars/kernel/stamp';
 import type { MutationClassDescriptor } from '@senars/kernel/admission';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * Stage-4 validation clocks + VOI queue ordering (TODO15 §1.2/S4.4): evidence

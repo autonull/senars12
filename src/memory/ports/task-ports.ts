@@ -7,7 +7,7 @@
  */
 
 import type { Stamp, Term, Truth } from '@senars/terms/index';
-import type { Budget, Task } from '../../types/index';
+import type { Budget, Task } from '@senars/types/index';
 import type { Concept, ConceptTaskType, TaskData } from '../concept';
 
 export interface TaskAdmission {

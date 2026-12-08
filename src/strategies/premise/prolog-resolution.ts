@@ -7,8 +7,8 @@ import type { Concept } from '../../memory/concept';
 import type { MemoryView } from '../../memory/view';
 import type { Term } from '@senars/terms';
 import { applySubstitution, getArgs, type Substitution, unify } from '@senars/terms';
-import type { Task, TaskType } from '../../types';
-import { createSecondaryTask } from '../../types';
+import type { Task, TaskType } from '@senars/types';
+import { createSecondaryTask } from '@senars/types';
 import { ConfigurableStrategy } from '../base';
 import type { ComponentMetadata, Strategy } from '../types';
 

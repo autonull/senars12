@@ -14,7 +14,7 @@
  */
 
 import type { Term } from '@senars/terms/index';
-import type { Task } from '../types/index';
+import type { Task } from '@senars/types/index';
 import type { RandomSource } from '@senars/util/primitives';
 import type { AssociativeRegistry } from './associative';
 import type { Concept } from './concept';

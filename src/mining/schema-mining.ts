@@ -30,7 +30,7 @@ import {
 } from '../learning/schema-induction';
 import type { TextGenerator } from '../ports';
 import type { RandomSource } from '@senars/util/primitives';
-import type { Task } from '../types/task';
+import type { Task } from '@senars/types/task';
 
 // ============================================================================
 // Types

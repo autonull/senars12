@@ -11,7 +11,7 @@
 
 import type { Bag } from '@senars/bag';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { TaskBagKind } from '../../schemas';
+import type { TaskBagKind } from '@senars/schemas';
 import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '../../state/codec';
 import { rehydrateTask, type TaskRecord } from '../../task/record';
 import { serializeStamp, type Term, termParser } from '@senars/terms';

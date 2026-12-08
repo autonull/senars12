@@ -7,7 +7,7 @@
 
 import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth, TruthValue } from '@senars/kernel/truth';
-import type { CognitiveEvent } from '../schemas/cognitive-events';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /** Event channel prefixes. */
 export const EventChannel = {
@@ -88,7 +88,7 @@ export interface KernelEventMap {
   'kernel:lm:error': { ruleId: string; error: Error; duration: number };
   /** Kernel cycle state. */
   'kernel:cycle:state': {
-    state: import('../schemas/index').KernelControlState;
+    state: import('@senars/schemas/index').KernelControlState;
     cycle: number;
     phase: string;
     activeTasks: number;
@@ -140,9 +140,9 @@ export interface CognitionEventMap {
     reason: 'forgotten' | 'archived' | 'evicted' | 'retracted';
   };
   /** Derivation accepted. */
-  'cognition:derivation:accepted': Omit<import('../schemas/index').DerivationStep, 'timestamp'>;
+  'cognition:derivation:accepted': Omit<import('@senars/schemas/index').DerivationStep, 'timestamp'>;
   /** Derivation record. */
-  'cognition:derivation:record': import('../schemas/index').DerivationRecord;
+  'cognition:derivation:record': import('@senars/schemas/index').DerivationRecord;
   /** NAR derivation. */
   'cognition:nar:derivation': { term: string; confidence: number; timestamp: number };
   /** Cognitive state change. */
@@ -288,11 +288,11 @@ export interface ToolEventMap {
 /** Natural Language events. */
 export interface NLEventMap {
   /** NL analyzed. */
-  'nl:analyzed': { input: string; analysis: import('../types/events').TaskBatch };
+  'nl:analyzed': { input: string; analysis: import('@senars/types/events').TaskBatch };
   /** NL translation. */
   'nl:translation': { nl: string; narsese: string; tier: number };
   /** Clarification needed. */
-  'nl:clarification-needed': { ambiguity: import('../types/events').Ambiguity };
+  'nl:clarification-needed': { ambiguity: import('@senars/types/events').Ambiguity };
 }
 
 /** Autonomy events. */

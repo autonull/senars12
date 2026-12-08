@@ -14,8 +14,8 @@
 import { z } from 'zod';
 import { type BudgetLimits, createBudget } from '../budget/budget';
 import type { CriticalityLevel } from '../config/index';
-import type { ReasoningBudget } from '../schemas/reasoning-budget';
-import type { SourceQuality } from '../schemas/truth';
+import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
+import type { SourceQuality } from '@senars/schemas/truth';
 import type { BandDecision, CognitiveAxis } from '@senars/util/cognitive-schemas';
 import type { ProvisionalStamp } from './provisional-stamp';
 

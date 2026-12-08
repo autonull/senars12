@@ -2,7 +2,7 @@
  * Graph node data (UI flat view) + lens
  */
 import { z } from 'zod';
-import { TaskPunctuationSchema } from '../schemas/task';
+import { TaskPunctuationSchema } from '@senars/schemas/task';
 import { cognitionShape, lensShape } from './graph-nodes';
 
 export const GraphNodeDataView = z.object({

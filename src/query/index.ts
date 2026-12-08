@@ -1,4 +1,4 @@
-export type { TermFilter } from '../types/index';
+export type { TermFilter } from '@senars/types/index';
 export type { Answer, QueryResult } from './api';
 export { createQueryAPI, QueryAPI } from './api';
 export type { MemoryQueryFilter, MemoryQueryOptions, MemoryResult } from './memory-query';

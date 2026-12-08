@@ -1,5 +1,5 @@
 import { type Term, TermMap } from '@senars/terms';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 import type { Concept } from './concept';
 
 export interface FocusConfig {

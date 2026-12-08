@@ -44,7 +44,7 @@ import type {
   RuleResult,
 } from '../rules/types';
 import type { LMBackend, StreamReasoner, StreamReasonerStats } from '../stream/reasoner';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 import { ProposalLifecycle } from './lifecycle';
 
 /** Applies one staged unit of work. Structurally `RuleProcessor`. */

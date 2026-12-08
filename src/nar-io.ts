@@ -24,8 +24,8 @@ import {
   validateTaskTerm,
 } from '@senars/terms';
 import type { Truth as TruthType } from '@senars/terms/impls/Truth';
-import type { TaskType } from './types';
-import { createTaskWeight } from './types';
+import type { TaskType } from '@senars/types';
+import { createTaskWeight } from '@senars/types';
 
 /** The admitted task the gate hands back — what every caller stores. */
 type TaskAdmittedPayload = TaskAdmittedEvent['payload'];

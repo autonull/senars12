@@ -23,8 +23,8 @@ import {
   termKey,
 } from '@senars/terms';
 import { atom } from '@senars/terms/impls/factory';
-import type { Budget, Task } from '../types';
-import { NEUTRAL_BUDGET } from '../types';
+import type { Budget, Task } from '@senars/types';
+import { NEUTRAL_BUDGET } from '@senars/types';
 import { AssociativeRegistry, GraphMemory } from './associative';
 import type { ConceptGraph } from './ConceptGraph';
 import {

@@ -1,7 +1,7 @@
 import { collectUpTo } from '@senars/util/collections';
 import type { Memory } from '../memory';
 import { Truth } from '@senars/terms';
-import { createTask, type Task } from '../types';
+import { createTask, type Task } from '@senars/types';
 import { lmTaskWeight } from './task-weights';
 
 export interface ContextBeliefOptions {

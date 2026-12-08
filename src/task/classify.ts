@@ -8,7 +8,7 @@ import {
   isCompound,
   operationNameOf,
 } from '@senars/terms';
-import type { Task } from '../types';
+import type { Task } from '@senars/types';
 
 /** Typed semantic signals emitted by task classification. */
 export type TaskSignal =

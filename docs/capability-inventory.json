@@ -191,6 +191,9 @@
     "verify-exports.ts"
   ],
   "zeroReferenceModules": [
+    "packages/schemas/src/budget-types.ts",
+    "packages/schemas/src/nar-events.ts",
+    "packages/schemas/src/proposal-events.ts",
     "src/admit/sbook.ts",
     "src/bag/fenwick.ts",
     "src/governance/kernel-runner.ts",
@@ -200,9 +203,6 @@
     "src/logics/nal/codecs.ts",
     "src/oracles/OracleSpec.ts",
     "src/rules/impls/hydration.ts",
-    "src/schemas/budget-types.ts",
-    "src/schemas/nar-events.ts",
-    "src/schemas/proposal-events.ts",
     "src/ui-contract/registry/ChannelRegistry.ts",
     "src/ui-contract/registry/ShapeRegistry.ts",
     "src/ui-contract/registry/ViewSpecRegistry.ts"

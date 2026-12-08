@@ -16,7 +16,7 @@ import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '..
 import type { RuleGraph } from '../../strategies/lm-graph/RuleGraph';
 import type { StrategySpec, StrategyType } from '../../strategies/registration';
 import type { AttentionModel } from '../../strategies/types';
-import type { Task } from '../../types';
+import type { Task } from '@senars/types';
 import type { CognitiveRegistry } from './CognitiveRegistry';
 
 export class CognitiveController {

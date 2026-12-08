@@ -4,7 +4,7 @@ import type { Agent } from '../agent/Agent';
 import type { Engine, EngineId } from '../engine/Engine';
 import type { ToolSpec } from '../motor/ToolRegistry';
 import type { LensSpec } from '../protocol/lens-schema';
-import type { CognitiveEvent } from '../schemas/index';
+import type { CognitiveEvent } from '@senars/schemas/index';
 import type { SenarsPlugin, TransportFactory } from './Plugin';
 
 /** Minimal surface of a connection manager that accepts plugin transports. */

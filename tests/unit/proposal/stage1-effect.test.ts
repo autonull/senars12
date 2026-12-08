@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * Stage-1 mutation-class wiring (TODO15 §1.2/S2c): a declared class must

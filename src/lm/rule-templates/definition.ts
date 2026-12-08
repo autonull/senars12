@@ -9,7 +9,7 @@
  * the templates, and the builder reaches down to it.
  */
 import type { Term } from '@senars/terms';
-import type { Task, TaskType } from '../../types';
+import type { Task, TaskType } from '@senars/types';
 
 /** Activation predicate over the two premise terms and their context. */
 export type RuleActivation = (

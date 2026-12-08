@@ -1,4 +1,4 @@
-import type { ConversationSession } from '../../../src/types/memory';
+import type { ConversationSession } from '@senars/types/memory';
 import { abortSession, createSession, InMemorySessionManager } from '../../../src/memory/in-memory-session-manager';
 import { describe, expect, it } from 'vitest';
 

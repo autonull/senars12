@@ -4,7 +4,7 @@
 
 import { nonNegativeInt } from '@senars/config';
 import { z } from 'zod';
-import type { CognitiveEvent } from '../schemas/cognitive-events';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { ConfigField } from './config';
 import { msg } from './envelope';
 import { Lens } from './graph-view';

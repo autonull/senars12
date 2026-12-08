@@ -9,7 +9,7 @@
  */
 
 import { finiteOr } from '@senars/util/numeric';
-import { TASK_PUNCTUATION, taskTypeForPunctuation } from '../schemas/task';
+import { TASK_PUNCTUATION, taskTypeForPunctuation } from '@senars/schemas/task';
 import type { Term } from '@senars/terms';
 import {
   deserializeStamp,
@@ -20,14 +20,14 @@ import {
 } from '@senars/terms/impls/Stamp';
 import { Truth } from '@senars/terms/impls/Truth';
 import { termParser } from '@senars/terms/index';
-import type { TaskOverrides } from '../types/core';
+import type { TaskOverrides } from '@senars/types/core';
 import {
   createTask,
   createTaskWeight,
   NEUTRAL_BUDGET,
   type Task,
   type TaskType,
-} from '../types/index';
+} from '@senars/types/index';
 import type { Timestamp } from '@senars/util/primitives';
 import type { TermTruth } from '@senars/terms/truth';
 

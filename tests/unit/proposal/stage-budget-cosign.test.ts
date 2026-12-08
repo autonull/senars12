@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
 import { KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
-import type { CognitiveEvent } from '../../../src/schemas/cognitive-events';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * Stage-2 quote / commit reserve and stage-6 pendingCosign (TODO15 §1.2/S2c

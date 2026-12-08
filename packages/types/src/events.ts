@@ -1,10 +1,10 @@
-import type { BudgetEventMap } from '../budget/budget-events';
+import type { BudgetEventMap } from '@senars/budget/budget-events';
 import type {
   AmbiguityReport,
   DerivationRecord,
   DerivationStep,
   KernelControlState,
-} from '../schemas/index';
+} from '@senars/schemas';
 import type { Term, Truth } from '@senars/terms';
 import type { TermTruth } from '@senars/terms/truth';
 
@@ -316,9 +316,9 @@ export interface NAREventMap extends EventMap, BudgetEventMap {
   // Budget slice events (B4)
 }
 
-export type { EventReceiver, EventUnsubscribe } from '../events/types';
+export type { EventReceiver, EventUnsubscribe } from '@senars/events/types';
 
-import { EventBus } from '../events/event-bus';
+import { EventBus } from '@senars/events/event-bus';
 import type { EventPublisher } from './lifecycle.ts';
 
 /** NAR's event bus, keyed on {@link NAREventMap} (X4: typed bus). */

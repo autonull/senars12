@@ -11,7 +11,7 @@ import type { Truth } from '@senars/kernel/truth';
 import type { Concept } from '../memory/concept';
 import type { Belief } from '../memory/view';
 import type { Term } from '@senars/terms/index';
-import type { Task } from '../types/index';
+import type { Task } from '@senars/types/index';
 
 /** Codec interface for any type T. */
 export interface Codec<T> {

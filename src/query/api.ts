@@ -6,8 +6,8 @@ import { verifyRecord } from '@senars/verification';
 import { type Concept, taskFromBagItem } from '../memory';
 import type { Term } from '@senars/terms';
 import { hasCopula, hasVariable, Stamp, Truth, termKey, termParser, unify } from '@senars/terms';
-import type { Task, TaskType, TermFilter } from '../types';
-import { createTask, createTaskWeight, createTimestamp } from '../types';
+import type { Task, TaskType, TermFilter } from '@senars/types';
+import { createTask, createTaskWeight, createTimestamp } from '@senars/types';
 import type { TermTruth } from '@senars/terms/truth';
 import { byRelevance, type RelevanceOptions } from './relevance';
 

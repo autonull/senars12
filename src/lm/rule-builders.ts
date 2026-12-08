@@ -8,8 +8,8 @@
  */
 import type { Term } from '@senars/terms';
 import { Truth } from '@senars/terms';
-import type { Task, TaskType } from '../types';
-import { createTask, createTaskWeight } from '../types';
+import type { Task, TaskType } from '@senars/types';
+import { createTask, createTaskWeight } from '@senars/types';
 import { LMResponseParser, LMRule } from './LMRule';
 import type { LMRuleConfig, LMService } from './lm-service';
 import type { LMRuleDefinition, RuleActivation, RuleFallback } from './rule-templates/definition';

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-24T21:36:32.941Z",
+  "generatedAt": "2026-12-08T12:28:55.149Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -22,8 +22,13 @@
           "verifies": "Grounding integrates with deterministic replay"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.retrieval.query"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.retrieval.query"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "35cfdca66f680f4d"
@@ -35,8 +40,13 @@
       "owner": "faculty-engine",
       "behavior": "Converts raw perceptual input into structured formal terms",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b5feb1f7311edcc4"
@@ -55,8 +65,13 @@
           "verifies": "SLD resolution derives correct conclusions"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.tau-prolog"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.tau-prolog"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "e8682c1bb885cb8f"
@@ -75,8 +90,13 @@
           "verifies": "Abduction faculty registers and isolates correctly"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "afecbcb891e43396"
@@ -88,8 +108,13 @@
       "owner": "faculty-engine",
       "behavior": "Induces general patterns from specific examples",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "6655add755f54a36"
@@ -101,8 +126,13 @@
       "owner": "faculty-engine",
       "behavior": "Finds structural analogies between domains",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b2836a3b0457d633"
@@ -114,8 +144,13 @@
       "owner": "faculty-engine",
       "behavior": "Revises and merges conflicting beliefs into consistent knowledge",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.custom"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.custom"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "bcdf9bda450e3a69"
@@ -127,8 +162,13 @@
       "owner": "faculty-engine",
       "behavior": "Evaluates candidate solutions against criteria",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "2dcd53c01d0f7762"
@@ -140,8 +180,13 @@
       "owner": "faculty-engine",
       "behavior": "Evaluates outputs against structured rubrics",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "319accfe86db4ea8"
@@ -160,8 +205,13 @@
           "verifies": "Planning selects actions by utility"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "024791a70be99d2e"
@@ -173,8 +223,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes concrete executable actions for the current context",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0b5be33faf7b7961"
@@ -186,8 +241,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes structured plans for goal achievement",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "db2091b48b43eaab"
@@ -199,8 +259,13 @@
       "owner": "faculty-engine",
       "behavior": "Simulates scenarios to predict outcomes",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "8c7292f67c2a6dad"
@@ -212,8 +277,13 @@
       "owner": "faculty-engine",
       "behavior": "Formats and structures output for human consumption",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateText"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "668a604c69758b0c"
@@ -225,8 +295,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes testable hypotheses for investigation",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0fd7c5a9678a7fdd"
@@ -238,8 +313,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes repairs for detected inconsistencies or failures",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0314a0fd578e7147"
@@ -251,8 +331,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes new skills or capabilities to acquire",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "3a38b281e30ea3a7"
@@ -264,8 +349,13 @@
       "owner": "faculty-engine",
       "behavior": "Enforces policies, constraints, and safety boundaries",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.custom"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.custom"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "a4da18fbd8bfdd70"
@@ -277,8 +367,13 @@
       "owner": "faculty-engine",
       "behavior": "Generates natural language explanations for decisions",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateText"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "6145d09e8594ac2e"
@@ -290,8 +385,13 @@
       "owner": "faculty-engine",
       "behavior": "Performs retrospective analysis on past decisions",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "9c4aecb7c36036bd"
@@ -303,8 +403,13 @@
       "owner": "faculty-engine",
       "behavior": "Retrieves relevant memories and reranks by relevance",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.retrieval.query"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.retrieval.query"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1eade43546755d16"
@@ -316,7 +421,10 @@
       "owner": "oracle-seam",
       "behavior": "Text generation via language model",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -329,7 +437,10 @@
       "owner": "oracle-seam",
       "behavior": "Structured object generation via language model",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -342,7 +453,10 @@
       "owner": "oracle-seam",
       "behavior": "Streaming language model output",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -355,7 +469,10 @@
       "owner": "oracle-seam",
       "behavior": "Semantic retrieval query",
       "tests": [],
-      "sources": ["src/oracles/engines/retrieval.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/retrieval.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -368,7 +485,10 @@
       "owner": "oracle-seam",
       "behavior": "SMT solving via Z3",
       "tests": [],
-      "sources": ["src/oracles/engines/z3.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/z3.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -381,7 +501,10 @@
       "owner": "oracle-seam",
       "behavior": "ASP solving via Clingo",
       "tests": [],
-      "sources": ["src/oracles/engines/clingo.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/clingo.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -394,7 +517,10 @@
       "owner": "oracle-seam",
       "behavior": "SAT solving via MiniSat",
       "tests": [],
-      "sources": ["src/oracles/engines/minisat.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/minisat.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -414,7 +540,10 @@
           "verifies": "Tau Prolog resolves SLD proofs correctly"
         }
       ],
-      "sources": ["src/oracles/engines/tau-prolog.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/tau-prolog.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -427,7 +556,10 @@
       "owner": "oracle-seam",
       "behavior": "MeTTa reasoning engine",
       "tests": [],
-      "sources": ["src/oracles/engines/metta.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/metta.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -440,7 +572,10 @@
       "owner": "oracle-seam",
       "behavior": "Custom engine oracle",
       "tests": [],
-      "sources": ["src/oracles/engines/custom.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/custom.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -453,7 +588,10 @@
       "owner": "oracle-seam",
       "behavior": "Natural language to formal translation",
       "tests": [],
-      "sources": ["src/oracles/engines/formalization.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/formalization.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -466,7 +604,10 @@
       "owner": "oracle-seam",
       "behavior": "Formal to natural language translation",
       "tests": [],
-      "sources": ["src/oracles/engines/formalization.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/formalization.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -479,7 +620,10 @@
       "owner": "oracle-seam",
       "behavior": "Embedding vector generation",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -492,7 +636,10 @@
       "owner": "oracle-seam",
       "behavior": "Embedding-based reranking",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -505,7 +652,10 @@
       "owner": "oracle-seam",
       "behavior": "Contrastive similarity scoring",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -518,7 +668,10 @@
       "owner": "oracle-seam",
       "behavior": "Hard negative mining via embeddings",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -531,7 +684,10 @@
       "owner": "oracle-seam",
       "behavior": "Record distillation data",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -544,7 +700,10 @@
       "owner": "oracle-seam",
       "behavior": "Fit calibration model",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -557,7 +716,10 @@
       "owner": "oracle-seam",
       "behavior": "Run distillation bake-off",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -570,7 +732,10 @@
       "owner": "oracle-seam",
       "behavior": "Validate distilled head",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -583,7 +748,10 @@
       "owner": "oracle-seam",
       "behavior": "Load distillation lock",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -596,7 +764,10 @@
       "owner": "oracle-seam",
       "behavior": "Apply distillation lock",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -609,7 +780,10 @@
       "owner": "oracle-seam",
       "behavior": "Generate GBNF grammar",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -622,7 +796,10 @@
       "owner": "oracle-seam",
       "behavior": "Constrained generation via GBNF",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -635,7 +812,10 @@
       "owner": "oracle-seam",
       "behavior": "Get available GBNF actions",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -648,7 +828,10 @@
       "owner": "oracle-seam",
       "behavior": "Load learned head",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -661,7 +844,10 @@
       "owner": "oracle-seam",
       "behavior": "Evaluate learned head",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -674,7 +860,10 @@
       "owner": "oracle-seam",
       "behavior": "Check learned head health",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -687,7 +876,10 @@
       "owner": "oracle-seam",
       "behavior": "Groundedness cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -700,7 +892,10 @@
       "owner": "oracle-seam",
       "behavior": "Trace grade cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -713,7 +908,10 @@
       "owner": "oracle-seam",
       "behavior": "Wake gate cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -726,7 +924,10 @@
       "owner": "oracle-seam",
       "behavior": "Resource charge cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -739,7 +940,10 @@
       "owner": "oracle-seam",
       "behavior": "Monte Carlo return credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -752,7 +956,10 @@
       "owner": "oracle-seam",
       "behavior": "Record Monte Carlo return",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -765,7 +972,10 @@
       "owner": "oracle-seam",
       "behavior": "Decide credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -778,7 +988,10 @@
       "owner": "oracle-seam",
       "behavior": "Step credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -791,7 +1004,10 @@
       "owner": "oracle-seam",
       "behavior": "Run credit assignment episode",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -804,7 +1020,10 @@
       "owner": "oracle-seam",
       "behavior": "Generate imagination",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -817,7 +1036,10 @@
       "owner": "oracle-seam",
       "behavior": "Run imagination",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -830,7 +1052,10 @@
       "owner": "oracle-seam",
       "behavior": "Imagination profiles",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -850,7 +1075,10 @@
           "verifies": "Self-mod tune-knob is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/tuneKnob.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/tuneKnob.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -870,7 +1098,10 @@
           "verifies": "Self-mod switch-strategy is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/switchStrategy.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/switchStrategy.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -890,7 +1121,10 @@
           "verifies": "Self-mod shadow-run is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/shadowRun.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/shadowRun.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -910,7 +1144,10 @@
           "verifies": "Self-mod scaffold-capability is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/scaffoldCapability.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/scaffoldCapability.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -930,7 +1167,10 @@
           "verifies": "Self-mod register-tool is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/registerTool.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/registerTool.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -950,7 +1190,10 @@
           "verifies": "Self-mod register-rule is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/registerRule.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/registerRule.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -970,7 +1213,10 @@
           "verifies": "Self-mod apply-fix is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/applyFix.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/applyFix.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -983,7 +1229,10 @@
       "owner": "oracle-seam",
       "behavior": "Command-line interface transport",
       "tests": [],
-      "sources": ["src/surface/transports/cli.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/cli.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -996,7 +1245,10 @@
       "owner": "oracle-seam",
       "behavior": "HTTP/REST transport for remote access",
       "tests": [],
-      "sources": ["src/surface/transports/http.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/http.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1009,7 +1261,10 @@
       "owner": "oracle-seam",
       "behavior": "WebSocket transport for real-time communication",
       "tests": [],
-      "sources": ["src/surface/transports/ws.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/ws.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1022,7 +1277,10 @@
       "owner": "oracle-seam",
       "behavior": "IRC transport for chat integration",
       "tests": [],
-      "sources": ["src/surface/transports/irc.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/irc.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1035,7 +1293,10 @@
       "owner": "oracle-seam",
       "behavior": "Model Context Protocol transport",
       "tests": [],
-      "sources": ["src/surface/transports/mcp.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/mcp.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1048,7 +1309,10 @@
       "owner": "oracle-seam",
       "behavior": "Standard I/O transport for subprocess communication",
       "tests": [],
-      "sources": ["src/surface/transports/stdio.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/stdio.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1074,7 +1338,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/SnakeGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/SnakeGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1100,7 +1367,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/TetrisGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/TetrisGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1126,7 +1396,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/2048Game.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/2048Game.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1152,7 +1425,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/TictactoeGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/TictactoeGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1178,7 +1454,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/GridworldGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/GridworldGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1204,7 +1483,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/BanditGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/BanditGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1230,7 +1512,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/CatchGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/CatchGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1256,7 +1541,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ArithmeticGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ArithmeticGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1282,7 +1570,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/RpsGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/RpsGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1308,7 +1599,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1334,7 +1628,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1360,7 +1657,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1386,7 +1686,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ConversationGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ConversationGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1412,7 +1715,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/MetagameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/MetagameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1438,8 +1744,13 @@
           "verifies": "Epsilon-Greedy bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "3262710377df48d0"
@@ -1464,8 +1775,13 @@
           "verifies": "UCB1 bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1c2f961a91487d26"
@@ -1490,8 +1806,13 @@
           "verifies": "Q-Learning bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "11881c2a23553f8e"
@@ -1516,8 +1837,13 @@
           "verifies": "SARSA bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "52478f41c97e69ca"
@@ -1536,7 +1862,9 @@
           "verifies": "Capabilities Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/capabilities.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/capabilities.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1556,7 +1884,9 @@
           "verifies": "Constants Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/constants.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/constants.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1576,7 +1906,9 @@
           "verifies": "Corrections Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/corrections.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/corrections.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1596,7 +1928,9 @@
           "verifies": "Performance Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/performance.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/performance.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1616,7 +1950,9 @@
           "verifies": "Quality Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/quality.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/quality.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1636,7 +1972,9 @@
           "verifies": "Reasoning Patterns Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/reasoning-patterns.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/reasoning-patterns.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1656,7 +1994,9 @@
           "verifies": "Resources Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/resources.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/resources.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1676,7 +2016,9 @@
           "verifies": "Term Patterns Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/term-patterns.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/term-patterns.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -1696,8 +2038,12 @@
           "verifies": "Self-mod Tune Knob is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/tune-knob.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/tune-knob.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "2272da5cbfc33376"
@@ -1716,8 +2062,12 @@
           "verifies": "Self-mod Switch Strategy is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/switch-strategy.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/switch-strategy.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "f3df3ebc55f2f708"
@@ -1736,8 +2086,12 @@
           "verifies": "Self-mod Shadow Run is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/shadow-run.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/shadow-run.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "8a61921812aafce1"
@@ -1756,8 +2110,12 @@
           "verifies": "Self-mod Scaffold Capability is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/scaffold-capability.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/scaffold-capability.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "fac45d23c9e45f18"
@@ -1776,8 +2134,12 @@
           "verifies": "Self-mod Register Tool is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/register-tool.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/register-tool.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1b30f249652dc7b6"
@@ -1796,8 +2158,12 @@
           "verifies": "Self-mod Register Rule is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/register-rule.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/register-rule.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "967f40693e5fb550"
@@ -1816,8 +2182,12 @@
           "verifies": "Self-mod Apply Fix is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/apply-fix.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/apply-fix.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "ee14d0c8a61ae71a"
@@ -1836,8 +2206,12 @@
           "verifies": "Focus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/Focus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/Focus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "a23de65a37b62d4d"
@@ -1856,8 +2230,12 @@
           "verifies": "FocusBag integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/FocusBag.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/FocusBag.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "968fc4f8afa8be07"
@@ -1876,8 +2254,12 @@
           "verifies": "FocusTree integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/FocusTree.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/FocusTree.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "359e1eb7595d64d4"
@@ -1896,8 +2278,12 @@
           "verifies": "FocusScheduler integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/focus-scheduler.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/focus-scheduler.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "5057395649232da3"
@@ -1916,8 +2302,12 @@
           "verifies": "GameFocus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/GameFocus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/GameFocus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b1f17eb472568f17"
@@ -1936,8 +2326,12 @@
           "verifies": "MetaFocus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/MetaFocus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/MetaFocus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "db87c993259cfa16"
@@ -1956,8 +2350,12 @@
           "verifies": "SchemaStore integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/schema-store.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/schema-store.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "080fe2bc58cb3bf9"
@@ -1976,8 +2374,12 @@
           "verifies": "Belief Seeding integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/belief-seeding.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/belief-seeding.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "bb078e19de57cb71"
@@ -1996,8 +2398,12 @@
           "verifies": "Episode Schemas integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/episode-schemas.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/episode-schemas.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "f4639c694fa87c8b"
@@ -2016,8 +2422,12 @@
           "verifies": "NAL A/B Test integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/nal-ab.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/nal-ab.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "9ca3dd1c23020c26"
@@ -2029,7 +2439,9 @@
       "owner": "nl-engine",
       "behavior": "Parses and understands natural language input",
       "tests": [],
-      "sources": ["src/nl/understanding.ts"],
+      "sources": [
+        "src/nl/understanding.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2042,7 +2454,9 @@
       "owner": "nl-engine",
       "behavior": "Converts natural language to formal NARS terms",
       "tests": [],
-      "sources": ["src/nl/formalizer.ts"],
+      "sources": [
+        "src/nl/formalizer.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2055,7 +2469,9 @@
       "owner": "nl-engine",
       "behavior": "Generates natural language from formal terms",
       "tests": [],
-      "sources": ["src/nl/generation.ts"],
+      "sources": [
+        "src/nl/generation.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2068,7 +2484,9 @@
       "owner": "nl-engine",
       "behavior": "Generates explanations for reasoning traces",
       "tests": [],
-      "sources": ["src/nl/explanation.ts"],
+      "sources": [
+        "src/nl/explanation.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2081,7 +2499,9 @@
       "owner": "nl-engine",
       "behavior": "Handles clarification dialogs for ambiguous input",
       "tests": [],
-      "sources": ["src/nl/clarification.ts"],
+      "sources": [
+        "src/nl/clarification.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2094,7 +2514,9 @@
       "owner": "nl-engine",
       "behavior": "Filters and validates formalizations",
       "tests": [],
-      "sources": ["src/nl/firewall.ts"],
+      "sources": [
+        "src/nl/firewall.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2107,7 +2529,9 @@
       "owner": "nl-engine",
       "behavior": "Classifies input type and intent",
       "tests": [],
-      "sources": ["src/nl/classifier.ts"],
+      "sources": [
+        "src/nl/classifier.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2120,7 +2544,9 @@
       "owner": "nl-engine",
       "behavior": "Assembles context for NL processing",
       "tests": [],
-      "sources": ["src/nl/context-assembler.ts"],
+      "sources": [
+        "src/nl/context-assembler.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2133,7 +2559,9 @@
       "owner": "nl-engine",
       "behavior": "Caches NL translations for efficiency",
       "tests": [],
-      "sources": ["src/nl/cache.ts"],
+      "sources": [
+        "src/nl/cache.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2146,7 +2574,9 @@
       "owner": "nl-engine",
       "behavior": "Dispatches Narsese intent to handlers",
       "tests": [],
-      "sources": ["src/nl/narsese-intent.ts"],
+      "sources": [
+        "src/nl/narsese-intent.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2159,11 +2589,13 @@
       "owner": "schema-validation",
       "behavior": "Validates truth values and source quality",
       "tests": [],
-      "sources": ["src/schemas/truth.ts"],
+      "sources": [
+        "packages/schemas/src/truth.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4c941639a25ec39f"
+      "hash": "1fdb3863a9892c5e"
     },
     {
       "id": "schema.reasoning-budget",
@@ -2172,11 +2604,13 @@
       "owner": "schema-validation",
       "behavior": "Validates reasoning budget constraints",
       "tests": [],
-      "sources": ["src/schemas/reasoning-budget.ts"],
+      "sources": [
+        "packages/schemas/src/reasoning-budget.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8008a7cffafd300e"
+      "hash": "e7fc733b8f2be9d8"
     },
     {
       "id": "schema.cognitive-events",
@@ -2185,11 +2619,13 @@
       "owner": "schema-validation",
       "behavior": "Validates cognitive event log entries",
       "tests": [],
-      "sources": ["src/schemas/cognitive-events.ts"],
+      "sources": [
+        "packages/schemas/src/cognitive-events.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "f62b7284575fd48f"
+      "hash": "f4048c19c95d5455"
     },
     {
       "id": "schema.governance",
@@ -2198,11 +2634,13 @@
       "owner": "schema-validation",
       "behavior": "Validates governance proposals and decisions",
       "tests": [],
-      "sources": ["src/schemas/governance.ts"],
+      "sources": [
+        "packages/schemas/src/governance.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8686e2de08903154"
+      "hash": "10a0779e3f9d3a10"
     },
     {
       "id": "schema.gate-io",
@@ -2211,11 +2649,13 @@
       "owner": "schema-validation",
       "behavior": "Validates gate inputs and outputs",
       "tests": [],
-      "sources": ["src/schemas/gate-io.ts"],
+      "sources": [
+        "packages/schemas/src/gate-io.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "6ae441702cc8cd10"
+      "hash": "c91c4e3cdc1b71af"
     },
     {
       "id": "schema.proposal",
@@ -2224,11 +2664,13 @@
       "owner": "schema-validation",
       "behavior": "Validates self-modification proposals",
       "tests": [],
-      "sources": ["src/schemas/proposal.ts"],
+      "sources": [
+        "packages/schemas/src/proposal.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4306afffb51be54d"
+      "hash": "532270b6f3481432"
     },
     {
       "id": "schema.rule-table",
@@ -2237,11 +2679,13 @@
       "owner": "schema-validation",
       "behavior": "Validates rule table structure",
       "tests": [],
-      "sources": ["src/schemas/rule-table.ts"],
+      "sources": [
+        "packages/schemas/src/rule-table.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "5594584ee4f7a465"
+      "hash": "d3732ef3597f86a9"
     },
     {
       "id": "schema.task",
@@ -2250,11 +2694,13 @@
       "owner": "schema-validation",
       "behavior": "Validates task types and punctuation",
       "tests": [],
-      "sources": ["src/schemas/task.ts"],
+      "sources": [
+        "packages/schemas/src/task.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "35d35548d77235d9"
+      "hash": "2e39d271f1918c9f"
     },
     {
       "id": "schema.derivation-records",
@@ -2263,11 +2709,13 @@
       "owner": "schema-validation",
       "behavior": "Validates derivation step records",
       "tests": [],
-      "sources": ["src/schemas/derivation-records.ts"],
+      "sources": [
+        "packages/schemas/src/derivation-records.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "28675f61fa2549b3"
+      "hash": "5fe4102ddb8ce6e5"
     },
     {
       "id": "schema.formalization",
@@ -2276,11 +2724,13 @@
       "owner": "schema-validation",
       "behavior": "Validates formalization candidates",
       "tests": [],
-      "sources": ["src/schemas/formalization.ts"],
+      "sources": [
+        "packages/schemas/src/formalization.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "3c5a11a9050316ac"
+      "hash": "7bd7a511ac48cdd8"
     },
     {
       "id": "mining.schema-induction",
@@ -2302,8 +2752,14 @@
           "verifies": "Schema induction round-trips captured chains"
         }
       ],
-      "sources": ["src/learning/schema-induction.ts", "src/mining/schema-mining.ts"],
-      "dependsOn": ["memory.index", "oracle.lm.generateText"],
+      "sources": [
+        "src/learning/schema-induction.ts",
+        "src/mining/schema-mining.ts"
+      ],
+      "dependsOn": [
+        "memory.index",
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "d25b9749a7d2d9c1"
@@ -2315,7 +2771,9 @@
       "owner": "surface-transports",
       "behavior": "Command-line interface transport",
       "tests": [],
-      "sources": ["src/surface/transports/cli.ts"],
+      "sources": [
+        "src/surface/transports/cli.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2328,7 +2786,9 @@
       "owner": "surface-transports",
       "behavior": "HTTP/REST transport for remote access",
       "tests": [],
-      "sources": ["src/surface/transports/http.ts"],
+      "sources": [
+        "src/surface/transports/http.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2341,7 +2801,9 @@
       "owner": "surface-transports",
       "behavior": "WebSocket transport for real-time communication",
       "tests": [],
-      "sources": ["src/surface/transports/ws.ts"],
+      "sources": [
+        "src/surface/transports/ws.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2354,7 +2816,9 @@
       "owner": "surface-transports",
       "behavior": "IRC transport for chat integration",
       "tests": [],
-      "sources": ["src/surface/transports/irc.ts"],
+      "sources": [
+        "src/surface/transports/irc.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2367,7 +2831,9 @@
       "owner": "surface-transports",
       "behavior": "Model Context Protocol transport",
       "tests": [],
-      "sources": ["src/surface/transports/mcp.ts"],
+      "sources": [
+        "src/surface/transports/mcp.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2380,7 +2846,9 @@
       "owner": "surface-transports",
       "behavior": "Standard I/O transport for subprocess communication",
       "tests": [],
-      "sources": ["src/surface/transports/stdio.ts"],
+      "sources": [
+        "src/surface/transports/stdio.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2393,7 +2861,9 @@
       "owner": "premise-strategies",
       "behavior": "Selects premises for inference steps",
       "tests": [],
-      "sources": ["src/strategies/premise/selection.ts"],
+      "sources": [
+        "src/strategies/premise/selection.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2406,7 +2876,9 @@
       "owner": "premise-strategies",
       "behavior": "Links premises via term relationships",
       "tests": [],
-      "sources": ["src/strategies/premise/term-link.ts"],
+      "sources": [
+        "src/strategies/premise/term-link.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2419,7 +2891,9 @@
       "owner": "premise-strategies",
       "behavior": "Uses Prolog-style resolution for premises",
       "tests": [],
-      "sources": ["src/strategies/premise/prolog-resolution.ts"],
+      "sources": [
+        "src/strategies/premise/prolog-resolution.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2432,7 +2906,9 @@
       "owner": "premise-strategies",
       "behavior": "Primitive premise operations",
       "tests": [],
-      "sources": ["src/strategies/premise/primitives.ts"],
+      "sources": [
+        "src/strategies/premise/primitives.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2452,7 +2928,9 @@
           "verifies": "Memory Index maintains correct index state"
         }
       ],
-      "sources": ["src/memory/memory-index.ts"],
+      "sources": [
+        "src/memory/memory-index.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2472,7 +2950,9 @@
           "verifies": "Causal Index maintains correct index state"
         }
       ],
-      "sources": ["src/memory/CausalIndex.ts"],
+      "sources": [
+        "src/memory/CausalIndex.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2492,7 +2972,9 @@
           "verifies": "Episodic Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/EpisodicMemory.ts"],
+      "sources": [
+        "src/memory/EpisodicMemory.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2512,7 +2994,9 @@
           "verifies": "Concept Graph maintains correct index state"
         }
       ],
-      "sources": ["src/memory/ConceptGraph.ts"],
+      "sources": [
+        "src/memory/ConceptGraph.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2532,7 +3016,9 @@
           "verifies": "Associative Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/associative.ts"],
+      "sources": [
+        "src/memory/associative.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2552,7 +3038,9 @@
           "verifies": "Fold Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/fold-memory.ts"],
+      "sources": [
+        "src/memory/fold-memory.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2572,7 +3060,9 @@
           "verifies": "Focus Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/focus.ts"],
+      "sources": [
+        "src/memory/focus.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2600,8 +3090,13 @@
           "verifies": "Grounding integrates with deterministic replay"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.retrieval.query"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.retrieval.query"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "35cfdca66f680f4d"
@@ -2613,8 +3108,13 @@
       "owner": "faculty-engine",
       "behavior": "Converts raw perceptual input into structured formal terms",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b5feb1f7311edcc4"
@@ -2633,8 +3133,13 @@
           "verifies": "SLD resolution derives correct conclusions"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.tau-prolog"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.tau-prolog"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "e8682c1bb885cb8f"
@@ -2653,8 +3158,13 @@
           "verifies": "Abduction faculty registers and isolates correctly"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "afecbcb891e43396"
@@ -2666,8 +3176,13 @@
       "owner": "faculty-engine",
       "behavior": "Induces general patterns from specific examples",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "6655add755f54a36"
@@ -2679,8 +3194,13 @@
       "owner": "faculty-engine",
       "behavior": "Finds structural analogies between domains",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b2836a3b0457d633"
@@ -2692,8 +3212,13 @@
       "owner": "faculty-engine",
       "behavior": "Revises and merges conflicting beliefs into consistent knowledge",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.custom"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.custom"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "bcdf9bda450e3a69"
@@ -2705,8 +3230,13 @@
       "owner": "faculty-engine",
       "behavior": "Evaluates candidate solutions against criteria",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "2dcd53c01d0f7762"
@@ -2718,8 +3248,13 @@
       "owner": "faculty-engine",
       "behavior": "Evaluates outputs against structured rubrics",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "319accfe86db4ea8"
@@ -2738,8 +3273,13 @@
           "verifies": "Planning selects actions by utility"
         }
       ],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "024791a70be99d2e"
@@ -2751,8 +3291,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes concrete executable actions for the current context",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0b5be33faf7b7961"
@@ -2764,8 +3309,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes structured plans for goal achievement",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "db2091b48b43eaab"
@@ -2777,8 +3327,13 @@
       "owner": "faculty-engine",
       "behavior": "Simulates scenarios to predict outcomes",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "8c7292f67c2a6dad"
@@ -2790,8 +3345,13 @@
       "owner": "faculty-engine",
       "behavior": "Formats and structures output for human consumption",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateText"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "668a604c69758b0c"
@@ -2803,8 +3363,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes testable hypotheses for investigation",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0fd7c5a9678a7fdd"
@@ -2816,8 +3381,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes repairs for detected inconsistencies or failures",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "0314a0fd578e7147"
@@ -2829,8 +3399,13 @@
       "owner": "faculty-engine",
       "behavior": "Proposes new skills or capabilities to acquire",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "3a38b281e30ea3a7"
@@ -2842,8 +3417,13 @@
       "owner": "faculty-engine",
       "behavior": "Enforces policies, constraints, and safety boundaries",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.engine.custom"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.engine.custom"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "a4da18fbd8bfdd70"
@@ -2855,8 +3435,13 @@
       "owner": "faculty-engine",
       "behavior": "Generates natural language explanations for decisions",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateText"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "6145d09e8594ac2e"
@@ -2868,8 +3453,13 @@
       "owner": "faculty-engine",
       "behavior": "Performs retrospective analysis on past decisions",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.lm.generateObject"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.lm.generateObject"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "9c4aecb7c36036bd"
@@ -2881,8 +3471,13 @@
       "owner": "faculty-engine",
       "behavior": "Retrieves relevant memories and reranks by relevance",
       "tests": [],
-      "sources": ["src/faculties/fallback.ts", "src/faculties/specs.ts"],
-      "dependsOn": ["oracle.retrieval.query"],
+      "sources": [
+        "src/faculties/fallback.ts",
+        "src/faculties/specs.ts"
+      ],
+      "dependsOn": [
+        "oracle.retrieval.query"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1eade43546755d16"
@@ -2894,7 +3489,10 @@
       "owner": "oracle-seam",
       "behavior": "Text generation via language model",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2907,7 +3505,10 @@
       "owner": "oracle-seam",
       "behavior": "Structured object generation via language model",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2920,7 +3521,10 @@
       "owner": "oracle-seam",
       "behavior": "Streaming language model output",
       "tests": [],
-      "sources": ["src/oracles/engines/lm.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/lm.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2933,7 +3537,10 @@
       "owner": "oracle-seam",
       "behavior": "Semantic retrieval query",
       "tests": [],
-      "sources": ["src/oracles/engines/retrieval.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/retrieval.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2946,7 +3553,10 @@
       "owner": "oracle-seam",
       "behavior": "SMT solving via Z3",
       "tests": [],
-      "sources": ["src/oracles/engines/z3.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/z3.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2959,7 +3569,10 @@
       "owner": "oracle-seam",
       "behavior": "ASP solving via Clingo",
       "tests": [],
-      "sources": ["src/oracles/engines/clingo.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/clingo.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2972,7 +3585,10 @@
       "owner": "oracle-seam",
       "behavior": "SAT solving via MiniSat",
       "tests": [],
-      "sources": ["src/oracles/engines/minisat.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/minisat.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -2992,7 +3608,10 @@
           "verifies": "Tau Prolog resolves SLD proofs correctly"
         }
       ],
-      "sources": ["src/oracles/engines/tau-prolog.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/tau-prolog.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3005,7 +3624,10 @@
       "owner": "oracle-seam",
       "behavior": "MeTTa reasoning engine",
       "tests": [],
-      "sources": ["src/oracles/engines/metta.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/metta.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3018,7 +3640,10 @@
       "owner": "oracle-seam",
       "behavior": "Custom engine oracle",
       "tests": [],
-      "sources": ["src/oracles/engines/custom.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/custom.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3031,7 +3656,10 @@
       "owner": "oracle-seam",
       "behavior": "Natural language to formal translation",
       "tests": [],
-      "sources": ["src/oracles/engines/formalization.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/formalization.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3044,7 +3672,10 @@
       "owner": "oracle-seam",
       "behavior": "Formal to natural language translation",
       "tests": [],
-      "sources": ["src/oracles/engines/formalization.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/formalization.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3057,7 +3688,10 @@
       "owner": "oracle-seam",
       "behavior": "Embedding vector generation",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3070,7 +3704,10 @@
       "owner": "oracle-seam",
       "behavior": "Embedding-based reranking",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3083,7 +3720,10 @@
       "owner": "oracle-seam",
       "behavior": "Contrastive similarity scoring",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3096,7 +3736,10 @@
       "owner": "oracle-seam",
       "behavior": "Hard negative mining via embeddings",
       "tests": [],
-      "sources": ["src/oracles/engines/embedding.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/embedding.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3109,7 +3752,10 @@
       "owner": "oracle-seam",
       "behavior": "Record distillation data",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3122,7 +3768,10 @@
       "owner": "oracle-seam",
       "behavior": "Fit calibration model",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3135,7 +3784,10 @@
       "owner": "oracle-seam",
       "behavior": "Run distillation bake-off",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3148,7 +3800,10 @@
       "owner": "oracle-seam",
       "behavior": "Validate distilled head",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3161,7 +3816,10 @@
       "owner": "oracle-seam",
       "behavior": "Load distillation lock",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3174,7 +3832,10 @@
       "owner": "oracle-seam",
       "behavior": "Apply distillation lock",
       "tests": [],
-      "sources": ["src/oracles/engines/distillation.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/distillation.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3187,7 +3848,10 @@
       "owner": "oracle-seam",
       "behavior": "Generate GBNF grammar",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3200,7 +3864,10 @@
       "owner": "oracle-seam",
       "behavior": "Constrained generation via GBNF",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3213,7 +3880,10 @@
       "owner": "oracle-seam",
       "behavior": "Get available GBNF actions",
       "tests": [],
-      "sources": ["src/oracles/engines/gbnf.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/gbnf.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3226,7 +3896,10 @@
       "owner": "oracle-seam",
       "behavior": "Load learned head",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3239,7 +3912,10 @@
       "owner": "oracle-seam",
       "behavior": "Evaluate learned head",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3252,7 +3928,10 @@
       "owner": "oracle-seam",
       "behavior": "Check learned head health",
       "tests": [],
-      "sources": ["src/oracles/engines/learnedHead.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/learnedHead.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3265,7 +3944,10 @@
       "owner": "oracle-seam",
       "behavior": "Groundedness cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3278,7 +3960,10 @@
       "owner": "oracle-seam",
       "behavior": "Trace grade cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3291,7 +3976,10 @@
       "owner": "oracle-seam",
       "behavior": "Wake gate cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3304,7 +3992,10 @@
       "owner": "oracle-seam",
       "behavior": "Resource charge cascade",
       "tests": [],
-      "sources": ["src/oracles/engines/cascade.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/cascade.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3317,7 +4008,10 @@
       "owner": "oracle-seam",
       "behavior": "Monte Carlo return credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3330,7 +4024,10 @@
       "owner": "oracle-seam",
       "behavior": "Record Monte Carlo return",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3343,7 +4040,10 @@
       "owner": "oracle-seam",
       "behavior": "Decide credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3356,7 +4056,10 @@
       "owner": "oracle-seam",
       "behavior": "Step credit assignment",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3369,7 +4072,10 @@
       "owner": "oracle-seam",
       "behavior": "Run credit assignment episode",
       "tests": [],
-      "sources": ["src/oracles/engines/creditAssignment.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/creditAssignment.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3382,7 +4088,10 @@
       "owner": "oracle-seam",
       "behavior": "Generate imagination",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3395,7 +4104,10 @@
       "owner": "oracle-seam",
       "behavior": "Run imagination",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3408,7 +4120,10 @@
       "owner": "oracle-seam",
       "behavior": "Imagination profiles",
       "tests": [],
-      "sources": ["src/oracles/engines/imagination.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/oracles/engines/imagination.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3428,7 +4143,10 @@
           "verifies": "Self-mod tune-knob is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/tuneKnob.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/tuneKnob.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3448,7 +4166,10 @@
           "verifies": "Self-mod switch-strategy is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/switchStrategy.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/switchStrategy.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3468,7 +4189,10 @@
           "verifies": "Self-mod shadow-run is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/shadowRun.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/shadowRun.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3488,7 +4212,10 @@
           "verifies": "Self-mod scaffold-capability is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/scaffoldCapability.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/scaffoldCapability.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3508,7 +4235,10 @@
           "verifies": "Self-mod register-tool is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/registerTool.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/registerTool.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3528,7 +4258,10 @@
           "verifies": "Self-mod register-rule is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/registerRule.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/registerRule.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3548,7 +4281,10 @@
           "verifies": "Self-mod apply-fix is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/applyFix.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/tools/adapters/self/applyFix.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3561,7 +4297,10 @@
       "owner": "oracle-seam",
       "behavior": "Command-line interface transport",
       "tests": [],
-      "sources": ["src/surface/transports/cli.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/cli.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3574,7 +4313,10 @@
       "owner": "oracle-seam",
       "behavior": "HTTP/REST transport for remote access",
       "tests": [],
-      "sources": ["src/surface/transports/http.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/http.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3587,7 +4329,10 @@
       "owner": "oracle-seam",
       "behavior": "WebSocket transport for real-time communication",
       "tests": [],
-      "sources": ["src/surface/transports/ws.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/ws.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3600,7 +4345,10 @@
       "owner": "oracle-seam",
       "behavior": "IRC transport for chat integration",
       "tests": [],
-      "sources": ["src/surface/transports/irc.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/irc.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3613,7 +4361,10 @@
       "owner": "oracle-seam",
       "behavior": "Model Context Protocol transport",
       "tests": [],
-      "sources": ["src/surface/transports/mcp.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/mcp.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3626,7 +4377,10 @@
       "owner": "oracle-seam",
       "behavior": "Standard I/O transport for subprocess communication",
       "tests": [],
-      "sources": ["src/surface/transports/stdio.ts", "src/oracles/oracle.ts"],
+      "sources": [
+        "src/surface/transports/stdio.ts",
+        "src/oracles/oracle.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3652,7 +4406,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/SnakeGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/SnakeGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3678,7 +4435,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/TetrisGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/TetrisGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3704,7 +4464,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/2048Game.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/2048Game.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3730,7 +4493,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/TictactoeGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/TictactoeGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3756,7 +4522,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/GridworldGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/GridworldGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3782,7 +4551,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/BanditGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/BanditGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3808,7 +4580,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/CatchGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/CatchGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3834,7 +4609,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ArithmeticGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ArithmeticGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3860,7 +4638,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/RpsGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/RpsGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3886,7 +4667,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3912,7 +4696,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3938,7 +4725,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ReasoningGameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ReasoningGameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3964,7 +4754,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/ConversationGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/ConversationGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -3990,7 +4783,10 @@
           "verifies": "Game registry provides complete specs for all games"
         }
       ],
-      "sources": ["src/game/registry.ts", "src/game/impls/MetagameGame.ts"],
+      "sources": [
+        "src/game/registry.ts",
+        "src/game/impls/MetagameGame.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4016,8 +4812,13 @@
           "verifies": "Epsilon-Greedy bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "3262710377df48d0"
@@ -4042,8 +4843,13 @@
           "verifies": "UCB1 bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1c2f961a91487d26"
@@ -4068,8 +4874,13 @@
           "verifies": "Q-Learning bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "11881c2a23553f8e"
@@ -4094,8 +4905,13 @@
           "verifies": "SARSA bandit/gridworld is deterministic from seed"
         }
       ],
-      "sources": ["src/rl/baselines/index.ts"],
-      "dependsOn": ["game.bandit", "game.gridworld"],
+      "sources": [
+        "src/rl/baselines/index.ts"
+      ],
+      "dependsOn": [
+        "game.bandit",
+        "game.gridworld"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "52478f41c97e69ca"
@@ -4114,7 +4930,9 @@
           "verifies": "Capabilities Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/capabilities.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/capabilities.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4134,7 +4952,9 @@
           "verifies": "Constants Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/constants.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/constants.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4154,7 +4974,9 @@
           "verifies": "Corrections Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/corrections.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/corrections.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4174,7 +4996,9 @@
           "verifies": "Performance Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/performance.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/performance.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4194,7 +5018,9 @@
           "verifies": "Quality Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/quality.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/quality.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4214,7 +5040,9 @@
           "verifies": "Reasoning Patterns Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/reasoning-patterns.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/reasoning-patterns.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4234,7 +5062,9 @@
           "verifies": "Resources Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/resources.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/resources.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4254,7 +5084,9 @@
           "verifies": "Term Patterns Analyzer integrates with cognitive advantage measurement"
         }
       ],
-      "sources": ["src/cognitive/impls/analyzers/term-patterns.ts"],
+      "sources": [
+        "src/cognitive/impls/analyzers/term-patterns.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4274,8 +5106,12 @@
           "verifies": "Self-mod Tune Knob is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/tune-knob.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/tune-knob.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "2272da5cbfc33376"
@@ -4294,8 +5130,12 @@
           "verifies": "Self-mod Switch Strategy is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/switch-strategy.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/switch-strategy.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "f3df3ebc55f2f708"
@@ -4314,8 +5154,12 @@
           "verifies": "Self-mod Shadow Run is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/shadow-run.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/shadow-run.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "8a61921812aafce1"
@@ -4334,8 +5178,12 @@
           "verifies": "Self-mod Scaffold Capability is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/scaffold-capability.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/scaffold-capability.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "fac45d23c9e45f18"
@@ -4354,8 +5202,12 @@
           "verifies": "Self-mod Register Tool is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/register-tool.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/register-tool.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "1b30f249652dc7b6"
@@ -4374,8 +5226,12 @@
           "verifies": "Self-mod Register Rule is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/register-rule.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/register-rule.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "967f40693e5fb550"
@@ -4394,8 +5250,12 @@
           "verifies": "Self-mod Apply Fix is gated by validation layers"
         }
       ],
-      "sources": ["src/tools/adapters/self/apply-fix.ts"],
-      "dependsOn": ["tool.registry"],
+      "sources": [
+        "src/tools/adapters/self/apply-fix.ts"
+      ],
+      "dependsOn": [
+        "tool.registry"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "ee14d0c8a61ae71a"
@@ -4414,8 +5274,12 @@
           "verifies": "Focus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/Focus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/Focus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "a23de65a37b62d4d"
@@ -4434,8 +5298,12 @@
           "verifies": "FocusBag integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/FocusBag.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/FocusBag.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "968fc4f8afa8be07"
@@ -4454,8 +5322,12 @@
           "verifies": "FocusTree integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/FocusTree.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/FocusTree.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "359e1eb7595d64d4"
@@ -4474,8 +5346,12 @@
           "verifies": "FocusScheduler integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/focus-scheduler.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/focus-scheduler.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "5057395649232da3"
@@ -4494,8 +5370,12 @@
           "verifies": "GameFocus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/GameFocus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/GameFocus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "b1f17eb472568f17"
@@ -4514,8 +5394,12 @@
           "verifies": "MetaFocus integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/MetaFocus.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/MetaFocus.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "db87c993259cfa16"
@@ -4534,8 +5418,12 @@
           "verifies": "SchemaStore integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/schema-store.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/schema-store.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "080fe2bc58cb3bf9"
@@ -4554,8 +5442,12 @@
           "verifies": "Belief Seeding integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/belief-seeding.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/belief-seeding.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "bb078e19de57cb71"
@@ -4574,8 +5466,12 @@
           "verifies": "Episode Schemas integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/episode-schemas.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/episode-schemas.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "f4639c694fa87c8b"
@@ -4594,8 +5490,12 @@
           "verifies": "NAL A/B Test integrates with kernel slice"
         }
       ],
-      "sources": ["src/focus/nal-ab.ts"],
-      "dependsOn": ["memory.index"],
+      "sources": [
+        "src/focus/nal-ab.ts"
+      ],
+      "dependsOn": [
+        "memory.index"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "9ca3dd1c23020c26"
@@ -4607,7 +5507,9 @@
       "owner": "nl-engine",
       "behavior": "Parses and understands natural language input",
       "tests": [],
-      "sources": ["src/nl/understanding.ts"],
+      "sources": [
+        "src/nl/understanding.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4620,7 +5522,9 @@
       "owner": "nl-engine",
       "behavior": "Converts natural language to formal NARS terms",
       "tests": [],
-      "sources": ["src/nl/formalizer.ts"],
+      "sources": [
+        "src/nl/formalizer.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4633,7 +5537,9 @@
       "owner": "nl-engine",
       "behavior": "Generates natural language from formal terms",
       "tests": [],
-      "sources": ["src/nl/generation.ts"],
+      "sources": [
+        "src/nl/generation.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4646,7 +5552,9 @@
       "owner": "nl-engine",
       "behavior": "Generates explanations for reasoning traces",
       "tests": [],
-      "sources": ["src/nl/explanation.ts"],
+      "sources": [
+        "src/nl/explanation.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4659,7 +5567,9 @@
       "owner": "nl-engine",
       "behavior": "Handles clarification dialogs for ambiguous input",
       "tests": [],
-      "sources": ["src/nl/clarification.ts"],
+      "sources": [
+        "src/nl/clarification.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4672,7 +5582,9 @@
       "owner": "nl-engine",
       "behavior": "Filters and validates formalizations",
       "tests": [],
-      "sources": ["src/nl/firewall.ts"],
+      "sources": [
+        "src/nl/firewall.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4685,7 +5597,9 @@
       "owner": "nl-engine",
       "behavior": "Classifies input type and intent",
       "tests": [],
-      "sources": ["src/nl/classifier.ts"],
+      "sources": [
+        "src/nl/classifier.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4698,7 +5612,9 @@
       "owner": "nl-engine",
       "behavior": "Assembles context for NL processing",
       "tests": [],
-      "sources": ["src/nl/context-assembler.ts"],
+      "sources": [
+        "src/nl/context-assembler.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4711,7 +5627,9 @@
       "owner": "nl-engine",
       "behavior": "Caches NL translations for efficiency",
       "tests": [],
-      "sources": ["src/nl/cache.ts"],
+      "sources": [
+        "src/nl/cache.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4724,7 +5642,9 @@
       "owner": "nl-engine",
       "behavior": "Dispatches Narsese intent to handlers",
       "tests": [],
-      "sources": ["src/nl/narsese-intent.ts"],
+      "sources": [
+        "src/nl/narsese-intent.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4737,11 +5657,13 @@
       "owner": "schema-validation",
       "behavior": "Validates truth values and source quality",
       "tests": [],
-      "sources": ["src/schemas/truth.ts"],
+      "sources": [
+        "packages/schemas/src/truth.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4c941639a25ec39f"
+      "hash": "1fdb3863a9892c5e"
     },
     "schema.reasoning-budget": {
       "id": "schema.reasoning-budget",
@@ -4750,11 +5672,13 @@
       "owner": "schema-validation",
       "behavior": "Validates reasoning budget constraints",
       "tests": [],
-      "sources": ["src/schemas/reasoning-budget.ts"],
+      "sources": [
+        "packages/schemas/src/reasoning-budget.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8008a7cffafd300e"
+      "hash": "e7fc733b8f2be9d8"
     },
     "schema.cognitive-events": {
       "id": "schema.cognitive-events",
@@ -4763,11 +5687,13 @@
       "owner": "schema-validation",
       "behavior": "Validates cognitive event log entries",
       "tests": [],
-      "sources": ["src/schemas/cognitive-events.ts"],
+      "sources": [
+        "packages/schemas/src/cognitive-events.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "f62b7284575fd48f"
+      "hash": "f4048c19c95d5455"
     },
     "schema.governance": {
       "id": "schema.governance",
@@ -4776,11 +5702,13 @@
       "owner": "schema-validation",
       "behavior": "Validates governance proposals and decisions",
       "tests": [],
-      "sources": ["src/schemas/governance.ts"],
+      "sources": [
+        "packages/schemas/src/governance.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "8686e2de08903154"
+      "hash": "10a0779e3f9d3a10"
     },
     "schema.gate-io": {
       "id": "schema.gate-io",
@@ -4789,11 +5717,13 @@
       "owner": "schema-validation",
       "behavior": "Validates gate inputs and outputs",
       "tests": [],
-      "sources": ["src/schemas/gate-io.ts"],
+      "sources": [
+        "packages/schemas/src/gate-io.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "6ae441702cc8cd10"
+      "hash": "c91c4e3cdc1b71af"
     },
     "schema.proposal": {
       "id": "schema.proposal",
@@ -4802,11 +5732,13 @@
       "owner": "schema-validation",
       "behavior": "Validates self-modification proposals",
       "tests": [],
-      "sources": ["src/schemas/proposal.ts"],
+      "sources": [
+        "packages/schemas/src/proposal.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "4306afffb51be54d"
+      "hash": "532270b6f3481432"
     },
     "schema.rule-table": {
       "id": "schema.rule-table",
@@ -4815,11 +5747,13 @@
       "owner": "schema-validation",
       "behavior": "Validates rule table structure",
       "tests": [],
-      "sources": ["src/schemas/rule-table.ts"],
+      "sources": [
+        "packages/schemas/src/rule-table.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "5594584ee4f7a465"
+      "hash": "d3732ef3597f86a9"
     },
     "schema.task": {
       "id": "schema.task",
@@ -4828,11 +5762,13 @@
       "owner": "schema-validation",
       "behavior": "Validates task types and punctuation",
       "tests": [],
-      "sources": ["src/schemas/task.ts"],
+      "sources": [
+        "packages/schemas/src/task.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "35d35548d77235d9"
+      "hash": "2e39d271f1918c9f"
     },
     "schema.derivation-records": {
       "id": "schema.derivation-records",
@@ -4841,11 +5777,13 @@
       "owner": "schema-validation",
       "behavior": "Validates derivation step records",
       "tests": [],
-      "sources": ["src/schemas/derivation-records.ts"],
+      "sources": [
+        "packages/schemas/src/derivation-records.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "28675f61fa2549b3"
+      "hash": "5fe4102ddb8ce6e5"
     },
     "schema.formalization": {
       "id": "schema.formalization",
@@ -4854,11 +5792,13 @@
       "owner": "schema-validation",
       "behavior": "Validates formalization candidates",
       "tests": [],
-      "sources": ["src/schemas/formalization.ts"],
+      "sources": [
+        "packages/schemas/src/formalization.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
-      "hash": "3c5a11a9050316ac"
+      "hash": "7bd7a511ac48cdd8"
     },
     "mining.schema-induction": {
       "id": "mining.schema-induction",
@@ -4880,8 +5820,14 @@
           "verifies": "Schema induction round-trips captured chains"
         }
       ],
-      "sources": ["src/learning/schema-induction.ts", "src/mining/schema-mining.ts"],
-      "dependsOn": ["memory.index", "oracle.lm.generateText"],
+      "sources": [
+        "src/learning/schema-induction.ts",
+        "src/mining/schema-mining.ts"
+      ],
+      "dependsOn": [
+        "memory.index",
+        "oracle.lm.generateText"
+      ],
       "since": "0.1.0",
       "active": true,
       "hash": "d25b9749a7d2d9c1"
@@ -4893,7 +5839,9 @@
       "owner": "surface-transports",
       "behavior": "Command-line interface transport",
       "tests": [],
-      "sources": ["src/surface/transports/cli.ts"],
+      "sources": [
+        "src/surface/transports/cli.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4906,7 +5854,9 @@
       "owner": "surface-transports",
       "behavior": "HTTP/REST transport for remote access",
       "tests": [],
-      "sources": ["src/surface/transports/http.ts"],
+      "sources": [
+        "src/surface/transports/http.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4919,7 +5869,9 @@
       "owner": "surface-transports",
       "behavior": "WebSocket transport for real-time communication",
       "tests": [],
-      "sources": ["src/surface/transports/ws.ts"],
+      "sources": [
+        "src/surface/transports/ws.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4932,7 +5884,9 @@
       "owner": "surface-transports",
       "behavior": "IRC transport for chat integration",
       "tests": [],
-      "sources": ["src/surface/transports/irc.ts"],
+      "sources": [
+        "src/surface/transports/irc.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4945,7 +5899,9 @@
       "owner": "surface-transports",
       "behavior": "Model Context Protocol transport",
       "tests": [],
-      "sources": ["src/surface/transports/mcp.ts"],
+      "sources": [
+        "src/surface/transports/mcp.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4958,7 +5914,9 @@
       "owner": "surface-transports",
       "behavior": "Standard I/O transport for subprocess communication",
       "tests": [],
-      "sources": ["src/surface/transports/stdio.ts"],
+      "sources": [
+        "src/surface/transports/stdio.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4971,7 +5929,9 @@
       "owner": "premise-strategies",
       "behavior": "Selects premises for inference steps",
       "tests": [],
-      "sources": ["src/strategies/premise/selection.ts"],
+      "sources": [
+        "src/strategies/premise/selection.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4984,7 +5944,9 @@
       "owner": "premise-strategies",
       "behavior": "Links premises via term relationships",
       "tests": [],
-      "sources": ["src/strategies/premise/term-link.ts"],
+      "sources": [
+        "src/strategies/premise/term-link.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -4997,7 +5959,9 @@
       "owner": "premise-strategies",
       "behavior": "Uses Prolog-style resolution for premises",
       "tests": [],
-      "sources": ["src/strategies/premise/prolog-resolution.ts"],
+      "sources": [
+        "src/strategies/premise/prolog-resolution.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5010,7 +5974,9 @@
       "owner": "premise-strategies",
       "behavior": "Primitive premise operations",
       "tests": [],
-      "sources": ["src/strategies/premise/primitives.ts"],
+      "sources": [
+        "src/strategies/premise/primitives.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5030,7 +5996,9 @@
           "verifies": "Memory Index maintains correct index state"
         }
       ],
-      "sources": ["src/memory/memory-index.ts"],
+      "sources": [
+        "src/memory/memory-index.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5050,7 +6018,9 @@
           "verifies": "Causal Index maintains correct index state"
         }
       ],
-      "sources": ["src/memory/CausalIndex.ts"],
+      "sources": [
+        "src/memory/CausalIndex.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5070,7 +6040,9 @@
           "verifies": "Episodic Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/EpisodicMemory.ts"],
+      "sources": [
+        "src/memory/EpisodicMemory.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5090,7 +6062,9 @@
           "verifies": "Concept Graph maintains correct index state"
         }
       ],
-      "sources": ["src/memory/ConceptGraph.ts"],
+      "sources": [
+        "src/memory/ConceptGraph.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5110,7 +6084,9 @@
           "verifies": "Associative Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/associative.ts"],
+      "sources": [
+        "src/memory/associative.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5130,7 +6106,9 @@
           "verifies": "Fold Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/fold-memory.ts"],
+      "sources": [
+        "src/memory/fold-memory.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,
@@ -5150,7 +6128,9 @@
           "verifies": "Focus Memory maintains correct index state"
         }
       ],
-      "sources": ["src/memory/focus.ts"],
+      "sources": [
+        "src/memory/focus.ts"
+      ],
       "dependsOn": [],
       "since": "0.1.0",
       "active": true,

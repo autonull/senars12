@@ -987,7 +987,7 @@ export function extractSchemaCapabilities(): CapabilityManifestEntry[] {
       owner: 'schema-validation',
       behavior: schema.description,
       tests: [],
-      sources: [`src/schemas/${schema.id}.ts`],
+      sources: [`packages/schemas/src/${schema.id}.ts`],
       dependsOn: [],
       since: '0.1.0',
       active: true,

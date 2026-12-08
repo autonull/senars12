@@ -23,7 +23,7 @@ import {
 } from '../reflex/Negotiator';
 import { type ActionProposal, LearningEvent, type Reflex } from '../reflex/Reflex';
 import { pressureToNumber, recordBagPressure, recordHandover } from '../telemetry/index';
-import type { NarEventBus } from '../types/events';
+import type { NarEventBus } from '@senars/types/events';
 import type { TermTruth } from '@senars/terms/truth';
 import { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';
 import { induceEpisodeSchemas, type PromotedSchema } from './episode-schemas';

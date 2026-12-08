@@ -1,4 +1,4 @@
-import type { NAREventMap } from '../types/events';
+import type { NAREventMap } from '@senars/types/events';
 import type { AutonomyMode, AutonomyPolicyId } from './config';
 
 /** One concept the curiosity policy may ask about: its term, best-belief confidence, priority. */

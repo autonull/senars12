@@ -11,7 +11,7 @@
  */
 import { createLogger } from '@senars/util/logger';
 import type { DerivationRecorder } from '../rules/impls/recorder';
-import type { DerivationRecord, DerivationStep } from '../schemas/index';
+import type { DerivationRecord, DerivationStep } from '@senars/schemas/index';
 import type { CognitiveEvent } from './events';
 import { isDerivationAcceptedEvent, isDerivationRecordEvent } from './events';
 import type { LogStore } from './store';

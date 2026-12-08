@@ -32,7 +32,7 @@ import {
   TaskBagKindSchema,
   type TaskType,
   TaskTypeSchema,
-} from '../schemas/task';
+} from '@senars/schemas/task';
 
 export type {
   BudgetScopeId,

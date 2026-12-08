@@ -23,7 +23,7 @@ import type { EventLog } from '../log/index';
 import type { PersistableSessionManager } from '../memory/types';
 import type { PinStore } from '../motor/builtin-tools';
 import type { AgentCapabilities } from '../protocol/index';
-import type { CognitiveEvent } from '../schemas/index';
+import type { CognitiveEvent } from '@senars/schemas/index';
 import type { CorrelationScopeStore } from './correlation-scope';
 import type { MacroPhase } from './pipeline';
 

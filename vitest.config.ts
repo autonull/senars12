@@ -43,15 +43,15 @@ const aliases = [
   },
   {
     find: '@senars/util/types/cognitive',
-    replacement: path.resolve(__dirname, './src/types/cognitive.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/cognitive.ts'),
   },
   {
     find: '@senars/util/types/memory',
-    replacement: path.resolve(__dirname, './src/types/memory.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/memory.ts'),
   },
   {
     find: '@senars/util/types/transport',
-    replacement: path.resolve(__dirname, './src/types/transport.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/transport.ts'),
   },
   {
     find: '@senars/schemas/lens-schema',
@@ -1023,7 +1023,7 @@ const aliases = [
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
   // Core
-  { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
+  { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   {
     find: '@senars/core/lens-schema',
     replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
@@ -1052,41 +1052,41 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/lm/providers/llamacpp.ts'),
   },
   // Types sub-paths
-  { find: '@senars/types/llm', replacement: path.resolve(__dirname, './src/types/llm.ts') },
+  { find: '@senars/types/llm', replacement: path.resolve(__dirname, './packages/types/src/llm.ts') },
   { find: '@senars/types/truth', replacement: path.resolve(__dirname, './packages/terms/src/truth.ts') },
-  { find: '@senars/types/engine', replacement: path.resolve(__dirname, './src/types/engine.ts') },
+  { find: '@senars/types/engine', replacement: path.resolve(__dirname, './packages/types/src/engine.ts') },
   {
     find: '@senars/types/lifecycle',
-    replacement: path.resolve(__dirname, './src/types/lifecycle.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/lifecycle.ts'),
   },
   {
     find: '@senars/types/cognitive',
-    replacement: path.resolve(__dirname, './src/types/cognitive.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/cognitive.ts'),
   },
-  { find: '@senars/types/memory', replacement: path.resolve(__dirname, './src/types/memory.ts') },
-  { find: '@senars/types/agent', replacement: path.resolve(__dirname, './src/types/agent.ts') },
+  { find: '@senars/types/memory', replacement: path.resolve(__dirname, './packages/types/src/memory.ts') },
+  { find: '@senars/types/agent', replacement: path.resolve(__dirname, './packages/types/src/agent.ts') },
   {
     find: '@senars/types/capability',
-    replacement: path.resolve(__dirname, './src/types/capability.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/capability.ts'),
   },
-  { find: '@senars/types/health', replacement: path.resolve(__dirname, './src/types/health.ts') },
+  { find: '@senars/types/health', replacement: path.resolve(__dirname, './packages/types/src/health.ts') },
   {
     find: '@senars/types/episodic-memory',
-    replacement: path.resolve(__dirname, './src/types/episodic-memory.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/episodic-memory.ts'),
   },
-  { find: '@senars/types/tools', replacement: path.resolve(__dirname, './src/types/tools.ts') },
-  { find: '@senars/types/events', replacement: path.resolve(__dirname, './src/types/events.ts') },
-  { find: '@senars/types/core', replacement: path.resolve(__dirname, './src/types/core.ts') },
+  { find: '@senars/types/tools', replacement: path.resolve(__dirname, './packages/types/src/tools.ts') },
+  { find: '@senars/types/events', replacement: path.resolve(__dirname, './packages/types/src/events.ts') },
+  { find: '@senars/types/core', replacement: path.resolve(__dirname, './packages/types/src/core.ts') },
   {
     find: '@senars/types/primitives',
     replacement: path.resolve(__dirname, './packages/util/src/primitives.ts'),
   },
-  { find: '@senars/types/task', replacement: path.resolve(__dirname, './src/types/task.ts') },
+  { find: '@senars/types/task', replacement: path.resolve(__dirname, './packages/types/src/task.ts') },
   {
     find: '@senars/types/transport',
-    replacement: path.resolve(__dirname, './src/types/transport.ts'),
+    replacement: path.resolve(__dirname, './packages/types/src/transport.ts'),
   },
-  { find: '@senars/types/index', replacement: path.resolve(__dirname, './src/types/index.ts') },
+  { find: '@senars/types/index', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
   // Config sub-paths
   {
     find: '@senars/config/boundary',
@@ -1113,60 +1113,60 @@ const aliases = [
     find: '@senars/events/push-queue',
     replacement: path.resolve(__dirname, './src/events/push-queue.ts'),
   },
-  { find: '@senars/schemas/task', replacement: path.resolve(__dirname, './src/schemas/task.ts') },
+  { find: '@senars/schemas/task', replacement: path.resolve(__dirname, './packages/schemas/src/task.ts') },
   {
     find: '@senars/schemas/cognitive-events',
-    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/cognitive-events.ts'),
   },
   {
     find: '@senars/schemas/common',
-    replacement: path.resolve(__dirname, './src/schemas/common.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/common.ts'),
   },
   {
     find: '@senars/schemas/derivation-records',
-    replacement: path.resolve(__dirname, './src/schemas/derivation-records.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/derivation-records.ts'),
   },
   {
     find: '@senars/schemas/event-base',
-    replacement: path.resolve(__dirname, './src/schemas/event-base.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/event-base.ts'),
   },
   {
     find: '@senars/schemas/formalization',
-    replacement: path.resolve(__dirname, './src/schemas/formalization.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/formalization.ts'),
   },
   {
     find: '@senars/schemas/gate-io',
-    replacement: path.resolve(__dirname, './src/schemas/gate-io.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/gate-io.ts'),
   },
   {
     find: '@senars/schemas/governance',
-    replacement: path.resolve(__dirname, './src/schemas/governance.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/governance.ts'),
   },
   {
     find: '@senars/schemas/nar-events',
-    replacement: path.resolve(__dirname, './src/schemas/nar-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/nar-events.ts'),
   },
   {
     find: '@senars/schemas/proposal',
-    replacement: path.resolve(__dirname, './src/schemas/proposal.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/proposal.ts'),
   },
   {
     find: '@senars/schemas/proposal-events',
-    replacement: path.resolve(__dirname, './src/schemas/proposal-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/proposal-events.ts'),
   },
   {
     find: '@senars/schemas/reasoning-budget',
-    replacement: path.resolve(__dirname, './src/schemas/reasoning-budget.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/reasoning-budget.ts'),
   },
   {
     find: '@senars/schemas/recalled-events',
-    replacement: path.resolve(__dirname, './src/schemas/recalled-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/recalled-events.ts'),
   },
   {
     find: '@senars/schemas/rule-table',
-    replacement: path.resolve(__dirname, './src/schemas/rule-table.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/rule-table.ts'),
   },
-  { find: '@senars/schemas/truth', replacement: path.resolve(__dirname, './src/schemas/truth.ts') },
+  { find: '@senars/schemas/truth', replacement: path.resolve(__dirname, './packages/schemas/src/truth.ts') },
   { find: '@senars/lm/system-one', replacement: path.resolve(__dirname, './src/lm/system-one') },
   {
     find: '@senars/ui-contract/core',
@@ -1207,7 +1207,7 @@ const aliases = [
     find: '@senars/kernel/terms',
     replacement: path.resolve(__dirname, './packages/terms/src/kernel-terms/index.ts'),
   },
-  { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
+  { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   {
     find: '@senars/core/lens-schema',
     replacement: path.resolve(__dirname, './src/protocol/lens-schema.ts'),
@@ -1239,11 +1239,11 @@ const aliases = [
   },
   {
     find: '@senars/schemas/cognitive-events/mintCognitiveEvent',
-    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/cognitive-events.ts'),
   },
   {
     find: '@senars/schemas/cognitive-events/validateCognitiveEvent',
-    replacement: path.resolve(__dirname, './src/schemas/cognitive-events.ts'),
+    replacement: path.resolve(__dirname, './packages/schemas/src/cognitive-events.ts'),
   },
   { find: '@senars/core/budget', replacement: path.resolve(__dirname, './src/budget/index.ts') },
   {
@@ -1280,7 +1280,8 @@ const aliases = [
     find: '@senars/verification',
     replacement: path.resolve(__dirname, './src/verification/index.ts'),
   },
-  { find: '@senars/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
+  { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
+  { find: '@senars/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   { find: '@senars/agent', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   { find: '@senars/rl', replacement: path.resolve(__dirname, './src/rl/index.ts') },
   { find: '@senars/strategies', replacement: path.resolve(__dirname, './src/strategies/index.ts') },
@@ -1363,8 +1364,13 @@ const aliases = [
   { find: '@senars/feedback', replacement: path.resolve(__dirname, './src/feedback/index.ts') },
   { find: '@senars/bag', replacement: path.resolve(__dirname, './src/bag/index.ts') },
   { find: '@senars/config/digest', replacement: path.resolve(__dirname, './src/config/digest.ts') },
+  { find: '@senars/config/bound-table', replacement: path.resolve(__dirname, './src/config/bound-table.ts') },
+  { find: '@senars/config/dialogue', replacement: path.resolve(__dirname, './src/config/dialogue.ts') },
+  { find: '@senars/config/parameter-ledger', replacement: path.resolve(__dirname, './src/config/parameter-ledger.ts') },
+  { find: '@senars/config/system-one', replacement: path.resolve(__dirname, './src/config/system-one.ts') },
   { find: '@senars/config', replacement: path.resolve(__dirname, './src/config/index.ts') },
-  { find: '@senars/types', replacement: path.resolve(__dirname, './src/types/index.ts') },
+  { find: '@senars/types/index', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
+  { find: '@senars/types', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
   { find: '@senars/memory', replacement: path.resolve(__dirname, './src/memory/index.ts') },
   { find: '@senars/engine', replacement: path.resolve(__dirname, './src/engine/index.ts') },
   { find: '@senars/cortex', replacement: path.resolve(__dirname, './src/cortex/index.ts') },
@@ -1470,7 +1476,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/verification/index.ts'),
   },
   { find: '@senars/bridge/index', replacement: path.resolve(__dirname, './src/bridge/index.ts') },
-  { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
+  { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
   {
     find: '@senars/strategies/index',

@@ -19,8 +19,8 @@ export type {
   ToolSchemaProperty,
   ToolSpec,
   ToolSpec as Tool,
-} from '../types/tools';
-export { objectSpec } from '../types/tools';
+} from '@senars/types/tools';
+export { objectSpec } from '@senars/types/tools';
 export { AgentCapabilities } from './capabilities';
 export {
   ChatAgentComplete,

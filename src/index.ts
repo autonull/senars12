@@ -193,7 +193,7 @@ export * from './otel/index';
 
 // Schemas
 /** Cognitive event schemas. @public */
-export * from './schemas/cognitive-events';
+export * from '@senars/schemas/cognitive-events';
 
 // Tools
 /** AI SDK tool adapters for NAR operations. @public */
@@ -299,8 +299,8 @@ export {
 export * from './rules/verifier-truth-table';
 // Schemas (generated from genome)
 /** Kernel contracts: truth, budgets, events, governance, etc. @public */
-export * from './schemas';
-export type { CognitiveEvent } from './schemas/cognitive-events';
+export * from '@senars/schemas';
+export type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 // Self-Reasoning (Metacognition)
 /** Reasoning about reasoning, architecture driver. @public */
 export * from './self/index';
@@ -425,7 +425,7 @@ export {
   visitTerms,
   walkTerms,
 } from '@senars/terms/index';
-export { NarEventBus } from './types';
+export { NarEventBus } from '@senars/types';
 // Core types
 export type {
   AtomicTerm,
@@ -439,7 +439,7 @@ export type {
   Term,
   TermSymbol,
   TruthType,
-} from './types/core';
+} from '@senars/types/core';
 /** Core builders, task factories, and NAR error hierarchy. @public */
 export {
   ConfigurationError,
@@ -458,13 +458,13 @@ export {
   ToolError,
   unwrapOrThrow,
   ValidationError,
-} from './types/core';
+} from '@senars/types/core';
 export type {
   EventMap,
   EventReceiver,
   EventUnsubscribe,
   NAREventMap,
-} from './types/events';
+} from '@senars/types/events';
 export type {
   Connection,
   ConnectionConfig,
@@ -474,4 +474,4 @@ export type {
   IOMessage,
   MessageClassification,
   TransportDeps,
-} from './types/transport';
+} from '@senars/types/transport';

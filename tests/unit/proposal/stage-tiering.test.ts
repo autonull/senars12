@@ -5,8 +5,8 @@ import {
   autonomyTierCeiling,
   dialTierAdjustment,
 } from '../../../src/admit/autonomy-dial';
-import type { ContentProposal } from '../../../src/schemas/proposal';
-import { PROPOSAL_SCHEMA_VERSION } from '../../../src/schemas/proposal';
+import type { ContentProposal } from '@senars/schemas/proposal';
+import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 
 /**
  * Dynamic tiering (TODO15 §1.2/S4.2, C18): effective tier = min(row tier,
