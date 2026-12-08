@@ -430,6 +430,380 @@ export const ARTIFACT_STANDING_MODES = {
   "mission-overlay": "separate"
 } as const;
 
+export const ORACLE_OP_TABLE = {
+  "lm.generateText": {
+    "evidenceKind": "llm-prior",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "lm.generateObject": {
+    "evidenceKind": "llm-prior",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "lm.stream": {
+    "evidenceKind": "llm-prior",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "retrieval.query": {
+    "evidenceKind": "retrieval",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "engine.z3": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "engine.clingo": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "engine.minisat": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "engine.tau-prolog": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "engine.metta": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "engine.custom": {
+    "evidenceKind": "solver",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "formalization.nlToFormal": {
+    "evidenceKind": "formalization",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "formalization.formalToNl": {
+    "evidenceKind": "formalization",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "embedding.generate": {
+    "evidenceKind": "embedding",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "embedding.rerank": {
+    "evidenceKind": "embedding",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "embedding.contrastiveScore": {
+    "evidenceKind": "embedding",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "embedding.mineHardNegatives": {
+    "evidenceKind": "embedding",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "distillation.record": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "distillation.fitCalibration": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "distillation.bakeOff": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "distillation.validateHead": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "distillation.loadLock": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "distillation.applyLock": {
+    "evidenceKind": "distillation",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "gbnf.generateGrammar": {
+    "evidenceKind": "grammar",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "gbnf.constrainedGenerate": {
+    "evidenceKind": "grammar",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "gbnf.getActions": {
+    "evidenceKind": "grammar",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "learnedHead.load": {
+    "evidenceKind": "learned-head",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "learnedHead.evaluate": {
+    "evidenceKind": "learned-head",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "learnedHead.health": {
+    "evidenceKind": "learned-head",
+    "egress": "none",
+    "budgetDims": [
+      "derivation"
+    ]
+  },
+  "cascade.groundedness": {
+    "evidenceKind": "cascade",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "cascade.traceGrade": {
+    "evidenceKind": "cascade",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "cascade.wakeGate": {
+    "evidenceKind": "cascade",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "cascade.resourceCharge": {
+    "evidenceKind": "cascade",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "creditAssignment.mcReturn": {
+    "evidenceKind": "credit",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "creditAssignment.recordMcReturn": {
+    "evidenceKind": "credit",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "creditAssignment.decide": {
+    "evidenceKind": "credit",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "creditAssignment.step": {
+    "evidenceKind": "credit",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "creditAssignment.runEpisode": {
+    "evidenceKind": "credit",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "imagination.generate": {
+    "evidenceKind": "imagination",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "imagination.run": {
+    "evidenceKind": "imagination",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "imagination.profiles": {
+    "evidenceKind": "imagination",
+    "egress": "network",
+    "budgetDims": [
+      "llmCalls"
+    ]
+  },
+  "self.mod.tuneKnob": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.switchStrategy": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.shadowRun": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.scaffoldCapability": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.registerTool": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.registerRule": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "self.mod.applyFix": {
+    "evidenceKind": "self-mod",
+    "egress": "none",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.cli": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.http": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.ws": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.irc": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.mcp": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  },
+  "transport.stdio": {
+    "evidenceKind": "transport",
+    "egress": "network",
+    "budgetDims": [
+      "cycles"
+    ]
+  }
+} as const;
+
 export const PROJECTION_SPECS = {
   "nal_inheritance_to_implication": {
     "from": "nal",

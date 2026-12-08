@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1278,
-  "exportedSymbols": 6382,
+  "sourceFiles": 1279,
+  "exportedSymbols": 6389,
   "faculties": [
     "grounding",
     "inference",
@@ -149,6 +149,7 @@
     "exports-audit.ts",
     "fundamentals-bench.ts",
     "fuzz-narsese.ts",
+    "gate-audit.ts",
     "gates-consolidated.ts",
     "gates-one-cycle-path.ts",
     "gates.ts",
@@ -204,8 +205,8 @@
   ],
   "singletonExports": [
     "src/bin/lib/cli.ts:21 export const commandRegistry = new Map<string, CommandModule>();",
-    "src/generated/schemas.ts:2762 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
-    "src/generated/schemas.ts:2770 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
+    "src/generated/schemas.ts:3136 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
+    "src/generated/schemas.ts:3144 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
     "src/lm/context/trace-abstractor.ts:67 export const traceAbstractor = new TraceAbstractor();",
     "src/lm/providers/llamacpp.ts:20 export const grammarScope = new AsyncLocalStorage<string>();",
     "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",

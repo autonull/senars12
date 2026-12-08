@@ -130,6 +130,12 @@ export interface FacultyOracleMeta {
   pinned: boolean;
   /** Duration in milliseconds. */
   durationMs: number;
+  /** Binding manifest that produced this invocation (S3.1 fold decision). */
+  manifestId?: string;
+  /** Set when the fallback came from a degrade hop past the chosen manifest. */
+  degradedFrom?: string;
+  /** Oracle-as-effect descriptor for this invocation (C26 op table). */
+  effect?: { kind: string; evidenceKind: string; egress: string; budgetDims: readonly string[] };
 }
 
 /** Faculty specification. */

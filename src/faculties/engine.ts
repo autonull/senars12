@@ -3,6 +3,7 @@
  */
 
 import { createHash } from 'crypto';
+import { ORACLE_OP_TABLE } from '@senars/generated';
 import { SenarsError } from '../errors/senars-error';
 import type { Clock, IDGenerator } from '../kernel/env';
 import { DeterministicClock, DeterministicIDGenerator, DeterministicRNG } from '../kernel/env';
@@ -18,6 +19,13 @@ import type {
   FacultySpec,
 } from './specs';
 import { createFacultyRegistry } from './specs';
+import {
+  defaultManifests,
+  degradeChain,
+  resolveBinding,
+  type BindingDecision,
+  type FacultyManifest,
+} from './manifest';
 
 /** Faculty engine configuration. */
 export interface FacultyEngineConfig {
@@ -37,6 +45,8 @@ export interface FacultyEngineConfig {
   defaultTimeoutMs?: number;
   /** Whether to enable fallback on oracle failure. */
   enableFallback?: boolean;
+  /** Binding manifests (default: one core manifest per registered spec). */
+  manifests?: readonly FacultyManifest[];
   /** Whether to emit telemetry. */
   telemetry?: boolean;
 }
@@ -53,6 +63,8 @@ export interface FacultyInvocationContext {
   startTs: number;
   /** Oracle call metadata. */
   oracleMeta?: FacultyOracleMeta;
+  /** Recorded binding-fold decision for this invocation (S3.1). */
+  binding?: BindingDecision;
 }
 
 /** Faculty engine statistics. */
@@ -84,6 +96,7 @@ export class FacultyEngine {
   private defaultTimeoutMs: number;
   private enableFallback: boolean;
   private telemetry: boolean;
+  private readonly configuredManifests?: readonly FacultyManifest[];
   private isReplay = false;
 
   private stats: FacultyEngineStats = {
@@ -110,6 +123,23 @@ export class FacultyEngine {
     this.defaultTimeoutMs = config.defaultTimeoutMs ?? 30000;
     this.enableFallback = config.enableFallback ?? true;
     this.telemetry = config.telemetry ?? true;
+    this.configuredManifests = config.manifests;
+  }
+
+  /** Manifests for binding: configured, else one core manifest per registered spec. */
+  private manifestsList(): readonly FacultyManifest[] {
+    return this.configuredManifests ?? defaultManifests(this.registry.getAll());
+  }
+
+  /** Oracle-as-effect descriptor from the genome op table (unknown ops refuse kind). */
+  private effectOf(operation: string): { kind: string; evidenceKind: string; egress: string; budgetDims: readonly string[] } {
+    const row = (ORACLE_OP_TABLE as Record<string, { evidenceKind: string; egress: string; budgetDims: readonly string[] }>)[operation];
+    return {
+      kind: `oracle:${operation}`,
+      evidenceKind: row?.evidenceKind ?? 'unknown',
+      egress: row?.egress ?? 'none',
+      budgetDims: row?.budgetDims ?? [],
+    };
   }
 
   /** Set the pin store. */
@@ -142,6 +172,11 @@ export class FacultyEngine {
       throw new SenarsError(`Faculty ${facultyName} is disabled`, 'OPERATION_ERROR');
     }
 
+    // Binding fold (S3.1): the recorded decision; unbound capability refuses here.
+    const decision = resolveBinding(facultyName, this.manifestsList());
+    let producingManifestId = decision.manifestId;
+    let degradedFrom: string | undefined;
+
     // Get oracle for this faculty to extract provider/version for pinning
     const oracle = this.oracles.get(spec.oracleOperation);
     const provider = oracle?.provider ?? 'unknown';
@@ -152,6 +187,7 @@ export class FacultyEngine {
       faculty: facultyName,
       input,
       startTs,
+      binding: decision,
     };
 
     this.stats.totalInvocations++;
@@ -160,7 +196,7 @@ export class FacultyEngine {
     facultyStats.calls++;
 
     let output: FacultyOutput<T>;
-    const fallbackUsed = false;
+    let fallbackUsed = false;
 
     try {
       // Build oracle input first (needed for pinning)
@@ -181,6 +217,11 @@ export class FacultyEngine {
           facultyStats.successes++;
           output = pinned as FacultyOutput<T>;
           output.fallbackUsed = false;
+          output.oracleMeta = {
+            ...output.oracleMeta,
+            manifestId: decision.manifestId,
+            effect: this.effectOf(spec.oracleOperation),
+          } as FacultyOracleMeta;
           this.emitTelemetry(context, output);
           return output;
         }
@@ -207,26 +248,39 @@ export class FacultyEngine {
       this.stats.failedInvocations++;
       facultyStats.calls--; // Don't count failed as call for avg
 
-      if (this.enableFallback && spec.fallback) {
-        // Try fallback
-        this.stats.fallbackInvocations++;
-        facultyStats.fallbacks++;
-
-        try {
-          const fallbackOutput = await spec.fallback(input);
-          if (fallbackOutput) {
-            output = {
-              ...fallbackOutput,
-              fallbackUsed: true,
-              faculty: facultyName,
-            } as FacultyOutput<T>;
-            this.stats.successfulInvocations++; // Fallback success counts as success
-            facultyStats.successes++;
-          } else {
-            throw error;
+      if (this.enableFallback) {
+        // Degrade along the binding chain (S3.1): each hop's spec fallback is
+        // the terminal manifestation; exhaustion rethrows the original error.
+        const chain = degradeChain(decision, this.manifestsList());
+        let degradedOutput: FacultyOutput<T> | undefined;
+        for (const [index, manifest] of chain.entries()) {
+          const targetSpec = this.registry.get(manifest.provides);
+          if (!targetSpec?.fallback) continue;
+          this.stats.fallbackInvocations++;
+          facultyStats.fallbacks++;
+          try {
+            const fallbackOutput = await targetSpec.fallback(input);
+            if (fallbackOutput) {
+              degradedOutput = {
+                ...fallbackOutput,
+                fallbackUsed: true,
+                faculty: facultyName,
+              } as FacultyOutput<T>;
+              producingManifestId = manifest.id;
+              degradedFrom = index > 0 ? decision.manifestId : undefined;
+              break;
+            }
+          } catch {
+            // Next hop in the degrade chain.
           }
-        } catch (fallbackError) {
-          throw error; // Throw original error
+        }
+        if (degradedOutput) {
+          output = degradedOutput;
+          fallbackUsed = true;
+          this.stats.successfulInvocations++; // Fallback success counts as success
+          facultyStats.successes++;
+        } else {
+          throw error;
         }
       } else {
         throw error;
@@ -238,6 +292,12 @@ export class FacultyEngine {
     }
 
     output.fallbackUsed = fallbackUsed;
+    output.oracleMeta = {
+      ...output.oracleMeta,
+      manifestId: producingManifestId,
+      degradedFrom,
+      effect: this.effectOf(spec.oracleOperation),
+    } as FacultyOracleMeta;
     this.emitTelemetry(context, output);
     return output;
   }
