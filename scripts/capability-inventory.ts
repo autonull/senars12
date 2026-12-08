@@ -53,9 +53,12 @@ const singletons = srcFiles.flatMap((f) =>
 );
 
 const kernelImports = tsFiles('src/kernel').flatMap((f) =>
-  [...texts.get(f)!.matchAll(/(?:from\s+)['"]([^'"]+)['"]/g)]
-    .map((m) => m[1]!)
-    .filter((s) => !s.startsWith('.') || !s.startsWith('../kernel') && s.startsWith('../'))
+  texts
+    .get(f)!
+    .split('\n')
+    .filter((line) => /^\s*(import|export|\})/.test(line))
+    .flatMap((line) => [...line.matchAll(/from\s+['"]([^'"]+)['"]/g)].map((m) => m[1]!))
+    .filter((s) => !s.startsWith('.') || (!s.startsWith('../kernel') && s.startsWith('../')))
     .map((s) => `${f} -> ${s}`)
 );
 

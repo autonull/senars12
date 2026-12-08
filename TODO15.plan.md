@@ -1,6 +1,6 @@
-# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.8: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
+# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.9: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
 
-**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.8), EXECUTING — S0/S1 boundary slices + S2a/S2b/S2c-machinery landed (see §0 status snapshot)
+**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.9), EXECUTING — S0/S1 boundary slices + S2a/S2b/S2c-machinery landed (see §0 status snapshot)
 **Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
 **Idiom**: spec → phases → benches → CI gates · **Core thesis**: the architecture is emergent in `src/{kernel,logics,faculties,economy,admit,proposal,governance,verification}` — this work **names, bounds, freezes, couples, and deletes the duplicates**.
 
@@ -147,7 +147,7 @@ The no-legacy policy licenses speed, not churn. These rules bound every phase; v
 
 ---
 
-## 1. Perfected architecture (v2.8 spec — federated instances, resurrect the buried, restrained refactor)
+## 1. Perfected architecture (v2.9 spec — federated instances, resurrect the buried, restrained refactor)
 
 ### 1.1 Dependency DAG
 
@@ -203,7 +203,7 @@ type AdmissionResult =
 6. **Cosign gate** — if `tierBySource[source]` requires cosign ⇒ commit `cosign-requested` event, return `pendingCosign`, reserve nothing (TTL from descriptor; expiry ⇒ refusal event). Cosignature = human faculty proposal referencing the request.
 7. **Commit** — reserve budget (short TTL) → append exactly one state-log event (seq assigned) → charge → fold. Refusal at any stage ⇒ audit-log event + reason.
 
-**Implementation status (v2.8):** stage 0 ✅ (genome schema versions in judge) · stage 1 ✅ (judge + reward gate) · stage 2 ◐ (perception ceiling via `computeTrustProfile`; proposal-level quote outstanding) · stage 3 ◐ (perception trust; proposal trust floor outstanding — needs `stampRefs` on the envelope, S2c step a) · stage 4 ◐ (bake-off/shadow exist standalone; clock-table enforcement outstanding) · stage 5 ◐ (4 gates as stages; DSL conditions outstanding) · stage 6 ○ (pendingCosign outstanding) · stage 7 ✅ (lifecycle commit discipline).
+**Implementation status (v2.9):** stage 0 ✅ (genome schema versions in judge) · stage 1 ✅ (judge + reward gate) · stage 2 ◐ (perception ceiling via `computeTrustProfile`; proposal-level quote outstanding) · stage 3 ◐ (perception trust; proposal trust floor outstanding — needs `stampRefs` on the envelope, S2c step a) · stage 4 ◐ (bake-off/shadow exist standalone; clock-table enforcement outstanding) · stage 5 ◐ (4 gates as stages; DSL conditions outstanding) · stage 6 ○ (pendingCosign outstanding) · stage 7 ✅ (lifecycle commit discipline).
 
 **Intent/effect separation**: commit folds pure state and may emit `pendingEffects[]` (external calls, MeTTa tool exec, LM calls). Executor faculties (L2) perform effects afterwards and submit **outcome proposals** (evidence stamps). Admission doing IO is architecturally impossible — this also makes replay pure.
 Concurrency: single-writer seq; concurrent proposers serialize at commit. Determinism via injected clock/id/rng.
@@ -352,14 +352,14 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 
 ### S1 — `@senars/terms` + `@senars/kernel` (direct moves, no façade)
 - [ ] S1.1 `packages/terms/`: merge `src/terms` + `src/kernel/terms`, delete both, codemod all imports. `packages/kernel/`: move kernel files (minus terms/replay-compat), delete `index.ts` bag/log/memory re-exports, seam cuts (env port, log port). **Non-target subsystems: import codemods only (R5) — zero behavior edits.** Remaining: `packages/` extraction (deferred pending util/types packaging design — §0 snapshot).
-- [ ] S1.2 One EventLog impl; delete three ledger stores; callers codemodded. Remaining: ledger stores deleted at EventLog unification; snapshot version bump lands there (S2a-close).
+- [ ] S1.2 One EventLog impl; delete three ledger stores; callers codemodded. Remaining: ledger stores deleted at EventLog unification — mapping: DerivationLedger→`derivation.record` topic queries, GateEventLedger→audit topics, KernelLedger pair deleted when `nar/core` constructs LogStore ledgers directly; snapshot version bump lands there (S2a-close).
 - [ ] S1.3 RuntimeInstance skeleton (incl. `instanceId`); kernel-path singletons deleted; gate implementations relocated to L2 behind kernel stage ports; kernel-owned primitive types replace generated-schema imports. Remaining: `instanceId` minting (S3 federation), governance pair deletion (S2d). Landed detail: §0 snapshot.
-- [ ] S1.4 Zero-cognitive-dep scan = 0; K8 pure-kernel bench (`tests/kernel/pure-kernel.test.ts`); ADR process.
+- [ ] S1.4 Zero-cognitive-dep scan = 0 (extend `core:no-faculty` pattern to lm/logics/nar/metta segments over `src/kernel` + `packages/kernel` when landed; currently 0 by inventory edges audit); K8 pure-kernel bench (`tests/kernel/pure-kernel.test.ts`): empty-profile `ProposalLifecycle` admits one content proposal, charges via stub `BudgetGatePort`, records `proposal.admitted`, derives nothing (no faculty invoked); ADR process (`docs/adr/` template + kernel-change rule: ADR + full law battery + replay equivalence). Disposition: bench + ADR template are S1-exit blockers; scan extension lands with packages extraction.
 - **Exit**: standalone builds · scans green · K8 bench green · no `@senars/kernel/*` relative imports into `src/kernel` remain (deleted dir).
 
 ### S2 — Evidence + classes + artifacts + projections (centerpiece, ordered a→e)
-- [x] **S2a Stamp replacement (core)** ✅ — landed detail §0 snapshot. Remaining: snapshot version bump (S2a-close, with S1.2 EventLog unification); obligations/05 remaining 3 pre-existing drift failures.
-- [ ] **S2b Trust**: EvidenceVector per claim (with S2c admission); traversal bench (stamp-DAG walk cost); `confidenceCeiling` deletion (other-caller audit). Landed: §0 snapshot.
+- [x] **S2a Stamp replacement (core)** ✅ — landed detail §0 snapshot. Remaining: snapshot version bump S2a-close (`SNAPSHOT_VERSION` 2→3 in `log/replay-reducers.ts:27`, sole internal use `:80` + re-export in `log/EventLogPersistence.ts:12`; readers reject <3 — no legacy snapshots; lands with S1.2 EventLog unification); obligations/05 remaining 3 pre-existing drift failures.
+- [ ] **S2b Trust**: EvidenceVector per claim (with S2c admission); traversal bench (stamp-DAG walk cost); `confidenceCeiling` deletion (callers audited 2026-12-08: `lm/system-one/ingress-judge.ts:143`, `lm/system-one/seed.ts:22` — migrate both to `computeTrustProfile` with their existing reputation/scaling policy, delete from genome `basic.ts` generator + regen in same commit). Landed: §0 snapshot.
 - [ ] **S2c Classes/effects/cosign**: descriptor table (incl. firewall row, queue policies, required kinds, pending TTL, `policyDsl`); pipeline §1.2 incl. quote/reserve split + `pendingCosign` + **bundle-granularity admission** (§1.2 v2.7) + stage-5 DSL policies w/ risk–verdict library (C19/C22). Remaining: (a) proposal `stampRefs` (genome envelope) + trust-floor stage in judge (boundary StampStore port → `computeTrustProfile` vs row `minTrust`/`requiredEvidenceKinds`); (b) quote/reserve: budget port (leaf pricing by row `budgetDims`) as judge stage-2 advisory + reserve-at-commit in `commit()`, and `pendingCosign` verdict kind with TTL lazy expiry at `admit()` (descriptor `pendingTtlMs`, §1.8); (c) DSL stage-5: `Sandbox`-evaluated `policyDsl` programs (fuel-metered `admit/dsl.ts`) over pure context {trustCeiling, sourceTier, standing} — comparison-only host functions, no `admit` hostCall in policy context; risk-verdict functions as default library. Landed: §0 snapshot.
 - [ ] **S2d Artifacts**: Repertoire-as-fold (Map version deleted), payloadTruth≠standing split, one status vocab, protected rows absorb governance kinds, generic revert, `.sbook` v1 + import-via-proposals. Ordered steps: (1) genome `ARTIFACT_STATUSES` vocab + `standingMode` per kind (identity kinds reuse payload truth); (2) fold: replay `AdmissionEvent[]` (already emitted by Repertoire) into the Map on construction — Map becomes cache, events become log topics; (3) split `Artifact.truth` → `payloadTruth` + `standing` (initial standing from justification refs' kinds via `computeTrustProfile`); (4) generic `revert(revision)` contract from rule-table pattern, kinds migrated rules→heads→knobs→schemas→projections→packs→patches; (5) governance kinds → protected rows (registries deleted, pair singletons gone); (6) `.sbook` v1 canonical-JSON serialization of Book (parentId = derivation DAG).
 - [ ] **S2e Projections**: census first (6 cross-logic ctor registrations in `logics/projections.ts` + term-projection rules in `admit/projections.ts` vs transcribed table); genome `ProjectionSpec` schema {from,to,conditionAST,truthParams{ceiling,fnName|tableRef,truthMap?},certificateRequired?,fragment,version,digest}; **delete both engines**; one engine over declarative specs + params-verifier; **every builtin projection survives** as spec+handler pair (condition→AST where expressible, else condition-handler pinned by digest with params extracted for verification — capability preserved, closure-as-authority deleted); handlers generated via repurposed GenomeRegistry codegen (C47); K9 law (`verification/laws/projection-no-laundering.ts`, 3 clauses).
@@ -393,7 +393,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ### Parallel — access (NEXT.3; after S1/S3)
 Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP · `npx senars` (kernel zero-dep ⇒ tiny) · browser playground (edge) · Docker · coprocessor video (=S3.3 cell).
 
-## 4. Integrity — operationalized (blocking from S2)
+## 4. Integrity — operationalized (blocking per-metric as sources land; `senars integrity` script at S4.6, interim signals via inventory + gates-consolidated)
 
 | Ideal | Query | Target |
 |---|---|---|
