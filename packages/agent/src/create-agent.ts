@@ -25,13 +25,13 @@ import type {
   CognitiveTaskDelegation,
   CognitiveTaskResult,
   DelegationPeer,
-} from '../cooperation/delegation';
-import { createDelegation, handleDelegationMessage } from '../cooperation/delegation';
+} from '@senars/cooperation/delegation';
+import { createDelegation, handleDelegationMessage } from '@senars/cooperation/delegation';
 import { NAREngine } from '@senars/engine/NAREngine';
-import type { EpisodicMemory, LMService, NAR } from '../index';
+import type { EpisodicMemory, LMService, NAR } from '@senars/index';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
-import { evaluateQuery } from '../lm/system-one/head-ontology';
-import { createSystemOneBudget } from '../lm/system-one/types';
+import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
+import { createSystemOneBudget } from '@senars/lm/system-one/types';
 import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
 import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
 import { Truth } from '@senars/terms';
@@ -343,7 +343,7 @@ export async function createAgent(config: CreateAgentConfig = {}): Promise<Exten
 
   let narInstance = config.nar;
   if (!narInstance) {
-    const { NAR } = await import('../nar/core');
+    const { NAR } = await import('@senars/nar/nar/core');
     const { DEFAULT_CONFIG } = await import('@senars/types/index');
     narInstance = new NAR({ ...DEFAULT_CONFIG, feedbackObserver, metta, logStore });
   }

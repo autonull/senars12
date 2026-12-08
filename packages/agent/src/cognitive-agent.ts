@@ -9,8 +9,8 @@ import {
   validateParameters,
 } from '@senars/config/cognitive-parameters';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { NAR as NARType } from '../index';
-import { NAR } from '../nar/core';
+import type { NAR as NARType } from '@senars/index';
+import { NAR } from '@senars/nar/nar/core';
 import { Truth, termParser } from '@senars/terms/index';
 import type { Task } from '@senars/types/index';
 import { DEFAULT_CONFIG } from '@senars/types/index';

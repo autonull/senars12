@@ -44,7 +44,7 @@ export interface SeNARSOptions {
   // System One configuration
   systemOne?: Partial<SystemOneConfig>;
   // MeTTa engine seam
-  metta?: import('./agent').MettaPort;
+  metta?: import('@senars/agent').MettaPort;
   /** Injectable RNG for deterministic replay (CORE.19 C4.1). */
   rng?: NARConfig['rng'];
 }

@@ -6,7 +6,7 @@
 import { createBotNAR, NARBuilder } from '@senars/agent';
 import { createLMService, createSeNARSRegistry } from '@senars/lm';
 import { loadConfig, systemOneDefaults, systemOneSchema } from '@senars/config/index';
-import { runHealthChecks } from '../../health/index';
+import { runHealthChecks } from '@senars/health/index';
 import {
   cloudApiKey,
   endpointPath,

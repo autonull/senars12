@@ -1,5 +1,5 @@
 import type { EventBus } from '@senars/events';
-import { BaseComponent } from '../agent/Lifecycle';
+import { BaseComponent } from '@senars/agent/Lifecycle';
 import {
   type AutonomyConfig,
   type AutonomyHeartbeat,

@@ -1,5 +1,5 @@
-import type { Agent } from '../agent/Agent';
-import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Transport';
+import type { Agent } from '@senars/agent/Agent';
+import type { Connection, ConnectionConfig, ConnectionDeps } from '@senars/agent/Transport';
 import type { Engine, EngineId } from '@senars/engine/Engine';
 import type { ToolSpec } from '@senars/motor/ToolRegistry';
 import type { LensSpec } from '@senars/protocol/lens-schema';

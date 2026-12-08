@@ -1,6 +1,6 @@
 import { SenarsError } from '@senars/errors';
 import { errMsg } from '@senars/util/error';
-import type { Agent } from '../agent/Agent';
+import type { Agent } from '@senars/agent/Agent';
 import type { Engine, EngineId } from '@senars/engine/Engine';
 import type { ToolSpec } from '@senars/motor/ToolRegistry';
 import type { LensSpec } from '@senars/protocol/lens-schema';

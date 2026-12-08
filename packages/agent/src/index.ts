@@ -95,7 +95,7 @@ export type {
   Term,
   TermSymbol,
   TruthType,
-} from '../index';
+} from '@senars/index';
 export {
   createBotNAR,
   createMinimalNAR,
@@ -105,10 +105,10 @@ export {
   NAR,
   readPersistedBoundary,
   Truth,
-} from '../index';
+} from '@senars/index';
 export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '@senars/learning/index';
-export { createMockLMService } from '../lm/lm-service';
-export { createEmbeddingCache, EmbeddingCache } from '../lm/system-one/index';
+export { createMockLMService } from '@senars/lm/lm-service';
+export { createEmbeddingCache, EmbeddingCache } from '@senars/lm/system-one/index';
 export { createLogStore, createLogStoreEventLog, LogStoreEventLog } from '@senars/log/index';
 export { DEFAULT_MEMORY_CONFIG } from '@senars/memory/config';
 export {
@@ -128,7 +128,7 @@ export {
 } from '@senars/memory/index';
 export { ProposalBag } from '@senars/meta/index';
 export { withinWorkspace } from '@senars/motor/workspace';
-export { NARExecution } from '../nar-execution';
+export { NARExecution } from '@senars/nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '@senars/nl/formalizer';
 export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';
 export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '@senars/proposal/index';
@@ -148,7 +148,7 @@ export {
   type IncomingFromClient as IncomingFromClientType,
 } from '@senars/protocol/unions';
 export { composeStrategy, describeStrategyExpression } from '@senars/reason/strategy-algebra';
-export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '../resources/index';
+export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '@senars/resources/index';
 export {
   ProofStreamRing,
   RuleProcessor,

@@ -170,6 +170,9 @@ importers:
       '@senars/admit':
         specifier: workspace:*
         version: link:packages/admit
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:packages/agent
       '@senars/autonomy':
         specifier: workspace:*
         version: link:packages/autonomy
@@ -200,6 +203,9 @@ importers:
       '@senars/config':
         specifier: workspace:*
         version: link:packages/config
+      '@senars/cooperation':
+        specifier: workspace:*
+        version: link:packages/cooperation
       '@senars/cortex':
         specifier: workspace:*
         version: link:packages/cortex
@@ -254,6 +260,9 @@ importers:
       '@senars/governance':
         specifier: workspace:*
         version: link:packages/governance
+      '@senars/health':
+        specifier: workspace:*
+        version: link:packages/health
       '@senars/imagination':
         specifier: workspace:*
         version: link:packages/imagination
@@ -311,6 +320,9 @@ importers:
       '@senars/otel':
         specifier: workspace:*
         version: link:packages/otel
+      '@senars/plugins':
+        specifier: workspace:*
+        version: link:packages/plugins
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
@@ -332,6 +344,9 @@ importers:
       '@senars/reflex':
         specifier: workspace:*
         version: link:packages/reflex
+      '@senars/resources':
+        specifier: workspace:*
+        version: link:packages/resources
       '@senars/rl':
         specifier: workspace:*
         version: link:packages/rl
@@ -371,6 +386,9 @@ importers:
       '@senars/tools':
         specifier: workspace:*
         version: link:packages/tools
+      '@senars/trace':
+        specifier: workspace:*
+        version: link:packages/trace
       '@senars/types':
         specifier: workspace:*
         version: link:packages/types
@@ -609,6 +627,132 @@ importers:
         specifier: workspace:*
         version: link:../verification
 
+  packages/agent:
+    dependencies:
+      '@senars/autonomy':
+        specifier: workspace:*
+        version: link:../autonomy
+      '@senars/bag':
+        specifier: workspace:*
+        version: link:../bag
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/capability':
+        specifier: workspace:*
+        version: link:../capability
+      '@senars/cognitive':
+        specifier: workspace:*
+        version: link:../cognitive
+      '@senars/commands':
+        specifier: workspace:*
+        version: link:../commands
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/cortex':
+        specifier: workspace:*
+        version: link:../cortex
+      '@senars/decision':
+        specifier: workspace:*
+        version: link:../decision
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:../drives
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/eval':
+        specifier: workspace:*
+        version: link:../eval
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/feedback':
+        specifier: workspace:*
+        version: link:../feedback
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@senars/io':
+        specifier: workspace:*
+        version: link:../io
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/log':
+        specifier: workspace:*
+        version: link:../log
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/meta':
+        specifier: workspace:*
+        version: link:../meta
+      '@senars/motor':
+        specifier: workspace:*
+        version: link:../motor
+      '@senars/nl':
+        specifier: workspace:*
+        version: link:../nl
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:../otel
+      '@senars/ports':
+        specifier: workspace:*
+        version: link:../ports
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:../proposal
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@senars/reason':
+        specifier: workspace:*
+        version: link:../reason
+      '@senars/rlfp':
+        specifier: workspace:*
+        version: link:../rlfp
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:../strategies
+      '@senars/stream':
+        specifier: workspace:*
+        version: link:../stream
+      '@senars/task':
+        specifier: workspace:*
+        version: link:../task
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/tools':
+        specifier: workspace:*
+        version: link:../tools
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      '@senars/verification':
+        specifier: workspace:*
+        version: link:../verification
+
   packages/autonomy:
     dependencies:
       '@senars/memory':
@@ -800,6 +944,12 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/cooperation:
+    dependencies:
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/cortex:
     dependencies:
@@ -1232,6 +1382,21 @@ importers:
         specifier: workspace:*
         version: link:../verification
 
+  packages/health:
+    dependencies:
+      '@senars/focus':
+        specifier: workspace:*
+        version: link:../focus
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/imagination:
     dependencies:
       '@senars/schemas':
@@ -1616,6 +1781,30 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/plugins:
+    dependencies:
+      '@senars/agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/motor':
+        specifier: workspace:*
+        version: link:../motor
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/ports:
     dependencies:
       '@senars/kernel':
@@ -1762,6 +1951,21 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+
+  packages/resources:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:../proposal
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
 
   packages/rl:
     dependencies:
@@ -2041,6 +2245,15 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/trace:
+    dependencies:
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:../proposal
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/types:
     dependencies:

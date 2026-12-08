@@ -2,7 +2,7 @@ import type { AutonomyMode } from '@senars/schemas/governance';
 import type { Clock } from '@senars/util/clock';
 import type { IdSource } from '@senars/util/id';
 import { isStatefulRandomSource, type StatefulRandomSource } from '@senars/util/random';
-import type { MettaPort } from '../agent/index';
+import type { MettaPort } from '@senars/agent/index';
 import type { AutonomyConfigInput } from '@senars/autonomy/config';
 import type { CognitiveRegistry } from '@senars/cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';

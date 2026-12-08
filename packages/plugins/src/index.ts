@@ -1,4 +1,4 @@
-import type { Connection, ConnectionConfig, ConnectionDeps } from '../agent/Transport';
+import type { Connection, ConnectionConfig, ConnectionDeps } from '@senars/agent/Transport';
 import type { ToolSpec } from '@senars/motor/ToolRegistry';
 import type { LensSpec } from '@senars/protocol/lens-schema';
 import { builtinLensSpecs } from '@senars/protocol/lens-schema';

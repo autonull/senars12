@@ -7,7 +7,7 @@ import { jsonMode, parseFlags } from '@senars/util/cli';
 import { errMsg } from '@senars/util/error';
 import { formatBytes } from '@senars/util/format';
 import { createLogger } from '@senars/util/logger';
-import { runHealthChecks } from '../../../health/index';
+import { runHealthChecks } from '@senars/health/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags, HelpSection } from '../../lib/cli-utils';
 import { runCLI, standardSections } from '../../lib/cli-utils';

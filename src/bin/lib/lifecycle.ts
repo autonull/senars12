@@ -7,8 +7,8 @@ import { EpisodicMemory } from '@senars/memory/episodic';
 import { consolidateEpisodes, type PromotionResult } from '@senars/memory/retrieval-verified';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
-import type { ExtendedAgent, NARConfig } from '../../agent/index';
-import { NARBuilder } from '../../agent/index';
+import type { ExtendedAgent, NARConfig } from '@senars/agent/index';
+import { NARBuilder } from '@senars/agent/index';
 import { type AppConfig, loadConfig } from '@senars/config/index';
 import {
   configureLM,
@@ -36,7 +36,7 @@ export interface AgentFromEnvOptions {
 
 export interface AgentFromEnvResult {
   agent: ExtendedAgent;
-  nar: import('../../agent/index').NAR;
+  nar: import('@senars/agent/index').NAR;
   sessionManager: JsonlSessionManager;
   episodicMemory: EpisodicMemory;
   lmService: ReturnType<typeof createLMService>;

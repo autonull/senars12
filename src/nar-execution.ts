@@ -29,7 +29,7 @@ import type { TaskManager } from '@senars/task';
 import { classifyTask, type TaskSignal } from '@senars/task';
 import { isCompound, operationNameOf, type Term, TermSet } from '@senars/terms';
 import { Truth } from '@senars/terms/impls/Truth';
-import { type PhaseTimerSummary, summarizeRegions } from './trace';
+import { type PhaseTimerSummary, summarizeRegions } from '@senars/trace';
 import type { Task } from '@senars/types';
 import { createTask } from '@senars/types';
 

@@ -14,7 +14,7 @@
 
 import type { Flags } from '@senars/util/cli';
 import { escapeRegExp } from '@senars/util/text';
-import { createNAR, type NAR } from '../../agent/index';
+import { createNAR, type NAR } from '@senars/agent/index';
 import { PUNCTUATION_BY_TASK_TYPE, Truth, taskTypeForPunctuation } from '@senars/terms/index';
 
 /** The answer surface `askWithDerivation` returns, without a `./query` subpath. */

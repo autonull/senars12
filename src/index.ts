@@ -6,9 +6,9 @@ export type {
 } from '@senars/types/lifecycle';
 // Utility re-exports
 export { isNarsese } from '@senars/util/text';
-export { Agent } from './agent/index';
+export { Agent } from '@senars/agent/index';
 /** The one component lifecycle state machine (`NAR` extends it). @public */
-export { BaseComponent } from './agent/Lifecycle';
+export { BaseComponent } from '@senars/agent/Lifecycle';
 /** The kernel-owned autonomy loop (CORE.19 C5). @public */
 export {
   AUTONOMY_POLICIES,
@@ -132,7 +132,7 @@ export * from '@senars/protocol/index';
 export * from '@senars/protocol/lens-schema';
 // Resources
 /** Resource contracts for bounded containers. @public */
-export * from './resources/index';
+export * from '@senars/resources/index';
 
 // Metrics
 /** Prometheus metrics, HTTP server, and reasoning HTTP routes. @public */

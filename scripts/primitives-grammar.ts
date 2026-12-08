@@ -37,7 +37,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'the primitives themselves — this is where the curves are defined',
   },
   {
-    file: 'src/rl/baseline/math.ts',
+    file: 'packages/rl/src/baseline/math.ts',
     reason: 'Abramowitz-Stegun erf approximation — 1/(1+p*x) is the AS 7.1.26 form, not softFalloff',
   },
   {

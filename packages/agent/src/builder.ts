@@ -12,9 +12,9 @@ import { BuilderError } from '@senars/errors/index';
 import type { GateRegistry, GateRegistryInit } from '@senars/governance/gates/GateRegistry';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
-import type { LMService } from '../lm';
-import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
-import { loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
+import type { LMService } from '@senars/lm';
+import type { LoadedHeadBundle } from '@senars/lm/system-one/wasi-head-bundle';
+import { loadHeadBundle } from '@senars/lm/system-one/wasi-head-bundle';
 import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import { withSpan } from '@senars/otel/index';
 import type { Agent } from './Agent';
@@ -25,8 +25,8 @@ import { resolveProfile } from './profiles';
 export type { CapabilityTier, NARProfileName, NARProfileSpec } from './profiles';
 export { NAR_PROFILES, resolveProfile } from './profiles';
 
-import type { NARConfig } from '../nar/config';
-import { NAR } from '../nar/core';
+import type { NARConfig } from '@senars/nar/nar/config';
+import { NAR } from '@senars/nar/nar/core';
 import type { CreateAgentConfig } from './config';
 
 export interface CapabilitySpec {

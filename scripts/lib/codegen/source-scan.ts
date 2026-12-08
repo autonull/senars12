@@ -96,6 +96,13 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/cognitive/src',
   'packages/oracles/src',
   'packages/tools/src',
+  'packages/rl/src',
+  'packages/agent/src',
+  'packages/plugins/src',
+  'packages/trace/src',
+  'packages/resources/src',
+  'packages/cooperation/src',
+  'packages/health/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

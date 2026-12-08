@@ -6,7 +6,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { entryKey, keyedBy } from '@senars/util/collections';
 import { type ZodTypeAny, z } from 'zod';
-import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '../../../agent/index';
+import type { NAR, Tool, ToolResult, ToolSchema, ToolSchemaProperty } from '@senars/agent/index';
 
 /* ============================================================================
  * Response Helpers (from mcp-response.ts)

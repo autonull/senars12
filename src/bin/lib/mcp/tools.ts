@@ -13,7 +13,7 @@ import { evaluateExpression } from '@senars/util/eval';
 import { parseJsonOr } from '@senars/util/fs';
 import { filterFolded } from '@senars/util/text';
 import { z } from 'zod';
-import type { ExtendedAgent as Agent, ChatStreamEvent } from '../../../agent/index';
+import type { ExtendedAgent as Agent, ChatStreamEvent } from '@senars/agent/index';
 import type { DialogueCapture as DialogueCaptureType } from '@senars/dialogue/index';
 import { retrospect, selectProbes } from '@senars/dialogue/index';
 import { SenarsError } from '@senars/errors/senars-error';
