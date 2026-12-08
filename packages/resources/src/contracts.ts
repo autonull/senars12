@@ -83,7 +83,7 @@ export interface ResourceContract {
 }
 
 const memory = (field: string): CapacitySource => ({
-  module: 'src/memory/config.ts',
+  module: 'packages/memory/src/config.ts',
   symbol: 'DEFAULT_MEMORY_CONFIG',
   field,
 });
@@ -92,7 +92,7 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'memory.concepts',
     holds: 'resident concepts, one per known term',
-    owner: 'src/memory/memory.ts',
+    owner: 'packages/memory/src/memory.ts',
     capacity: memory('maxConcepts'),
     retention: 'archive-then-forget',
     overflow:
@@ -103,7 +103,7 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
     id: 'memory.tasks',
     holds:
       'tasks held across every resident concept — the dominant consumer, not the concept count',
-    owner: 'src/memory/memory.ts',
+    owner: 'packages/memory/src/memory.ts',
     capacity: memory('maxTasks'),
     unbounded:
       'no measured bound exists, and an unmeasured one is dangerous rather than merely absent: pressure is the max over the bounds, so too low a maxTasks evicts healthy concepts exactly when the store has grown enough to be useful. TODO30 §5.9 measures it; until then the absence is the honest default',
@@ -115,7 +115,7 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'memory.archive',
     holds: 'archived concepts, evictable again by term',
-    owner: 'src/memory/lifecycle/archive.ts',
+    owner: 'packages/memory/src/lifecycle/archive.ts',
     capacity: memory('archiveMaxConcepts'),
     retention: 'drop-oldest',
     overflow:
@@ -125,7 +125,7 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'memory.focus',
     holds: 'the focused working set every topK read serves',
-    owner: 'src/memory/focus.ts',
+    owner: 'packages/memory/src/focus.ts',
     capacity: memory('focusMaxConcepts'),
     retention: 'drop-lowest-value',
     overflow: 'the lowest-priority concept leaves focus; focus is a projection, so nothing is lost',
@@ -134,9 +134,9 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'memory.revision-log',
     holds: 'revision entries, keyed by term key',
-    owner: 'src/memory/memory.ts',
+    owner: 'packages/memory/src/memory.ts',
     capacity: {
-      module: 'src/memory/memory.ts',
+      module: 'packages/memory/src/memory.ts',
       symbol: 'Memory',
       field: 'REVISION_LOG_CAP',
     },
@@ -148,7 +148,7 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'memory.links',
     holds: 'term-to-term association links, per layer',
-    owner: 'src/memory/links/LinkManager.ts',
+    owner: 'packages/memory/src/links/LinkManager.ts',
     capacity: memory('linkCapacity'),
     retention: 'drop-lowest-value',
     overflow: `the configured forgetPolicy (${'priority'} by default) sheds the weakest link at capacity`,
@@ -157,8 +157,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'kernel.gate-logs',
     holds: 'per-gate event rings — perception, action, autonomy, reward, budget',
-    owner: 'src/kernel/event-ring.ts',
-    capacity: { module: 'src/kernel/event-ring.ts', symbol: 'GATE_LOG_CAPACITY' },
+    owner: 'packages/kernel/src/event-ring.ts',
+    capacity: { module: 'packages/kernel/src/event-ring.ts', symbol: 'GATE_LOG_CAPACITY' },
     retention: 'drop-oldest',
     overflow:
       'BoundedRing drops the oldest event; the ring is an audit window, not the source of truth',
@@ -167,8 +167,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'kernel.rule-fires',
     holds: 'individual inference-rule fires, one row per fire (CORE.19 C3.1)',
-    owner: 'src/rules/impls/recorder.ts',
-    capacity: { module: 'src/rules/impls/recorder.ts', symbol: 'RULE_FIRE_RING_CAP' },
+    owner: 'packages/rules/src/impls/recorder.ts',
+    capacity: { module: 'packages/rules/src/impls/recorder.ts', symbol: 'RULE_FIRE_RING_CAP' },
     retention: 'drop-oldest',
     overflow:
       'BoundedRing drops the oldest fire; the completed-chain ring keeps the grouped records',
@@ -177,8 +177,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'kernel.checkpoints',
     holds: 'rewind checkpoints — whole-graph memory dumps taken every interval (CORE.19 C2.3)',
-    owner: 'src/state/checkpoint.ts',
-    capacity: { module: 'src/state/checkpoint.ts', symbol: 'CHECKPOINT_RING_CAP' },
+    owner: 'packages/state/src/checkpoint.ts',
+    capacity: { module: 'packages/state/src/checkpoint.ts', symbol: 'CHECKPOINT_RING_CAP' },
     retention: 'drop-oldest',
     overflow:
       'BoundedRing drops the oldest checkpoint; a rewind whose target predates the window restores the nearest survivor or reports none',
@@ -187,9 +187,9 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'kernel.source-reputation',
     holds: 'per-source reputation, keyed by a source id that arrives on the wire',
-    owner: 'src/kernel/source-reputation.ts',
+    owner: 'packages/kernel/src/source-reputation.ts',
     capacity: {
-      module: 'src/kernel/source-reputation.ts',
+      module: 'packages/kernel/src/source-reputation.ts',
       symbol: 'DEFAULT_REPUTATION_CAPACITY',
     },
     retention: 'drop-oldest',
@@ -199,8 +199,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'stream.reasoner-queue',
     holds: 'in-flight synthesis requests awaiting a provider',
-    owner: 'src/stream/reasoner.ts',
-    capacity: { module: 'src/stream/reasoner.ts', symbol: 'REASONER_QUEUE_CAPACITY' },
+    owner: 'packages/stream/src/reasoner.ts',
+    capacity: { module: 'packages/stream/src/reasoner.ts', symbol: 'REASONER_QUEUE_CAPACITY' },
     retention: 'drop-newest',
     overflow:
       'a queued request above capacity is refused and counted in stats().dropped — the request already paid for its place, so dropping the oldest would refund a decision the system acted on',
@@ -209,9 +209,9 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'proposal.content-queue',
     holds: 'content proposals awaiting the next boundary',
-    owner: 'src/proposal/lifecycle.ts',
+    owner: 'packages/proposal/src/lifecycle.ts',
     capacity: {
-      module: 'src/proposal/lifecycle.ts',
+      module: 'packages/proposal/src/lifecycle.ts',
       symbol: 'DEFAULT_QUEUE_LIMITS',
       field: 'maxPendingContent',
     },
@@ -222,9 +222,9 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'proposal.rule-queue',
     holds: 'rule proposals awaiting the next boundary',
-    owner: 'src/proposal/lifecycle.ts',
+    owner: 'packages/proposal/src/lifecycle.ts',
     capacity: {
-      module: 'src/proposal/lifecycle.ts',
+      module: 'packages/proposal/src/lifecycle.ts',
       symbol: 'DEFAULT_QUEUE_LIMITS',
       field: 'maxPendingRules',
     },
@@ -236,8 +236,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'decision.port-await',
     holds: 'one in-flight decision ask, while its deadline runs',
-    owner: 'src/ports/decision.ts',
-    capacity: { module: 'src/ports/decision.ts', symbol: 'DECISION_ASK_TIMEOUT_MS' },
+    owner: 'packages/ports/src/decision.ts',
+    capacity: { module: 'packages/ports/src/decision.ts', symbol: 'DECISION_ASK_TIMEOUT_MS' },
     retention: 'drop-newest',
     overflow:
       'a decision that misses its deadline is abandoned and the caller takes its own path — a decision is advisory, so nothing is owed when one does not arrive',
@@ -247,8 +247,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'proposal.log',
     holds: "the seam's own audit log of admissions and rejections",
-    owner: 'src/proposal/lifecycle.ts',
-    capacity: { module: 'src/proposal/lifecycle.ts', symbol: 'PROPOSAL_LOG_CAPACITY' },
+    owner: 'packages/proposal/src/lifecycle.ts',
+    capacity: { module: 'packages/proposal/src/lifecycle.ts', symbol: 'PROPOSAL_LOG_CAPACITY' },
     retention: 'drop-oldest',
     overflow: 'BoundedRing drops the oldest; the kernel event log is what a replay reads',
     pressureSignal: null,
@@ -256,8 +256,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'learning.fairness-counters',
     holds: 'fairness aging counters, keyed by bag item id',
-    owner: 'src/learning/aikr-processor.ts',
-    capacity: { module: 'src/learning/aikr-processor.ts', symbol: 'FAIRNESS_TRACKED_CAPACITY' },
+    owner: 'packages/learning/src/aikr-processor.ts',
+    capacity: { module: 'packages/learning/src/aikr-processor.ts', symbol: 'FAIRNESS_TRACKED_CAPACITY' },
     retention: 'drop-oldest',
     overflow: 'LruCache evicts the longest-unaged id; the bag has already evicted its own items',
     pressureSignal: null,
@@ -265,8 +265,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'rl.qbelief-store',
     holds: 'beliefs over state-action pairs, keyed by an untrusted stream',
-    owner: 'src/rl/impls/QBeliefStore.ts',
-    capacity: { module: 'src/rl/impls/QBeliefStore.ts', symbol: 'DEFAULT_QBELIEF_CAPACITY' },
+    owner: 'packages/rl/src/impls/QBeliefStore.ts',
+    capacity: { module: 'packages/rl/src/impls/QBeliefStore.ts', symbol: 'DEFAULT_QBELIEF_CAPACITY' },
     retention: 'drop-oldest',
     overflow: 'LruCache evicts the least recently used state',
     pressureSignal: null,
@@ -274,8 +274,8 @@ export const RESOURCE_CONTRACTS: readonly ResourceContract[] = [
   {
     id: 'rule-table.revisions',
     holds: 'past rule table artifacts for revert capability',
-    owner: 'src/rules/impls/rule-table.ts',
-    capacity: { module: 'src/rules/impls/rule-table.ts', symbol: 'RULE_TABLE_MAX_HISTORY' },
+    owner: 'packages/rules/src/impls/rule-table.ts',
+    capacity: { module: 'packages/rules/src/impls/rule-table.ts', symbol: 'RULE_TABLE_MAX_HISTORY' },
     retention: 'drop-oldest',
     overflow:
       'oldest revision is dropped when history exceeds RULE_TABLE_MAX_HISTORY; revert to a dropped revision fails with artifact-version error',

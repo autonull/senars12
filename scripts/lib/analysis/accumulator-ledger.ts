@@ -35,11 +35,11 @@ export const ACCUMULATOR_LEDGER: readonly AccumulatorSite[] = [
     holds: 'per-source reputation, keyed by a source id that arrives on the wire',
   },
   {
-    file: 'src/rl/impls/QBeliefStore.ts',
+    file: 'packages/rl/src/impls/QBeliefStore.ts',
     holds: 'beliefs over state-action pairs, keyed by an untrusted stream',
   },
   {
-    file: 'src/learning/aikr-processor.ts',
+    file: 'packages/learning/src/aikr-processor.ts',
     holds: 'fairness aging counters, keyed by bag item id',
   },
 ];

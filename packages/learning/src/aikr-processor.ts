@@ -85,6 +85,9 @@ class PowerLawSampling<T extends BagItem> implements BagSamplingStrategy<T> {
   }
 }
 
+/** Fairness aging-counter bound (resource contract: learning.fairness-counters). */
+export const FAIRNESS_TRACKED_CAPACITY = 1024;
+
 /** Aging boost: `effectivePriority = priority × (1 + ageFactor ×
  * cyclesSinceLastSample)`. Guarantees stale items eventually reappear
  * (Proof Obligation #6, scheduler fairness). */
@@ -93,7 +96,7 @@ class FairnessSampling<T extends BagItem> implements BagSamplingStrategy<T> {
   readonly description = 'Aging boost for stale item fairness';
   /** Aging counters, bounded by recency: unbounded, this grew with every id the bag ever admitted. */
   readonly #sinceSampled: LruCache<string, number> = new LruCache({
-    maxSize: 1024,
+    maxSize: FAIRNESS_TRACKED_CAPACITY,
   });
   constructor(
     private readonly ageFactor = 0.5,

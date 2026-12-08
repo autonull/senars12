@@ -28,6 +28,7 @@
 import { readFileSync } from 'node:fs';
 import { type CapacitySource, RESOURCE_CONTRACTS, type ResourceContract } from '@senars/resources';
 import { ACCUMULATOR_LEDGER } from '../analysis/accumulator-ledger.js';
+import { scanSubject } from '../codegen/source-scan.ts';
 import { maskNonCode } from '../codegen/imports.js';
 import { sourceFiles } from '../codegen/source-scan.js';
 import { fromRoot } from '../core/root.js';
@@ -80,8 +81,8 @@ export const mentionsInPackage = (symbol: string): number => {
   const cached = mentionCache.get(symbol);
   if (cached !== undefined) return cached;
   const pattern = new RegExp(String.raw`\b${symbol}\b`, 'g');
-  const total = sourceFiles(fromRoot('src')).reduce(
-    (count, file) => count + (maskNonCode(readFileSync(file, 'utf8')).match(pattern)?.length ?? 0),
+  const total = scanSubject().reduce(
+    (count, { source }) => count + (maskNonCode(source).match(pattern)?.length ?? 0),
     0
   );
   mentionCache.set(symbol, total);
@@ -119,7 +120,7 @@ export const resourceViolations = async (): Promise<ResourceViolation[]> => {
     // 1 — a declaration is live.
     const mentions = mentionsInPackage(symbol);
     if (mentions < 2)
-      fail('capacity-read', `${symbol} is named once under nar/src — declared and never read`);
+      fail('capacity-read', `${symbol} is named once in production trees — declared and never read`);
 
     // 2 — a bound is a finite positive number, or a *declared* absence.
     const capacity = await resolveCapacity(contract.capacity);
