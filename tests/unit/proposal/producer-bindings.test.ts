@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LMProposalProducer } from '../../../src/proposal/lm-rule-producer';
+import { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
 import { StreamReasoner } from '@senars/stream/reasoner';
-import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
-import { KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import { PROPOSAL_SCHEMA_VERSION, type RuleProposal } from '@senars/schemas/proposal';
 

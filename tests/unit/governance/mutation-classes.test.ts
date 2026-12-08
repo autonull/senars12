@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MUTATION_CLASS_TABLE } from '../../../src/governance/mutation-classes';
+import { MUTATION_CLASS_TABLE } from '@senars/governance/mutation-classes';
 import { findClass, isBarred } from '@senars/kernel/admission';
 
 /**

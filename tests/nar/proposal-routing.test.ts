@@ -1,5 +1,5 @@
 import { ProposalRouter } from '@senars/governance/pipeline';
-import { SelfRewardGate } from '../../src/governance/gates/KernelRewardGate';
+import { SelfRewardGate } from '@senars/governance/gates/KernelRewardGate';
 import { clamp01 } from '@senars/util/numeric';
 import { describe, expect, it } from 'vitest';
 

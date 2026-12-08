@@ -2,7 +2,7 @@ import type { ReasoningBudget } from '@senars/agent';
 import { GameFocus } from '@senars/focus/GameFocus';
 import type { Perception } from '@senars/game/Game';
 import { GridWorldGame } from '@senars/game/impls/GridWorldGame';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';

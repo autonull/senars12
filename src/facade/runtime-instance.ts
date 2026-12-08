@@ -16,12 +16,12 @@ import type { MeasurementPort } from '@senars/kernel/measurement';
 import { createTelemetryMeasurement } from '@senars/telemetry/index';
 import { createLensRegistry, type LensRegistry } from './lens-registry';
 import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
-import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
+import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { createEnv, type Env, type TimestampMs } from '@senars/kernel/env';
 import { ThreadScope } from '@senars/kernel/thread-scope';
 import { createContractRegistry, type ContractRegistry } from '../loop/contract';
 import { createStandardOracleRegistry, type OracleRegistry } from '../oracles/oracle';
-import { CycleTrace } from '../proposal/cycle-trace';
+import { CycleTrace } from '@senars/proposal/cycle-trace';
 import type { OraclePinStore } from '../oracles/pins';
 
 export interface RuntimeInstance {

@@ -164,7 +164,7 @@ export {
 
 // Governance
 /** Governance artifacts, risk-verdict gates, and policy engine. @public */
-export * from './governance/index';
+export * from '@senars/governance/index';
 
 // Decision
 /** Decision layer vocabulary and call sites. @public */
@@ -189,7 +189,7 @@ export { LogStore, type LogStoreConfig, createLogStore } from '@senars/log/store
 
 // OTEL
 /** OpenTelemetry tracing setup. @public */
-export * from './otel/index';
+export * from '@senars/otel/index';
 
 // Schemas
 /** Cognitive event schemas. @public */

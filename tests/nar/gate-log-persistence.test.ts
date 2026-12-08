@@ -1,7 +1,7 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { GateRegistry } from '../../src/governance/gates/GateRegistry';
+import { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { replayTaskAdmissions } from '@senars/log';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createGateTopicState, flushGateEvents, readGateEvents, readGateEventsWithGate, replayGateEvents, type GateTopicState } from '@senars/log/topics';

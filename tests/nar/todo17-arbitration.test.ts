@@ -1,6 +1,6 @@
 import type { Game } from '@senars/focus';
 import { createGridWorldGame, GameFocus } from '@senars/focus';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
 

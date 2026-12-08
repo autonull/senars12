@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { SOURCE_QUALITY_CONFIDENCE, validateCognitiveEvent } from '@senars/agent';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import {
   createDispatcher,
   DeterministicManifold,

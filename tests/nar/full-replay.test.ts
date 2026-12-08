@@ -8,7 +8,7 @@ import {
   mergeParameters,
 } from '@senars/config/cognitive-parameters';
 import type { CognitiveEvent, DerivationRecord } from '@senars/core/schemas';
-import { GateRegistry } from '../../src/governance/gates/GateRegistry';
+import { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { replayIntoMemory, serializeReplayResult } from '@senars/log/replay-compat';
 import { Memory } from '@senars/memory';
 import { termParser } from '@senars/terms';

@@ -11,7 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './lib/core/root.ts';
 
-const GENOME_SCRIPT = join(ROOT, 'src/formats/genome/index.ts');
+const GENOME_SCRIPT = join(ROOT, 'packages/formats/src/genome/index.ts');
 const GEN_DIR = join(ROOT, 'packages/generated/src');
 
 const EXPECTED_FILES = [

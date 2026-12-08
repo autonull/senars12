@@ -22,7 +22,7 @@ import {
   VETO_PENALTY,
 } from '@senars/game/index';
 import { describeMetaGameActions } from '@senars/game/meta-spec';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { describe, expect, it } from 'vitest';
 
 /**

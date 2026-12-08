@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { validateCognitiveEvent } from '@senars/agent';
-import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
+import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { SystemOneIngressJudge } from '@senars/lm/system-one/ingress-judge';
 import { createManifold } from '@senars/lm/system-one/manifold';

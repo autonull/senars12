@@ -8,8 +8,8 @@ import type {
 } from '@senars/schemas/governance';
 import { permitsExecution, riskLevelOf } from '@senars/schemas/governance';
 import { makeId } from '@senars/util/id';
-import type { FocusStepReport } from '../focus/Focus';
-import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
+import type { FocusStepReport } from '@senars/focus/Focus';
+import type { SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { findKnobSpec } from '@senars/rlfp/knobs';
 
 const GUARDRAIL_FRAGMENTS = [

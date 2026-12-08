@@ -9,7 +9,7 @@ import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config/index';
 import type { MetaGoalPolicy } from '@senars/drives/meta-goals';
 import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { LMService, SeNARSRegistry } from '../lm';
 import type { EmbeddingCache } from '../lm/system-one/embedding-cache';
 import type { JudgmentManifold } from '../lm/system-one/types';
@@ -75,7 +75,7 @@ export interface NARConfig extends CoreConfig {
   /** TODO19 F2: per-instance gate registry; defaults to a fresh isolated instance. */
   gateRegistry?: GateRegistry;
   /** Per-instance cycle telemetry (C12); defaults to a fresh trace owned by the execution. */
-  cycleTrace?: import('../proposal/cycle-trace').CycleTrace;
+  cycleTrace?: import('@senars/proposal/cycle-trace').CycleTrace;
 
   systemOne?: Partial<SystemOneConfig>;
   /**

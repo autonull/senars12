@@ -5,7 +5,7 @@
 import { basename } from 'node:path';
 import { ConfigurationError } from '@senars/errors/index';
 import { errMsg } from '@senars/util/error';
-import { initOtel, shutdownOtel, withSpan } from '../../otel/index';
+import { initOtel, shutdownOtel, withSpan } from '@senars/otel/index';
 
 interface Remediation {
   match: (err: unknown) => boolean;

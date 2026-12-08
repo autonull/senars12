@@ -21,7 +21,7 @@ import {
   type ProcessOptions,
   type ProposalBagOptions,
 } from '@senars/agent';
-import type { GateRegistry } from '../../src/governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { SourceReputation } from '@senars/kernel';
 import { PriorityBag } from '@senars/bag/index';
 import type {

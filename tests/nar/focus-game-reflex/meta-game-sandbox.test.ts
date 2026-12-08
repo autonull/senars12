@@ -7,7 +7,7 @@ import {
   MetaGame as MetaGameClass,
   SelfMetaGameImpl,
 } from '@senars/game';
-import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { TabularQReflex } from '@senars/reflex';
 import { describe, expect, it } from 'vitest';
 

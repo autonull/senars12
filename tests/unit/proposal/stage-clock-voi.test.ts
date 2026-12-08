@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
+import { ProposalLifecycle, type ProposalBoundary } from '@senars/proposal/lifecycle';
 import { createRootStamp, StampStore } from '@senars/kernel/stamp';
 import type { MutationClassDescriptor } from '@senars/kernel/admission';
 import type { ContentProposal } from '@senars/schemas/proposal';

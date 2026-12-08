@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { createJudgmentDelegation, JudgmentDelegationPeer } from '@senars/cooperation/delegation';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import {
   admitRemotePropositions,

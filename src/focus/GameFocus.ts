@@ -12,7 +12,7 @@ import { clamp, clampSigned, safeRatio, sumBy } from '@senars/util/numeric';
 import { z } from 'zod';
 import { FOCUS_DEFAULTS } from '../constants';
 import { type Game, type GameOutcome, type Perception, perceptionKey } from '../game/Game';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ConfidenceRouter } from '../lm/system-one/policy';
 import type { EmbeddingCache, EmbeddingPointer, JudgmentManifold } from '../lm/system-one/types';
 import {

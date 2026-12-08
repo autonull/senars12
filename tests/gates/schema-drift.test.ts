@@ -13,7 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..', '..');
-const GENOME_SCRIPT = join(ROOT, 'src/formats/genome/index.ts');
+const GENOME_SCRIPT = join(ROOT, 'packages/formats/src/genome/index.ts');
 const GEN_DIR = join(ROOT, 'packages/generated/src');
 
 function dirname(path: string): string {
@@ -66,7 +66,7 @@ describe('Schema Drift Gate', () => {
       for (const file of changed) {
         console.error(`  ${file}`);
       }
-      console.error('\nRegenerate with: tsx src/formats/genome.ts');
+      console.error('\nRegenerate with: tsx packages/formats/src/genome/index.ts');
       console.error('Then commit the changes.');
     }
 

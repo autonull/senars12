@@ -75,6 +75,10 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/mining/src',
   'packages/observability/src',
   'packages/logic/src',
+  'packages/formats/src',
+  'packages/otel/src',
+  'packages/proposal/src',
+  'packages/governance/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

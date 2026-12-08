@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
-import { KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
+import { ProposalLifecycle, type ProposalBoundary } from '@senars/proposal/lifecycle';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { ContentProposal } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';

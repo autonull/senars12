@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
-import { evaluatePolicy } from '../../../src/proposal/policy-dsl';
+import { ProposalLifecycle, type ProposalBoundary } from '@senars/proposal/lifecycle';
+import { evaluatePolicy } from '@senars/proposal/policy-dsl';
 import type { DSLExpr, DSLProgram } from '../../../src/admit/dsl';
 import { createRootStamp, StampStore } from '@senars/kernel/stamp';
 import type { MutationClassDescriptor } from '@senars/kernel/admission';

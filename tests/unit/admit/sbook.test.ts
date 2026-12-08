@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createRepertoire } from '../../../src/admit/repertoire';
 import { BookBuilder, createBookLibrary } from '../../../src/admit/book';
 import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
-import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
+import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { createDerivedStamp, createRootStamp } from '@senars/kernel/stamp';
 import { termParser } from '@senars/terms';
 

@@ -1,5 +1,5 @@
 import type { Game } from '../game/Game';
-import { createGateRegistry } from '../governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { Reflex } from '../reflex/Reflex';
 import { GameFocus } from './GameFocus';
 

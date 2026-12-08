@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { runKernelBattery } from '../../../src/governance/kernel-runner';
-import { ProposalLifecycle, type ProposalBoundary } from '../../../src/proposal/lifecycle';
+import { runKernelBattery } from '@senars/governance/kernel-runner';
+import { ProposalLifecycle, type ProposalBoundary } from '@senars/proposal/lifecycle';
 import { StampStore } from '@senars/kernel/stamp';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { ContentProposal } from '@senars/schemas/proposal';

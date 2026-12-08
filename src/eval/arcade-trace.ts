@@ -1,5 +1,5 @@
 import { SpanKind, SpanStatusCode } from '@opentelemetry/api';
-import { getTracer } from '../otel/index';
+import { getTracer } from '@senars/otel/index';
 
 /**
  * G5 — arcade OTel spans. Each game tick emits an `arcade.tick` span with

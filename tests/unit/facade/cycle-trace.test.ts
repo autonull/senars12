@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
 import { NAR } from '../../../src/nar/core';
-import { CycleTrace } from '../../../src/proposal/cycle-trace';
+import { CycleTrace } from '@senars/proposal/cycle-trace';
 
 /**
  * Instance cycle telemetry (TODO15 §1.5/S3.2, C12): the RuntimeInstance owns

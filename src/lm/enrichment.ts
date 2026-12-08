@@ -3,7 +3,7 @@ import { BoundedRing, sortBy } from '@senars/util/collections';
 import { degrade } from '@senars/util/error';
 import { createLogger, type Logger } from '@senars/util/logger';
 import { sumBy } from '@senars/util/numeric';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { Memory } from '@senars/memory';
 import type { Term } from '@senars/terms';
 import { Truth } from '@senars/terms';

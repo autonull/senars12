@@ -9,7 +9,7 @@
  */
 
 import { type Bag, createBag, createStepExecutor, type Premise, type Stamp, type StepExecutor, Term, TermFactory, Truth, type TruthValue } from '@senars/kernel';
-import { createGateRegistry, type GateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import { NALRuleEngine } from '@senars/rules';
 import { beforeAll, describe, expect, it } from 'vitest';
 

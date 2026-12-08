@@ -10,14 +10,14 @@ import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from '@senars/decisi
 import type { DriveManager } from '@senars/drives';
 import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
-import type { GateRegistry } from './governance/gates/GateRegistry';
-import type { KernelBudgetGate } from './governance/gates/KernelBudgetGate';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
+import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { MemoryPorts } from '@senars/memory/ports';
 import type { NARConfig } from './nar/config';
 import { askSafely, type DecisionPort } from '@senars/ports/index';
-import { CycleTrace } from './proposal/cycle-trace';
-import type { LMProposalProducer } from './proposal/lm-rule-producer';
-import type { CycleStage, TraceRegion } from './proposal/stages';
+import { CycleTrace } from '@senars/proposal/cycle-trace';
+import type { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
+import type { CycleStage, TraceRegion } from '@senars/proposal/stages';
 import type { PolicyOptimizer, RLFPLearner } from '@senars/rlfp';
 import {
   type RankableDerivation,

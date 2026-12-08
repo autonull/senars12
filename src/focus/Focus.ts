@@ -5,7 +5,7 @@ import { getOrInsert } from '@senars/util/collections';
 import { clamp01 } from '@senars/util/numeric';
 import { FOCUS_DEFAULTS } from '../constants';
 import type { Game } from '../game/Game';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { NALDerivation } from '../reflex/negotiation-types';
 import type { LearningEvent, Reflex } from '../reflex/Reflex';
 import type { Term } from '@senars/terms/index';

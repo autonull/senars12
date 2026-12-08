@@ -12,7 +12,7 @@ import { maxScore, minScore, removeBy } from '@senars/util/collections';
 import { pct } from '@senars/util/format';
 import { flooredRatio } from '@senars/util/numeric';
 import { weightedMean } from '@senars/util/stats';
-import type { CycleStageEvent, TraceRegion } from '../proposal/cycle-trace';
+import type { CycleStageEvent, TraceRegion } from '@senars/proposal/cycle-trace';
 
 export interface PhaseEntry {
   readonly region: TraceRegion;

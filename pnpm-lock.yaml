@@ -215,9 +215,15 @@ importers:
       '@senars/feedback':
         specifier: workspace:*
         version: link:packages/feedback
+      '@senars/formats':
+        specifier: workspace:*
+        version: link:packages/formats
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:packages/governance
       '@senars/imagination':
         specifier: workspace:*
         version: link:packages/imagination
@@ -254,9 +260,15 @@ importers:
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
+      '@senars/otel':
+        specifier: workspace:*
+        version: link:packages/otel
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:packages/proposal
       '@senars/protocol':
         specifier: workspace:*
         version: link:packages/protocol
@@ -767,6 +779,18 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/formats:
+    dependencies:
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/generated:
     dependencies:
       '@senars/schemas':
@@ -778,6 +802,39 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/governance:
+    dependencies:
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:../drives
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/generated':
+        specifier: workspace:*
+        version: link:../generated
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/logic':
+        specifier: workspace:*
+        version: link:../logic
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      '@senars/verification':
+        specifier: workspace:*
+        version: link:../verification
 
   packages/imagination:
     dependencies:
@@ -991,6 +1048,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/feedback':
+        specifier: workspace:*
+        version: link:../feedback
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
@@ -1007,11 +1067,50 @@ importers:
         specifier: workspace:*
         version: link:../schemas
 
+  packages/otel:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/ports:
     dependencies:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/proposal:
+    dependencies:
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/reason':
+        specifier: workspace:*
+        version: link:../reason
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/stream':
+        specifier: workspace:*
+        version: link:../stream
       '@senars/types':
         specifier: workspace:*
         version: link:../types

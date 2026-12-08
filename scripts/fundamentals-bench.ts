@@ -13,7 +13,7 @@
  */
 
 import { strict as assert } from 'node:assert';
-import { KernelPerceptionGate } from '../src/governance/gates/KernelPerceptionGate';
+import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
 import { attemptLMCorrection, createSeNARSRegistry } from '@senars/lm';
 import { traceAbstractor } from '@senars/lm/context/trace-abstractor';
 import { createLMService, createMockLMService } from '@senars/lm/lm-service';

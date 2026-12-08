@@ -16,9 +16,9 @@ import {
   type Term,
   TermBuilder,
 } from '@senars/agent';
-import { createDefaultReasoningBudget } from '../../src/governance/gates/KernelBudgetGate';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
-import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
+import { createDefaultReasoningBudget } from '@senars/governance/gates/KernelBudgetGate';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
 import type { LMService } from '@senars/lm';
 import { LMRule } from '@senars/lm';
 import type { ModelRuleWork } from '@senars/rules';

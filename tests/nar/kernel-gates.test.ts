@@ -1,8 +1,8 @@
 import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
-import { KernelActionGate } from '../../src/governance/gates/KernelActionGate';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
-import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
-import { KernelRewardGate } from '../../src/governance/gates/KernelRewardGate';
+import { KernelActionGate } from '@senars/governance/gates/KernelActionGate';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
+import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
+import { KernelRewardGate } from '@senars/governance/gates/KernelRewardGate';
 import { atom, TermBuilder } from '@senars/terms/index';
 import { v4 as uuidv4 } from 'uuid';
 import { describe, expect, it } from 'vitest';

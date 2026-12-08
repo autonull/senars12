@@ -1,7 +1,7 @@
 import type { CognitiveController } from '@senars/cognitive';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
 import { DriveManager } from '@senars/drives';
-import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import {
   createDriveMetaGoalPolicy,
   createTask,

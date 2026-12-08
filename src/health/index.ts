@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { HealthCheckResult, HealthReport } from '@senars/types/health';
 import { errMsg } from '@senars/util/error';
 import type { SchemaStore } from '../focus/schema-store';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 
 /**
  * O3 (TODO20): shared readiness checks. Consumed by the HTTP `/health/ready`

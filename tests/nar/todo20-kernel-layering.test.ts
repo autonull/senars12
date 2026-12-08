@@ -31,7 +31,7 @@ describe('Bench 61b — Kernel Layering (X2)', () => {
   });
 
   it('ingress still fails closed on judge faults (D1 preserved)', async () => {
-    const { KernelPerceptionGate } = await import('../../src/governance/gates/KernelPerceptionGate');
+    const { KernelPerceptionGate } = await import('@senars/governance/gates/KernelPerceptionGate');
     const { SystemOneIngressJudge } = await import('@senars/lm/system-one/ingress-judge');
     const gate = new KernelPerceptionGate({
       systemOne: {

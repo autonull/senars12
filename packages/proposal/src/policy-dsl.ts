@@ -11,8 +11,8 @@
  * sandbox; any error, a non-`true` result, or an empty program refuses
  * (fail-closed — a policy that cannot be evaluated never silently passes).
  */
-import { DSLCompiler, type DSLExpr, type DSLProgram } from '../admit/dsl';
-import { createSandbox, defaultSandboxLimits } from '../admit/sandbox';
+import { DSLCompiler, type DSLExpr, type DSLProgram } from '@senars/admit/dsl';
+import { createSandbox, defaultSandboxLimits } from '@senars/admit/sandbox';
 
 /** The pure stage-5 context — values only, no ports, no IO. */
 export interface PolicyContext {

@@ -23,7 +23,7 @@ import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/l
 import type { LanguageModel } from 'ai';
 import { z } from 'zod';
 import { recordCircuitBreakerState } from '@senars/metrics/index';
-import { getTracer } from '../otel/index';
+import { getTracer } from '@senars/otel/index';
 import {
   type CircuitState,
   type LMProviderName,

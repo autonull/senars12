@@ -9,14 +9,14 @@ import {
   DEFAULT_COGNITIVE_PARAMETERS,
 } from '@senars/config/cognitive-parameters';
 import { BuilderError } from '@senars/errors/index';
-import type { GateRegistry, GateRegistryInit } from '../governance/gates/GateRegistry';
-import { createGateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry, GateRegistryInit } from '@senars/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { LMService } from '../lm';
 import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
-import { withSpan } from '../otel/index';
+import { withSpan } from '@senars/otel/index';
 import type { Agent } from './Agent';
 import type { MettaPort } from './metta-port';
 import type { CapabilityTier } from './profiles';

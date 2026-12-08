@@ -11,7 +11,7 @@ import {
   type TetrisGame,
   type TicTacToeGame,
 } from '@senars/focus';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import {
   createEmbeddingCache,
   createManifold,

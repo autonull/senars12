@@ -1,6 +1,6 @@
 import type { Focus } from '../focus/Focus';
 import type { Perception } from '../game/Game';
-import { withSpan } from '../otel/index';
+import { withSpan } from '@senars/otel/index';
 import { TermBuilder } from '@senars/terms';
 import type { ContradictionEvent, NarEventBus } from '@senars/types/events';
 import type { NALDerivation, NegotiationDecision } from './negotiation-types';

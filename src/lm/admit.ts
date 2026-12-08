@@ -1,6 +1,6 @@
 import { mintCognitiveEvent, type ShadowValidationDropEvent } from '@senars/schemas';
 import { makeId } from '@senars/util/id';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { Memory } from '@senars/memory';
 import type { Task } from '@senars/types';
 import { type ShadowValidationResult, shadowValidator } from './shadow-validation';

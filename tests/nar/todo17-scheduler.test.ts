@@ -7,7 +7,7 @@ import {
   FocusScheduler,
   GameFocus,
 } from '@senars/focus';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { describe, expect, it } from 'vitest';
 
 const report = (focusId: string, derivations: number, tasksProcessed: number): FocusStepReport => ({

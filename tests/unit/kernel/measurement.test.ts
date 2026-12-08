@@ -3,7 +3,7 @@ import {
   compositeMeasurement,
   InMemoryMeasurement,
 } from '@senars/kernel/measurement';
-import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
 
 /**

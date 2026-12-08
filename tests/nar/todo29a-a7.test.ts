@@ -1,8 +1,8 @@
 import { DEFAULT_CONFIG, Memory, NARExecution, RuleProcessor, TaskManager } from '@senars/agent';
 import { BUDGET_RESOURCES } from '@senars/budget';
 import { BUDGET_SCOPE_IDS, BUDGET_SCOPES, type BudgetScopeId, type ControlBudgetOverrides, ControlBudgets, DECISION_DERIVATIONS_SCOPE, scopeBudget, scopeLimitKey, scopeSpec, scopeTerminationReason } from '@senars/kernel';
-import { createDefaultReasoningBudget, KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createDefaultReasoningBudget, KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { Truth, termParser } from '@senars/terms';
 import { describe, expect, it } from 'vitest';
 import type { BudgetSubject } from '../../scripts/lib/analysis/control-budgets.js';

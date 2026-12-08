@@ -37,12 +37,12 @@ import type { FocusBag } from '../focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '../focus/GameFocus';
 import type { ConversationGame } from '../game/impls/ConversationGame';
 import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
-import type { SelfMetaGameEvidence } from '../governance/pipeline';
-import { GovernanceResolver } from '../governance/pipeline';
+import type { SelfMetaGameEvidence } from '@senars/governance/pipeline';
+import { GovernanceResolver } from '@senars/governance/pipeline';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import { driveCycles } from '@senars/kernel/cycle-driver';
-import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
-import { createDefaultReasoningBudget, type KernelBudgetGate } from '../governance/gates/KernelBudgetGate';
+import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
+import { createDefaultReasoningBudget, type KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import {
   createDerivationTopicState,
   createGateTopicState,
@@ -80,8 +80,8 @@ import { NARLM } from '../nar-lm';
 import type { ConflictExplanation, Explanation } from '../nl/explanation';
 import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
 import type { NLContext } from '../nl/understanding';
-import { PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
-import { LMProposalProducer } from '../proposal/lm-rule-producer';
+import { PROPOSAL_LOG_CAPACITY } from '@senars/proposal/lifecycle';
+import { LMProposalProducer } from '@senars/proposal/lm-rule-producer';
 import { type Answer, QueryAPI, ReasoningTrace } from '@senars/query';
 import type { Reflex } from '../reflex/Reflex';
 import type { RLFPLearner } from '@senars/rlfp';
@@ -764,8 +764,8 @@ export class NAR extends BaseComponent {
     return this.processor;
   }
 
-  getPerceptionGate(): import('../governance/gates/KernelPerceptionGate').KernelPerceptionGate {
-    return this.gates.getPerceptionGate() as import('../governance/gates/KernelPerceptionGate').KernelPerceptionGate;
+  getPerceptionGate(): import('@senars/governance/gates/KernelPerceptionGate').KernelPerceptionGate {
+    return this.gates.getPerceptionGate() as import('@senars/governance/gates/KernelPerceptionGate').KernelPerceptionGate;
   }
 
   getExecution(): NARExecution {

@@ -12,7 +12,7 @@ import {
   instantiateProfile,
   listProfiles,
 } from '../../../src/profiles/index';
-import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
+import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { termParser } from '@senars/terms';
 
 /**

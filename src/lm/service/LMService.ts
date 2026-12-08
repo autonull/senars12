@@ -3,7 +3,7 @@ import { stopwatch } from '@senars/util/async';
 import { generateObject, generateText, type LanguageModel, streamText, zodSchema } from 'ai';
 import type { ZodSchema } from 'zod';
 import { z } from 'zod';
-import { withSpan } from '../../otel/index';
+import { withSpan } from '@senars/otel/index';
 import { LM_PROVIDER_NAMES } from '../env-config';
 import type { ILMService } from '../interfaces';
 import { toCachedJsonSchema } from '../json';

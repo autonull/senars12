@@ -192,6 +192,7 @@
   ],
   "zeroReferenceModules": [
     "packages/bag/src/fenwick.ts",
+    "packages/governance/src/kernel-runner.ts",
     "packages/log/src/mine.ts",
     "packages/log/src/replay-compat.ts",
     "packages/rules/src/impls/hydration.ts",
@@ -199,7 +200,6 @@
     "packages/schemas/src/nar-events.ts",
     "packages/schemas/src/proposal-events.ts",
     "src/admit/sbook.ts",
-    "src/governance/kernel-runner.ts",
     "src/logics/fuzzy.ts",
     "src/logics/nal/codecs.ts",
     "src/oracles/OracleSpec.ts"

@@ -32,8 +32,8 @@ import { PROPOSAL_SCHEMA_VERSION, validateProposal } from '@senars/schemas/propo
 import { BoundedRing, incrementCount, pushCapped, removeBy } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
 import { BUDGET_RESOURCES, type BudgetResource } from '@senars/budget/budget-resources';
-import type { DSLProgram } from '../admit/dsl';
-import { MUTATION_CLASS_TABLE } from '../governance/mutation-classes';
+import type { DSLProgram } from '@senars/admit/dsl';
+import { MUTATION_CLASS_TABLE } from '@senars/governance/mutation-classes';
 import { checkEffects, findClass, type MutationClassDescriptor } from '@senars/kernel/admission';
 import type { BudgetGatePort } from '@senars/kernel/control-budgets';
 import type { Stamp } from '@senars/kernel/stamp';

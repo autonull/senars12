@@ -1,6 +1,6 @@
 import type { ReasoningBudget } from '@senars/agent';
 import { PriorityBag } from '@senars/bag';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import {
   DeterministicManifold,
   StubCortex,

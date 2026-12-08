@@ -11,7 +11,7 @@ import {
 import { ReasoningMetaGame } from '@senars/game/impls/ReasoningMetaGame';
 import { DEFAULT_ACTIONS, DEFAULT_REWARDS } from '@senars/game/index';
 import { createArcadeRegistry, registerReasoningGames } from '@senars/game/registry';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import { describe, expect, it } from 'vitest';
 

@@ -19,7 +19,7 @@ import type { Stamp } from '@senars/kernel/types';
 import type { TruthValue } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
 import { PROPOSAL_SCHEMA_VERSION, type Proposal } from '@senars/schemas/proposal';
-import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '../proposal/lifecycle';
+import { ProposalLifecycle, type AdmissionVerdict, type ProposalBoundary } from '@senars/proposal/lifecycle';
 import { wireBookEntry, type Book, type BookEntry, type BookMetadata } from './book';
 import { ARTIFACT_KINDS, type ArtifactKind } from './repertoire';
 

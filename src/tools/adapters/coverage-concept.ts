@@ -52,7 +52,7 @@ export function createCoverageConceptTools(deps: CoverageConceptDeps = {}): Tool
             const { TermBuilder } = await import('../terms/index');
             // @ts-expect-error - dynamic import resolution
             const { Truth } = await import('../terms/impls/Truth');
-            const { createGateRegistry } = await import('../../governance/gates/index');
+            const { createGateRegistry } = await import('@senars/governance/gates');
             const admit = createGateRegistry().getPerceptionGate();
 
             for (const fc of lowCoverageFiles) {

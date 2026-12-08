@@ -1,4 +1,4 @@
-import type { GateRegistry } from './governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { LMService, SeNARSRegistry } from './lm';
 import {
   BidirectionalFeedbackLoop,

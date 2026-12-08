@@ -24,8 +24,8 @@ import { GameFocus } from '@senars/focus/GameFocus.js';
 import type { Game as GameInterface } from '@senars/game/Game.js';
 import { createArcadeRegistry, type Game, SeededRNG } from '@senars/game/index.js';
 import { renderGame } from '@senars/game/render.js';
-import { createGateRegistry } from '../src/governance/gates/GateRegistry.js';
-import { KernelBudgetGate } from '../src/governance/gates/KernelBudgetGate.js';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { createSystemOneBudget } from '@senars/lm/system-one/types.js';
 import {
   recordedProposals,

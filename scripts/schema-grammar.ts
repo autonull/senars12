@@ -51,31 +51,31 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'config schema definitions',
   },
   {
-    file: 'src/formats/genome/index.ts',
+    file: 'packages/formats/src/genome/index.ts',
     reason: 'genome format schemas',
   },
   {
-    file: 'src/formats/genome/defs.ts',
+    file: 'packages/formats/src/genome/defs.ts',
     reason: 'genome primitive definitions for code generation',
   },
   {
-    file: 'src/formats/genome/primitives.ts',
+    file: 'packages/formats/src/genome/primitives.ts',
     reason: 'genome primitive generators for code generation',
   },
   {
-    file: 'src/formats/genome/schemas/basic.ts',
+    file: 'packages/formats/src/genome/schemas/basic.ts',
     reason: 'genome basic schema definitions',
   },
   {
-    file: 'src/formats/genome/schemas/events/cognitive.ts',
+    file: 'packages/formats/src/genome/schemas/events/cognitive.ts',
     reason: 'genome cognitive event schema definitions',
   },
   {
-    file: 'src/formats/genome/schemas/kernel.ts',
+    file: 'packages/formats/src/genome/schemas/kernel.ts',
     reason: 'genome kernel schema definitions',
   },
   {
-    file: 'src/formats/genome/schemas/oracle.ts',
+    file: 'packages/formats/src/genome/schemas/oracle.ts',
     reason: 'genome oracle schema definitions',
   },
   {

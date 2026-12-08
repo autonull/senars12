@@ -11,9 +11,9 @@ import {
   TermBuilder,
   Truth,
 } from '@senars/index';
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
-import { KernelRewardGate } from '../../src/governance/gates/KernelRewardGate';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
+import { KernelRewardGate } from '@senars/governance/gates/KernelRewardGate';
 import { toFormalizationBatch } from '@senars/nl/understanding';
 import { createTimestamp } from '@senars/types';
 import { v4 as uuidv4 } from 'uuid';

@@ -1,9 +1,9 @@
-import { KernelActionGate } from '../../src/governance/gates/KernelActionGate';
+import { KernelActionGate } from '@senars/governance/gates/KernelActionGate';
 import {
   ExternalRewardGate,
   KernelRewardGate,
   SelfRewardGate,
-} from '../../src/governance/gates/KernelRewardGate';
+} from '@senars/governance/gates/KernelRewardGate';
 import { v4 as uuidv4 } from 'uuid';
 import { describe, expect, it } from 'vitest';
 

@@ -1,4 +1,4 @@
-import { KernelPerceptionGate } from '../../src/governance/gates/KernelPerceptionGate';
+import { KernelPerceptionGate } from '@senars/governance/gates/KernelPerceptionGate';
 import { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import { createManifold } from '@senars/lm/system-one/manifold';
 import type { EmbeddingPointer, JudgmentQuery } from '@senars/lm/system-one/types';

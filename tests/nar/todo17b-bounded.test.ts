@@ -1,7 +1,7 @@
 import { MetacognitiveMonitor } from '@senars/cognitive/impls/MetacognitiveMonitor';
 import { ProposalRouter } from '@senars/governance/pipeline';
 import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
-import { KernelActionGate } from '../../src/governance/gates/KernelActionGate';
+import { KernelActionGate } from '@senars/governance/gates/KernelActionGate';
 import { ResponseCache } from '@senars/lm/service/cache';
 import { Memory } from '@senars/memory/memory';
 import { EGraph } from '@senars/metta/engine/egraph';

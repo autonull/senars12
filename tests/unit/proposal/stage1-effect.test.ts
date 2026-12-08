@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
+import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import type { ContentProposal } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 

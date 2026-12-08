@@ -1,4 +1,4 @@
-import { createGateRegistry } from '../../src/governance/gates/GateRegistry';
+import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 
 /**
  * A5's boundary (TODO29.a §5.5) — every case failing first, per §10.1.

@@ -1,5 +1,5 @@
 import type { ReasoningBudget } from '@senars/agent';
-import { KernelBudgetGate } from '../../src/governance/gates/KernelBudgetGate';
+import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import { ContrastiveMemory } from '@senars/lm/system-one/contrastive';
 import { createDispatcher } from '@senars/lm/system-one/dispatcher';
 import { createEmbeddingCache } from '@senars/lm/system-one/embedding-cache';

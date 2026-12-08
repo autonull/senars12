@@ -94,6 +94,10 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   mining: 'packages/mining/src',
   observability: 'packages/observability/src',
   logic: 'packages/logic/src',
+  formats: 'packages/formats/src',
+  otel: 'packages/otel/src',
+  proposal: 'packages/proposal/src',
+  governance: 'packages/governance/src',
   'metta-runtime': 'src/metta',
 };
 

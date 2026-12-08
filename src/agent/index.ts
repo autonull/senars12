@@ -131,7 +131,7 @@ export { withinWorkspace } from '@senars/motor/workspace';
 export { NARExecution } from '../nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '../nl/formalizer';
 export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';
-export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '../proposal/index';
+export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '@senars/proposal/index';
 export {
   CYCLE_STAGES,
   CycleTrace,
@@ -139,7 +139,7 @@ export {
   findStageOverlaps,
   LMProposalProducer,
   ProposalLifecycle,
-} from '../proposal/index';
+} from '@senars/proposal/index';
 // Types not in main index - import from original sources
 export type { Tool } from '@senars/protocol/index';
 export { ChatMessage, GraphNodeDataView, NarConceptNode } from '@senars/protocol/index';
