@@ -312,7 +312,7 @@ export { CHECKPOINT_RING_CAP, REWIND_BASE_GAPS, type RewindReport } from './stat
 export { DEFAULT_NAR_STATE_PATH, readPersistedBoundary } from './state/persisted';
 // Strategies
 /** Pluggable cognitive strategies (attention, derivation, sampling, premise, LM rule). @public */
-export * from './strategies/index';
+export * from '@senars/strategies/index';
 // Task
 /** Task scheduling/queuing. @public */
 export { TaskManager } from './task/index';

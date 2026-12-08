@@ -192,8 +192,8 @@ export {
   CompositeStrategy,
   canonicalJson,
   configDigest,
-} from '../strategies/index';
-export { CompositeSampling } from '../strategies/sampling/CompositeSampling';
+} from '@senars/strategies/index';
+export { CompositeSampling } from '@senars/strategies/sampling/CompositeSampling';
 export { StreamReasoner } from '../stream/index';
 export { type Budget as TaskBudget, TaskManager } from '../task/index';
 export {

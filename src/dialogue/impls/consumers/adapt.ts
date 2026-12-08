@@ -7,7 +7,7 @@
  * snapshot/restore, append-only ledger for the audit trail.
  */
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
-import { describeSpec, type StrategySpec, type StrategyType } from '../../../strategies/index';
+import { describeSpec, type StrategySpec, type StrategyType } from '@senars/strategies/index';
 import type { Retrospective } from '../../types';
 
 /** Structural surface of `CognitiveController` this consumer needs. */

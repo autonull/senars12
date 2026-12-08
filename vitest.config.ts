@@ -742,31 +742,31 @@ const aliases = [
   // Strategies
   {
     find: '@senars/strategies/premise/term-link',
-    replacement: path.resolve(__dirname, './src/strategies/premise/term-link.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/premise/term-link.ts'),
   },
   {
     find: '@senars/strategies/premise/selection-strategies',
-    replacement: path.resolve(__dirname, './src/strategies/premise/selection-strategies.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/premise/selection-strategies.ts'),
   },
   {
     find: '@senars/strategies/premise/primitives',
-    replacement: path.resolve(__dirname, './src/strategies/premise/primitives.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/premise/primitives.ts'),
   },
   {
     find: '@senars/strategies/sampling/WindowedRoulette',
-    replacement: path.resolve(__dirname, './src/strategies/sampling/WindowedRoulette.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/sampling/WindowedRoulette.ts'),
   },
   {
     find: '@senars/strategies/lm-graph/RuleGraph',
-    replacement: path.resolve(__dirname, './src/strategies/lm-graph/RuleGraph.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/lm-graph/RuleGraph.ts'),
   },
   {
     find: '@senars/strategies/attention/NullAttentionModel',
-    replacement: path.resolve(__dirname, './src/strategies/attention/NullAttentionModel.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/attention/NullAttentionModel.ts'),
   },
   {
     find: '@senars/strategies/attention/SimpleAttention',
-    replacement: path.resolve(__dirname, './src/strategies/attention/SimpleAttention.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/attention/SimpleAttention.ts'),
   },
   // NL
   { find: '@senars/nl/firewall', replacement: path.resolve(__dirname, './src/nl/firewall.ts') },
@@ -1199,9 +1199,11 @@ const aliases = [
   // Special class/export mappings
   { find: '@senars/bag/PriorityBag', replacement: path.resolve(__dirname, './packages/bag/src/Bag.ts') },
   { find: '@senars/nar-execution', replacement: path.resolve(__dirname, './src/nar-execution.ts') },
+  { find: '@senars/strategies/premise/config', replacement: path.resolve(__dirname, './packages/strategies/src/premise/config.ts') },
+  { find: '@senars/strategies/premise/prolog-resolution', replacement: path.resolve(__dirname, './packages/strategies/src/premise/prolog-resolution.ts') },
   {
     find: '@senars/strategies/premise',
-    replacement: path.resolve(__dirname, './src/strategies/premise/index.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/premise/index.ts'),
   },
   {
     find: '@senars/kernel/terms',
@@ -1287,10 +1289,16 @@ const aliases = [
   { find: '@senars/schemas', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
   { find: '@senars/agent', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   { find: '@senars/rl', replacement: path.resolve(__dirname, './src/rl/index.ts') },
-  { find: '@senars/strategies/registration', replacement: path.resolve(__dirname, './src/strategies/registration.ts') },
-  { find: '@senars/strategies/types', replacement: path.resolve(__dirname, './src/strategies/types.ts') },
-  { find: '@senars/strategies/attention/NullAttentionModel', replacement: path.resolve(__dirname, './src/strategies/attention/NullAttentionModel.ts') },
-  { find: '@senars/strategies', replacement: path.resolve(__dirname, './src/strategies/index.ts') },
+  { find: '@senars/strategies/registration', replacement: path.resolve(__dirname, './packages/strategies/src/registration.ts') },
+  { find: '@senars/strategies/types', replacement: path.resolve(__dirname, './packages/strategies/src/types.ts') },
+  { find: '@senars/strategies/attention/NullAttentionModel', replacement: path.resolve(__dirname, './packages/strategies/src/attention/NullAttentionModel.ts') },
+  { find: '@senars/strategies/attention/CompositeAttention', replacement: path.resolve(__dirname, './packages/strategies/src/attention/CompositeAttention.ts') },
+  { find: '@senars/strategies/attention', replacement: path.resolve(__dirname, './packages/strategies/src/attention/index.ts') },
+  { find: '@senars/strategies/index', replacement: path.resolve(__dirname, './packages/strategies/src/index.ts') },
+  { find: '@senars/strategies/lm-selectors/CompositeLMRuleSelector', replacement: path.resolve(__dirname, './packages/strategies/src/lm-selectors/CompositeLMRuleSelector.ts') },
+  { find: '@senars/strategies/sampling/CompositeSampling', replacement: path.resolve(__dirname, './packages/strategies/src/sampling/CompositeSampling.ts') },
+  { find: '@senars/strategies/sampling/scored', replacement: path.resolve(__dirname, './packages/strategies/src/sampling/scored.ts') },
+  { find: '@senars/strategies', replacement: path.resolve(__dirname, './packages/strategies/src/index.ts') },
   { find: '@senars/task', replacement: path.resolve(__dirname, './src/task/index.ts') },
   { find: '@senars/state', replacement: path.resolve(__dirname, './src/state/index.ts') },
   { find: '@senars/terms/impls/Stamp', replacement: path.resolve(__dirname, './packages/terms/src/impls/Stamp.ts') },
@@ -1304,6 +1312,7 @@ const aliases = [
   { find: '@senars/terms/truth.js', replacement: path.resolve(__dirname, './packages/terms/src/truth.ts') },
   { find: '@senars/terms/types', replacement: path.resolve(__dirname, './packages/terms/src/types.ts') },
   { find: '@senars/terms', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
+  { find: '@senars/rules/types', replacement: path.resolve(__dirname, './src/rules/types.ts') },
   { find: '@senars/rules', replacement: path.resolve(__dirname, './src/rules/index.ts') },
   { find: '@senars/learning/aikr-processor', replacement: path.resolve(__dirname, './src/learning/aikr-processor.ts') },
   { find: '@senars/learning', replacement: path.resolve(__dirname, './src/learning/index.ts') },
@@ -1324,6 +1333,8 @@ const aliases = [
     find: '@senars/cooperation',
     replacement: path.resolve(__dirname, './src/cooperation/index.ts'),
   },
+  { find: '@senars/reason/inference-utils', replacement: path.resolve(__dirname, './src/reason/inference-utils.ts') },
+  { find: '@senars/reason/strategy-algebra', replacement: path.resolve(__dirname, './src/reason/strategy-algebra.ts') },
   { find: '@senars/reason', replacement: path.resolve(__dirname, './src/reason/index.ts') },
   { find: '@senars/decision', replacement: path.resolve(__dirname, './src/decision/index.ts') },
   { find: '@senars/loop', replacement: path.resolve(__dirname, './src/loop/index.ts') },
@@ -1513,7 +1524,7 @@ const aliases = [
   { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
   {
     find: '@senars/strategies/index',
-    replacement: path.resolve(__dirname, './src/strategies/index.ts'),
+    replacement: path.resolve(__dirname, './packages/strategies/src/index.ts'),
   },
   { find: '@senars/task/index', replacement: path.resolve(__dirname, './src/task/index.ts') },
   { find: '@senars/state/index', replacement: path.resolve(__dirname, './src/state/index.ts') },

@@ -13,9 +13,9 @@ import {
   goalRelevanceAttention,
   simpleAttention,
   spreadingActivation,
-} from '../../strategies/attention';
-import { compositeAttention } from '../../strategies/attention/CompositeAttention';
-import type { AttentionModel } from '../../strategies/types';
+} from '@senars/strategies/attention';
+import { compositeAttention } from '@senars/strategies/attention/CompositeAttention';
+import type { AttentionModel } from '@senars/strategies/types';
 
 /**
  * All three attention models share one constructor parameter — the prime boost
@@ -43,28 +43,28 @@ import {
   rotationSelector,
   sampledDerivation,
   windowedRoulette,
-} from '../../strategies';
-import { RuleGraph } from '../../strategies/lm-graph/RuleGraph';
-import { compositeLMRuleSelector } from '../../strategies/lm-selectors/CompositeLMRuleSelector';
-import { type PremiseOverrides, premiseSampleShape } from '../../strategies/premise/config';
-import { prologResolution } from '../../strategies/premise/prolog-resolution';
+} from '@senars/strategies';
+import { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';
+import { compositeLMRuleSelector } from '@senars/strategies/lm-selectors/CompositeLMRuleSelector';
+import { type PremiseOverrides, premiseSampleShape } from '@senars/strategies/premise/config';
+import { prologResolution } from '@senars/strategies/premise/prolog-resolution';
 import {
   CompositeStrategy,
   createPremiseStrategy,
   decomposition,
   PREMISE_PRIMITIVES,
-} from '../../strategies/premise/selection-strategies';
-import { embeddingLink, termLink } from '../../strategies/premise/term-link';
+} from '@senars/strategies/premise/selection-strategies';
+import { embeddingLink, termLink } from '@senars/strategies/premise/term-link';
 import {
   configSchema,
   configurable,
   fixed,
   type StrategyRegistration,
   stateful,
-} from '../../strategies/registration';
-import { compositeSampling } from '../../strategies/sampling/CompositeSampling';
-import { defineScoredSampling } from '../../strategies/sampling/scored';
-import type { Strategy, StrategyType } from '../../strategies/types';
+} from '@senars/strategies/registration';
+import { compositeSampling } from '@senars/strategies/sampling/CompositeSampling';
+import { defineScoredSampling } from '@senars/strategies/sampling/scored';
+import type { Strategy, StrategyType } from '@senars/strategies/types';
 
 /**
  * A `seed` in the config pins a strategy's own stream; absent one it draws from

@@ -36,7 +36,7 @@ import type { MemoryPorts } from '@senars/memory/ports';
 import { serialize as serializeMemory } from '@senars/memory/state/serialization';
 import type { ProposalReplayState } from '../proposal/replay';
 import { isProposalStream, replayProposalStream } from '../proposal/replay';
-import type { AttentionModel } from '../strategies/types';
+import type { AttentionModel } from '@senars/strategies/types';
 import { rehydrateTask, type TaskRecord } from '../task/record';
 import type { Term } from '@senars/terms/index';
 import { Stamp, Truth, termParser, termsEqual } from '@senars/terms/index';

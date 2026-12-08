@@ -19,7 +19,7 @@ import type { CognitiveParameters, StrategySlotParams } from '@senars/config/cog
 import { STRATEGY_SLOTS } from '@senars/config/cognitive-parameters';
 import { DOMAIN_EVENTS } from '@senars/events';
 import { recordStrategyMemoSize } from '../../metrics/prometheus';
-import type { StrategyRegistry } from '../../strategies/registration';
+import type { StrategyRegistry } from '@senars/strategies/registration';
 import {
   type CompositeSpec,
   configDigest,
@@ -30,8 +30,8 @@ import {
   type StrategyRegistration,
   type StrategySpec,
   strategySpecErrors,
-} from '../../strategies/registration';
-import type { StrategyImpl, StrategyType } from '../../strategies/types';
+} from '@senars/strategies/registration';
+import type { StrategyImpl, StrategyType } from '@senars/strategies/types';
 import { ConfigurationError } from '@senars/types';
 import type { RandomSource } from '@senars/util/primitives';
 import { composedName, composeSpec } from './composition';

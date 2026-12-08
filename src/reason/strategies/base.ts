@@ -1,8 +1,8 @@
 import type { TermTruth } from '@senars/terms/truth';
 import type { Concept } from '@senars/memory/concept';
-import type { FilterSpec, SampleConfig } from '../../strategies/premise/primitives';
-import { samplePremisesFromConfig } from '../../strategies/premise/primitives';
-import type { Strategy } from '../../strategies/types';
+import type { FilterSpec, SampleConfig } from '@senars/strategies/premise/primitives';
+import { samplePremisesFromConfig } from '@senars/strategies/premise/primitives';
+import type { Strategy } from '@senars/strategies/types';
 import type { Task } from '@senars/types';
 
 type StrategyConfig = Pick<

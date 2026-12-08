@@ -13,15 +13,15 @@ import {
   type StrategyExpression,
   type StrategyResolver,
 } from '../../reason/strategy-algebra';
-import { CompositeAttention } from '../../strategies/attention/CompositeAttention';
-import { CompositeLMRuleSelector } from '../../strategies/lm-selectors/CompositeLMRuleSelector';
-import { CompositeStrategy } from '../../strategies/premise/selection-strategies';
+import { CompositeAttention } from '@senars/strategies/attention/CompositeAttention';
+import { CompositeLMRuleSelector } from '@senars/strategies/lm-selectors/CompositeLMRuleSelector';
+import { CompositeStrategy } from '@senars/strategies/premise/selection-strategies';
 import {
   type CompositeSpec,
   describeSpec,
   isStrategyExpression,
-} from '../../strategies/registration';
-import { CompositeSampling } from '../../strategies/sampling/CompositeSampling';
+} from '@senars/strategies/registration';
+import { CompositeSampling } from '@senars/strategies/sampling/CompositeSampling';
 import type {
   AttentionModel,
   ModelRuleSelector,
@@ -29,7 +29,7 @@ import type {
   Strategy,
   StrategyImpl,
   StrategyType,
-} from '../../strategies/types';
+} from '@senars/strategies/types';
 
 const COMPOSED_PREFIX = 'composed:';
 

@@ -17,6 +17,7 @@
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/schemas": "workspace:*",
+    "@senars/strategies": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"

@@ -17,7 +17,7 @@ export {
   SampledDerivation,
   SimpleAttention,
   SpreadingActivation,
-} from '../strategies/index';
+} from '@senars/strategies/index';
 export type {
   StrategyCatalog,
   StrategyConfig,
@@ -25,7 +25,7 @@ export type {
   StrategyRegistration,
   StrategyRegistry,
   StrategySpec,
-} from '../strategies/registration';
+} from '@senars/strategies/registration';
 export type {
   AttentionContext,
   AttentionModel,
@@ -40,7 +40,7 @@ export type {
   SearchSpaceParam,
   Strategy,
   StrategyType,
-} from '../strategies/types';
+} from '@senars/strategies/types';
 export * from './fold-queries';
 export { CognitiveController } from './impls/CognitiveController';
 export {

@@ -12,8 +12,8 @@ import type {
   DerivationContext,
   DerivationStrategy,
   SamplingStrategy,
-} from '../strategies';
-import type { Strategy } from '../strategies/types';
+} from '@senars/strategies';
+import type { Strategy } from '@senars/strategies/types';
 import type { Task } from '@senars/types';
 import { createCircularDetector, exceedsDepthLimit } from './inference-utils';
 

@@ -197,6 +197,9 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:packages/schemas
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:packages/strategies
       '@senars/terms':
         specifier: workspace:*
         version: link:packages/terms
@@ -511,6 +514,9 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:../strategies
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -526,6 +532,30 @@ importers:
       '@senars/generated':
         specifier: workspace:*
         version: link:../generated
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/strategies:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
       zod:
         specifier: ^4.6.7
         version: 4.6.7

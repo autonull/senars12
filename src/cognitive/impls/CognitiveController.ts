@@ -12,10 +12,10 @@ import type { Strategy } from '../../reason';
 import { InferenceController } from '../../reason/inference-controller';
 import type { RLFPLearner } from '../../rlfp';
 import type { RuleProcessor } from '../../rules';
-import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '../../strategies';
-import type { RuleGraph } from '../../strategies/lm-graph/RuleGraph';
-import type { StrategySpec, StrategyType } from '../../strategies/registration';
-import type { AttentionModel } from '../../strategies/types';
+import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '@senars/strategies';
+import type { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';
+import type { StrategySpec, StrategyType } from '@senars/strategies/registration';
+import type { AttentionModel } from '@senars/strategies/types';
 import type { Task } from '@senars/types';
 import type { CognitiveRegistry } from './CognitiveRegistry';
 
