@@ -6,7 +6,7 @@
  * `Memory` is nine responsibilities in one class — storage, task admission,
  * links, focus, archive, indices, statistics, consolidation and the attention
  * slot — and every cycle-path consumer typed against it inherited all nine.
- * The ports in `nar/src/memory/ports/` exist so a consumer names the one it
+ * The ports in `packages/memory/src/ports/` exist so a consumer names the one it
  * needs; this gate is what keeps that true, because a widened dependency is
  * invisible to the compiler.
  *
@@ -37,7 +37,7 @@ import { ROOT } from './lib/core/root.ts';
 
 const FACADE = join(ROOT, 'packages/memory/src/memory.ts');
 /** The barrel reaches the facade by re-export, so naming it is naming the facade. */
-const BARREL = join(ROOT, 'src/memory/index.ts');
+const BARREL = join(ROOT, 'packages/memory/src/index.ts');
 
 /**
  * Cycle-path modules allowed to name the facade, each with the reason. An empty
@@ -45,15 +45,11 @@ const BARREL = join(ROOT, 'src/memory/index.ts');
  */
 const COMPOSITION_SITES: readonly { readonly file: string; readonly reason: string }[] = [
   {
-    file: 'src/memory/index.ts',
+    file: 'packages/memory/src/index.ts',
     reason: "memory's own barrel: the module that composes the ports publishes the facade",
   },
   {
-    file: 'src/kernel/replay.ts',
-    reason: 'reconstructs a store from an event log, so it must construct one',
-  },
-  {
-    file: 'src/kernel/replay-compat.ts',
+    file: 'packages/log/src/replay-compat.ts',
     reason: 'file-based replay compatibility: reconstructs a store from JSONL event logs',
   },
 ];
@@ -93,7 +89,7 @@ if (found.length > 0) {
   console.error('memory:ports FAILED — a cycle-path module depends on the Memory facade:');
   for (const v of found) console.error(`  ${v.at} — imports '${v.specifier}'`);
   console.error(
-    '\n  Depend on the ports instead (nar/src/memory/ports): ConceptReader / ConceptWriter,\n' +
+    '\n  Depend on the ports instead (packages/memory/src/ports): ConceptReader / ConceptWriter,\n' +
       'TaskAdmission, BeliefTable, GoalEnumeration, LinkPort, StatisticsView, SymbolIndex,\n' +
       'MemoryClock, AttentionOwner. `MemoryView` is the read surface the strategy layer takes.\n' +
       '  A module that genuinely *builds* a store belongs in COMPOSITION_SITES above, with its reason.'

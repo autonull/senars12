@@ -12,7 +12,6 @@ import { ROOT } from './lib/core/root.ts';
 const SRC = join(ROOT, 'src');
 const OUT_DIR = join(ROOT, 'docs/architecture');
 
-const walk = (dir: string): string[] => sourceFiles(dir, excludingGenerated('peggy-generated'));
 
 const SRC_WALK_ROOTS: readonly string[] = ALL_SOURCE_ROOTS.filter((r) => r !== 'ui/src' && !r.startsWith('packages/ui'));
 
