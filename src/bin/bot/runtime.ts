@@ -6,7 +6,8 @@ import { createBudget } from '@senars/budget';
 import type { AttachedGame } from '@senars/cli/conversation-game';
 import { reflexesOf } from '@senars/cli/conversation-game';
 import { DialogueCapture } from '@senars/dialogue';
-import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
+import { cachePath } from '@senars/config';
+import { SourceReputation } from '@senars/kernel';
 import { computeEvidenceId } from '@senars/lm/system-one/distill';
 import { evaluateQuery } from '@senars/lm/system-one/head-ontology';
 import { createMeTTa, parseMeTTa } from '@senars/metta';
@@ -80,6 +81,8 @@ export async function captureDistillation(
     // Distillation capture is best-effort; never disrupt chat
   }
 }
+
+const DEFAULT_REPUTATION_PATH = cachePath('parameters', 'source-reputation');
 
 /** Build the groundedness gate state. */
 export function buildGroundednessState(wired: AgentFromEnvResult): GroundednessState {

@@ -10,7 +10,8 @@ import { DEFAULT_LEDGER_PATH } from '@senars/config/parameter-ledger';
 import type { DialogueCapture, RetrospectiveAdapter } from '@senars/dialogue';
 import type { AuthManager, CommandRegistry, Connection, ConnectionManager } from '@senars/io';
 import { bindAgentToConnection, CLIConnection } from '@senars/io';
-import { DEFAULT_REPUTATION_PATH, SourceReputation } from '@senars/kernel';
+import { cachePath } from '@senars/config';
+import { SourceReputation } from '@senars/kernel';
 import type { resolveLMSettings } from '@senars/lm';
 import {
   createReasoningRoute,
@@ -83,6 +84,7 @@ export async function buildRuntimeState(wired: AgentFromEnvResult): Promise<{
   const trace = buildTraceState(wired);
 
   // Source reputation
+  const DEFAULT_REPUTATION_PATH = cachePath('parameters', 'source-reputation');
   const sourceReputation = new SourceReputation({ path: DEFAULT_REPUTATION_PATH });
   nar.setSourceReputation(sourceReputation);
 

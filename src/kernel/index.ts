@@ -22,7 +22,6 @@ export { driveCycles } from './cycle-driver';
 export { domainKey, providerKey } from './reputation-keys';
 export {
   DEFAULT_REPUTATION_CAPACITY,
-  DEFAULT_REPUTATION_PATH,
   type ReputationDeltaEntry,
   type ReputationEntry,
   SourceReputation,
