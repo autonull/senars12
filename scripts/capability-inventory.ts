@@ -1,0 +1,81 @@
+#!/usr/bin/env tsx
+/**
+ * Capability inventory (TODO15 §0.1 S0.1) — the census every deletion must
+ * answer to. Enumerates exported symbols, faculty specs, oracle operations,
+ * slash commands, gate/bench/demo scripts, singleton exports, zero-reference
+ * modules, and kernel outward imports. Disposition mapping (survive / merge /
+ * repurpose / grow + phase) lives in TODO15.plan.md §0.1; this script is the
+ * mechanical half — it cannot be argued with, only regenerated.
+ *
+ * Usage: tsx scripts/capability-inventory.ts [--json]
+ */
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const tsFiles = (dir: string): string[] =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory()
+          ? tsFiles(join(dir, e.name))
+          : e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')
+            ? [join(dir, e.name)]
+            : []
+      )
+    : [];
+
+const quotedList = (source: string, anchor: string): string[] => {
+  const start = source.indexOf(anchor);
+  if (start < 0) return [];
+  const block = source.slice(start, source.indexOf(']', start));
+  return [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]!);
+};
+
+const srcFiles = tsFiles('src');
+const texts = new Map(srcFiles.map((f) => [f, readFileSync(f, 'utf8')]));
+const allText = [...texts.values()].join('\n');
+
+const exportsOf = (source: string): string[] =>
+  [...source.matchAll(/^export\s+(?:declare\s+)?(?:const|function|class|interface|type|enum)\s+(\w+)/gm)].map((m) => m[1]!);
+
+const zeroReference = srcFiles
+  .filter((f) => !f.endsWith('index.ts'))
+  .filter((f) => {
+    const stem = f.split('/').at(-1)!.replace(/\.ts$/, '');
+    return ![...texts.entries()].some(([other, text]) => other !== f && text.includes(`/${stem}`));
+  });
+
+const singletons = srcFiles.flatMap((f) =>
+  texts.get(f)!.split('\n').flatMap((line, i) =>
+    /^export const \w+ = new \w+(Registry|Scope|Store|Engine|Bus)/.test(line.trim())
+      ? [`${f}:${i + 1} ${line.trim()}`]
+      : []
+  )
+);
+
+const kernelImports = tsFiles('src/kernel').flatMap((f) =>
+  [...texts.get(f)!.matchAll(/(?:from\s+)['"]([^'"]+)['"]/g)]
+    .map((m) => m[1]!)
+    .filter((s) => !s.startsWith('.') || !s.startsWith('../kernel') && s.startsWith('../'))
+    .map((s) => `${f} -> ${s}`)
+);
+
+const inventory = {
+  sourceFiles: srcFiles.length,
+  exportedSymbols: srcFiles.reduce((n, f) => n + exportsOf(texts.get(f)!).length, 0),
+  faculties: quotedList(texts.get('src/faculties/specs.ts') ?? '', 'export const FACULTIES'),
+  oracleOperations: quotedList(texts.get('src/oracles/oracle.ts') ?? '', 'export const ORACLE_OPERATIONS'),
+  slashCommands: [...allText.matchAll(/name:\s*'(\/\w[\w-]*)'/g)].map((m) => m[1]!),
+  scripts: readdirSync('scripts').filter((f) => f.endsWith('.ts')),
+  zeroReferenceModules: zeroReference,
+  singletonExports: singletons,
+  kernelOutwardImports: kernelImports,
+};
+
+if (process.argv.includes('--json')) {
+  console.log(JSON.stringify(inventory, null, 2));
+} else {
+  const { faculties, oracleOperations, slashCommands, scripts, ...rest } = inventory;
+  console.log(JSON.stringify({ ...rest, faculties: faculties.length, oracleOperations: oracleOperations.length, slashCommands: [...new Set(slashCommands)].length, scripts: scripts.length }, null, 2));
+  console.log(`faculties: ${faculties.join(' ')}`);
+  console.log(`oracle ops: ${oracleOperations.length}; slash commands: ${[...new Set(slashCommands)].join(' ')}`);
+}

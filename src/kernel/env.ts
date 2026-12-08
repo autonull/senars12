@@ -6,9 +6,7 @@
  * substituting deterministic implementations.
  */
 
-import type { FacultyRegistry } from '../faculties/specs';
 import type { TimestampMs, UUID } from '../generated/schemas';
-import type { OracleRegistry } from '../oracles/oracle';
 
 /** Re-export TimestampMs for consumers. */
 export type { TimestampMs } from '../generated/schemas';
@@ -45,11 +43,29 @@ export interface IDGenerator {
   short(): string;
 }
 
-/** Oracle provider for the environment. */
-export interface EnvOracleRegistry extends OracleRegistry {}
+/**
+ * Oracle provider port for the environment (kernel-owned structural type).
+ *
+ * The population-side oracle registry satisfies this structurally; the kernel
+ * never imports the provider (TODO15 K1, `core:no-faculty` gate).
+ */
+export interface EnvOracleRegistry {
+  /** Look up an oracle by operation name. */
+  get(operation: string): unknown;
+  /** Execute an oracle operation, optionally pinned and budget-charged. */
+  call(operation: string, input: unknown, pinning?: boolean, budgetSlice?: unknown): Promise<unknown>;
+}
 
-/** Faculty provider for the environment. */
-export interface EnvFacultyRegistry extends FacultyRegistry {}
+/**
+ * Faculty provider port for the environment (kernel-owned structural type).
+ * Satisfied structurally by the population-side faculty registry.
+ */
+export interface EnvFacultyRegistry {
+  /** Look up a faculty spec by name. */
+  get(name: string): unknown;
+  /** All registered faculty specs. */
+  getAll(): readonly unknown[];
+}
 
 /** Complete environment for the fold. */
 export interface Env {

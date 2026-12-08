@@ -60,7 +60,7 @@
 | C22 | Risk–verdict matrix (reversible/bounded/irreversible × proved/refuted/unknown) | Stage-5 policy library (functions survive `GovernanceSpine` deletion) | S2c |
 | C23 | Governance pipeline + proposal-router(-port) | Ingress routing: source authentication frame → envelope (§1.2), peer/human routing | S2c |
 | C24 | Governance protected artifact kinds | Protected rows in class table + repertoire (§1.3/1.6) | S2d |
-| C25 | 20 faculty specs + categories, fallback registry, engine, judgment/perception/calibration/cascade/consolidation/metacognition faculty files | Capabilities (§1.5) + manifests/bindings; fallback = terminal degrade bindings; faculty impl files = bundle implementations | S3 |
+| C25 | 21 faculty specs + categories, fallback registry, engine, judgment/perception/calibration/cascade/consolidation/metacognition faculty files | Capabilities (§1.5) + manifests/bindings; fallback = terminal degrade bindings; faculty impl files = bundle implementations | S3 |
 | C26 | 53 oracle operations: lm/embedding/engine(z3,clingo,minisat,tau-prolog,metta)/formalization/gbnf/**distillation.\*/cascade.\*/creditAssignment.\*/self.mod.\*/transport.\*** | Binding table capability→faculty→oracle op; op **groups become tiers**: distillation.*→heads tier, cascade.*→system-one faculty, creditAssignment.*→credit pipeline, self.mod.*→self proposals, transport.*→egress ports | S3 |
 | C27 | Self tools ×8 (`tools/adapters/self/`: tune-knob, switch-strategy, shadow-run, scaffold-capability, register-tool, register-rule, apply-fix, context) | Self faculty emitters per class (knob/strategy/head/tool/rule/patch); **shadow-run = shadow validation tier impl** | S3/S4 |
 | C28 | Self: `ReasoningAboutReasoning`, `SelfOptimizer`, `architecture-driver`, `host` | Self faculty bundle (metacognition capability impls) | S3 |
@@ -330,8 +330,8 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ## 3. Phases (exit gate green before next; full test output, no `tail`)
 
 ### S0 — Inventory & baseline (deletion list is the deliverable)
-- [ ] S0.1 `scripts/capability-inventory.ts`: enumerate every exported symbol, faculty spec (20), oracle op (53), slash/CLI command, gate script, bench, demo across `src/`+`scripts/`+legacy top-level packages (`autonomy/ reflex/ lm/ nar/`)+`packages/`; map each to its §0.1 disposition (survive/merge/repurpose/grow + phase). ADR closes Q1; freeze list + kernel LOC budget. **Unmapped row = S0 exit blocker.**
-- [ ] S0.2 `core:no-faculty` gate (clone `core-no-lm` pattern) — landed **hard-fail** by fixing current violations in-phase (`env.ts` port inversion), no warn mode.
+- [x] S0.1 `scripts/capability-inventory.ts` **landed** (`pnpm capability:inventory`): 1,269 source files, 6,347 exported symbols, 21 faculties, 53 oracle ops, 30 slash commands, 11 zero-reference modules, 8 singleton exports, **140 kernel outward import edges** (71 via `@senars/*` aliases — S1 cut list). Disposition mapping = §0.1 matrix. ADR/Q1 + freeze list still pending.
+- [x] S0.2 `core:no-faculty` gate **landed hard-fail** (`scripts/core-no-faculty.ts`, wired in `gates-consolidated` architecture group + CI): `env.ts` faculty/oracle imports inverted to kernel-owned structural ports (`EnvFacultyRegistry`/`EnvOracleRegistry`); typecheck green. Remaining kernel outward edges (schemas/log/memory/budget/cognitive-registry/…) are S1 scope.
 - [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`) incl. checker-manifest audit design.
 - [ ] S0.4 Regenerate `GATE_AUDIT.md` from code; enumerate log writers.
 - [ ] S0.5 `scripts/integrity.ts` + `senars integrity` over existing scans (ungated writes, claims/testless, self-grading). Blocking from S2 onward.

@@ -35,6 +35,7 @@ jobs:
       # TODO29.a A2: the reasoning cycle reaches the induction layer through a
       # ModelRule, a TextGenerator and an EmbeddingRuntime — never by import.
       - run: pnpm core:no-lm
+      - run: pnpm core:no-faculty
       # TODO29.a A5: the cycle path reaches memory through its ports, not the facade.
       - run: pnpm memory:ports
       - run: pnpm attention:write-surface

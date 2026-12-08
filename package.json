@@ -1524,6 +1524,8 @@
     "capability:manifest": "tsx --tsconfig tsconfig.root.json scripts/capability-manifest.ts",
     "capability:gate": "tsx --tsconfig tsconfig.root.json scripts/capability-manifest.ts --gate",
     "core:no-lm": "tsx --tsconfig tsconfig.root.json scripts/core-no-lm.ts",
+    "core:no-faculty": "tsx --tsconfig tsconfig.root.json scripts/core-no-faculty.ts",
+    "capability:inventory": "tsx --tsconfig tsconfig.root.json scripts/capability-inventory.ts",
     "memory:ports": "tsx --tsconfig tsconfig.root.json scripts/memory-ports.ts",
     "attention:write-surface": "tsx --tsconfig tsconfig.root.json scripts/attention-write-surface.ts",
     "proposal:protocol": "tsx --tsconfig tsconfig.root.json scripts/proposal-protocol.ts",
