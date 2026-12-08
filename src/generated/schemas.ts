@@ -404,6 +404,330 @@ export const BUILTIN_RULE_ARTIFACT_VERSION = "builtin/1" as const;
 
 export const RULE_TABLE_SCHEMA_VERSION = 1 as const;
 
+export const MUTATION_CLASSES = {
+  "belief": {
+    "allowedPorts": [
+      "truth-frequency",
+      "truth-confidence"
+    ],
+    "barredFrom": [
+      "reward"
+    ],
+    "protected": true,
+    "reversible": true,
+    "clock": "sec",
+    "tierBySource": {
+      "faculty": "AUTO_MERGE",
+      "human": "AUTO_MERGE",
+      "peer": "CREATE_PR",
+      "self-tool": "AUTO_MERGE"
+    },
+    "minTrust": 0,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "derivation"
+    ],
+    "queuePolicy": "drop-oldest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 60000,
+    "standingMode": "identity"
+  },
+  "goal": {
+    "allowedPorts": [
+      "goal-state"
+    ],
+    "barredFrom": [
+      "reward"
+    ],
+    "protected": true,
+    "reversible": true,
+    "clock": "sec",
+    "tierBySource": {
+      "faculty": "AUTO_MERGE",
+      "human": "AUTO_MERGE",
+      "peer": "CREATE_PR",
+      "self-tool": "AUTO_MERGE"
+    },
+    "minTrust": 0,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "derivation"
+    ],
+    "queuePolicy": "drop-oldest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 60000,
+    "standingMode": "identity"
+  },
+  "attention": {
+    "allowedPorts": [
+      "attention-priority"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "ms",
+    "tierBySource": {
+      "faculty": "AUTO_MERGE",
+      "human": "AUTO_MERGE",
+      "peer": "REJECT",
+      "self-tool": "AUTO_MERGE"
+    },
+    "minTrust": 0,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "shed-lowest-trust",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 60000
+  },
+  "reward": {
+    "allowedPorts": [
+      "attention-priority",
+      "policy-weights"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "sec",
+    "tierBySource": {
+      "faculty": "AUTO_MERGE",
+      "human": "AUTO_MERGE",
+      "peer": "REJECT",
+      "self-tool": "AUTO_MERGE"
+    },
+    "minTrust": 0,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "drop-oldest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 60000
+  },
+  "knob": {
+    "allowedPorts": [
+      "knob-values"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "hours",
+    "tierBySource": {
+      "faculty": "AUTO_MERGE",
+      "human": "AUTO_MERGE",
+      "peer": "CREATE_PR",
+      "self-tool": "AUTO_MERGE"
+    },
+    "minTrust": 0.25,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "drop-oldest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 3600000,
+    "standingPolicy": "outcome-evidence-v1"
+  },
+  "head": {
+    "allowedPorts": [
+      "head-weights"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "hours",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "AUTO_MERGE",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.3,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [
+      "shadow"
+    ],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "llmCalls"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 86400000,
+    "standingPolicy": "outcome-evidence-v1"
+  },
+  "rule": {
+    "allowedPorts": [
+      "rule-table"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "days",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "CREATE_PR",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.4,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [
+      "shadow"
+    ],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "derivation"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 86400000,
+    "standingPolicy": "outcome-evidence-v1"
+  },
+  "projection": {
+    "allowedPorts": [
+      "projection-registry"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "days",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "CREATE_PR",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.4,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [
+      "shadow"
+    ],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "derivation"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 86400000,
+    "standingPolicy": "outcome-evidence-v1"
+  },
+  "patch": {
+    "allowedPorts": [
+      "codebase"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "days",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "AUTO_MERGE",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.5,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [
+      "shadow"
+    ],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 1,
+    "pendingTtlMs": 86400000
+  },
+  "profile": {
+    "allowedPorts": [
+      "profile-registry"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "days",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "AUTO_MERGE",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.4,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 86400000
+  },
+  "faculty": {
+    "allowedPorts": [
+      "faculty-binding"
+    ],
+    "barredFrom": [],
+    "protected": false,
+    "reversible": true,
+    "clock": "days",
+    "tierBySource": {
+      "faculty": "CREATE_PR",
+      "human": "CREATE_PR",
+      "peer": "REJECT",
+      "self-tool": "CREATE_PR"
+    },
+    "minTrust": 0.4,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 3,
+    "pendingTtlMs": 86400000,
+    "standingPolicy": "outcome-evidence-v1"
+  },
+  "policy": {
+    "allowedPorts": [
+      "policy-table"
+    ],
+    "barredFrom": [],
+    "protected": true,
+    "reversible": true,
+    "clock": "weeks",
+    "tierBySource": {
+      "faculty": "REQUIRE_HUMAN_REVIEW",
+      "human": "CREATE_PR",
+      "peer": "REJECT",
+      "self-tool": "REQUIRE_HUMAN_REVIEW"
+    },
+    "minTrust": 0.5,
+    "collapseRule": "min",
+    "requiredEvidenceKinds": [],
+    "evidenceKinds": [],
+    "budgetDims": [
+      "cycles"
+    ],
+    "queuePolicy": "refuse-newest",
+    "maxEffectAttempts": 1,
+    "pendingTtlMs": 604800000
+  }
+} as const;
+
 export const PROPOSAL_SCHEMA_VERSION = 2 as const;
 
 // ============================================================================
