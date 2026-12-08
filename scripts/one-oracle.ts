@@ -18,33 +18,29 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parseFlags } from '@senars/util/cli';
-import { scanSubject } from './lib/codegen/source-scan.ts';
+import { ALL_SOURCE_ROOTS, scanSubject } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
 import { collector, report } from './lib/core/verdicts.ts';
 
-/** The source roots to scan — everything under src/ except exempt paths. */
-const SCAN_ROOTS = ['src'] as const;
+/** The source roots to scan — every production tree except exempt paths. */
+const SCAN_ROOTS = ALL_SOURCE_ROOTS;
 
 /** Files/paths that define the seam itself or are legitimate transports/entry points. */
 const EXEMPT = new Set([
   // Oracle seam definition
-  'src/oracles/oracle.ts',
-  'src/oracles/index.ts',
-  'src/oracles/engines/index.ts',
-  'src/oracles/engines/tau-prolog.ts',
-  'src/oracles/engines/z3.ts',
-  'src/oracles/engines/clingo.ts',
-  'src/oracles/engines/minisat.ts',
-  'src/oracles/lm.ts',
-  'src/oracles/retrieval.ts',
-  'src/oracles/pins.ts',
-  'src/oracles/memo.ts',
-  // Transport layer — legitimate network I/O
-  'src/surface/transports/http.ts',
-  'src/surface/transports/index.ts',
-  'src/surface/transports/ws.ts',
+  'packages/oracles/src/oracle.ts',
+  'packages/oracles/src/index.ts',
+  'packages/oracles/src/engines/index.ts',
+  'packages/oracles/src/engines/tau-prolog.ts',
+  'packages/oracles/src/engines/z3.ts',
+  'packages/oracles/src/engines/clingo.ts',
+  'packages/oracles/src/engines/minisat.ts',
+  'packages/oracles/src/lm.ts',
+  'packages/oracles/src/retrieval.ts',
+  'packages/oracles/src/pins.ts',
+  'packages/oracles/src/memo.ts',
   // CLI entry points — user-facing commands
-  'src/bin/commands/runtime.ts',
+  'packages/bin/src/commands/runtime.ts',
 ]);
 
 interface Violation {

@@ -1,5 +1,11 @@
 {
-  "src/motor/builtin-tools.ts:child_process-import": 1,
-  "src/tools/adapters/codemod.ts:child_process-import": 1,
-  "src/tools/adapters/proc.ts:child_process-import": 1
+  "packages/bin/src/commands/demo/cli-record.ts:child_process-import": 1,
+  "packages/bin/src/commands/demo/edit.ts:child_process-import": 1,
+  "packages/bin/src/commands/model/list.ts:fetch": 2,
+  "packages/bin/src/commands/model/pull.ts:fetch": 1,
+  "packages/bin/src/commands/model/remove.ts:fetch": 1,
+  "packages/motor/src/builtin-tools.ts:child_process-import": 1,
+  "packages/tools/src/adapters/codemod.ts:child_process-import": 1,
+  "packages/tools/src/adapters/proc.ts:child_process-import": 1,
+  "ui/src/client/components/bundle-viz.ts:fetch": 1
 }
