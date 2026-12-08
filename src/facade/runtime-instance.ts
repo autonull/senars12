@@ -1,0 +1,67 @@
+/**
+ * RuntimeInstance — the composition root's per-instance bundle (TODO15 §1.5/S1.3).
+ *
+ * One instance owns its registries: faculties, oracles, gates, contracts,
+ * thread scopes, codecs, and the deterministic Env (clock/rng/ids).
+ * No module-scope singletons are consulted — two instances in one process
+ * share nothing, which shadow validation, profile cells, and the federation
+ * exchange (§1.11) all rely on. Every part is injectable for tests and for
+ * composition roots that wire their own configured registries.
+ */
+import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
+import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
+import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
+import { createEnv, type Env, type TimestampMs } from '../kernel/env';
+import { ThreadScope } from '../kernel/thread-scope';
+import { createContractRegistry, type ContractRegistry } from '../loop/contract';
+import { createStandardOracleRegistry, type OracleRegistry } from '../oracles/oracle';
+import type { OraclePinStore } from '../oracles/pins';
+
+export interface RuntimeInstance {
+  /** Deterministic environment (clock/rng/ids + the instance's registries). */
+  readonly env: Env;
+  readonly faculties: FacultyRegistry;
+  readonly oracles: OracleRegistry;
+  readonly gates: GateRegistry;
+  readonly contracts: ContractRegistry;
+  readonly threadScope: ThreadScope;
+  readonly codecs: CodecRegistry;
+}
+
+export interface RuntimeInstanceOptions {
+  /** Deterministic RNG seed (default: the deterministic default seed). */
+  seed?: number;
+  initialTime?: TimestampMs;
+  /** LM service for the standard oracle registry (null/absent = no LM oracles). */
+  lmService?: Parameters<typeof createStandardOracleRegistry>[0];
+  pinStore?: OraclePinStore;
+  faculties?: FacultyRegistry;
+  oracles?: OracleRegistry;
+  gates?: GateRegistry;
+  contracts?: ContractRegistry;
+  threadScope?: ThreadScope;
+  codecs?: CodecRegistry;
+}
+
+/** Assemble one isolated runtime instance from factories (or injected parts). */
+export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): RuntimeInstance {
+  const faculties = options.faculties ?? createFacultyRegistry();
+  const oracles =
+    options.oracles ??
+    createStandardOracleRegistry(options.lmService ?? null, options.pinStore);
+  const env = createEnv({
+    seed: options.seed,
+    initialTime: options.initialTime,
+    oracles,
+    faculties,
+  });
+  return {
+    env,
+    faculties,
+    oracles,
+    gates: options.gates ?? createGateRegistry(),
+    contracts: options.contracts ?? createContractRegistry(),
+    threadScope: options.threadScope ?? new ThreadScope(),
+    codecs: options.codecs ?? createCodecRegistry(),
+  };
+}
