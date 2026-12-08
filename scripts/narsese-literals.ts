@@ -42,10 +42,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { extname, join, relative } from 'node:path';
 import { roundTrip } from './lib/codegen/narsese-literals.js';
-import { lineAt } from './lib/codegen/source-scan.js';
+import { ALL_SOURCE_ROOTS, lineAt } from './lib/codegen/source-scan.js';
 import { ROOT } from './lib/core/root.js';
 
-const TARGET_DIRS = ['nar/src', 'src', 'scripts', 'examples'];
+const TARGET_DIRS = [...ALL_SOURCE_ROOTS.filter((r) => r !== 'ui/src'), 'scripts', 'examples'] as const;
 const EXTENSIONS = ['.ts', '.tsx', '.mts', '.js', '.mjs'];
 
 // Files to exclude from literal checking (they contain generated output, markdown, templates, etc.)
@@ -65,22 +65,28 @@ const EXCLUDE_FILES = new Set([
   'scripts/terms-no-bool-task.ts',
   'scripts/answer-no-fabrication.ts',
   'scripts/cycle-no-provider.ts',
-  'src/bin/commands/connection.ts',
-  'src/bin/commands/lm.ts',
-  'src/bin/commands/profile.ts',
-  'src/bin/lib/doctor-report.ts',
-  'nar/src/learning/schema-induction.ts', // rule pattern templates
-  'nar/src/nl/normalize.ts', // operator symbols, patterns
-  'nar/src/nl/prompts/understanding-v1.ts', // prompt templates
-  'nar/src/rules/impls/meta-rules.ts', // rule templates with variables
-  'nar/src/tools/impls/self-concept.ts', // belief templates
-  'nar/src/tools/adapters/scenario-execute.ts', // scenario templates
-  'nar/src/tools/adapters/aisdk-adapter.ts', // example literals
-  'nar/src/imagination/impls/CognitiveTreadmill.ts', // test fixtures
-  'nar/src/imagination/impls/ScenarioGenerator.ts', // test fixtures
-  'nar/src/imagination/impls/HiddenModelOracle.ts', // test data
-  'nar/src/agent/cognitive-agent.ts', // test fixtures
-  'nar/src/lm/rule-builders.ts', // rule builder examples
+  'packages/bin/src/commands/connection.ts',
+  'packages/bin/src/commands/lm.ts',
+  'packages/bin/src/commands/profile.ts',
+  'packages/bin/src/lib/doctor-report.ts',
+  'packages/learning/src/schema-induction.ts', // rule pattern templates
+  'packages/nl/src/normalize.ts', // operator symbols, patterns
+  'packages/nl/src/prompts/understanding-v1.ts', // prompt templates
+  'packages/rules/src/impls/meta-rules.ts', // rule templates with variables
+  'packages/tools/src/impls/self-concept.ts', // belief templates
+  'packages/tools/src/adapters/scenario-execute.ts', // scenario templates
+  'packages/tools/src/adapters/aisdk-adapter.ts', // example literals
+  'packages/imagination/src/impls/CognitiveTreadmill.ts', // test fixtures
+  'packages/imagination/src/impls/ScenarioGenerator.ts', // test fixtures
+  'packages/imagination/src/impls/HiddenModelOracle.ts', // test data
+  'packages/agent/src/cognitive-agent.ts', // test fixtures
+  'packages/lm/src/rule-builders.ts', // rule builder examples
+  'packages/generated/src/schemas.ts', // generated output: projection templates use ~ shorthand, substituted structurally
+  'packages/formats/src/genome/defs.ts', // projection template language (~ negation token), not Narsese literals
+  'packages/verification/src/vectors.ts', // programmatic term construction: strings are atom names
+  'packages/oracles/src/engines/metta.ts', // MeTTa syntax, not Narsese
+  'packages/bin/src/commands/doctor/check.ts', // prose log line matched across regex alternation
+  'scripts/capability-inventory.ts', // gate tooling: regex literals contain term-like text
 ]);
 
 // Match single/double quoted string literals that look like complete Narsese terms/tasks
@@ -90,11 +96,11 @@ const EXCLUDE_FILES = new Set([
 // - Single term/task (not compound with & or ==> at top level)
 // - Start with ( and contain a copula, end with ) + optional punctuation/truth
 const STRING_LITERAL_PATTERN =
-  /(["'])((?:\((?:(?!\1|[$&]).)*?(?:-->|<->|==>|<=>|=\/>|=&\||&|\\||&\/|\^)(?:(?!\1|[$&]).)*?\))[.!?@;]?(?:%[^%]*%)?)\1/g;
+  /(["'])((?:\((?:(?!(["'])).)*?(?:-->|<->|==>|<=>|=\/>|=&\||&|\\||&\/|\^)(?:(?!(["'])).)*?\))[.!?@;]?(?:%[^%]*%)?)\1/g;
 
 // Legacy syntax pattern: <...> with complete statement inside
 const LEGACY_PATTERN =
-  /(["'])((?:<\((?:(?!\1|[$&]).)*?(?:-->|<->|==>|<=>|=\/>|=&\||&|\\||&\/|\^)(?:(?!\1|[$&]).)*?\)>)[.!?@;]?(?:%[^%]*%)?)\1/g;
+  /(["'])((?:<\((?:(?!(["'])).)*?(?:-->|<->|==>|<=>|=\/>|=&\||&|\\||&\/|\^)(?:(?!(["'])).)*?\)>)[.!?@;]?(?:%[^%]*%)?)\1/g;
 
 function walkDir(dir: string): string[] {
   const files: string[] = [];

@@ -87,8 +87,8 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
     duration_steps: 250,
     inject: [
       { type: 'belief_stream', pattern: '(nar_fact <-> metta_atom). %0.8;0.8%', interval: 10 },
-      { type: 'goal', narsese: '(^sync(nar_fact, metta_atom))!', priority: 0.7 },
-      { type: 'question', pattern: '(nar_fact <-> ?what)?', interval: 20 },
+      { type: 'goal', narsese: '((sync^(nar_fact,metta_atom)))!', priority: 0.7 },
+      { type: 'question', pattern: '(?what<->nar_fact)?', interval: 20 },
     ],
     success_criteria: {
       no_crash: true,
@@ -114,8 +114,8 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
         pattern: '(system_one_input --> system_one_output). %0.7;0.7%',
         interval: 15,
       },
-      { type: 'goal', narsese: '(^sync(nar_fact, metta_atom, system_one))!', priority: 0.8 },
-      { type: 'question', pattern: '(nar_fact <-> ?what)?', interval: 20 },
+      { type: 'goal', narsese: '((sync^(nar_fact,metta_atom,system_one)))!', priority: 0.8 },
+      { type: 'question', pattern: '(?what<->nar_fact)?', interval: 20 },
       { type: 'question', pattern: '(system_one_input ==> ?what)?', interval: 25 },
       { type: 'resource_pressure', maxDerivationsPerStep: 50 },
     ],
@@ -157,7 +157,7 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
       { type: 'belief_stream', pattern: '(user_query --> narsese). %0.9;0.8%', interval: 10 },
       { type: 'belief_stream', pattern: '(narsese --> nl_response). %0.8;0.7%', interval: 10 },
       { type: 'question', pattern: '(user_query ==> ?what)?', interval: 20 },
-      { type: 'goal', narsese: '(^translate(narsese, nl))!', priority: 0.7 },
+      { type: 'goal', narsese: '((translate^(narsese,nl)))!', priority: 0.7 },
       { type: 'resource_pressure', maxDerivationsPerStep: 40 },
     ],
     success_criteria: {
@@ -183,7 +183,7 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
         interval: 15,
       },
       { type: 'question', pattern: '(metta_pattern ==> ?what)?', interval: 20 },
-      { type: 'goal', narsese: '(^metta_rewrite(pattern))!', priority: 0.7 },
+      { type: 'goal', narsese: '((metta_rewrite^(pattern)))!', priority: 0.7 },
       { type: 'resource_pressure', maxDerivationsPerStep: 50 },
     ],
     success_criteria: {
@@ -204,7 +204,7 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
         pattern: '(safety_boundary --> enforced). %0.9;0.9%',
         interval: 5,
       },
-      { type: 'goal', narsese: '(^test_autonomy_boundary)!', priority: 0.8 },
+      { type: 'goal', narsese: '(test_autonomy_boundary)!', priority: 0.8 },
       { type: 'question', pattern: '(self_modify ==> ?what)?', interval: 20 },
       { type: 'resource_pressure', maxDerivationsPerStep: 25 },
     ],
@@ -300,7 +300,7 @@ export const SCENARIO_PROFILE_DEFINITIONS: Record<ScenarioTemplateProfile, Scena
     duration_steps: 400,
     inject: [
       { type: 'belief_stream', pattern: '(task --> result). %0.9;0.9%', interval: 2 },
-      { type: 'goal', narsese: '(^process_batch)!', priority: 0.8 },
+      { type: 'goal', narsese: '(process_batch)!', priority: 0.8 },
       { type: 'question', pattern: '(task ==> ?what)?', interval: 15 },
       { type: 'resource_pressure', maxDerivationsPerStep: 80 },
     ],
