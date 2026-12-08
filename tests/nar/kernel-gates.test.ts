@@ -82,6 +82,29 @@ describe('kernel gates', () => {
     expect(gate.getEventLog()).toHaveLength(1);
   });
 
+  it('reward gate config cannot widen past the table ceiling (S2c)', () => {
+    const gate = new KernelRewardGate({
+      allowedTargets: new Set(['truth-confidence', 'policy-weights']),
+    });
+    const widened = gate.process({
+      eventId: uuidv4(),
+      rewardSignal: 0.5,
+      rewardType: 'extrinsic',
+      targetType: 'truth-confidence',
+      targetId: 'belief-1',
+    });
+    expect(widened.accepted).toBe(false);
+    expect(widened.epistemicFirewallViolation).toBe(true);
+    const narrowed = gate.process({
+      eventId: uuidv4(),
+      rewardSignal: 0.5,
+      rewardType: 'extrinsic',
+      targetType: 'policy-weights',
+      targetId: 'focus-1',
+    });
+    expect(narrowed.accepted).toBe(true);
+  });
+
   it('action gate blocks in observe-only, allows explicit ops in sandbox-execute', () => {
     const gate = new KernelActionGate();
     expect(gate.authorize({ proposalId: uuidv4(), operation: 'move', args: {} }).authorized).toBe(

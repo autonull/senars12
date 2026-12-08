@@ -4,12 +4,16 @@ import type { GateOutcome, RewardGateInput, RewardGateOutput } from '@senars/sch
 import type { RewardDomain, SelfImprovementProposal } from '@senars/schemas/governance';
 import { proposalRisk, SelfImprovementProposalSchema } from '@senars/schemas/governance';
 import { makeId } from '@senars/util/id';
+import { checkEffects, findClass } from '../../kernel/admission';
+import { MUTATION_CLASS_TABLE } from '../mutation-classes';
 import { KernelGate, projectOutcome } from './gate-base';
 
 /** The targets a reward signal may mutate — trust and scheduling, never a belief's
- *  frequency or confidence. The firewall message reads this list, so a configured
- *  gate cannot report targets it no longer allows. */
-const DEFAULT_ALLOWED_TARGETS = new Set(['attention-priority', 'policy-weights']);
+ *  frequency or confidence. Derived from the loaded mutation-class table
+ *  (TODO15 S2c): the reward row's allowed ports are the ceiling, and gate
+ *  config may only narrow them — never widen into barred ports. */
+const REWARD_ROW = findClass(MUTATION_CLASS_TABLE, 'reward');
+const DEFAULT_ALLOWED_TARGETS = new Set(REWARD_ROW?.allowedPorts ?? []);
 
 export class EpistemicFirewallViolation extends SenarsError {
   constructor(
@@ -38,7 +42,10 @@ export class KernelRewardGate extends KernelGate<PolicyViolationEvent> {
 
   constructor(config?: Partial<KernelRewardGateConfig>) {
     super();
-    this.allowedTargets = config?.allowedTargets ?? DEFAULT_ALLOWED_TARGETS;
+    // Config narrows the table ceiling; it can never widen past it.
+    this.allowedTargets = config?.allowedTargets
+      ? new Set([...config.allowedTargets].filter((t) => DEFAULT_ALLOWED_TARGETS.has(t)))
+      : DEFAULT_ALLOWED_TARGETS;
   }
 
   protected override outcomeOf(output: unknown): GateOutcome {
@@ -63,7 +70,10 @@ export class KernelRewardGate extends KernelGate<PolicyViolationEvent> {
   private decideReward(input: RewardGateInput, correlation: () => string): RewardGateOutput {
     const domain: RewardDomain = input.domain ?? 'external-reflex';
 
-    if (!this.allowedTargets.has(input.targetType)) {
+    const effectOk = REWARD_ROW
+      ? checkEffects(REWARD_ROW, { writes: [input.targetType], egress: [] }).ok
+      : false;
+    if (!this.allowedTargets.has(input.targetType) || !effectOk) {
       const violation = new EpistemicFirewallViolation(
         input.targetType,
         input.targetId,
