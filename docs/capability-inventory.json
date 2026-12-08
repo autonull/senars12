@@ -148,6 +148,7 @@
     "e2e-gates.ts",
     "env-grammar.ts",
     "exports-audit.ts",
+    "first-self-merge.ts",
     "fit-j.ts",
     "fundamentals-bench.ts",
     "fuzz-narsese.ts",
