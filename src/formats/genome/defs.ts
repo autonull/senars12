@@ -299,6 +299,26 @@ export const Defs = {
       'transport.mcp': { evidenceKind: 'transport', egress: 'network', budgetDims: ['cycles'] },
       'transport.stdio': { evidenceKind: 'transport', egress: 'network', budgetDims: ['cycles'] },
     },
+    // Standard portal definitions (TODO15 §1.6/C46): the 10 core oracle
+    // portals + 3 core logics as genome tables (PortalRegistry system deleted;
+    // registration survives as per-instance manifest/registry loading).
+    STANDARD_PORTAL_ORACLES: [
+      { id: 'lm.generateText', operation: 'lm.generateText', provider: 'openai', version: '1.0.0', description: 'Generate text from LM' },
+      { id: 'lm.generateObject', operation: 'lm.generateObject', provider: 'openai', version: '1.0.0', description: 'Generate structured object from LM' },
+      { id: 'lm.stream', operation: 'lm.stream', provider: 'openai', version: '1.0.0', description: 'Stream text from LM' },
+      { id: 'formalization.nlToFormal', operation: 'formalization.nlToFormal', provider: 'internal', version: '1.0.0', description: 'Natural language to formal terms' },
+      { id: 'formalization.formalToNl', operation: 'formalization.formalToNl', provider: 'internal', version: '1.0.0', description: 'Formal terms to natural language' },
+      { id: 'engine.z3', operation: 'engine.z3', provider: 'z3-wasm', version: '1.0.0', description: 'Z3 SMT solver (WASM)' },
+      { id: 'engine.clingo', operation: 'engine.clingo', provider: 'clingo-wasm', version: '1.0.0', description: 'Clingo ASP solver (WASM)' },
+      { id: 'engine.minisat', operation: 'engine.minisat', provider: 'minisat-wasm', version: '1.0.0', description: 'MiniSat SAT solver (WASM)' },
+      { id: 'engine.tau-prolog', operation: 'engine.tau-prolog', provider: 'tau-prolog', version: '1.0.0', description: 'Tau Prolog engine' },
+      { id: 'engine.metta', operation: 'engine.metta', provider: 'metta', version: '1.0.0', description: 'MeTTa engine' },
+    ],
+    STANDARD_PORTAL_LOGICS: [
+      { id: 'nal', name: 'NAL', version: '1.0.0', description: 'Non-Axiomatic Logic with temporal extension' },
+      { id: 'axiomatic', name: 'Axiomatic', version: '1.0.0', description: 'Axiomatic logic (SLD resolution + model checking)' },
+      { id: 'fuzzy', name: 'Fuzzy', version: '1.0.0', description: 'Fuzzy logic with membership degrees' },
+    ],
     // Projection specs (TODO15 §1.4/S2e): declarative admission rules replacing
     // both closure engines. Cross-logic specs carry a handler id (structural
     // transform code, digest-pinned at load); term specs are fnName-driven
