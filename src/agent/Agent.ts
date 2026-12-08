@@ -173,6 +173,19 @@ export class Agent {
     return this.#cognitive.on(handler);
   }
 
+  /**
+   * Live-tail the durable log (C55): replay-then-stream over the persisted
+   * event families. This is the one subscription mechanism for durable
+   * state; `on()` above remains notification-only (ephemeral, never state).
+   */
+  subscribeLog(options?: {
+    filter?: (event: CognitiveEvent) => boolean;
+    fromId?: string;
+    types?: string[];
+  }): AsyncIterable<CognitiveEvent> {
+    return this.log.subscribe(options);
+  }
+
   off(_event: string | '*', handler: (e: CognitiveEvent) => void): void {
     this.#cognitive.off(handler);
   }

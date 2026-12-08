@@ -111,20 +111,20 @@ export class LogStoreEventLog implements EventLog {
   }
 
   private async replayFromId(fromId: string, subscription: Subscription): Promise<void> {
+    // `fromId` is the cognitive event id callers hold (adapter-assigned at
+    // append); store entries carry their own seq ids, so match on the
+    // converted event id, then stream everything after it.
+    let pastFromId = false;
     for (let seq = this.store.getFirstSeq(); seq <= this.store.getLastSeq(); seq++) {
       const entry = await this.store.read(seq);
       if (!entry) continue;
-      if (entry.id === fromId) {
-        // Start from next event
-        for (let s = seq + 1; s <= this.store.getLastSeq(); s++) {
-          const e = await this.store.read(s);
-          if (!e) continue;
-          const coreEvent = this.convertFromLogEvent(e.event);
-          if (this.matchesSubscription(subscription, coreEvent)) {
-            subscription.queue.push(coreEvent);
-          }
-        }
-        break;
+      const coreEvent = this.convertFromLogEvent(entry.event);
+      if (!pastFromId) {
+        if (coreEvent.id === fromId) pastFromId = true;
+        continue;
+      }
+      if (this.matchesSubscription(subscription, coreEvent)) {
+        subscription.queue.push(coreEvent);
       }
     }
   }
