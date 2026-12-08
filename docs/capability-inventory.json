@@ -207,6 +207,7 @@
   "singletonExports": [
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",
     "packages/generated/src/schemas.ts:3206 export const RECALLED_EVENT_TYPES = new Set(recalledEventTypesArr);",
+    "packages/metrics/src/prometheus.ts:6 export const prometheusRegistry = new Registry();",
     "packages/task/src/input.ts:79 export const inputProcessor = new InputProcessor();",
     "packages/terms/src/impls/parser-peggy.ts:194 export const termParser = new TermParser();",
     "packages/terms/src/kernel-terms/intern.ts:179 export const termInterner = new TermInterner();",
@@ -219,7 +220,6 @@
     "src/lm/shadow-validation.ts:144 export const shadowValidator = new ShadowValidator();",
     "src/logics/nal/rules-ast.ts:391 export const RULE_TABLE_AST = new Map<string, RuleAST<NALTerm>>();",
     "src/logics/nal/rules/table.ts:23 export const RULE_TABLE = new Map<RuleId, NALRule>();",
-    "src/metrics/prometheus.ts:6 export const prometheusRegistry = new Registry();",
     "src/metta/performance/jit.ts:88 export const globalJIT = new JITCompiler();",
     "src/nl/firewall.ts:127 export const defaultFirewall = new SymbolicFirewall();"
   ],

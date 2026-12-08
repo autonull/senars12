@@ -82,6 +82,11 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   dialogue: 'packages/dialogue/src',
   rlfp: 'packages/rlfp/src',
   io: 'packages/io/src',
+  metrics: 'packages/metrics/src',
+  decision: 'packages/decision/src',
+  bridge: 'packages/bridge/src',
+  stream: 'packages/stream/src',
+  imagination: 'packages/imagination/src',
   'metta-runtime': 'src/metta',
 };
 

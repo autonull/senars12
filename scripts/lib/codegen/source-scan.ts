@@ -63,6 +63,11 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/dialogue/src',
   'packages/rlfp/src',
   'packages/io/src',
+  'packages/metrics/src',
+  'packages/decision/src',
+  'packages/bridge/src',
+  'packages/stream/src',
+  'packages/imagination/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

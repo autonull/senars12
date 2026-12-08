@@ -2,7 +2,7 @@ import { raceDeadline } from '@senars/util/async';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { trimCapped } from '@senars/util/collections';
 import { occupancy } from '@senars/util/numeric';
-import type { GateRegistry } from '../governance/gates/GateRegistry';
+import type { GateRegistry } from '@senars/kernel/GateRegistry';
 import { type IndependenceStatus, Truth } from '@senars/terms/impls/Truth';
 import type { Task, TruthType } from '@senars/types/core';
 

@@ -9,7 +9,7 @@ import {
   type NormalizedVector,
   normalize,
 } from '@senars/util/similarity';
-import type { EmbeddingPointer } from '../../decision/types';
+import type { EmbeddingPointer } from '@senars/decision/types';
 import { AIKRProcessor, BagPrioritySampling } from '../../learning/aikr-processor';
 import { embedCached } from './embedding-cache';
 import type { EmbeddingCache, JudgmentQuery } from './types';

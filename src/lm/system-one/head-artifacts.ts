@@ -9,7 +9,7 @@ import { nonEmpty, nonNegativeInt, positiveInt } from '@senars/config';
 import { ensureDir, writeJsonFile } from '@senars/util/fs';
 import { sha256Prefixed } from '@senars/util/hash';
 import { z } from 'zod';
-import { cognitiveAxisSchema, rubricIdSchema } from '../../decision/types';
+import { cognitiveAxisSchema, rubricIdSchema } from '@senars/decision/types';
 import type {
   HeadArtifactBundle,
   HeadArtifactConfig,

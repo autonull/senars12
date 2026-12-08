@@ -22,7 +22,7 @@ import { ensureDirSync } from '@senars/util/fs';
 import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/ledger';
 import type { LanguageModel } from 'ai';
 import { z } from 'zod';
-import { recordCircuitBreakerState } from '../metrics/index';
+import { recordCircuitBreakerState } from '@senars/metrics/index';
 import { getTracer } from '../otel/index';
 import {
   type CircuitState,

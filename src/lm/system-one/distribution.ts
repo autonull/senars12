@@ -5,7 +5,7 @@ import type {
   JudgmentQuery,
   PropositionBase,
   ScoreDistribution,
-} from '../../decision/types';
+} from '@senars/decision/types';
 import type { ScoreLegend } from './types';
 
 /** Shannon entropy in bits (log2). */

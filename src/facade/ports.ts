@@ -72,7 +72,7 @@ export interface NARFacadePort {
   getFocusBag(): import('../focus/FocusBag').FocusBag;
   getAttachedGames(): string[];
   getSelfMetaGame(): import('../game/impls/SelfMetaGame').SelfMetaGameImpl;
-  getMetricsCollector(): import('../metrics').MetricsCollector;
+  getMetricsCollector(): import('@senars/metrics').MetricsCollector;
   getExecution(): NARExecution | undefined;
   gates: GateRegistry;
   checkConstitutionViolation(belief: Task): boolean;

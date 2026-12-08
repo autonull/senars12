@@ -5,7 +5,7 @@
  */
 
 import { shortSha256Hex } from '@senars/util/hash';
-import type { HeadResult } from '../../decision/types';
+import type { HeadResult } from '@senars/decision/types';
 import { HEAD_SPECS, headSpecsInGroup } from './head-ontology';
 import {
   type CalibrationVersion,

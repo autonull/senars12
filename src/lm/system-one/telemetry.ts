@@ -1,8 +1,8 @@
 import { trace } from '@opentelemetry/api';
 import { type JudgmentResolvedEvent, mintCognitiveEvent } from '@senars/schemas/cognitive-events';
 import { makeId } from '@senars/util/id';
-import type { CognitiveAxis } from '../../decision/types';
-import { recordJudgmentMetric } from '../../metrics/prometheus';
+import type { CognitiveAxis } from '@senars/decision/types';
+import { recordJudgmentMetric } from '@senars/metrics/prometheus';
 import type { BandDecision } from './policy';
 import type { JudgmentProposition, JudgmentQuery } from './types';
 

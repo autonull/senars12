@@ -6,7 +6,7 @@ import { errMsg } from '@senars/util/error';
 import { createLogger } from '@senars/util/logger';
 import { mean, roundTo } from '@senars/util/numeric';
 import type { CognitiveController } from './cognitive';
-import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from './decision/call-sites';
+import { ADMISSION_ORDER_CALL_SITE, EGRESS_VETO_CALL_SITE } from '@senars/decision/call-sites';
 import type { DriveManager } from '@senars/drives';
 import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import { ControlBudgets } from '@senars/kernel/control-budgets';

@@ -173,6 +173,9 @@ importers:
       '@senars/bag':
         specifier: workspace:*
         version: link:packages/bag
+      '@senars/bridge':
+        specifier: workspace:*
+        version: link:packages/bridge
       '@senars/budget':
         specifier: workspace:*
         version: link:packages/budget
@@ -185,6 +188,9 @@ importers:
       '@senars/config':
         specifier: workspace:*
         version: link:packages/config
+      '@senars/decision':
+        specifier: workspace:*
+        version: link:packages/decision
       '@senars/dialogue':
         specifier: workspace:*
         version: link:packages/dialogue
@@ -206,6 +212,9 @@ importers:
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
+      '@senars/imagination':
+        specifier: workspace:*
+        version: link:packages/imagination
       '@senars/io':
         specifier: workspace:*
         version: link:packages/io
@@ -218,6 +227,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:packages/memory
+      '@senars/metrics':
+        specifier: workspace:*
+        version: link:packages/metrics
       '@senars/motor':
         specifier: workspace:*
         version: link:packages/motor
@@ -254,6 +266,9 @@ importers:
       '@senars/strategies':
         specifier: workspace:*
         version: link:packages/strategies
+      '@senars/stream':
+        specifier: workspace:*
+        version: link:packages/stream
       '@senars/task':
         specifier: workspace:*
         version: link:packages/task
@@ -492,6 +507,18 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/bridge:
+    dependencies:
+      '@senars/protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/budget:
     dependencies:
       '@senars/events':
@@ -563,6 +590,33 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/decision:
+    dependencies:
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/ports':
+        specifier: workspace:*
+        version: link:../ports
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/dialogue:
     dependencies:
@@ -683,6 +737,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/imagination:
+    dependencies:
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/io:
     dependencies:
       '@senars/commands':
@@ -790,6 +859,21 @@ importers:
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/metrics:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -1015,6 +1099,18 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/stream:
+    dependencies:
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/task:
     dependencies:

@@ -1,5 +1,5 @@
 import { periodic } from '@senars/util/async';
-import { recordLmProbe } from '../../metrics/index';
+import { recordLmProbe } from '@senars/metrics/index';
 import { cloudApiKey, LM_PROVIDER_NAMES, type LMSettings } from '../env-config';
 import {
   delegate,

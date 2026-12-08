@@ -46,7 +46,7 @@ import type {
 } from '../lm/system-one/types';
 import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from '../lm/system-one/types';
 import { composeModelDigest, encoderDigest } from '../lm/system-one/wasi-runtime';
-import { recordEmbeddingCacheEvent } from '../metrics/prometheus';
+import { recordEmbeddingCacheEvent } from '@senars/metrics/prometheus';
 import type { NARConfig } from '../nar/config';
 import { EpsilonGreedyReflex } from '../reflex/EpsilonGreedyReflex';
 import type { Reflex } from '../reflex/Reflex';

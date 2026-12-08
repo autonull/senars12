@@ -73,7 +73,7 @@ import { Memory } from '@senars/memory';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import type { ProofMettaProposer } from '../meta/index';
-import { MetricsCollector, updateCognitiveStateMetrics } from '../metrics';
+import { MetricsCollector, updateCognitiveStateMetrics } from '@senars/metrics';
 import { NARExecution } from '../nar-execution';
 import { NARIO } from '../nar-io';
 import { NARLM } from '../nar-lm';
@@ -97,7 +97,7 @@ import type {
 } from '@senars/schemas/index';
 import { ReasoningAboutReasoning } from '@senars/self';
 import { createKernelRewind, type KernelRewind, type RewindReport } from '@senars/state/checkpoint';
-import { StreamReasoner } from '../stream/reasoner';
+import { StreamReasoner } from '@senars/stream/reasoner';
 import { wireSystemOne } from '../system-one-wiring';
 import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';

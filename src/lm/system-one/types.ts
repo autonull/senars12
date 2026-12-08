@@ -6,9 +6,9 @@
  * anything under `lm/` — which is the condition A2's gate makes structural and
  * §5.11's "typed in the layer's own vocabulary" needs to be satisfiable at all.
  */
-export * from '../../decision/types';
+export * from '@senars/decision/types';
 
-import type { CognitiveAxis, RubricId } from '../../decision/types';
+import type { CognitiveAxis, RubricId } from '@senars/decision/types';
 
 // ─── Training data ────────────────────────────────────────────────────────────
 

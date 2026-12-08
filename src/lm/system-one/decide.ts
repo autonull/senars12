@@ -8,7 +8,7 @@ import { bandOrdinal } from '@senars/util/cognitive-schemas';
 import { chunk, mapToRecord, rankBy } from '@senars/util/collections';
 import { sha256Hex } from '@senars/util/hash';
 import { renormalize, retain } from '@senars/util/numeric';
-import type { AbstainReason, CognitiveAxis } from '../../decision/types';
+import type { AbstainReason, CognitiveAxis } from '@senars/decision/types';
 import { isSafetyFloor } from './algebra';
 import { type ContrastiveMemory, candidateProximity, rubricOf } from './contrastive';
 import {

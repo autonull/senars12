@@ -7,7 +7,7 @@ import {
   handoversTotal,
   incGenericCounter,
   schemaPromotionsTotal,
-} from '../metrics/prometheus';
+} from '@senars/metrics/prometheus';
 import { decisionSpan, tracingEnabled } from '../otel/index';
 
 /**

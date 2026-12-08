@@ -15,7 +15,7 @@ import type {
  * seeds them at the `LLM_PRIOR` ceiling — never above 0.5 confidence.
  */
 
-import { cognitiveAxisSchema } from '../../decision/types';
+import { cognitiveAxisSchema } from '@senars/decision/types';
 
 export const SystemOneQuerySchema = z.discriminatedUnion('kind', [
   z.object({

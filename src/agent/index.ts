@@ -53,7 +53,7 @@ export {
   DECISION_POSITIONS,
   DECISION_QUERIES,
   type DecisionCallSite,
-} from '../decision/index';
+} from '@senars/decision/index';
 export { createDriveMetaGoalPolicy, DRIVE_META_GOAL_TABLE, DriveManager } from '@senars/drives/index';
 export { NAREngine } from '@senars/engine/index';
 export {
@@ -194,7 +194,7 @@ export {
   configDigest,
 } from '@senars/strategies/index';
 export { CompositeSampling } from '@senars/strategies/sampling/CompositeSampling';
-export { StreamReasoner } from '../stream/index';
+export { StreamReasoner } from '@senars/stream/index';
 export { type Budget as TaskBudget, TaskManager } from '@senars/task/index';
 export {
   type AtomicTerm as TermsAtomicTerm,

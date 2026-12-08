@@ -18,7 +18,7 @@ import { emitDomainEvent } from '@senars/util/event-sink';
 import type { CognitiveParameters, StrategySlotParams } from '@senars/config/cognitive-parameters';
 import { STRATEGY_SLOTS } from '@senars/config/cognitive-parameters';
 import { DOMAIN_EVENTS } from '@senars/events';
-import { recordStrategyMemoSize } from '../../metrics/prometheus';
+import { recordStrategyMemoSize } from '@senars/metrics/prometheus';
 import type { StrategyRegistry } from '@senars/strategies/registration';
 import {
   type CompositeSpec,

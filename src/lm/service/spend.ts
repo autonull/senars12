@@ -1,7 +1,7 @@
 import { envPositive } from '@senars/config';
 import type { LMTask } from '@senars/types/llm';
 import { accumulate, mapToRecord } from '@senars/util/collections';
-import { recordLmSpend } from '../../metrics/index';
+import { recordLmSpend } from '@senars/metrics/index';
 import { getModelCapability } from '../providers';
 import { LMUnavailableError, withHint } from './errors';
 

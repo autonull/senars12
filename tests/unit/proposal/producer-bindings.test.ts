@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LMProposalProducer } from '../../../src/proposal/lm-rule-producer';
-import { StreamReasoner } from '../../../src/stream/reasoner';
+import { StreamReasoner } from '@senars/stream/reasoner';
 import { createGateRegistry } from '../../../src/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '../../../src/governance/gates/KernelBudgetGate';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';

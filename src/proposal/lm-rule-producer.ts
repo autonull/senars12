@@ -43,7 +43,7 @@ import type {
   RulePromptContext,
   RuleResult,
 } from '@senars/rules/types';
-import type { LMBackend, StreamReasoner, StreamReasonerStats } from '../stream/reasoner';
+import type { LMBackend, StreamReasoner, StreamReasonerStats } from '@senars/stream/reasoner';
 import type { Task } from '@senars/types';
 import { ProposalLifecycle } from './lifecycle';
 

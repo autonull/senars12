@@ -79,7 +79,7 @@ export * from './eval/index';
 export * from './game/index';
 // Imagination Engine (Cognitive Treadmill)
 /** Scenario generation, hidden-model oracle, cognitive treadmill. @public */
-export * from './imagination/index';
+export * from '@senars/imagination/index';
 // LLM Service
 /** LLM service + factory/mock. @public */
 export { createLMService, createMockLMService, LMService } from './lm/lm-service';
@@ -141,7 +141,7 @@ export type {
   MetricsServerOptions,
   ReasoningAnswer,
   ReasoningHttpEngine,
-} from './metrics/index';
+} from '@senars/metrics/index';
 export {
   MetricsCollector,
   handleMetricsRequest,
@@ -160,7 +160,7 @@ export {
   getMetricsServer,
   startMetricsServer,
   stopMetricsServer,
-} from './metrics/index';
+} from '@senars/metrics/index';
 
 // Governance
 /** Governance artifacts, risk-verdict gates, and policy engine. @public */
@@ -168,7 +168,7 @@ export * from './governance/index';
 
 // Decision
 /** Decision layer vocabulary and call sites. @public */
-export * from './decision/index';
+export * from '@senars/decision/index';
 
 // Events
 /** Unified event taxonomy, emission, and legacy EventBus. @public */

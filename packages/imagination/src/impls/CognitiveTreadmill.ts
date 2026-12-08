@@ -4,7 +4,7 @@ import { BoundedRing } from '@senars/util/collections';
 import { percentile } from '@senars/util/format';
 import { clamp, clamp01, flooredRatio, perSecond, stdDev } from '@senars/util/numeric';
 import { ambientRng, nextInt } from '@senars/util/random';
-import type { NAR } from '../../nar/core';
+import type { NAR } from '@senars/nar/nar/core';
 import { termParser } from '@senars/terms';
 import { Truth } from '@senars/terms/impls/Truth';
 import type { Task } from '@senars/types/core';
