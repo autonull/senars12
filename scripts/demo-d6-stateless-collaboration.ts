@@ -4,10 +4,10 @@
 
 import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '@senars/economy/index';
-import { createFacultyRegistry } from '../src/faculties/index.js';
+import { createFacultyRegistry } from '@senars/faculties/index';
 import { createEnv } from '@senars/kernel/env';
 import { createLogStore } from '@senars/log/store';
-import { createCognitiveLoop } from '../src/loop/index.js';
+import { createCognitiveLoop } from '@senars/loop/index';
 import { createOracleRegistry } from '../src/oracles/oracle.js';
 
 async function main() {

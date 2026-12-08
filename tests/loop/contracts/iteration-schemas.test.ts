@@ -64,7 +64,7 @@ import {
   TrendSchema,
   validateIterationArtifact,
   validateIterationResult,
-} from '../../../src/loop/contracts/iteration-schemas';
+} from '@senars/loop/contracts/iteration-schemas';
 
 // ============================================================================
 // Test helpers

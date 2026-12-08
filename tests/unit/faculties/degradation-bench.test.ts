@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FacultyEngine } from '../../../src/faculties/engine';
-import type { FacultyManifest } from '../../../src/faculties/manifest';
-import { FacultyRegistry, type FacultySpec } from '../../../src/faculties/specs';
+import { FacultyEngine } from '@senars/faculties/engine';
+import type { FacultyManifest } from '@senars/faculties/manifest';
+import { FacultyRegistry, type FacultySpec } from '@senars/faculties/specs';
 import { termFactory } from '@senars/terms/kernel-terms';
 import { OracleRegistry, type Oracle } from '../../../src/oracles/oracle';
 

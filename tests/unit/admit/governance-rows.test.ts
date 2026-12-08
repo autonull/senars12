@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { createRepertoire, isProtectedKind } from '../../../src/admit/repertoire';
+import { createRepertoire, isProtectedKind } from '@senars/admit/repertoire';
 import {
   admitOverlay,
   overlaySpecOf,
   pruneExpiredOverlays,
   totalOverlayDelta,
-} from '../../../src/admit/overlays';
+} from '@senars/admit/overlays';
 import { termParser } from '@senars/terms';
 
 /**

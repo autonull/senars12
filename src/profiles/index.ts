@@ -7,7 +7,7 @@
  */
 
 import { SenarsError } from '@senars/errors/senars-error';
-import { CORE_FACULTIES, FacultyRegistry } from '../faculties/specs';
+import { CORE_FACULTIES, FacultyRegistry } from '@senars/faculties/specs';
 import { createRuntimeInstance, type RuntimeInstance } from '../facade/runtime-instance';
 import type { ILMService } from '../lm/interfaces';
 import { unique } from '@senars/util/collections';

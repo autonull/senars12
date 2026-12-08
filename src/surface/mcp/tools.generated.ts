@@ -5,8 +5,8 @@
  * DO NOT EDIT MANUALLY - changes will be overwritten.
  */
 
-import type { Curriculum } from '../../admit/curriculum';
-import type { Artifact, ArtifactKind } from '../../admit/repertoire';
+import type { Curriculum } from '@senars/admit/curriculum';
+import type { Artifact, ArtifactKind } from '@senars/admit/repertoire';
 import { SenarsError } from '@senars/errors/senars-error';
 import { KeyedRegistry } from '@senars/util/keyed-collection';
 import type { HabitatConfig, HabitatPack, Scorecard } from '../../worlds/index';

@@ -11,7 +11,7 @@ import type { Engine, ToolResult } from '@senars/types/engine';
 import type { EpisodicMemory } from '@senars/types/episodic-memory';
 import type { LMTask } from '@senars/types/llm';
 import type { Middleware } from '@senars/util/middleware';
-import type { LLMCortex } from '../cortex/LLMCortex';
+import type { LLMCortex } from '@senars/cortex/LLMCortex';
 import type { EventLog } from '@senars/log/index';
 import type { MemoryService } from '@senars/memory/MemoryService';
 import type { ToolRegistry } from '@senars/motor/ToolRegistry';

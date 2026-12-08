@@ -8,7 +8,7 @@ import { errMsg } from '@senars/util/error';
 import { generateId, makeId } from '@senars/util/id';
 import { createLogger } from '@senars/util/logger';
 import { appendTextDelta } from '@senars/util/text';
-import type { LLMCortex } from '../cortex/LLMCortex';
+import type { LLMCortex } from '@senars/cortex/LLMCortex';
 import type { CognitiveStimulus, Derivation, Engine } from '@senars/engine/Engine';
 import { invokeEngineHook, sweepEngines } from '@senars/engine/sweep';
 import { SenarsError } from '@senars/errors/senars-error';

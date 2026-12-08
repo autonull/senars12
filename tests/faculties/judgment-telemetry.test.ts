@@ -3,13 +3,13 @@
  */
 
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createCalibrationManager } from '../../src/faculties/judgment/calibration';
-import type { JudgmentCandidate, JudgmentContext } from '../../src/faculties/judgment/cascade';
-import { createJudge } from '../../src/faculties/judgment/judge';
+import { createCalibrationManager } from '@senars/faculties/judgment/calibration';
+import type { JudgmentCandidate, JudgmentContext } from '@senars/faculties/judgment/cascade';
+import { createJudge } from '@senars/faculties/judgment/judge';
 import {
   createTelemetryCollector,
   MemoryTelemetrySink,
-} from '../../src/faculties/judgment/telemetry';
+} from '@senars/faculties/judgment/telemetry';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { Truth } from '@senars/kernel/truth';
 import { createTask } from '@senars/kernel/types';

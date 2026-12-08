@@ -11,8 +11,8 @@ import {
   type DSLProgram,
   defaultSandboxLimits,
   parseDSL,
-} from '../../src/admit/dsl';
-import { createSandbox, type SandboxLimits } from '../../src/admit/sandbox';
+} from '@senars/admit/dsl';
+import { createSandbox, type SandboxLimits } from '@senars/admit/sandbox';
 import { createDefaultClock } from '@senars/kernel/env';
 
 describe('W7 — Skill DSL', () => {

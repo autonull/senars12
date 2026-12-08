@@ -276,7 +276,7 @@ export const Defs = {
         surface: 'standing',
         checkerId: 'standing-law-tests',
         checkerPaths: ['tests/unit/admit/standing.test.ts'],
-        allowedImports: ['src/admit/standing', 'packages/kernel/', 'src/admit/repertoire', 'packages/schemas/', 'packages/terms/'],
+        allowedImports: ['packages/admit/src/standing', 'packages/kernel/', 'packages/admit/src/repertoire', 'packages/schemas/', 'packages/terms/'],
         gradedPaths: [],
         vectorSetDigest: '',
       },

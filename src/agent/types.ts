@@ -18,7 +18,7 @@ import type { ChatOptions, ChatStreamEvent } from './chat';
 import type { LogStore } from '@senars/log/store';
 import type { CognitiveStimulus, Context, Derivation } from '@senars/types/cognitive';
 import type { Engine, ToolResult } from '@senars/types/engine';
-import type { LLMCortex } from '../cortex/LLMCortex';
+import type { LLMCortex } from '@senars/cortex/LLMCortex';
 import type { EventLog } from '@senars/log/index';
 import type { PersistableSessionManager } from '@senars/memory/types';
 import type { PinStore } from '@senars/motor/builtin-tools';

@@ -191,6 +191,7 @@
     "verify-exports.ts"
   ],
   "zeroReferenceModules": [
+    "packages/admit/src/sbook.ts",
     "packages/bag/src/fenwick.ts",
     "packages/governance/src/kernel-runner.ts",
     "packages/log/src/mine.ts",
@@ -199,7 +200,6 @@
     "packages/schemas/src/budget-types.ts",
     "packages/schemas/src/nar-events.ts",
     "packages/schemas/src/proposal-events.ts",
-    "src/admit/sbook.ts",
     "src/logics/fuzzy.ts",
     "src/logics/nal/codecs.ts",
     "src/oracles/OracleSpec.ts"

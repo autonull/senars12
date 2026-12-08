@@ -4,7 +4,7 @@ import {
   AutonomyDial,
   autonomyTierCeiling,
   dialTierAdjustment,
-} from '../../../src/admit/autonomy-dial';
+} from '@senars/admit/autonomy-dial';
 import type { ContentProposal } from '@senars/schemas/proposal';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/schemas/proposal';
 

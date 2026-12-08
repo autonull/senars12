@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createCurriculumGenerator, type Curriculum, type CurriculumItem } from '../../../src/admit/curriculum';
+import { createCurriculumGenerator, type Curriculum, type CurriculumItem } from '@senars/admit/curriculum';
 import { termFactory } from '@senars/terms/kernel-terms';
 
 /**

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T12:28:55.149Z",
+  "generatedAt": "2026-12-08T13:22:05.100Z",
   "capabilities": [
     {
       "id": "faculty.grounding",
@@ -23,15 +23,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.retrieval.query"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "35cfdca66f680f4d"
+      "hash": "af2ffbb7e9b56170"
     },
     {
       "id": "faculty.perceive.formalize",
@@ -41,15 +41,15 @@
       "behavior": "Converts raw perceptual input into structured formal terms",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "b5feb1f7311edcc4"
+      "hash": "d5a76be2e5ab33e7"
     },
     {
       "id": "faculty.inference",
@@ -66,15 +66,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.tau-prolog"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "e8682c1bb885cb8f"
+      "hash": "fc3615d6788659bd"
     },
     {
       "id": "faculty.abduction",
@@ -91,15 +91,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "afecbcb891e43396"
+      "hash": "885ef330c113e516"
     },
     {
       "id": "faculty.induction",
@@ -109,15 +109,15 @@
       "behavior": "Induces general patterns from specific examples",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "6655add755f54a36"
+      "hash": "86d4012ac26bc640"
     },
     {
       "id": "faculty.analogy",
@@ -127,15 +127,15 @@
       "behavior": "Finds structural analogies between domains",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "b2836a3b0457d633"
+      "hash": "827e80dbe5fc8830"
     },
     {
       "id": "faculty.revision",
@@ -145,15 +145,15 @@
       "behavior": "Revises and merges conflicting beliefs into consistent knowledge",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.custom"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "bcdf9bda450e3a69"
+      "hash": "ef6f5ec0fbb0084f"
     },
     {
       "id": "faculty.evaluation",
@@ -163,15 +163,15 @@
       "behavior": "Evaluates candidate solutions against criteria",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "2dcd53c01d0f7762"
+      "hash": "80739dc552eb0945"
     },
     {
       "id": "faculty.judge.rubric",
@@ -181,15 +181,15 @@
       "behavior": "Evaluates outputs against structured rubrics",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "319accfe86db4ea8"
+      "hash": "9098415fb9bdc48c"
     },
     {
       "id": "faculty.planning",
@@ -206,15 +206,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "024791a70be99d2e"
+      "hash": "3bbaa698f87d55f4"
     },
     {
       "id": "faculty.propose.action",
@@ -224,15 +224,15 @@
       "behavior": "Proposes concrete executable actions for the current context",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0b5be33faf7b7961"
+      "hash": "c662209f017cce5e"
     },
     {
       "id": "faculty.propose.plan",
@@ -242,15 +242,15 @@
       "behavior": "Proposes structured plans for goal achievement",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "db2091b48b43eaab"
+      "hash": "bb753d5b24775ae4"
     },
     {
       "id": "faculty.simulate.scenario",
@@ -260,15 +260,15 @@
       "behavior": "Simulates scenarios to predict outcomes",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "8c7292f67c2a6dad"
+      "hash": "3849664714c87563"
     },
     {
       "id": "faculty.communication",
@@ -278,15 +278,15 @@
       "behavior": "Formats and structures output for human consumption",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateText"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "668a604c69758b0c"
+      "hash": "c14a4965e7fac2b9"
     },
     {
       "id": "faculty.propose.hypothesis",
@@ -296,15 +296,15 @@
       "behavior": "Proposes testable hypotheses for investigation",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0fd7c5a9678a7fdd"
+      "hash": "96e02cb7bc642849"
     },
     {
       "id": "faculty.propose.repair",
@@ -314,15 +314,15 @@
       "behavior": "Proposes repairs for detected inconsistencies or failures",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0314a0fd578e7147"
+      "hash": "3fb9e751160a1249"
     },
     {
       "id": "faculty.propose.skill",
@@ -332,15 +332,15 @@
       "behavior": "Proposes new skills or capabilities to acquire",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "3a38b281e30ea3a7"
+      "hash": "125c7d9464ac974c"
     },
     {
       "id": "faculty.governance",
@@ -350,15 +350,15 @@
       "behavior": "Enforces policies, constraints, and safety boundaries",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.custom"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "a4da18fbd8bfdd70"
+      "hash": "c29cdb88e4a9dd49"
     },
     {
       "id": "faculty.narrate.explain",
@@ -368,15 +368,15 @@
       "behavior": "Generates natural language explanations for decisions",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateText"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "6145d09e8594ac2e"
+      "hash": "5aa82e1043374e4a"
     },
     {
       "id": "faculty.mirror.postmortem",
@@ -386,15 +386,15 @@
       "behavior": "Performs retrospective analysis on past decisions",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "9c4aecb7c36036bd"
+      "hash": "6e6ed7a454da7946"
     },
     {
       "id": "faculty.retrieve.rerank",
@@ -404,15 +404,15 @@
       "behavior": "Retrieves relevant memories and reranks by relevance",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.retrieval.query"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "1eade43546755d16"
+      "hash": "5071d0357e30696f"
     },
     {
       "id": "oracle.lm.generateText",
@@ -3091,15 +3091,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.retrieval.query"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "35cfdca66f680f4d"
+      "hash": "af2ffbb7e9b56170"
     },
     "faculty.perceive.formalize": {
       "id": "faculty.perceive.formalize",
@@ -3109,15 +3109,15 @@
       "behavior": "Converts raw perceptual input into structured formal terms",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "b5feb1f7311edcc4"
+      "hash": "d5a76be2e5ab33e7"
     },
     "faculty.inference": {
       "id": "faculty.inference",
@@ -3134,15 +3134,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.tau-prolog"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "e8682c1bb885cb8f"
+      "hash": "fc3615d6788659bd"
     },
     "faculty.abduction": {
       "id": "faculty.abduction",
@@ -3159,15 +3159,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "afecbcb891e43396"
+      "hash": "885ef330c113e516"
     },
     "faculty.induction": {
       "id": "faculty.induction",
@@ -3177,15 +3177,15 @@
       "behavior": "Induces general patterns from specific examples",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "6655add755f54a36"
+      "hash": "86d4012ac26bc640"
     },
     "faculty.analogy": {
       "id": "faculty.analogy",
@@ -3195,15 +3195,15 @@
       "behavior": "Finds structural analogies between domains",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "b2836a3b0457d633"
+      "hash": "827e80dbe5fc8830"
     },
     "faculty.revision": {
       "id": "faculty.revision",
@@ -3213,15 +3213,15 @@
       "behavior": "Revises and merges conflicting beliefs into consistent knowledge",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.custom"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "bcdf9bda450e3a69"
+      "hash": "ef6f5ec0fbb0084f"
     },
     "faculty.evaluation": {
       "id": "faculty.evaluation",
@@ -3231,15 +3231,15 @@
       "behavior": "Evaluates candidate solutions against criteria",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "2dcd53c01d0f7762"
+      "hash": "80739dc552eb0945"
     },
     "faculty.judge.rubric": {
       "id": "faculty.judge.rubric",
@@ -3249,15 +3249,15 @@
       "behavior": "Evaluates outputs against structured rubrics",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "319accfe86db4ea8"
+      "hash": "9098415fb9bdc48c"
     },
     "faculty.planning": {
       "id": "faculty.planning",
@@ -3274,15 +3274,15 @@
         }
       ],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "024791a70be99d2e"
+      "hash": "3bbaa698f87d55f4"
     },
     "faculty.propose.action": {
       "id": "faculty.propose.action",
@@ -3292,15 +3292,15 @@
       "behavior": "Proposes concrete executable actions for the current context",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0b5be33faf7b7961"
+      "hash": "c662209f017cce5e"
     },
     "faculty.propose.plan": {
       "id": "faculty.propose.plan",
@@ -3310,15 +3310,15 @@
       "behavior": "Proposes structured plans for goal achievement",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "db2091b48b43eaab"
+      "hash": "bb753d5b24775ae4"
     },
     "faculty.simulate.scenario": {
       "id": "faculty.simulate.scenario",
@@ -3328,15 +3328,15 @@
       "behavior": "Simulates scenarios to predict outcomes",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "8c7292f67c2a6dad"
+      "hash": "3849664714c87563"
     },
     "faculty.communication": {
       "id": "faculty.communication",
@@ -3346,15 +3346,15 @@
       "behavior": "Formats and structures output for human consumption",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateText"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "668a604c69758b0c"
+      "hash": "c14a4965e7fac2b9"
     },
     "faculty.propose.hypothesis": {
       "id": "faculty.propose.hypothesis",
@@ -3364,15 +3364,15 @@
       "behavior": "Proposes testable hypotheses for investigation",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0fd7c5a9678a7fdd"
+      "hash": "96e02cb7bc642849"
     },
     "faculty.propose.repair": {
       "id": "faculty.propose.repair",
@@ -3382,15 +3382,15 @@
       "behavior": "Proposes repairs for detected inconsistencies or failures",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "0314a0fd578e7147"
+      "hash": "3fb9e751160a1249"
     },
     "faculty.propose.skill": {
       "id": "faculty.propose.skill",
@@ -3400,15 +3400,15 @@
       "behavior": "Proposes new skills or capabilities to acquire",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "3a38b281e30ea3a7"
+      "hash": "125c7d9464ac974c"
     },
     "faculty.governance": {
       "id": "faculty.governance",
@@ -3418,15 +3418,15 @@
       "behavior": "Enforces policies, constraints, and safety boundaries",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.engine.custom"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "a4da18fbd8bfdd70"
+      "hash": "c29cdb88e4a9dd49"
     },
     "faculty.narrate.explain": {
       "id": "faculty.narrate.explain",
@@ -3436,15 +3436,15 @@
       "behavior": "Generates natural language explanations for decisions",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateText"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "6145d09e8594ac2e"
+      "hash": "5aa82e1043374e4a"
     },
     "faculty.mirror.postmortem": {
       "id": "faculty.mirror.postmortem",
@@ -3454,15 +3454,15 @@
       "behavior": "Performs retrospective analysis on past decisions",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.lm.generateObject"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "9c4aecb7c36036bd"
+      "hash": "6e6ed7a454da7946"
     },
     "faculty.retrieve.rerank": {
       "id": "faculty.retrieve.rerank",
@@ -3472,15 +3472,15 @@
       "behavior": "Retrieves relevant memories and reranks by relevance",
       "tests": [],
       "sources": [
-        "src/faculties/fallback.ts",
-        "src/faculties/specs.ts"
+        "packages/faculties/src/fallback.ts",
+        "packages/faculties/src/specs.ts"
       ],
       "dependsOn": [
         "oracle.retrieval.query"
       ],
       "since": "0.1.0",
       "active": true,
-      "hash": "1eade43546755d16"
+      "hash": "5071d0357e30696f"
     },
     "oracle.lm.generateText": {
       "id": "oracle.lm.generateText",

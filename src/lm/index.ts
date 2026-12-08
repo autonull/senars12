@@ -1,4 +1,4 @@
-export { BrierHarness, loadSession, saveSession, startArcadeTickSpan } from '../eval/index';
+export { BrierHarness, loadSession, saveSession, startArcadeTickSpan } from '@senars/eval/index';
 export { SchemaInductor } from '@senars/learning/index';
 export { SeededRNG } from '@senars/util/random';
 export { admitTasks } from './admit';

@@ -96,11 +96,11 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'unique for step deduplication',
   },
   {
-    file: 'src/log/query.ts',
+    file: 'packages/log/src/query.ts',
     reason: 'unique for log query deduplication',
   },
   {
-    file: 'src/loop/contracts/consumers.ts',
+    file: 'packages/loop/src/contracts/consumers.ts',
     reason: 'unique for consumer deduplication',
   },
   {

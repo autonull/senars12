@@ -16,11 +16,11 @@ import {
   type EconomyState,
   type EconomyTask,
 } from '@senars/economy/index';
-import { createFacultyRegistry } from '../../src/faculties/specs';
+import { createFacultyRegistry } from '@senars/faculties/specs';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { createLogStore } from '@senars/log/store';
-import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';
+import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '@senars/loop/index';
 import { createOracleRegistry } from '../../src/oracles/oracle';
 import { createOraclePinStore, withOraclePin } from '../../src/oracles/pins';
 
@@ -103,7 +103,7 @@ const replay = async (
 
   // Wire loop events to log if logStore provided
   if (logStore) {
-    const { wireLoopToLog } = await import('../../src/loop/log-adapter');
+    const { wireLoopToLog } = await import('@senars/loop/log-adapter');
     wireLoopToLog(loop, { handleEvent: (e: LoopEvent) => logStore.append(e as any) } as any);
   }
 

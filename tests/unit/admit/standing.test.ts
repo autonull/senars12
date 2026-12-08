@@ -6,8 +6,8 @@ import {
   standingPolicy,
   type StandingDeps,
   type StandingOutcome,
-} from '../../../src/admit/standing';
-import { createRepertoire } from '../../../src/admit/repertoire';
+} from '@senars/admit/standing';
+import { createRepertoire } from '@senars/admit/repertoire';
 import { Truth } from '@senars/kernel/truth';
 import { createRootStamp } from '@senars/kernel/stamp';
 import { mintCognitiveEvent } from '@senars/schemas/cognitive-events';

@@ -2,8 +2,8 @@
  * MCP Resources — generated resources from genome schemas.
  */
 
-import type { Curriculum } from '../../admit/curriculum';
-import type { Artifact, ArtifactKind } from '../../admit/repertoire';
+import type { Curriculum } from '@senars/admit/curriculum';
+import type { Artifact, ArtifactKind } from '@senars/admit/repertoire';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { MinedSchema } from '@senars/mining/schemas';
 import { KeyedRegistry } from '@senars/util/keyed-collection';

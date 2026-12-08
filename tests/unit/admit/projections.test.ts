@@ -4,7 +4,7 @@ import {
   createProjectionEngine,
   specDigest,
   type ProjectionHandler,
-} from '../../../src/admit/projections';
+} from '@senars/admit/projections';
 import { Connective, isCompound } from '../../../src/logics/axiomatic/ast';
 import { termFactory } from '@senars/terms/kernel-terms';
 import { termInterner, TermOp, type Term } from '@senars/terms/kernel-terms/intern';

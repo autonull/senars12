@@ -1,8 +1,8 @@
 import { createHash } from 'crypto';
 import { describe, expect, it } from 'vitest';
-import { createRepertoire, type Repertoire } from '../../../src/admit/repertoire';
-import { BookBuilder } from '../../../src/admit/book';
-import { parseSbook, proposeBookImport, serializeBook } from '../../../src/admit/sbook';
+import { createRepertoire, type Repertoire } from '@senars/admit/repertoire';
+import { BookBuilder } from '@senars/admit/book';
+import { parseSbook, proposeBookImport, serializeBook } from '@senars/admit/sbook';
 import { canonicalJson } from '@senars/kernel/canonical-json';
 import { DeterministicClock } from '@senars/kernel/env';
 import { verifyAllLaws, criticalLawsPass } from '@senars/verification/laws/entry';

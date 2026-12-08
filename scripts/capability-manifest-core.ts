@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { FacultySpec } from '../src/faculties/specs.js';
+import type { FacultySpec } from '@senars/faculties/specs';
 import type { OracleOperation } from '../src/oracles/oracle.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -141,7 +141,7 @@ export function extractFacultyCapabilities(
       owner: 'faculty-engine',
       behavior: spec.description,
       tests,
-      sources: [`src/faculties/fallback.ts`, `src/faculties/specs.ts`],
+      sources: [`packages/faculties/src/fallback.ts`, `packages/faculties/src/specs.ts`],
       dependsOn: spec.oracleOperation ? [`oracle.${spec.oracleOperation}`] : [],
       since: '0.1.0',
       active: true,
@@ -1148,7 +1148,7 @@ export function extractMemoryIndexCapabilities(): CapabilityManifestEntry[] {
 
 /** Build the capability manifest from all registries. */
 export async function buildCapabilityManifest(): Promise<CapabilityManifest> {
-  const { CORE_FACULTIES } = await import('../src/faculties/specs.js');
+  const { CORE_FACULTIES } = await import('@senars/faculties/specs');
   const { ORACLE_OPERATIONS } = await import('../src/oracles/oracle.js');
 
   const facultyCapabilities = extractFacultyCapabilities(CORE_FACULTIES);

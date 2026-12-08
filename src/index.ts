@@ -73,7 +73,7 @@ export * from '@senars/drives/index';
 export * from '@senars/errors/index';
 // Eval
 /** Arcade session state, Brier scoring, and harness utilities. @public */
-export * from './eval/index';
+export * from '@senars/eval/index';
 // Game
 /** Cognitive games and arcade harness. @public */
 export * from './game/index';

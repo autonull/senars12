@@ -79,6 +79,12 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/otel/src',
   'packages/proposal/src',
   'packages/governance/src',
+  'packages/admit/src',
+  'packages/faculties/src',
+  'packages/loop/src',
+  'packages/cli/src',
+  'packages/eval/src',
+  'packages/cortex/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

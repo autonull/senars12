@@ -32,7 +32,7 @@ import {
   startRepair,
   verdictAllowsAction,
   vetoRepair,
-} from '../../../src/loop/contracts/consumers';
+} from '@senars/loop/contracts/consumers';
 import {
   completeWorkItem,
   createAlternateOperatorRepair,
@@ -56,7 +56,7 @@ import {
   failWorkItem,
   reinforceLesson,
   startWorkItem,
-} from '../../../src/loop/contracts/producers';
+} from '@senars/loop/contracts/producers';
 import {
   AnyContractSchema,
   type Candidate,
@@ -83,7 +83,7 @@ import {
   validateContract,
   type WorkItem,
   WorkItemSchema,
-} from '../../../src/loop/contracts/schemas';
+} from '@senars/loop/contracts/schemas';
 
 // ============================================================================
 // Test helpers

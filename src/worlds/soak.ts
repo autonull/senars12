@@ -3,8 +3,8 @@
  * one-hour unattended soak, replayable and recoverable — evolution included.
  */
 
-import type { Repertoire } from '../admit/repertoire';
-import { createRepertoire } from '../admit/repertoire';
+import type { Repertoire } from '@senars/admit/repertoire';
+import { createRepertoire } from '@senars/admit/repertoire';
 import type { Clock, RNG, TimestampMs } from '@senars/kernel/env';
 import { createDefaultClock, createDefaultRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
