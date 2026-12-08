@@ -1,291 +1,340 @@
-# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.0 → v2.1)
+# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.3: No Legacy, Every Capability Survives or Grows)
 
-**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.1), not started
-**Idiom**: spec → phases → benches → CI gates · **Migration**: strangler inside current repo, never big-bang
-**Core thesis (unchanged)**: the architecture is already emergent in `src/{kernel,logics,faculties,economy,admit,proposal,governance,verification}` — this work **names, bounds, freezes, and couples** it. What v2.1 adds over v2.0/v1 of this plan: a trusted admission envelope, an effect-manifest firewall, a two-level faculty model, artifact-system unification over the real `src/admit/` cluster, a formal evidence algebra, and operational (queryable) integrity metrics.
+**Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.2), not started
+**Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
+**Idiom**: spec → phases → benches → CI gates · **Core thesis**: the architecture is emergent in `src/{kernel,logics,faculties,economy,admit,proposal,governance,verification}` — this work **names, bounds, freezes, couples, and deletes the duplicates**.
 
 ---
 
-## 0. Ground truth — verified against the tree (corrections drive the phases)
+## 0. Ground truth — verified against the tree
 
-| # | Claim in TODO15 v2.0 / earlier draft | Verified state | Consequence |
+| # | Finding | Consequence (delete/replace, never shim) |
+|---|---|---|
+| G1 | `src/kernel/` 39 files ~7,926 LOC; `index.ts` re-exports bag/log/memory; `env.ts:9` imports `faculties/specs`; `replay-compat.ts` imports log/memory | Move kernel **directly** to `packages/kernel/` (S1); `replay-compat.ts` deleted, replay lives in log package |
+| G2 | No `degrade()`; `fallback.ts` = `FacultyFallback[]` in `FacultySpec.fallback` (`specs.ts:150`) | New degrade-binding protocol (S3), fallback registry becomes terminal manifests |
+| G3 | 12 law modules cover K3/K7/K9-partial; K1,K4,K5,K6,K8,K9-projection missing | S0 map, then write the missing laws/gates (hard-fail immediately) |
+| G4 | Firewall scattered (`KernelRewardGate`, `GameFocus.ts:540`, genome `REWARD_TARGET_TYPES`, `ports/decision.ts:61`); no `MutationClass`; opaque `payload: unknown` hides cross-class writes | Effect-manifest admission (§1.2); delete all four special cases (S2c) |
+| G5 | `Stamp{evidence:number}` — no kinds, random UUID id, no tamper evidence | **Replace Stamp outright**: content-addressed id, Lamport height, typed evidence refs (§1.4, S2a) |
+| G6 | **Two** projection engines, both closure-based & unadmitted: `logics/projections.ts` (cross-logic), `admit/projections.ts` `VerifierProjectionEngine` (term, vs transcribed table) | **Delete both**; one declarative-spec engine + verifier recomputation module (S2e). Anything not expressible declaratively does not exist |
+| G7 | Artifact registry built **three times**: `admit/repertoire.ts` (in-memory Map authoritative, `Artifact.truth` conflates payload/standing), `governance/artifacts.ts` (protected-only, global singleton), rule-table revert prototype | One registry: Repertoire-as-fold in log; governance artifacts deleted as separate system (protected rows instead, S2d) |
+| G8 | Books exist (`admit/book.ts`, `books-re-fold.ts`); no `.sbook` serialization | New `.sbook` v1 format (canonical JSON); old Book type deleted (S2d) |
+| G9 | Flywheel parts exist: `proposal/lifecycle.ts` (pure judge/commit, hardcoded content/rule queues), `admit/{rungs,policies,lifecycle,sandbox,autonomy-dial}` (RUNGS, A/B+auto-rollback, sandbox, track-record autonomy), `governance/{spine,risk-verdict,proposal-router}`, `admit/admission-machinery.ts` (external runner/human interfaces); `successor-generation.ts` unwired to artifacts | Wire existing parts (S4); delete `GovernanceSpine` wrapper (risk-verdict fns become bundle stage), delete `admit/lifecycle.ts` (rungs-manager replaces), per-class queue policy replaces hardcoded queues |
+| G10 | Terms split in two: `src/terms/` (pure accessors, `@senars/terms` alias, 6 importers) vs `src/kernel/terms/` (intern/canonical/unify, 68 importers) | Merge into one `packages/terms` (`@senars/terms` foundation), delete both splits (S1) |
+| G11 | Module-scope singletons: `governanceArtifactRegistry`, `facultyRegistry`, `oracleRegistry`, `codecRegistry`, `threadScope`, `portalRegistry`, `commandRegistry`… | **Delete every runtime singleton**; registries are per-`RuntimeInstance` fields (§1.5, S1/S3) |
+| G12 | Three ledgers (`log/DerivationLedger`, `log/GateEventLedger`, `kernel/KernelLedger`) over one log concept | One EventLog (kernel port + one impl); ledgers deleted, record types become log topics (§1.8, S1) |
+| G13 | Profiles: `src/profiles/index.ts` kinds `logic/coprocessor/agent/device`, global `Env` overrides | Delete registry+Env-override model; profiles are composition artifacts (§1.5, S3) |
+| G14 | `senars integrity` absent; CI manual-dispatch only; `GATE_AUDIT.md` stale (`nar/src/gates`, "BudgetGate MISSING" vs 4 real kernel gates) | Build integrity from S0; regenerate audit; gates hard-fail from day one (no warn-mode) |
+| G15 | Genome (`src/formats/genome/defs.ts` → `src/generated/schemas.ts`) is the one-declaration mechanism for vocabularies | Keep genome, regenerate fresh in each schema phase; edit defs only |
+
+**Reusable verbatim**: `Logic<T>` port; `BUDGET_RESOURCES` charge/refuse path (`src/budget/budget-resources.ts:30`); law modules + `Truth.revision`; proposal lifecycle judge/commit machine; RUNGS/policies/sandbox/autonomy-dial; transcribed verifier truth table + drift test; bake-off/eval-set/calibration; pure VOI scheduler (`src/economy/`); drivers; `packages/observe`.
+
+---
+
+### 0.1 Capability preservation — survive or grow (binding law)
+
+**No capability is deleted. Implementations are replaced; capabilities survive, merged, repurposed, or grown.** S0 generates the authoritative inventory (`scripts/capability-inventory.ts`: every exported symbol, faculty spec, oracle operation, CLI/slash command, gate script, bench, demo) mapped to a disposition below; `senars integrity` reports coverage = mapped/total, blocking at <100% from S2. Non-target subsystems (bag/memory/attention/nar core/worlds/games) are **untouched except import codemods**.
+
+| # | Capability today (source) | Disposition in final architecture | Phase |
 |---|---|---|---|
-| G1 | Kernel is a clean freeze set | `src/kernel/` 39 files ~7,926 LOC, but `index.ts` re-exports `bag/log/memory`, `env.ts:9` imports `faculties/specs`, `replay-compat.ts` imports `log/memory`, `KernelLedger.ts` imports `@senars/log/*` | S0 inventory + seam cuts before any freeze; package moves **once**, after S2 interfaces settle (D6) |
-| G2 | `degrade()` exists in `faculties/fallback.ts` | No `degrade` symbol. `fallback.ts` = `FacultyFallback[]` pure-NAL alternatives (wired in `FacultySpec.fallback`, `src/faculties/specs.ts:150`, consumed by `engine.ts`) | `degrade()` is new protocol wrapping the fallback registry (S3) |
-| G3 | `verification/laws/` = K1–K9 | 12 law modules cover K3/K7/K9-partial only. K1,K4,K5,K6,K8,K9-projection missing | S0 maps each K → law/gate/test/missing before "promotion" |
-| G4 | Firewall = one table row | Scattered: `KernelRewardGate` policyId, `GameFocus.ts:540`, `REWARD_TARGET_TYPES` (genome), `ports/decision.ts:61`. No `MutationClass` type. Worse: `Proposal.payload: unknown` is opaque — kernel cannot see a reward→truth write inside it | S2c needs an **effect manifest** (§1.2), not just a class table |
-| G5 | TrustProfile from stamp evidence-kinds | No `TrustProfile`; `Stamp{evidence:number}` has no kinds. Seed: `SOURCE_QUALITY_CONFIDENCE` (genome) + `confidenceCeiling()` (`src/schemas/truth.ts`) | S2a extends Stamp first (§1.4) |
-| G6 | Projections are admitted rules | Two engines exist, neither admitted: `logics/projections.ts` (cross-logic, hardcoded ctor registrations, condition/project are **code closures**) and `admit/projections.ts` `VerifierProjectionEngine` (term projection vs transcribed `VERIFIER_TRUTH_TABLE`, `src/rules/verifier-truth-table.ts`) | Unify as two artifact kinds; declarative-spec/handler split (§1.4, D7) |
-| G7 | Artifact registry must be built | **Already built, three times**: `admit/repertoire.ts` `Repertoire` (in-memory Map, `ARTIFACT_KINDS=[belief,skill,faculty,rule,plan,concept]`, emits `AdmissionEvent[]`, rollback→previousStatus, demote/retire/quarantine, `Artifact.truth:TruthValue` conflates payload-truth with standing); `governance/artifacts.ts` (8 protected kinds, `immutableByAgent`); rule-table revert prototype (`rules/impls/rule-table.ts:313`) | S2d unifies these three; **no new registry** — Repertoire becomes a fold (§1.6) |
-| G8 | Packs (`.sbook`) don't exist yet | **Books exist**: `admit/book.ts` (immutable snapshots, `BookMetadata{hash,parentId}`, entries) + `admit/books-re-fold.ts` (re-fold book into repertoire via policy+projection+machinery). No `.sbook` serialization literal | Pack = Book; import path already designed (S2d). Serialization format is the only new work |
-| G9 | Flywheel producer = `successor-generation.ts` | It generates *economy task* successors, unwired to artifacts. But real flywheel parts exist: `proposal/lifecycle.ts` (pure judge/commit state machine over event sink, two queues — content drops-oldest, rules refuse-newest), `admit/{rungs,policies,lifecycle,sandbox,autonomy-dial}.ts` (RUNGS ladder, A/B trial + auto-rollback, fuel-metered sandbox, track-record autonomy), `governance/{spine,risk-verdict,proposal-router}.ts`, `admit/admission-machinery.ts` (external runner + human approval interfaces) | S4 wires existing parts; deduplicate RUNGS vs `admit/lifecycle` phases vs Repertoire statuses into one status vocabulary |
-| G10 | `senars integrity` exists (§5 TODO15) | Absent. Hosts exist: `scripts/gates-consolidated.ts` (9 groups), ~45 gate scripts in `.github/workflows/ci.yml` (manual-dispatch only) | Incremental integrity from S0 (D5) |
-| G11 | Profiles = target matrix | `src/profiles/index.ts` kinds: `logic/coprocessor/agent/device` (`ProfileConfig{faculties:string[],oracles[],packs[]}`). Vocabularies split 4 ways: genome `PROPOSAL_KINDS`, `SELF_IMPROVEMENT_KINDS`; Repertoire `ARTIFACT_KINDS`; governance kinds | Reconcile at genome single-declaration site (D2), S2/S3 |
-| G12 | Kernel package `@senars/kernel` | Absent; workspace globs `packages/*` already cover it. Root carries all deps | S1 scaffold |
-| G13 | `GATE_AUDIT.md` is K2 baseline | Stale (`nar/src/gates/*`, "BudgetGate MISSING"). Reality: 4 `Kernel*Gate`s + `GATE_NAMES` genome list | Regenerate in S0 |
-| G14 | Faculties are bundles (NAL/LM/MeTTa…) | Code has **20 capability specs** (`faculties/specs.ts`: inference, abduction, …, `perceive.formalize`, `judge.rubric`…) invoked via oracle seam; bundles appear only implicitly in profiles (`oracles[]`) and ports (`agent/metta-port.ts`) | Two-level model required (§1.5) — capability ≠ faculty |
-| G15 | `kernel/reduce.ts` is the read side | Name collision: `kernel/reduce.ts` = term *simplification*; event folds are `log/replay-reducers.ts` (`CognitiveStateSnapshot`, `SNAPSHOT_VERSION=2`) | Rename concepts: TermReducer vs FoldRegistry (§1.8) |
+| C1 | 4 kernel gates + `GateRegistry` + `gate-base` outcome projection (`Kernel*Gate.ts`) | Bundle **stages** of admission pipeline (§1.2 stage 5); registry machinery in kernel | S2c |
+| C2 | Budget: `BUDGET_RESOURCES` + `budget-scopes` + `control-budgets` + `ReasoningBudget` schemas | **Unified genome budget tables** (dimensions/scopes/operations) behind one kernel port; quote derives from class `budgetDims` | S2c |
+| C3 | `cycle-driver` (`driveCycles`, `AutonomyClock`) | **Repurposed**: clock driver executing §1.3 validation clocks | S3 |
+| C4 | `StepExecutor`/`StepRecorder` (`kernel/step.ts`) | **Grow**: derivation evidence minting — recorder writes stamp refs for every derivation | S2a |
+| C5 | Terms both splits incl. peggy NARSese parser, codec, unify, canonical (`src/terms`, `kernel/terms`) | Merged `@senars/terms` (all files, one package) | S1 |
+| C6 | Truth algebra + `truth-constants` + transcribed verifier table + drift test | Declarative truth-table artifacts; engine impl + verifier impl (drift test kept) | S2b/e |
+| C7 | Stamp lineage/`createDerivedStamp`/`mergeStamps` | Replaced stamp (§1.4): lineage capability grows content-addressing | S2a |
+| C8 | Log impl features: store, persistence, adapter, snapshot, **compact, query, mine**, event-ring | One EventLog impl retaining all: compaction=snapshot compaction, query=view queries, **mine→standing outcome miner** (§1.7) | S1/S4 |
+| C9 | Replay: reducers, `replayTaskAdmissions`, snapshot hashing | FoldRegistry + genesis replay; snapshot version bumped (regenerated, capability kept) | S1 |
+| C10 | Derivation/Gate ledgers (query surfaces) | Log **topics + views** — same queries, one store | S1 |
+| C11 | Proposal lifecycle judge/commit + bounded queues (`proposal/lifecycle.ts`) | Admission stages 0–7; queue policies become per-class descriptor fields | S2c |
+| C12 | Cycle stages/trace (`proposal/stages.ts`, `cycle-trace.ts`) | **Repurposed**: measurement regions fed to observe plane (telemetry per instance) | S3 |
+| C13 | LM rule producer (bounded queue, non-blocking pump) | **Generalized**: producer-faculty pattern for every source; pump model = effect executors (§1.2) | S3 |
+| C14 | Proposal replay (log-as-fixture) | Genesis replay of proposal stream (no parallel format — kept as principle) | S2c |
+| C15 | Repertoire (admit/demote/retire/quarantine/rollback) | Log fold (§1.6); rollback = revert contract | S2d |
+| C16 | Admission machinery: external runner + human approval interfaces | `pendingCosign` (§1.2) + S5 immutable runner (grown: real runner, not interface) | S2c/S5 |
+| C17 | RUNGS + A/B trial + auto-rollback (`admit/rungs.ts`, `policies.ts`) | Validation tiers; A/B = champion/challenger for heads/knobs | S4 |
+| C18 | Autonomy dial (track-record freedom) | **Grow**: dynamic tier adjustment — source faculty standing raises/lowers effective tier within descriptor bounds; instance `AutonomyMode` = hard ceiling | S4 |
+| C19 | Sandbox + DSL (fuel-metered, `admit/dsl.ts`, `sandbox.ts`) | **Grow**: class policy conditions expressed as DSL artifacts (stage 5), executed in sandbox; validation-tier execution substrate | S2c |
+| C20 | Curriculum generator (certificates→positives/countermodels + RLFP labels) | **Repurposed**: label producer faculty feeding heads/credit pipeline | S4 |
+| C21 | Books + re-fold (hash, parentId lineage) | `.sbook` packs (§1.6): parentId = pack derivation DAG; re-fold = import **and** profile instantiation | S2d |
+| C22 | Risk–verdict matrix (reversible/bounded/irreversible × proved/refuted/unknown) | Stage-5 policy library (functions survive `GovernanceSpine` deletion) | S2c |
+| C23 | Governance pipeline + proposal-router(-port) | Ingress routing: source authentication frame → envelope (§1.2), peer/human routing | S2c |
+| C24 | Governance protected artifact kinds | Protected rows in class table + repertoire (§1.3/1.6) | S2d |
+| C25 | 20 faculty specs + categories, fallback registry, engine, judgment/perception/calibration/cascade/consolidation/metacognition faculty files | Capabilities (§1.5) + manifests/bindings; fallback = terminal degrade bindings; faculty impl files = bundle implementations | S3 |
+| C26 | 53 oracle operations: lm/embedding/engine(z3,clingo,minisat,tau-prolog,metta)/formalization/gbnf/**distillation.\*/cascade.\*/creditAssignment.\*/self.mod.\*/transport.\*** | Binding table capability→faculty→oracle op; op **groups become tiers**: distillation.*→heads tier, cascade.*→system-one faculty, creditAssignment.*→credit pipeline, self.mod.*→self proposals, transport.*→egress ports | S3 |
+| C27 | Self tools ×8 (`tools/adapters/self/`: tune-knob, switch-strategy, shadow-run, scaffold-capability, register-tool, register-rule, apply-fix, context) | Self faculty emitters per class (knob/strategy/head/tool/rule/patch); **shadow-run = shadow validation tier impl** | S3/S4 |
+| C28 | Self: `ReasoningAboutReasoning`, `SelfOptimizer`, `architecture-driver`, `host` | Self faculty bundle (metacognition capability impls) | S3 |
+| C29 | System-one (~60 modules: heads/specs/training/artifacts/ontology, calibration, bakeoff, eval-set, trace-grader, label-sources, manifold/cascade reflexes, groundedness/wake/resource gates, WASI bundles) | Head/manifold/cascade faculty bundles; `provisional-stamp.ts`→perception-port minting; WASI bundle = edge profile artifact | S3/S4 |
+| C30 | NAL: rules (core/comparison/higher-order/meta/structural/temporal/variable), interpreter, laws, codecs, temporal, verify | Logic impl + RuleAST spec artifacts (§1.4 D7) | S2e |
+| C31 | Axiomatic: SLD, CNF, MUS, models, certificates, symmetry; Fuzzy logic | Logic impls unchanged (metadata additions only) | S2e |
+| C32 | Both projection engines (cross-logic + verified term) | One engine, two spec kinds (cross-logic/term); verifier recomputation module | S2e |
+| C33 | Economy: scheduler, VOI utility, **aging**, overlays-drives, successor-generation, td-learning, metareasoning, features | Clock allocation (scheduler/VOI); **aging→standing half-life policy**; successor→artifact producer (S4); td/metareasoning/features→credit+metacognition faculties | S4 |
+| C34 | Drives: bootstrap, builtin, meta-goals, DriveManager | Flywheel sponsors per clock (§1.3): capture/react/retrospect/train/consolidate/tune/patch | S4 |
+| C35 | Source reputation (`kernel/source-reputation.ts`, reputation-keys) | Dynamic trust input: reputation standing modulates kind ceilings for peer/self sources (within table caps) | S4 |
+| C36 | Slash commands (`/believe /ask /goal /derive /truth /lm-* /list /save /load /episodes /drives /rl-status /self-*`), CLI, bot transports (ws/http/mcp/irc) | L3 profile apps over RuntimeInstance views/proposals — command surface survives verbatim, rehomed | S3 |
+| C37 | MeTTa seam (`agent/metta-port.ts`) + engine | Exact-computation faculty; MeTTa execution = effect executor behind action stage | S3 |
+| C38 | Observe package (`ScenarioProfile`, `ShadowWorktreeManager`) + ui-server scenarios | **Grow**: shadow-CI tier implementation substrate + auditor profile UI | S3/S5 |
+| C39 | UI packages (ui, ui-components, ui-webllm, ui-server) | Untouched except imports; lenses bind to FoldRegistry views | S1 |
+| C40 | Capability manifest + `gates-consolidated` + ~45 gate scripts | Integrity aggregator + checker-manifest registry source (§1.9) | S0 |
+| C41 | Benches (fundamentals/cycle/manifold/system-one) + demos d1–d12 | Phase exit benches; demos become profile-cell golden scenarios + DoD scenes | S3/S4 |
+| C42 | Genome defs→generated schemas (all vocabularies) | Kept as the one-declaration mechanism; grows class/trust/profile/budget tables | all |
+| C43 | Kernel: `atomic.ts`, `factory.ts`, `event-ring.ts`, `ingress.ts` | Instance machinery: atomic commit helpers, composition factories, ingress = envelope builder | S1/S2c |
+| C44 | `log/pins.ts` + `oracles/pins` (two pin stores) | **Unified PinStore port** (one impl): LM provenance pins + evidence pins (§1.5) | S3 |
+| C45 | Codemod + proc adapters (`tools/adapters/`) | Codemod = patch-class producer tooling + migration codemods; proc = allowlisted effect executor | S2/S3 |
 
-**Reusable verbatim**: `Logic<T>` port; `Stamp`+`createDerivedStamp`; `BUDGET_RESOURCES` charge/refuse path (`src/budget/budget-resources.ts:30`); 12 law modules; `Truth.revision`; proposal lifecycle pure machine; Repertoire/Books/RUNGS/policies/sandbox; transcribed verifier truth table + drift test; bake-off/eval-set/calibration (`src/lm/system-one/`); VOI scheduler (`src/economy/{scheduler,utility-voi}.ts`, pure functions, deterministic); drivers (`src/drives/`); measurement plane (`packages/observe`, `src/log/DerivationLedger.ts`).
+**Repurpose pattern:** when a component is deleted as a *system*, its *mechanism* becomes a tier/port/faculty in the new architecture (spine→stage library, ledgers→topics, dial→dynamic tier, mining→outcome miner, aging→half-life, shadow-run→shadow tier, curriculum→producer, cycle-trace→telemetry). S0 inventory rows must name the repurposed home, not just "deleted".
 
 ---
 
-## 1. Perfected architecture (v2.1 spec)
+## 1. Perfected architecture (v2.3 spec)
 
-### 1.1 Dependency DAG (the only legal import direction)
+### 1.1 Dependency DAG
 
 ```
-L0  @senars/kernel        types, stamp, truth algebra, budget arithmetic (port),
-                          class engine, admission pipeline, fold registry, log port
-L1  substrate ports       genome schemas (generated), faculty/capability specs,
-                          logics port + engines, store ports, clock/id/rng (env)
-L2  population adapters   faculties (bundles), admit/ + proposal/ + governance/,
-                          economy, drives, self-tools, metta/lm ports
-L3  profiles & apps       profile artifacts → composition root (src/cli, src/agent)
-L4  external              immutable runner, human cosigner, peer kernels, UI
+L-1 @senars/terms       merged term data: intern, canonical, codec, accessors (zero deps)
+L0  @senars/kernel      stamp, truth algebra, budget arithmetic (port), class engine,
+                        admission pipeline, fold registry machinery, log port, env(clock/id/rng)
+L1  substrate           genome schemas+tables (depend on L0 types), logics port+engines,
+                        capability specs, store ports        — validator impls register into L0 port
+L2  population          faculty bundles, admit/proposal/governance fns, economy, drives, self-tools
+L3  profiles/apps       profile artifacts → composition root creates RuntimeInstance(s)
+L4  external            immutable runner, human cosigner, peer kernels, UI
 ```
-Rules: L(n) imports L(<n) only; kernel imports **no** cognitive names (belief/reward/truth are L2 table data); checks against this DAG are `import:boundary` + new `core:no-faculty` (S0).
+Rules: L(n) imports L(<n) only; kernel names no cognitive concepts; **no module-scope mutable singletons** below L3 (composition root owns instances).
 
-### 1.2 Trusted admission — the transaction everything else hangs on
+### 1.2 Trusted admission — intent in, effects out
 
-TODO15's `Proposal{source, trust, cost}` is **self-asserted** — a proposer can claim `source:'human'`, high trust, low cost. Perfected split:
+TODO15's self-asserted `Proposal{source,trust,cost}` is replaced by a kernel-built envelope; admission **never does IO or heavy compute** (commit records intent + state transition; effects execute afterwards, §below).
 
 ```ts
-// Kernel-side envelope: built by the ingress port from the authenticated caller
-// frame, never from payload. Faculties receive a capability to submit, not fields to fill.
-interface AdmissionEnvelope {
-  seq: number;                 // kernel-assigned at commit
-  correlationId: UUID;         // kernel-minted (idempotency key = hash(source, clientNonce))
-  source: TrustedSource;       // 'human'|'peer:<id>'|'self-tool:<id>'|'faculty:<id>' — set by port auth
-  ts: TimestampMs;             // kernel clock (env.ts Clock), never proposer-supplied
-  schemaVersion: number;       // proposal schema major; migrators are artifacts
+interface AdmissionEnvelope {           // built by ingress port from authenticated caller frame
+  correlationId: UUID;                  // idempotency key = hash(source, clientNonce)
+  source: TrustedSource;                // 'human'|'peer:<id>'|'self-tool:<id>'|'faculty:<id>'
+  ts: TimestampMs;                      // kernel clock
+  seq: number;                          // assigned at commit
 }
 interface Proposal {
-  envelope: AdmissionEnvelope;          // trusted, kernel-owned
-  mutationClass: MutationClassId;        // declared; checked against effect manifest
-  effects: EffectManifest;               // NEW: declared write/egress set (see below)
-  payload: unknown;                      // opaque to kernel, schema-validated per class
-  stampRefs: readonly UUID[];            // evidence lineage (S2a kinds ride here)
-  justificationRefs: readonly UUID[];    // bake-off / shadow / CI evidence stamps
+  envelope: AdmissionEnvelope;
+  mutationClass: MutationClassId;       // declared; checked vs effect manifest
+  effects: EffectManifest;              // {writes: PortId[], egress: PortId[]} (firewall input)
+  payload: unknown;                     // exactly current class schema version — no other versions exist
+  stampRefs: readonly UUID[];           // evidence lineage (§1.4)
+  justificationRefs: readonly UUID[];   // validation-tier evidence stamps
 }
-interface EffectManifest {               // the firewall becomes checkable
-  writes: readonly PortId[];             // e.g. 'belief-truth', 'policy-weights', 'attention'
-  egress: readonly PortId[];             // external calls/effects (action-class only)
-  reads?: readonly PortId[];             // declared for audit, not enforcement
-}
+type AdmissionResult =
+  | { admitted: true; event: EventRef }
+  | { admitted: false; reason: RefusalReason; detail: string }
+  | { admitted: true; pendingCosign: { requestedFrom: TrustedSource; expiresAt: TimestampMs } };
 ```
 
-**Admission pipeline** (fail-closed at every stage; refusal = explicit event with reason):
+**Pipeline** (fail-closed; quote ≠ reserve):
+0. **Schema** — current version only. Old-version payloads are refused, full stop (there are no migrators).
+1. **Effect check** — `effects.writes ⊆ allowedPorts(class)`, no barred pair (table §1.3). Ports accept writes only against committed events, so a lying manifest gains nothing.
+2. **Budget quote** (cheap, advisory) — dims derived from class descriptor `budgetDims`, priced by operation table; unaffordable ⇒ refuse before expensive trust/validation work.
+3. **Trust floor** — computed TrustProfile (§1.4) vs class `minTrust`+`requiredEvidenceKinds`, collapsed per class `collapseRule` (default `min`).
+4. **Validation evidence** — per class clock: in-range / runtime / bake-off parity stamp / shadow receipt / external verdict present & fresh.
+5. **Policy bundle** — 4 gates as stages: budget (final availability), perception (evidence-stamping rules), reward (source rules; firewall via stage 1 generically), action (external-effect authorization). Per-class conditions beyond the stages are **fuel-metered DSL artifacts** (sandbox/DSL, C19) evaluated here — policy is admitted data, not code — with the risk–verdict matrix (C22) as default library. Effective tier = min(descriptor `tierBySource`, instance `AutonomyMode` ceiling), adjustable up within descriptor bounds by the autonomy dial from source-faculty standing (C18, S4).
+6. **Cosign gate** — if `tierBySource[source]` requires cosign ⇒ commit `cosign-requested` event, return `pendingCosign`, reserve nothing (TTL from descriptor; expiry ⇒ refusal event). Cosignature = human faculty proposal referencing the request.
+7. **Commit** — reserve budget (short TTL) → append exactly one state-log event (seq assigned) → charge → fold. Refusal at any stage ⇒ audit-log event + reason.
 
-0. **Schema** — payload validates against class schema (genome Zod, versioned; unknown major → refuse, old major → registered migrator).
-1. **Class/effect check** — `effects.writes ⊆ allowedPorts(class)` and no barred cross-class pair in table (S2c). *Lying is contained*: state ports accept writes **only** via their gated handlers, which verify a committed admission event — a false manifest buys nothing because the port checks the event, not the claim.
-2. **Trust floor** — `computeTrustProfile` (§1.4) ≥ class minimum for this source tier; source-tier floors (peer < self-tool < human) are table data.
-3. **Budget reserve** — quote from operation→dimension table (`BUDGET_RESOURCES` + `control-budgets` scopes), reserve; charge on commit, release on refusal. Charge-or-refuse is atomic with commit (no overrun by construction).
-4. **Validation tier evidence** — per class clock (§1.3): in-range check / runtime gates / bake-off parity stamp / shadow-CI receipt / external-runner verdict, as required.
-5. **Policy bundle** — the 4 kernel gates as *stages* with distinct jobs (not one blob): budget→reserve check, perception→evidence stamping rules, reward→evidence-source rules (firewall applies via stage-1 effect check generically — reward is a source, not a special case), action→external-effect authorization (autonomy mode/dial, `NON_EXECUTING_MODES`).
-6. **Commit** — exactly one state-log event appended (the `proposal/lifecycle.ts` commit discipline generalized); seq assigned; reducers fold it. Application to live state happens **only** as fold + port handlers downstream of commit.
-7. **Refuse** — audit-log event (refusals fold into counters only, never state), reservation released, reason from shared taxonomy.
+**Intent/effect separation**: commit folds pure state and may emit `pendingEffects[]` (external calls, MeTTa tool exec, LM calls). Executor faculties (L2) perform effects afterwards and submit **outcome proposals** (evidence stamps). Admission doing IO is architecturally impossible — this also makes replay pure.
+Concurrency: single-writer seq; concurrent proposers serialize at commit. Determinism via injected clock/id/rng.
 
-Concurrency: faculties propose concurrently; admission serializes by seq (single writer). Replay re-folds recorded seq/ts — determinism already supported by deterministic clock/id injection (`kernel/env.ts`) and `test:determinism`/`test:hermetic`.
-
-### 1.3 Mutation classes — descriptor, not string
-
-Class = row in the loaded table with kernel-read fields only (cognitive names are values, never kernel identifiers):
+### 1.3 Mutation-class descriptor
 
 ```ts
-interface MutationClassDescriptor {
-  id: string;                       // 'belief' | 'goal' | 'attention' | 'rule' | ...
-  allowedPorts: readonly PortId[];  // effect-manifest ceiling (stage 1)
-  barredFrom: readonly string[];    // class ids that may never write these ports
-  protected: boolean;               // tier floor: cannot be lowered below kernel tier (K-C)
-  reversible: boolean;              // revert contract required at registry
-  clock: ClockId;                   // validation latency class (below)
-  tierBySource: Partial<Record<SourceTier, AutonomyTier>>;  // cosign policy per class
-  minTrust: number;                 // computed-trust floor (stage 2)
-  evidenceKinds: readonly EvidenceKind[];  // kinds this class may mint/consume
-  standingPolicy?: StandingPolicyId;       // §1.7 for artifact classes
+interface MutationClassDescriptor {   // loaded table (genome), kernel reads only these fields
+  id: string;
+  allowedPorts: readonly PortId[];
+  barredFrom: readonly string[];
+  protected: boolean;                 // rows un-removable below kernel tier
+  reversible: boolean;
+  clock: ClockId;                     // ms|sec|hours|days|weeks (validation latency × tier)
+  tierBySource: Partial<Record<SourceTier, AutonomyTier>>;
+  minTrust: number;
+  collapseRule: 'min' | 'revision';   // trust vector → scalar
+  requiredEvidenceKinds: readonly EvidenceKind[];   // e.g. heads: ['shadow','field']; LM-derived: ['llm-prior'] + pin
+  budgetDims: readonly BudgetDimensionId[];
+  queuePolicy: 'drop-oldest' | 'refuse-newest' | 'shed-lowest-trust';
+  pendingTtlMs: number;
+  evidenceKinds: readonly EvidenceKind[];   // kinds this class may mint
+  standingPolicy?: StandingPolicyId;
+  policyDsl?: ArtifactRef;            // optional stage-5 DSL conditions (C19)
 }
 ```
+New class earns existence only if its row differs on ≥1 axis (write-set × reversibility × blast radius × evidence sensitivity × queue/collapse). The old content/rule queue special-casing is now just two rows (`queuePolicy`).
 
-Clocks (validation latency × tier), as data: `ms` attention/reflex (in-range, auto) · `sec` beliefs/goals (runtime stages 0–3+5) · `hours` heads/knobs (bake-off+calibration, sandbox tier) · `days` rules/projections/patches (shadow worktree, governed tier) · `weeks` kernel/policy (law battery+replay, external+human). VOI scheduler (`economy/scheduler.ts` pure functions) allocates across clocks; no cron outside budget accounting.
+### 1.4 Evidence contract — replaced, not extended
 
-Classification principle for new classes: **write-set × reversibility × blast radius × evidence sensitivity** — a class earns existence only if its row differs on ≥1 axis.
-
-### 1.4 Evidence contract — formalized
-
-**Stamp v2** (additive, replay-compatible): keep `{id,ts,parents,derivation,evidence}`; add
-`evidenceRefs: readonly EvidenceRef[]` where `EvidenceRef { kind, originStampId, via?: projectionId }`, deduplicated, inherited through `createDerivedStamp`/`mergeStamps` (lineage unions; **confidence never unions**). Old stamps decode as `kind:'unknown'` at lowest ceiling; kinds declared in genome defs, seeded from `SOURCE_QUALITY` + `projection-derived:<id>`.
-
-**EvidenceVector** (per claim/artifact, sparse): `Partial<Record<EvidenceKind, TruthValue>>` — revisions happen **within** a kind; cross-kind collapse to a scalar happens only at a declared query point with the collapse rule stamped into the result. This is the MeTTa never-union-on-similarity arbiter generalized.
-
-**TrustProfile (computed, §stage 2)**:
-```
-ceiling(kind)        = trustTable[kind]                    // generalizes SOURCE_QUALITY_CONFIDENCE
-chainFactor(chain)   = Π projectionCeiling(p)              // each ≤ 1, artifact-carried
-trust(claim)         = min over supporting kinds of ceiling(kind) × chainFactor(its chain)
-```
-Projection transform law: `c_out ≤ ceiling(rule) · c_in` and `kinds_out ⊆ kinds_in ∪ {projection-derived:rule}`; partiality: condition false ⇒ **no stamp minted**, typed refusal (projections are partial functions, never casts).
-
-**K9 (no laundering) — three checkable clauses**, law `projection-no-laundering` + standing guard:
-1. *Confidence*: output confidence ≤ ceiling-composed input confidence (recompute from declarative params, §D7).
-2. *Kinds*: output evidence-kinds ⊆ ancestor kinds ∪ declared derived-kind.
-3. *Independence*: supporting stamps contain no descendant of the claim itself (cycle/self-evidence check over stamp DAG; traversal memoized, depth-bounded by `evidence`).
-
-**Declarative spec / handler split (D7)** — applies to projections *and* `RuleAST` (`logics/port.ts`):
-spec artifact `{id, version, digest, conditionAST, truthParams{ceiling, fnName|tableRef}, fragment}` (admitted, revertable) + handler (code: `project()` closure / truthFn impl) registered with matching digest. `VerifierProjectionEngine` + transcribed `VERIFIER_TRUTH_TABLE` is the independent recomputation path for term projections; cross-logic projections get the same treatment (second implementation of truth transform from params only). Legacy closure projections: grandfathered by pinning handler digest + extracting params; condition-closure projections are honestly marked `unverified-spec` until rewritten declaratively — integrity reports the count.
-
-**Logic port v2 additions** (`logics/port.ts`): `capabilities` (ops offered), `fragment` (translatable term subset, per direction), `codecFidelity` (round-trip law ref), `verifierRef` (checker-manifest id, §1.9). NAL/Axiomatic/Fuzzy implement unchanged semantically; additions are metadata + verifier pointers.
-
-### 1.5 Faculties — two levels, finally separated
-
-- **Capability** = one of the 20 specs in `faculties/specs.ts` (`FacultySpec{name, oracleOperation, fallback, …}` — keep, it's good).
-- **Faculty (bundle)** = provider artifact manifest binding capabilities to cost/trust/isolation:
-
+**Stamp (clean replacement, old field deleted same phase):**
 ```ts
-interface FacultyManifest {           // admitted artifact, class 'faculty'
-  id: string; version: string; digest: string;
-  provides: readonly CapabilityName[];         // subset of specs it implements
-  costModel: BudgetQuoteShape;                 // per-call dims (kernel quotes, §1.2 stage 3)
-  trustCeiling: number;                        // ≤ min ceiling of its evidence kinds
-  degradeTo: string | null;                    // next FacultyManifest id (replaces degrade())
-  isolation: 'in-process' | 'subprocess' | 'remote';
-  egress: readonly PortId[];                   // declared; enforced by ports
+interface Stamp {
+  readonly id: UUID;              // content hash: H(parents ‖ derivation ‖ evidenceRefs ‖ height) — tamper-evident, dedup-merge
+  readonly ts: TimestampMs;       // informational, excluded from hash
+  readonly parents: readonly UUID[];
+  readonly derivation: readonly string[];
+  readonly height: number;        // Lamport: 0 = root evidence, else 1+max(parent heights) — replaces `evidence:number`
+  readonly evidenceRefs: readonly EvidenceRef[];  // {kind, originId} — origin = evidence event/vault digest id
 }
 ```
-`degrade()` semantics: budget exhaustion / oracle failure ⇒ proposer emits admission proposal binding the `degradeTo` manifest (fallback registry entries become manifests' terminal bindings). Shedding is stage-1–6 identical to any admission — graceful degradation is a theorem, and *absence* of a faculty is a tested state (capability unbound ⇒ typed refusal, never silent fallback). Engine (`faculties/engine.ts`) resolves capability→faculty via the **binding table artifact** (class policy), so removing/swapping a faculty is an admitted registry change, not a code edit. Human/peer/self-tool are manifests too: human (ceiling high, bandwidth = rate-limit in cost model, output kind = cosignature), peer (remote isolation, ceiling capped by `PEER_AGENT` kind, artifacts enter sandboxed tier), self-tool (the 8 tools in `tools/adapters/self/`).
+Every root stamp is minted by an ingress/perception port with a declared kind — **untyped evidence cannot be minted** (no `unknown` kind exists). `createDerivedStamp`/`mergeStamps` inherit refs (lineage unions, confidence never unions); merge dedups identical content hashes naturally.
 
-### 1.6 Artifact system — one registry, three ancestors
+**EvidenceVector** per claim: `Partial<Record<EvidenceKind, TruthValue>>`; revision within kinds only; scalar collapse at declared query points per class `collapseRule`.
 
-Unify (S2d): **Repertoire** is the population registry — migrate its in-memory `Map` to a **fold** over `AdmissionEvent`s (it already emits them; `rollback` exists), split `Artifact.truth` into `payloadTruth` (content) vs `standing` (§1.7). **GovernanceArtifacts** become the protected tier of the same registry (`protected:true` classes). **RuleTable revert** becomes the generic `revert(revision)→event` contract. Status vocabulary merges RUNGS = `admit/lifecycle` phases = Repertoire statuses into one genome list: `candidate→validated→admitted→active→review→demoted→retired` (+`quarantined`). Books/packs: import = `books-re-fold` path — each entry re-proposed through §1.2 (peer books land sandboxed); export = Book snapshot + `.sbook` serialization (new, canonical-JSON via `kernel/terms/canonical.ts` digest rules). Naming: `proposal/lifecycle.ts` = pre-admission judge/commit (keep name); `admit/lifecycle.ts` = post-admission rung manager (rename to `rungs-manager` in S2d to end the collision).
-
-### 1.7 Standing algebra — the keystone, made computable
-
-Outcome evidence schema: `{artifactId, episodeId (independenceKey), outcome:'success'|'failure'|'neutral', weight, stampRefs}` — emitted by ledger/eval ports, stamped per §1.4.
+**TrustProfile (computed):**
 ```
-initialStanding   = (f0,c0) from justification evidence kind, e.g. bake-off parity ⇒ kind 'shadow' ceiling
-revise(standing, outcomes):
-  group by episodeId  → within group keep strongest single outcome (correlated evidence counts once)
-  order deterministically by event seq
-  fold: standing = Truth.revision(standing, outcomeTruth)
-        outcomeTruth.c = weight × ceiling(kind) × independenceDiscount(ancestors∩artifactLineage ≠ ∅ ⇒ 0)
-demote  when exposure(f) < demoteAt      revert-proposed when < revertAt   (hysteresis gap, policy data)
-quarantine on verifier disagreement (drift) regardless of standing
+effective(kind) = min over supporting claims of ( ceiling(kind) × Π projectionCeilings(chain) )
+scalar = collapseRule == 'min' ? min_k effective(k) : fold_k Truth.revision(...)
 ```
-Properties to law-test: monotonicity in independent positives, commutativity/associativity inheritance (`revision-laws`), K9-clause-3 (self-evidence contributes 0). Successor-generation proposes demote/revert (S4) — standing never mutates outside revision+admission.
+**Projection law**: partial (condition false ⇒ no stamp, typed refusal), `c_out ≤ ceiling·c_in`, kinds ⊆ inputs ∪ {`projection-derived:<id>`}. **K9** = confidence clause + kinds clause + independence clause (supporting stamps ∩ descendants(claim) = ∅; memoized DAG walk — bench-bounded).
 
-### 1.8 Log, folds, views (read side, completed)
+**Spec/handler split**: projection/rule artifact = declarative spec `{conditionAST, truthParams{ceiling, fnName|tableRef}, fragment, version, digest}`; handler is *generated* from spec params + truth tables wherever possible, else registered code pinned by digest **and** verified by params-only recomputation (`VerifierTruthTable` pattern). No closure-only rules: unexpressible ⇒ not admitted, period.
 
-One append-only **state log** (committed events; source of truth) + **audit log** (refusals, counters) — today split across `DerivationLedger`/`GateEventLedger`/`KernelLedger`; converge behind the log port, implementations stay. **FoldRegistry** (renamed from replay-reducers; `kernel/reduce.ts` stays TermReducer): fold contract `{id, version, inputTypes, stateSchemaDigest, apply(event,state)→state}` deterministic & pure; snapshots are versioned caches (`SNAPSHOT_VERSION` discipline exists), never authoritative. **Views** = folds + `asOfSeq` + state digest (reproducible reads); lenses = named view filters (profile field, read-only). Raw content never enters the log: content-addressed vault keyed by digest, stamps reference digests, redaction/expiry are events (privacy row, §3).
+**Logic port v2**: + `capabilities`, `fragment` (per direction), `codecFidelity` law ref, `verifierRef` (checker manifest §1.9).
+
+### 1.5 Faculties, instances, profiles
+
+- **Capability** = spec (`faculties/specs.ts`, keep). **Faculty** = admitted manifest artifact `{provides, costModel, trustCeiling, degradeTo, isolation, egress}`. Degrade = admitted binding change to `degradeTo`; unbound capability ⇒ typed refusal (silence is a bug).
+- **RuntimeInstance** (created only by composition root): owns log, fold registry instance, repertoire fold, faculty binding, oracle/codec registries, budget ledger, vault handle, clock/id/rng. All former singletons (G11) become instance fields — concurrent profiles/shadow instances in one process work; tests stop leaking state.
+- Human/peer/self-tool are manifests (peer: remote, ceiling-capped, sandboxed admission; human: output kind = cosign proposal).
+- **LM provenance**: `llm-prior` evidence requires pin `{modelDigest, promptHash, outputHash, seed}` (`oracles/pins` exists); classes with `requiredEvidenceKinds∋llm-prior` refuse unpinned claims.
+- **Profiles** replace `ProfileConfig`/Env-overrides: profile artifact `{faculties[], bindingOverrides?, artifacts[], budget, policy, transports[], lenses[]}` instantiated into a RuntimeInstance with injected env (no globals mutated). Empty profile legal.
+
+### 1.6 Artifacts — one registry, deletions explicit
+
+Repertoire **is** the registry, as a log fold (in-memory Map version deleted): `Artifact{payloadRef, payloadTruth, standing, status, admission, ledger}`. Governance-artifact kinds = protected-tier rows (module deleted). Generic `revert(revision)→event` absorbs rule-table pattern (rule-table artifact type deleted). One status vocabulary (genome): `candidate→validated→admitted→active→review→demoted→retired` + `quarantined` — RUNGS/lifecycle/Repertoire lists collapse into it; `admit/lifecycle.ts` deleted, `admit/rungs.ts` becomes rungs-manager. Books: `.sbook` v1 = canonical-JSON `{manifest, entries[{artifactSpec, stamps}], hash}`; import = each entry proposed through §1.2 (peer ⇒ sandboxed tier); old Book in-memory type deleted.
+
+### 1.7 Standing algebra — computable, decay-aware
+
+Outcome = `{artifactId, episodeId, 'success'|'failure'|'neutral', weight, stampRefs}` ↦ evidence `(1,w)` / `(0,w)` / *no revision*. Outcomes are **mined from the log** by the repurposed `log/mine` outcome miner (C8) plus eval/ledger effect-executor reports — no separate outcome store. Fold: group by `episodeId` (correlated ⇒ strongest single outcome only), deterministic seq order, `standing = Truth.revision(standing, (f, w·ceiling(kind)·independence))` where independence=0 if stamp ancestors ∩ artifact lineage ≠ ∅. Initial standing from justification kind ceiling (`shadow` < `field`). Demote/revert thresholds with hysteresis gap (policy data); query-time half-life decay per `StandingPolicy` — parameters repurposed from economy `aging.ts` (C33) — fold stays pure/log-replayable; decay evaluated at `asOf`. Drift ⇒ quarantine regardless. Law tests: monotonicity, revision commutativity/associativity inheritance, self-evidence=0.
+
+### 1.8 Log, folds, views, vault
+
+**One EventLog** (port in kernel, one impl in `src/log/`): state topics (committed) + audit topics (refusals/cosign/counters) in one append sequence. `DerivationLedger`/`GateEventLedger`/`KernelLedger` deleted — derivation records are log events. **FoldRegistry** contract `{id, version, inputTypes, stateSchemaDigest, apply}`; kernel ships envelope folds (budget, repertoire, lineage counters), population registers domain folds. Snapshots: new version, old snapshots **invalid by construction** (regenerate; no reader). Views = fold + `asOfSeq` + state digest; lenses = named filters.
+**Privacy at the boundary**: perception ingress hashes/summarizes raw text before it enters any instance — log stores digests + evidence refs only; plaintext lives in per-instance vault (content-addressed, retention/redaction events). Replay equivalence is defined over `(log, vaultManifestId)` pairs.
 
 ### 1.9 Verifier independence — checker manifest
 
-Every graded surface registers a **checker manifest** `{surface, checkerArtifactId, importScope, vectorSetDigest}`; integrity verifies (a) import-graph disjointness (deps-direction machinery), (b) vector coverage, (c) drift test green (transcribed-table pattern: `verifier-truth-table.ts` + `verifier-drift.test.ts`). Instances: kernel→external runner, each Logic→transcribed verifier, projections→params-only recomputation, heads→frozen eval set, code→CI outside write scope, standing→independent outcome kinds. Import-disjoint is necessary, not sufficient — (b)+(c) are the sufficiency half.
+`{surface, checkerId, importScope, vectorSetDigest}` per graded surface; integrity checks disjointness (deps-direction machinery) + vector coverage + drift green. Instances: kernel→external runner, Logic→transcribed verifier, projections→params recomputation, heads→frozen eval set, code→CI, standing→independent kinds.
 
-### 1.10 Failure modes (all fail-closed, all explicit)
+### 1.10 Failure modes (fail-closed, tested as benches)
 
 | Failure | Behavior |
 |---|---|
-| Faculty crash / LM absent | capability unbound → typed refusal, or admitted degrade binding |
-| Budget exhausted mid-plan | per-step charge-or-refuse; partial results already committed stand; plan proposal refused with reason |
-| Projection condition false / unverifiable spec | refusal, no stamp; unverified-spec count reported |
-| Verifier drift on artifact | quarantine event; standing frozen; revert proposed |
-| Stamp DAG cycle attempt | merge refused at kernel (parents must pre-exist) |
-| Replay hash mismatch | halt, no new admissions (fail-closed) until operator event |
-| Peer book import | sandboxed tier; shadow-run (`tools/adapters/self/shadow-run.ts` pattern) before activation |
+| Faculty crash / capability unbound | typed refusal or admitted degrade binding |
+| Budget exhausted | quote-stage refusal; committed partials stand |
+| Cosign TTL expiry | refusal event; proposal may be resubmitted fresh |
+| Projection condition false | refusal, no stamp |
+| Verifier drift | quarantine event, standing frozen, revert proposed |
+| Stamp cycle attempt | refused at mint (parents must pre-exist; content hash) |
+| Replay/vault mismatch | halt admissions until operator diagnose event |
+| Peer book import | sandboxed; shadow-run before activation |
 
 ---
 
-## 2. Decisions & open questions
+## 2. Decisions, deletions, open questions
 
-**Locked**: **D1** layers≠folders (§1.1). **D2** genome defs = single declaration site; generated files never hand-edited. **D3** kernel names no cognitive concepts. **D4** CI triggers stay manual until S5 decision. **D5** integrity incremental per phase. **D6** *move-once*: S1 scaffolds `@senars/kernel` as façade; physical file moves happen after S2 interfaces freeze (stamp/truth/admission) to avoid double-churn. **D7** declarative spec/handler split for all admitted rules/projections. **D8** trusted envelope: source/trust/cost never proposer-asserted (§1.2). **D9** Repertoire-as-fold; no new artifact registry.
+**Locked**: D1 DAG (§1.1) · D2 genome single declaration · D3 kernel names no cognitive concepts · D4 CI triggers decided at S5 · D5 integrity metrics land per phase (sequencing, not compat) · **D6 NO LEGACY** — breaking replacements land whole; old formats/APIs/fixtures deleted same phase; no migrators, aliases, shims, or dual-running · D7 declarative specs only · D8 trusted envelope · D9 one of everything: one terms package, one log, one registry, one projection engine, one status vocabulary · D10 instance isolation, zero runtime singletons.
 
-**Open (◆ = blocks its phase)**: Q1 ◆ kernel file set for package (S0 ADR). Q2 ◆ Stamp v2 additive field vs schema bump — additive chosen above, needs replay-migration proof (S2a). Q3 protection-table signing root (S1). Q4 human cosign surface CLI/PR (S5). Q5 clock/standing thresholds initial values (S4, policy data). Q6 `.sbook` serialization format: canonical JSON vs CBOR (`cbor-x` already a dep) (S2d). Q7 legacy closure-projection rewrite budget: how many grandfathered `unverified-spec` tolerated at S2 exit? (S2e sets number).
+**Deletion inventory** — implementations deleted, capabilities preserved per §0.1 (each row names the surviving home; callers codemodded in-phase):
 
----
+| Deleted implementation | Capability survives as |
+|---|---|
+| `src/kernel/terms/` + `src/terms/` splits | Merged `packages/terms` (C5) |
+| `src/kernel/replay-compat.ts`, `KernelLedger.ts`; `log/DerivationLedger.ts`, `GateEventLedger.ts` stores | One EventLog + topics/views (C8–C10) |
+| `governance/artifacts.ts` registry + `GovernanceSpine` class | Protected class rows (C24); risk-verdict fns as stage-5 library (C22) |
+| `admit/projections.ts` engine (+ closure rules in `logics/projections.ts`) | One declarative engine + verifier module (C32) |
+| `admit/lifecycle.ts` (duplicate phase list) | Rungs-manager + genome status vocab (C15) |
+| `Stamp.evidence` field + fixtures | `height` + content hash (C7) |
+| `SOURCE_QUALITY_CONFIDENCE`/`confidenceCeiling` path | Genome trust table + computed TrustProfile (C6) |
+| `src/profiles/index.ts` registry/kinds/Env-overrides | Profile artifacts + RuntimeInstance injection (C36) |
+| Singleton exports (G11 list) | Per-instance registries (C44, §1.5) |
+| `log/pins.ts` **or** `oracles/pins` (one of the two) | Unified PinStore port (C44) |
+| Old snapshot reader/version | Regenerated snapshots, same hashing capability (C9) |
 
-## 3. Phases (exit gate green before next phase; full test output always)
+**Open (◆ blocks phase)**: Q1 ◆ exact `packages/kernel` file set (S0 ADR — now includes terms split decision). Q3 protection-table signing root (S1). Q4 human cosign surface: CLI prompt vs PR (S5; pipeline §1.2 already supports either). Q5 standing/clock/collapse initial values (S4, policy data).
 
-### S0 — Characterize & freeze (no behavior change)
-- [ ] S0.1 Kernel+admit inventory: every file in `src/kernel`, `src/admit`, `src/proposal`, `src/governance` — exports, outward imports, verdict. Known G1 violations listed. → ADR (Q1) + freeze list + kernel LOC budget baseline.
-- [ ] S0.2 `scripts/core-no-faculty.ts` cloned from `core-no-lm.ts` pattern over `scripts/lib/codegen/layer-boundary.ts`; register in `gates-consolidated.ts` architecture group; warn-mode until burn-down empties.
-- [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`): law/gate/test/missing per invariant; K6 audit spec = checker-manifest disjointness scan reusing `deps-direction.ts`.
-- [ ] S0.4 Regenerate `docs/GATE_AUDIT.md` from code (4 kernel gates, log writers enumerated, proposal-lifecycle commit as sole writer candidate).
-- [ ] S0.5 `scripts/integrity.ts` + `senars integrity` stub aggregating existing scans (ungated writes via `attention:write-surface`/`proposal:protocol` patterns, claims-without-tests via capability-manifest, self-grading overlap). Non-blocking group first.
-- **Exit**: boundary scans report with committed burn-down · `pnpm check` green · integrity prints baseline.
+## 3. Phases (exit gate green before next; full test output, no `tail`)
 
-### S1 — Kernel package (façade first, D6)
-- [ ] S1.1 `packages/kernel/` `@senars/kernel` scaffold (tsdown pattern from `packages/ui-webllm`), exports-audit + `pack:nars` wiring. Package re-exports `src/kernel` subset; root imports via package name behind adapters.
-- [ ] S1.2 Seam cuts: `env.ts` faculty-type → kernel-owned port; `index.ts` bag/log/memory re-exports → façade/adapters; ledger/replay depend on log **ports**.
-- [ ] S1.3 Zero-cognitive-dep scan over package (faculties/lm/logics/nar/metta = 0).
-- [ ] S1.4 K8 bench `tests/kernel/pure-kernel.test.ts`: empty profile admits (via human-manifest stub), charges, records, derives nothing; `verifyAllLaws` green.
-- [ ] S1.5 ADR process (`docs/adr/`): kernel change = ADR + law battery + replay equivalence.
-- **Exit**: standalone build · zero-dep scan · K8 bench · `pnpm check` green.
+### S0 — Inventory & baseline (deletion list is the deliverable)
+- [ ] S0.1 `scripts/capability-inventory.ts`: enumerate every exported symbol, faculty spec (20), oracle op (53), slash/CLI command, gate script, bench, demo across `src/`+`scripts/`; map each to its §0.1 disposition (survive/merge/repurpose/grow + phase). ADR closes Q1; freeze list + kernel LOC budget. **Unmapped row = S0 exit blocker.**
+- [ ] S0.2 `core:no-faculty` gate (clone `core-no-lm` pattern) — landed **hard-fail** by fixing current violations in-phase (`env.ts` port inversion), no warn mode.
+- [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`) incl. checker-manifest audit design.
+- [ ] S0.4 Regenerate `GATE_AUDIT.md` from code; enumerate log writers.
+- [ ] S0.5 `scripts/integrity.ts` + `senars integrity` over existing scans (ungated writes, claims/testless, self-grading). Blocking from S2 onward.
+- **Exit**: `pnpm check` green · integrity baseline + capability coverage printed (100% mapped) · deletion inventory committed.
 
-### S2 — Evidence contract + artifact unification (centerpiece; sub-steps strictly ordered)
-- [ ] **S2a Stamp v2** (§1.4): `evidenceRefs` additive; `createDerivedStamp`/`mergeStamps` lineage rules; snapshot/replay compat (old = `unknown` kind); stamp-causality law extended. Bench: replay-hash unchanged on legacy fixtures.
-- [ ] **S2b Trust computation**: trust table in genome defs (generalizes `SOURCE_QUALITY_CONFIDENCE`); kernel `computeTrustProfile(stampRefs, chain)`; migrate `confidenceCeiling` consumer (`KernelPerceptionGate`). Property tests: ceiling monotonicity, chain-factor ≤ input always.
-- [ ] **S2c Class engine + effect manifest** (§1.2/1.3): genome class table (incl. reward→truth bar as row, protected flag, tierBySource); kernel engine checks effects⊆ports; migrate 4 firewall sites (G4) + `GovernanceSpine`/risk-verdict as policy-bundle stage; ports enforce committed-event writes.
-- [ ] **S2d Artifact unification** (§1.6): Repertoire→fold over log events (Map becomes cache), split payloadTruth/standing, one status vocabulary (genome), governance kinds = protected tier, generic revert contract from rule-table pattern, Book export/import via re-fold + `.sbook` serialization (Q6), rename `admit/lifecycle.ts`→`rungs-manager`.
-- [ ] **S2e Projections**: spec/handler split (D7) for both engines — cross-logic (`logics/projections.ts`) and term (`admit/projections.ts`); ceilings + fragment + partiality; registry-admitted only (builtins grandfathered w/ handler-digest pinning, Q7 budget); law `src/verification/laws/projection-no-laundering.ts` (3 clauses §1.4) wired into `laws/index.ts`+`entry.ts`; extend `gate:cross-engine-agreement`.
-- **Exit**: every kind admits/reverts via one path (contract test) · K9 law + laundering-refusal bench green · no kernel file names a cognitive class (scan) · `pnpm check` + `gate:architecture` green.
+### S1 — `@senars/terms` + `@senars/kernel` (direct moves, no façade)
+- [ ] S1.1 `packages/terms/`: merge `src/terms` + `src/kernel/terms`, delete both, codemod all imports. `packages/kernel/`: move kernel files (minus terms/replay-compat), delete `index.ts` bag/log/memory re-exports, seam cuts (env port, log port).
+- [ ] S1.2 One EventLog impl; delete three ledger stores; callers codemodded.
+- [ ] S1.3 RuntimeInstance skeleton; kernel-path singletons deleted (threadScope etc. become instance fields or injected).
+- [ ] S1.4 Zero-cognitive-dep scan = 0; K8 pure-kernel bench (`tests/kernel/pure-kernel.test.ts`); ADR process.
+- **Exit**: standalone builds · scans green · K8 bench green · no `@senars/kernel/*` relative imports into `src/kernel` remain (deleted dir).
 
-### S3 — Faculty manifests, profile matrix, shedding
-- [ ] S3.1 `FacultyManifest` + binding-table artifact (§1.5); wrap fallback registry as terminal degrade bindings; engine resolves via binding.
-- [ ] S3.2 Profile schema-as-data reconciling `logic/coprocessor/agent/device` → target six (pure-kernel, reflex/edge, coprocessor, companion, auditor, research) as genome artifacts; empty legal.
-- [ ] S3.3 Six CI cells `tests/profiles/<name>.test.ts` (boot→golden tasks→laws→replay hash); coprocessor cross-loads another profile's faculties.
-- [ ] S3.4 Degradation bench: budget exhaustion ⇒ admitted degrade events, invariants hold, no silent swap (assert via log scan).
-- **Exit**: six cells green incl. pure-kernel · degradation bench green.
+### S2 — Evidence + classes + artifacts + projections (centerpiece, ordered a→e)
+- [ ] **S2a Stamp replacement**: content-hash id, `height`, `evidenceRefs`; delete `evidence` field + fixtures regenerated; perception ports mint typed roots; snapshot version bumped (old invalid).
+- [ ] **S2b Trust**: genome trust table; per-kind EvidenceVector + class collapse; delete `confidenceCeiling` path. Property tests (monotonicity, ceiling≤input). Traversal bench.
+- [ ] **S2c Classes/effects/cosign**: descriptor table (incl. firewall row, queue policies, required kinds, pending TTL, `policyDsl`); pipeline §1.2 incl. quote/reserve split + `pendingCosign` + stage-5 DSL policies w/ risk–verdict library (C19/C22); delete 4 firewall special-cases + spine wrapper class (functions survive).
+- [ ] **S2d Artifacts**: Repertoire-as-fold (Map version deleted), payloadTruth≠standing split, one status vocab, protected rows absorb governance kinds, generic revert, `.sbook` v1 + import-via-proposals.
+- [ ] **S2e Projections**: **delete both engines**; one engine over declarative specs + params-verifier; **every builtin projection survives** as spec+handler pair (condition→AST where expressible, else condition-handler pinned by digest with params extracted for verification — capability preserved, closure-as-authority deleted); K9 law (`verification/laws/projection-no-laundering.ts`, 3 clauses).
+- **Exit**: one-path admit/revert contract test · K9 + laundering-refusal benches · kernel-names-no-cognitive-concepts scan · capability coverage = 100% · `pnpm check` green.
+
+### S3 — Faculty manifests, instances everywhere, profiles, shedding
+- [ ] S3.1 `FacultyManifest` + binding artifact; delete `facultyRegistry`/`oracleRegistry` singletons (instance-owned); fallback registry ⇒ terminal `degradeTo` manifests.
+- [ ] S3.2 Profiles as artifacts (§1.5); delete `ProfileConfig` registry/kinds + Env overrides; slash-command surface + bot transports rehomed onto RuntimeInstance (C36 — command list diff = exit check); unified PinStore (C44); cycle-trace/stages → instance telemetry (C12).
+- [ ] S3.3 Six CI cells (pure-kernel, reflex/edge, coprocessor, companion, auditor, research): boot→golden tasks→laws→replay hash; two instances concurrently (isolation proof).
+- [ ] S3.4 Degradation bench (admitted degrade events only; log scan asserts no silent swaps).
+- **Exit**: 6/6 cells · degradation bench · singleton scan = 0 in runtime path.
 
 ### S4 — Couple the loop (standing = belief)
-- [ ] S4.1 Standing updater (§1.7) in repertoire fold: outcome grouping by episode, independence discount, hysteresis thresholds as policy data (Q5); law tests (monotonicity, self-evidence=0).
-- [ ] S4.2 Demote/revert proposals from `successor-generation` rewired through `proposal/lifecycle` judge (G9); A/B+auto-rollback (`admit/policies.ts`) as validation tier for heads/knobs.
-- [ ] S4.3 One bundle/credit pipeline: dialogue/arcade/bot/self-improve → grader → labels (`label-sources.ts`) + RLFP + reputation + schema scores.
-- [ ] S4.4 Clocks via VOI scheduler (data table §1.3); drives default-on (capture/retrospect); `control-budgets` green throughout.
-- [ ] S4.5 Fit J re-run: frozen eval-set (reaction rows excluded), pre-registered matrix published incl. negatives; baselines gate-free.
-- [ ] S4.6 Integrity completion: standing-receipt coverage, unverified-spec count, declaration count metrics live; wired into self-patch reward.
-- **Exit**: week-unattended run, every learned artifact receipted + standing revised · standing-laundering bench refused · coverage matrix public.
+- [ ] S4.1 Standing fold (§1.7): outcome miner over log (C8), aging half-life (C33), episode grouping, independence discount, hysteresis; law tests.
+- [ ] S4.2 Successor producer rewired through proposal judge; curriculum generator as label producer (C20); A/B+auto-rollback as heads/knobs validation tier; autonomy dial dynamic tiering live (C18).
+- [ ] S4.3 Unified bundle+credit pipeline (dialogue/arcade/bot/self-improve → grader → labels/RLFP/reputation/schema scores).
+- [ ] S4.4 VOI clocks (§1.3 table drives); drives default-on; budgets enforced at quote stage.
+- [ ] S4.5 Fit J: frozen eval set, pre-registered matrix incl. negatives, baselines gate-free.
+- [ ] S4.6 Integrity complete (§4 metrics live, blocking in CI group).
+- **Exit**: week-unattended run, all artifacts receipted+standing-revised · laundering bench refused · matrix public.
 
 ### S5 — External governance & self-hosting
-- [ ] S5.1 Kernel class row (§1.3): external runner + human cosign + law battery + replay equivalence (table+runner only, zero engine code).
-- [ ] S5.2 Immutable runner job outside write scope (from manual `ci.yml`, G10) issuing stamp-kind `external-runner` evidence.
-- [ ] S5.3 First governed self-merge with log receipt, replayable from genesis.
-- [ ] S5.4 Dogfood: successor of this plan proposed inside the system (`commands/self.ts`, PLAN.SELF.MANAGE) — TODO15's "document unnecessary" criterion, literal.
-- [ ] S5.5 D4 decision: push/PR CI triggers on/off, recorded.
-- **Exit**: one self-merge receipt + integrity report · successor authored in-system.
+- [ ] S5.1 Kernel-tier class row: external runner + human cosign + law battery + replay equivalence (table+runner only).
+- [ ] S5.2 Immutable runner (protected environment, from manual `ci.yml`) minting `external-runner` evidence kind.
+- [ ] S5.3 First governed self-merge, receipt replayable from genesis.
+- [ ] S5.4 Dogfood: successor plan proposed in-system (`commands/self.ts`) — TODO15's deletion criterion, literal.
+- [ ] S5.5 D4: CI trigger decision recorded.
+- **Exit**: self-merge receipt + integrity report · successor authored in-system.
 
-### Parallel — access (NEXT.3; depends only on S1+S3)
-Publish `@senars/kernel`/`@senars/ui`/MCP · `npx senars` · browser playground (edge profile) · Docker · 3-minute coprocessor video (script = S3.3 cell).
+### Parallel — access (NEXT.3; after S1/S3)
+Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP · `npx senars` (kernel zero-dep ⇒ tiny) · browser playground (edge) · Docker · coprocessor video (=S3.3 cell).
 
----
+## 4. Integrity — operationalized (blocking from S2)
 
-## 4. Integrity — operationalized (§5 TODO15: ideal → query → target)
-
-| Ideal | Query (source) | Target |
+| Ideal | Query | Target |
 |---|---|---|
-| Integrity | writes without admission event (log scan) + claims w/o tests (manifest) + self-grading (checker-manifest overlap) | 0/0/0 |
-| Cohesion | components outside {faculty,policy,fold} kinds (registry scan) | 0 |
-| Consistency | declarations per concept (genome scan) | 1 |
-| Trust | graded↔grader manifest overlap | disjoint |
-| Flexibility | profile matrix cells green (S3.3) | 6/6 |
-| Boundedness | overrun events (budget ledger) = 0; degrade bench green | 0 |
-| Auditability | replay hash match rate | 100% |
-| Evolvability | self-merges w/ receipt; revert contract test | ≥1, green |
-| Honesty | claims-w/o-tests; negatives recorded (S4.5) | 0, yes |
-| Portability | kernel cognitive imports (S1.3 scan) | 0 |
-| Privacy | raw-text payloads in log (scan); egress violations | 0 |
-| Simplicity | kernel LOC vs S0 budget; unverified-spec count | ≤budget ↓ |
+| Integrity | writes w/o admission event; claims w/o tests; self-grading overlap | 0/0/0 |
+| Cohesion | registry scan vs {faculty,policy,fold} | 0 outside |
+| Consistency | declarations/concept (genome) | 1 |
+| Trust | checker-manifest overlap | disjoint |
+| Flexibility | profile cells | 6/6 |
+| Boundedness | overrun events; degrade bench | 0; green |
+| Auditability | replay+ vault-manifest hash match | 100% |
+| Evolvability | self-merges w/ receipt; revert contract | ≥1; green |
+| Honesty | claims w/o tests; negatives recorded | 0; yes |
+| Portability | kernel cognitive imports; singletons in runtime path | 0; 0 |
+| Privacy | raw-text in log (boundary hash scan); egress violations | 0 |
+| Simplicity | kernel+terms LOC vs S0 budget | ≤ budget |
+| Preservation | capability-inventory coverage (§0.1): mapped+verified capabilities / inventoried | 100% |
 
-## 5. Risks, non-goals, honest limits
+## 5. Risks & non-goals
 
-Risks: stamp-DAG trust traversal cost (memoize + depth bound, bench in S2b) · legacy closure-projection conversion scope (Q7 cap, honest counting) · codemod churn from package move (D6, exports-audit guard) · admission overhead (S3.4 must stay inside control-budget scopes) · solo-maintainer load (kernel smallness + LOC tripwire) · AGPL friction (parallel publish early).
+Risks: within-phase big-bang breakage (mitigated by phase exit gates, not by compat shims) · codemod churn (exports-audit + typecheck per phase) · stamp-walk cost (memoize, S2b bench) · capability loss during deletion phases (mitigated by §0.1 coverage gate — unmapped capability blocks exit) · admission overhead (inside control-budget scopes, S3.4) · solo load (LOC tripwire).
 Non-goals: no new cognitive logic; no UI redesign beyond TODO11/12; no distributed kernel/Python bridge; no benchmark gaming.
-Honest limit: win = governance/auditability/continuity/cost, not raw capability vs frontier LLMs. Fit J (S4.5) separate and required.
+Honest limit: governance/auditability/continuity/cost — not raw capability vs frontier LLMs. Fit J (S4.5) separate and required.
 
-## 6. Definition of done — demo script (TODO15 §8, executable)
+## 6. Definition of done — executable demo
 
-1. Budget pressure → degrade **event** (S3.4), invariants hold.
-2. Peer Book imported → entries re-folded sandboxed (S2d); one artifact promoted via bake-off+shadow (S4.2).
-3. Artifact standing revised by independent outcomes via `Truth.revision`; a self-evidence laundering attempt contributes 0 (S4.1) — integrity shows it.
-4. Standing crosses revert threshold → revert proposed, admitted, replayed from genesis to identical hash.
-5. `senars integrity` prints §4 zeros; kernel changed only via S5.3 receipt.
-6. Next plan revision is proposed by the population itself (S5.4) — this document is deleted. One kernel. One loop. Many clocks.
+1. Budget pressure ⇒ degrade **event**; invariants hold (S3.4).
+2. Peer `.sbook` imported ⇒ sandboxed proposals; one artifact promoted via bake-off/shadow (S2d/S4.2).
+3. Intent committed ⇒ effect executed ⇒ outcome evidence revises standing via `Truth.revision`; self-evidence attempt contributes 0 (S4.1).
+4. Standing crosses revert threshold ⇒ revert admitted; replay (log+vault manifest) reproduces identical hash.
+5. `senars integrity` prints §4 zeros; kernel untouched or changed via S5.3 receipt only.
+6. Successor plan proposed by the population itself (S5.4) ⇒ this document is deleted. One kernel. One loop. Many clocks. No legacy.
