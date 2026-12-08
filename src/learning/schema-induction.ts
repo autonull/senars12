@@ -17,7 +17,7 @@ import { createLogger, type Logger } from '@senars/util/logger';
 import { LruCache } from '@senars/util/lru-cache';
 import { clamp01 } from '@senars/util/numeric';
 import { ambientRng } from '@senars/util/random';
-import type { MemoryReader } from '../memory/ports/index';
+import type { MemoryReader } from '@senars/memory/ports';
 import type { TextGenerator } from '../ports';
 import type { Term } from '@senars/terms';
 import { containsSubterm, getSubject, Truth, termKey } from '@senars/terms';

@@ -110,7 +110,7 @@ export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '../learning/ind
 export { createMockLMService } from '../lm/lm-service';
 export { createEmbeddingCache, EmbeddingCache } from '../lm/system-one/index';
 export { createLogStore, createLogStoreEventLog, LogStoreEventLog } from '../log/index';
-export { DEFAULT_MEMORY_CONFIG } from '../memory/config';
+export { DEFAULT_MEMORY_CONFIG } from '@senars/memory/config';
 export {
   type AssociativeMemory,
   AssociativeRegistry,
@@ -125,7 +125,7 @@ export {
   LinkLayerMemory,
   Memory,
   symbolicSummary,
-} from '../memory/index';
+} from '@senars/memory/index';
 export { ProposalBag } from '../meta/index';
 export { withinWorkspace } from '../motor/workspace';
 export { NARExecution } from '../nar-execution';

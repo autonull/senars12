@@ -1,7 +1,7 @@
 import { getOrInsert } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { EmbeddingGenerator } from '../../memory/embedding';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import { resolveEmbeddingGenerator } from '../embedding-runtime';
 import type { EmbeddingCache as EmbeddingCacheApi, EmbeddingPointer } from './types';
 

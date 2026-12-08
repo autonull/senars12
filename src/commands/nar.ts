@@ -1,5 +1,5 @@
 import type { CommandDefinition } from '../commands/types';
-import { filterByTerm } from '../memory/term-filter';
+import { filterByTerm } from '@senars/memory/term-filter';
 import { termParser } from '@senars/terms';
 import { formatNarseseTruth } from '@senars/terms/truth';
 import { narOf, requiring } from './utils';

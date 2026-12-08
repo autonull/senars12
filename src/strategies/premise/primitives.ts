@@ -1,9 +1,9 @@
 import { collectUpTo, getOrInsert } from '@senars/util/collections';
-import { GRAPH_MEMORY, type RecallHit } from '../../memory/associative';
-import type { Concept } from '../../memory/concept';
-import type { EmbeddingLayer } from '../../memory/links/EmbeddingLayer';
-import { LINK_LAYER } from '../../memory/links/types';
-import type { MemoryView } from '../../memory/view';
+import { GRAPH_MEMORY, type RecallHit } from '@senars/memory/associative';
+import type { Concept } from '@senars/memory/concept';
+import type { EmbeddingLayer } from '@senars/memory/links/EmbeddingLayer';
+import { LINK_LAYER } from '@senars/memory/links/types';
+import type { MemoryView } from '@senars/memory/view';
 import type { Term } from '@senars/terms';
 import { getArgs, Stamp, sharesSymbol, TermMap, termsEqual } from '@senars/terms';
 import type { Task } from '@senars/types';

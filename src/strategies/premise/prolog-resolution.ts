@@ -3,8 +3,8 @@
  * Horn clause backward chaining, occurs-check, depth-bounded search.
  * Registered as `premise` strategy `prolog-resolution`.
  */
-import type { Concept } from '../../memory/concept';
-import type { MemoryView } from '../../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { MemoryView } from '@senars/memory/view';
 import type { Term } from '@senars/terms';
 import { applySubstitution, getArgs, type Substitution, unify } from '@senars/terms';
 import type { Task, TaskType } from '@senars/types';

@@ -3,8 +3,8 @@
  */
 
 import { cachePath, envStr } from '@senars/config';
-import { EpisodicMemory } from '@senars/nar/memory/episodic';
-import { consolidateEpisodes, type PromotionResult } from '@senars/nar/memory/retrieval-verified';
+import { EpisodicMemory } from '@senars/memory/episodic';
+import { consolidateEpisodes, type PromotionResult } from '@senars/memory/retrieval-verified';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { ExtendedAgent, NARConfig } from '../../agent/index';
@@ -18,7 +18,7 @@ import {
   resolveEmbeddingGenerator,
   setRouting,
 } from '../../lm/index';
-import { JsonlSessionManager } from '../../memory/index';
+import { JsonlSessionManager } from '@senars/memory/index';
 import { createRuntimeInstance, type RuntimeInstance } from '../../facade/runtime-instance';
 import { readEpisodicConfig } from './env-config';
 import { mettaPort } from './metta';

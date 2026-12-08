@@ -1,5 +1,5 @@
-import type { Concept } from '../../memory/concept';
-import type { MemoryView } from '../../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { MemoryView } from '@senars/memory/view';
 import { containsSubterm, type Term } from '@senars/terms';
 import { Strategy } from '../base';
 import type { SamplingStrategy } from '../types';

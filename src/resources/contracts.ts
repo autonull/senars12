@@ -24,7 +24,7 @@
 
 import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
 import { DEFAULT_REPUTATION_CAPACITY } from '@senars/kernel/source-reputation';
-import { DEFAULT_MEMORY_CONFIG } from '../memory/config';
+import { DEFAULT_MEMORY_CONFIG } from '@senars/memory/config';
 import { DEFAULT_QUEUE_LIMITS, PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
 import { DEFAULT_QBELIEF_CAPACITY } from '../rl/impls/QBeliefStore';
 import { RULE_TABLE_MAX_HISTORY } from '../rules/impls/rule-table';

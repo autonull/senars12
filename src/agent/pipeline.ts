@@ -13,7 +13,7 @@ import type { LMTask } from '@senars/types/llm';
 import type { Middleware } from '@senars/util/middleware';
 import type { LLMCortex } from '../cortex/LLMCortex';
 import type { EventLog } from '../log/index';
-import type { MemoryService } from '../memory/MemoryService';
+import type { MemoryService } from '@senars/memory/MemoryService';
 import type { ToolRegistry } from '../motor/ToolRegistry';
 import { motorToToolSet } from '../motor/toToolSet';
 import type { CognitiveEvent } from '@senars/schemas/index';

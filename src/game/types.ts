@@ -11,7 +11,7 @@ import type { CapabilityTier } from '../agent/profiles';
 import type { ParameterTable } from '@senars/config/parameter-table';
 import type { FocusStepReport } from '../focus/Focus';
 import type { FocusBag } from '../focus/FocusBag';
-import type { MemoryStatistics } from '../memory/ports/index';
+import type { MemoryStatistics } from '@senars/memory/ports';
 
 /** Structural NAR subset sensors may read (never mutate). */
 export interface NARState {

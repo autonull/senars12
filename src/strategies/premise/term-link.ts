@@ -1,7 +1,7 @@
 import { uniqueBy } from '@senars/util/collections';
-import type { AssociativeRegistry, RecallHit } from '../../memory/associative';
-import { LINK_LAYER } from '../../memory/links/types';
-import type { MemoryView } from '../../memory/view';
+import type { AssociativeRegistry, RecallHit } from '@senars/memory/associative';
+import { LINK_LAYER } from '@senars/memory/links/types';
+import type { MemoryView } from '@senars/memory/view';
 import { getPredicate, getSubject, type Term, termKey } from '@senars/terms';
 import type { Task } from '@senars/types';
 import { createSecondaryTask } from '@senars/types';

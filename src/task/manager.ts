@@ -3,7 +3,7 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { maxBy, rankBy } from '@senars/util/collections';
 
 import type { GateRegistry } from '../governance/gates/GateRegistry';
-import type { TaskAdmission } from '../memory/ports/index';
+import type { TaskAdmission } from '@senars/memory/ports';
 import type { Task } from '@senars/types';
 
 export type TaskLifecycle = 'pending' | 'running' | 'completed' | 'failed' | 'expired';

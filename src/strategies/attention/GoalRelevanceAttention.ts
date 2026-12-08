@@ -1,7 +1,7 @@
 import { maxScore } from '@senars/util/collections';
 import { TERM_SEPARATORS, wordOverlap } from '@senars/util/text';
-import type { Concept } from '../../memory/concept';
-import type { MemoryView } from '../../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { MemoryView } from '@senars/memory/view';
 import type { AttentionContext } from '../types';
 import { SimpleAttention } from './SimpleAttention';
 

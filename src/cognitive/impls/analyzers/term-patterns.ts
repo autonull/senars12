@@ -3,7 +3,7 @@
  */
 import { getOrInsert, selectTopN } from '@senars/util/collections';
 import { mean } from '@senars/util/numeric';
-import type { Concept } from '../../../memory/concept';
+import type { Concept } from '@senars/memory/concept';
 import type { TermPattern } from '../../types';
 
 interface TermFreqEntry {

@@ -1,5 +1,5 @@
 import { toolError, toolOk } from '@senars/types/engine';
-import type { Concept, Memory } from '../../memory';
+import type { Concept, Memory } from '@senars/memory';
 import { termParser } from '@senars/terms';
 import type { Tool, ToolContext, ToolResult, ToolSchema } from '../types';
 import { tool } from './decorator';

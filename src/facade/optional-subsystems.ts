@@ -7,7 +7,7 @@
  */
 
 import { MiningBag } from '../lm/system-one/hard-negatives';
-import { EpisodeConsolidator } from '../memory/episode-consolidator';
+import { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import { ProofMettaProposer } from '../meta/index';
 // NARConfig, not NAR — importing the class here would close a type-only cycle
 // back to nar.ts, which `deps:gate` erases but the complexity ledger counts.

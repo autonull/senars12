@@ -30,10 +30,10 @@ import {
   replayCognitiveState,
   replayTaskAdmissions,
 } from './replay-reducers';
-import type { Concept, ConceptTaskType, TaskData } from '../memory/concept';
-import { Memory } from '../memory/memory';
-import type { MemoryPorts } from '../memory/ports/index';
-import { serialize as serializeMemory } from '../memory/state/serialization';
+import type { Concept, ConceptTaskType, TaskData } from '@senars/memory/concept';
+import { Memory } from '@senars/memory/memory';
+import type { MemoryPorts } from '@senars/memory/ports';
+import { serialize as serializeMemory } from '@senars/memory/state/serialization';
 import type { ProposalReplayState } from '../proposal/replay';
 import { isProposalStream, replayProposalStream } from '../proposal/replay';
 import type { AttentionModel } from '../strategies/types';

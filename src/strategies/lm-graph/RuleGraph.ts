@@ -30,7 +30,7 @@ export type RulePerformance = { get(ruleId: string): CallTally | undefined };
  * Fallback edges guarantee non-regression when LM rules fail.
  */
 
-import { ConceptGraph } from '../../memory/ConceptGraph';
+import { ConceptGraph } from '@senars/memory/ConceptGraph';
 
 import type { ModelRule } from '../../rules/types';
 import { termKey } from '@senars/terms';

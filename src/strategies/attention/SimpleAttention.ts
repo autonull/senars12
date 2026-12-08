@@ -1,6 +1,6 @@
 import { forget } from '@senars/util/numeric';
-import type { Concept } from '../../memory/concept';
-import type { MemoryView } from '../../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { MemoryView } from '@senars/memory/view';
 import { ConfigurableStrategy } from '../base';
 import type { AttentionContext, AttentionModel } from '../types';
 

@@ -7,7 +7,7 @@ import {
   sameStrategies,
 } from '@senars/config/cognitive-parameters';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
-import type { MemoryPorts } from '../../memory/ports';
+import type { MemoryPorts } from '@senars/memory/ports';
 import type { Strategy } from '../../reason';
 import { InferenceController } from '../../reason/inference-controller';
 import type { RLFPLearner } from '../../rlfp';

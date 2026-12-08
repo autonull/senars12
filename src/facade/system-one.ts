@@ -327,7 +327,7 @@ export class SystemOneRuntime {
    */
   async refreshContrastive(
     nar?: BeliefSource,
-    episodic?: import('../memory/EpisodicMemory').EpisodicMemory
+    episodic?: import('@senars/memory/EpisodicMemory').EpisodicMemory
   ): Promise<void> {
     if (!this.embeddingCache || !nar) return;
     const contrastive = this.getContrastive('default');

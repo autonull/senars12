@@ -3,7 +3,7 @@ import { TASK_BAG_KINDS } from '@senars/schemas/task';
 import { takeFirst } from '@senars/util/collections';
 import { createLogger } from '@senars/util/logger';
 import { verifyRecord } from '@senars/verification';
-import { type Concept, taskFromBagItem } from '../memory';
+import { type Concept, taskFromBagItem } from '@senars/memory';
 import type { Term } from '@senars/terms';
 import { hasCopula, hasVariable, Stamp, Truth, termKey, termParser, unify } from '@senars/terms';
 import type { Task, TaskType, TermFilter } from '@senars/types';

@@ -26,7 +26,7 @@ const aliases = [
   },
   {
     find: '@senars/util/memory/in-memory-session-manager',
-    replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/in-memory-session-manager.ts'),
   },
   { find: '@senars/util/utils/unify', replacement: path.resolve(__dirname, './packages/util/src/unify.ts') },
   { find: '@senars/util/bag', replacement: path.resolve(__dirname, './packages/util/src/bag.ts') },
@@ -38,7 +38,7 @@ const aliases = [
   },
   {
     find: '@senars/util/memory',
-    replacement: path.resolve(__dirname, './src/memory/in-memory-session-manager.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/in-memory-session-manager.ts'),
   },
   {
     find: '@senars/util/types/cognitive',
@@ -76,8 +76,8 @@ const aliases = [
     replacement: path.resolve(__dirname, './ui-shell/src/core/index.ts'),
   },
   // Memory class
-  { find: '@senars/memory/memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
-  { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
+  { find: '@senars/memory/memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
+  { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
   // UI contract
   {
     find: '@senars/ui-contract/framework',
@@ -304,7 +304,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/game/meta-spec.ts'),
   },
   // Memory index
-  { find: '@senars/memory/index', replacement: path.resolve(__dirname, './src/memory/index.ts') },
+  { find: '@senars/memory/index', replacement: path.resolve(__dirname, './packages/memory/src/index.ts') },
   // Reason
   {
     find: '@senars/reason/inference-controller',
@@ -432,48 +432,48 @@ const aliases = [
   // Memory classes
   {
     find: '@senars/memory/EpisodicMemory',
-    replacement: path.resolve(__dirname, './src/memory/EpisodicMemory.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/EpisodicMemory.ts'),
   },
   {
     find: '@senars/memory/ConceptGraph',
-    replacement: path.resolve(__dirname, './src/memory/ConceptGraph.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/ConceptGraph.ts'),
   },
   {
     find: '@senars/memory/concept',
-    replacement: path.resolve(__dirname, './src/memory/concept.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/concept.ts'),
   },
   {
     find: '@senars/memory/embedding',
-    replacement: path.resolve(__dirname, './src/memory/embedding.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/embedding.ts'),
   },
   {
     find: '@senars/memory/associative',
-    replacement: path.resolve(__dirname, './src/memory/associative.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/associative.ts'),
   },
   {
     find: '@senars/memory/state/serialization',
-    replacement: path.resolve(__dirname, './src/memory/state/serialization.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/state/serialization.ts'),
   },
   {
     find: '@senars/memory/term-filter',
-    replacement: path.resolve(__dirname, './src/memory/term-filter.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/term-filter.ts'),
   },
   {
     find: '@senars/memory/retrieval-verified',
-    replacement: path.resolve(__dirname, './src/memory/retrieval-verified.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/retrieval-verified.ts'),
   },
-  { find: '@senars/memory/focus', replacement: path.resolve(__dirname, './src/memory/focus.ts') },
+  { find: '@senars/memory/focus', replacement: path.resolve(__dirname, './packages/memory/src/focus.ts') },
   {
     find: '@senars/memory/links/Layer',
-    replacement: path.resolve(__dirname, './src/memory/links/Layer.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/links/Layer.ts'),
   },
   {
     find: '@senars/memory/links/types',
-    replacement: path.resolve(__dirname, './src/memory/links/types.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/links/types.ts'),
   },
   {
     find: '@senars/memory/links/index',
-    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/links/index.ts'),
   },
   { find: '@senars/terms/index', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
   {
@@ -525,7 +525,7 @@ const aliases = [
   },
   {
     find: '@senars/nar/memory/memory',
-    replacement: path.resolve(__dirname, './src/memory/memory.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/memory.ts'),
   },
   {
     find: '@senars/nar/rules/extended/comparison-ext',
@@ -1186,7 +1186,7 @@ const aliases = [
   { find: '@senars/nar/drives', replacement: path.resolve(__dirname, './src/drives/index.ts') },
   {
     find: '@senars/nar/memory/links',
-    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/links/index.ts'),
   },
   { find: '@senars/nar/tools', replacement: path.resolve(__dirname, './src/tools/index.ts') },
   // Directory index mappings (tsconfig would resolve to .ts file, not /index.ts)
@@ -1220,7 +1220,7 @@ const aliases = [
   { find: '@senars/nar-io', replacement: path.resolve(__dirname, './src/nar-io.ts') },
   { find: '@senars/nar-presets', replacement: path.resolve(__dirname, './src/nar-presets.ts') },
   { find: '@senars/nar/lm', replacement: path.resolve(__dirname, './src/lm/index.ts') },
-  { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './src/memory/memory.ts') },
+  { find: '@senars/memory/Memory', replacement: path.resolve(__dirname, './packages/memory/src/memory.ts') },
   {
     find: '@senars/agent/createCognitiveThread',
     replacement: path.resolve(__dirname, './src/agent/cognitive-thread.ts'),
@@ -1246,9 +1246,10 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/schemas/src/cognitive-events.ts'),
   },
   { find: '@senars/core/budget', replacement: path.resolve(__dirname, './packages/budget/src/index.ts') },
+  { find: '@senars/memory/links/EmbeddingLayer', replacement: path.resolve(__dirname, './packages/memory/src/links/EmbeddingLayer.ts') },
   {
     find: '@senars/memory/links',
-    replacement: path.resolve(__dirname, './src/memory/links/index.ts'),
+    replacement: path.resolve(__dirname, './packages/memory/src/links/index.ts'),
   },
   {
     find: '@senars/meta/ProofMettaProposer',
@@ -1276,6 +1277,7 @@ const aliases = [
   { find: '@senars/kernel/truth-constants', replacement: path.resolve(__dirname, './packages/kernel/src/truth-constants.ts') },
   { find: '@senars/kernel', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
   { find: '@senars/logics', replacement: path.resolve(__dirname, './src/logics/index.ts') },
+  { find: '@senars/log/index', replacement: path.resolve(__dirname, './src/log/index.ts') },
   { find: '@senars/log', replacement: path.resolve(__dirname, './src/log/index.ts') },
   {
     find: '@senars/verification',
@@ -1286,6 +1288,8 @@ const aliases = [
   { find: '@senars/agent', replacement: path.resolve(__dirname, './src/agent/index.ts') },
   { find: '@senars/rl', replacement: path.resolve(__dirname, './src/rl/index.ts') },
   { find: '@senars/strategies/registration', replacement: path.resolve(__dirname, './src/strategies/registration.ts') },
+  { find: '@senars/strategies/types', replacement: path.resolve(__dirname, './src/strategies/types.ts') },
+  { find: '@senars/strategies/attention/NullAttentionModel', replacement: path.resolve(__dirname, './src/strategies/attention/NullAttentionModel.ts') },
   { find: '@senars/strategies', replacement: path.resolve(__dirname, './src/strategies/index.ts') },
   { find: '@senars/task', replacement: path.resolve(__dirname, './src/task/index.ts') },
   { find: '@senars/state', replacement: path.resolve(__dirname, './src/state/index.ts') },
@@ -1301,6 +1305,7 @@ const aliases = [
   { find: '@senars/terms/types', replacement: path.resolve(__dirname, './packages/terms/src/types.ts') },
   { find: '@senars/terms', replacement: path.resolve(__dirname, './packages/terms/src/index.ts') },
   { find: '@senars/rules', replacement: path.resolve(__dirname, './src/rules/index.ts') },
+  { find: '@senars/learning/aikr-processor', replacement: path.resolve(__dirname, './src/learning/aikr-processor.ts') },
   { find: '@senars/learning', replacement: path.resolve(__dirname, './src/learning/index.ts') },
   { find: '@senars/focus', replacement: path.resolve(__dirname, './src/focus/index.ts') },
   { find: '@senars/cognitive', replacement: path.resolve(__dirname, './src/cognitive/index.ts') },
@@ -1373,6 +1378,8 @@ const aliases = [
   { find: '@senars/feedback', replacement: path.resolve(__dirname, './src/feedback/index.ts') },
   { find: '@senars/bag/registration', replacement: path.resolve(__dirname, './packages/bag/src/registration.ts') },
   { find: '@senars/bag/index', replacement: path.resolve(__dirname, './packages/bag/src/index.ts') },
+  { find: '@senars/constants', replacement: path.resolve(__dirname, './src/constants.ts') },
+  { find: '@senars/codec/Codec', replacement: path.resolve(__dirname, './src/codec/Codec.ts') },
   { find: '@senars/bag', replacement: path.resolve(__dirname, './packages/bag/src/index.ts') },
   { find: '@senars/config/digest', replacement: path.resolve(__dirname, './packages/config/src/digest.ts') },
   { find: '@senars/config/bound-table', replacement: path.resolve(__dirname, './packages/config/src/bound-table.ts') },
@@ -1383,7 +1390,19 @@ const aliases = [
   { find: '@senars/config', replacement: path.resolve(__dirname, './packages/config/src/index.ts') },
   { find: '@senars/types/index', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
   { find: '@senars/types', replacement: path.resolve(__dirname, './packages/types/src/index.ts') },
-  { find: '@senars/memory', replacement: path.resolve(__dirname, './src/memory/index.ts') },
+  { find: '@senars/memory/MemoryService', replacement: path.resolve(__dirname, './packages/memory/src/MemoryService.ts') },
+  { find: '@senars/memory/config', replacement: path.resolve(__dirname, './packages/memory/src/config.ts') },
+  { find: '@senars/memory/episode-consolidator', replacement: path.resolve(__dirname, './packages/memory/src/episode-consolidator.ts') },
+  { find: '@senars/memory/episodic', replacement: path.resolve(__dirname, './packages/memory/src/episodic.ts') },
+  { find: '@senars/memory/in-memory-session-manager', replacement: path.resolve(__dirname, './packages/memory/src/in-memory-session-manager.ts') },
+  { find: '@senars/memory/view', replacement: path.resolve(__dirname, './packages/memory/src/view.ts') },
+  { find: '@senars/memory/types', replacement: path.resolve(__dirname, './packages/memory/src/types.ts') },
+  { find: '@senars/memory/pressure', replacement: path.resolve(__dirname, './packages/memory/src/pressure/index.ts') },
+  { find: '@senars/memory/ports/index', replacement: path.resolve(__dirname, './packages/memory/src/ports/index.ts') },
+  { find: '@senars/memory/ports', replacement: path.resolve(__dirname, './packages/memory/src/ports/index.ts') },
+  { find: '@senars/memory', replacement: path.resolve(__dirname, './packages/memory/src/index.ts') },
+  { find: '@senars/engine/Engine', replacement: path.resolve(__dirname, './src/engine/Engine.ts') },
+  { find: '@senars/engine/sweep', replacement: path.resolve(__dirname, './src/engine/sweep.ts') },
   { find: '@senars/engine', replacement: path.resolve(__dirname, './src/engine/index.ts') },
   { find: '@senars/cortex', replacement: path.resolve(__dirname, './src/cortex/index.ts') },
   { find: '@senars/motor', replacement: path.resolve(__dirname, './src/motor/index.ts') },
@@ -1477,7 +1496,7 @@ const aliases = [
   },
   { find: '@senars/bag/index', replacement: path.resolve(__dirname, './packages/bag/src/index.ts') },
   { find: '@senars/config/index', replacement: path.resolve(__dirname, './packages/config/src/index.ts') },
-  { find: '@senars/memory/index', replacement: path.resolve(__dirname, './src/memory/index.ts') },
+  { find: '@senars/memory/index', replacement: path.resolve(__dirname, './packages/memory/src/index.ts') },
   { find: '@senars/engine/index', replacement: path.resolve(__dirname, './src/engine/index.ts') },
   { find: '@senars/cortex/index', replacement: path.resolve(__dirname, './src/cortex/index.ts') },
   { find: '@senars/motor/index', replacement: path.resolve(__dirname, './src/motor/index.ts') },

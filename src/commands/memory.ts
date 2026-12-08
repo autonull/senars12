@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import { writeJsonFile } from '@senars/util/fs';
 import { limitList } from '@senars/util/text';
-import { filterByTerm } from '../memory/term-filter';
+import { filterByTerm } from '@senars/memory/term-filter';
 import type { CommandDefinition } from './types';
 import { narOf, requiring } from './utils';
 

@@ -7,7 +7,7 @@ import { sha256Prefixed } from '@senars/util/hash';
 import { clamp01, pearson, sigmoid } from '@senars/util/numeric';
 import { holdoutSplit, mulberry32 } from '@senars/util/random';
 import { SenarsError } from '@senars/errors/senars-error';
-import { DEFAULT_EMBEDDING_DIMENSION, DEFAULT_EMBEDDING_MODEL_ID } from '../../memory/embedding';
+import { DEFAULT_EMBEDDING_DIMENSION, DEFAULT_EMBEDDING_MODEL_ID } from '@senars/memory/embedding';
 import { ACTION_FEATURE_SEED, actionFeatures, GAME_FEATURE_SEED } from './features';
 import { solveLinearSystem } from './linear-algebra';
 import { meanBrierOf } from './metrics';

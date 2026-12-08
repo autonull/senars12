@@ -1,5 +1,5 @@
 import type { ConversationSession } from '@senars/types/memory';
-import { abortSession, createSession, InMemorySessionManager } from '../../../src/memory/in-memory-session-manager';
+import { abortSession, createSession, InMemorySessionManager } from '@senars/memory/in-memory-session-manager';
 import { describe, expect, it } from 'vitest';
 
 describe('createSession', () => {

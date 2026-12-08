@@ -6,7 +6,7 @@
 import type { BudgetResource } from '@senars/budget/budget';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { ILMService } from '../lm/interfaces';
-import type { EpisodicMemory } from '../memory/EpisodicMemory';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { ToolSet } from '../tools/adapters/index';
 import {
   createScenarioGenTools,

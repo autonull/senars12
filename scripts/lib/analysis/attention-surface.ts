@@ -2,7 +2,7 @@ import { lineAt, scanSubject as readSubject } from '../codegen/source-scan.js';
 import type { Verdict } from '../core/verdicts.js';
 
 /** The production trees the surface is declared over. */
-const SCAN_ROOTS = ['src'] as const;
+const SCAN_ROOTS = ['src', 'packages/memory/src'] as const;
 
 /** Every production source file with its text. One reader, so gate and test cannot disagree. */
 export const scanAttentionSurface = (): SurfaceSubject => ({ files: readSubject(SCAN_ROOTS) });
@@ -47,10 +47,10 @@ export interface WriteSite {
 }
 
 /** The one module allowed to touch a concept's priority outside the write surface. */
-export const ATTENTION_OWNER = 'src/memory/concept.ts';
+export const ATTENTION_OWNER = 'packages/memory/src/concept.ts';
 
 /** Where the reads and the decay sweep live; both rules are about this one file. */
-export const MEMORY_OWNER = 'src/memory/memory.ts';
+export const MEMORY_OWNER = 'packages/memory/src/memory.ts';
 
 /** Repo-relative source text for every scanned file — the gate's and the test's shared input. */
 export interface SurfaceFile {
@@ -118,12 +118,12 @@ const reasonViolations = ({ files }: SurfaceSubject): SurfaceViolation[] => {
       .filter((reason) => !known.has(reason))
       .map((reason) => ({
         rule: 'unknown-reason',
-        at: 'nar/src/memory/concept.ts',
+        at: ATTENTION_OWNER,
         detail: `'${reason}' is written with but is not a member of AttentionEvent`,
       })),
     ...ATTENTION_REASONS.filter((reason) => !used.includes(reason)).map((reason) => ({
       rule: 'dead-reason',
-      at: 'nar/src/memory/concept.ts',
+      at: ATTENTION_OWNER,
       detail: `'${reason}' is in AttentionEvent and nothing writes it`,
     })),
   ];

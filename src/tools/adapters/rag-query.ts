@@ -4,9 +4,9 @@ import { errMsg } from '@senars/util/error';
 import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
 import { resolveEmbeddingGenerator } from '../../lm/embedding-runtime';
-import type { EpisodicMemory } from '../../memory/EpisodicMemory';
-import type { EmbeddingGenerator } from '../../memory/embedding';
-import { cosineSimilarity } from '../../memory/embedding';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
+import { cosineSimilarity } from '@senars/memory/embedding';
 
 // --- rag_query ---
 

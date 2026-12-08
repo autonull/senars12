@@ -12,7 +12,7 @@ import { countContradictions } from '../../cognitive/impls/conflict-utils';
 import type { DriveManager } from '../../drives';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import { GATE_LOG_CAPACITY } from '@senars/kernel/event-ring';
-import type { MemoryReader } from '../../memory/ports/index';
+import type { MemoryReader } from '@senars/memory/ports';
 import type { RulePerformance } from '../../strategies/lm-graph/RuleGraph';
 import type { ModelRuleSelector } from '../../strategies/types';
 import type { StampType, Term } from '@senars/terms';

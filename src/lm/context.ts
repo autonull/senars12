@@ -1,5 +1,5 @@
 import { collectUpTo } from '@senars/util/collections';
-import type { Memory } from '../memory';
+import type { Memory } from '@senars/memory';
 import { Truth } from '@senars/terms';
 import { createTask, type Task } from '@senars/types';
 import { lmTaskWeight } from './task-weights';

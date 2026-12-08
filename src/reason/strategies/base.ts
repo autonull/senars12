@@ -1,5 +1,5 @@
 import type { TermTruth } from '@senars/terms/truth';
-import type { Concept } from '../../memory/concept';
+import type { Concept } from '@senars/memory/concept';
 import type { FilterSpec, SampleConfig } from '../../strategies/premise/primitives';
 import { samplePremisesFromConfig } from '../../strategies/premise/primitives';
 import type { Strategy } from '../../strategies/types';

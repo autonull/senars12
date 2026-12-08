@@ -1,4 +1,4 @@
-export type { AgentToolDeps } from '../memory/types';
+export type { AgentToolDeps } from '@senars/memory/types';
 export { registerAgentTools } from './buildAgentTools';
 export {
   BUILTIN_TOOLS,

@@ -8,7 +8,7 @@
 
 import { createLogger } from '@senars/util/logger';
 import type { DriveManager } from '../drives';
-import type { Memory } from '../memory';
+import type { Memory } from '@senars/memory';
 import type { QueryAPI } from '../query/api';
 import {
   BOUNDARY_FILENAME,

@@ -15,7 +15,7 @@ import type { ThreadScope } from '@senars/kernel/thread-scope';
 import type { LMService } from '../lm';
 import type { LoadedHeadBundle } from '../lm/system-one/wasi-head-bundle';
 import { loadHeadBundle } from '../lm/system-one/wasi-head-bundle';
-import type { EpisodicMemory } from '../memory/EpisodicMemory';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import { withSpan } from '../otel/index';
 import type { Agent } from './Agent';
 import type { MettaPort } from './metta-port';

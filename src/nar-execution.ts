@@ -12,7 +12,7 @@ import { DECISION_DERIVATIONS_SCOPE } from '@senars/kernel/budget-scopes';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import type { GateRegistry } from './governance/gates/GateRegistry';
 import type { KernelBudgetGate } from './governance/gates/KernelBudgetGate';
-import type { MemoryPorts } from './memory/ports/index';
+import type { MemoryPorts } from '@senars/memory/ports';
 import type { NARConfig } from './nar/config';
 import { askSafely, type DecisionPort } from './ports/index';
 import { CycleTrace } from './proposal/cycle-trace';

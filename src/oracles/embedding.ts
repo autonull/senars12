@@ -12,7 +12,7 @@ import {
   mineHardNegatives,
 } from '../lm/system-one/hard-negatives';
 import type { EmbeddingCache } from '../lm/system-one/types';
-import type { EmbeddingGenerator } from '../memory/embedding';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type {OracleConfig, OracleInput, OracleRegistry} from './oracle';
 import { PinnedOracle } from './pinned';
 import type { OraclePinStore } from './pins';

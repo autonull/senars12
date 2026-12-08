@@ -11,7 +11,7 @@ import type { GateRegistry } from './governance/gates/GateRegistry';
 import type { IPerceptionGate, IRewardGate } from './governance/gates/interfaces';
 import { ExternalRewardGate } from './governance/gates/KernelRewardGate';
 import { seedTruth } from './lm/system-one/seed';
-import type { Memory } from './memory';
+import type { Memory } from '@senars/memory';
 import type { NARConfig } from './nar/config';
 import type { RLFPLearner } from './rlfp';
 import type { TaskManager } from './task';

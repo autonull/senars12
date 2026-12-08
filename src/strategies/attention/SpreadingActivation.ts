@@ -1,4 +1,4 @@
-import type { Concept } from '../../memory/concept';
+import type { Concept } from '@senars/memory/concept';
 import type { AttentionContext } from '../types';
 import { SimpleAttention } from './SimpleAttention';
 

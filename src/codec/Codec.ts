@@ -8,8 +8,8 @@
 import type { Episode } from '@senars/types/episodic-memory';
 import type { Stamp } from '@senars/kernel/stamp';
 import type { Truth } from '@senars/kernel/truth';
-import type { Concept } from '../memory/concept';
-import type { Belief } from '../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { Belief } from '@senars/memory/view';
 import type { Term } from '@senars/terms/index';
 import type { Task } from '@senars/types/index';
 

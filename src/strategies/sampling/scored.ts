@@ -1,6 +1,6 @@
 import { perPart, selectTopN, sortBy } from '@senars/util/collections';
-import type { Concept } from '../../memory/concept';
-import type { MemoryView } from '../../memory/view';
+import type { Concept } from '@senars/memory/concept';
+import type { MemoryView } from '@senars/memory/view';
 import type { SamplingStrategy } from '../types';
 
 export type ConceptSource = (memory: MemoryView) => Iterable<Concept>;

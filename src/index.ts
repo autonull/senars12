@@ -98,7 +98,7 @@ export type {
   EpisodeType,
   EpisodicMemoryConfig,
   MemoryConfig,
-} from './memory/index';
+} from '@senars/memory/index';
 // Episodic Memory
 /** Episodic memory store. @public */
 /** Episodic memory consolidation process (AIKR bag pattern; consumer: NAR + integrators). @public */
@@ -108,7 +108,7 @@ export {
   EpisodicMemory,
   Memory,
   symbolicSummary,
-} from './memory/index';
+} from '@senars/memory/index';
 // Phase D (REFACTOR.todo2): bounded AIKR bags for proposals + hard-negative mining
 export type { ProposalBagOptions, ProposalCandidate } from './meta/proposal-bag';
 /** Bounded self-improvement proposal bag (AIKR bag pattern; consumer: SelfMetaGame). @public */

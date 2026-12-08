@@ -14,7 +14,7 @@ import {
   type EmbeddingGeneratorConfig,
   type EmbeddingRuntime,
   type EmbeddingRuntimeSource,
-} from '../memory/embedding';
+} from '@senars/memory/embedding';
 import { detectDevice, getLMSettings } from './providers';
 import { LlamaCppEmbeddingGenerator } from './providers/embedded-embedding';
 

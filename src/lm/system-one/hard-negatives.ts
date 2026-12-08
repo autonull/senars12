@@ -10,7 +10,7 @@ import {
 import { DEFAULT_DIVERGENCE_GAP, hasDivergence } from '@senars/util/divergence';
 import { sha256Hex, sha256Prefixed, shortSha256Hex } from '@senars/util/hash';
 import { type AikrBagOptions, AikrShell } from '../../learning/aikr-processor';
-import type { EpisodicMemory } from '../../memory/EpisodicMemory';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { Task } from '@senars/types';
 import type { ContrastiveMemory } from './contrastive';
 import { cosineF32 } from './contrastive';

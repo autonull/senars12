@@ -1,8 +1,8 @@
 import { BoundedMap } from '@senars/util/bounded-map';
 import { maxScore, takeFirst, unique } from '@senars/util/collections';
 import { pct } from '@senars/util/format';
-import { type Concept, taskFromBagItem } from '../memory';
-import type { MemoryReader } from '../memory/ports/index';
+import { type Concept, taskFromBagItem } from '@senars/memory';
+import type { MemoryReader } from '@senars/memory/ports';
 import type { Term } from '@senars/terms';
 import { Stamp, Truth } from '@senars/terms';
 import type { Task } from '@senars/types';

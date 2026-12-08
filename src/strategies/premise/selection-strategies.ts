@@ -1,5 +1,5 @@
 import { createLogger } from '@senars/util/logger';
-import type { MemoryView } from '../../memory/view';
+import type { MemoryView } from '@senars/memory/view';
 import { createStrategy } from '../../reason/strategies/base';
 import type { Task } from '@senars/types';
 import { Strategy as BaseStrategy } from '../base';

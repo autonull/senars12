@@ -1,4 +1,4 @@
-import type { EpisodicMemory } from '../memory/EpisodicMemory';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import type { CommandDefinition } from './types';
 import { requiring } from './utils';
 

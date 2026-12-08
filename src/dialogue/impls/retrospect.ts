@@ -10,7 +10,7 @@ import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/l
 import { mean } from '@senars/util/numeric';
 import { z } from 'zod';
 import { DigestMismatchError } from '../../lm/system-one/wasi-runtime';
-import type { EpisodicMemory } from '../../memory/EpisodicMemory';
+import type { EpisodicMemory } from '@senars/memory/EpisodicMemory';
 import {
   type CausalChainEdge,
   type CorrectionAnalysis,

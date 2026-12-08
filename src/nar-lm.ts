@@ -7,7 +7,7 @@ import {
   shadowValidator,
 } from './lm';
 import { createSystemOneLMRuleAdapter } from './lm/system-one/rule-adapter';
-import type { Memory } from './memory';
+import type { Memory } from '@senars/memory';
 import type { Task } from '@senars/types';
 
 export interface LMEnrichmentStats {

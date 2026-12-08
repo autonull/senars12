@@ -68,10 +68,10 @@ import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-g
 import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
 import { LogStoreStatePersister } from '../log/StatePersister';
 import type { LogStore } from '../log/store';
-import type { Concept } from '../memory';
-import { Memory } from '../memory';
-import type { EmbeddingGenerator } from '../memory/embedding';
-import type { EpisodeConsolidator } from '../memory/episode-consolidator';
+import type { Concept } from '@senars/memory';
+import { Memory } from '@senars/memory';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
+import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
 import type { ProofMettaProposer } from '../meta/index';
 import { MetricsCollector, updateCognitiveStateMetrics } from '../metrics';
 import { NARExecution } from '../nar-execution';
@@ -918,7 +918,7 @@ export class NAR extends BaseComponent {
   }
 
   /** Refresh CLM contrastive exemplars from live state (hard negatives + calibration). */
-  refreshSystemOneContrastive(episodic?: import('../memory').EpisodicMemory): Promise<void> {
+  refreshSystemOneContrastive(episodic?: import('@senars/memory').EpisodicMemory): Promise<void> {
     return this.systemOne.refreshContrastive(this, episodic);
   }
 

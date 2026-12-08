@@ -7,7 +7,7 @@
  * receives and the manifold's scorers hash a fixed sample, so nothing here
  * carries a 384-dimension assumption.
  */
-import type { EmbeddingGenerator } from '../../memory/embedding';
+import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import { getEmbeddingContext } from '../runtime/llama-runtime';
 import { ensureRuntimeLoaded } from './embedded-llamacpp';
 

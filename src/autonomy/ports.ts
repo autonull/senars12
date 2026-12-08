@@ -4,7 +4,7 @@
  */
 
 import type { Clock } from '@senars/util/clock';
-import type { Concept } from '../memory/concept';
+import type { Concept } from '@senars/memory/concept';
 import type { Term } from '@senars/terms';
 import type { TaskType, TruthType } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
