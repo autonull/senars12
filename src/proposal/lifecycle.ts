@@ -32,11 +32,13 @@ import { PROPOSAL_SCHEMA_VERSION, validateProposal } from '@senars/schemas/propo
 import { BoundedRing, incrementCount, pushCapped, removeBy } from '@senars/util/collections';
 import { makeId } from '@senars/util/id';
 import { BUDGET_RESOURCES, type BudgetResource } from '../budget/budget-resources';
+import type { DSLProgram } from '../admit/dsl';
 import { MUTATION_CLASS_TABLE } from '../governance/mutation-classes';
-import { checkEffects, findClass } from '../kernel/admission';
+import { checkEffects, findClass, type MutationClassDescriptor } from '../kernel/admission';
 import type { BudgetGatePort } from '../kernel/control-budgets';
 import type { Stamp } from '../kernel/stamp';
 import { computeTrustProfile } from '../kernel/trust';
+import { evaluatePolicy } from './policy-dsl';
 
 /** Bounded depth of a seam's own log, matching the kernel gates' rings. */
 export const PROPOSAL_LOG_CAPACITY = 1000;
@@ -68,6 +70,14 @@ export interface ProposalBoundary {
   trustTable?: Readonly<Record<string, number>>;
   /** Instance clock for the cosign TTL (default `Date.now`); injected by tests/boundaries. */
   now?: () => number;
+  /**
+   * Resolve a row's `policyDsl` artifact reference to its program (stage 5).
+   * A declared policy with no resolver — or an unresolvable reference —
+   * refuses `policy`: declared policy never silently passes.
+   */
+  resolvePolicy?(ref: string): DSLProgram | undefined;
+  /** Source-faculty standing for the stage-5 context (absent ⇒ unset variable). */
+  standingOf?(source: string): number | undefined;
 }
 
 /**
@@ -77,6 +87,8 @@ export interface ProposalBoundary {
  */
 export interface ProposalPorts {
   budget?: BudgetGatePort;
+  /** Class table override (default the loaded genome table); per-instance tables land with profiles. */
+  classTable?: readonly MutationClassDescriptor[];
 }
 
 /** Mutation-row budget dimension → the budget resource it spends (loaded vocab → leaf table). */
@@ -140,11 +152,15 @@ export class ProposalLifecycle {
   private readonly cosignHolds = new Map<string, { proposal: Proposal; expiresAt: number }>();
   private nowFn: () => number = Date.now;
 
+  private readonly classTable: readonly MutationClassDescriptor[];
+
   constructor(
     private readonly limits: ProposalQueueLimits = DEFAULT_QUEUE_LIMITS,
     private readonly record: ProposalEventSink = () => {},
     private readonly ports: ProposalPorts = {}
-  ) {}
+  ) {
+    this.classTable = ports.classTable ?? MUTATION_CLASS_TABLE;
+  }
 
   /**
    * Rebuild a ledger from a recorded event stream. The revision comes from the
@@ -229,8 +245,9 @@ export class ProposalLifecycle {
       );
     }
     let cosignHeld: { requestedFrom: string; expiresAt: number } | undefined;
+    let trustCeiling: number | undefined;
     if (proposal.mutationClass !== undefined) {
-      const row = findClass(MUTATION_CLASS_TABLE, proposal.mutationClass);
+      const row = findClass(this.classTable, proposal.mutationClass);
       if (!row) {
         return refused(
           'unknown-mutation-class',
@@ -275,6 +292,7 @@ export class ProposalLifecycle {
         const profile = computeTrustProfile(refs, boundary.trustTable ?? {}, {
           collapse: row.collapseRule,
         });
+        trustCeiling = profile.ceiling;
         const missingKinds = row.requiredEvidenceKinds.filter((kind) => !(kind in profile.perKind));
         if (missingKinds.length > 0) {
           return refused(
@@ -289,10 +307,24 @@ export class ProposalLifecycle {
           );
         }
       }
+      const sourceTier = proposal.source?.split(':')[0];
+      // Stage 5 (§1.2): the row's declared DSL policy over the pure context.
+      // Comparison-only, fuel-metered; unresolvable or failing policy refuses.
+      if (row.policyDsl !== undefined) {
+        const program = boundary.resolvePolicy?.(row.policyDsl);
+        if (!program) {
+          return refused('policy', `unresolvable policyDsl '${row.policyDsl}'`);
+        }
+        const outcome = evaluatePolicy(program, {
+          trustCeiling,
+          sourceTier,
+          standing: proposal.source ? boundary.standingOf?.(proposal.source) : undefined,
+        });
+        if (!outcome.ok) return refused('policy', outcome.detail);
+      }
       // Stages 5–6 (§1.2): source-tier policy. REJECT refuses outright; the
       // review tiers hold the proposal pending cosignature (returned below,
       // after the lifecycle's own stale/reference checks clears it).
-      const sourceTier = proposal.source?.split(':')[0];
       const tier = sourceTier ? row.tierBySource[sourceTier] : undefined;
       if (tier === 'REJECT') {
         return refused(
@@ -415,7 +447,7 @@ export class ProposalLifecycle {
     // (Rows today declare a single dimension; a multi-dimension refusal after
     // an earlier charge stands as a committed partial charge, per §1.10.)
     if (this.ports.budget && verdict.proposal.mutationClass !== undefined) {
-      const row = findClass(MUTATION_CLASS_TABLE, verdict.proposal.mutationClass);
+      const row = findClass(this.classTable, verdict.proposal.mutationClass);
       if (!row) {
         this.refuse(
           verdict.proposal,

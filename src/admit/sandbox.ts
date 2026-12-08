@@ -6,6 +6,7 @@
  */
 
 import { SenarsError } from '../errors/senars-error';
+import { evaluateGate, RISK_CLASSES, type RiskClass } from '../governance/risk-verdict';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
 import type { Term } from '../terms/kernel-terms';
@@ -228,9 +229,11 @@ export class Sandbox {
     this.context.functions.set(fn.name, fn);
   }
 
-  /** Execute AST. */
+  /** Execute AST. Caller-set variables (the context channel) survive the per-run reset. */
   execute(ast: SandboxAST): SandboxResult {
+    const variables = this.context.variables;
     this.reset();
+    this.context.variables = variables;
     const startTime = this.clock.now();
 
     try {
@@ -380,6 +383,25 @@ export class Sandbox {
       case 'internal_tail': {
         const list = this.eval(node.args[0]!) as unknown[];
         result = list.slice(1);
+        break;
+      }
+      case 'risk-verdict': {
+        // Default-library op (TODO15 §1.4/S2c stage-5, C22): the governance
+        // risk×verdict matrix as a comparison the policy context can call.
+        // The matrix reads only `status`, so the verdict is built from it.
+        const riskClass = this.eval(node.args[0]!) as RiskClass;
+        const status = this.eval(node.args[1]!) as string;
+        if (!RISK_CLASSES.includes(riskClass)) {
+          throw new SenarsError(`Unknown risk class: ${String(riskClass)}`, 'OPERATION_ERROR', {
+            riskClass: String(riskClass),
+          });
+        }
+        if (status !== 'proved' && status !== 'refuted' && status !== 'unknown') {
+          throw new SenarsError(`Unknown verdict status: ${status}`, 'OPERATION_ERROR', {
+            status,
+          });
+        }
+        result = evaluateGate(riskClass, { status } as Parameters<typeof evaluateGate>[1]).decision;
         break;
       }
       default: {
