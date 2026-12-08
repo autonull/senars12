@@ -11,7 +11,7 @@ import {
 } from '@senars/lm';
 import { LM_TASKS } from '@senars/types/llm';
 import { removeBy } from '@senars/util/collections';
-import { setEnvValue } from '../../config/env';
+import { setEnvValue } from '@senars/config/env';
 import { tokenize } from './args';
 import type { BotRuntime } from './context';
 

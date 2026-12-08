@@ -36,11 +36,11 @@ import { ROOT } from './lib/core/root.ts';
  */
 const RAW_ENV_SITES: readonly { readonly file: string; readonly reason: string }[] = [
   {
-    file: 'src/config/env.ts',
+    file: 'packages/config/src/env.ts',
     reason: 'the accessors themselves — this is where the grammar is defined',
   },
   {
-    file: 'src/util/env-validate.ts',
+    file: 'packages/util/src/env-validate.ts',
     reason: 'census: the validator must enumerate the whole table to report unknown vars',
   },
   {

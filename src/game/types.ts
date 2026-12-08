@@ -8,7 +8,7 @@
  */
 
 import type { CapabilityTier } from '../agent/profiles';
-import type { ParameterTable } from '../config/parameter-table';
+import type { ParameterTable } from '@senars/config/parameter-table';
 import type { FocusStepReport } from '../focus/Focus';
 import type { FocusBag } from '../focus/FocusBag';
 import type { MemoryStatistics } from '../memory/ports/index';

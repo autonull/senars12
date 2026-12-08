@@ -14,6 +14,7 @@
 import { createHash } from 'crypto';
 import { PROJECTION_SPECS, ProjectionSpecSchema, type ProjectionSpec } from '@senars/generated';
 import { SenarsError } from '@senars/errors/senars-error';
+import { unique } from '@senars/util/collections';
 import { canonicalJson } from '@senars/kernel/canonical-json';
 import { createDerivedStamp, type Stamp } from '@senars/kernel/stamp';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
@@ -485,9 +486,9 @@ export class ProjectionEngine {
             evidenceRefs: [{ kind: `projection-derived:${specId}`, originId: this.digests.get(specId)! }],
           })
         : undefined;
-    const inputKinds = [...new Set(premiseStamps.flatMap((s) => s.evidenceRefs.map((r) => r.kind)))];
+    const inputKinds = unique(premiseStamps.flatMap((s) => s.evidenceRefs.map((r) => r.kind)));
     const outputKinds = stamp
-      ? [...new Set(stamp.evidenceRefs.map((r) => r.kind))]
+      ? unique(stamp.evidenceRefs.map((r) => r.kind))
       : [...inputKinds, `projection-derived:${specId}`];
 
     return {

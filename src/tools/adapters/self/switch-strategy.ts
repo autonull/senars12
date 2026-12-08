@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import { STRATEGY_SLOTS, STRATEGY_SLOTS_BY_KEY } from '../../../config/cognitive-parameters';
+import { STRATEGY_SLOTS, STRATEGY_SLOTS_BY_KEY } from '@senars/config/cognitive-parameters';
 import { applyAndValidate, type SelfToolsContext, unavailable } from './context';
 
 /** Slot keys are the config's own names, so the error names what the user wrote. */

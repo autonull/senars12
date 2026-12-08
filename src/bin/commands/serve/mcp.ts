@@ -8,7 +8,7 @@
 
 import { DialogueCapture } from '@senars/dialogue';
 import { parseFlags } from '@senars/util/cli';
-import { envStr } from '@senars/util/config';
+import { envStr } from '@senars/config/env';
 import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { CommandModule } from '../../lib/cli';

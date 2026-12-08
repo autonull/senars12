@@ -16,7 +16,7 @@ import { mapToRecord } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
 import { clamp01, flooredRatio, sigmoid } from '@senars/util/numeric';
 import { z } from 'zod';
-import { unitInterval } from '../../config/boundary';
+import { unitInterval } from '@senars/config/boundary';
 import { SenarsError } from '@senars/errors/senars-error';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';

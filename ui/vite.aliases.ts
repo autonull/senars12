@@ -14,7 +14,7 @@ const consolidatedSrc = resolve(root, '../src');
  * IMPORTANT: More specific aliases MUST come before general ones.
  */
 const utilSrc = resolve(root, '../packages/util/src');
-const configSrc = resolve(consolidatedSrc, 'config');
+const configSrc = resolve(root, '../packages/config/src');
 const bagSrc = resolve(consolidatedSrc, 'bag');
 const eventsSrc = resolve(root, '../packages/events/src');
 const errorsSrc = resolve(root, '../packages/errors/src');
@@ -30,7 +30,6 @@ const utilSubpaths = [
   { alias: '@senars/util/assert', path: 'assert.ts' },
   { alias: '@senars/util/bag', path: 'bag.ts' },
   { alias: '@senars/util/collections', path: 'collections/index.ts' },
-  { alias: '@senars/util/config', path: '../config/index.ts' },
   { alias: '@senars/util/diagnostics', path: 'diagnostics.ts' },
   { alias: '@senars/util/errors', path: '../errors/index.ts' },
   { alias: '@senars/util/eval', path: 'eval.ts' },

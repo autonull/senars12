@@ -7,7 +7,7 @@ import { CognitiveRegistry } from '../cognitive/impls/CognitiveRegistry';
 import {
   type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,
-} from '../config/cognitive-parameters';
+} from '@senars/config/cognitive-parameters';
 import { BuilderError } from '@senars/errors/index';
 import type { GateRegistry, GateRegistryInit } from '../governance/gates/GateRegistry';
 import { createGateRegistry } from '../governance/gates/GateRegistry';

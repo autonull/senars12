@@ -33,8 +33,12 @@ import { ROOT } from './lib/core/root.ts';
 /** The sites that may spell the arithmetic themselves, each with the reason. */
 const DECLARED: readonly { readonly file: string; readonly reason: string }[] = [
   {
-    file: 'src/util/numeric.ts',
+    file: 'packages/util/src/numeric.ts',
     reason: 'the primitives themselves — this is where the curves are defined',
+  },
+  {
+    file: 'src/rl/baseline/math.ts',
+    reason: 'Abramowitz-Stegun erf approximation — 1/(1+p*x) is the AS 7.1.26 form, not softFalloff',
   },
   {
     file: 'src/verification/verify-derivation.ts',

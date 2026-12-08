@@ -28,7 +28,7 @@ const ATTENTION_MODELS = {
 } as const satisfies Record<string, (boost: number) => AttentionModel>;
 
 import { rngFrom } from '@senars/util/random';
-import { nonNegativeInt, positiveInt, unitInterval } from '../../config';
+import { nonNegativeInt, positiveInt, unitInterval } from '@senars/config';
 import {
   allSelector,
   anytimeDerivation,

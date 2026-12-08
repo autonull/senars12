@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ParameterTable } from '../../../src/config/parameter-table';
-import type { ParameterLedger, ParameterRecord } from '../../../src/config/parameter-ledger';
+import { ParameterTable } from '@senars/config/parameter-table';
+import type { ParameterLedger, ParameterRecord } from '@senars/config/parameter-ledger';
 
 /**
  * Knob revisioning (TODO15 §1.6/S2d step 4 migrations): `ParameterTable` is a

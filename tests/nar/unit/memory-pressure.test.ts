@@ -1,6 +1,6 @@
 import { evictUnderPressure, Memory } from '@senars/memory';
 import { atom, TermBuilder } from '@senars/terms';
-import { PRESSURE } from '@senars/util/config';
+import { PRESSURE } from '@senars/config/pressure';
 import { describe, expect, it } from 'vitest';
 
 /**

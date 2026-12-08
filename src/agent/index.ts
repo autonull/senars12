@@ -43,8 +43,8 @@ export {
   type CognitiveParameters,
   DEFAULT_COGNITIVE_PARAMETERS,
   validateParameters,
-} from '../config/cognitive-parameters';
-export { OutcomeLinker, ParameterLedger } from '../config/parameter-ledger';
+} from '@senars/config/cognitive-parameters';
+export { OutcomeLinker, ParameterLedger } from '@senars/config/parameter-ledger';
 export {
   ADMISSION_ORDER_CALL_SITE,
   DECISION_AXES,

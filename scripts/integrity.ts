@@ -57,6 +57,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   schemas: 'packages/schemas/src',
   budget: 'packages/budget/src',
   events: 'packages/events/src',
+  config: 'packages/config/src',
   'metta-runtime': 'src/metta',
 };
 

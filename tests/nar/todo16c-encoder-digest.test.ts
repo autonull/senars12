@@ -15,7 +15,7 @@ import {
   TransformersEmbeddingGenerator,
 } from '@senars/memory/embedding';
 import { describe, expect, it } from 'vitest';
-import { appConfigSchema, systemOneSchema } from '../../src/config/schema';
+import { appConfigSchema, systemOneSchema } from '@senars/config/schema';
 
 const passThroughManifold = () => ({
   judgeBatch: async () => [],

@@ -10,7 +10,7 @@
  */
 
 import { z } from 'zod';
-import { positiveInt, unitInterval } from '../../config';
+import { positiveInt, unitInterval } from '@senars/config';
 import {
   type FilterName,
   type FilterSpec,

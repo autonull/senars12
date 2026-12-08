@@ -5,7 +5,7 @@ import {
   STRATEGY_SLOTS,
   type StrategySlotParams,
   sameStrategies,
-} from '../../config/cognitive-parameters';
+} from '@senars/config/cognitive-parameters';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import type { MemoryPorts } from '../../memory/ports';
 import type { Strategy } from '../../reason';

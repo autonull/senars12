@@ -2,14 +2,14 @@ import { type BoundRange, cognitiveBound } from '@senars/config';
 import { assertDefined } from '@senars/util/assert';
 import { makeId } from '@senars/util/id';
 import { clamp01 } from '@senars/util/numeric';
-import type { ParameterLedger } from '../../config/parameter-ledger';
+import type { ParameterLedger } from '@senars/config/parameter-ledger';
 import {
   createParameterTable,
   type ParameterScope,
   ParameterScopeError,
   type ParameterSpec,
   type ParameterTable,
-} from '../../config/parameter-table';
+} from '@senars/config/parameter-table';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { FocusStepReport } from '../../focus/Focus';
 import type { FocusBag } from '../../focus/FocusBag';

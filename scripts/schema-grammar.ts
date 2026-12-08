@@ -43,11 +43,11 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'the fragments themselves — this is where the vocabulary is defined',
   },
   {
-    file: 'src/config/boundary.ts',
+    file: 'packages/config/src/boundary.ts',
     reason: 'config boundary schemas',
   },
   {
-    file: 'src/config/schema.ts',
+    file: 'packages/config/src/schema.ts',
     reason: 'config schema definitions',
   },
   {

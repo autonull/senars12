@@ -8,7 +8,7 @@ import { formatIssues } from '@senars/util/diagnostics';
 import { formatNarseseTruth, parseNarseseTruth, parseTruthLiteral, serializeTruth } from '@senars/terms/truth';
 import { mulberry32, weightedPick, weightedSampleBy } from '@senars/util/random';
 import { occupancy } from '@senars/util/numeric';
-import { ZodValidationError } from '../../src/config/validation';
+import { ZodValidationError } from '@senars/config/validation';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 

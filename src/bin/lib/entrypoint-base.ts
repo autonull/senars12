@@ -15,8 +15,8 @@ const logger = createLogger({ scope: 'entrypoint-base' });
 export interface WiredAgent {
   agent: ExtendedAgent;
   nar: NAR;
-  appConfig: Awaited<ReturnType<typeof import('../../config/index').loadConfig>>;
-  profile: Awaited<ReturnType<typeof import('../../config/index').loadConfig>>['profile'];
+  appConfig: Awaited<ReturnType<typeof import('@senars/config/index').loadConfig>>;
+  profile: Awaited<ReturnType<typeof import('@senars/config/index').loadConfig>>['profile'];
 }
 
 /** Create the standard wired agent used by most entry points. */

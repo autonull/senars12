@@ -15,7 +15,7 @@ import {
   positiveInt,
   unitInterval,
   uuid,
-} from '../../config/boundary';
+} from '@senars/config/boundary';
 import type { Term } from '@senars/terms/kernel-terms';
 import type { Truth, TruthValue } from '@senars/kernel/truth';
 import type { Task, TimestampMs } from '@senars/kernel/types';

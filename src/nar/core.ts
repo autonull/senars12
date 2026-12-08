@@ -9,9 +9,9 @@ import {
 } from '../autonomy/index';
 import { resolveBagSlot } from '../bag/registration';
 import { CognitiveController, createDefaultRegistry } from '../cognitive';
-import type { CognitiveParameters } from '../config/cognitive-parameters';
-import { DEFAULT_COGNITIVE_PARAMETERS } from '../config/cognitive-parameters';
-import type { ParameterLedger } from '../config/parameter-ledger';
+import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
+import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
+import type { ParameterLedger } from '@senars/config/parameter-ledger';
 import { createBootstrapTasks, DriveManager } from '../drives';
 import { SenarsError } from '@senars/errors/senars-error';
 import { type GameAttachOptions, GameManager } from '../facade/games';

@@ -2,7 +2,7 @@
 
 /** D11 — Portable Truth: one certificate verifies on four profiles (portable profile). Seed: 282930 */
 
-import { configDigest } from '../src/config/digest.js';
+import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '../src/economy/index.js';
 import { createFacultyRegistry } from '../src/faculties/index.js';
 import { createEnv } from '@senars/kernel/env';

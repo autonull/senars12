@@ -65,7 +65,7 @@ export {
 export { runCounterfactual } from './cognitive/index';
 // Cognitive Parameters
 /** Cognitive architecture parameters, validation, and defaults. @public */
-export * from './config/cognitive-parameters';
+export * from '@senars/config/cognitive-parameters';
 /** The drive→meta-goal injection policy — extracted, pure, and off by default (CORE.19 C5.6). @public */
 export * from './drives/index';
 // Errors

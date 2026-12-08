@@ -1,8 +1,8 @@
 import { indexBy, keyedBy } from '@senars/util/collections';
 import { getNested, setNested } from '@senars/util/object';
-import type { BoundProjection } from '../config/bound-table';
-import { cognitiveBound, systemOneBound } from '../config/bound-table';
-import type { CognitiveParameters } from '../config/cognitive-parameters';
+import type { BoundProjection } from '@senars/config/bound-table';
+import { cognitiveBound, systemOneBound } from '@senars/config/bound-table';
+import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 
 export interface TunableKnob {
   readonly name: string;

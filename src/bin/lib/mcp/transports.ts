@@ -10,7 +10,7 @@ import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp';
 import { BoundedMap } from '@senars/util/bounded-map';
-import { envNum, envStrOr } from '@senars/util/config';
+import { envNum, envStrOr } from '@senars/config/env';
 import type { Teardown } from '@senars/util/disposal';
 import { generateId } from '@senars/util/id';
 import { SlidingWindowRateLimiter } from '@senars/util/rate-limit';

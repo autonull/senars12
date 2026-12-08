@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { resolve } from 'node:path';
-import { envStrOr } from '@senars/util/config';
+import { envStrOr } from './env';
 import {
   CURRENT_CONFIG_VERSION,
   type MigrationOutcome,

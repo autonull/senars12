@@ -205,7 +205,7 @@ export async function registerDefaultMCPSchemas(
   genome: Awaited<ReturnType<typeof getGenomeRegistry>>
 ): Promise<void> {
   const { z } = await import('zod');
-  const { intBetween, unitInterval } = await import('../../config/boundary');
+  const { intBetween, unitInterval } = await import('@senars/config/boundary');
 
   genome.register({
     id: 'task',

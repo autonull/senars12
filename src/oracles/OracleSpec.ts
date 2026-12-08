@@ -12,7 +12,7 @@ import {
   positiveInt,
   temperature,
   unitInterval,
-} from '../config/boundary';
+} from '@senars/config/boundary';
 import { SenarsError } from '@senars/errors/senars-error';
 
 export type OracleProvider =

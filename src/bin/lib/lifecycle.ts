@@ -9,7 +9,7 @@ import { createLogger } from '@senars/util/logger';
 import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { ExtendedAgent, NARConfig } from '../../agent/index';
 import { NARBuilder } from '../../agent/index';
-import { type AppConfig, loadConfig } from '../../config/index';
+import { type AppConfig, loadConfig } from '@senars/config/index';
 import {
   configureLM,
   createConfiguredLMRules,
@@ -42,8 +42,8 @@ export interface AgentFromEnvResult {
   lmService: ReturnType<typeof createLMService>;
   /** The composition-root instance owning this agent's registries/telemetry. */
   instance: RuntimeInstance;
-  appConfig: import('../../config/index').AppConfig;
-  profile: import('../../config/index').BotProfile;
+  appConfig: import('@senars/config/index').AppConfig;
+  profile: import('@senars/config/index').BotProfile;
   /** Retrieval-verified long-term memory consolidation pass. */
   consolidateMemory: (options?: {
     limit?: number;

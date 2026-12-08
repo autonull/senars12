@@ -36,7 +36,7 @@ import { circularChains } from './lib/rl/dpdm.ts';
  *
  * Session 28 raised it to 6 for two cycles in kernel/terms; both have since
  * been removed, so the ratchet drops back to 4. */
-const BASELINE = 4;
+const BASELINE = 3;
 
 try {
   const chains = circularChains();

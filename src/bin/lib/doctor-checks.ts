@@ -4,9 +4,9 @@
  */
 
 import { attempted } from '@senars/cli';
-import { envSet } from '@senars/util/config';
+import { envSet } from '@senars/config/env';
 import { errMsg } from '@senars/util/error';
-import { loadConfig } from '../../config/index';
+import { loadConfig } from '@senars/config/index';
 import { probeEmbeddedLlama } from '../../lm/index';
 
 /** Every credential any provider may need. One list, so a key cannot be checked in

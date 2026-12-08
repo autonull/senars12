@@ -6,7 +6,7 @@
  * parameter mutation), one switch set per retrospective digest (N2), full
  * snapshot/restore, append-only ledger for the audit trail.
  */
-import type { ParameterLedger } from '../../../config/parameter-ledger';
+import type { ParameterLedger } from '@senars/config/parameter-ledger';
 import { describeSpec, type StrategySpec, type StrategyType } from '../../../strategies/index';
 import type { Retrospective } from '../../types';
 

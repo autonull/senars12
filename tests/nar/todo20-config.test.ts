@@ -15,7 +15,7 @@ import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '@senars/stat
 import { MIGRATIONS, migrateConfig, migrateConfigFile } from '@senars/util/config-migrate';
 import { deepFreeze } from '@senars/util/object';
 import { describe, expect, it } from 'vitest';
-import { appConfigSchema } from '../../src/config/schema';
+import { appConfigSchema } from '@senars/config/schema';
 
 /** Bench 66 — Configuration Hardening (TODO20 Phase 5: C1/C2/C3/C4, X7). */
 

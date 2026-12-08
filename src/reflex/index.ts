@@ -3,7 +3,7 @@ export {
   DEFAULT_COGNITIVE_PARAMETERS,
   mergeParameters,
   validateParameters,
-} from '../config/cognitive-parameters';
+} from '@senars/config/cognitive-parameters';
 export type { Game, GameOutcome, MetaGame, Perception, SelfMetaGame } from '../game/Game';
 export { RLFPLearner, type TaskOutcome, type TaskRewardMetrics } from '../rlfp/RLFPLearner';
 export {

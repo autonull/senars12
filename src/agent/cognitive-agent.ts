@@ -7,7 +7,7 @@ import {
   FAST_COGNITIVE_CONFIG,
   mergeParameters,
   validateParameters,
-} from '../config/cognitive-parameters';
+} from '@senars/config/cognitive-parameters';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { NAR as NARType } from '../index';
 import { NAR } from '../nar/core';

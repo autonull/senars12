@@ -24,7 +24,7 @@ import { installIdSource } from '@senars/util/id';
 import { stableStringify } from '@senars/util/json';
 import type { RandomSource } from '@senars/util/random';
 import { createDefaultRegistry, resolveSlot } from '../cognitive/impls/CognitiveRegistry';
-import type { CognitiveParameters } from '../config/cognitive-parameters';
+import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import {
   type CognitiveStateSnapshot,
   replayCognitiveState,

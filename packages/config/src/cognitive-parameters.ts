@@ -1,11 +1,11 @@
-import { type BagSlotParams, bagSlotErrors } from '../bag/registration';
+import { type BagSlotParams, bagSlotErrors } from '@senars/bag/registration';
 import {
   type StrategyCatalog,
   type StrategyConfig,
   type StrategySpec,
   type StrategyType,
   strategySpecErrors,
-} from '../strategies/registration';
+} from '@senars/strategies/registration';
 import { keyedBy } from '@senars/util/collections';
 import { errMsg } from '@senars/errors/error';
 import { createLogger } from '@senars/util/logger';

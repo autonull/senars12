@@ -2,7 +2,7 @@
  * `senars config validate` — Validate configuration file.
  */
 
-import { loadConfig } from '../../../config/index';
+import { loadConfig } from '@senars/config/index';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';

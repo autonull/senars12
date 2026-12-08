@@ -1,7 +1,7 @@
 import { AUTONOMY_MODES, AUTONOMY_POLICIES } from '@senars/autonomy';
 import { LM_TASKS } from '@senars/types/llm';
 import { z } from 'zod';
-import { LM_PROVIDER_NAMES } from '../lm/providers/constants';
+import { LM_PROVIDER_NAMES } from '@senars/lm/providers/constants';
 import {
   narCoreBounds,
   narCoreDefaults,

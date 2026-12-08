@@ -13,7 +13,7 @@
 
 import { z } from 'zod';
 import { type BudgetLimits, createBudget } from '@senars/budget/budget';
-import type { CriticalityLevel } from '../config/index';
+import type { CriticalityLevel } from '@senars/config/index';
 import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import type { SourceQuality } from '@senars/schemas/truth';
 import type { BandDecision, CognitiveAxis } from '@senars/util/cognitive-schemas';

@@ -3,7 +3,7 @@ import {
   createParameterTable,
   type ParameterScope,
   type ParameterTable,
-} from '../../config/parameter-table';
+} from '@senars/config/parameter-table';
 import type { ReasoningGame } from './ReasoningGame';
 
 /**

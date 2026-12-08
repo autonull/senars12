@@ -6,8 +6,8 @@ import { BaseLedgerEntrySchema, createLedger, type Ledger } from '@senars/util/l
 import { createLogger } from '@senars/util/logger';
 import { clamp, clampSigned, flooredRatio, roundTo } from '@senars/util/numeric';
 import { z } from 'zod';
-import { buildDefaults, type CognitiveParameters } from '../config/cognitive-parameters';
-import type { ParameterLedger } from '../config/parameter-ledger';
+import { buildDefaults, type CognitiveParameters } from '@senars/config/cognitive-parameters';
+import type { ParameterLedger } from '@senars/config/parameter-ledger';
 import { OperationError } from '@senars/types';
 import type { RandomSource } from '@senars/util/primitives';
 import { createKnobSet, type TunableKnob } from './knobs';

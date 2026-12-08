@@ -7,7 +7,7 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
-import { envStr } from '../../../config/env';
+import { envStr } from '@senars/config/env';
 
 export const sections = createCommandModule(
   {

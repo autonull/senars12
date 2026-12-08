@@ -54,7 +54,7 @@ export const configCommandsFor = (rt: BotRuntime) => [
     if (!flagsOf(args).has('--yes')) {
       return 'Destructive. Re-run as .config-reset --yes to confirm';
     }
-    const { DEFAULT_APP_CONFIG } = await import('../../config/index');
+    const { DEFAULT_APP_CONFIG } = await import('@senars/config/index');
     rt.appConfig = thaw(DEFAULT_APP_CONFIG);
     return 'Config reset to defaults (persist with .config-save; restart bot to apply)';
   }),

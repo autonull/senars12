@@ -1697,6 +1697,7 @@
     "@opentelemetry/sdk-trace": "^3.1.2",
     "@prometheus-io/client": "^0.16.1",
     "@senars/budget": "workspace:*",
+    "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
     "@senars/events": "workspace:*",
     "@senars/kernel": "workspace:*",

@@ -127,7 +127,7 @@ async function main(): Promise<void> {
 
   // Bot-only default profile: enable System One by default
   if (!wired.appConfig.systemOne?.enabled) {
-    const { systemOneDefaults } = await import('../../config/index');
+    const { systemOneDefaults } = await import('@senars/config/index');
     wired.appConfig.systemOne = {
       ...systemOneDefaults,
       enabled: true,

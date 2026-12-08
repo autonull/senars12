@@ -2,7 +2,7 @@
 
 /** D6 — Stateless Collaboration: two agents share log, no shared state. Seed: 131415 */
 
-import { configDigest } from '../src/config/digest.js';
+import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '../src/economy/index.js';
 import { createFacultyRegistry } from '../src/faculties/index.js';
 import { createEnv } from '@senars/kernel/env';
