@@ -78,13 +78,15 @@ export interface NARExecutionOptions {
   decision?: DecisionPort;
   /** Optional callback invoked at the end of each cycle for learning consolidation (Phase C REFACTOR.todo1). */
   onCycleEnd?: (cycleCount: number, config: NARConfig) => Promise<void>;
+  /** Instance-owned cycle telemetry (C12); absent ⇒ the execution owns a fresh trace. */
+  cycleTrace?: CycleTrace;
 }
 
 export class NARExecution {
   private _cycleCount = 0;
   /** The kernel control state (CORE.19 C2.1). `manual` driving is `running`. */
   #controlState: KernelControlState = 'running';
-  private readonly cycleTrace = new CycleTrace();
+  private readonly cycleTrace: CycleTrace;
   private readonly cycleSignals = {
     testPassed: false,
     testFailed: false,
@@ -107,6 +109,7 @@ export class NARExecution {
     this.budgets =
       options.budgets ?? new ControlBudgets(options.gates.getBudgetGate() as KernelBudgetGate);
     this.proposals = options.proposals;
+    this.cycleTrace = options.cycleTrace ?? new CycleTrace();
     this.decision = options.decision ?? options.config.decision;
     this.onCycleEnd = options.onCycleEnd;
   }

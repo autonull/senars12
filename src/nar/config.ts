@@ -74,6 +74,8 @@ export interface NARConfig extends CoreConfig {
   feedbackObserver?: ToolFeedbackObserver;
   /** TODO19 F2: per-instance gate registry; defaults to a fresh isolated instance. */
   gateRegistry?: GateRegistry;
+  /** Per-instance cycle telemetry (C12); defaults to a fresh trace owned by the execution. */
+  cycleTrace?: import('../proposal/cycle-trace').CycleTrace;
 
   systemOne?: Partial<SystemOneConfig>;
   /**

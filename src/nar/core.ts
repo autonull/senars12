@@ -385,6 +385,7 @@ export class NAR extends BaseComponent {
       gates: this.gates,
       budgets: this.controlBudgets,
       proposals: this.proposals,
+      cycleTrace: config.cycleTrace,
       onCycleEnd: async (cycleCount: number, config: NARConfig) => {
         await this.maybeConsolidateLearning(cycleCount, config);
         if (++this.#cyclesSinceGateFlush >= GATE_LOG_FLUSH_CYCLES) {

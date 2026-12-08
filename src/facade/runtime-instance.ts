@@ -15,6 +15,7 @@ import { createEnv, type Env, type TimestampMs } from '../kernel/env';
 import { ThreadScope } from '../kernel/thread-scope';
 import { createContractRegistry, type ContractRegistry } from '../loop/contract';
 import { createStandardOracleRegistry, type OracleRegistry } from '../oracles/oracle';
+import { CycleTrace } from '../proposal/cycle-trace';
 import type { OraclePinStore } from '../oracles/pins';
 
 export interface RuntimeInstance {
@@ -26,6 +27,8 @@ export interface RuntimeInstance {
   readonly contracts: ContractRegistry;
   readonly threadScope: ThreadScope;
   readonly codecs: CodecRegistry;
+  /** Instance cycle telemetry (C12): stage regions recorded by this instance's cycles. */
+  readonly cycleTrace: CycleTrace;
 }
 
 export interface RuntimeInstanceOptions {
@@ -41,6 +44,7 @@ export interface RuntimeInstanceOptions {
   contracts?: ContractRegistry;
   threadScope?: ThreadScope;
   codecs?: CodecRegistry;
+  cycleTrace?: CycleTrace;
 }
 
 /** Assemble one isolated runtime instance from factories (or injected parts). */
@@ -63,5 +67,6 @@ export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): Run
     contracts: options.contracts ?? createContractRegistry(),
     threadScope: options.threadScope ?? new ThreadScope(),
     codecs: options.codecs ?? createCodecRegistry(),
+    cycleTrace: options.cycleTrace ?? new CycleTrace(),
   };
 }
