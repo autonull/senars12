@@ -5,7 +5,7 @@
 import { isRetryableError, SenarsError } from '../errors/senars-error';
 import type { Clock } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { Truth } from '../kernel/truth';
 import type { Task, TaskType } from '../kernel/types';
 import { sleep } from '../util/async';

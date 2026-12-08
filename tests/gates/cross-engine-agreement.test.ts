@@ -7,7 +7,7 @@
  */
 
 import { createDerivedStamp, createRootStamp, type Stamp } from '@senars/kernel/stamp';
-import { Term, TermOp, termInterner } from '@senars/kernel/terms/intern';
+import { Term, TermOp, termInterner } from '../../src/terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
 import { parseProgram } from '@senars/logic/parse';
 import {

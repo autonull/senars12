@@ -6,7 +6,7 @@
  */
 
 import { SenarsError } from '../errors/senars-error';
-import { type Term, TermOp, termInterner, type VariableTerm } from '../kernel/terms/intern';
+import { type Term, TermOp, termInterner, type VariableTerm } from '../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../kernel/truth';
 import {
   type Atom,
@@ -94,7 +94,7 @@ export class ProjectionEngine {
       direction: 'NAL_TO_AXIOMATIC',
       condition: (source) => source.term.op === TermOp.INHERITANCE,
       project: (source) => {
-        const term = source.term as import('../kernel/terms/intern').CompoundTerm;
+        const term = source.term as import('../terms/kernel-terms/intern').CompoundTerm;
         const subj = term.args[0]!;
         const pred = term.args[1]!;
 
@@ -118,7 +118,7 @@ export class ProjectionEngine {
       direction: 'NAL_TO_AXIOMATIC',
       condition: (source) => source.term.op === TermOp.SIMILARITY,
       project: (source) => {
-        const term = source.term as import('../kernel/terms/intern').CompoundTerm;
+        const term = source.term as import('../terms/kernel-terms/intern').CompoundTerm;
         const subj = term.args[0]!;
         const pred = term.args[1]!;
 
@@ -142,7 +142,7 @@ export class ProjectionEngine {
       direction: 'NAL_TO_AXIOMATIC',
       condition: (source) => source.term.op === TermOp.CONJUNCTION,
       project: (source) => {
-        const term = source.term as import('../kernel/terms/intern').CompoundTerm;
+        const term = source.term as import('../terms/kernel-terms/intern').CompoundTerm;
         const formulas = term.args.map((arg) => this.termToAtom(arg));
 
         let formula: Formula = formulas[0]!;
@@ -269,7 +269,7 @@ export class ProjectionEngine {
   private termToAtom(term: Term): Atom {
     if (term.op === TermOp.CONSTANT) {
       return {
-        predicate: (term as import('../kernel/terms/intern').ConstantTerm).value,
+        predicate: (term as import('../terms/kernel-terms/intern').ConstantTerm).value,
         args: [],
         negated: false,
       };
@@ -278,7 +278,7 @@ export class ProjectionEngine {
       return { predicate: (term as VariableTerm).name, args: [], negated: false };
     }
     // Compound term - use predicate name
-    const ct = term as import('../kernel/terms/intern').CompoundTerm;
+    const ct = term as import('../terms/kernel-terms/intern').CompoundTerm;
     return { predicate: ct.op, args: ct.args, negated: false };
   }
 

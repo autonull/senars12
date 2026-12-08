@@ -176,7 +176,7 @@ export * from './events/index';
 
 // Kernel Terms Codec
 /** Narsese parsing and formatting. @public */
-export * from './kernel/terms/codec/narsese';
+export * from './terms/kernel-terms/codec/narsese';
 
 // LM System One
 /** System One manifold and heads. @public */

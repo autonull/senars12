@@ -1,4 +1,4 @@
-import { TermOp, termInterner } from '../../../kernel/terms/intern';
+import { TermOp, termInterner } from '../../../terms/kernel-terms/intern';
 import { isInheritance, isSimilarity, termArg, withArity } from './helpers';
 import type { NALRule } from './types';
 

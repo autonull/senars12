@@ -13,8 +13,8 @@ import {
   deserializeTerm,
   encodeNarsese,
   serializeTerm,
-} from '@senars/kernel/terms/codec/narsese';
-import { Term, TermOp, termInterner } from '@senars/kernel/terms/intern';
+} from '../../src/terms/kernel-terms/codec/narsese';
+import { Term, TermOp, termInterner } from '../../src/terms/kernel-terms/intern';
 import { Truth } from '@senars/kernel/truth';
 import { ConvertTarget, convert } from '@senars/logic/commands';
 import { TermBuilder } from '@senars/nar';

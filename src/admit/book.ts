@@ -8,7 +8,7 @@
 import { BaseBuilder, type BuilderStepRecord } from '@senars/util/builder';
 import type { Clock, RNG, TimestampMs } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG } from '../kernel/env';
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Artifact, ArtifactKind, ArtifactStatus } from './repertoire';
 

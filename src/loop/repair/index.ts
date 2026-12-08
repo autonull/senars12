@@ -14,7 +14,7 @@ import {
 } from '../../faculties/judgment/cascade';
 import type { FacultyContext, FacultyInput, FacultyOutput } from '../../faculties/specs';
 import type { Clock } from '../../kernel/env';
-import type { Term } from '../../kernel/terms';
+import type { Term } from '../../terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 import type { Task, TimestampMs } from '../../kernel/types';
 import { createLogger } from '../../util/logger';

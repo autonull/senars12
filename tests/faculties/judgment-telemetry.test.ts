@@ -10,7 +10,7 @@ import {
   createTelemetryCollector,
   MemoryTelemetrySink,
 } from '../../src/faculties/judgment/telemetry';
-import { termInterner } from '../../src/kernel/terms/intern';
+import { termInterner } from '../../src/terms/kernel-terms/intern';
 import { Truth } from '../../src/kernel/truth';
 import { createTask } from '../../src/kernel/types';
 

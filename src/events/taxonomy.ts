@@ -5,7 +5,7 @@
  * All event emission sites should use these canonical names and shapes.
  */
 
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { Truth, TruthValue } from '../kernel/truth';
 import type { CognitiveEvent } from '../schemas/cognitive-events';
 

@@ -14,7 +14,7 @@ import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '@senars/economy';
 import { createFacultyRegistry } from '@senars/faculties';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
-import { termInterner } from '@senars/kernel/terms/intern';
+import { termInterner } from '../../src/terms/kernel-terms/intern';
 import {
   type CognitiveLoopConfig,
   createCognitiveLoop,

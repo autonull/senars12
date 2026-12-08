@@ -10,7 +10,7 @@ import {
   TermOp,
   termInterner,
   type VariableTerm,
-} from '../../kernel/terms/intern';
+} from '../../terms/kernel-terms/intern';
 import {
   Atom,
   type Formula,

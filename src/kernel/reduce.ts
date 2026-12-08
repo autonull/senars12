@@ -16,7 +16,7 @@ import {
   termInterner,
   type VariableTerm,
   visitTerm,
-} from './terms/intern';
+} from '../terms/kernel-terms/intern';
 
 /** Type guard for CompoundTerm. */
 function isCompound(term: Term): term is CompoundTerm {

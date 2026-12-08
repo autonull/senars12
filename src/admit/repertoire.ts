@@ -8,7 +8,7 @@
 import { SenarsError } from '../errors/senars-error';
 import type { Clock, TimestampMs } from '../kernel/env';
 import { createDefaultClock } from '../kernel/env';
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
 

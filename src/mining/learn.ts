@@ -7,7 +7,7 @@
 import type { Artifact, ArtifactKind, ArtifactStatus } from '../admit/repertoire';
 import type { Clock, RNG } from '../kernel/env';
 import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '../kernel/env';
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import type { Stamp } from '../kernel/types';
 import type { MinedSchema, SchemaExample } from './schemas';

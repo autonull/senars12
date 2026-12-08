@@ -7,7 +7,7 @@
 
 import type { Clock } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
-import { TermOp } from '../../kernel/terms/intern';
+import { TermOp } from '../../terms/kernel-terms/intern';
 import type { Clause, CNFFormula, Literal, MUS } from './ast';
 
 /** MUS extraction configuration. */

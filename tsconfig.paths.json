@@ -35,6 +35,8 @@
       "@senars/kernel/GateRegistry": ["./src/governance/gates/GateRegistry.ts"],
       "@senars/kernel/gate-base": ["./src/governance/gates/gate-base.ts"],
       "@senars/kernel/interfaces": ["./src/governance/gates/interfaces.ts"],
+      "@senars/kernel/terms": ["./src/terms/kernel-terms/index.ts"],
+      "@senars/kernel/terms/*": ["./src/terms/kernel-terms/*"],
       "@senars/kernel/*": ["./src/kernel/*"],
       "@senars/log": ["./src/log/index.ts"],
       "@senars/log/*": ["./src/log/*"],

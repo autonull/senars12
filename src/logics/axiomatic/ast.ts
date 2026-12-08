@@ -11,7 +11,7 @@ import {
   type Term,
   TermOp,
   type VariableTerm,
-} from '../../kernel/terms/intern';
+} from '../../terms/kernel-terms/intern';
 
 /** Logical connectives. */
 export enum Connective {

@@ -11,7 +11,7 @@
  */
 
 import type { Stamp } from '../kernel/stamp';
-import type { Term } from '../kernel/terms/intern';
+import type { Term } from '../terms/kernel-terms/intern';
 import type { TruthValue } from '../kernel/types';
 import { FunctionRegistry } from '../util/registry';
 

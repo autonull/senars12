@@ -5,8 +5,8 @@
 import { SenarsError } from '../../errors/senars-error';
 import type { Clock, TimestampMs } from '../../kernel/env';
 import { createDefaultClock } from '../../kernel/env';
-import type { Term } from '../../kernel/terms';
-import { TermOp, termFactory } from '../../kernel/terms';
+import type { Term } from '../../terms/kernel-terms';
+import { TermOp, termFactory } from '../../terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 import type { TaskType } from '../../kernel/types';
 import type { EconomyTask, Overlay, SchedulerConfig, Successor } from '../types';

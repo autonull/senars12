@@ -6,7 +6,7 @@
  */
 
 import { SenarsError } from '../../../errors/senars-error';
-import type { TruthValue } from '../../types';
+import type { TruthValue } from '../../../kernel/types';
 import {
   CompoundTerm,
   ConstantTerm,

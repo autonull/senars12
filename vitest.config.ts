@@ -286,11 +286,11 @@ const aliases = [
   { find: '@senars/kernel/env', replacement: path.resolve(__dirname, './src/kernel/env.ts') },
   {
     find: '@senars/kernel/terms/codec/narsese',
-    replacement: path.resolve(__dirname, './src/kernel/terms/codec/narsese.ts'),
+    replacement: path.resolve(__dirname, './src/terms/kernel-terms/codec/narsese.ts'),
   },
   {
     find: '@senars/kernel/terms/intern',
-    replacement: path.resolve(__dirname, './src/kernel/terms/intern.ts'),
+    replacement: path.resolve(__dirname, './src/terms/kernel-terms/intern.ts'),
   },
   { find: '@senars/kernel/truth', replacement: path.resolve(__dirname, './src/kernel/truth.ts') },
   // Game index
@@ -1197,7 +1197,7 @@ const aliases = [
   },
   {
     find: '@senars/kernel/terms',
-    replacement: path.resolve(__dirname, './src/kernel/terms/index.ts'),
+    replacement: path.resolve(__dirname, './src/terms/kernel-terms/index.ts'),
   },
   { find: '@senars/core/schemas', replacement: path.resolve(__dirname, './src/schemas/index.ts') },
   {

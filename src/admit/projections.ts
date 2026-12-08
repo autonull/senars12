@@ -5,8 +5,8 @@
  * against the transcribed truth table (verifier-truth-table.ts).
  */
 
-import type { Term } from '../kernel/terms';
-import { termFactory } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
+import { termFactory } from '../terms/kernel-terms';
 import type { Truth, TruthValue } from '../kernel/truth';
 import {
   type BINARY_TRUTH,

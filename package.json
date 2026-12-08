@@ -885,20 +885,20 @@
       "import": "./src/kernel/types.ts"
     },
     "./kernel/terms": {
-      "types": "./src/kernel/terms/index.ts",
-      "import": "./src/kernel/terms/index.ts"
+      "types": "./src/terms/kernel-terms/index.ts",
+      "import": "./src/terms/kernel-terms/index.ts"
     },
     "./kernel/terms/codec": {
-      "types": "./src/kernel/terms/codec/",
-      "import": "./src/kernel/terms/codec/"
+      "types": "./src/terms/kernel-terms/codec/",
+      "import": "./src/terms/kernel-terms/codec/"
     },
     "./kernel/terms/codec/narsese": {
-      "types": "./src/kernel/terms/codec/narsese.ts",
-      "import": "./src/kernel/terms/codec/narsese.ts"
+      "types": "./src/terms/kernel-terms/codec/narsese.ts",
+      "import": "./src/terms/kernel-terms/codec/narsese.ts"
     },
     "./kernel/terms/intern": {
-      "types": "./src/kernel/terms/intern.ts",
-      "import": "./src/kernel/terms/intern.ts"
+      "types": "./src/terms/kernel-terms/intern.ts",
+      "import": "./src/terms/kernel-terms/intern.ts"
     },
     "./kernel/truth": {
       "types": "./src/kernel/truth.ts",

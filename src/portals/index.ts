@@ -9,7 +9,7 @@
 import type { BudgetResource, BudgetSlice } from '../budget/budget';
 import type { TimestampMs, UUID } from '../generated/schemas';
 import { Stamp } from '../kernel/stamp';
-import { Term } from '../kernel/terms/intern';
+import { Term } from '../terms/kernel-terms/intern';
 import { TruthValue } from '../kernel/types';
 import { FUZZY_LOGIC } from '../logics/fuzzy';
 import type { Logic, LogicCodec, Premise, RuleAST, StepResult } from '../logics/port';

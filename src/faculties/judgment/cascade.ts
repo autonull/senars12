@@ -19,7 +19,7 @@ import { z } from 'zod';
 import { unitInterval } from '../../config/boundary';
 import { SenarsError } from '../../errors/senars-error';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '../../kernel/env';
-import type { Term } from '../../kernel/terms';
+import type { Term } from '../../terms/kernel-terms';
 import { Truth, Truth as TruthOps } from '../../kernel/truth';
 import type { Task } from '../../kernel/types';
 import type { IsotonicCalibrator } from '../../lm/system-one/calibration';

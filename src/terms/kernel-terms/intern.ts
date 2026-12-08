@@ -6,7 +6,7 @@
  * TermFactory which interns all created terms.
  */
 
-import type { Confidence, Frequency, TruthLike } from '../types';
+import type { Confidence, Frequency, TruthLike } from '../../kernel/types';
 import {
   type CompoundTerm,
   type ConstantTerm,

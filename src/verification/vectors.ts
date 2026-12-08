@@ -10,7 +10,7 @@
 
 import type { Stamp } from '../kernel/stamp';
 import type { Premise, RuleCategory, RuleId, StepResult } from '../kernel/step';
-import { type Term, TermOp } from '../kernel/terms/intern';
+import { type Term, TermOp } from '../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../kernel/truth';
 import { type DerivationRecord, DerivationStepRecord } from './record';
 

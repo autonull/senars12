@@ -8,7 +8,7 @@
 import type { Clock } from './env';
 import { createDefaultClock } from './env';
 import type { Stamp } from './stamp';
-import type { CompoundTerm, Term } from './terms/intern';
+import type { CompoundTerm, Term } from '../terms/kernel-terms/intern';
 import type { TruthOp } from './truth';
 import { Truth } from './truth';
 import type { TruthValue } from './types';

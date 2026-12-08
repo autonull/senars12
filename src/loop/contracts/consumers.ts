@@ -3,7 +3,7 @@
  */
 
 import { SenarsError } from '../../errors/senars-error';
-import type { Term } from '../../kernel/terms';
+import type { Term } from '../../terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 import type {
   AnyContract,

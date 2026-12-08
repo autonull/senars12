@@ -6,7 +6,7 @@
  */
 
 import { Stamp } from '../../kernel/stamp';
-import type { Term as AxiomaticTerm } from '../../kernel/terms/intern';
+import type { Term as AxiomaticTerm } from '../../terms/kernel-terms/intern';
 import {
   type CompoundTerm,
   type ConstantTerm,
@@ -14,7 +14,7 @@ import {
   TermOp,
   termInterner,
   type VariableTerm,
-} from '../../kernel/terms/intern';
+} from '../../terms/kernel-terms/intern';
 import { Truth, type TruthValue } from '../../kernel/truth';
 import type {
   ConclusionAST,

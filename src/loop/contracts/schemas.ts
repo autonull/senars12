@@ -6,7 +6,7 @@
 
 import { nonEmpty, nonNegativeInt, unitInterval, uuid } from '@senars/config';
 import { z } from 'zod';
-import type { Term } from '../../kernel/terms';
+import type { Term } from '../../terms/kernel-terms';
 import type { Truth } from '../../kernel/truth';
 
 // ============================================================================

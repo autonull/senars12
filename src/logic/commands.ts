@@ -7,13 +7,13 @@
  * the prover: verification is independent of the derivation that made it.
  */
 
-import { TermOp } from '../kernel/terms';
+import { TermOp } from '../terms/kernel-terms';
 import {
   decodeNarsese,
   deserializeTerm,
   encodeNarsese,
   serializeTerm,
-} from '../kernel/terms/codec/narsese';
+} from '../terms/kernel-terms/codec/narsese';
 import type { Formula, ProofCertificate } from '../logics/axiomatic/ast';
 import { not } from '../logics/axiomatic/ast';
 import {
@@ -153,7 +153,7 @@ export const formatVerdict = (verdict: Verdict): string => {
 };
 
 /** Render a term for Prolog/TPTP. */
-const renderArg = (arg: import('../kernel/terms').Term): string => {
+const renderArg = (arg: import('../terms/kernel-terms').Term): string => {
   if (arg.op === TermOp.VARIABLE) return arg.name;
   if (arg.op === TermOp.CONSTANT) return (arg as { value: string }).value;
   return '?';

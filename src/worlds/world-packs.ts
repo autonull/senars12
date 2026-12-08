@@ -7,7 +7,7 @@
  * Evaluator checks FOL pre/post with Axiomatic module directly.
  */
 
-import type { Term } from '../kernel/terms';
+import type { Term } from '../terms/kernel-terms';
 import type { TruthValue } from '../kernel/truth';
 import { createGameHabitatRegistry, enhanceHabitatConfig } from './game-transitions';
 import type { HabitatConfig, HabitatId, HabitatKind, HabitatPack } from './habitat';
