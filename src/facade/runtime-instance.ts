@@ -8,6 +8,7 @@
  * exchange (§1.11) all rely on. Every part is injectable for tests and for
  * composition roots that wire their own configured registries.
  */
+import { randomUUID } from 'node:crypto';
 import { CommandRegistry } from '../commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
 import { ConnectionManager } from '../io/connection-manager';
@@ -42,6 +43,8 @@ export interface RuntimeInstance {
   readonly measurement: MeasurementPort;
   /** Instance named log filters (C48): lenses for auditor/UI views over the log. */
   readonly lenses: LensRegistry;
+  /** Owning instance identity (federation §1.11: seq is instance-local). */
+  readonly instanceId: string;
 }
 
 export interface RuntimeInstanceOptions {
@@ -62,6 +65,8 @@ export interface RuntimeInstanceOptions {
   connections?: ConnectionManager;
   measurement?: MeasurementPort;
   lenses?: LensRegistry;
+  /** Explicit instance id (default: minted from the instance env's id generator). */
+  instanceId?: string;
 }
 
 /** Assemble one isolated runtime instance from factories (or injected parts). */
@@ -79,6 +84,9 @@ export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): Run
   });
   return {
     env,
+    // Seeded instances mint deterministically (replay); unseeded instances
+    // get a process-unique id (the fixed default seed would collide).
+    instanceId: options.instanceId ?? (options.seed !== undefined ? env.ids.uuid() : randomUUID()),
     faculties,
     oracles,
     gates: options.gates ?? createGateRegistry(measurement),

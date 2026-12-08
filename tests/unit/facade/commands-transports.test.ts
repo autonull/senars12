@@ -24,6 +24,15 @@ describe('instance command surface + transports', () => {
     expect(a.connections).toBeInstanceOf(ConnectionManager);
     expect(a.commands).not.toBe(b.commands);
     expect(a.connections).not.toBe(b.connections);
+    expect(a.instanceId).toBeTruthy();
+    expect(a.instanceId).not.toBe(b.instanceId);
+  });
+
+  it('seeded instances mint deterministic instanceIds (replay)', () => {
+    const a = createRuntimeInstance({ seed: 42 });
+    const b = createRuntimeInstance({ seed: 42 });
+    expect(a.instanceId).toBe(b.instanceId);
+    expect(createRuntimeInstance({ instanceId: 'fixed-id' }).instanceId).toBe('fixed-id');
   });
 
   it('instance command list equals the full remote command set (no drops)', async () => {
