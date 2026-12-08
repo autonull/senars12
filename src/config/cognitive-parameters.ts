@@ -158,9 +158,6 @@ export interface LMConfig {
     conceptElaboration: boolean;
   };
 
-  /** Strategy for selecting which LM rules to fire */
-  selectionStrategy: 'all' | 'priority' | 'rotation' | 'diverse';
-
   /** Rotation index for round-robin selection */
   rotationIndex?: number;
 
@@ -292,8 +289,6 @@ export function buildDefaults(): CognitiveParameters {
         temporalCausal: true,
         conceptElaboration: true,
       },
-      /** @deprecated Use strategies.lmRule.type instead */
-      selectionStrategy: 'all',
     },
     attention: {
       autoPrime: true,
@@ -409,10 +404,6 @@ export function validateParameters(
   if (params.modelRunner)
     errors.push(...validateAgainstBounds(params.modelRunner, cognitiveBound, 'modelRunner'));
   if (params.memory) errors.push(...validateAgainstBounds(params.memory, cognitiveBound, 'memory'));
-
-  if (params.lm?.selectionStrategy) {
-    log.warn('selectionStrategy in LMConfig is deprecated. Use strategies.lmRule.type instead.');
-  }
 
   if (catalog && params.strategies) {
     for (const slot of Object.values(STRATEGY_SLOTS)) {

@@ -61,7 +61,7 @@ const narCoreOverrides = (appConfig: AppConfig): Partial<NARConfig> => {
   };
 
   set('maxConcepts', memory.maxConcepts ?? appConfig.capabilities.senars.maxConcepts);
-  set('maxDerivationDepth', inference.maxDerivationDepth ?? memory.derivationDepth);
+  set('maxDerivationDepth', inference.maxDerivationDepth);
   set('maxDerivationsPerStep', inference.maxDerivationsPerStep);
   set('cpuThrottleMs', inference.cpuThrottleMs);
   set('cyclesPerStep', appConfig.backends.nar.cyclesPerStep);

@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
   "sourceFiles": 1262,
-  "exportedSymbols": 6283,
+  "exportedSymbols": 6284,
   "faculties": [
     "grounding",
     "inference",

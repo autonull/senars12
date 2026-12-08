@@ -58,6 +58,15 @@ export const envFirst = (...keys: readonly EnvKey[]): string | undefined => {
 /** {@link envFirst} under the name a value read is usually wanted by. */
 export const envStr = (...keys: readonly EnvKey[]): string | undefined => envFirst(...keys);
 
+/**
+ * The one env write home (C63): commands that switch provider/model at
+ * runtime write through here so `process.env` mutation stays at the
+ * composition root's single module. Takes effect on restart by design.
+ */
+export function setEnvValue(key: string, value: string): void {
+  process.env[key] = value;
+}
+
 /** {@link envStr} with a fallback for the caller that wants a value, not a fact. */
 export const envStrOr = (fallback: string, ...keys: readonly EnvKey[]): string =>
   envFirst(...keys) ?? fallback;

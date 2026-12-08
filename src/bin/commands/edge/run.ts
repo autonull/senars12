@@ -76,11 +76,10 @@ export const sections = createCommandModule(
     usage: 'senars edge run [options]',
     sections: [
       profileHelpSection(
-        ['device', 'logic', 'coprocessor'].map((p) => ({
-          kind: p,
-          name: p,
-          description: 'Zero-LM profile',
-        }))
+        ['device', 'logic', 'coprocessor'].map((p) => {
+          const profile = getProfile(p)!;
+          return { id: profile.id, name: profile.name, description: profile.description };
+        })
       ),
       {
         lines: [

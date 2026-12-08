@@ -80,11 +80,6 @@ const memoryDefaults = {} as const;
 export const memorySchema = z.object({
   // Memory caps are deliberately looser than the core bounds — only the ceiling is shared.
   maxConcepts: z.number().positive().max(narCoreBounds.maxConcepts.max).optional(),
-  /**
-   * Deprecated alias for inference.maxDerivationDepth.
-   * @deprecated since 2.1 — use inference.maxDerivationDepth (removed after 2 minors — see AGENTS.md).
-   */
-  derivationDepth: narCoreNumber('maxDerivationDepth').optional(),
 });
 
 const inferenceDefaults = {} as const;

@@ -14,7 +14,7 @@ describe('appConfigSchema: previously stripped blocks', () => {
       configVersion: '1.0',
       agent: { name: 'senars', persona: 'curious assistant' },
       backends: { nar: { enabled: true } },
-      memory: { maxConcepts: 200, derivationDepth: 5 },
+      memory: { maxConcepts: 200 },
       inference: { maxDerivationDepth: 10, maxDerivationsPerStep: 100, cpuThrottleMs: 10 },
       production: { provider: 'openai-compatible', model: 'gpt-x', apiKeyEnv: 'MY_KEY' },
       irc: { server: 'irc.libera.chat', nick: 'bot', channels: ['#nars'] },

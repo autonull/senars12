@@ -6,6 +6,7 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { envStrOr } from '../../../config/env';
 
 export const sections = createCommandModule(
   {
@@ -51,7 +52,7 @@ export const sections = createCommandModule(
 
         if (provider === 'ollama') {
           try {
-            const host = process.env.OLLAMA_HOST ?? 'http://localhost:11434';
+            const host = envStrOr('http://localhost:11434', 'OLLAMA_HOST');
             const response = await fetch(`${host}/api/pull`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },

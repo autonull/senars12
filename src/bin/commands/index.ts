@@ -7,7 +7,7 @@
  */
 
 import type { CLICommand } from '@senars/io';
-import { configCommandsFor } from './config-legacy';
+import { configCommandsFor } from './config-repl';
 import { connectionCommandsFor } from './connection';
 import type { BotRuntime } from './context';
 import { diagnosticCommandsFor } from './diagnostics';

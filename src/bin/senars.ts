@@ -20,14 +20,6 @@ import {
 } from './lib/cli-utils';
 import { listProfiles } from '../profiles/index';
 import { runEntrypoint } from './lib/fatal-error';
-import {
-  generateSchema,
-  listPacks as listPacksCmd,
-  listProfiles as listProfilesCmd,
-  showSchema,
-  startMCPServer,
-  startPlayground,
-} from './lib/senars-commands';
 
 /** Build help sections dynamically from profile registry and command manifest. */
 async function buildRootHelpSections(): Promise<HelpSection[]> {
@@ -88,31 +80,6 @@ async function buildRootHelpSections(): Promise<HelpSection[]> {
   ];
 }
 
-/** Parse custom flags (kebab-case to camelCase for Zod schema). */
-function parseCustomFlags(argv: string[]): Record<string, unknown> {
-  const customArgs: Record<string, unknown> = {};
-
-  for (let i = 0; i < argv.length; i++) {
-    const arg = argv[i];
-    if (arg.startsWith('--')) {
-      const key = arg.slice(2).replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
-      const nextArg = argv[i + 1];
-      if (nextArg && !nextArg.startsWith('--')) {
-        customArgs[key] = nextArg;
-        i++;
-      } else {
-        customArgs[key] = true;
-      }
-    }
-  }
-
-  if (customArgs.mcpPort) customArgs.mcpPort = parseInt(String(customArgs.mcpPort), 10);
-  if (customArgs.generate) customArgs.generate = String(customArgs.generate);
-  if (customArgs.schema) customArgs.schema = String(customArgs.schema);
-
-  return customArgs;
-}
-
 /** Run agent with profile (default mode). */
 async function runAgentMode(profileKind: string): Promise<void> {
   const { runModule } = await import('./commands/run');
@@ -167,12 +134,6 @@ async function main(): Promise<void> {
 
   const hasSubcommand = cleanArgv.length > 0 && !cleanArgv[0].startsWith('--');
   const hasProfileFlag = cleanArgv.includes('--profile') || cleanArgv.includes('-p');
-  const hasMCPFlag = cleanArgv.includes('--mcp');
-  const hasPlaygroundFlag = cleanArgv.includes('--playground');
-  const hasListProfiles = cleanArgv.includes('--list-profiles');
-  const hasListPacks = cleanArgv.includes('--list-packs');
-  const hasGenerate = cleanArgv.some((a) => a.startsWith('--generate'));
-  const hasSchema = cleanArgv.some((a) => a.startsWith('--schema'));
 
   // Handle global --help and --version ONLY when no subcommand
   if (!hasSubcommand && (cleanArgv.includes('--help') || cleanArgv.includes('-h'))) {
@@ -185,56 +146,18 @@ async function main(): Promise<void> {
     console.log(getVersion());
     process.exit(0);
   }
-  if (
-    !hasSubcommand &&
-    !hasProfileFlag &&
-    !hasMCPFlag &&
-    !hasPlaygroundFlag &&
-    !hasListProfiles &&
-    !hasListPacks &&
-    !hasGenerate &&
-    !hasSchema
-  ) {
+  if (!hasSubcommand && !hasProfileFlag) {
     const sections = await buildRootHelpSections();
     const { showHelpAndExit } = await import('./lib/cli-utils');
     showHelpAndExit(sections);
   }
 
-  // Handle legacy flags for backward compatibility (only when no subcommand)
+  // No subcommand: run the agent with the selected profile (subcommands are
+  // the surface — legacy flag forms were deleted under D6, C63).
   if (!hasSubcommand) {
-    const customFlags = parseCustomFlags(cleanArgv);
-    if (customFlags.listProfiles) {
-      await listProfilesCmd();
-      return;
-    }
-    if (customFlags.listPacks) {
-      listPacksCmd();
-      return;
-    }
-    if (customFlags.generate) {
-      await generateSchema(String(customFlags.generate));
-      return;
-    }
-    if (customFlags.schema) {
-      await showSchema(String(customFlags.schema));
-      return;
-    }
-    if (customFlags.mcp) {
-      await startMCPServer(
-        typeof customFlags.mcpPort === 'number' ? customFlags.mcpPort : undefined
-      );
-      return;
-    }
-    if (customFlags.playground) {
-      const { parseFlags } = await import('@senars/util/cli');
-      const flags = parseFlags(cleanArgv);
-      const common = parseCommonFlags(flags);
-      await startPlayground(common.profile);
-      return;
-    }
-    // Default: run agent with profile
-    const profileKind = (customFlags.profile as string) ?? 'agent';
-    await runAgentMode(profileKind);
+    const { parseFlags } = await import('@senars/util/cli');
+    const common = parseCommonFlags(parseFlags(cleanArgv));
+    await runAgentMode(common.profile ?? 'agent');
     return;
   }
 

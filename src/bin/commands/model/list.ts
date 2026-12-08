@@ -7,6 +7,7 @@ import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';
 import { runCommandModule } from '../../lib/cli-utils';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
+import { envStr } from '../../../config/env';
 
 export const sections = createCommandModule(
   {
@@ -59,7 +60,7 @@ export const sections = createCommandModule(
             const baseUrl = settings.baseUrl ?? 'http://localhost:11434/v1';
             const response = await fetch(`${baseUrl}/models`, {
               headers: settings.apiKeyEnv
-                ? { Authorization: `Bearer ${process.env[settings.apiKeyEnv]}` }
+                ? { Authorization: `Bearer ${envStr(settings.apiKeyEnv)}` }
                 : {},
               signal: AbortSignal.timeout(3000),
             });

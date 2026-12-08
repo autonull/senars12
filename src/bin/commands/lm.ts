@@ -11,6 +11,7 @@ import {
 } from '@senars/lm';
 import { LM_TASKS } from '@senars/types/llm';
 import { removeBy } from '@senars/util/collections';
+import { setEnvValue } from '../../config/env';
 import { tokenize } from './args';
 import type { BotRuntime } from './context';
 
@@ -48,7 +49,7 @@ export const lmCommandsFor = (rt: BotRuntime) => {
       if (!(LM_PROVIDER_NAMES as readonly string[]).includes(name)) {
         return `Unknown provider: ${name} (${LM_PROVIDER_NAMES.join('|')})`;
       }
-      process.env.LM_PROVIDER = name;
+      setEnvValue('LM_PROVIDER', name);
       return `LM_PROVIDER=${name} (restart bot to apply)`;
     }),
     cmd('lm-model', 'Set model for tier: quality|fast|structured', (args = '') => {
@@ -61,7 +62,7 @@ export const lmCommandsFor = (rt: BotRuntime) => {
       } as const;
       const envKey = task ? envKeys[task as keyof typeof envKeys] : undefined;
       if (!task || !model || !envKey) return 'Usage: .lm-model <quality|fast|structured> <model>';
-      process.env[envKey] = model;
+      setEnvValue(envKey, model);
       return `${task} model=${model} (restart bot to apply)`;
     }),
     cmd(

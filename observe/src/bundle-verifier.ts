@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
-import { governanceArtifactRegistry } from 'senars';
+import { governanceArtifactRegistry } from './governance-registry.js';
 import { createHash } from 'crypto';
 import { getLogger } from './logger.js';
 import type { CheckResult, Finding, Manifest, Mark, RepairTask, Verdict } from './schema.js';

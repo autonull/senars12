@@ -2,6 +2,7 @@
  * `senars completion` — Generate shell completions for bash, zsh, fish, PowerShell.
  */
 
+import { envStr } from '../config/env';
 import { getCommand, listCommands } from './lib/cli';
 import type { CommonFlags, HelpSection } from './lib/cli-utils';
 import { standardSections } from './lib/cli-utils';
@@ -294,7 +295,7 @@ export async function main(flags: CommonFlags): Promise<void> {
 
   // Auto-detect shell if not specified
   if (!shell) {
-    const userShell = process.env.SHELL ?? '';
+    const userShell = envStr('SHELL') ?? '';
     if (userShell.includes('zsh')) shell = 'zsh';
     else if (userShell.includes('fish')) shell = 'fish';
     else if (userShell.includes('bash')) shell = 'bash';

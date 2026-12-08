@@ -1,4 +1,4 @@
-import { governanceArtifactRegistry } from 'senars';
+import { governanceArtifactRegistry } from '../governance-registry.js';
 import { hashContent } from '../bundle.js';
 import { getLogger } from '../logger.js';
 

@@ -214,7 +214,6 @@ export const boundTables = {
       singlePremiseEnabled: { min: 0, max: 1, default: 1, step: 1 },
       maxRulesPerCycle: { min: 1, max: 20, default: 13, step: 1 },
       callTimeoutMs: { min: 500, max: 60000, default: 5000, step: 500 },
-      selectionStrategy: { min: 0, max: 3, default: 0, step: 1 },
     },
     attention: {
       autoPrime: { min: 0, max: 1, default: 1, step: 1 },

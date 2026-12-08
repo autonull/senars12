@@ -1,6 +1,6 @@
 import { promises as fs, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { governanceArtifactRegistry } from 'senars';
+import { governanceArtifactRegistry } from '../governance-registry.js';
 import type { Flags } from 'senars/util/cli';
 import { findBundle, Paths, readBundle } from '../bundle.js';
 import { loadLedger } from '../parameter-ledger.js';

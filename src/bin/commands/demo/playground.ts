@@ -19,12 +19,7 @@ import { runEntrypoint } from '../../lib/fatal-error';
 
 const logger = createLogger({ scope: 'demo:playground' });
 
-const profiles = [
-  { kind: 'logic', name: 'Logic', description: 'Pure logical reasoning engine' },
-  { kind: 'coprocessor', name: 'Coprocessor', description: 'Logic + embedding oracle' },
-  { kind: 'agent', name: 'Agent', description: 'Full autonomous agent' },
-  { kind: 'device', name: 'Device', description: 'Zero-LM edge profile' },
-];
+const profiles = listProfiles();
 
 export const sections: HelpSection[] = [
   standardSections.usage(
