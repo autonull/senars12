@@ -7,7 +7,7 @@ import type { AutonomyConfigInput } from '@senars/autonomy/config';
 import type { CognitiveRegistry } from '../cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import type { SystemOneConfig as SystemOneConfigSchema } from '@senars/config/index';
-import type { MetaGoalPolicy } from '../drives/meta-goals';
+import type { MetaGoalPolicy } from '@senars/drives/meta-goals';
 import type { BudgetScopeId } from '@senars/kernel/budget-scopes';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { LMService, SeNARSRegistry } from '../lm';

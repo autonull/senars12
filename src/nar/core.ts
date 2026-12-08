@@ -12,7 +12,7 @@ import { CognitiveController, createDefaultRegistry } from '../cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
-import { createBootstrapTasks, DriveManager } from '../drives';
+import { createBootstrapTasks, DriveManager } from '@senars/drives';
 import { SenarsError } from '@senars/errors/senars-error';
 import { type GameAttachOptions, GameManager } from '../facade/games';
 import {
@@ -82,7 +82,7 @@ import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '..
 import type { NLContext } from '../nl/understanding';
 import { PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
 import { LMProposalProducer } from '../proposal/lm-rule-producer';
-import { type Answer, QueryAPI, ReasoningTrace } from '../query';
+import { type Answer, QueryAPI, ReasoningTrace } from '@senars/query';
 import type { Reflex } from '../reflex/Reflex';
 import type { RLFPLearner } from '../rlfp';
 import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '@senars/rules';

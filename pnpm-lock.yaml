@@ -182,6 +182,9 @@ importers:
       '@senars/config':
         specifier: workspace:*
         version: link:packages/config
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:packages/drives
       '@senars/engine':
         specifier: workspace:*
         version: link:packages/engine
@@ -209,6 +212,12 @@ importers:
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
+      '@senars/query':
+        specifier: workspace:*
+        version: link:packages/query
+      '@senars/reason':
+        specifier: workspace:*
+        version: link:packages/reason
       '@senars/rules':
         specifier: workspace:*
         version: link:packages/rules
@@ -504,6 +513,24 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/drives:
+    dependencies:
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/engine:
     dependencies:
       '@senars/events':
@@ -598,6 +625,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/query':
+        specifier: workspace:*
+        version: link:../query
       '@senars/rules':
         specifier: workspace:*
         version: link:../rules
@@ -652,6 +682,51 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/query:
+    dependencies:
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/reason:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:../strategies
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
       '@senars/types':
         specifier: workspace:*
         version: link:../types
@@ -730,6 +805,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:../memory
+      '@senars/reason':
+        specifier: workspace:*
+        version: link:../reason
       '@senars/rules':
         specifier: workspace:*
         version: link:../rules

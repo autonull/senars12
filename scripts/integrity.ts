@@ -70,6 +70,9 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   task: 'packages/task/src',
   codec: 'packages/codec/src',
   ports: 'packages/ports/src',
+  reason: 'packages/reason/src',
+  query: 'packages/query/src',
+  drives: 'packages/drives/src',
   'metta-runtime': 'src/metta',
 };
 

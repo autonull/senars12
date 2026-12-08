@@ -21,7 +21,7 @@
       "@senars/agent/*": ["../src/agent/*"],
       "@senars/ports/*": ["../packages/ports/src/*"],
       "@senars/log/*": ["../packages/log/src/*"],
-      "@senars/drives/*": ["../src/drives/*"]
+      "@senars/drives/*": ["../packages/drives/src/*"]
     }
   },
   "include": ["src/**/*.ts"],

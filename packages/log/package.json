@@ -19,6 +19,7 @@
     "@senars/generated": "workspace:*",
     "@senars/kernel": "workspace:*",
     "@senars/memory": "workspace:*",
+    "@senars/query": "workspace:*",
     "@senars/rules": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/strategies": "workspace:*",

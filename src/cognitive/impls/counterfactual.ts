@@ -1,4 +1,4 @@
-import { type CounterfactualHost, counterfactual } from '../../reason/counterfactual';
+import { type CounterfactualHost, counterfactual } from '@senars/reason/counterfactual';
 import { atom } from '@senars/terms';
 
 export async function runCounterfactual(

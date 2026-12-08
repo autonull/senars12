@@ -8,8 +8,8 @@ import {
 } from '@senars/config/cognitive-parameters';
 import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budgets';
 import type { MemoryPorts } from '@senars/memory/ports';
-import type { Strategy } from '../../reason';
-import { InferenceController } from '../../reason/inference-controller';
+import type { Strategy } from '@senars/reason';
+import { InferenceController } from '@senars/reason/inference-controller';
 import type { RLFPLearner } from '../../rlfp';
 import type { RuleProcessor } from '@senars/rules';
 import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '@senars/strategies';

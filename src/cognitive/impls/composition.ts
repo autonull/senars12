@@ -12,7 +12,7 @@ import {
   composeStrategy,
   type StrategyExpression,
   type StrategyResolver,
-} from '../../reason/strategy-algebra';
+} from '@senars/reason/strategy-algebra';
 import { CompositeAttention } from '@senars/strategies/attention/CompositeAttention';
 import { CompositeLMRuleSelector } from '@senars/strategies/lm-selectors/CompositeLMRuleSelector';
 import { CompositeStrategy } from '@senars/strategies/premise/selection-strategies';

@@ -3,7 +3,7 @@ import { LruCache } from '@senars/util/lru-cache';
 import { clamp01, lerp, nearlyEqual } from '@senars/util/numeric';
 import type { RandomSource } from '@senars/util/random';
 import { ambientRng, nextInt } from '@senars/util/random';
-import type { DriveManager } from '../../drives/impls/DriveManager';
+import type { DriveManager } from '@senars/drives/impls/DriveManager';
 import { atom, type Term, TermBuilder, TermSet, Truth, termKey } from '../../index';
 import type { NAR } from '../../nar/core';
 

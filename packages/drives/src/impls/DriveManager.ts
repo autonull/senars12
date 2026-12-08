@@ -3,7 +3,7 @@ import type { TaskBagKind } from '@senars/schemas';
 import { formatNarseseTruth, type TermTruth } from '@senars/terms/truth';
 import { maxScore } from '@senars/util/collections';
 import { clamp01, lerp, meanOf, retain } from '@senars/util/numeric';
-import type { IDriveManager } from '../../governance/gates/interfaces';
+import type { IDriveManager } from '@senars/governance/gates/interfaces';
 import { Truth, type Truth as TruthType } from '@senars/terms/impls/Truth';
 import type { DriveSpec, DriveState } from '../types';
 import { BUILTIN_DRIVES } from './builtin';

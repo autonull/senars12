@@ -54,7 +54,7 @@ export {
   DECISION_QUERIES,
   type DecisionCallSite,
 } from '../decision/index';
-export { createDriveMetaGoalPolicy, DRIVE_META_GOAL_TABLE, DriveManager } from '../drives/index';
+export { createDriveMetaGoalPolicy, DRIVE_META_GOAL_TABLE, DriveManager } from '@senars/drives/index';
 export { NAREngine } from '@senars/engine/index';
 export {
   ConfigurationError,
@@ -147,7 +147,7 @@ export {
   IncomingFromClient,
   type IncomingFromClient as IncomingFromClientType,
 } from '../protocol/unions';
-export { composeStrategy, describeStrategyExpression } from '../reason/strategy-algebra';
+export { composeStrategy, describeStrategyExpression } from '@senars/reason/strategy-algebra';
 export { RESOURCE_CONTRACTS, RESOURCE_IDS } from '../resources/index';
 export {
   ProofStreamRing,

@@ -72,8 +72,8 @@ export interface IRewardGate extends GateEventLog<PolicyViolationEvent> {
 export interface IDriveManager {
   updateCycle(): void;
   stimulate(driveId: string, amount: number): void;
-  getState(driveId: string): import('../../drives/types').DriveState | undefined;
-  getAllStates(): import('../../drives/types').DriveState[];
+  getState(driveId: string): import('@senars/drives/types').DriveState | undefined;
+  getAllStates(): import('@senars/drives/types').DriveState[];
   getMaxIntensity(): number;
   getUrgency(): number;
   setSystemEventBus(bus: import('@senars/util/event-bus').EventBus): void;

@@ -8,7 +8,7 @@
  */
 
 import { z } from 'zod';
-import { createStrategy } from '../../reason/strategies/base';
+import { createStrategy } from '@senars/reason/strategies/base';
 import {
   goalRelevanceAttention,
   simpleAttention,

@@ -22,7 +22,7 @@ import type { ProofMettaProposer } from '../meta/index';
 import type { NARConfig } from '../nar/config';
 import type { NARExecution } from '../nar-execution';
 import type { NARIO } from '../nar-io';
-import type { QueryAPI } from '../query/api';
+import type { QueryAPI } from '@senars/query/api';
 import type { RLFPLearner } from '../rlfp';
 import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { Term } from '@senars/terms';

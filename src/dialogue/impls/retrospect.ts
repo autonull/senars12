@@ -118,7 +118,7 @@ export async function retrospect(
     minTurns?: number;
     minReactions?: number;
     /** Phase C (REFACTOR.todo2): cross-memory context lookup around the session window. */
-    memoryQuery?: import('../../query/memory-query').MemoryQuery;
+    memoryQuery?: import('@senars/query/memory-query').MemoryQuery;
   } = {}
 ): Promise<Retrospective> {
   // Phase D (REFACTOR.todo1): indexed path — O(matches) via the sessionId

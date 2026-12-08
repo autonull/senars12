@@ -14,15 +14,15 @@ import { makeId } from '@senars/util/id';
 import { createLogger } from '@senars/util/logger';
 import { truncate } from '@senars/util/text';
 import type { LanguageModel } from 'ai';
-import { createBootstrapTasks } from '../drives';
+import { createBootstrapTasks } from '@senars/drives';
 import type { LMService, SeNARSRegistry } from '../lm';
 import type { LMRule } from '../lm/rule/LMRule';
 import { LMRules } from '../lm/rule-selectors/factory';
 import { seedContrastiveMemory } from '../lm/system-one/hard-negatives';
 import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
 import type { ProofMettaProposer } from '../meta/index';
-import type { Answer } from '../query/api';
-import { selectVerifiedDerivation } from '../query/derivation';
+import type { Answer } from '@senars/query/api';
+import { selectVerifiedDerivation } from '@senars/query/derivation';
 import {
   containsSubterm,
   getArgs,
