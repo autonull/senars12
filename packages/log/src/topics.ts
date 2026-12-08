@@ -9,6 +9,7 @@
  * - gates: kernel-engine events routed back to their gate ring by the
  *   causationId gate prefix written at flush time
  */
+import { makeId } from '@senars/util/id';
 import { createLogger } from '@senars/util/logger';
 import type { DerivationRecorder } from '@senars/rules/impls/recorder';
 import type { DerivationRecord, DerivationStep } from '@senars/schemas/index';
@@ -47,7 +48,7 @@ export async function flushDerivationFires(
       type: 'derivation.accepted',
       engine: 'nar',
       timestamp: fire.timestamp ?? Date.now(),
-      correlationId: fire.correlationId ?? crypto.randomUUID(),
+      correlationId: fire.correlationId ?? makeId(),
       causationId: fire.correlationId,
       payload: {
         derivationId: fire.stepId,
@@ -86,7 +87,7 @@ export async function flushDerivationRecords(
       type: 'derivation.record',
       engine: 'nar',
       timestamp: record.timestamp ?? Date.now(),
-      correlationId: crypto.randomUUID(),
+      correlationId: makeId(),
       causationId: record.derivationId,
       payload: record,
     };
@@ -135,7 +136,7 @@ export async function replayDerivationFires(
   if (entries.length === 0) return 0;
 
   const fires: DerivationStep[] = entries.filter(isDerivationAcceptedEvent).map((e) => ({
-    stepId: e.payload.derivationId ?? crypto.randomUUID(),
+    stepId: e.payload.derivationId ?? makeId(),
     ruleId: e.payload.ruleId ?? 'unknown',
     ruleCategory: e.payload.ruleCategory ?? 'logic',
     premises: e.payload.premises ?? [],
@@ -250,7 +251,7 @@ export async function flushGateEvents(
       state.flushedKeys.add(eventKey);
       const eventWithGate = {
         ...event,
-        id: event.id ?? crypto.randomUUID(),
+        id: event.id ?? makeId(),
         causationId: `${gate}:${event.causationId ?? ''}`,
       };
       await store.append(eventWithGate, { ts: event.timestamp });

@@ -24,6 +24,7 @@
  */
 
 import { installIdSource, sequentialIdSource } from '@senars/util/id';
+import { createInMemoryLogStore } from '@senars/log';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { runScenario } from './harness';
 import { beliefDerivationAskScenario } from './scenarios/belief-derivation-ask.scenario';
@@ -202,7 +203,7 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
     const { NAR } = await import('@senars/agent');
     const { e2eNARConfig } = await import('./fixtures');
     const { SeededRNG, fixedClock } = await import('@senars/utils');
-    const statePath = mkdtempSync(join(tmpdir(), 'core19-c8.4-'));
+    const logStore = createInMemoryLogStore();
     const make = (): InstanceType<typeof NAR> => {
       const rng = new SeededRNG(7);
       return new NAR(
@@ -211,7 +212,7 @@ describe('CORE.19 C8.4 — new loops draw no ambient entropy', () => {
           clock: fixedClock(0),
           ids: sequentialIdSource(),
           persistState: true,
-          statePath,
+          logStore,
         })
       );
     };

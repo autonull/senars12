@@ -6,6 +6,7 @@
  * for the event log.
  */
 
+import { makeId } from '@senars/util/id';
 import { promises as fs } from 'node:fs';
 import type { FileHandle } from 'node:fs/promises';
 import { createHash } from 'crypto';
@@ -172,7 +173,7 @@ export class LogStore {
 
     const entryBase = createLogEntry(event, options);
     const seq = ++this.currentSeq;
-    const id = crypto.randomUUID();
+    const id = makeId();
     const hash = hashEntry(entryBase);
 
     const entry: LogEntry = { ...entryBase, seq, id, hash };
@@ -361,7 +362,7 @@ export class InMemoryLogStore extends LogStore {
 
     const entryBase = createLogEntry(event, options);
     const seq = ++this.memorySeq;
-    const id = crypto.randomUUID();
+    const id = makeId();
     const hash = hashEntry(entryBase);
 
     const entry: LogEntry = { ...entryBase, seq, id, hash };

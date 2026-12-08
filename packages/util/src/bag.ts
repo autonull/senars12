@@ -39,6 +39,10 @@ export type {
 
 const logger = createLogger({ scope: 'util:bag' });
 
+/** Monotonic bag serial — uniqueness without entropy. */
+let bagSerial = 0;
+const nextBagSerial = (): number => bagSerial++;
+
 import type { RandomSource as RandomSourceType } from './random';
 
 /** The bag interface — what a bag is, not how it works. */
@@ -73,11 +77,13 @@ export class PriorityBag<T extends BagItem> implements Bag<T> {
   #lruEntry: InternalEntry<T> | null = null;
 
   constructor(options: BagOptions) {
-    this.id = options.id ?? `bag-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     this.capacity = options.capacity;
     this.#evictStrategy = options.evictStrategy ?? 'priority';
     this.#clock = options.clock ?? (() => Date.now());
     this.#rng = options.rng ?? ambientRng;
+    // Informational id only: clock + monotonic counter, never an entropy draw
+    // (a seeded run's bags must not reach Math.random just to be named).
+    this.id = options.id ?? `bag-${this.#clock()}-${nextBagSerial()}`;
     this.#decayRate = options.decayRate ?? 0;
     this.#forgetRate = options.forgetRate ?? 0;
     this.#onPressure = options.onPressure;

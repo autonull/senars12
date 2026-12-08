@@ -6,6 +6,7 @@
  * existing code without changing the interface.
  */
 
+import { makeId } from '@senars/util/id';
 import { PushQueue } from '@senars/events';
 import { z } from 'zod';
 import { SenarsError } from '@senars/errors/senars-error';
@@ -61,7 +62,7 @@ export class LogStoreEventLog implements EventLog {
 
     const fullEvent = {
       ...event,
-      id: crypto.randomUUID(),
+      id: makeId(),
       timestamp: Date.now(),
     } as CognitiveEvent;
 
