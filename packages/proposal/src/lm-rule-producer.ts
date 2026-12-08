@@ -36,7 +36,7 @@ import type { RuleDeclaration } from '@senars/schemas/rule-table';
 import { SerialQueue } from '@senars/util/async';
 import { SenarsError } from '@senars/errors/senars-error';
 import type { BudgetGatePort } from '@senars/kernel/control-budgets';
-import { kernelStampFromPublicStamp, StampStore } from '@senars/kernel/stamp';
+import { createShadowStamp, kernelStampFromPublicStamp, StampStore, type Stamp } from '@senars/kernel/stamp';
 import { createDerivedTask } from '@senars/reason/inference-utils';
 import type {
   ModelRuleWork,
@@ -70,6 +70,23 @@ export interface RuleAdmission {
   ): void;
 }
 
+/** A candidate presented to the shadow validation tier (TODO15 §1.2 stage 4). */
+export type ShadowCandidate =
+  | {
+      readonly kind: 'content';
+      readonly term: string;
+      readonly truth?: { readonly f: number; readonly c: number };
+    }
+  | { readonly kind: 'rule'; readonly proposal: RuleProposal };
+
+/**
+ * Shadow validation port (S4.2 tier). Returning true mints a `shadow`
+ * receipt stamp carried in the proposal's `stampRefs`; an absent port or a
+ * failing verdict mints nothing, so bound trust floors refuse classes that
+ * require shadow evidence rather than salvaging them.
+ */
+export type ShadowValidatePort = (candidate: ShadowCandidate) => boolean;
+
 export interface LMProposalProducerOptions {
   /** No prompt-only requests are staged by the cycle, so the batch backend answers none. */
   backend?: LMBackend;
@@ -91,6 +108,8 @@ export interface LMProposalProducerOptions {
    * lineage. Absent ⇒ pre-S2c path (no trust stage).
    */
   trustTable?: Readonly<Record<string, number>>;
+  /** Shadow validation tier port (absent ⇒ no shadow receipts are minted). */
+  shadowValidate?: ShadowValidatePort;
 }
 
 /** A batch backend that answers nothing — every production request carries a `derive`. */
@@ -105,6 +124,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   private readonly cyclesPerProposal: number;
   private readonly admitRule?: RuleAdmission;
   private readonly trustTable?: Readonly<Record<string, number>>;
+  private readonly shadowValidate?: ShadowValidatePort;
   /** Kernel stamps adapted from settled tasks' public stamps, by kernel id. */
   private readonly stamps = new StampStore();
   /**
@@ -132,6 +152,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
     this.cyclesPerProposal = options.cyclesPerProposal ?? 1;
     this.admitRule = options.admitRule;
     this.trustTable = options.trustTable;
+    this.shadowValidate = options.shadowValidate;
     this.lifecycle = new ProposalLifecycle(undefined, options.record, { budget: options.budgetPort });
   }
 
@@ -143,11 +164,25 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   submitRule(proposal: RuleProposal): boolean {
     // Producer-side declaration (TODO15 S2c): rule proposals write the rule
     // table unless the caller declared a different class/effects explicitly.
-    return this.lifecycle.submit({
+    const stamped: RuleProposal = {
       ...proposal,
       mutationClass: proposal.mutationClass ?? 'rule',
       effects: proposal.effects ?? { writes: ['rule-table'], egress: [] },
-    });
+    };
+    if (this.shadowValidate?.({ kind: 'rule', proposal: stamped })) {
+      const receipt = createShadowStamp(proposal.proposalId);
+      this.stamps.add(receipt);
+      stamped.stampRefs = [...(stamped.stampRefs ?? []), receipt.id];
+    }
+    return this.lifecycle.submit(stamped);
+  }
+
+  /**
+   * Register an externally minted evidence stamp (kernel-runner-style
+   * tiers) so proposals referencing it resolve at a bound boundary.
+   */
+  registerStamp(stamp: Stamp): void {
+    this.stamps.add(stamp);
   }
 
   /** Called from the cycle. Bounded, synchronous, and cheap: a queue push. */
@@ -242,6 +277,18 @@ export class LMProposalProducer implements ModelRuleWorkSink {
   private proposalOf(task: Task, references: readonly string[]): ContentProposal {
     const kernelStamp = kernelStampFromPublicStamp(task.stamp);
     this.stamps.add(kernelStamp);
+    const stampRefs = [kernelStamp.id];
+    if (
+      this.shadowValidate?.({
+        kind: 'content',
+        term: task.term.toString(),
+        truth: task.truth ? { f: task.truth.f, c: task.truth.c } : undefined,
+      })
+    ) {
+      const receipt = createShadowStamp(task.stamp.id);
+      this.stamps.add(receipt);
+      stampRefs.push(receipt.id);
+    }
     return {
       proposalId: `prop-${task.stamp.id}`,
       schemaVersion: PROPOSAL_SCHEMA_VERSION,
@@ -257,7 +304,7 @@ export class LMProposalProducer implements ModelRuleWorkSink {
         truth: task.truth ? { frequency: task.truth.f, confidence: task.truth.c } : undefined,
       },
       references: [...references],
-      stampRefs: [kernelStamp.id],
+      stampRefs,
     };
   }
 

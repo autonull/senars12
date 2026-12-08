@@ -4,7 +4,7 @@ import { StreamReasoner } from '@senars/stream/reasoner';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
 import { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { CognitiveEvent } from '@senars/schemas/cognitive-events';
-import { PUBLIC_SOURCE_TRUST } from '@senars/kernel/stamp';
+import { PUBLIC_SOURCE_TRUST, SHADOW_EVIDENCE_TRUST } from '@senars/kernel/stamp';
 import { Stamp } from '@senars/terms/impls/Stamp';
 import { TermBuilder } from '@senars/terms/impls/factory';
 import { Truth } from '@senars/terms/impls/Truth';
@@ -117,9 +117,8 @@ describe('producer trust binding', () => {
   });
 
   it('rule proposals refuse at the trust floor until they carry shadow evidence', () => {
-    // The rule row requires the `shadow` kind; a stamp-less rule proposal
-    // offers none, so a bound boundary refuses fail-closed (S2c disposition).
-    // This is why nar/core does not bind the table yet (S4.2 shadow tier).
+    // The rule row requires the `shadow` kind; without a shadow port the
+    // producer mints no receipt, so a bound boundary refuses fail-closed.
     const events: CognitiveEvent[] = [];
     const admitted: string[] = [];
     const producer = new LMProposalProducer(new StreamReasoner({ gates: createGateRegistry() }), {} as never, {
@@ -134,5 +133,77 @@ describe('producer trust binding', () => {
     expect(admitted).toEqual([]);
     const rejection = events.find((e) => e.type === 'proposal.rejected');
     expect(rejection?.type === 'proposal.rejected' && rejection.payload.reason).toBe('trust-floor');
+  });
+});
+
+describe('producer shadow tier (S4.2)', () => {
+  const shadowTable = { ...PUBLIC_SOURCE_TRUST, shadow: SHADOW_EVIDENCE_TRUST };
+
+  it('a passing shadow verdict mints the receipt and the rule clears the floor', () => {
+    const events: CognitiveEvent[] = [];
+    const admitted: string[] = [];
+    const producer = new LMProposalProducer(
+      new StreamReasoner({ gates: createGateRegistry() }),
+      {} as never,
+      {
+        record: (e) => events.push(e),
+        trustTable: shadowTable,
+        shadowValidate: (c) => c.kind === 'rule',
+        admitRule: {
+          admit: (_d, at) => admitted.push(at.proposalId),
+        },
+      }
+    );
+    producer.submitRule(ruleProposal());
+    producer.takeDerived();
+    expect(admitted).toEqual(['rp-bind']);
+    expect(events.find((e) => e.type === 'proposal.rejected')).toBeUndefined();
+  });
+
+  it('a failing shadow verdict mints nothing and the rule refuses at the floor', () => {
+    const events: CognitiveEvent[] = [];
+    const admitted: string[] = [];
+    const producer = new LMProposalProducer(
+      new StreamReasoner({ gates: createGateRegistry() }),
+      {} as never,
+      {
+        record: (e) => events.push(e),
+        trustTable: shadowTable,
+        shadowValidate: () => false,
+        admitRule: {
+          admit: (_d, at) => admitted.push(at.proposalId),
+        },
+      }
+    );
+    producer.submitRule(ruleProposal());
+    producer.takeDerived();
+    expect(admitted).toEqual([]);
+    const rejection = events.find((e) => e.type === 'proposal.rejected');
+    expect(rejection?.type === 'proposal.rejected' && rejection.payload.reason).toBe('trust-floor');
+  });
+
+  it('content candidates are shadow-checked at the boundary and still admit on the belief row', () => {
+    const events: CognitiveEvent[] = [];
+    const pub = Stamp.derive([Stamp.createInput('root-9')], 'DERIVED')!;
+    const task = createTask(TermBuilder.atom('cat'), 'belief', Truth.create(0.8, 0.9), undefined, {
+      stamp: pub,
+    });
+    const seen: string[] = [];
+    const producer = new LMProposalProducer(
+      { takeDerived: () => [task] } as never,
+      {} as never,
+      {
+        record: (e) => events.push(e),
+        trustTable: shadowTable,
+        shadowValidate: (c) => {
+          seen.push(c.kind);
+          return c.kind === 'content';
+        },
+        resolves: () => true,
+      }
+    );
+    expect(producer.takeDerived()).toEqual([task]);
+    expect(seen).toEqual(['content']);
+    expect(events.find((e) => e.type === 'proposal.rejected')).toBeUndefined();
   });
 });

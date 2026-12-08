@@ -391,6 +391,21 @@ export const PUBLIC_SOURCE_TRUST: Readonly<Record<string, number>> = {
 };
 
 /**
+ * Trust value for `shadow` evidence (TODO15 §1.2 stage 4, S4.2 tier): a
+ * shadow receipt attests the candidate passed the shadow validation tier
+ * (frequency/conflict check against current beliefs; for rules, verifier
+ * truth-table coverage) without field exposure. Below PRIMARY/field
+ * evidence, above DERIVED; clears every class floor requiring it (the
+ * patch row's 0.5 is the highest).
+ */
+export const SHADOW_EVIDENCE_TRUST = 0.6;
+
+/** Mint a shadow-receipt stamp: evidence that a candidate passed shadow validation. */
+export function createShadowStamp(originId: string): Stamp {
+  return createRootStamp({ evidenceRefs: [{ kind: 'shadow', originId }] });
+}
+
+/**
  * Adapt a public-Term stamp to a kernel stamp at a composition boundary:
  * the stamp's own source becomes its evidence kind and every recorded
  * ancestor contributes a `DERIVED` ref, so the stage-3 trust floor sees the

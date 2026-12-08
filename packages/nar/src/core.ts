@@ -42,6 +42,8 @@ import { GovernanceResolver } from '@senars/governance/pipeline';
 import { ControlBudgets } from '@senars/kernel/control-budgets';
 import { driveCycles } from '@senars/kernel/cycle-driver';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
+import { PUBLIC_SOURCE_TRUST, SHADOW_EVIDENCE_TRUST } from '@senars/kernel/stamp';
+import { VERIFIER_TRUTH_TABLE } from '@senars/rules/verifier-truth-table';
 import { createDefaultReasoningBudget, type KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import {
   createDerivationTopicState,
@@ -58,7 +60,7 @@ import {
 } from '@senars/log/topics';
 import { SchemaInductor } from '@senars/learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '@senars/lm';
-import { LMRules } from '@senars/lm';
+import { LMRules, ShadowValidator } from '@senars/lm';
 import { resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
 import type { EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
 import type { MiningBag } from '@senars/lm/system-one/hard-negatives';
@@ -102,7 +104,7 @@ import { wireSystemOne } from './system-one-wiring';
 import { TaskManager } from '@senars/task';
 import { rehydrateTask } from '@senars/task/record';
 import type { Term } from '@senars/terms';
-import { fromNarsese, getSubject, Truth, type TruthType, termsEqual } from '@senars/terms';
+import { fromNarsese, getSubject, termParser, Truth, type TruthType, termsEqual } from '@senars/terms';
 import type { Tool, ToolResult } from '@senars/tools';
 import { discoverTools, ToolManager } from '@senars/tools';
 import {
@@ -363,6 +365,7 @@ export class NAR extends BaseComponent {
     // it rather than awaiting a rule, so `propose` cannot open inside `reason`.
     // A3: a proposal that reads a term memory no longer holds is rejected at the
     // boundary rather than salvaged — so the seam resolves against the store.
+    const shadowValidator = new ShadowValidator();
     this.proposals = new LMProposalProducer(
       new StreamReasoner({ gates: this.gates, backendTimeoutMs: cognitiveParams.lm.callTimeoutMs }),
       this.processor,
@@ -370,11 +373,35 @@ export class NAR extends BaseComponent {
         resolves: (narsese) => this.resolves(narsese),
         record: (event) => this.recordProposal(event),
         // S2c production binding: stage-2 budget quote/reserve through the
-        // NAR's budget gate. Stage-3 trust floor stays unbound here: content
-        // proposals adapt cleanly (producer-side), but the rule row requires
-        // shadow evidence no producer mints yet — binding now would refuse
-        // every learned rule. Bind when shadow stamps exist (S4.2 tier).
+        // NAR's budget gate; stage-3 trust floor bound over adapted task
+        // stamps plus shadow receipts (S4.2 tier). Content candidates run
+        // the shadow validator against current beliefs; rule candidates
+        // must name a verifier-table truth function (params-only
+        // recomputation coverage). A failing shadow verdict mints no
+        // receipt, so floors requiring `shadow` evidence stay fail-closed.
         budgetPort: this.budgetGate,
+        trustTable: { ...PUBLIC_SOURCE_TRUST, shadow: SHADOW_EVIDENCE_TRUST },
+        shadowValidate: (candidate) => {
+          try {
+            if (candidate.kind === 'rule') {
+              const fn = candidate.proposal.payload.truthFn;
+              return fn in VERIFIER_TRUTH_TABLE.BINARY_TRUTH || fn in VERIFIER_TRUTH_TABLE.UNARY_TRUTH;
+            }
+            const term = termParser.parse(candidate.term);
+            const beliefs = this.memory.listConcepts().flatMap((c) => c.getBeliefs());
+            return shadowValidator.validate(
+              {
+                term,
+                truth: candidate.truth
+                  ? Truth.create(candidate.truth.f, candidate.truth.c)
+                  : undefined,
+              },
+              beliefs
+            ).valid;
+          } catch {
+            return false; // an unavailable shadow check mints no receipt (fail-closed)
+          }
+        },
         // A10: a rule proposal that clears the lifecycle becomes a table entry at
         // the revision the committing event stated. The table rebuilds the
         // processor's index, so dispatch and the artifact cannot disagree.
