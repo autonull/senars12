@@ -3,7 +3,7 @@ import { mintCognitiveEvent, validateCognitiveEvent } from '@senars/schemas/cogn
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
 import { makeId } from '@senars/util/id';
 import type { MeasurementPort } from '@senars/kernel/measurement';
-import { createTelemetryMeasurement } from '../../telemetry/index';
+import { createTelemetryMeasurement } from '@senars/telemetry/index';
 import { gateLog, type PolicyViolationInput } from '@senars/kernel/event-ring';
 
 /**

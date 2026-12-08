@@ -1,7 +1,7 @@
 import type { CapabilityRisk } from '@senars/util/capability-risk';
 import { BoundedRing } from '@senars/util/collections';
 import { errMsg } from '@senars/util/error';
-import type { ApprovalService } from '../agent/ApprovalService';
+import type { ApprovalService } from '@senars/agent/ApprovalService';
 
 export type { CapabilityRisk };
 

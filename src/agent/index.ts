@@ -37,7 +37,7 @@ export {
   SandboxTimeoutError,
   sanitizePreopens,
   withSandboxTimeout,
-} from '../capability/index';
+} from '@senars/capability/index';
 export { CognitiveController, CognitiveRegistry, createDefaultRegistry } from '../cognitive/index';
 export {
   type CognitiveParameters,
@@ -106,7 +106,7 @@ export {
   readPersistedBoundary,
   Truth,
 } from '../index';
-export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '../learning/index';
+export { AIKRProcessor, SchedulerAdapter, SchemaInductor } from '@senars/learning/index';
 export { createMockLMService } from '../lm/lm-service';
 export { createEmbeddingCache, EmbeddingCache } from '../lm/system-one/index';
 export { createLogStore, createLogStoreEventLog, LogStoreEventLog } from '@senars/log/index';

@@ -2,7 +2,7 @@ import { periodic } from '@senars/util/async';
 import { perPart } from '@senars/util/collections';
 import { SeededRNG, weightedPick } from '@senars/util/random';
 import type { MetaGame } from '../game/impls/MetaGame';
-import type { SchedulerAdapter } from '../learning/domain-learners';
+import type { SchedulerAdapter } from '@senars/learning/domain-learners';
 import type { FocusStepReport } from './Focus';
 import type { FocusBag } from './FocusBag';
 import type { GameFocus } from './GameFocus';

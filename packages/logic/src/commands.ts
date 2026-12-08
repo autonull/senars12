@@ -14,15 +14,15 @@ import {
   encodeNarsese,
   serializeTerm,
 } from '@senars/terms/kernel-terms/codec/narsese';
-import type { Formula, ProofCertificate } from '../logics/axiomatic/ast';
-import { not } from '../logics/axiomatic/ast';
+import type { Formula, ProofCertificate } from '@senars/logics/axiomatic/ast';
+import { not } from '@senars/logics/axiomatic/ast';
 import {
   CertificateGenerator,
   CertificateVerifier,
   verifyCertificate,
-} from '../logics/axiomatic/certificates';
-import { createModelFinder } from '../logics/axiomatic/models';
-import { createSLDResolver } from '../logics/axiomatic/sld';
+} from '@senars/logics/axiomatic/certificates';
+import { createModelFinder } from '@senars/logics/axiomatic/models';
+import { createSLDResolver } from '@senars/logics/axiomatic/sld';
 import { parseAtom, parseProgram } from './parse';
 import { type CommandResult, proved, refuted, unknown, type Verdict } from './verdict';
 

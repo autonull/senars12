@@ -9,8 +9,8 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
-import type { Atom, Clause, Literal } from '../logics/axiomatic/ast';
-import { clause, literal } from '../logics/axiomatic/ast';
+import type { Atom, Clause, Literal } from '@senars/logics/axiomatic/ast';
+import { clause, literal } from '@senars/logics/axiomatic/ast';
 
 const VARIABLE = /^[A-Z_][A-Za-z0-9_]*$/;
 

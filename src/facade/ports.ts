@@ -8,7 +8,7 @@ import type { CognitiveController } from '../cognitive';
 import type { GovernanceResolver } from '../governance/pipeline';
 import type { GateRegistry } from '../governance/gates/GateRegistry';
 import type { KernelPerceptionGate } from '../governance/gates/KernelPerceptionGate';
-import type { SchemaInductor } from '../learning/schema-induction';
+import type { SchemaInductor } from '@senars/learning/schema-induction';
 import type { SeNARSRegistry } from '../lm';
 import type { LMService } from '../lm/lm-service';
 import type { LMRule } from '../lm/rule/LMRule';

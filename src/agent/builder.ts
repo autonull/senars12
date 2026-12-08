@@ -59,7 +59,7 @@ export interface WiredNAR {
   /** P7: tier-0 sandboxed reflex-value head (zero-import WASM, digest-pinned). */
   deviceHead?: LoadedHeadBundle;
   /** Phase E: CapabilityOntology for tool/rule/skill inventory with provenance. */
-  capabilityOntology?: import('../capability/ontology').CapabilityOntology;
+  capabilityOntology?: import('@senars/capability/ontology').CapabilityOntology;
   describe(): { steps: BuilderStepRecord[]; subsystems: string[] };
 }
 
@@ -336,9 +336,9 @@ export class NARBuilder extends BaseBuilder<WiredNAR, BuilderStepRecord> {
       : undefined;
 
     // Phase E: CapabilityOntology — register tools into CapabilitySpace
-    let capabilityOntology: import('../capability/ontology').CapabilityOntology | undefined;
+    let capabilityOntology: import('@senars/capability/ontology').CapabilityOntology | undefined;
     if (this.capabilityOntologyEnabled) {
-      const { createCapabilityOntology } = await import('../capability/ontology');
+      const { createCapabilityOntology } = await import('@senars/capability/ontology');
       capabilityOntology = createCapabilityOntology();
       // Register all tools from NAR's ToolManager
       const tools = nar.listTools();

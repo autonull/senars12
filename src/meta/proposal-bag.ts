@@ -9,7 +9,7 @@
 import type { SelfImprovementProposal } from '@senars/schemas';
 import { selectByPriority } from '@senars/util/collections';
 import { retain } from '@senars/util/numeric';
-import { type AikrBagOptions, AikrShell, type ProcessOptions } from '../learning/aikr-processor';
+import { type AikrBagOptions, AikrShell, type ProcessOptions } from '@senars/learning/aikr-processor';
 import type { RandomSource } from '@senars/util/primitives';
 
 export interface ProposalCandidate {

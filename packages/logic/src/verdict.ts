@@ -6,7 +6,7 @@
  * because an incompleteness result is a fact, not a failure to launder.
  */
 
-import type { Model, ProofCertificate } from '../logics/axiomatic/ast';
+import type { Model, ProofCertificate } from '@senars/logics/axiomatic/ast';
 
 /** The three-valued logic verdict. Incompleteness is typed, never laundered. */
 export type Verdict =

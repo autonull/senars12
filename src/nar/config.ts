@@ -19,7 +19,7 @@ import type { ReasoningBudget } from '@senars/schemas/reasoning-budget';
 import { ConfigurationError, type CoreConfig } from '@senars/types';
 import type { NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';
-import type { ToolFeedbackObserver } from '../feedback/ToolFeedbackObserver';
+import type { ToolFeedbackObserver } from '@senars/feedback/ToolFeedbackObserver';
 
 export interface RLFPConfig {
   optimizeInterval?: number;

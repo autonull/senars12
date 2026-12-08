@@ -10,7 +10,7 @@ import {
   normalize,
 } from '@senars/util/similarity';
 import type { EmbeddingPointer } from '@senars/decision/types';
-import { AIKRProcessor, BagPrioritySampling } from '../../learning/aikr-processor';
+import { AIKRProcessor, BagPrioritySampling } from '@senars/learning/aikr-processor';
 import { embedCached } from './embedding-cache';
 import type { EmbeddingCache, JudgmentQuery } from './types';
 
@@ -112,7 +112,7 @@ interface RubricState {
   neg: Bag<ExemplarItem>;
   /** Pending high-confidence judgments awaiting AIKR-bounded promotion. */
   pending: Bag<ExemplarItem>;
-  maintainer: import('../../learning/aikr-processor').AIKRProcessor<ExemplarItem, number>;
+  maintainer: import('@senars/learning/aikr-processor').AIKRProcessor<ExemplarItem, number>;
 }
 
 /**

@@ -179,6 +179,9 @@ importers:
       '@senars/budget':
         specifier: workspace:*
         version: link:packages/budget
+      '@senars/capability':
+        specifier: workspace:*
+        version: link:packages/capability
       '@senars/codec':
         specifier: workspace:*
         version: link:packages/codec
@@ -209,6 +212,9 @@ importers:
       '@senars/events':
         specifier: workspace:*
         version: link:packages/events
+      '@senars/feedback':
+        specifier: workspace:*
+        version: link:packages/feedback
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
@@ -221,18 +227,30 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:packages/kernel
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:packages/learning
       '@senars/log':
         specifier: workspace:*
         version: link:packages/log
+      '@senars/logic':
+        specifier: workspace:*
+        version: link:packages/logic
       '@senars/memory':
         specifier: workspace:*
         version: link:packages/memory
       '@senars/metrics':
         specifier: workspace:*
         version: link:packages/metrics
+      '@senars/mining':
+        specifier: workspace:*
+        version: link:packages/mining
       '@senars/motor':
         specifier: workspace:*
         version: link:packages/motor
+      '@senars/observability':
+        specifier: workspace:*
+        version: link:packages/observability
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
@@ -272,6 +290,9 @@ importers:
       '@senars/task':
         specifier: workspace:*
         version: link:packages/task
+      '@senars/telemetry':
+        specifier: workspace:*
+        version: link:packages/telemetry
       '@senars/terms':
         specifier: workspace:*
         version: link:packages/terms
@@ -531,6 +552,18 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/capability:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/motor':
+        specifier: workspace:*
+        version: link:../motor
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/codec:
     dependencies:
       '@senars/kernel':
@@ -725,6 +758,15 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/feedback:
+    dependencies:
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/generated:
     dependencies:
       '@senars/schemas':
@@ -794,6 +836,33 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/learning:
+    dependencies:
+      '@senars/bag':
+        specifier: workspace:*
+        version: link:../bag
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/ports':
+        specifier: workspace:*
+        version: link:../ports
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/log:
     dependencies:
       '@senars/config':
@@ -835,6 +904,15 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+
+  packages/logic:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
 
   packages/memory:
     dependencies:
@@ -881,6 +959,27 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/mining:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/ports':
+        specifier: workspace:*
+        version: link:../ports
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/motor:
     dependencies:
       '@senars/config':
@@ -901,6 +1000,12 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+
+  packages/observability:
+    dependencies:
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
 
   packages/ports:
     dependencies:
@@ -1129,6 +1234,18 @@ importers:
       '@senars/util':
         specifier: workspace:*
         version: link:../util
+
+  packages/telemetry:
+    dependencies:
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/metrics':
+        specifier: workspace:*
+        version: link:../metrics
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
 
   packages/terms:
     dependencies:

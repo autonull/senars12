@@ -56,7 +56,7 @@ import {
   type DerivationTopicState,
   type GateTopicState,
 } from '@senars/log/topics';
-import { SchemaInductor } from '../learning/schema-induction';
+import { SchemaInductor } from '@senars/learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
 import { LMRules } from '../lm';
 import { resolveEmbeddingGenerator } from '../lm/embedding-runtime';
@@ -816,7 +816,7 @@ export class NAR extends BaseComponent {
   }
 
   /** Lazily-owned SchemaInductor (Phase C); undefined without an LM service. */
-  getSchemaInductor(): import('../learning/schema-induction').SchemaInductor | undefined {
+  getSchemaInductor(): import('@senars/learning/schema-induction').SchemaInductor | undefined {
     if (!this.#schemaInductor && this._lmService) {
       this.#schemaInductor = new SchemaInductor(this.memory, this._lmService, {
         rng: this.rng,

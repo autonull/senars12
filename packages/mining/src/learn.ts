@@ -4,7 +4,7 @@
  * Converts schemas and surprises into admitted artifacts.
  */
 
-import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from '../admit/repertoire';
+import { isProtectedKind, type Artifact, type ArtifactKind, type ArtifactStatus } from '@senars/admit/repertoire';
 import type { Clock, RNG } from '@senars/kernel/env';
 import { createDefaultClock, createDefaultRNG, createWallClock, createWallRNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';

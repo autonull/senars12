@@ -15,19 +15,19 @@ import {
   type BagSamplingStrategy,
   createAikrBag,
   type ProcessOptions,
-} from '../learning/aikr-processor';
+} from '@senars/learning/aikr-processor';
 import type {
   DomainLearner,
   DomainLearningEvent,
   LearnerDomain,
-} from '../learning/domain-learners';
+} from '@senars/learning/domain-learners';
 import {
   type DerivationChainItem,
   type InductionResult,
   type SchemaInductionConfig,
   SchemaInductor,
   type SchemaPattern,
-} from '../learning/schema-induction';
+} from '@senars/learning/schema-induction';
 import type { TextGenerator } from '@senars/ports';
 import type { RandomSource } from '@senars/util/primitives';
 import type { Task } from '@senars/types/task';

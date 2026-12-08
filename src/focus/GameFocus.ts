@@ -22,7 +22,7 @@ import {
   Negotiator,
 } from '../reflex/Negotiator';
 import { type ActionProposal, LearningEvent, type Reflex } from '../reflex/Reflex';
-import { pressureToNumber, recordBagPressure, recordHandover } from '../telemetry/index';
+import { pressureToNumber, recordBagPressure, recordHandover } from '@senars/telemetry/index';
 import type { NarEventBus } from '@senars/types/events';
 import type { TermTruth } from '@senars/terms/truth';
 import { actionRuleBelief, type SeededBelief, seedBelief } from './belief-seeding';

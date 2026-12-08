@@ -13,7 +13,7 @@ import { CommandRegistry } from '@senars/commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '@senars/codec/Codec';
 import { ConnectionManager } from '@senars/io/connection-manager';
 import type { MeasurementPort } from '@senars/kernel/measurement';
-import { createTelemetryMeasurement } from '../telemetry/index';
+import { createTelemetryMeasurement } from '@senars/telemetry/index';
 import { createLensRegistry, type LensRegistry } from './lens-registry';
 import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
 import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';

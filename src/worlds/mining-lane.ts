@@ -5,14 +5,14 @@
  * Runs AIKR-bounded induction on derivation chains from the log.
  */
 
-import type { InductionResult } from '../learning/schema-induction';
+import type { InductionResult } from '@senars/learning/schema-induction';
 import type {
   MiningContext,
   MiningEvent,
   SchemaMiner,
   SchemaMiningConfig,
-} from '../mining/schema-mining';
-import { createSchemaMiner } from '../mining/schema-mining';
+} from '@senars/mining/schema-mining';
+import { createSchemaMiner } from '@senars/mining/schema-mining';
 import type { Task } from '@senars/types/task';
 
 export {
@@ -22,7 +22,7 @@ export {
   type SchemaInductionConfig,
   SchemaInductor,
   type SchemaPattern,
-} from '../learning/schema-induction';
+} from '@senars/learning/schema-induction';
 export {
   createMiningProcessor,
   createSchemaMiner,
@@ -35,7 +35,7 @@ export {
   SchemaMiner,
   type SchemaMiningConfig,
   type SurpriseEvent,
-} from '../mining/schema-mining';
+} from '@senars/mining/schema-mining';
 
 /** Mining lane configuration for world packs. */
 export interface MiningLaneConfig {

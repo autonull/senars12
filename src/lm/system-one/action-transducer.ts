@@ -1,4 +1,4 @@
-import type { CapabilityApproval } from '../../capability/space';
+import type { CapabilityApproval } from '@senars/capability/space';
 import type { ActionProposal } from '../../reflex/Reflex';
 import type { JudgmentDataset } from './distill';
 import { recordApprovalLabel } from './label-sources';

@@ -21,7 +21,7 @@ import type { FocusBag } from '../focus/FocusBag';
 import type { FocusScheduler, FocusSchedulerOptions } from '../focus/focus-scheduler';
 import type { GameFocus } from '../focus/GameFocus';
 import type { MetaGame } from '../game/impls/MetaGame';
-import type { SchedulerAdapter } from '../learning/domain-learners';
+import type { SchedulerAdapter } from '@senars/learning/domain-learners';
 import { publishFocusStepReport } from './scheduler-reward';
 import { DEFAULT_FOCUS_DEADLINE_MS, stepFocusUnderDeadline } from './step';
 

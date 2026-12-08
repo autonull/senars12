@@ -19,8 +19,8 @@ import {
   counterexample,
   model,
   prove,
-} from '../../../logic/commands';
-import type { CommandResult } from '../../../logic/verdict';
+} from '@senars/logic/commands';
+import type { CommandResult } from '@senars/logic/verdict';
 import type { Formula } from '../../../logics/axiomatic/ast';
 import type { CommandModule } from '../../lib/cli';
 import type { CommonFlags } from '../../lib/cli-utils';

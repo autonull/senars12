@@ -19,7 +19,7 @@ import type { ProposalRouterPort } from '../../governance/proposal-router-port';
 import { NoopProposalRouter } from '../../governance/proposal-router-port';
 import type { GateRegistry } from '../../governance/gates/GateRegistry';
 import type { SelfRewardGate } from '../../governance/gates/KernelRewardGate';
-import type { LearnerRegistry } from '../../learning/domain-learners';
+import type { LearnerRegistry } from '@senars/learning/domain-learners';
 import type { ProposalBag } from '../../meta/proposal-bag';
 import type { ContradictionEvent } from '@senars/types/events';
 import type { SafeSelfAction, SelfMetaGame } from '../Game';

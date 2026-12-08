@@ -21,7 +21,7 @@ import { errMsg } from '@senars/util/error';
 import { makeId } from '@senars/util/id';
 import { clamp01 } from '@senars/util/numeric';
 import { normalizeNarsese } from '../../nl/normalize';
-import { recordGateDecision } from '../../telemetry/index';
+import { recordGateDecision } from '@senars/telemetry/index';
 import type { TaskTypeName, Term } from '@senars/terms';
 import { parseTaskTolerant, termParser } from '@senars/terms';
 import { KernelGate, projectOutcome } from './gate-base';

@@ -1,5 +1,5 @@
 export { BrierHarness, loadSession, saveSession, startArcadeTickSpan } from '../eval/index';
-export { SchemaInductor } from '../learning/index';
+export { SchemaInductor } from '@senars/learning/index';
 export { SeededRNG } from '@senars/util/random';
 export { admitTasks } from './admit';
 export type { ContextBeliefOptions } from './context';

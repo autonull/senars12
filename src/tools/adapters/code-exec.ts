@@ -4,7 +4,7 @@ import { stopwatch } from '@senars/util/async';
 import { truncateBytes } from '@senars/util/text';
 import { tool, type ToolSet } from 'ai';
 import { z } from 'zod';
-import { containsPath } from '../../capability/wasi-sandbox';
+import { containsPath } from '@senars/capability/wasi-sandbox';
 import { runProcess } from './proc';
 
 export function shellAllowlistFromEnv(env: string | undefined): string[] {
@@ -103,7 +103,7 @@ function createWasiTool(
         .describe('Timeout in ms'),
     }),
     execute: async ({ wasmPath, args = [], timeout = 30_000 }) => {
-      const { createWasmModuleSandbox } = await import('../../capability/wasi-sandbox');
+      const { createWasmModuleSandbox } = await import('@senars/capability/wasi-sandbox');
       const elapsed = stopwatch();
       try {
         const result = await createWasmModuleSandbox({

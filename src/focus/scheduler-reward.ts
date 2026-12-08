@@ -1,6 +1,6 @@
 import { clampSigned, safeRatio } from '@senars/util/numeric';
 import type { MetaGame } from '../game/impls/MetaGame';
-import type { SchedulerAdapter } from '../learning/domain-learners';
+import type { SchedulerAdapter } from '@senars/learning/domain-learners';
 import type { FocusStepReport } from './Focus';
 
 /**

@@ -45,7 +45,7 @@ export type {
   CapabilityType,
   WasiSandboxOptions,
   WasmModuleOptions,
-} from './capability/index';
+} from '@senars/capability/index';
 export {
   assertWasmPathContained,
   CapabilityOntology,
@@ -59,7 +59,7 @@ export {
   SandboxTimeoutError,
   sanitizePreopens,
   withSandboxTimeout,
-} from './capability/index';
+} from '@senars/capability/index';
 // Cognitive
 /** Counterfactual simulator. @public */
 export { runCounterfactual } from './cognitive/index';

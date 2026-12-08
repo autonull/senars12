@@ -87,6 +87,13 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   bridge: 'packages/bridge/src',
   stream: 'packages/stream/src',
   imagination: 'packages/imagination/src',
+  capability: 'packages/capability/src',
+  telemetry: 'packages/telemetry/src',
+  feedback: 'packages/feedback/src',
+  learning: 'packages/learning/src',
+  mining: 'packages/mining/src',
+  observability: 'packages/observability/src',
+  logic: 'packages/logic/src',
   'metta-runtime': 'src/metta',
 };
 

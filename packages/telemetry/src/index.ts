@@ -8,7 +8,7 @@ import {
   incGenericCounter,
   schemaPromotionsTotal,
 } from '@senars/metrics/prometheus';
-import { decisionSpan, tracingEnabled } from '../otel/index';
+import { decisionSpan, tracingEnabled } from '@senars/otel/index';
 
 /**
  * O1/O4: one call per gate verdict — Prometheus counter + fire-and-forget span.
