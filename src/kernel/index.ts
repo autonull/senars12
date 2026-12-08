@@ -36,6 +36,18 @@ export {
   type TruthValue,
   verifyTruthLaws,
 } from './truth';
+export {
+  type AdmissionEnvelope,
+  canLowerProtection,
+  checkEffects,
+  type EffectCheckResult,
+  type EffectManifest,
+  findClass,
+  isBarred,
+  type MutationClassDescriptor,
+  type RefusalReason,
+  type TrustedSource,
+} from './admission';
 export { computeTrustProfile, type TrustCollapse, type TrustProfile } from './trust';
 export type { TruthLike } from './types';
 export {
