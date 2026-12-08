@@ -2,7 +2,7 @@ import { SenarsError } from '@senars/errors';
 import { errMsg } from '@senars/util/error';
 import type { Agent } from '../agent/Agent';
 import type { Engine, EngineId } from '@senars/engine/Engine';
-import type { ToolSpec } from '../motor/ToolRegistry';
+import type { ToolSpec } from '@senars/motor/ToolRegistry';
 import type { LensSpec } from '../protocol/lens-schema';
 import type { CognitiveEvent } from '@senars/schemas/index';
 import type { SenarsPlugin, TransportFactory } from './Plugin';

@@ -19,7 +19,7 @@ import {
   schedule,
   setSeed,
   updateTask,
-} from '../economy/index';
+} from '@senars/economy/index';
 import type { FacultyRegistry } from '../faculties/specs';
 import type { Clock, Env, RNG } from '@senars/kernel/env';
 import type { OracleRegistry } from '../oracles/oracle';

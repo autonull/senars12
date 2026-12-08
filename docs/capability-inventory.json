@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
-  "sourceFiles": 1266,
-  "exportedSymbols": 6316,
+  "sourceFiles": 1260,
+  "exportedSymbols": 6280,
   "faculties": [
     "grounding",
     "inference",
@@ -202,10 +202,7 @@
     "src/governance/kernel-runner.ts",
     "src/logics/fuzzy.ts",
     "src/logics/nal/codecs.ts",
-    "src/oracles/OracleSpec.ts",
-    "src/ui-contract/registry/ChannelRegistry.ts",
-    "src/ui-contract/registry/ShapeRegistry.ts",
-    "src/ui-contract/registry/ViewSpecRegistry.ts"
+    "src/oracles/OracleSpec.ts"
   ],
   "singletonExports": [
     "packages/generated/src/schemas.ts:3198 export const DURABLE_EVENT_TYPES = new Set(durableEventTypes);",

@@ -3,7 +3,7 @@
 /** D9 — Compounding: knowledge accumulates across episodes (skills, schemas, beliefs). Seed: 222324 */
 
 import { configDigest } from '@senars/config/digest';
-import { createEconomyStateFromEnv } from '../src/economy/index.js';
+import { createEconomyStateFromEnv } from '@senars/economy/index';
 import { createFacultyRegistry } from '../src/faculties/index.js';
 import { createEnv } from '@senars/kernel/env';
 import { createLogStore } from '@senars/log/store';

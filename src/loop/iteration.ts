@@ -3,7 +3,7 @@
  */
 
 import type { Truth as TermsTruth } from '@senars/terms';
-import type { Successor } from '../economy/index';
+import type { Successor } from '@senars/economy/index';
 import type { Oracle } from '../oracles/oracle';
 import type { LoopAppraisal } from './appraise';
 import type { ContractCheckResult, ContractContext, ContractRegistry } from './contract';

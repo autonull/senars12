@@ -127,7 +127,7 @@ export {
   symbolicSummary,
 } from '@senars/memory/index';
 export { ProposalBag } from '../meta/index';
-export { withinWorkspace } from '../motor/workspace';
+export { withinWorkspace } from '@senars/motor/workspace';
 export { NARExecution } from '../nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '../nl/formalizer';
 export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';

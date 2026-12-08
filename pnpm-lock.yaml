@@ -185,6 +185,9 @@ importers:
       '@senars/drives':
         specifier: workspace:*
         version: link:packages/drives
+      '@senars/economy':
+        specifier: workspace:*
+        version: link:packages/economy
       '@senars/engine':
         specifier: workspace:*
         version: link:packages/engine
@@ -206,6 +209,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:packages/memory
+      '@senars/motor':
+        specifier: workspace:*
+        version: link:packages/motor
       '@senars/observe':
         specifier: workspace:*
         version: link:observe
@@ -531,6 +537,24 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/economy:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/engine:
     dependencies:
       '@senars/events':
@@ -670,6 +694,27 @@ importers:
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/motor:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
       '@senars/types':
         specifier: workspace:*
         version: link:../types

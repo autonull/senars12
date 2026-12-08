@@ -73,6 +73,8 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   reason: 'packages/reason/src',
   query: 'packages/query/src',
   drives: 'packages/drives/src',
+  economy: 'packages/economy/src',
+  motor: 'packages/motor/src',
   'metta-runtime': 'src/metta',
 };
 

@@ -8,8 +8,8 @@ import { objectSpec } from '@senars/types/tools';
 import { CAPABILITY_RISKS, CapabilityRiskSchema } from '@senars/util/capability-risk';
 import { errMsg } from '@senars/util/error';
 import { z } from 'zod';
-import type { ApprovalService } from '../agent/ApprovalService';
-import { APPROVAL_TIMEOUT_MS, SHELL_TIMEOUT_MS } from '../agent/constants';
+import type { ApprovalService } from '@senars/agent/ApprovalService';
+import { APPROVAL_TIMEOUT_MS, SHELL_TIMEOUT_MS } from '@senars/agent/constants';
 import type { ToolResult } from '@senars/engine/Engine';
 import type { ToolSpec } from './ToolRegistry';
 import {

@@ -8,7 +8,7 @@ import type {
   SchedulerConfig,
   SchedulerResult,
   Successor,
-} from '../economy/index';
+} from '@senars/economy/index';
 import type { FacultyInput, FacultyOutput, FacultyRegistry, FacultySpec } from '../faculties/specs';
 import type { Clock, Env, RNG } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
@@ -190,11 +190,11 @@ export interface LoopContext {
     getAllTasks: (state: EconomyState) => EconomyTask[];
     activateOverlay: (
       state: EconomyState,
-      overlay: import('../economy/index').Overlay
+      overlay: import('@senars/economy/index').Overlay
     ) => EconomyState;
     deactivateOverlay: (state: EconomyState, overlayId: string) => EconomyState;
-    getStats: (state: EconomyState) => import('../economy/index').SchedulerStats;
-    getPickHistory: (state: EconomyState) => import('../economy/index').PickRecord[];
+    getStats: (state: EconomyState) => import('@senars/economy/index').SchedulerStats;
+    getPickHistory: (state: EconomyState) => import('@senars/economy/index').PickRecord[];
     setSeed: (state: EconomyState, seed: number, rng: RNG) => EconomyState;
   };
   /** Faculty registry. */

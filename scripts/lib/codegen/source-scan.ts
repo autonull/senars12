@@ -54,6 +54,8 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/reason/src',
   'packages/query/src',
   'packages/drives/src',
+  'packages/economy/src',
+  'packages/motor/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

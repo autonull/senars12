@@ -15,7 +15,7 @@ import {
   createEconomyStateFromEnv,
   type EconomyState,
   type EconomyTask,
-} from '../../src/economy/index';
+} from '@senars/economy/index';
 import { createFacultyRegistry } from '../../src/faculties/specs';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';

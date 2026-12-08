@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   proposeSuccessors,
   successorProposals,
-} from '../../../src/economy/learning/successor-proposals';
-import type { GeneratedSuccessor } from '../../../src/economy/learning/successor-generation';
+} from '@senars/economy/learning/successor-proposals';
+import type { GeneratedSuccessor } from '@senars/economy/learning/successor-generation';
 import { ProposalLifecycle } from '../../../src/proposal/lifecycle';
 import { Truth } from '@senars/kernel/truth';
 import { termParser } from '@senars/terms';
-import type { EconomyTask } from '../../../src/economy/types';
+import type { EconomyTask } from '@senars/economy/types';
 
 /**
  * Successor producer → proposal judge (TODO15 §1.2/S4.2): generated economy
