@@ -1,429 +1,542 @@
 /**
- * Projections — rules and projections via the W4 verifier (Rung 4).
+ * Projections — the one declarative projection engine (TODO15 §1.4/S2e).
  *
- * Projections are admitted rules that transform terms; they are verified
- * against the transcribed truth table (verifier-truth-table.ts).
+ * Replaces both closure engines (`logics/projections` cross-logic rules and
+ * the old verifier engine): every builtin is now a genome `ProjectionSpec`
+ * (condition AST + truth params) executed here. Term specs compute truth from
+ * the transcribed verifier table and substitute premise terms into the
+ * conclusion template; cross-logic specs run digest-pinned handlers whose
+ * conditions are still declarative ASTs. Truth is never returned verbatim:
+ * `truthMap` then the spec ceiling clamp (`c_out ≤ ceiling · max(c_in)`, K9)
+ * apply to every application, and certificate-required specs refuse without
+ * a certificate. Each application emits a `ProjectionRecord` for the K9 law.
  */
-
-import type { Term } from '../terms/kernel-terms';
+import { createHash } from 'crypto';
+import { PROJECTION_SPECS, ProjectionSpecSchema, type ProjectionSpec } from '@senars/generated';
+import { SenarsError } from '../errors/senars-error';
+import { canonicalJson } from '../kernel/canonical-json';
+import { createDerivedStamp, type Stamp } from '../kernel/stamp';
+import { Truth, type TruthValue } from '../kernel/truth';
 import { termFactory } from '../terms/kernel-terms';
-import type { Truth, TruthValue } from '../kernel/truth';
 import {
-  type BINARY_TRUTH,
-  type UNARY_TRUTH,
-  VERIFIER_TRUTH_TABLE,
-} from '../rules/verifier-truth-table';
+  termInterner,
+  TermOp,
+  type CompoundTerm,
+  type ConstantTerm,
+  type Term,
+  type VariableTerm,
+} from '../terms/kernel-terms/intern';
+import {
+  and,
+  Connective,
+  iff,
+  implies,
+  isAtom,
+  isCompound,
+  type Atom,
+  type Formula,
+} from '../logics/axiomatic/ast';
+import { VERIFIER_TRUTH_TABLE } from '../rules/verifier-truth-table';
+import type { ProjectionRecord } from '../verification/laws/projection-no-laundering';
 
-/** Projection kind. */
-export const PROJECTION_KINDS = [
-  'deduction',
-  'induction',
-  'abduction',
-  'revision',
-  'comparison',
-  'analogy',
-  'resemblance',
-  'contraposition',
-  'intersection',
-  'union',
-  'negation',
-  'conversion',
-  'structural-deduction',
-  'structural-reduction',
-  'reinforce',
-  'contradict',
-] as const;
-
-export type ProjectionKind = (typeof PROJECTION_KINDS)[number];
-
-/** Projection rule. */
-export interface ProjectionRule {
-  /** Rule ID. */
-  id: string;
-  /** Kind. */
-  kind: ProjectionKind;
-  /** Premise pattern. */
-  premisePattern: Term;
-  /** Conclusion pattern. */
-  conclusionPattern: Term;
-  /** Truth function name (from verifier table). */
-  truthFn: keyof typeof BINARY_TRUTH | keyof typeof UNARY_TRUTH;
-  /** Priority. */
-  priority: number;
-  /** Description. */
-  description: string;
-  /** Verified flag. */
-  verified: boolean;
+/** One premise of a projection application. */
+export interface ProjectionPremise {
+  readonly term: Term;
+  readonly truth: TruthValue;
+  readonly stamp?: Stamp;
 }
 
-/** Projection application result. */
-export interface ProjectionResult {
-  /** Applied rule ID. */
-  ruleId: string;
-  /** Input premises. */
-  premises: { term: Term; truth: TruthValue }[];
-  /** Output conclusion. */
-  conclusion: { term: Term; truth: TruthValue };
-  /** Verified by W4 verifier. */
-  verified: boolean;
-  /** Verification details. */
-  verification?: {
-    expectedTruth: TruthValue;
-    actualTruth: TruthValue;
-    drift: boolean;
-    driftDetails?: string;
+/** A cross-logic transform handler (digest-pinned by the engine at load). */
+export interface ProjectionHandlerInput {
+  readonly term: Term;
+  readonly truth: TruthValue;
+  readonly stamp?: Stamp;
+  readonly formula?: Formula;
+}
+
+export interface ProjectionHandlerOutput {
+  readonly formula: Formula;
+  readonly truth: TruthValue;
+  readonly certificate?: string;
+}
+
+export type ProjectionHandler = (input: ProjectionHandlerInput) => ProjectionHandlerOutput;
+
+/** One engine application result. */
+export interface ProjectionOutput {
+  readonly specId: string;
+  /** Term-spec conclusion (premise-substituted template). */
+  readonly term?: Term;
+  /** Cross-logic handler formula. */
+  readonly formula?: Formula;
+  readonly truth: TruthValue;
+  readonly certificate?: string;
+  readonly stamp?: Stamp;
+  readonly record: ProjectionRecord;
+}
+
+/** sha256 over the canonical spec with any pinned digest blanked. */
+export function specDigest(spec: ProjectionSpec): string {
+  return createHash('sha256')
+    .update(canonicalJson({ ...spec, digest: undefined }))
+    .digest('hex');
+}
+
+/** sha256 over a handler's source — the pin a handler-backed spec is audited by. */
+export function handlerDigest(handler: ProjectionHandler): string {
+  return createHash('sha256').update(handler.toString()).digest('hex');
+}
+
+// ---------------------------------------------------------------------------
+// Cross-logic handlers (structural transforms formerly in logics/projections;
+// conditions stay declarative in their specs, transforms are pinned here)
+// ---------------------------------------------------------------------------
+
+const termToAtom = (term: Term): Atom => {
+  if (term.op === TermOp.CONSTANT) {
+    return { predicate: (term as ConstantTerm).value, args: [], negated: false };
+  }
+  if (term.op === TermOp.VARIABLE) {
+    return { predicate: (term as VariableTerm).name, args: [], negated: false };
+  }
+  const ct = term as CompoundTerm;
+  return { predicate: ct.op, args: ct.args, negated: false };
+};
+
+const atomToTerm = (atom: Atom): Term => {
+  if (atom.args.length === 0) return termInterner.constant(atom.predicate);
+  if (atom.args.length === 1) return atom.args[0]!;
+  return termInterner.compound(TermOp.PRODUCT, ...atom.args);
+};
+
+const stampLabel = (stamp?: Stamp): string => stamp?.id ?? 'nostamp';
+
+const axBinary = (input: ProjectionHandlerInput, predicate: string): ProjectionHandlerOutput => {
+  const formula = input.formula;
+  if (!formula || !isCompound(formula)) {
+    throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', {
+      formula: formula?.toString?.() ?? 'unknown',
+    });
+  }
+  const subj = atomToTerm(formula.left as Atom);
+  const pred = atomToTerm(formula.right as Atom);
+  return {
+    formula: { predicate, args: [subj, pred], negated: false } as Formula,
+    truth: input.truth,
+    certificate: `proj_ax_nal(${stampLabel(input.stamp)})`,
   };
+};
+
+export const BUILTIN_PROJECTION_HANDLERS: Readonly<Record<string, ProjectionHandler>> = {
+  nal_inheritance_to_implication: (input) => {
+    const term = input.term as CompoundTerm;
+    return {
+      formula: implies(termToAtom(term.args[0]!), termToAtom(term.args[1]!)),
+      truth: input.truth,
+      certificate: `proj_nal_ax_inh_imp(${stampLabel(input.stamp)})`,
+    };
+  },
+  nal_similarity_to_equivalence: (input) => {
+    const term = input.term as CompoundTerm;
+    return {
+      formula: iff(termToAtom(term.args[0]!), termToAtom(term.args[1]!)),
+      truth: input.truth,
+      certificate: `proj_nal_ax_sim_iff(${stampLabel(input.stamp)})`,
+    };
+  },
+  nal_conjunction_to_and: (input) => {
+    const term = input.term as CompoundTerm;
+    const formulas = term.args.map(termToAtom);
+    let formula: Formula = formulas[0]!;
+    for (let i = 1; i < formulas.length; i++) formula = and(formula, formulas[i]!);
+    return {
+      formula,
+      truth: input.truth,
+      certificate: `proj_nal_ax_conj_and(${stampLabel(input.stamp)})`,
+    };
+  },
+  ax_implication_to_inheritance: (input) => axBinary(input, 'inheritance'),
+  ax_equivalence_to_similarity: (input) => axBinary(input, 'similarity'),
+  nal_truth_to_fuzzy: (input) => ({
+    formula: {
+      predicate: 'fuzzy_membership',
+      args: [
+        termInterner.constant(input.truth.f.toFixed(3)),
+        termInterner.constant((1 - input.truth.c).toFixed(3)),
+      ],
+      negated: false,
+    } as Formula,
+    truth: input.truth,
+    certificate: `proj_nal_fuzzy_truth(${stampLabel(input.stamp)})`,
+  }),
+};
+
+// ---------------------------------------------------------------------------
+// Conclusion templates: tiny Narsese-template grammar over premise variables
+// ---------------------------------------------------------------------------
+
+const TEMPLATE_TOKEN = /\(|\)|~|==>|<=>|<->|&|\||[A-Za-z]+/g;
+
+const TEMPLATE_OPS: Readonly<Record<string, TermOp>> = {
+  '==>': TermOp.IMPLICATION,
+  '<=>': TermOp.EQUIVALENCE,
+  '<->': TermOp.SIMILARITY,
+  '&': TermOp.CONJUNCTION,
+  '|': TermOp.DISJUNCTION,
+};
+
+type TemplateNode =
+  | { readonly type: 'var'; readonly name: string }
+  | { readonly type: 'neg'; readonly arg: TemplateNode }
+  | { readonly type: 'bin'; readonly op: string; readonly left: TemplateNode; readonly right: TemplateNode };
+
+/** Parse a premise/conclusion template (`(~B ==> ~A)`, `(A ==> B)`, `B`, …). */
+function parseTemplate(template: string): TemplateNode {
+  const tokens = template.match(TEMPLATE_TOKEN) ?? [];
+  let pos = 0;
+  const peek = (): string | undefined => tokens[pos];
+  const parseUnary = (): TemplateNode => {
+    const token = tokens[pos++]!;
+    if (token === '~') return { type: 'neg', arg: parseUnary() };
+    if (token === '(') {
+      const inner = parseExpr();
+      if (tokens[pos++] !== ')') {
+        throw new SenarsError(`Unbalanced template '${template}'`, 'PARSE_ERROR', { template });
+      }
+      return inner;
+    }
+    return { type: 'var', name: token };
+  };
+  const parseExpr = (): TemplateNode => {
+    let left = parseUnary();
+    for (;;) {
+      const op = peek();
+      if (op !== undefined && op in TEMPLATE_OPS) {
+        pos++;
+        left = { type: 'bin', op, left, right: parseUnary() };
+      } else {
+        return left;
+      }
+    }
+  };
+  const node = parseExpr();
+  if (pos !== tokens.length) {
+    throw new SenarsError(`Trailing tokens in template '${template}'`, 'PARSE_ERROR', { template });
+  }
+  return node;
 }
 
-/** Projection engine for W4 verifier-based projections. */
-export class VerifierProjectionEngine {
-  private rules: Map<string, ProjectionRule> = new Map();
-  private verifierTable = VERIFIER_TRUTH_TABLE;
-
-  /** Register a projection rule. */
-  registerRule(rule: ProjectionRule): void {
-    this.rules.set(rule.id, rule);
+function templateVars(node: TemplateNode, into = new Set<string>()): Set<string> {
+  switch (node.type) {
+    case 'var':
+      into.add(node.name);
+      break;
+    case 'neg':
+      templateVars(node.arg, into);
+      break;
+    case 'bin':
+      templateVars(node.left, into);
+      templateVars(node.right, into);
+      break;
   }
+  return into;
+}
 
-  /** Unregister a rule. */
-  unregisterRule(id: string): void {
-    this.rules.delete(id);
-  }
-
-  /** Get a rule. */
-  getRule(id: string): ProjectionRule | undefined {
-    return this.rules.get(id);
-  }
-
-  /** Get all rules. */
-  getRules(): ProjectionRule[] {
-    return Array.from(this.rules.values());
-  }
-
-  /** Get rules by kind. */
-  getRulesByKind(kind: ProjectionKind): ProjectionRule[] {
-    return Array.from(this.rules.values()).filter((r) => r.kind === kind);
-  }
-
-  /** Apply projection rule to premises. */
-  applyRule(
-    ruleId: string,
-    premises: { term: Term; truth: TruthValue }[]
-  ): ProjectionResult | null {
-    const rule = this.rules.get(ruleId);
-    if (!rule) return null;
-
-    // Verify rule is verified
-    if (!rule.verified) {
-      return {
-        ruleId,
-        premises,
-        conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
-        verified: false,
-        verification: {
-          expectedTruth: { f: 0, c: 0 },
-          actualTruth: { f: 0, c: 0 },
-          drift: true,
-          driftDetails: 'Rule not verified',
-        },
-      };
+/** Match a premise template against a term, binding variables (pattern unification). */
+function matchTemplate(node: TemplateNode, term: Term, bindings: Map<string, Term>): boolean {
+  switch (node.type) {
+    case 'var': {
+      const prev = bindings.get(node.name);
+      if (prev) return prev.toString() === term.toString();
+      bindings.set(node.name, term);
+      return true;
     }
-
-    // Compute truth using verifier table
-    let resultTruth: TruthValue;
-    if (premises.length === 2) {
-      const binaryFn = this.verifierTable.BINARY_TRUTH[rule.truthFn as keyof typeof BINARY_TRUTH];
-      if (!binaryFn) {
-        return {
-          ruleId,
-          premises,
-          conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
-          verified: false,
-          verification: {
-            expectedTruth: { f: 0, c: 0 },
-            actualTruth: { f: 0, c: 0 },
-            drift: true,
-            driftDetails: `Unknown binary truth function: ${rule.truthFn}`,
-          },
-        };
-      }
-      const [f, c] = binaryFn(
-        premises[0]!.truth.f,
-        premises[1]!.truth.f,
-        premises[0]!.truth.c,
-        premises[1]!.truth.c
+    case 'neg':
+      return (
+        term.op === TermOp.NEGATION &&
+        matchTemplate(node.arg, (term as CompoundTerm).args[0]!, bindings)
       );
-      resultTruth = { f, c };
-    } else if (premises.length === 1) {
-      const unaryFn = this.verifierTable.UNARY_TRUTH[rule.truthFn as keyof typeof UNARY_TRUTH];
-      if (!unaryFn) {
-        return {
-          ruleId,
-          premises,
-          conclusion: { term: rule.conclusionPattern, truth: { f: 0, c: 0 } },
-          verified: false,
-          verification: {
-            expectedTruth: { f: 0, c: 0 },
-            actualTruth: { f: 0, c: 0 },
-            drift: true,
-            driftDetails: `Unknown unary truth function: ${rule.truthFn}`,
-          },
-        };
-      }
-      const [f, c] = unaryFn(premises[0]!.truth.f, premises[0]!.truth.c);
-      resultTruth = { f, c };
-    } else {
-      return null;
+    case 'bin': {
+      if (term.op !== TEMPLATE_OPS[node.op]) return false;
+      const args = (term as CompoundTerm).args;
+      return (
+        args.length === 2 &&
+        matchTemplate(node.left, args[0]!, bindings) &&
+        matchTemplate(node.right, args[1]!, bindings)
+      );
     }
+  }
+}
+
+/** Instantiate a conclusion template from pattern bindings. */
+function instantiateTemplate(node: TemplateNode, bindings: ReadonlyMap<string, Term>): Term {
+  switch (node.type) {
+    case 'var': {
+      const bound = bindings.get(node.name);
+      if (!bound) {
+        throw new SenarsError(`Unbound template variable '${node.name}'`, 'VALIDATION_ERROR', {
+          variable: node.name,
+        });
+      }
+      return bound;
+    }
+    case 'neg':
+      return termFactory.negation(instantiateTemplate(node.arg, bindings));
+    case 'bin': {
+      const left = instantiateTemplate(node.left, bindings);
+      const right = instantiateTemplate(node.right, bindings);
+      return node.op === '==>'
+        ? termFactory.implication(left, right)
+        : node.op === '<=>'
+          ? termFactory.equivalence(left, right)
+          : node.op === '<->'
+            ? termFactory.similarity(left, right)
+            : node.op === '&'
+              ? termFactory.conjunction(left, right)
+              : termFactory.disjunction(left, right);
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// The engine
+// ---------------------------------------------------------------------------
+
+export class ProjectionEngine {
+  private readonly specs = new Map<string, ProjectionSpec>();
+  private readonly digests = new Map<string, string>();
+  private readonly invalid = new Map<string, string>();
+  private readonly templates = new Map<string, { premise: TemplateNode; conclusion: TemplateNode }>();
+
+  constructor(
+    specs: Readonly<Record<string, ProjectionSpec>> = PROJECTION_SPECS,
+    private readonly handlers: Readonly<Record<string, ProjectionHandler>> =
+      BUILTIN_PROJECTION_HANDLERS
+  ) {
+    for (const [id, raw] of Object.entries(specs)) {
+      try {
+        const spec = ProjectionSpecSchema.parse(raw);
+        const digest = specDigest(spec);
+        if (spec.digest !== undefined && spec.digest !== digest) {
+          throw new Error(`pinned digest ${spec.digest} != computed ${digest}`);
+        }
+        if (spec.handler !== undefined && !handlers[spec.handler]) {
+          throw new Error(`handler '${spec.handler}' not registered`);
+        }
+        if (spec.truthParams.fnName !== undefined) this.assertFnResolvable(spec);
+        if (spec.truthParams.fnName !== undefined) {
+          if (!spec.premiseTemplate || !spec.conclusionTemplate) {
+            throw new Error('fnName spec requires premiseTemplate and conclusionTemplate');
+          }
+          const premise = parseTemplate(spec.premiseTemplate);
+          const conclusion = parseTemplate(spec.conclusionTemplate);
+          const unbound = [...templateVars(conclusion)].filter((v) => !templateVars(premise).has(v));
+          if (unbound.length > 0) {
+            throw new Error(`conclusion variables unbound by premise: ${unbound.join(', ')}`);
+          }
+          this.templates.set(id, { premise, conclusion });
+        }
+        this.specs.set(id, spec);
+        this.digests.set(id, digest);
+      } catch (error) {
+        this.invalid.set(id, error instanceof Error ? error.message : String(error));
+      }
+    }
+  }
+
+  private assertFnResolvable(spec: ProjectionSpec): void {
+    const table =
+      spec.conditionAST.kind === 'arity' && spec.conditionAST.count === 2
+        ? VERIFIER_TRUTH_TABLE.BINARY_TRUTH
+        : VERIFIER_TRUTH_TABLE.UNARY_TRUTH;
+    if (!table[spec.truthParams.fnName!]) {
+      throw new Error(`truth function '${spec.truthParams.fnName}' not in verifier table`);
+    }
+  }
+
+  /** Spec validation report (the absorbed `verifyAll` capability). */
+  verifySpecs(): { verified: string[]; failed: { id: string; reason: string }[] } {
+    return {
+      verified: [...this.specs.keys()],
+      failed: [...this.invalid].map(([id, reason]) => ({ id, reason })),
+    };
+  }
+
+  /** The computed digest pinning one loaded spec. */
+  digestOf(specId: string): string | undefined {
+    return this.digests.get(specId);
+  }
+
+  /** All loaded specs by id (invalid ones excluded — see `verifySpecs`). */
+  getSpecs(): ReadonlyMap<string, ProjectionSpec> {
+    return this.specs;
+  }
+
+  private conditionHolds(
+    spec: ProjectionSpec,
+    premises: readonly ProjectionPremise[],
+    formula?: Formula
+  ): boolean {
+    const condition = spec.conditionAST;
+    switch (condition.kind) {
+      case 'always':
+        return premises.length > 0;
+      case 'term-op':
+        return premises[0] !== undefined && premises[0].term.op === TermOp[condition.op as keyof typeof TermOp];
+      case 'arity':
+        return premises.length === condition.count;
+      case 'formula':
+        return (
+          formula !== undefined &&
+          isCompound(formula) &&
+          formula.connective === Connective[condition.connective as keyof typeof Connective] &&
+          (!condition.atoms ||
+            (formula.left !== undefined &&
+              formula.right !== undefined &&
+              isAtom(formula.left) &&
+              isAtom(formula.right)))
+        );
+    }
+  }
+
+  /** Specs whose condition holds for these premises (term specs; id-sorted). */
+  findApplicable(premises: readonly ProjectionPremise[]): { id: string; spec: ProjectionSpec }[] {
+    return [...this.specs.entries()]
+      .filter(([, spec]) => spec.truthParams.fnName !== undefined)
+      .filter(([, spec]) => this.conditionHolds(spec, premises))
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([id, spec]) => ({ id, spec }));
+  }
+
+  /** Apply truthMap then the ceiling clamp: `c_out ≤ ceiling · max(c_in)` (K9). */
+  private applyTruthParams(spec: ProjectionSpec, truth: TruthValue, premises: readonly ProjectionPremise[]): TruthValue {
+    const maxC = premises.reduce((m, p) => Math.max(m, p.truth.c), 0);
+    const mapped = spec.truthParams.truthMap
+      ? Truth.create(truth.f, truth.c * spec.truthParams.truthMap.scale + spec.truthParams.truthMap.shift)
+      : truth;
+    return Truth.create(mapped.f, Math.min(mapped.c, spec.truthParams.ceiling * maxC));
+  }
+
+  /**
+   * Apply one spec. Returns `null` when the spec is unknown or its condition
+   * does not hold (typed refusal, no output minted); throws when the spec is
+   * invalid or a certificate-required output carries no certificate.
+   */
+  apply(
+    specId: string,
+    premises: readonly ProjectionPremise[],
+    context?: { readonly formula?: Formula }
+  ): ProjectionOutput | null {
+    const invalidReason = this.invalid.get(specId);
+    if (invalidReason) {
+      throw new SenarsError(`Projection spec '${specId}' invalid: ${invalidReason}`, 'VALIDATION_ERROR', {
+        specId,
+      });
+    }
+    const spec = this.specs.get(specId);
+    if (!spec || !this.conditionHolds(spec, premises, context?.formula)) return null;
+
+    let term: Term | undefined;
+    let formula: Formula | undefined;
+    let certificate: string | undefined;
+    let rawTruth: TruthValue;
+
+    if (spec.truthParams.fnName !== undefined) {
+      const fnName = spec.truthParams.fnName;
+      const [f, c] =
+        premises.length === 2
+          ? VERIFIER_TRUTH_TABLE.BINARY_TRUTH[fnName]!(
+              premises[0]!.truth.f,
+              premises[1]!.truth.f,
+              premises[0]!.truth.c,
+              premises[1]!.truth.c
+            )
+          : VERIFIER_TRUTH_TABLE.UNARY_TRUTH[fnName]!(premises[0]!.truth.f, premises[0]!.truth.c);
+      rawTruth = { f, c };
+      const compiled = this.templates.get(specId)!;
+      const bindings = new Map<string, Term>();
+      if (!matchTemplate(compiled.premise, premises[0]!.term, bindings)) return null;
+      term = instantiateTemplate(compiled.conclusion, bindings);
+    } else {
+      const handler = this.handlers[spec.handler!]!;
+      const output = handler({
+        term: premises[0]!.term,
+        truth: premises[0]!.truth,
+        stamp: premises[0]!.stamp,
+        formula: context?.formula,
+      });
+      formula = output.formula;
+      certificate = output.certificate;
+      rawTruth = output.truth;
+      if (spec.certificateRequired && !certificate) {
+        throw new SenarsError(
+          `Projection spec '${specId}' requires a certificate but its handler produced none`,
+          'VALIDATION_ERROR',
+          { specId }
+        );
+      }
+    }
+
+    const truth = this.applyTruthParams(spec, rawTruth, premises);
+    const premiseStamps = premises.flatMap((p) => (p.stamp ? [p.stamp] : []));
+    const stamp =
+      premiseStamps.length > 0
+        ? createDerivedStamp(premiseStamps, `proj:${specId}`, {
+            evidenceRefs: [{ kind: `projection-derived:${specId}`, originId: this.digests.get(specId)! }],
+          })
+        : undefined;
+    const inputKinds = [...new Set(premiseStamps.flatMap((s) => s.evidenceRefs.map((r) => r.kind)))];
+    const outputKinds = stamp
+      ? [...new Set(stamp.evidenceRefs.map((r) => r.kind))]
+      : [...inputKinds, `projection-derived:${specId}`];
 
     return {
-      ruleId,
-      premises,
-      conclusion: { term: rule.conclusionPattern, truth: resultTruth },
-      verified: true,
-      verification: {
-        expectedTruth: resultTruth,
-        actualTruth: resultTruth,
-        drift: false,
+      specId,
+      term,
+      formula,
+      truth,
+      certificate,
+      stamp,
+      record: {
+        specId,
+        ceiling: spec.truthParams.ceiling,
+        premises: premises.map((p) => ({ truth: p.truth })),
+        outputTruth: truth,
+        inputKinds,
+        outputKinds,
+        claimStampId: stamp?.id ?? specId,
+        supportingStampIds: premiseStamps.map((s) => s.id),
+        // Nothing descends from a just-minted output stamp at apply time.
+        descendantStampIds: [],
       },
     };
   }
 
-  /** Verify all rules against the verifier table. */
-  verifyAll(): { verified: string[]; failed: { id: string; reason: string }[] } {
-    const verified: string[] = [];
-    const failed: { id: string; reason: string }[] = [];
-
-    for (const rule of this.rules.values()) {
-      // Check if truth function exists in verifier table
-      const isBinary = rule.truthFn in this.verifierTable.BINARY_TRUTH;
-      const isUnary = rule.truthFn in this.verifierTable.UNARY_TRUTH;
-
-      if (isBinary || isUnary) {
-        rule.verified = true;
-        verified.push(rule.id);
-      } else {
-        rule.verified = false;
-        failed.push({
-          id: rule.id,
-          reason: `Truth function ${rule.truthFn} not in verifier table`,
-        });
-      }
+  /**
+   * Cross-logic projection by direction: first spec (ceiling-descending)
+   * whose from/to match and whose condition holds, or `null` (typed refusal —
+   * e.g. FUZZY_TO_NAL has no spec, so it refuses rather than guessing).
+   */
+  projectCrossLogic(
+    source: ProjectionPremise & { readonly formula?: Formula },
+    from: string,
+    to: string
+  ): ProjectionOutput | null {
+    const candidates = [...this.specs.entries()]
+      .filter(([, s]) => s.from === from && s.to === to && s.handler !== undefined)
+      .sort(([, a], [, b]) => b.truthParams.ceiling - a.truthParams.ceiling);
+    for (const [id] of candidates) {
+      const output = this.apply(id, [source], { formula: source.formula });
+      if (output) return output;
     }
-
-    return { verified, failed };
-  }
-
-  /** Find applicable rules for premises. */
-  findApplicableRules(premises: { term: Term; truth: TruthValue }[]): ProjectionRule[] {
-    return Array.from(this.rules.values())
-      .filter((r) => r.verified)
-      .sort((a, b) => b.priority - a.priority);
+    return null;
   }
 }
 
-/** Create a verifier projection engine with default NAL rules. */
-export function createVerifierProjectionEngine(): VerifierProjectionEngine {
-  const engine = new VerifierProjectionEngine();
-
-  // Create sample terms for patterns
-  const varA = termFactory.variable('A');
-  const varB = termFactory.variable('B');
-  const varX = termFactory.variable('X');
-  const varY = termFactory.variable('Y');
-
-  // Register default NAL projection rules (verified against W4 verifier table)
-  const defaultRules: ProjectionRule[] = [
-    {
-      id: 'proj-deduction',
-      kind: 'deduction',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: varB,
-      truthFn: 'deduction',
-      priority: 100,
-      description: 'NAL deduction: (A ==> B) & A |- B',
-      verified: true,
-    },
-    {
-      id: 'proj-induction',
-      kind: 'induction',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: varA,
-      truthFn: 'induction',
-      priority: 90,
-      description: 'NAL induction: (A ==> B) & B |- A',
-      verified: true,
-    },
-    {
-      id: 'proj-abduction',
-      kind: 'abduction',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: varA,
-      truthFn: 'abduction',
-      priority: 90,
-      description: 'NAL abduction: (A ==> B) & A |- B (abductive)',
-      verified: true,
-    },
-    {
-      id: 'proj-revision',
-      kind: 'revision',
-      premisePattern: termFactory.conjunction(varA, varB),
-      conclusionPattern: termFactory.conjunction(varA, varB),
-      truthFn: 'revision',
-      priority: 95,
-      description: 'NAL revision: combine conflicting evidence',
-      verified: true,
-    },
-    {
-      id: 'proj-comparison',
-      kind: 'comparison',
-      premisePattern: termFactory.equivalence(varA, varB),
-      conclusionPattern: termFactory.equivalence(varA, varB),
-      truthFn: 'comparison',
-      priority: 80,
-      description: 'NAL comparison: symmetric implication',
-      verified: true,
-    },
-    {
-      id: 'proj-analogy',
-      kind: 'analogy',
-      premisePattern: termFactory.similarity(varA, varB),
-      conclusionPattern: termFactory.similarity(varA, varB),
-      truthFn: 'analogy',
-      priority: 80,
-      description: 'NAL analogy: structural similarity',
-      verified: true,
-    },
-    {
-      id: 'proj-resemblance',
-      kind: 'resemblance',
-      premisePattern: termFactory.similarity(varA, varB),
-      conclusionPattern: termFactory.similarity(varA, varB),
-      truthFn: 'resemblance',
-      priority: 75,
-      description: 'NAL resemblance: partial similarity',
-      verified: true,
-    },
-    {
-      id: 'proj-contraposition',
-      kind: 'contraposition',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: termFactory.implication(
-        termFactory.negation(varB),
-        termFactory.negation(varA)
-      ),
-      truthFn: 'contraposition',
-      priority: 70,
-      description: 'NAL contraposition: (A ==> B) |- (~B ==> ~A)',
-      verified: true,
-    },
-    {
-      id: 'proj-intersection',
-      kind: 'intersection',
-      premisePattern: termFactory.conjunction(varA, varB),
-      conclusionPattern: termFactory.conjunction(varA, varB),
-      truthFn: 'intersection',
-      priority: 70,
-      description: 'NAL intersection: A & B',
-      verified: true,
-    },
-    {
-      id: 'proj-union',
-      kind: 'union',
-      premisePattern: termFactory.disjunction(varA, varB),
-      conclusionPattern: termFactory.disjunction(varA, varB),
-      truthFn: 'union',
-      priority: 70,
-      description: 'NAL union: A | B',
-      verified: true,
-    },
-    {
-      id: 'proj-negation',
-      kind: 'negation',
-      premisePattern: termFactory.negation(varA),
-      conclusionPattern: termFactory.negation(varA),
-      truthFn: 'negation',
-      priority: 60,
-      description: 'NAL negation: ~A',
-      verified: true,
-    },
-    {
-      id: 'proj-conversion',
-      kind: 'conversion',
-      premisePattern: varA,
-      conclusionPattern: termFactory.implication(varA, varA),
-      truthFn: 'conversion',
-      priority: 60,
-      description: 'NAL conversion: A |- (A ==> A)',
-      verified: true,
-    },
-    {
-      id: 'proj-structural-deduction',
-      kind: 'structural-deduction',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: termFactory.implication(varA, varB),
-      truthFn: 'structuralDeduction',
-      priority: 55,
-      description: 'NAL structural deduction',
-      verified: true,
-    },
-    {
-      id: 'proj-structural-reduction',
-      kind: 'structural-reduction',
-      premisePattern: termFactory.implication(varA, varB),
-      conclusionPattern: termFactory.implication(varA, varB),
-      truthFn: 'structuralReduction',
-      priority: 55,
-      description: 'NAL structural reduction',
-      verified: true,
-    },
-    {
-      id: 'proj-reinforce',
-      kind: 'reinforce',
-      premisePattern: varA,
-      conclusionPattern: varA,
-      truthFn: 'reinforce',
-      priority: 50,
-      description: 'NAL reinforce: positive outcome',
-      verified: true,
-    },
-    {
-      id: 'proj-contradict',
-      kind: 'contradict',
-      premisePattern: varA,
-      conclusionPattern: varA,
-      truthFn: 'contradict',
-      priority: 50,
-      description: 'NAL contradict: negative outcome',
-      verified: true,
-    },
-  ];
-
-  for (const rule of defaultRules) {
-    engine.registerRule(rule);
-  }
-
-  return engine;
-}
-
-/** Verify a projection result against engine truth. */
-export function verifyProjection(
-  result: ProjectionResult,
-  engineTruthFn: (premises: TruthValue[]) => TruthValue
-): { verified: boolean; drift: boolean; details: string } {
-  const premises = result.premises.map((p) => p.truth);
-  const engineResult = engineTruthFn(premises);
-  const expected = result.verification?.expectedTruth ?? result.conclusion.truth;
-
-  const freqDiff = Math.abs(engineResult.f - expected.f);
-  const confDiff = Math.abs(engineResult.c - expected.c);
-  const drift = freqDiff > 0.01 || confDiff > 0.01;
-
-  return {
-    verified: !drift,
-    drift,
-    details: drift
-      ? `Drift detected: engine f=${engineResult.f.toFixed(4)} c=${engineResult.c.toFixed(4)} vs verifier f=${expected.f.toFixed(4)} c=${expected.c.toFixed(4)}`
-      : 'Verified: engine and verifier match',
-  };
+/** Create the unified engine over the genome specs + builtin handlers. */
+export function createProjectionEngine(
+  specs?: Readonly<Record<string, ProjectionSpec>>,
+  handlers?: Readonly<Record<string, ProjectionHandler>>
+): ProjectionEngine {
+  return new ProjectionEngine(specs, handlers);
 }

@@ -279,67 +279,67 @@ export const Defs = {
         handler: 'nal_truth_to_fuzzy',
       },
       'proj-deduction': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'deduction' }, fragment: 'nal', version: 1, conclusionTemplate: 'B',
       },
       'proj-induction': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'induction' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
       },
       'proj-abduction': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'abduction' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
       },
       'proj-revision': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A & B)',
         truthParams: { ceiling: 1, fnName: 'revision' }, fragment: 'nal', version: 1, conclusionTemplate: '(A & B)',
       },
       'proj-comparison': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A <=> B)',
         truthParams: { ceiling: 1, fnName: 'comparison' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
       },
       'proj-analogy': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
-        truthParams: { ceiling: 1, fnName: 'analogy' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A <-> B)',
+        truthParams: { ceiling: 1, fnName: 'analogy' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <-> B)',
       },
       'proj-resemblance': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
-        truthParams: { ceiling: 1, fnName: 'resemblance' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <=> B)',
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A <-> B)',
+        truthParams: { ceiling: 1, fnName: 'resemblance' }, fragment: 'nal', version: 1, conclusionTemplate: '(A <-> B)',
       },
       'proj-contraposition': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'contraposition' }, fragment: 'nal', version: 1, conclusionTemplate: '(~B ==> ~A)',
       },
       'proj-intersection': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A & B)',
         truthParams: { ceiling: 1, fnName: 'intersection' }, fragment: 'nal', version: 1, conclusionTemplate: '(A & B)',
       },
       'proj-union': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A | B)',
         truthParams: { ceiling: 1, fnName: 'union' }, fragment: 'nal', version: 1, conclusionTemplate: '(A | B)',
       },
       'proj-negation': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: '~A',
         truthParams: { ceiling: 1, fnName: 'negation' }, fragment: 'nal', version: 1, conclusionTemplate: '~A',
       },
       'proj-conversion': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: 'A',
         truthParams: { ceiling: 1, fnName: 'conversion' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> A)',
       },
       'proj-structural-deduction': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'structuralDeduction' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> B)',
       },
       'proj-structural-reduction': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: '(A ==> B)',
         truthParams: { ceiling: 1, fnName: 'structuralReduction' }, fragment: 'nal', version: 1, conclusionTemplate: '(A ==> B)',
       },
       'proj-reinforce': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: 'A',
         truthParams: { ceiling: 1, fnName: 'reinforce' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
       },
       'proj-contradict': {
-        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 },
+        from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 1 }, premiseTemplate: 'A',
         truthParams: { ceiling: 1, fnName: 'contradict' }, fragment: 'nal', version: 1, conclusionTemplate: 'A',
       },
     },

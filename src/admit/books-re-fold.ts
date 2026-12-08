@@ -18,11 +18,7 @@ import {
   createAdmissionPolicyEngine,
   type PolicyEvaluation,
 } from './policies';
-import {
-  createVerifierProjectionEngine,
-  type ProjectionRule,
-  type VerifierProjectionEngine,
-} from './projections';
+import { createProjectionEngine, type ProjectionEngine } from './projections';
 import { isProtectedKind, type AdmissionEvent, type Artifact, type ArtifactKind, type ArtifactStatus } from './repertoire';
 
 /** Re-fold configuration. */
@@ -30,7 +26,7 @@ export interface RefoldConfig {
   /** Policy engine. */
   policyEngine: AdmissionPolicyEngine;
   /** Projection engine. */
-  projectionEngine: VerifierProjectionEngine;
+  projectionEngine: ProjectionEngine;
   /** Admission machinery. */
   admissionMachinery: AdmissionMachinery;
   /** Auto-create books on admission. */
@@ -120,17 +116,17 @@ export class BookLifecycleManager {
       // 2. Apply projections to admitted artifacts
       const admittedArtifacts = artifacts.filter((a) => a.status === 'admitted');
       for (const artifact of admittedArtifacts) {
-        const applicableRules = this.config.projectionEngine.findApplicableRules([
+        const applicable = this.config.projectionEngine.findApplicable([
           { term: artifact.term, truth: artifact.payloadTruth },
         ]);
 
-        for (const rule of applicableRules.slice(0, 3)) {
+        for (const { id } of applicable.slice(0, 3)) {
           // Limit projections
-          const result = this.config.projectionEngine.applyRule(rule.id, [
+          const result = this.config.projectionEngine.apply(id, [
             { term: artifact.term, truth: artifact.payloadTruth },
           ]);
           if (result) {
-            projections.push({ ruleId: rule.id, result });
+            projections.push({ ruleId: id, result });
           }
         }
       }
@@ -352,7 +348,7 @@ export function createBookLifecycleManager(
 /** Create default re-fold config. */
 export function createDefaultRefoldConfig(workspaceRoot: string): RefoldConfig {
   const policyEngine = createAdmissionPolicyEngine();
-  const projectionEngine = createVerifierProjectionEngine();
+  const projectionEngine = createProjectionEngine();
   const { ShadowWorktreeManager } = require('../tools/adapters/shadow-worktree');
   const {
     DefaultExternalRunner,
@@ -390,7 +386,7 @@ export function createDefaultRefoldConfig(workspaceRoot: string): RefoldConfig {
   }
 
   // Verify projection rules
-  projectionEngine.verifyAll();
+  projectionEngine.verifySpecs();
 
   return {
     policyEngine,

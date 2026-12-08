@@ -530,6 +530,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "deduction"
@@ -545,6 +546,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "induction"
@@ -560,6 +562,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "abduction"
@@ -575,6 +578,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A & B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "revision"
@@ -590,6 +594,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A <=> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "comparison"
@@ -605,13 +610,14 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A <-> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "analogy"
     },
     "fragment": "nal",
     "version": 1,
-    "conclusionTemplate": "(A <=> B)"
+    "conclusionTemplate": "(A <-> B)"
   },
   "proj-resemblance": {
     "from": "nal",
@@ -620,13 +626,14 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A <-> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "resemblance"
     },
     "fragment": "nal",
     "version": 1,
-    "conclusionTemplate": "(A <=> B)"
+    "conclusionTemplate": "(A <-> B)"
   },
   "proj-contraposition": {
     "from": "nal",
@@ -635,6 +642,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "contraposition"
@@ -650,6 +658,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A & B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "intersection"
@@ -665,6 +674,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 2
     },
+    "premiseTemplate": "(A | B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "union"
@@ -680,6 +690,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "~A",
     "truthParams": {
       "ceiling": 1,
       "fnName": "negation"
@@ -695,6 +706,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "A",
     "truthParams": {
       "ceiling": 1,
       "fnName": "conversion"
@@ -710,6 +722,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "structuralDeduction"
@@ -725,6 +738,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "(A ==> B)",
     "truthParams": {
       "ceiling": 1,
       "fnName": "structuralReduction"
@@ -740,6 +754,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "A",
     "truthParams": {
       "ceiling": 1,
       "fnName": "reinforce"
@@ -755,6 +770,7 @@ export const PROJECTION_SPECS = {
       "kind": "arity",
       "count": 1
     },
+    "premiseTemplate": "A",
     "truthParams": {
       "ceiling": 1,
       "fnName": "contradict"
@@ -2589,6 +2605,7 @@ export const ProjectionSpecSchema = z.object({
   version: positiveInt(),
   digest: z.string().optional(),
   handler: nonEmpty().optional(),
+  premiseTemplate: nonEmpty().optional(),
   conclusionTemplate: nonEmpty().optional(),
 });
 export type ProjectionSpec = z.infer<typeof ProjectionSpecSchema>;

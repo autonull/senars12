@@ -38,6 +38,7 @@ export function generateProjectionSchemas(): string[] {
   lines.push('  version: positiveInt(),');
   lines.push('  digest: z.string().optional(),');
   lines.push('  handler: nonEmpty().optional(),');
+  lines.push('  premiseTemplate: nonEmpty().optional(),');
   lines.push('  conclusionTemplate: nonEmpty().optional(),');
   lines.push('});');
   lines.push('export type ProjectionSpec = z.infer<typeof ProjectionSpecSchema>;');
