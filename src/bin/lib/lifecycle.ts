@@ -10,7 +10,6 @@ import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { ExtendedAgent, NARConfig } from '../../agent/index';
 import { NARBuilder } from '../../agent/index';
 import { type AppConfig, loadConfig } from '../../config/index';
-import { ThreadScope } from '../../kernel/index';
 import {
   configureLM,
   createConfiguredLMRules,
@@ -20,6 +19,7 @@ import {
   setRouting,
 } from '../../lm/index';
 import { JsonlSessionManager } from '../../memory/index';
+import { createRuntimeInstance, type RuntimeInstance } from '../../facade/runtime-instance';
 import { readEpisodicConfig } from './env-config';
 import { mettaPort } from './metta';
 
@@ -27,6 +27,11 @@ export interface AgentFromEnvOptions {
   narConfig?: Partial<NARConfig>;
   /** Optional progress callback for transformers.js model downloads (0-1). */
   onModelDownloadProgress?: (progress: number) => void;
+  /**
+   * Composition-root instance (C52): when supplied, its gates/thread scope/
+   * cycle trace flow into the build; absent ⇒ one is created and returned.
+   */
+  instance?: RuntimeInstance;
 }
 
 export interface AgentFromEnvResult {
@@ -35,6 +40,8 @@ export interface AgentFromEnvResult {
   sessionManager: JsonlSessionManager;
   episodicMemory: EpisodicMemory;
   lmService: ReturnType<typeof createLMService>;
+  /** The composition-root instance owning this agent's registries/telemetry. */
+  instance: RuntimeInstance;
   appConfig: import('../../config/index').AppConfig;
   profile: import('../../config/index').BotProfile;
   /** Retrieval-verified long-term memory consolidation pass. */
@@ -97,10 +104,16 @@ export async function createAgentFromEnv(
 
   const sessionManager = new JsonlSessionManager({ basePath: cachePath('sessions') });
 
+  // Composition root (C52): the instance owns gates/thread-scope/cycle-trace
+  // for this agent; explicit narConfig options still win over its defaults.
+  const instance = options?.instance ?? createRuntimeInstance({ lmService });
+
   const wired = await NARBuilder.fromProfile('tool-use')
     .withLM(lmService)
     .withNarConfig({
       providerRegistry: registry,
+      gateRegistry: instance.gates,
+      cycleTrace: instance.cycleTrace,
       ...narCoreOverrides(appConfig),
       ...options?.narConfig,
       ...(appConfig.systemOne ? { systemOne: appConfig.systemOne } : {}),
@@ -120,7 +133,7 @@ export async function createAgentFromEnv(
     .withTrajectoryStorePath(appConfig.systemOne?.distillation?.trajectoryPath)
     .withSkills(appConfig.bot.skills)
     .withEngines({ nar: appConfig.backends.nar.enabled })
-    .withThreadScope(new ThreadScope())
+    .withThreadScope(instance.threadScope)
     .build();
   const { nar, agent: coreAgent } = wired;
 
@@ -138,6 +151,7 @@ export async function createAgentFromEnv(
     sessionManager,
     episodicMemory,
     lmService,
+    instance,
     appConfig,
     profile: appConfig.profile,
     consolidateMemory: async (options) => {
