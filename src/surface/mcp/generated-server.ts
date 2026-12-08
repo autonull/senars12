@@ -6,7 +6,7 @@
  */
 
 import { createGenomeRegistry, type GenomeRegistry, type GenomeSchema } from '../../genome/index';
-import { createProfileRegistry, PROFILE_KINDS, type ProfileConfig } from '../../profiles/index';
+import { createProfileRegistry, PROFILE_KINDS, type ProfileArtifact } from '../../profiles/index';
 import type {
   CallToolParams,
   GetPromptParams,
@@ -48,10 +48,10 @@ export interface GeneratedMCPServerConfig extends MCPServerConfig {
   logRefPrefix: string;
 }
 
-/** Profile registry interface. */
+/** Profile registry interface (structural adapter over profile artifacts). */
 export interface ProfileRegistry {
-  getAll(): ProfileConfig[];
-  get(kind: string): ProfileConfig | undefined;
+  getAll(): ProfileArtifact[];
+  get(kind: string): ProfileArtifact | undefined;
   toJSONSchema(kind: string): object;
 }
 
@@ -338,7 +338,7 @@ export class GeneratedMCPServer {
               type: 'text',
               text: JSON.stringify(
                 profiles.map((p) => ({
-                  kind: p.kind,
+                  kind: p.id,
                   name: p.name,
                   description: p.description,
                   requiresLM: p.requiresLM,
@@ -412,7 +412,7 @@ export class GeneratedMCPServer {
           content: [
             {
               type: 'text',
-              text: JSON.stringify({ kind: profile.kind, ...profile.defaults, ...overrides }),
+              text: JSON.stringify({ kind: profile.id, ...profile.budget, ...overrides }),
             },
           ],
         };
@@ -435,7 +435,7 @@ export class GeneratedMCPServer {
     // Profile resources
     for (const profile of this.profiles.getAll()) {
       this.registerResource({
-        uri: `profile://${profile.kind}`,
+        uri: `profile://${profile.id}`,
         name: profile.name,
         description: profile.description,
         mimeType: 'application/json',

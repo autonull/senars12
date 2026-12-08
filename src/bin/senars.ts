@@ -13,12 +13,12 @@
 import { commandManifest } from './commands/manifest';
 import { dispatch, getCommand, registerCommand } from './lib/cli';
 import {
-  getProfileRegistry,
   type HelpSection,
   parseCommonFlags,
   profileHelpSection,
   standardSections,
 } from './lib/cli-utils';
+import { listProfiles } from '../profiles/index';
 import { runEntrypoint } from './lib/fatal-error';
 import {
   generateSchema,
@@ -31,10 +31,8 @@ import {
 
 /** Build help sections dynamically from profile registry and command manifest. */
 async function buildRootHelpSections(): Promise<HelpSection[]> {
-  const registry = await getProfileRegistry();
-  const profiles = registry.getAll();
-  const profileInfos = profiles.map((p) => ({
-    kind: p.kind,
+  const profileInfos = listProfiles().map((p) => ({
+    id: p.id,
     name: p.name,
     description: p.description,
   }));

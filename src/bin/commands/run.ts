@@ -6,7 +6,8 @@ import { AUTONOMY_MODES } from '@senars/autonomy';
 import { createLogger } from '@senars/util/logger';
 import type { CommandModule } from '../lib/cli';
 import type { CommonFlags, HelpSection } from '../lib/cli-utils';
-import { getProfileRegistry, runCLI, standardSections } from '../lib/cli-utils';
+import { runCLI, standardSections } from '../lib/cli-utils';
+import { getProfile } from '../../profiles/index';
 import { maybeStartWebUI } from '../lib/entrypoint-base';
 import { readAppEnvConfig } from '../lib/env-config';
 import { runEntrypoint } from '../lib/fatal-error';
@@ -38,8 +39,7 @@ export const sections: HelpSection[] = [
 ];
 
 export async function main(flags: CommonFlags): Promise<void> {
-  const registry = await getProfileRegistry();
-  const profile = registry.get(flags.profile ?? 'agent');
+  const profile = getProfile(flags.profile ?? 'agent');
 
   if (!profile) {
     console.error(`Unknown profile: ${flags.profile}`);
@@ -57,7 +57,7 @@ export async function main(flags: CommonFlags): Promise<void> {
     process.exit(1);
   }
 
-  console.log(`Starting SeNARS with profile: ${profile.name} (${profile.kind})`);
+  console.log(`Starting SeNARS with profile: ${profile.name} (${profile.id})`);
   if (autoEnabled) {
     console.log(
       `  Autonomous mode: ENABLED (${autoMode} @ ${autoHz}Hz, max ${autoMaxCycles} cycles/window)`

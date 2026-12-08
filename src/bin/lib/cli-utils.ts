@@ -135,30 +135,20 @@ export async function maybeStartWebUI(
 
 /** Create a standard profile selector help section. */
 export function profileHelpSection(
-  profiles: Array<{ kind: string; name: string; description: string }>
+  profiles: Array<{ id: string; name: string; description: string }>
 ): HelpSection {
   return {
     title: 'Profiles',
     lines: [
-      `--profile <kind>    Select profile: ${profiles.map((p) => p.kind).join(' | ')}`,
-      ...profiles.map((p) => `  ${p.kind.padEnd(12)} ${p.name} - ${p.description}`),
+      `--profile <kind>    Select profile: ${profiles.map((p) => p.id).join(' | ')}`,
+      ...profiles.map((p) => `  ${p.id.padEnd(12)} ${p.name} - ${p.description}`),
     ],
   };
 }
 
-/** Memoized registry accessors to avoid repeated instantiation. */
-let _profileRegistry: ReturnType<
-  typeof import('../../profiles/index').createProfileRegistry
-> | null = null;
+/** Memoized genome registry accessor to avoid repeated instantiation. */
 let _genomeRegistry: ReturnType<typeof import('../../genome/index').createGenomeRegistry> | null =
   null;
-
-export function getProfileRegistry() {
-  if (!_profileRegistry) {
-    _profileRegistry = import('../../profiles/index').then((m) => m.createProfileRegistry());
-  }
-  return _profileRegistry;
-}
 
 export function getGenomeRegistry() {
   if (!_genomeRegistry) {
@@ -170,24 +160,24 @@ export function getGenomeRegistry() {
 /** Format a list of profiles for console output. */
 export function formatProfileList(
   profiles: Array<{
-    kind: string;
+    id: string;
     name: string;
     description: string;
     requiresLM: boolean;
-    faculties: string[];
-    oracles: string[];
-    packs: string[];
+    faculties: readonly string[];
+    oracles: readonly string[];
+    artifacts: readonly string[];
   }>
 ): string {
   return profiles
     .map(
       (p) =>
-        `  ${p.kind.padEnd(12)} ${p.name}\n` +
+        `  ${p.id.padEnd(12)} ${p.name}\n` +
         `    ${p.description}\n` +
         `    LM Required: ${p.requiresLM ? 'Yes' : 'No'}\n` +
         `    Faculties: ${p.faculties.join(', ')}\n` +
         `    Oracles: ${p.oracles.join(', ')}\n` +
-        `    Packs: ${p.packs.join(', ')}`
+        `    Packs: ${p.artifacts.join(', ')}`
     )
     .join('\n\n');
 }

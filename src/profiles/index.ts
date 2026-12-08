@@ -1,274 +1,219 @@
 /**
- * Profiles — `senars` with profiles as data: logic, coprocessor, agent, device (+ domain packs).
- * Device profile imports zero LM.
+ * Profiles as artifacts (TODO15 §1.5/S3.2) — `senars` with profiles as data:
+ * logic, coprocessor, agent, device (+ domain packs). A profile artifact is
+ * admitted data instantiated into a RuntimeInstance with injected env — no
+ * registry singleton, no Env overrides, no globals mutated. Empty profile
+ * (no faculties) is legal. Device profile imports zero LM.
  */
 
 import { SenarsError } from '../errors/senars-error';
-import type { Env } from '../kernel/env';
+import { CORE_FACULTIES, FacultyRegistry } from '../faculties/specs';
+import { createRuntimeInstance, type RuntimeInstance } from '../facade/runtime-instance';
+import type { ILMService } from '../lm/interfaces';
 import { unique } from '../util/collections';
-import { FunctionRegistry } from '../util/registry';
 
-/** Profile kinds. */
+/** Builtin profile ids. */
 export const PROFILE_KINDS = ['logic', 'coprocessor', 'agent', 'device'] as const;
 
 export type ProfileKind = (typeof PROFILE_KINDS)[number];
 
-/** Profile configuration. */
-export interface ProfileConfig {
-  /** Profile kind. */
-  kind: ProfileKind;
-  /** Profile name. */
-  name: string;
-  /** Description. */
-  description: string;
-  /** Whether LM is required. */
-  requiresLM: boolean;
-  /** Required faculties. */
-  faculties: string[];
-  /** Required oracles. */
-  oracles: string[];
-  /** Default parameters. */
-  defaults: Record<string, unknown>;
-  /** Packs to include. */
-  packs: string[];
-  /** Environment overrides. */
-  envOverrides: Partial<Env>;
+/** A profile artifact (§1.5): composition data, instantiated per instance. */
+export interface ProfileArtifact {
+  /** Profile id (builtin kind or user-defined). */
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+  /** Whether LM-backed faculties/oracles are required. */
+  readonly requiresLM: boolean;
+  /** Faculty names to bind (empty = legal empty profile). */
+  readonly faculties: readonly string[];
+  /** Oracle names the profile expects available. */
+  readonly oracles: readonly string[];
+  /** Domain pack ids included (artifact references). */
+  readonly artifacts: readonly string[];
+  /** Budget/parameter defaults. */
+  readonly budget: Readonly<Record<string, unknown>>;
+  /** Manifest-id overrides per capability (binding fold inputs). */
+  readonly bindingOverrides?: Readonly<Record<string, string>>;
+  /** Policy artifact reference. */
+  readonly policy?: string;
+  /** Transport names to attach. */
+  readonly transports?: readonly string[];
+  /** Lens (view) names to attach. */
+  readonly lenses?: readonly string[];
 }
 
-/** Profile registry using FunctionRegistry for kind-based lookup. */
-export class ProfileRegistry extends FunctionRegistry<ProfileKind | string, ProfileConfig> {
-  constructor() {
-    super((config) => config.kind);
-    this.registerDefaults();
-  }
+/** Builtin profile artifacts (data migrated from the deleted registry). */
+export const BUILTIN_PROFILES: Record<ProfileKind, ProfileArtifact> = {
+  logic: {
+    id: 'logic',
+    name: 'Logic',
+    description:
+      'Pure logical reasoning engine. No LM required. Suitable for theorem proving, verification, and formal reasoning.',
+    requiresLM: false,
+    faculties: ['inference', 'abduction', 'induction', 'revision'],
+    oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta'],
+    artifacts: ['core-logic', 'math', 'verification'],
+    budget: { maxDepth: 100, fuelBudget: 10000, truthThreshold: 0.5, enableTemporal: true },
+  },
+  coprocessor: {
+    id: 'coprocessor',
+    name: 'Coprocessor',
+    description:
+      'Logic engine with embedding oracle for semantic search. Lightweight LM for embeddings only.',
+    requiresLM: true,
+    faculties: ['inference', 'abduction', 'induction', 'revision', 'grounding', 'communication'],
+    oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta', 'embedding'],
+    artifacts: ['core-logic', 'embeddings', 'retrieval'],
+    budget: {
+      maxDepth: 50,
+      fuelBudget: 5000,
+      truthThreshold: 0.6,
+      embeddingModel: 'sentence-transformers/all-MiniLM-L6-v2',
+      enableTemporal: true,
+    },
+  },
+  agent: {
+    id: 'agent',
+    name: 'Agent',
+    description:
+      'Full autonomous agent with all faculties, LM, and self-modification capabilities.',
+    requiresLM: true,
+    faculties: [
+      'inference',
+      'abduction',
+      'induction',
+      'revision',
+      'grounding',
+      'communication',
+      'planning',
+      'evaluation',
+      'analogy',
+      'governance',
+    ],
+    oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta', 'embedding', 'lm', 'simulation', 'retrieval'],
+    artifacts: ['core-logic', 'embeddings', 'retrieval', 'planning', 'learning', 'self-mod', 'games', 'dialogue'],
+    budget: {
+      maxDepth: 200,
+      fuelBudget: 50000,
+      truthThreshold: 0.5,
+      enableTemporal: true,
+      enableSelfModification: true,
+      enableLearning: true,
+      autonomyLevel: 'supervised',
+    },
+  },
+  device: {
+    id: 'device',
+    name: 'Device',
+    description:
+      'Minimal profile for edge/embedded deployment. Zero LM. Only essential faculties.',
+    requiresLM: false,
+    faculties: ['inference', 'grounding'],
+    oracles: ['z3', 'minisat'],
+    artifacts: ['core-logic-minimal'],
+    budget: { maxDepth: 10, fuelBudget: 1000, truthThreshold: 0.7, enableTemporal: false, wasmOnly: true },
+  },
+};
 
-  /** Register default profiles. */
-  private registerDefaults(): void {
-    // Logic profile - pure reasoning, no LM
-    this.register({
-      kind: 'logic',
-      name: 'Logic',
-      description:
-        'Pure logical reasoning engine. No LM required. Suitable for theorem proving, verification, and formal reasoning.',
-      requiresLM: false,
-      faculties: ['inference', 'abduction', 'induction', 'revision'],
-      oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta'],
-      defaults: {
-        maxDepth: 100,
-        fuelBudget: 10000,
-        truthThreshold: 0.5,
-        enableTemporal: true,
-      },
-      packs: ['core-logic', 'math', 'verification'],
-      envOverrides: {
-        // No LM in logic profile
-      },
-    });
-
-    // Coprocessor profile - logic + lightweight LM for embeddings
-    this.register({
-      kind: 'coprocessor',
-      name: 'Coprocessor',
-      description:
-        'Logic engine with embedding oracle for semantic search. Lightweight LM for embeddings only.',
-      requiresLM: true,
-      faculties: ['inference', 'abduction', 'induction', 'revision', 'grounding', 'communication'],
-      oracles: ['z3', 'clingo', 'minisat', 'prolog', 'metta', 'embedding'],
-      defaults: {
-        maxDepth: 50,
-        fuelBudget: 5000,
-        truthThreshold: 0.6,
-        embeddingModel: 'sentence-transformers/all-MiniLM-L6-v2',
-        enableTemporal: true,
-      },
-      packs: ['core-logic', 'embeddings', 'retrieval'],
-      envOverrides: {
-        // Lightweight LM for embeddings
-      },
-    });
-
-    // Agent profile - full autonomous agent
-    this.register({
-      kind: 'agent',
-      name: 'Agent',
-      description:
-        'Full autonomous agent with all faculties, LM, and self-modification capabilities.',
-      requiresLM: true,
-      faculties: [
-        'inference',
-        'abduction',
-        'induction',
-        'revision',
-        'grounding',
-        'communication',
-        'planning',
-        'evaluation',
-        'analogy',
-        'governance',
-      ],
-      oracles: [
-        'z3',
-        'clingo',
-        'minisat',
-        'prolog',
-        'metta',
-        'embedding',
-        'lm',
-        'simulation',
-        'retrieval',
-      ],
-      defaults: {
-        maxDepth: 200,
-        fuelBudget: 50000,
-        truthThreshold: 0.5,
-        enableTemporal: true,
-        enableSelfModification: true,
-        enableLearning: true,
-        autonomyLevel: 'supervised',
-      },
-      packs: [
-        'core-logic',
-        'embeddings',
-        'retrieval',
-        'planning',
-        'learning',
-        'self-mod',
-        'games',
-        'dialogue',
-      ],
-      envOverrides: {
-        // Full LM stack
-      },
-    });
-
-    // Device profile - minimal, zero LM, edge deployment
-    this.register({
-      kind: 'device',
-      name: 'Device',
-      description:
-        'Minimal profile for edge/embedded deployment. Zero LM. Only essential faculties.',
-      requiresLM: false,
-      faculties: ['inference', 'grounding'],
-      oracles: ['z3', 'minisat'], // Only WASM-compatible oracles
-      defaults: {
-        maxDepth: 10,
-        fuelBudget: 1000,
-        truthThreshold: 0.7,
-        enableTemporal: false,
-        wasmOnly: true,
-      },
-      packs: ['core-logic-minimal'],
-      envOverrides: {
-        // No LM, no heavy oracles
-      },
-    });
-  }
-
-  /** Register a profile. */
-  override register(config: ProfileConfig): void {
-    // Base class register handles the key extraction and duplicate checking
-    super.register(config);
-  }
-
-  /** Get a profile by kind. */
-  override get(kind: ProfileKind | string): ProfileConfig | undefined {
-    return super.get(kind);
-  }
-
-  /** Get all profiles. */
-  override getAll(): ProfileConfig[] {
-    return super.getAll();
-  }
-
-  /** Get default profiles only. */
-  getDefaults(): ProfileConfig[] {
-    return this.getAll().filter((p) => PROFILE_KINDS.includes(p.kind));
-  }
-
-  /** Create Env from profile. */
-  createEnv(kind: ProfileKind | string, overrides: Partial<Env> = {}): Env {
-    const profile = this.get(kind);
-    if (!profile)
-      throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
-
-    // This would be implemented with actual Env creation
-    // For now, return a partial env
-    return {
-      ...profile.envOverrides,
-      ...overrides,
-    } as Env;
-  }
-
-  /** Validate profile compatibility. */
-  validate(profile: ProfileConfig): { valid: boolean; errors: string[] } {
-    const errors: string[] = [];
-
-    if (profile.requiresLM && profile.faculties.some((f) => f === 'governance')) {
-      // Governance requires LM for some operations
-    }
-
-    if (profile.kind === 'device' && profile.requiresLM) {
-      errors.push('Device profile cannot require LM');
-    }
-
-    if (
-      profile.kind === 'device' &&
-      profile.oracles.some((o) => !['z3', 'minisat', 'clingo'].includes(o))
-    ) {
-      errors.push('Device profile only supports WASM-compatible oracles');
-    }
-
-    return { valid: errors.length === 0, errors };
-  }
-
-  /** Get profile as JSON schema. */
-  toJSONSchema(kind: ProfileKind | string): object {
-    const profile = this.get(kind);
-    if (!profile)
-      throw new SenarsError(`Profile not found: ${kind}`, 'CONFIGURATION_ERROR', { kind });
-
-    return {
-      $schema: 'http://json-schema.org/draft-07/schema#',
-      title: profile.name,
-      description: profile.description,
-      type: 'object',
-      properties: {
-        kind: { const: profile.kind },
-        faculties: { type: 'array', items: { type: 'string' }, default: profile.faculties },
-        oracles: { type: 'array', items: { type: 'string' }, default: profile.oracles },
-        defaults: { type: 'object', default: profile.defaults },
-        packs: { type: 'array', items: { type: 'string' }, default: profile.packs },
-      },
-      required: ['kind'],
-    };
-  }
+/** Get a builtin profile artifact by id. */
+export function getProfile(id: string): ProfileArtifact | undefined {
+  return (BUILTIN_PROFILES as Record<string, ProfileArtifact | undefined>)[id];
 }
 
-/** Create a profile registry. */
-export function createProfileRegistry(): ProfileRegistry {
-  return new ProfileRegistry();
+/** All builtin profile artifacts, in declaration order. */
+export function listProfiles(): ProfileArtifact[] {
+  return PROFILE_KINDS.map((kind) => BUILTIN_PROFILES[kind]);
 }
 
-/** CLI profile loader. */
-export async function loadProfileFromCLI(args: string[]): Promise<ProfileConfig | null> {
+/** Validate profile constraints (device: zero-LM, WASM-compatible oracles only). */
+export function validateProfile(artifact: ProfileArtifact): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+  if (artifact.id === 'device' && artifact.requiresLM) {
+    errors.push('Device profile cannot require LM');
+  }
+  if (
+    artifact.id === 'device' &&
+    artifact.oracles.some((o) => !['z3', 'minisat', 'clingo'].includes(o))
+  ) {
+    errors.push('Device profile only supports WASM-compatible oracles');
+  }
+  return { valid: errors.length === 0, errors };
+}
+
+/** Profile as JSON schema (MCP elicitation surface). */
+export function profileToJSONSchema(id: string): object {
+  const profile = getProfile(id);
+  if (!profile) {
+    throw new SenarsError(`Profile not found: ${id}`, 'CONFIGURATION_ERROR', { kind: id });
+  }
+  return {
+    $schema: 'http://json-schema.org/draft-07/schema#',
+    title: profile.name,
+    description: profile.description,
+    type: 'object',
+    properties: {
+      kind: { const: profile.id },
+      faculties: { type: 'array', items: { type: 'string' }, default: profile.faculties },
+      oracles: { type: 'array', items: { type: 'string' }, default: profile.oracles },
+      budget: { type: 'object', default: profile.budget },
+      artifacts: { type: 'array', items: { type: 'string' }, default: profile.artifacts },
+    },
+    required: ['kind'],
+  };
+}
+
+/**
+ * Structural registry adapter for consumers shaped around get/getAll/
+ * toJSONSchema (MCP server). The registry *class* is gone — profiles are data.
+ */
+export function createProfileRegistry(): {
+  getAll(): ProfileArtifact[];
+  get(kind: string): ProfileArtifact | undefined;
+  toJSONSchema(kind: string): object;
+} {
+  return { getAll: listProfiles, get: getProfile, toJSONSchema: profileToJSONSchema };
+}
+
+/**
+ * Instantiate a profile artifact into an isolated RuntimeInstance: the
+ * faculty registry carries only the profile's faculties, and LM oracles are
+ * wired only when the profile requires LM. Env is injected per instance —
+ * no globals are mutated (the deleted Env-overrides model).
+ */
+export function instantiateProfile(
+  artifact: ProfileArtifact,
+  options: { lmService?: ILMService | null; seed?: number; initialTime?: number } = {}
+): RuntimeInstance {
+  const faculties = new FacultyRegistry();
+  for (const spec of CORE_FACULTIES) {
+    if (artifact.faculties.includes(spec.name)) faculties.register(spec);
+  }
+  return createRuntimeInstance({
+    faculties,
+    lmService: artifact.requiresLM ? (options.lmService ?? null) : null,
+    seed: options.seed,
+    initialTime: options.initialTime,
+  });
+}
+
+/** CLI profile loader (`--profile=<kind>`). */
+export function loadProfileFromCLI(args: string[]): ProfileArtifact | null {
   const profileArg = args.find((a) => a.startsWith('--profile='));
   if (!profileArg) return null;
-
-  const kind = profileArg.split('=')[1] as ProfileKind;
-  const registry = createProfileRegistry();
-  return registry.get(kind) ?? null;
+  return getProfile(profileArg.split('=')[1]!) ?? null;
 }
 
-/** Merge profiles. */
-export function mergeProfiles(base: ProfileConfig, overlay: Partial<ProfileConfig>): ProfileConfig {
+/** Merge profiles (overlay unions explicitly listed axes). */
+export function mergeProfiles(base: ProfileArtifact, overlay: Partial<ProfileArtifact>): ProfileArtifact {
   return {
     ...base,
     ...overlay,
     faculties: unique([...base.faculties, ...(overlay.faculties ?? [])]),
     oracles: unique([...base.oracles, ...(overlay.oracles ?? [])]),
-    packs: unique([...base.packs, ...(overlay.packs ?? [])]),
-    defaults: { ...base.defaults, ...overlay.defaults },
-    envOverrides: { ...base.envOverrides, ...overlay.envOverrides },
+    artifacts: unique([...base.artifacts, ...(overlay.artifacts ?? [])]),
+    budget: { ...base.budget, ...overlay.budget },
+    bindingOverrides: { ...base.bindingOverrides, ...overlay.bindingOverrides },
   };
 }
 

@@ -9,12 +9,12 @@ import type { CommandModule } from '../../lib/cli';
 import {
   type CommonFlags,
   getGenomeRegistry,
-  getProfileRegistry,
   type HelpSection,
   profileHelpSection,
   runCLI,
   standardSections,
 } from '../../lib/cli-utils';
+import { getProfile, listProfiles } from '../../../profiles/index';
 import { runEntrypoint } from '../../lib/fatal-error';
 
 const logger = createLogger({ scope: 'demo:playground' });
@@ -59,13 +59,12 @@ export const sections: HelpSection[] = [
 async function main(flags: CommonFlags): Promise<void> {
   console.log('\n🎮 SeNARS Playground\n');
 
-  const registry = await getProfileRegistry();
   const profileKind = flags.profile ?? 'device';
-  const profile = registry.get(profileKind);
+  const profile = getProfile(profileKind);
 
   if (!profile) {
     console.log(`Profile "${profileKind}" not found, using device profile`);
-    const deviceProfile = registry.get('device');
+    const deviceProfile = getProfile('device');
     if (!deviceProfile) {
       console.error('Device profile not found');
       process.exit(1);
@@ -73,7 +72,7 @@ async function main(flags: CommonFlags): Promise<void> {
     return;
   }
 
-  console.log(`Profile: ${profile.name} (${profile.kind})`);
+  console.log(`Profile: ${profile.name} (${profile.id})`);
   console.log(`Description: ${profile.description}`);
   console.log(`LM Required: ${profile.requiresLM ? 'Yes' : 'No'}`);
   console.log(`Faculties: ${profile.faculties.join(', ')}`);
@@ -138,15 +137,15 @@ Commands:
     }
 
     if (trimmed === 'profile') {
-      console.log(`Current: ${profile.name} (${profile.kind})`);
+      console.log(`Current: ${profile.name} (${profile.id})`);
       continue;
     }
 
     if (trimmed === 'profiles') {
-      const profiles = registry.getAll();
+      const profiles = listProfiles();
       console.log('\nAvailable Profiles:\n');
       for (const p of profiles) {
-        console.log(`  ${p.kind.padEnd(12)} ${p.name} - ${p.description}`);
+        console.log(`  ${p.id.padEnd(12)} ${p.name} - ${p.description}`);
       }
       console.log('');
       continue;

@@ -1,7 +1,7 @@
 {
   "generatedBy": "scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)",
   "sourceFiles": 1279,
-  "exportedSymbols": 6389,
+  "exportedSymbols": 6394,
   "faculties": [
     "grounding",
     "inference",
@@ -190,7 +190,6 @@
   "zeroReferenceModules": [
     "src/admit/sbook.ts",
     "src/bag/fenwick.ts",
-    "src/facade/runtime-instance.ts",
     "src/log/mine.ts",
     "src/log/replay-compat.ts",
     "src/logics/nal/codecs.ts",

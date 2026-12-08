@@ -9,10 +9,10 @@
 import { createLogger } from '@senars/util/logger';
 import {
   type CommonFlags,
-  getProfileRegistry,
   profileHelpSection,
   runCommandModule,
 } from '../../lib/cli-utils';
+import { getProfile } from '../../../profiles/index';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { maybeStartWebUI } from '../../lib/entrypoint-base';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';
@@ -34,8 +34,7 @@ export interface EdgeWorkerConfig {
  */
 export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void> {
   const profileKind = config.profile ?? 'device';
-  const registry = await getProfileRegistry();
-  const profile = registry.get(profileKind);
+  const profile = getProfile(profileKind);
 
   if (!profile) {
     console.error(`Unknown profile: ${profileKind}`);
@@ -46,10 +45,10 @@ export async function runEdgeWorker(config: EdgeWorkerConfig = {}): Promise<void
     console.warn(`Warning: Profile '${profileKind}' requires LM but edge worker runs without LM.`);
   }
 
-  console.log(`Starting SeNARS Edge Worker with profile: ${profile.name} (${profile.kind})`);
+  console.log(`Starting SeNARS Edge Worker with profile: ${profile.name} (${profile.id})`);
   console.log(`Faculties: ${profile.faculties.join(', ')}`);
   console.log(`Oracles: ${profile.oracles.join(', ')}`);
-  console.log(`Packs: ${profile.packs.join(', ')}`);
+  console.log(`Packs: ${profile.artifacts.join(', ')}`);
 
   // Create agent with device profile settings
   const { agent } = await createAgentFromEnv({

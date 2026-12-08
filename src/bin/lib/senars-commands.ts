@@ -3,7 +3,12 @@
  */
 
 import { createLogger } from '@senars/util/logger';
-import { getAllDomainPacks } from '../../profiles/index';
+import {
+  createProfileRegistry,
+  getAllDomainPacks,
+  getProfile,
+  listProfiles as builtinProfiles,
+} from '../../profiles/index';
 import {
   createGeneratedMCPServer,
   type GeneratedMCPServerConfig,
@@ -12,7 +17,6 @@ import {
   formatPackList,
   formatProfileList,
   getGenomeRegistry,
-  getProfileRegistry,
   registerDefaultMCPSchemas,
 } from './cli-utils';
 
@@ -20,8 +24,7 @@ const logger = createLogger({ scope: 'senars-commands' });
 
 /** List available profiles. */
 export async function listProfiles(): Promise<void> {
-  const registry = await getProfileRegistry();
-  const profiles = registry.getAll();
+  const profiles = builtinProfiles();
   console.log('\nAvailable Profiles:\n');
   console.log(formatProfileList(profiles));
 }
@@ -36,7 +39,7 @@ export function listPacks(): void {
 /** Start MCP server. */
 export async function startMCPServer(port?: number): Promise<void> {
   const genome = await getGenomeRegistry();
-  const profiles = await getProfileRegistry();
+  const profiles = createProfileRegistry();
 
   await registerDefaultMCPSchemas(genome);
 
@@ -68,20 +71,19 @@ export async function startMCPServer(port?: number): Promise<void> {
 export async function startPlayground(profileKind?: string): Promise<void> {
   console.log('\n🎮 SeNARS Playground\n');
 
-  const registry = await getProfileRegistry();
-  const profile = profileKind ? registry.get(profileKind) : registry.get('agent');
+  const profile = getProfile(profileKind ?? 'agent');
 
   if (!profile) {
     console.log('Profile not found, using agent profile');
     return;
   }
 
-  console.log(`Profile: ${profile.name} (${profile.kind})`);
+  console.log(`Profile: ${profile.name} (${profile.id})`);
   console.log(`Description: ${profile.description}`);
   console.log(`LM Required: ${profile.requiresLM ? 'Yes' : 'No'}`);
   console.log(`Faculties: ${profile.faculties.join(', ')}`);
   console.log(`Oracles: ${profile.oracles.join(', ')}`);
-  console.log(`Packs: ${profile.packs.join(', ')}`);
+  console.log(`Packs: ${profile.artifacts.join(', ')}`);
   console.log('');
 
   const readline = await import('node:readline/promises');
@@ -116,7 +118,7 @@ Commands:
     }
 
     if (trimmed === 'profile') {
-      console.log(`Current: ${profile.name} (${profile.kind})`);
+      console.log(`Current: ${profile.name} (${profile.id})`);
       continue;
     }
 
