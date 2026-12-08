@@ -149,12 +149,70 @@ export class Agent {
 
   mount(transport: Connection): void {
     const handler = async (message: { text: string }) => {
+      // Peer delegation (§1.11): a `cognitive-delegation` envelope is a task
+      // for this agent's NAR, answered on the same transport — never chat.
+      if (await this.answerDelegation(message, transport)) return;
       const correlationId = makeId();
       this.submit(message.text, correlationId);
     };
     transport.onMessage(handler);
     this.#transportHandlers.set(transport.id, handler);
     this.#transports.set(transport.id, transport);
+  }
+
+  /**
+   * Answer a peer delegation envelope if `message` is one. The requesting
+   * agent caps what it accepts at the PEER_AGENT ceiling on its side; here we
+   * simply answer from local memory (the sandboxed-admission leg is the
+   * requester's judge, §1.2). Returns false when the message is not a delegation.
+   */
+  private async answerDelegation(
+    message: { text: string },
+    transport: Connection
+  ): Promise<boolean> {
+    let parsed: { type?: string; delegation?: { narseseContext?: string } };
+    try {
+      parsed = JSON.parse(message.text) as typeof parsed;
+    } catch {
+      return false;
+    }
+    if (parsed?.type !== 'cognitive-delegation' || !parsed.delegation?.narseseContext) {
+      return false;
+    }
+    const reply = async (result: Record<string, unknown>): Promise<void> => {
+      // `sender` is the requesting client id on WS transports (source is the connection id).
+      const target = (message as { sender?: string }).sender ?? 'broadcast';
+      await transport.send(target, JSON.stringify({ type: 'cognitive-delegation-result', result }));
+    };
+    const nar = (this as { getNAR?: () => unknown }).getNAR?.() as
+      | {
+          ask?: (
+            term: string
+          ) => Promise<
+            | { answer?: string; term?: { toString(): string }; truth: { f: number; c: number } }
+            | undefined
+          >;
+        }
+      | undefined;
+    if (!nar?.ask) {
+      await reply({ success: false, error: 'no nar' });
+      return true;
+    }
+    try {
+      const answer = await nar.ask(parsed.delegation.narseseContext);
+      const answeredTerm = answer?.answer ?? answer?.term?.toString();
+      if (!answer || !answeredTerm) {
+        await reply({ success: false, error: 'no answer' });
+        return true;
+      }
+      await reply({
+        success: true,
+        resultNarsese: [`${answeredTerm}. %${answer.truth.f};${answer.truth.c}%`],
+      });
+    } catch (error) {
+      await reply({ success: false, error: error instanceof Error ? error.message : String(error) });
+    }
+    return true;
   }
 
   unmount(idOrTransport: string | Connection): void {

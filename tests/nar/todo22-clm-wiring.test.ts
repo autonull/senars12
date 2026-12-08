@@ -54,26 +54,37 @@ const memoryWithExemplars = async (): Promise<ContrastiveMemory> => {
   return memory;
 };
 
-describe.skip('TODO22 CLM — manifold headless contrastive fallback — M0 quarantine: M2 owns mechanism rewrite', () => {
+describe('TODO22 CLM — manifold headless contrastive fallback', () => {
   it('judges an unknown rubric via stored exemplars instead of throwing', async () => {
-    const memory = await memoryWithExemplars();
-    const manifold = createManifold(cache, { contrastive: memory });
-    const pointer = await cache.write('sunny meadow day');
-    const results = await manifold.judgeBatch(
-      pointer,
-      [
-        {
-          kind: 'evaluate',
-          instruction: 'Evaluate groundedness',
-          rubric: 'groundedness' as never,
-          axis: 'epistemic',
-        },
-      ],
-      BUDGET
+    // A rubric with exemplars but no registered head exercises the CLM
+    // fallback (the groundedness rubric has a head and never reaches it).
+    const memory = new ContrastiveMemory();
+    await memory.add(
+      'clm-fallback-probe',
+      {
+        positives: ['sunny meadow', 'sunny meadow walks', 'sunny meadow breeze'],
+        negatives: ['dark storm', 'dark storm thunder'],
+      },
+      cache
     );
+    memory.calibrateAll();
+    const manifold = createManifold(cache, { contrastive: memory });
+    const query = {
+      kind: 'evaluate',
+      instruction: 'Evaluate groundedness',
+      rubric: 'clm-fallback-probe' as never,
+      axis: 'epistemic',
+    } as const;
+    const pointer = await cache.write('sunny meadow day');
+    const results = await manifold.judgeBatch(pointer, [query], BUDGET);
     expect(results).toHaveLength(1);
     expect(results[0]!.abstained).toBe(false);
-    expect((results[0] as { score: number }).score).toBeGreaterThan(0.5);
+    const positiveScore = (results[0] as { score: number }).score;
+    // Discrimination, not an absolute threshold: the fallback scores a
+    // positive exemplar-near text above a negative exemplar-near text.
+    const negativePointer = await cache.write('dark storm thunder');
+    const [negative] = await manifold.judgeBatch(negativePointer, [query], BUDGET);
+    expect(positiveScore).toBeGreaterThan((negative as { score: number }).score);
     expect(manifold.getContrastiveMemory()).toBe(memory);
   });
 
@@ -114,7 +125,7 @@ describe.skip('TODO22 CLM — manifold headless contrastive fallback — M0 quar
   });
 });
 
-describe.skip('TODO22 CLM — groundedness gate contrastive fallback — M0 quarantine: M2 owns mechanism rewrite', () => {
+describe('TODO22 CLM — groundedness gate contrastive fallback', () => {
   it('accepts in-domain narration when the manifold head abstains', async () => {
     const memory = await memoryWithExemplars();
     // abstainThreshold 1.0 ⇒ every head abstains ⇒ gate falls back to contrastive.
@@ -136,7 +147,7 @@ describe.skip('TODO22 CLM — groundedness gate contrastive fallback — M0 quar
   });
 });
 
-describe.skip('TODO22 CLM — trace grader contrastive quality — M0 quarantine: M2 owns mechanism rewrite', () => {
+describe('TODO22 CLM — trace grader contrastive quality', () => {
   it('emits contrastiveQuality for graded narrations', async () => {
     const memory = await memoryWithExemplars();
     const manifold = createManifold(cache, { contrastive: memory });
@@ -166,7 +177,7 @@ describe.skip('TODO22 CLM — trace grader contrastive quality — M0 quarantine
   });
 });
 
-describe.skip('TODO22 CLM — dispatcher contrastive routing — M0 quarantine: M2 owns mechanism rewrite', () => {
+describe('TODO22 CLM — dispatcher contrastive routing', () => {
   it('proposeAndJudge applies negative penalties with a real (non-placeholder) cortex', async () => {
     const memory = await memoryWithExemplars();
     const manifold = createManifold(cache, { contrastive: memory });
@@ -212,7 +223,7 @@ describe.skip('TODO22 CLM — dispatcher contrastive routing — M0 quarantine: 
   });
 });
 
-describe.skip('TODO22 CLM — reflexes — M0 quarantine: M2 owns mechanism rewrite', () => {
+describe('TODO22 CLM — reflexes', () => {
   class NoopFallback implements Reflex {
     readonly id = 'noop';
     propose(): ActionProposal[] {

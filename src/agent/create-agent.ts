@@ -255,7 +255,12 @@ function extendAgent(
           ws.send(JSON.stringify(delegation));
         });
         ws.on('message', async (data) => {
-          const message = parseJsonOr<{ type?: string; result?: any }>(data.toString(), {});
+          const outer = parseJsonOr<{ type?: string; result?: any; data?: unknown }>(data.toString(), {});
+          // WSConnection replies ride the {type:'message', data:'<json>'} envelope.
+          const message =
+            outer.type === 'message' && typeof outer.data === 'string'
+              ? parseJsonOr<{ type?: string; result?: any }>(outer.data, {})
+              : outer;
           if (message.type === 'cognitive-delegation-result' && message.result) {
             disarmDeadline();
             ws.close();

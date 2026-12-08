@@ -63,20 +63,9 @@ describe('Event System', () => {
     expect(derivations[0]).toBe('bird');
   });
 
-  // Unimplemented: nothing in the kernel emits `nar:concept:activated` — the
-  // concept bus only carries derivations, gates, and errors.
-  it.skip('system event bus emits nar:concept:activated on believe()', async () => {
-    const systemBus = nar.getSystemEventBus();
-    const activated: { term: string; priority: number }[] = [];
-    systemBus.on('nar:concept:activated', (d: any) =>
-      activated.push({ term: d.term, priority: d.priority })
-    );
-
-    await nar.believe('bird. %0.9;0.9%');
-    expect(activated.length).toBe(1);
-    expect(activated[0]!.term).toBe('bird');
-    expect(activated[0]!.priority).toBeCloseTo(0.81, 2); // truth.f * truth.c = 0.9 * 0.9
-  });
+  // Concept-activation visibility is covered by log live-tail subscription
+  // (Agent.subscribeLog, tests/unit/agent/subscribe-log.test.ts): nothing
+  // emits a bus `nar:concept:activated` — the durable log is the mechanism.
 
   it('system event bus emits derivation on goal()', async () => {
     const systemBus = nar.getSystemEventBus();
