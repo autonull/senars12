@@ -72,3 +72,6 @@ clean.sh
 *.d.ts
 *.d.ts.map
 *.map
+
+# runtime/test snapshot artifacts
+data/snapshots/
