@@ -1,4 +1,4 @@
-# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.6: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
+# TODO15.plan.md — Perfected Architecture & Actionable Plan for TODO15 (v2.7: No Legacy, Every Capability Survives or Grows, Federated Instances, Resurrect the Buried — With Restraint)
 
 **Source**: `TODO15.md` (SeNARS Redesign v2.0: *One Kernel, One Loop, Many Clocks*) · **Status**: REVISED PLAN (v2.2), not started
 **Policy**: **no legacy, no backwards compatibility, no shims, no grandfathering** (repo AGENTS.md agrees: no users yet). Breaking changes land directly; old formats, APIs, engines, and fixtures are **deleted in the same phase** that replaces them. Full-speed ahead. **But every capability survives or grows** (§0.1 binding matrix): implementations are replaced/repurposed, capabilities are never deleted.
@@ -99,7 +99,11 @@
 | C60 | **Eval** (brier-harness, session-state, arcade-trace), **imagination** (treadmill, hidden-model oracle, scenario generator), **nl** (formalizer, explanation, firewall, classifier), **decision** (provisional-stamp dup, call-sites), **task** (classify/manager/record) | Brier→calibration law metric for heads (C29 grows); scenarios→shadow-tier generators (C38 unify); nl firewall→boundary redaction impl (§1.8 privacy); formalizer→perceive.formalize impl (C25); provisional-stamp×2→perception minting only (C4); task classify→task→proposal-class mapping (§1.3) | S3/S4 |
 | C61 | Population engines (untouched except codemods/producer wiring, R5): `focus/`, `memory/` (46f incl. pressure/ports/state), `bag/`, `strategies/`, `reason/`, `learning/` (domain-learners, schema-induction→schema-class producer), `dialogue/` (capture/retrospect→companion producers), `game/`+`worlds/` (world faculties), `metta/`, `rl/`+`rlfp/`, `tools/`+`motor/` (effect executors, egress), `plugins/` (manifest loader only — R3, no framework growth), `util/` (substrate utilities, untouched), `errors/` (isRetryableError canonical, wrapper deleted B10) | Survive as-is; named producers/executors above are wiring tasks, not rewrites | S3/S4 |
 
-**Unification families (v2.6)**: truth tables ×4→declarative artifacts (C6) · registries ×many→per-instance fold/manifest registries (C46/C48) · pin stores ×2→one PinStore (C44) · miners ×3→one Miner faculty (C58) · transports ×6→one TransportPort (C56) · measurement ×6→one measurement port (C57) · ledgers ×3→log topics (C10) · budgets ×3→genome tables (C2/C49) · codecs ×3 (terms/codec/logics)→per-instance codec registry in `@senars/terms` (C5, generated codecs via C47). Each unification is interface-level (port + relocated adapters) per R3 — no subsystem rewrites.
+| C62 | **Docs generation** (`docs/readme/generate.ts` + `docs:drift`, `docs:api`, README generated from `docs/readme/*` per AGENTS.md) | **Grow**: generated docs are `doc`-class artifacts (TODO15 §3) — single declaration → digest-pinned outputs; drift gate = standing evidence for doc artifacts | S4 |
+| C63 | **Config/env** (`src/config/` schema+cognitive-parameters, `io/ConfigFromEnv`, `env:grammar` gate, scattered `process.env` reads) | Consolidation: config becomes profile/instance input (genome schema, one declaration); `process.env` read **only** at composition root (L3), injected into instances; deprecated aliases deleted (B10) | S3 |
+| C64 | **Test tiers as architecture**: unit/contracts/integration/e2e/cognitive/conversational/nar/**obligations** suites; capability-manifest `tests[]` links (B7) | Obligations suite = §0.1 coverage *verifier* (each inventory row links ≥1 obligation test path — "verified" in §4 means linked+green); conversational runner→companion cell; contracts tier→admission/law APIs; tier structure kept, mapped to exit gates per phase | S0/S4 |
+
+**Unification families (v2.7)**: truth tables ×4→declarative artifacts (C6) · registries ×many→per-instance fold/manifest registries (C46/C48) · pin stores ×2→one PinStore (C44) · miners ×3→one Miner faculty (C58) · transports ×6→one TransportPort (C56) · measurement ×6→one measurement port (C57) · ledgers ×3→log topics (C10) · budgets ×3→genome tables (C2/C49) · codecs ×3 (terms/codec/logics)→per-instance codec registry in `@senars/terms` (C5, generated codecs via C47) · schedulers ×2 (economy VOI allocator vs focus-scheduler) → allocator/executor split: economy *decides* (VOI proposals), focus-scheduler *executes* attention within the instance (C33/C61, wiring only). Each unification is interface-level (port + relocated adapters) per R3 — no subsystem rewrites.
 
 **Repurpose pattern:** when a component is deleted as a *system*, its *mechanism* becomes a tier/port/faculty in the new architecture (spine→stage library, ledgers→topics, dial→dynamic tier, mining→outcome miner, aging→half-life, shadow-run→shadow tier, curriculum→producer, cycle-trace→telemetry). S0 inventory rows must name the repurposed home, not just "deleted".
 
@@ -133,7 +137,7 @@ The no-legacy policy licenses speed, not churn. These rules bound every phase; v
 
 ---
 
-## 1. Perfected architecture (v2.6 spec — federated instances, resurrect the buried, restrained refactor)
+## 1. Perfected architecture (v2.7 spec — federated instances, resurrect the buried, restrained refactor)
 
 ### 1.1 Dependency DAG
 
@@ -191,6 +195,8 @@ type AdmissionResult =
 
 **Intent/effect separation**: commit folds pure state and may emit `pendingEffects[]` (external calls, MeTTa tool exec, LM calls). Executor faculties (L2) perform effects afterwards and submit **outcome proposals** (evidence stamps). Admission doing IO is architecturally impossible — this also makes replay pure.
 Concurrency: single-writer seq; concurrent proposers serialize at commit. Determinism via injected clock/id/rng.
+**Admission unit = bundle, not step (v2.7 scalability)**: per-derivation admission would drown the pipeline (NAL cycles produce hundreds of derivations). Proposals therefore admit at **cycle/bundle granularity** (the `proposal/lifecycle` commit-at-boundary discipline generalized): one envelope + one effect manifest + one budget quote per bundle, per-item schema/trust checks inside; the bundle's single commit event references all item digests. Fast clocks (`ms`/`sec`) run bundles per cycle; slow clocks admit single artifacts. **Queue discipline**: per-class queues; within a class, drive intensity/VOI orders the queue head (C33/C34), overflow follows descriptor `queuePolicy` (C11 generalized — content/rule queues were the special case).
+**Effect lifecycle**: `pendingEffects` are log events with states `queued→claimed→running→done|failed`; claims carry a lease (height-based expiry, deterministic), failures retry per descriptor `maxEffectAttempts` with retryability from canonical `isRetryableError` (C61), exhaustion ⇒ `dead-letter` event + outcome proposal with failure evidence (feeds standing §1.7). Executors never retry by sibling-instance coordination — claims are instance-local.
 
 ### 1.3 Mutation-class descriptor
 
@@ -208,6 +214,7 @@ interface MutationClassDescriptor {   // loaded table (genome), kernel reads onl
   requiredEvidenceKinds: readonly EvidenceKind[];   // e.g. heads: ['shadow','field']; LM-derived: ['llm-prior'] + pin
   budgetDims: readonly BudgetDimensionId[];
   queuePolicy: 'drop-oldest' | 'refuse-newest' | 'shed-lowest-trust';
+  maxEffectAttempts: number;         // executor retries before dead-letter (§1.2)
   pendingTtlMs: number;
   evidenceKinds: readonly EvidenceKind[];   // kinds this class may mint
   standingPolicy?: StandingPolicyId;
@@ -266,7 +273,7 @@ Outcome = `{artifactId, episodeId, 'success'|'failure'|'neutral', weight, stampR
 ### 1.8 Log, folds, views, vault
 
 **One EventLog** (port in kernel, one impl in `src/log/`): state topics (committed) + audit topics (refusals/cosign/counters) in one append sequence. `DerivationLedger`/`GateEventLedger`/`KernelLedger` deleted — derivation records are log events. **FoldRegistry** contract `{id, version, inputTypes, stateSchemaDigest, apply}`; kernel ships envelope folds (budget, repertoire, lineage counters), population registers domain folds. Snapshots: new version, old snapshots **invalid by construction** (regenerate; no reader). Views = fold + `asOfSeq` + state digest; lenses = named filters.
-**Privacy at the boundary**: perception ingress hashes/summarizes raw text before it enters any instance — log stores digests + evidence refs only; plaintext lives in per-instance vault (content-addressed, retention/redaction events). Replay equivalence is defined over `(log, vaultManifestId)` pairs.
+**Privacy at the boundary**: perception ingress hashes/summarizes raw text before it enters any instance — log stores digests + evidence refs only; plaintext lives in per-instance vault (content-addressed, retention/redaction events). Replay equivalence is defined over `(log, vaultManifestId)` pairs. **Scope precision**: structured payloads (terms, truths, specs) are stored in log events verbatim — they *are* the replayable state; the vault holds only large/opaque blobs (LM outputs, documents, media) referenced by digest. Hash-only applies to raw text ingress, never to structured state.
 **Temporal semantics (v2.4)**: three distinct notions, never conflated — `seq` = instance-local append order; stamp `height` = causal (Lamport) order, the only cross-instance ordering; `ts`/wall time = informational, **folds never read a clock** (expiry/TTL evaluated only at admission/executor ports, lazily on touch, and recorded as events — replay never recomputes time-based decisions). Payload digests are computed at ingress over canonical form (`@senars/terms` canonical), giving artifact ids + idempotency for free.
 
 ### 1.9 Verifier independence — checker manifest
@@ -285,6 +292,7 @@ Outcome = `{artifactId, episodeId, 'success'|'failure'|'neutral', weight, stampR
 | Stamp cycle attempt | refused at mint (parents must pre-exist; content hash) |
 | Replay/vault mismatch | halt admissions until operator diagnose event |
 | Peer book import | sandboxed; shadow-run before activation |
+| Effect executor failure | retry ≤ `maxEffectAttempts` (retryable errors only), then dead-letter event + failure outcome evidence |
 | Corrupt log/vault load (B9) | quarantine file+manifest, fail loud, never overwrite-with-empty; guarded saves with failure counter, flush on dispose |
 
 ### 1.11 Federation & instance exchange (v2.4)
@@ -317,7 +325,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 | `log/pins.ts` **or** `oracles/pins` (one of the two) | Unified PinStore port (C44) |
 | Old snapshot reader/version | Regenerated snapshots, same hashing capability (C9) |
 
-**Open (◆ blocks phase)**: Q1 ◆ exact `packages/kernel` file set (S0 ADR — now includes terms split decision). Q3 protection-table signing root (S1). Q4 human cosign surface: CLI prompt vs PR (S5; pipeline §1.2 already supports either). Q5 standing/clock/collapse initial values (S4, policy data).
+**Resolved v2.7**: Q3 protection signing root = genome-defs rows + ADR at S1, mechanized by the S5 external runner (no new signing infrastructure — R3). **Open (◆ blocks phase)**: Q1 ◆ exact `packages/kernel` file set (S0 ADR — now includes terms split decision). Q4 human cosign surface: CLI prompt vs PR (S5; pipeline §1.2 already supports either). Q5 standing/clock/collapse initial values (S4, policy data).
 
 ## 3. Phases (exit gate green before next; full test output, no `tail`)
 
@@ -340,14 +348,14 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ### S2 — Evidence + classes + artifacts + projections (centerpiece, ordered a→e)
 - [ ] **S2a Stamp replacement**: content-hash id, `height`, `evidenceRefs`; delete `evidence` field + fixtures regenerated; perception ports mint typed roots; snapshot version bumped (old invalid).
 - [ ] **S2b Trust**: genome trust table; per-kind EvidenceVector + class collapse; delete `confidenceCeiling` path. Property tests (monotonicity, ceiling≤input). Traversal bench.
-- [ ] **S2c Classes/effects/cosign**: descriptor table (incl. firewall row, queue policies, required kinds, pending TTL, `policyDsl`); pipeline §1.2 incl. quote/reserve split + `pendingCosign` + stage-5 DSL policies w/ risk–verdict library (C19/C22); delete 4 firewall special-cases + spine wrapper class (functions survive).
+- [ ] **S2c Classes/effects/cosign**: descriptor table (incl. firewall row, queue policies, required kinds, pending TTL, `policyDsl`); pipeline §1.2 incl. quote/reserve split + `pendingCosign` + **bundle-granularity admission** (§1.2 v2.7) + stage-5 DSL policies w/ risk–verdict library (C19/C22); delete 4 firewall special-cases + spine wrapper class (functions survive).
 - [ ] **S2d Artifacts**: Repertoire-as-fold (Map version deleted), payloadTruth≠standing split, one status vocab, protected rows absorb governance kinds, generic revert, `.sbook` v1 + import-via-proposals.
 - [ ] **S2e Projections**: **delete both engines**; one engine over declarative specs + params-verifier; **every builtin projection survives** as spec+handler pair (condition→AST where expressible, else condition-handler pinned by digest with params extracted for verification — capability preserved, closure-as-authority deleted); handlers generated via repurposed GenomeRegistry codegen (C47); K9 law (`verification/laws/projection-no-laundering.ts`, 3 clauses).
 - **Exit**: one-path admit/revert contract test · K9 + laundering-refusal benches · kernel-names-no-cognitive-concepts scan · capability coverage = 100% · `pnpm check` green.
 
 ### S3 — Faculty manifests, instances everywhere, profiles, shedding
 - [ ] S3.1 `FacultyManifest` + **binding fold** (standing/cost/trust scoring, recorded decisions §1.5); delete `facultyRegistry`/`oracleRegistry` singletons (instance-owned); fallback registry ⇒ terminal `degradeTo` manifests; oracle-op genome table `{evidenceKind, egress, budgetDims}` + oracle-as-effect path (C26).
-- [ ] S3.2 Profiles as artifacts (§1.5); delete `ProfileConfig` registry/kinds + Env overrides; slash-command surface + bot transports rehomed onto RuntimeInstance (C36 — command list diff = exit check); unified PinStore (C44); cycle-trace/stages → instance telemetry (C12); **port consolidation (interface-level only, R3)**: TransportPort adapters (C56), measurement port facets (C57), log live-tail subscriptions replacing bus/stream (C55), Portal definitions→genome tables (C46), facade→composition-root factory (C52), loop `act`→effect executor (C53), Deck→auditor app + lens registry (C48).
+- [ ] S3.2 Profiles as artifacts (§1.5); delete `ProfileConfig` registry/kinds + Env overrides; slash-command surface + bot transports rehomed onto RuntimeInstance (C36 — command list diff = exit check); unified PinStore (C44); cycle-trace/stages → instance telemetry (C12); **port consolidation (interface-level only, R3)**: TransportPort adapters (C56), measurement port facets (C57), log live-tail subscriptions replacing bus/stream (C55), Portal definitions→genome tables (C46), facade→composition-root factory (C52), loop `act`→effect executor (C53), Deck→auditor app + lens registry (C48); config/env consolidation to composition root (C63).
 - [ ] S3.3 Six CI cells (pure-kernel, reflex/edge, coprocessor, companion, auditor, research): boot→golden tasks→laws→replay hash; two instances concurrently (isolation proof); **federation cell**: instance B imports A's Book slice, merge-convergence digest asserted, coprocessor syncs over MCP transport (§1.11).
 - [ ] S3.4 Degradation bench (admitted degrade events only; log scan asserts no silent swaps).
 - **Exit**: 6/6 cells · degradation bench · singleton scan = 0 in runtime path.
@@ -358,7 +366,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - [ ] S4.3 Unified bundle+credit pipeline (dialogue/arcade/bot/self-improve → grader → labels/RLFP/reputation/schema scores).
 - [ ] S4.4 VOI clocks (§1.3 table drives); drives default-on; budgets enforced at quote stage.
 - [ ] S4.5 Fit J: frozen eval set, pre-registered matrix incl. negatives, baselines gate-free.
-- [ ] S4.6 Integrity complete (§4 metrics live, blocking in CI group).
+- [ ] S4.6 Integrity complete (§4 metrics live, blocking in CI group); generated docs become `doc`-class artifacts with drift-as-standing-evidence (C62).
 - [ ] S4.7 **Unquarantine** (B3): groundedness-gate + CLM-wiring + RL-distill test files repaired to green (groundedness = perception-stage evidence gate) or deleted with impl+capability mapped; event-bus/delegation skips (B4) replaced by log-topic/federation tests. Zero `M0 quarantine`/`test.skip` capability tests remain.
 - **Exit**: week-unattended run, all artifacts receipted+standing-revised · laundering bench refused · matrix public · zero quarantined capability tests.
 
@@ -389,7 +397,7 @@ Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP · `npx senars` (kerne
 | Portability | kernel cognitive imports; singletons in runtime path | 0; 0 |
 | Privacy | raw-text in log (boundary hash scan); egress violations | 0 |
 | Simplicity | kernel+terms LOC vs S0 budget | ≤ budget |
-| Preservation | capability-inventory coverage (§0.1): mapped+verified / inventoried; unexplained orphan modules/scripts (§0.2 B2/B5) | 100%; 0 |
+| Preservation | capability-inventory coverage (§0.1/C64): mapped + obligation-linked & green / inventoried; unexplained orphans (B2/B5) | 100%; 0 |
 
 ## 5. Risks & non-goals
 
