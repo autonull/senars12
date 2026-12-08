@@ -1582,6 +1582,7 @@
     "deps:direction": "tsx --tsconfig tsconfig.root.json scripts/deps-direction.ts",
     "exports:check": "tsx --tsconfig tsconfig.root.json scripts/verify-exports.ts",
     "exports:barrels": "tsx --tsconfig tsconfig.root.json scripts/verify-barrels.ts",
+    "gate:audit": "tsx --tsconfig tsconfig.root.json scripts/gate-audit.ts",
     "gates": "tsx --tsconfig tsconfig.root.json scripts/gates.ts",
     "gates:consolidated": "tsx --tsconfig tsconfig.root.json scripts/gates-consolidated.ts",
     "gate:check": "tsx --tsconfig tsconfig.root.json scripts/gates-consolidated.ts check",
