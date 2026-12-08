@@ -21,14 +21,14 @@ describe('TODO26 T1 — createCognitiveAgent demo @load-sensitive', () => {
   // tests/nar/rl/parity/stress-boundary.test.ts sets its own timeout for the
   // same reason; this one had no timeout override and inherited the 15s default.
   it('teach/ask/checkpoint/resume equivalence', { timeout: 180000 }, async () => {
-    const agent = await createCognitiveAgent({ preset: 'chat' });
+    const agent = await createCognitiveAgent({ preset: 'chat', statePath: stateDir });
     await agent.teach('(cat-->animal). %1.00;0.90%');
     const a = await agent.ask('(cat-->animal)?');
 
     await agent.checkpoint();
     await agent.stop();
 
-    const agent2 = await createCognitiveAgent({ preset: 'chat', resume: true });
+    const agent2 = await createCognitiveAgent({ preset: 'chat', resume: true, statePath: stateDir });
     const a2 = await agent2.ask('(cat-->animal)?');
     await agent2.stop();
 
