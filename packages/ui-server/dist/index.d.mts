@@ -212,4 +212,3 @@ export interface ServerConfig {
 export declare function createApp(config?: Partial<ServerConfig>): Hono<import("hono/types").BlankEnv, import("hono/types").BlankSchema, "/">;
 export declare function startServer(config: ServerConfig): Promise<void>;
 export { type ClientMessage, type GraphModel, type Message, MessageSchema, type ServerMessage, type ToolCall, type Viewport, type WorkspaceState };
-//# sourceMappingURL=index.d.mts.map

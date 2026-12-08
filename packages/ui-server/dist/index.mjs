@@ -1,6 +1,6 @@
 import { validator } from "hono/validator";
-import { ZodObject, z } from "zod";
 import { Hono } from "hono";
+import { z } from "zod";
 import { WebSocket } from "ws";
 import { STATUS_CODES, ServerResponse, createServer } from "node:http";
 import { Http2ServerRequest, constants } from "node:http2";
@@ -8,29 +8,29 @@ import { Readable } from "node:stream";
 import { defineWebSocketHelper } from "hono/ws";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
-// ../../node_modules/.pnpm/@hono+zod-validator@0.5.0_hono@4.13.23_zod@4.6.7/node_modules/@hono/zod-validator/dist/index.js
-var zValidator = (target, schema, hook, options) => validator(target, async (value, c) => {
-	let validatorValue = value;
-	if (target === "header" && schema instanceof ZodObject) {
-		const schemaKeys = Object.keys(schema.shape);
-		const caseInsensitiveKeymap = Object.fromEntries(schemaKeys.map((key) => [key.toLowerCase(), key]));
-		validatorValue = Object.fromEntries(Object.entries(value).map(([key, value2]) => [caseInsensitiveKeymap[key] || key, value2]));
-	}
-	const result = options && options.validationFunction ? await options.validationFunction(schema, validatorValue) : await schema.safeParseAsync(validatorValue);
-	if (hook) {
-		const hookResult = await hook({
-			data: validatorValue,
-			...result,
-			target
-		}, c);
-		if (hookResult) {
-			if (hookResult instanceof Response) return hookResult;
-			if ("response" in hookResult) return hookResult.response;
+// ../../node_modules/.pnpm/@hono+zod-validator@0.9.1_hono@4.13.23_zod@4.6.7/node_modules/@hono/zod-validator/dist/index.mjs
+function zValidatorFunction(target, schema, hook, options) {
+	const caseInsensitiveKeymap = target === "header" && ("_def" in schema || "_zod" in schema) ? Object.fromEntries(Object.keys("in" in schema ? schema.in.shape : schema.shape).map((key) => [key.toLowerCase(), key])) : void 0;
+	return validator(target, async (value, c) => {
+		let validatorValue = value;
+		if (caseInsensitiveKeymap) validatorValue = Object.fromEntries(Object.entries(value).map(([key, value]) => [caseInsensitiveKeymap[key] || key, value]));
+		const result = options && options.validationFunction ? await options.validationFunction(schema, validatorValue) : await schema.safeParseAsync(validatorValue);
+		if (hook) {
+			const hookResult = await hook({
+				data: validatorValue,
+				...result,
+				target
+			}, c);
+			if (hookResult) {
+				if (hookResult instanceof Response) return hookResult;
+				if ("response" in hookResult) return hookResult.response;
+			}
 		}
-	}
-	if (!result.success) return c.json(result, 400);
-	return result.data;
-});
+		if (!result.success) return c.json(result, 400);
+		return result.data;
+	});
+}
+const zValidator = zValidatorFunction;
 // src/protocol/schema.ts
 const GraphModelSchema = z.object({
 	nodes: z.array(z.object({
@@ -1997,5 +1997,3 @@ async function startServer(config) {
 	console.log(`Server running at http://${config.host}:${config.port}`);
 }
 export { ClientMessageSchema, GraphModelSchema, MessageSchema, ServerMessageSchema, ToolCallSchema, ViewportSchema, WorkspaceStateSchema, broadcastToTopic, createApp, createHandlers, createMessage, createProjection, createScenarios, getClientCount, graphRoutes, healthRoutes, projectionRoutes, scenariosRoutes, startServer, toolsRoutes, websocket, workspaceRoutes };
-
-//# sourceMappingURL=index.mjs.map

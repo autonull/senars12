@@ -443,9 +443,7 @@ export declare function registerBackend<TData, TConfig>(name: string, backend: R
 export declare function getBackend<TData = unknown, TConfig = unknown>(name: string): RendererBackend<TData, TConfig> | undefined;
 export declare function createBackend<TData = unknown, TConfig = unknown>(name: string, config?: TConfig): RendererBackend<TData, TConfig>;
 export declare const RenderingCapability: Capability$1<RenderingConfig, RenderingApi>;
-export interface RendererFactory<TData = unknown, TConfig = unknown> {
-  (config: TConfig): RendererBackend<TData, TConfig>;
-}
+export type RendererFactory<TData = unknown, TConfig = unknown> = (config: TConfig) => RendererBackend<TData, TConfig>;
 export declare const rendererFactories: Map<string, RendererFactory<unknown, unknown>>;
 export declare function registerRendererFactory<TData, TConfig>(name: string, factory: RendererFactory<TData, TConfig>): void;
 export declare function createRendererFromFactory<TData = unknown, TConfig = unknown>(name: string, config: TConfig): RendererBackend<TData, TConfig>;
@@ -988,9 +986,9 @@ interface TrustedTypePolicy {
   createScript: (input: string) => TrustedScript;
   createScriptURL: (input: string) => TrustedScriptURL;
 }
-interface TrustedHTML {}
-interface TrustedScript {}
-interface TrustedScriptURL {}
+type TrustedHTML = {};
+type TrustedScript = {};
+type TrustedScriptURL = {};
 export interface SecuringApi {
   readonly sanitize: (html: string) => string;
   readonly trustedTypes: (policyName: string) => TrustedTypePolicy | null;
@@ -1073,9 +1071,7 @@ interface Component$1<TSpec extends Spec = Spec> {
   onUpdate?(ctx: LifecycleContext, prevSpec: TSpec): void | Promise<void>;
   onUnmount?(ctx: LifecycleContext): void | Promise<void>;
 }
-interface ComponentFactory<TSpec extends Spec = Spec> {
-  (config: ComponentConfig<TSpec>): Component$1<TSpec>;
-}
+type ComponentFactory<TSpec extends Spec = Spec> = (config: ComponentConfig<TSpec>) => Component$1<TSpec>;
 interface ComponentConfig<TSpec extends Spec = Spec> {
   name: string;
   version: string;
@@ -3067,8 +3063,8 @@ export interface ContextScope {
 }
 export declare function withContextScope<T>(fn: (scope: ContextScope) => T): T;
 export declare const agentDashboardPreset: PresetConfig;
-export declare const humanEditorPreset: PresetConfig;
 export declare const auditViewerPreset: PresetConfig;
+export declare const humanEditorPreset: PresetConfig;
 export declare const trainingMonitorPreset: PresetConfig;
 export declare function registerBuiltins(target?: ComponentRegistry): ComponentRegistry;
 interface CodemodSpec {
@@ -3126,6 +3122,16 @@ interface DocsSpec {
   };
 }
 declare function generateDocs$1(spec: DocsSpec): string;
+interface StorySpec {
+  componentName: string;
+  variants: StoryVariant[];
+}
+interface StoryVariant {
+  name: string;
+  props: Record<string, unknown>;
+  description?: string;
+}
+export declare function generateStory(spec: StorySpec): string;
 interface TestSpec {
   componentName: string;
   props?: Record<string, unknown>;
@@ -3140,16 +3146,6 @@ interface TestCase {
   visual?: boolean;
 }
 export declare function generateTest(spec: TestSpec): string;
-interface StorySpec {
-  componentName: string;
-  variants: StoryVariant[];
-}
-interface StoryVariant {
-  name: string;
-  props: Record<string, unknown>;
-  description?: string;
-}
-export declare function generateStory(spec: StorySpec): string;
 interface GenerateOptions {
   component?: ComponentSpec;
   test?: TestSpec;
