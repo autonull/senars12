@@ -7,7 +7,7 @@
  *   may only update policy-weights, `intrinsic` may shape attention).
  */
 
-import type { CapabilityTier } from '../agent/profiles';
+import type { CapabilityTier } from '@senars/agent/profiles';
 import type { ParameterTable } from '@senars/config/parameter-table';
 import type { FocusStepReport } from '@senars/focus/Focus';
 import type { FocusBag } from '@senars/focus/FocusBag';

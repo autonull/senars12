@@ -5,7 +5,7 @@
  */
 
 import { indexBy } from '@senars/util/collections';
-import type { Perception } from '../../game/Game';
+import type { Perception } from '@senars/game/Game';
 import type { ActionProposal, Reflex } from '@senars/reflex/Reflex';
 
 export class PrefetchTable<Row> {

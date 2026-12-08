@@ -1,5 +1,5 @@
 import type { ReasoningBudget } from '@senars/schemas';
-import type { Perception } from '../../game/Game';
+import type { Perception } from '@senars/game/Game';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import type { JudgmentDataset } from './distill';
 import { PrefetchTable, proposeFromTable } from './prefetch-table';

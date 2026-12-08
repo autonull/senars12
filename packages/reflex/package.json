@@ -15,6 +15,7 @@
   "dependencies": {
     "@senars/config": "workspace:*",
     "@senars/focus": "workspace:*",
+    "@senars/game": "workspace:*",
     "@senars/otel": "workspace:*",
     "@senars/rlfp": "workspace:*",
     "@senars/terms": "workspace:*",

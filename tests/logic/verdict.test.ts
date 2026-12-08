@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
 import { check, convert, counterexample, model, prove } from '@senars/logic/commands';
 import { parseAtom, parseClause, parseProgram } from '@senars/logic/parse';
-import { atom } from '../../src/logics/axiomatic/ast';
+import { atom } from '@senars/logics/axiomatic/ast';
 
 const PROGRAM = [
   'parent(john, mary)',

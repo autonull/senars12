@@ -236,6 +236,9 @@ importers:
       '@senars/formats':
         specifier: workspace:*
         version: link:packages/formats
+      '@senars/game':
+        specifier: workspace:*
+        version: link:packages/game
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
@@ -260,6 +263,9 @@ importers:
       '@senars/logic':
         specifier: workspace:*
         version: link:packages/logic
+      '@senars/logics':
+        specifier: workspace:*
+        version: link:packages/logics
       '@senars/loop':
         specifier: workspace:*
         version: link:packages/loop
@@ -928,6 +934,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
       '@senars/governance':
         specifier: workspace:*
         version: link:../governance
@@ -970,6 +979,33 @@ importers:
       zod:
         specifier: ^4.6.7
         version: 4.6.7
+
+  packages/game:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/focus':
+        specifier: workspace:*
+        version: link:../focus
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/generated:
     dependencies:
@@ -1150,6 +1186,21 @@ importers:
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
+
+  packages/logics:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
 
   packages/loop:
     dependencies:
@@ -1420,6 +1471,9 @@ importers:
       '@senars/focus':
         specifier: workspace:*
         version: link:../focus
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
       '@senars/otel':
         specifier: workspace:*
         version: link:../otel
@@ -1913,6 +1967,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
       '@senars/kernel':
         specifier: workspace:*
         version: link:../kernel

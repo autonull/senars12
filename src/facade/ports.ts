@@ -71,7 +71,7 @@ export interface NARFacadePort {
   getProposalLog(): readonly import('@senars/schemas').CognitiveEvent[];
   getFocusBag(): import('@senars/focus/FocusBag').FocusBag;
   getAttachedGames(): string[];
-  getSelfMetaGame(): import('../game/impls/SelfMetaGame').SelfMetaGameImpl;
+  getSelfMetaGame(): import('@senars/game/impls/SelfMetaGame').SelfMetaGameImpl;
   getMetricsCollector(): import('@senars/metrics').MetricsCollector;
   getExecution(): NARExecution | undefined;
   gates: GateRegistry;

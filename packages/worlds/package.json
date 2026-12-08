@@ -15,6 +15,7 @@
   "dependencies": {
     "@senars/admit": "workspace:*",
     "@senars/errors": "workspace:*",
+    "@senars/game": "workspace:*",
     "@senars/kernel": "workspace:*",
     "@senars/learning": "workspace:*",
     "@senars/mining": "workspace:*",

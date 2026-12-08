@@ -76,7 +76,7 @@ export * from '@senars/errors/index';
 export * from '@senars/eval/index';
 // Game
 /** Cognitive games and arcade harness. @public */
-export * from './game/index';
+export * from '@senars/game/index';
 // Imagination Engine (Cognitive Treadmill)
 /** Scenario generation, hidden-model oracle, cognitive treadmill. @public */
 export * from '@senars/imagination/index';

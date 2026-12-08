@@ -109,6 +109,8 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   worlds: 'packages/worlds/src',
   surface: 'packages/surface/src',
   nl: 'packages/nl/src',
+  logics: 'packages/logics/src',
+  game: 'packages/game/src',
   'metta-runtime': 'src/metta',
 };
 

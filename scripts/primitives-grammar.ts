@@ -144,7 +144,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'getOrInsert for reasoning layout',
   },
   {
-    file: 'src/logics/nal/interpreter.ts',
+    file: 'packages/logics/src/nal/interpreter.ts',
     reason: 'unique for NAL interpreter term deduplication',
   },
   {

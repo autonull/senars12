@@ -71,7 +71,7 @@ export {
   startArcadeTickSpan,
 } from '@senars/eval/index';
 export { MAPPED_NAR_EVENTS, narEventToCognitive } from '@senars/events/index';
-export { createSelfMetaGame, createTetrisGame, TetrisGame } from '../game/index';
+export { createSelfMetaGame, createTetrisGame, TetrisGame } from '@senars/game/index';
 // Re-export shared types from main index to avoid duplication
 export type {
   AtomicTerm,

@@ -17,6 +17,7 @@
     "@senars/budget": "workspace:*",
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
+    "@senars/game": "workspace:*",
     "@senars/governance": "workspace:*",
     "@senars/learning": "workspace:*",
     "@senars/otel": "workspace:*",

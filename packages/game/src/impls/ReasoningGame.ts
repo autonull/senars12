@@ -1,5 +1,5 @@
 import { SeededRNG } from '@senars/util/random';
-import type { CapabilityTier } from '../../agent/profiles';
+import type { CapabilityTier } from '@senars/agent/profiles';
 import { DEFAULT_ACTIONS } from '../actions';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { GameBase, type GameConfig } from '../GameBase';

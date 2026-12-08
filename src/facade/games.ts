@@ -5,8 +5,8 @@ import {
   type ConversationAction,
   ConversationGame,
   type ConversationState,
-} from '../game/impls/ConversationGame';
-import { createSelfMetaGame, type SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
+} from '@senars/game/impls/ConversationGame';
+import { createSelfMetaGame, type SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
 import type { ProofMettaProposer } from '../meta/index';
 import { ProposalBag } from '../meta/proposal-bag';

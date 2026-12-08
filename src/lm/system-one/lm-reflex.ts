@@ -1,7 +1,7 @@
 import type { ReasoningBudget } from '@senars/schemas';
 import { rankBy } from '@senars/util/collections';
 import { LruCache } from '@senars/util/lru-cache';
-import type { Perception } from '../../game/Game';
+import type { Perception } from '@senars/game/Game';
 import type { ActionProposal, LearningEvent, Reflex } from '@senars/reflex/Reflex';
 import type { Truth } from '@senars/terms/impls/Truth';
 import { actionGrammar } from './action-grammar';

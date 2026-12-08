@@ -5,7 +5,7 @@ import {
   specDigest,
   type ProjectionHandler,
 } from '@senars/admit/projections';
-import { Connective, isCompound } from '../../../src/logics/axiomatic/ast';
+import { Connective, isCompound } from '@senars/logics/axiomatic/ast';
 import { termFactory } from '@senars/terms/kernel-terms';
 import { termInterner, TermOp, type Term } from '@senars/terms/kernel-terms/intern';
 import { createRootStamp } from '@senars/kernel/stamp';
