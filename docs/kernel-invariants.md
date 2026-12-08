@@ -6,7 +6,7 @@ with `pnpm gate:audit`; this map is the semantic companion.
 
 | # | Invariant | Enforcement (law / gate / test) | Checker manifest (§1.9) |
 |---|---|---|---|
-| K1 | Zero kernel imports from any faculty | `pnpm core:no-faculty` (hard-fail, CI + architecture gate group); `scripts/core-no-faculty.ts` | `external-runner` (kernel surface) |
+| K1 | Zero kernel imports from any cognitive segment (faculties/lm/logics/nar/metta) | `pnpm core:no-cognitive` (hard-fail, CI + architecture gate group); `scripts/core-no-cognitive.ts` | `external-runner` (kernel surface) |
 | K2 | Gates are the only log writers | `docs/GATE_AUDIT.md` (`pnpm gate:audit`: gate implementations + log-writer enumeration); `senars integrity` ungated-writes metric (`attention:write-surface`); proposal judge is the only proposal write path (§1.2) | `external-runner` |
 | K3 | Total admission: charge or explicit refusal | Laws `gate-fail-closed`, `budget-conservation` (`src/verification/laws/`); `tests/gates/totality-liveness.test.ts` | `external-runner` (law battery) |
 | K4 | Classes disjoint; cross-class writes table-governed | Mutation-class table (`MUTATION_CLASSES`, genome) + stage-1 effect check (`packages/kernel/src/admission.ts` `checkEffects`); epistemic-firewall bench `tests/unit/governance/mutation-classes.test.ts` (reward barred from belief/goal) | `external-runner` |

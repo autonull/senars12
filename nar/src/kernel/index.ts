@@ -2,11 +2,11 @@
  * NAR Kernel — core kernel components (re-exported from @senars/kernel).
  */
 
-export * from '@senars/kernel/control-budgets';
-export * from '@senars/kernel/cycle-driver';
-export * from '@senars/kernel/GateRegistry';
-export * from '@senars/kernel/KernelActionGate';
-export * from '@senars/kernel/KernelBudgetGate';
-export * from '@senars/kernel/KernelPerceptionGate';
-export * from '@senars/kernel/KernelRewardGate';
-export * from '@senars/kernel/source-reputation';
+export { UNBUDGETED, ControlBudgets, type BudgetGatePort, type ControlBudgetPort, type ControlBudgetOverrides } from '@senars/kernel/control-budgets';
+export { driveCycles, type AutonomyClock } from '@senars/kernel/cycle-driver';
+export { GateRegistry, createGateRegistry, type GateLogEntry, type GateRegistryInit, type IGateRegistry } from '@senars/kernel/GateRegistry';
+export { KernelActionGate, type KernelActionGateConfig } from '@senars/kernel/KernelActionGate';
+export { createDefaultReasoningBudget, KernelBudgetGate, type KernelBudgetGateConfig } from '@senars/kernel/KernelBudgetGate';
+export { KernelPerceptionGate, type KernelPerceptionGateConfig } from '@senars/kernel/KernelPerceptionGate';
+export { EpistemicFirewallViolation, KernelRewardGate, ExternalRewardGate, SelfRewardGate, type KernelRewardGateConfig } from '@senars/kernel/KernelRewardGate';
+export { DEFAULT_REPUTATION_CAPACITY, SourceReputation, type ReputationEntry, type SourceReputationOptions, type ReputationDeltaEntry } from '@senars/kernel/source-reputation';

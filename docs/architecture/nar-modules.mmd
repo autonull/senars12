@@ -5,13 +5,27 @@ graph TD
   autonomy["autonomy"]
   bag["bag"]
   bin["bin"]
+  bin_bot["bin/bot"]
   bin_commands["bin/commands"]
+  bin_commands_config["bin/commands/config"]
+  bin_commands_demo["bin/commands/demo"]
+  bin_commands_demo_lib["bin/commands/demo/lib"]
+  bin_commands_dialogue["bin/commands/dialogue"]
+  bin_commands_doctor["bin/commands/doctor"]
+  bin_commands_edge["bin/commands/edge"]
+  bin_commands_experiment["bin/commands/experiment"]
+  bin_commands_memory["bin/commands/memory"]
+  bin_commands_model["bin/commands/model"]
+  bin_commands_observe["bin/commands/observe"]
+  bin_commands_serve["bin/commands/serve"]
+  bin_commands_systemone["bin/commands/systemone"]
   bin_lib["bin/lib"]
   bin_lib_mcp["bin/lib/mcp"]
   bridge["bridge"]
   budget["budget"]
   capability["capability"]
   cli["cli"]
+  codec["codec"]
   cognitive["cognitive"]
   cognitive_impls["cognitive/impls"]
   cognitive_impls_analyzers["cognitive/impls/analyzers"]
@@ -26,6 +40,7 @@ graph TD
   drives["drives"]
   drives_impls["drives/impls"]
   economy["economy"]
+  economy_learning["economy/learning"]
   engine["engine"]
   errors["errors"]
   eval["eval"]
@@ -35,11 +50,13 @@ graph TD
   faculties_judgment["faculties/judgment"]
   feedback["feedback"]
   focus["focus"]
+  formats_genome["formats/genome"]
   game["game"]
   game_impls["game/impls"]
   generated["generated"]
   genome["genome"]
   governance["governance"]
+  governance_gates["governance/gates"]
   health["health"]
   imagination["imagination"]
   imagination_impls["imagination/impls"]
@@ -49,8 +66,6 @@ graph TD
   io_connections["io/connections"]
   io_utils["io/utils"]
   kernel["kernel"]
-  kernel_terms["kernel/terms"]
-  kernel_terms_codec["kernel/terms/codec"]
   learning["learning"]
   lm["lm"]
   lm_context["lm/context"]
@@ -62,15 +77,18 @@ graph TD
   lm_runtime["lm/runtime"]
   lm_service["lm/service"]
   lm_system-one["lm/system-one"]
-  lm_system-one_heads["lm/system-one/heads"]
   log["log"]
   logic["logic"]
   logics["logics"]
   logics_axiomatic["logics/axiomatic"]
   logics_nal["logics/nal"]
+  logics_nal_rules["logics/nal/rules"]
   loop["loop"]
   loop_contracts["loop/contracts"]
+  loop_repair["loop/repair"]
+  mcp["mcp"]
   memory["memory"]
+  memory_fold["memory/fold"]
   memory_lifecycle["memory/lifecycle"]
   memory_links["memory/links"]
   memory_ports["memory/ports"]
@@ -83,16 +101,17 @@ graph TD
   metta_core["metta/core"]
   metta_engine["metta/engine"]
   metta_extensions["metta/extensions"]
-  metta_ipc["metta/ipc"]
-  metta_parser["metta/parser"]
   metta_performance["metta/performance"]
   metta_runtime["metta/runtime"]
   metta_stdlib["metta/stdlib"]
-  metta_types["metta/types"]
   mining["mining"]
   motor["motor"]
+  nar["nar"]
+  nar_kernel["nar/kernel"]
   nl["nl"]
   nl_prompts["nl/prompts"]
+  observability_metrics["observability/metrics"]
+  observe["observe"]
   oracles["oracles"]
   oracles_engines["oracles/engines"]
   otel["otel"]
@@ -107,6 +126,8 @@ graph TD
   reflex["reflex"]
   resources["resources"]
   rl["rl"]
+  rl_baseline["rl/baseline"]
+  rl_baselines["rl/baselines"]
   rl_impls["rl/impls"]
   rl_impls_adapters["rl/impls/adapters"]
   rlfp["rlfp"]
@@ -125,14 +146,10 @@ graph TD
   strategies_premise["strategies/premise"]
   strategies_sampling["strategies/sampling"]
   stream["stream"]
-  surface["surface"]
-  surface_cli["surface/cli"]
   surface_mcp["surface/mcp"]
-  surface_transports["surface/transports"]
   task["task"]
   telemetry["telemetry"]
   terms["terms"]
-  terms_impls["terms/impls"]
   tools["tools"]
   tools_adapters["tools/adapters"]
   tools_adapters_self["tools/adapters/self"]
@@ -142,694 +159,569 @@ graph TD
   ui-contract["ui-contract"]
   util["util"]
   verification["verification"]
+  verification_laws["verification/laws"]
   worlds["worlds"]
-  _ --> agent
-  _ --> autonomy
-  _ --> bag
-  _ --> capability
-  _ --> cognitive
   _ --> config
-  _ --> decision
-  _ --> drives
   _ --> errors
-  _ --> eval
-  _ --> facade
-  _ --> focus
-  _ --> game
-  _ --> game_impls
-  _ --> governance
-  _ --> imagination
+  _ --> events
   _ --> kernel
-  _ --> learning
-  _ --> lm
-  _ --> lm_system-one
-  _ --> log
-  _ --> memory
-  _ --> memory_ports
-  _ --> meta
-  _ --> nl
-  _ --> ports
-  _ --> proposal
-  _ --> protocol
-  _ --> query
-  _ --> reflex
-  _ --> resources
-  _ --> rules
-  _ --> rules_impls
   _ --> schemas
-  _ --> self
-  _ --> state
-  _ --> strategies
-  _ --> stream
-  _ --> task
   _ --> terms
-  _ --> terms_impls
   _ --> types
   _ --> util
+  admit --> errors
+  admit --> generated
   admit --> kernel
-  admit --> kernel_terms
-  admit --> rules
-  admit --> tools_adapters
-  admit --> worlds
-  agent --> _
-  agent --> autonomy
-  agent --> bag
+  admit --> schemas
+  admit --> terms
+  admit --> types
+  admit --> util
   agent --> budget
-  agent --> capability
-  agent --> cognitive
-  agent --> cognitive_impls
+  agent --> commands
   agent --> config
-  agent --> cooperation
   agent --> cortex
-  agent --> decision
-  agent --> drives
-  agent --> engine
   agent --> errors
-  agent --> eval
   agent --> events
-  agent --> game
+  agent --> feedback
+  agent --> io
   agent --> kernel
-  agent --> learning
-  agent --> lm
-  agent --> lm_system-one
   agent --> log
   agent --> memory
-  agent --> meta
   agent --> motor
-  agent --> nl
-  agent --> otel
-  agent --> ports
-  agent --> proposal
-  agent --> protocol
-  agent --> reason
-  agent --> resources
-  agent --> rlfp
-  agent --> rules
   agent --> schemas
-  agent --> state
-  agent --> strategies
-  agent --> strategies_sampling
-  agent --> stream
-  agent --> task
   agent --> terms
-  agent --> terms_impls
-  agent --> tools
   agent --> types
   agent --> util
   agent --> verification
-  autonomy --> memory
+  autonomy --> terms
   autonomy --> types
-  bag --> agent
+  autonomy --> util
+  bag --> config
+  bag --> errors
+  bag --> events
   bag --> util
-  bin --> bin_commands
-  bin --> bin_lib
-  bin --> bin_lib_mcp
-  bin --> budget
-  bin --> cli
   bin --> config
-  bin --> dialogue
-  bin --> genome
-  bin --> io
-  bin --> kernel
-  bin --> lm
-  bin --> lm_system-one
-  bin --> logic
-  bin --> logics_axiomatic
-  bin --> metrics
-  bin --> metta
-  bin --> nl
-  bin --> profiles
-  bin --> query
-  bin --> reflex
-  bin --> surface_mcp
-  bin --> util
-  bin_commands --> bin_lib
+  bin_bot --> agent
+  bin_bot --> budget
+  bin_bot --> cli
+  bin_bot --> config
+  bin_bot --> dialogue
+  bin_bot --> io
+  bin_bot --> kernel
+  bin_bot --> lm
+  bin_bot --> metrics
+  bin_bot --> metta
+  bin_bot --> nl
+  bin_bot --> query
+  bin_bot --> reflex
+  bin_bot --> types
+  bin_bot --> util
+  bin_commands --> autonomy
+  bin_commands --> cli
+  bin_commands --> config
+  bin_commands --> dialogue
+  bin_commands --> io
+  bin_commands --> lm
+  bin_commands --> query
+  bin_commands --> types
+  bin_commands --> util
+  bin_commands_config --> config
+  bin_commands_config --> util
+  bin_commands_demo --> agent
+  bin_commands_demo --> imagination
+  bin_commands_demo --> self
+  bin_commands_demo --> types
+  bin_commands_demo --> util
+  bin_commands_demo_lib --> util
+  bin_commands_dialogue --> cli
+  bin_commands_dialogue --> config
+  bin_commands_dialogue --> errors
+  bin_commands_dialogue --> query
+  bin_commands_dialogue --> util
+  bin_commands_doctor --> config
+  bin_commands_doctor --> lm
+  bin_commands_doctor --> rlfp
+  bin_commands_doctor --> util
+  bin_commands_edge --> util
+  bin_commands_experiment --> util
+  bin_commands_memory --> util
+  bin_commands_model --> config
+  bin_commands_model --> lm
+  bin_commands_observe --> observe
+  bin_commands_serve --> config
+  bin_commands_serve --> dialogue
+  bin_commands_serve --> util
+  bin_commands_systemone --> bin
+  bin_commands_systemone --> cli
+  bin_commands_systemone --> config
+  bin_commands_systemone --> decision
+  bin_commands_systemone --> lm
+  bin_commands_systemone --> util
   bin_lib --> agent
-  bin_lib --> bin_commands
+  bin_lib --> budget
   bin_lib --> cli
   bin_lib --> config
-  bin_lib --> health
-  bin_lib --> io
-  bin_lib --> kernel
+  bin_lib --> errors
   bin_lib --> lm
-  bin_lib --> memory
-  bin_lib --> metta
-  bin_lib --> otel
-  bin_lib --> state
+  bin_lib --> nar
+  bin_lib --> rlfp
   bin_lib --> terms
-  bin_lib_mcp --> agent
-  bin_lib_mcp --> dialogue
-  bin_lib_mcp --> lm
-  bin_lib_mcp --> motor
-  bridge --> protocol
+  bin_lib --> types
+  bin_lib --> util
+  bin_lib_mcp --> config
+  bin_lib_mcp --> errors
+  bin_lib_mcp --> kernel
+  bin_lib_mcp --> nar
+  bin_lib_mcp --> types
+  bin_lib_mcp --> util
   bridge --> schemas
-  budget --> agent
-  budget --> schemas
-  capability --> agent
+  bridge --> util
+  capability --> errors
+  capability --> motor
+  capability --> util
   cli --> agent
-  cli --> focus
-  cli --> io
-  cognitive --> cognitive_impls
+  cli --> lm
+  cli --> terms
+  cli --> types
+  cli --> util
+  codec --> kernel
+  codec --> terms
+  codec --> types
   cognitive --> kernel
-  cognitive --> kernel_terms
-  cognitive --> memory
-  cognitive --> strategies
-  cognitive_impls --> agent
-  cognitive_impls --> cognitive
-  cognitive_impls --> cognitive_impls_analyzers
+  cognitive --> terms
+  cognitive --> types
+  cognitive --> util
   cognitive_impls --> config
+  cognitive_impls --> events
   cognitive_impls --> kernel
-  cognitive_impls --> memory_ports
-  cognitive_impls --> metrics
-  cognitive_impls --> reason
-  cognitive_impls --> self
-  cognitive_impls --> strategies
-  cognitive_impls --> strategies_attention
-  cognitive_impls --> strategies_lm-graph
-  cognitive_impls --> strategies_lm-selectors
-  cognitive_impls --> strategies_premise
-  cognitive_impls --> strategies_sampling
+  cognitive_impls --> terms
   cognitive_impls --> types
-  cognitive_impls_analyzers --> cognitive
-  cognitive_impls_analyzers --> cognitive_impls
-  cognitive_impls_analyzers --> memory
-  cognitive_impls_analyzers --> self
-  commands --> _
-  commands --> memory
-  commands --> self
+  cognitive_impls --> util
+  cognitive_impls_analyzers --> terms
+  cognitive_impls_analyzers --> util
+  commands --> schemas
+  commands --> terms
   commands --> types
   commands --> util
-  config --> lm
-  config --> util
-  cooperation --> lm_system-one
-  cortex --> agent
-  cortex --> engine
+  cooperation --> util
+  cortex --> terms
+  cortex --> types
+  cortex --> util
   decision --> budget
   decision --> config
   decision --> kernel
-  decision --> ports
   decision --> schemas
-  decision --> terms_impls
+  decision --> terms
   decision --> util
-  dialogue --> dialogue_impls
-  dialogue --> dialogue_impls_consumers
-  dialogue --> lm_system-one
-  dialogue_impls --> dialogue
-  dialogue_impls --> lm_system-one
-  dialogue_impls --> memory
+  dialogue --> schemas
+  dialogue --> terms
+  dialogue --> util
+  dialogue_impls --> config
+  dialogue_impls --> terms
+  dialogue_impls --> types
+  dialogue_impls --> util
   dialogue_impls_consumers --> config
-  dialogue_impls_consumers --> dialogue
-  dialogue_impls_consumers --> dialogue_impls
-  dialogue_impls_consumers --> strategies
-  drives --> drives_impls
-  drives_impls --> drives
-  drives_impls --> kernel
-  drives_impls --> terms_impls
+  dialogue_impls_consumers --> terms
+  dialogue_impls_consumers --> types
+  dialogue_impls_consumers --> util
+  drives --> terms
+  drives --> util
+  drives_impls --> events
+  drives_impls --> schemas
+  drives_impls --> terms
+  drives_impls --> types
+  drives_impls --> util
   economy --> kernel
-  economy --> kernel_terms
-  engine --> _
+  economy --> terms
+  economy --> util
+  economy_learning --> errors
+  economy_learning --> kernel
+  economy_learning --> schemas
+  economy_learning --> terms
+  economy_learning --> util
   engine --> events
-  engine --> memory
-  engine --> nl
+  engine --> schemas
+  engine --> terms
   engine --> types
-  errors --> schemas
-  errors --> util
-  eval --> lm_system-one
-  eval --> otel
-  events --> types
-  events --> util
-  facade --> _
-  facade --> agent
-  facade --> autonomy
+  engine --> util
+  eval --> util
   facade --> config
-  facade --> drives
-  facade --> focus
-  facade --> game_impls
-  facade --> governance
+  facade --> errors
+  facade --> events
   facade --> kernel
-  facade --> learning
-  facade --> lm
-  facade --> lm_rule
-  facade --> lm_rule-selectors
-  facade --> lm_system-one
-  facade --> memory
-  facade --> meta
-  facade --> metrics
-  facade --> ports
-  facade --> query
-  facade --> reflex
-  facade --> rules_impls
   facade --> schemas
-  facade --> tools_adapters
-  facade --> tools_impls
+  facade --> terms
   facade --> types
   facade --> util
-  faculties --> faculties_judgment
+  faculties --> errors
+  faculties --> generated
   faculties --> kernel
-  faculties --> kernel_terms
-  faculties --> oracles
+  faculties --> terms
   faculties --> util
-  faculties_judgment --> faculties
+  faculties_judgment --> config
+  faculties_judgment --> errors
   faculties_judgment --> kernel
-  faculties_judgment --> kernel_terms
-  faculties_judgment --> oracles
-  focus --> _
+  faculties_judgment --> terms
+  faculties_judgment --> util
+  feedback --> types
+  feedback --> util
   focus --> bag
-  focus --> game
-  focus --> game_impls
-  focus --> kernel
-  focus --> learning
-  focus --> lm_system-one
-  focus --> otel
-  focus --> reflex
-  focus --> telemetry
+  focus --> budget
+  focus --> config
+  focus --> errors
+  focus --> schemas
   focus --> terms
   focus --> types
   focus --> util
-  game --> _
-  game --> agent
+  formats_genome --> schemas
+  formats_genome --> util
   game --> config
-  game --> focus
-  game --> game_impls
-  game --> memory_ports
-  game_impls --> agent
+  game --> errors
+  game --> util
   game_impls --> config
-  game_impls --> focus
-  game_impls --> game
-  game_impls --> governance
-  game_impls --> kernel
-  game_impls --> learning
-  game_impls --> meta
+  game_impls --> errors
   game_impls --> types
-  governance --> focus
-  governance --> game_impls
-  governance --> logic
-  governance --> rlfp
+  game_impls --> util
+  genome --> errors
+  genome --> log
+  genome --> mcp
+  genome --> util
+  governance --> generated
+  governance --> kernel
   governance --> schemas
-  health --> focus
-  health --> kernel
-  imagination --> imagination_impls
-  imagination --> terms_impls
+  governance --> util
+  governance_gates --> budget
+  governance_gates --> errors
+  governance_gates --> kernel
+  governance_gates --> schemas
+  governance_gates --> terms
+  governance_gates --> util
+  health --> types
+  health --> util
+  imagination --> terms
   imagination --> types
-  imagination_impls --> _
-  imagination_impls --> imagination
+  imagination_impls --> schemas
   imagination_impls --> terms
-  imagination_impls --> terms_impls
   imagination_impls --> types
-  io --> commands
-  io --> io_bridge
-  io --> io_commands
-  io --> io_connections
-  io --> io_utils
-  io_bridge --> commands
-  io_bridge --> io
-  io_bridge --> io_commands
+  imagination_impls --> util
+  io --> errors
+  io --> types
+  io --> util
+  io_bridge --> agent
+  io_bridge --> bridge
+  io_bridge --> config
+  io_bridge --> memory
+  io_bridge --> types
+  io_bridge --> util
   io_commands --> commands
-  io_commands --> io
-  io_connections --> io
-  io_connections --> io_utils
-  kernel --> bag
+  io_commands --> util
+  io_connections --> commands
+  io_connections --> config
+  io_connections --> errors
+  io_connections --> events
+  io_connections --> types
+  io_connections --> util
+  io_utils --> errors
+  io_utils --> util
   kernel --> budget
-  kernel --> cognitive_impls
-  kernel --> config
-  kernel --> economy
-  kernel --> faculties
-  kernel --> generated
-  kernel --> kernel_terms
-  kernel --> log
-  kernel --> memory
-  kernel --> memory_ports
-  kernel --> memory_pressure
-  kernel --> memory_state
-  kernel --> nl
-  kernel --> oracles
-  kernel --> proposal
-  kernel --> rules_impls
+  kernel --> errors
   kernel --> schemas
-  kernel --> strategies
-  kernel --> task
-  kernel --> telemetry
   kernel --> terms
-  kernel --> types
-  kernel_terms --> kernel
-  kernel_terms --> kernel_terms_codec
-  kernel_terms_codec --> kernel
-  kernel_terms_codec --> kernel_terms
-  learning --> focus
-  learning --> kernel
-  learning --> memory_ports
-  learning --> reflex
+  kernel --> util
+  learning --> bag
+  learning --> errors
+  learning --> schemas
+  learning --> terms
   learning --> types
-  lm --> eval
-  lm --> kernel
-  lm --> learning
-  lm --> lm_grammars
-  lm --> lm_providers
-  lm --> lm_rule
-  lm --> lm_rule-selectors
-  lm --> lm_rule-templates
-  lm --> lm_runtime
-  lm --> lm_service
-  lm --> lm_system-one
-  lm --> memory
-  lm --> metrics
-  lm --> otel
+  learning --> util
+  lm --> config
+  lm --> errors
+  lm --> observe
+  lm --> schemas
   lm --> terms
   lm --> types
   lm --> util
+  lm_context --> errors
+  lm_context --> schemas
   lm_context --> terms
-  lm_providers --> lm
-  lm_providers --> lm_runtime
-  lm_providers --> memory
-  lm_providers --> metrics
-  lm_rule --> lm
-  lm_rule --> terms_impls
+  lm_context --> util
+  lm_grammars --> util
+  lm_providers --> config
+  lm_providers --> errors
+  lm_providers --> types
+  lm_providers --> util
+  lm_rule --> errors
+  lm_rule --> terms
   lm_rule --> types
-  lm_rule-selectors --> lm
-  lm_rule-selectors --> lm_rule-templates
-  lm_rule-templates --> lm
-  lm_rule-templates --> lm_rule-selectors
-  lm_service --> lm
-  lm_service --> lm_grammars
-  lm_service --> lm_providers
-  lm_service --> metrics
-  lm_service --> otel
-  lm_system-one --> capability
-  lm_system-one --> decision
-  lm_system-one --> dialogue
-  lm_system-one --> game
+  lm_rule --> util
+  lm_rule-selectors --> terms
+  lm_rule-templates --> config
+  lm_rule-templates --> schemas
+  lm_rule-templates --> terms
+  lm_rule-templates --> types
+  lm_rule-templates --> util
+  lm_runtime --> errors
+  lm_service --> config
+  lm_service --> errors
+  lm_service --> types
+  lm_service --> util
+  lm_system-one --> bag
+  lm_system-one --> budget
+  lm_system-one --> config
+  lm_system-one --> errors
   lm_system-one --> kernel
-  lm_system-one --> learning
-  lm_system-one --> lm
-  lm_system-one --> lm_providers
-  lm_system-one --> lm_system-one_heads
-  lm_system-one --> memory
-  lm_system-one --> metrics
-  lm_system-one --> reflex
-  lm_system-one --> terms_impls
+  lm_system-one --> schemas
+  lm_system-one --> terms
   lm_system-one --> types
-  lm_system-one_heads --> lm_system-one
+  lm_system-one --> util
+  log --> config
+  log --> errors
+  log --> events
   log --> generated
-  log --> query
-  log --> rules_impls
+  log --> kernel
   log --> schemas
-  log --> state
-  log --> task
+  log --> terms
   log --> types
   log --> util
-  logic --> kernel_terms
-  logic --> kernel_terms_codec
-  logic --> logics_axiomatic
+  logic --> errors
+  logic --> terms
   logics --> kernel
-  logics --> kernel_terms
-  logics --> logics_axiomatic
-  logics --> logics_nal
+  logics --> terms
+  logics --> util
+  logics_axiomatic --> errors
   logics_axiomatic --> kernel
-  logics_axiomatic --> kernel_terms
+  logics_axiomatic --> terms
+  logics_nal --> errors
   logics_nal --> kernel
-  logics_nal --> kernel_terms
-  logics_nal --> logics
-  loop --> economy
-  loop --> faculties
-  loop --> faculties_judgment
+  logics_nal --> terms
+  logics_nal --> util
+  logics_nal_rules --> errors
+  logics_nal_rules --> kernel
+  logics_nal_rules --> terms
   loop --> generated
   loop --> kernel
-  loop --> kernel_terms
-  loop --> log
-  loop --> loop_contracts
-  loop --> oracles
+  loop --> terms
+  loop --> util
+  loop_contracts --> config
+  loop_contracts --> errors
   loop_contracts --> kernel
-  loop_contracts --> kernel_terms
-  memory --> _
-  memory --> bag
-  memory --> engine
-  memory --> learning
-  memory --> log
-  memory --> memory_lifecycle
-  memory --> memory_links
-  memory --> memory_ports
-  memory --> memory_pressure
-  memory --> memory_state
-  memory --> motor
+  loop_contracts --> terms
+  loop_contracts --> util
+  loop_repair --> kernel
+  loop_repair --> terms
+  loop_repair --> util
+  memory --> config
   memory --> schemas
-  memory --> strategies
-  memory --> strategies_attention
   memory --> terms
-  memory --> terms_impls
   memory --> types
   memory --> util
-  memory_lifecycle --> memory
-  memory_links --> _
-  memory_links --> memory
-  memory_links --> types
-  memory_ports --> memory
-  memory_ports --> memory_links
-  memory_ports --> strategies
+  memory_fold --> terms
+  memory_fold --> types
+  memory_fold --> util
+  memory_lifecycle --> terms
+  memory_lifecycle --> util
+  memory_links --> terms
+  memory_links --> util
   memory_ports --> terms
   memory_ports --> types
-  memory_pressure --> _
-  memory_pressure --> memory
-  memory_pressure --> memory_ports
-  memory_state --> memory
-  memory_state --> memory_ports
-  meta --> learning
-  meta --> reflex
+  memory_ports --> util
+  memory_pressure --> util
+  memory_state --> bag
+  memory_state --> errors
+  memory_state --> schemas
+  memory_state --> terms
+  memory_state --> util
+  meta --> schemas
   meta --> terms
-  meta --> types
-  metta --> metta_agent
-  metta --> metta_core
-  metta --> metta_engine
-  metta --> metta_extensions
-  metta --> metta_ipc
-  metta --> metta_parser
-  metta --> metta_performance
-  metta --> metta_runtime
-  metta --> metta_stdlib
-  metta --> metta_types
-  metta_agent --> metta_engine
-  metta_agent --> metta_parser
-  metta_agent --> metta_runtime
-  metta_core --> metta_types
-  metta_engine --> metta_core
-  metta_engine --> metta_parser
-  metta_engine --> metta_runtime
-  metta_engine --> metta_types
-  metta_extensions --> metta_core
-  metta_extensions --> metta_types
-  metta_ipc --> metta_types
-  metta_parser --> metta_core
-  metta_parser --> metta_types
-  metta_performance --> metta_core
-  metta_performance --> metta_types
-  metta_runtime --> metta_core
-  metta_runtime --> metta_engine
-  metta_runtime --> metta_stdlib
-  metta_runtime --> metta_types
-  metta_stdlib --> metta_core
-  metta_stdlib --> metta_types
-  mining --> admit
+  meta --> util
+  metrics --> config
+  metrics --> errors
+  metrics --> types
+  metrics --> util
+  metta --> agent
+  metta_agent --> agent
+  metta_agent --> util
+  metta_core --> errors
+  metta_core --> util
+  metta_engine --> engine
+  metta_engine --> util
+  metta_extensions --> errors
+  metta_extensions --> util
+  metta_performance --> util
+  metta_runtime --> util
+  metta_stdlib --> errors
   mining --> kernel
-  mining --> kernel_terms
-  mining --> learning
+  mining --> terms
   mining --> types
-  motor --> agent
-  motor --> engine
-  motor --> memory
-  nl --> _
-  nl --> lm
-  nl --> lm_context
-  nl --> lm_rule-templates
-  nl --> nl_prompts
+  mining --> util
+  motor --> config
+  motor --> errors
+  motor --> feedback
+  motor --> types
+  motor --> util
+  nar --> config
+  nar --> errors
+  nar --> events
+  nar --> kernel
+  nar --> schemas
+  nar --> terms
+  nar --> types
+  nar --> util
+  nar_kernel --> kernel
+  nl --> schemas
   nl --> terms
   nl --> types
-  nl_prompts --> nl
+  nl --> util
+  nl_prompts --> terms
+  nl_prompts --> util
+  observability_metrics --> schemas
+  oracles --> budget
+  oracles --> config
+  oracles --> errors
   oracles --> generated
   oracles --> kernel
-  oracles --> kernel_terms
-  oracles --> oracles_engines
+  oracles --> terms
+  oracles --> types
   oracles --> util
-  oracles_engines --> metta_parser
-  oracles_engines --> metta_runtime
-  oracles_engines --> metta_types
-  oracles_engines --> oracles
-  otel --> agent
+  oracles_engines --> budget
+  oracles_engines --> errors
+  otel --> errors
   otel --> util
-  plugins --> agent
-  plugins --> engine
-  plugins --> motor
-  plugins --> protocol
+  plugins --> errors
   plugins --> schemas
-  ports --> decision
+  plugins --> util
   ports --> kernel
-  profiles --> kernel
+  ports --> types
+  ports --> util
+  profiles --> errors
   profiles --> util
-  proposal --> reason
-  proposal --> rules
-  proposal --> stream
-  protocol --> agent
+  proposal --> budget
+  proposal --> errors
+  proposal --> kernel
+  proposal --> schemas
+  proposal --> types
+  proposal --> util
+  protocol --> config
   protocol --> schemas
   protocol --> types
-  query --> memory
-  query --> memory_ports
+  protocol --> util
+  query --> schemas
   query --> terms
   query --> types
+  query --> util
+  query --> verification
   reason --> config
   reason --> kernel
-  reason --> memory
-  reason --> strategies
+  reason --> terms
   reason --> types
-  reason_strategies --> memory
-  reason_strategies --> strategies
-  reflex --> _
+  reason --> util
+  reason_strategies --> terms
+  reason_strategies --> types
   reflex --> config
-  reflex --> focus
-  reflex --> game
-  reflex --> lm_system-one
-  reflex --> otel
-  reflex --> rlfp
+  reflex --> terms
   reflex --> types
+  reflex --> util
   resources --> kernel
-  resources --> memory
-  resources --> proposal
-  resources --> rl_impls
-  resources --> rules_impls
-  rl --> game
-  rl --> rl_impls
-  rl --> rl_impls_adapters
-  rl_impls --> _
-  rl_impls --> drives_impls
-  rl_impls --> types
-  rl_impls_adapters --> _
-  rl_impls_adapters --> rl_impls
+  rl --> util
+  rl_baseline --> util
+  rl_baselines --> errors
+  rl_baselines --> game
+  rl_baselines --> util
+  rl_impls --> errors
+  rl_impls --> util
+  rl_impls_adapters --> agent
+  rl_impls_adapters --> errors
   rl_impls_adapters --> terms
-  rl_impls_adapters --> terms_impls
   rl_impls_adapters --> types
+  rl_impls_adapters --> util
   rlfp --> config
+  rlfp --> events
   rlfp --> types
-  rules --> rules_impls
+  rlfp --> util
+  rules --> kernel
+  rules --> schemas
+  rules --> terms
   rules --> types
-  rules_extended --> rules
-  rules_extended --> rules_impls
-  rules_extended --> rules_nal
-  rules_impls --> cognitive_impls
+  rules --> util
+  rules_extended --> terms
+  rules_impls --> errors
+  rules_impls --> events
   rules_impls --> kernel
-  rules_impls --> memory_ports
-  rules_impls --> rules
-  rules_impls --> rules_extended
-  rules_impls --> rules_nal
-  rules_impls --> strategies
-  rules_impls --> strategies_lm-graph
+  rules_impls --> schemas
   rules_impls --> terms
-  rules_impls --> terms_impls
   rules_impls --> types
-  rules_nal --> rules
-  rules_nal --> rules_impls
-  schemas --> util
-  self --> cognitive
-  self --> cognitive_impls
-  self --> imagination
-  self --> lm_service
-  self --> memory
-  self --> metrics
+  rules_impls --> util
+  rules_nal --> terms
   self --> terms
-  self --> tools
   self --> types
-  state --> memory_ports
-  state --> memory_state
-  state --> task
+  self --> util
+  state --> config
+  state --> errors
   state --> types
-  strategies --> memory
-  strategies --> reason
-  strategies --> rules
-  strategies --> strategies_attention
-  strategies --> strategies_derivation
-  strategies --> strategies_lm-graph
-  strategies --> strategies_lm-selectors
-  strategies --> strategies_premise
-  strategies --> strategies_sampling
+  state --> util
+  strategies --> config
+  strategies --> errors
   strategies --> terms
   strategies --> types
   strategies --> util
-  strategies_attention --> memory
-  strategies_attention --> strategies
-  strategies_derivation --> reason
-  strategies_derivation --> rules
-  strategies_derivation --> strategies
+  strategies_attention --> types
+  strategies_attention --> util
+  strategies_derivation --> terms
   strategies_derivation --> types
-  strategies_lm-graph --> memory
-  strategies_lm-graph --> rules
-  strategies_lm-graph --> strategies
+  strategies_derivation --> util
   strategies_lm-graph --> terms
-  strategies_lm-selectors --> rules
-  strategies_lm-selectors --> strategies
-  strategies_premise --> memory
-  strategies_premise --> memory_links
-  strategies_premise --> strategies
+  strategies_lm-graph --> util
+  strategies_lm-selectors --> util
+  strategies_premise --> config
+  strategies_premise --> terms
   strategies_premise --> types
-  strategies_sampling --> memory
-  strategies_sampling --> strategies
-  stream --> kernel
-  stream --> terms_impls
+  strategies_premise --> util
+  strategies_sampling --> terms
+  strategies_sampling --> util
+  stream --> terms
   stream --> types
-  surface --> surface_cli
-  surface --> surface_mcp
-  surface --> surface_transports
-  surface_cli --> surface_mcp
-  surface_mcp --> admit
-  surface_mcp --> genome
-  surface_mcp --> mining
-  surface_mcp --> profiles
-  surface_mcp --> worlds
-  surface_transports --> surface_mcp
-  task --> kernel
-  task --> memory_ports
+  stream --> util
+  surface_mcp --> config
+  surface_mcp --> errors
+  surface_mcp --> util
   task --> schemas
   task --> terms
-  task --> terms_impls
   task --> types
-  telemetry --> metrics
-  telemetry --> otel
-  terms --> terms_impls
-  terms --> types
-  terms_impls --> terms
-  terms_impls --> types
-  tools --> tools_impls
-  tools_adapters --> capability
-  tools_adapters --> lm
-  tools_adapters --> memory
-  tools_adapters --> nl
-  tools_adapters --> tools_adapters_self
+  task --> util
+  telemetry --> kernel
+  telemetry --> schemas
+  tools --> config
+  tools --> types
+  tools_adapters --> config
+  tools_adapters --> errors
+  tools_adapters --> motor
+  tools_adapters --> nar
+  tools_adapters --> terms
   tools_adapters --> types
-  tools_adapters_self --> _
-  tools_adapters_self --> agent
-  tools_adapters_self --> cognitive_impls
+  tools_adapters --> util
   tools_adapters_self --> config
-  tools_adapters_self --> rlfp
-  tools_adapters_self --> rules_impls
-  tools_adapters_self --> tools_adapters
-  tools_adapters_self --> tools_impls
-  tools_impls --> terms_impls
-  tools_impls --> tools
+  tools_adapters_self --> rules
+  tools_adapters_self --> terms
+  tools_adapters_self --> util
+  tools_impls --> errors
+  tools_impls --> events
+  tools_impls --> feedback
+  tools_impls --> motor
+  tools_impls --> terms
   tools_impls --> types
-  trace --> proposal
-  types --> budget
-  types --> config
-  types --> events
-  types --> schemas
-  types --> terms
-  types --> terms_impls
-  types --> util
+  tools_impls --> util
+  trace --> util
   ui-contract --> kernel
-  ui-contract --> kernel_terms
-  util --> commands
-  util --> config
-  util --> errors
-  util --> events
-  util --> feedback
-  util --> memory
-  util --> types
+  ui-contract --> terms
   verification --> kernel
-  verification --> kernel_terms
   verification --> schemas
+  verification --> terms
+  verification --> util
+  verification_laws --> kernel
+  verification_laws --> terms
+  worlds --> errors
   worlds --> kernel
-  worlds --> kernel_terms
+  worlds --> rl
+  worlds --> terms
+  worlds --> types
+  worlds --> util

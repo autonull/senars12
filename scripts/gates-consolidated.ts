@@ -52,7 +52,7 @@ const GATE_GROUPS: GateGroup[] = [
       'import:boundary',
       'one:oracle',
       'core:no-lm',
-      'core:no-faculty',
+      'core:no-cognitive',
       'memory:ports',
       'attention:write-surface',
       'proposal:protocol',

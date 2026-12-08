@@ -1532,7 +1532,6 @@
     "capability:manifest": "tsx --tsconfig tsconfig.root.json scripts/capability-manifest.ts",
     "capability:gate": "tsx --tsconfig tsconfig.root.json scripts/capability-manifest.ts --gate",
     "core:no-lm": "tsx --tsconfig tsconfig.root.json scripts/core-no-lm.ts",
-    "core:no-faculty": "tsx --tsconfig tsconfig.root.json scripts/core-no-faculty.ts",
     "capability:inventory": "tsx --tsconfig tsconfig.root.json scripts/capability-inventory.ts",
     "memory:ports": "tsx --tsconfig tsconfig.root.json scripts/memory-ports.ts",
     "attention:write-surface": "tsx --tsconfig tsconfig.root.json scripts/attention-write-surface.ts",
@@ -1680,7 +1679,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm exports:audit && pnpm test:unit",
     "test:e2e": "VITEST_E2E=1 vitest run --config vitest.e2e.config.ts",
     "grammar:all": "pnpm primitives:grammar && pnpm env:grammar && pnpm schema:grammar",
-    "typecheck:all": "pnpm typecheck && pnpm --filter @senars/ui-webllm typecheck && pnpm --filter @senars/observe typecheck"
+    "typecheck:all": "pnpm typecheck && pnpm --filter @senars/ui-webllm typecheck && pnpm --filter @senars/observe typecheck",
+    "core:no-cognitive": "tsx --tsconfig tsconfig.root.json scripts/core-no-cognitive.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.99",

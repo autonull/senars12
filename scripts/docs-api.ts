@@ -41,6 +41,25 @@ const entryFileOf = (pkg: string, entry: ExportEntry): string | null => {
   return null;
 };
 
+
+/** Resolve an `@senars/<pkg>/<rest>` specifier to its source file, if it exists. */
+const resolveAlias = (spec: string): string | null => {
+  if (!spec.startsWith('@senars/')) return null;
+  const rest = spec.slice('@senars/'.length).replace(/\.js$/, '.ts');
+  const [head, ...tail] = rest.split('/');
+  const rel = tail.join('/');
+  const candidates = [
+    join(ROOT, 'packages', head!, 'src', rel),
+    join(ROOT, 'src', head!, rel),
+  ];
+  for (const c of candidates) {
+    if (existsSync(c) && statSync(c).isFile()) return c;
+    const idx = join(c, 'index.ts');
+    if (existsSync(idx)) return idx.replace(/\.ts$/, '.ts');
+  }
+  return null;
+};
+
 /** One-hop resolution of `export { ... } from './x.js'` targets. */
 const resolveRef = (fromFile: string, ref: string): string | null => {
   if (!ref.startsWith('.')) return null;
@@ -67,7 +86,7 @@ const followReexport = (
     const ref = m[2]!;
     const target = ref.startsWith('.')
       ? join(fromFile, '..', ref.replace(/\.js$/, '.ts').replace(/\/index\.ts$/, '/index.ts'))
-      : null;
+      : resolveAlias(ref);
     if (!target || !existsSync(target)) continue;
     const targetSummary = new Map(describeEntry(target).map((s) => [s.name, s.summary]));
     for (const raw of m[1]!.split(',')) {

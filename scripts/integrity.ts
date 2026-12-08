@@ -2,7 +2,7 @@
 /**
  * Integrity report (TODO15 §0.5/S4.6) — the §4 metrics as one blocking gate.
  *
- * Composes existing scans (capability preservation, core:no-faculty,
+ * Composes existing scans (capability preservation, core:no-cognitive,
  * attention write-surface, schema drift, degradation bench) with live
  * in-process metrics (profile cells boot, replay-fold digest determinism,
  * kernel LOC vs the S0 audit budget, singleton scan). Metrics whose source
@@ -203,8 +203,8 @@ export async function runIntegrity(): Promise<IntegrityReport> {
     status: preservation.code === 0 ? 'pass' : 'fail',
   });
 
-  // Portability: kernel names no cognitive concepts (core:no-faculty gate).
-  const noFaculty = runPnpm(['core:no-faculty']);
+  // Portability: kernel names no cognitive concepts (core:no-cognitive gate).
+  const noFaculty = runPnpm(['core:no-cognitive']);
   push({
     metric: 'portability/kernel-cognitive-imports',
     value: noFaculty.code === 0 ? '0' : 'gate failed',

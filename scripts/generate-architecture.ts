@@ -14,7 +14,15 @@ const OUT_DIR = join(ROOT, 'docs/architecture');
 
 const walk = (dir: string): string[] => sourceFiles(dir, excludingGenerated('peggy-generated'));
 
-const IMPORT_RE = /from\s+['"](\.[^'"]+)['"]/g;
+const KERNEL_SRC = join(ROOT, 'packages', 'kernel', 'src');
+
+const IMPORT_RE = /from\s+['"]([^'"]+)['"]/g;
+
+/** Folder an alias specifier names: the package head (`@senars/kernel/x` -> `kernel`). */
+const aliasFolder = (spec: string): string | null =>
+  spec.startsWith('@senars/')
+    ? (spec.slice('@senars/'.length).split('/')[0] ?? null)
+    : null;
 
 /** folder of a file relative to src ('' for root files); unknown targets → null */
 function resolveTarget(fromFile: string, spec: string): string | null {
@@ -30,19 +38,23 @@ function resolveTarget(fromFile: string, spec: string): string | null {
   }
 }
 
-/** folder of a file relative to src ('' for root files) */
-const folderOf = (file: string): string => dirname(relative(SRC, file));
+/** folder of a file relative to src ('' for root files); packages/kernel/src is `kernel` */
+const folderOf = (file: string): string => {
+  const rel = relative(KERNEL_SRC, file);
+  if (!rel.startsWith('..')) return 'kernel';
+  return dirname(relative(SRC, file));
+};
 
 function collectEdges(): Map<string, Set<string>> {
   const edges = new Map<string, Set<string>>();
-  for (const file of walk(SRC)) {
+  for (const file of [...walk(SRC), ...walk(KERNEL_SRC)]) {
     const from = folderOf(file);
     const src = readFileSync(file, 'utf-8');
     for (const m of src.matchAll(IMPORT_RE)) {
-      const target = resolveTarget(file, m[1]!);
-      if (!target) continue;
-      const to = folderOf(target);
-      if (to === from) continue;
+      const spec = m[1]!;
+      const alias = aliasFolder(spec);
+      const to = alias ?? (resolveTarget(file, spec) ? folderOf(resolveTarget(file, spec)!) : null);
+      if (!to || to === from) continue;
       if (!edges.has(from)) edges.set(from, new Set());
       edges.get(from)!.add(to);
     }
