@@ -20,7 +20,7 @@ import type { Clock, TimestampMs } from '@senars/kernel/env';
 import { createDefaultClock } from '@senars/kernel/env';
 import type { Term } from '@senars/terms/kernel-terms';
 import { Truth, type TruthValue } from '@senars/kernel/truth';
-import { computeTrustProfile } from '@senars/kernel/trust';
+import { computeTrustProfile, reviseEvidenceVector, type EvidenceVector } from '@senars/kernel/trust';
 import {
   decayStanding,
   foldStanding,
@@ -108,6 +108,12 @@ export interface Artifact {
    * justification ceiling (see `initialStanding`) and are revised by outcomes.
    */
   standing: TruthValue;
+  /**
+   * Per-claim evidence vector adopted at admission (S2b): per-kind truth
+   * observations revised within kinds only; scalar collapse stays
+   * `payloadTruth`/`standing` at query points.
+   */
+  evidence?: EvidenceVector;
   /** Stamp for provenance. */
   stamp?: Stamp;
   /** Creation timestamp. */
@@ -229,6 +235,8 @@ export class Repertoire {
       const kind = event.metadata.kind as ArtifactKind;
       const payloadTruth = event.metadata.payloadTruth as TruthValue;
       const stamp = event.metadata.stamp as Stamp | undefined;
+      const priorEvidence = this.artifacts.get(event.artifactId)?.evidence;
+      const incomingEvidence = event.metadata.evidence as EvidenceVector | undefined;
       const artifact: Artifact = {
         id: event.artifactId,
         kind,
@@ -238,6 +246,13 @@ export class Repertoire {
         term: event.metadata.term as Term,
         payloadTruth,
         standing: this.initialStanding(kind, payloadTruth, stamp),
+        evidence: incomingEvidence
+          ? Object.entries(incomingEvidence).reduce(
+              (acc, [kind, value]) =>
+                value === undefined ? acc : reviseEvidenceVector(acc, kind, value),
+              priorEvidence ?? {}
+            )
+          : priorEvidence,
         stamp,
         createdAt: event.timestamp,
         modifiedAt: event.timestamp,
@@ -313,7 +328,9 @@ export class Repertoire {
     dependencies: string[] = [],
     actor = 'system',
     /** Domain payload carried on the admit event (e.g. a mission-overlay spec). */
-    overlay?: unknown
+    overlay?: unknown,
+    /** Evidence vector adopted at admission (S2b), carried on the admit event. */
+    evidence?: EvidenceVector
   ): Artifact {
     this.assertGovernanceAccess(kind, actor);
     // Check capacity
@@ -342,6 +359,7 @@ export class Repertoire {
         stamp,
         dependencies,
         ...(overlay !== undefined ? { overlay } : {}),
+        ...(evidence !== undefined ? { evidence } : {}),
       },
     };
     this.applyEvent(event);

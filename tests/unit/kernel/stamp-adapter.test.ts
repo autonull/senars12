@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { kernelStampFromPublicStamp, PUBLIC_SOURCE_TRUST, StampStore } from '@senars/kernel/stamp';
+import { reviseEvidenceVector } from '@senars/kernel/trust';
 import { computeTrustProfile } from '@senars/kernel/trust';
 import { ProposalLifecycle, type ProposalBoundary } from '@senars/proposal/lifecycle';
 import { PROPOSAL_SCHEMA_VERSION, type ContentProposal } from '@senars/schemas/proposal';
@@ -55,7 +56,7 @@ const beliefProposal = (stampRefs: readonly string[]): ContentProposal => ({
   mutationClass: 'belief',
   effects: { writes: ['truth-frequency', 'truth-confidence'], egress: [] },
   stampRefs: [...stampRefs],
-  payload: { taskType: 'belief', term: '(cat --> animal)' },
+  payload: { taskType: 'belief', term: '(cat --> animal)', truth: { frequency: 0.8, confidence: 0.9 } },
 });
 
 const boundOver = (store: StampStore): ProposalBoundary => ({
@@ -93,5 +94,57 @@ describe('adapted stamps at the stage-3 trust floor', () => {
     const verdict = lifecycle.judge(beliefProposal(['missing-id']), boundOver(new StampStore()));
     expect(verdict.admitted).toBe(false);
     if (!verdict.admitted) expect(verdict.reason).toBe('trust-floor');
+  });
+});
+
+describe('evidence adoption at admission (S2b)', () => {
+  it('adopts per-kind observations from adapted stamps onto the verdict', () => {
+    const pub = Stamp.createInput('in-adopt');
+    const adapted = kernelStampFromPublicStamp(pub);
+    const store = new StampStore();
+    store.add(adapted);
+    const lifecycle = new ProposalLifecycle();
+    const verdict = lifecycle.judge(beliefProposal([adapted.id]), boundOver(store));
+    expect(verdict.admitted).toBe(true);
+    if (verdict.admitted) {
+      expect(verdict.evidenceVector).toEqual({ INPUT: { f: 0.8, c: 0.9 } });
+    }
+  });
+
+  it('revises within kinds only when the same claim is admitted again', () => {
+    const pub = Stamp.createInput('in-adopt-2');
+    const adapted = kernelStampFromPublicStamp(pub);
+    const store = new StampStore();
+    store.add(adapted);
+    const lifecycle = new ProposalLifecycle();
+    const first = lifecycle.judge(beliefProposal([adapted.id]), boundOver(store));
+    expect(first.admitted).toBe(true);
+    if (first.admitted) lifecycle.commit(first);
+    const second = lifecycle.judge(
+      {
+        ...beliefProposal([adapted.id]),
+        proposalId: 'adapted-probe-2',
+        baseRevision: 1,
+        payload: {
+          taskType: 'belief',
+          term: '(cat --> animal)',
+          truth: { frequency: 0.6, confidence: 0.5 },
+        },
+      },
+      boundOver(store)
+    );
+    expect(second.admitted).toBe(true);
+    if (second.admitted) {
+      expect(second.evidenceVector?.['INPUT']).toEqual(
+        reviseEvidenceVector({ INPUT: { f: 0.8, c: 0.9 } }, 'INPUT', { f: 0.6, c: 0.5 })['INPUT']
+      );
+    }
+  });
+
+  it('records no vector at unbound boundaries (pre-S2c path)', () => {
+    const lifecycle = new ProposalLifecycle();
+    const verdict = lifecycle.judge(beliefProposal([]), { resolves: () => true });
+    expect(verdict.admitted).toBe(true);
+    if (verdict.admitted) expect(verdict.evidenceVector).toBeUndefined();
   });
 });

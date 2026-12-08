@@ -37,7 +37,7 @@ import { MUTATION_CLASS_TABLE } from '@senars/governance/mutation-classes';
 import { checkEffects, findClass, type MutationClassDescriptor } from '@senars/kernel/admission';
 import type { BudgetGatePort } from '@senars/kernel/control-budgets';
 import type { Stamp } from '@senars/kernel/stamp';
-import { computeTrustProfile } from '@senars/kernel/trust';
+import { computeTrustProfile, reviseEvidenceVector, type EvidenceVector } from '@senars/kernel/trust';
 import { evaluatePolicy } from './policy-dsl';
 
 /** Bounded depth of a seam's own log, matching the kernel gates' rings. */
@@ -148,12 +148,18 @@ const DIM_OPERATION: Readonly<Record<string, BudgetOperation>> = {
 export type ProposalEventSink = (event: CognitiveEvent) => void;
 
 export type AdmissionVerdict =
-  | { readonly admitted: true; readonly proposal: Proposal }
+  | {
+      readonly admitted: true;
+      readonly proposal: Proposal;
+      /** Per-claim evidence adopted at judging (S2b): kinds from the trust profile. */
+      readonly evidenceVector?: EvidenceVector;
+    }
   | {
       /** Stage 6 (§1.2): held for cosignature — not refused, not committed. */
       readonly admitted: true;
       readonly pendingCosign: { readonly requestedFrom: string; readonly expiresAt: number };
       readonly proposal: Proposal;
+      readonly evidenceVector?: EvidenceVector;
     }
   | {
       readonly admitted: false;
@@ -188,7 +194,9 @@ export class ProposalLifecycle {
   private rejected = 0;
   private admitted = 0;
   private readonly rejections = new Map<ProposalRejection, number>();
-  private readonly cosignHolds = new Map<string, { proposal: Proposal; expiresAt: number }>();
+  /** Adopted per-claim evidence vectors, keyed by content term (S2b). */
+  private readonly claimVectors = new Map<string, EvidenceVector>();
+  private readonly cosignHolds = new Map<string, { proposal: Proposal; expiresAt: number; evidenceVector?: EvidenceVector }>();
   private nowFn: () => number = Date.now;
 
   private readonly classTable: readonly MutationClassDescriptor[];
@@ -285,6 +293,7 @@ export class ProposalLifecycle {
     }
     let cosignHeld: { requestedFrom: string; expiresAt: number } | undefined;
     let trustCeiling: number | undefined;
+    let evidenceVector: EvidenceVector | undefined;
     if (proposal.mutationClass !== undefined) {
       const row = findClass(this.classTable, proposal.mutationClass);
       if (!row) {
@@ -334,6 +343,17 @@ export class ProposalLifecycle {
           collapse: row.collapseRule,
         });
         trustCeiling = profile.ceiling;
+        if (proposal.kind === 'content' && proposal.payload.truth) {
+          const observation = {
+            f: proposal.payload.truth.frequency,
+            c: proposal.payload.truth.confidence,
+          };
+          const prior = this.claimVectors.get(proposal.payload.term) ?? {};
+          evidenceVector = Object.keys(profile.perKind).reduce(
+            (acc, kind) => reviseEvidenceVector(acc, kind, observation),
+            prior
+          );
+        }
         const missingKinds = row.requiredEvidenceKinds.filter((kind) => !(kind in profile.perKind));
         if (missingKinds.length > 0) {
           return refused(
@@ -438,8 +458,14 @@ export class ProposalLifecycle {
     if (proposal.kind === 'rule' && !proposal.payload.body) {
       return refused('failed-schema', 'a rule proposal requires a body');
     }
-    if (cosignHeld) return { admitted: true, pendingCosign: cosignHeld, proposal };
-    return { admitted: true, proposal };
+    if (cosignHeld)
+      return {
+        admitted: true,
+        pendingCosign: cosignHeld,
+        proposal,
+        ...(evidenceVector ? { evidenceVector } : {}),
+      };
+    return { admitted: true, proposal, ...(evidenceVector ? { evidenceVector } : {}) };
   }
 
   /**
@@ -487,7 +513,7 @@ export class ProposalLifecycle {
       this.refuse(held.proposal, 'cosign-expired', `cosign window expired at ${held.expiresAt}`);
       return undefined;
     }
-    return { admitted: true, proposal: held.proposal };
+    return { admitted: true, proposal: held.proposal, ...(held.evidenceVector ? { evidenceVector: held.evidenceVector } : {}) };
   }
 
   /** Hold a pending-cosign proposal and record the request (§1.2 stage 6). Reserves nothing. */
@@ -497,6 +523,7 @@ export class ProposalLifecycle {
     this.cosignHolds.set(verdict.proposal.proposalId, {
       proposal: verdict.proposal,
       expiresAt: verdict.pendingCosign.expiresAt,
+      evidenceVector: verdict.evidenceVector,
     });
     this.record({
       type: 'proposal.cosign-requested',
@@ -569,6 +596,9 @@ export class ProposalLifecycle {
     }
     this.admitted++;
     this.revision++;
+    if (verdict.evidenceVector && verdict.proposal.kind === 'content') {
+      this.claimVectors.set(verdict.proposal.payload.term, verdict.evidenceVector);
+    }
     this.record({
       type: 'proposal.admitted',
       engine: 'proposer',
@@ -591,6 +621,7 @@ export class ProposalLifecycle {
               })),
             }
           : {}),
+        ...(verdict.evidenceVector ? { evidenceVector: verdict.evidenceVector } : {}),
       },
     });
     return this.revision;

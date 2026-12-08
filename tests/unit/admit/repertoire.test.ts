@@ -85,3 +85,30 @@ describe('repertoire fold replay', () => {
     expect(replay.getStats().total).toBe(0);
   });
 });
+
+describe('evidence vector carriage (S2b)', () => {
+  it('stores the adopted vector on the artifact and rebuilds it on replay', () => {
+    const live = new Repertoire();
+    live.admit('ev1', 'belief', term, truth, undefined, [], [], 'system', undefined, {
+      INPUT: { f: 0.8, c: 0.9 },
+    });
+    expect(live.get('ev1')?.evidence).toEqual({ INPUT: { f: 0.8, c: 0.9 } });
+    const replay = new Repertoire(undefined, live.getEvents());
+    expect(replay.get('ev1')?.evidence).toEqual({ INPUT: { f: 0.8, c: 0.9 } });
+  });
+
+  it('re-admission revises within kinds instead of replacing the vector', () => {
+    const repertoire = new Repertoire();
+    repertoire.admit('ev2', 'belief', term, truth, undefined, [], [], 'system', undefined, {
+      INPUT: { f: 0.8, c: 0.9 },
+    });
+    repertoire.admit('ev2', 'belief', term, truth, undefined, [], [], 'system', undefined, {
+      INPUT: { f: 0.6, c: 0.5 },
+      DERIVED: { f: 0.7, c: 0.4 },
+    });
+    const evidence = repertoire.get('ev2')?.evidence;
+    expect(evidence?.['DERIVED']).toEqual({ f: 0.7, c: 0.4 });
+    // INPUT revised within kind — not the raw second observation.
+    expect(evidence?.['INPUT']).not.toEqual({ f: 0.6, c: 0.5 });
+  });
+});
