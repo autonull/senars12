@@ -28,7 +28,7 @@ export {
   type SourceReputationOptions,
 } from './source-reputation';
 export type { ThreadScopeState } from './thread-scope';
-export { ThreadScope, threadScope } from './thread-scope';
+export { ThreadScope } from './thread-scope';
 export {
   createTruth,
   normalize,

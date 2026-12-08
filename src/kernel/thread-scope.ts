@@ -53,6 +53,3 @@ export class ThreadScope {
     this.#scopes.clear();
   }
 }
-
-/** Singleton instance for the process. */
-export const threadScope = new ThreadScope();

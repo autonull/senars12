@@ -5,7 +5,7 @@ import { BoundedMap } from '@senars/util/bounded-map';
 import { createLogger } from '@senars/util/logger';
 import { randomSourceOf } from '@senars/util/random';
 import type { ReflexBindable } from '../focus/GameFocus';
-import { threadScope } from '../kernel/thread-scope';
+import { ThreadScope } from '../kernel/thread-scope';
 import type { LMService } from '../lm';
 import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
 import { ContrastiveMemory } from '../lm/system-one/contrastive';
@@ -79,6 +79,8 @@ export class SystemOneRuntime {
 
   private readonly config: NARConfig;
   private readonly logger: ReturnType<typeof createLogger>;
+  /** Per-runtime correlation scopes (TODO15 D10 — no process global). */
+  private readonly threadScope: ThreadScope;
 
   /** The ε-greedy fallback every reflex path attaches; one construction, one stream (TODO28 §7.3). */
   private incumbentReflex(name: string): EpsilonGreedyReflex {
@@ -94,7 +96,7 @@ export class SystemOneRuntime {
    * Uses ThreadScope for isolation; single-correlationId path is byte-identical.
    */
   getContrastive(correlationId: string): ContrastiveMemory {
-    const scope = threadScope.get(correlationId);
+    const scope = this.threadScope.get(correlationId);
     scope.contrastiveMemory ??= new ContrastiveMemory();
     return scope.contrastiveMemory as ContrastiveMemory;
   }
@@ -105,8 +107,10 @@ export class SystemOneRuntime {
       lmService?: LMService;
       onJudgmentResolved: (proposition: JudgmentProposition, query: JudgmentQuery) => void;
       logger?: ReturnType<typeof createLogger>;
+      threadScope?: ThreadScope;
     } & Pick<DispatcherOptions, 'budgetGate'>
   ) {
+    this.threadScope = opts.threadScope ?? new ThreadScope();
     this.config = config;
     this.logger = opts.logger ?? createLogger({ scope: 'NAR.SystemOne' });
     const systemOneConfig = config.systemOne;

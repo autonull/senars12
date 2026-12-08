@@ -10,7 +10,7 @@ import { setupGracefulShutdown } from '@senars/util/shutdown';
 import type { ExtendedAgent, NARConfig } from '../../agent/index';
 import { NARBuilder } from '../../agent/index';
 import { type AppConfig, loadConfig } from '../../config/index';
-import { threadScope } from '../../kernel/index';
+import { ThreadScope } from '../../kernel/index';
 import {
   configureLM,
   createConfiguredLMRules,
@@ -120,7 +120,7 @@ export async function createAgentFromEnv(
     .withTrajectoryStorePath(appConfig.systemOne?.distillation?.trajectoryPath)
     .withSkills(appConfig.bot.skills)
     .withEngines({ nar: appConfig.backends.nar.enabled })
-    .withThreadScope(threadScope)
+    .withThreadScope(new ThreadScope())
     .build();
   const { nar, agent: coreAgent } = wired;
 
