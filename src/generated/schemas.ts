@@ -206,7 +206,8 @@ export const PROPOSAL_REJECTIONS = [
   "trust-floor",
   "budget",
   "policy",
-  "cosign-expired"
+  "cosign-expired",
+  "validation"
 ] as const;
 export type PROPOSAL_REJECTION = (typeof PROPOSAL_REJECTIONS)[number];
 

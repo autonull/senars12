@@ -124,6 +124,7 @@ export const Defs = {
       'budget',
       'policy',
       'cosign-expired',
+      'validation',
     ] as const,
     BUDGET_SCOPE_IDS: [
       'derivations',

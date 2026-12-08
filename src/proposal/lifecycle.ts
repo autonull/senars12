@@ -92,6 +92,11 @@ export interface ProposalBoundary {
     readonly sourceTier?: string;
     readonly standing?: number;
   }): string | undefined;
+  /**
+   * VOI score for queue ordering (§1.2 queue discipline, S4.4): when bound,
+   * `admit()` drains each queue highest-VOI first (id tie-break).
+   */
+  voiOf?(proposal: Proposal): number;
 }
 
 /** Tier restrictiveness ranks: REJECT < review < PR < auto-merge. */
@@ -118,6 +123,18 @@ const DIM_RESOURCE: Readonly<Record<string, BudgetResource>> = {
   cycles: 'cycles',
   derivation: 'cycles',
   llmCalls: 'llmCalls',
+};
+
+/**
+ * Validation-latency windows per row clock (§1.2 stage 4): evidence stamps
+ * older than their class window are stale and refuse at the trust floor.
+ */
+const CLOCK_WINDOW_MS: Readonly<Record<string, number>> = {
+  ms: 1_000,
+  sec: 60_000,
+  hours: 3_600_000,
+  days: 86_400_000,
+  weeks: 604_800_000,
 };
 
 /** Mutation-row budget dimension → the gate operation that reserves it. */
@@ -306,9 +323,11 @@ export class ProposalLifecycle {
       // boundaries are the pre-S2c path, a bound resolver never salvages.
       if (boundary.resolveStamp) {
         const refs: Stamp['evidenceRefs'][number][] = [];
+        const stamps: Stamp[] = [];
         for (const stampId of proposal.stampRefs ?? []) {
           const stamp = boundary.resolveStamp(stampId);
           if (!stamp) return refused('trust-floor', `unresolvable stamp '${stampId}'`);
+          stamps.push(stamp);
           refs.push(...stamp.evidenceRefs);
         }
         const profile = computeTrustProfile(refs, boundary.trustTable ?? {}, {
@@ -327,6 +346,24 @@ export class ProposalLifecycle {
             'trust-floor',
             `trust ceiling ${profile.ceiling} below class floor ${row.minTrust}`
           );
+        }
+        // Stage 4 (§1.2): validation evidence freshness per the row clock.
+        // Active only at clock-bound boundaries: stamp timestamps live in the
+        // instance-clock domain, so an unbound (wall-clock) comparison would
+        // refuse everything minted by a deterministic clock.
+        if (boundary.now) {
+          const windowMs = CLOCK_WINDOW_MS[row.clock];
+          if (windowMs === undefined) {
+            return refused('validation', `unknown validation clock '${row.clock}' for class '${row.id}'`);
+          }
+          const now = boundary.now();
+          const stale = stamps.find((s) => now - s.ts > windowMs);
+          if (stale) {
+            return refused(
+              'validation',
+              `evidence stamp '${stale.id}' older than ${row.clock} window (${windowMs}ms)`
+            );
+          }
         }
       }
       const sourceTier = proposal.source?.split(':')[0];
@@ -417,6 +454,14 @@ export class ProposalLifecycle {
   admit(boundary: ProposalBoundary = { resolves: () => true }): AdmissionVerdict[] {
     this.nowFn = boundary.now ?? Date.now;
     this.sweepCosignExpires();
+    if (boundary.voiOf) {
+      const voiOf = boundary.voiOf;
+      const byVoi = (a: Proposal, b: Proposal): number =>
+        voiOf(b) - voiOf(a) ||
+        (a.proposalId < b.proposalId ? -1 : a.proposalId > b.proposalId ? 1 : 0);
+      this.content.sort(byVoi);
+      this.rules.sort(byVoi);
+    }
     const batch = [
       ...this.content.splice(0, this.content.length),
       ...this.rules.splice(0, this.rules.length),
