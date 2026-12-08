@@ -388,5 +388,3 @@ export async function createStandardPortalRegistry(
   return registry;
 }
 
-/** Global portal registry instance (convenience; prefer {@link createPortalRegistry}). */
-export const portalRegistry = new PortalRegistry();

@@ -84,14 +84,15 @@ export class CodecRegistry {
   }
 }
 
-/** Global codec registry instance. */
-export const codecRegistry = new CodecRegistry();
-
-// Register core codecs
-codecRegistry.register('Task', TaskCodec);
-codecRegistry.register('Concept', ConceptCodec);
-codecRegistry.register('Term', TermCodec);
-codecRegistry.register('Truth', TruthCodec);
-codecRegistry.register('Stamp', StampCodec);
-codecRegistry.register('Belief', BeliefCodec);
-codecRegistry.register('Episode', EpisodeCodec);
+/** A codec registry pre-loaded with the core codecs (per-instance; TODO15 D10). */
+export const createCodecRegistry = (): CodecRegistry => {
+  const registry = new CodecRegistry();
+  registry.register('Task', TaskCodec);
+  registry.register('Concept', ConceptCodec);
+  registry.register('Term', TermCodec);
+  registry.register('Truth', TruthCodec);
+  registry.register('Stamp', StampCodec);
+  registry.register('Belief', BeliefCodec);
+  registry.register('Episode', EpisodeCodec);
+  return registry;
+};

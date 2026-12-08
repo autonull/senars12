@@ -206,18 +206,5 @@ export function createFacultyRegistry(): FacultyRegistry {
   return registry;
 }
 
-/** Global faculty registry (convenience; prefer {@link createFacultyRegistry}). */
-export const facultyRegistry = new FacultyRegistry();
-
-/** Register a faculty globally. */
-export function registerFaculty(spec: FacultySpec): void {
-  facultyRegistry.register(spec);
-}
-
-/** The 20 core faculty specifications, in registration order. */
+/** The core faculty specifications, in registration order. */
 export { CORE_FACULTIES } from './specs/data';
-
-/** Register all core faculties, into `registry` (global by default). */
-export function registerCoreFaculties(registry: FacultyRegistry = facultyRegistry): void {
-  for (const spec of CORE_FACULTIES) registry.register(spec);
-}

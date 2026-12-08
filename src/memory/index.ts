@@ -10,7 +10,7 @@ export {
   BeliefCodec,
   CodecRegistry,
   ConceptCodec,
-  codecRegistry,
+  createCodecRegistry,
   EpisodeCodec,
   StampCodec,
   TaskCodec,
