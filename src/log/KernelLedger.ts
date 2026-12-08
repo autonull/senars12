@@ -13,7 +13,7 @@ import { createLogStoreDerivationLedger } from '@senars/log/DerivationLedger';
 import { createLogStoreGateEventLedger } from '@senars/log/GateEventLedger';
 import type { LogStore } from '@senars/log/store';
 import type { DerivationRecorder } from '../rules/impls/recorder';
-import type { GateRegistry } from './GateRegistry';
+import type { GateRegistry } from '../kernel/GateRegistry';
 
 export interface KernelLedgerOptions {
   /** LogStore for unified persistence (replaces file-based ledgers). */

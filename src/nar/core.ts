@@ -43,7 +43,7 @@ import { ControlBudgets } from '../kernel/control-budgets';
 import { driveCycles } from '../kernel/cycle-driver';
 import { createGateRegistry, type GateRegistry } from '../kernel/GateRegistry';
 import { createDefaultReasoningBudget, type KernelBudgetGate } from '../kernel/KernelBudgetGate';
-import { KernelLedger } from '../kernel/KernelLedger';
+import { KernelLedger } from '../log/KernelLedger';
 import { SchemaInductor } from '../learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
 import { LMRules } from '../lm';

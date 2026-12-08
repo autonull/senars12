@@ -29,7 +29,7 @@ import {
   type CognitiveStateSnapshot,
   replayCognitiveState,
   replayTaskAdmissions,
-} from '../log/replay-reducers';
+} from './replay-reducers';
 import type { Concept, ConceptTaskType, TaskData } from '../memory/concept';
 import { Memory } from '../memory/memory';
 import type { MemoryPorts } from '../memory/ports/index';
@@ -43,8 +43,8 @@ import { Stamp, Truth, termParser, termsEqual } from '../terms/index';
 import type { Budget, Timestamp } from '../types/index';
 import { NEUTRAL_BUDGET } from '../types/index';
 import { createLogger } from '../util/logger';
-import type { Clock } from './env';
-import { createDefaultClock } from './env';
+import type { Clock } from '../kernel/env';
+import { createDefaultClock } from '../kernel/env';
 
 const logger = createLogger({ scope: 'kernel:replay-compat' });
 
@@ -400,4 +400,4 @@ export {
   type CognitiveStateSnapshot,
   replayCognitiveState,
   replayTaskAdmissions,
-} from '../log/replay-reducers';
+} from './replay-reducers';

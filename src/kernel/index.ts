@@ -43,7 +43,6 @@ export type {
 } from './interfaces';
 export { KernelActionGate } from './KernelActionGate';
 export { createDefaultReasoningBudget, KernelBudgetGate } from './KernelBudgetGate';
-export { KernelLedger } from './KernelLedger';
 export { KernelPerceptionGate } from './KernelPerceptionGate';
 export {
   EpistemicFirewallViolation,
@@ -51,21 +50,6 @@ export {
   KernelRewardGate,
   SelfRewardGate,
 } from './KernelRewardGate';
-export {
-  type CognitiveStateSnapshot,
-  computeReplayStateHash,
-  type FullReplayOptions,
-  loadGateEvents,
-  persistDerivationRecords,
-  type ReplayResult,
-  type ReplaySnapshotFile,
-  type ReplayTally,
-  replayCognitiveState,
-  replayIntoMemory,
-  replayTaskAdmissions,
-  serializeReplayResult,
-  verifyReplayStateHash,
-} from './replay-compat';
 export { domainKey, providerKey } from './reputation-keys';
 export {
   DEFAULT_REPUTATION_CAPACITY,

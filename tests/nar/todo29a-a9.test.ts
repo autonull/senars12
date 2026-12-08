@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import type { CognitiveEvent, Proposal } from '@senars/agent';
 import { PROPOSAL_SCHEMA_VERSION } from '@senars/agent';
-import { replayCognitiveState } from '@senars/kernel';
+import { replayCognitiveState } from '@senars/log/replay-compat';
 import {
   isProposalStream,
   ProposalLifecycle,

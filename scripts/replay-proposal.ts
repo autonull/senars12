@@ -24,7 +24,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { replayCognitiveState } from '@senars/kernel';
+import { replayCognitiveState } from '@senars/log/replay-compat';
 import {
   isProposalEvent,
   isProposalStream,

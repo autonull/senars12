@@ -802,6 +802,14 @@ const aliases = [
     find: '@senars/log/DerivationLedger',
     replacement: path.resolve(__dirname, './src/log/DerivationLedger.ts'),
   },
+  {
+    find: '@senars/log/replay-compat',
+    replacement: path.resolve(__dirname, './src/log/replay-compat.ts'),
+  },
+  {
+    find: '@senars/log/KernelLedger',
+    replacement: path.resolve(__dirname, './src/log/KernelLedger.ts'),
+  },
   // Game/impls
   { find: '@senars/game/registry', replacement: path.resolve(__dirname, './src/game/registry.ts') },
   {

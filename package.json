@@ -608,6 +608,14 @@
       "types": "./src/log/replay-reducers.ts",
       "import": "./src/log/replay-reducers.ts"
     },
+    "./log/replay-compat": {
+      "types": "./src/log/replay-compat.ts",
+      "import": "./src/log/replay-compat.ts"
+    },
+    "./log/KernelLedger": {
+      "types": "./src/log/KernelLedger.ts",
+      "import": "./src/log/KernelLedger.ts"
+    },
     "./log/DerivationLedger": {
       "types": "./src/log/DerivationLedger.ts",
       "import": "./src/log/DerivationLedger.ts"
