@@ -8,7 +8,7 @@ import {
   getAllDomainPacks,
   getProfile,
   listProfiles as builtinProfiles,
-} from '../../profiles/index';
+} from '@senars/profiles/index';
 import {
   createGeneratedMCPServer,
   type GeneratedMCPServerConfig,

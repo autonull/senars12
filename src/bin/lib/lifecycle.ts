@@ -19,7 +19,7 @@ import {
   setRouting,
 } from '../../lm/index';
 import { JsonlSessionManager } from '@senars/memory/index';
-import { createRuntimeInstance, type RuntimeInstance } from '../../facade/runtime-instance';
+import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
 import { readEpisodicConfig } from './env-config';
 import { mettaPort } from './metta';
 

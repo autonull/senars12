@@ -7,7 +7,7 @@ import { createLogger } from '@senars/util/logger';
 import type { CommandModule } from '../lib/cli';
 import type { CommonFlags, HelpSection } from '../lib/cli-utils';
 import { runCLI, standardSections } from '../lib/cli-utils';
-import { getProfile } from '../../profiles/index';
+import { getProfile } from '@senars/profiles/index';
 import { maybeStartWebUI } from '../lib/entrypoint-base';
 import { readAppEnvConfig } from '../lib/env-config';
 import { runEntrypoint } from '../lib/fatal-error';

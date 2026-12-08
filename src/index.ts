@@ -110,9 +110,9 @@ export {
   symbolicSummary,
 } from '@senars/memory/index';
 // Phase D (REFACTOR.todo2): bounded AIKR bags for proposals + hard-negative mining
-export type { ProposalBagOptions, ProposalCandidate } from './meta/proposal-bag';
+export type { ProposalBagOptions, ProposalCandidate } from '@senars/meta/proposal-bag';
 /** Bounded self-improvement proposal bag (AIKR bag pattern; consumer: SelfMetaGame). @public */
-export { ProposalBag } from './meta/proposal-bag';
+export { ProposalBag } from '@senars/meta/proposal-bag';
 // Main NAR class
 export type { NARConfig, RLFPConfig, SystemOneConfig } from './nar/config';
 /** The NAR reasoning engine. @public */

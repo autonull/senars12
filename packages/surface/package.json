@@ -16,6 +16,7 @@
     "@senars/admit": "workspace:*",
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
+    "@senars/genome": "workspace:*",
     "@senars/mining": "workspace:*",
     "@senars/util": "workspace:*",
     "@senars/worlds": "workspace:*",

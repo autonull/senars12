@@ -13,7 +13,7 @@
  */
 
 import { systemOneDefaults } from '@senars/config';
-import { SystemOneRuntime } from './facade/system-one';
+import { SystemOneRuntime } from '@senars/facade/system-one';
 import type { KernelBudgetGate } from '@senars/governance/gates/KernelBudgetGate';
 import type { SourceReputation } from '@senars/kernel/source-reputation';
 import type { LMService } from './lm/lm-service';

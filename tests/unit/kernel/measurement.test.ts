@@ -4,7 +4,7 @@ import {
   InMemoryMeasurement,
 } from '@senars/kernel/measurement';
 import { createGateRegistry } from '@senars/governance/gates/GateRegistry';
-import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
+import { createRuntimeInstance } from '@senars/facade/runtime-instance';
 
 /**
  * Measurement port (TODO15 §1.1/S3.2, C57): one kernel port with in-memory,

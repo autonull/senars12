@@ -7,7 +7,7 @@ import {
   profileToJSONSchema,
   validateProfile,
   type ProfileArtifact,
-} from '../../../src/profiles/index';
+} from '@senars/profiles/index';
 
 /**
  * Profiles as artifacts (TODO15 §1.5/S3.2): builtin profile data preserved,

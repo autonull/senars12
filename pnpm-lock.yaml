@@ -227,6 +227,9 @@ importers:
       '@senars/events':
         specifier: workspace:*
         version: link:packages/events
+      '@senars/facade':
+        specifier: workspace:*
+        version: link:packages/facade
       '@senars/faculties':
         specifier: workspace:*
         version: link:packages/faculties
@@ -245,6 +248,9 @@ importers:
       '@senars/generated':
         specifier: workspace:*
         version: link:packages/generated
+      '@senars/genome':
+        specifier: workspace:*
+        version: link:packages/genome
       '@senars/governance':
         specifier: workspace:*
         version: link:packages/governance
@@ -275,6 +281,9 @@ importers:
       '@senars/memory':
         specifier: workspace:*
         version: link:packages/memory
+      '@senars/meta':
+        specifier: workspace:*
+        version: link:packages/meta
       '@senars/metrics':
         specifier: workspace:*
         version: link:packages/metrics
@@ -305,6 +314,9 @@ importers:
       '@senars/ports':
         specifier: workspace:*
         version: link:packages/ports
+      '@senars/profiles':
+        specifier: workspace:*
+        version: link:packages/profiles
       '@senars/proposal':
         specifier: workspace:*
         version: link:packages/proposal
@@ -320,6 +332,9 @@ importers:
       '@senars/reflex':
         specifier: workspace:*
         version: link:packages/reflex
+      '@senars/rl':
+        specifier: workspace:*
+        version: link:packages/rl
       '@senars/rlfp':
         specifier: workspace:*
         version: link:packages/rlfp
@@ -944,6 +959,99 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/facade:
+    dependencies:
+      '@senars/autonomy':
+        specifier: workspace:*
+        version: link:../autonomy
+      '@senars/budget':
+        specifier: workspace:*
+        version: link:../budget
+      '@senars/codec':
+        specifier: workspace:*
+        version: link:../codec
+      '@senars/commands':
+        specifier: workspace:*
+        version: link:../commands
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:../drives
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/faculties':
+        specifier: workspace:*
+        version: link:../faculties
+      '@senars/focus':
+        specifier: workspace:*
+        version: link:../focus
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
+      '@senars/governance':
+        specifier: workspace:*
+        version: link:../governance
+      '@senars/io':
+        specifier: workspace:*
+        version: link:../io
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/loop':
+        specifier: workspace:*
+        version: link:../loop
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/metrics':
+        specifier: workspace:*
+        version: link:../metrics
+      '@senars/nl':
+        specifier: workspace:*
+        version: link:../nl
+      '@senars/proposal':
+        specifier: workspace:*
+        version: link:../proposal
+      '@senars/query':
+        specifier: workspace:*
+        version: link:../query
+      '@senars/reflex':
+        specifier: workspace:*
+        version: link:../reflex
+      '@senars/rlfp':
+        specifier: workspace:*
+        version: link:../rlfp
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/telemetry':
+        specifier: workspace:*
+        version: link:../telemetry
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/tools':
+        specifier: workspace:*
+        version: link:../tools
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/faculties:
     dependencies:
       '@senars/config':
@@ -1069,6 +1177,21 @@ importers:
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  packages/genome:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/log':
+        specifier: workspace:*
+        version: link:../log
       '@senars/util':
         specifier: workspace:*
         version: link:../util
@@ -1322,6 +1445,24 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/meta:
+    dependencies:
+      '@senars/learning':
+        specifier: workspace:*
+        version: link:../learning
+      '@senars/reflex':
+        specifier: workspace:*
+        version: link:../reflex
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/metrics:
     dependencies:
       '@senars/config':
@@ -1487,6 +1628,21 @@ importers:
         specifier: workspace:*
         version: link:../util
 
+  packages/profiles:
+    dependencies:
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/facade':
+        specifier: workspace:*
+        version: link:../facade
+      '@senars/faculties':
+        specifier: workspace:*
+        version: link:../faculties
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/proposal:
     dependencies:
       '@senars/budget':
@@ -1597,6 +1753,30 @@ importers:
       '@senars/rlfp':
         specifier: workspace:*
         version: link:../rlfp
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
+  packages/rl:
+    dependencies:
+      '@senars/codec':
+        specifier: workspace:*
+        version: link:../codec
+      '@senars/drives':
+        specifier: workspace:*
+        version: link:../drives
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/game':
+        specifier: workspace:*
+        version: link:../game
       '@senars/terms':
         specifier: workspace:*
         version: link:../terms
@@ -1753,6 +1933,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/genome':
+        specifier: workspace:*
+        version: link:../genome
       '@senars/mining':
         specifier: workspace:*
         version: link:../mining

@@ -14,7 +14,7 @@ import {
   runCLI,
   standardSections,
 } from '../../lib/cli-utils';
-import { getProfile, listProfiles } from '../../../profiles/index';
+import { getProfile, listProfiles } from '@senars/profiles/index';
 import { runEntrypoint } from '../../lib/fatal-error';
 
 const logger = createLogger({ scope: 'demo:playground' });

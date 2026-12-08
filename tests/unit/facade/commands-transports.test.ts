@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
+import { createRuntimeInstance } from '@senars/facade/runtime-instance';
 import { CommandRegistry } from '@senars/commands/registry';
 import { ConnectionManager } from '@senars/io/connection-manager';
 import { AuthManager } from '@senars/io/auth';

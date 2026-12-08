@@ -12,7 +12,7 @@ import {
   profileHelpSection,
   runCommandModule,
 } from '../../lib/cli-utils';
-import { getProfile } from '../../../profiles/index';
+import { getProfile } from '@senars/profiles/index';
 import { createCommandModule, flagHelpers, handleErrors } from '../../lib/command-base';
 import { maybeStartWebUI } from '../../lib/entrypoint-base';
 import { createAgentFromEnv, runAgent } from '../../lib/lifecycle';

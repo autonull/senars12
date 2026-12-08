@@ -709,17 +709,17 @@ const aliases = [
   // RL/impls
   {
     find: '@senars/rl/impls/QBeliefStore',
-    replacement: path.resolve(__dirname, './src/rl/impls/QBeliefStore.ts'),
+    replacement: path.resolve(__dirname, './packages/rl/src/impls/QBeliefStore.ts'),
   },
   {
     find: '@senars/rl/impls/reward-term',
-    replacement: path.resolve(__dirname, './src/rl/impls/reward-term.ts'),
+    replacement: path.resolve(__dirname, './packages/rl/src/impls/reward-term.ts'),
   },
   {
     find: '@senars/rl/parity-acceptance',
-    replacement: path.resolve(__dirname, './src/rl/parity-acceptance.ts'),
+    replacement: path.resolve(__dirname, './packages/rl/src/parity-acceptance.ts'),
   },
-  { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
+  { find: '@senars/rl/index', replacement: path.resolve(__dirname, './packages/rl/src/index.ts') },
   // Reflex
   {
     find: '@senars/reflex/EpsilonGreedyReflex',
@@ -988,7 +988,7 @@ const aliases = [
   // Meta
   {
     find: '@senars/meta/ProofMettaProposer',
-    replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts'),
+    replacement: path.resolve(__dirname, './packages/meta/src/ProofMettaProposer.ts'),
   },
   // Learning
   {
@@ -1260,7 +1260,7 @@ const aliases = [
   },
   {
     find: '@senars/meta/ProofMettaProposer',
-    replacement: path.resolve(__dirname, './src/meta/ProofMettaProposer.ts'),
+    replacement: path.resolve(__dirname, './packages/meta/src/ProofMettaProposer.ts'),
   },
   { find: '@senars/index', replacement: path.resolve(__dirname, './src/index.ts') },
   // Top-level package aliases (tsconfigPaths may not resolve all)
@@ -1312,7 +1312,7 @@ const aliases = [
   { find: '@senars/agent/constants', replacement: path.resolve(__dirname, './src/agent/constants.ts') },
   { find: '@senars/agent/ModelRunner', replacement: path.resolve(__dirname, './src/agent/ModelRunner.ts') },
   { find: '@senars/agent', replacement: path.resolve(__dirname, './src/agent/index.ts') },
-  { find: '@senars/rl', replacement: path.resolve(__dirname, './src/rl/index.ts') },
+  { find: '@senars/rl', replacement: path.resolve(__dirname, './packages/rl/src/index.ts') },
   { find: '@senars/strategies/registration', replacement: path.resolve(__dirname, './packages/strategies/src/registration.ts') },
   { find: '@senars/strategies/types', replacement: path.resolve(__dirname, './packages/strategies/src/types.ts') },
   { find: '@senars/strategies/attention/NullAttentionModel', replacement: path.resolve(__dirname, './packages/strategies/src/attention/NullAttentionModel.ts') },
@@ -1443,7 +1443,13 @@ const aliases = [
   { find: '@senars/faculties/manifest', replacement: path.resolve(__dirname, './packages/faculties/src/manifest.ts') },
   { find: '@senars/faculties/specs', replacement: path.resolve(__dirname, './packages/faculties/src/specs.ts') },
   { find: '@senars/faculties', replacement: path.resolve(__dirname, './packages/faculties/src/index.ts') },
-  { find: '@senars/facade', replacement: path.resolve(__dirname, './src/facade/index.ts') },
+  { find: '@senars/facade/index', replacement: path.resolve(__dirname, './packages/facade/src/index.ts') },
+  { find: '@senars/facade/lens-registry', replacement: path.resolve(__dirname, './packages/facade/src/lens-registry.ts') },
+  { find: '@senars/facade/optional-subsystems', replacement: path.resolve(__dirname, './packages/facade/src/optional-subsystems.ts') },
+  { find: '@senars/facade/system-one', replacement: path.resolve(__dirname, './packages/facade/src/system-one.ts') },
+  { find: '@senars/facade/games', replacement: path.resolve(__dirname, './packages/facade/src/games.ts') },
+  { find: '@senars/facade/runtime-instance', replacement: path.resolve(__dirname, './packages/facade/src/runtime-instance.ts') },
+  { find: '@senars/facade', replacement: path.resolve(__dirname, './packages/facade/src/index.ts') },
   { find: '@senars/stream/index', replacement: path.resolve(__dirname, './packages/stream/src/index.ts') },
   { find: '@senars/stream/reasoner', replacement: path.resolve(__dirname, './packages/stream/src/reasoner.ts') },
   { find: '@senars/stream', replacement: path.resolve(__dirname, './packages/stream/src/index.ts') },
@@ -1480,9 +1486,9 @@ const aliases = [
   { find: '@senars/eval/session-state.js', replacement: path.resolve(__dirname, './packages/eval/src/session-state.ts') },
   { find: '@senars/eval', replacement: path.resolve(__dirname, './packages/eval/src/index.ts') },
   { find: '@senars/plugins', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
-  { find: '@senars/genome/index', replacement: path.resolve(__dirname, './src/genome/index.ts') },
-  { find: '@senars/profiles/index', replacement: path.resolve(__dirname, './src/profiles/index.ts') },
-  { find: '@senars/rl/baselines', replacement: path.resolve(__dirname, './src/rl/baselines/index.ts') },
+  { find: '@senars/genome/index', replacement: path.resolve(__dirname, './packages/genome/src/index.ts') },
+  { find: '@senars/profiles/index', replacement: path.resolve(__dirname, './packages/profiles/src/index.ts') },
+  { find: '@senars/rl/baselines', replacement: path.resolve(__dirname, './packages/rl/src/baselines/index.ts') },
   { find: '@senars/game/Game', replacement: path.resolve(__dirname, './packages/game/src/Game.ts') },
   { find: '@senars/game/impls/ArithmeticGame', replacement: path.resolve(__dirname, './packages/game/src/impls/ArithmeticGame.ts') },
   { find: '@senars/game/impls/CatchGame', replacement: path.resolve(__dirname, './packages/game/src/impls/CatchGame.ts') },
@@ -1713,7 +1719,7 @@ const aliases = [
   },
   { find: '@senars/bridge/index', replacement: path.resolve(__dirname, './packages/bridge/src/index.ts') },
   { find: '@senars/schemas/index', replacement: path.resolve(__dirname, './packages/schemas/src/index.ts') },
-  { find: '@senars/rl/index', replacement: path.resolve(__dirname, './src/rl/index.ts') },
+  { find: '@senars/rl/index', replacement: path.resolve(__dirname, './packages/rl/src/index.ts') },
   {
     find: '@senars/strategies/index',
     replacement: path.resolve(__dirname, './packages/strategies/src/index.ts'),
@@ -1766,7 +1772,7 @@ const aliases = [
     find: '@senars/faculties/index',
     replacement: path.resolve(__dirname, './packages/faculties/src/index.ts'),
   },
-  { find: '@senars/facade/index', replacement: path.resolve(__dirname, './src/facade/index.ts') },
+  { find: '@senars/facade/index', replacement: path.resolve(__dirname, './packages/facade/src/index.ts') },
   { find: '@senars/stream/index', replacement: path.resolve(__dirname, './packages/stream/src/index.ts') },
   { find: '@senars/reflex/index', replacement: path.resolve(__dirname, './packages/reflex/src/index.ts') },
   { find: '@senars/health/index', replacement: path.resolve(__dirname, './src/health/index.ts') },

@@ -6,10 +6,10 @@ import { createLogger } from '@senars/util/logger';
 import { randomSourceOf } from '@senars/util/random';
 import type { ReflexBindable } from '@senars/focus/GameFocus';
 import { ThreadScope } from '@senars/kernel/thread-scope';
-import type { LMService } from '../lm';
-import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
-import { ContrastiveMemory } from '../lm/system-one/contrastive';
-import { createLMServiceCortex } from '../lm/system-one/cortex-adapter';
+import type { LMService } from '@senars/lm';
+import { embeddingRuntime, resolveEmbeddingGenerator } from '@senars/lm/embedding-runtime';
+import { ContrastiveMemory } from '@senars/lm/system-one/contrastive';
+import { createLMServiceCortex } from '@senars/lm/system-one/cortex-adapter';
 import {
   type ChooseRequest,
   type ChooseResult,
@@ -17,37 +17,37 @@ import {
   type DecideRequest,
   type DecideResult,
   type Decider,
-} from '../lm/system-one/decide';
-import { createDispatcher, type DispatcherOptions, StubCortex } from '../lm/system-one/dispatcher';
-import { JudgmentDataset } from '../lm/system-one/distill';
-import { createEmbeddingCache, type EmbeddingCache } from '../lm/system-one/embedding-cache';
-import { createGroundednessGate } from '../lm/system-one/groundedness-gate';
+} from '@senars/lm/system-one/decide';
+import { createDispatcher, type DispatcherOptions, StubCortex } from '@senars/lm/system-one/dispatcher';
+import { JudgmentDataset } from '@senars/lm/system-one/distill';
+import { createEmbeddingCache, type EmbeddingCache } from '@senars/lm/system-one/embedding-cache';
+import { createGroundednessGate } from '@senars/lm/system-one/groundedness-gate';
 import {
   type BeliefSource,
   mineHardNegatives,
   seedContrastiveMemory,
-} from '../lm/system-one/hard-negatives';
-import { createHttpManifold } from '../lm/system-one/http-manifold';
+} from '@senars/lm/system-one/hard-negatives';
+import { createHttpManifold } from '@senars/lm/system-one/http-manifold';
 import {
   createJudgmentPipeline,
   type JudgmentPipeline,
   type PipelineSpec,
-} from '../lm/system-one/judgment-pipeline';
-import { LMReflex } from '../lm/system-one/lm-reflex';
-import { createManifold, type ManifoldConfig } from '../lm/system-one/manifold';
-import { ManifoldReflex } from '../lm/system-one/manifold-reflex';
-import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-grader';
-import { createTraceGrader } from '../lm/system-one/trace-grader';
+} from '@senars/lm/system-one/judgment-pipeline';
+import { LMReflex } from '@senars/lm/system-one/lm-reflex';
+import { createManifold, type ManifoldConfig } from '@senars/lm/system-one/manifold';
+import { ManifoldReflex } from '@senars/lm/system-one/manifold-reflex';
+import type { TraceGradeInput, TraceGradeResult } from '@senars/lm/system-one/trace-grader';
+import { createTraceGrader } from '@senars/lm/system-one/trace-grader';
 import type {
   CognitiveDispatcher,
   JudgmentManifold,
   JudgmentProposition,
   JudgmentQuery,
-} from '../lm/system-one/types';
-import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from '../lm/system-one/types';
-import { composeModelDigest, encoderDigest } from '../lm/system-one/wasi-runtime';
+} from '@senars/lm/system-one/types';
+import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from '@senars/lm/system-one/types';
+import { composeModelDigest, encoderDigest } from '@senars/lm/system-one/wasi-runtime';
 import { recordEmbeddingCacheEvent } from '@senars/metrics/prometheus';
-import type { NARConfig } from '../nar/config';
+import type { NARConfig } from '@senars/nar/nar/config';
 import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
 import type { Reflex } from '@senars/reflex/Reflex';
 
@@ -212,7 +212,7 @@ export class SystemOneRuntime {
     }
 
     // Create cortex adapter if provider is not 'off'
-    let cortex: import('../lm/system-one/types').GenerativeCortex;
+    let cortex: import('@senars/lm/system-one/types').GenerativeCortex;
     if (
       systemOneConfig.cortex?.provider &&
       systemOneConfig.cortex.provider !== 'off' &&

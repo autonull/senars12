@@ -18,7 +18,7 @@ import {
   profileHelpSection,
   standardSections,
 } from './lib/cli-utils';
-import { listProfiles } from '../profiles/index';
+import { listProfiles } from '@senars/profiles/index';
 import { runEntrypoint } from './lib/fatal-error';
 
 /** Build help sections dynamically from profile registry and command manifest. */

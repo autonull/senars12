@@ -126,7 +126,7 @@ export {
   Memory,
   symbolicSummary,
 } from '@senars/memory/index';
-export { ProposalBag } from '../meta/index';
+export { ProposalBag } from '@senars/meta/index';
 export { withinWorkspace } from '@senars/motor/workspace';
 export { NARExecution } from '../nar-execution';
 export { type PerceivedInterpretation, validateInterpretation } from '@senars/nl/formalizer';

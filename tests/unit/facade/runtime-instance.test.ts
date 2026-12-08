@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
+import { createRuntimeInstance } from '@senars/facade/runtime-instance';
 
 /**
  * RuntimeInstance isolation (TODO15 §1.5/D10): two instances share no

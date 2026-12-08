@@ -8,9 +8,9 @@ import {
 } from '@senars/game/impls/ConversationGame';
 import { createSelfMetaGame, type SelfMetaGameImpl } from '@senars/game/impls/SelfMetaGame';
 import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/GateRegistry';
-import type { ProofMettaProposer } from '../meta/index';
-import { ProposalBag } from '../meta/proposal-bag';
-import type { NARConfig } from '../nar/config';
+import type { ProofMettaProposer } from '@senars/meta/index';
+import { ProposalBag } from '@senars/meta/proposal-bag';
+import type { NARConfig } from '@senars/nar/nar/config';
 import type { Reflex } from '@senars/reflex/Reflex';
 import type { ContradictionEvent, NAREventMap, NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';

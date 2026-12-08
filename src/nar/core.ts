@@ -14,7 +14,7 @@ import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameter
 import type { ParameterLedger } from '@senars/config/parameter-ledger';
 import { createBootstrapTasks, DriveManager } from '@senars/drives';
 import { SenarsError } from '@senars/errors/senars-error';
-import { type GameAttachOptions, GameManager } from '../facade/games';
+import { type GameAttachOptions, GameManager } from '@senars/facade/games';
 import {
   askNaturalLanguage,
   askWithDerivation,
@@ -30,9 +30,9 @@ import {
   initializeTools,
   injectBootstrapGoals,
   perceive,
-} from '../facade/index';
-import { createOptionalSubsystems } from '../facade/optional-subsystems';
-import type { SystemOneRuntime } from '../facade/system-one';
+} from '@senars/facade/index';
+import { createOptionalSubsystems } from '@senars/facade/optional-subsystems';
+import type { SystemOneRuntime } from '@senars/facade/system-one';
 import type { FocusBag } from '@senars/focus/FocusBag';
 import type { GameFocus, GameFocusOptions, ReflexBindable } from '@senars/focus/GameFocus';
 import type { ConversationGame } from '@senars/game/impls/ConversationGame';
@@ -72,7 +72,7 @@ import type { Concept } from '@senars/memory';
 import { Memory } from '@senars/memory';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';
 import type { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
-import type { ProofMettaProposer } from '../meta/index';
+import type { ProofMettaProposer } from '@senars/meta/index';
 import { MetricsCollector, updateCognitiveStateMetrics } from '@senars/metrics';
 import { NARExecution } from '../nar-execution';
 import { NARIO } from '../nar-io';

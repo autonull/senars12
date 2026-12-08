@@ -111,6 +111,11 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   nl: 'packages/nl/src',
   logics: 'packages/logics/src',
   game: 'packages/game/src',
+  meta: 'packages/meta/src',
+  genome: 'packages/genome/src',
+  profiles: 'packages/profiles/src',
+  facade: 'packages/facade/src',
+  rl: 'packages/rl/src',
   metta: 'packages/metta/src',
   cognitive: 'packages/cognitive/src',
   oracles: 'packages/oracles/src',
@@ -326,7 +331,7 @@ export async function runIntegrity(): Promise<IntegrityReport> {
   });
 
   // Flexibility + auditability (in-process): profile cells boot; fold replay digest stable.
-  const { listProfiles, instantiateProfile } = await import('../src/profiles/index.ts');
+  const { listProfiles, instantiateProfile } = await import('@senars/profiles/index');
   const { createRepertoire } = await import('@senars/admit/repertoire');
   const { canonicalJson } = await import('@senars/kernel/canonical-json');
   const { DeterministicClock } = await import('@senars/kernel/env');

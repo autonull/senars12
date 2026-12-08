@@ -6,12 +6,12 @@
  * instance every caller has to null-check twice — once here, once at use.
  */
 
-import { MiningBag } from '../lm/system-one/hard-negatives';
+import { MiningBag } from '@senars/lm/system-one/hard-negatives';
 import { EpisodeConsolidator } from '@senars/memory/episode-consolidator';
-import { ProofMettaProposer } from '../meta/index';
+import { ProofMettaProposer } from '@senars/meta/index';
 // NARConfig, not NAR — importing the class here would close a type-only cycle
 // back to nar.ts, which `deps:gate` erases but the complexity ledger counts.
-import type { NARConfig } from '../nar/config';
+import type { NARConfig } from '@senars/nar/nar/config';
 import { RLFPLearner } from '@senars/rlfp';
 import type { RandomSource } from '@senars/util/primitives';
 

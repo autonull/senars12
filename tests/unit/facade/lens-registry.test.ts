@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
-import { LensRegistry } from '../../../src/facade/lens-registry';
-import { getProfile, instantiateProfile } from '../../../src/profiles/index';
+import { createRuntimeInstance } from '@senars/facade/runtime-instance';
+import { LensRegistry } from '@senars/facade/lens-registry';
+import { getProfile, instantiateProfile } from '@senars/profiles/index';
 import { mintCognitiveEvent, type CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /**

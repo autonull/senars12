@@ -11,7 +11,7 @@ import {
   getProfile,
   instantiateProfile,
   listProfiles,
-} from '../../../src/profiles/index';
+} from '@senars/profiles/index';
 import { ProposalLifecycle } from '@senars/proposal/lifecycle';
 import { termParser } from '@senars/terms';
 

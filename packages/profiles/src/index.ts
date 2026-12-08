@@ -8,8 +8,8 @@
 
 import { SenarsError } from '@senars/errors/senars-error';
 import { CORE_FACULTIES, FacultyRegistry } from '@senars/faculties/specs';
-import { createRuntimeInstance, type RuntimeInstance } from '../facade/runtime-instance';
-import type { ILMService } from '../lm/interfaces';
+import { createRuntimeInstance, type RuntimeInstance } from '@senars/facade/runtime-instance';
+import type { ILMService } from '@senars/lm/interfaces';
 import { unique } from '@senars/util/collections';
 
 /** Builtin profile ids. */
