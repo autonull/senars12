@@ -26,7 +26,7 @@ function checkDrift(): string[] {
   const changed: string[] = [];
   if (!existsSync('.git')) return changed; // Not a git repo, skip
 
-  const result = spawnSync('git', ['status', '--porcelain', GEN_DIR], {
+  const result = spawnSync('git', ['status', '--porcelain', GEN_DIR, 'packages/admit/src/projection-handlers.generated.ts'], {
     cwd: ROOT,
     stdio: 'pipe',
   });

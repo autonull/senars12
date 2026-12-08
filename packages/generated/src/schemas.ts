@@ -834,7 +834,12 @@ export const PROJECTION_SPECS = {
     "certificateRequired": true,
     "fragment": "axiomatic",
     "version": 1,
-    "handler": "nal_inheritance_to_implication"
+    "handler": "nal_inheritance_to_implication",
+    "transform": {
+      "kind": "binary-term",
+      "predicate": "implies",
+      "certificate": "proj_nal_ax_inh_imp"
+    }
   },
   "nal_similarity_to_equivalence": {
     "from": "nal",
@@ -849,7 +854,12 @@ export const PROJECTION_SPECS = {
     "certificateRequired": true,
     "fragment": "axiomatic",
     "version": 1,
-    "handler": "nal_similarity_to_equivalence"
+    "handler": "nal_similarity_to_equivalence",
+    "transform": {
+      "kind": "binary-term",
+      "predicate": "iff",
+      "certificate": "proj_nal_ax_sim_iff"
+    }
   },
   "nal_conjunction_to_and": {
     "from": "nal",
@@ -864,7 +874,11 @@ export const PROJECTION_SPECS = {
     "certificateRequired": true,
     "fragment": "axiomatic",
     "version": 1,
-    "handler": "nal_conjunction_to_and"
+    "handler": "nal_conjunction_to_and",
+    "transform": {
+      "kind": "conjunction-fold",
+      "certificate": "proj_nal_ax_conj_and"
+    }
   },
   "ax_implication_to_inheritance": {
     "from": "axiomatic",
@@ -879,7 +893,12 @@ export const PROJECTION_SPECS = {
     },
     "fragment": "nal",
     "version": 1,
-    "handler": "ax_implication_to_inheritance"
+    "handler": "ax_implication_to_inheritance",
+    "transform": {
+      "kind": "binary-formula",
+      "predicate": "inheritance",
+      "certificate": "proj_ax_nal"
+    }
   },
   "ax_equivalence_to_similarity": {
     "from": "axiomatic",
@@ -894,7 +913,12 @@ export const PROJECTION_SPECS = {
     },
     "fragment": "nal",
     "version": 1,
-    "handler": "ax_equivalence_to_similarity"
+    "handler": "ax_equivalence_to_similarity",
+    "transform": {
+      "kind": "binary-formula",
+      "predicate": "similarity",
+      "certificate": "proj_ax_nal"
+    }
   },
   "nal_truth_to_fuzzy": {
     "from": "nal",
@@ -911,7 +935,11 @@ export const PROJECTION_SPECS = {
     },
     "fragment": "fuzzy",
     "version": 1,
-    "handler": "nal_truth_to_fuzzy"
+    "handler": "nal_truth_to_fuzzy",
+    "transform": {
+      "kind": "truth-to-fuzzy",
+      "certificate": "proj_nal_fuzzy_truth"
+    }
   },
   "proj-deduction": {
     "from": "nal",
@@ -3041,6 +3069,11 @@ export const ProjectionSpecSchema = z.object({
   version: positiveInt(),
   digest: z.string().optional(),
   handler: nonEmpty().optional(),
+  transform: z.object({
+    kind: z.enum(['binary-term', 'binary-formula', 'conjunction-fold', 'truth-to-fuzzy']),
+    predicate: z.string().optional(),
+    certificate: z.string(),
+  }).optional(),
   premiseTemplate: nonEmpty().optional(),
   conclusionTemplate: nonEmpty().optional(),
 });

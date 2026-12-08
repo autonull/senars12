@@ -376,31 +376,37 @@ export const Defs = {
         from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'INHERITANCE' },
         truthParams: { ceiling: 0.95 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
         handler: 'nal_inheritance_to_implication',
+        transform: { kind: 'binary-term', predicate: 'implies', certificate: 'proj_nal_ax_inh_imp' },
       },
       nal_similarity_to_equivalence: {
         from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'SIMILARITY' },
         truthParams: { ceiling: 0.95 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
         handler: 'nal_similarity_to_equivalence',
+        transform: { kind: 'binary-term', predicate: 'iff', certificate: 'proj_nal_ax_sim_iff' },
       },
       nal_conjunction_to_and: {
         from: 'nal', to: 'axiomatic', conditionAST: { kind: 'term-op', op: 'CONJUNCTION' },
         truthParams: { ceiling: 0.9 }, certificateRequired: true, fragment: 'axiomatic', version: 1,
         handler: 'nal_conjunction_to_and',
+        transform: { kind: 'conjunction-fold', certificate: 'proj_nal_ax_conj_and' },
       },
       ax_implication_to_inheritance: {
         from: 'axiomatic', to: 'nal', conditionAST: { kind: 'formula', connective: 'IMPLIES', atoms: true },
         truthParams: { ceiling: 0.85 }, fragment: 'nal', version: 1,
         handler: 'ax_implication_to_inheritance',
+        transform: { kind: 'binary-formula', predicate: 'inheritance', certificate: 'proj_ax_nal' },
       },
       ax_equivalence_to_similarity: {
         from: 'axiomatic', to: 'nal', conditionAST: { kind: 'formula', connective: 'IFF', atoms: true },
         truthParams: { ceiling: 0.85 }, fragment: 'nal', version: 1,
         handler: 'ax_equivalence_to_similarity',
+        transform: { kind: 'binary-formula', predicate: 'similarity', certificate: 'proj_ax_nal' },
       },
       nal_truth_to_fuzzy: {
         from: 'nal', to: 'fuzzy', conditionAST: { kind: 'always' },
         truthParams: { ceiling: 0.8, truthMap: { scale: 1, shift: 0 } }, fragment: 'fuzzy', version: 1,
         handler: 'nal_truth_to_fuzzy',
+        transform: { kind: 'truth-to-fuzzy', certificate: 'proj_nal_fuzzy_truth' },
       },
       'proj-deduction': {
         from: 'nal', to: 'nal', conditionAST: { kind: 'arity', count: 2 }, premiseTemplate: '(A ==> B)',

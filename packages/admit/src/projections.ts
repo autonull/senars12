@@ -89,88 +89,14 @@ export function handlerDigest(handler: ProjectionHandler): string {
 }
 
 // ---------------------------------------------------------------------------
-// Cross-logic handlers (structural transforms formerly in logics/projections;
-// conditions stay declarative in their specs, transforms are pinned here)
+// Cross-logic handlers: generated from genome `transform` descriptors (C47)
 // ---------------------------------------------------------------------------
 
-const termToAtom = (term: Term): Atom => {
-  if (term.op === TermOp.CONSTANT) {
-    return { predicate: (term as ConstantTerm).value, args: [], negated: false };
-  }
-  if (term.op === TermOp.VARIABLE) {
-    return { predicate: (term as VariableTerm).name, args: [], negated: false };
-  }
-  const ct = term as CompoundTerm;
-  return { predicate: ct.op, args: ct.args, negated: false };
-};
+import { GENERATED_PROJECTION_HANDLERS } from './projection-handlers.generated';
 
-const atomToTerm = (atom: Atom): Term => {
-  if (atom.args.length === 0) return termInterner.constant(atom.predicate);
-  if (atom.args.length === 1) return atom.args[0]!;
-  return termInterner.compound(TermOp.PRODUCT, ...atom.args);
-};
-
-const stampLabel = (stamp?: Stamp): string => stamp?.id ?? 'nostamp';
-
-const axBinary = (input: ProjectionHandlerInput, predicate: string): ProjectionHandlerOutput => {
-  const formula = input.formula;
-  if (!formula || !isCompound(formula)) {
-    throw new SenarsError('Expected compound formula', 'VALIDATION_ERROR', {
-      formula: formula?.toString?.() ?? 'unknown',
-    });
-  }
-  const subj = atomToTerm(formula.left as Atom);
-  const pred = atomToTerm(formula.right as Atom);
-  return {
-    formula: { predicate, args: [subj, pred], negated: false } as Formula,
-    truth: input.truth,
-    certificate: `proj_ax_nal(${stampLabel(input.stamp)})`,
-  };
-};
-
-export const BUILTIN_PROJECTION_HANDLERS: Readonly<Record<string, ProjectionHandler>> = {
-  nal_inheritance_to_implication: (input) => {
-    const term = input.term as CompoundTerm;
-    return {
-      formula: implies(termToAtom(term.args[0]!), termToAtom(term.args[1]!)),
-      truth: input.truth,
-      certificate: `proj_nal_ax_inh_imp(${stampLabel(input.stamp)})`,
-    };
-  },
-  nal_similarity_to_equivalence: (input) => {
-    const term = input.term as CompoundTerm;
-    return {
-      formula: iff(termToAtom(term.args[0]!), termToAtom(term.args[1]!)),
-      truth: input.truth,
-      certificate: `proj_nal_ax_sim_iff(${stampLabel(input.stamp)})`,
-    };
-  },
-  nal_conjunction_to_and: (input) => {
-    const term = input.term as CompoundTerm;
-    const formulas = term.args.map(termToAtom);
-    let formula: Formula = formulas[0]!;
-    for (let i = 1; i < formulas.length; i++) formula = and(formula, formulas[i]!);
-    return {
-      formula,
-      truth: input.truth,
-      certificate: `proj_nal_ax_conj_and(${stampLabel(input.stamp)})`,
-    };
-  },
-  ax_implication_to_inheritance: (input) => axBinary(input, 'inheritance'),
-  ax_equivalence_to_similarity: (input) => axBinary(input, 'similarity'),
-  nal_truth_to_fuzzy: (input) => ({
-    formula: {
-      predicate: 'fuzzy_membership',
-      args: [
-        termInterner.constant(input.truth.f.toFixed(3)),
-        termInterner.constant((1 - input.truth.c).toFixed(3)),
-      ],
-      negated: false,
-    } as Formula,
-    truth: input.truth,
-    certificate: `proj_nal_fuzzy_truth(${stampLabel(input.stamp)})`,
-  }),
-};
+/** Builtin handler registry (generated from genome transform descriptors). */
+export const BUILTIN_PROJECTION_HANDLERS: Readonly<Record<string, ProjectionHandler>> =
+  GENERATED_PROJECTION_HANDLERS;
 
 // ---------------------------------------------------------------------------
 // Conclusion templates: tiny Narsese-template grammar over premise variables

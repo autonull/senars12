@@ -38,6 +38,11 @@ export function generateProjectionSchemas(): string[] {
   lines.push('  version: positiveInt(),');
   lines.push('  digest: z.string().optional(),');
   lines.push('  handler: nonEmpty().optional(),');
+  lines.push('  transform: z.object({');
+  lines.push("    kind: z.enum(['binary-term', 'binary-formula', 'conjunction-fold', 'truth-to-fuzzy']),");
+  lines.push('    predicate: z.string().optional(),');
+  lines.push('    certificate: z.string(),');
+  lines.push('  }).optional(),');
   lines.push('  premiseTemplate: nonEmpty().optional(),');
   lines.push('  conclusionTemplate: nonEmpty().optional(),');
   lines.push('});');

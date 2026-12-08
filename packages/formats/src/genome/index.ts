@@ -25,6 +25,7 @@ import { generateProjectionSchemas } from './schemas/projection';
 import { generateRuleSchemas } from './schemas/rules';
 import { generateUnionSchemas } from './schemas/unions';
 import { generateBookSchemas } from './schemas/book';
+import { generateProjectionHandlersFile } from './handlers';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, '..', '..', '..', 'generated', 'src');
@@ -77,6 +78,11 @@ function generate(): string {
 const output = generate();
 writeFileSync(join(OUT_DIR, 'schemas.ts'), output);
 console.log('Generated:', join(OUT_DIR, 'schemas.ts'));
+
+const handlersOut = join(__dirname, '..', '..', '..', 'admit', 'src', 'projection-handlers.generated.ts');
+mkdirSync(dirname(handlersOut), { recursive: true });
+writeFileSync(handlersOut, generateProjectionHandlersFile());
+console.log('Generated:', handlersOut);
 
 // JSON Schema generation placeholder
 // writeJsonSchemas();
