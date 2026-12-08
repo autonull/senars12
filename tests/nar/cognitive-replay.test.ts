@@ -11,8 +11,8 @@ import {
   readGateEventsWithGate,
   replayGateEvents,
   type GateTopicState,
-} from '../../src/log/topics';
-import { createLogStore } from '../../src/log/store';
+} from '@senars/log/topics';
+import { createLogStore } from '@senars/log/store';
 
 const driveAllGates = (): GateRegistry => {
   const registry = new GateRegistry();

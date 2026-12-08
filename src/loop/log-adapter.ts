@@ -7,8 +7,8 @@
 
 import type { CognitiveEvent } from '@senars/generated/schemas';
 import type { Env } from '@senars/kernel/env';
-import type { LogEntry } from '../log/events';
-import type { LogStore } from '../log/store';
+import type { LogEntry } from '@senars/log/events';
+import type { LogStore } from '@senars/log/store';
 import { createLogger } from '@senars/util/logger';
 import type { LoopEvent, LoopEventType } from './types';
 

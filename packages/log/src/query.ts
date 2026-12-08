@@ -14,6 +14,7 @@ import {
   isTaskAdmittedEvent,
 } from './events';
 import type { LogStore } from './store';
+import { unique } from '@senars/util/collections';
 
 /** Query filter operators. */
 export type FilterOp =
@@ -334,7 +335,7 @@ export async function aggregate(
       } else if ('max' in agg) {
         values[name] = nums.length > 0 ? Math.max(...nums) : null;
       } else if ('distinct' in agg) {
-        values[name] = [...new Set(values_)].length;
+        values[name] = unique(values_).length;
       } else if ('histogram' in agg && agg.histogram.buckets) {
         const buckets = agg.histogram.buckets;
         const counts = new Array(buckets.length - 1).fill(0);

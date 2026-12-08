@@ -16,6 +16,7 @@
     "@senars/bag": "workspace:*",
     "@senars/config": "workspace:*",
     "@senars/errors": "workspace:*",
+    "@senars/log": "workspace:*",
     "@senars/schemas": "workspace:*",
     "@senars/strategies": "workspace:*",
     "@senars/terms": "workspace:*",

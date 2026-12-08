@@ -14,10 +14,10 @@ import { Memory } from '@senars/memory';
 import { termParser } from '@senars/terms';
 import { v4 as uuidv4 } from 'uuid';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createDerivationTopicState, flushDerivationFires, flushDerivationRecords, readDerivationRecords, type DerivationTopicState } from '../../src/log/topics';
-import { createGateTopicState, flushGateEvents, readGateEvents, type GateTopicState } from '../../src/log/topics';
-import type { LogStore } from '../../src/log/store';
-import { createLogStore } from '../../src/log/store';
+import { createDerivationTopicState, flushDerivationFires, flushDerivationRecords, readDerivationRecords, type DerivationTopicState } from '@senars/log/topics';
+import { createGateTopicState, flushGateEvents, readGateEvents, type GateTopicState } from '@senars/log/topics';
+import type { LogStore } from '@senars/log/store';
+import { createLogStore } from '@senars/log/store';
 
 const mkTaskAdmitted = (
   overrides: Partial<{

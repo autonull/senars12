@@ -20,7 +20,7 @@
       "@senars/cognitive/*": ["../src/cognitive/*"],
       "@senars/agent/*": ["../src/agent/*"],
       "@senars/ports/*": ["../src/ports/*"],
-      "@senars/log/*": ["../src/log/*"],
+      "@senars/log/*": ["../packages/log/src/*"],
       "@senars/drives/*": ["../src/drives/*"]
     }
   },

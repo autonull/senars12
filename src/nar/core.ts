@@ -55,7 +55,7 @@ import {
   readGateEvents,
   type DerivationTopicState,
   type GateTopicState,
-} from '../log/topics';
+} from '@senars/log/topics';
 import { SchemaInductor } from '../learning/schema-induction';
 import type { LMService, SeNARSRegistry } from '../lm';
 import { LMRules } from '../lm';
@@ -66,8 +66,8 @@ import { createSystemOneLMRuleAdapter } from '../lm/system-one/rule-adapter';
 import { createNarTelemetrySinks, createTelemetryEmitter } from '../lm/system-one/telemetry';
 import type { TraceGradeInput, TraceGradeResult } from '../lm/system-one/trace-grader';
 import type { CognitiveDispatcher, JudgmentManifold } from '../lm/system-one/types';
-import { LogStoreStatePersister } from '../log/StatePersister';
-import type { LogStore } from '../log/store';
+import { LogStoreStatePersister } from '@senars/log/StatePersister';
+import type { LogStore } from '@senars/log/store';
 import type { Concept } from '@senars/memory';
 import { Memory } from '@senars/memory';
 import type { EmbeddingGenerator } from '@senars/memory/embedding';

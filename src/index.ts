@@ -87,7 +87,7 @@ export { createLMService, createMockLMService, LMService } from './lm/lm-service
 export { MiningBag } from './lm/system-one/hard-negatives';
 // Log
 /** Event log adapter over LogStore. @public */
-export * from './log/index';
+export * from '@senars/log/index';
 // Phase B (REFACTOR.todo2): episodic memory consolidation as an AIKR process
 // Memory (core)
 export type {
@@ -184,8 +184,8 @@ export { SystemOneManifold, createManifold, type ManifoldConfig } from './lm/sys
 
 // Log
 /** Event log replay and store. @public */
-export { replay, type ReplayOptions, type ReplayResult } from './log/replay';
-export { LogStore, type LogStoreConfig, createLogStore } from './log/store';
+export { replay, type ReplayOptions, type ReplayResult } from '@senars/log/replay';
+export { LogStore, type LogStoreConfig, createLogStore } from '@senars/log/store';
 
 // OTEL
 /** OpenTelemetry tracing setup. @public */

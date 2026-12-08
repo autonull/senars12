@@ -15,10 +15,10 @@ import { NarEventBus } from '@senars/types/events';
 import { currentIdCount, makeId, sequentialIdSource } from '@senars/util/id';
 import { type RandomSource, SeededRNG, type StatefulRandomSource } from '@senars/util/random';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createDerivationTopicState, readDerivationFires, readDerivationRecords } from '../../src/log/topics';
-import { createGateTopicState, flushGateEvents, readGateEvents } from '../../src/log/topics';
-import type { LogStore } from '../../src/log/store';
-import { createLogStore } from '../../src/log/store';
+import { createDerivationTopicState, readDerivationFires, readDerivationRecords } from '@senars/log/topics';
+import { createGateTopicState, flushGateEvents, readGateEvents } from '@senars/log/topics';
+import type { LogStore } from '@senars/log/store';
+import { createLogStore } from '@senars/log/store';
 import { e2eNARConfig } from '../e2e/fixtures';
 
 const testStateDir = join(process.cwd(), '.cache', 'test-core19-c4');

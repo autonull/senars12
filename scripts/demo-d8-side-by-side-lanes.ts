@@ -6,7 +6,7 @@ import { configDigest } from '@senars/config/digest';
 import { createEconomyStateFromEnv } from '../src/economy/index.js';
 import { createFacultyRegistry } from '../src/faculties/index.js';
 import { createEnv } from '@senars/kernel/env';
-import { createLogStore } from '../src/log/store.js';
+import { createLogStore } from '@senars/log/store';
 import { createCognitiveLoop } from '../src/loop/index.js';
 import { createOracleRegistry } from '../src/oracles/oracle.js';
 

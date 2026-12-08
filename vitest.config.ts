@@ -796,24 +796,24 @@ const aliases = [
   // Log
   {
     find: '@senars/log/StatePersister',
-    replacement: path.resolve(__dirname, './src/log/StatePersister.ts'),
+    replacement: path.resolve(__dirname, './packages/log/src/StatePersister.ts'),
   },
-  { find: '@senars/log/store', replacement: path.resolve(__dirname, './src/log/store.ts') },
+  { find: '@senars/log/store', replacement: path.resolve(__dirname, './packages/log/src/store.ts') },
   {
     find: '@senars/log/GateEventLedger',
-    replacement: path.resolve(__dirname, './src/log/GateEventLedger.ts'),
+    replacement: path.resolve(__dirname, './packages/log/src/GateEventLedger.ts'),
   },
   {
     find: '@senars/log/DerivationLedger',
-    replacement: path.resolve(__dirname, './src/log/DerivationLedger.ts'),
+    replacement: path.resolve(__dirname, './packages/log/src/DerivationLedger.ts'),
   },
   {
     find: '@senars/log/replay-compat',
-    replacement: path.resolve(__dirname, './src/log/replay-compat.ts'),
+    replacement: path.resolve(__dirname, './packages/log/src/replay-compat.ts'),
   },
   {
     find: '@senars/log/KernelLedger',
-    replacement: path.resolve(__dirname, './src/log/KernelLedger.ts'),
+    replacement: path.resolve(__dirname, './packages/log/src/KernelLedger.ts'),
   },
   // Game/impls
   { find: '@senars/game/registry', replacement: path.resolve(__dirname, './src/game/registry.ts') },
@@ -1280,8 +1280,12 @@ const aliases = [
   { find: '@senars/kernel/truth-constants', replacement: path.resolve(__dirname, './packages/kernel/src/truth-constants.ts') },
   { find: '@senars/kernel', replacement: path.resolve(__dirname, './packages/kernel/src/index.ts') },
   { find: '@senars/logics', replacement: path.resolve(__dirname, './src/logics/index.ts') },
-  { find: '@senars/log/index', replacement: path.resolve(__dirname, './src/log/index.ts') },
-  { find: '@senars/log', replacement: path.resolve(__dirname, './src/log/index.ts') },
+  { find: '@senars/log/index', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
+  { find: '@senars/log/EventLogAdapter', replacement: path.resolve(__dirname, './packages/log/src/EventLogAdapter.ts') },
+  { find: '@senars/log/events', replacement: path.resolve(__dirname, './packages/log/src/events.ts') },
+  { find: '@senars/log/replay', replacement: path.resolve(__dirname, './packages/log/src/replay.ts') },
+  { find: '@senars/log/topics', replacement: path.resolve(__dirname, './packages/log/src/topics.ts') },
+  { find: '@senars/log', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
   {
     find: '@senars/verification',
     replacement: path.resolve(__dirname, './src/verification/index.ts'),
@@ -1487,7 +1491,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/logic/commands.ts'),
   },
   { find: '@senars/logic/parse', replacement: path.resolve(__dirname, './src/logic/parse.ts') },
-  { find: '@senars/log/index', replacement: path.resolve(__dirname, './src/log/index.ts') },
+  { find: '@senars/log/index', replacement: path.resolve(__dirname, './packages/log/src/index.ts') },
   { find: '@senars/formats/index', replacement: path.resolve(__dirname, './src/formats/index.ts') },
   { find: '@senars/admit/index', replacement: path.resolve(__dirname, './src/admit/index.ts') },
   { find: '@senars/worlds/index', replacement: path.resolve(__dirname, './src/worlds/index.ts') },

@@ -7,17 +7,17 @@
  */
 
 import { createLogger } from '@senars/util/logger';
-import type { DriveManager } from '../drives';
+import type { DriveManager } from '@senars/drives';
 import type { Memory } from '@senars/memory';
-import type { QueryAPI } from '../query/api';
+import type { QueryAPI } from '@senars/query/api';
 import {
   BOUNDARY_FILENAME,
   type ConsistencyBoundary,
   decodeBoundary,
   encodeBoundary,
-} from '../state/boundary';
-import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '../state/codec';
-import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '../task/record';
+} from '@senars/state/boundary';
+import { decodeState, encodeState, NAR_STATE_SCHEMA_VERSION } from '@senars/state/codec';
+import { rehydrateTask, serializeTaskRecord, type TaskRecord } from '@senars/task/record';
 import { termParser } from '@senars/terms';
 import type { TaskType } from '@senars/types';
 import { createSnapshotManager, type SnapshotConfig, type SnapshotManager } from './snapshot';

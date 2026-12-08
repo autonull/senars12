@@ -1703,6 +1703,7 @@
     "@senars/events": "workspace:*",
     "@senars/generated": "workspace:*",
     "@senars/kernel": "workspace:*",
+    "@senars/log": "workspace:*",
     "@senars/memory": "workspace:*",
     "@senars/observe": "workspace:*",
     "@senars/rules": "workspace:*",

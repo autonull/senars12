@@ -7,8 +7,8 @@ import { NarEventBus } from '@senars/nar';
 import { SeededRNG } from '@senars/util/random';
 import { sequentialIdSource } from '@senars/util/id';
 import { describe, expect, it } from 'vitest';
-import type { LogStore } from '../../src/log/store';
-import { createLogStore } from '../../src/log/store';
+import type { LogStore } from '@senars/log/store';
+import { createLogStore } from '@senars/log/store';
 import { e2eNARConfig } from '../e2e/fixtures';
 
 /**

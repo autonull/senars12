@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Agent } from '../../../src/agent/Agent';
-import { LogStoreEventLog } from '../../../src/log/EventLogAdapter';
-import { InMemoryLogStore } from '../../../src/log/store';
+import { LogStoreEventLog } from '@senars/log/EventLogAdapter';
+import { InMemoryLogStore } from '@senars/log/store';
 import { mintCognitiveEvent, type CognitiveEvent } from '@senars/schemas/cognitive-events';
 
 /**

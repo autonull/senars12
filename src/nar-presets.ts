@@ -11,7 +11,7 @@ import {
   type SeNARSRegistry,
 } from './lm';
 import type { LMService } from './lm/lm-service';
-import { createLogStore } from './log/store';
+import { createLogStore } from '@senars/log/store';
 import type { NARConfig, SystemOneConfig } from './nar/config';
 import { NAR } from './nar/core';
 import type { DecisionPort } from './ports/decision';

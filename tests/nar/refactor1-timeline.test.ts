@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { EpisodicMemory } from '@senars/agent';
 import { ProofStreamRing } from '@senars/rules';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createLogStoreEventLog } from '../../src/log/EventLogAdapter';
+import { createLogStoreEventLog } from '@senars/log/EventLogAdapter';
 
 const dirs: string[] = [];
 const tmpBase = async (): Promise<string> => {

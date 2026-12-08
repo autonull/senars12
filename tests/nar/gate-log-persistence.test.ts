@@ -4,9 +4,9 @@ import { join } from 'node:path';
 import { GateRegistry } from '../../src/governance/gates/GateRegistry';
 import { replayTaskAdmissions } from '@senars/log';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createGateTopicState, flushGateEvents, readGateEvents, readGateEventsWithGate, replayGateEvents, type GateTopicState } from '../../src/log/topics';
-import type { LogStore } from '../../src/log/store';
-import { createLogStore } from '../../src/log/store';
+import { createGateTopicState, flushGateEvents, readGateEvents, readGateEventsWithGate, replayGateEvents, type GateTopicState } from '@senars/log/topics';
+import type { LogStore } from '@senars/log/store';
+import { createLogStore } from '@senars/log/store';
 
 describe('todo7: gate log persistence (LogStoreGateEventLedger)', () => {
   let logStore: LogStore;

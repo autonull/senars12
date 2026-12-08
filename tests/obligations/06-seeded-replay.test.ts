@@ -19,7 +19,7 @@ import {
 import { createFacultyRegistry } from '../../src/faculties/specs';
 import { createEnv, createEnvCore, type Env } from '@senars/kernel/env';
 import { termInterner } from '@senars/terms/kernel-terms/intern';
-import { createLogStore } from '../../src/log/store';
+import { createLogStore } from '@senars/log/store';
 import { createCognitiveLoop, LOOP_EVENTS, type LoopEvent } from '../../src/loop/index';
 import { createOracleRegistry } from '../../src/oracles/oracle';
 import { createOraclePinStore, withOraclePin } from '../../src/oracles/pins';

@@ -188,6 +188,9 @@ importers:
       '@senars/kernel':
         specifier: workspace:*
         version: link:packages/kernel
+      '@senars/log':
+        specifier: workspace:*
+        version: link:packages/log
       '@senars/memory':
         specifier: workspace:*
         version: link:packages/memory
@@ -503,6 +506,45 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/log:
+    dependencies:
+      '@senars/config':
+        specifier: workspace:*
+        version: link:../config
+      '@senars/errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@senars/events':
+        specifier: workspace:*
+        version: link:../events
+      '@senars/generated':
+        specifier: workspace:*
+        version: link:../generated
+      '@senars/kernel':
+        specifier: workspace:*
+        version: link:../kernel
+      '@senars/memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@senars/rules':
+        specifier: workspace:*
+        version: link:../rules
+      '@senars/schemas':
+        specifier: workspace:*
+        version: link:../schemas
+      '@senars/strategies':
+        specifier: workspace:*
+        version: link:../strategies
+      '@senars/terms':
+        specifier: workspace:*
+        version: link:../terms
+      '@senars/types':
+        specifier: workspace:*
+        version: link:../types
+      '@senars/util':
+        specifier: workspace:*
+        version: link:../util
+
   packages/memory:
     dependencies:
       '@senars/bag':
@@ -514,6 +556,9 @@ importers:
       '@senars/errors':
         specifier: workspace:*
         version: link:../errors
+      '@senars/log':
+        specifier: workspace:*
+        version: link:../log
       '@senars/schemas':
         specifier: workspace:*
         version: link:../schemas
