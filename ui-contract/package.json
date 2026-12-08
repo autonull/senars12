@@ -1,27 +1,30 @@
 {
   "name": "@senars/ui-contract",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./modulation": {
-      "types": "./src/modulation/index.ts",
-      "import": "./src/modulation/index.ts"
+      "types": "./dist/modulation/index.d.ts",
+      "import": "./dist/modulation/index.js"
     },
     "./framework": {
-      "types": "./src/framework/index.ts",
-      "import": "./src/framework/index.ts"
+      "types": "./dist/framework/index.d.ts",
+      "import": "./dist/framework/index.js"
     },
     "./core": {
-      "types": "./src/core/index.ts",
-      "import": "./src/core/index.ts"
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
     }
   },
   "scripts": {
+    "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test:unit": "vitest run --passWithNoTests"
   },

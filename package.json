@@ -1,6 +1,6 @@
 {
   "name": "senars",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.3.4",
@@ -1826,5 +1826,6 @@
     "typescript": "7.0.2",
     "vitest": "^5.1.2",
     "vitest-tsconfig-paths": "^3.4.1"
-  }
+  },
+  "main": "./dist/bin/senars.js"
 }

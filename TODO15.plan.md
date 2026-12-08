@@ -399,7 +399,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 - [ ] Publish `@senars/terms`/`@senars/kernel`/`@senars/ui`/MCP (packages are `private: true`, version `0.0.0`)
   - [x] Build all target packages (`pnpm build` filtered) — JS bundles complete
   - [x] Bump versions to `0.1.0` + remove `private: true` from terms, kernel, ui-components, ui-webllm, ui-server, surface, ui
-  - [ ] Generate declaration files (requires full dependency graph build)
+  - [x] Generate declaration files — all 7 target packages + core deps (errors, util, events, config, budget, types, schemas, generated, admit, genome, mining, worlds, ui-contract) built with `.d.ts`
   - [ ] `pnpm publish --dry-run` verify
   - [ ] Publish to npm registry
 - [x] `npx senars` (kernel zero-dep ⇒ tiny) — CLI command works via `pnpm exec`; publishing pending

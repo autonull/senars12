@@ -83,6 +83,7 @@ export default mergeConfig(baseConfig, {
         if (id.startsWith('@senars/errors')) return true;
         if (id.startsWith('@senars/util')) return true;
         if (id.startsWith('@senars/types')) return true;
+        if (id.startsWith('@senars/ui-contract')) return true;
         if (id.includes('/nar/src/')) return true;
 
         const heavyDeps = [
