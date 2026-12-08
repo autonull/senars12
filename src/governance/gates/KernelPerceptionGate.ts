@@ -47,6 +47,8 @@ export interface KernelPerceptionGateConfig {
   };
   /** Phase E (REFACTOR.todo1): optional source-reputation ceiling (trust-not-truth). */
   reputation?: SourceReputation;
+  /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
+  measurement?: import('../../kernel/measurement').MeasurementPort;
 }
 
 /** The bound on the ingress judgment when config declares none. */
@@ -92,6 +94,7 @@ export class KernelPerceptionGate extends KernelGate {
         ...config?.systemOne,
       },
     };
+    this.setMeasurement(config?.measurement);
 
     if (this.config.systemOne?.enabled && this.config.systemOne.judge) {
       this.judge = this.config.systemOne.judge;

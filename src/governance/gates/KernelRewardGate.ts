@@ -35,6 +35,8 @@ export class EpistemicFirewallViolation extends SenarsError {
 
 export interface KernelRewardGateConfig {
   allowedTargets: ReadonlySet<string>;
+  /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
+  measurement?: import('../../kernel/measurement').MeasurementPort;
 }
 
 export class KernelRewardGate extends KernelGate<PolicyViolationEvent> {
@@ -42,6 +44,7 @@ export class KernelRewardGate extends KernelGate<PolicyViolationEvent> {
 
   constructor(config?: Partial<KernelRewardGateConfig>) {
     super();
+    this.setMeasurement(config?.measurement);
     // Config narrows the table ceiling; it can never widen past it.
     this.allowedTargets = config?.allowedTargets
       ? new Set([...config.allowedTargets].filter((t) => DEFAULT_ALLOWED_TARGETS.has(t)))

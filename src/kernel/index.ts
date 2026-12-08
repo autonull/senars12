@@ -57,6 +57,14 @@ export {
   type PinKey,
   type PinStorePort,
 } from './pin-store';
+export {
+  compositeMeasurement,
+  InMemoryMeasurement,
+  NOOP_MEASUREMENT,
+  type HealthProbe,
+  type HealthProbeResult,
+  type MeasurementPort,
+} from './measurement';
 export type { TruthLike } from './types';
 export {
   fromSchemaTruth,

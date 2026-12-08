@@ -35,6 +35,8 @@ export interface KernelBudgetGateConfig {
   defaultBudget: ReasoningBudget;
   costTable: Record<string, number>;
   eventBus?: BudgetEventBus;
+  /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
+  measurement?: import('../../kernel/measurement').MeasurementPort;
 }
 
 /** What an operation spends: which budget dimension, and its default cost. The dimension,
@@ -104,6 +106,7 @@ export class KernelBudgetGate extends KernelGate<BudgetExhaustedEvent> {
 
   constructor(config?: Partial<KernelBudgetGateConfig>) {
     super();
+    this.setMeasurement(config?.measurement);
     this.costTable = { ...DEFAULT_COST_TABLE, ...config?.costTable };
     this.eventBus = config?.eventBus;
     this.budgetId = (config?.defaultBudget as ReasoningBudget & { id?: string })?.id ?? 'root';

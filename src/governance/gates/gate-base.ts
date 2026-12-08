@@ -2,7 +2,8 @@ import type { CognitiveEvent, PolicyViolationEvent } from '@senars/schemas/cogni
 import { mintCognitiveEvent, validateCognitiveEvent } from '@senars/schemas/cognitive-events';
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
 import { makeId } from '@senars/util/id';
-import { recordGateDecision } from '../../telemetry/index';
+import type { MeasurementPort } from '../../kernel/measurement';
+import { createTelemetryMeasurement } from '../../telemetry/index';
 import { gateLog, type PolicyViolationInput } from '../../kernel/event-ring';
 
 /**
@@ -29,6 +30,14 @@ export const projectOutcome = <TOutput>(
  */
 export abstract class KernelGate<TEvent extends CognitiveEvent = CognitiveEvent> {
   readonly eventLog = gateLog<TEvent>();
+
+  /** Measurement plane (C57): the telemetry fan-out by default, instance port when bound. */
+  protected measurement: MeasurementPort = createTelemetryMeasurement();
+
+  /** Bind an instance measurement port (composition root). */
+  protected setMeasurement(measurement?: MeasurementPort): void {
+    if (measurement) this.measurement = measurement;
+  }
 
   /**
    * How this gate's output reads as a grant or a refusal. Required rather than
@@ -84,7 +93,8 @@ export abstract class KernelGate<TEvent extends CognitiveEvent = CognitiveEvent>
     let correlationId = getCorrelationId(input);
     const correlation = (): string => (correlationId ??= makeId());
     const output = decide(input, correlation);
-    recordGateDecision(gateName, operation, this.outcomeOf(output), correlation);
+    const outcome = this.outcomeOf(output);
+    this.measurement.recordGateDecision(gateName, operation, outcome.granted, outcome.reason, correlation);
     return output;
   }
 

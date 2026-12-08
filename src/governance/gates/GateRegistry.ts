@@ -66,7 +66,7 @@ export class GateRegistry implements IGateRegistry {
   private gates: GateSet;
   private initialized = false;
 
-  constructor() {
+  constructor(private readonly measurement?: import('../../kernel/measurement').MeasurementPort) {
     this.gates = this.construct();
   }
 
@@ -76,11 +76,17 @@ export class GateRegistry implements IGateRegistry {
    * could leave one of them behind.
    */
   private construct(config?: GateRegistryInit): GateSet {
+    const withMeasurement = <T extends object>(gateConfig?: T): T =>
+      ({
+        ...gateConfig,
+        measurement:
+          (gateConfig as { measurement?: unknown } | undefined)?.measurement ?? this.measurement,
+      }) as T;
     return {
-      perception: new KernelPerceptionGate(config?.perceptionConfig),
-      action: new KernelActionGate(config?.actionConfig),
-      reward: new KernelRewardGate(config?.rewardConfig),
-      budget: new KernelBudgetGate(config?.budgetConfig),
+      perception: new KernelPerceptionGate(withMeasurement(config?.perceptionConfig)),
+      action: new KernelActionGate(withMeasurement(config?.actionConfig)),
+      reward: new KernelRewardGate(withMeasurement(config?.rewardConfig)),
+      budget: new KernelBudgetGate(withMeasurement(config?.budgetConfig)),
     };
   }
 
@@ -177,4 +183,6 @@ export class GateRegistry implements IGateRegistry {
 }
 
 /** The only way to obtain gates (TODO19 F2, TODO33 §5.P2.7). There is no process-global registry: a singleton with a `reset()` that existed solely for test isolation let a NAR with an isolated registry share the global's budget and autonomy mode with any separately-built `Focus`. Every consumer is handed one. */
-export const createGateRegistry = (): GateRegistry => new GateRegistry();
+export const createGateRegistry = (
+  measurement?: import('../../kernel/measurement').MeasurementPort
+): GateRegistry => new GateRegistry(measurement);

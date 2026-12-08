@@ -11,6 +11,8 @@
 import { CommandRegistry } from '../commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
 import { ConnectionManager } from '../io/connection-manager';
+import type { MeasurementPort } from '../kernel/measurement';
+import { createTelemetryMeasurement } from '../telemetry/index';
 import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
 import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
 import { createEnv, type Env, type TimestampMs } from '../kernel/env';
@@ -35,6 +37,8 @@ export interface RuntimeInstance {
   readonly commands: CommandRegistry;
   /** Instance bot transports (C36): connection factories + live connections. */
   readonly connections: ConnectionManager;
+  /** Instance measurement plane (C57): gates record here; probes are per-instance. */
+  readonly measurement: MeasurementPort;
 }
 
 export interface RuntimeInstanceOptions {
@@ -53,10 +57,12 @@ export interface RuntimeInstanceOptions {
   cycleTrace?: CycleTrace;
   commands?: CommandRegistry;
   connections?: ConnectionManager;
+  measurement?: MeasurementPort;
 }
 
 /** Assemble one isolated runtime instance from factories (or injected parts). */
 export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): RuntimeInstance {
+  const measurement = options.measurement ?? createTelemetryMeasurement();
   const faculties = options.faculties ?? createFacultyRegistry();
   const oracles =
     options.oracles ??
@@ -71,12 +77,13 @@ export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): Run
     env,
     faculties,
     oracles,
-    gates: options.gates ?? createGateRegistry(),
+    gates: options.gates ?? createGateRegistry(measurement),
     contracts: options.contracts ?? createContractRegistry(),
     threadScope: options.threadScope ?? new ThreadScope(),
     codecs: options.codecs ?? createCodecRegistry(),
     cycleTrace: options.cycleTrace ?? new CycleTrace(),
     commands: options.commands ?? new CommandRegistry(),
     connections: options.connections ?? new ConnectionManager(),
+    measurement,
   };
 }

@@ -1,9 +1,11 @@
 import type { GateName, GateOutcome } from '@senars/schemas/gate-io';
+import type { MeasurementPort } from '../kernel/measurement';
 import {
   bagPressure,
   gateDecisionsTotal,
   gateVetoesTotal,
   handoversTotal,
+  incGenericCounter,
   schemaPromotionsTotal,
 } from '../metrics/prometheus';
 import { decisionSpan, tracingEnabled } from '../otel/index';
@@ -67,4 +69,26 @@ export function pressureToNumber(pressure: string): number {
 
 export function recordBagPressure(bag: string, pressure: number): void {
   bagPressure.set({ bag }, pressure);
+}
+
+/**
+ * The production measurement port (C57): existing Prometheus + OTel fan-out
+ * behind the kernel `MeasurementPort`, so gates/instances record through one
+ * plane. The generic `record` facet lazily registers Prometheus counters.
+ */
+export function createTelemetryMeasurement(): MeasurementPort {
+  return {
+    recordGateDecision: (gate, operation, granted, reason, correlationId) =>
+      recordGateDecision(
+        gate as GateName,
+        operation,
+        { granted, reason },
+        correlationId
+      ),
+    recordSchemaPromotion,
+    recordHandover,
+    recordBagPressure,
+    record: (name, value, labels) => incGenericCounter(name, labels ?? {}, value),
+    probe: async () => [],
+  };
 }

@@ -31,6 +31,8 @@ const LEGAL_TRANSITIONS: Record<AutonomyMode, AutonomyMode[]> = {
 export interface KernelActionGateConfig {
   autonomyMode: AutonomyMode;
   allowedOperations: ReadonlySet<string>;
+  /** Measurement port (C57); absent ⇒ gate default telemetry fan-out. */
+  measurement?: import('../../kernel/measurement').MeasurementPort;
 }
 
 const DEFAULT_AUTONOMY_MODE: AutonomyMode = 'observe-only';
@@ -78,6 +80,7 @@ export class KernelActionGate extends KernelGate<PolicyViolationEvent> {
 
   constructor(config?: Partial<KernelActionGateConfig>) {
     super();
+    this.setMeasurement(config?.measurement);
     this.autonomyMode = config?.autonomyMode ?? DEFAULT_AUTONOMY_MODE;
     this.allowedOperations = new Set(config?.allowedOperations ?? DEFAULT_ALLOWED_OPS);
     this.nalDerivations = new BoundedMap({ maxSize: GATE_LOG_CAPACITY });

@@ -25,6 +25,29 @@ const gauge = (config: { name: string; help: string; labelNames: string[] }): an
   return g;
 };
 
+/** Generic counters for the measurement port's open-ended record facet (C57). */
+const genericCounters = new Map<string, any>();
+
+export function incGenericCounter(
+  name: string,
+  labels: Readonly<Record<string, string>>,
+  value: number
+): void {
+  const labelNames = Object.keys(labels).sort();
+  const key = `${name}|${labelNames.join(',')}`;
+  let c = genericCounters.get(key);
+  if (!c) {
+    const safe = name.replace(/[^a-zA-Z0-9_:]/g, '_');
+    c = counter({
+      name: /^[a-zA-Z_:]/.test(safe) ? safe : `senars_${safe}`,
+      help: `Generic measurement ${name}`,
+      labelNames,
+    });
+    genericCounters.set(key, c);
+  }
+  c.inc({ ...labels }, value);
+}
+
 // LM probe metrics
 const lmProbeTotal = counter({
   name: 'senars_lm_probe_total',
