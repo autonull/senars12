@@ -1,28 +1,32 @@
 {
   "name": "@senars/ui-server",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./protocol": {
-      "types": "./src/protocol/index.ts",
-      "import": "./src/protocol/index.ts"
+      "types": "./dist/protocol/index.d.ts",
+      "import": "./dist/protocol/index.js"
     },
     "./handlers": {
-      "types": "./src/handlers/index.ts",
-      "import": "./src/handlers/index.ts"
+      "types": "./dist/handlers/index.d.ts",
+      "import": "./dist/handlers/index.js"
     },
     "./projection": {
-      "types": "./src/projection/index.ts",
-      "import": "./src/projection/index.ts"
+      "types": "./dist/projection/index.d.ts",
+      "import": "./dist/projection/index.js"
     },
     "./scenarios": {
-      "types": "./src/scenarios/index.ts",
-      "import": "./src/scenarios/index.ts"
+      "types": "./dist/scenarios/index.d.ts",
+      "import": "./dist/scenarios/index.js"
     }
   },
   "scripts": {

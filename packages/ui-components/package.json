@@ -1,46 +1,44 @@
 {
   "name": "@senars/ui-components",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "exports": {
     ".": {
-      "types": "./src/index.ts",
-      "import": "./src/index.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
     "./core": {
-      "types": "./src/core/index.ts",
-      "import": "./src/core/index.ts"
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
     },
     "./capabilities": {
-      "types": "./src/capabilities/index.ts",
-      "import": "./src/capabilities/index.ts"
+      "types": "./dist/capabilities/index.d.ts",
+      "import": "./dist/capabilities/index.js"
     },
     "./components": {
-      "types": "./src/components/index.ts",
-      "import": "./src/components/index.ts"
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
     },
     "./presets": {
-      "types": "./src/presets/index.ts",
-      "import": "./src/presets/index.ts"
+      "types": "./dist/presets/index.d.ts",
+      "import": "./dist/presets/index.js"
     },
     "./contracts": {
-      "types": "./src/contracts/index.ts",
-      "import": "./src/contracts/index.ts"
+      "types": "./dist/contracts/index.d.ts",
+      "import": "./dist/contracts/index.js"
     },
     "./framework": {
-      "types": "./src/framework/index.ts",
-      "import": "./src/framework/index.ts"
+      "types": "./dist/framework/index.d.ts",
+      "import": "./dist/framework/index.js"
     },
     "./schematics": {
-      "types": "./src/schematics/index.ts",
-      "import": "./src/schematics/index.ts"
+      "types": "./dist/schematics/index.d.ts",
+      "import": "./dist/schematics/index.js"
     }
   },
   "scripts": {

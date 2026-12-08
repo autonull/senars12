@@ -53,6 +53,7 @@
       "!ui/spacegraphjs7",
       "!ui/playwright-report",
       "!ui/src/client/graph-test.html",
+      "!ui/bundle-report.html",
       "!.reports",
       "!.reports",
       "!**/.shadow"
