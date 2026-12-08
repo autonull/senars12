@@ -25,20 +25,20 @@ import { collector, report } from './lib/core/verdicts.ts';
 /** The pure fold — no ambient I/O, no ambient entropy. */
 const FOLD_ROOTS = [
   'packages/kernel/src',
-  'src/logics',
-  'src/loop',
-  'src/economy',
-  'src/faculties',
-  'src/admit',
-  'src/mining',
+  'packages/logics/src',
+  'packages/loop/src',
+  'packages/economy/src',
+  'packages/faculties/src',
+  'packages/admit/src',
+  'packages/mining/src',
 ] as const;
 
 /** Files that define the seam itself, so they may name the ambient sources. */
 const EXEMPT = new Set([
   'packages/kernel/src/env.ts',
-  'src/faculties/engine.ts',
-  'src/faculties/judgment/judge.ts',
-  'src/economy/scheduler.ts',
+  'packages/faculties/src/engine.ts',
+  'packages/faculties/src/judgment/judge.ts',
+  'packages/economy/src/scheduler.ts',
 ]);
 
 interface Violation {

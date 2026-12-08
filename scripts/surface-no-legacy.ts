@@ -12,7 +12,7 @@ import { importEdges } from './lib/codegen/imports.ts';
 import { ROOT } from './lib/core/root.ts';
 
 const LEGACY_PKGS = ['core'] as const;
-const TARGET_DIRS = ['src/surface', 'src/bin'];
+const TARGET_DIRS = ['packages/surface/src', 'packages/bin/src'];
 
 const legacySpecifier = (specifier: string): string | undefined => {
   const match = /^@senars\/([a-z]+)(?:\/|$)/.exec(specifier);

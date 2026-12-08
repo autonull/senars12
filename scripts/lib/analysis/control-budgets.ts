@@ -53,7 +53,7 @@ export const budgetViolations = (subject: BudgetSubject): BudgetViolation[] => {
       .filter((scopeId) => !spent.has(scopeId))
       .map((scopeId) => ({
         rule: 'unspent-scope',
-        at: 'nar/src/kernel/budget-scopes.ts',
+        at: 'packages/kernel/src/budget-scopes.ts',
         detail: `'${scopeId}' is declared and nothing spends it — a bound with no call site is a comment`,
       })),
     ...subject.spends
@@ -72,7 +72,7 @@ export const budgetViolations = (subject: BudgetSubject): BudgetViolation[] => {
       })),
     ...sharedOperations(BUDGET_SCOPES, subject.scopeIds).map((operation) => ({
       rule: 'shared-operation',
-      at: 'nar/src/kernel/budget-scopes.ts',
+      at: 'packages/kernel/src/budget-scopes.ts',
       detail: `'${operation}' is the operation of more than one scope — a call site could not tell them apart`,
     })),
   ];

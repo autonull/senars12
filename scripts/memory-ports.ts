@@ -35,7 +35,7 @@ import {
 import { lineAt } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
 
-const FACADE = join(ROOT, 'src/memory/memory.ts');
+const FACADE = join(ROOT, 'packages/memory/src/memory.ts');
 /** The barrel reaches the facade by re-export, so naming it is naming the facade. */
 const BARREL = join(ROOT, 'src/memory/index.ts');
 

@@ -36,23 +36,23 @@ import {
   isTypeOnlyImport,
   lineOf,
 } from './lib/codegen/induction-inventory.ts';
-import { sourceFiles } from './lib/codegen/source-scan.ts';
+import { scanSubject } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';
 
-const NAR_SRC = join(ROOT, 'src');
-const LAYER_DIR = join(NAR_SRC, 'lm');
+const LAYER_DIR = join(ROOT, 'packages/lm/src');
 
 const repoRelative = (path: string): string => relative(ROOT, path).replaceAll('\\', '/');
 
 /** Edges from outside the layer into it — the dependency, with its kind. */
 const layerEdges = (): readonly DiscoveredEdge[] => {
   const edges: DiscoveredEdge[] = [];
-  for (const file of sourceFiles(NAR_SRC)) {
+  for (const { path: file, source } of scanSubject()) {
     if (file === LAYER_DIR || file.startsWith(`${LAYER_DIR}/`)) continue;
-    const source = readFileSync(file, 'utf-8');
     for (const edge of importEdges(source)) {
-      const target = join(file, '..', edge.specifier);
+      const target = edge.specifier.startsWith('@senars/lm')
+        ? join(LAYER_DIR, edge.specifier.slice('@senars/lm'.length))
+        : join(file, '..', edge.specifier);
       if (!target.startsWith(LAYER_DIR)) continue;
       edges.push({
         file: repoRelative(file),

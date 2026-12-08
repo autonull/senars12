@@ -19,7 +19,7 @@ import type { Verdict } from '../core/verdicts.js';
 
 export { lineAt };
 
-const SCAN_ROOTS = ['nar/src', 'src'] as const;
+const SCAN_ROOTS = ['packages/nar/src', 'packages/rules/src', 'src'] as const;
 
 // scanSourceSubject is used internally but not re-exported to avoid conflict with analysis barrel
 

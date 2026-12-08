@@ -62,7 +62,7 @@ const between = (source: string, start: string, end: string): string => {
 export const scanProtocol = (): ProtocolSubject => {
   const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
   const proposal = read('packages/generated/src/schemas.ts');
-  const lifecycle = read('src/proposal/lifecycle.ts');
+  const lifecycle = read('packages/proposal/src/lifecycle.ts');
   return {
     doc: read(PROTOCOL_DOC),
     reasons: [

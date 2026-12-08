@@ -131,7 +131,7 @@ const countAppendOnlyPersistenceSites = (): number => {
  * coverage was intact and the measurement was not.
  */
 const countAIKRProcessorCoverage = (): number =>
-  productionSources(['nar/src']).filter((file) =>
+  productionSources(['packages/nar/src']).filter((file) =>
     /\bpressureThreshold\b/.test(readFileSync(file, 'utf-8'))
   ).length;
 

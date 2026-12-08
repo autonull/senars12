@@ -1,12 +1,12 @@
 {
-  "src/admit/governance.ts:clock": 3,
-  "src/faculties/judgment/calibration.ts:clock": 1,
-  "src/faculties/judgment/telemetry.ts:fs": 1,
-  "src/logics/nal/codecs.ts:clock": 4,
-  "src/logics/nal/interpreter.ts:clock": 2,
-  "src/logics/nal/laws.ts:random": 2,
-  "src/loop/contracts/consumers.ts:clock": 4,
-  "src/loop/contracts/producers.ts:clock": 1,
-  "src/loop/record.ts:fs": 1,
-  "src/mining/schema-mining.ts:clock": 7
+  "packages/admit/src/governance.ts:clock": 3,
+  "packages/faculties/src/judgment/calibration.ts:clock": 1,
+  "packages/faculties/src/judgment/telemetry.ts:fs": 1,
+  "packages/logics/src/nal/codecs.ts:clock": 4,
+  "packages/logics/src/nal/interpreter.ts:clock": 2,
+  "packages/logics/src/nal/laws.ts:random": 2,
+  "packages/loop/src/contracts/consumers.ts:clock": 4,
+  "packages/loop/src/contracts/producers.ts:clock": 1,
+  "packages/loop/src/record.ts:fs": 1,
+  "packages/mining/src/schema-mining.ts:clock": 7
 }

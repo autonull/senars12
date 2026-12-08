@@ -41,7 +41,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'Abramowitz-Stegun erf approximation — 1/(1+p*x) is the AS 7.1.26 form, not softFalloff',
   },
   {
-    file: 'src/verification/verify-derivation.ts',
+    file: 'packages/verification/src/verify-derivation.ts',
     reason:
       'the verifier recomputes independently on purpose; a shared epsilon would be a shared bug',
   },
@@ -64,27 +64,27 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
       'a memo probe, not a lazy creation — the canonical form is computed, then memoized under two keys; getOrInsert would store the unreduced term first',
   },
   {
-    file: 'src/decision/types.ts',
+    file: 'packages/decision/src/types.ts',
     reason: 'policy coefficients, not rates',
   },
   {
-    file: 'src/rl/baseline/Metrics.ts',
+    file: 'packages/rl/src/baseline/Metrics.ts',
     reason: 'error function approximation for statistical tests (Abramowitz & Stegun 7.1.26)',
   },
   {
-    file: 'src/rl/baseline/Tracker.ts',
+    file: 'packages/rl/src/baseline/Tracker.ts',
     reason: 'error function approximation for statistical tests (Abramowitz & Stegun 7.1.26)',
   },
   {
-    file: 'src/economy/successor.ts',
+    file: 'packages/economy/src/successor.ts',
     reason: 'flooredRatio for successor feature computation',
   },
   {
-    file: 'src/economy/voi.ts',
+    file: 'packages/economy/src/voi.ts',
     reason: 'flooredRatio and softFalloff for VoI calculations',
   },
   {
-    file: 'src/faculties/judgment/calibration.ts',
+    file: 'packages/faculties/src/judgment/calibration.ts',
     reason: 'softFalloff for judge calibration curves',
   },
   {

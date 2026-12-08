@@ -27,12 +27,12 @@ import {
   budgetViolations,
   spentScopeIds,
 } from './lib/analysis/control-budgets.ts';
-import { productionSources } from './lib/codegen/source-scan.ts';
+import { ALL_SOURCE_ROOTS, productionSources } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
 import { report } from './lib/core/verdicts.ts';
 
 /** The production trees a declared bound's spend may live in. */
-const SCAN_ROOTS = ['src'] as const;
+const SCAN_ROOTS = ALL_SOURCE_ROOTS;
 
 const sources = (): { at: string; lines: string[] }[] =>
   productionSources(SCAN_ROOTS).map((path) => {

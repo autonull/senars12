@@ -43,12 +43,12 @@ const FIXTURE = fromRoot('tests/fixtures/proposal-stream.jsonl');
 
 /** The files whose closure must contain no provider module. */
 const REPLAY_MODULES = [
-  fromRoot('src/proposal/replay.ts'),
+  fromRoot('packages/proposal/src/replay.ts'),
   fromRoot('packages/log/src/replay-compat.ts'),
 ];
 
 /** Module prefixes that would mean a replay could ask a provider. */
-const PROVIDER_PREFIXES = ['src/lm/', 'src/reflex/', 'src/game/', 'src/focus/'];
+const PROVIDER_PREFIXES = ['packages/lm/src/', 'packages/reflex/src/', 'packages/game/src/', 'packages/focus/src/'];
 
 const load = (): CognitiveEvent[] =>
   readFileSync(FIXTURE, 'utf8')

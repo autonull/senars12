@@ -6,7 +6,7 @@
  */
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
-import { excludingGenerated, sourceFiles } from './lib/codegen/source-scan.ts';
+import { ALL_SOURCE_ROOTS, excludingGenerated, productionSources } from './lib/codegen/source-scan.ts';
 import { ROOT } from './lib/core/root.ts';
 
 const SRC = join(ROOT, 'src');
@@ -14,15 +14,20 @@ const OUT_DIR = join(ROOT, 'docs/architecture');
 
 const walk = (dir: string): string[] => sourceFiles(dir, excludingGenerated('peggy-generated'));
 
+const SRC_WALK_ROOTS: readonly string[] = ALL_SOURCE_ROOTS.filter((r) => r !== 'ui/src' && !r.startsWith('packages/ui'));
+
 const KERNEL_SRC = join(ROOT, 'packages', 'kernel', 'src');
 
 const IMPORT_RE = /from\s+['"]([^'"]+)['"]/g;
 
-/** Folder an alias specifier names: the package head (`@senars/kernel/x` -> `kernel`). */
-const aliasFolder = (spec: string): string | null =>
-  spec.startsWith('@senars/')
-    ? (spec.slice('@senars/'.length).split('/')[0] ?? null)
-    : null;
+/** Folder an alias specifier names: `@senars/<pkg>/<sub>/file` -> `<pkg>/<sub>`. */
+const aliasFolder = (spec: string): string | null => {
+  if (!spec.startsWith('@senars/')) return null;
+  const parts = spec.slice('@senars/'.length).split('/');
+  const head = parts[0]!;
+  const sub = parts.slice(1, -1).join('/');
+  return sub ? `${head}/${sub}` : head;
+};
 
 /** folder of a file relative to src ('' for root files); unknown targets → null */
 function resolveTarget(fromFile: string, spec: string): string | null {
@@ -38,16 +43,25 @@ function resolveTarget(fromFile: string, spec: string): string | null {
   }
 }
 
-/** folder of a file relative to src ('' for root files); packages/kernel/src is `kernel` */
+/** Folder of a file: `src/<d>/...` keeps its subpath; `packages/<pkg>/src/...` maps
+ * to `<pkg>/...` so extracted packages keep the folder names the graph always had. */
 const folderOf = (file: string): string => {
-  const rel = relative(KERNEL_SRC, file);
-  if (!rel.startsWith('..')) return 'kernel';
-  return dirname(relative(SRC, file));
+  const inKernel = relative(KERNEL_SRC, file);
+  if (!inKernel.startsWith('..')) return 'kernel';
+  const relToSrc = relative(SRC, file);
+  if (!relToSrc.startsWith('..')) return dirname(relToSrc);
+  const rel = relative(ROOT, file);
+  const parts = rel.split('/');
+  if (parts[0] === 'packages' && parts[2] === 'src') {
+    const sub = dirname(parts.slice(3).join('/'));
+    return sub === '.' ? parts[1]! : `${parts[1]}/${sub}`;
+  }
+  return dirname(relToSrc);
 };
 
 function collectEdges(): Map<string, Set<string>> {
   const edges = new Map<string, Set<string>>();
-  for (const file of [...walk(SRC), ...walk(KERNEL_SRC)]) {
+  for (const file of productionSources(SRC_WALK_ROOTS, excludingGenerated('peggy-generated'))) {
     const from = folderOf(file);
     const src = readFileSync(file, 'utf-8');
     for (const m of src.matchAll(IMPORT_RE)) {

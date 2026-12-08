@@ -49,7 +49,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   lm: 'packages/lm/src',
   bin: 'packages/bin/src',
   core: 'src',
-  transport: 'src/io',
+  transport: 'packages/io/src',
   utils: 'packages/util/src',
   util: 'packages/util/src',
   errors: 'packages/errors/src',
@@ -128,7 +128,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   cognitive: 'packages/cognitive/src',
   oracles: 'packages/oracles/src',
   tools: 'packages/tools/src',
-  'metta-runtime': 'src/metta',
+  'metta-runtime': 'packages/metta/src',
 };
 
 /** Resolve an import specifier to a repo-relative path, or null when external. */

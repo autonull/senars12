@@ -52,7 +52,7 @@ export const PROVIDER_SEAMS: readonly ProviderSeam[] = [
   {
     id: 'lm-rule-apply',
     call: 'LMRule.apply',
-    callSites: [{ file: 'src/lm/rule/LMRule.ts', contains: 'await withTimeout(' }],
+    callSites: [{ file: 'packages/lm/src/rule/LMRule.ts', contains: 'await withTimeout(' }],
     onCyclePath: false,
     bounded: true,
     bound: 'LMRule.callTimeoutMs — the deadline on one provider call, default 8s',
@@ -61,7 +61,7 @@ export const PROVIDER_SEAMS: readonly ProviderSeam[] = [
   {
     id: 'ingress-judge',
     call: 'IngressJudge.judge',
-    callSites: [{ file: 'src/governance/gates/KernelPerceptionGate.ts', contains: 'await withDeadline(' }],
+    callSites: [{ file: 'packages/governance/src/gates/KernelPerceptionGate.ts', contains: 'await withDeadline(' }],
     onCyclePath: true,
     bounded: true,
     bound:
@@ -71,7 +71,7 @@ export const PROVIDER_SEAMS: readonly ProviderSeam[] = [
   {
     id: 'stream-reasoner-backend',
     call: 'LMBackend',
-    callSites: [{ file: 'src/stream/reasoner.ts', contains: 'await raceDeadline(' }],
+    callSites: [{ file: 'packages/stream/src/reasoner.ts', contains: 'await raceDeadline(' }],
     onCyclePath: false,
     bounded: true,
     bound: 'StreamReasoner.backendTimeoutMs — the deadline on one flush, default 8s',
