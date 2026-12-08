@@ -42,7 +42,7 @@ The G-table below is the audit-time record; resolutions are tracked here and in 
 
 ### 0.1 Capability preservation — survive or grow (binding law)
 
-**No capability is deleted. Implementations are replaced; capabilities survive, merged, repurposed, or grown.** S0 generates the authoritative inventory (`scripts/capability-inventory.ts`: every exported symbol, faculty spec, oracle operation, CLI/slash command, gate script, bench, demo) mapped to a disposition below; `senars integrity` reports coverage = mapped/total, blocking at <100% from S2. Non-target subsystems (bag/memory/attention/nar core/worlds/games) are **untouched except import codemods**.
+**No capability is deleted. Implementations are replaced; capabilities survive, merged, repurposed, or grown.** S0 generates the authoritative inventory (`scripts/capability-inventory.ts`: every exported symbol, faculty spec, oracle operation, CLI/slash command, gate script, bench, demo) mapped to a disposition below (persisted census: `docs/capability-inventory.json`, regenerated deterministically via `pnpm capability:inventory --out docs/capability-inventory.json` — outlives this plan); `senars integrity` reports coverage = mapped/total, blocking at <100% from S2. Non-target subsystems (bag/memory/attention/nar core/worlds/games) are **untouched except import codemods**.
 
 | # | Capability today (source) | Disposition in final architecture | Phase |
 |---|---|---|---|
@@ -342,7 +342,7 @@ Instances are peers by construction. A **Book/log-slice bundle** (§1.6) is the 
 ## 3. Phases (exit gate green before next; full test output, no `tail`)
 
 ### S0 — Inventory & baseline (deletion list is the deliverable)
-- [x] S0.1 `scripts/capability-inventory.ts` **landed** (`pnpm capability:inventory`) — census in §0 snapshot.
+- [x] S0.1 `scripts/capability-inventory.ts` **landed** (`pnpm capability:inventory`) — census in §0 snapshot; persisted artifact `docs/capability-inventory.json`.
 - [x] S0.2 `core:no-faculty` gate **landed hard-fail** (architecture group + CI); `env.ts` registries inverted to kernel-owned structural ports.
 - [ ] S0.3 K1–K9 map (`docs/kernel-invariants.md`) incl. checker-manifest audit design. **Disposition: DEFERRED — trigger S2e exit** (K9 law lands there; map written once from final law/gate state, not interim).
 - [ ] S0.4 Regenerate `GATE_AUDIT.md` from code; enumerate log writers. **Disposition: DEFERRED — trigger S2c exit** (log writers final when judge wiring completes; current audit is stale nar/src-era — regenerate then).

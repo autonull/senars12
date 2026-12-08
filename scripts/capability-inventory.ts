@@ -7,9 +7,13 @@
  * repurpose / grow + phase) lives in TODO15.plan.md §0.1; this script is the
  * mechanical half — it cannot be argued with, only regenerated.
  *
- * Usage: tsx scripts/capability-inventory.ts [--json]
+ * The persisted artifact is `docs/capability-inventory.json` (committed,
+ * regenerated deterministically): it outlives TODO15.plan.md and is the
+ * durable census other work checks deletions against.
+ *
+ * Usage: tsx scripts/capability-inventory.ts [--json | --out <path>]
  */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const tsFiles = (dir: string): string[] =>
@@ -63,18 +67,27 @@ const kernelImports = tsFiles('src/kernel').flatMap((f) =>
 );
 
 const inventory = {
+  generatedBy: 'scripts/capability-inventory.ts — DO NOT EDIT (regenerate: pnpm capability:inventory --out docs/capability-inventory.json)',
   sourceFiles: srcFiles.length,
   exportedSymbols: srcFiles.reduce((n, f) => n + exportsOf(texts.get(f)!).length, 0),
   faculties: quotedList(texts.get('src/faculties/specs.ts') ?? '', 'export const FACULTIES'),
   oracleOperations: quotedList(texts.get('src/oracles/oracle.ts') ?? '', 'export const ORACLE_OPERATIONS'),
-  slashCommands: [...allText.matchAll(/name:\s*'(\/\w[\w-]*)'/g)].map((m) => m[1]!),
-  scripts: readdirSync('scripts').filter((f) => f.endsWith('.ts')),
-  zeroReferenceModules: zeroReference,
-  singletonExports: singletons,
-  kernelOutwardImports: kernelImports,
+  slashCommands: [...new Set([...allText.matchAll(/name:\s*'(\/\w[\w-]*)'/g)].map((m) => m[1]!))].sort(),
+  scripts: readdirSync('scripts').filter((f) => f.endsWith('.ts')).sort(),
+  zeroReferenceModules: [...zeroReference].sort(),
+  singletonExports: [...singletons].sort(),
+  kernelOutwardImports: [...kernelImports].sort(),
 };
 
-if (process.argv.includes('--json')) {
+const outIdx = process.argv.indexOf('--out');
+if (outIdx >= 0) {
+  const outPath = process.argv[outIdx + 1];
+  if (!outPath) throw new Error('--out requires a path argument');
+  writeFileSync(outPath, JSON.stringify(inventory, null, 2) + '\n');
+  console.log(
+    `wrote ${outPath}: ${inventory.sourceFiles} source files, ${inventory.exportedSymbols} exported symbols, ${inventory.faculties.length} faculties, ${inventory.oracleOperations.length} oracle ops, ${inventory.kernelOutwardImports.length} kernel outward edges`
+  );
+} else if (process.argv.includes('--json')) {
   console.log(JSON.stringify(inventory, null, 2));
 } else {
   const { faculties, oracleOperations, slashCommands, scripts, ...rest } = inventory;
