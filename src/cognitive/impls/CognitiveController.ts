@@ -10,7 +10,7 @@ import { type ControlBudgetPort, UNBUDGETED } from '@senars/kernel/control-budge
 import type { MemoryPorts } from '@senars/memory/ports';
 import type { Strategy } from '@senars/reason';
 import { InferenceController } from '@senars/reason/inference-controller';
-import type { RLFPLearner } from '../../rlfp';
+import type { RLFPLearner } from '@senars/rlfp';
 import type { RuleProcessor } from '@senars/rules';
 import type { DerivationStrategy, ModelRuleSelector, SamplingStrategy } from '@senars/strategies';
 import type { RuleGraph } from '@senars/strategies/lm-graph/RuleGraph';

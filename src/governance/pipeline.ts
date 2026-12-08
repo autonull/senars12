@@ -10,7 +10,7 @@ import { permitsExecution, riskLevelOf } from '@senars/schemas/governance';
 import { makeId } from '@senars/util/id';
 import type { FocusStepReport } from '../focus/Focus';
 import type { SelfMetaGameImpl } from '../game/impls/SelfMetaGame';
-import { findKnobSpec } from '../rlfp/knobs';
+import { findKnobSpec } from '@senars/rlfp/knobs';
 
 const GUARDRAIL_FRAGMENTS = [
   'ApprovalManager',

@@ -29,7 +29,7 @@ import type {
   RoutingState,
   TraceState,
 } from '../commands/context';
-import { registerRemoteCommands } from '../../io/commands/remote';
+import { registerRemoteCommands } from '@senars/io/commands/remote';
 import { runSessionRetrospective } from '../commands/dialogue/retrospective';
 import { buildBotCommands } from '../commands/index';
 import { gpuSummary } from '../commands/lm';

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { createRuntimeInstance } from '../../../src/facade/runtime-instance';
 import { CommandRegistry } from '@senars/commands/registry';
-import { ConnectionManager } from '../../../src/io/connection-manager';
-import { AuthManager } from '../../../src/io/auth';
-import { registerRemoteCommands } from '../../../src/io/commands/remote';
-import { connectionCommands } from '../../../src/io/commands/connection';
-import { createAuthCommands } from '../../../src/io/commands/auth';
+import { ConnectionManager } from '@senars/io/connection-manager';
+import { AuthManager } from '@senars/io/auth';
+import { registerRemoteCommands } from '@senars/io/commands/remote';
+import { connectionCommands } from '@senars/io/commands/connection';
+import { createAuthCommands } from '@senars/io/commands/auth';
 
 /**
  * Instance-owned command surface + bot transports (TODO15 §1.5/S3.2, C36):

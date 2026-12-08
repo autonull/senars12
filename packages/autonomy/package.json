@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@senars/memory": "workspace:*",
+    "@senars/rlfp": "workspace:*",
     "@senars/terms": "workspace:*",
     "@senars/types": "workspace:*",
     "@senars/util": "workspace:*"

@@ -18,7 +18,7 @@ import { askSafely, type DecisionPort } from '@senars/ports/index';
 import { CycleTrace } from './proposal/cycle-trace';
 import type { LMProposalProducer } from './proposal/lm-rule-producer';
 import type { CycleStage, TraceRegion } from './proposal/stages';
-import type { PolicyOptimizer, RLFPLearner } from './rlfp';
+import type { PolicyOptimizer, RLFPLearner } from '@senars/rlfp';
 import {
   type RankableDerivation,
   type RankingOptions,

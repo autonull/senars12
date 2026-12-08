@@ -61,6 +61,8 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/self/src',
   'packages/commands/src',
   'packages/dialogue/src',
+  'packages/rlfp/src',
+  'packages/io/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

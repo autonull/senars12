@@ -5,11 +5,11 @@ import { degrade, errMsg } from '@senars/util/error';
 import { splitWords, truncate } from '@senars/util/text';
 import type { ExtendedAgent, NAR } from '../agent/index';
 import type { BotRuntime } from '../bin/commands/context';
-import type { CLICommand } from '../io/index';
-import { QUIT_SENTINEL } from '../io/index';
+import type { CLICommand } from '@senars/io/index';
+import { QUIT_SENTINEL } from '@senars/io/index';
 
-export type { CLICommand } from '../io/index';
-export { QUIT_SENTINEL } from '../io/index';
+export type { CLICommand } from '@senars/io/index';
+export { QUIT_SENTINEL } from '@senars/io/index';
 
 import {
   formatAgentStatus,

@@ -11,7 +11,7 @@
 import { randomUUID } from 'node:crypto';
 import { CommandRegistry } from '@senars/commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '@senars/codec/Codec';
-import { ConnectionManager } from '../io/connection-manager';
+import { ConnectionManager } from '@senars/io/connection-manager';
 import type { MeasurementPort } from '@senars/kernel/measurement';
 import { createTelemetryMeasurement } from '../telemetry/index';
 import { createLensRegistry, type LensRegistry } from './lens-registry';

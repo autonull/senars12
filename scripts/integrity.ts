@@ -80,6 +80,8 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   self: 'packages/self/src',
   commands: 'packages/commands/src',
   dialogue: 'packages/dialogue/src',
+  rlfp: 'packages/rlfp/src',
+  io: 'packages/io/src',
   'metta-runtime': 'src/metta',
 };
 

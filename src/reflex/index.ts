@@ -5,7 +5,7 @@ export {
   validateParameters,
 } from '@senars/config/cognitive-parameters';
 export type { Game, GameOutcome, MetaGame, Perception, SelfMetaGame } from '../game/Game';
-export { RLFPLearner, type TaskOutcome, type TaskRewardMetrics } from '../rlfp/RLFPLearner';
+export { RLFPLearner, type TaskOutcome, type TaskRewardMetrics } from '@senars/rlfp/RLFPLearner';
 export {
   forwardingReflex,
   type PrefetchingReflex,

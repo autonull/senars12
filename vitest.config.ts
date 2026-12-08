@@ -734,12 +734,12 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/reflex/adapters.ts'),
   },
   // RLFP
-  { find: '@senars/rlfp/knobs', replacement: path.resolve(__dirname, './src/rlfp/knobs.ts') },
+  { find: '@senars/rlfp/knobs', replacement: path.resolve(__dirname, './packages/rlfp/src/knobs.ts') },
   {
     find: '@senars/rlfp/trajectory-store',
-    replacement: path.resolve(__dirname, './src/rlfp/trajectory-store.ts'),
+    replacement: path.resolve(__dirname, './packages/rlfp/src/trajectory-store.ts'),
   },
-  { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
+  { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './packages/rlfp/src/index.ts') },
   // Strategies
   {
     find: '@senars/strategies/premise/term-link',
@@ -955,35 +955,35 @@ const aliases = [
   // IO/connections
   {
     find: '@senars/io/bridge/MiddlewarePipeline',
-    replacement: path.resolve(__dirname, './src/io/bridge/MiddlewarePipeline.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/bridge/MiddlewarePipeline.ts'),
   },
   {
     find: '@senars/io/connections/ws',
-    replacement: path.resolve(__dirname, './src/io/connections/ws.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/ws.ts'),
   },
   {
     find: '@senars/io/connections/http',
-    replacement: path.resolve(__dirname, './src/io/connections/http.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/http.ts'),
   },
   {
     find: '@senars/io/connections/cli',
-    replacement: path.resolve(__dirname, './src/io/connections/cli.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/cli.ts'),
   },
   {
     find: '@senars/io/connections/irc',
-    replacement: path.resolve(__dirname, './src/io/connections/irc.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/irc.ts'),
   },
   {
     find: '@senars/io/connections/mcp',
-    replacement: path.resolve(__dirname, './src/io/connections/mcp.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/mcp.ts'),
   },
   {
     find: '@senars/io/connections/base',
-    replacement: path.resolve(__dirname, './src/io/connections/base.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/base.ts'),
   },
   {
     find: '@senars/io/connections/reply-target',
-    replacement: path.resolve(__dirname, './src/io/connections/reply-target.ts'),
+    replacement: path.resolve(__dirname, './packages/io/src/connections/reply-target.ts'),
   },
   // Meta
   {
@@ -1184,7 +1184,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './src/cognitive/index.ts'),
   },
   { find: '@senars/nar/bag', replacement: path.resolve(__dirname, './packages/bag/src/index.ts') },
-  { find: '@senars/nar/rlfp', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
+  { find: '@senars/nar/rlfp', replacement: path.resolve(__dirname, './packages/rlfp/src/index.ts') },
   { find: '@senars/nar/game', replacement: path.resolve(__dirname, './src/game/index.ts') },
   { find: '@senars/nar/nl', replacement: path.resolve(__dirname, './src/nl/index.ts') },
   { find: '@senars/nar/drives', replacement: path.resolve(__dirname, './packages/drives/src/index.ts') },
@@ -1396,7 +1396,10 @@ const aliases = [
   { find: '@senars/proposal/replay', replacement: path.resolve(__dirname, './src/proposal/replay.ts') },
   { find: '@senars/proposal/stages', replacement: path.resolve(__dirname, './src/proposal/stages.ts') },
   { find: '@senars/proposal', replacement: path.resolve(__dirname, './src/proposal/index.ts') },
-  { find: '@senars/rlfp', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
+  { find: '@senars/rlfp/PreferenceCollector', replacement: path.resolve(__dirname, './packages/rlfp/src/PreferenceCollector.ts') },
+  { find: '@senars/rlfp/RLFPLearner', replacement: path.resolve(__dirname, './packages/rlfp/src/RLFPLearner.ts') },
+  { find: '@senars/rlfp/ReasoningTrajectoryLogger', replacement: path.resolve(__dirname, './packages/rlfp/src/ReasoningTrajectoryLogger.ts') },
+  { find: '@senars/rlfp', replacement: path.resolve(__dirname, './packages/rlfp/src/index.ts') },
   { find: '@senars/eval', replacement: path.resolve(__dirname, './src/eval/index.ts') },
   { find: '@senars/plugins', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
   { find: '@senars/game', replacement: path.resolve(__dirname, './src/game/index.ts') },
@@ -1422,7 +1425,14 @@ const aliases = [
   { find: '@senars/telemetry', replacement: path.resolve(__dirname, './src/telemetry/index.ts') },
   { find: '@senars/dialogue/index', replacement: path.resolve(__dirname, './packages/dialogue/src/index.ts') },
   { find: '@senars/dialogue', replacement: path.resolve(__dirname, './packages/dialogue/src/index.ts') },
-  { find: '@senars/io', replacement: path.resolve(__dirname, './src/io/index.ts') },
+  { find: '@senars/io/auth', replacement: path.resolve(__dirname, './packages/io/src/auth.ts') },
+  { find: '@senars/io/commands/auth', replacement: path.resolve(__dirname, './packages/io/src/commands/auth.ts') },
+  { find: '@senars/io/commands/connection', replacement: path.resolve(__dirname, './packages/io/src/commands/connection.ts') },
+  { find: '@senars/io/commands/remote', replacement: path.resolve(__dirname, './packages/io/src/commands/remote.ts') },
+  { find: '@senars/io/connection-manager', replacement: path.resolve(__dirname, './packages/io/src/connection-manager.ts') },
+  { find: '@senars/io/index', replacement: path.resolve(__dirname, './packages/io/src/index.ts') },
+  { find: '@senars/io/types', replacement: path.resolve(__dirname, './packages/io/src/types.ts') },
+  { find: '@senars/io', replacement: path.resolve(__dirname, './packages/io/src/index.ts') },
   { find: '@senars/events/event-bus', replacement: path.resolve(__dirname, './packages/events/src/event-bus.ts') },
   { find: '@senars/events/push-queue', replacement: path.resolve(__dirname, './packages/events/src/push-queue.ts') },
   { find: '@senars/events/signal', replacement: path.resolve(__dirname, './packages/events/src/signal.ts') },
@@ -1500,7 +1510,7 @@ const aliases = [
   { find: '@senars/generated/index', replacement: path.resolve(__dirname, './packages/generated/src/index.ts') },
   { find: '@senars/generated', replacement: path.resolve(__dirname, './packages/generated/src/index.ts') },
   { find: '@senars/metta-runtime', replacement: path.resolve(__dirname, './src/metta/index.ts') },
-  { find: '@senars/transport', replacement: path.resolve(__dirname, './src/io/index.ts') },
+  { find: '@senars/transport', replacement: path.resolve(__dirname, './packages/io/src/index.ts') },
   { find: '@senars/utils', replacement: path.resolve(__dirname, './packages/util/src/index.ts') },
   { find: '@senars/nar/nar/core', replacement: path.resolve(__dirname, './src/nar/core.ts') },
   { find: '@senars/nar', replacement: path.resolve(__dirname, './src/index.ts') },
@@ -1652,7 +1662,7 @@ const aliases = [
     find: '@senars/proposal/index',
     replacement: path.resolve(__dirname, './src/proposal/index.ts'),
   },
-  { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './src/rlfp/index.ts') },
+  { find: '@senars/rlfp/index', replacement: path.resolve(__dirname, './packages/rlfp/src/index.ts') },
   { find: '@senars/eval/index', replacement: path.resolve(__dirname, './src/eval/index.ts') },
   { find: '@senars/plugins/index', replacement: path.resolve(__dirname, './src/plugins/index.ts') },
   { find: '@senars/game/index', replacement: path.resolve(__dirname, './src/game/index.ts') },
@@ -1672,7 +1682,7 @@ const aliases = [
     replacement: path.resolve(__dirname, './packages/dialogue/src/index.ts'),
   },
   { find: '@senars/metta/index', replacement: path.resolve(__dirname, './src/metta/index.ts') },
-  { find: '@senars/io/index', replacement: path.resolve(__dirname, './src/io/index.ts') },
+  { find: '@senars/io/index', replacement: path.resolve(__dirname, './packages/io/src/index.ts') },
   {
     find: '@senars/tools/adapters',
     replacement: path.resolve(__dirname, './src/tools/adapters/index.ts'),

@@ -6,7 +6,7 @@ import { ensureParentDir } from '@senars/util/fs';
 import type { Result } from '@senars/util/result';
 import type { ApprovalService } from '../../../agent/ApprovalService';
 import type { CognitiveController } from '../../../cognitive/impls/CognitiveController';
-import type { RLFPLearner } from '../../../rlfp/RLFPLearner';
+import type { RLFPLearner } from '@senars/rlfp/RLFPLearner';
 import type { RuleProcessor } from '@senars/rules/impls/processor';
 import type { ToolManager } from '../../impls/tool-registry';
 import type { ShadowWorktreeManager, TestRunResult } from '../shadow-worktree';

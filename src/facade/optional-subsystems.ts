@@ -12,7 +12,7 @@ import { ProofMettaProposer } from '../meta/index';
 // NARConfig, not NAR — importing the class here would close a type-only cycle
 // back to nar.ts, which `deps:gate` erases but the complexity ledger counts.
 import type { NARConfig } from '../nar/config';
-import { RLFPLearner } from '../rlfp';
+import { RLFPLearner } from '@senars/rlfp';
 import type { RandomSource } from '@senars/util/primitives';
 
 export interface OptionalSubsystems {

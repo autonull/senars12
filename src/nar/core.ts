@@ -84,7 +84,7 @@ import { PROPOSAL_LOG_CAPACITY } from '../proposal/lifecycle';
 import { LMProposalProducer } from '../proposal/lm-rule-producer';
 import { type Answer, QueryAPI, ReasoningTrace } from '@senars/query';
 import type { Reflex } from '../reflex/Reflex';
-import type { RLFPLearner } from '../rlfp';
+import type { RLFPLearner } from '@senars/rlfp';
 import { loadBuiltinTable, RuleProcessor, type RuleTableStore } from '@senars/rules';
 import { ProofStreamRing } from '@senars/rules/impls/recorder';
 import type {
