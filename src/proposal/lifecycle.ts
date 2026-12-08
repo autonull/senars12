@@ -487,6 +487,16 @@ export class ProposalLifecycle {
         schemaVersion: verdict.proposal.schemaVersion,
         baseRevision: verdict.proposal.baseRevision,
         resultingRevision: this.revision,
+        // Intent/effect separation (§1.2): declared egress becomes pending
+        // effects for post-commit executors — admission itself does no IO.
+        ...(verdict.proposal.effects?.egress.length
+          ? {
+              pendingEffects: verdict.proposal.effects.egress.map((kind, i) => ({
+                id: `${correlationId}:${i}`,
+                kind,
+              })),
+            }
+          : {}),
       },
     });
     return this.revision;

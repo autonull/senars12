@@ -2953,6 +2953,7 @@ export const ProposalAdmittedEventSchema = CognitiveEventBaseSchema.extend({
     resultingRevision: positiveInt(),
     declaration: RuleDeclarationSchema.optional(),
     producer: z.string().optional(),
+    pendingEffects: z.array(z.object({ id: nonEmpty(), kind: nonEmpty() })).optional(),
   }),
 });
 

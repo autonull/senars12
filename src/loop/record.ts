@@ -8,7 +8,7 @@ import type { JudgmentResult } from '../faculties/judgment/cascade';
 import { createDefaultIDGenerator, createWallClock, type Clock, type IDGenerator } from '../kernel/env';
 import type { Truth } from '../kernel/truth';
 import type { Task, TaskType } from '../kernel/types';
-import type { ActionResult } from './act';
+import type { ActionResult } from './types';
 import type { SelectionResult } from './select';
 
 /** Record types. */

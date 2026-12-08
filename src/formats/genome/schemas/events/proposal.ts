@@ -90,6 +90,9 @@ export function generateProposalEventSchemas(): string[] {
   lines.push('    resultingRevision: positiveInt(),');
   lines.push('    declaration: RuleDeclarationSchema.optional(),');
   lines.push('    producer: z.string().optional(),');
+  lines.push(
+    '    pendingEffects: z.array(z.object({ id: nonEmpty(), kind: nonEmpty() })).optional(),'
+  );
   lines.push('  }),');
   lines.push('});');
   lines.push('');

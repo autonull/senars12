@@ -83,6 +83,30 @@ export type RefusalReason =
   | 'policy'
   | 'cosign-expired';
 
+/**
+ * A pending effect minted at commit (§1.2 intent/effect separation): the
+ * admitted event carries these, executor faculties (L2) perform them after
+ * commit and submit outcome proposals. Admission itself never does IO.
+ */
+export interface PendingEffect {
+  /** Deterministic id from the commit correlation + index. */
+  readonly id: string;
+  /** Effect kind (the declared egress port). */
+  readonly kind: string;
+}
+
+/** One executor outcome, reported back as evidence for standing (§1.7). */
+export interface EffectOutcome {
+  readonly effectId: string;
+  readonly ok: boolean;
+  readonly detail?: string;
+}
+
+/** Effect-executor port (C53): L2 faculties execute pending effects post-commit. */
+export interface EffectExecutorPort {
+  execute(effect: PendingEffect): Promise<EffectOutcome>;
+}
+
 export type EffectCheckResult =
   | { readonly ok: true }
   | { readonly ok: false; readonly reason: 'effect-barred'; readonly detail: string };

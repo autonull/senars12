@@ -2,17 +2,6 @@
  * Loop — the one cognitive loop.
  */
 
-export {
-  ACTION_STATUS,
-  ACTION_TYPES,
-  type Action,
-  type ActionEffect,
-  type ActionPrecondition,
-  type ActionStatus,
-  type ActionType,
-  defaultRetryPolicy,
-  type RetryPolicy,
-} from './act';
 export * from './appraise';
 export {
   createLoopContext,
