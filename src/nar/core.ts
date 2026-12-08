@@ -7,7 +7,7 @@ import {
   createAutonomyHeartbeat,
   resolveAutonomyConfig,
 } from '../autonomy/index';
-import { resolveBagSlot } from '../bag/registration';
+import { resolveBagSlot } from '@senars/bag/registration';
 import { CognitiveController, createDefaultRegistry } from '../cognitive';
 import type { CognitiveParameters } from '@senars/config/cognitive-parameters';
 import { DEFAULT_COGNITIVE_PARAMETERS } from '@senars/config/cognitive-parameters';

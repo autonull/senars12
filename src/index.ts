@@ -29,7 +29,7 @@ export {
 } from './autonomy/index';
 // Bag (AIKR substrate)
 /** Unified AIKR priority bag substrate. @public */
-export * from './bag/index';
+export * from '@senars/bag/index';
 // Capability
 /** WASI sandbox, path containment, and timeout utilities. @public */
 export type {

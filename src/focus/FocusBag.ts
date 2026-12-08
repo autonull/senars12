@@ -1,5 +1,5 @@
-import type { BagOptions } from '../bag/index';
-import { PriorityBag } from '../bag/index';
+import type { BagOptions } from '@senars/bag/index';
+import { PriorityBag } from '@senars/bag/index';
 import { Focus, type FocusOptions } from './Focus';
 import {
   allocateFocusBudget,

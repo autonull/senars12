@@ -15,7 +15,7 @@ const consolidatedSrc = resolve(root, '../src');
  */
 const utilSrc = resolve(root, '../packages/util/src');
 const configSrc = resolve(root, '../packages/config/src');
-const bagSrc = resolve(consolidatedSrc, 'bag');
+const bagSrc = resolve(root, '../packages/bag/src');
 const eventsSrc = resolve(root, '../packages/events/src');
 const errorsSrc = resolve(root, '../packages/errors/src');
 const termsSrc = resolve(root, '../packages/terms/src');

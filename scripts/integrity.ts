@@ -59,6 +59,7 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   events: 'packages/events/src',
   config: 'packages/config/src',
   generated: 'packages/generated/src',
+  bag: 'packages/bag/src',
   'metta-runtime': 'src/metta',
 };
 

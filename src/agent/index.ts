@@ -29,7 +29,7 @@ export {
   DEFAULT_AUTONOMY_CONFIG,
   resolveAutonomyConfig,
 } from '../autonomy/config';
-export { bagSlotErrors, PriorityBag, resolveBagSlot } from '../bag/index';
+export { bagSlotErrors, PriorityBag, resolveBagSlot } from '@senars/bag/index';
 export {
   assertWasmPathContained,
   containsPath,

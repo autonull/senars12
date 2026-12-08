@@ -3,7 +3,7 @@
  * capacity and retention knobs without importing the `Memory` facade.
  */
 
-import type { ResolvedBagSlot } from '../bag/registration';
+import type { ResolvedBagSlot } from '@senars/bag/registration';
 import { LINK } from '../constants';
 import type { EmbeddingGenerator } from './embedding';
 import type { ForgettingPolicy } from './lifecycle';

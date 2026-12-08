@@ -23,7 +23,7 @@ import {
 } from '@senars/agent';
 import type { GateRegistry } from '../../src/governance/gates/GateRegistry';
 import { SourceReputation } from '@senars/kernel';
-import { PriorityBag } from '../../src/bag/index';
+import { PriorityBag } from '@senars/bag/index';
 import type {
   BackendId,
   CalibrationVersion,

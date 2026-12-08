@@ -191,11 +191,11 @@
     "verify-exports.ts"
   ],
   "zeroReferenceModules": [
+    "packages/bag/src/fenwick.ts",
     "packages/schemas/src/budget-types.ts",
     "packages/schemas/src/nar-events.ts",
     "packages/schemas/src/proposal-events.ts",
     "src/admit/sbook.ts",
-    "src/bag/fenwick.ts",
     "src/governance/kernel-runner.ts",
     "src/log/mine.ts",
     "src/log/replay-compat.ts",

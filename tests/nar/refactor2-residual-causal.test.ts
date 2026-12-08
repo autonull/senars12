@@ -6,7 +6,7 @@ import { AIKRProcessor, EpisodicMemory } from '@senars/agent';
 import type { CycleHost } from '@senars/budget';
 import { runCycle } from '@senars/agent/phases';
 import { retrospect } from '@senars/dialogue';
-import { type BagItem, PriorityBag } from '../../src/bag/index';
+import { type BagItem, PriorityBag } from '@senars/bag/index';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const dirs: string[] = [];
