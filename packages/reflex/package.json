@@ -1,0 +1,24 @@
+{
+  "name": "@senars/reflex",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@senars/config": "workspace:*",
+    "@senars/focus": "workspace:*",
+    "@senars/otel": "workspace:*",
+    "@senars/rlfp": "workspace:*",
+    "@senars/terms": "workspace:*",
+    "@senars/types": "workspace:*",
+    "@senars/util": "workspace:*"
+  }
+}

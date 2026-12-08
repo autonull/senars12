@@ -129,7 +129,7 @@ export {
 export { ProposalBag } from '../meta/index';
 export { withinWorkspace } from '@senars/motor/workspace';
 export { NARExecution } from '../nar-execution';
-export { type PerceivedInterpretation, validateInterpretation } from '../nl/formalizer';
+export { type PerceivedInterpretation, validateInterpretation } from '@senars/nl/formalizer';
 export { askSafely, DECISION_ASK_TIMEOUT_MS } from '@senars/ports/decision';
 export type { CycleStageEvent, ProposalQueueLimits, StageOverlap } from '@senars/proposal/index';
 export {

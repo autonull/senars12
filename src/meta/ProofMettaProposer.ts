@@ -17,9 +17,9 @@ import {
   rankBy,
 } from '@senars/util/collections';
 import { mean } from '@senars/util/numeric';
-import { agreeByExactAlgebra } from '../reflex/algebra-vote';
-import type { IProposer, NegotiationInput, ProposerContribution } from '../reflex/Negotiator';
-import type { ActionProposal, LearningEvent } from '../reflex/Reflex';
+import { agreeByExactAlgebra } from '@senars/reflex/algebra-vote';
+import type { IProposer, NegotiationInput, ProposerContribution } from '@senars/reflex/Negotiator';
+import type { ActionProposal, LearningEvent } from '@senars/reflex/Reflex';
 import type { Term } from '@senars/terms/index';
 import {
   applySubstitution,

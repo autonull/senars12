@@ -4,7 +4,7 @@ import type { ReasoningBudget } from '@senars/schemas';
 import { BoundedMap } from '@senars/util/bounded-map';
 import { createLogger } from '@senars/util/logger';
 import { randomSourceOf } from '@senars/util/random';
-import type { ReflexBindable } from '../focus/GameFocus';
+import type { ReflexBindable } from '@senars/focus/GameFocus';
 import { ThreadScope } from '@senars/kernel/thread-scope';
 import type { LMService } from '../lm';
 import { embeddingRuntime, resolveEmbeddingGenerator } from '../lm/embedding-runtime';
@@ -48,8 +48,8 @@ import { createSystemOneBudget, DEFAULT_SYNTHESIS_CANDIDATES } from '../lm/syste
 import { composeModelDigest, encoderDigest } from '../lm/system-one/wasi-runtime';
 import { recordEmbeddingCacheEvent } from '@senars/metrics/prometheus';
 import type { NARConfig } from '../nar/config';
-import { EpsilonGreedyReflex } from '../reflex/EpsilonGreedyReflex';
-import type { Reflex } from '../reflex/Reflex';
+import { EpsilonGreedyReflex } from '@senars/reflex/EpsilonGreedyReflex';
+import type { Reflex } from '@senars/reflex/Reflex';
 
 /**
  * System One runtime (extracted from NAR — M2): owns the Tier-1 manifold,

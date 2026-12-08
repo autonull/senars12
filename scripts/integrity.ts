@@ -104,6 +104,11 @@ const ALIAS_ROOTS: Readonly<Record<string, string>> = {
   cli: 'packages/cli/src',
   eval: 'packages/eval/src',
   cortex: 'packages/cortex/src',
+  focus: 'packages/focus/src',
+  reflex: 'packages/reflex/src',
+  worlds: 'packages/worlds/src',
+  surface: 'packages/surface/src',
+  nl: 'packages/nl/src',
   'metta-runtime': 'src/metta',
 };
 

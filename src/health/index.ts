@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { HealthCheckResult, HealthReport } from '@senars/types/health';
 import { errMsg } from '@senars/util/error';
-import type { SchemaStore } from '../focus/schema-store';
+import type { SchemaStore } from '@senars/focus/schema-store';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';
 
 /**

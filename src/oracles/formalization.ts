@@ -5,9 +5,9 @@
  */
 
 import type { ILMService } from '../lm/interfaces';
-import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '../nl/formalizer';
-import type { GenerationInput, GenerationOutput } from '../nl/generation';
-import type { NLContext } from '../nl/understanding';
+import { createFormalizer, type Formalizer, type PerceivedInterpretation } from '@senars/nl/formalizer';
+import type { GenerationInput, GenerationOutput } from '@senars/nl/generation';
+import type { NLContext } from '@senars/nl/understanding';
 import type { Oracle, OracleConfig, OracleInput, OracleOutput, OracleRegistry } from './oracle';
 
 /** Input for nlToFormal oracle call. */

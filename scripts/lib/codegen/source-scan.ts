@@ -85,6 +85,11 @@ export const WORKSPACE_SOURCE_ROOTS = [
   'packages/cli/src',
   'packages/eval/src',
   'packages/cortex/src',
+  'packages/focus/src',
+  'packages/reflex/src',
+  'packages/worlds/src',
+  'packages/surface/src',
+  'packages/nl/src',
 ] as const;
 
 /** Every production tree, workspace and UI alike. */

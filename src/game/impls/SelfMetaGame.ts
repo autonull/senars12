@@ -11,10 +11,10 @@ import {
   type ParameterTable,
 } from '@senars/config/parameter-table';
 import { SenarsError } from '@senars/errors/senars-error';
-import type { FocusStepReport } from '../../focus/Focus';
-import type { FocusBag } from '../../focus/FocusBag';
-import type { GameFocus } from '../../focus/GameFocus';
-import { schedulerReward } from '../../focus/scheduler-reward';
+import type { FocusStepReport } from '@senars/focus/Focus';
+import type { FocusBag } from '@senars/focus/FocusBag';
+import type { GameFocus } from '@senars/focus/GameFocus';
+import { schedulerReward } from '@senars/focus/scheduler-reward';
 import type { ProposalRouterPort } from '@senars/governance/proposal-router-port';
 import { NoopProposalRouter } from '@senars/governance/proposal-router-port';
 import type { GateRegistry } from '@senars/governance/gates/GateRegistry';

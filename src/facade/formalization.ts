@@ -1,8 +1,8 @@
-import type { ConflictExplanation, Explanation, ExplanationSource } from '../nl/explanation';
-import { ExplanationGenerator } from '../nl/explanation';
-import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '../nl/formalizer';
-import { createFormalizer, validateInterpretation } from '../nl/formalizer';
-import type { NLContext } from '../nl/understanding';
+import type { ConflictExplanation, Explanation, ExplanationSource } from '@senars/nl/explanation';
+import { ExplanationGenerator } from '@senars/nl/explanation';
+import type { Formalizer, PerceivedAdmission, PerceivedInterpretation } from '@senars/nl/formalizer';
+import { createFormalizer, validateInterpretation } from '@senars/nl/formalizer';
+import type { NLContext } from '@senars/nl/understanding';
 import { getArgs, type Term, termsEqual } from '@senars/terms';
 import type { NARFacadePort } from './ports';
 
@@ -55,7 +55,7 @@ function getExplanationGenerator(nar: NARFacadePort): ExplanationGenerator {
     };
     const lm = nar.getLMClient();
     const paraphrase = lm
-      ? (input: import('../nl/generation').GenerationInput) => getFormalizer(nar).formalToNl(input)
+      ? (input: import('@senars/nl/generation').GenerationInput) => getFormalizer(nar).formalToNl(input)
       : undefined;
     explanationGeneratorCache.set(nar, new ExplanationGenerator({ source, paraphrase }));
   }

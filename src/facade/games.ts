@@ -1,6 +1,6 @@
 import type { EventBus } from '@senars/events';
-import { FocusBag } from '../focus/FocusBag';
-import { GameFocus, type GameFocusOptions } from '../focus/GameFocus';
+import { FocusBag } from '@senars/focus/FocusBag';
+import { GameFocus, type GameFocusOptions } from '@senars/focus/GameFocus';
 import {
   type ConversationAction,
   ConversationGame,
@@ -11,7 +11,7 @@ import { createGateRegistry, type GateRegistry } from '@senars/governance/gates/
 import type { ProofMettaProposer } from '../meta/index';
 import { ProposalBag } from '../meta/proposal-bag';
 import type { NARConfig } from '../nar/config';
-import type { Reflex } from '../reflex/Reflex';
+import type { Reflex } from '@senars/reflex/Reflex';
 import type { ContradictionEvent, NAREventMap, NarEventBus } from '@senars/types/events';
 import type { RandomSource } from '@senars/util/primitives';
 import type { SystemOneRuntime } from './system-one';
@@ -172,4 +172,4 @@ export class GameManager {
 }
 
 /** Prefetch context shape shared by reflex attach points — GameFocus's own type. */
-export type { ReflexPrefetchContext } from '../focus/GameFocus';
+export type { ReflexPrefetchContext } from '@senars/focus/GameFocus';

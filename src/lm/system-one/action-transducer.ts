@@ -1,5 +1,5 @@
 import type { CapabilityApproval } from '@senars/capability/space';
-import type { ActionProposal } from '../../reflex/Reflex';
+import type { ActionProposal } from '@senars/reflex/Reflex';
 import type { JudgmentDataset } from './distill';
 import { recordApprovalLabel } from './label-sources';
 import { type BandDecision, ConfidenceRouter } from './policy';

@@ -4,7 +4,7 @@ import { formatDuration } from '@senars/util/format';
 import { createLogger } from '@senars/util/logger';
 import { clamp01, flooredRatio, safeRatio } from '@senars/util/numeric';
 import type { ILMService } from '../../lm/interfaces';
-import { NLUnderstandingService } from '../../nl/understanding';
+import { NLUnderstandingService } from '@senars/nl/understanding';
 import type { ScenarioProfile, ScenarioTemplateProfile } from './scenario-profiles';
 import { getProfileDefinition } from './scenario-profiles-data';
 

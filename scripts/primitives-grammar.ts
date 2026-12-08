@@ -55,7 +55,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
       'two memos over one key — a resolved engine and an in-flight init — which getOrInsert models as one',
   },
   {
-    file: 'src/memory/associative.ts',
+    file: 'packages/memory/src/associative.ts',
     reason: 'the memo write is guarded by a layer probe; inserting first would memoize a miss',
   },
   {
@@ -104,11 +104,11 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'unique for consumer deduplication',
   },
   {
-    file: 'src/memory/fold-views.ts',
+    file: 'packages/memory/src/fold-views.ts',
     reason: 'softFalloff for memory decay curves',
   },
   {
-    file: 'src/surface/mcp/resources.ts',
+    file: 'packages/surface/src/mcp/resources.ts',
     reason: 'getOrInsert for resource registry',
   },
   {
@@ -148,7 +148,7 @@ const DECLARED: readonly { readonly file: string; readonly reason: string }[] = 
     reason: 'unique for NAL interpreter term deduplication',
   },
   {
-    file: 'src/surface/mcp/tools.generated.ts',
+    file: 'packages/surface/src/mcp/tools.generated.ts',
     reason: 'generated MCP tool registry',
   },
 ];

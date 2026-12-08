@@ -1,4 +1,4 @@
-import type { FocusStepReport } from '../../focus/Focus';
+import type { FocusStepReport } from '@senars/focus/Focus';
 import type { Game, GameOutcome, Perception } from '../Game';
 import { describeMetaGameActions } from '../meta-spec';
 

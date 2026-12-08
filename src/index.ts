@@ -124,7 +124,7 @@ export { NARLM } from './nar-lm';
 /** Kernel construction presets (tests/benches). @public */
 export { createBotNAR, createMinimalNAR, createNAR, createTestNAR } from './nar-presets';
 /** The neuro-symbolic voice: one formalizer, one validation gate, one explanation (CORE.19 C6). @public */
-export * from './nl/index';
+export * from '@senars/nl/index';
 // Protocol types (for UI compatibility with @senars/core)
 export * from '@senars/protocol/index';
 // Protocol

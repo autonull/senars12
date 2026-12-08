@@ -32,7 +32,7 @@ import type { EpisodicMemory, LMService, NAR } from '../index';
 import type { ThreadScope } from '@senars/kernel/thread-scope';
 import { evaluateQuery } from '../lm/system-one/head-ontology';
 import { createSystemOneBudget } from '../lm/system-one/types';
-import { dispatchNarseseIntent, type NarseseIntent } from '../nl/narsese-intent';
+import { dispatchNarseseIntent, type NarseseIntent } from '@senars/nl/narsese-intent';
 import { TrajectoryStore } from '@senars/rlfp/trajectory-store';
 import { Truth } from '@senars/terms';
 import { CoreToolRegistryAdapter } from '../tools';

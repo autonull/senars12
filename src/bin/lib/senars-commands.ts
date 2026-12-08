@@ -12,7 +12,7 @@ import {
 import {
   createGeneratedMCPServer,
   type GeneratedMCPServerConfig,
-} from '../../surface/mcp/generated-server';
+} from '@senars/surface/mcp/generated-server';
 import {
   formatPackList,
   formatProfileList,
