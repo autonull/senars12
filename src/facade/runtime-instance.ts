@@ -8,7 +8,9 @@
  * exchange (§1.11) all rely on. Every part is injectable for tests and for
  * composition roots that wire their own configured registries.
  */
+import { CommandRegistry } from '../commands/registry';
 import { createCodecRegistry, type CodecRegistry } from '../codec/Codec';
+import { ConnectionManager } from '../io/connection-manager';
 import { createFacultyRegistry, type FacultyRegistry } from '../faculties/specs';
 import { createGateRegistry, type GateRegistry } from '../governance/gates/GateRegistry';
 import { createEnv, type Env, type TimestampMs } from '../kernel/env';
@@ -29,6 +31,10 @@ export interface RuntimeInstance {
   readonly codecs: CodecRegistry;
   /** Instance cycle telemetry (C12): stage regions recorded by this instance's cycles. */
   readonly cycleTrace: CycleTrace;
+  /** Instance command surface (C36): slash/dot commands registered here, not on module state. */
+  readonly commands: CommandRegistry;
+  /** Instance bot transports (C36): connection factories + live connections. */
+  readonly connections: ConnectionManager;
 }
 
 export interface RuntimeInstanceOptions {
@@ -45,6 +51,8 @@ export interface RuntimeInstanceOptions {
   threadScope?: ThreadScope;
   codecs?: CodecRegistry;
   cycleTrace?: CycleTrace;
+  commands?: CommandRegistry;
+  connections?: ConnectionManager;
 }
 
 /** Assemble one isolated runtime instance from factories (or injected parts). */
@@ -68,5 +76,7 @@ export function createRuntimeInstance(options: RuntimeInstanceOptions = {}): Run
     threadScope: options.threadScope ?? new ThreadScope(),
     codecs: options.codecs ?? createCodecRegistry(),
     cycleTrace: options.cycleTrace ?? new CycleTrace(),
+    commands: options.commands ?? new CommandRegistry(),
+    connections: options.connections ?? new ConnectionManager(),
   };
 }

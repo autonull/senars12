@@ -10,7 +10,7 @@
  * lives in `src/bin/commands/*`; non-interactive runners in `src/bin/lib/*`.
  */
 
-import { AuthManager, ConnectionManager } from '@senars/io';
+import { AuthManager } from '@senars/io';
 import { type Flags, parseFlags } from '@senars/util/cli';
 import { ensureDir } from '@senars/util/fs';
 import { createLogger } from '@senars/util/logger';
@@ -31,8 +31,8 @@ import {
   attachGameAndRebuild,
   buildRuntimeState,
   createBotRuntime,
-  createRemoteRegistry,
   printBanner,
+  registerRemoteCommands,
   setupCLIConnection,
   setupShutdown,
   startAgentAndUI,
@@ -101,7 +101,7 @@ async function main(): Promise<void> {
   const authCfg = readAuthConfig();
   if (authCfg.secret) for (const id of authCfg.connectionIds) auth.setSecret(id, authCfg.secret);
 
-  const cm = new ConnectionManager();
+  const cm = wired.instance.connections;
   const factories = createConnectionFactories(logger);
   registerConnectionFactories(cm, factories);
 
@@ -137,8 +137,9 @@ async function main(): Promise<void> {
     };
   }
 
-  // Create command registry and bind function
-  const registry = await createRemoteRegistry(auth);
+  // Instance-owned command surface (C36) and bind function
+  const registry = wired.instance.commands;
+  await registerRemoteCommands(registry, auth);
   const secretIds = new Set<string>();
   const bindTo = createBindTo(agent, auth, registry, sessionManager, episodicMemory, cm);
 

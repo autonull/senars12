@@ -29,6 +29,7 @@ import type {
   RoutingState,
   TraceState,
 } from '../commands/context';
+import { registerRemoteCommands } from '../../io/commands/remote';
 import { runSessionRetrospective } from '../commands/dialogue/retrospective';
 import { buildBotCommands } from '../commands/index';
 import { gpuSummary } from '../commands/lm';
@@ -53,13 +54,14 @@ export const serveHttpRoutes = async (
   res: import('node:http').ServerResponse
 ): Promise<boolean> => (await handleMetricsRequest(req, res)) || reasoningRoute(req, res);
 
-/** Build the command registry for remote connections. */
+/** Register the remote connection + auth commands into an instance-owned registry (C36). */
+export { registerRemoteCommands };
+
+/** Build a fresh command registry for remote connections. */
 export async function createRemoteRegistry(auth: AuthManager): Promise<CommandRegistry> {
-  const { CommandRegistry, connectionCommands, createAuthCommands } = await import('@senars/io');
+  const { CommandRegistry } = await import('@senars/io');
   const registry = new CommandRegistry();
-  for (const command of [...connectionCommands, ...createAuthCommands(auth)]) {
-    registry.register(command);
-  }
+  await registerRemoteCommands(registry, auth);
   return registry;
 }
 
